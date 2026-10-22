@@ -1,0 +1,12 @@
+[package]
+name = "central-shell"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+ui-bridge.workspace = true
+db-core.workspace = true

@@ -1,0 +1,70 @@
+{
+  "pack_id": "pack-freelance-ops",
+  "name": "PoweredUpLabs Freelance & 1099 Financial OS",
+  "version": "1.0.0",
+  "description": "Double-entry ledger, 24h radial time-blocking, 1099 invoice automation, and SimpleFIN bank feed connectors.",
+  "cid": "f1e2d3c4b5a697887766554433221100ffeeddccbbaa99887766554433221100",
+  "author_pubkey": "powereduplabs-ed25519-root",
+  "signature": "signed-pack-freelance-ops",
+  "types": [],
+  "views": [
+    {
+      "view_id": "view-freelance-ledger",
+      "name": "1099 Double-Entry Ledger",
+      "space_id": "space-personal",
+      "layout_mode": "double_entry_ledger",
+      "target_type": "transaction",
+      "filters": [],
+      "sorts": [],
+      "group_by": "debit_account"
+    },
+    {
+      "view_id": "view-radial-day",
+      "name": "24h Radial Time Clock",
+      "space_id": "space-personal",
+      "layout_mode": "timeline24h",
+      "target_type": "time_block",
+      "filters": [],
+      "sorts": [],
+      "group_by": null
+    }
+  ],
+  "templates": [],
+  "tools": [
+    {
+      "extension_id": "tool-ledger-finance",
+      "name": "Actual-Style Double-Entry Ledger",
+      "version": "0.1.0",
+      "is_connector": false,
+      "wasm_cid": null,
+      "allowed_read_types": ["transaction", "receipt"],
+      "allowed_emit_types": ["transaction"],
+      "allowed_domains": [],
+      "required_ucan_capabilities": ["object/read", "object/write"]
+    },
+    {
+      "extension_id": "tool-billbot",
+      "name": "BillBot 1099 Invoicing Engine",
+      "version": "0.1.0",
+      "is_connector": false,
+      "wasm_cid": null,
+      "allowed_read_types": ["time_block", "person"],
+      "allowed_emit_types": ["invoice"],
+      "allowed_domains": [],
+      "required_ucan_capabilities": ["object/read", "object/write"]
+    }
+  ],
+  "connectors": [
+    {
+      "extension_id": "conn-banking-sync",
+      "name": "SimpleFIN / Teller / Plaid Bank Feed Connector",
+      "version": "0.1.0",
+      "is_connector": true,
+      "wasm_cid": null,
+      "allowed_read_types": ["connector"],
+      "allowed_emit_types": ["transaction"],
+      "allowed_domains": ["bridge.simplefin.org", "api.teller.io", "production.plaid.com"],
+      "required_ucan_capabilities": ["connector/net", "object/write"]
+    }
+  ]
+}
