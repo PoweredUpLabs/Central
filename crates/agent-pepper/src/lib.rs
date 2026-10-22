@@ -92,7 +92,7 @@ impl RuntimeAgent {
             .public_properties
             .get("cloud_model_id")
             .and_then(PropertyValue::as_text)
-            .unwrap_or("claude-3-7-sonnet")
+            .unwrap_or(DEFAULT_GEMINI_MODEL_ID)
             .to_string();
 
         let temperature = doc
@@ -199,7 +199,151 @@ impl RuntimeAgent {
 
 // ============================================================================
 // 2. Dual Inference Routing Trait (Local GGUF `llama-cpp-rs` & Cloud `rig-core`)
+//    + Gemini Cloud Config & Endpoint Validator (`generativelanguage.googleapis.com`)
 // ============================================================================
+
+pub const DEFAULT_GEMINI_API_BASE_URL: &str = "https://generativelanguage.googleapis.com/v1beta";
+pub const DEFAULT_GEMINI_OPENAI_COMPAT_URL: &str =
+    "https://generativelanguage.googleapis.com/v1beta/openai/";
+pub const DEFAULT_GEMINI_MODEL_ID: &str = "gemini-2.5-flash";
+pub const DEFAULT_GEMINI_EMBEDDING_MODEL_ID: &str = "text-embedding-004";
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GeminiCloudConfig {
+    pub api_key: String,
+    pub base_url: String,
+    pub model_id: String,
+}
+
+impl GeminiCloudConfig {
+    /// Normalizes common misconfigured Google AI Studio web console URLs (`aistudio.google.com`)
+    /// into the canonical Gemini REST API base URL (`https://generativelanguage.googleapis.com/v1beta`).
+    pub fn normalize_endpoint_url(raw_url: &str) -> String {
+        let trimmed = raw_url.trim().trim_end_matches('/');
+        if trimmed.is_empty() || trimmed.contains("aistudio.google.com") {
+            DEFAULT_GEMINI_API_BASE_URL.to_string()
+        } else {
+            trimmed.to_string()
+        }
+    }
+
+    /// Strictly validates API key presence, rejects `aistudio.google.com` web console URLs with an
+    /// actionable diagnostic error, and rejects retired `gemini-1.5-*` / `gemini-pro` model slugs.
+    pub fn validate_strict(
+        api_key_opt: Option<&str>,
+        model_id_override: Option<&str>,
+        base_url_override: Option<&str>,
+    ) -> Result<Self, PepperError> {
+        Self::build_internal(api_key_opt, model_id_override, base_url_override, false)
+    }
+
+    /// Validates API key and model slug while auto-normalizing `aistudio.google.com` URLs to
+    /// `https://generativelanguage.googleapis.com/v1beta`.
+    pub fn validate_with_auto_normalized_url(
+        api_key_opt: Option<&str>,
+        model_id_override: Option<&str>,
+        base_url_override: Option<&str>,
+    ) -> Result<Self, PepperError> {
+        Self::build_internal(api_key_opt, model_id_override, base_url_override, true)
+    }
+
+    /// Loads and validates Gemini API configuration from environment variables (`GEMINI_API_KEY` or `GOOGLE_API_KEY`).
+    pub fn from_env(
+        model_id_override: Option<&str>,
+        base_url_override: Option<&str>,
+    ) -> Result<Self, PepperError> {
+        let env_key = std::env::var("GEMINI_API_KEY")
+            .or_else(|_| std::env::var("GOOGLE_API_KEY"))
+            .ok();
+        let env_base = base_url_override
+            .map(str::to_string)
+            .or_else(|| std::env::var("GEMINI_API_BASE_URL").ok());
+
+        Self::build_internal(
+            env_key.as_deref(),
+            model_id_override,
+            env_base.as_deref(),
+            false,
+        )
+    }
+
+    fn build_internal(
+        api_key_opt: Option<&str>,
+        model_id_override: Option<&str>,
+        base_url_override: Option<&str>,
+        auto_normalize_aistudio: bool,
+    ) -> Result<Self, PepperError> {
+        let api_key = api_key_opt
+            .map(str::trim)
+            .filter(|k| !k.is_empty())
+            .ok_or_else(|| {
+                PepperError::InferenceFailure(
+                    "Missing GEMINI_API_KEY (or GOOGLE_API_KEY) in environment. \
+                     Add GEMINI_API_KEY to Cursor Cloud Environment Secrets \
+                     (https://cursor.com/dashboard/cloud-agents/environments/e/6120b744-ce51-11f1-89ee-7aa6f0729b11) \
+                     or generate a key at https://aistudio.google.com/apikey."
+                        .to_string(),
+                )
+            })?
+            .to_string();
+
+        let raw_base = base_url_override
+            .map(str::trim)
+            .filter(|b| !b.is_empty())
+            .unwrap_or(DEFAULT_GEMINI_API_BASE_URL);
+
+        let base_url = if raw_base.contains("aistudio.google.com") {
+            if auto_normalize_aistudio {
+                DEFAULT_GEMINI_API_BASE_URL.to_string()
+            } else {
+                return Err(PepperError::InferenceFailure(format!(
+                    "Invalid Gemini base URL '{raw_base}': aistudio.google.com is the web console UI \
+                     and returns HTTP 302 redirects to accounts.google.com/ServiceLogin. \
+                     Use '{DEFAULT_GEMINI_API_BASE_URL}' (or '{DEFAULT_GEMINI_OPENAI_COMPAT_URL}' for OpenAI-compatible clients) instead."
+                )));
+            }
+        } else {
+            raw_base.trim_end_matches('/').to_string()
+        };
+
+        let model_id = model_id_override
+            .map(str::trim)
+            .filter(|m| !m.is_empty())
+            .unwrap_or(DEFAULT_GEMINI_MODEL_ID);
+
+        if model_id.starts_with("gemini-1.5-")
+            || model_id.starts_with("gemini-1.0-")
+            || model_id == "gemini-pro"
+        {
+            return Err(PepperError::InferenceFailure(format!(
+                "Deprecated Gemini model '{model_id}' is retired on v1beta (HTTP 404 NOT_FOUND). \
+                 Use 'gemini-2.5-flash', 'gemini-2.5-pro', or 'gemini-flash-latest'."
+            )));
+        }
+
+        Ok(Self {
+            api_key,
+            base_url,
+            model_id: model_id.to_string(),
+        })
+    }
+
+    pub fn generate_content_endpoint(&self) -> String {
+        let model = self.model_id.trim_start_matches("models/");
+        format!("{}/models/{}:generateContent", self.base_url, model)
+    }
+
+    pub fn openai_chat_completions_endpoint(&self) -> String {
+        format!("{}/openai/chat/completions", self.base_url)
+    }
+
+    pub fn required_headers(&self) -> Vec<(String, String)> {
+        vec![
+            ("x-goog-api-key".to_string(), self.api_key.clone()),
+            ("Content-Type".to_string(), "application/json".to_string()),
+        ]
+    }
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -865,5 +1009,51 @@ mod tests {
             }
             other => panic!("unexpected Anytype MCP outcome: {other:?}"),
         }
+    }
+
+    #[test]
+    fn test_gemini_cloud_config_diagnostics_and_endpoint_normalization() {
+        // 1. Missing API key returns clear diagnostic pointing to Cloud Environment Secrets
+        let missing_key = GeminiCloudConfig::validate_strict(None, None, None);
+        assert!(missing_key.is_err());
+        let missing_msg = missing_key.unwrap_err().to_string();
+        assert!(missing_msg.contains("Missing GEMINI_API_KEY"));
+        assert!(missing_msg.contains("6120b744-ce51-11f1-89ee-7aa6f0729b11"));
+
+        // 2. Passing aistudio.google.com in strict mode returns HTTP 302 diagnostic error
+        let bad_host = GeminiCloudConfig::validate_strict(
+            Some("AIzaSyDummyTestKey"),
+            Some("gemini-2.5-flash"),
+            Some("https://aistudio.google.com/v1beta"),
+        );
+        assert!(bad_host.is_err());
+        let bad_host_msg = bad_host.unwrap_err().to_string();
+        assert!(bad_host_msg.contains("aistudio.google.com is the web console UI"));
+        assert!(bad_host_msg.contains("https://generativelanguage.googleapis.com/v1beta"));
+
+        // 3. Auto-normalization mode rewrites aistudio.google.com to generativelanguage.googleapis.com/v1beta
+        let normalized = GeminiCloudConfig::validate_with_auto_normalized_url(
+            Some("AIzaSyDummyTestKey"),
+            Some("gemini-2.5-flash"),
+            Some("https://aistudio.google.com/apikey"),
+        )
+        .unwrap();
+        assert_eq!(normalized.base_url, DEFAULT_GEMINI_API_BASE_URL);
+        assert_eq!(
+            normalized.generate_content_endpoint(),
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+        );
+
+        // 4. Retired gemini-1.5-* model slugs fail fast with clear upgrade guidance
+        let retired_model = GeminiCloudConfig::validate_strict(
+            Some("AIzaSyDummyTestKey"),
+            Some("gemini-1.5-flash"),
+            None,
+        );
+        assert!(retired_model.is_err());
+        assert!(retired_model
+            .unwrap_err()
+            .to_string()
+            .contains("Deprecated Gemini model 'gemini-1.5-flash' is retired"));
     }
 }
