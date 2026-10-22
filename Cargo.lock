@@ -25,6 +25,7 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "chrono",
+ "conn-anytype-mcp",
  "db-core",
  "memory-vector",
  "serde",
@@ -506,6 +507,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4ca0197aee26d1ae37445ee532fefce43251d24cc7c166799f4d46817f1d3973"
 dependencies = [
  "crossbeam-utils",
+]
+
+[[package]]
+name = "conn-anytype-mcp"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "chrono",
+ "db-core",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "uuid",
 ]
 
 [[package]]
@@ -1081,6 +1097,7 @@ version = "0.1.0"
 dependencies = [
  "blake3",
  "chrono",
+ "conn-anytype-mcp",
  "conn-banking-sync",
  "db-core",
  "db-sync",

@@ -15,3 +15,4 @@ uuid.workspace = true
 chrono.workspace = true
 db-core.workspace = true
 memory-vector.workspace = true
+conn-anytype-mcp.workspace = true

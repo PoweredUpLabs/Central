@@ -47,6 +47,13 @@ pub enum Visibility {
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+pub enum ObjectTypeCategory {
+    MyType,
+    SystemType,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum ObjectType {
     // Core PKM & Productivity
     Person,
@@ -55,6 +62,27 @@ pub enum ObjectType {
     Project,
     TimeBlock,
     MediaFile,
+    // Anytype Custom "My Types" (Screenshot 03)
+    Book,
+    Company,
+    Document,
+    Efforts,
+    Errand,
+    Expense,
+    Goal,
+    Human,
+    Items,
+    Movie,
+    Recipe,
+    // Anytype "System Types" (Screenshot 03)
+    Audio,
+    Bookmark,
+    Collection,
+    File,
+    Image,
+    Page,
+    Query,
+    Video,
     // Financial & Freelance
     Transaction,
     Invoice,
@@ -71,7 +99,7 @@ pub enum ObjectType {
     Connector,
     Pack,
     ShareGrant,
-    // Pack-injected custom type
+    // Pack-injected or user-defined custom type
     Custom(String),
 }
 
@@ -84,6 +112,25 @@ impl ObjectType {
             Self::Project => "project",
             Self::TimeBlock => "time_block",
             Self::MediaFile => "media_file",
+            Self::Book => "book",
+            Self::Company => "company",
+            Self::Document => "document",
+            Self::Efforts => "efforts",
+            Self::Errand => "errand",
+            Self::Expense => "expense",
+            Self::Goal => "goal",
+            Self::Human => "human",
+            Self::Items => "items",
+            Self::Movie => "movie",
+            Self::Recipe => "recipe",
+            Self::Audio => "audio",
+            Self::Bookmark => "bookmark",
+            Self::Collection => "collection",
+            Self::File => "file",
+            Self::Image => "image",
+            Self::Page => "page",
+            Self::Query => "query",
+            Self::Video => "video",
             Self::Transaction => "transaction",
             Self::Invoice => "invoice",
             Self::Receipt => "receipt",
@@ -98,6 +145,81 @@ impl ObjectType {
             Self::Pack => "system/pack",
             Self::ShareGrant => "system/share_grant",
             Self::Custom(name) => name.as_str(),
+        }
+    }
+
+    pub fn display_name(&self) -> &str {
+        match self {
+            Self::Person => "Person",
+            Self::Task => "Task",
+            Self::Note => "Note",
+            Self::Project => "Project",
+            Self::TimeBlock => "TimeBlock",
+            Self::MediaFile => "MediaFile",
+            Self::Book => "Book",
+            Self::Company => "Company",
+            Self::Document => "Document",
+            Self::Efforts => "Efforts",
+            Self::Errand => "Errand",
+            Self::Expense => "Expense",
+            Self::Goal => "Goal",
+            Self::Human => "Human",
+            Self::Items => "Items",
+            Self::Movie => "Movie",
+            Self::Recipe => "Recipe",
+            Self::Audio => "Audio",
+            Self::Bookmark => "Bookmark",
+            Self::Collection => "Collection",
+            Self::File => "File",
+            Self::Image => "Image",
+            Self::Page => "Page",
+            Self::Query => "Query",
+            Self::Video => "Video",
+            Self::Transaction => "Transaction",
+            Self::Invoice => "Invoice",
+            Self::Receipt => "Receipt",
+            Self::User => "User",
+            Self::EventTicket => "EventTicket",
+            Self::ShowLog => "ShowLog",
+            Self::VotingTopic => "VotingTopic",
+            Self::Agent => "Agent",
+            Self::View => "View",
+            Self::Template => "Template",
+            Self::Connector => "Connector",
+            Self::Pack => "Pack",
+            Self::ShareGrant => "ShareGrant",
+            Self::Custom(name) => name.as_str(),
+        }
+    }
+
+    pub fn plural_name(&self) -> String {
+        match self {
+            Self::Company => "Companies".to_string(),
+            Self::Efforts => "Efforts".to_string(),
+            Self::Items => "Items".to_string(),
+            Self::Query => "Queries".to_string(),
+            Self::Person => "People".to_string(),
+            other => format!("{}s", other.display_name()),
+        }
+    }
+
+    pub fn category(&self) -> ObjectTypeCategory {
+        match self {
+            Self::Audio
+            | Self::Bookmark
+            | Self::Collection
+            | Self::File
+            | Self::Image
+            | Self::Page
+            | Self::Query
+            | Self::Video
+            | Self::Agent
+            | Self::View
+            | Self::Template
+            | Self::Connector
+            | Self::Pack
+            | Self::ShareGrant => ObjectTypeCategory::SystemType,
+            _ => ObjectTypeCategory::MyType,
         }
     }
 }
@@ -186,6 +308,15 @@ impl ObjectDoc {
             updated_at: now,
             automerge_bytes: Vec::new(),
         }
+    }
+
+    pub fn title(&self) -> &str {
+        self.public_properties
+            .get("title")
+            .or_else(|| self.public_properties.get("name"))
+            .or_else(|| self.public_properties.get("full_name"))
+            .and_then(PropertyValue::as_text)
+            .unwrap_or("Untitled")
     }
 
     /// Returns a projected copy suitable for sharing into a target space,
@@ -345,6 +476,208 @@ pub struct PropertyDefinition {
     pub required: bool,
     pub default_private: bool,
     pub description: String,
+}
+
+// ============================================================================
+// Anytype 1:1 Content Model, Channel Preferences, & Property Registry Types
+// ============================================================================
+
+/// Anytype Sidebar View mode (`Widgets` vs `Compact Links` from Screenshot 01 & 02).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SidebarViewMode {
+    Widgets,
+    CompactLinks,
+}
+
+/// Anytype Object Type Layout (`Basic`, `Profile`, `Action`, `Note`, `Bookmark`, `Set`, `Collection`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LayoutType {
+    Basic,
+    Profile,
+    Action,
+    Note,
+    Bookmark,
+    Set,
+    Collection,
+}
+
+/// Anytype Object Type Header alignment (`Center` vs `Left` in Screenshot 03).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum HeaderPosition {
+    Center,
+    Left,
+}
+
+/// Anytype Object Type Properties display mode (`Line`, `Collapsible`, `Hidden` in Screenshot 03).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PropertiesViewMode {
+    Line,
+    Collapsible,
+    Hidden,
+}
+
+/// Anytype 1:1 Property Format (`Text`, `Number`, `Select`, `MultiSelect`, `Date`, `FilesMedia`, `Checkbox`, `Url`, `Email`, `Phone`, `Objects`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PropertyFormat {
+    Text,
+    Number,
+    Select,
+    MultiSelect,
+    Date,
+    FilesMedia,
+    Checkbox,
+    Url,
+    Email,
+    Phone,
+    Objects,
+}
+
+/// Colored tag/option pill for `Select` and `MultiSelect` properties (e.g. `Errand` Green, `Computer` Purple, `Home` Blue, `Phone` Red).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SelectOptionPill {
+    pub option_id: String,
+    pub name: String,
+    pub color_token: String,
+}
+
+/// First-class Space-wide Property definition in Anytype's Content Model (`Properties` manager in Screenshot 04).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RegisteredProperty {
+    pub property_id: String,
+    pub space_id: SpaceId,
+    pub key: String,
+    pub name: String,
+    pub format: PropertyFormat,
+    pub icon_token: String,
+    pub options: Vec<SelectOptionPill>,
+    pub is_system: bool,
+}
+
+/// Cross-object usage row for a Property (`Objects N` table in Screenshot 04 showing `Name`, `Object Type`, `Created`, `Value`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PropertyUsageRow {
+    pub object_id: ObjectId,
+    pub object_name: String,
+    pub object_type: ObjectType,
+    pub created_at: i64,
+    pub value: Option<PropertyValue>,
+    pub resolved_pills: Vec<SelectOptionPill>,
+    pub is_completed: bool,
+}
+
+/// Right-hand Object Type Editor configuration (Screenshot 03 `Editing type` panel).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ObjectTypeLayoutConfig {
+    pub object_type: ObjectType,
+    pub singular_name: String,
+    pub plural_name: String,
+    pub icon_token: String,
+    pub category: ObjectTypeCategory,
+    pub layout_type: LayoutType,
+    pub header_position: HeaderPosition,
+    pub properties_view: PropertiesViewMode,
+    pub full_width: bool,
+    pub template_ids: Vec<ObjectId>,
+    pub header_properties: Vec<String>,
+    pub panel_properties: Vec<String>,
+    pub hidden_properties: Vec<String>,
+}
+
+impl ObjectTypeLayoutConfig {
+    pub fn default_for(object_type: ObjectType) -> Self {
+        let singular_name = object_type.display_name().to_string();
+        let plural_name = object_type.plural_name();
+        let category = object_type.category();
+        let layout_type = match object_type {
+            ObjectType::Task | ObjectType::Errand => LayoutType::Action,
+            ObjectType::Person | ObjectType::Human | ObjectType::Company | ObjectType::User => {
+                LayoutType::Profile
+            }
+            ObjectType::Note => LayoutType::Note,
+            ObjectType::Bookmark => LayoutType::Bookmark,
+            ObjectType::Query | ObjectType::View => LayoutType::Set,
+            ObjectType::Collection => LayoutType::Collection,
+            _ => LayoutType::Basic,
+        };
+
+        Self {
+            object_type,
+            singular_name,
+            plural_name,
+            icon_token: "icon-object-default".to_string(),
+            category,
+            layout_type,
+            header_position: HeaderPosition::Center,
+            properties_view: PropertiesViewMode::Line,
+            full_width: false,
+            template_ids: Vec::new(),
+            header_properties: vec![
+                "Object type".to_string(),
+                "Up".to_string(),
+                "X".to_string(),
+                "Tag".to_string(),
+                "Status".to_string(),
+            ],
+            panel_properties: vec![
+                "Author".to_string(),
+                "Created Date".to_string(),
+                "Audio genre".to_string(),
+                "URL".to_string(),
+                "Last modified by".to_string(),
+                "Last modified date".to_string(),
+                "Last opened date".to_string(),
+                "Created by".to_string(),
+                "Creation date".to_string(),
+                "Owner".to_string(),
+            ],
+            hidden_properties: vec!["Links".to_string(), "Backlinks".to_string()],
+        }
+    }
+}
+
+/// Channel / Space Settings & Preferences (Screenshot 01 `Powerline` General Settings).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ChannelPreferences {
+    pub space_id: SpaceId,
+    pub space_name: String,
+    pub space_subtitle: String,
+    pub icon_token: String,
+    pub banner_cid: Option<Blake3Hash>,
+    pub homepage_object_id: ObjectId,
+    pub homepage_object_title: String,
+    pub sidebar_view_mode: SidebarViewMode,
+    pub default_object_type: ObjectType,
+    pub notifications_enabled: bool,
+    pub remote_storage_relay: Option<String>,
+}
+
+/// Soft-deleted object entry in the Space `Bin` (`Preferences -> Bin`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BinEntry {
+    pub object_id: ObjectId,
+    pub space_id: SpaceId,
+    pub object_title: String,
+    pub object_type: ObjectType,
+    pub deleted_at: i64,
+    pub deleted_by: String,
+}
+
+/// Audit log record in `Removal History` (`Preferences -> Removal History`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RemovalHistoryEntry {
+    pub removal_id: String,
+    pub object_id: ObjectId,
+    pub space_id: SpaceId,
+    pub object_title: String,
+    pub object_type: ObjectType,
+    pub removed_at: i64,
+    pub removed_by: String,
+    pub permanent: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

@@ -1,9 +1,12 @@
 pub mod contracts;
 
 use contracts::{
-    BlockEditorCanvasContract, DoubleEntryLedgerContract, KanbanBoardContract, ObjectId,
-    PropertyValue, RadialClockPickerContract, SharedDataDashboardContract, SidebarContract,
-    SpaceId, TopBarContract,
+    BlockEditorCanvasContract, ChannelPreferencesContract, ChannelsRailContract,
+    DoubleEntryLedgerContract, HeaderPosition, HomeDashboardContract, KanbanBoardContract,
+    LayoutType, ObjectId, ObjectType, ObjectTypeEditorContract, PropertiesViewMode,
+    PropertyFormat, PropertyRegistryContract, PropertyValue, RadialClockPickerContract,
+    SelectOptionPill, SharedDataDashboardContract, SidebarContract, SidebarViewMode, SpaceId,
+    TopBarContract,
 };
 use serde::{Deserialize, Serialize};
 use tokio::sync::mpsc;
@@ -13,6 +16,40 @@ use tokio::sync::mpsc;
 pub enum UiIntent {
     SwitchSpace {
         space_id: SpaceId,
+    },
+    FilterChannels {
+        query: String,
+    },
+    UpdateChannelPreferences {
+        space_id: SpaceId,
+        homepage_object_id: ObjectId,
+        sidebar_view_mode: SidebarViewMode,
+        default_object_type: ObjectType,
+    },
+    SaveObjectTypeLayout {
+        space_id: SpaceId,
+        object_type: ObjectType,
+        plural_name: String,
+        layout_type: LayoutType,
+        header_position: HeaderPosition,
+        properties_view: PropertiesViewMode,
+        full_width: bool,
+        header_properties: Vec<String>,
+        panel_properties: Vec<String>,
+        hidden_properties: Vec<String>,
+    },
+    UpsertSpaceProperty {
+        space_id: SpaceId,
+        key: String,
+        name: String,
+        format: PropertyFormat,
+        options: Vec<SelectOptionPill>,
+    },
+    MoveObjectToBin {
+        object_id: ObjectId,
+    },
+    RestoreObjectFromBin {
+        object_id: ObjectId,
     },
     OpenView {
         view_id: ObjectId,
@@ -59,8 +96,13 @@ pub enum UiIntent {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct UiViewportSnapshot {
+    pub channels_rail: Option<ChannelsRailContract>,
     pub sidebar: SidebarContract,
     pub top_bar: TopBarContract,
+    pub channel_preferences: Option<ChannelPreferencesContract>,
+    pub home_dashboard: Option<HomeDashboardContract>,
+    pub object_type_editor: Option<ObjectTypeEditorContract>,
+    pub property_registry: Option<PropertyRegistryContract>,
     pub kanban: Option<KanbanBoardContract>,
     pub radial_clock: Option<RadialClockPickerContract>,
     pub ledger: Option<DoubleEntryLedgerContract>,

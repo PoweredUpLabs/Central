@@ -1,14 +1,47 @@
 pub use db_core::types::{
-    AgentProperties, Blake3Hash, ExtensionCapabilityManifest, FilterOperator, FilterPredicate,
-    InferenceRoutePreference, ObjectDoc, ObjectId, ObjectType, PackManifest, PropertyDefinition,
-    PropertyKind, PropertyValue, ShareGrant, SortOrder, SortRule, SpaceConfig, SpaceId,
-    TemplateSchema, TypeSchema, ViewLayoutMode, ViewProperties, Visibility,
+    AgentProperties, BinEntry, Blake3Hash, ChannelPreferences, ExtensionCapabilityManifest,
+    FilterOperator, FilterPredicate, HeaderPosition, InferenceRoutePreference, LayoutType,
+    ObjectDoc, ObjectId, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PackManifest,
+    PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind, PropertyUsageRow,
+    PropertyValue, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill, ShareGrant,
+    SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, TemplateSchema, TypeSchema,
+    ViewLayoutMode, ViewProperties, Visibility,
 };
 use editor_block::{BlockKind, BlockNode};
 use serde::{Deserialize, Serialize};
 
 // ============================================================================
-// 1. Sidebar Component Contract (`Sidebar`)
+// 0. Outer Channels Rail Contract (`ChannelsRailContract` — Screenshots 01–04)
+// ============================================================================
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ChannelSpaceRailItem {
+    pub space_id: SpaceId,
+    pub name: String,
+    pub subtitle: String,
+    pub icon_token: String,
+    pub is_pinned: bool,
+    pub is_selected: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ChannelUserProfileFooter {
+    pub username: String,
+    pub avatar_cid: Option<Blake3Hash>,
+    pub sync_paused: bool,
+    pub unread_notifications: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ChannelsRailContract {
+    pub filter_query: String,
+    pub pinned_spaces: Vec<ChannelSpaceRailItem>,
+    pub unpinned_spaces: Vec<ChannelSpaceRailItem>,
+    pub user_profile: ChannelUserProfileFooter,
+}
+
+// ============================================================================
+// 1. Sidebar Component Contract (`Sidebar` — Inner Space Sidebar)
 // ============================================================================
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -39,12 +72,45 @@ pub struct SidebarAgentItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SidebarPinnedWidgetCard {
+    pub widget_id: String,
+    pub target_object_id: ObjectId,
+    pub title: String,
+    pub icon_token: String,
+    pub accent_color_token: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SidebarObjectLinkItem {
+    pub object_id: ObjectId,
+    pub title: String,
+    pub object_type: ObjectType,
+    pub icon_token: String,
+    pub is_completed: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SidebarTypeTreeNode {
+    pub object_type: ObjectType,
+    pub plural_label: String,
+    pub icon_token: String,
+    pub object_count: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SidebarContract {
     pub active_space_id: SpaceId,
+    pub banner_cid: Option<Blake3Hash>,
+    pub sidebar_view_mode: SidebarViewMode,
     pub spaces: Vec<SidebarSpaceItem>,
+    pub pinned_widgets: Vec<SidebarPinnedWidgetCard>,
+    pub favorites: Vec<SidebarObjectLinkItem>,
+    pub recently_edited: Vec<SidebarObjectLinkItem>,
+    pub types_tree: Vec<SidebarTypeTreeNode>,
     pub views: Vec<SidebarViewItem>,
     pub pinned_objects: Vec<ObjectId>,
     pub agents: Vec<SidebarAgentItem>,
+    pub bin_item_count: u32,
     pub shared_data_badge_count: u32,
     pub marketplace_updates_count: u32,
 }
@@ -346,4 +412,117 @@ pub struct BlockEditorCanvasContract {
     pub selection: Option<EditorCursorSelection>,
     pub pending_compaction_ops: u32,
     pub read_only: bool,
+}
+
+// ============================================================================
+// 8. Anytype Channel Settings & Preferences (`ChannelPreferencesContract` — Screenshot 01)
+// ============================================================================
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ChannelSettingsSection {
+    // Preferences
+    General,
+    Notifications,
+    RemoteStorage,
+    Bin,
+    RemovalHistory,
+    // Content Model
+    ObjectTypes,
+    Properties,
+    // Integrations
+    Import,
+    Export,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ChannelPreferencesContract {
+    pub active_section: ChannelSettingsSection,
+    pub preferences: ChannelPreferences,
+    pub bin_entries: Vec<BinEntry>,
+    pub removal_history: Vec<RemovalHistoryEntry>,
+}
+
+// ============================================================================
+// 9. Anytype Bento Home Dashboard (`HomeDashboardContract` — Screenshot 02)
+// ============================================================================
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BentoWidgetCardContract {
+    pub card_id: String,
+    pub target_object_id: ObjectId,
+    pub title: String,
+    pub icon_token: String,
+    pub accent_color_token: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BentoRowContract {
+    pub row_index: u32,
+    /// Number of columns in this bento row (`1..=3`).
+    pub columns: u8,
+    pub cards: Vec<BentoWidgetCardContract>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HomeDashboardContract {
+    pub home_object_id: ObjectId,
+    pub title: String,
+    pub icon_token: String,
+    /// Subtitle metadata bar items (`["Page", "Atlas", "Spaces +1", "Library", "Tag"]`).
+    pub subtitle_pills: Vec<String>,
+    pub bento_rows: Vec<BentoRowContract>,
+    pub discussion_thread_id: Option<ObjectId>,
+    pub discussion_prompt_label: String,
+}
+
+// ============================================================================
+// 10. Anytype Object Types & Right-Hand Type Editor (`ObjectTypeEditorContract` — Screenshot 03)
+// ============================================================================
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TypeSidebarEntryContract {
+    pub object_type: ObjectType,
+    pub display_name: String,
+    pub icon_token: String,
+    pub category: ObjectTypeCategory,
+    pub is_selected: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TypeTemplateCardContract {
+    pub template_id: ObjectId,
+    pub title: String,
+    pub icon_token: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ObjectTypeEditorContract {
+    pub space_id: SpaceId,
+    pub search_query: String,
+    pub my_types: Vec<TypeSidebarEntryContract>,
+    pub system_types: Vec<TypeSidebarEntryContract>,
+    pub selected_type_config: ObjectTypeLayoutConfig,
+    pub templates: Vec<TypeTemplateCardContract>,
+    pub has_unsaved_changes: bool,
+}
+
+// ============================================================================
+// 11. Anytype Properties Registry & Usage Table (`PropertyRegistryContract` — Screenshot 04)
+// ============================================================================
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PropertyInspectorContract {
+    pub property: RegisteredProperty,
+    pub total_objects_count: u32,
+    pub usage_rows: Vec<PropertyUsageRow>,
+    pub selected_object_ids: Vec<ObjectId>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PropertyRegistryContract {
+    pub space_id: SpaceId,
+    pub search_query: String,
+    pub properties: Vec<RegisteredProperty>,
+    pub active_inspector: Option<PropertyInspectorContract>,
 }

@@ -7,12 +7,20 @@ pub use crdt::{
     ConflictNotification, CrdtError, ManagedDoc, COMPACTION_MUTATION_THRESHOLD,
 };
 pub use indexer::{IndexerError, SqliteIndexer, ViewGroupBucket, ViewQueryResult};
-pub use schema::{builtin_schemas, SchemaRegistry, SchemaValidationError};
+pub use schema::{
+    anytype::{
+        anytype_builtin_schemas, default_book_layout_config, default_powerline_property_registry,
+    },
+    builtin_schemas, SchemaRegistry, SchemaValidationError,
+};
 pub use types::{
-    AgentProperties, Blake3Hash, ExtensionCapabilityManifest, FilterOperator, FilterPredicate,
-    InferenceRoutePreference, ObjectDoc, ObjectId, ObjectType, PackManifest, PropertyDefinition,
-    PropertyKind, PropertyValue, ShareGrant, SortOrder, SortRule, SpaceConfig, SpaceId,
-    TemplateSchema, TypeSchema, ViewLayoutMode, ViewProperties, Visibility,
+    AgentProperties, BinEntry, Blake3Hash, ChannelPreferences, ExtensionCapabilityManifest,
+    FilterOperator, FilterPredicate, HeaderPosition, InferenceRoutePreference, LayoutType,
+    ObjectDoc, ObjectId, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PackManifest,
+    PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind, PropertyUsageRow,
+    PropertyValue, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill, ShareGrant,
+    SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, TemplateSchema, TypeSchema,
+    ViewLayoutMode, ViewProperties, Visibility,
 };
 
 #[cfg(test)]
@@ -188,6 +196,78 @@ mod tests {
         assert_eq!(
             relations,
             vec![("project_id".to_string(), "project-alpha".to_string())]
+        );
+    }
+
+    #[test]
+    fn test_anytype_property_registry_access_table_and_bin_removal_history() {
+        let indexer = SqliteIndexer::open_in_memory().unwrap();
+        let space_id = "space-powerline";
+
+        for prop in default_powerline_property_registry(space_id) {
+            indexer.upsert_registered_property(&prop).unwrap();
+        }
+
+        let book_layout = default_book_layout_config();
+        indexer.upsert_type_layout(space_id, &book_layout).unwrap();
+        let loaded_layout = indexer
+            .get_type_layout(space_id, &ObjectType::Book)
+            .unwrap()
+            .unwrap();
+        assert_eq!(loaded_layout.plural_name, "Books");
+        assert_eq!(loaded_layout.layout_type, LayoutType::Basic);
+        assert_eq!(loaded_layout.header_position, HeaderPosition::Center);
+        assert_eq!(loaded_layout.properties_view, PropertiesViewMode::Line);
+        assert_eq!(
+            loaded_layout.hidden_properties,
+            vec!["Links".to_string(), "Backlinks".to_string()]
+        );
+
+        // Insert sample Tasks matching Screenshot 04 ("20th Badger Bass Camp Permit", "Call Chad", "Clean House")
+        let samples = [
+            ("task-permit", "20th Badger Bass Camp Permit", vec!["Computer"], true),
+            ("task-chad", "Call Chad", vec!["Computer", "Phone"], true),
+            ("task-clean", "Clean House", vec!["Home"], false),
+        ];
+
+        for (id, title, access_tags, done) in samples {
+            let mut doc = ObjectDoc::new(id, space_id, ObjectType::Task, Visibility::Private);
+            doc.public_properties
+                .insert("title".to_string(), PropertyValue::Text(title.to_string()));
+            doc.public_properties.insert(
+                "access".to_string(),
+                PropertyValue::MultiSelect(access_tags.into_iter().map(String::from).collect()),
+            );
+            doc.public_properties
+                .insert("done".to_string(), PropertyValue::Boolean(done));
+            indexer.upsert_object(&doc).unwrap();
+        }
+
+        let usage_rows = indexer.query_property_usage(space_id, "access").unwrap();
+        assert_eq!(usage_rows.len(), 3);
+        let chad_row = usage_rows
+            .iter()
+            .find(|r| r.object_name == "Call Chad")
+            .unwrap();
+        assert_eq!(chad_row.resolved_pills.len(), 2);
+        assert_eq!(chad_row.resolved_pills[0].color_token, "purple");
+        assert_eq!(chad_row.resolved_pills[1].color_token, "red");
+        assert!(chad_row.is_completed);
+
+        // Move "Clean House" to Bin -> excluded from active property usage table, visible in Bin & Removal History
+        indexer.move_to_bin("task-clean", "joshua").unwrap();
+        assert_eq!(
+            indexer.query_property_usage(space_id, "access").unwrap().len(),
+            2
+        );
+        assert_eq!(indexer.list_bin_items(space_id).unwrap().len(), 1);
+        assert_eq!(indexer.list_removal_history(space_id).unwrap().len(), 1);
+
+        // Restore from Bin -> back to 3 rows
+        assert!(indexer.restore_from_bin("task-clean").unwrap());
+        assert_eq!(
+            indexer.query_property_usage(space_id, "access").unwrap().len(),
+            3
         );
     }
 }

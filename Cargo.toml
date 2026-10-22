@@ -18,6 +18,7 @@ members = [
     "extensions/tool-community-engine",
     "extensions/hw-solana-nfc",
     "extensions/hw-media-automation",
+    "extensions/conn-anytype-mcp",
 ]
 
 [workspace.package]
@@ -66,3 +67,4 @@ tool-time-engine = { path = "extensions/tool-time-engine" }
 tool-community-engine = { path = "extensions/tool-community-engine" }
 hw-solana-nfc = { path = "extensions/hw-solana-nfc" }
 hw-media-automation = { path = "extensions/hw-media-automation" }
+conn-anytype-mcp = { path = "extensions/conn-anytype-mcp" }

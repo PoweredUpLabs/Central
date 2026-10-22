@@ -1,6 +1,11 @@
 use async_trait::async_trait;
+use conn_anytype_mcp::{
+    AnytypeConnectorError, AnytypeImportSummary, AnytypeLocalClient, AnytypeMcpToolCall,
+    AnytypeMcpToolOutcome, AnytypeObjectDto, AnytypePropertyDto, AnytypeSpaceDto, AnytypeTypeDto,
+};
 use db_core::{
-    ConflictNotification, ObjectDoc, ObjectId, ObjectType, PropertyValue, SpaceId, Visibility,
+    ConflictNotification, ObjectDoc, ObjectId, ObjectType, PropertyValue, SpaceId, SqliteIndexer,
+    Visibility,
 };
 use db_core::types::{AgentProperties, InferenceRoutePreference};
 use memory_vector::{QuantizedVectorStore, VectorSearchMatch};
@@ -27,6 +32,8 @@ pub enum PepperError {
     Serialization(#[from] serde_json::Error),
     #[error("vector store error: {0}")]
     VectorStore(#[from] memory_vector::VectorStoreError),
+    #[error("anytype MCP connector error: {0}")]
+    AnytypeConnector(#[from] AnytypeConnectorError),
 }
 
 // ============================================================================
@@ -101,6 +108,12 @@ impl RuntimeAgent {
                 "create_task".to_string(),
                 "inspect_receipt".to_string(),
                 "mediate_crdt_conflict".to_string(),
+                "anytype_list_spaces".to_string(),
+                "anytype_list_types".to_string(),
+                "anytype_list_properties".to_string(),
+                "anytype_search_objects".to_string(),
+                "anytype_get_object".to_string(),
+                "anytype_import_space_to_central".to_string(),
             ],
         };
 
@@ -377,7 +390,7 @@ impl ProceduralMemory {
 }
 
 // ============================================================================
-// 4. Strongly Typed MCP Tool Registry & Conflict Mediation
+// 4. Strongly Typed MCP Tool Registry & Conflict Mediation (+ Anytype MCP Bridge)
 // ============================================================================
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -399,6 +412,26 @@ pub enum McpToolCall {
     MediateCrdtConflict {
         conflict: ConflictNotification,
     },
+    AnytypeListSpaces,
+    AnytypeListTypes {
+        space_id: SpaceId,
+    },
+    AnytypeListProperties {
+        space_id: SpaceId,
+    },
+    AnytypeSearchObjects {
+        space_id: SpaceId,
+        query: String,
+        types: Vec<String>,
+        limit: usize,
+    },
+    AnytypeGetObject {
+        space_id: SpaceId,
+        object_id: ObjectId,
+    },
+    AnytypeImportSpaceToCentral {
+        space_id: SpaceId,
+    },
 }
 
 impl McpToolCall {
@@ -408,6 +441,12 @@ impl McpToolCall {
             Self::CreateTask { .. } => "create_task",
             Self::InspectReceipt { .. } => "inspect_receipt",
             Self::MediateCrdtConflict { .. } => "mediate_crdt_conflict",
+            Self::AnytypeListSpaces => "anytype_list_spaces",
+            Self::AnytypeListTypes { .. } => "anytype_list_types",
+            Self::AnytypeListProperties { .. } => "anytype_list_properties",
+            Self::AnytypeSearchObjects { .. } => "anytype_search_objects",
+            Self::AnytypeGetObject { .. } => "anytype_get_object",
+            Self::AnytypeImportSpaceToCentral { .. } => "anytype_import_space_to_central",
         }
     }
 }
@@ -433,6 +472,24 @@ pub enum McpToolOutcome {
         property_key: String,
         user_prompt: String,
         candidate_options: Vec<PropertyValue>,
+    },
+    AnytypeSpaces {
+        spaces: Vec<AnytypeSpaceDto>,
+    },
+    AnytypeTypes {
+        types: Vec<AnytypeTypeDto>,
+    },
+    AnytypeProperties {
+        properties: Vec<AnytypePropertyDto>,
+    },
+    AnytypeObjectsSearch {
+        objects: Vec<AnytypeObjectDto>,
+    },
+    AnytypeObjectDetail {
+        object: AnytypeObjectDto,
+    },
+    AnytypeSpaceImported {
+        summary: AnytypeImportSummary,
     },
 }
 
@@ -536,7 +593,93 @@ impl McpToolRegistry {
                     candidate_options: conflict.branches.clone(),
                 })
             }
+            McpToolCall::AnytypeListSpaces
+            | McpToolCall::AnytypeListTypes { .. }
+            | McpToolCall::AnytypeListProperties { .. }
+            | McpToolCall::AnytypeSearchObjects { .. }
+            | McpToolCall::AnytypeGetObject { .. }
+            | McpToolCall::AnytypeImportSpaceToCentral { .. } => Err(PepperError::UnknownTool(
+                "use dispatch_anytype_mcp() for async Anytype Local API & MCP bridge calls".into(),
+            )),
         }
+    }
+
+    /// Dispatches an Anytype Local API / MCP tool call (`anytype_*`) with agent capability checks.
+    pub async fn dispatch_anytype_mcp(
+        &self,
+        agent: &RuntimeAgent,
+        call: &McpToolCall,
+        anytype_client: &AnytypeLocalClient,
+        indexer: Option<&SqliteIndexer>,
+    ) -> Result<McpToolOutcome, PepperError> {
+        let tool_name = call.tool_name();
+        if !agent
+            .properties
+            .mcp_tool_grants
+            .iter()
+            .any(|g| g == tool_name || g == "*")
+        {
+            return Err(PepperError::UnauthorizedToolCall {
+                agent_id: agent.properties.agent_id.clone(),
+                tool: tool_name.to_string(),
+            });
+        }
+
+        let bridge_call = match call {
+            McpToolCall::AnytypeListSpaces => AnytypeMcpToolCall::AnytypeListSpaces,
+            McpToolCall::AnytypeListTypes { space_id } => AnytypeMcpToolCall::AnytypeListTypes {
+                space_id: space_id.clone(),
+            },
+            McpToolCall::AnytypeListProperties { space_id } => {
+                AnytypeMcpToolCall::AnytypeListProperties {
+                    space_id: space_id.clone(),
+                }
+            }
+            McpToolCall::AnytypeSearchObjects {
+                space_id,
+                query,
+                types,
+                limit,
+            } => AnytypeMcpToolCall::AnytypeSearchObjects {
+                space_id: space_id.clone(),
+                query: query.clone(),
+                types: types.clone(),
+                limit: *limit,
+            },
+            McpToolCall::AnytypeGetObject {
+                space_id,
+                object_id,
+            } => AnytypeMcpToolCall::AnytypeGetObject {
+                space_id: space_id.clone(),
+                object_id: object_id.clone(),
+            },
+            McpToolCall::AnytypeImportSpaceToCentral { space_id } => {
+                AnytypeMcpToolCall::AnytypeImportSpaceToCentral {
+                    space_id: space_id.clone(),
+                }
+            }
+            other => {
+                return self.dispatch(agent, other);
+            }
+        };
+
+        let outcome = anytype_client.execute_mcp_tool(&bridge_call, indexer).await?;
+        Ok(match outcome {
+            AnytypeMcpToolOutcome::SpacesList { spaces } => McpToolOutcome::AnytypeSpaces { spaces },
+            AnytypeMcpToolOutcome::TypesList { types } => McpToolOutcome::AnytypeTypes { types },
+            AnytypeMcpToolOutcome::PropertiesList { properties } => {
+                McpToolOutcome::AnytypeProperties { properties }
+            }
+            AnytypeMcpToolOutcome::ObjectsSearchResults { objects } => {
+                McpToolOutcome::AnytypeObjectsSearch { objects }
+            }
+            AnytypeMcpToolOutcome::ObjectDetail { object } => {
+                McpToolOutcome::AnytypeObjectDetail { object }
+            }
+            AnytypeMcpToolOutcome::SpaceImported { summary } => {
+                McpToolOutcome::AnytypeSpaceImported { summary }
+            }
+        })
     }
 }
 
@@ -569,6 +712,7 @@ pub fn build_conflict_resolution_prompt(conflict: &ConflictNotification) -> Stri
 #[cfg(test)]
 mod tests {
     use super::*;
+    use conn_anytype_mcp::{spawn_mock_anytype_server, MockAnytypeServerState};
     use memory_vector::DEFAULT_EMBEDDING_DIM;
 
     struct MockDualBackend;
@@ -698,6 +842,28 @@ mod tests {
                 assert!(user_prompt.contains("+1-720-555-0199"));
             }
             other => panic!("unexpected MCP outcome: {other:?}"),
+        }
+
+        // 5. Verify Pepper Agent dispatching `anytype_import_space_to_central` via McpToolRegistry
+        let base_url = spawn_mock_anytype_server(MockAnytypeServerState::powerline_fixture())
+            .await
+            .unwrap();
+        let client = AnytypeLocalClient::new(base_url)
+            .with_api_key("anytype-local-bearer-key-powerline");
+        let indexer = SqliteIndexer::open_in_memory().unwrap();
+        let import_call = McpToolCall::AnytypeImportSpaceToCentral {
+            space_id: "space-powerline".to_string(),
+        };
+        let import_res = registry
+            .dispatch_anytype_mcp(&agent, &import_call, &client, Some(&indexer))
+            .await
+            .unwrap();
+        match import_res {
+            McpToolOutcome::AnytypeSpaceImported { summary } => {
+                assert_eq!(summary.space_name, "Powerline");
+                assert_eq!(summary.imported_objects_count, 5);
+            }
+            other => panic!("unexpected Anytype MCP outcome: {other:?}"),
         }
     }
 }

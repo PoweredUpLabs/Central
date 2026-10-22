@@ -1,3 +1,4 @@
+pub mod anytype;
 pub mod community;
 pub mod finance;
 pub mod pkm;
@@ -112,7 +113,7 @@ fn matches_kind(value: &PropertyValue, kind: &PropertyKind) -> bool {
 }
 
 pub fn builtin_schemas() -> Vec<TypeSchema> {
-    vec![
+    let mut schemas = vec![
         pkm::person_schema(),
         pkm::task_schema(),
         pkm::note_schema(),
@@ -132,5 +133,7 @@ pub fn builtin_schemas() -> Vec<TypeSchema> {
         system::connector_schema(),
         system::pack_schema(),
         system::share_grant_schema(),
-    ]
+    ];
+    schemas.extend(anytype::anytype_builtin_schemas());
+    schemas
 }

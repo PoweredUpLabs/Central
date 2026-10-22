@@ -25,6 +25,7 @@ conn-banking-sync.workspace = true
 tool-billbot.workspace = true
 tool-time-engine.workspace = true
 tool-community-engine.workspace = true
+conn-anytype-mcp.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
