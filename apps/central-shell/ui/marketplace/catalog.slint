@@ -1,0 +1,187 @@
+// Central Marketplace catalog.
+// First-party storefront only: HUB.CUS, PCK.CRM, PCK.JRN, TOL.*, PLG.*.
+// Third-party hubs and packs are not seeded here.
+
+export struct MktHub {
+    hub-id: string,
+    name: string,
+    relay: string,
+    summary: string,
+    joined: bool,
+}
+
+export struct MktPack {
+    pack-id: string,
+    name: string,
+    version: string,
+    summary: string,
+    types: string,
+    views: string,
+    templates: string,
+    injected: bool,
+}
+
+export struct MktListing {
+    listing-id: string,
+    name: string,
+    version: string,
+    summary: string,
+    installed: bool,
+}
+
+export global MarketplaceState {
+    in-out property <string> search-query: "";
+    in-out property <int> active-tab: 0;
+    in-out property <string> pack-preview-id: "";
+    in-out property <string> pack-preview-types: "";
+    in-out property <string> pack-preview-views: "";
+    in-out property <string> pack-preview-templates: "";
+
+    in-out property <[MktHub]> hubs: [
+        {
+            hub-id: "hub-custom",
+            name: "Custom user-hosted hub",
+            relay: "relay.central.local",
+            summary: "Browse the hub you host and join it over your relay.",
+            joined: false,
+        },
+    ];
+
+    in-out property <[MktPack]> packs: [
+        {
+            pack-id: "pack-sovereign-crm",
+            name: "Sovereign CRM",
+            version: "1.0.0",
+            summary: "Pipeline types, a board view, and a deal template.",
+            types: "Contact, Organization, Deal",
+            views: "Pipeline",
+            templates: "Deal note",
+            injected: false,
+        },
+        {
+            pack-id: "pack-second-brain-journal",
+            name: "Second-Brain Journal",
+            version: "1.0.0",
+            summary: "Journal types, a daily view, and a morning page template.",
+            types: "Journal entry, Source note",
+            views: "Daily journal",
+            templates: "Morning page",
+            injected: false,
+        },
+    ];
+
+    in-out property <[MktListing]> tools: [
+        {
+            listing-id: "tool-ledger-finance",
+            name: "Ledger",
+            version: "0.1.0",
+            summary: "Double-entry ledger inside this Space.",
+            installed: false,
+        },
+        {
+            listing-id: "tool-billbot",
+            name: "Billbot",
+            version: "0.1.0",
+            summary: "Invoices from time logged in this Space.",
+            installed: false,
+        },
+        {
+            listing-id: "tool-time-engine",
+            name: "Time Engine",
+            version: "0.1.0",
+            summary: "Radial time blocks on the timeline.",
+            installed: false,
+        },
+        {
+            listing-id: "tool-community-engine",
+            name: "Community Voting",
+            version: "0.1.0",
+            summary: "Topics and votes inside the shell.",
+            installed: false,
+        },
+        {
+            listing-id: "tool-finance-calculators",
+            name: "Tax Calculators",
+            version: "0.1.0",
+            summary: "Compound interest and 1099 estimates.",
+            installed: false,
+        },
+    ];
+
+    in-out property <[MktListing]> plugins: [
+        {
+            listing-id: "conn-banking-sync",
+            name: "Banking Sync",
+            version: "0.1.0",
+            summary: "Bank feed into transactions.",
+            installed: false,
+        },
+        {
+            listing-id: "conn-gmail",
+            name: "Gmail",
+            version: "0.1.0",
+            summary: "Mail bridge for this Space.",
+            installed: false,
+        },
+        {
+            listing-id: "conn-google-calendar",
+            name: "Google Calendar",
+            version: "0.1.0",
+            summary: "Calendar bridge for this Space.",
+            installed: false,
+        },
+        {
+            listing-id: "hw-solana-nfc",
+            name: "Solana NFC",
+            version: "0.1.0",
+            summary: "NFC tap gate for this Space.",
+            installed: false,
+        },
+        {
+            listing-id: "hw-media-automation",
+            name: "Media Automation",
+            version: "0.1.0",
+            summary: "Local media daemon bridge.",
+            installed: false,
+        },
+        {
+            listing-id: "conn-anytype-mcp",
+            name: "Anytype MCP",
+            version: "0.1.0",
+            summary: "Local API bridge from Central.",
+            installed: false,
+        },
+    ];
+
+    // Slint 1.18 has no `string.contains`. Replacing the query is a hit when
+    // the lowercase name changes.
+    public pure function matches(name: string) -> bool {
+        if self.search-query == "" {
+            true
+        } else {
+            name.to-lowercase().replace-all(self.search-query.to-lowercase(), "") != name.to-lowercase()
+        }
+    }
+
+    public pure function tab-name(tab: int) -> string {
+        if tab == 0 {
+            "hubs"
+        } else if tab == 1 {
+            "packs"
+        } else if tab == 2 {
+            "tools"
+        } else if tab == 3 {
+            "plugins"
+        } else {
+            "hubs"
+        }
+    }
+
+    public pure function name-if(include: bool, name: string) -> string {
+        include ? name + "|" : ""
+    }
+
+    public pure function id-if(include: bool, id: string) -> string {
+        include ? id + "|" : ""
+    }
+}

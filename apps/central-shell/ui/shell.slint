@@ -13,6 +13,7 @@ import {
     UiKanbanColumn,
     UiShareGrantRow,
 } from "models.slint";
+import { MarketplaceOverlay } from "marketplace/storefront.slint";
 
 export global CentralUiBridge {
     // ------------------------------------------------------------------------
@@ -3442,6 +3443,12 @@ export component CentralWin11Shell inherits Window {
                     }
                 }
             }
+        }
+    }
+
+    if CentralUiBridge.extension_library_open : MarketplaceOverlay {
+        request-close => {
+            CentralUiBridge.extension_library_open = false;
         }
     }
 }
