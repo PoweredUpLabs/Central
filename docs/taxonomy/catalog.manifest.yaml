@@ -1,0 +1,120 @@
+schemaVersion: 1
+# Central pack / surface catalog (adapted from subterra.manifest.yaml).
+# Not a runtime registry — documentation for Dewey + marketplace isolation habits.
+# Visibility aligns with db_core::Visibility (Private | SharedSpace | Public).
+catalog:
+  repo: PoweredUpLabs/Central
+  productionBranch: main
+  addressScheme: "APP.PP.AA.SSS.FFF"
+  sourceUpstream: SubTerraCo/grounded-rules@66c5081
+
+items:
+  - id: central-shell
+    appCode: CT
+    name: Central Slint Shell
+    localPath: apps/central-shell
+    platforms: [DT, LX]
+    visibility: [Private, SharedSpace, Public]
+    status: active
+    note: "4-zone Win11 M3 shell over VaultManager."
+
+  - id: personal-vault
+    appCode: PV
+    name: Personal Vault
+    visibility: [Private]
+    status: seeded
+    note: "space-personal-vault"
+
+  - id: powereduplabs
+    appCode: PL
+    name: PoweredUpLabs
+    visibility: [SharedSpace]
+    status: seeded
+    note: "space-powereduplabs"
+
+  - id: subterra-metro
+    appCode: MT
+    name: SubTerra Metro
+    visibility: [SharedSpace]
+    status: seeded
+    note: "space-subterra-metro"
+
+  - id: axiom-project
+    appCode: AX
+    name: Axiom Project
+    visibility: [Public]
+    status: seeded
+    note: "space-axiom-project — see ingest Conflicts re GR Open Axiom cut."
+
+  - id: pepper
+    appCode: PR
+    name: Pepper
+    localPath: crates/agent-pepper
+    platforms: [DT, MC]
+    visibility: [Private]
+    status: active
+
+  - id: pack-freelance-ops
+    appCode: OT
+    name: Freelance Ops pack
+    localPath: packs/pack-freelance-ops
+    visibility: [Private, SharedSpace]
+    status: reserved
+
+  - id: pack-subterra-metro
+    appCode: CM
+    name: SubTerra Metro pack
+    localPath: packs/pack-subterra-metro
+    visibility: [SharedSpace, Public]
+    status: reserved
+
+  - id: pack-axiom-policy
+    appCode: AX
+    name: Axiom Policy pack
+    localPath: packs/pack-axiom-policy
+    visibility: [Public]
+    status: reserved
+
+  - id: tool-billbot
+    appCode: OL
+    name: Billbot tool
+    localPath: extensions/tool-billbot
+    visibility: [Private]
+    status: reserved
+
+  - id: tool-ledger-finance
+    appCode: OB
+    name: Ledger finance tool
+    localPath: extensions/tool-ledger-finance
+    visibility: [Private]
+    status: reserved
+
+  - id: conn-banking-sync
+    appCode: BK
+    name: Banking sync connector
+    localPath: extensions/conn-banking-sync
+    visibility: [Private]
+    status: reserved
+
+  - id: hw-solana-nfc
+    appCode: TK
+    name: Solana NFC / Subtoken
+    localPath: extensions/hw-solana-nfc
+    visibility: [SharedSpace, Public]
+    status: reserved
+    note: "NTAG424 challenge-response only."
+
+  - id: conn-anytype-mcp
+    appCode: AT
+    name: Anytype MCP connector
+    localPath: extensions/conn-anytype-mcp
+    visibility: [Private]
+    status: active
+    note: "Local API client; desktop Anytype on 127.0.0.1:31009."
+
+  - id: grounded-rules
+    appCode: GR
+    name: Grounded Rules (upstream)
+    repo: SubTerraCo/grounded-rules
+    status: upstream-readonly
+    note: "Rules source ingested into docs/; not a Central runtime."

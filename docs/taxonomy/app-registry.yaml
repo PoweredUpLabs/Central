@@ -1,0 +1,156 @@
+# Dewey APP segment — Central-adapted registry
+# Source grammar: SubTerraCo/grounded-rules codes/APP_REGISTRY.yaml
+# Remapped to PoweredUpLabs/Central Spaces, packs, crates, and ecosystems.
+schemaVersion: 1
+apps:
+  - code: CT
+    name: Central (PoweredUp OS)
+    role: shell
+    localPath: apps/central-shell
+    repo: PoweredUpLabs/Central
+    note: "Sovereign Slint desktop/Wasm shell over the pure-Rust vault. Root product."
+
+  - code: PL
+    name: PoweredUpLabs Space
+    role: space
+    localPath: null
+    note: "Personal/freelance Space ecosystem (tasks, time blocks, 1099). Vault space-id space-powereduplabs."
+
+  - code: MT
+    name: SubTerra Metro Space
+    role: space
+    localPath: null
+    note: "Multi-tenant community Space (events, tickets, NFC). Vault space-id space-subterra-metro. Alias SM."
+
+  - code: AX
+    name: Axiom Project Space
+    role: space
+    localPath: null
+    note: "Policy / discourse Space. Vault space-id space-axiom-project. Grounded Rules marked Open Axiom cut for SubTerraCo/luna — Central still lists Axiom as an ecosystem in ARCHITECTURE.md (see ingest Conflicts)."
+
+  - code: PV
+    name: Personal Vault Space
+    role: space
+    localPath: null
+    note: "Default private vault partition. Vault space-id space-personal-vault."
+
+  - code: PR
+    name: Pepper
+    role: agent
+    localPath: crates/agent-pepper
+    note: "system/agent runtime, MCP tool registry, local/cloud inference routing. Alias LU."
+
+  - code: DB
+    name: db-core
+    role: crate
+    localPath: crates/db-core
+    note: "Automerge ObjectDoc, SQLite WAL indexer, VaultManager, schemas."
+
+  - code: SY
+    name: db-sync
+    role: crate
+    localPath: crates/db-sync
+    note: "Iroh QUIC P2P, Ed25519, UCAN grants/revocation."
+
+  - code: CS
+    name: storage-cas
+    role: crate
+    localPath: crates/storage-cas
+    note: "BLAKE3 content-addressed blobs and thumbnails."
+
+  - code: EB
+    name: editor-block
+    role: crate
+    localPath: crates/editor-block
+    note: "Polymorphic Automerge block tree for Note/Page canvases."
+
+  - code: XR
+    name: ext-runtime
+    role: crate
+    localPath: crates/ext-runtime
+    note: "Wasmtime sandbox + IPC plugin host."
+
+  - code: SN
+    name: server-node
+    role: app
+    localPath: apps/server-node
+    note: "Headless Tokio/Axum node for Cloud / NAS."
+
+  - code: OT
+    name: Open Time (pack intent)
+    role: pack
+    localPath: packs/pack-freelance-ops
+    note: "Tasks, timeline, Quick Blocks. Maps former GR Open Time / Blocks screens to Central Types/Views."
+
+  - code: OL
+    name: Open Bill (extension intent)
+    role: extension
+    localPath: extensions/tool-billbot
+    note: "Invoicing / 1099. Alias BB / BI."
+
+  - code: OB
+    name: Open Books (extension intent)
+    role: extension
+    localPath: extensions/tool-ledger-finance
+    note: "Double-entry ledger tooling. Actual API wrapping is not required by Central architecture."
+
+  - code: BK
+    name: Banking
+    role: connector
+    localPath: extensions/conn-banking-sync
+    note: "SimpleFIN / bank feed connector. Alias BS. BK is Banking, not Blocks."
+
+  - code: OS
+    name: Open Sort (intent)
+    role: connector
+    localPath: null
+    note: "Mail label/archive intent from GR; no dedicated crate yet. Alias MB."
+
+  - code: TK
+    name: Subtoken / NFC
+    role: extension
+    localPath: extensions/hw-solana-nfc
+    note: "NTAG424 challenge-response + ticket surface. UID-only auth forbidden."
+
+  - code: CM
+    name: Community
+    role: pack
+    localPath: packs/pack-subterra-metro
+    note: "Voting / discussion Types for Metro. Alias CH."
+
+  - code: MD
+    name: Media
+    role: extension
+    localPath: extensions/hw-media-automation
+    note: "OBS / show-control hooks. Alias MA."
+
+  - code: AT
+    name: Anytype connector
+    role: connector
+    localPath: extensions/conn-anytype-mcp
+    note: "Local API / MCP bridge (127.0.0.1:31009). Dewey role integration in GR; Central models it as a Connector extension."
+
+  - code: GR
+    name: Grounded Rules (upstream)
+    role: governance
+    localPath: null
+    repo: SubTerraCo/grounded-rules
+    note: "Upstream rules source (read-only). Alias GV. Not a Central runtime."
+
+  - code: HA
+    name: Home Assistant (intent)
+    role: connector
+    localPath: null
+    note: "Client-only intent from GR; no crate in Central yet."
+
+  - code: FM
+    name: Forum (intent)
+    role: pack
+    localPath: null
+    note: "Optional Flarum-shaped community pack from GR; not scaffolded here."
+
+  - code: OG
+    name: Open Gig (intent)
+    role: pack
+    localPath: null
+    note: "Gig listing / crew booking intent from GR; not scaffolded here."

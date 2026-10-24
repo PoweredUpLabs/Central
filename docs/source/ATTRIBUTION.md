@@ -1,0 +1,18 @@
+# Source attribution — Grounded Rules ingest
+
+| Field | Value |
+|-------|-------|
+| Upstream | https://github.com/SubTerraCo/grounded-rules |
+| Clone mode | Read-only (`git clone --depth=1`); **no pushes** to upstream |
+| Tip ingested | `66c508101b0bcb05f7ebd81c1af32fc462a70e14` (`66c5081`) |
+| Tip date | 2026-10-01 (America/Denver commit timestamp on upstream) |
+| Downstream | https://github.com/PoweredUpLabs/Central `docs/` |
+| Branch | `cursor/central-dev-cloud` |
+
+Adapted content lives under Central `docs/` with Central naming (Spaces, Objects,
+Types, Pepper, Slint, Vault, UCAN, Packs, extensions). Blind copies of Node /
+Electron / Tauri / PWA product blueprints were **not** checked in.
+
+Full Conflicts / Needs decision / Skipped list:
+Project Agent Store
+`docs/grounded-rules-ingest-report.md`.

@@ -1,0 +1,36 @@
+# Dewey AA — area segment (Central-adapted)
+# Source: SubTerraCo/grounded-rules codes/AREA_CODES.yaml
+schemaVersion: 1
+areas:
+  - code: UI
+    name: UI / chrome / Slint pages
+  - code: EN
+    name: Engine / domain logic
+  - code: SY
+    name: Sync / local-first / CRDT / UCAN
+  - code: AU
+    name: Auth / device identity / Ed25519
+  - code: MK
+    name: Marketplace / Packs / Extension Library
+  - code: DV
+    name: DevOps / CI / release
+  - code: AG
+    name: Agent tools (Pepper / MCP)
+    note: "Former GR area MC for agent tools. Platform delivery stays PP.MC."
+  - code: NF
+    name: NFC / crypto tags
+  - code: SO
+    name: Social / feed (SubTerra Metro)
+  - code: EV
+    name: Events / ticketing
+  - code: IN
+    name: Invoicing / billing
+  - code: CR
+    name: CRM / object mapping
+  - code: VT
+    name: Vault / ObjectDoc / Types / Views
+    note: "Central-specific area for db-core ontology work."
+  - code: PK
+    name: Packs / type bundles
+  - code: XT
+    name: Extensions / connectors / Wasm tools

@@ -1,0 +1,31 @@
+# Dewey PP — platform segment (Central-adapted)
+# Source: SubTerraCo/grounded-rules codes/PLATFORM_CODES.yaml
+schemaVersion: 1
+platforms:
+  - code: DT
+    name: Desktop (Slint native)
+    note: "apps/central-shell on Windows / macOS / Linux native backends."
+  - code: WB
+    name: Web / Wasm shell
+    note: "Future Slint Wasm target. Not a separate React/PWA product runtime."
+  - code: AD
+    name: Android
+    note: "Future Slint mobile target if/when authorized."
+  - code: AP
+    name: macOS
+  - code: IO
+    name: iOS
+  - code: LX
+    name: Linux
+    note: "Includes Arch / Omarchy-class hosts as local AI machines. Not a Tauri binding layer in Central."
+  - code: MC
+    name: MCP (platform surface)
+    note: "PP.MC = MCP delivery. Agent-tool features use area AG."
+  - code: CX
+    name: CI / build
+  - code: SH
+    name: Shared UI (withdrawn for new work)
+    note: "Withdrawn in GR for new work. Central uses Slint tokens in-app."
+  - code: SB
+    name: Shared backend (withdrawn for new work)
+    note: "Withdrawn in GR. Each Space has vault isolation; sync is UCAN/Iroh gated."
