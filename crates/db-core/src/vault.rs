@@ -36,6 +36,20 @@ pub enum VaultError {
     SpaceNotFound(String),
     #[error("community hub id, display name, and relay URL are required")]
     InvalidCommunityHub,
+    #[error("object revision not found: {0}")]
+    RevisionNotFound(String),
+    #[error("no newer revision to restore")]
+    NothingToRestoreForward,
+    #[error("member not found: {0}")]
+    MemberNotFound(String),
+    #[error("api key not found: {0}")]
+    ApiKeyNotFound(String),
+    #[error("member name and audience are required")]
+    InvalidMember,
+    #[error("relay URL is required")]
+    RelayUrlRequired,
+    #[error("portable space folder: {0}")]
+    PortableFolder(String),
     #[error("{0}")]
     InvalidInput(String),
     #[error("property format is fixed after creation for {key}")]
@@ -79,10 +93,10 @@ pub struct StoredMasterIdentity {
 /// Manages the local-first SQLite WAL database, Automerge binary store (`automerge/*.am`),
 /// master Ed25519 identity keypair, Spaces, System/Custom Object Types, and live Objects.
 pub struct VaultManager {
-    data_dir: PathBuf,
+    pub(crate) data_dir: PathBuf,
     pub(crate) indexer: SqliteIndexer,
-    signing_key: SigningKey,
-    public_key_hex: String,
+    pub(crate) signing_key: SigningKey,
+    pub(crate) public_key_hex: String,
 }
 
 impl VaultManager {
@@ -408,6 +422,7 @@ impl VaultManager {
         };
         self.indexer.upsert_space(&cfg)?;
         self.seed_system_types_for_space(&space_id)?;
+        self.install_central_seed_library(&space_id)?;
         Ok(cfg)
     }
 
@@ -688,6 +703,8 @@ impl VaultManager {
 
         let mut doc = managed.doc;
         self.sign_and_persist_doc(&mut doc)?;
+        let summary = format!("Created {}", doc.title());
+        self.append_object_history(&doc, &summary)?;
         Ok(doc)
     }
 
@@ -714,10 +731,14 @@ impl VaultManager {
             .indexer
             .get_object(object_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?;
+        let previous_title = doc.title().to_string();
+        let next_title = new_title.trim().to_string();
         doc.public_properties
-            .insert("title".to_string(), PropertyValue::Text(new_title.to_string()));
+            .insert("title".to_string(), PropertyValue::Text(next_title.clone()));
         doc.updated_at = chrono::Utc::now().timestamp_millis();
+        let summary = format!("Changed title from \"{previous_title}\" to \"{next_title}\"");
         self.sign_and_persist_doc(&mut doc)?;
+        self.append_object_history(&doc, &summary)?;
         Ok(doc)
     }
 
@@ -757,10 +778,18 @@ impl VaultManager {
             .get_object(object_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?;
 
+        let previous = doc
+            .public_properties
+            .get(prop_key)
+            .cloned()
+            .or_else(|| doc.private_properties.get(prop_key).cloned());
         let typed_val = parse_property_value(prop_type, value_str);
+        let summary =
+            crate::sprint20::readable_property_change(prop_key, previous.as_ref(), &typed_val);
         if is_public {
             doc.private_properties.remove(prop_key);
-            doc.public_properties.insert(prop_key.to_string(), typed_val);
+            doc.public_properties
+                .insert(prop_key.to_string(), typed_val);
         } else {
             doc.public_properties.remove(prop_key);
             doc.private_properties
@@ -768,6 +797,7 @@ impl VaultManager {
         }
         doc.updated_at = chrono::Utc::now().timestamp_millis();
         self.sign_and_persist_doc(&mut doc)?;
+        self.append_object_history(&doc, &summary)?;
         Ok(doc)
     }
 
@@ -1295,6 +1325,13 @@ impl VaultManager {
             .indexer
             .get_object(object_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?;
+        let previous = doc
+            .public_properties
+            .get(prop_key)
+            .cloned()
+            .or_else(|| doc.private_properties.get(prop_key).cloned());
+        let summary =
+            crate::sprint20::readable_property_change(prop_key, previous.as_ref(), &value);
         if is_public {
             doc.private_properties.remove(prop_key);
             doc.public_properties.insert(prop_key.to_string(), value);
@@ -1304,6 +1341,7 @@ impl VaultManager {
         }
         doc.updated_at = chrono::Utc::now().timestamp_millis();
         self.sign_and_persist_doc(&mut doc)?;
+        self.append_object_history(&doc, &summary)?;
         Ok(doc)
     }
 

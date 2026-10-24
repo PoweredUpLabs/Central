@@ -43,6 +43,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     wire_ui_callbacks_to_bridge(&window, ui_handle);
     central_shell::install_sprint21(&window, &sprint21_collections);
     central_shell::wire_tol_tools(&window);
+    if let Err(err) = central_shell::wire_sprint20_shell(&window) {
+        tracing::warn!("sprint 20 surface was not wired: {err}");
+    }
     let catalog = central_shell::load_shell_font_catalog();
     let bridge = window.global::<central_shell::CentralUiBridge>();
     bridge.set_fonts_loaded(true);

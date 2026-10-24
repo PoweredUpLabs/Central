@@ -40,6 +40,9 @@ pub use installed_ui::{run_installed_surface, wire_installed_actions, Sprint14Ho
 mod sprint16;
 pub use sprint16::wire_sprint16;
 
+mod sprint20;
+pub use sprint20::{wire_sprint20_host, wire_sprint20_shell};
+
 /// Embedded icon SVGs plus the UI font family the shell applies.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ShellFontCatalog {

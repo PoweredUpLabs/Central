@@ -1,6 +1,17 @@
+mod bookmark;
 mod chrome;
+mod media_object;
 
+pub use bookmark::{
+    fetch_bookmark_preview, parse_bookmark_html, BookmarkError, BookmarkPreview,
+    CENTRAL_BOOKMARK_DESCRIPTION, CENTRAL_BOOKMARK_FIXTURE_URL, CENTRAL_BOOKMARK_IMAGE,
+    CENTRAL_BOOKMARK_TITLE,
+};
 pub use chrome::{collection_titles, ChromeReadout, ChromeWorkspace};
+pub use media_object::{
+    central_media_objects, media_action_label, media_body, presentation_summary,
+    toggle_media_presentation, MediaObjectKind, MediaObjectView, MediaPresentation,
+};
 
 use automerge::{transaction::Transactable, AutoCommit, ObjId, ObjType, ReadDoc, ScalarValue, Value};
 use db_core::types::{Blake3Hash, ObjectId};
