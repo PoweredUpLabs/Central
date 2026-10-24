@@ -1,0 +1,249 @@
+// Central Time — TOL.TIM schema, TimelineView scheduler, billable bento, topbar pill.
+
+import { CentralTokens } from "design-tokens.slint";
+
+export global TolTimState {
+    in-out property <string> schema-status: "absent";
+    in-out property <bool> timer-running: false;
+    in-out property <string> timer-label: "0:00";
+    in-out property <string> occupied-label: "";
+    in-out property <string> schedule-label: "";
+    in-out property <string> schedule-status: "idle";
+    callback inject-schema();
+    callback toggle-timer();
+    callback tick-timer();
+    callback schedule-gap();
+}
+
+export component TolTimTimerPill inherits Rectangle {
+    width: 96px;
+    height: 24px;
+    border-radius: CentralTokens.radius-full;
+    background: CentralTokens.color-bg-surface-card;
+    border-width: 1px;
+    border-color: TolTimState.timer-running
+        ? CentralTokens.color-accent-success
+        : CentralTokens.color-border-strong;
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+        alignment: center;
+
+        Rectangle {
+            width: 8px;
+            height: 8px;
+            border-radius: 4px;
+            y: (parent.height - self.height) / 2;
+            background: TolTimState.timer-running
+                ? CentralTokens.color-accent-success
+                : CentralTokens.color-text-muted;
+        }
+
+        Text {
+            text: TolTimState.timer-label;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-caption;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+
+    Timer {
+        interval: 1s;
+        running: TolTimState.timer-running;
+        triggered => {
+            TolTimState.tick-timer();
+        }
+    }
+
+    TouchArea {
+        accessible-role: button;
+        accessible-label: "TOL.TIM.350.201.DSK";
+        accessible-value: TolTimState.timer-running ? "running" : "stopped";
+        clicked => {
+            TolTimState.toggle-timer();
+        }
+    }
+}
+
+export component TolTimSchemaCard inherits Rectangle {
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-lg;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    clip: true;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+
+        Text {
+            text: "Central Time";
+            color: CentralTokens.color-accent-primary;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+        }
+
+        Text {
+            text: "TimeBlock schema";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 700;
+            overflow: elide;
+        }
+
+        Text {
+            text: TolTimState.schema-status == "absent" ? "Not in this space" : "Injected into the space";
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            overflow: elide;
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+        }
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-accent-primary;
+
+            Text {
+                text: "Inject schema";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "TOL.TIM.110.201.DSK";
+                accessible-value: TolTimState.schema-status;
+                clicked => {
+                    TolTimState.inject-schema();
+                }
+            }
+        }
+    }
+}
+
+export component TolTimBillableBento inherits Rectangle {
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-lg;
+    border-width: 1px;
+    border-color: TolTimState.timer-running
+        ? CentralTokens.color-accent-success
+        : CentralTokens.color-border-subtle;
+    clip: true;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+
+        Text {
+            text: "Central Time";
+            color: CentralTokens.color-accent-success;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+        }
+
+        Text {
+            text: "Active billable";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 700;
+        }
+
+        Text {
+            text: TolTimState.timer-label;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-h3;
+            font-weight: 700;
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+        }
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-sm;
+            background: TolTimState.timer-running
+                ? CentralTokens.color-bg-surface-elevated
+                : CentralTokens.color-accent-primary;
+
+            Text {
+                text: TolTimState.timer-running ? "Stop timer" : "Start timer";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "TOL.TIM.310.101.DSK";
+                accessible-value: TolTimState.timer-running ? "billable:running" : "billable:stopped";
+                clicked => {
+                    TolTimState.toggle-timer();
+                }
+            }
+        }
+    }
+}
+
+export component TolTimSchedulerMount inherits Rectangle {
+    height: 88px;
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-md;
+    border-width: 1px;
+    border-color: CentralTokens.color-accent-primary;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+
+        Text {
+            text: "Auto-scheduler";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 700;
+        }
+
+        Text {
+            text: TolTimState.occupied-label + "  ·  " + TolTimState.schedule-label;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            overflow: elide;
+        }
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-accent-primary;
+
+            Text {
+                text: TolTimState.schedule-status == "idle" ? "Schedule into timeline" : "Scheduled";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "TOL.TIM.210.201.DSK";
+                accessible-value: TolTimState.schedule-status;
+                clicked => {
+                    TolTimState.schedule-gap();
+                }
+            }
+        }
+    }
+}

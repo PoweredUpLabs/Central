@@ -1,0 +1,343 @@
+import { CentralTokens } from "../design-tokens.slint";
+import { AgtBridge } from "bridge.slint";
+import { SurfaceCard } from "chrome.slint";
+
+component AgentRow inherits Rectangle {
+    in property <int> index;
+    in property <string> name;
+    in property <string> status;
+    in property <string> route;
+    callback pressed();
+    height: 36px;
+    border-radius: CentralTokens.radius-sm;
+    background: AgtBridge.selected-index == root.index ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-canvas;
+    border-width: 1px;
+    border-color: AgtBridge.selected-index == root.index ? CentralTokens.color-accent-pepper-ai : CentralTokens.color-border-subtle;
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-sm;
+        Rectangle {
+            width: 8px;
+            height: 8px;
+            border-radius: 4px;
+            background: CentralTokens.color-accent-pepper-ai;
+        }
+        Text {
+            text: root.name;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 700;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+        Text {
+            text: root.status;
+            color: root.status == "Running" ? CentralTokens.color-accent-warning : root.status == "Ready" ? CentralTokens.color-accent-success : CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            vertical-alignment: center;
+        }
+        Text {
+            text: root.route;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            vertical-alignment: center;
+        }
+    }
+    TouchArea {
+        clicked => {
+            root.pressed();
+        }
+    }
+}
+
+component TaskRow inherits Rectangle {
+    in property <string> title;
+    in property <string> agent;
+    in property <string> status;
+    callback pressed();
+    height: 36px;
+    border-radius: CentralTokens.radius-sm;
+    background: CentralTokens.color-bg-canvas;
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-sm;
+        Rectangle {
+            width: 8px;
+            height: 8px;
+            border-radius: 4px;
+            background: root.status == "running" ? CentralTokens.color-accent-warning : root.status == "done" ? CentralTokens.color-accent-success : CentralTokens.color-text-muted;
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            Text {
+                text: root.title;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                overflow: elide;
+            }
+            Text {
+                text: root.agent + " · " + root.status;
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+            }
+        }
+    }
+    TouchArea {
+        clicked => {
+            root.pressed();
+        }
+    }
+}
+
+component MemoryRow inherits Rectangle {
+    in property <int> index;
+    in property <string> title;
+    in property <string> space-name;
+    callback pressed();
+    height: 32px;
+    border-radius: CentralTokens.radius-sm;
+    background: AgtBridge.memory-index == root.index ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-canvas;
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-sm;
+        Text {
+            text: root.title;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-caption;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+        Text {
+            text: root.space-name;
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            vertical-alignment: center;
+        }
+    }
+    TouchArea {
+        clicked => {
+            root.pressed();
+        }
+    }
+}
+
+component ModelRow inherits Rectangle {
+    in property <string> file-name;
+    in property <string> size-label;
+    in property <string> status;
+    in property <bool> active;
+    callback download();
+    height: 40px;
+    border-radius: CentralTokens.radius-sm;
+    background: root.active ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-canvas;
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-xs;
+        spacing: CentralTokens.spacing-sm;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            Text {
+                text: root.file-name;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                overflow: elide;
+            }
+            Text {
+                text: root.size-label + " · " + root.status;
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+            }
+        }
+        if root.status == "available": Rectangle {
+            width: 76px;
+            height: 28px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-accent-primary;
+            Text {
+                text: "Download";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+        if root.status != "available": Text {
+            text: root.active ? "Active" : "On device";
+            color: CentralTokens.color-accent-success;
+            font-size: CentralTokens.font-caption;
+            vertical-alignment: center;
+        }
+    }
+    TouchArea {
+        clicked => {
+            if root.status == "available" {
+                root.download();
+            }
+        }
+    }
+}
+
+export component AgtCommandCenter inherits VerticalLayout {
+    spacing: CentralTokens.spacing-sm;
+
+    agents-card := SurfaceCard {
+        heading: "Agents";
+        accessible-role: list;
+        accessible-label: "AGT.CMD.210.201.DSK";
+        accessible-value: AgtBridge.command-value();
+        Text {
+            text: "3 agents · select one to open its Space object";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+        }
+        agent-row-0 := AgentRow {
+            index: 0;
+            name: AgtBridge.agent-name(0);
+            status: AgtBridge.agent-status(0);
+            route: AgtBridge.route-caption(AgtBridge.route-for(0));
+            pressed => {
+                AgtBridge.select-agent(0);
+            }
+        }
+        agent-row-1 := AgentRow {
+            index: 1;
+            name: AgtBridge.agent-name(1);
+            status: AgtBridge.agent-status(1);
+            route: AgtBridge.route-caption(AgtBridge.route-for(1));
+            pressed => {
+                AgtBridge.select-agent(1);
+            }
+        }
+        agent-row-2 := AgentRow {
+            index: 2;
+            name: AgtBridge.agent-name(2);
+            status: AgtBridge.agent-status(2);
+            route: AgtBridge.route-caption(AgtBridge.route-for(2));
+            pressed => {
+                AgtBridge.select-agent(2);
+            }
+        }
+    }
+
+    HorizontalLayout {
+        spacing: CentralTokens.spacing-sm;
+        task-monitor := SurfaceCard {
+            heading: "Background tasks";
+            horizontal-stretch: 1;
+            accessible-role: list;
+            accessible-label: "AGT.CMD.210.202.DSK";
+            accessible-value: AgtBridge.task-summary();
+            Text {
+                text: AgtBridge.running-tasks() + " running · " + AgtBridge.done-tasks() + " done";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+            }
+            task-row-0 := TaskRow {
+                title: "Index vault embeddings";
+                agent: "Pepper";
+                status: AgtBridge.task-0-status;
+                pressed => {
+                    AgtBridge.complete-task(0);
+                }
+            }
+            task-row-1 := TaskRow {
+                title: "Distill procedural notes";
+                agent: "Research";
+                status: AgtBridge.task-1-status;
+                pressed => {
+                    AgtBridge.complete-task(1);
+                }
+            }
+            task-row-2 := TaskRow {
+                title: "Refresh local model list";
+                agent: "Pepper";
+                status: AgtBridge.task-2-status;
+                pressed => {
+                    AgtBridge.complete-task(2);
+                }
+            }
+        }
+
+        memory-browser := SurfaceCard {
+            heading: "Procedural memory";
+            horizontal-stretch: 1;
+            accessible-role: list;
+            accessible-label: "AGT.CMD.210.203.DSK";
+            accessible-value: AgtBridge.memory-value();
+            memory-row-0 := MemoryRow {
+                index: 0;
+                title: AgtBridge.memory-title(0);
+                space-name: AgtBridge.memory-space(0);
+                pressed => {
+                    AgtBridge.select-memory(0);
+                }
+            }
+            memory-row-1 := MemoryRow {
+                index: 1;
+                title: AgtBridge.memory-title(1);
+                space-name: AgtBridge.memory-space(1);
+                pressed => {
+                    AgtBridge.select-memory(1);
+                }
+            }
+            memory-row-2 := MemoryRow {
+                index: 2;
+                title: AgtBridge.memory-title(2);
+                space-name: AgtBridge.memory-space(2);
+                pressed => {
+                    AgtBridge.select-memory(2);
+                }
+            }
+            memory-body := Text {
+                text: AgtBridge.memory-body(AgtBridge.memory-index);
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                wrap: word-wrap;
+            }
+        }
+    }
+
+    model-manager := SurfaceCard {
+        heading: "Local models";
+        accessible-role: list;
+        accessible-label: "AGT.CMD.310.201.DSK";
+        accessible-value: AgtBridge.model-summary();
+        Text {
+            text: "GGUF files stay on this device. Active · " + AgtBridge.active-model;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            overflow: elide;
+        }
+        model-row-0 := ModelRow {
+            file-name: "hermes-3-llama-3.1-8b.Q4_K_M.gguf";
+            size-label: "4.9 GB";
+            status: "installed";
+            active: AgtBridge.active-model == "hermes-3-llama-3.1-8b.Q4_K_M.gguf";
+        }
+        download-model-1 := ModelRow {
+            file-name: "llama-3.2-3b.Q4_K_M.gguf";
+            size-label: "2.0 GB";
+            status: AgtBridge.model-1-status;
+            active: AgtBridge.active-model == "llama-3.2-3b.Q4_K_M.gguf";
+            download => {
+                AgtBridge.download-model(1);
+            }
+        }
+        download-model-2 := ModelRow {
+            file-name: "qwen2.5-7b.Q5_K_M.gguf";
+            size-label: "5.4 GB";
+            status: AgtBridge.model-2-status;
+            active: AgtBridge.active-model == "qwen2.5-7b.Q5_K_M.gguf";
+            download => {
+                AgtBridge.download-model(2);
+            }
+        }
+    }
+}

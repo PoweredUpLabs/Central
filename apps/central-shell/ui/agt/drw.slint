@@ -1,0 +1,129 @@
+import { CentralTokens } from "../design-tokens.slint";
+import { AgtBridge } from "bridge.slint";
+
+export component AgtCopilotDrawer inherits Rectangle {
+    width: AgtBridge.drawer-open ? CentralTokens.layout-inspector-drawer-width : 56px;
+    clip: true;
+    background: CentralTokens.color-bg-rail-outer;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    accessible-role: button;
+    accessible-label: "AGT.DRW.010.001.DSK";
+    accessible-value: AgtBridge.drawer-open ? "open" : "collapsed";
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-sm;
+        drawer-toggle := Rectangle {
+            height: 36px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-bg-surface-card;
+            Text {
+                text: AgtBridge.drawer-open ? "Collapse" : "Pepper";
+                color: CentralTokens.color-accent-pepper-ai;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                clicked => {
+                    AgtBridge.toggle-drawer();
+                }
+            }
+        }
+
+        if AgtBridge.drawer-open: VerticalLayout {
+            spacing: CentralTokens.spacing-sm;
+            vertical-stretch: 1;
+            Text {
+                text: "Co-Pilot";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-h3;
+                font-weight: 700;
+            }
+            copilot-chat := Rectangle {
+                vertical-stretch: 1;
+                border-radius: CentralTokens.radius-lg;
+                background: CentralTokens.color-bg-surface-card;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-subtle;
+                accessible-role: list;
+                accessible-label: "AGT.DRW.210.501.DSK";
+                accessible-value: AgtBridge.copilot-value();
+                VerticalLayout {
+                    padding: CentralTokens.spacing-md;
+                    spacing: CentralTokens.spacing-sm;
+                    Rectangle {
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-bg-canvas;
+                        VerticalLayout {
+                            padding: CentralTokens.spacing-sm;
+                            spacing: CentralTokens.spacing-xs;
+                            Text {
+                                text: "Grounded on " + AgtBridge.context-type-name;
+                                color: CentralTokens.color-accent-pepper-ai;
+                                font-size: CentralTokens.font-caption;
+                                font-weight: 700;
+                            }
+                            Text {
+                                text: AgtBridge.context-title;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-sm;
+                                font-weight: 700;
+                            }
+                            Text {
+                                text: AgtBridge.context-object-id;
+                                color: CentralTokens.color-text-muted;
+                                font-size: CentralTokens.font-caption;
+                            }
+                        }
+                    }
+                    if AgtBridge.copilot-count != "0": Text {
+                        text: AgtBridge.copilot-last;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-caption;
+                        wrap: word-wrap;
+                        vertical-stretch: 1;
+                    }
+                    if AgtBridge.copilot-count == "0": Text {
+                        text: "Ask about the open object. The reply stays tied to that title.";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-caption;
+                        wrap: word-wrap;
+                        vertical-stretch: 1;
+                    }
+                    HorizontalLayout {
+                        spacing: CentralTokens.spacing-sm;
+                        copilot-draft := TextInput {
+                            horizontal-stretch: 1;
+                            text <=> AgtBridge.copilot-draft;
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-caption;
+                            vertical-alignment: center;
+                        }
+                        send-copilot := Rectangle {
+                            width: 64px;
+                            height: 32px;
+                            border-radius: CentralTokens.radius-sm;
+                            background: CentralTokens.color-accent-pepper-ai;
+                            Text {
+                                text: "Send";
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-caption;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                clicked => {
+                                    AgtBridge.send-copilot();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
