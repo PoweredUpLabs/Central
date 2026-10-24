@@ -1,0 +1,268 @@
+// Sprint 33 — Optional on-device assistant.
+// AGT.CMD.210.207.DSK — AI surfaces stay hidden until the owner turns AI on.
+// AGT.OBJ.210.503.DSK — invited Spaces: create + bulk edit via vault write API.
+// Extends Sprint 10 drawer / command / object chrome; does not rebuild them.
+
+import { CentralTokens } from "design-tokens.slint";
+import { AgtBridge } from "agt/bridge.slint";
+import { AgtCommandCenter } from "agt/cmd.slint";
+import { AgtObjectView } from "agt/obj.slint";
+import { AgtCopilotDrawer } from "agt/drw.slint";
+
+export { AgtBridge }
+
+export global Sprint33Bridge {
+    // Owner opt-in. Default off — Pepper, drawer, and agent chrome stay absent.
+    in-out property <bool> ai-enabled: false;
+    in-out property <string> ai-gate-value: "ai:off|pepper:absent|drawer:absent|chrome:absent";
+    in-out property <string> assistant-value: "idle|model:local|invited:0|ai:off";
+    in-out property <string> assistant-body: "Invite the assistant to a Space, pick local or remote, then create and bulk-edit.";
+    in-out property <string> model-choice: "local";
+    in-out property <bool> space-invited: false;
+    callback toggle-ai();
+    callback cycle-model();
+    callback invite-space();
+    callback run-assistant();
+}
+
+component Sprint33GateCard inherits Rectangle {
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-lg;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    height: gate-layout.preferred-height;
+
+    gate-layout := VerticalLayout {
+        padding: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-sm;
+        alignment: start;
+
+        Text {
+            text: "Central";
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+        }
+
+        Text {
+            text: "Optional on-device assistant";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-h3;
+            font-weight: 700;
+        }
+
+        Text {
+            text: "AI surfaces stay out of the shell until you turn them on. Hidden means absent, not disabled.";
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-body-sm;
+            wrap: word-wrap;
+        }
+
+        Rectangle {
+            height: 36px;
+            border-radius: CentralTokens.radius-sm;
+            background: Sprint33Bridge.ai-enabled ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-subtle;
+
+            Text {
+                text: Sprint33Bridge.ai-enabled ? "AI is on" : "Turn AI on";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "AGT.CMD.210.207.DSK";
+                accessible-value: Sprint33Bridge.ai-gate-value;
+                accessible-checkable: true;
+                accessible-checked: Sprint33Bridge.ai-enabled;
+                clicked => {
+                    Sprint33Bridge.toggle-ai();
+                }
+            }
+        }
+    }
+}
+
+component Sprint33AssistantCard inherits Rectangle {
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-lg;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    height: assist-layout.preferred-height;
+
+    assist-layout := VerticalLayout {
+        padding: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-sm;
+        alignment: start;
+
+        Text {
+            text: "Invited Space writes";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-h3;
+            font-weight: 700;
+        }
+
+        Text {
+            text: Sprint33Bridge.assistant-body;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-body-sm;
+            wrap: word-wrap;
+        }
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-sm;
+            height: 32px;
+
+            Rectangle {
+                horizontal-stretch: 1;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-bg-surface-elevated;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-subtle;
+
+                Text {
+                    text: "Model · " + Sprint33Bridge.model-choice;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "Sprint33::cycle-model";
+                    accessible-value: Sprint33Bridge.model-choice;
+                    clicked => {
+                        Sprint33Bridge.cycle-model();
+                    }
+                }
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+                border-radius: CentralTokens.radius-sm;
+                background: Sprint33Bridge.space-invited ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-subtle;
+
+                Text {
+                    text: Sprint33Bridge.space-invited ? "Space invited" : "Invite to Space";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "Sprint33::invite-space";
+                    accessible-value: Sprint33Bridge.space-invited ? "invited" : "not-invited";
+                    clicked => {
+                        Sprint33Bridge.invite-space();
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            height: 36px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-accent-primary;
+
+            Text {
+                text: "Create + bulk edit";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "AGT.OBJ.210.503.DSK";
+                accessible-value: Sprint33Bridge.assistant-value;
+                clicked => {
+                    Sprint33Bridge.run-assistant();
+                }
+            }
+        }
+    }
+}
+
+/// Compact settings strip used inside the main shell.
+export component Sprint33Surface inherits VerticalLayout {
+    spacing: CentralTokens.spacing-sm;
+    alignment: start;
+
+    Sprint33GateCard { }
+
+    if Sprint33Bridge.ai-enabled : Sprint33AssistantCard { }
+}
+
+/// Host used by Sprint 33 Dewey tests. AI chrome is absent until the gate is on.
+export component Sprint33Host inherits Window {
+    title: "Central — Optional assistant";
+    preferred-width: 1440px;
+    preferred-height: 1080px;
+    min-width: 1100px;
+    min-height: 760px;
+    background: CentralTokens.color-bg-canvas;
+    default-font-family: "sans-serif";
+    default-font-size: CentralTokens.font-body-md;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-sm;
+
+        Sprint33GateCard { }
+
+        if Sprint33Bridge.ai-enabled : Sprint33AssistantCard { }
+
+        // Sprint 10 Pepper / drawer / agent chrome — only present after AI is on.
+        if Sprint33Bridge.ai-enabled : HorizontalLayout {
+            spacing: 0px;
+            vertical-stretch: 1;
+
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: CentralTokens.spacing-sm;
+
+                HorizontalLayout {
+                    spacing: CentralTokens.spacing-sm;
+                    alignment: center;
+                    Text {
+                        text: "Central";
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-h2;
+                        font-weight: 700;
+                    }
+                    Text {
+                        text: "Pepper HQ";
+                        color: CentralTokens.color-accent-pepper-ai;
+                        font-size: CentralTokens.font-body-sm;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                    }
+                }
+
+                AgtCommandCenter {
+                    vertical-stretch: 1;
+                }
+            }
+
+            AgtObjectView {
+                width: 420px;
+            }
+
+            AgtCopilotDrawer { }
+        }
+    }
+}

@@ -5,6 +5,12 @@ fn main() {
     let emit_debug = profile != "release"
         || std::env::var_os("SLINT_EMIT_DEBUG_INFO").is_some();
 
+    // `slint!` macros (Sprint 14 host) read this env; keep them aligned with
+    // `compile_with_config(... with_debug_info)`.
+    if emit_debug {
+        println!("cargo:rustc-env=SLINT_EMIT_DEBUG_INFO=1");
+    }
+
     let config = slint_build::CompilerConfiguration::new()
         .with_style("material-dark".into())
         .with_debug_info(emit_debug);

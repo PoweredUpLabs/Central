@@ -9,6 +9,7 @@ pub mod sprint24;
 pub mod sprint25;
 pub mod sprint26;
 pub mod sprint28;
+pub mod sprint33;
 pub mod surfaces;
 pub mod types;
 pub mod vault;
@@ -56,6 +57,7 @@ pub use sprint24::{
     FrontierAuthor, FrontierChange, ImportFailure, ImportReport, ImportSource, ObjectFileEntry,
     ObjectFileSource, ObjectFileStatus, PrivateReadFrontier, SchemaValueView,
 };
+pub use sprint33::{AssistantModelChoice, AssistantWriteResult};
 pub use vault::{
     derive_ucan_root_cid, format_deep_link, parse_property_value, BinBulkAction, ChromeView,
     DeepLinkKind, GalleryThumbnailBinding, JournalOpen, NoticeKind, ResolvedLink, SearchHit,

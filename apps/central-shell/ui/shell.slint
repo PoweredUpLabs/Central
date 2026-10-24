@@ -66,6 +66,8 @@ import { Sprint26Writing, Sprint26Bridge } from "sprint-26-writing.slint";
 export { Sprint26Bridge } from "sprint-26-writing.slint";
 import { Sprint28Bridge, Sprint28Views } from "sprint-28-views.slint";
 export { Sprint28Bridge } from "sprint-28-views.slint";
+import { Sprint33Surface, Sprint33Bridge } from "sprint-33.slint";
+export { Sprint33Host, Sprint33Bridge } from "sprint-33.slint";
 
 export component CentralWin11Shell inherits Window {
     title: "Central — Sovereign Local-First Object Workspace";
@@ -113,6 +115,7 @@ export component CentralWin11Shell inherits Window {
             shell-width: root.width;
             collapsed <=> CentralUiBridge.channels_rail_collapsed;
             active-pin <=> CentralUiBridge.channels_active_pin;
+            ai-enabled: Sprint33Bridge.ai-enabled;
             spaces: CentralUiBridge.spaces;
             hubs: CentralUiBridge.community_hubs;
             filter-query <=> CentralUiBridge.space_filter_query;
@@ -270,6 +273,7 @@ export component CentralWin11Shell inherits Window {
                     share-trigger <=> CentralUiBridge.share_trigger_label;
                     active-object-id: CentralUiBridge.active_object.id;
                     copilot-open <=> CentralUiBridge.copilot_drawer_open;
+                    ai-enabled: Sprint33Bridge.ai-enabled;
                     can-back: CentralUiBridge.nav_can_back;
                     can-forward: CentralUiBridge.nav_can_forward;
                     settings-open <=> CentralUiBridge.settings_modal_open;
@@ -589,7 +593,7 @@ export component CentralWin11Shell inherits Window {
                     }
                 }
 
-                if CentralUiBridge.copilot_drawer_open : copilot-drawer := CopilotDrawer { }
+                if CentralUiBridge.copilot_drawer_open && Sprint33Bridge.ai-enabled : copilot-drawer := CopilotDrawer { }
             }
             TolToolsDock {}
         }
@@ -1258,6 +1262,10 @@ export component CentralWin11Shell inherits Window {
                     }
 
                     Sprint25Surface {
+                        vertical-stretch: 0;
+                    }
+
+                    Sprint33Surface {
                         vertical-stretch: 0;
                     }
                 }

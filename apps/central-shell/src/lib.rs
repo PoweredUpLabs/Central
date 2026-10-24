@@ -56,6 +56,9 @@ mod sprint28;
 pub use sprint28::publish_sprint28;
 pub use sprint28::Sprint28Surface;
 
+mod sprint33;
+pub use sprint33::{wire_sprint33_host, wire_sprint33_shell};
+
 /// Embedded icon SVGs plus the UI font family the shell applies.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ShellFontCatalog {
