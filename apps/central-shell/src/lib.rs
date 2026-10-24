@@ -260,7 +260,63 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
         slint_grants,
         |left, right| left.grant_id == right.grant_id,
     ));
+    let slint_groups: Vec<UiShareSpaceGroup> = snapshot
+        .ui_share_groups
+        .iter()
+        .map(|group| UiShareSpaceGroup {
+            space_id: SharedString::from(group.space_id.as_str()),
+            label: SharedString::from(group.label.as_str()),
+            grant_count: group.grant_count,
+            object_titles: SharedString::from(group.object_titles.as_str()),
+        })
+        .collect();
+    bridge.set_share_groups(sync_rows(
+        bridge.get_share_groups(),
+        slint_groups,
+        |left, right| left.space_id == right.space_id,
+    ));
+    bridge.set_share_outbound_summary(SharedString::from(snapshot.share_outbound_summary.as_str()));
+    bridge.set_share_inbound_summary(SharedString::from(snapshot.share_inbound_summary.as_str()));
+    bridge.set_share_group_summary(SharedString::from(snapshot.share_group_summary.as_str()));
+    bridge.set_share_revoke_target(SharedString::from(snapshot.share_revoke_target.as_str()));
+    bridge.set_share_revoke_title(SharedString::from(snapshot.share_revoke_title.as_str()));
     bridge.set_shared_data_badge_count(snapshot.sidebar.shared_data_badge_count as i32);
+
+    let slint_schema: Vec<UiSchemaProperty> = snapshot
+        .ui_schema_properties
+        .iter()
+        .map(|property| UiSchemaProperty {
+            key: SharedString::from(property.key.as_str()),
+            name: SharedString::from(property.name.as_str()),
+            format: SharedString::from(property.format.as_str()),
+            required: property.required,
+            is_public: property.is_public,
+        })
+        .collect();
+    bridge.set_schema_properties(sync_rows(
+        bridge.get_schema_properties(),
+        slint_schema,
+        |left, right| left.key == right.key,
+    ));
+    bridge.set_schema_property_summary(SharedString::from(
+        snapshot.schema_property_summary.as_str(),
+    ));
+    let slint_templates: Vec<UiTemplateCard> = snapshot
+        .ui_templates
+        .iter()
+        .map(|card| UiTemplateCard {
+            id: SharedString::from(card.id.as_str()),
+            name: SharedString::from(card.name.as_str()),
+            target_type: SharedString::from(card.target_type.as_str()),
+            block_preview: SharedString::from(card.block_preview.as_str()),
+        })
+        .collect();
+    bridge.set_templates(sync_rows(
+        bridge.get_templates(),
+        slint_templates,
+        |left, right| left.id == right.id,
+    ));
+    bridge.set_selected_template_id(SharedString::from(snapshot.selected_template_id.as_str()));
 
     // 6. Active Object Editor state (`active_object`, `active_object_properties`, `active_object_blocks`)
     if let Some(card) = &snapshot.active_object_card {
@@ -643,6 +699,38 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
     bridge.on_revoke_share_grant(move |grant_id| {
         let _ = tx.try_send(UiIntent::RevokeShareGrant {
             grant_id: grant_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_save_type_schema(move |type_key, prop_name, prop_format| {
+        let _ = tx.try_send(UiIntent::SaveTypeSchema {
+            type_key: type_key.to_string(),
+            property_name: prop_name.to_string(),
+            property_format: prop_format.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_save_template(move |name, target_type, block_lines| {
+        let _ = tx.try_send(UiIntent::SaveTemplate {
+            name: name.to_string(),
+            target_type_key: target_type.to_string(),
+            block_lines: block_lines.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_apply_template(move |template_id| {
+        let _ = tx.try_send(UiIntent::ApplyTemplate {
+            template_id: template_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_select_template(move |template_id| {
+        let _ = tx.try_send(UiIntent::SelectTemplate {
+            template_id: template_id.to_string(),
         });
     });
 

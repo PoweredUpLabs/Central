@@ -75,3 +75,25 @@ export struct UiShareGrantRow {
     ucan_cid: string,
     revoked: bool,
 }
+
+export struct UiSchemaProperty {
+    key: string,
+    name: string,
+    format: string,
+    required: bool,
+    is_public: bool,
+}
+
+export struct UiTemplateCard {
+    id: string,
+    name: string,
+    target_type: string,
+    block_preview: string,
+}
+
+export struct UiShareSpaceGroup {
+    space_id: string,
+    label: string,
+    grant_count: int,
+    object_titles: string,
+}

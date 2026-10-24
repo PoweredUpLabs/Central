@@ -124,17 +124,17 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `CVS.SHR`
 
-- [ ] `CVS.SHR.210.101.DSK` Outbound shared objects table <!-- prior evidence unverified (🧪): shared_data tab -->
-- [ ] `CVS.SHR.210.102.DSK` Inbound shared objects table
-- [ ] `CVS.SHR.210.103.DSK` Group grants by Space (generic labels) <!-- prior evidence unverified (🧪): n/a -->
-- [ ] `CVS.SHR.210.401.DSK` 1-click Revoke Share <!-- prior evidence unverified (✅): `UiIntent::RevokeShareGrant` -->
+- [ ] `CVS.SHR.210.101.DSK` Outbound shared objects table <!-- tests: cvs_shr_210_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `CVS.SHR.210.102.DSK` Inbound shared objects table <!-- tests: cvs_shr_210_102_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `CVS.SHR.210.103.DSK` Group grants by Space (generic labels) <!-- tests: cvs_shr_210_103_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `CVS.SHR.210.401.DSK` 1-click Revoke Share <!-- tests: cvs_shr_210_401_* in apps/central-shell/tests; not promoted pending Joshua review -->
 
 #### `CVS.SCM`
 
-- [ ] `CVS.SCM.210.201.DSK` Custom ObjectType creation <!-- prior evidence unverified (🧪): `CreateCustomType` modal; not full inspector -->
-- [ ] `CVS.SCM.210.202.DSK` Property schema designer / type inspector
-- [ ] `CVS.SCM.220.201.DSK` Reusable Template (`system/template`) block-tree editor
-- [ ] `CVS.SCM.220.202.DSK` Apply template to new object
+- [ ] `CVS.SCM.210.201.DSK` Custom ObjectType creation <!-- tests: cvs_scm_210_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `CVS.SCM.210.202.DSK` Property schema designer / type inspector <!-- tests: cvs_scm_210_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `CVS.SCM.220.201.DSK` Reusable Template (`system/template`) block-tree editor <!-- tests: cvs_scm_220_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `CVS.SCM.220.202.DSK` Apply template to new object <!-- tests: cvs_scm_220_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
 
 ### AGT — Pepper AI & Agent Spaces
 
