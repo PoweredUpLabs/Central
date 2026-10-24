@@ -24,6 +24,9 @@ db-core.workspace = true
 [dev-dependencies]
 tempfile.workspace = true
 i-slint-backend-testing.workspace = true
+tokio.workspace = true
+db-core.workspace = true
+ui-bridge.workspace = true
 
 [build-dependencies]
 slint-build.workspace = true

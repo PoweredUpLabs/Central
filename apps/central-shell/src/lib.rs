@@ -103,6 +103,32 @@ fn to_slint_card(c: &ui_bridge::UiObjectCard) -> UiObjectCard {
     }
 }
 
+/// Keeps an existing `VecModel` when every row still has the same identity.
+///
+/// Replacing the `ModelRc` destroys `for` repeaters and drops focus, so a text
+/// field would keep only the first committed character.
+fn sync_rows<T: Clone + 'static>(
+    current: ModelRc<T>,
+    rows: Vec<T>,
+    same_row: impl Fn(&T, &T) -> bool,
+) -> ModelRc<T> {
+    if let Some(model) = current.as_any().downcast_ref::<VecModel<T>>() {
+        if model.row_count() == rows.len()
+            && (0..rows.len()).all(|index| {
+                model
+                    .row_data(index)
+                    .is_some_and(|existing| same_row(&existing, &rows[index]))
+            })
+        {
+            for (index, row) in rows.into_iter().enumerate() {
+                model.set_row_data(index, row);
+            }
+            return current;
+        }
+    }
+    ModelRc::from(Rc::new(VecModel::from(rows)))
+}
+
 /// Applies a live `UiViewportSnapshot` onto the Slint `CentralUiBridge` global.
 pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportSnapshot) {
     let bridge = window.global::<CentralUiBridge>();
@@ -127,7 +153,9 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
             object_count: sp.object_count,
         })
         .collect();
-    bridge.set_spaces(ModelRc::from(Rc::new(VecModel::from(slint_spaces))));
+    bridge.set_spaces(sync_rows(bridge.get_spaces(), slint_spaces, |left, right| {
+        left.id == right.id
+    }));
 
     bridge.set_active_space_id(SharedString::from(snapshot.sidebar.active_space_id.as_str()));
     if let Some(active_sp) = snapshot
@@ -158,7 +186,11 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
             is_selected: t.is_selected,
         })
         .collect();
-    bridge.set_object_types(ModelRc::from(Rc::new(VecModel::from(slint_types))));
+    bridge.set_object_types(sync_rows(
+        bridge.get_object_types(),
+        slint_types,
+        |left, right| left.key == right.key,
+    ));
     bridge.set_selected_type_key(SharedString::from(snapshot.selected_type_key.as_str()));
     bridge.set_selected_type_name(SharedString::from(snapshot.selected_type_name.as_str()));
     bridge.set_selected_type_plural(SharedString::from(snapshot.selected_type_plural.as_str()));
@@ -169,12 +201,18 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
         .iter()
         .map(to_slint_card)
         .collect();
-    bridge.set_query_objects(ModelRc::from(Rc::new(VecModel::from(
+    bridge.set_query_objects(sync_rows(
+        bridge.get_query_objects(),
         slint_query_objs.clone(),
-    ))));
+        |left, right| left.id == right.id,
+    ));
 
     let recent_objs: Vec<UiObjectCard> = slint_query_objs.iter().take(6).cloned().collect();
-    bridge.set_recent_objects(ModelRc::from(Rc::new(VecModel::from(recent_objs))));
+    bridge.set_recent_objects(sync_rows(
+        bridge.get_recent_objects(),
+        recent_objs,
+        |left, right| left.id == right.id,
+    ));
 
     // 4. Kanban Columns (`[UiKanbanColumn]`)
     let col_defs = [
@@ -217,7 +255,11 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
             revoked: g.revoked,
         })
         .collect();
-    bridge.set_share_grants(ModelRc::from(Rc::new(VecModel::from(slint_grants))));
+    bridge.set_share_grants(sync_rows(
+        bridge.get_share_grants(),
+        slint_grants,
+        |left, right| left.grant_id == right.grant_id,
+    ));
     bridge.set_shared_data_badge_count(snapshot.sidebar.shared_data_badge_count as i32);
 
     // 6. Active Object Editor state (`active_object`, `active_object_properties`, `active_object_blocks`)
@@ -237,7 +279,11 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
             relation_target_title: SharedString::from(p.relation_target_title.as_str()),
         })
         .collect();
-    bridge.set_active_object_properties(ModelRc::from(Rc::new(VecModel::from(slint_props))));
+    bridge.set_active_object_properties(sync_rows(
+        bridge.get_active_object_properties(),
+        slint_props,
+        |left, right| left.key == right.key,
+    ));
 
     let slint_blocks: Vec<UiBlock> = snapshot
         .active_object_blocks
@@ -251,7 +297,11 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
             meta: SharedString::from(b.meta.as_str()),
         })
         .collect();
-    bridge.set_active_object_blocks(ModelRc::from(Rc::new(VecModel::from(slint_blocks))));
+    bridge.set_active_object_blocks(sync_rows(
+        bridge.get_active_object_blocks(),
+        slint_blocks,
+        |left, right| left.id == right.id,
+    ));
 
     // 7. Viewport Router & TopBar Breadcrumbs
     bridge.set_active_view_mode(SharedString::from(snapshot.active_view_mode_str.as_str()));

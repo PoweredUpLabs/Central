@@ -29,6 +29,14 @@ Rules:
 - Do not rebuild the same `vYY.MM.DDbX` without an explicit force override.
 - Batch stamps stay orthogonal to Dewey IDs — never embed a batch in a Dewey address.
 
+### Build artifacts and release labels
+
+App binaries and release labels use the release/batch stamp (`vYY.MM.DD` / `vYY.MM.DDbX`). The UI kit semver stays on its own track.
+
+Windows release files are named `central-win11-vYY.MM.DDbX.exe` (for example `central-win11-v26.10.24b1.exe`). Do not put `-shell` in release filenames.
+
+Dewey IDs are not version strings and do not appear in artifact names or release labels.
+
 ### Branches (Central)
 
 | Branch | Role |

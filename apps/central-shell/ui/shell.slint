@@ -1262,7 +1262,12 @@ export component CentralWin11Shell inherits Window {
                         }
 
                         // Large Editable Title TextInput (`update_object_title`)
-                        Rectangle {
+                        title-field := Rectangle {
+                            property <string> title-for: CentralUiBridge.active_object.id;
+                            property <string> title-draft: CentralUiBridge.active_object.title;
+                            changed title-for => {
+                                title-draft = CentralUiBridge.active_object.title;
+                            }
                             height: 46px;
                             background: CentralTokens.color-bg-surface-card;
                             border-radius: CentralTokens.radius-md;
@@ -1273,9 +1278,9 @@ export component CentralWin11Shell inherits Window {
                                 padding-left: CentralTokens.spacing-md;
                                 padding-right: CentralTokens.spacing-md;
 
-                                TextInput {
+                                object-title-input := TextInput {
                                     horizontal-stretch: 1;
-                                    text: CentralUiBridge.active_object.title;
+                                    text <=> title-draft;
                                     color: CentralTokens.color-text-primary;
                                     font-size: CentralTokens.font-hero-title;
                                     font-weight: 700;
@@ -1676,7 +1681,12 @@ export component CentralWin11Shell inherits Window {
                                         }
 
                                         // 4. Text / Number / Date Editable TextInput
-                                        if prop.prop_type != "checkbox" && prop.prop_type != "select" && prop.prop_type != "relation" : Rectangle {
+                                        if prop.prop_type != "checkbox" && prop.prop_type != "select" && prop.prop_type != "relation" : property-value-field := Rectangle {
+                                            property <string> prop-key: prop.key;
+                                            property <string> value-draft: prop.value;
+                                            changed prop-key => {
+                                                value-draft = prop.value;
+                                            }
                                             horizontal-stretch: 1;
                                             height: 22px;
                                             y: (parent.height - self.height) / 2;
@@ -1688,9 +1698,9 @@ export component CentralWin11Shell inherits Window {
                                             HorizontalLayout {
                                                 padding-left: 6px;
                                                 padding-right: 6px;
-                                                TextInput {
+                                                property-value-input := TextInput {
                                                     horizontal-stretch: 1;
-                                                    text: prop.value;
+                                                    text <=> value-draft;
                                                     color: CentralTokens.color-text-primary;
                                                     font-size: CentralTokens.font-body-sm;
                                                     vertical-alignment: center;
@@ -1756,7 +1766,12 @@ export component CentralWin11Shell inherits Window {
                                 }
                             }
 
-                            for block in root.active_object_blocks : Rectangle {
+                            for block in root.active_object_blocks : block-row := Rectangle {
+                                property <string> block-id: block.id;
+                                property <string> text-draft: block.text;
+                                changed block-id => {
+                                    text-draft = block.text;
+                                }
                                 height: block.block_type == "h1" ? 40px : 32px;
                                 background: block.block_type == "code"
                                     ? #12131A
@@ -1836,9 +1851,9 @@ export component CentralWin11Shell inherits Window {
                                     }
 
                                     // Block TextInput (supports `/h1`, `/todo`, `/code`, `/embed` + Enter to split/insert)
-                                    TextInput {
+                                    block-text-input := TextInput {
                                         horizontal-stretch: 1;
-                                        text: block.text;
+                                        text <=> text-draft;
                                         color: block.block_type == "code"
                                             ? CentralTokens.color-accent-success
                                             : CentralTokens.color-text-primary;
@@ -2193,7 +2208,12 @@ export component CentralWin11Shell inherits Window {
                             }
 
                             // Table Rows (`for row in CentralUiBridge.query_objects`)
-                            for row in CentralUiBridge.query_objects : Rectangle {
+                            for row in CentralUiBridge.query_objects : query-row := Rectangle {
+                                property <string> row-id: row.id;
+                                property <string> title-draft: row.title;
+                                changed row-id => {
+                                    title-draft = row.title;
+                                }
                                 height: 36px;
                                 background: CentralTokens.color-bg-surface-card;
                                 border-radius: 4px;
@@ -2233,9 +2253,9 @@ export component CentralWin11Shell inherits Window {
                                             }
                                         }
 
-                                        TextInput {
+                                        query-title-input := TextInput {
                                             horizontal-stretch: 1;
-                                            text: row.title;
+                                            text <=> title-draft;
                                             color: CentralTokens.color-text-primary;
                                             font-size: CentralTokens.font-body-sm;
                                             font-weight: 600;
@@ -2889,7 +2909,7 @@ export component CentralWin11Shell inherits Window {
                     HorizontalLayout {
                         padding-left: 10px;
                         padding-right: 10px;
-                        TextInput {
+                        new-space-name-input := TextInput {
                             horizontal-stretch: 1;
                             text <=> CentralUiBridge.new_space_name;
                             color: CentralTokens.color-text-primary;
