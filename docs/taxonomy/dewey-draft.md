@@ -320,13 +320,16 @@ All TOL.* rows (📋) — crates exist under `extensions/` but are not mounted i
 
 ### Status counts (audited tree above)
 
-| Status | Count (approx.) |
-|---|---|
-| ✅ | **32** |
-| 🧪 | **12** |
-| 📋 | **58** |
+Counted from explicit `` `PPP.LLL.MMM.SSS.FFF` `` rows with a status emoji in §4:
 
-*(Exact counts may shift when bundled rows are split — see Review notes.)*
+| Status | Count |
+|---|---|
+| ✅ | **30** |
+| 🧪 | **11** |
+| 📋 | **28** |
+| **Total IDs** | **69** |
+
+Additional TOL / MKT tab / AGT CMD·OBJ·DRW·ARB work is still planned as layer groups without every FFF row expanded yet — those expand when Features/Roadmap are generated. Counts may rise when bundled rows (e.g. `CVS.BLK.210.301`) are split.
 
 ---
 
