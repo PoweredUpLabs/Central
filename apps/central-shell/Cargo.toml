@@ -3,10 +3,19 @@ name = "central-shell"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+build = "build.rs"
+
+[[bin]]
+name = "central-shell"
+path = "src/main.rs"
 
 [dependencies]
 tokio.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
+slint.workspace = true
 ui-bridge.workspace = true
 db-core.workspace = true
+
+[build-dependencies]
+slint-build.workspace = true

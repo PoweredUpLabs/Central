@@ -526,3 +526,46 @@ pub struct PropertyRegistryContract {
     pub properties: Vec<RegisteredProperty>,
     pub active_inspector: Option<PropertyInspectorContract>,
 }
+
+// ============================================================================
+// 12. 3-Tab Extension Library / Marketplace Overlay (`ExtensionLibraryContract` — Nodes 8:79 & 13:1197)
+// ============================================================================
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MarketplaceHubItemContract {
+    pub hub_id: String,
+    pub display_name: String,
+    pub relay_url: String,
+    pub iroh_node_pubkey: String,
+    pub joined: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MarketplacePackItemContract {
+    pub pack_id: String,
+    pub name: String,
+    pub version: String,
+    pub description: String,
+    pub blake3_cid: String,
+    pub installed: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MarketplaceExtensionItemContract {
+    pub extension_id: String,
+    pub name: String,
+    pub version: String,
+    pub runtime_kind: String,
+    pub capability_summary: String,
+    pub installed: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ExtensionLibraryContract {
+    pub is_open: bool,
+    pub active_tab: u8,
+    pub trigger_icon_token: String,
+    pub community_hubs: Vec<MarketplaceHubItemContract>,
+    pub workspace_packs: Vec<MarketplacePackItemContract>,
+    pub extensions: Vec<MarketplaceExtensionItemContract>,
+}

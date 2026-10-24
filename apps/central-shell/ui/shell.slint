@@ -1,0 +1,1302 @@
+// ============================================================================
+// Central (PoweredUp OS) — Windows 11 4-Zone M3 Desktop Shell (`apps/central-shell`)
+// Figma References:
+//   - Win11 4-Zone Shell Wireframe: Node `13:1107` (`Screen_08`)
+//   - M3 Desktop + Mobile Unified Shell: Node `15:1221` (`Screen_09`)
+// ============================================================================
+
+import { CentralTokens, CentralIcons } from "design-tokens.slint";
+
+export struct SlintChannelRailItem {
+    space-id: string,
+    name: string,
+    subtitle: string,
+    avatar-initial: string,
+    avatar-color: color,
+    unread-count: int,
+    is-selected: bool,
+}
+
+export struct SlintPinnedWidgetItem {
+    widget-id: string,
+    title: string,
+    badge-count: int,
+    accent-color: color,
+    is-active: bool,
+}
+
+export struct SlintSidebarLinkItem {
+    object-id: string,
+    title: string,
+    is-completed: bool,
+}
+
+export struct SlintTypeTreeItem {
+    plural-label: string,
+    object-count: int,
+}
+
+export struct SlintKanbanCardItem {
+    object-id: string,
+    title: string,
+    subtitle: string,
+    pill-text: string,
+    pill-bg: color,
+    pill-fg: color,
+    next-column-id: string,
+}
+
+export struct SlintKanbanColumnItem {
+    column-id: string,
+    header-title: string,
+    accent-color: color,
+    card-count: int,
+    cards: [SlintKanbanCardItem],
+}
+
+export struct SlintBentoCardItem {
+    card-id: string,
+    target-object-id: string,
+    title: string,
+    accent-color: color,
+}
+
+export struct SlintMarketplaceHubItem {
+    hub-id: string,
+    display-name: string,
+    relay-url: string,
+    status-badge: string,
+}
+
+export struct SlintMarketplacePackItem {
+    pack-id: string,
+    name: string,
+    description: string,
+    blake3-cid: string,
+    status-badge: string,
+}
+
+export struct SlintMarketplaceExtItem {
+    extension-id: string,
+    name: string,
+    runtime-kind: string,
+    capability-summary: string,
+    status-badge: string,
+}
+
+export global CentralUiBridge {
+    // Zone 1: ChannelsRail (`ChannelsRailContract`)
+    in-out property <string> channel-filter-query: "";
+    in property <[SlintChannelRailItem]> channels: [];
+    in property <string> profile-username: "Joshua";
+
+    // Zone 2: SpaceSidebar (`SidebarContract`)
+    in property <string> active-space-id: "space-powerline";
+    in property <string> active-space-name: "Powerline";
+    in property <[SlintPinnedWidgetItem]> pinned-widgets: [];
+    in property <[SlintSidebarLinkItem]> favorites: [];
+    in property <[SlintSidebarLinkItem]> recently-edited: [];
+    in property <[SlintTypeTreeItem]> types-tree: [];
+    in property <string> active-agent-name: "Pepper Sovereign";
+    in property <string> active-agent-badge: "Local GGUF";
+    in property <int> shared-data-badge-count: 4;
+    in property <int> marketplace-updates-count: 2;
+    in property <int> bin-item-count: 3;
+
+    // Zone 3: TopBar (`TopBarContract`)
+    in property <string> breadcrumb-trail: "Powerline / Tasks (M3 Kanban)";
+    in property <string> active-view-mode: "kanban";
+    in property <string> sync-status-label: "Iroh QUIC · 3 Peers";
+    in property <string> conflict-banner-text: "";
+    in property <bool> has-active-conflict: false;
+
+    // Zone 4: EditorMainWindow (`KanbanBoardContract` / `HomeDashboardContract` / `ExtensionLibraryContract`)
+    in property <[SlintKanbanColumnItem]> kanban-columns: [];
+    in property <int> kanban-total-cards: 24;
+    in property <string> home-title: "Home";
+    in property <string> home-subtitle: "Page · Atlas · Spaces +1 · Library · Tag";
+    in property <[SlintBentoCardItem]> home-bento-cards: [];
+    in property <string> home-discussion-label: "Start a discussion";
+
+    // Extension Library Overlay (`ExtensionLibraryContract`)
+    in property <bool> extension-library-open: false;
+    in property <[SlintMarketplaceHubItem]> marketplace-hubs: [];
+    in property <[SlintMarketplacePackItem]> marketplace-packs: [];
+    in property <[SlintMarketplaceExtItem]> marketplace-extensions: [];
+
+    // Intents dispatched strictly over `crates/ui-bridge` (`UiIntent`)
+    callback switch-space(/* space_id */ string);
+    callback filter-channels(/* query */ string);
+    callback toggle-extension-library();
+    callback open-view(/* view_id */ string);
+    callback move-kanban-card(/* object_id */ string, /* target_column_id */ string);
+}
+
+export component CentralWin11Shell inherits Window {
+    title: "Central (PoweredUp OS) — Windows 11 M3 Sovereign Shell";
+    preferred-width: 1680px;
+    preferred-height: 920px;
+    min-width: 1120px;
+    min-height: 680px;
+    background: CentralTokens.color-bg-canvas;
+
+    HorizontalLayout {
+        spacing: 0px;
+
+        // ====================================================================
+        // ZONE 1: Outer `ChannelsRail` (200px fixed, `ChannelsRailContract`)
+        // ====================================================================
+        Rectangle {
+            width: CentralTokens.layout-channels-rail-width;
+            background: CentralTokens.color-bg-rail-outer;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-subtle;
+
+            VerticalLayout {
+                padding: CentralTokens.spacing-sm;
+                spacing: CentralTokens.spacing-sm;
+
+                // Channels Header
+                HorizontalLayout {
+                    height: 28px;
+                    alignment: space-between;
+                    padding-left: CentralTokens.spacing-xs;
+                    padding-right: CentralTokens.spacing-xs;
+
+                    Text {
+                        text: "Channels";
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-h3;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+
+                    HorizontalLayout {
+                        spacing: 6px;
+                        alignment: end;
+                        Image {
+                            source: CentralIcons.search;
+                            width: 16px;
+                            height: 16px;
+                            vertical-alignment: center;
+                        }
+                        Image {
+                            source: CentralIcons.add;
+                            width: 16px;
+                            height: 16px;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                // Filter Channels Search Pill
+                Rectangle {
+                    height: 30px;
+                    background: CentralTokens.color-bg-surface-card;
+                    border-radius: CentralTokens.radius-sm;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-subtle;
+
+                    HorizontalLayout {
+                        padding-left: CentralTokens.spacing-sm;
+                        padding-right: CentralTokens.spacing-sm;
+                        spacing: 6px;
+
+                        Image {
+                            source: CentralIcons.search;
+                            width: 14px;
+                            height: 14px;
+                            vertical-alignment: center;
+                        }
+
+                        Text {
+                            text: CentralUiBridge.channel-filter-query == "" ? "Filter Channels..." : CentralUiBridge.channel-filter-query;
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-caption;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                // Channel Spaces Repeater
+                VerticalLayout {
+                    vertical-stretch: 1;
+                    spacing: 4px;
+                    alignment: start;
+
+                    for ch in CentralUiBridge.channels : Rectangle {
+                        height: 34px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: ch.is-selected ? CentralTokens.color-bg-surface-active : transparent;
+
+                        HorizontalLayout {
+                            padding-left: CentralTokens.spacing-sm;
+                            padding-right: CentralTokens.spacing-sm;
+                            spacing: CentralTokens.spacing-sm;
+
+                            Rectangle {
+                                width: 22px;
+                                height: 22px;
+                                border-radius: 11px;
+                                background: ch.avatar-color;
+                                y: (parent.height - self.height) / 2;
+
+                                Text {
+                                    text: ch.avatar-initial;
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: CentralTokens.font-caption;
+                                    font-weight: 600;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+
+                            Text {
+                                horizontal-stretch: 1;
+                                text: ch.name;
+                                color: ch.is-selected ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+                                font-size: CentralTokens.font-body-sm;
+                                font-weight: ch.is-selected ? 600 : 500;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+
+                            if ch.unread-count > 0 : Rectangle {
+                                width: 18px;
+                                height: 18px;
+                                border-radius: 9px;
+                                background: CentralTokens.color-status-conflict-amber;
+                                y: (parent.height - self.height) / 2;
+
+                                Text {
+                                    text: "\{ch.unread-count}";
+                                    color: CentralTokens.color-bg-canvas;
+                                    font-size: 10px;
+                                    font-weight: 700;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+
+                        TouchArea {
+                            clicked => {
+                                CentralUiBridge.switch-space(ch.space-id);
+                            }
+                        }
+                    }
+                }
+
+                // Bottom-Left User Profile Footer + `ExtensionLibraryBtn` (Replaces Anytype's `||\`)
+                Rectangle {
+                    height: 44px;
+                    background: CentralTokens.color-bg-surface-card;
+                    border-radius: CentralTokens.radius-md;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-subtle;
+
+                    HorizontalLayout {
+                        padding-left: CentralTokens.spacing-sm;
+                        padding-right: CentralTokens.spacing-sm;
+                        alignment: space-between;
+
+                        // User Profile Identity (`Joshua`)
+                        HorizontalLayout {
+                            spacing: 6px;
+                            Image {
+                                source: CentralIcons.person;
+                                width: 18px;
+                                height: 18px;
+                                vertical-alignment: center;
+                            }
+                            Text {
+                                text: CentralUiBridge.profile-username;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-sm;
+                                font-weight: 600;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        // Right Actions: `ExtensionLibraryBtn` (`Ext`) + Help (`?`)
+                        HorizontalLayout {
+                            spacing: 4px;
+                            alignment: end;
+
+                            // ExtensionLibraryBtn (Replaces `||\` -> emits `UiIntent::ToggleExtensionLibrary`)
+                            Rectangle {
+                                width: 54px;
+                                height: 26px;
+                                y: (parent.height - self.height) / 2;
+                                border-radius: CentralTokens.radius-sm;
+                                background: CentralUiBridge.extension-library-open
+                                    ? CentralTokens.color-accent-pepper-ai
+                                    : CentralTokens.color-bg-surface-elevated;
+                                border-width: 1px;
+                                border-color: CentralTokens.color-accent-pepper-ai;
+
+                                HorizontalLayout {
+                                    padding-left: 6px;
+                                    padding-right: 6px;
+                                    spacing: 4px;
+                                    alignment: center;
+
+                                    Image {
+                                        source: CentralIcons.extension;
+                                        width: 14px;
+                                        height: 14px;
+                                        vertical-alignment: center;
+                                    }
+
+                                    Text {
+                                        text: "Ext";
+                                        color: CentralUiBridge.extension-library-open
+                                            ? CentralTokens.color-text-primary
+                                            : CentralTokens.color-accent-pepper-ai;
+                                        font-size: 11px;
+                                        font-weight: 600;
+                                        vertical-alignment: center;
+                                    }
+                                }
+
+                                TouchArea {
+                                    clicked => {
+                                        CentralUiBridge.toggle-extension-library();
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                width: 24px;
+                                height: 26px;
+                                y: (parent.height - self.height) / 2;
+                                border-radius: CentralTokens.radius-sm;
+                                background: CentralTokens.color-bg-surface-elevated;
+
+                                Image {
+                                    source: CentralIcons.help-outline;
+                                    width: 14px;
+                                    height: 14px;
+                                    x: (parent.width - self.width) / 2;
+                                    y: (parent.height - self.height) / 2;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ====================================================================
+        // ZONE 2: Inner `SpaceSidebar` (240px fixed, `SidebarContract`)
+        // ====================================================================
+        Rectangle {
+            width: CentralTokens.layout-space-sidebar-width;
+            background: CentralTokens.color-bg-rail-inner;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-subtle;
+
+            VerticalLayout {
+                padding: CentralTokens.spacing-md;
+                spacing: CentralTokens.spacing-sm;
+
+                // Active Space Header (`Powerline ▾`)
+                HorizontalLayout {
+                    height: 28px;
+                    alignment: space-between;
+
+                    Text {
+                        text: "\{CentralUiBridge.active-space-name} ▾";
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-h3;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Image {
+                            source: CentralIcons.search;
+                            width: 16px;
+                            height: 16px;
+                            vertical-alignment: center;
+                        }
+                        Image {
+                            source: CentralIcons.notifications;
+                            width: 16px;
+                            height: 16px;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                // Pinned Widgets Grid (`Home`, `Encounters`, `ACCESS`, `Tasks`, `Items`)
+                VerticalLayout {
+                    spacing: 4px;
+
+                    for w in CentralUiBridge.pinned-widgets : Rectangle {
+                        height: 36px;
+                        border-radius: CentralTokens.radius-md;
+                        background: w.is-active ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-card;
+                        border-width: 1px;
+                        border-color: w.is-active ? w.accent-color : CentralTokens.color-border-subtle;
+
+                        HorizontalLayout {
+                            padding-left: CentralTokens.spacing-sm;
+                            padding-right: CentralTokens.spacing-sm;
+                            spacing: CentralTokens.spacing-sm;
+
+                            Rectangle {
+                                width: 20px;
+                                height: 20px;
+                                border-radius: 5px;
+                                background: w.accent-color;
+                                y: (parent.height - self.height) / 2;
+
+                                Image {
+                                    source: w.widget-id == "view-home" ? CentralIcons.home : CentralIcons.check-box;
+                                    width: 13px;
+                                    height: 13px;
+                                    x: (parent.width - self.width) / 2;
+                                    y: (parent.height - self.height) / 2;
+                                }
+                            }
+
+                            Text {
+                                horizontal-stretch: 1;
+                                text: w.title;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-sm;
+                                font-weight: w.is-active ? 600 : 500;
+                                vertical-alignment: center;
+                            }
+
+                            if w.badge-count > 0 : Text {
+                                text: "\{w.badge-count}";
+                                color: CentralTokens.color-text-muted;
+                                font-size: CentralTokens.font-caption;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        TouchArea {
+                            clicked => {
+                                CentralUiBridge.open-view(w.widget-id);
+                            }
+                        }
+                    }
+                }
+
+                // My Favorites Section
+                VerticalLayout {
+                    spacing: 3px;
+                    Text {
+                        text: "▾ My Favorites";
+                        color: CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-caption;
+                    }
+                    for fav in CentralUiBridge.favorites : HorizontalLayout {
+                        height: 22px;
+                        padding-left: CentralTokens.spacing-sm;
+                        spacing: 6px;
+                        Image {
+                            source: CentralIcons.star;
+                            width: 13px;
+                            height: 13px;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            text: fav.title;
+                            color: CentralTokens.color-text-secondary;
+                            font-size: CentralTokens.font-body-sm;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                // Recently Edited Section
+                VerticalLayout {
+                    spacing: 3px;
+                    Text {
+                        text: "▾ Recently edited";
+                        color: CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-caption;
+                    }
+                    for item in CentralUiBridge.recently-edited : HorizontalLayout {
+                        height: 22px;
+                        padding-left: CentralTokens.spacing-sm;
+                        spacing: 6px;
+                        Image {
+                            source: item.is-completed ? CentralIcons.check-box : CentralIcons.check-box-outline-blank;
+                            width: 13px;
+                            height: 13px;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            text: item.title;
+                            color: CentralTokens.color-text-secondary;
+                            font-size: CentralTokens.font-body-sm;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                    }
+                }
+
+                // Pepper Agents (`system/agent`)
+                VerticalLayout {
+                    spacing: 3px;
+                    Text {
+                        text: "▾ Pepper Agents (system/agent)";
+                        color: CentralTokens.color-accent-pepper-ai;
+                        font-size: CentralTokens.font-caption;
+                    }
+                    HorizontalLayout {
+                        height: 24px;
+                        padding-left: CentralTokens.spacing-sm;
+                        alignment: space-between;
+                        HorizontalLayout {
+                            spacing: 6px;
+                            Image {
+                                source: CentralIcons.stars-filled;
+                                width: 14px;
+                                height: 14px;
+                                vertical-alignment: center;
+                            }
+                            Text {
+                                text: CentralUiBridge.active-agent-name;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-sm;
+                                vertical-alignment: center;
+                            }
+                        }
+                        Text {
+                            text: CentralUiBridge.active-agent-badge;
+                            color: CentralTokens.color-accent-pepper-ai;
+                            font-size: CentralTokens.font-caption;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                // Types Tree (`SidebarTypeTreeNode`)
+                VerticalLayout {
+                    vertical-stretch: 1;
+                    spacing: 3px;
+                    alignment: start;
+                    Text {
+                        text: "▾ Types";
+                        color: CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-caption;
+                    }
+                    for t in CentralUiBridge.types-tree : HorizontalLayout {
+                        height: 20px;
+                        padding-left: CentralTokens.spacing-sm;
+                        alignment: space-between;
+                        Text {
+                            text: t.plural-label;
+                            color: CentralTokens.color-text-secondary;
+                            font-size: CentralTokens.font-body-sm;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            text: "\{t.object-count}";
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-caption;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                // Bottom Utility Footer (`Shared Data (UCAN)`, `Marketplace`, `Bin`)
+                VerticalLayout {
+                    spacing: 4px;
+                    HorizontalLayout {
+                        height: 20px;
+                        alignment: space-between;
+                        Text {
+                            text: "Shared Data (UCAN) [\{CentralUiBridge.shared-data-badge-count}]";
+                            color: CentralTokens.color-privacy-shared-ucan;
+                            font-size: CentralTokens.font-caption;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            text: "Packs [\{CentralUiBridge.marketplace-updates-count}]";
+                            color: CentralTokens.color-accent-pepper-ai;
+                            font-size: CentralTokens.font-caption;
+                            vertical-alignment: center;
+                        }
+                    }
+                    HorizontalLayout {
+                        height: 22px;
+                        spacing: 6px;
+                        Image {
+                            source: CentralIcons.delete;
+                            width: 14px;
+                            height: 14px;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            text: "Bin (\{CentralUiBridge.bin-item-count})";
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-body-sm;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+        }
+
+        // ====================================================================
+        // MAIN COLUMN: ZONE 3 (`TopBar` 44px) + ZONE 4 (`EditorMainWindow`)
+        // ====================================================================
+        VerticalLayout {
+            horizontal-stretch: 1;
+            vertical-stretch: 1;
+            spacing: 0px;
+
+            // ZONE 3: `TopBar` (44px fixed, Win11 caption controls + Breadcrumbs + Sync status)
+            Rectangle {
+                height: CentralTokens.layout-topbar-height;
+                background: CentralTokens.color-bg-rail-outer;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-subtle;
+
+                HorizontalLayout {
+                    padding-left: CentralTokens.spacing-md;
+                    padding-right: CentralTokens.spacing-md;
+                    alignment: space-between;
+
+                    // Left Navigation History & Settings Icons
+                    HorizontalLayout {
+                        spacing: CentralTokens.spacing-sm;
+                        Image {
+                            source: CentralIcons.arrow-back;
+                            width: 18px;
+                            height: 18px;
+                            vertical-alignment: center;
+                        }
+                        Image {
+                            source: CentralIcons.arrow-forward;
+                            width: 18px;
+                            height: 18px;
+                            vertical-alignment: center;
+                        }
+                        Image {
+                            source: CentralIcons.settings;
+                            width: 18px;
+                            height: 18px;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    // Center Active Breadcrumb Capsule (`Powerline / Tasks (M3 Kanban)`)
+                    Rectangle {
+                        height: 30px;
+                        y: (parent.height - self.height) / 2;
+                        border-radius: 15px;
+                        background: CentralTokens.color-bg-surface-card;
+                        border-width: 1px;
+                        border-color: CentralTokens.color-accent-primary;
+
+                        HorizontalLayout {
+                            padding-left: CentralTokens.spacing-md;
+                            padding-right: CentralTokens.spacing-md;
+                            spacing: 6px;
+
+                            Image {
+                                source: CentralIcons.check-box;
+                                width: 15px;
+                                height: 15px;
+                                vertical-alignment: center;
+                            }
+
+                            Text {
+                                text: CentralUiBridge.breadcrumb-trail;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-sm;
+                                font-weight: 600;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+
+                    // Right Action Cluster + Win11 Caption Controls (`—  □  ✕`)
+                    HorizontalLayout {
+                        spacing: CentralTokens.spacing-md;
+
+                        // Iroh QUIC P2P Sync Health Badge
+                        Rectangle {
+                            height: 24px;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: 12px;
+                            background: CentralTokens.color-bg-surface-card;
+                            border-width: 1px;
+                            border-color: CentralTokens.color-status-balanced-green;
+
+                            HorizontalLayout {
+                                padding-left: 8px;
+                                padding-right: 8px;
+                                Text {
+                                    text: CentralUiBridge.sync-status-label;
+                                    color: CentralTokens.color-status-balanced-green;
+                                    font-size: CentralTokens.font-caption;
+                                    font-weight: 600;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+
+                        Image {
+                            source: CentralIcons.search;
+                            width: 18px;
+                            height: 18px;
+                            vertical-alignment: center;
+                        }
+                        Image {
+                            source: CentralIcons.stars-filled;
+                            width: 18px;
+                            height: 18px;
+                            vertical-alignment: center;
+                        }
+                        Image {
+                            source: CentralIcons.star;
+                            width: 18px;
+                            height: 18px;
+                            vertical-alignment: center;
+                        }
+                        Image {
+                            source: CentralIcons.more-vert;
+                            width: 18px;
+                            height: 18px;
+                            vertical-alignment: center;
+                        }
+
+                        // Win11 Caption Controls (`—  □  ✕`)
+                        HorizontalLayout {
+                            spacing: 10px;
+                            Text {
+                                text: "—";
+                                color: CentralTokens.color-text-secondary;
+                                font-size: 12px;
+                                vertical-alignment: center;
+                            }
+                            Text {
+                                text: "□";
+                                color: CentralTokens.color-text-secondary;
+                                font-size: 12px;
+                                vertical-alignment: center;
+                            }
+                            Text {
+                                text: "✕";
+                                color: CentralTokens.color-text-secondary;
+                                font-size: 12px;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Optional Non-Destructive CRDT Conflict Banner
+            if CentralUiBridge.has-active-conflict : Rectangle {
+                height: 32px;
+                background: #2B1F0E;
+                border-width: 1px;
+                border-color: CentralTokens.color-status-conflict-amber;
+
+                HorizontalLayout {
+                    padding-left: CentralTokens.spacing-lg;
+                    padding-right: CentralTokens.spacing-lg;
+                    alignment: space-between;
+
+                    Text {
+                        text: CentralUiBridge.conflict-banner-text;
+                        color: CentralTokens.color-status-conflict-amber;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+
+                    Text {
+                        text: "✦ Mediate with Pepper AI";
+                        color: CentralTokens.color-accent-pepper-ai;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+
+            // ZONE 4: `EditorMainWindow` (`KanbanBoard` / `HomeDashboard` + `ExtensionLibraryOverlay`)
+            HorizontalLayout {
+                horizontal-stretch: 1;
+                vertical-stretch: 1;
+                padding: CentralTokens.spacing-lg;
+                spacing: CentralTokens.spacing-lg;
+
+                // Primary Viewport Slot
+                Rectangle {
+                    horizontal-stretch: 1;
+                    vertical-stretch: 1;
+                    background: CentralTokens.color-bg-canvas;
+                    border-radius: CentralTokens.radius-lg;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-subtle;
+
+                    // Route A: 6-Column Anytype `Tasks` M3 Kanban Board (`active-view-mode == "kanban"`)
+                    if CentralUiBridge.active-view-mode == "kanban" : VerticalLayout {
+                        padding: CentralTokens.spacing-lg;
+                        spacing: CentralTokens.spacing-md;
+
+                        // Query Header (`Tasks` + `Query · X · Up · Tag · Object Type: Task`)
+                        VerticalLayout {
+                            spacing: 4px;
+                            HorizontalLayout {
+                                spacing: CentralTokens.spacing-sm;
+                                Rectangle {
+                                    width: 28px;
+                                    height: 28px;
+                                    border-radius: CentralTokens.radius-sm;
+                                    background: CentralTokens.color-status-danger-revoke;
+                                    y: (parent.height - self.height) / 2;
+
+                                    Image {
+                                        source: CentralIcons.check-box;
+                                        width: 18px;
+                                        height: 18px;
+                                        x: (parent.width - self.width) / 2;
+                                        y: (parent.height - self.height) / 2;
+                                    }
+                                }
+                                Text {
+                                    text: "Tasks";
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: CentralTokens.font-hero-title;
+                                    font-weight: 700;
+                                    vertical-alignment: center;
+                                }
+                            }
+                            Text {
+                                text: "Query  ·  X  ·  Up  ·  Tag  ·  Object Type: Task  ·  \{CentralUiBridge.kanban-total-cards} Cards";
+                                color: CentralTokens.color-text-muted;
+                                font-size: CentralTokens.font-caption;
+                            }
+                        }
+
+                        // Query View Tabs Bar (`Board`, `Doing`, `To-Do`, `Powerline Tasks`, `SubTerra Tasks` + `New ▾`)
+                        Rectangle {
+                            height: 34px;
+                            border-width: 1px;
+                            border-color: CentralTokens.color-border-subtle;
+                            border-radius: CentralTokens.radius-sm;
+                            background: CentralTokens.color-bg-rail-outer;
+
+                            HorizontalLayout {
+                                padding-left: CentralTokens.spacing-md;
+                                padding-right: CentralTokens.spacing-md;
+                                alignment: space-between;
+
+                                HorizontalLayout {
+                                    spacing: CentralTokens.spacing-lg;
+                                    Text {
+                                        text: "Board";
+                                        color: CentralTokens.color-text-primary;
+                                        font-size: CentralTokens.font-body-sm;
+                                        font-weight: 600;
+                                        vertical-alignment: center;
+                                    }
+                                    Text {
+                                        text: "Doing   To-Do   Powerline Tasks   SubTerra Tasks   High priority   List   All   PoweredUpLabs";
+                                        color: CentralTokens.color-text-muted;
+                                        font-size: CentralTokens.font-body-sm;
+                                        vertical-alignment: center;
+                                    }
+                                }
+
+                                Rectangle {
+                                    width: 60px;
+                                    height: 24px;
+                                    y: (parent.height - self.height) / 2;
+                                    border-radius: CentralTokens.radius-sm;
+                                    background: CentralTokens.color-accent-primary;
+
+                                    Text {
+                                        text: "New ▾";
+                                        color: CentralTokens.color-text-primary;
+                                        font-size: CentralTokens.font-caption;
+                                        font-weight: 600;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+                        }
+
+                        // 6 Swimlane Columns (`Backlog`, `Design`, `To-Do`, `Doing`, `Review`, `Done`)
+                        HorizontalLayout {
+                            vertical-stretch: 1;
+                            spacing: CentralTokens.spacing-sm;
+
+                            for col in CentralUiBridge.kanban-columns : Rectangle {
+                                horizontal-stretch: 1;
+                                background: CentralTokens.color-bg-rail-outer;
+                                border-radius: CentralTokens.radius-md;
+                                border-width: 1px;
+                                border-color: col.accent-color;
+
+                                VerticalLayout {
+                                    padding: CentralTokens.spacing-sm;
+                                    spacing: 6px;
+
+                                    HorizontalLayout {
+                                        height: 22px;
+                                        alignment: space-between;
+                                        Text {
+                                            text: col.header-title;
+                                            color: col.accent-color;
+                                            font-size: CentralTokens.font-body-sm;
+                                            font-weight: 600;
+                                            vertical-alignment: center;
+                                        }
+                                        Text {
+                                            text: "\{col.card-count}";
+                                            color: CentralTokens.color-text-muted;
+                                            font-size: CentralTokens.font-caption;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+
+                                    for card in col.cards : Rectangle {
+                                        min-height: 68px;
+                                        background: CentralTokens.color-bg-surface-card;
+                                        border-radius: CentralTokens.radius-sm;
+                                        border-width: 1px;
+                                        border-color: CentralTokens.color-border-subtle;
+
+                                        VerticalLayout {
+                                            padding: CentralTokens.spacing-sm;
+                                            spacing: 4px;
+
+                                            Text {
+                                                text: card.title;
+                                                color: CentralTokens.color-text-primary;
+                                                font-size: CentralTokens.font-body-sm;
+                                                font-weight: 500;
+                                                overflow: elide;
+                                            }
+
+                                            Text {
+                                                text: card.subtitle;
+                                                color: CentralTokens.color-text-muted;
+                                                font-size: CentralTokens.font-caption;
+                                                overflow: elide;
+                                            }
+
+                                            if card.pill-text != "" : HorizontalLayout {
+                                                alignment: start;
+                                                Rectangle {
+                                                    height: 18px;
+                                                    border-radius: 4px;
+                                                    background: card.pill-bg;
+                                                    HorizontalLayout {
+                                                        padding-left: 6px;
+                                                        padding-right: 6px;
+                                                        Text {
+                                                            text: card.pill-text;
+                                                            color: card.pill-fg;
+                                                            font-size: 10px;
+                                                            font-weight: 600;
+                                                            vertical-alignment: center;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        TouchArea {
+                                            clicked => {
+                                                CentralUiBridge.move-kanban-card(card.object-id, card.next-column-id);
+                                            }
+                                        }
+                                    }
+
+                                    Rectangle {
+                                        vertical-stretch: 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Route B: Anytype `Home` Bento Dashboard (`active-view-mode != "kanban"`)
+                    if CentralUiBridge.active-view-mode != "kanban" : VerticalLayout {
+                        padding: CentralTokens.spacing-xl;
+                        spacing: CentralTokens.spacing-lg;
+
+                        VerticalLayout {
+                            spacing: 4px;
+                            HorizontalLayout {
+                                spacing: CentralTokens.spacing-sm;
+                                Image {
+                                    source: CentralIcons.home;
+                                    width: 28px;
+                                    height: 28px;
+                                    vertical-alignment: center;
+                                }
+                                Text {
+                                    text: CentralUiBridge.home-title;
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: CentralTokens.font-hero-title;
+                                    font-weight: 700;
+                                    vertical-alignment: center;
+                                }
+                            }
+                            Text {
+                                text: CentralUiBridge.home-subtitle;
+                                color: CentralTokens.color-text-muted;
+                                font-size: CentralTokens.font-caption;
+                            }
+                        }
+
+                        VerticalLayout {
+                            vertical-stretch: 1;
+                            spacing: CentralTokens.spacing-sm;
+
+                            for card in CentralUiBridge.home-bento-cards : Rectangle {
+                                height: 52px;
+                                background: CentralTokens.color-bg-surface-card;
+                                border-radius: CentralTokens.radius-md;
+                                border-width: 1px;
+                                border-color: card.accent-color;
+
+                                HorizontalLayout {
+                                    padding-left: CentralTokens.spacing-md;
+                                    padding-right: CentralTokens.spacing-md;
+                                    spacing: CentralTokens.spacing-sm;
+
+                                    Rectangle {
+                                        width: 24px;
+                                        height: 24px;
+                                        border-radius: 6px;
+                                        background: card.accent-color;
+                                        y: (parent.height - self.height) / 2;
+                                    }
+
+                                    Text {
+                                        text: card.title;
+                                        color: CentralTokens.color-text-primary;
+                                        font-size: CentralTokens.font-h3;
+                                        font-weight: 600;
+                                        vertical-alignment: center;
+                                    }
+                                }
+
+                                TouchArea {
+                                    clicked => {
+                                        CentralUiBridge.open-view(card.target-object-id);
+                                    }
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            height: 40px;
+                            background: CentralTokens.color-bg-surface-card;
+                            border-radius: CentralTokens.radius-md;
+                            border-width: 1px;
+                            border-color: CentralTokens.color-border-subtle;
+
+                            HorizontalLayout {
+                                padding-left: CentralTokens.spacing-md;
+                                Text {
+                                    text: CentralUiBridge.home-discussion-label;
+                                    color: CentralTokens.color-text-muted;
+                                    font-size: CentralTokens.font-body-sm;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // ============================================================
+                // 3-Tab `ExtensionLibraryOverlay` (`MarketplaceModal` — Node `13:1197`)
+                // Toggled via bottom-left `ExtensionLibraryBtn` (`UiIntent::ToggleExtensionLibrary`)
+                // ============================================================
+                if CentralUiBridge.extension-library-open : Rectangle {
+                    width: CentralTokens.layout-inspector-drawer-width;
+                    background: CentralTokens.color-bg-surface-card;
+                    border-radius: CentralTokens.radius-lg;
+                    border-width: 2px;
+                    border-color: CentralTokens.color-accent-pepper-ai;
+
+                    VerticalLayout {
+                        padding: CentralTokens.spacing-lg;
+                        spacing: CentralTokens.spacing-sm;
+
+                        HorizontalLayout {
+                            alignment: space-between;
+                            HorizontalLayout {
+                                spacing: 8px;
+                                Image {
+                                    source: CentralIcons.extension;
+                                    width: 18px;
+                                    height: 18px;
+                                    vertical-alignment: center;
+                                }
+                                Text {
+                                    text: "Extension Library (3-Tab Marketplace)";
+                                    color: CentralTokens.color-accent-pepper-ai;
+                                    font-size: CentralTokens.font-h3;
+                                    font-weight: 600;
+                                    vertical-alignment: center;
+                                }
+                            }
+
+                            Rectangle {
+                                width: 24px;
+                                height: 24px;
+                                border-radius: 6px;
+                                background: CentralTokens.color-bg-surface-elevated;
+                                Text {
+                                    text: "✕";
+                                    color: CentralTokens.color-text-secondary;
+                                    font-size: 11px;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                                TouchArea {
+                                    clicked => {
+                                        CentralUiBridge.toggle-extension-library();
+                                    }
+                                }
+                            }
+                        }
+
+                        Text {
+                            text: "Opened via bottom-left ExtensionLibraryBtn (replaces Anytype ||\\ icon)";
+                            color: CentralTokens.color-text-secondary;
+                            font-size: CentralTokens.font-caption;
+                        }
+
+                        // Tab 1: Community Hubs (Iroh QUIC Relays)
+                        Rectangle {
+                            background: CentralTokens.color-bg-rail-outer;
+                            border-radius: CentralTokens.radius-sm;
+                            border-width: 1px;
+                            border-color: CentralTokens.color-accent-subterra-neon;
+
+                            VerticalLayout {
+                                padding: CentralTokens.spacing-sm;
+                                spacing: 4px;
+
+                                Text {
+                                    text: "Tab 1 · Community Hubs (Iroh QUIC Relays)";
+                                    color: CentralTokens.color-accent-subterra-neon;
+                                    font-size: CentralTokens.font-body-sm;
+                                    font-weight: 600;
+                                }
+
+                                for hub in CentralUiBridge.marketplace-hubs : HorizontalLayout {
+                                    alignment: space-between;
+                                    Text {
+                                        text: "• \{hub.display-name}";
+                                        color: CentralTokens.color-text-primary;
+                                        font-size: CentralTokens.font-caption;
+                                    }
+                                    Text {
+                                        text: hub.status-badge;
+                                        color: CentralTokens.color-accent-subterra-neon;
+                                        font-size: CentralTokens.font-caption;
+                                        font-weight: 600;
+                                    }
+                                }
+                            }
+                        }
+
+                        // Tab 2: Workspace Packs (BLAKE3 Signed Bundles)
+                        Rectangle {
+                            background: CentralTokens.color-bg-rail-outer;
+                            border-radius: CentralTokens.radius-sm;
+                            border-width: 1px;
+                            border-color: CentralTokens.color-accent-primary;
+
+                            VerticalLayout {
+                                padding: CentralTokens.spacing-sm;
+                                spacing: 4px;
+
+                                Text {
+                                    text: "Tab 2 · Workspace Packs (BLAKE3 Signed Bundles)";
+                                    color: CentralTokens.color-accent-primary;
+                                    font-size: CentralTokens.font-body-sm;
+                                    font-weight: 600;
+                                }
+
+                                for pack in CentralUiBridge.marketplace-packs : HorizontalLayout {
+                                    alignment: space-between;
+                                    Text {
+                                        text: "• \{pack.name}";
+                                        color: CentralTokens.color-text-primary;
+                                        font-size: CentralTokens.font-caption;
+                                        overflow: elide;
+                                    }
+                                    Text {
+                                        text: pack.status-badge;
+                                        color: CentralTokens.color-accent-primary;
+                                        font-size: CentralTokens.font-caption;
+                                        font-weight: 600;
+                                    }
+                                }
+                            }
+                        }
+
+                        // Tab 3: A La Carte Tools, Connectors & IPC Plugins
+                        Rectangle {
+                            vertical-stretch: 1;
+                            background: CentralTokens.color-bg-rail-outer;
+                            border-radius: CentralTokens.radius-sm;
+                            border-width: 1px;
+                            border-color: CentralTokens.color-accent-pepper-ai;
+
+                            VerticalLayout {
+                                padding: CentralTokens.spacing-sm;
+                                spacing: 6px;
+
+                                Text {
+                                    text: "Tab 3 · A La Carte Tools, Connectors & IPC Plugins";
+                                    color: CentralTokens.color-accent-pepper-ai;
+                                    font-size: CentralTokens.font-body-sm;
+                                    font-weight: 600;
+                                }
+
+                                for ext in CentralUiBridge.marketplace-extensions : VerticalLayout {
+                                    spacing: 1px;
+                                    HorizontalLayout {
+                                        alignment: space-between;
+                                        Text {
+                                            text: "• \{ext.name}";
+                                            color: CentralTokens.color-text-primary;
+                                            font-size: CentralTokens.font-caption;
+                                            font-weight: 600;
+                                        }
+                                        Text {
+                                            text: ext.status-badge;
+                                            color: CentralTokens.color-accent-pepper-ai;
+                                            font-size: CentralTokens.font-caption;
+                                        }
+                                    }
+                                    Text {
+                                        text: "  \{ext.runtime-kind} · \{ext.capability-summary}";
+                                        color: CentralTokens.color-text-muted;
+                                        font-size: 10px;
+                                        overflow: elide;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
