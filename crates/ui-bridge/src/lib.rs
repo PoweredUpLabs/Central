@@ -2151,6 +2151,9 @@ fn property_format_token(format: &PropertyFormat) -> &'static str {
         }
         PropertyFormat::Checkbox => "checkbox",
         PropertyFormat::Objects => "relation",
+        PropertyFormat::ShortText => "short_text",
+        PropertyFormat::LongText => "long_text",
+        PropertyFormat::Markdown => "markdown",
     }
 }
 
