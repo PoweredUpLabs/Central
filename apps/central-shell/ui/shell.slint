@@ -68,6 +68,8 @@ import { Sprint27Media, Sprint27Bridge } from "sprint-27-media.slint";
 export { Sprint27Bridge } from "sprint-27-media.slint";
 import { Sprint28Bridge, Sprint28Views } from "sprint-28-views.slint";
 export { Sprint28Bridge } from "sprint-28-views.slint";
+import { Sprint29Surface } from "sprint-29.slint";
+export { Sprint29Host, Sprint29Bridge } from "sprint-29.slint";
 import { Sprint31Surface } from "sprint-31.slint";
 export { Sprint31Host, Sprint31Bridge } from "sprint-31.slint";
 import { Sprint32Bridge, Sprint32Dates } from "sprint-32-dates.slint";
@@ -1264,6 +1266,10 @@ export component CentralWin11Shell inherits Window {
                     }
 
                     Sprint25Surface {
+                        vertical-stretch: 0;
+                    }
+
+                    Sprint29Surface {
                         vertical-stretch: 0;
                     }
 
