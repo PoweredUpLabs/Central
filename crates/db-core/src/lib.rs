@@ -51,16 +51,13 @@ pub use sprint26::{
     InlineQuerySnapshot, InlineQueryViewCopy, PickerRow, BLANK_TEMPLATE_START, INHERITED_TITLE_KEY,
     INLINE_QUERY_VIEWS_KEY, QUERY_RULES_KEY, TEMPLATE_LABEL_KEY,
 };
-<<<<<<< HEAD
 pub use sprint27::{
     AndroidPickerAttach, CaptureTarget, ExistingFileInsert, FolderDropResult, MindMapLayout,
     MindMapNode, QuickCaptureMenu, ShareCaptureKind, ShareSheetCapture, VaultMount,
     CAPTURE_PINNED_KEY, CAPTURE_TYPE_KEY, FOLDER_PARENT_KEY, FOLDER_PATH_KEY, LINKED_FILE_KEY,
     MIND_PARENT_KEY, VAULT_MOUNT_FORMAT,
 };
-=======
 pub use sprint31::{HandedSpaceRoot, MemberRemovalOffer};
->>>>>>> origin/staging
 pub use surfaces::{
     FavoriteNode, SidebarWidget, SidebarWidgetKind, ACCOUNT_FAVORITES_SPACE, MEETINGS_BUNDLE_ID,
 };
