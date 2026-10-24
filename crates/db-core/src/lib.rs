@@ -10,6 +10,7 @@ pub mod sprint25;
 pub mod sprint26;
 pub mod sprint28;
 pub mod sprint29;
+pub mod sprint31;
 pub mod surfaces;
 pub mod types;
 pub mod vault;
@@ -50,6 +51,7 @@ pub use sprint26::{
     InlineQuerySnapshot, InlineQueryViewCopy, PickerRow, BLANK_TEMPLATE_START, INHERITED_TITLE_KEY,
     INLINE_QUERY_VIEWS_KEY, QUERY_RULES_KEY, TEMPLATE_LABEL_KEY,
 };
+pub use sprint31::{HandedSpaceRoot, MemberRemovalOffer};
 pub use surfaces::{
     FavoriteNode, SidebarWidget, SidebarWidgetKind, ACCOUNT_FAVORITES_SPACE, MEETINGS_BUNDLE_ID,
 };
