@@ -27,6 +27,8 @@ pub struct ChannelSpaceRailItem {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ChannelUserProfileFooter {
     pub username: String,
+    /// Full Ed25519 public key hex for the vault inspector (`SHL.SET.220.101.DSK`).
+    pub public_key_hex: String,
     pub avatar_cid: Option<Blake3Hash>,
     pub sync_paused: bool,
     pub unread_notifications: u32,

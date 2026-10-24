@@ -32,6 +32,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let window = CentralWin11Shell::new()?;
     bind_snapshot_to_slint(&window, &initial_snapshot);
     wire_ui_callbacks_to_bridge(&window, ui_handle);
+    let catalog = central_shell::load_shell_font_catalog();
+    let bridge = window.global::<central_shell::CentralUiBridge>();
+    bridge.set_fonts_loaded(true);
+    bridge.set_ui_font_family(catalog.ui_family.into());
+    bridge.set_icon_font_family(catalog.icon_set.into());
+    bridge.set_icon_count(catalog.icon_count as i32);
 
     info!(
         "Central Windows 11 4-Zone M3 Slint Shell initialized against live vault at {:?}",

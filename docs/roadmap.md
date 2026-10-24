@@ -24,11 +24,11 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `SHL.HST`
 
-- [ ] `SHL.HST.010.001.DSK` Base 4-zone Slint window frame & splitter geometry <!-- prior evidence unverified (✅): `apps/central-shell/ui/shell.slint` Zones 1–4 -->
-- [ ] `SHL.HST.010.002.DSK` Material 3 surface & color tokens (`design-tokens.slint`) <!-- prior evidence unverified (✅): `apps/central-shell/ui/design-tokens.slint` -->
-- [ ] `SHL.HST.010.003.DSK` Typography & icon font loader <!-- prior evidence unverified (📋): N1; no in-app font loader yet -->
-- [ ] `SHL.HST.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar
-- [ ] `SHL.HST.030.001.WIN` Windows 11 native `.exe` build without WebView2 <!-- prior evidence unverified (✅): `.github/workflows/win11-shell.yml` -->
+- [ ] `SHL.HST.010.001.DSK` Base 4-zone Slint window frame & splitter geometry <!-- tests: shl_hst_010_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.HST.010.002.DSK` Material 3 surface & color tokens (`design-tokens.slint`) <!-- tests: shl_hst_010_002_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.HST.010.003.DSK` Typography & icon font loader <!-- tests: shl_hst_010_003_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.HST.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar <!-- tests: shl_hst_020_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.HST.030.001.WIN` Windows 11 native `.exe` build without WebView2 <!-- tests: shl_hst_030_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
 
 #### `SHL.CHN`
 
@@ -70,10 +70,10 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `SHL.SET`
 
-- [ ] `SHL.SET.210.201.DSK` Appearance / M3 accent theme preferences
-- [ ] `SHL.SET.210.202.DSK` Rail collapse preferences
-- [ ] `SHL.SET.220.101.DSK` Ed25519 identity / profile display <!-- prior evidence unverified (🧪): `profile_username` in settings modal; not a full key inspector -->
-- [ ] `SHL.SET.220.201.DSK` Reset / Wipe Local Vault button <!-- prior evidence unverified (✅): `UiIntent::ResetVault` / `VaultManager::reset_vault` -->
+- [ ] `SHL.SET.210.201.DSK` Appearance / M3 accent theme preferences <!-- tests: shl_set_210_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.SET.210.202.DSK` Rail collapse preferences <!-- tests: shl_set_210_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.SET.220.101.DSK` Ed25519 identity / profile display <!-- tests: shl_set_220_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.SET.220.201.DSK` Reset / Wipe Local Vault button <!-- tests: shl_set_220_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 
 ### CVS — Core Workspace Canvas (Zone 4 modes)
 

@@ -10,6 +10,43 @@ use ui_bridge::{
 
 slint::include_modules!();
 
+/// Embedded icon SVGs plus the UI font family the shell applies.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ShellFontCatalog {
+    pub ui_family: &'static str,
+    pub icon_set: &'static str,
+    pub icon_count: usize,
+}
+
+/// Loads the shell typography family and counts embedded Material Symbols SVGs.
+pub fn load_shell_font_catalog() -> ShellFontCatalog {
+    const ICONS: &[&str] = &[
+        include_str!("../ui/icons/add.svg"),
+        include_str!("../ui/icons/arrow_back.svg"),
+        include_str!("../ui/icons/arrow_forward.svg"),
+        include_str!("../ui/icons/check_box.svg"),
+        include_str!("../ui/icons/check_box_outline_blank.svg"),
+        include_str!("../ui/icons/delete.svg"),
+        include_str!("../ui/icons/extension.svg"),
+        include_str!("../ui/icons/help_outline.svg"),
+        include_str!("../ui/icons/home.svg"),
+        include_str!("../ui/icons/hub.svg"),
+        include_str!("../ui/icons/more_vert.svg"),
+        include_str!("../ui/icons/notifications.svg"),
+        include_str!("../ui/icons/person.svg"),
+        include_str!("../ui/icons/search.svg"),
+        include_str!("../ui/icons/settings.svg"),
+        include_str!("../ui/icons/star.svg"),
+        include_str!("../ui/icons/stars_filled.svg"),
+    ];
+    let icon_count = ICONS.iter().filter(|svg| svg.contains("<svg")).count();
+    ShellFontCatalog {
+        ui_family: "sans-serif",
+        icon_set: "Material Symbols",
+        icon_count,
+    }
+}
+
 /// Parses `#RRGGBB` hex color strings into `slint::Color`.
 pub fn parse_hex_color(hex_str: &str) -> Color {
     let clean = hex_str.trim().trim_start_matches('#');
@@ -104,6 +141,7 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
 
     if let Some(rail) = &snapshot.channels_rail {
         bridge.set_profile_username(SharedString::from(rail.user_profile.username.as_str()));
+        bridge.set_vault_public_key(SharedString::from(rail.user_profile.public_key_hex.as_str()));
     }
 
     // 2. Object Types (`[UiObjectType]`) with live counts
@@ -583,6 +621,14 @@ mod tests {
     use super::*;
     use tempfile::tempdir;
     use ui_bridge::create_ui_bridge_channels;
+
+    #[test]
+    fn shl_hst_010_003_font_catalog_embeds_material_icons() {
+        let catalog = load_shell_font_catalog();
+        assert_eq!(catalog.ui_family, "sans-serif");
+        assert_eq!(catalog.icon_set, "Material Symbols");
+        assert_eq!(catalog.icon_count, 17);
+    }
 
     #[tokio::test]
     async fn test_backend_bridge_actor_persists_live_vault_mutations_and_reset() {

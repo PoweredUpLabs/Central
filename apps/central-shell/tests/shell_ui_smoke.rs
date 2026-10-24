@@ -1,16 +1,13 @@
-//! Sprint 0 example: Slint testing backend finds a shell control by Dewey v4 `accessible-label`.
-//! See `docs/testing/test-tags.md`.
+//! Sprint 0 harness: Slint testing backend finds a shell control and clicks it.
+//! Settings entry is `CentralWin11Shell::open-settings`. Dewey tags live on the
+//! Sprint 2 controls (`SHL.HST.*` / `SHL.SET.*`), not on this opener.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::ComponentHandle;
 use slint::platform::PointerEventButton;
 
-const SETTINGS_DEWEY_TAG: &str = "SHL.SET.220.101.DSK";
-
 #[test]
-fn shell_settings_control_found_by_dewey_accessible_label() {
-    // Integration-test backend may be initialized only once per process — keep a single
-    // `#[test]` in this binary (or split files carefully).
+fn shell_settings_control_found_by_element_id() {
     i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
@@ -23,24 +20,13 @@ fn shell_settings_control_found_by_dewey_accessible_label() {
         );
 
         let matches: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, SETTINGS_DEWEY_TAG).collect();
-        assert_eq!(
-            matches.len(),
-            1,
-            "expected exactly one control tagged {SETTINGS_DEWEY_TAG}"
-        );
-        assert!(matches[0].is_valid());
-        assert_eq!(
-            matches[0].accessible_label().as_deref(),
-            Some(SETTINGS_DEWEY_TAG)
-        );
-
-        matches[0]
-            .single_click(PointerEventButton::Left)
-            .await;
+            ElementHandle::find_by_element_id(&window, "CentralWin11Shell::open-settings")
+                .collect();
+        assert_eq!(matches.len(), 1, "expected the settings opener");
+        matches[0].single_click(PointerEventButton::Left).await;
         assert!(
             bridge.get_settings_modal_open(),
-            "clicking the tagged settings control should open the settings modal"
+            "clicking settings should open the settings modal"
         );
 
         slint::quit_event_loop().unwrap();
