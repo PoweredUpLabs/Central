@@ -1,0 +1,135 @@
+// Sprint 31 — Sharing expressed as UCAN.
+// CVS.SHR.220.202.DSK hand Space root · CVS.SHR.230.202.DSK remove with export offer.
+// Reuses Sprint 7 share tables and Sprint 20/25 member surfaces. No ACL.
+
+import { CentralTokens } from "design-tokens.slint";
+
+export global Sprint31Bridge {
+    in-out property <string> hand-root-value: "root:idle";
+    in-out property <string> hand-root-body: "Holder can hand the Space root UCAN to another member.";
+    in-out property <string> hand-root-action: "Hand space root";
+    in-out property <string> remove-value: "removal:idle";
+    in-out property <string> remove-body: "Removal offers a Space export, then drops UCAN access even if open.";
+    in-out property <string> remove-action: "Remove member";
+    callback hand-root();
+    callback remove-member();
+}
+
+component Sprint31Action inherits Rectangle {
+    in property <string> title;
+    in property <string> body;
+    in property <string> action-label;
+    in property <string> dewey;
+    in property <string> value;
+    callback act();
+
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-lg;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    height: action-layout.preferred-height;
+
+    action-layout := VerticalLayout {
+        padding: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-sm;
+        alignment: start;
+
+        Text {
+            text: root.title;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-h3;
+            font-weight: 700;
+        }
+
+        Text {
+            text: root.body;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-body-sm;
+            wrap: word-wrap;
+        }
+
+        Rectangle {
+            height: 36px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-accent-primary;
+
+            Text {
+                text: root.action-label;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            TouchArea {
+                accessible-role: button;
+                accessible-label: root.dewey;
+                accessible-value: root.value;
+                clicked => {
+                    root.act();
+                }
+            }
+        }
+    }
+}
+
+export component Sprint31Surface inherits VerticalLayout {
+    spacing: CentralTokens.spacing-md;
+    alignment: start;
+
+    VerticalLayout {
+        spacing: CentralTokens.spacing-xs;
+        alignment: start;
+        Text {
+            text: "Central";
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+        }
+        Text {
+            text: "Sharing expressed as UCAN";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-h2;
+            font-weight: 700;
+        }
+    }
+
+    Sprint31Action {
+        title: "Hand Space root";
+        body: Sprint31Bridge.hand-root-body;
+        action-label: Sprint31Bridge.hand-root-action;
+        dewey: "CVS.SHR.220.202.DSK";
+        value: Sprint31Bridge.hand-root-value;
+        act => {
+            Sprint31Bridge.hand-root();
+        }
+    }
+
+    Sprint31Action {
+        title: "Remove member";
+        body: Sprint31Bridge.remove-body;
+        action-label: Sprint31Bridge.remove-action;
+        dewey: "CVS.SHR.230.202.DSK";
+        value: Sprint31Bridge.remove-value;
+        act => {
+            Sprint31Bridge.remove-member();
+        }
+    }
+}
+
+export component Sprint31Host inherits Window {
+    title: "Central";
+    preferred-width: 720px;
+    preferred-height: 640px;
+    background: CentralTokens.color-bg-canvas;
+    default-font-size: CentralTokens.font-body-md;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-lg;
+        alignment: start;
+        Sprint31Surface {
+            vertical-stretch: 0;
+        }
+    }
+}
