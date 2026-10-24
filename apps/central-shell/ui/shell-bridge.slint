@@ -140,6 +140,20 @@ export global CentralUiBridge {
     in-out property <string> active_view_tab: "table";
     in-out property <string> breadcrumb_trail: "Personal Vault / Tasks";
     in-out property <string> sync_status_label: "Iroh QUIC · 1 Peer";
+    in-out property <string> sync_tone: "synced";
+    in-out property <string> search_query: "";
+    in-out property <string> search_results_label: "";
+    in-out property <string> search_hit_id: "";
+    in-out property <bool> copilot_drawer_open: false;
+    in-out property <bool> share_context_open: false;
+    in-out property <string> share_target_space: "space-shared";
+    in-out property <string> share_trigger_label: "";
+    in-out property <bool> nav_can_back: false;
+    in-out property <bool> nav_can_forward: false;
+    in-out property <string> nav_cursor: "";
+    in-out property <string> nav_back: "";
+    in-out property <string> nav_forward: "";
+    in-out property <bool> nav_suppress: false;
 
     // Active Object in Object Editor (`active_view_mode == "object_editor"`)
     in-out property <UiObjectCard> active_object: {
@@ -222,5 +236,9 @@ export global CentralUiBridge {
     callback share_object_to_space(/* obj_id */ string, /* target_space */ string);
     callback revoke_share_grant(/* grant_id */ string);
     callback reset_vault();
+    callback submit_search(/* query */ string);
+    callback navigate_back();
+    callback navigate_forward();
+    callback record_navigation();
 }
 
