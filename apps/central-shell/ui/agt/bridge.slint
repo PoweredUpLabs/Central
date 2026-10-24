@@ -1,0 +1,418 @@
+export global AgtBridge {
+    in-out property <int> selected-index: 0;
+    in-out property <string> selected-agent-id: "agent-pepper";
+    in-out property <string> selected-agent-name: "Pepper";
+    in-out property <string> selected-status: "Ready";
+    in-out property <string> selected-route: "hybrid_local_first";
+    in-out property <string> selected-temp: "0.2";
+    in-out property <string> selected-prompt: "You are Pepper, the local-first assistant for this Central vault. Stay inside the locked Spaces.";
+    in-out property <string> selected-scope: "space-personal,space-work";
+    in-out property <bool> grant-query: true;
+    in-out property <bool> grant-create: true;
+    in-out property <bool> grant-mediate: true;
+    in-out property <string> thread-count: "1";
+    in-out property <string> thread-opening: "Pepper is ready in this Space.";
+    in-out property <string> thread-last: "Pepper is ready in this Space.";
+    in-out property <string> thread-draft: "What should we do next?";
+    in-out property <string> peer-state: "idle";
+
+    in-out property <string> route-0: "hybrid_local_first";
+    in-out property <string> route-1: "local_only";
+    in-out property <string> route-2: "cloud_only";
+    in-out property <string> temp-0: "0.2";
+    in-out property <string> temp-1: "0.1";
+    in-out property <string> temp-2: "0.7";
+    in-out property <string> prompt-0: "You are Pepper, the local-first assistant for this Central vault. Stay inside the locked Spaces.";
+    in-out property <string> prompt-1: "You are Ledger Clerk. Reconcile transactions and receipts for the finance Space.";
+    in-out property <string> prompt-2: "You are Research. Summarize sources in the research Space and cite object titles.";
+    in-out property <string> scope-0: "space-personal,space-work";
+    in-out property <string> scope-1: "space-finance";
+    in-out property <string> scope-2: "space-research";
+    in-out property <bool> mediate-0: true;
+    in-out property <bool> mediate-1: true;
+    in-out property <bool> mediate-2: false;
+    in-out property <string> thread-count-0: "1";
+    in-out property <string> thread-count-1: "1";
+    in-out property <string> thread-count-2: "1";
+    in-out property <string> thread-last-0: "Pepper is ready in this Space.";
+    in-out property <string> thread-last-1: "Ledger Clerk is ready in Finance.";
+    in-out property <string> thread-last-2: "Research is ready in Research.";
+    in-out property <string> opening-0: "Pepper is ready in this Space.";
+    in-out property <string> opening-1: "Ledger Clerk is ready in Finance.";
+    in-out property <string> opening-2: "Research is ready in Research.";
+
+    in-out property <string> task-0-status: "running";
+    in-out property <string> task-1-status: "queued";
+    in-out property <string> task-2-status: "done";
+
+    in-out property <int> memory-index: 0;
+
+    in-out property <string> model-1-status: "available";
+    in-out property <string> model-2-status: "available";
+    in-out property <string> active-model: "hermes-3-llama-3.1-8b.Q4_K_M.gguf";
+
+    in-out property <bool> drawer-open: true;
+    in-out property <string> context-object-id: "note-q3-budget";
+    in-out property <string> context-title: "Q3 Budget";
+    in-out property <string> context-type-name: "Note";
+    in-out property <string> copilot-draft: "Summarize this object";
+    in-out property <string> copilot-last: "";
+    in-out property <string> copilot-count: "0";
+
+    in-out property <bool> conflict-open: true;
+    in-out property <string> conflict-object-id: "person-alice";
+    in-out property <string> conflict-property: "email";
+    in-out property <string> conflict-branch-0: "alice@central.local";
+    in-out property <string> conflict-branch-1: "alice@example.org";
+    in-out property <string> conflict-winner: "";
+    in-out property <string> conflict-resolution: "open";
+
+    public pure function agent-name(index: int) -> string {
+        if index == 0 {
+            return "Pepper";
+        }
+        if index == 1 {
+            return "Ledger Clerk";
+        }
+        "Research"
+    }
+
+    public pure function agent-status(index: int) -> string {
+        if index == 0 {
+            return "Ready";
+        }
+        if index == 1 {
+            return "Idle";
+        }
+        "Running"
+    }
+
+    public pure function route-for(index: int) -> string {
+        if index == self.selected-index {
+            return self.selected-route;
+        }
+        if index == 0 {
+            return self.route-0;
+        }
+        if index == 1 {
+            return self.route-1;
+        }
+        self.route-2
+    }
+
+    public pure function route-caption(route: string) -> string {
+        if route == "local_only" {
+            return "Local GGUF";
+        }
+        if route == "cloud_only" {
+            return "Cloud API";
+        }
+        if route == "hybrid_cloud_first" {
+            return "Hybrid · cloud first";
+        }
+        "Hybrid · local first"
+    }
+
+    public pure function command-value() -> string {
+        self.selected-agent-id + "|" + self.selected-agent-name + "|3"
+    }
+
+    public function store-selected() {
+        if self.selected-index == 0 {
+            self.route-0 = self.selected-route;
+            self.temp-0 = self.selected-temp;
+            self.prompt-0 = self.selected-prompt;
+            self.scope-0 = self.selected-scope;
+            self.mediate-0 = self.grant-mediate;
+            self.thread-count-0 = self.thread-count;
+            self.thread-last-0 = self.thread-last;
+        } else if self.selected-index == 1 {
+            self.route-1 = self.selected-route;
+            self.temp-1 = self.selected-temp;
+            self.prompt-1 = self.selected-prompt;
+            self.scope-1 = self.selected-scope;
+            self.mediate-1 = self.grant-mediate;
+            self.thread-count-1 = self.thread-count;
+            self.thread-last-1 = self.thread-last;
+        } else {
+            self.route-2 = self.selected-route;
+            self.temp-2 = self.selected-temp;
+            self.prompt-2 = self.selected-prompt;
+            self.scope-2 = self.selected-scope;
+            self.mediate-2 = self.grant-mediate;
+            self.thread-count-2 = self.thread-count;
+            self.thread-last-2 = self.thread-last;
+        }
+    }
+
+    public function load-selected() {
+        if self.selected-index == 0 {
+            self.selected-agent-id = "agent-pepper";
+            self.selected-agent-name = "Pepper";
+            self.selected-status = "Ready";
+            self.selected-route = self.route-0;
+            self.selected-temp = self.temp-0;
+            self.selected-prompt = self.prompt-0;
+            self.selected-scope = self.scope-0;
+            self.grant-mediate = self.mediate-0;
+            self.thread-count = self.thread-count-0;
+            self.thread-last = self.thread-last-0;
+            self.thread-opening = self.opening-0;
+        } else if self.selected-index == 1 {
+            self.selected-agent-id = "agent-ledger";
+            self.selected-agent-name = "Ledger Clerk";
+            self.selected-status = "Idle";
+            self.selected-route = self.route-1;
+            self.selected-temp = self.temp-1;
+            self.selected-prompt = self.prompt-1;
+            self.selected-scope = self.scope-1;
+            self.grant-mediate = self.mediate-1;
+            self.thread-count = self.thread-count-1;
+            self.thread-last = self.thread-last-1;
+            self.thread-opening = self.opening-1;
+        } else {
+            self.selected-agent-id = "agent-research";
+            self.selected-agent-name = "Research";
+            self.selected-status = "Running";
+            self.selected-route = self.route-2;
+            self.selected-temp = self.temp-2;
+            self.selected-prompt = self.prompt-2;
+            self.selected-scope = self.scope-2;
+            self.grant-mediate = self.mediate-2;
+            self.thread-count = self.thread-count-2;
+            self.thread-last = self.thread-last-2;
+            self.thread-opening = self.opening-2;
+        }
+    }
+
+    public function select-agent(index: int) {
+        if index == self.selected-index {
+            return;
+        }
+        self.store-selected();
+        self.selected-index = index;
+        self.load-selected();
+    }
+
+    public function cycle-route() {
+        if self.selected-route == "hybrid_local_first" {
+            self.selected-route = "cloud_only";
+        } else if self.selected-route == "cloud_only" {
+            self.selected-route = "local_only";
+        } else if self.selected-route == "local_only" {
+            self.selected-route = "hybrid_cloud_first";
+        } else {
+            self.selected-route = "hybrid_local_first";
+        }
+    }
+
+    public function bump-temperature() {
+        if self.selected-temp == "0.1" {
+            self.selected-temp = "0.2";
+        } else if self.selected-temp == "0.2" {
+            self.selected-temp = "0.5";
+        } else if self.selected-temp == "0.5" {
+            self.selected-temp = "0.8";
+        } else {
+            self.selected-temp = "0.2";
+        }
+    }
+
+    public pure function routing-value() -> string {
+        self.selected-route + "|" + self.selected-temp
+    }
+
+    public pure function work-locked() -> bool {
+        self.selected-scope == "space-personal,space-work" || self.selected-scope == "space-finance,space-work" || self.selected-scope == "space-research,space-work"
+    }
+
+    public function toggle-work-scope() {
+        if self.selected-scope == "space-personal,space-work" {
+            self.selected-scope = "space-personal";
+        } else if self.selected-scope == "space-finance,space-work" {
+            self.selected-scope = "space-finance";
+        } else if self.selected-scope == "space-research,space-work" {
+            self.selected-scope = "space-research";
+        } else {
+            self.selected-scope = self.selected-scope + ",space-work";
+        }
+    }
+
+    public pure function scope-value() -> string {
+        self.selected-scope + "|locked"
+    }
+
+    public function toggle-grant(name: string) {
+        if name == "query_view" {
+            self.grant-query = !self.grant-query;
+        } else if name == "create_task" {
+            self.grant-create = !self.grant-create;
+        } else {
+            self.grant-mediate = !self.grant-mediate;
+        }
+    }
+
+    public pure function grants-label() -> string {
+        if self.grant-query && self.grant-create && self.grant-mediate {
+            return "query_view,create_task,mediate_crdt_conflict";
+        }
+        if self.grant-query && self.grant-create {
+            return "query_view,create_task";
+        }
+        if self.grant-query && self.grant-mediate {
+            return "query_view,mediate_crdt_conflict";
+        }
+        if self.grant-create && self.grant-mediate {
+            return "create_task,mediate_crdt_conflict";
+        }
+        if self.grant-query {
+            return "query_view";
+        }
+        if self.grant-create {
+            return "create_task";
+        }
+        if self.grant-mediate {
+            return "mediate_crdt_conflict";
+        }
+        ""
+    }
+
+    public function send-thread() {
+        self.thread-last = self.thread-draft;
+        self.thread-count = "2";
+    }
+
+    public pure function thread-value() -> string {
+        if self.thread-count == "1" {
+            return self.thread-count + "|" + self.thread-opening;
+        }
+        self.thread-count + "|" + self.thread-last
+    }
+
+    public pure function peer-name() -> string {
+        if self.selected-index == 1 {
+            return "Pepper";
+        }
+        "Ledger Clerk"
+    }
+
+    public function ask-peer() {
+        self.peer-state = "asked:" + self.peer-name() + "|Routed to " + self.peer-name() + ": check open invoices";
+    }
+
+    public pure function running-tasks() -> int {
+        (self.task-0-status == "running" ? 1 : 0) + (self.task-1-status == "running" ? 1 : 0) + (self.task-2-status == "running" ? 1 : 0)
+    }
+
+    public pure function done-tasks() -> int {
+        (self.task-0-status == "done" ? 1 : 0) + (self.task-1-status == "done" ? 1 : 0) + (self.task-2-status == "done" ? 1 : 0)
+    }
+
+    public function complete-task(index: int) {
+        if index == 0 {
+            self.task-0-status = "done";
+        } else if index == 1 {
+            self.task-1-status = "done";
+        } else {
+            self.task-2-status = "done";
+        }
+    }
+
+    public pure function task-summary() -> string {
+        "running:" + self.running-tasks() + "|done:" + self.done-tasks() + "|Index vault embeddings"
+    }
+
+    public pure function memory-title(index: int) -> string {
+        if index == 0 {
+            return "Monthly 1099 reconciliation";
+        }
+        if index == 1 {
+            return "Weekly Space review";
+        }
+        "Conflict digest"
+    }
+
+    public pure function memory-body(index: int) -> string {
+        if index == 0 {
+            return "1. Ingest receipts. 2. Match transactions. 3. Export the period close.";
+        }
+        if index == 1 {
+            return "1. Open the Space dashboard. 2. Review unresolved objects. 3. File a note.";
+        }
+        "1. List open conflicts. 2. Ask for a winner. 3. Write the resolved value."
+    }
+
+    public pure function memory-space(index: int) -> string {
+        if index == 0 {
+            return "space-finance";
+        }
+        if index == 1 {
+            return "space-personal";
+        }
+        "space-research"
+    }
+
+    public function select-memory(index: int) {
+        self.memory-index = index;
+    }
+
+    public pure function memory-value() -> string {
+        self.memory-title(self.memory-index) + "|" + self.memory-body(self.memory-index)
+    }
+
+    public function download-model(index: int) {
+        if index == 1 {
+            self.model-1-status = "installed";
+            self.active-model = "llama-3.2-3b.Q4_K_M.gguf";
+        } else if index == 2 {
+            self.model-2-status = "installed";
+            self.active-model = "qwen2.5-7b.Q5_K_M.gguf";
+        }
+    }
+
+    public pure function model-summary() -> string {
+        if self.model-1-status == "installed" && self.model-2-status == "installed" {
+            return "installed:3|active:" + self.active-model;
+        }
+        if self.model-1-status == "installed" || self.model-2-status == "installed" {
+            return "installed:2|active:" + self.active-model;
+        }
+        "installed:1|active:" + self.active-model
+    }
+
+    public function toggle-drawer() {
+        self.drawer-open = !self.drawer-open;
+    }
+
+    public function send-copilot() {
+        self.copilot-last = self.context-title + ": " + self.copilot-draft;
+        self.copilot-count = "1";
+    }
+
+    public pure function copilot-value() -> string {
+        "grounded:" + self.context-title + "|last:" + self.copilot-last
+    }
+
+    public function pick-branch(index: int) {
+        if index == 0 {
+            self.conflict-winner = self.conflict-branch-0;
+        } else {
+            self.conflict-winner = self.conflict-branch-1;
+        }
+        self.conflict-resolution = "winner";
+        self.conflict-open = false;
+    }
+
+    public function merge-branches() {
+        self.conflict-winner = self.conflict-branch-0 + " · " + self.conflict-branch-1;
+        self.conflict-resolution = "merged";
+        self.conflict-open = false;
+    }
+
+    public pure function conflict-value() -> string {
+        if self.conflict-open {
+            return "open|" + self.conflict-property + "|2";
+        }
+        self.conflict-resolution + "|" + self.conflict-winner
+    }
+}

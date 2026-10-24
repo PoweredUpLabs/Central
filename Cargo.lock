@@ -794,13 +794,16 @@ version = "0.1.0"
 dependencies = [
  "db-core",
  "i-slint-backend-testing",
+ "installed-surfaces",
  "memory-vector",
  "slint",
  "slint-build",
  "tempfile",
  "tokio",
  "tool-billbot",
+ "tool-community-engine",
  "tool-ledger-finance",
+ "tool-time-engine",
  "tracing",
  "tracing-subscriber",
  "ui-bridge",
@@ -3348,6 +3351,28 @@ name = "input-sys"
 version = "1.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "36eee07d8e02bd95bf52b2e642cf13d33701b94c6e4b04fbf1d1fb07e9cb19e7"
+
+[[package]]
+name = "installed-surfaces"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "conn-anytype-mcp",
+ "conn-banking-sync",
+ "db-core",
+ "ed25519-dalek",
+ "hex",
+ "hw-media-automation",
+ "hw-solana-nfc",
+ "rand 0.8.8",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tool-time-engine",
+ "wasmtime",
+]
 
 [[package]]
 name = "instant"

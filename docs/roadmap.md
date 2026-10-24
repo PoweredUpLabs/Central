@@ -124,17 +124,17 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `CVS.SHR`
 
-- [ ] `CVS.SHR.210.101.DSK` Outbound shared objects table <!-- prior evidence unverified (🧪): shared_data tab -->
-- [ ] `CVS.SHR.210.102.DSK` Inbound shared objects table
-- [ ] `CVS.SHR.210.103.DSK` Group grants by Space (generic labels) <!-- prior evidence unverified (🧪): n/a -->
-- [ ] `CVS.SHR.210.401.DSK` 1-click Revoke Share <!-- prior evidence unverified (✅): `UiIntent::RevokeShareGrant` -->
+- [ ] `CVS.SHR.210.101.DSK` Outbound shared objects table <!-- tests: cvs_shr_210_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `CVS.SHR.210.102.DSK` Inbound shared objects table <!-- tests: cvs_shr_210_102_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `CVS.SHR.210.103.DSK` Group grants by Space (generic labels) <!-- tests: cvs_shr_210_103_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `CVS.SHR.210.401.DSK` 1-click Revoke Share <!-- tests: cvs_shr_210_401_* in apps/central-shell/tests; not promoted pending Joshua review -->
 
 #### `CVS.SCM`
 
-- [ ] `CVS.SCM.210.201.DSK` Custom ObjectType creation <!-- prior evidence unverified (🧪): `CreateCustomType` modal; not full inspector -->
-- [ ] `CVS.SCM.210.202.DSK` Property schema designer / type inspector
-- [ ] `CVS.SCM.220.201.DSK` Reusable Template (`system/template`) block-tree editor
-- [ ] `CVS.SCM.220.202.DSK` Apply template to new object
+- [ ] `CVS.SCM.210.201.DSK` Custom ObjectType creation <!-- tests: cvs_scm_210_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `CVS.SCM.210.202.DSK` Property schema designer / type inspector <!-- tests: cvs_scm_210_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `CVS.SCM.220.201.DSK` Reusable Template (`system/template`) block-tree editor <!-- tests: cvs_scm_220_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `CVS.SCM.220.202.DSK` Apply template to new object <!-- tests: cvs_scm_220_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
 
 ### AGT — Pepper AI & Agent Spaces
 
@@ -230,43 +230,43 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `PCK.CRM`
 
-- [ ] `PCK.CRM.110.201.DSK` Sovereign CRM Pack schema + pipeline injection
+- [ ] `PCK.CRM.110.201.DSK` Sovereign CRM Pack schema + pipeline injection <!-- tests: pck_crm_110_201_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
 
 #### `PCK.JRN`
 
-- [ ] `PCK.JRN.110.201.DSK` Second-Brain Journal Pack templates
+- [ ] `PCK.JRN.110.201.DSK` Second-Brain Journal Pack templates <!-- tests: pck_jrn_110_201_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
 
 ### PLG — Installed Plugins & Connectors
 
 #### `PLG.BNK`
 
-- [ ] `PLG.BNK.610.201.DSK` Banking-Sync encrypted setup & ingestion
+- [ ] `PLG.BNK.610.201.DSK` Banking-Sync encrypted setup & ingestion <!-- tests: plg_bnk_610_201_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
 
 #### `PLG.GML`
 
-- [ ] `PLG.GML.610.201.DSK` Gmail Wasm OAuth/IMAP ingestion
+- [ ] `PLG.GML.610.201.DSK` Gmail Wasm OAuth/IMAP ingestion <!-- tests: plg_gml_610_201_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
 
 #### `PLG.GCL`
 
-- [ ] `PLG.GCL.610.201.DSK` Google Calendar ↔ TimeBlock sync
+- [ ] `PLG.GCL.610.201.DSK` Google Calendar ↔ TimeBlock sync <!-- tests: plg_gcl_610_201_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
 
 #### `PLG.NFC`
 
-- [ ] `PLG.NFC.410.401.AND` NTAG424 tag tap verification <!-- prior evidence unverified (🧪): `hw-solana-nfc` + server verify; no mobile shell -->
+- [ ] `PLG.NFC.410.401.AND` NTAG424 tag tap verification <!-- tests: plg_nfc_410_401_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
 
 #### `PLG.MED`
 
-- [ ] `PLG.MED.610.201.DSK` Media-Automation IPC (DaVinci/OBS)
+- [ ] `PLG.MED.610.201.DSK` Media-Automation IPC (DaVinci/OBS) <!-- tests: plg_med_610_201_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
 
 #### `PLG.ATP`
 
-- [ ] `PLG.ATP.610.201.DSK` Anytype MCP connector client <!-- prior evidence unverified (🧪): `conn-anytype-mcp`; not Extension Library UX -->
+- [ ] `PLG.ATP.610.201.DSK` Anytype MCP connector client <!-- tests: plg_atp_610_201_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
 
 ### HUB — Public Community Spaces / Hubs
 
 #### `HUB.CUS`
 
-- [ ] `HUB.CUS.010.401.DSK` Custom User-Hosted Hub join/host flow
+- [ ] `HUB.CUS.010.401.DSK` Custom User-Hosted Hub join/host flow <!-- tests: hub_cus_010_401_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
 
 ### ENG — Headless Rust Engines, QA & Ops
 

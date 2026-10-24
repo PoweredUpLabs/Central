@@ -17,6 +17,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let should_reset_vault = args.iter().any(|a| a == "--reset-vault");
 
     let data_dir = resolve_vault_data_dir();
+    if args.iter().any(|arg| arg == "--installed") {
+        info!("Opening Central packs, plugins, and custom hubs against {:?}", data_dir);
+        return central_shell::run_installed_surface(&data_dir);
+    }
     let mut vault = VaultManager::init_or_load(&data_dir)?;
     if should_reset_vault {
         info!(
@@ -32,6 +36,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let window = CentralWin11Shell::new()?;
     bind_snapshot_to_slint(&window, &initial_snapshot);
     wire_ui_callbacks_to_bridge(&window, ui_handle);
+    central_shell::wire_tol_tools(&window);
     let catalog = central_shell::load_shell_font_catalog();
     let bridge = window.global::<central_shell::CentralUiBridge>();
     bridge.set_fonts_loaded(true);
