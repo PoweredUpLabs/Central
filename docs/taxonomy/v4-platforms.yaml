@@ -1,0 +1,31 @@
+# Dewey v4 — Platform codes (PPP)
+# DRAFT — see dewey-draft.md. Supersedes platform-codes.yaml for new work.
+schemaVersion: 4
+segment: PPP
+default: DSK
+platforms:
+  - code: DSK
+    name: Desktop umbrella
+    note: "95% default — shared Slint UI and Rust core across Windows/macOS/Linux."
+  - code: WIN
+    name: Windows 11 native
+  - code: MAC
+    name: macOS native
+  - code: LNX
+    name: Linux native
+  - code: MOB
+    name: Mobile umbrella
+  - code: AND
+    name: Android native
+  - code: IOS
+    name: iOS native
+  - code: WEB
+    name: WebAssembly
+  - code: SVR
+    name: Headless server / Docker
+    note: "Proposed rename from NOD (avoids Node.js reading). apps/server-node, NAS, Cloudflared."
+    aliases: [NOD]
+  - code: MCP
+    name: MCP surface
+  - code: BLD
+    name: CI / build toolchain

@@ -12,7 +12,8 @@ This tree ingests governance patterns from
 | [`roadmap.md`](roadmap.md) | **Living product roadmap** (Shell, sidebars, editor, extensions) |
 | [`rules/`](rules/) | Agent mandate and design-language notes for this repo |
 | [`taxonomy/`](taxonomy/) | Dewey address scheme, APP / platform / area codes, pack catalog |
-| [`taxonomy/dewey-draft.md`](taxonomy/dewey-draft.md) | **DRAFT** pointer to store Dewey redesign canvas (not law yet) |
+| [`taxonomy/dewey-draft.md`](taxonomy/dewey-draft.md) | **DRAFT v4** Dewey 3-letter system (not law yet) |
+| [`taxonomy/v4-*.yaml`](taxonomy/) | **DRAFT v4** machine registries (platforms, layers, modules, SSS, FFF, remap) |
 | [`versioning/`](versioning/) | Date + batch release stamps |
 | [`templates/`](templates/) | Feature registry, incidents, roadmap *template*, `/NF` skill stub |
 | [`testing/`](testing/) | Workspace vs crate-local test ownership |

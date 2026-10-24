@@ -1,0 +1,59 @@
+# Dewey v4 — Modules (MMM) per layer
+# DRAFT — see dewey-draft.md.
+schemaVersion: 4
+segment: MMM
+modules:
+  SHL:
+    - { code: HST, name: Window Host & M3 Tokens }
+    - { code: CHN, name: Zone 1 Channels Rail }
+    - { code: SPC, name: Zone 2 Space Sidebar }
+    - { code: TOP, name: Zone 3 Topbar }
+    - { code: SET, name: Settings & Vault Admin }
+  CVS:
+    - { code: DSH, name: Dashboard Canvas }
+    - { code: BLK, name: Block Editor Canvas }
+    - { code: QRY, name: Query Views Engine }
+    - { code: SHR, name: Shared Data UCAN Ledger }
+    - { code: SCM, name: Schema, Types & Templates }
+  AGT:
+    - { code: CMD, name: Global Pepper HQ Space }
+    - { code: OBJ, name: Space-Scoped Agent Object View }
+    - { code: DRW, name: Slide-Over Co-Pilot Drawer }
+    - { code: RTR, name: Dual Model Router & Memory }
+    - { code: ARB, name: CRDT Conflict Arbiter }
+  MKT:
+    # Distinct tab codes proposed (avoid reusing HUB/PCK/TOL/PLG layer codes).
+    - { code: STR, name: Storefront Frame & Search }
+    - { code: THB, name: Tab 1 Community Hubs, note: "proposed; source used HUB" }
+    - { code: TPK, name: Tab 2 Packs, note: "proposed; source used PCK" }
+    - { code: TTL, name: Tab 3 Tools, note: "proposed; source used TOL" }
+    - { code: TPL, name: Tab 4 Plugins, note: "proposed; source used PLG" }
+  TOL:
+    - { code: LDG, name: Ledger-Finance, localPath: extensions/tool-ledger-finance }
+    - { code: BIL, name: Billbot Invoicing, localPath: extensions/tool-billbot }
+    - { code: TIM, name: Time-Engine, localPath: extensions/tool-time-engine }
+    - { code: VOT, name: Community-Engine Voting, localPath: extensions/tool-community-engine }
+    - { code: CAL, name: Finance & Tax Calculators }
+  PCK:
+    - { code: CRM, name: Sovereign CRM Pack }
+    - { code: JRN, name: Second-Brain Journal Pack }
+    # Third-party pack MMM codes registered when published (none pre-seeded).
+  PLG:
+    - { code: BNK, name: Banking-Sync, localPath: extensions/conn-banking-sync }
+    - { code: GML, name: Gmail }
+    - { code: GCL, name: Google Calendar }
+    - { code: NFC, name: Solana-NFC Hardware, localPath: extensions/hw-solana-nfc }
+    - { code: MED, name: Media-Automation, localPath: extensions/hw-media-automation }
+    - { code: ATP, name: Anytype MCP, localPath: extensions/conn-anytype-mcp }
+  HUB:
+    - { code: CUS, name: Custom User-Hosted Hub }
+    # Third-party hub MMM codes registered when published (none pre-seeded).
+  ENG:
+    - { code: VLT, name: Vault Core, localPath: crates/db-core }
+    - { code: SYN, name: P2P Sync & UCAN, localPath: crates/db-sync }
+    - { code: CAS, name: CAS Media, localPath: crates/storage-cas }
+    - { code: VEC, name: Vector Store, localPath: crates/memory-vector }
+    - { code: XRT, name: Wasm/IPC Host, localPath: crates/ext-runtime }
+    - { code: SRV, name: Server/NAS Node, localPath: apps/server-node }
+    - { code: QAH, name: Smoke QA }
+    - { code: OPS, name: DevOps & Docs }

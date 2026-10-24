@@ -1,0 +1,15 @@
+# Dewey v4 — Universal FFF implementation matrix
+# DRAFT — see dewey-draft.md.
+schemaVersion: 4
+segment: FFF
+ranges:
+  - { from: 1, to: 99, role: "Wireframe & visuals" }
+  - { from: 100, to: 199, role: "Read & query binding" }
+  - { from: 200, to: 299, role: "Write & CRUD callbacks" }
+  - { from: 300, to: 399, role: "Micro-interactions (keys, DnD, focus)" }
+  - { from: 400, to: 499, role: "Privacy & UCAN sync" }
+  - { from: 500, to: 599, role: "Agent / MCP hooks" }
+  - { from: 600, to: 699, role: "Reserved — deprecation / remove / migrate (proposed)" }
+  - { from: 700, to: 799, role: "Reserved — performance / caching (proposed)" }
+  - { from: 800, to: 899, role: "Reserved — i18n / a11y (proposed)" }
+  - { from: 900, to: 999, role: "Reserved — telemetry / analytics opt-in (proposed)" }

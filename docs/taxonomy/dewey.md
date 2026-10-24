@@ -1,5 +1,9 @@
 # Dewey address system (Central-adapted)
 
+> **SUPERSEDED for new work by Dewey v4 draft** — see [`dewey-draft.md`](dewey-draft.md)
+> and `v4-*.yaml` in this folder (`PPP.LLL.MMM.SSS.FFF`). This file remains as
+> historical 2-letter law until v4 is approved and Features/Roadmap are rewritten.
+>
 > Adapted from upstream grounded-rules Dewey constitution and `codes/*.yaml`.
 > Segment grammar is preserved. APP rows are remapped to Central’s Spaces /
 > packs / crates where the fit is clear.

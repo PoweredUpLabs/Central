@@ -1,4 +1,5 @@
 # Dewey AA — area segment (Central-adapted)
+# SUPERSEDED for new work by v4-layers.yaml + v4-modules.yaml (Dewey v4 DRAFT).
 # Source grammar: upstream grounded-rules codes/AREA_CODES.yaml
 schemaVersion: 1
 areas:

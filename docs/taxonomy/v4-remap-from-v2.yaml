@@ -1,0 +1,27 @@
+# Dewey v4 — remap from 2-letter seeds (APP.PP.AA.SSS.FFF)
+# DRAFT — see dewey-draft.md. Brand hub/pack seeds are intentionally omitted.
+schemaVersion: 4
+oldScheme: "APP.PP.AA.SSS.FFF"
+newScheme: "PPP.LLL.MMM.SSS.FFF"
+seeds:
+  - old: CT.DT.UI.001.001
+    new: [DSK.SHL.HST.010.001, WIN.SHL.HST.030.001]
+    name: Win11 4-zone Slint shell
+  - old: CT.DT.VT.001.001
+    new: [DSK.ENG.VLT.210.201]
+    name: VaultManager + system Types bootstrap
+  - old: CT.DT.AG.001.001
+    new: [DSK.AGT.RTR.210.201]
+    name: Pepper agent crate (router trait)
+    statusNote: "Audited 🧪 — no llama-cpp-rs/rig-core deps yet"
+  - old: CT.DT.SY.001.001
+    new: [DSK.ENG.SYN.210.401]
+    name: Iroh / UCAN share grants
+  - old: CT.CX.DV.001.001
+    new: [BLD.ENG.OPS.010.101]
+    name: Docs / Dewey ingest
+omittedBrandSeeds:
+  note: >
+    Former brand ecosystems (SubTerra / Axiom / Freelance Ops as product lines)
+    are not remapped. HUB and PCK layers remain generic; third-party MMM codes
+    register when published. Vault does not seed them.

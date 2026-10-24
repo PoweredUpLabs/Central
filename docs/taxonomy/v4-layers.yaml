@@ -1,0 +1,34 @@
+# Dewey v4 — System layers (LLL)
+# DRAFT — see dewey-draft.md.
+schemaVersion: 4
+segment: LLL
+layers:
+  - code: SHL
+    name: Shell Frame (persistent rails)
+    order: 1
+  - code: CVS
+    name: Core Canvas (Zone 4 modes)
+    order: 2
+  - code: AGT
+    name: Pepper AI & Agent Spaces
+    order: 3
+  - code: MKT
+    name: Marketplace Storefront UI
+    order: 4
+  - code: TOL
+    name: Installed Tools (in-shell)
+    order: 5
+  - code: PCK
+    name: Installed Packs (templates)
+    order: 6
+    note: "First-party CRM/JRN; third-party pack MMM codes registered when published."
+  - code: PLG
+    name: Installed Plugins (bridges)
+    order: 7
+  - code: HUB
+    name: Public Community Spaces / Hubs
+    order: 8
+    note: "HUB.CUS + third-party hub MMM codes registered when published. No brand hubs pre-seeded."
+  - code: ENG
+    name: Headless Rust Engines & Ops
+    order: 9
