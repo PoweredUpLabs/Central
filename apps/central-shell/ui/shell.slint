@@ -15,6 +15,13 @@ import {
     UiKanbanColumn,
     UiShareGrantRow,
 } from "models.slint";
+import {
+    ObjectTabStrip,
+    CollectionListView,
+    CalendarMonthView,
+    GraphCanvasView,
+    ChannelChatView,
+} from "staging-layouts.slint";
 
 export global CentralUiBridge {
     // ------------------------------------------------------------------------
@@ -930,6 +937,17 @@ export component CentralWin11Shell inherits Window {
                         padding: CentralTokens.spacing-lg;
                         spacing: CentralTokens.spacing-md;
 
+                        if CentralUiBridge.recent_objects.length > 0 : ObjectTabStrip {
+                            tabs: CentralUiBridge.recent_objects;
+                            active-id: CentralUiBridge.active_object.id;
+                            open(id) => { CentralUiBridge.open_object(id); }
+                            close(id) => {
+                                if (CentralUiBridge.active_object.id == id) {
+                                    CentralUiBridge.active_view_mode = "query_view";
+                                }
+                            }
+                        }
+
                         // Top Object Metadata Bar: Type Badge + Share to Space + Delete with Confirmation
                         HorizontalLayout {
                             height: 30px;
@@ -1802,6 +1820,17 @@ export component CentralWin11Shell inherits Window {
                         padding: CentralTokens.spacing-lg;
                         spacing: CentralTokens.spacing-md;
 
+                        if CentralUiBridge.recent_objects.length > 0 : ObjectTabStrip {
+                            tabs: CentralUiBridge.recent_objects;
+                            active-id: CentralUiBridge.active_object.id;
+                            open(id) => { CentralUiBridge.open_object(id); }
+                            close(id) => {
+                                if (CentralUiBridge.active_object.id == id) {
+                                    CentralUiBridge.active_view_mode = "query_view";
+                                }
+                            }
+                        }
+
                         // Query Set Header: Type Plural Title + Live Count + Inline "+ New [Type]"
                         HorizontalLayout {
                             height: 38px;
@@ -1877,6 +1906,10 @@ export component CentralWin11Shell inherits Window {
                                         { id: "timeline", label: "Schedule [Timeline]" },
                                         { id: "gallery", label: "Gallery [Cards]" },
                                         { id: "shared_data", label: "Shared Data [UCAN]" },
+                                        { id: "list", label: "List" },
+                                        { id: "calendar", label: "Month" },
+                                        { id: "graph", label: "Graph" },
+                                        { id: "chat", label: "Chat" },
                                     ] : Rectangle {
                                         height: 26px;
                                         y: (parent.height - self.height) / 2;
@@ -2653,6 +2686,25 @@ export component CentralWin11Shell inherits Window {
                                     }
                                 }
                             }
+                        }
+
+                        if CentralUiBridge.active_view_tab == "list" : CollectionListView {
+                            title: CentralUiBridge.selected_type_plural;
+                            rows: CentralUiBridge.query_objects;
+                            pick-layout(layout) => { CentralUiBridge.set_view_tab(layout); }
+                        }
+
+                        if CentralUiBridge.active_view_tab == "calendar" : CalendarMonthView {
+                            rows: CentralUiBridge.query_objects;
+                        }
+
+                        if CentralUiBridge.active_view_tab == "graph" : GraphCanvasView {
+                            objects: CentralUiBridge.query_objects;
+                        }
+
+                        if CentralUiBridge.active_view_tab == "chat" : ChannelChatView {
+                            channel: CentralUiBridge.active_space_name;
+                            messages: CentralUiBridge.query_objects;
                         }
                     }
                 }
