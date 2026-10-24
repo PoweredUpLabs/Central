@@ -12,11 +12,13 @@ pub mod dashboard;
 
 slint::include_modules!();
 
+mod sprint15;
 mod sprint17;
 mod tol_cal;
 mod tol_tools;
 mod topbar;
 
+pub use sprint15::{bind_chrome_view, chrome_payload};
 pub use sprint17::{
     publish_calendar, publish_graph, publish_inline, publish_links, publish_list, publish_saved,
     publish_sprint17, wire_graph_home, wire_inline_toggle, wire_saved_view,
@@ -473,6 +475,11 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
         .filter(|token| !token.is_empty())
         .unwrap_or("star");
     bridge.set_active_object_icon(SharedString::from(object_icon));
+    let chrome = window.global::<Sprint15Chrome>();
+    bind_chrome_view(&chrome, &snapshot.object_chrome);
+    if snapshot.active_view_mode_str == "object_editor" {
+        chrome.set_open(true);
+    }
 
     // 7. Viewport Router & TopBar Breadcrumbs
     bridge.set_active_view_mode(SharedString::from(snapshot.active_view_mode_str.as_str()));
@@ -510,6 +517,37 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
     bridge.set_sync_status_label(SharedString::from(sync_str));
     bridge.set_sync_tone(SharedString::from(sync_tone));
     record_topbar_navigation(window);
+
+    bridge.set_s19_sidebar_mode(SharedString::from(snapshot.sprint19_mode.as_str()));
+    bridge.set_s19_widgets(sync_rows(
+        bridge.get_s19_widgets(),
+        snapshot.sprint19_widgets.iter().map(to_slint_link).collect(),
+        |left, right| left.id == right.id,
+    ));
+    bridge.set_s19_opened(SharedString::from(snapshot.sprint19_opened.as_str()));
+    bridge.set_s19_favorites(sync_rows(
+        bridge.get_s19_favorites(),
+        snapshot
+            .sprint19_favorites
+            .iter()
+            .map(to_slint_link)
+            .collect(),
+        |left, right| left.id == right.id,
+    ));
+    bridge.set_s19_favorites_value(SharedString::from(snapshot.sprint19_favorites_value.as_str()));
+    bridge.set_s19_conversation_id(SharedString::from(
+        snapshot.sprint19_conversation_id.as_str(),
+    ));
+    bridge.set_s19_conversation_open(snapshot.sprint19_conversation_open);
+    bridge.set_s19_messages(sync_rows(
+        bridge.get_s19_messages(),
+        snapshot.sprint19_messages.iter().map(to_slint_link).collect(),
+        |left, right| left.id == right.id,
+    ));
+    bridge.set_s19_messages_value(SharedString::from(snapshot.sprint19_messages_value.as_str()));
+    bridge.set_s19_unread(snapshot.sprint19_unread);
+    bridge.set_s19_bundle_value(SharedString::from(snapshot.sprint19_bundle_value.as_str()));
+    bridge.set_s19_bundle_installed(snapshot.sprint19_bundle_installed);
 }
 
 /// Spawns the live SQLite WAL + Automerge `VaultManager` actor and returns the initial clean `UiViewportSnapshot`.
@@ -953,10 +991,42 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
         });
     });
 
-    let tx = ui_handle.intent_tx;
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_set_sidebar_mode(move |mode| {
+        let _ = tx.try_send(UiIntent::SetSidebarViewMode {
+            mode: mode.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_open_sidebar_widget(move |widget_id| {
+        let _ = tx.try_send(UiIntent::OpenSidebarWidget {
+            widget_id: widget_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_open_space_conversation(move || {
+        let _ = tx.try_send(UiIntent::OpenSpaceConversation);
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_mark_conversation_read(move || {
+        let _ = tx.try_send(UiIntent::MarkConversationRead);
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_install_type_bundle(move |bundle_id| {
+        let _ = tx.try_send(UiIntent::InstallTypeBundle {
+            bundle_id: bundle_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
     bridge.on_reset_vault(move || {
         let _ = tx.try_send(UiIntent::ResetVault);
     });
+    sprint15::wire_sprint15_callbacks(window, ui_handle.intent_tx);
 
     // Pump updated snapshots from the VaultManager actor back into the Slint UI event loop
     let mut snapshot_rx = ui_handle.snapshot_rx;

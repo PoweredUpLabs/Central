@@ -598,6 +598,23 @@ pub enum SidebarViewMode {
     CompactLinks,
 }
 
+impl SidebarViewMode {
+    pub fn as_token(&self) -> &'static str {
+        match self {
+            Self::Widgets => "widgets",
+            Self::CompactLinks => "compact_links",
+        }
+    }
+
+    pub fn from_token(token: &str) -> Option<Self> {
+        match token {
+            "widgets" => Some(Self::Widgets),
+            "compact_links" => Some(Self::CompactLinks),
+            _ => None,
+        }
+    }
+}
+
 /// Anytype Object Type Layout (`Basic`, `Profile`, `Action`, `Note`, `Bookmark`, `Set`, `Collection`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]

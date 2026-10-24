@@ -4,6 +4,7 @@ pub mod library;
 pub mod query_collection;
 pub mod schema;
 pub mod sprint20;
+pub mod surfaces;
 pub mod types;
 pub mod vault;
 
@@ -39,9 +40,12 @@ pub use types::{
 pub use sprint20::{
     CENTRAL_SEED_NAMES, CENTRAL_SPACE_FOLDER_FORMAT, CENTRAL_SYSTEM_PROPERTY_NAMES,
 };
+pub use surfaces::{
+    FavoriteNode, SidebarWidget, SidebarWidgetKind, ACCOUNT_FAVORITES_SPACE, MEETINGS_BUNDLE_ID,
+};
 pub use vault::{
-    derive_ucan_root_cid, parse_property_value, GalleryThumbnailBinding, StoredMasterIdentity,
-    VaultError, VaultManager, GALLERY_THUMBNAIL_MAX_BYTES,
+    derive_ucan_root_cid, parse_property_value, ChromeView, GalleryThumbnailBinding,
+    StoredMasterIdentity, VaultError, VaultManager, GALLERY_THUMBNAIL_MAX_BYTES,
 };
 
 #[cfg(test)]
