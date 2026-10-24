@@ -55,6 +55,8 @@ export { Sprint23Bridge, Sprint23Row } from "sprint-23.slint";
 import { Sprint18EditorBlocks } from "sprint-18-blocks.slint";
 import { Sprint20Surface } from "sprint-20.slint";
 export { Sprint20Host, Sprint20Bridge } from "sprint-20.slint";
+import { Sprint21EditorChrome, Sprint21MarksLauncher, Sprint21Session } from "sprint-21-editor.slint";
+export { Sprint21Session }
 import { Sprint22Bridge, Sprint22Views } from "sprint-22-views.slint";
 export { Sprint22Bridge } from "sprint-22-views.slint";
 
@@ -1307,6 +1309,16 @@ export component CentralWin11Shell inherits Window {
 
     Sprint16Library {}
 
+    if !Sprint21Session.surface-open : Sprint21MarksLauncher {
+        x: parent.width - self.width - 8px;
+        y: parent.height - self.height - 8px;
+    }
+    if Sprint21Session.surface-open : Sprint21EditorChrome {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+    }
     Sprint22Views {}
 }
 

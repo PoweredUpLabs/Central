@@ -14,6 +14,7 @@ slint::include_modules!();
 
 mod sprint15;
 mod sprint17;
+mod sprint21;
 mod sprint23;
 mod tol_cal;
 mod tol_tools;
@@ -24,6 +25,7 @@ pub use sprint17::{
     publish_calendar, publish_graph, publish_inline, publish_links, publish_list, publish_saved,
     publish_sprint17, wire_graph_home, wire_inline_toggle, wire_saved_view,
 };
+pub use sprint21::{collection_titles, install_sprint21};
 pub use sprint23::{publish_sprint23, wire_sprint23};
 pub use tol_cal::{
     estimate_compound_and_1099, format_dollars, TaxEstimate, ESTIMATE_NET_1099_CENTS,
