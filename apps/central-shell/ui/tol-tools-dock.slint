@@ -1,0 +1,52 @@
+// Sprint 13 tool dock. Cards live in tol-tim.slint, tol-vot.slint, and tol-cal.slint.
+
+import { CentralTokens } from "design-tokens.slint";
+import { TolTimSchemaCard, TolTimBillableBento } from "tol-tim.slint";
+import { TolVotSchemaCard, TolVotBoard, TolVotPollsCard } from "tol-vot.slint";
+import { TolCalEstimator } from "tol-cal.slint";
+
+export component TolToolsDock inherits Rectangle {
+    height: 288px;
+    background: CentralTokens.color-bg-rail-inner;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-sm;
+
+        HorizontalLayout {
+            height: 132px;
+            spacing: CentralTokens.spacing-sm;
+
+            TolTimSchemaCard {
+                horizontal-stretch: 1;
+            }
+
+            TolTimBillableBento {
+                horizontal-stretch: 1;
+            }
+
+            TolVotPollsCard {
+                horizontal-stretch: 1;
+            }
+
+            TolCalEstimator {
+                horizontal-stretch: 1;
+            }
+        }
+
+        HorizontalLayout {
+            height: 132px;
+            spacing: CentralTokens.spacing-sm;
+
+            TolVotSchemaCard {
+                width: 240px;
+            }
+
+            TolVotBoard {
+                horizontal-stretch: 1;
+            }
+        }
+    }
+}
