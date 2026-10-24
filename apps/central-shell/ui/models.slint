@@ -12,6 +12,12 @@ export struct UiSpace {
     object_count: int,
 }
 
+export struct UiCommunityHub {
+    hub_id: string,
+    display_name: string,
+    relay_url: string,
+}
+
 export struct UiObjectType {
     key: string,
     name: string,
@@ -74,4 +80,33 @@ export struct UiShareGrantRow {
     visibility_label: string,
     ucan_cid: string,
     revoked: bool,
+}
+
+// Space-rail row: agents, favorites, saved views, tool shortcuts, and bin items.
+export struct UiNavLink {
+    id: string,
+    title: string,
+    detail: string,
+}
+
+export struct UiSchemaProperty {
+    key: string,
+    name: string,
+    format: string,
+    required: bool,
+    is_public: bool,
+}
+
+export struct UiTemplateCard {
+    id: string,
+    name: string,
+    target_type: string,
+    block_preview: string,
+}
+
+export struct UiShareSpaceGroup {
+    space_id: string,
+    label: string,
+    grant_count: int,
+    object_titles: string,
 }

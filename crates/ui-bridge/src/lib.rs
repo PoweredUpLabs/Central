@@ -7,13 +7,15 @@ use contracts::{
     KanbanBoardContract, KanbanCardContract, KanbanColumnContract, LayoutType, ObjectId,
     ObjectType, ObjectTypeEditorContract, PropertiesViewMode, PropertyFormat,
     PropertyRegistryContract, PropertyValue, RadialClockPickerContract, SelectOptionPill,
-    SharedDataDashboardContract, SidebarContract, SidebarObjectLinkItem, SidebarSpaceItem,
-    SidebarTypeTreeNode, SidebarViewMode, SpaceId, SyncHealthState, TopBarContract,
+    ShareDirection, SharedDataDashboardContract, SharedGrantRowContract, SidebarAgentItem,
+    SidebarContract, SidebarObjectLinkItem, SidebarSpaceItem, SidebarTypeTreeNode,
+    SidebarViewItem, SidebarViewMode, SpaceId, SyncHealthState, TopBarContract,
     ViewLayoutMode, Visibility,
 };
 use db_core::{FilterOperator, FilterPredicate, QueryCapability, VaultManager};
 use editor_block::{BlockKind, BlockNode, BlockTreeStateMachine};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use tokio::sync::mpsc;
 
 // ============================================================================
@@ -90,6 +92,39 @@ pub struct UiShareGrantRow {
     pub visibility_label: String,
     pub ucan_cid: String,
     pub revoked: bool,
+}
+
+/// One space-rail row: agent, favorite, saved view, tool shortcut, or bin item.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UiNavLink {
+    pub id: String,
+    pub title: String,
+    pub detail: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UiSchemaProperty {
+    pub key: String,
+    pub name: String,
+    pub format: String,
+    pub required: bool,
+    pub is_public: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UiTemplateCard {
+    pub id: String,
+    pub name: String,
+    pub target_type: String,
+    pub block_preview: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UiShareSpaceGroup {
+    pub space_id: String,
+    pub label: String,
+    pub grant_count: i32,
+    pub object_titles: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -236,6 +271,19 @@ pub enum UiIntent {
     OpenView {
         view_id: ObjectId,
     },
+    PurgeObjectFromBin {
+        object_id: ObjectId,
+    },
+    ToggleFavorite {
+        object_id: ObjectId,
+    },
+    OpenAgentChat {
+        agent_id: ObjectId,
+    },
+    OpenSpaceOverview,
+    OpenToolShortcut {
+        tool_id: String,
+    },
     MoveKanbanCard {
         object_id: ObjectId,
         target_column_id: String,
@@ -254,6 +302,22 @@ pub enum UiIntent {
     },
     RevokeShareGrant {
         grant_id: String,
+    },
+    SaveTypeSchema {
+        type_key: String,
+        property_name: String,
+        property_format: String,
+    },
+    SaveTemplate {
+        name: String,
+        target_type_key: String,
+        block_lines: String,
+    },
+    ApplyTemplate {
+        template_id: String,
+    },
+    SelectTemplate {
+        template_id: String,
     },
     SplitEditorBlock {
         note_id: ObjectId,
@@ -296,6 +360,17 @@ pub struct UiViewportSnapshot {
     pub ui_object_types: Vec<UiObjectType>,
     pub ui_query_objects: Vec<UiObjectCard>,
     pub ui_share_grants: Vec<UiShareGrantRow>,
+    pub ui_share_groups: Vec<UiShareSpaceGroup>,
+    pub share_outbound_summary: String,
+    pub share_inbound_summary: String,
+    pub share_group_summary: String,
+    pub share_revoke_target: String,
+    pub share_revoke_title: String,
+    pub selected_grant_id: String,
+    pub ui_schema_properties: Vec<UiSchemaProperty>,
+    pub schema_property_summary: String,
+    pub ui_templates: Vec<UiTemplateCard>,
+    pub selected_template_id: String,
     pub active_object_card: Option<UiObjectCard>,
     pub active_object_properties: Vec<UiProperty>,
     pub active_object_blocks: Vec<UiBlock>,
@@ -308,6 +383,20 @@ pub struct UiViewportSnapshot {
     pub active_view_tab: String,
     pub status_filter: String,
     pub sort_descending: bool,
+    pub ui_space_agents: Vec<UiNavLink>,
+    pub ui_space_favorites: Vec<UiNavLink>,
+    pub ui_space_saved_views: Vec<UiNavLink>,
+    pub ui_space_tools: Vec<UiNavLink>,
+    pub ui_space_bin: Vec<UiNavLink>,
+    pub space_agents_summary: String,
+    pub space_favorites_summary: String,
+    pub space_saved_views_summary: String,
+    pub space_tools_summary: String,
+    pub space_bin_summary: String,
+    pub space_type_counts: String,
+    pub active_agent_id: String,
+    pub active_tool_id: String,
+    pub active_saved_view_id: String,
 }
 
 impl UiViewportSnapshot {
@@ -318,6 +407,7 @@ impl UiViewportSnapshot {
                 filter_query: String::new(),
                 pinned_spaces: Vec::new(),
                 unpinned_spaces: Vec::new(),
+                community_hubs: Vec::new(),
                 user_profile: ChannelUserProfileFooter {
                     username: format!("ed25519:{}…", &vault.public_key_hex()[..8]),
                     public_key_hex: vault.public_key_hex().to_string(),
@@ -375,6 +465,17 @@ impl UiViewportSnapshot {
             ui_object_types: Vec::new(),
             ui_query_objects: Vec::new(),
             ui_share_grants: Vec::new(),
+            ui_share_groups: Vec::new(),
+            share_outbound_summary: "none".to_string(),
+            share_inbound_summary: "none".to_string(),
+            share_group_summary: "none".to_string(),
+            share_revoke_target: String::new(),
+            share_revoke_title: String::new(),
+            selected_grant_id: String::new(),
+            ui_schema_properties: Vec::new(),
+            schema_property_summary: "none".to_string(),
+            ui_templates: Vec::new(),
+            selected_template_id: String::new(),
             active_object_card: None,
             active_object_properties: Vec::new(),
             active_object_blocks: Vec::new(),
@@ -385,6 +486,20 @@ impl UiViewportSnapshot {
             active_view_tab: "table".to_string(),
             status_filter: "All".to_string(),
             sort_descending: true,
+            ui_space_agents: Vec::new(),
+            ui_space_favorites: Vec::new(),
+            ui_space_saved_views: Vec::new(),
+            ui_space_tools: Vec::new(),
+            ui_space_bin: Vec::new(),
+            space_agents_summary: "0".to_string(),
+            space_favorites_summary: "0".to_string(),
+            space_saved_views_summary: "0".to_string(),
+            space_tools_summary: "0".to_string(),
+            space_bin_summary: "0".to_string(),
+            space_type_counts: String::new(),
+            active_agent_id: String::new(),
+            active_tool_id: String::new(),
+            active_saved_view_id: String::new(),
         };
         snap.sync_with_vault(vault);
         snap
@@ -499,15 +614,17 @@ impl UiViewportSnapshot {
         self.sidebar.types_tree = types_tree;
         if let Some(rail) = &mut self.channels_rail {
             rail.pinned_spaces = rail_items;
+            rail.community_hubs = vault.list_joined_community_hubs().unwrap_or_default();
             rail.user_profile.username = format!("ed25519:{}…", &vault.public_key_hex()[..8]);
             rail.user_profile.public_key_hex = vault.public_key_hex().to_string();
         }
 
-        // Populate recently_edited & favorites strictly from real objects in the active space
+        // Populate recently edited, favorites, agents, views, tools, and the bin from the vault.
         let owner = QueryCapability::owner();
         let all_space_objs = vault
             .list_space_objects(&active_space_id, None, Some(&owner))
             .unwrap_or_default();
+        self.sync_space_rail(vault, &active_space_id, &all_space_objs);
         self.sidebar.recently_edited = all_space_objs
             .iter()
             .take(6)
@@ -591,30 +708,38 @@ impl UiViewportSnapshot {
             total_card_count: self.ui_query_objects.len() as u32,
         });
 
-        // Build ShareGrant rows
+        // ShareGrant rows, UCAN direction tables, and generic Space groups.
         let grants = vault.list_share_grants(&active_space_id).unwrap_or_default();
         self.sidebar.shared_data_badge_count = grants.iter().filter(|g| !g.revoked).count() as u32;
-        self.ui_share_grants = grants
-            .into_iter()
-            .map(|g| {
-                let obj_title = vault
-                    .get_object(&g.object_id)
-                    .ok()
-                    .flatten()
-                    .map(|d| d.title().to_string())
-                    .unwrap_or_else(|| g.object_id.clone());
-                UiShareGrantRow {
-                    grant_id: g.grant_id,
-                    object_id: g.object_id,
-                    object_title: obj_title,
-                    source_space: g.source_space,
-                    target_space: g.target_space.clone(),
-                    visibility_label: format!("Shared → {}", g.target_space),
-                    ucan_cid: g.ucan_token_cid,
-                    revoked: g.revoked,
-                }
-            })
-            .collect();
+        let share = project_share_dashboard(
+            vault,
+            &grants,
+            &spaces,
+            &active_space_id,
+            &self.selected_grant_id,
+        );
+        self.ui_share_grants = share.rows;
+        self.ui_share_groups = share.groups;
+        self.share_outbound_summary = share.outbound_summary;
+        self.share_inbound_summary = share.inbound_summary;
+        self.share_group_summary = share.group_summary;
+        self.share_revoke_target = share.revoke_target;
+        self.share_revoke_title = share.revoke_title;
+        self.shared_data = Some(share.contract);
+
+        let (schema_rows, schema_summary) =
+            project_type_schema(vault, &active_space_id, &self.selected_type_key);
+        self.ui_schema_properties = schema_rows;
+        self.schema_property_summary = schema_summary;
+        self.ui_templates = project_templates(vault, &active_space_id);
+        if !self.selected_template_id.is_empty()
+            && !self
+                .ui_templates
+                .iter()
+                .any(|card| card.id == self.selected_template_id)
+        {
+            self.selected_template_id.clear();
+        }
 
         // Refresh active_object_card, active_object_properties, and active_object_blocks if editing an object
         if let Some(current_card) = &self.active_object_card {
@@ -749,8 +874,11 @@ impl UiViewportSnapshot {
                     }
                     self.selected_type_key = doc.object_type.canonical_name().to_string();
                     self.active_object_card = Some(doc_to_ui_card(&doc));
-                    // Only switch to object_editor automatically if created via global "+ New Object" (initial_status is None)
-                    if initial_status.is_none() {
+                    if doc.object_type == ObjectType::Agent {
+                        self.active_agent_id = doc.id.clone();
+                        self.active_view_mode_str = "agent_chat".to_string();
+                    } else if initial_status.is_none() {
+                        // Only switch to object_editor automatically if created via global "+ New Object"
                         self.active_view_mode_str = "object_editor".to_string();
                     }
                 }
@@ -972,6 +1100,21 @@ impl UiViewportSnapshot {
                     }
                 }
             }
+            UiIntent::MergeEditorBlock {
+                note_id,
+                block_index,
+            } => {
+                if let Ok(Some(doc)) = vault.get_object(note_id) {
+                    if let Ok(mut sm) =
+                        BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes)
+                    {
+                        if sm.merge_with_previous(*block_index).is_ok() {
+                            let _ = vault
+                                .save_object_automerge_bytes(note_id, sm.to_automerge_bytes());
+                        }
+                    }
+                }
+            }
             UiIntent::SetViewMode { view_mode } => {
                 self.active_view_mode_str = view_mode.clone();
             }
@@ -1024,6 +1167,78 @@ impl UiViewportSnapshot {
             }
             UiIntent::RevokeShareGrant { grant_id } => {
                 let _ = vault.revoke_share_grant(grant_id);
+                self.selected_grant_id.clear();
+            }
+            UiIntent::SaveTypeSchema {
+                type_key,
+                property_name,
+                property_format,
+            } => {
+                let key = if type_key.trim().is_empty() {
+                    self.selected_type_key.clone()
+                } else {
+                    type_key.clone()
+                };
+                if !property_name.trim().is_empty() {
+                    let _ = vault.add_type_schema_property(
+                        &self.sidebar.active_space_id,
+                        &key,
+                        property_name,
+                        property_format,
+                    );
+                }
+            }
+            UiIntent::SaveTemplate {
+                name,
+                target_type_key,
+                block_lines,
+            } => {
+                if !name.trim().is_empty() {
+                    let bytes = template_block_bytes(block_lines);
+                    let reuse_id = self
+                        .ui_templates
+                        .iter()
+                        .find(|card| {
+                            card.id == self.selected_template_id
+                                && card.name.eq_ignore_ascii_case(name.trim())
+                        })
+                        .map(|card| card.id.clone());
+                    if let Ok(doc) = vault.save_template_bytes(
+                        &self.sidebar.active_space_id,
+                        reuse_id.as_deref(),
+                        name,
+                        target_type_key,
+                        bytes,
+                    ) {
+                        self.selected_template_id = doc.id;
+                    }
+                }
+            }
+            UiIntent::ApplyTemplate { template_id } => {
+                let mut id = template_id.clone();
+                if id.trim().is_empty() {
+                    id = self.selected_template_id.clone();
+                }
+                if id.trim().is_empty() {
+                    id = self
+                        .ui_templates
+                        .first()
+                        .map(|card| card.id.clone())
+                        .unwrap_or_default();
+                }
+                if !id.trim().is_empty() {
+                    if let Ok(doc) =
+                        vault.apply_template(&self.sidebar.active_space_id, &id, None)
+                    {
+                        self.selected_type_key = doc.object_type.canonical_name().to_string();
+                        self.active_object_card = Some(doc_to_ui_card(&doc));
+                        self.active_view_mode_str = "object_editor".to_string();
+                        self.selected_template_id = id;
+                    }
+                }
+            }
+            UiIntent::SelectTemplate { template_id } => {
+                self.selected_template_id = template_id.clone();
             }
             UiIntent::ResetVault => {
                 if vault.reset_vault().is_ok() {
@@ -1047,11 +1262,628 @@ impl UiViewportSnapshot {
                     ext.is_open = !ext.is_open;
                 }
             }
+            UiIntent::MoveObjectToBin { object_id } => {
+                let _ = vault.move_object_to_bin(object_id);
+                if self
+                    .active_object_card
+                    .as_ref()
+                    .is_some_and(|card| &card.id == object_id)
+                {
+                    self.active_object_card = None;
+                    self.active_view_mode_str = "query_view".to_string();
+                }
+            }
+            UiIntent::RestoreObjectFromBin { object_id } => {
+                let _ = vault.restore_object_from_bin(object_id);
+            }
+            UiIntent::PurgeObjectFromBin { object_id } => {
+                let _ = vault.purge_object_from_bin(object_id);
+            }
+            UiIntent::ToggleFavorite { object_id } => {
+                let pinned = vault
+                    .get_object(object_id)
+                    .ok()
+                    .flatten()
+                    .is_some_and(|doc| {
+                        matches!(
+                            doc.public_properties.get("favorite"),
+                            Some(PropertyValue::Boolean(true))
+                        )
+                    });
+                let next = if pinned { "false" } else { "true" };
+                let _ = vault.set_object_property(object_id, "favorite", "checkbox", next, true);
+            }
+            UiIntent::OpenAgentChat { agent_id } => {
+                if let Ok(Some(doc)) = vault.get_object(agent_id) {
+                    if doc.object_type == ObjectType::Agent {
+                        self.selected_type_key = doc.object_type.canonical_name().to_string();
+                        self.active_object_card = Some(doc_to_ui_card(&doc));
+                        self.active_agent_id = doc.id.clone();
+                        self.active_view_mode_str = "agent_chat".to_string();
+                    }
+                }
+            }
+            UiIntent::OpenSpaceOverview => {
+                self.active_object_card = None;
+                self.active_view_mode_str = "space_overview".to_string();
+            }
+            UiIntent::OpenView { view_id } => {
+                if let Ok(Some(doc)) = vault.get_object(view_id) {
+                    self.active_saved_view_id = view_id.clone();
+                    self.active_object_card = None;
+                    self.active_view_mode_str = "query_view".to_string();
+                    let layout = doc
+                        .public_properties
+                        .get("layout_mode")
+                        .and_then(PropertyValue::as_text)
+                        .unwrap_or("table");
+                    self.active_view_tab = view_tab_for_layout(layout).to_string();
+                    if let Some(target) = doc
+                        .public_properties
+                        .get("target_type")
+                        .and_then(PropertyValue::as_text)
+                    {
+                        if !target.is_empty() {
+                            self.selected_type_key = target.to_string();
+                        }
+                    }
+                }
+            }
+            UiIntent::OpenToolShortcut { tool_id } => {
+                self.active_tool_id = tool_id.clone();
+                self.active_view_mode_str = "tool".to_string();
+            }
             _ => {}
         }
 
         self.sync_with_vault(vault);
     }
+
+    fn sync_space_rail(
+        &mut self,
+        vault: &db_core::VaultManager,
+        active_space_id: &str,
+        all_space_objs: &[db_core::ObjectDoc],
+    ) {
+        let agents: Vec<UiNavLink> = all_space_objs
+            .iter()
+            .filter(|doc| doc.object_type == ObjectType::Agent)
+            .map(|doc| UiNavLink {
+                id: doc.id.clone(),
+                title: doc.title().to_string(),
+                detail: doc
+                    .public_properties
+                    .get("routing_preference")
+                    .and_then(PropertyValue::as_text)
+                    .unwrap_or("hybrid_local_first")
+                    .to_string(),
+            })
+            .collect();
+        self.sidebar.agents = all_space_objs
+            .iter()
+            .filter(|doc| doc.object_type == ObjectType::Agent)
+            .map(|doc| SidebarAgentItem {
+                agent_id: doc.id.clone(),
+                name: doc.title().to_string(),
+                status_label: doc
+                    .public_properties
+                    .get("status")
+                    .and_then(PropertyValue::as_text)
+                    .unwrap_or("ready")
+                    .to_string(),
+                routing_badge: doc
+                    .public_properties
+                    .get("routing_preference")
+                    .and_then(PropertyValue::as_text)
+                    .unwrap_or("hybrid_local_first")
+                    .to_string(),
+            })
+            .collect();
+
+        let favorites: Vec<UiNavLink> = all_space_objs
+            .iter()
+            .filter(|doc| {
+                matches!(
+                    doc.public_properties.get("favorite"),
+                    Some(PropertyValue::Boolean(true))
+                )
+            })
+            .map(|doc| UiNavLink {
+                id: doc.id.clone(),
+                title: doc.title().to_string(),
+                detail: doc.object_type.display_name().to_string(),
+            })
+            .collect();
+        self.sidebar.favorites = favorites
+            .iter()
+            .map(|link| {
+                let object_type = all_space_objs
+                    .iter()
+                    .find(|doc| doc.id == link.id)
+                    .map(|doc| doc.object_type.clone())
+                    .unwrap_or(ObjectType::Note);
+                SidebarObjectLinkItem {
+                    object_id: link.id.clone(),
+                    title: link.title.clone(),
+                    object_type,
+                    icon_token: "star".to_string(),
+                    is_completed: false,
+                }
+            })
+            .collect();
+        self.sidebar.pinned_objects = favorites.iter().map(|link| link.id.clone()).collect();
+
+        let saved_views: Vec<UiNavLink> = all_space_objs
+            .iter()
+            .filter(|doc| doc.object_type == ObjectType::View)
+            .map(|doc| {
+                let layout = doc
+                    .public_properties
+                    .get("layout_mode")
+                    .and_then(PropertyValue::as_text)
+                    .unwrap_or("table");
+                UiNavLink {
+                    id: doc.id.clone(),
+                    title: doc.title().to_string(),
+                    detail: view_tab_for_layout(layout).to_string(),
+                }
+            })
+            .collect();
+        self.sidebar.views = all_space_objs
+            .iter()
+            .filter(|doc| doc.object_type == ObjectType::View)
+            .map(|doc| {
+                let layout = doc
+                    .public_properties
+                    .get("layout_mode")
+                    .and_then(PropertyValue::as_text)
+                    .unwrap_or("table");
+                let tab = view_tab_for_layout(layout);
+                SidebarViewItem {
+                    view_id: doc.id.clone(),
+                    title: doc.title().to_string(),
+                    layout_mode: layout_mode_from_tab(tab),
+                    badge_count: 0,
+                    is_pinned: true,
+                }
+            })
+            .collect();
+
+        let tools: Vec<UiNavLink> = vault
+            .list_spaces()
+            .unwrap_or_default()
+            .into_iter()
+            .find(|space| space.space_id == active_space_id)
+            .map(|space| {
+                space
+                    .installed_packs
+                    .into_iter()
+                    .map(|tool_id| UiNavLink {
+                        id: tool_id.clone(),
+                        title: tool_id,
+                        detail: "installed".to_string(),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+
+        let bin: Vec<UiNavLink> = vault
+            .list_bin_items(active_space_id)
+            .unwrap_or_default()
+            .into_iter()
+            .map(|entry| UiNavLink {
+                id: entry.object_id,
+                title: entry.object_title,
+                detail: entry.object_type.display_name().to_string(),
+            })
+            .collect();
+        self.sidebar.bin_item_count = bin.len() as u32;
+
+        let mut type_parts: Vec<String> = self
+            .ui_object_types
+            .iter()
+            .map(|kind| format!("{}:{}", kind.key, kind.object_count))
+            .collect();
+        type_parts.sort();
+
+        self.space_agents_summary = nav_summary(&agents);
+        self.space_favorites_summary = nav_summary(&favorites);
+        self.space_saved_views_summary = nav_summary(&saved_views);
+        self.space_tools_summary = nav_summary(&tools);
+        self.space_bin_summary = nav_summary(&bin);
+        self.space_type_counts = type_parts.join(",");
+        self.ui_space_agents = agents;
+        self.ui_space_favorites = favorites;
+        self.ui_space_saved_views = saved_views;
+        self.ui_space_tools = tools;
+        self.ui_space_bin = bin;
+    }
+}
+
+fn nav_summary(links: &[UiNavLink]) -> String {
+    if links.is_empty() {
+        "0".to_string()
+    } else {
+        let titles = links
+            .iter()
+            .map(|link| link.title.as_str())
+            .collect::<Vec<_>>()
+            .join("|");
+        format!("{}:{titles}", links.len())
+    }
+}
+
+fn view_tab_for_layout(layout: &str) -> &'static str {
+    match layout {
+        "kanban" => "kanban",
+        "timeline" | "timeline24h" => "timeline",
+        "gallery" => "gallery",
+        _ => "table",
+    }
+}
+
+fn layout_mode_from_tab(tab: &str) -> ViewLayoutMode {
+    match tab {
+        "kanban" => ViewLayoutMode::Kanban,
+        "timeline" => ViewLayoutMode::Timeline24h,
+        "double_entry_ledger" => ViewLayoutMode::DoubleEntryLedger,
+        "receipt_inspector" => ViewLayoutMode::ReceiptInspector,
+        "invoice_preview" => ViewLayoutMode::InvoicePreview,
+        "roadmap_voting" => ViewLayoutMode::RoadmapVoting,
+        _ => ViewLayoutMode::Table,
+    }
+}
+
+struct ShareProjection {
+    rows: Vec<UiShareGrantRow>,
+    groups: Vec<UiShareSpaceGroup>,
+    outbound_summary: String,
+    inbound_summary: String,
+    group_summary: String,
+    revoke_target: String,
+    revoke_title: String,
+    contract: SharedDataDashboardContract,
+}
+
+fn project_share_dashboard(
+    vault: &VaultManager,
+    grants: &[db_core::ShareGrant],
+    spaces: &[db_core::SpaceConfig],
+    active_space_id: &str,
+    selected_grant_id: &str,
+) -> ShareProjection {
+    let mut rows = Vec::with_capacity(grants.len());
+    let mut outbound_contract = Vec::new();
+    let mut inbound_contract = Vec::new();
+    let mut revoked_contract = Vec::new();
+    let mut grouped: BTreeMap<String, (String, Vec<String>)> = BTreeMap::new();
+
+    for grant in grants {
+        let doc = vault.get_object(&grant.object_id).ok().flatten();
+        let object_title = doc
+            .as_ref()
+            .map(|object| object.title().to_string())
+            .unwrap_or_else(|| grant.object_id.clone());
+        let object_type = doc
+            .as_ref()
+            .map(|object| object.object_type.clone())
+            .unwrap_or(ObjectType::Note);
+        let outbound = grant.source_space == active_space_id;
+        let inbound = grant.target_space == active_space_id && grant.source_space != active_space_id;
+        let direction = if outbound {
+            ShareDirection::OutboundFromVault
+        } else {
+            ShareDirection::InboundToVault
+        };
+        let contract_row = SharedGrantRowContract {
+            grant_id: grant.grant_id.clone(),
+            object_id: grant.object_id.clone(),
+            object_title: object_title.clone(),
+            object_type,
+            direction,
+            source_space: grant.source_space.clone(),
+            target_space: grant.target_space.clone(),
+            exported_public_properties: grant.shared_properties.clone(),
+            redacted_private_count: doc
+                .as_ref()
+                .map(|object| object.private_properties.len() as u32)
+                .unwrap_or(0),
+            ucan_token_cid: grant.ucan_token_cid.clone(),
+            revoked: grant.revoked,
+            created_at_ms: grant.created_at,
+        };
+        if grant.revoked {
+            revoked_contract.push(contract_row);
+        } else if outbound {
+            outbound_contract.push(contract_row);
+        } else if inbound {
+            inbound_contract.push(contract_row);
+        } else {
+            inbound_contract.push(contract_row);
+        }
+
+        rows.push(UiShareGrantRow {
+            grant_id: grant.grant_id.clone(),
+            object_id: grant.object_id.clone(),
+            object_title: object_title.clone(),
+            source_space: grant.source_space.clone(),
+            target_space: grant.target_space.clone(),
+            visibility_label: "UCAN share".to_string(),
+            ucan_cid: grant.ucan_token_cid.clone(),
+            revoked: grant.revoked,
+        });
+
+        let counterparty = if outbound {
+            grant.target_space.as_str()
+        } else {
+            grant.source_space.as_str()
+        };
+        let label = generic_space_label(counterparty, spaces);
+        grouped
+            .entry(counterparty.to_string())
+            .or_insert_with(|| (label, Vec::new()))
+            .1
+            .push(object_title);
+    }
+
+    let outbound_summary = share_direction_summary(&rows, active_space_id, true);
+    let inbound_summary = share_direction_summary(&rows, active_space_id, false);
+    let mut groups: Vec<UiShareSpaceGroup> = grouped
+        .into_iter()
+        .map(|(space_id, (label, titles))| UiShareSpaceGroup {
+            space_id,
+            grant_count: titles.len() as i32,
+            object_titles: titles.join(", "),
+            label,
+        })
+        .collect();
+    groups.sort_by(|left, right| {
+        left.label
+            .cmp(&right.label)
+            .then(left.space_id.cmp(&right.space_id))
+    });
+    let group_summary = if groups.is_empty() {
+        "none".to_string()
+    } else {
+        groups
+            .iter()
+            .map(|group| format!("{} · {}", group.label, group.object_titles))
+            .collect::<Vec<_>>()
+            .join(" | ")
+    };
+    let revoke_target = revoke_target_id(&rows, active_space_id, selected_grant_id);
+    let revoke_title = rows
+        .iter()
+        .find(|row| row.grant_id == revoke_target)
+        .map(|row| row.object_title.clone())
+        .unwrap_or_default();
+
+    ShareProjection {
+        rows,
+        groups,
+        outbound_summary,
+        inbound_summary,
+        group_summary,
+        revoke_target,
+        revoke_title,
+        contract: SharedDataDashboardContract {
+            active_outbound_grants: outbound_contract,
+            active_inbound_grants: inbound_contract,
+            revoked_audit_log: revoked_contract,
+        },
+    }
+}
+
+fn generic_space_label(space_id: &str, spaces: &[db_core::SpaceConfig]) -> String {
+    match spaces.iter().find(|space| space.space_id == space_id) {
+        Some(space) => format!("Space · {}", space.name),
+        None => "Space".to_string(),
+    }
+}
+
+fn share_direction_summary(rows: &[UiShareGrantRow], active_space_id: &str, outbound: bool) -> String {
+    let titles: Vec<String> = rows
+        .iter()
+        .filter(|row| {
+            if outbound {
+                row.source_space == active_space_id
+            } else {
+                row.target_space == active_space_id && row.source_space != active_space_id
+            }
+        })
+        .map(|row| format!("{} · UCAN {}", row.object_title, row.ucan_cid))
+        .collect();
+    if titles.is_empty() {
+        "none".to_string()
+    } else {
+        titles.join(" | ")
+    }
+}
+
+fn revoke_target_id(rows: &[UiShareGrantRow], active_space_id: &str, selected_grant_id: &str) -> String {
+    if let Some(row) = rows
+        .iter()
+        .find(|row| row.grant_id == selected_grant_id && !row.revoked)
+    {
+        return row.grant_id.clone();
+    }
+    if let Some(row) = rows
+        .iter()
+        .find(|row| !row.revoked && row.source_space == active_space_id)
+    {
+        return row.grant_id.clone();
+    }
+    rows.iter()
+        .find(|row| !row.revoked)
+        .map(|row| row.grant_id.clone())
+        .unwrap_or_default()
+}
+
+fn project_type_schema(
+    vault: &VaultManager,
+    space_id: &str,
+    type_key: &str,
+) -> (Vec<UiSchemaProperty>, String) {
+    let layouts = vault.list_types_with_counts(space_id).unwrap_or_default();
+    let Some((layout, _)) = layouts
+        .iter()
+        .find(|(layout, _)| layout.object_type.canonical_name() == type_key)
+    else {
+        return (Vec::new(), "none".to_string());
+    };
+    let registered = vault
+        .indexer()
+        .list_registered_properties(space_id)
+        .unwrap_or_default();
+    let rows = layout
+        .panel_properties
+        .iter()
+        .map(|key| {
+            let registered = registered.iter().find(|property| &property.key == key);
+            UiSchemaProperty {
+                key: key.clone(),
+                name: registered
+                    .map(|property| property.name.clone())
+                    .unwrap_or_else(|| key.clone()),
+                format: registered
+                    .map(|property| property_format_token(&property.format).to_string())
+                    .unwrap_or_else(|| "text".to_string()),
+                required: false,
+                is_public: true,
+            }
+        })
+        .collect::<Vec<_>>();
+    let summary = if rows.is_empty() {
+        "none".to_string()
+    } else {
+        rows.iter()
+            .map(|row| format!("{}:{}", row.key, row.format))
+            .collect::<Vec<_>>()
+            .join("|")
+    };
+    (rows, summary)
+}
+
+fn property_format_token(format: &PropertyFormat) -> &'static str {
+    match format {
+        PropertyFormat::Text => "text",
+        PropertyFormat::Number => "number",
+        PropertyFormat::Select | PropertyFormat::MultiSelect => "select",
+        PropertyFormat::Date => "date",
+        PropertyFormat::FilesMedia | PropertyFormat::Url | PropertyFormat::Email | PropertyFormat::Phone => {
+            "text"
+        }
+        PropertyFormat::Checkbox => "checkbox",
+        PropertyFormat::Objects => "relation",
+    }
+}
+
+fn project_templates(vault: &VaultManager, space_id: &str) -> Vec<UiTemplateCard> {
+    let owner = QueryCapability::owner();
+    let mut cards = vault
+        .query_objects(space_id, Some(&ObjectType::Template), &[], Some(&owner))
+        .unwrap_or_default()
+        .into_iter()
+        .map(|doc| UiTemplateCard {
+            target_type: doc
+                .public_properties
+                .get("target_type")
+                .and_then(db_core::PropertyValue::as_text)
+                .unwrap_or("note")
+                .to_string(),
+            block_preview: template_block_preview(&doc.automerge_bytes),
+            name: doc.title().to_string(),
+            id: doc.id,
+        })
+        .collect::<Vec<_>>();
+    cards.sort_by(|left, right| left.name.cmp(&right.name).then(left.id.cmp(&right.id)));
+    cards
+}
+
+fn template_lines(raw: &str) -> Vec<&str> {
+    raw.split(['\n', '|'])
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .collect()
+}
+
+fn kind_from_template_line(line: &str) -> BlockKind {
+    let trimmed = line.trim();
+    if let Some(rest) = trimmed.strip_prefix("/h1") {
+        BlockKind::Heading {
+            level: 1,
+            text: rest.trim().to_string(),
+        }
+    } else if let Some(rest) = trimmed.strip_prefix("/h2") {
+        BlockKind::Heading {
+            level: 2,
+            text: rest.trim().to_string(),
+        }
+    } else if let Some(rest) = trimmed.strip_prefix("/todo") {
+        BlockKind::TaskItem {
+            text: rest.trim().to_string(),
+            checked: false,
+        }
+    } else if let Some(rest) = trimmed.strip_prefix("/code") {
+        BlockKind::Code {
+            language: "text".to_string(),
+            code: rest.trim().to_string(),
+        }
+    } else if let Some(rest) = trimmed.strip_prefix("/embed") {
+        BlockKind::ObjectEmbed {
+            target_object_id: rest.trim().to_string(),
+            display_mode: "card".to_string(),
+        }
+    } else if let Some(rest) = trimmed.strip_prefix("/text") {
+        BlockKind::Paragraph {
+            text: rest.trim().to_string(),
+        }
+    } else {
+        BlockKind::Paragraph {
+            text: trimmed.to_string(),
+        }
+    }
+}
+
+fn line_from_block(kind: &BlockKind) -> String {
+    match kind {
+        BlockKind::Heading { level: 1, text } => format!("/h1 {text}"),
+        BlockKind::Heading { text, .. } => format!("/h2 {text}"),
+        BlockKind::TaskItem { text, .. } => format!("/todo {text}"),
+        BlockKind::Code { code, .. } => format!("/code {code}"),
+        BlockKind::ObjectEmbed {
+            target_object_id, ..
+        } => format!("/embed {target_object_id}"),
+        BlockKind::Paragraph { text } => text.clone(),
+        BlockKind::MediaAttachment { caption, .. } => caption.clone(),
+    }
+}
+
+fn template_block_bytes(raw: &str) -> Vec<u8> {
+    let mut machine = BlockTreeStateMachine::new();
+    for line in template_lines(raw) {
+        let _ = machine.append_block(BlockNode::new(kind_from_template_line(line)));
+    }
+    if machine.is_empty() {
+        let _ = machine.append_block(BlockNode::new(BlockKind::Paragraph {
+            text: String::new(),
+        }));
+    }
+    machine.to_automerge_bytes()
+}
+
+fn template_block_preview(bytes: &[u8]) -> String {
+    let Ok(machine) = BlockTreeStateMachine::from_automerge_bytes(bytes) else {
+        return String::new();
+    };
+    machine
+        .blocks()
+        .unwrap_or_default()
+        .iter()
+        .map(|block| line_from_block(&block.kind))
+        .filter(|line| !line.trim().is_empty())
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 fn doc_to_ui_card(doc: &db_core::ObjectDoc) -> UiObjectCard {
@@ -1271,6 +2103,7 @@ pub fn create_ui_bridge_channels(buffer: usize) -> (UiBridgeHandle, BackendBridg
 #[cfg(test)]
 mod tests {
     use super::*;
+    use db_core::ObjectType;
     use tempfile::tempdir;
 
     #[tokio::test]
@@ -1375,5 +2208,184 @@ mod tests {
         );
         assert_eq!(snapshot.ui_query_objects.len(), 1);
         assert_eq!(snapshot.ui_query_objects[0].status, "In Progress");
+    }
+
+    #[test]
+    fn sprint7_share_schema_and_template_projection() {
+        let dir = tempdir().unwrap();
+        let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let studio = vault.create_space("Studio", false).unwrap();
+        let field = vault.create_space("Field", true).unwrap();
+        let outbound = vault
+            .create_object(
+                "space-personal-vault",
+                ObjectType::Task,
+                "Outbound Brief",
+                None,
+            )
+            .unwrap();
+        vault
+            .create_share_grant(&outbound.id, &studio.space_id)
+            .unwrap();
+        let inbound = vault
+            .create_object(&field.space_id, ObjectType::Note, "Inbound Note", None)
+            .unwrap();
+        vault
+            .create_share_grant(&inbound.id, "space-personal-vault")
+            .unwrap();
+
+        let mut snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
+        assert!(snapshot.share_outbound_summary.contains("Outbound Brief"));
+        assert!(snapshot.share_outbound_summary.contains("UCAN"));
+        assert!(!snapshot.share_outbound_summary.contains("Inbound Note"));
+        assert!(snapshot.share_inbound_summary.contains("Inbound Note"));
+        assert!(!snapshot.share_inbound_summary.contains("Outbound Brief"));
+        assert!(snapshot.share_group_summary.contains("Space · Studio"));
+        assert!(snapshot.share_group_summary.contains("Space · Field"));
+        let grouped = snapshot.share_group_summary.to_lowercase();
+        assert!(!grouped.contains("owner"));
+        assert!(!grouped.contains("editor"));
+        assert!(!grouped.contains("viewer"));
+        assert!(!grouped.contains("invite"));
+        assert!(!snapshot.share_revoke_target.is_empty());
+        assert_eq!(
+            snapshot
+                .shared_data
+                .as_ref()
+                .unwrap()
+                .active_outbound_grants
+                .len(),
+            1
+        );
+        assert_eq!(
+            snapshot
+                .shared_data
+                .as_ref()
+                .unwrap()
+                .active_inbound_grants
+                .len(),
+            1
+        );
+
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::SaveTypeSchema {
+                type_key: "task".to_string(),
+                property_name: "Lane".to_string(),
+                property_format: "number".to_string(),
+            },
+        );
+        assert!(snapshot.schema_property_summary.contains("lane:number"));
+
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::CreateCustomType {
+                name: "Vendor".to_string(),
+                default_properties_csv: "Region, Notes".to_string(),
+            },
+        );
+        assert_eq!(snapshot.selected_type_key, "vendor");
+        assert!(snapshot.schema_property_summary.contains("region:text"));
+        assert!(snapshot.schema_property_summary.contains("notes:text"));
+
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::SaveTemplate {
+                name: "Standup".to_string(),
+                target_type_key: "task".to_string(),
+                block_lines: "/h1 Agenda | /todo Bring notes".to_string(),
+            },
+        );
+        assert_eq!(snapshot.ui_templates.len(), 1);
+        assert!(snapshot.ui_templates[0].block_preview.contains("/h1 Agenda"));
+        assert!(snapshot.ui_templates[0].block_preview.contains("/todo Bring notes"));
+        let template_id = snapshot.selected_template_id.clone();
+        assert_eq!(template_id, snapshot.ui_templates[0].id);
+
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::ApplyTemplate {
+                template_id: template_id.clone(),
+            },
+        );
+        assert_eq!(
+            snapshot.active_object_card.as_ref().unwrap().title,
+            "Standup"
+        );
+        assert!(snapshot
+            .active_object_blocks
+            .iter()
+            .any(|block| block.block_type == "h1" && block.text == "Agenda"));
+        assert!(snapshot
+            .active_object_blocks
+            .iter()
+            .any(|block| block.block_type == "todo" && block.text == "Bring notes"));
+
+        let target = snapshot.share_revoke_target.clone();
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::RevokeShareGrant {
+                grant_id: target.clone(),
+            },
+        );
+        let revoked = snapshot
+            .ui_share_grants
+            .iter()
+            .find(|row| row.grant_id == target)
+            .unwrap();
+        assert!(revoked.revoked);
+        assert!(!revoked.ucan_cid.is_empty());
+        assert_eq!(revoked.visibility_label, "UCAN share");
+    }
+
+    /// Dewey: `CVS.BLK.210.302.DSK` — backspace merge is applied through the shell intent.
+    #[tokio::test]
+    async fn cvs_blk_210_302_merge_editor_block_intent() {
+        let dir = tempdir().unwrap();
+        let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let mut snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::CreateObject {
+                type_key: "task".to_string(),
+                title: "Merge".to_string(),
+                initial_status: None,
+            },
+        );
+        let object_id = snapshot.active_object_card.as_ref().unwrap().id.clone();
+        let first_id = snapshot.active_object_blocks[0].id.clone();
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::UpdateBlockText {
+                object_id: object_id.clone(),
+                block_id: first_id.clone(),
+                new_text: "Hello ".to_string(),
+            },
+        );
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::SplitOrInsertBlock {
+                object_id: object_id.clone(),
+                after_block_id: first_id,
+            },
+        );
+        let second_id = snapshot.active_object_blocks[1].id.clone();
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::UpdateBlockText {
+                object_id: object_id.clone(),
+                block_id: second_id,
+                new_text: "world".to_string(),
+            },
+        );
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::MergeEditorBlock {
+                note_id: object_id,
+                block_index: 1,
+            },
+        );
+        assert_eq!(snapshot.active_object_blocks.len(), 1);
+        assert_eq!(snapshot.active_object_blocks[0].text, "Hello world");
     }
 }

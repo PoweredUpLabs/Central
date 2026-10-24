@@ -12,6 +12,12 @@ pub mod dashboard;
 
 slint::include_modules!();
 
+mod topbar;
+
+pub use topbar::{
+    install_topbar, record_topbar_navigation, run_topbar_query, TopbarDocument, TopbarQuery,
+};
+
 /// Embedded icon SVGs plus the UI font family the shell applies.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ShellFontCatalog {
@@ -86,6 +92,14 @@ pub fn resolve_vault_data_dir() -> PathBuf {
         }
     }
     PathBuf::from("./central-vault-data")
+}
+
+fn to_slint_link(link: &ui_bridge::UiNavLink) -> UiNavLink {
+    UiNavLink {
+        id: SharedString::from(link.id.as_str()),
+        title: SharedString::from(link.title.as_str()),
+        detail: SharedString::from(link.detail.as_str()),
+    }
 }
 
 fn to_slint_card(c: &ui_bridge::UiObjectCard) -> UiObjectCard {
@@ -172,6 +186,23 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
     if let Some(rail) = &snapshot.channels_rail {
         bridge.set_profile_username(SharedString::from(rail.user_profile.username.as_str()));
         bridge.set_vault_public_key(SharedString::from(rail.user_profile.public_key_hex.as_str()));
+        let slint_hubs: Vec<UiCommunityHub> = rail
+            .community_hubs
+            .iter()
+            .filter(|hub| {
+                filter_q.is_empty() || hub.display_name.to_lowercase().contains(&filter_q)
+            })
+            .map(|hub| UiCommunityHub {
+                hub_id: SharedString::from(hub.hub_id.as_str()),
+                display_name: SharedString::from(hub.display_name.as_str()),
+                relay_url: SharedString::from(hub.relay_url.as_str()),
+            })
+            .collect();
+        bridge.set_community_hubs(sync_rows(
+            bridge.get_community_hubs(),
+            slint_hubs,
+            |left, right| left.hub_id == right.hub_id,
+        ));
     }
 
     // 2. Object Types (`[UiObjectType]`) with live counts
@@ -196,6 +227,52 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
     bridge.set_selected_type_key(SharedString::from(snapshot.selected_type_key.as_str()));
     bridge.set_selected_type_name(SharedString::from(snapshot.selected_type_name.as_str()));
     bridge.set_selected_type_plural(SharedString::from(snapshot.selected_type_plural.as_str()));
+    bridge.set_space_type_counts(SharedString::from(snapshot.space_type_counts.as_str()));
+    bridge.set_space_agents(sync_rows(
+        bridge.get_space_agents(),
+        snapshot.ui_space_agents.iter().map(to_slint_link).collect(),
+        |left, right| left.id == right.id,
+    ));
+    bridge.set_space_agents_summary(SharedString::from(snapshot.space_agents_summary.as_str()));
+    bridge.set_space_favorites(sync_rows(
+        bridge.get_space_favorites(),
+        snapshot
+            .ui_space_favorites
+            .iter()
+            .map(to_slint_link)
+            .collect(),
+        |left, right| left.id == right.id,
+    ));
+    bridge.set_space_favorites_summary(SharedString::from(
+        snapshot.space_favorites_summary.as_str(),
+    ));
+    bridge.set_space_saved_views(sync_rows(
+        bridge.get_space_saved_views(),
+        snapshot
+            .ui_space_saved_views
+            .iter()
+            .map(to_slint_link)
+            .collect(),
+        |left, right| left.id == right.id,
+    ));
+    bridge.set_space_saved_views_summary(SharedString::from(
+        snapshot.space_saved_views_summary.as_str(),
+    ));
+    bridge.set_space_tools(sync_rows(
+        bridge.get_space_tools(),
+        snapshot.ui_space_tools.iter().map(to_slint_link).collect(),
+        |left, right| left.id == right.id,
+    ));
+    bridge.set_space_tools_summary(SharedString::from(snapshot.space_tools_summary.as_str()));
+    bridge.set_space_bin(sync_rows(
+        bridge.get_space_bin(),
+        snapshot.ui_space_bin.iter().map(to_slint_link).collect(),
+        |left, right| left.id == right.id,
+    ));
+    bridge.set_space_bin_summary(SharedString::from(snapshot.space_bin_summary.as_str()));
+    bridge.set_agent_chat_id(SharedString::from(snapshot.active_agent_id.as_str()));
+    bridge.set_active_tool_id(SharedString::from(snapshot.active_tool_id.as_str()));
+    bridge.set_active_saved_view_id(SharedString::from(snapshot.active_saved_view_id.as_str()));
 
     // 3. Query Objects (`[UiObjectCard]`) & Recent Objects
     let slint_query_objs: Vec<UiObjectCard> = snapshot
@@ -262,7 +339,63 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
         slint_grants,
         |left, right| left.grant_id == right.grant_id,
     ));
+    let slint_groups: Vec<UiShareSpaceGroup> = snapshot
+        .ui_share_groups
+        .iter()
+        .map(|group| UiShareSpaceGroup {
+            space_id: SharedString::from(group.space_id.as_str()),
+            label: SharedString::from(group.label.as_str()),
+            grant_count: group.grant_count,
+            object_titles: SharedString::from(group.object_titles.as_str()),
+        })
+        .collect();
+    bridge.set_share_groups(sync_rows(
+        bridge.get_share_groups(),
+        slint_groups,
+        |left, right| left.space_id == right.space_id,
+    ));
+    bridge.set_share_outbound_summary(SharedString::from(snapshot.share_outbound_summary.as_str()));
+    bridge.set_share_inbound_summary(SharedString::from(snapshot.share_inbound_summary.as_str()));
+    bridge.set_share_group_summary(SharedString::from(snapshot.share_group_summary.as_str()));
+    bridge.set_share_revoke_target(SharedString::from(snapshot.share_revoke_target.as_str()));
+    bridge.set_share_revoke_title(SharedString::from(snapshot.share_revoke_title.as_str()));
     bridge.set_shared_data_badge_count(snapshot.sidebar.shared_data_badge_count as i32);
+
+    let slint_schema: Vec<UiSchemaProperty> = snapshot
+        .ui_schema_properties
+        .iter()
+        .map(|property| UiSchemaProperty {
+            key: SharedString::from(property.key.as_str()),
+            name: SharedString::from(property.name.as_str()),
+            format: SharedString::from(property.format.as_str()),
+            required: property.required,
+            is_public: property.is_public,
+        })
+        .collect();
+    bridge.set_schema_properties(sync_rows(
+        bridge.get_schema_properties(),
+        slint_schema,
+        |left, right| left.key == right.key,
+    ));
+    bridge.set_schema_property_summary(SharedString::from(
+        snapshot.schema_property_summary.as_str(),
+    ));
+    let slint_templates: Vec<UiTemplateCard> = snapshot
+        .ui_templates
+        .iter()
+        .map(|card| UiTemplateCard {
+            id: SharedString::from(card.id.as_str()),
+            name: SharedString::from(card.name.as_str()),
+            target_type: SharedString::from(card.target_type.as_str()),
+            block_preview: SharedString::from(card.block_preview.as_str()),
+        })
+        .collect();
+    bridge.set_templates(sync_rows(
+        bridge.get_templates(),
+        slint_templates,
+        |left, right| left.id == right.id,
+    ));
+    bridge.set_selected_template_id(SharedString::from(snapshot.selected_template_id.as_str()));
 
     // 6. Active Object Editor state (`active_object`, `active_object_properties`, `active_object_blocks`)
     if let Some(card) = &snapshot.active_object_card {
@@ -304,6 +437,14 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
         slint_blocks,
         |left, right| left.id == right.id,
     ));
+    let object_icon = snapshot
+        .active_object_properties
+        .iter()
+        .find(|prop| prop.key == "icon")
+        .map(|prop| prop.value.as_str())
+        .filter(|token| !token.is_empty())
+        .unwrap_or("star");
+    bridge.set_active_object_icon(SharedString::from(object_icon));
 
     // 7. Viewport Router & TopBar Breadcrumbs
     bridge.set_active_view_mode(SharedString::from(snapshot.active_view_mode_str.as_str()));
@@ -320,19 +461,21 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
         .join(" / ");
     bridge.set_breadcrumb_trail(SharedString::from(trail));
 
-    let sync_str = match &snapshot.top_bar.sync_health {
-        SyncHealthState::OfflineLocal => "Offline Local Vault".to_string(),
+    let (sync_str, sync_tone) = match &snapshot.top_bar.sync_health {
+        SyncHealthState::OfflineLocal => ("Offline Local Vault".to_string(), "offline"),
         SyncHealthState::SyncingPeers { connected_peers } => {
-            format!("Syncing · {connected_peers} Peers")
+            (format!("Syncing · {connected_peers} Peers"), "syncing")
         }
         SyncHealthState::SyncedUpToDate { connected_peers } => {
-            format!("Iroh QUIC · {connected_peers} Peer")
+            (format!("Iroh QUIC · {connected_peers} Peer"), "synced")
         }
         SyncHealthState::ConflictAttentionRequired { conflict_count } => {
-            format!("Conflicts ({conflict_count})")
+            (format!("Conflicts ({conflict_count})"), "conflict")
         }
     };
     bridge.set_sync_status_label(SharedString::from(sync_str));
+    bridge.set_sync_tone(SharedString::from(sync_tone));
+    record_topbar_navigation(window);
 }
 
 /// Spawns the live SQLite WAL + Automerge `VaultManager` actor and returns the initial clean `UiViewportSnapshot`.
@@ -361,6 +504,7 @@ pub fn spawn_backend_bridge_actor(
 }
 
 pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBridgeHandle) {
+    install_topbar(window, Some(ui_handle.intent_tx.clone()));
     let bridge = window.global::<CentralUiBridge>();
 
     // Step 3: Space Switcher, "+ New Space", Object Types, "+ New Type", "+ New Object"
@@ -600,6 +744,24 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
         }
     });
 
+    let weak_for_merge = window.as_weak();
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_merge_with_previous_block(move |block_index| {
+        if block_index > 0 {
+            if let Some(win) = weak_for_merge.upgrade() {
+                let obj_id = win
+                    .global::<CentralUiBridge>()
+                    .get_active_object()
+                    .id
+                    .to_string();
+                let _ = tx.try_send(UiIntent::MergeEditorBlock {
+                    note_id: obj_id,
+                    block_index: block_index as usize,
+                });
+            }
+        }
+    });
+
     // Step 5: Dynamic Query Views (View Tabs, Filters, Kanban Status Move, RadialClock TimeBlock, ShareGrants)
     let tx = ui_handle.intent_tx.clone();
     bridge.on_set_view_tab(move |view_tab| {
@@ -654,6 +816,94 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
             type_key: "note".to_string(),
             title: note.to_string(),
             initial_status: None,
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_open_space_overview(move || {
+        let _ = tx.try_send(UiIntent::OpenSpaceOverview);
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_open_agent(move |agent_id| {
+        let _ = tx.try_send(UiIntent::OpenAgentChat {
+            agent_id: agent_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_create_agent(move |name| {
+        let _ = tx.try_send(UiIntent::CreateObject {
+            type_key: "system/agent".to_string(),
+            title: name.to_string(),
+            initial_status: Some("Backlog".to_string()),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_open_saved_view(move |view_id| {
+        let _ = tx.try_send(UiIntent::OpenView {
+            view_id: view_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_open_tool(move |tool_id| {
+        let _ = tx.try_send(UiIntent::OpenToolShortcut {
+            tool_id: tool_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_toggle_favorite(move |object_id| {
+        let _ = tx.try_send(UiIntent::ToggleFavorite {
+            object_id: object_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_restore_from_bin(move |object_id| {
+        let _ = tx.try_send(UiIntent::RestoreObjectFromBin {
+            object_id: object_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_purge_from_bin(move |object_id| {
+        let _ = tx.try_send(UiIntent::PurgeObjectFromBin {
+            object_id: object_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_save_type_schema(move |type_key, prop_name, prop_format| {
+        let _ = tx.try_send(UiIntent::SaveTypeSchema {
+            type_key: type_key.to_string(),
+            property_name: prop_name.to_string(),
+            property_format: prop_format.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_save_template(move |name, target_type, block_lines| {
+        let _ = tx.try_send(UiIntent::SaveTemplate {
+            name: name.to_string(),
+            target_type_key: target_type.to_string(),
+            block_lines: block_lines.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_apply_template(move |template_id| {
+        let _ = tx.try_send(UiIntent::ApplyTemplate {
+            template_id: template_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_select_template(move |template_id| {
+        let _ = tx.try_send(UiIntent::SelectTemplate {
+            template_id: template_id.to_string(),
         });
     });
 

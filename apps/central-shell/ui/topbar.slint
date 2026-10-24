@@ -1,0 +1,563 @@
+// Central zone 3 top bar — breadcrumbs, search, +New, sync, share, Co-Pilot.
+// Material 3 surfaces come from CentralTokens. Included by shell.slint.
+
+import { CentralTokens, CentralIcons } from "design-tokens.slint";
+
+export component ZoneTopbar inherits FocusScope {
+    in-out property <string> view-mode;
+    in property <string> type-plural;
+    in-out property <string> breadcrumb-trail;
+    in-out property <string> search-query;
+    in property <string> search-results;
+    in property <string> search-hit-id;
+    in-out property <bool> quick-new-open;
+    in property <string> sync-label;
+    in property <string> sync-tone;
+    in-out property <bool> share-open;
+    in-out property <string> share-target;
+    in-out property <string> share-trigger;
+    in property <string> active-object-id;
+    in-out property <bool> copilot-open;
+    in property <bool> can-back;
+    in property <bool> can-forward;
+    in-out property <bool> settings-open;
+
+    callback search-submitted(string);
+    callback go-back();
+    callback go-forward();
+    callback navigation-changed();
+    callback share-requested(string, string);
+    callback open-hit(string);
+
+    property <bool> shortcut-mod: false;
+    property <length> results-space: root.search-results == "" ? 0px : 40px;
+    property <length> share-space: root.share-open ? 48px : 0px;
+    property <color> sync-color: root.sync-tone == "offline" ? CentralTokens.color-text-muted
+        : root.sync-tone == "syncing" ? CentralTokens.color-accent-warning
+        : root.sync-tone == "conflict" ? CentralTokens.color-status-conflict-amber
+        : CentralTokens.color-status-balanced-green;
+
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    height: CentralTokens.layout-topbar-height + root.results-space + root.share-space;
+
+    public function grab-shortcut-focus() {
+        self.focus();
+    }
+
+    key-pressed(event) => {
+        if (event.text == Key.Control) || (event.text == Key.Meta) {
+            root.shortcut-mod = true;
+            reject
+        } else if ((event.modifiers.control || event.modifiers.meta || root.shortcut-mod) && ((event.text == "j") || (event.text == "J"))) {
+            root.copilot-open = !root.copilot-open;
+            accept
+        } else {
+            reject
+        }
+    }
+
+    key-released(event) => {
+        if (event.text == Key.Control) || (event.text == Key.Meta) {
+            root.shortcut-mod = false;
+        }
+        reject
+    }
+
+    VerticalLayout {
+        spacing: 0px;
+        width: 100%;
+        height: 100%;
+
+        topbar-surface := Rectangle {
+            width: 100%;
+            height: CentralTokens.layout-topbar-height;
+            background: CentralTokens.color-bg-rail-outer;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-subtle;
+            accessible-role: text;
+            accessible-label: "SHL.TOP.010.001.DSK";
+            accessible-value: "sticky";
+
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-md;
+                padding-right: CentralTokens.spacing-md;
+                padding-top: CentralTokens.spacing-xs;
+                padding-bottom: CentralTokens.spacing-xs;
+                spacing: CentralTokens.spacing-sm;
+
+                nav-stack := Rectangle {
+                    width: 68px;
+                    height: 32px;
+                    accessible-role: text;
+                    accessible-label: "SHL.TOP.110.102.DSK";
+                    accessible-value: (root.can-back ? "back" : "noback") + "|" + (root.can-forward ? "forward" : "noforward");
+
+                    HorizontalLayout {
+                        spacing: CentralTokens.spacing-xs;
+
+                        Rectangle {
+                            width: 32px;
+                            height: 32px;
+                            border-radius: CentralTokens.radius-sm;
+                            background: CentralTokens.color-bg-surface-card;
+                            opacity: root.can-back ? 1 : 0.38;
+
+                            Image {
+                                source: CentralIcons.arrow-back;
+                                width: 16px;
+                                height: 16px;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                            }
+
+                            TouchArea {
+                                width: 100%;
+                                height: 100%;
+                                enabled: root.can-back;
+                                accessible-role: button;
+                                accessible-label: "Go back";
+                                clicked => { root.go-back(); }
+                            }
+                        }
+
+                        Rectangle {
+                            width: 32px;
+                            height: 32px;
+                            border-radius: CentralTokens.radius-sm;
+                            background: CentralTokens.color-bg-surface-card;
+                            opacity: root.can-forward ? 1 : 0.38;
+
+                            Image {
+                                source: CentralIcons.arrow-forward;
+                                width: 16px;
+                                height: 16px;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                            }
+
+                            TouchArea {
+                                width: 100%;
+                                height: 100%;
+                                enabled: root.can-forward;
+                                accessible-role: button;
+                                accessible-label: "Go forward";
+                                clicked => { root.go-forward(); }
+                            }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    width: 96px;
+                    height: 32px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: CentralTokens.color-bg-surface-card;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-subtle;
+
+                    Text {
+                        text: "All " + root.type-plural;
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 600;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+
+                    TouchArea {
+                        width: 100%;
+                        height: 100%;
+                        clicked => {
+                            if root.view-mode != "query_view" {
+                                root.view-mode = "query_view";
+                                root.navigation-changed();
+                            }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                    min-width: 48px;
+                    height: 32px;
+                    border-radius: CentralTokens.radius-full;
+                    background: CentralTokens.color-bg-surface-card;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-accent-primary;
+                    accessible-role: text;
+                    accessible-label: "SHL.TOP.110.101.DSK";
+                    accessible-value: root.breadcrumb-trail;
+
+                    HorizontalLayout {
+                        padding-left: CentralTokens.spacing-md;
+                        padding-right: CentralTokens.spacing-md;
+                        spacing: CentralTokens.spacing-xs;
+
+                        Image {
+                            source: CentralIcons.check-box;
+                            width: 14px;
+                            height: 14px;
+                            vertical-alignment: center;
+                        }
+
+                        Text {
+                            text: root.breadcrumb-trail;
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-body-sm;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                    }
+                }
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                    min-width: 120px;
+                    height: 32px;
+                    border-radius: CentralTokens.radius-full;
+                    background: CentralTokens.color-bg-surface-card;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-subtle;
+
+                    HorizontalLayout {
+                        padding-left: CentralTokens.spacing-sm;
+                        padding-right: CentralTokens.spacing-sm;
+                        spacing: CentralTokens.spacing-xs;
+
+                        Image {
+                            source: CentralIcons.search;
+                            width: 16px;
+                            height: 16px;
+                            vertical-alignment: center;
+                        }
+
+                        Rectangle {
+                            horizontal-stretch: 1;
+
+                            if root.search-query == "" : Text {
+                                text: "Search or run a command";
+                                color: CentralTokens.color-text-muted;
+                                font-size: CentralTokens.font-caption;
+                                vertical-alignment: center;
+                            }
+
+                            TextInput {
+                                width: 100%;
+                                height: 100%;
+                                text <=> root.search-query;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-sm;
+                                vertical-alignment: center;
+                                accessible-role: text-input;
+                                accessible-label: "SHL.TOP.120.101.DSK";
+                                accessible-description: root.search-results;
+                                accepted => { root.search-submitted(self.text); }
+                            }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    width: 84px;
+                    height: 32px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: CentralTokens.color-accent-primary;
+
+                    Text {
+                        text: "+ New";
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+
+                    TouchArea {
+                        width: 100%;
+                        height: 100%;
+                        accessible-role: button;
+                        accessible-label: "SHL.TOP.130.201.DSK";
+                        accessible-value: root.quick-new-open ? "open" : "closed";
+                        clicked => { root.quick-new-open = !root.quick-new-open; }
+                    }
+                }
+
+                Rectangle {
+                    height: 32px;
+                    border-radius: CentralTokens.radius-full;
+                    background: CentralTokens.color-bg-surface-card;
+                    border-width: 1px;
+                    border-color: root.sync-color;
+                    accessible-role: text;
+                    accessible-label: "SHL.TOP.140.101.DSK";
+                    accessible-value: root.sync-tone + "|" + root.sync-label;
+
+                    HorizontalLayout {
+                        padding-left: CentralTokens.spacing-sm;
+                        padding-right: CentralTokens.spacing-sm;
+                        spacing: CentralTokens.spacing-xs;
+
+                        Rectangle {
+                            width: 8px;
+                            height: 8px;
+                            border-radius: CentralTokens.spacing-xs;
+                            background: root.sync-color;
+                            y: (parent.height - self.height) / 2;
+                        }
+
+                        Text {
+                            text: root.sync-label;
+                            color: root.sync-color;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                Rectangle {
+                    width: 72px;
+                    height: 32px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: root.share-open ? CentralTokens.color-bg-surface-elevated : CentralTokens.color-bg-surface-card;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-privacy-shared-ucan;
+
+                    Text {
+                        text: "Share";
+                        color: CentralTokens.color-privacy-shared-ucan;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+
+                    TouchArea {
+                        width: 100%;
+                        height: 100%;
+                        accessible-role: button;
+                        accessible-label: "SHL.TOP.140.401.DSK";
+                        accessible-value: root.share-open ? "open" : "closed";
+                        accessible-description: root.share-target;
+                        clicked => { root.share-open = !root.share-open; }
+                    }
+                }
+
+                Rectangle {
+                    width: 112px;
+                    height: 32px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: root.copilot-open ? CentralTokens.color-bg-surface-elevated : CentralTokens.color-bg-surface-card;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-accent-secondary;
+
+                    HorizontalLayout {
+                        padding-left: CentralTokens.spacing-sm;
+                        padding-right: CentralTokens.spacing-sm;
+                        spacing: CentralTokens.spacing-xs;
+                        alignment: center;
+
+                        Image {
+                            source: CentralIcons.stars-filled;
+                            width: 14px;
+                            height: 14px;
+                            vertical-alignment: center;
+                        }
+
+                        Text {
+                            text: "Ask Pepper";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 700;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    TouchArea {
+                        width: 100%;
+                        height: 100%;
+                        accessible-role: button;
+                        accessible-checkable: true;
+                        accessible-checked: root.copilot-open;
+                        accessible-label: "SHL.TOP.150.201.DSK";
+                        accessible-value: root.copilot-open ? "open" : "closed";
+                        clicked => { root.copilot-open = !root.copilot-open; }
+                    }
+                }
+
+                Rectangle {
+                    width: 32px;
+                    height: 32px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: CentralTokens.color-bg-surface-card;
+
+                    Image {
+                        source: CentralIcons.settings;
+                        width: 16px;
+                        height: 16px;
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                    }
+
+                    TouchArea {
+                        width: 100%;
+                        height: 100%;
+                        clicked => { root.settings-open = true; }
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: CentralTokens.spacing-sm;
+                    Text {
+                        text: "—";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-body-sm;
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        text: "□";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-body-sm;
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        text: "✕";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-body-sm;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+
+        if root.search-results != "" : Rectangle {
+            height: 40px;
+            background: CentralTokens.color-bg-surface-elevated;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-subtle;
+
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-md;
+                padding-right: CentralTokens.spacing-md;
+
+                Text {
+                    text: root.search-results;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+            }
+
+            TouchArea {
+                width: 100%;
+                height: 100%;
+                clicked => {
+                    if root.search-hit-id != "" {
+                        root.open-hit(root.search-hit-id);
+                    }
+                }
+            }
+        }
+
+        if root.share-open : Rectangle {
+            height: 48px;
+            background: CentralTokens.color-bg-surface-elevated;
+            border-width: 1px;
+            border-color: CentralTokens.color-privacy-shared-ucan;
+
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-md;
+                padding-right: CentralTokens.spacing-md;
+                spacing: CentralTokens.spacing-sm;
+
+                Text {
+                    text: root.active-object-id == "" ? "Open an object to share" : "UCAN target";
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                    height: 32px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: CentralTokens.color-bg-surface-card;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-subtle;
+
+                    TextInput {
+                        width: 100%;
+                        height: 100%;
+                        text <=> root.share-target;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-sm;
+                        vertical-alignment: center;
+                    }
+                }
+
+                Rectangle {
+                    width: 72px;
+                    height: 32px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: CentralTokens.color-privacy-shared-ucan;
+                    opacity: root.active-object-id == "" ? 0.38 : 1;
+
+                    Text {
+                        text: "Grant";
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+
+                    TouchArea {
+                        width: 100%;
+                        height: 100%;
+                        enabled: root.active-object-id != "";
+                        accessible-role: button;
+                        accessible-label: "Create share grant";
+                        clicked => {
+                            root.share-trigger = "ucan:" + root.active-object-id + "->" + root.share-target;
+                            root.share-requested(root.active-object-id, root.share-target);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component CopilotDrawer inherits Rectangle {
+    width: 320px;
+    horizontal-stretch: 0;
+    vertical-stretch: 1;
+    background: CentralTokens.color-bg-rail-inner;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    border-radius: CentralTokens.radius-lg;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-lg;
+        spacing: CentralTokens.spacing-sm;
+
+        Text {
+            text: "Ask Pepper";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-h3;
+            font-weight: 700;
+        }
+
+        Text {
+            text: "Co-Pilot is ready for this object. Close it with the top bar toggle or Ctrl+J / Cmd+J.";
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-body-sm;
+            wrap: word-wrap;
+        }
+    }
+}
