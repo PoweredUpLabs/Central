@@ -1,0 +1,38 @@
+//! First-party pack, plugin, and custom-hub surfaces for Sprint 14.
+
+mod anytype;
+mod banking;
+mod calendar;
+mod crm;
+mod error;
+mod gmail;
+mod hub;
+mod journal;
+mod media;
+mod nfc;
+mod seal;
+mod space;
+
+pub use anytype::{connect_anytype_mcp, spawn_anytype_fixture, AnytypeConnectReport};
+pub use banking::{ingest_banking_feed, ingest_banking_sample, sample_banking_feed, BankIngestReport, BANK_STATUS_LABEL};
+pub use calendar::{
+    sample_calendar_events, sync_calendar_sample, sync_google_calendar, CalendarSyncReport,
+    CALENDAR_STATUS_LABEL,
+};
+pub use crm::{crm_pack_manifest, inject_sovereign_crm, CrmInjection, CRM_PACK_ID, CRM_STATUS_LABEL};
+pub use error::InstalledSurfaceError;
+pub use gmail::{
+    ingest_gmail_mailbox, ingest_gmail_sample, sample_imap_messages, GmailIngestReport,
+    GMAIL_STATUS_LABEL,
+};
+pub use hub::{host_and_join_custom_hub, HubFlow};
+pub use journal::{
+    inject_journal_pack, journal_pack_manifest, JournalInjection, JOURNAL_PACK_ID,
+    JOURNAL_STATUS_LABEL,
+};
+pub use media::{run_media_sample, MediaIpcReport, MEDIA_STATUS_LABEL};
+pub use nfc::{
+    issue_ntag_challenge, sign_member_tap, verify_local_member_tap, verify_ntag424_tap, VerifiedTap,
+    NFC_STATUS_LABEL,
+};
+pub use space::PERSONAL_SPACE;

@@ -1,0 +1,19 @@
+import { InstalledAction } from "action.slint";
+
+export component CalendarPluginPanel inherits VerticalLayout {
+    in-out property <string> status: "ready";
+    callback sync-calendar();
+    spacing: 8px;
+    vertical-stretch: 0;
+
+    InstalledAction {
+        title: "Google Calendar";
+        detail: "Turn calendar events into TimeBlocks in this Space.";
+        action-label: "Sync calendar";
+        dewey-id: "PLG.GCL.610.201.DSK";
+        status <=> root.status;
+        activate => {
+            root.sync-calendar();
+        }
+    }
+}

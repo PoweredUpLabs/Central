@@ -1,0 +1,19 @@
+import { InstalledAction } from "action.slint";
+
+export component CrmPackPanel inherits VerticalLayout {
+    in-out property <string> status: "ready";
+    callback inject-crm();
+    spacing: 8px;
+    vertical-stretch: 0;
+
+    InstalledAction {
+        title: "Sovereign CRM";
+        detail: "Inject Account and Deal types and a stage pipeline into this Space.";
+        action-label: "Inject CRM pack";
+        dewey-id: "PCK.CRM.110.201.DSK";
+        status <=> root.status;
+        activate => {
+            root.inject-crm();
+        }
+    }
+}
