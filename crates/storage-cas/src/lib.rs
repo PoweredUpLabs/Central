@@ -295,8 +295,9 @@ mod tests {
         }
     }
 
+    /// Dewey: `ENG.CAS.210.201.COR` — BLAKE3 content-addressed put/get + dedup.
     #[tokio::test]
-    async fn test_deterministic_hashing_sharding_and_deduplication() {
+    async fn eng_cas_210_201_blake3_hashing_sharding_and_deduplication() {
         let dir = tempdir().unwrap();
         let store = BlobStore::new(dir.path()).await.unwrap();
 
@@ -318,8 +319,9 @@ mod tests {
         assert_eq!(loaded, payload);
     }
 
+    /// Dewey: `ENG.CAS.210.201.COR` — constrained thumbnailer.
     #[tokio::test]
-    async fn test_thumbnail_generation_under_20kb_limit() {
+    async fn eng_cas_210_201_thumbnail_generation_under_20kb_limit() {
         let dir = tempdir().unwrap();
         let store = BlobStore::new(dir.path()).await.unwrap();
 
@@ -350,8 +352,9 @@ mod tests {
         assert!(store.has_blob(&thumb_cid).await);
     }
 
+    /// Dewey: `ENG.CAS.210.201.COR` — lazy peer fetch queue.
     #[tokio::test]
-    async fn test_lazy_fetch_queue_resolves_missing_cids_from_peers() {
+    async fn eng_cas_210_201_lazy_fetch_queue_resolves_missing_cids() {
         let dir = tempdir().unwrap();
         let store = BlobStore::new(dir.path()).await.unwrap();
 

@@ -739,8 +739,9 @@ mod tests {
     use super::*;
     use db_core::types::{ObjectType, PropertyValue};
 
+    /// Dewey: `ENG.SYN.210.401.COR` — Ed25519, UCAN, Iroh QUIC P2P selective share.
     #[tokio::test]
-    async fn test_two_node_iroh_p2p_selective_share_redaction_and_instant_revocation() {
+    async fn eng_syn_210_401_ed25519_ucan_iroh_quic_p2p_selective_share() {
         let id_alice = IdentityKeypair::generate();
         let id_bob = IdentityKeypair::generate();
         let bob_pubkey = id_bob.public_key_hex();

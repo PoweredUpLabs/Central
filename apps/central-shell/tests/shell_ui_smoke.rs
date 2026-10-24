@@ -1,4 +1,5 @@
-//! Sprint 0 example: Slint testing backend finds a shell control by Dewey v4 `accessible-label`.
+//! Dewey: `ENG.QAH.010.101.BLD` — Slint UI smoke harness (find-by-accessible-label).
+//! Example control under test still carries `SHL.SET.220.101.DSK`.
 //! See `docs/testing/test-tags.md`.
 
 use i_slint_backend_testing::ElementHandle;
@@ -7,8 +8,9 @@ use slint::platform::PointerEventButton;
 
 const SETTINGS_DEWEY_TAG: &str = "SHL.SET.220.101.DSK";
 
+/// Dewey: `ENG.QAH.010.101.BLD`
 #[test]
-fn shell_settings_control_found_by_dewey_accessible_label() {
+fn eng_qah_010_101_slint_ui_smoke_harness_finds_dewey_accessible_label() {
     // Integration-test backend may be initialized only once per process — keep a single
     // `#[test]` in this binary (or split files carefully).
     i_slint_backend_testing::init_integration_test_with_system_time();

@@ -30,8 +30,9 @@ mod tests {
     use super::*;
     use tempfile::tempdir;
 
+    /// Dewey: `ENG.VLT.210.201.COR` — Automerge compaction threshold (part of vault core).
     #[test]
-    fn test_150_sequential_block_edits_auto_compaction_reduces_byte_size() {
+    fn eng_vlt_210_201_automerge_compaction_after_mutation_threshold() {
         let mut managed = ManagedDoc::new(
             "note-150-edits",
             "space-personal",
@@ -271,6 +272,26 @@ mod tests {
             indexer.query_property_usage(space_id, "access").unwrap().len(),
             3
         );
+    }
+
+    /// Dewey: `ENG.VLT.210.201.COR` — VaultManager bootstrap, SQLite WAL, Personal Vault seed.
+    #[test]
+    fn eng_vlt_210_201_vault_bootstrap_sqlite_wal_and_personal_space() {
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        assert!(!vault.public_key_hex().is_empty());
+        assert_eq!(vault.indexer().journal_mode().unwrap().to_lowercase(), "wal");
+        let spaces = vault.list_spaces().unwrap();
+        assert_eq!(spaces.len(), 1);
+        assert_eq!(spaces[0].space_id, "space-personal-vault");
+        let types = vault
+            .list_types_with_counts("space-personal-vault")
+            .unwrap();
+        assert!(types.len() >= 7, "expected seeded system types, got {}", types.len());
+        // Reload persists identity + index
+        let vault2 = VaultManager::init_or_load(dir.path()).unwrap();
+        assert_eq!(vault2.public_key_hex(), vault.public_key_hex());
+        assert_eq!(vault2.list_spaces().unwrap().len(), 1);
     }
 
     /// Dewey: `ENG.VLT.220.201.COR`
