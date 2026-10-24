@@ -1,0 +1,19 @@
+import { InstalledAction } from "action.slint";
+
+export component JournalPackPanel inherits VerticalLayout {
+    in-out property <string> status: "ready";
+    callback inject-journal();
+    spacing: 8px;
+    vertical-stretch: 0;
+
+    InstalledAction {
+        title: "Second-Brain Journal";
+        detail: "Install daily, weekly, and source-note templates.";
+        action-label: "Install journal templates";
+        dewey-id: "PCK.JRN.110.201.DSK";
+        status <=> root.status;
+        activate => {
+            root.inject-journal();
+        }
+    }
+}

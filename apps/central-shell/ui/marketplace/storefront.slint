@@ -1,0 +1,272 @@
+// MKT.STR — Extension Library overlay frame and marketplace search.
+// Central's own storefront. Not an external gallery or connector store.
+
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { MarketplaceState } from "catalog.slint";
+import { HubTab } from "hubs.slint";
+import { PackTab } from "packs.slint";
+import { ToolTab } from "tools.slint";
+import { PluginTab } from "plugins.slint";
+
+export component MarketplaceOverlay inherits Rectangle {
+    callback request-close();
+    width: 100%;
+    height: 100%;
+    background: #000000A8;
+
+    library-frame := Rectangle {
+        width: Math.min(880px, parent.width - 48px);
+        height: Math.min(640px, parent.height - 48px);
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        background: CentralTokens.color-bg-rail-inner;
+        border-radius: CentralTokens.radius-lg;
+        border-width: 1px;
+        border-color: CentralTokens.color-border-strong;
+        drop-shadow-blur: 24px;
+        drop-shadow-color: #00000066;
+        drop-shadow-offset-y: 8px;
+        clip: true;
+        accessible-role: text;
+        accessible-label: "MKT.STR.010.001.DSK";
+        accessible-value: "Central Marketplace|" + MarketplaceState.tab-name(MarketplaceState.active-tab);
+
+        VerticalLayout {
+            width: parent.width;
+            height: parent.height;
+            spacing: 0px;
+
+            HorizontalLayout {
+                padding: CentralTokens.spacing-lg;
+                spacing: CentralTokens.spacing-sm;
+                alignment: space-between;
+
+                HorizontalLayout {
+                    spacing: CentralTokens.spacing-sm;
+                    horizontal-stretch: 1;
+                    Image {
+                        source: CentralIcons.extension;
+                        width: 24px;
+                        height: 24px;
+                    }
+                    VerticalLayout {
+                        spacing: CentralTokens.spacing-2xs;
+                        Text {
+                            text: "Extension Library";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-h3;
+                            font-weight: 700;
+                        }
+                        Text {
+                            text: "Central Marketplace";
+                            color: CentralTokens.color-text-secondary;
+                            font-size: CentralTokens.font-caption;
+                        }
+                    }
+                }
+
+                Rectangle {
+                    width: 72px;
+                    height: 36px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "Close";
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        accessible-role: button;
+                        accessible-label: "Close Extension Library";
+                        clicked => {
+                            root.request-close();
+                        }
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                height: 40px;
+                padding-left: CentralTokens.spacing-lg;
+                padding-right: CentralTokens.spacing-lg;
+
+            Rectangle {
+                horizontal-stretch: 1;
+                height: 40px;
+                background: CentralTokens.color-bg-surface-card;
+                border-radius: CentralTokens.radius-sm;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-subtle;
+
+                if MarketplaceState.search-query == "" : Text {
+                    x: 40px;
+                    width: parent.width - 52px;
+                    text: "Search the Extension Library";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-body-sm;
+                    vertical-alignment: center;
+                }
+
+                HorizontalLayout {
+                    padding-left: CentralTokens.spacing-md;
+                    padding-right: CentralTokens.spacing-md;
+                    spacing: CentralTokens.spacing-sm;
+
+                    Image {
+                        source: CentralIcons.search;
+                        width: 16px;
+                        height: 16px;
+                    }
+
+                    TextInput {
+                        horizontal-stretch: 1;
+                        vertical-alignment: center;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-sm;
+                        text <=> MarketplaceState.search-query;
+                        accessible-label: "MKT.STR.110.101.DSK";
+                        accessible-value: MarketplaceState.search-query;
+                    }
+                }
+            }
+            }
+
+            Rectangle {
+                height: CentralTokens.spacing-sm;
+            }
+
+            HorizontalLayout {
+                height: 40px;
+                spacing: CentralTokens.spacing-xs;
+                padding-left: CentralTokens.spacing-lg;
+                padding-right: CentralTokens.spacing-lg;
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                    border-radius: CentralTokens.radius-sm;
+                    background: MarketplaceState.active-tab == 0
+                        ? CentralTokens.color-bg-surface-active
+                        : CentralTokens.color-bg-surface-card;
+                    Text {
+                        text: "Hubs";
+                        color: MarketplaceState.active-tab == 0
+                            ? CentralTokens.color-text-primary
+                            : CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-body-sm;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        accessible-role: tab;
+                        accessible-label: "Show Community Hubs";
+                        clicked => {
+                            MarketplaceState.active-tab = 0;
+                        }
+                    }
+                }
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                    border-radius: CentralTokens.radius-sm;
+                    background: MarketplaceState.active-tab == 1
+                        ? CentralTokens.color-bg-surface-active
+                        : CentralTokens.color-bg-surface-card;
+                    Text {
+                        text: "Packs";
+                        color: MarketplaceState.active-tab == 1
+                            ? CentralTokens.color-text-primary
+                            : CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-body-sm;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        accessible-role: tab;
+                        accessible-label: "Show Packs";
+                        clicked => {
+                            MarketplaceState.active-tab = 1;
+                        }
+                    }
+                }
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                    border-radius: CentralTokens.radius-sm;
+                    background: MarketplaceState.active-tab == 2
+                        ? CentralTokens.color-bg-surface-active
+                        : CentralTokens.color-bg-surface-card;
+                    Text {
+                        text: "Tools";
+                        color: MarketplaceState.active-tab == 2
+                            ? CentralTokens.color-text-primary
+                            : CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-body-sm;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        accessible-role: tab;
+                        accessible-label: "Show Tools";
+                        clicked => {
+                            MarketplaceState.active-tab = 2;
+                        }
+                    }
+                }
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                    border-radius: CentralTokens.radius-sm;
+                    background: MarketplaceState.active-tab == 3
+                        ? CentralTokens.color-bg-surface-active
+                        : CentralTokens.color-bg-surface-card;
+                    Text {
+                        text: "Plugins";
+                        color: MarketplaceState.active-tab == 3
+                            ? CentralTokens.color-text-primary
+                            : CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-body-sm;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        accessible-role: tab;
+                        accessible-label: "Show Plugins";
+                        clicked => {
+                            MarketplaceState.active-tab = 3;
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                height: CentralTokens.spacing-sm;
+            }
+
+            Flickable {
+                width: library-frame.width;
+                vertical-stretch: 1;
+                content-height: library-body.preferred-height;
+
+                library-body := VerticalLayout {
+                    width: library-frame.width;
+                    padding-left: CentralTokens.spacing-lg;
+                    padding-right: CentralTokens.spacing-lg;
+                    padding-bottom: CentralTokens.spacing-lg;
+                    spacing: 0px;
+
+                    if MarketplaceState.active-tab == 0 : HubTab { }
+                    if MarketplaceState.active-tab == 1 : PackTab { }
+                    if MarketplaceState.active-tab == 2 : ToolTab { }
+                    if MarketplaceState.active-tab == 3 : PluginTab { }
+                }
+            }
+        }
+    }
+}

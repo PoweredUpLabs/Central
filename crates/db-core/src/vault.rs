@@ -1,10 +1,10 @@
 use crate::crdt::{CrdtError, ManagedDoc};
 use crate::indexer::{evaluate_predicate, IndexerError, SqliteIndexer, ViewQueryResult};
 use crate::types::{
-    Blake3Hash, FilterPredicate, HeaderPosition, JoinedCommunityHub, LayoutType, ObjectDoc,
-    ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PropertiesViewMode, PropertyFormat,
-    PropertyValue, QueryCapability, RegisteredProperty, SelectOptionPill, ShareGrant, SpaceConfig,
-    SpaceId, ViewProperties, Visibility,
+    BinEntry, Blake3Hash, FilterPredicate, HeaderPosition, JoinedCommunityHub, LayoutType,
+    ObjectDoc, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PropertiesViewMode,
+    PropertyFormat, PropertyValue, QueryCapability, RegisteredProperty, SelectOptionPill,
+    ShareGrant, SpaceConfig, SpaceId, ViewProperties, Visibility,
 };
 use ed25519_dalek::{Signature, Signer, SigningKey};
 use rand::rngs::OsRng;
@@ -30,6 +30,8 @@ pub enum VaultError {
     ObjectNotFound(String),
     #[error("object type not found in space {space_id}: {type_key}")]
     TypeNotFound { space_id: String, type_key: String },
+    #[error("space not found: {0}")]
+    SpaceNotFound(String),
     #[error("community hub id, display name, and relay URL are required")]
     InvalidCommunityHub,
 }
@@ -538,6 +540,8 @@ impl VaultManager {
                 ObjectType::Transaction
             }
             "system/agent" | "agent" => ObjectType::Agent,
+            "system/view" | "view" => ObjectType::View,
+            "system/template" | "template" => ObjectType::Template,
             "time_block" => ObjectType::TimeBlock,
             other => {
                 if let Ok(layouts) = self.indexer.list_type_layouts(space_id) {
@@ -813,6 +817,52 @@ impl VaultManager {
         Ok(doc)
     }
 
+    /// Soft-deletes an object into the Space bin. The row stays in the vault until purge.
+    pub fn move_object_to_bin(&self, object_id: &str) -> Result<BinEntry, VaultError> {
+        Ok(self.indexer.move_to_bin(object_id, "local-user")?)
+    }
+
+    pub fn list_bin_items(&self, space_id: &str) -> Result<Vec<BinEntry>, VaultError> {
+        Ok(self.indexer.list_bin_items(space_id)?)
+    }
+
+    pub fn restore_object_from_bin(&self, object_id: &str) -> Result<bool, VaultError> {
+        Ok(self.indexer.restore_from_bin(object_id)?)
+    }
+
+    /// Permanently removes a binned object, its index row, and the local Automerge file.
+    pub fn purge_object_from_bin(&self, object_id: &str) -> Result<bool, VaultError> {
+        let purged = self.indexer.purge_from_bin(object_id, "local-user")?;
+        if purged {
+            let am_file = self
+                .data_dir
+                .join("automerge")
+                .join(format!("{object_id}.am"));
+            if am_file.exists() {
+                let _ = fs::remove_file(am_file);
+            }
+        }
+        Ok(purged)
+    }
+
+    /// Records an installed Tool on the Space so the sidebar can link to it.
+    pub fn install_tool_shortcut(&self, space_id: &str, tool_id: &str) -> Result<(), VaultError> {
+        let tool_id = tool_id.trim();
+        if tool_id.is_empty() {
+            return Ok(());
+        }
+        let mut spaces = self.list_spaces()?;
+        let space = spaces
+            .iter_mut()
+            .find(|candidate| candidate.space_id == space_id)
+            .ok_or_else(|| VaultError::SpaceNotFound(space_id.to_string()))?;
+        if !space.installed_packs.iter().any(|id| id == tool_id) {
+            space.installed_packs.push(tool_id.to_string());
+        }
+        self.indexer.upsert_space(space)?;
+        Ok(())
+    }
+
     pub fn delete_object(&self, object_id: &str) -> Result<bool, VaultError> {
         let _ = self.indexer.move_to_bin(object_id, "local-user");
         let purged = self.indexer.purge_from_bin(object_id, "local-user")?;
@@ -913,6 +963,119 @@ impl VaultManager {
         Ok(self.indexer.list_share_grants(space_id)?)
     }
 
+    /// Adds one property to a type's panel schema and registers its format.
+    /// Dewey: `CVS.SCM.210.202.DSK`.
+    pub fn add_type_schema_property(
+        &self,
+        space_id: &str,
+        type_key: &str,
+        property_name: &str,
+        property_format: &str,
+    ) -> Result<ObjectTypeLayoutConfig, VaultError> {
+        let resolved = self.resolve_type_from_key(space_id, type_key);
+        let mut layout = self
+            .indexer
+            .get_type_layout(space_id, &resolved)?
+            .ok_or_else(|| VaultError::TypeNotFound {
+                space_id: space_id.to_string(),
+                type_key: type_key.to_string(),
+            })?;
+        let name = property_name.trim();
+        if name.is_empty() {
+            return Ok(layout);
+        }
+        let key = slug_property_key(name);
+        self.indexer.upsert_registered_property(&RegisteredProperty {
+            property_id: format!("{space_id}-prop-{key}"),
+            space_id: space_id.to_string(),
+            key: key.clone(),
+            name: name.to_string(),
+            format: property_format_from_token(property_format),
+            icon_token: "settings".to_string(),
+            options: Vec::new(),
+            is_system: false,
+        })?;
+        if !layout.panel_properties.iter().any(|existing| existing == &key) {
+            layout.panel_properties.push(key);
+        }
+        self.indexer.upsert_type_layout(space_id, &layout)?;
+        Ok(layout)
+    }
+
+    /// Stores a `system/template` object and its block-tree bytes.
+    /// Dewey: `CVS.SCM.220.201.DSK`.
+    pub fn save_template_bytes(
+        &self,
+        space_id: &str,
+        template_id: Option<&str>,
+        name: &str,
+        target_type_key: &str,
+        automerge_bytes: Vec<u8>,
+    ) -> Result<ObjectDoc, VaultError> {
+        let name = name.trim();
+        if name.is_empty() {
+            return Err(VaultError::ObjectNotFound("template name is empty".into()));
+        }
+        let target_key = {
+            let trimmed = target_type_key.trim();
+            if trimmed.is_empty() {
+                "note"
+            } else {
+                trimmed
+            }
+        };
+
+        let doc = if let Some(id) = template_id.map(str::trim).filter(|id| !id.is_empty()) {
+            let titled = self.update_object_title(id, name)?;
+            let stamped =
+                self.set_object_property(&titled.id, "target_type", "text", target_key, true)?;
+            self.save_object_automerge_bytes(&stamped.id, automerge_bytes)?
+        } else {
+            let created = self.create_object(space_id, ObjectType::Template, name, None)?;
+            let stamped =
+                self.set_object_property(&created.id, "target_type", "text", target_key, true)?;
+            self.save_object_automerge_bytes(&stamped.id, automerge_bytes)?
+        };
+
+        let target = self.resolve_type_from_key(space_id, target_key);
+        if let Some(mut layout) = self.indexer.get_type_layout(space_id, &target)? {
+            if !layout.template_ids.contains(&doc.id) {
+                layout.template_ids.push(doc.id.clone());
+                self.indexer.upsert_type_layout(space_id, &layout)?;
+            }
+        }
+        Ok(doc)
+    }
+
+    /// Creates an object of the template's target type and copies its block tree.
+    /// Dewey: `CVS.SCM.220.202.DSK`.
+    pub fn apply_template(
+        &self,
+        space_id: &str,
+        template_id: &str,
+        title: Option<&str>,
+    ) -> Result<ObjectDoc, VaultError> {
+        let template = self
+            .indexer
+            .get_object(template_id)?
+            .ok_or_else(|| VaultError::ObjectNotFound(template_id.to_string()))?;
+        if template.object_type != ObjectType::Template {
+            return Err(VaultError::ObjectNotFound(template_id.to_string()));
+        }
+        let target_key = template
+            .public_properties
+            .get("target_type")
+            .and_then(PropertyValue::as_text)
+            .unwrap_or("note");
+        let target = self.resolve_type_from_key(space_id, target_key);
+        let object_title = title
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            .unwrap_or_else(|| template.title());
+        let created = self.create_object(space_id, target, object_title, None)?;
+        self.save_object_automerge_bytes(&created.id, template.automerge_bytes)
+    }
+
     fn sign_and_persist_doc(&self, doc: &mut ObjectDoc) -> Result<(), VaultError> {
         doc.author_pubkey = self.public_key_hex.clone();
         let digest = Blake3Hash::from_bytes(&serde_json::to_vec(&doc.public_properties)?);
@@ -926,6 +1089,31 @@ impl VaultManager {
         fs::write(&am_path, &doc.automerge_bytes)?;
         self.indexer.upsert_object(doc)?;
         Ok(())
+    }
+}
+
+fn slug_property_key(name: &str) -> String {
+    let key: String = name
+        .trim()
+        .to_lowercase()
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
+        .collect();
+    if key.is_empty() {
+        "custom_field".to_string()
+    } else {
+        key
+    }
+}
+
+fn property_format_from_token(token: &str) -> PropertyFormat {
+    match token.trim().to_ascii_lowercase().as_str() {
+        "number" => PropertyFormat::Number,
+        "select" | "multi_select" | "multiselect" => PropertyFormat::Select,
+        "date" | "datetime" => PropertyFormat::Date,
+        "checkbox" | "boolean" => PropertyFormat::Checkbox,
+        "relation" | "objects" | "object" => PropertyFormat::Objects,
+        _ => PropertyFormat::Text,
     }
 }
 

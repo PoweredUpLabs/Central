@@ -1,0 +1,723 @@
+// Zone 2 space rail: agents, types, favorites, saved views, tools, and the bin.
+// Included by shell.slint. Dewey labels live on the controls this sprint tests.
+
+import { CentralTokens, CentralIcons } from "design-tokens.slint";
+import { CentralUiBridge } from "shell-bridge.slint";
+
+component RailHeading inherits HorizontalLayout {
+    in property <string> title;
+    in property <string> dewey;
+    in property <string> value;
+    height: 24px;
+
+    Text {
+        text: title;
+        color: CentralTokens.color-text-muted;
+        font-size: CentralTokens.font-caption;
+        font-weight: 600;
+        vertical-alignment: center;
+        accessible-role: text;
+        accessible-label: dewey;
+        accessible-value: value;
+    }
+}
+
+component RailButton inherits Rectangle {
+    in property <string> label;
+    in property <string> meta: "";
+    in property <string> dewey: "";
+    in property <string> value: "";
+    in property <bool> selected: false;
+    callback clicked();
+
+    height: 28px;
+    border-radius: CentralTokens.radius-sm;
+    background: selected ? CentralTokens.color-bg-surface-active : transparent;
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+        alignment: space-between;
+
+        Text {
+            text: root.label;
+            color: root.selected ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: root.selected ? 600 : 400;
+            vertical-alignment: center;
+            overflow: elide;
+            horizontal-stretch: 1;
+        }
+
+        if root.meta != "" : Text {
+            text: root.meta;
+            color: root.selected ? CentralTokens.color-accent-primary : CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+
+    TouchArea {
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.value;
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+export component SpaceSidebar inherits Rectangle {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    accessible-role: text;
+    accessible-label: "SHL.SPC.010.001.DSK";
+    accessible-value: CentralUiBridge.active_space_name;
+
+    Flickable {
+        width: 100%;
+        height: 100%;
+        content-width: root.width;
+        content-height: rail.preferred-height;
+
+        rail := VerticalLayout {
+            width: parent.width;
+            padding: CentralTokens.spacing-md;
+            spacing: CentralTokens.spacing-sm;
+
+            VerticalLayout {
+                spacing: CentralTokens.spacing-xs;
+                Text {
+                    text: CentralUiBridge.active_space_name;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-h3;
+                    font-weight: 700;
+                    overflow: elide;
+                }
+                Text {
+                    text: CentralUiBridge.active_space_is_private ? "Private space" : "Shared space";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                }
+            }
+
+            Rectangle {
+                height: 32px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralUiBridge.active_view_mode == "space_overview"
+                    ? CentralTokens.color-bg-surface-active
+                    : CentralTokens.color-bg-surface-card;
+                border-width: 1px;
+                border-color: CentralUiBridge.active_view_mode == "space_overview"
+                    ? CentralTokens.color-accent-primary
+                    : CentralTokens.color-border-subtle;
+
+                HorizontalLayout {
+                    padding-left: CentralTokens.spacing-sm;
+                    padding-right: CentralTokens.spacing-sm;
+                    spacing: CentralTokens.spacing-xs;
+                    Image {
+                        source: CentralIcons.home;
+                        width: 16px;
+                        height: 16px;
+                    }
+                    Text {
+                        text: "Space Overview";
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-sm;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+                }
+
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "SHL.SPC.110.201.DSK";
+                    accessible-value: CentralUiBridge.active_view_mode == "space_overview" ? "open" : "closed";
+                    clicked => {
+                        CentralUiBridge.active_view_mode = "space_overview";
+                        CentralUiBridge.open_space_overview();
+                    }
+                }
+            }
+
+            Rectangle {
+                height: 34px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-bg-surface-card;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-subtle;
+
+                HorizontalLayout {
+                    padding-left: CentralTokens.spacing-sm;
+                    padding-right: CentralTokens.spacing-sm;
+                    alignment: space-between;
+                    Text {
+                        text: "\{CentralUiBridge.active_space_name} ▾";
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-md;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    Text {
+                        text: CentralUiBridge.active_space_is_private ? "Private" : "Shared";
+                        color: CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-caption;
+                        vertical-alignment: center;
+                    }
+                }
+
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "Switch space";
+                    clicked => {
+                        CentralUiBridge.space_switcher_open = !CentralUiBridge.space_switcher_open;
+                    }
+                }
+            }
+
+            if CentralUiBridge.space_switcher_open : Rectangle {
+                background: CentralTokens.color-bg-surface-elevated;
+                border-radius: CentralTokens.radius-sm;
+                border-width: 1px;
+                border-color: CentralTokens.color-accent-primary;
+
+                VerticalLayout {
+                    padding: CentralTokens.spacing-xs;
+                    spacing: CentralTokens.spacing-xs;
+
+                    for sp in CentralUiBridge.spaces : Rectangle {
+                        height: 26px;
+                        border-radius: CentralTokens.radius-xs;
+                        background: sp.is_active ? CentralTokens.color-bg-surface-active : transparent;
+
+                        HorizontalLayout {
+                            padding-left: CentralTokens.spacing-xs;
+                            padding-right: CentralTokens.spacing-xs;
+                            alignment: space-between;
+                            Text {
+                                text: sp.name;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-caption;
+                                font-weight: sp.is_active ? 700 : 500;
+                                vertical-alignment: center;
+                            }
+                            Text {
+                                text: "\{sp.object_count}";
+                                color: CentralTokens.color-text-muted;
+                                font-size: CentralTokens.font-caption;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        TouchArea {
+                            clicked => {
+                                CentralUiBridge.space_switcher_open = false;
+                                CentralUiBridge.select_space(sp.id);
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        height: 26px;
+                        border-radius: CentralTokens.radius-xs;
+                        background: CentralTokens.color-accent-primary;
+                        Text {
+                            text: "+ New Space";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 600;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            clicked => {
+                                CentralUiBridge.space_switcher_open = false;
+                                CentralUiBridge.new_space_name = "";
+                                CentralUiBridge.new_space_modal_open = true;
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                height: 34px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-accent-primary;
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: CentralTokens.spacing-xs;
+                    Text {
+                        text: "+ New \{CentralUiBridge.selected_type_name}";
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-sm;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "New object";
+                    clicked => {
+                        CentralUiBridge.create_object(
+                            CentralUiBridge.selected_type_key,
+                            "Untitled " + CentralUiBridge.selected_type_name,
+                            ""
+                        );
+                    }
+                }
+            }
+
+            VerticalLayout {
+                spacing: CentralTokens.spacing-xs;
+                RailHeading {
+                    title: "Agents";
+                    dewey: "SHL.SPC.210.101.DSK";
+                    value: CentralUiBridge.space_agents_summary;
+                }
+
+                if CentralUiBridge.space_agents.length == 0 : Text {
+                    text: "No agents in this space";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                }
+
+                for agent in CentralUiBridge.space_agents : RailButton {
+                    label: agent.title;
+                    meta: agent.detail;
+                    dewey: "SHL.SPC.210.201.DSK";
+                    value: agent.id;
+                    selected: CentralUiBridge.agent_chat_id == agent.id;
+                    clicked => {
+                        CentralUiBridge.agent_chat_id = agent.id;
+                        CentralUiBridge.active_view_mode = "agent_chat";
+                        CentralUiBridge.open_agent(agent.id);
+                    }
+                }
+
+                Rectangle {
+                    height: 28px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: CentralTokens.color-bg-surface-elevated;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-subtle;
+                    HorizontalLayout {
+                        padding-left: CentralTokens.spacing-sm;
+                        spacing: CentralTokens.spacing-xs;
+                        Image {
+                            source: CentralIcons.add;
+                            width: 14px;
+                            height: 14px;
+                        }
+                        Text {
+                            text: "New Agent";
+                            color: CentralTokens.color-accent-secondary;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                    }
+                    TouchArea {
+                        accessible-role: button;
+                        accessible-label: "SHL.SPC.210.202.DSK";
+                        accessible-value: CentralUiBridge.new_agent_popover_open ? "open" : "closed";
+                        clicked => {
+                            CentralUiBridge.new_agent_name = "";
+                            CentralUiBridge.new_agent_popover_open = !CentralUiBridge.new_agent_popover_open;
+                        }
+                    }
+                }
+
+                if CentralUiBridge.new_agent_popover_open : VerticalLayout {
+                    spacing: CentralTokens.spacing-xs;
+                    Rectangle {
+                        height: 32px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-bg-canvas;
+                        border-width: 1px;
+                        border-color: CentralTokens.color-border-strong;
+                        HorizontalLayout {
+                            padding-left: CentralTokens.spacing-sm;
+                            padding-right: CentralTokens.spacing-sm;
+                            TextInput {
+                                horizontal-stretch: 1;
+                                text <=> CentralUiBridge.new_agent_name;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-sm;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                    Rectangle {
+                        height: 28px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-accent-secondary;
+                        Text {
+                            text: "Create Agent";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        create-space-agent := TouchArea {
+                            accessible-role: button;
+                            accessible-label: "Create agent";
+                            clicked => {
+                                if CentralUiBridge.new_agent_name != "" {
+                                    CentralUiBridge.create_agent(CentralUiBridge.new_agent_name);
+                                    CentralUiBridge.new_agent_popover_open = false;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            VerticalLayout {
+                spacing: CentralTokens.spacing-xs;
+                HorizontalLayout {
+                    height: 24px;
+                    alignment: space-between;
+                    RailHeading {
+                        title: "Types";
+                        dewey: "SHL.SPC.220.101.DSK";
+                        value: CentralUiBridge.space_type_counts;
+                        horizontal-stretch: 1;
+                    }
+                    Rectangle {
+                        width: 72px;
+                        height: 20px;
+                        border-radius: CentralTokens.radius-xs;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        border-width: 1px;
+                        border-color: CentralTokens.color-border-subtle;
+                        Text {
+                            text: "+ New Type";
+                            color: CentralTokens.color-accent-secondary;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 600;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            accessible-role: button;
+                            accessible-label: "SHL.SPC.220.202.DSK";
+                            accessible-value: CentralUiBridge.new_type_modal_open ? "open" : "closed";
+                            clicked => {
+                                CentralUiBridge.new_type_name = "";
+                                CentralUiBridge.new_type_props_csv = "Status, Priority, Notes";
+                                CentralUiBridge.new_type_modal_open = true;
+                            }
+                        }
+                    }
+                }
+
+                for kind in CentralUiBridge.object_types : RailButton {
+                    label: kind.plural_name;
+                    meta: "(\{kind.object_count})";
+                    dewey: "SHL.SPC.220.201.DSK";
+                    value: kind.key;
+                    selected: kind.key == CentralUiBridge.selected_type_key
+                        && CentralUiBridge.active_view_mode == "query_view";
+                    clicked => {
+                        CentralUiBridge.selected_type_key = kind.key;
+                        CentralUiBridge.selected_type_name = kind.name;
+                        CentralUiBridge.selected_type_plural = kind.plural_name;
+                        CentralUiBridge.active_view_mode = "query_view";
+                        if CentralUiBridge.active_view_tab == "shared_data" {
+                            CentralUiBridge.active_view_tab = "table";
+                        }
+                        CentralUiBridge.select_type_set(kind.key);
+                    }
+                }
+            }
+
+            VerticalLayout {
+                spacing: CentralTokens.spacing-xs;
+                RailHeading {
+                    title: "Favorites";
+                    dewey: "SHL.SPC.230.101.DSK";
+                    value: CentralUiBridge.space_favorites_summary;
+                }
+                if CentralUiBridge.space_favorites.length == 0 : Text {
+                    text: "No pinned favorites";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                }
+                for fav in CentralUiBridge.space_favorites : Rectangle {
+                    height: 28px;
+                    border-radius: CentralTokens.radius-sm;
+                    HorizontalLayout {
+                        padding-left: CentralTokens.spacing-sm;
+                        padding-right: CentralTokens.spacing-sm;
+                        spacing: CentralTokens.spacing-xs;
+                        Image {
+                            source: CentralIcons.star;
+                            width: 14px;
+                            height: 14px;
+                        }
+                        Text {
+                            text: fav.title;
+                            color: CentralTokens.color-text-secondary;
+                            font-size: CentralTokens.font-body-sm;
+                            vertical-alignment: center;
+                            overflow: elide;
+                            horizontal-stretch: 1;
+                        }
+                    }
+                    favorite-link := TouchArea {
+                        accessible-role: button;
+                        accessible-label: "Open favorite";
+                        accessible-value: fav.id;
+                        clicked => {
+                            CentralUiBridge.active_view_mode = "object_editor";
+                            CentralUiBridge.open_object(fav.id);
+                        }
+                    }
+                }
+            }
+
+            VerticalLayout {
+                spacing: CentralTokens.spacing-xs;
+                Text {
+                    text: "Saved views";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 600;
+                }
+                if CentralUiBridge.space_saved_views.length == 0 : Text {
+                    text: "No saved views";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                    accessible-role: text;
+                    accessible-label: "SHL.SPC.230.102.DSK";
+                    accessible-value: CentralUiBridge.space_saved_views_summary;
+                }
+                for saved in CentralUiBridge.space_saved_views : RailButton {
+                    label: saved.title;
+                    meta: saved.detail;
+                    dewey: "SHL.SPC.230.102.DSK";
+                    value: saved.id;
+                    selected: CentralUiBridge.active_saved_view_id == saved.id;
+                    clicked => {
+                        CentralUiBridge.active_saved_view_id = saved.id;
+                        CentralUiBridge.active_view_mode = "query_view";
+                        CentralUiBridge.active_view_tab = saved.detail;
+                        CentralUiBridge.open_saved_view(saved.id);
+                    }
+                }
+            }
+
+            VerticalLayout {
+                spacing: CentralTokens.spacing-xs;
+                Text {
+                    text: "Tools";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 600;
+                }
+                if CentralUiBridge.space_tools.length == 0 : Text {
+                    text: "No installed tools";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                    accessible-role: text;
+                    accessible-label: "SHL.SPC.230.103.DSK";
+                    accessible-value: CentralUiBridge.space_tools_summary;
+                }
+                for tool in CentralUiBridge.space_tools : RailButton {
+                    label: tool.title;
+                    meta: tool.detail;
+                    dewey: "SHL.SPC.230.103.DSK";
+                    value: tool.id;
+                    selected: CentralUiBridge.active_tool_id == tool.id;
+                    clicked => {
+                        CentralUiBridge.active_tool_id = tool.id;
+                        CentralUiBridge.active_view_mode = "tool";
+                        CentralUiBridge.open_tool(tool.id);
+                    }
+                }
+            }
+
+            VerticalLayout {
+                spacing: CentralTokens.spacing-xs;
+                Text {
+                    text: "Recent";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 600;
+                }
+                if CentralUiBridge.recent_objects.length == 0 : Text {
+                    text: "No objects yet";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                }
+                for item in CentralUiBridge.recent_objects : Rectangle {
+                    height: 28px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: CentralUiBridge.active_view_mode == "object_editor"
+                        && CentralUiBridge.active_object.id == item.id
+                        ? CentralTokens.color-bg-surface-active
+                        : transparent;
+                    HorizontalLayout {
+                        padding-left: CentralTokens.spacing-sm;
+                        padding-right: CentralTokens.spacing-xs;
+                        spacing: CentralTokens.spacing-xs;
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            Text {
+                                text: item.title;
+                                color: CentralTokens.color-text-secondary;
+                                font-size: CentralTokens.font-body-sm;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+                            TouchArea {
+                                accessible-role: button;
+                                accessible-label: "Open recent";
+                                accessible-value: item.id;
+                                clicked => {
+                                    CentralUiBridge.open_object(item.id);
+                                }
+                            }
+                        }
+                        Rectangle {
+                            width: 36px;
+                            height: 22px;
+                            border-radius: CentralTokens.radius-xs;
+                            background: CentralTokens.color-bg-surface-elevated;
+                            Text {
+                                text: "Pin";
+                                color: CentralTokens.color-accent-primary;
+                                font-size: CentralTokens.font-caption;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            pin-recent := TouchArea {
+                                accessible-role: button;
+                                accessible-label: "Pin favorite";
+                                accessible-value: item.id;
+                                clicked => {
+                                    CentralUiBridge.toggle_favorite(item.id);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            VerticalLayout {
+                spacing: CentralTokens.spacing-xs;
+                RailHeading {
+                    title: "Bin";
+                    dewey: "SHL.SPC.240.201.DSK";
+                    value: CentralUiBridge.space_bin_summary;
+                }
+                if CentralUiBridge.space_bin.length == 0 : Text {
+                    text: "Bin is empty";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                }
+                for entry in CentralUiBridge.space_bin : VerticalLayout {
+                    spacing: CentralTokens.spacing-xs;
+                    Text {
+                        text: entry.title;
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-body-sm;
+                        overflow: elide;
+                    }
+                    HorizontalLayout {
+                        spacing: CentralTokens.spacing-xs;
+                        Rectangle {
+                            height: 28px;
+                            horizontal-stretch: 1;
+                            border-radius: CentralTokens.radius-xs;
+                            background: CentralTokens.color-bg-surface-card;
+                            border-width: 1px;
+                            border-color: CentralTokens.color-border-subtle;
+                            Text {
+                                text: "Restore";
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-caption;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                accessible-role: button;
+                                accessible-label: "SHL.SPC.240.202.DSK";
+                                accessible-value: entry.id;
+                                clicked => {
+                                    CentralUiBridge.restore_from_bin(entry.id);
+                                }
+                            }
+                        }
+                        Rectangle {
+                            height: 28px;
+                            horizontal-stretch: 1;
+                            border-radius: CentralTokens.radius-xs;
+                            background: CentralTokens.color-bg-surface-card;
+                            border-width: 1px;
+                            border-color: CentralTokens.color-status-danger-revoke;
+                            Text {
+                                text: "Purge";
+                                color: CentralTokens.color-status-danger-revoke;
+                                font-size: CentralTokens.font-caption;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                accessible-role: button;
+                                accessible-label: "SHL.SPC.240.203.DSK";
+                                accessible-value: entry.id;
+                                clicked => {
+                                    CentralUiBridge.purge_from_bin(entry.id);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                height: 28px;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralUiBridge.active_view_tab == "shared_data"
+                    ? CentralTokens.color-bg-surface-active
+                    : CentralTokens.color-bg-surface-card;
+                HorizontalLayout {
+                    padding-left: CentralTokens.spacing-sm;
+                    padding-right: CentralTokens.spacing-sm;
+                    alignment: space-between;
+                    Text {
+                        text: "Shared Data";
+                        color: CentralTokens.color-privacy-shared-ucan;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        text: "\{CentralUiBridge.shared_data_badge_count}";
+                        color: CentralTokens.color-privacy-shared-ucan;
+                        font-size: CentralTokens.font-caption;
+                        vertical-alignment: center;
+                    }
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "Shared data";
+                    clicked => {
+                        CentralUiBridge.set_view_tab("shared_data");
+                    }
+                }
+            }
+        }
+    }
+}

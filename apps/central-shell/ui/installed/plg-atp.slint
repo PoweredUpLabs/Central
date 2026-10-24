@@ -1,0 +1,31 @@
+import { InstalledAction, InstalledField } from "action.slint";
+
+export component AnytypePluginPanel inherits VerticalLayout {
+    in-out property <string> status: "ready";
+    in-out property <string> base-url: "";
+    in-out property <string> app-code: "4242";
+    callback connect-anytype();
+    spacing: 8px;
+    vertical-stretch: 0;
+
+    InstalledField {
+        caption: "Local API base URL";
+        value <=> root.base-url;
+    }
+
+    InstalledField {
+        caption: "App code";
+        value <=> root.app-code;
+    }
+
+    InstalledAction {
+        title: "Anytype";
+        detail: "Connect to a local Anytype API and import objects into this Space.";
+        action-label: "Connect Anytype";
+        dewey-id: "PLG.ATP.610.201.DSK";
+        status <=> root.status;
+        activate => {
+            root.connect-anytype();
+        }
+    }
+}
