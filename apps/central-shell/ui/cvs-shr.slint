@@ -1,0 +1,271 @@
+// CVS.SHR — ShareGrant dashboard. Sharing stays UCAN.
+// Outbound table, inbound table, grants grouped by Space, one-click revoke.
+
+import { CentralTokens } from "design-tokens.slint";
+import { UiShareGrantRow, UiShareSpaceGroup } from "models.slint";
+
+export component ShareGrantDashboard inherits VerticalLayout {
+    in property <[UiShareGrantRow]> grants;
+    in property <[UiShareSpaceGroup]> groups;
+    in property <string> active_space_id;
+    in property <string> outbound_summary;
+    in property <string> inbound_summary;
+    in property <string> group_summary;
+    in property <string> revoke_target;
+    in property <string> revoke_title;
+    callback revoke(string);
+
+    vertical-stretch: 1;
+    spacing: CentralTokens.spacing-sm;
+    alignment: start;
+
+    Text {
+        text: "ShareGrant";
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-h2;
+        font-weight: 700;
+    }
+
+    Text {
+        text: "UCAN capabilities share public properties. Private properties stay in this vault.";
+        color: CentralTokens.color-text-secondary;
+        font-size: CentralTokens.font-caption;
+        wrap: word-wrap;
+    }
+
+    HorizontalLayout {
+        spacing: CentralTokens.spacing-sm;
+        alignment: start;
+
+        Rectangle {
+            width: 160px;
+            height: 36px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-status-danger-revoke;
+
+            Text {
+                text: "Revoke Share";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            TouchArea {
+                width: parent.width;
+                height: parent.height;
+                accessible-role: button;
+                accessible-label: "CVS.SHR.210.401.DSK";
+                accessible-value: root.revoke_target == "" ? "none" : root.revoke_target;
+                clicked => {
+                    if root.revoke_target != "" {
+                        root.revoke(root.revoke_target);
+                    }
+                }
+            }
+        }
+
+        Text {
+            text: root.revoke_title == "" ? "No active UCAN share" : root.revoke_title;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-body-sm;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+
+    VerticalLayout {
+        spacing: CentralTokens.spacing-xs;
+        alignment: start;
+
+        Rectangle {
+            height: 36px;
+            background: CentralTokens.color-bg-surface-card;
+            border-radius: CentralTokens.radius-sm;
+            border-width: 1px;
+            border-color: CentralTokens.color-privacy-shared-ucan;
+
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                padding-right: CentralTokens.spacing-sm;
+                Text {
+                    text: "Outbound";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+            }
+
+            TouchArea {
+                width: parent.width;
+                height: parent.height;
+                accessible-role: list;
+                accessible-label: "CVS.SHR.210.101.DSK";
+                accessible-value: root.outbound_summary;
+            }
+        }
+
+        for grant in root.grants : Rectangle {
+            height: grant.source_space == root.active_space_id ? 32px : 0px;
+            background: CentralTokens.color-bg-surface-elevated;
+            border-radius: CentralTokens.radius-xs;
+
+            if grant.source_space == root.active_space_id : HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                padding-right: CentralTokens.spacing-sm;
+                spacing: CentralTokens.spacing-sm;
+
+                Text {
+                    text: grant.object_title;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                }
+
+                Text {
+                    text: grant.revoked ? "Revoked" : "UCAN " + grant.ucan_cid;
+                    color: grant.revoked
+                        ? CentralTokens.color-status-danger-revoke
+                        : CentralTokens.color-privacy-shared-ucan;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                }
+            }
+        }
+    }
+
+    VerticalLayout {
+        spacing: CentralTokens.spacing-xs;
+        alignment: start;
+
+        Rectangle {
+            height: 36px;
+            background: CentralTokens.color-bg-surface-card;
+            border-radius: CentralTokens.radius-sm;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-strong;
+
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                padding-right: CentralTokens.spacing-sm;
+                Text {
+                    text: "Inbound";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+            }
+
+            TouchArea {
+                width: parent.width;
+                height: parent.height;
+                accessible-role: list;
+                accessible-label: "CVS.SHR.210.102.DSK";
+                accessible-value: root.inbound_summary;
+            }
+        }
+
+        for grant in root.grants : Rectangle {
+            height: grant.target_space == root.active_space_id && grant.source_space != root.active_space_id ? 32px : 0px;
+            background: CentralTokens.color-bg-row-zebra;
+            border-radius: CentralTokens.radius-xs;
+
+            if grant.target_space == root.active_space_id && grant.source_space != root.active_space_id : HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                padding-right: CentralTokens.spacing-sm;
+                spacing: CentralTokens.spacing-sm;
+
+                Text {
+                    text: grant.object_title;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                }
+
+                Text {
+                    text: grant.revoked ? "Revoked" : "UCAN " + grant.ucan_cid;
+                    color: grant.revoked
+                        ? CentralTokens.color-status-danger-revoke
+                        : CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                }
+            }
+        }
+    }
+
+    VerticalLayout {
+        spacing: CentralTokens.spacing-xs;
+        alignment: start;
+
+        Rectangle {
+            height: 36px;
+            background: CentralTokens.color-bg-surface-card;
+            border-radius: CentralTokens.radius-sm;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-subtle;
+
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                padding-right: CentralTokens.spacing-sm;
+                Text {
+                    text: "By Space";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+            }
+
+            TouchArea {
+                width: parent.width;
+                height: parent.height;
+                accessible-role: list;
+                accessible-label: "CVS.SHR.210.103.DSK";
+                accessible-value: root.group_summary;
+            }
+        }
+
+        for group in root.groups : Rectangle {
+            height: 32px;
+            background: CentralTokens.color-bg-surface-card;
+            border-radius: CentralTokens.radius-xs;
+
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                padding-right: CentralTokens.spacing-sm;
+                spacing: CentralTokens.spacing-sm;
+
+                Text {
+                    text: group.label;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                }
+
+                Text {
+                    text: group.object_titles + "  ·  " + group.grant_count;
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                }
+            }
+        }
+    }
+}

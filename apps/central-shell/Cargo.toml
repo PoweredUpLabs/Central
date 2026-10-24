@@ -20,6 +20,7 @@ tracing-subscriber.workspace = true
 slint.workspace = true
 ui-bridge.workspace = true
 db-core.workspace = true
+memory-vector.workspace = true
 tool-time-engine.workspace = true
 tool-community-engine.workspace = true
 

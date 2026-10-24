@@ -14,7 +14,11 @@ import {
     UiObjectCard,
     UiKanbanColumn,
     UiShareGrantRow,
+    UiSchemaProperty,
+    UiTemplateCard,
+    UiShareSpaceGroup,
 } from "models.slint";
+import { ObjectPageEditor } from "cvs-blk.slint";
 import {
     ObjectTabStrip,
     CollectionListView,
@@ -22,6 +26,9 @@ import {
     GraphCanvasView,
     ChannelChatView,
 } from "staging-layouts.slint";
+import { SchemaWorkspace } from "cvs-scm.slint";
+import { ShareGrantDashboard } from "cvs-shr.slint";
+import { CopilotDrawer, ZoneTopbar } from "topbar.slint";
 import { TolTimTimerPill, TolTimSchedulerMount } from "tol-tim.slint";
 import { TolToolsDock } from "tol-tools-dock.slint";
 export { TolTimState } from "tol-tim.slint";
@@ -140,6 +147,20 @@ export global CentralUiBridge {
     in-out property <string> active_view_tab: "table";
     in-out property <string> breadcrumb_trail: "Personal Vault / Tasks";
     in-out property <string> sync_status_label: "Iroh QUIC · 1 Peer";
+    in-out property <string> sync_tone: "synced";
+    in-out property <string> search_query: "";
+    in-out property <string> search_results_label: "";
+    in-out property <string> search_hit_id: "";
+    in-out property <bool> copilot_drawer_open: false;
+    in-out property <bool> share_context_open: false;
+    in-out property <string> share_target_space: "space-shared";
+    in-out property <string> share_trigger_label: "";
+    in-out property <bool> nav_can_back: false;
+    in-out property <bool> nav_can_forward: false;
+    in-out property <string> nav_cursor: "";
+    in-out property <string> nav_back: "";
+    in-out property <string> nav_forward: "";
+    in-out property <bool> nav_suppress: false;
 
     // Active Object in Object Editor (`active_view_mode == "object_editor"`)
     in-out property <UiObjectCard> active_object: {
@@ -158,6 +179,7 @@ export global CentralUiBridge {
     };
     in-out property <[UiProperty]> active_object_properties: [];
     in-out property <[UiBlock]> active_object_blocks: [];
+    in-out property <string> active_object_icon: "star";
     in-out property <string> focused_block_id: "";
     in-out property <bool> confirm_delete_open: false;
     in-out property <bool> type_picker_open: false;
@@ -176,6 +198,23 @@ export global CentralUiBridge {
     in-out property <[UiObjectCard]> query_objects: [];
     in-out property <[UiKanbanColumn]> kanban_columns: [];
     in-out property <[UiShareGrantRow]> share_grants: [];
+    in-out property <[UiShareSpaceGroup]> share_groups: [];
+    in-out property <string> share_outbound_summary: "none";
+    in-out property <string> share_inbound_summary: "none";
+    in-out property <string> share_group_summary: "none";
+    in-out property <string> share_revoke_target: "";
+    in-out property <string> share_revoke_title: "";
+    in-out property <string> selected_grant_id: "";
+    in-out property <bool> schema_panel_open: false;
+    in-out property <string> schema_property_name: "";
+    in-out property <string> schema_property_format: "text";
+    in-out property <[UiSchemaProperty]> schema_properties: [];
+    in-out property <string> schema_property_summary: "none";
+    in-out property <string> template_name: "";
+    in-out property <string> template_target_type: "task";
+    in-out property <string> template_blocks: "";
+    in-out property <string> selected_template_id: "";
+    in-out property <[UiTemplateCard]> templates: [];
     in-out property <string> status_filter: "All";
     in-out property <bool> sort_descending: true;
     in-out property <int> shared_data_badge_count: 0;
@@ -206,6 +245,7 @@ export global CentralUiBridge {
     callback toggle_block_todo(/* block_id */ string);
     callback set_block_type(/* block_id */ string, /* new_type */ string);
     callback reorder_block(/* from_idx */ int, /* to_idx */ int);
+    callback merge_with_previous_block(/* block_index */ int);
 
     callback set_view_tab(/* view_tab */ string);
     callback set_view_filter(/* status_filter */ string, /* sort_descending */ bool);
@@ -213,7 +253,15 @@ export global CentralUiBridge {
     callback adjust_time_block(/* obj_id */ string, /* start_minute_24h */ int, /* duration_minutes */ int);
     callback share_object_to_space(/* obj_id */ string, /* target_space */ string);
     callback revoke_share_grant(/* grant_id */ string);
+    callback save_type_schema(/* type_key */ string, /* prop_name */ string, /* prop_format */ string);
+    callback save_template(/* name */ string, /* target_type */ string, /* block_lines */ string);
+    callback apply_template(/* template_id */ string);
+    callback select_template(/* template_id */ string);
     callback reset_vault();
+    callback submit_search(/* query */ string);
+    callback navigate_back();
+    callback navigate_forward();
+    callback record_navigation();
 }
 
 export component CentralWin11Shell inherits Window {
@@ -232,6 +280,10 @@ export component CentralWin11Shell inherits Window {
     in-out property <[UiProperty]> active_object_properties <=> CentralUiBridge.active_object_properties;
     in-out property <[UiBlock]> active_object_blocks <=> CentralUiBridge.active_object_blocks;
     in-out property <string> active_view_mode <=> CentralUiBridge.active_view_mode;
+
+    public function focus-topbar() {
+        zone-topbar.grab-shortcut-focus();
+    }
 
     shell-frame := Rectangle {
         width: 100%;
@@ -695,179 +747,55 @@ export component CentralWin11Shell inherits Window {
             vertical-stretch: 1;
             spacing: 0px;
 
-            // ZONE 3: `TopBar` (44px fixed — Navigation + Breadcrumbs + Global "+ New Object" + Sync)
-            zone-topbar := Rectangle {
-                height: CentralTokens.layout-topbar-height;
-                background: CentralTokens.color-bg-rail-outer;
-                border-width: 1px;
-                border-color: CentralTokens.color-border-subtle;
+            // ZONE 3: `TopBar` (44px fixed — breadcrumbs, search, +New, sync, share, Co-Pilot)
+            Rectangle {
+                horizontal-stretch: 1;
 
-                HorizontalLayout {
-                    padding-left: CentralTokens.spacing-md;
-                    padding-right: CentralTokens.spacing-md;
-                    alignment: space-between;
-
-                    // Left Navigation: Back to Set Query View + Settings
-                    HorizontalLayout {
-                        spacing: CentralTokens.spacing-sm;
-
-                        Rectangle {
-                            width: 86px;
-                            height: 28px;
-                            y: (parent.height - self.height) / 2;
-                            border-radius: CentralTokens.radius-sm;
-                            background: CentralTokens.color-bg-surface-card;
-                            border-width: 1px;
-                            border-color: CentralTokens.color-border-subtle;
-
-                            Text {
-                                text: "← All \{CentralUiBridge.selected_type_plural}";
-                                color: CentralTokens.color-text-secondary;
-                                font-size: 11px;
-                                font-weight: 600;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                                overflow: elide;
-                            }
-
-                            TouchArea {
-                                clicked => {
-                                    CentralUiBridge.active_view_mode = "query_view";
-                                }
-                            }
-                        }
-
-                        Rectangle {
-                            width: 28px;
-                            height: 28px;
-                            y: (parent.height - self.height) / 2;
-                            border-radius: CentralTokens.radius-sm;
-                            background: CentralTokens.color-bg-surface-card;
-
-                            Image {
-                                source: CentralIcons.settings;
-                                width: 16px;
-                                height: 16px;
-                                x: (parent.width - self.width) / 2;
-                                y: (parent.height - self.height) / 2;
-                            }
-
-                            TouchArea {
-                                clicked => {
-                                    CentralUiBridge.settings_modal_open = true;
-                                }
-                            }
+                zone-topbar := ZoneTopbar {
+                    width: 100%;
+                    view-mode <=> CentralUiBridge.active_view_mode;
+                    type-plural: CentralUiBridge.selected_type_plural;
+                    breadcrumb-trail <=> CentralUiBridge.breadcrumb_trail;
+                    search-query <=> CentralUiBridge.search_query;
+                    search-results: CentralUiBridge.search_results_label;
+                    search-hit-id: CentralUiBridge.search_hit_id;
+                    quick-new-open <=> CentralUiBridge.quick_new_object_open;
+                    sync-label: CentralUiBridge.sync_status_label;
+                    sync-tone: CentralUiBridge.sync_tone;
+                    share-open <=> CentralUiBridge.share_context_open;
+                    share-target <=> CentralUiBridge.share_target_space;
+                    share-trigger <=> CentralUiBridge.share_trigger_label;
+                    active-object-id: CentralUiBridge.active_object.id;
+                    copilot-open <=> CentralUiBridge.copilot_drawer_open;
+                    can-back: CentralUiBridge.nav_can_back;
+                    can-forward: CentralUiBridge.nav_can_forward;
+                    settings-open <=> CentralUiBridge.settings_modal_open;
+                    search-submitted(query) => {
+                        CentralUiBridge.submit_search(query);
+                    }
+                    go-back => {
+                        CentralUiBridge.navigate_back();
+                    }
+                    go-forward => {
+                        CentralUiBridge.navigate_forward();
+                    }
+                    navigation-changed => {
+                        CentralUiBridge.record_navigation();
+                    }
+                    share-requested(obj, space) => {
+                        CentralUiBridge.share_object_to_space(obj, space);
+                    }
+                    open-hit(id) => {
+                        if id != "" {
+                            CentralUiBridge.open_object(id);
                         }
                     }
+                }
 
-                    // Center Active Breadcrumb Capsule
-                    Rectangle {
-                        height: 30px;
-                        y: (parent.height - self.height) / 2;
-                        border-radius: 15px;
-                        background: CentralTokens.color-bg-surface-card;
-                        border-width: 1px;
-                        border-color: CentralTokens.color-accent-primary;
-
-                        HorizontalLayout {
-                            padding-left: CentralTokens.spacing-md;
-                            padding-right: CentralTokens.spacing-md;
-                            spacing: 6px;
-
-                            Image {
-                                source: CentralIcons.check-box;
-                                width: 14px;
-                                height: 14px;
-                                vertical-alignment: center;
-                            }
-
-                            Text {
-                                text: CentralUiBridge.breadcrumb_trail;
-                                color: CentralTokens.color-text-primary;
-                                font-size: CentralTokens.font-body-sm;
-                                font-weight: 600;
-                                vertical-alignment: center;
-                            }
-                        }
-                    }
-
-                    // Right Action Cluster: Global "+ New Object" + Sync Status + Win11 Caption
-                    HorizontalLayout {
-                        spacing: CentralTokens.spacing-sm;
-
-                        TolTimTimerPill {
-                            y: (parent.height - self.height) / 2;
-                        }
-
-                        // Global "+ New Object" Button in TopBar (with Quick Type Picker)
-                        Rectangle {
-                            width: 120px;
-                            height: 28px;
-                            y: (parent.height - self.height) / 2;
-                            border-radius: CentralTokens.radius-sm;
-                            background: CentralTokens.color-accent-primary;
-
-                            Text {
-                                text: "+ New Object ▾";
-                                color: CentralTokens.color-text-primary;
-                                font-size: CentralTokens.font-caption;
-                                font-weight: 700;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                            }
-
-                            TouchArea {
-                                clicked => {
-                                    CentralUiBridge.quick_new_object_open = !CentralUiBridge.quick_new_object_open;
-                                }
-                            }
-                        }
-
-                        // Iroh QUIC P2P Sync Health Badge
-                        Rectangle {
-                            height: 24px;
-                            y: (parent.height - self.height) / 2;
-                            border-radius: 12px;
-                            background: CentralTokens.color-bg-surface-card;
-                            border-width: 1px;
-                            border-color: CentralTokens.color-status-balanced-green;
-
-                            HorizontalLayout {
-                                padding-left: 8px;
-                                padding-right: 8px;
-                                Text {
-                                    text: CentralUiBridge.sync_status_label;
-                                    color: CentralTokens.color-status-balanced-green;
-                                    font-size: CentralTokens.font-caption;
-                                    font-weight: 600;
-                                    vertical-alignment: center;
-                                }
-                            }
-                        }
-
-                        // Win11 Caption Controls (`—  □  ✕`)
-                        HorizontalLayout {
-                            spacing: 10px;
-                            Text {
-                                text: "—";
-                                color: CentralTokens.color-text-secondary;
-                                font-size: 12px;
-                                vertical-alignment: center;
-                            }
-                            Text {
-                                text: "□";
-                                color: CentralTokens.color-text-secondary;
-                                font-size: 12px;
-                                vertical-alignment: center;
-                            }
-                            Text {
-                                text: "✕";
-                                color: CentralTokens.color-text-secondary;
-                                font-size: 12px;
-                                vertical-alignment: center;
-                            }
-                        }
-                    }
+                TolTimTimerPill {
+                    width: 72px;
+                    x: parent.width - self.width - 4px;
+                    y: (CentralTokens.layout-topbar-height - self.height) / 2;
                 }
             }
 
@@ -940,11 +868,11 @@ export component CentralWin11Shell inherits Window {
                     border-color: CentralTokens.color-border-subtle;
 
                     // ========================================================
-                    // STEP 4: Anytype Object Editor Page (`active_view_mode == "object_editor"`)
+                    // STEP 4: Object page (`cvs-blk.slint`, `active_view_mode == "object_editor"`)
                     // ========================================================
                     if root.active_view_mode == "object_editor" : VerticalLayout {
-                        padding: CentralTokens.spacing-lg;
-                        spacing: CentralTokens.spacing-md;
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
 
                         if CentralUiBridge.recent_objects.length > 0 : ObjectTabStrip {
                             tabs: CentralUiBridge.recent_objects;
@@ -957,868 +885,71 @@ export component CentralWin11Shell inherits Window {
                             }
                         }
 
-                        // Top Object Metadata Bar: Type Badge + Share to Space + Delete with Confirmation
-                        HorizontalLayout {
-                            height: 30px;
-                            alignment: space-between;
+                        ObjectPageEditor {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
+                        active-object <=> CentralUiBridge.active_object;
+                        object-types: root.object_types;
+                        properties <=> CentralUiBridge.active_object_properties;
+                        blocks <=> CentralUiBridge.active_object_blocks;
+                        type-picker-open <=> CentralUiBridge.type_picker_open;
+                        confirm-delete-open <=> CentralUiBridge.confirm_delete_open;
+                        add-property-open <=> CentralUiBridge.add_property_popover_open;
+                        new-prop-name <=> CentralUiBridge.new_prop_name;
+                        new-prop-type <=> CentralUiBridge.new_prop_type;
+                        new-prop-value <=> CentralUiBridge.new_prop_value;
+                        new-prop-public <=> CentralUiBridge.new_prop_is_public;
+                        new-prop-save-schema <=> CentralUiBridge.new_prop_save_to_schema;
+                        object-icon <=> CentralUiBridge.active_object_icon;
 
-                            HorizontalLayout {
-                                spacing: 8px;
-
-                                // Clickable Type Badge (changes the object's type)
-                                Rectangle {
-                                    height: 26px;
-                                    border-radius: 6px;
-                                    background: CentralTokens.color-bg-surface-elevated;
-                                    border-width: 1px;
-                                    border-color: CentralTokens.color-accent-primary;
-
-                                    HorizontalLayout {
-                                        padding-left: 10px;
-                                        padding-right: 10px;
-                                        Text {
-                                            text: "Type: \{CentralUiBridge.active_object.type_name} ▾";
-                                            color: CentralTokens.color-accent-primary;
-                                            font-size: CentralTokens.font-caption;
-                                            font-weight: 700;
-                                            vertical-alignment: center;
-                                        }
-                                    }
-
-                                    TouchArea {
-                                        clicked => {
-                                            CentralUiBridge.type_picker_open = !CentralUiBridge.type_picker_open;
-                                        }
-                                    }
-                                }
-
-                                Text {
-                                    text: "ID: \{CentralUiBridge.active_object.id}  ·  Updated: \{CentralUiBridge.active_object.updated_at_label}";
-                                    color: CentralTokens.color-text-muted;
-                                    font-size: CentralTokens.font-caption;
-                                    vertical-alignment: center;
-                                }
-                            }
-
-                            // Right Object Actions: Share via UCAN + Delete Object with Confirmation
-                            HorizontalLayout {
-                                spacing: 8px;
-
-                                Rectangle {
-                                    height: 26px;
-                                    border-radius: 6px;
-                                    background: CentralTokens.color-bg-surface-card;
-                                    border-width: 1px;
-                                    border-color: CentralTokens.color-privacy-shared-ucan;
-
-                                    HorizontalLayout {
-                                        padding-left: 8px;
-                                        padding-right: 8px;
-                                        Text {
-                                            text: "🌐 Share Public Props → Space";
-                                            color: CentralTokens.color-privacy-shared-ucan;
-                                            font-size: 11px;
-                                            font-weight: 600;
-                                            vertical-alignment: center;
-                                        }
-                                    }
-
-                                    TouchArea {
-                                        clicked => {
-                                            // Cross-space share target is chosen by the user via Spaces;
-                                            // placeholder target until the space picker lands.
-                                            CentralUiBridge.share_object_to_space(
-                                                CentralUiBridge.active_object.id,
-                                                "space-shared"
-                                            );
-                                        }
-                                    }
-                                }
-
-                                if !CentralUiBridge.confirm_delete_open : Rectangle {
-                                    width: 100px;
-                                    height: 26px;
-                                    border-radius: 6px;
-                                    background: CentralTokens.color-bg-surface-card;
-                                    border-width: 1px;
-                                    border-color: CentralTokens.color-status-danger-revoke;
-
-                                    Text {
-                                        text: "🗑 Delete Object";
-                                        color: CentralTokens.color-status-danger-revoke;
-                                        font-size: 11px;
-                                        font-weight: 600;
-                                        horizontal-alignment: center;
-                                        vertical-alignment: center;
-                                    }
-
-                                    TouchArea {
-                                        clicked => {
-                                            CentralUiBridge.confirm_delete_open = true;
-                                        }
-                                    }
-                                }
-
-                                if CentralUiBridge.confirm_delete_open : HorizontalLayout {
-                                    spacing: 4px;
-                                    Rectangle {
-                                        width: 112px;
-                                        height: 26px;
-                                        border-radius: 6px;
-                                        background: CentralTokens.color-status-danger-revoke;
-
-                                        Text {
-                                            text: "Confirm Delete?";
-                                            color: CentralTokens.color-text-primary;
-                                            font-size: 11px;
-                                            font-weight: 700;
-                                            horizontal-alignment: center;
-                                            vertical-alignment: center;
-                                        }
-
-                                        TouchArea {
-                                            clicked => {
-                                                CentralUiBridge.confirm_delete_open = false;
-                                                CentralUiBridge.delete_object(CentralUiBridge.active_object.id);
-                                            }
-                                        }
-                                    }
-
-                                    Rectangle {
-                                        width: 60px;
-                                        height: 26px;
-                                        border-radius: 6px;
-                                        background: CentralTokens.color-bg-surface-elevated;
-
-                                        Text {
-                                            text: "Cancel";
-                                            color: CentralTokens.color-text-secondary;
-                                            font-size: 11px;
-                                            horizontal-alignment: center;
-                                            vertical-alignment: center;
-                                        }
-
-                                        TouchArea {
-                                            clicked => {
-                                                CentralUiBridge.confirm_delete_open = false;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                        update-title(obj-id, title) => {
+                            CentralUiBridge.update_object_title(obj-id, title);
                         }
-
-                        // Type Switcher Row when Type Badge is clicked
-                        if CentralUiBridge.type_picker_open : Rectangle {
-                            height: 34px;
-                            background: CentralTokens.color-bg-surface-elevated;
-                            border-radius: CentralTokens.radius-sm;
-                            border-width: 1px;
-                            border-color: CentralTokens.color-accent-primary;
-
-                            HorizontalLayout {
-                                padding-left: 8px;
-                                padding-right: 8px;
-                                spacing: 6px;
-                                alignment: start;
-
-                                Text {
-                                    text: "Change object type to:";
-                                    color: CentralTokens.color-text-secondary;
-                                    font-size: CentralTokens.font-caption;
-                                    vertical-alignment: center;
-                                }
-
-                                for t in root.object_types : Rectangle {
-                                    height: 24px;
-                                    y: (parent.height - self.height) / 2;
-                                    border-radius: 4px;
-                                    background: CentralTokens.color-bg-surface-card;
-
-                                    HorizontalLayout {
-                                        padding-left: 6px;
-                                        padding-right: 6px;
-                                        Text {
-                                            text: t.name;
-                                            color: CentralTokens.color-text-primary;
-                                            font-size: CentralTokens.font-caption;
-                                            vertical-alignment: center;
-                                        }
-                                    }
-
-                                    TouchArea {
-                                        clicked => {
-                                            CentralUiBridge.type_picker_open = false;
-                                            CentralUiBridge.change_object_type(CentralUiBridge.active_object.id, t.key);
-                                        }
-                                    }
-                                }
-                            }
+                        change-type(obj-id, type-key) => {
+                            CentralUiBridge.change_object_type(obj-id, type-key);
                         }
-
-                        // Large Editable Title TextInput (`update_object_title`)
-                        title-field := Rectangle {
-                            property <string> title-for: CentralUiBridge.active_object.id;
-                            property <string> title-draft: CentralUiBridge.active_object.title;
-                            changed title-for => {
-                                title-draft = CentralUiBridge.active_object.title;
-                            }
-                            height: 46px;
-                            background: CentralTokens.color-bg-surface-card;
-                            border-radius: CentralTokens.radius-md;
-                            border-width: 1px;
-                            border-color: CentralTokens.color-border-strong;
-
-                            HorizontalLayout {
-                                padding-left: CentralTokens.spacing-md;
-                                padding-right: CentralTokens.spacing-md;
-
-                                object-title-input := TextInput {
-                                    horizontal-stretch: 1;
-                                    text <=> title-draft;
-                                    color: CentralTokens.color-text-primary;
-                                    font-size: CentralTokens.font-hero-title;
-                                    font-weight: 700;
-                                    vertical-alignment: center;
-                                    edited => {
-                                        CentralUiBridge.update_object_title(
-                                            CentralUiBridge.active_object.id,
-                                            self.text
-                                        );
-                                    }
-                                }
-                            }
+                        update-property(obj-id, key, prop-type, value, is-public) => {
+                            CentralUiBridge.update_object_property(obj-id, key, prop-type, value, is-public);
                         }
-
-                        // Properties Header (`for prop in root.active_object_properties`) + "+ Add Property"
-                        Rectangle {
-                            background: CentralTokens.color-bg-rail-outer;
-                            border-radius: CentralTokens.radius-md;
-                            border-width: 1px;
-                            border-color: CentralTokens.color-border-subtle;
-
-                            VerticalLayout {
-                                padding: CentralTokens.spacing-sm;
-                                spacing: 6px;
-
-                                HorizontalLayout {
-                                    height: 24px;
-                                    alignment: space-between;
-                                    Text {
-                                        text: "Properties (🌐 Public Shareable vs 🔒 Private Vault Only)";
-                                        color: CentralTokens.color-text-secondary;
-                                        font-size: CentralTokens.font-caption;
-                                        font-weight: 600;
-                                        vertical-alignment: center;
-                                    }
-
-                                    Rectangle {
-                                        width: 108px;
-                                        height: 22px;
-                                        border-radius: 4px;
-                                        background: CentralTokens.color-accent-primary;
-
-                                        Text {
-                                            text: "+ Add Property";
-                                            color: CentralTokens.color-text-primary;
-                                            font-size: 11px;
-                                            font-weight: 600;
-                                            horizontal-alignment: center;
-                                            vertical-alignment: center;
-                                        }
-
-                                        TouchArea {
-                                            clicked => {
-                                                CentralUiBridge.add_property_popover_open = !CentralUiBridge.add_property_popover_open;
-                                            }
-                                        }
-                                    }
-                                }
-
-                                // "+ Add Property" Popover Row
-                                if CentralUiBridge.add_property_popover_open : Rectangle {
-                                    height: 36px;
-                                    background: CentralTokens.color-bg-surface-elevated;
-                                    border-radius: 6px;
-                                    border-width: 1px;
-                                    border-color: CentralTokens.color-accent-primary;
-
-                                    HorizontalLayout {
-                                        padding-left: 8px;
-                                        padding-right: 8px;
-                                        spacing: 6px;
-
-                                        Rectangle {
-                                            width: 130px;
-                                            height: 24px;
-                                            y: (parent.height - self.height) / 2;
-                                            background: CentralTokens.color-bg-canvas;
-                                            border-radius: 4px;
-                                            HorizontalLayout {
-                                                padding-left: 6px;
-                                                TextInput {
-                                                    text <=> CentralUiBridge.new_prop_name;
-                                                    color: CentralTokens.color-text-primary;
-                                                    font-size: 11px;
-                                                    vertical-alignment: center;
-                                                }
-                                            }
-                                        }
-
-                                        // Property Type Selector Pills (`text`, `number`, `select`, `date`, `checkbox`, `relation`)
-                                        for pt in ["text", "number", "select", "date", "checkbox", "relation"] : Rectangle {
-                                            height: 24px;
-                                            y: (parent.height - self.height) / 2;
-                                            border-radius: 4px;
-                                            background: CentralUiBridge.new_prop_type == pt
-                                                ? CentralTokens.color-accent-primary
-                                                : CentralTokens.color-bg-surface-card;
-
-                                            HorizontalLayout {
-                                                padding-left: 6px;
-                                                padding-right: 6px;
-                                                Text {
-                                                    text: pt;
-                                                    color: CentralTokens.color-text-primary;
-                                                    font-size: 10px;
-                                                    font-weight: 600;
-                                                    vertical-alignment: center;
-                                                }
-                                            }
-
-                                            TouchArea {
-                                                clicked => {
-                                                    CentralUiBridge.new_prop_type = pt;
-                                                }
-                                            }
-                                        }
-
-                                        // Initial Value Input
-                                        Rectangle {
-                                            horizontal-stretch: 1;
-                                            height: 24px;
-                                            y: (parent.height - self.height) / 2;
-                                            background: CentralTokens.color-bg-canvas;
-                                            border-radius: 4px;
-                                            HorizontalLayout {
-                                                padding-left: 6px;
-                                                TextInput {
-                                                    text <=> CentralUiBridge.new_prop_value;
-                                                    color: CentralTokens.color-text-primary;
-                                                    font-size: 11px;
-                                                    vertical-alignment: center;
-                                                }
-                                            }
-                                        }
-
-                                        // Public vs Private Toggle
-                                        Rectangle {
-                                            width: 68px;
-                                            height: 24px;
-                                            y: (parent.height - self.height) / 2;
-                                            border-radius: 4px;
-                                            background: CentralUiBridge.new_prop_is_public
-                                                ? CentralTokens.color-privacy-shared-ucan
-                                                : CentralTokens.color-privacy-private-vault;
-
-                                            Text {
-                                                text: CentralUiBridge.new_prop_is_public ? "🌐 Public" : "🔒 Private";
-                                                color: CentralTokens.color-text-primary;
-                                                font-size: 10px;
-                                                font-weight: 700;
-                                                horizontal-alignment: center;
-                                                vertical-alignment: center;
-                                            }
-
-                                            TouchArea {
-                                                clicked => {
-                                                    CentralUiBridge.new_prop_is_public = !CentralUiBridge.new_prop_is_public;
-                                                }
-                                            }
-                                        }
-
-                                        // Save to Type Schema Button
-                                        Rectangle {
-                                            width: 64px;
-                                            height: 24px;
-                                            y: (parent.height - self.height) / 2;
-                                            border-radius: 4px;
-                                            background: CentralTokens.color-status-balanced-green;
-
-                                            Text {
-                                                text: "Attach ✓";
-                                                color: CentralTokens.color-bg-canvas;
-                                                font-size: 11px;
-                                                font-weight: 700;
-                                                horizontal-alignment: center;
-                                                vertical-alignment: center;
-                                            }
-
-                                            TouchArea {
-                                                clicked => {
-                                                    CentralUiBridge.add_property_to_object(
-                                                        CentralUiBridge.active_object.id,
-                                                        CentralUiBridge.new_prop_name,
-                                                        CentralUiBridge.new_prop_type,
-                                                        CentralUiBridge.new_prop_value,
-                                                        CentralUiBridge.new_prop_is_public,
-                                                        CentralUiBridge.new_prop_save_to_schema
-                                                    );
-                                                    CentralUiBridge.new_prop_name = "";
-                                                    CentralUiBridge.new_prop_value = "";
-                                                    CentralUiBridge.add_property_popover_open = false;
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-
-                                // Property Rows (`for prop in root.active_object_properties`)
-                                for prop in root.active_object_properties : Rectangle {
-                                    height: 30px;
-                                    background: CentralTokens.color-bg-surface-card;
-                                    border-radius: 4px;
-
-                                    HorizontalLayout {
-                                        padding-left: 8px;
-                                        padding-right: 8px;
-                                        spacing: 8px;
-
-                                        // Lock / Globe Visibility Toggle Button (`prop.is_public`)
-                                        Rectangle {
-                                            width: 72px;
-                                            height: 22px;
-                                            y: (parent.height - self.height) / 2;
-                                            border-radius: 4px;
-                                            background: prop.is_public
-                                                ? #0E2F38
-                                                : #38111C;
-                                            border-width: 1px;
-                                            border-color: prop.is_public
-                                                ? CentralTokens.color-privacy-shared-ucan
-                                                : CentralTokens.color-privacy-private-vault;
-
-                                            Text {
-                                                text: prop.is_public ? "🌐 Public" : "🔒 Private";
-                                                color: prop.is_public
-                                                    ? CentralTokens.color-privacy-shared-ucan
-                                                    : CentralTokens.color-privacy-private-vault;
-                                                font-size: 10px;
-                                                font-weight: 700;
-                                                horizontal-alignment: center;
-                                                vertical-alignment: center;
-                                            }
-
-                                            TouchArea {
-                                                clicked => {
-                                                    CentralUiBridge.toggle_property_visibility(
-                                                        CentralUiBridge.active_object.id,
-                                                        prop.key
-                                                    );
-                                                }
-                                            }
-                                        }
-
-                                        // Property Label & Type Tag
-                                        Text {
-                                            width: 130px;
-                                            text: "\{prop.name} (\{prop.prop_type})";
-                                            color: CentralTokens.color-text-secondary;
-                                            font-size: CentralTokens.font-body-sm;
-                                            font-weight: 600;
-                                            vertical-alignment: center;
-                                            overflow: elide;
-                                        }
-
-                                        // Polymorphic Value Renderer by `prop.prop_type`:
-                                        // 1. Checkbox / Boolean
-                                        if prop.prop_type == "checkbox" : Rectangle {
-                                            width: 84px;
-                                            height: 22px;
-                                            y: (parent.height - self.height) / 2;
-                                            border-radius: 4px;
-                                            background: prop.value == "true"
-                                                ? CentralTokens.color-status-balanced-green
-                                                : CentralTokens.color-bg-surface-elevated;
-
-                                            Text {
-                                                text: prop.value == "true" ? "☑ Checked" : "☐ Unchecked";
-                                                color: prop.value == "true"
-                                                    ? CentralTokens.color-bg-canvas
-                                                    : CentralTokens.color-text-secondary;
-                                                font-size: 11px;
-                                                font-weight: 600;
-                                                horizontal-alignment: center;
-                                                vertical-alignment: center;
-                                            }
-
-                                            TouchArea {
-                                                clicked => {
-                                                    CentralUiBridge.update_object_property(
-                                                        CentralUiBridge.active_object.id,
-                                                        prop.key,
-                                                        "checkbox",
-                                                        prop.value == "true" ? "false" : "true",
-                                                        prop.is_public
-                                                    );
-                                                }
-                                            }
-                                        }
-
-                                        // 2. Select Pill Dropdown (`Status: Backlog, Todo, In Progress, Done` or Priority)
-                                        if prop.prop_type == "select" : HorizontalLayout {
-                                            spacing: 4px;
-                                            horizontal-stretch: 1;
-
-                                            for opt in (prop.key == "priority"
-                                                ? ["Low", "Medium", "High"]
-                                                : ["Backlog", "Todo", "In Progress", "Done"]) : Rectangle {
-                                                height: 22px;
-                                                y: (parent.height - self.height) / 2;
-                                                border-radius: 4px;
-                                                background: prop.value == opt
-                                                    ? CentralTokens.color-accent-primary
-                                                    : CentralTokens.color-bg-surface-elevated;
-
-                                                HorizontalLayout {
-                                                    padding-left: 8px;
-                                                    padding-right: 8px;
-                                                    Text {
-                                                        text: opt;
-                                                        color: CentralTokens.color-text-primary;
-                                                        font-size: 11px;
-                                                        font-weight: prop.value == opt ? 700 : 400;
-                                                        vertical-alignment: center;
-                                                    }
-                                                }
-
-                                                TouchArea {
-                                                    clicked => {
-                                                        CentralUiBridge.update_object_property(
-                                                            CentralUiBridge.active_object.id,
-                                                            prop.key,
-                                                            "select",
-                                                            opt,
-                                                            prop.is_public
-                                                        );
-                                                    }
-                                                }
-                                            }
-                                        }
-
-                                        // 3. Clickable Relation Object Chip (`prop.prop_type == "relation"`)
-                                        if prop.prop_type == "relation" : HorizontalLayout {
-                                            spacing: 6px;
-                                            horizontal-stretch: 1;
-
-                                            Rectangle {
-                                                height: 22px;
-                                                y: (parent.height - self.height) / 2;
-                                                border-radius: 11px;
-                                                background: CentralTokens.color-bg-surface-elevated;
-                                                border-width: 1px;
-                                                border-color: CentralTokens.color-accent-pepper-ai;
-
-                                                HorizontalLayout {
-                                                    padding-left: 10px;
-                                                    padding-right: 10px;
-                                                    Text {
-                                                        text: "🔗 \{prop.relation_target_title}";
-                                                        color: CentralTokens.color-accent-pepper-ai;
-                                                        font-size: 11px;
-                                                        font-weight: 600;
-                                                        vertical-alignment: center;
-                                                    }
-                                                }
-
-                                                TouchArea {
-                                                    clicked => {
-                                                        if prop.relation_target_id != "" {
-                                                            CentralUiBridge.open_object(prop.relation_target_id);
-                                                        } else {
-                                                            CentralUiBridge.link_relation_target(
-                                                                CentralUiBridge.active_object.id,
-                                                                prop.key,
-                                                                prop.is_public
-                                                            );
-                                                        }
-                                                    }
-                                                }
-                                            }
-
-                                            Rectangle {
-                                                height: 22px;
-                                                y: (parent.height - self.height) / 2;
-                                                border-radius: 4px;
-                                                background: CentralTokens.color-bg-surface-elevated;
-
-                                                HorizontalLayout {
-                                                    padding-left: 6px;
-                                                    padding-right: 6px;
-                                                    Text {
-                                                        text: "Cycle Link ↻";
-                                                        color: CentralTokens.color-text-muted;
-                                                        font-size: 10px;
-                                                        vertical-alignment: center;
-                                                    }
-                                                }
-
-                                                TouchArea {
-                                                    clicked => {
-                                                        CentralUiBridge.link_relation_target(
-                                                            CentralUiBridge.active_object.id,
-                                                            prop.key,
-                                                            prop.is_public
-                                                        );
-                                                    }
-                                                }
-                                            }
-                                        }
-
-                                        // 4. Text / Number / Date Editable TextInput
-                                        if prop.prop_type != "checkbox" && prop.prop_type != "select" && prop.prop_type != "relation" : property-value-field := Rectangle {
-                                            property <string> prop-key: prop.key;
-                                            property <string> value-draft: prop.value;
-                                            changed prop-key => {
-                                                value-draft = prop.value;
-                                            }
-                                            horizontal-stretch: 1;
-                                            height: 22px;
-                                            y: (parent.height - self.height) / 2;
-                                            background: CentralTokens.color-bg-canvas;
-                                            border-radius: 4px;
-                                            border-width: 1px;
-                                            border-color: CentralTokens.color-border-subtle;
-
-                                            HorizontalLayout {
-                                                padding-left: 6px;
-                                                padding-right: 6px;
-                                                property-value-input := TextInput {
-                                                    horizontal-stretch: 1;
-                                                    text <=> value-draft;
-                                                    color: CentralTokens.color-text-primary;
-                                                    font-size: CentralTokens.font-body-sm;
-                                                    vertical-alignment: center;
-                                                    edited => {
-                                                        CentralUiBridge.update_object_property(
-                                                            CentralUiBridge.active_object.id,
-                                                            prop.key,
-                                                            prop.prop_type,
-                                                            self.text,
-                                                            prop.is_public
-                                                        );
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                        toggle-visibility(obj-id, key) => {
+                            CentralUiBridge.toggle_property_visibility(obj-id, key);
                         }
-
-                        // Divider between Properties Header and Block Editor Canvas
-                        Rectangle {
-                            height: 1px;
-                            background: CentralTokens.color-border-strong;
+                        add-property(obj-id, name, prop-type, value, is-public, save-schema) => {
+                            CentralUiBridge.add_property_to_object(obj-id, name, prop-type, value, is-public, save-schema);
                         }
-
-                        // Block Editor Canvas (`crates/editor-block`: `for block in root.active_object_blocks`)
-                        VerticalLayout {
-                            vertical-stretch: 1;
-                            spacing: 6px;
-                            alignment: start;
-
-                            HorizontalLayout {
-                                height: 22px;
-                                alignment: space-between;
-                                Text {
-                                    text: "Automerge Block Canvas — Type /h1, /h2, /todo, /code, /embed or press Enter to split/insert block";
-                                    color: CentralTokens.color-text-muted;
-                                    font-size: CentralTokens.font-caption;
-                                    vertical-alignment: center;
-                                }
-
-                                Rectangle {
-                                    width: 96px;
-                                    height: 22px;
-                                    border-radius: 4px;
-                                    background: CentralTokens.color-bg-surface-elevated;
-
-                                    Text {
-                                        text: "+ Insert Block";
-                                        color: CentralTokens.color-accent-primary;
-                                        font-size: 11px;
-                                        font-weight: 600;
-                                        horizontal-alignment: center;
-                                        vertical-alignment: center;
-                                    }
-
-                                    TouchArea {
-                                        clicked => {
-                                            CentralUiBridge.split_or_insert_block("");
-                                        }
-                                    }
-                                }
-                            }
-
-                            for block in root.active_object_blocks : block-row := Rectangle {
-                                property <string> block-id: block.id;
-                                property <string> text-draft: block.text;
-                                changed block-id => {
-                                    text-draft = block.text;
-                                }
-                                height: block.block_type == "h1" ? 40px : 32px;
-                                background: block.block_type == "code"
-                                    ? #12131A
-                                    : CentralTokens.color-bg-surface-card;
-                                border-radius: CentralTokens.radius-sm;
-                                border-width: 1px;
-                                border-color: block.block_type == "code"
-                                    ? CentralTokens.color-accent-pepper-ai
-                                    : CentralTokens.color-border-subtle;
-
-                                HorizontalLayout {
-                                    padding-left: 8px;
-                                    padding-right: 8px;
-                                    spacing: 8px;
-
-                                    // Gutter Handle: Block Variant Badge (`H1`, `H2`, `Text`, `[] Todo`, `Code`, `Embed`)
-                                    Rectangle {
-                                        width: 58px;
-                                        height: 22px;
-                                        y: (parent.height - self.height) / 2;
-                                        border-radius: 4px;
-                                        background: CentralTokens.color-bg-surface-elevated;
-
-                                        Text {
-                                            text: block.block_type == "h1" ? "H1"
-                                                : block.block_type == "h2" ? "H2"
-                                                : block.block_type == "todo" ? "[] Todo"
-                                                : block.block_type == "code" ? "Code"
-                                                : block.block_type == "embed" ? "Embed"
-                                                : "Text";
-                                            color: CentralTokens.color-accent-primary;
-                                            font-size: 10px;
-                                            font-weight: 700;
-                                            horizontal-alignment: center;
-                                            vertical-alignment: center;
-                                        }
-
-                                        TouchArea {
-                                            clicked => {
-                                                // Cycle block type on gutter click
-                                                CentralUiBridge.set_block_type(
-                                                    block.id,
-                                                    block.block_type == "paragraph" ? "h1"
-                                                        : block.block_type == "h1" ? "h2"
-                                                        : block.block_type == "h2" ? "todo"
-                                                        : block.block_type == "todo" ? "code"
-                                                        : "paragraph"
-                                                );
-                                            }
-                                        }
-                                    }
-
-                                    // Optional Todo Checkbox when `block.block_type == "todo"`
-                                    if block.block_type == "todo" : Rectangle {
-                                        width: 22px;
-                                        height: 22px;
-                                        y: (parent.height - self.height) / 2;
-                                        border-radius: 4px;
-                                        background: block.checked
-                                            ? CentralTokens.color-status-balanced-green
-                                            : CentralTokens.color-bg-surface-elevated;
-
-                                        Text {
-                                            text: block.checked ? "✓" : "";
-                                            color: CentralTokens.color-bg-canvas;
-                                            font-size: 12px;
-                                            font-weight: 700;
-                                            horizontal-alignment: center;
-                                            vertical-alignment: center;
-                                        }
-
-                                        TouchArea {
-                                            clicked => {
-                                                CentralUiBridge.toggle_block_todo(block.id);
-                                            }
-                                        }
-                                    }
-
-                                    // Block TextInput (supports `/h1`, `/todo`, `/code`, `/embed` + Enter to split/insert)
-                                    block-text-input := TextInput {
-                                        horizontal-stretch: 1;
-                                        text <=> text-draft;
-                                        color: block.block_type == "code"
-                                            ? CentralTokens.color-accent-success
-                                            : CentralTokens.color-text-primary;
-                                        font-size: block.block_type == "h1"
-                                            ? CentralTokens.font-h1
-                                            : block.block_type == "h2"
-                                                ? CentralTokens.font-h2
-                                                : CentralTokens.font-body-md;
-                                        font-weight: (block.block_type == "h1" || block.block_type == "h2") ? 700 : 400;
-                                        vertical-alignment: center;
-                                        edited => {
-                                            CentralUiBridge.update_block_text(
-                                                CentralUiBridge.active_object.id,
-                                                block.id,
-                                                self.text
-                                            );
-                                        }
-                                        accepted => {
-                                            CentralUiBridge.split_or_insert_block(block.id);
-                                        }
-                                    }
-
-                                    // Reorder Up / Down + Delete Empty Block (`delete_block`)
-                                    HorizontalLayout {
-                                        spacing: 4px;
-
-                                        Rectangle {
-                                            width: 22px;
-                                            height: 22px;
-                                            y: (parent.height - self.height) / 2;
-                                            border-radius: 4px;
-                                            background: CentralTokens.color-bg-surface-elevated;
-                                            Text {
-                                                text: "↑";
-                                                color: CentralTokens.color-text-muted;
-                                                font-size: 10px;
-                                                horizontal-alignment: center;
-                                                vertical-alignment: center;
-                                            }
-                                            TouchArea {
-                                                clicked => {
-                                                    if block.index > 0 {
-                                                        CentralUiBridge.reorder_block(block.index, block.index - 1);
-                                                    }
-                                                }
-                                            }
-                                        }
-
-                                        Rectangle {
-                                            width: 22px;
-                                            height: 22px;
-                                            y: (parent.height - self.height) / 2;
-                                            border-radius: 4px;
-                                            background: CentralTokens.color-bg-surface-elevated;
-                                            Text {
-                                                text: "✕";
-                                                color: CentralTokens.color-status-danger-revoke;
-                                                font-size: 10px;
-                                                horizontal-alignment: center;
-                                                vertical-alignment: center;
-                                            }
-                                            TouchArea {
-                                                clicked => {
-                                                    CentralUiBridge.delete_block(block.id);
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                        link-relation(obj-id, key, is-public) => {
+                            CentralUiBridge.link_relation_target(obj-id, key, is-public);
+                        }
+                        open-object(obj-id) => {
+                            CentralUiBridge.open_object(obj-id);
+                        }
+                        update-block-text(obj-id, block-id, text) => {
+                            CentralUiBridge.update_block_text(obj-id, block-id, text);
+                        }
+                        split-or-insert(after-block-id) => {
+                            CentralUiBridge.split_or_insert_block(after-block-id);
+                        }
+                        merge-previous(block-index) => {
+                            CentralUiBridge.merge_with_previous_block(block-index);
+                        }
+                        delete-block(block-id) => {
+                            CentralUiBridge.delete_block(block-id);
+                        }
+                        toggle-todo(block-id) => {
+                            CentralUiBridge.toggle_block_todo(block-id);
+                        }
+                        set-block-type(block-id, new-type) => {
+                            CentralUiBridge.set_block_type(block-id, new-type);
+                        }
+                        reorder-block(from-index, to-index) => {
+                            CentralUiBridge.reorder_block(from-index, to-index);
+                        }
+                        share-object(obj-id, target-space) => {
+                            CentralUiBridge.share_object_to_space(obj-id, target-space);
+                        }
+                        delete-object(obj-id) => {
+                            CentralUiBridge.delete_object(obj-id);
+                        }
                         }
                     }
 
@@ -2619,83 +1750,18 @@ export component CentralWin11Shell inherits Window {
                         // ----------------------------------------------------
                         // VIEW TAB 5: SHARED DATA & UCAN REVOCATION (`active_view_tab == "shared_data"`)
                         // ----------------------------------------------------
-                        if CentralUiBridge.active_view_tab == "shared_data" : VerticalLayout {
+                        if CentralUiBridge.active_view_tab == "shared_data" : ShareGrantDashboard {
                             vertical-stretch: 1;
-                            spacing: 6px;
-                            alignment: start;
-
-                            Text {
-                                text: "Cryptographic ShareGrant Records — Only 🌐 Public Properties are shared; 🔒 Private Properties never leave the local vault.";
-                                color: CentralTokens.color-text-secondary;
-                                font-size: CentralTokens.font-caption;
-                            }
-
-                            if CentralUiBridge.share_grants.length == 0 : Rectangle {
-                                height: 80px;
-                                background: CentralTokens.color-bg-surface-card;
-                                border-radius: CentralTokens.radius-sm;
-                                Text {
-                                    text: "No active or revoked ShareGrants in this space yet. Open any object and click '🌐 Share Public Props'.";
-                                    color: CentralTokens.color-text-muted;
-                                    font-size: CentralTokens.font-body-sm;
-                                    horizontal-alignment: center;
-                                    vertical-alignment: center;
-                                }
-                            }
-
-                            for grant in CentralUiBridge.share_grants : Rectangle {
-                                height: 38px;
-                                background: CentralTokens.color-bg-surface-card;
-                                border-radius: CentralTokens.radius-sm;
-                                border-width: 1px;
-                                border-color: grant.revoked
-                                    ? CentralTokens.color-status-danger-revoke
-                                    : CentralTokens.color-privacy-shared-ucan;
-
-                                HorizontalLayout {
-                                    padding-left: 10px;
-                                    padding-right: 10px;
-                                    alignment: space-between;
-
-                                    Text {
-                                        text: "\{grant.object_title}  ·  \{grant.visibility_label}  ·  UCAN: \{grant.ucan_cid}";
-                                        color: CentralTokens.color-text-primary;
-                                        font-size: CentralTokens.font-body-sm;
-                                        vertical-alignment: center;
-                                        overflow: elide;
-                                    }
-
-                                    if !grant.revoked : Rectangle {
-                                        width: 104px;
-                                        height: 24px;
-                                        y: (parent.height - self.height) / 2;
-                                        border-radius: 4px;
-                                        background: CentralTokens.color-status-danger-revoke;
-
-                                        Text {
-                                            text: "Revoke Share";
-                                            color: CentralTokens.color-text-primary;
-                                            font-size: 11px;
-                                            font-weight: 700;
-                                            horizontal-alignment: center;
-                                            vertical-alignment: center;
-                                        }
-
-                                        TouchArea {
-                                            clicked => {
-                                                CentralUiBridge.revoke_share_grant(grant.grant_id);
-                                            }
-                                        }
-                                    }
-
-                                    if grant.revoked : Text {
-                                        text: "REVOKED";
-                                        color: CentralTokens.color-status-danger-revoke;
-                                        font-size: 11px;
-                                        font-weight: 700;
-                                        vertical-alignment: center;
-                                    }
-                                }
+                            grants: CentralUiBridge.share_grants;
+                            groups: CentralUiBridge.share_groups;
+                            active_space_id: CentralUiBridge.active_space_id;
+                            outbound_summary: CentralUiBridge.share_outbound_summary;
+                            inbound_summary: CentralUiBridge.share_inbound_summary;
+                            group_summary: CentralUiBridge.share_group_summary;
+                            revoke_target: CentralUiBridge.share_revoke_target;
+                            revoke_title: CentralUiBridge.share_revoke_title;
+                            revoke(grant_id) => {
+                                CentralUiBridge.revoke_share_grant(grant_id);
                             }
                         }
 
@@ -2719,6 +1785,8 @@ export component CentralWin11Shell inherits Window {
                         }
                     }
                 }
+
+                if CentralUiBridge.copilot_drawer_open : copilot-drawer := CopilotDrawer { }
             }
             TolToolsDock {}
         }
@@ -3383,6 +2451,38 @@ export component CentralWin11Shell inherits Window {
                     }
                 }
             }
+        }
+    }
+
+    SchemaWorkspace {
+        open <=> CentralUiBridge.schema_panel_open;
+        selected_type_key: CentralUiBridge.selected_type_key;
+        selected_type_name: CentralUiBridge.selected_type_name;
+        type_name <=> CentralUiBridge.new_type_name;
+        type_props_csv <=> CentralUiBridge.new_type_props_csv;
+        schema_properties: CentralUiBridge.schema_properties;
+        schema_summary: CentralUiBridge.schema_property_summary;
+        property_name <=> CentralUiBridge.schema_property_name;
+        property_format <=> CentralUiBridge.schema_property_format;
+        templates: CentralUiBridge.templates;
+        template_name <=> CentralUiBridge.template_name;
+        template_target <=> CentralUiBridge.template_target_type;
+        template_blocks <=> CentralUiBridge.template_blocks;
+        selected_template_id <=> CentralUiBridge.selected_template_id;
+        create_type(name, props) => {
+            CentralUiBridge.create_custom_type(name, props);
+        }
+        save_schema(type_key, prop_name, prop_format) => {
+            CentralUiBridge.save_type_schema(type_key, prop_name, prop_format);
+        }
+        save_template(name, target, blocks) => {
+            CentralUiBridge.save_template(name, target, blocks);
+        }
+        apply_template(template_id) => {
+            CentralUiBridge.apply_template(template_id);
+        }
+        select_template(template_id) => {
+            CentralUiBridge.select_template(template_id);
         }
     }
 }
