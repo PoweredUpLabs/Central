@@ -67,9 +67,8 @@ pub fn format_storage_health(used_mb: i32, budget_mb: i32) -> String {
 
 /// Responsive column count for the bento canvas. Breakpoints are 700px and 1000px.
 ///
-/// The shell's narrow window still lays the canvas out near 580px because the
-/// rails collapse but the card row keeps a minimum width, so 1 column starts
-/// below 700px rather than a phone-sized 520px.
+/// The canvas track follows the window minus the rails, so a 400px window is one
+/// column and a 1680px window is three.
 pub fn column_count(width_px: f32) -> u8 {
     if width_px < 700.0 {
         1

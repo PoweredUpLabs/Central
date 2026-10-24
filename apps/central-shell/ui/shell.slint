@@ -1251,6 +1251,9 @@ export component CentralWin11Shell inherits Window {
                         z: 2;
                         width: 100%;
                         height: 100%;
+                        shell-width: root.width;
+                        channels-collapsed: CentralUiBridge.channels_rail_collapsed;
+                        space-collapsed: CentralUiBridge.space_sidebar_collapsed;
                         space-name: CentralUiBridge.active_space_name;
                         space-id: CentralUiBridge.active_space_id;
                         space-count: CentralUiBridge.spaces.length;

@@ -553,6 +553,9 @@ export component CvsDashboard inherits Rectangle {
     in property <int> space-count: 0;
     in property <[UiObjectCard]> schedule-objects;
     in property <[UiObjectCard]> pinned-objects;
+    in property <length> shell-width: 1680px;
+    in property <bool> channels-collapsed: false;
+    in property <bool> space-collapsed: false;
 
     VerticalLayout {
         padding: CentralTokens.spacing-lg;
@@ -705,9 +708,22 @@ export component CvsDashboard inherits Rectangle {
 
         bento := Rectangle {
             vertical-stretch: 1;
-            horizontal-stretch: 1;
+            horizontal-stretch: 0;
             accessible-role: text;
             accessible-label: "CVS.DSH.010.001.DSK";
+            // Rails follow the same 760px collapse as the shell. The 56px chrome is
+            // the editor padding (spacing-md twice) plus this dashboard's padding
+            // (spacing-lg twice), so the track matches the canvas that actually fits.
+            property <length> channels-span: root.shell-width < 760px
+                ? 0px
+                : (root.channels-collapsed ? 56px : CentralTokens.layout-channels-rail-width);
+            property <length> space-span: root.shell-width < 760px
+                ? 0px
+                : (root.space-collapsed ? 0px : CentralTokens.layout-space-sidebar-width);
+            property <length> frame-chrome: CentralTokens.spacing-md + CentralTokens.spacing-md + CentralTokens.spacing-lg + CentralTokens.spacing-lg;
+            property <length> track: root.shell-width - self.channels-span - self.space-span - self.frame-chrome;
+            width: track;
+            clip: true;
             property <int> clamped-extra: CvsDsh.extra-slots < 0 ? 0 : (CvsDsh.extra-slots > 3 ? 3 : CvsDsh.extra-slots);
             property <int> columns: (CvsDsh.customize && CvsDsh.layout-columns > 0)
                 ? CvsDsh.layout-columns
