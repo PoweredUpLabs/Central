@@ -451,6 +451,11 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
         slint_blocks,
         |left, right| left.id == right.id,
     ));
+    bridge.set_sprint18_prose(SharedString::from(snapshot.sprint18_prose.as_str()));
+    bridge.set_sprint18_table(SharedString::from(snapshot.sprint18_table.as_str()));
+    bridge.set_sprint18_links(SharedString::from(snapshot.sprint18_links.as_str()));
+    bridge.set_sprint18_structure(SharedString::from(snapshot.sprint18_structure.as_str()));
+    bridge.set_sprint18_mentions(SharedString::from(snapshot.sprint18_mentions.as_str()));
     let object_icon = snapshot
         .active_object_properties
         .iter()
@@ -755,6 +760,62 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
                     to_index: to_idx as usize,
                 });
             }
+        }
+    });
+
+    let weak_for_s18_toggle = window.as_weak();
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_sprint18_toggle(move |block_id| {
+        if let Some(win) = weak_for_s18_toggle.upgrade() {
+            let obj_id = win.global::<CentralUiBridge>().get_active_object().id.to_string();
+            let _ = tx.try_send(UiIntent::Sprint18Edit {
+                object_id: obj_id,
+                block_id: block_id.to_string(),
+                action: "toggle".to_string(),
+                arg: String::new(),
+            });
+        }
+    });
+
+    let weak_for_s18_link = window.as_weak();
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_sprint18_link_style(move |block_id, style| {
+        if let Some(win) = weak_for_s18_link.upgrade() {
+            let obj_id = win.global::<CentralUiBridge>().get_active_object().id.to_string();
+            let _ = tx.try_send(UiIntent::Sprint18Edit {
+                object_id: obj_id,
+                block_id: block_id.to_string(),
+                action: "link-style".to_string(),
+                arg: style.to_string(),
+            });
+        }
+    });
+
+    let weak_for_s18_cell = window.as_weak();
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_sprint18_edit_cell(move |block_id, row, col, text| {
+        if let Some(win) = weak_for_s18_cell.upgrade() {
+            let obj_id = win.global::<CentralUiBridge>().get_active_object().id.to_string();
+            let _ = tx.try_send(UiIntent::Sprint18Edit {
+                object_id: obj_id,
+                block_id: block_id.to_string(),
+                action: "table-cell".to_string(),
+                arg: format!("{row}\t{col}\t{text}"),
+            });
+        }
+    });
+
+    let weak_for_s18_mentions = window.as_weak();
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_sprint18_refresh_mentions(move || {
+        if let Some(win) = weak_for_s18_mentions.upgrade() {
+            let obj_id = win.global::<CentralUiBridge>().get_active_object().id.to_string();
+            let _ = tx.try_send(UiIntent::Sprint18Edit {
+                object_id: obj_id,
+                block_id: String::new(),
+                action: "refresh-mentions".to_string(),
+                arg: String::new(),
+            });
         }
     });
 
