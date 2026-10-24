@@ -35,6 +35,13 @@ import { ShareGrantDashboard } from "cvs-shr.slint";
 import { CopilotDrawer, ZoneTopbar } from "topbar.slint";
 import { Sprint15ObjectChrome, Sprint15Chrome } from "sprint-15-object-chrome.slint";
 export { Sprint15Chrome } from "sprint-15-object-chrome.slint";
+import { TolTimTimerPill, TolTimSchedulerMount } from "tol-tim.slint";
+import { TolToolsDock } from "tol-tools-dock.slint";
+export { TolTimState } from "tol-tim.slint";
+export { TolVotState } from "tol-vot.slint";
+export { TolCalState } from "tol-cal.slint";
+export { TolLedgerTools, TolLedgerState } from "tol-ldg.slint";
+export { TolBillbotTools, TolBillbotState } from "tol-bil.slint";
 
 export component CentralWin11Shell inherits Window {
     title: "Central — Sovereign Local-First Object Workspace";
@@ -214,43 +221,54 @@ export component CentralWin11Shell inherits Window {
             spacing: 0px;
 
             // ZONE 3: `TopBar` (44px fixed — breadcrumbs, search, +New, sync, share, Co-Pilot)
-            zone-topbar := ZoneTopbar {
-                view-mode <=> CentralUiBridge.active_view_mode;
-                type-plural: CentralUiBridge.selected_type_plural;
-                breadcrumb-trail <=> CentralUiBridge.breadcrumb_trail;
-                search-query <=> CentralUiBridge.search_query;
-                search-results: CentralUiBridge.search_results_label;
-                search-hit-id: CentralUiBridge.search_hit_id;
-                quick-new-open <=> CentralUiBridge.quick_new_object_open;
-                sync-label: CentralUiBridge.sync_status_label;
-                sync-tone: CentralUiBridge.sync_tone;
-                share-open <=> CentralUiBridge.share_context_open;
-                share-target <=> CentralUiBridge.share_target_space;
-                share-trigger <=> CentralUiBridge.share_trigger_label;
-                active-object-id: CentralUiBridge.active_object.id;
-                copilot-open <=> CentralUiBridge.copilot_drawer_open;
-                can-back: CentralUiBridge.nav_can_back;
-                can-forward: CentralUiBridge.nav_can_forward;
-                settings-open <=> CentralUiBridge.settings_modal_open;
-                search-submitted(query) => {
-                    CentralUiBridge.submit_search(query);
-                }
-                go-back => {
-                    CentralUiBridge.navigate_back();
-                }
-                go-forward => {
-                    CentralUiBridge.navigate_forward();
-                }
-                navigation-changed => {
-                    CentralUiBridge.record_navigation();
-                }
-                share-requested(obj, space) => {
-                    CentralUiBridge.share_object_to_space(obj, space);
-                }
-                open-hit(id) => {
-                    if id != "" {
-                        CentralUiBridge.open_object(id);
+            Rectangle {
+                horizontal-stretch: 1;
+
+                zone-topbar := ZoneTopbar {
+                    width: 100%;
+                    view-mode <=> CentralUiBridge.active_view_mode;
+                    type-plural: CentralUiBridge.selected_type_plural;
+                    breadcrumb-trail <=> CentralUiBridge.breadcrumb_trail;
+                    search-query <=> CentralUiBridge.search_query;
+                    search-results: CentralUiBridge.search_results_label;
+                    search-hit-id: CentralUiBridge.search_hit_id;
+                    quick-new-open <=> CentralUiBridge.quick_new_object_open;
+                    sync-label: CentralUiBridge.sync_status_label;
+                    sync-tone: CentralUiBridge.sync_tone;
+                    share-open <=> CentralUiBridge.share_context_open;
+                    share-target <=> CentralUiBridge.share_target_space;
+                    share-trigger <=> CentralUiBridge.share_trigger_label;
+                    active-object-id: CentralUiBridge.active_object.id;
+                    copilot-open <=> CentralUiBridge.copilot_drawer_open;
+                    can-back: CentralUiBridge.nav_can_back;
+                    can-forward: CentralUiBridge.nav_can_forward;
+                    settings-open <=> CentralUiBridge.settings_modal_open;
+                    search-submitted(query) => {
+                        CentralUiBridge.submit_search(query);
                     }
+                    go-back => {
+                        CentralUiBridge.navigate_back();
+                    }
+                    go-forward => {
+                        CentralUiBridge.navigate_forward();
+                    }
+                    navigation-changed => {
+                        CentralUiBridge.record_navigation();
+                    }
+                    share-requested(obj, space) => {
+                        CentralUiBridge.share_object_to_space(obj, space);
+                    }
+                    open-hit(id) => {
+                        if id != "" {
+                            CentralUiBridge.open_object(id);
+                        }
+                    }
+                }
+
+                TolTimTimerPill {
+                    width: 72px;
+                    x: parent.width - self.width - 4px;
+                    y: (CentralTokens.layout-topbar-height - self.height) / 2;
                 }
             }
 
@@ -1016,6 +1034,8 @@ export component CentralWin11Shell inherits Window {
                                 font-size: CentralTokens.font-caption;
                             }
 
+                            TolTimSchedulerMount {}
+
                             for item in CentralUiBridge.query_objects : Rectangle {
                                 height: 42px;
                                 background: CentralTokens.color-bg-surface-card;
@@ -1241,6 +1261,7 @@ export component CentralWin11Shell inherits Window {
 
                 if CentralUiBridge.copilot_drawer_open : copilot-drawer := CopilotDrawer { }
             }
+            TolToolsDock {}
         }
     }
 

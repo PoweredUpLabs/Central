@@ -11,10 +11,16 @@ use ui_bridge::{
 slint::include_modules!();
 
 mod sprint15;
+mod tol_cal;
+mod tol_tools;
 mod topbar;
 
 pub use sprint15::{bind_chrome_view, chrome_payload};
-
+pub use tol_cal::{
+    estimate_compound_and_1099, format_dollars, TaxEstimate, ESTIMATE_NET_1099_CENTS,
+    ESTIMATE_PRINCIPAL_CENTS, ESTIMATE_RATE_BPS, ESTIMATE_YEARS,
+};
+pub use tol_tools::wire_tol_tools;
 pub use topbar::{
     install_topbar, record_topbar_navigation, run_topbar_query, TopbarDocument, TopbarQuery,
 };
@@ -173,11 +179,15 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
             object_count: sp.object_count,
         })
         .collect();
-    bridge.set_spaces(sync_rows(bridge.get_spaces(), slint_spaces, |left, right| {
-        left.id == right.id
-    }));
+    bridge.set_spaces(sync_rows(
+        bridge.get_spaces(),
+        slint_spaces,
+        |left, right| left.id == right.id,
+    ));
 
-    bridge.set_active_space_id(SharedString::from(snapshot.sidebar.active_space_id.as_str()));
+    bridge.set_active_space_id(SharedString::from(
+        snapshot.sidebar.active_space_id.as_str(),
+    ));
     if let Some(active_sp) = snapshot
         .ui_spaces
         .iter()
