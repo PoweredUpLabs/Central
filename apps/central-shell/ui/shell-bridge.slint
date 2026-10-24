@@ -177,6 +177,12 @@ export global CentralUiBridge {
     };
     in-out property <[UiProperty]> active_object_properties: [];
     in-out property <[UiBlock]> active_object_blocks: [];
+    in-out property <string> sprint18_prose: "";
+    in-out property <string> sprint18_table: "";
+    in-out property <string> sprint18_links: "";
+    in-out property <string> sprint18_structure: "";
+    in-out property <string> sprint18_mentions: "";
+    in-out property <string> sprint18_cell_value: "";
     in-out property <string> focused_block_id: "";
     in-out property <string> active_object_icon: "star";
     in-out property <bool> confirm_delete_open: false;
@@ -224,6 +230,20 @@ export global CentralUiBridge {
     in-out property <string> selected_template_id: "";
     in-out property <[UiTemplateCard]> templates: [];
 
+    // Sprint 19 — sidebar widgets, account favorites, conversation, type bundles.
+    in-out property <string> s19_sidebar_mode: "widgets";
+    in-out property <[UiNavLink]> s19_widgets: [];
+    in-out property <string> s19_opened: "ready:";
+    in-out property <[UiNavLink]> s19_favorites: [];
+    in-out property <string> s19_favorites_value: "space-pins:";
+    in-out property <string> s19_conversation_id: "count:0";
+    in-out property <bool> s19_conversation_open: false;
+    in-out property <[UiNavLink]> s19_messages: [];
+    in-out property <string> s19_messages_value: "unread:0";
+    in-out property <int> s19_unread: 0;
+    in-out property <string> s19_bundle_value: "available:bundle-meetings";
+    in-out property <bool> s19_bundle_installed: false;
+
     // ------------------------------------------------------------------------
     // STEP 6: End-to-End Callbacks Wired to `db-core` SQLite + Automerge
     // ------------------------------------------------------------------------
@@ -259,6 +279,10 @@ export global CentralUiBridge {
     callback toggle_block_todo(/* block_id */ string);
     callback set_block_type(/* block_id */ string, /* new_type */ string);
     callback reorder_block(/* from_idx */ int, /* to_idx */ int);
+    callback sprint18_toggle(/* block_id */ string);
+    callback sprint18_link_style(/* block_id */ string, /* style */ string);
+    callback sprint18_edit_cell(/* block_id */ string, /* row */ int, /* col */ int, /* text */ string);
+    callback sprint18_refresh_mentions();
 
     callback set_view_tab(/* view_tab */ string);
     callback set_view_filter(/* status_filter */ string, /* sort_descending */ bool);
@@ -277,5 +301,10 @@ export global CentralUiBridge {
     callback save_template(/* name */ string, /* target_type */ string, /* block_lines */ string);
     callback apply_template(/* template_id */ string);
     callback select_template(/* template_id */ string);
+    callback set_sidebar_mode(/* mode */ string);
+    callback open_sidebar_widget(/* widget_id */ string);
+    callback open_space_conversation();
+    callback mark_conversation_read();
+    callback install_type_bundle(/* bundle_id */ string);
 }
 

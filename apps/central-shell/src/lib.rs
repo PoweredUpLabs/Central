@@ -40,6 +40,13 @@ pub use installed_ui::{run_installed_surface, wire_installed_actions, Sprint14Ho
 mod sprint16;
 pub use sprint16::wire_sprint16;
 
+mod sprint20;
+pub use sprint20::{wire_sprint20_host, wire_sprint20_shell};
+
+mod sprint22;
+pub use sprint22::publish_sprint22;
+pub use sprint22::Sprint22Surface;
+
 /// Embedded icon SVGs plus the UI font family the shell applies.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ShellFontCatalog {
@@ -466,6 +473,11 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
         slint_blocks,
         |left, right| left.id == right.id,
     ));
+    bridge.set_sprint18_prose(SharedString::from(snapshot.sprint18_prose.as_str()));
+    bridge.set_sprint18_table(SharedString::from(snapshot.sprint18_table.as_str()));
+    bridge.set_sprint18_links(SharedString::from(snapshot.sprint18_links.as_str()));
+    bridge.set_sprint18_structure(SharedString::from(snapshot.sprint18_structure.as_str()));
+    bridge.set_sprint18_mentions(SharedString::from(snapshot.sprint18_mentions.as_str()));
     let object_icon = snapshot
         .active_object_properties
         .iter()
@@ -516,6 +528,37 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
     bridge.set_sync_status_label(SharedString::from(sync_str));
     bridge.set_sync_tone(SharedString::from(sync_tone));
     record_topbar_navigation(window);
+
+    bridge.set_s19_sidebar_mode(SharedString::from(snapshot.sprint19_mode.as_str()));
+    bridge.set_s19_widgets(sync_rows(
+        bridge.get_s19_widgets(),
+        snapshot.sprint19_widgets.iter().map(to_slint_link).collect(),
+        |left, right| left.id == right.id,
+    ));
+    bridge.set_s19_opened(SharedString::from(snapshot.sprint19_opened.as_str()));
+    bridge.set_s19_favorites(sync_rows(
+        bridge.get_s19_favorites(),
+        snapshot
+            .sprint19_favorites
+            .iter()
+            .map(to_slint_link)
+            .collect(),
+        |left, right| left.id == right.id,
+    ));
+    bridge.set_s19_favorites_value(SharedString::from(snapshot.sprint19_favorites_value.as_str()));
+    bridge.set_s19_conversation_id(SharedString::from(
+        snapshot.sprint19_conversation_id.as_str(),
+    ));
+    bridge.set_s19_conversation_open(snapshot.sprint19_conversation_open);
+    bridge.set_s19_messages(sync_rows(
+        bridge.get_s19_messages(),
+        snapshot.sprint19_messages.iter().map(to_slint_link).collect(),
+        |left, right| left.id == right.id,
+    ));
+    bridge.set_s19_messages_value(SharedString::from(snapshot.sprint19_messages_value.as_str()));
+    bridge.set_s19_unread(snapshot.sprint19_unread);
+    bridge.set_s19_bundle_value(SharedString::from(snapshot.sprint19_bundle_value.as_str()));
+    bridge.set_s19_bundle_installed(snapshot.sprint19_bundle_installed);
 }
 
 /// Spawns the live SQLite WAL + Automerge `VaultManager` actor and returns the initial clean `UiViewportSnapshot`.
@@ -784,6 +827,62 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
         }
     });
 
+    let weak_for_s18_toggle = window.as_weak();
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_sprint18_toggle(move |block_id| {
+        if let Some(win) = weak_for_s18_toggle.upgrade() {
+            let obj_id = win.global::<CentralUiBridge>().get_active_object().id.to_string();
+            let _ = tx.try_send(UiIntent::Sprint18Edit {
+                object_id: obj_id,
+                block_id: block_id.to_string(),
+                action: "toggle".to_string(),
+                arg: String::new(),
+            });
+        }
+    });
+
+    let weak_for_s18_link = window.as_weak();
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_sprint18_link_style(move |block_id, style| {
+        if let Some(win) = weak_for_s18_link.upgrade() {
+            let obj_id = win.global::<CentralUiBridge>().get_active_object().id.to_string();
+            let _ = tx.try_send(UiIntent::Sprint18Edit {
+                object_id: obj_id,
+                block_id: block_id.to_string(),
+                action: "link-style".to_string(),
+                arg: style.to_string(),
+            });
+        }
+    });
+
+    let weak_for_s18_cell = window.as_weak();
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_sprint18_edit_cell(move |block_id, row, col, text| {
+        if let Some(win) = weak_for_s18_cell.upgrade() {
+            let obj_id = win.global::<CentralUiBridge>().get_active_object().id.to_string();
+            let _ = tx.try_send(UiIntent::Sprint18Edit {
+                object_id: obj_id,
+                block_id: block_id.to_string(),
+                action: "table-cell".to_string(),
+                arg: format!("{row}\t{col}\t{text}"),
+            });
+        }
+    });
+
+    let weak_for_s18_mentions = window.as_weak();
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_sprint18_refresh_mentions(move || {
+        if let Some(win) = weak_for_s18_mentions.upgrade() {
+            let obj_id = win.global::<CentralUiBridge>().get_active_object().id.to_string();
+            let _ = tx.try_send(UiIntent::Sprint18Edit {
+                object_id: obj_id,
+                block_id: String::new(),
+                action: "refresh-mentions".to_string(),
+                arg: String::new(),
+            });
+        }
+    });
+
     let weak_for_merge = window.as_weak();
     let tx = ui_handle.intent_tx.clone();
     bridge.on_merge_with_previous_block(move |block_index| {
@@ -956,6 +1055,37 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
     bridge.on_select_template(move |template_id| {
         let _ = tx.try_send(UiIntent::SelectTemplate {
             template_id: template_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_set_sidebar_mode(move |mode| {
+        let _ = tx.try_send(UiIntent::SetSidebarViewMode {
+            mode: mode.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_open_sidebar_widget(move |widget_id| {
+        let _ = tx.try_send(UiIntent::OpenSidebarWidget {
+            widget_id: widget_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_open_space_conversation(move || {
+        let _ = tx.try_send(UiIntent::OpenSpaceConversation);
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_mark_conversation_read(move || {
+        let _ = tx.try_send(UiIntent::MarkConversationRead);
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_install_type_bundle(move |bundle_id| {
+        let _ = tx.try_send(UiIntent::InstallTypeBundle {
+            bundle_id: bundle_id.to_string(),
         });
     });
 

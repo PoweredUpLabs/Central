@@ -45,12 +45,18 @@ export { TolVotState } from "tol-vot.slint";
 export { TolCalState } from "tol-cal.slint";
 export { TolLedgerTools, TolLedgerState } from "tol-ldg.slint";
 export { TolBillbotTools, TolBillbotState } from "tol-bil.slint";
+import { Sprint19Sidebar, Sprint19Conversation } from "sprint-19.slint";
 import { Sprint16Bridge, Sprint16Library } from "sprint-16.slint";
 export { Sprint16Bridge } from "sprint-16.slint";
 import { Sprint17Queries } from "sprint-17-queries.slint";
 export { Sprint17Bridge, Sprint17Edge, Sprint17Group, Sprint17Row } from "sprint-17-queries.slint";
 import { Sprint23Chrome, Sprint23Bridge } from "sprint-23.slint";
 export { Sprint23Bridge, Sprint23Row } from "sprint-23.slint";
+import { Sprint18EditorBlocks } from "sprint-18-blocks.slint";
+import { Sprint20Surface } from "sprint-20.slint";
+export { Sprint20Host, Sprint20Bridge } from "sprint-20.slint";
+import { Sprint22Bridge, Sprint22Views } from "sprint-22-views.slint";
+export { Sprint22Bridge } from "sprint-22-views.slint";
 
 export component CentralWin11Shell inherits Window {
     title: "Central — Sovereign Local-First Object Workspace";
@@ -219,6 +225,12 @@ export component CentralWin11Shell inherits Window {
             border-color: CentralTokens.color-border-subtle;
 
             SpaceSidebar {}
+
+            Sprint19Sidebar {
+                y: parent.height - self.height;
+                height: 420px;
+                width: 100%;
+            }
         }
 
         // ====================================================================
@@ -365,6 +377,22 @@ export component CentralWin11Shell inherits Window {
                                     CentralUiBridge.active_view_mode = "query_view";
                                 }
                             }
+                        }
+
+                        Sprint18EditorBlocks {
+                            horizontal-stretch: 1;
+                            blocks: root.active_object_blocks;
+                            prose: CentralUiBridge.sprint18_prose;
+                            table: CentralUiBridge.sprint18_table;
+                            links: CentralUiBridge.sprint18_links;
+                            structure: CentralUiBridge.sprint18_structure;
+                            mentions: CentralUiBridge.sprint18_mentions;
+                            focused-block-id <=> CentralUiBridge.focused_block_id;
+                            cell-value <=> CentralUiBridge.sprint18_cell_value;
+                            toggle-disclosure(id) => { CentralUiBridge.sprint18_toggle(id); }
+                            link-style(id, style) => { CentralUiBridge.sprint18_link_style(id, style); }
+                            edit-cell(id, row, col, text) => { CentralUiBridge.sprint18_edit_cell(id, row, col, text); }
+                            refresh-mentions() => { CentralUiBridge.sprint18_refresh_mentions(); }
                         }
 
                         ObjectPageEditor {
@@ -1215,6 +1243,10 @@ export component CentralWin11Shell inherits Window {
                             }
                         }
                     }
+
+                    Sprint20Surface {
+                        vertical-stretch: 0;
+                    }
                 }
             }
         }
@@ -1225,6 +1257,8 @@ export component CentralWin11Shell inherits Window {
             CentralUiBridge.extension_library_open = false;
         }
     }
+
+    Sprint19Conversation {}
 
     SchemaWorkspace {
         open <=> CentralUiBridge.schema_panel_open;
@@ -1272,6 +1306,8 @@ export component CentralWin11Shell inherits Window {
     }
 
     Sprint16Library {}
+
+    Sprint22Views {}
 }
 
 

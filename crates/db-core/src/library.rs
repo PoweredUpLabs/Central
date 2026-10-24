@@ -758,7 +758,10 @@ impl VaultManager {
                 })?;
                 Ok(PropertyValue::Number(number))
             }
-            PropertyFormat::Text => Ok(PropertyValue::Text(raw.to_string())),
+            PropertyFormat::Text
+            | PropertyFormat::ShortText
+            | PropertyFormat::LongText
+            | PropertyFormat::Markdown => Ok(PropertyValue::Text(raw.to_string())),
             PropertyFormat::Select => Ok(PropertyValue::Select(raw.to_string())),
             PropertyFormat::MultiSelect => {
                 Ok(PropertyValue::MultiSelect(vec![raw.to_string()]))

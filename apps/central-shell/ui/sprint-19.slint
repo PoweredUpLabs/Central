@@ -1,0 +1,345 @@
+// Sprint 19 — widget-or-list sidebar, account favorites, Space conversation, type bundles.
+// Material 3 surfaces from CentralTokens. Sprint 4 keeps the first sidebar sections.
+
+import { CentralTokens } from "design-tokens.slint";
+import { CentralUiBridge } from "shell-bridge.slint";
+
+component ModeSwitch inherits Rectangle {
+    height: 32px;
+    border-radius: CentralTokens.radius-md;
+    background: CentralTokens.color-bg-surface-elevated;
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        alignment: center;
+
+        Text {
+            text: CentralUiBridge.s19_sidebar_mode == "compact_links" ? "Compact links" : "Widget board";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-caption;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        accessible-role: button;
+        accessible-label: "SHL.SPC.250.101.DSK";
+        accessible-value: CentralUiBridge.s19_sidebar_mode;
+        clicked => {
+            if CentralUiBridge.s19_sidebar_mode == "compact_links" {
+                CentralUiBridge.set_sidebar_mode("widgets");
+            } else {
+                CentralUiBridge.set_sidebar_mode("compact_links");
+            }
+        }
+    }
+}
+
+component WidgetOpener inherits Rectangle {
+    height: 36px;
+    border-radius: CentralTokens.radius-md;
+    background: CentralTokens.color-accent-primary;
+
+    Text {
+        text: "Open widget";
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-caption;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        accessible-role: button;
+        accessible-label: "SHL.SPC.250.201.DSK";
+        accessible-value: CentralUiBridge.s19_opened;
+        clicked => {
+            CentralUiBridge.open_sidebar_widget("");
+        }
+    }
+}
+
+component WidgetBoard inherits VerticalLayout {
+    spacing: 4px;
+
+    for widget in CentralUiBridge.s19_widgets : Rectangle {
+        height: 24px;
+        border-radius: CentralTokens.radius-lg;
+        background: CentralTokens.color-bg-surface-elevated;
+
+        HorizontalLayout {
+            padding-left: CentralTokens.spacing-sm;
+            padding-right: CentralTokens.spacing-sm;
+            spacing: CentralTokens.spacing-xs;
+
+            Text {
+                text: widget.title;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 600;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+                overflow: elide;
+            }
+
+            Text {
+                text: widget.detail;
+                color: CentralTokens.color-accent-primary;
+                font-size: CentralTokens.font-caption;
+                vertical-alignment: center;
+            }
+        }
+    }
+
+    Rectangle {
+        height: 16px;
+        accessible-role: text;
+        accessible-label: "sprint19-widget-board";
+        accessible-value: "widgets";
+    }
+}
+
+component CompactLinkList inherits VerticalLayout {
+    spacing: 2px;
+
+    for widget in CentralUiBridge.s19_widgets : Text {
+        text: widget.title;
+        height: 16px;
+        color: CentralTokens.color-text-secondary;
+        font-size: CentralTokens.font-caption;
+        overflow: elide;
+        vertical-alignment: center;
+    }
+
+    Rectangle {
+        height: 16px;
+        accessible-role: text;
+        accessible-label: "sprint19-compact-list";
+        accessible-value: "compact_links";
+    }
+}
+
+component FavoritesTree inherits Rectangle {
+    height: 72px;
+    border-radius: CentralTokens.radius-md;
+    background: CentralTokens.color-bg-rail-inner;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-xs;
+        spacing: 2px;
+
+        Text {
+            text: "Favorites";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            font-weight: 600;
+            height: 14px;
+        }
+
+        if CentralUiBridge.s19_favorites.length == 0 : Text {
+            text: "No account favorites";
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            height: 16px;
+        }
+
+        for node in CentralUiBridge.s19_favorites : Text {
+            text: node.detail == "folder" ? node.title : ("  " + node.title);
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-caption;
+            font-weight: node.detail == "folder" ? 600 : 400;
+            height: 16px;
+            overflow: elide;
+        }
+    }
+
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        accessible-role: button;
+        accessible-label: "SHL.CHN.230.201.DSK";
+        accessible-value: CentralUiBridge.s19_favorites_value;
+    }
+}
+
+component ConversationEntry inherits Rectangle {
+    height: 32px;
+    border-radius: CentralTokens.radius-md;
+    background: CentralUiBridge.s19_conversation_open ? CentralTokens.color-bg-surface-active : transparent;
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+
+        Text {
+            text: "Conversation";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        accessible-role: button;
+        accessible-label: "SHL.SPC.320.201.DSK";
+        accessible-value: CentralUiBridge.s19_conversation_id;
+        clicked => {
+            CentralUiBridge.open_space_conversation();
+        }
+    }
+}
+
+component BundleInstall inherits Rectangle {
+    height: 56px;
+    border-radius: CentralTokens.radius-md;
+    background: CentralTokens.color-bg-surface-elevated;
+
+    VerticalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        alignment: center;
+        spacing: 2px;
+
+        Text {
+            text: CentralUiBridge.s19_bundle_installed ? "Meetings installed" : "Install Meetings";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+        }
+
+        Text {
+            text: CentralUiBridge.s19_bundle_value;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            overflow: elide;
+        }
+    }
+
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        accessible-role: button;
+        accessible-label: "CVS.SCM.250.201.DSK";
+        accessible-value: CentralUiBridge.s19_bundle_value;
+        clicked => {
+            CentralUiBridge.install_type_bundle("bundle-meetings");
+        }
+    }
+}
+
+export component Sprint19Sidebar inherits Rectangle {
+    width: 100%;
+    background: CentralTokens.color-bg-surface-card;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    clip: true;
+
+    VerticalLayout {
+        width: 100%;
+        height: 100%;
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+
+        ModeSwitch {}
+        WidgetOpener {}
+
+        if CentralUiBridge.s19_sidebar_mode == "compact_links" : CompactLinkList {}
+        if CentralUiBridge.s19_sidebar_mode != "compact_links" : WidgetBoard {}
+
+        FavoritesTree {}
+        ConversationEntry {}
+        BundleInstall {}
+    }
+}
+
+export component Sprint19Conversation inherits Rectangle {
+    if CentralUiBridge.s19_conversation_open : Rectangle {
+        x: 480px;
+        y: 56px;
+        width: 640px;
+        height: 520px;
+        background: CentralTokens.color-bg-canvas;
+        border-radius: CentralTokens.radius-lg;
+        border-width: 1px;
+        border-color: CentralTokens.color-border-strong;
+
+        VerticalLayout {
+            width: 100%;
+            height: 100%;
+            padding: CentralTokens.spacing-lg;
+            spacing: CentralTokens.spacing-sm;
+
+            Text {
+                text: "Conversation";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-h3;
+                font-weight: 700;
+                height: 28px;
+            }
+
+            Text {
+                text: "Unread \{CentralUiBridge.s19_unread}";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                height: 16px;
+            }
+
+            for message in CentralUiBridge.s19_messages : HorizontalLayout {
+                height: 28px;
+                spacing: CentralTokens.spacing-sm;
+
+                Text {
+                    text: message.title;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+
+                Text {
+                    text: message.detail;
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-body-sm;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                }
+            }
+
+            Rectangle {
+                height: 40px;
+                border-radius: CentralTokens.radius-md;
+                background: CentralTokens.color-accent-primary;
+
+                Text {
+                    text: "Mark as read";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+
+                TouchArea {
+                    width: 100%;
+                    height: 100%;
+                    accessible-role: button;
+                    accessible-label: "CVS.BLK.260.201.DSK";
+                    accessible-value: CentralUiBridge.s19_messages_value;
+                    clicked => {
+                        CentralUiBridge.mark_conversation_read();
+                    }
+                }
+            }
+        }
+    }
+}
