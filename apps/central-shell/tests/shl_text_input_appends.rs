@@ -205,13 +205,13 @@ fn text_fields_append_past_the_first_character() {
                 ));
             }
 
-            let title = find_one(&window, "CentralWin11Shell::object-title-input")?;
+            let title = find_one(&window, "ObjectPageEditor::object-title-input")?;
             type_two_and_expect(&window, &title, "O", "k", || {
                 bridge.get_active_object().title.to_string()
             })
             .await?;
 
-            let block = find_one(&window, "CentralWin11Shell::block-text-input")?;
+            let block = find_one(&window, "ObjectPageEditor::block-text-input")?;
             block.single_click(PointerEventButton::Left).await;
             press(&window, "Y");
             wait_ms(Duration::from_millis(400)).await;

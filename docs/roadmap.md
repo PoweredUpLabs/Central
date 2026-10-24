@@ -91,19 +91,19 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `CVS.BLK`
 
-- [ ] `CVS.BLK.010.001.DSK` Zone 4 Object Editor scroll container <!-- prior evidence unverified (✅): n/a -->
-- [ ] `CVS.BLK.110.201.DSK` Editable object title <!-- prior evidence unverified (✅): `update_object_title` -->
-- [ ] `CVS.BLK.110.202.DSK` Object icon picker
-- [ ] `CVS.BLK.110.203.DSK` Clickable Type badge mutation <!-- prior evidence unverified (✅): `change_object_type` -->
-- [ ] `CVS.BLK.120.101.DSK` Dynamic properties & relations header <!-- prior evidence unverified (✅): n/a -->
-- [ ] `CVS.BLK.120.201.DSK` Inline property value editing <!-- prior evidence unverified (✅): `update_object_property` -->
-- [ ] `CVS.BLK.120.202.DSK` + Add Property schema popover <!-- prior evidence unverified (✅): `add_property_to_object` -->
-- [ ] `CVS.BLK.120.401.DSK` Per-property privacy lock toggle <!-- prior evidence unverified (✅): `toggle_property_visibility` -->
-- [ ] `CVS.BLK.210.301.DSK` Enter key → split / insert block <!-- prior evidence unverified (✅): `split_or_insert_block` / `editor-block::split_or_insert_after` -->
-- [ ] `CVS.BLK.210.302.DSK` Backspace at offset 0 → merge into previous block <!-- prior evidence unverified (🧪): `MergeEditorBlock` + `editor-block::merge` exist; **not wired in `central-shell`** -->
-- [ ] `CVS.BLK.210.303.DSK` `/slash` command kind conversion (`/h1`, `/todo`, `/code`, `/embed`) <!-- prior evidence unverified (✅): `update_block_text_or_slash` -->
-- [ ] `CVS.BLK.210.304.DSK` Block reorder up / down <!-- prior evidence unverified (✅): `reorder_block` in shell -->
-- [ ] `CVS.BLK.210.305.DSK` Delete empty / selected block <!-- prior evidence unverified (✅): `delete_block` -->
+- [ ] `CVS.BLK.010.001.DSK` Zone 4 Object Editor scroll container <!-- tests: cvs_blk_010_001_object_editor_scroll_container in apps/central-shell/tests/cvs_blk_010_001_object_editor_scroll_container.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.110.201.DSK` Editable object title <!-- tests: cvs_blk_110_201_editable_object_title in apps/central-shell/tests/cvs_blk_110_201_editable_object_title.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.110.202.DSK` Object icon picker <!-- tests: cvs_blk_110_202_object_icon_picker in apps/central-shell/tests/cvs_blk_110_202_object_icon_picker.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.110.203.DSK` Clickable Type badge mutation <!-- tests: cvs_blk_110_203_type_badge_mutation in apps/central-shell/tests/cvs_blk_110_203_type_badge_mutation.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.120.101.DSK` Dynamic properties & relations header <!-- tests: cvs_blk_120_101_properties_relations_header in apps/central-shell/tests/cvs_blk_120_101_properties_relations_header.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.120.201.DSK` Inline property value editing <!-- tests: cvs_blk_120_201_inline_property_value in apps/central-shell/tests/cvs_blk_120_201_inline_property_value.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.120.202.DSK` + Add Property schema popover <!-- tests: cvs_blk_120_202_add_property_popover in apps/central-shell/tests/cvs_blk_120_202_add_property_popover.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.120.401.DSK` Per-property privacy lock toggle <!-- tests: cvs_blk_120_401_property_privacy_lock in apps/central-shell/tests/cvs_blk_120_401_property_privacy_lock.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.210.301.DSK` Enter key → split / insert block <!-- tests: cvs_blk_210_301_enter_splits_or_inserts_block in apps/central-shell/tests/cvs_blk_210_301_enter_splits_or_inserts_block.rs and crates/editor-block/tests/cvs_blk.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.210.302.DSK` Backspace at offset 0 → merge into previous block <!-- tests: cvs_blk_210_302_backspace_merges_previous_block in apps/central-shell/tests/cvs_blk_210_302_backspace_merges_previous_block.rs, cvs_blk_210_302_backspace_merges_into_previous in crates/editor-block/tests/cvs_blk.rs, cvs_blk_210_302_merge_editor_block_intent in crates/ui-bridge; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.210.303.DSK` `/slash` command kind conversion (`/h1`, `/todo`, `/code`, `/embed`) <!-- tests: cvs_blk_210_303_slash_kind_conversion in crates/editor-block/tests/cvs_blk.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.210.304.DSK` Block reorder up / down <!-- tests: cvs_blk_210_304_reorder_block_down in apps/central-shell/tests/cvs_blk_210_304_reorder_block_down.rs and cvs_blk_210_304_reorder_up_and_down in crates/editor-block/tests/cvs_blk.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.210.305.DSK` Delete empty / selected block <!-- tests: cvs_blk_210_305_delete_selected_block in apps/central-shell/tests/cvs_blk_210_305_delete_selected_block.rs and cvs_blk_210_305_delete_empty_or_selected_block in crates/editor-block/tests/cvs_blk.rs; not promoted pending Joshua review -->
 
 #### `CVS.QRY`
 
@@ -124,17 +124,17 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `CVS.SHR`
 
-- [ ] `CVS.SHR.210.101.DSK` Outbound shared objects table <!-- prior evidence unverified (🧪): shared_data tab -->
-- [ ] `CVS.SHR.210.102.DSK` Inbound shared objects table
-- [ ] `CVS.SHR.210.103.DSK` Group grants by Space (generic labels) <!-- prior evidence unverified (🧪): n/a -->
-- [ ] `CVS.SHR.210.401.DSK` 1-click Revoke Share <!-- prior evidence unverified (✅): `UiIntent::RevokeShareGrant` -->
+- [ ] `CVS.SHR.210.101.DSK` Outbound shared objects table <!-- tests: cvs_shr_210_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `CVS.SHR.210.102.DSK` Inbound shared objects table <!-- tests: cvs_shr_210_102_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `CVS.SHR.210.103.DSK` Group grants by Space (generic labels) <!-- tests: cvs_shr_210_103_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `CVS.SHR.210.401.DSK` 1-click Revoke Share <!-- tests: cvs_shr_210_401_* in apps/central-shell/tests; not promoted pending Joshua review -->
 
 #### `CVS.SCM`
 
-- [ ] `CVS.SCM.210.201.DSK` Custom ObjectType creation <!-- prior evidence unverified (🧪): `CreateCustomType` modal; not full inspector -->
-- [ ] `CVS.SCM.210.202.DSK` Property schema designer / type inspector
-- [ ] `CVS.SCM.220.201.DSK` Reusable Template (`system/template`) block-tree editor
-- [ ] `CVS.SCM.220.202.DSK` Apply template to new object
+- [ ] `CVS.SCM.210.201.DSK` Custom ObjectType creation <!-- tests: cvs_scm_210_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `CVS.SCM.210.202.DSK` Property schema designer / type inspector <!-- tests: cvs_scm_210_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `CVS.SCM.220.201.DSK` Reusable Template (`system/template`) block-tree editor <!-- tests: cvs_scm_220_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `CVS.SCM.220.202.DSK` Apply template to new object <!-- tests: cvs_scm_220_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
 
 ### AGT — Pepper AI & Agent Spaces
 
