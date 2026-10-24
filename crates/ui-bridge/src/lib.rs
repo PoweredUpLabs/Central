@@ -1028,6 +1028,21 @@ impl UiViewportSnapshot {
                     }
                 }
             }
+            UiIntent::MergeEditorBlock {
+                note_id,
+                block_index,
+            } => {
+                if let Ok(Some(doc)) = vault.get_object(note_id) {
+                    if let Ok(mut sm) =
+                        BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes)
+                    {
+                        if sm.merge_with_previous(*block_index).is_ok() {
+                            let _ = vault
+                                .save_object_automerge_bytes(note_id, sm.to_automerge_bytes());
+                        }
+                    }
+                }
+            }
             UiIntent::SetViewMode { view_mode } => {
                 self.active_view_mode_str = view_mode.clone();
             }
@@ -1696,5 +1711,56 @@ mod tests {
         );
         assert_eq!(snapshot.ui_query_objects.len(), 1);
         assert_eq!(snapshot.ui_query_objects[0].status, "In Progress");
+    }
+
+    /// Dewey: `CVS.BLK.210.302.DSK` — backspace merge is applied through the shell intent.
+    #[tokio::test]
+    async fn cvs_blk_210_302_merge_editor_block_intent() {
+        let dir = tempdir().unwrap();
+        let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let mut snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::CreateObject {
+                type_key: "task".to_string(),
+                title: "Merge".to_string(),
+                initial_status: None,
+            },
+        );
+        let object_id = snapshot.active_object_card.as_ref().unwrap().id.clone();
+        let first_id = snapshot.active_object_blocks[0].id.clone();
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::UpdateBlockText {
+                object_id: object_id.clone(),
+                block_id: first_id.clone(),
+                new_text: "Hello ".to_string(),
+            },
+        );
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::SplitOrInsertBlock {
+                object_id: object_id.clone(),
+                after_block_id: first_id,
+            },
+        );
+        let second_id = snapshot.active_object_blocks[1].id.clone();
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::UpdateBlockText {
+                object_id: object_id.clone(),
+                block_id: second_id,
+                new_text: "world".to_string(),
+            },
+        );
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::MergeEditorBlock {
+                note_id: object_id,
+                block_index: 1,
+            },
+        );
+        assert_eq!(snapshot.active_object_blocks.len(), 1);
+        assert_eq!(snapshot.active_object_blocks[0].text, "Hello world");
     }
 }

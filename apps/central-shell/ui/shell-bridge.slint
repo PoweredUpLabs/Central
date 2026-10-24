@@ -173,6 +173,7 @@ export global CentralUiBridge {
     in-out property <[UiProperty]> active_object_properties: [];
     in-out property <[UiBlock]> active_object_blocks: [];
     in-out property <string> focused_block_id: "";
+    in-out property <string> active_object_icon: "star";
     in-out property <bool> confirm_delete_open: false;
     in-out property <bool> type_picker_open: false;
 
@@ -224,6 +225,7 @@ export global CentralUiBridge {
 
     callback update_block_text(/* obj_id */ string, /* block_id */ string, /* new_text */ string);
     callback split_or_insert_block(/* after_block_id */ string);
+    callback merge_with_previous_block(/* block_index */ int);
     callback delete_block(/* block_id */ string);
     callback toggle_block_todo(/* block_id */ string);
     callback set_block_type(/* block_id */ string, /* new_type */ string);
