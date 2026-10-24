@@ -13,14 +13,16 @@
 |-------|--------|-------|
 | v26.10.24b1 | 🧪 QA | Grounded Rules → Central `docs/` ingest |
 | v26.10.24b2 | 🧪 QA | C1–C8 / N1 locked; Central-only rebrand; ≥10 label colors |
+| v26.10.24b3 | ✅ Locked | N2–N6 closed (B/B/A/A/A) |
 
 ## Active sprint
 
 - [x] Merge live Anytype-style vault shell to `main` (PR #1)
 - [x] Ingest Grounded Rules into `docs/` with Central naming
 - [x] Lock C1–C8 / N1 (pure Rust+Slint; one vault/shell; MIT; accent+palette; Central-only; Automerge+rusqlite; Visibility/Spaces; no font lock)
-- [ ] Close N2–N6 (fleet versions, UI tags, share allowlist, commercial, installer)
+- [x] Close N2–N6: fleet.md later (B); `@N-####` Slint/CDP roadmap (B); no share allowlist (A); MIT/no WL (A); Slint not Tauri (A)
 - [ ] Continue product work on `cursor/central-dev-cloud` (no Node/Electron paths)
+- [ ] Living product checklist: [`docs/roadmap.md`](../roadmap.md)
 
 ## Roadmap (near-term)
 

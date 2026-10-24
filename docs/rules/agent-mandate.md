@@ -35,9 +35,12 @@ When working in this repository, prefer:
 - Presentation is **Slint** (`apps/central-shell`), Material 3–oriented tokens in `apps/central-shell/ui/design-tokens.slint`. Do not add a second UI kit.
 - Everything is an **Object** in a **Space**, typed by **Type**, projected through **Views**, bundled via **Packs**, extended via **Tools** / **Connectors**, mediated by **UCAN** share grants — see root `ARCHITECTURE.md`.
 - Topology: **one vault, one shell, many Spaces/channels**.
+- **Cross-space / public sharing (N4 = A):** **no fixed pack or Type allowlist**. Any object may be shared via object-level `ShareGrant` + property visibility (`private_properties` / `public_properties`). Do not hard-block Types for sharing.
 - **Pepper** is a first-class `system/agent` object (`crates/agent-pepper`). Local-first routing preferences stay user-supplied; never commit API keys.
 - **NFC** gates must use NTAG424 **challenge-response**; UID-only auth is forbidden.
 - Installable **Packs** and **extensions** should stand alone against an empty hub/vault where practical; optional cross-pack facts require an explicit user grant (adapted marketplace isolation rule).
+- **License (N5 = A):** stay **MIT**. White-label / BSL commercial packaging is out of scope for the Grounded Rules import — do not add a white-label catalog row.
+- **Desktop release (N6 = A):** ship **Slint** (`apps/central-shell`, Win11 gnu exe workflow). Ignore upstream Tauri release-timing questions.
 
 ## Out of scope unless asked
 

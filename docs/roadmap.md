@@ -79,8 +79,16 @@ Items below are planned work — mark them done as they land. Font family stays 
 - [ ] Hardware plug-ins (NTAG424 challenge-response gate)
 - [ ] Anytype MCP connector polish for local import
 
+## 7. QA / smoke harness
+
+- [ ] Future **Slint / CDP** smoke harness (no Playwright / Node)
+- [ ] Adopt a UI feature-tag convention (`@N-####` or equivalent) so roadmap
+      items can be grepped for selective UI runs (N3 = B)
+
 ---
 
 ## More to come
 
-Add sections here as product surfaces grow (e.g. sync/P2P, Pepper chat, mobile/Wasm shell, native installers). Keep branding **Central-only**.
+Add sections here as product surfaces grow (e.g. sync/P2P, Pepper chat,
+mobile/Wasm shell). Keep branding **Central-only**. Desktop shipping path is
+**Slint** (`central-shell` / Win11 gnu exe); Tauri release timing is N/A (N6 = A).

@@ -46,7 +46,7 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
   * `public_properties`: Exportable fields projected into other Spaces or public shares when authorized.
 * **Typed Property Values:** `Text`, `Number`, `Boolean`, `DateTime`, `Select`, `MultiSelect`, `Relation(ObjectId)`, `CidAttachment(Blake3Hash)`, `MultiValueConflict(Vec<PropertyValue>)`.
 * **Visibility:** Space and object visibility use `Private` | `SharedSpace` | `Public` (not legacy `admin`/`member` audience strings).
-* **Object-level sharing:** Cross-space and public sharing is driven by property visibility plus `ShareGrant` records (object_id, source_space, target_space, shared_properties, ucan_token_cid) with 1-click revocation.
+* **Object-level sharing:** Cross-space and public sharing is driven by property visibility plus `ShareGrant` records (object_id, source_space, target_space, shared_properties, ucan_token_cid) with 1-click revocation. **No fixed pack or Type allowlist** — any object may be shared when the owner grants it (N4 = A).
 * **CRDT Conflict Preservation:** Never use destructive Last-Write-Wins on concurrent scalar edits. Preserve both branches in `MultiValueConflict` and notify **Pepper** so the user can merge or pick a winner.
 
 ### 4. Color system (UI)
@@ -113,8 +113,12 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
 
 # ROADMAP NOTES (POST–GROUNDED-RULES IMPORT)
 
+* Living product checklist: [`docs/roadmap.md`](docs/roadmap.md).
 * In-app **font loader / on-the-fly font changer** (no locked typeface until Figma import).
-* Object-level cross-space / public sharing UX on top of ShareGrant + property visibility.
+* Object-level cross-space / public sharing UX on top of ShareGrant + property visibility (no Type allowlist).
 * User accent color + ≥10 basic label colors in Slint tokens (settings + tags/cards/columns).
+* Later: Rust/shell fleet version dump → `docs/versioning/fleet.md` (no Node).
+* Later: Slint/CDP smoke harness with `@N-####` (or equivalent) UI tags — not Playwright.
+* Desktop ships **Slint** (`central-shell`); Tauri release timing is N/A. Commercial white-label is out of scope (MIT).
 
 Phases 1–8 historical execution notes remain valid for the headless backend; Slint shell work proceeds under `apps/central-shell` with live vault wiring.

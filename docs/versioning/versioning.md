@@ -30,9 +30,12 @@ Rules:
 Default branch is **`main`**. Upstream grounded-rules historically used `master`;
 that lock is **not** applied here.
 
-## Fleet dashboard
+## Fleet dashboard (N2 = B)
 
-Grounded Rules aggregates sibling checkouts into `Docs/VERSIONS.md` via
-`pnpm versions:fleet`. That Node tool is **not** ported here. When a Central
-fleet view is needed, prefer a small Rust or `gh`/`git` script later — do not
-add pnpm to this monorepo for that alone.
+Upstream Grounded Rules used Node (`pnpm versions:fleet`) for a sibling-repo
+version dump. That tool is **not** ported here.
+
+**Locked:** later, add a small **Rust or shell** script that prints crate /
+pack / extension versions into [`fleet.md`](fleet.md) (create the file when the
+script lands). No Node / pnpm. The script is **not** implemented yet — this
+section is the placeholder until then.
