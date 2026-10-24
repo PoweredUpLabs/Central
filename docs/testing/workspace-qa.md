@@ -1,28 +1,41 @@
-# Workspace QA ownership (Central-adapted)
+# Workspace QA ownership (Central)
 
-> Adapted from upstream grounded-rules workspace QA notes.
-> Primary verification in Central is **`cargo test`**, not Playwright/Node.
+> Primary verification is **Rust-native**: `cargo test` for engines and
+> Slint `i-slint-backend-testing` (`ElementHandle` by `accessible-label`) for UI.
+> Promotion rule: **passing Rust test + review** → move ID from roadmap to Features.
+> Tag convention: [`test-tags.md`](test-tags.md). Sprint order: [`../sprint-plan.md`](../sprint-plan.md).
 
 ## Scope split
 
 | Layer | Owner | Covers |
 |-------|-------|--------|
-| Crate / app unit & integration tests | Owning crate or `apps/*` | One package’s contracts (`db-core`, `ui-bridge`, `central-shell`, …) |
-| **Workspace contracts** | Repo-level docs + CI | Cross-crate invariants (vault bootstrap, UCAN redaction, pack manifest shape, Dewey catalog parity) |
-| Optional UI smoke | Future harness | Slint / CDP smoke with `@N-####` (or equivalent) tags (N3 = B) — **not** Playwright/Node |
+| Crate unit & integration tests | Owning crate under `crates/*`, `apps/*`, `extensions/*` | Engine/contracts (`db-core`, `ui-bridge`, …) |
+| Slint UI tests | `apps/central-shell` (`tests/`, lib exports) | Shell controls via `accessible-label` = Dewey v4 ID |
+| **Workspace contracts** | Repo docs + CI | Cross-crate invariants; Dewey catalog parity |
+| Wasm browser smoke | **Deferred** later sprint | Playwright (or equivalent) against Wasm build only |
+
+## Harness (Sprint 0)
+
+- Dev-dep: `i-slint-backend-testing = "=1.18.1"` (must match workspace Slint).
+- Init: `init_no_event_loop()` for unit-style UI tests; `init_integration_test_with_system_time()` when an event loop is required (one such init per integration-test process).
+- Example: `apps/central-shell/tests/shell_ui_smoke.rs` opens settings via `DSK.SHL.SET.220.101`.
+- CI: `.github/workflows/cargo-test.yml`.
 
 ## What we keep from Grounded Rules
 
 - Product-local e2e must not be the only place that checks **catalog / pack / SDK-like surface parity**.
 - Marketplace / Extension Library journeys assert install against an **empty vault** where practical.
 - Shared Spaces must not read Private vault facts unless a **ShareGrant / UCAN** path is explicit.
-- **Sharing (N4 = A):** no fixed pack/Type allowlist for cross-space or public share — ShareGrant + property visibility only.
+- **Sharing (N4 = A):** no fixed pack/Type allowlist — ShareGrant + property visibility only.
 
-## What we do not port
+## What we do not port (now)
 
-- `pnpm test:workspace` / Playwright projects as the Grounded Rules primary gate.
+- Playwright / Node as the primary native or desktop gate.
+- `pnpm test:workspace` Grounded Rules projects.
 - Twin-SDK API identity tests from the upstream Node SDK era.
-- Node reusable workflow `ci-node.yml` as Central’s build gate (Central already has Cargo + optional Win11 shell workflow).
-- Tauri desktop release pipeline (N6 = A) — Central ships Slint (`central-shell` / Win11 gnu exe).
+- Node reusable workflow `ci-node.yml` as Central’s build gate.
+- Tauri desktop release pipeline (N6 = A) — Central ships native Slint (`central-shell`).
 
-**N3 = B:** Put `@N-####` (or equivalent) UI feature tags on the living roadmap and wire a future Slint/CDP harness to grep them. See [`docs/roadmap.md`](../roadmap.md) §7. Do not check in Playwright/Node tooling for this.
+## Accessible labels still needed
+
+Most shell controls are not yet tagged. Feature sprints add `accessible-label` (Dewey ID) on each control under test. Until tagged, UI IDs stay 📋 on the roadmap.

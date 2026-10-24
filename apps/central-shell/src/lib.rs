@@ -1,0 +1,636 @@
+//! Central Slint shell library — UI bindings + vault bridge for the `central-shell` binary and tests.
+
+use db_core::VaultManager;
+use slint::{Color, ComponentHandle, Model, ModelRc, SharedString, VecModel};
+use std::path::PathBuf;
+use std::rc::Rc;
+use ui_bridge::{
+    contracts::SyncHealthState, BackendBridgeHandle, UiBridgeHandle, UiIntent, UiViewportSnapshot,
+};
+
+slint::include_modules!();
+
+/// Parses `#RRGGBB` hex color strings into `slint::Color`.
+pub fn parse_hex_color(hex_str: &str) -> Color {
+    let clean = hex_str.trim().trim_start_matches('#');
+    if clean.len() == 6 {
+        let r = u8::from_str_radix(&clean[0..2], 16).unwrap_or(59);
+        let g = u8::from_str_radix(&clean[2..4], 16).unwrap_or(130);
+        let b = u8::from_str_radix(&clean[4..6], 16).unwrap_or(246);
+        Color::from_rgb_u8(r, g, b)
+    } else {
+        Color::from_rgb_u8(59, 130, 246)
+    }
+}
+
+/// Resolves the platform-appropriate persistent local vault directory:
+/// - `CENTRAL_DATA_DIR` environment variable if set
+/// - `%APPDATA%\Central` on Windows
+/// - `$HOME/.local/share/central-vault` on Linux/macOS
+pub fn resolve_vault_data_dir() -> PathBuf {
+    if let Ok(custom) = std::env::var("CENTRAL_DATA_DIR") {
+        if !custom.trim().is_empty() {
+            return PathBuf::from(custom);
+        }
+    }
+    if let Ok(appdata) = std::env::var("APPDATA") {
+        if !appdata.trim().is_empty() {
+            return PathBuf::from(appdata).join("Central");
+        }
+    }
+    if let Ok(home) = std::env::var("HOME") {
+        if !home.trim().is_empty() {
+            return PathBuf::from(home)
+                .join(".local")
+                .join("share")
+                .join("central-vault");
+        }
+    }
+    PathBuf::from("./central-vault-data")
+}
+
+fn to_slint_card(c: &ui_bridge::UiObjectCard) -> UiObjectCard {
+    UiObjectCard {
+        id: SharedString::from(c.id.as_str()),
+        space_id: SharedString::from(c.space_id.as_str()),
+        title: SharedString::from(c.title.as_str()),
+        type_key: SharedString::from(c.type_key.as_str()),
+        type_name: SharedString::from(c.type_name.as_str()),
+        status: SharedString::from(c.status.as_str()),
+        priority: SharedString::from(c.priority.as_str()),
+        updated_at_label: SharedString::from(c.updated_at_label.as_str()),
+        summary_props: SharedString::from(c.summary_props.as_str()),
+        is_private: c.is_private,
+        start_minute_24h: c.start_minute_24h,
+        duration_minutes: c.duration_minutes,
+    }
+}
+
+/// Applies a live `UiViewportSnapshot` onto the Slint `CentralUiBridge` global.
+pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportSnapshot) {
+    let bridge = window.global::<CentralUiBridge>();
+
+    // 1. Spaces (`[UiSpace]`) & Active Space metadata
+    let filter_q = snapshot
+        .channels_rail
+        .as_ref()
+        .map(|r| r.filter_query.to_lowercase())
+        .unwrap_or_default();
+
+    let slint_spaces: Vec<UiSpace> = snapshot
+        .ui_spaces
+        .iter()
+        .filter(|sp| filter_q.is_empty() || sp.name.to_lowercase().contains(&filter_q))
+        .map(|sp| UiSpace {
+            id: SharedString::from(sp.id.as_str()),
+            name: SharedString::from(sp.name.as_str()),
+            icon: SharedString::from(sp.icon.as_str()),
+            is_private: sp.is_private,
+            is_active: sp.is_active,
+            object_count: sp.object_count,
+        })
+        .collect();
+    bridge.set_spaces(ModelRc::from(Rc::new(VecModel::from(slint_spaces))));
+
+    bridge.set_active_space_id(SharedString::from(snapshot.sidebar.active_space_id.as_str()));
+    if let Some(active_sp) = snapshot
+        .ui_spaces
+        .iter()
+        .find(|s| s.id == snapshot.sidebar.active_space_id)
+    {
+        bridge.set_active_space_name(SharedString::from(active_sp.name.as_str()));
+        bridge.set_active_space_is_private(active_sp.is_private);
+    }
+
+    if let Some(rail) = &snapshot.channels_rail {
+        bridge.set_profile_username(SharedString::from(rail.user_profile.username.as_str()));
+    }
+
+    // 2. Object Types (`[UiObjectType]`) with live counts
+    let slint_types: Vec<UiObjectType> = snapshot
+        .ui_object_types
+        .iter()
+        .map(|t| UiObjectType {
+            key: SharedString::from(t.key.as_str()),
+            name: SharedString::from(t.name.as_str()),
+            plural_name: SharedString::from(t.plural_name.as_str()),
+            icon: SharedString::from(t.icon.as_str()),
+            object_count: t.object_count,
+            is_system: t.is_system,
+            is_selected: t.is_selected,
+        })
+        .collect();
+    bridge.set_object_types(ModelRc::from(Rc::new(VecModel::from(slint_types))));
+    bridge.set_selected_type_key(SharedString::from(snapshot.selected_type_key.as_str()));
+    bridge.set_selected_type_name(SharedString::from(snapshot.selected_type_name.as_str()));
+    bridge.set_selected_type_plural(SharedString::from(snapshot.selected_type_plural.as_str()));
+
+    // 3. Query Objects (`[UiObjectCard]`) & Recent Objects
+    let slint_query_objs: Vec<UiObjectCard> = snapshot
+        .ui_query_objects
+        .iter()
+        .map(to_slint_card)
+        .collect();
+    bridge.set_query_objects(ModelRc::from(Rc::new(VecModel::from(
+        slint_query_objs.clone(),
+    ))));
+
+    let recent_objs: Vec<UiObjectCard> = slint_query_objs.iter().take(6).cloned().collect();
+    bridge.set_recent_objects(ModelRc::from(Rc::new(VecModel::from(recent_objs))));
+
+    // 4. Kanban Columns (`[UiKanbanColumn]`)
+    let col_defs = [
+        ("Backlog", "#3B82F6"),
+        ("Todo", "#A855F7"),
+        ("In Progress", "#F59E0B"),
+        ("Done", "#22C55E"),
+    ];
+    let slint_cols: Vec<UiKanbanColumn> = col_defs
+        .into_iter()
+        .map(|(col_id, hex)| {
+            let cards: Vec<UiObjectCard> = snapshot
+                .ui_query_objects
+                .iter()
+                .filter(|c| c.status.eq_ignore_ascii_case(col_id))
+                .map(to_slint_card)
+                .collect();
+            UiKanbanColumn {
+                column_id: SharedString::from(col_id),
+                title: SharedString::from(col_id),
+                accent_color: parse_hex_color(hex),
+                cards: ModelRc::from(Rc::new(VecModel::from(cards))),
+            }
+        })
+        .collect();
+    bridge.set_kanban_columns(ModelRc::from(Rc::new(VecModel::from(slint_cols))));
+
+    // 5. ShareGrants (`[UiShareGrantRow]`)
+    let slint_grants: Vec<UiShareGrantRow> = snapshot
+        .ui_share_grants
+        .iter()
+        .map(|g| UiShareGrantRow {
+            grant_id: SharedString::from(g.grant_id.as_str()),
+            object_id: SharedString::from(g.object_id.as_str()),
+            object_title: SharedString::from(g.object_title.as_str()),
+            source_space: SharedString::from(g.source_space.as_str()),
+            target_space: SharedString::from(g.target_space.as_str()),
+            visibility_label: SharedString::from(g.visibility_label.as_str()),
+            ucan_cid: SharedString::from(g.ucan_cid.as_str()),
+            revoked: g.revoked,
+        })
+        .collect();
+    bridge.set_share_grants(ModelRc::from(Rc::new(VecModel::from(slint_grants))));
+    bridge.set_shared_data_badge_count(snapshot.sidebar.shared_data_badge_count as i32);
+
+    // 6. Active Object Editor state (`active_object`, `active_object_properties`, `active_object_blocks`)
+    if let Some(card) = &snapshot.active_object_card {
+        bridge.set_active_object(to_slint_card(card));
+    }
+    let slint_props: Vec<UiProperty> = snapshot
+        .active_object_properties
+        .iter()
+        .map(|p| UiProperty {
+            key: SharedString::from(p.key.as_str()),
+            name: SharedString::from(p.name.as_str()),
+            prop_type: SharedString::from(p.prop_type.as_str()),
+            value: SharedString::from(p.value.as_str()),
+            is_public: p.is_public,
+            relation_target_id: SharedString::from(p.relation_target_id.as_str()),
+            relation_target_title: SharedString::from(p.relation_target_title.as_str()),
+        })
+        .collect();
+    bridge.set_active_object_properties(ModelRc::from(Rc::new(VecModel::from(slint_props))));
+
+    let slint_blocks: Vec<UiBlock> = snapshot
+        .active_object_blocks
+        .iter()
+        .map(|b| UiBlock {
+            id: SharedString::from(b.id.as_str()),
+            index: b.index,
+            block_type: SharedString::from(b.block_type.as_str()),
+            text: SharedString::from(b.text.as_str()),
+            checked: b.checked,
+            meta: SharedString::from(b.meta.as_str()),
+        })
+        .collect();
+    bridge.set_active_object_blocks(ModelRc::from(Rc::new(VecModel::from(slint_blocks))));
+
+    // 7. Viewport Router & TopBar Breadcrumbs
+    bridge.set_active_view_mode(SharedString::from(snapshot.active_view_mode_str.as_str()));
+    bridge.set_active_view_tab(SharedString::from(snapshot.active_view_tab.as_str()));
+    bridge.set_status_filter(SharedString::from(snapshot.status_filter.as_str()));
+    bridge.set_sort_descending(snapshot.sort_descending);
+
+    let trail = snapshot
+        .top_bar
+        .breadcrumbs
+        .iter()
+        .map(|b| b.label.as_str())
+        .collect::<Vec<_>>()
+        .join(" / ");
+    bridge.set_breadcrumb_trail(SharedString::from(trail));
+
+    let sync_str = match &snapshot.top_bar.sync_health {
+        SyncHealthState::OfflineLocal => "Offline Local Vault".to_string(),
+        SyncHealthState::SyncingPeers { connected_peers } => {
+            format!("Syncing · {connected_peers} Peers")
+        }
+        SyncHealthState::SyncedUpToDate { connected_peers } => {
+            format!("Iroh QUIC · {connected_peers} Peer")
+        }
+        SyncHealthState::ConflictAttentionRequired { conflict_count } => {
+            format!("Conflicts ({conflict_count})")
+        }
+    };
+    bridge.set_sync_status_label(SharedString::from(sync_str));
+}
+
+/// Spawns the live SQLite WAL + Automerge `VaultManager` actor and returns the initial clean `UiViewportSnapshot`.
+pub fn spawn_backend_bridge_actor(
+    mut vault: VaultManager,
+    mut backend_handle: BackendBridgeHandle,
+) -> UiViewportSnapshot {
+    let initial_snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
+    let mut active_snapshot = initial_snapshot.clone();
+
+    tokio::spawn(async move {
+        while let Some(intent) = backend_handle.intent_rx.recv().await {
+            active_snapshot.apply_intent_with_vault(&mut vault, &intent);
+            if backend_handle
+                .snapshot_tx
+                .send(active_snapshot.clone())
+                .await
+                .is_err()
+            {
+                break;
+            }
+        }
+    });
+
+    initial_snapshot
+}
+
+pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBridgeHandle) {
+    let bridge = window.global::<CentralUiBridge>();
+
+    // Step 3: Space Switcher, "+ New Space", Object Types, "+ New Type", "+ New Object"
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_select_space(move |space_id| {
+        let _ = tx.try_send(UiIntent::SwitchSpace {
+            space_id: space_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_create_space(move |name, is_private| {
+        let _ = tx.try_send(UiIntent::CreateSpace {
+            name: name.to_string(),
+            is_private,
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_filter_spaces(move |query| {
+        let _ = tx.try_send(UiIntent::FilterChannels {
+            query: query.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_select_type_set(move |type_key| {
+        let _ = tx.try_send(UiIntent::SelectTypeSet {
+            type_key: type_key.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_create_custom_type(move |name, default_props_csv| {
+        let _ = tx.try_send(UiIntent::CreateCustomType {
+            name: name.to_string(),
+            default_properties_csv: default_props_csv.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_create_object(move |type_key, title, initial_status| {
+        let status_opt = if initial_status.trim().is_empty() {
+            None
+        } else {
+            Some(initial_status.to_string())
+        };
+        let _ = tx.try_send(UiIntent::CreateObject {
+            type_key: type_key.to_string(),
+            title: title.to_string(),
+            initial_status: status_opt,
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_open_object(move |obj_id| {
+        let _ = tx.try_send(UiIntent::OpenObject {
+            object_id: obj_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_delete_object(move |obj_id| {
+        let _ = tx.try_send(UiIntent::DeleteObject {
+            object_id: obj_id.to_string(),
+        });
+    });
+
+    // Step 4: Object Editor (Title, Type Change, Properties, Public/Private Lock/Globe, Block Canvas)
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_update_object_title(move |obj_id, new_title| {
+        let _ = tx.try_send(UiIntent::UpdateObjectTitle {
+            object_id: obj_id.to_string(),
+            new_title: new_title.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_change_object_type(move |obj_id, new_type_key| {
+        let _ = tx.try_send(UiIntent::ChangeObjectType {
+            object_id: obj_id.to_string(),
+            new_type_key: new_type_key.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_update_object_property(move |obj_id, prop_key, prop_type, value, is_public| {
+        let _ = tx.try_send(UiIntent::UpdateObjectProperty {
+            object_id: obj_id.to_string(),
+            prop_key: prop_key.to_string(),
+            prop_type: prop_type.to_string(),
+            value: value.to_string(),
+            is_public,
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_toggle_property_visibility(move |obj_id, prop_key| {
+        let _ = tx.try_send(UiIntent::TogglePropertyVisibility {
+            object_id: obj_id.to_string(),
+            prop_key: prop_key.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_add_property_to_object(
+        move |obj_id, prop_name, prop_type, value, is_public, save_to_schema| {
+            let _ = tx.try_send(UiIntent::AddPropertyToObject {
+                object_id: obj_id.to_string(),
+                prop_name: prop_name.to_string(),
+                prop_type: prop_type.to_string(),
+                initial_value: value.to_string(),
+                is_public,
+                save_to_type_schema: save_to_schema,
+            });
+        },
+    );
+
+    let weak_for_rel = window.as_weak();
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_link_relation_target(move |obj_id, prop_key, is_public| {
+        let target_id = if let Some(win) = weak_for_rel.upgrade() {
+            let b = win.global::<CentralUiBridge>();
+            let recents = b.get_recent_objects();
+            let mut found = String::new();
+            for i in 0..recents.row_count() {
+                if let Some(card) = recents.row_data(i) {
+                    if card.id != obj_id {
+                        found = card.id.to_string();
+                        break;
+                    }
+                }
+            }
+            found
+        } else {
+            String::new()
+        };
+        let _ = tx.try_send(UiIntent::UpdateObjectProperty {
+            object_id: obj_id.to_string(),
+            prop_key: prop_key.to_string(),
+            prop_type: "relation".to_string(),
+            value: target_id,
+            is_public,
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_update_block_text(move |obj_id, block_id, new_text| {
+        let _ = tx.try_send(UiIntent::UpdateBlockText {
+            object_id: obj_id.to_string(),
+            block_id: block_id.to_string(),
+            new_text: new_text.to_string(),
+        });
+    });
+
+    let weak_for_split = window.as_weak();
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_split_or_insert_block(move |after_block_id| {
+        if let Some(win) = weak_for_split.upgrade() {
+            let obj_id = win
+                .global::<CentralUiBridge>()
+                .get_active_object()
+                .id
+                .to_string();
+            let _ = tx.try_send(UiIntent::SplitOrInsertBlock {
+                object_id: obj_id,
+                after_block_id: after_block_id.to_string(),
+            });
+        }
+    });
+
+    let weak_for_del_blk = window.as_weak();
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_delete_block(move |block_id| {
+        if let Some(win) = weak_for_del_blk.upgrade() {
+            let obj_id = win
+                .global::<CentralUiBridge>()
+                .get_active_object()
+                .id
+                .to_string();
+            let _ = tx.try_send(UiIntent::DeleteBlock {
+                object_id: obj_id,
+                block_id: block_id.to_string(),
+            });
+        }
+    });
+
+    let weak_for_todo = window.as_weak();
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_toggle_block_todo(move |block_id| {
+        if let Some(win) = weak_for_todo.upgrade() {
+            let obj_id = win
+                .global::<CentralUiBridge>()
+                .get_active_object()
+                .id
+                .to_string();
+            let _ = tx.try_send(UiIntent::ToggleBlockTodo {
+                object_id: obj_id,
+                block_id: block_id.to_string(),
+            });
+        }
+    });
+
+    let weak_for_btype = window.as_weak();
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_set_block_type(move |block_id, new_type| {
+        if let Some(win) = weak_for_btype.upgrade() {
+            let obj_id = win
+                .global::<CentralUiBridge>()
+                .get_active_object()
+                .id
+                .to_string();
+            let _ = tx.try_send(UiIntent::SetBlockType {
+                object_id: obj_id,
+                block_id: block_id.to_string(),
+                block_type: new_type.to_string(),
+            });
+        }
+    });
+
+    let weak_for_reorder = window.as_weak();
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_reorder_block(move |from_idx, to_idx| {
+        if from_idx >= 0 && to_idx >= 0 {
+            if let Some(win) = weak_for_reorder.upgrade() {
+                let obj_id = win
+                    .global::<CentralUiBridge>()
+                    .get_active_object()
+                    .id
+                    .to_string();
+                let _ = tx.try_send(UiIntent::ReorderBlock {
+                    object_id: obj_id,
+                    from_index: from_idx as usize,
+                    to_index: to_idx as usize,
+                });
+            }
+        }
+    });
+
+    // Step 5: Dynamic Query Views (View Tabs, Filters, Kanban Status Move, RadialClock TimeBlock, ShareGrants)
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_set_view_tab(move |view_tab| {
+        let _ = tx.try_send(UiIntent::SetViewTab {
+            view_tab: view_tab.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_set_view_filter(move |status_filter, sort_descending| {
+        let _ = tx.try_send(UiIntent::SetViewFilter {
+            status_filter: status_filter.to_string(),
+            sort_descending,
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_move_card_status(move |obj_id, new_status| {
+        let _ = tx.try_send(UiIntent::MoveCardStatus {
+            object_id: obj_id.to_string(),
+            new_status: new_status.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_adjust_time_block(move |obj_id, start_minute_24h, duration_minutes| {
+        let _ = tx.try_send(UiIntent::AdjustTimeBlock {
+            object_id: obj_id.to_string(),
+            start_minute_24h,
+            duration_minutes,
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_share_object_to_space(move |obj_id, target_space| {
+        let _ = tx.try_send(UiIntent::CreateShareGrant {
+            object_id: obj_id.to_string(),
+            target_space: target_space.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_revoke_share_grant(move |grant_id| {
+        let _ = tx.try_send(UiIntent::RevokeShareGrant {
+            grant_id: grant_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx;
+    bridge.on_reset_vault(move || {
+        let _ = tx.try_send(UiIntent::ResetVault);
+    });
+
+    // Pump updated snapshots from the VaultManager actor back into the Slint UI event loop
+    let mut snapshot_rx = ui_handle.snapshot_rx;
+    let weak_window = window.as_weak();
+    tokio::spawn(async move {
+        while let Some(updated_snapshot) = snapshot_rx.recv().await {
+            let weak_clone = weak_window.clone();
+            let _ = slint::invoke_from_event_loop(move || {
+                if let Some(win) = weak_clone.upgrade() {
+                    bind_snapshot_to_slint(&win, &updated_snapshot);
+                }
+            });
+        }
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tempfile::tempdir;
+    use ui_bridge::create_ui_bridge_channels;
+
+    #[tokio::test]
+    async fn test_backend_bridge_actor_persists_live_vault_mutations_and_reset() {
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let (mut ui_handle, backend_handle) = create_ui_bridge_channels(32);
+        let initial = spawn_backend_bridge_actor(vault, backend_handle);
+
+        // Fresh boot has Personal Vault and 7 system types with 0 objects
+        assert_eq!(initial.ui_spaces.len(), 1);
+        assert_eq!(initial.sidebar.active_space_id, "space-personal-vault");
+        assert!(initial.ui_query_objects.is_empty());
+
+        // 1. Create a new Task via "+ New Object"
+        ui_handle
+            .intent_tx
+            .send(UiIntent::CreateObject {
+                type_key: "task".to_string(),
+                title: "Build Sovereign Vault".to_string(),
+                initial_status: None,
+            })
+            .await
+            .unwrap();
+        let snap1 = ui_handle.snapshot_rx.recv().await.unwrap();
+        assert_eq!(snap1.active_view_mode_str, "object_editor");
+        assert_eq!(snap1.ui_query_objects.len(), 1);
+        let obj_id = snap1.ui_query_objects[0].id.clone();
+
+        // 2. Move card status to "Done"
+        ui_handle
+            .intent_tx
+            .send(UiIntent::MoveCardStatus {
+                object_id: obj_id.clone(),
+                new_status: "Done".to_string(),
+            })
+            .await
+            .unwrap();
+        let snap2 = ui_handle.snapshot_rx.recv().await.unwrap();
+        assert_eq!(snap2.ui_query_objects[0].status, "Done");
+
+        // 3. Reset Vault -> wipes objects back to 0
+        ui_handle
+            .intent_tx
+            .send(UiIntent::ResetVault)
+            .await
+            .unwrap();
+        let snap3 = ui_handle.snapshot_rx.recv().await.unwrap();
+        assert!(snap3.ui_query_objects.is_empty());
+        assert_eq!(snap3.ui_spaces.len(), 1);
+    }
+}

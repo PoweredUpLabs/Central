@@ -118,7 +118,7 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
 * Object-level cross-space / public sharing UX on top of ShareGrant + property visibility (no Type allowlist).
 * User accent color + ≥10 basic label colors in Slint tokens (settings + tags/cards/columns).
 * Later: Rust/shell fleet version dump → `docs/versioning/fleet.md` (no Node).
-* Later: Slint/CDP smoke harness with `@N-####` (or equivalent) UI tags — not Playwright.
+* UI verification: Slint `i-slint-backend-testing` via Dewey `accessible-label` tags (`docs/testing/test-tags.md`). Playwright deferred to a later Wasm-only sprint.
 * Desktop ships **Slint** (`central-shell`); Tauri release timing is N/A. Commercial white-label is out of scope (MIT).
 
 Phases 1–8 historical execution notes remain valid for the headless backend; Slint shell work proceeds under `apps/central-shell` with live vault wiring.

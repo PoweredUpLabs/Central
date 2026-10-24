@@ -374,6 +374,7 @@ export component CentralWin11Shell inherits Window {
                             }
 
                             // Settings / Reset Vault Button
+                            // Test tag: Dewey v4 ID (see docs/testing/test-tags.md)
                             Rectangle {
                                 width: 26px;
                                 height: 26px;
@@ -390,6 +391,8 @@ export component CentralWin11Shell inherits Window {
                                 }
 
                                 TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "DSK.SHL.SET.220.101";
                                     clicked => {
                                         CentralUiBridge.settings_modal_open = true;
                                     }

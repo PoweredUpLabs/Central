@@ -9,14 +9,16 @@ This tree ingests governance patterns from
 
 | Folder / file | Purpose |
 |---------------|---------|
-| [`roadmap.md`](roadmap.md) | **Living product roadmap** (Shell, sidebars, editor, extensions) |
+| [`roadmap.md`](roadmap.md) | **Living product roadmap** (all Dewey v4 IDs start 📋) |
+| [`features.md`](features.md) | Implemented inventory (empty until **passing Rust test + review**) |
+| [`sprint-plan.md`](sprint-plan.md) | Sprint 0 harness → feature sprints by dependency |
 | [`rules/`](rules/) | Agent mandate and design-language notes for this repo |
 | [`taxonomy/`](taxonomy/) | Dewey address scheme, APP / platform / area codes, pack catalog |
-| [`taxonomy/dewey-draft.md`](taxonomy/dewey-draft.md) | **DRAFT v4** Dewey 3-letter system (not law yet) |
-| [`taxonomy/v4-*.yaml`](taxonomy/) | **DRAFT v4** machine registries (platforms, layers, modules, SSS, FFF, remap) |
+| [`taxonomy/dewey-draft.md`](taxonomy/dewey-draft.md) | **LOCKED v4** Dewey 3-letter system (statuses 📋 until tested) |
+| [`taxonomy/v4-*.yaml`](taxonomy/) | **v4** machine registries (platforms, layers, modules, SSS, FFF, remap) |
 | [`versioning/`](versioning/) | Date + batch release stamps |
 | [`templates/`](templates/) | Feature registry, incidents, roadmap *template*, `/NF` skill stub |
-| [`testing/`](testing/) | Workspace vs crate-local test ownership |
+| [`testing/`](testing/) | Rust-native QA, Slint tags, workspace vs crate ownership |
 | [`design-process/`](design-process/) | Round 1 / Round 2 design gates |
 | [`source/`](source/) | Attribution and ingest provenance |
 
