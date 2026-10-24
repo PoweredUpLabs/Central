@@ -1,0 +1,153 @@
+// MKT.TPK — Tab 2: preview and inject .pack templates.
+
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { MarketplaceState } from "catalog.slint";
+
+export component PackTab inherits Rectangle {
+    min-height: 160px;
+    background: transparent;
+    accessible-role: text;
+    accessible-label: "MKT.TPK.210.201.DSK";
+    accessible-value: "visible:"
+        + MarketplaceState.name-if(MarketplaceState.matches(MarketplaceState.packs[0].name), MarketplaceState.packs[0].name)
+        + MarketplaceState.name-if(MarketplaceState.matches(MarketplaceState.packs[1].name), MarketplaceState.packs[1].name)
+        + ";preview:" + MarketplaceState.pack-preview-id
+        + ";types:" + MarketplaceState.pack-preview-types
+        + ";views:" + MarketplaceState.pack-preview-views
+        + ";templates:" + MarketplaceState.pack-preview-templates
+        + ";injected:"
+        + MarketplaceState.id-if(MarketplaceState.packs[0].injected, MarketplaceState.packs[0].pack-id)
+        + MarketplaceState.id-if(MarketplaceState.packs[1].injected, MarketplaceState.packs[1].pack-id);
+
+    VerticalLayout {
+        width: parent.width;
+        spacing: CentralTokens.spacing-sm;
+
+        for pack[index] in MarketplaceState.packs : Rectangle {
+            visible: MarketplaceState.matches(pack.name);
+            height: MarketplaceState.matches(pack.name)
+                ? (MarketplaceState.pack-preview-id == pack.pack-id ? 196px : 132px)
+                : 0px;
+            background: CentralTokens.color-bg-surface-card;
+            border-radius: CentralTokens.radius-md;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-subtle;
+            clip: true;
+
+            VerticalLayout {
+                padding: CentralTokens.spacing-md;
+                spacing: CentralTokens.spacing-xs;
+
+                HorizontalLayout {
+                    spacing: CentralTokens.spacing-sm;
+                    Image {
+                        source: CentralIcons.stars-filled;
+                        width: 20px;
+                        height: 20px;
+                    }
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: CentralTokens.spacing-2xs;
+                        Text {
+                            text: pack.name;
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-body-md;
+                            font-weight: 700;
+                            overflow: elide;
+                        }
+                        Text {
+                            text: pack.pack-id + ".pack  ·  v" + pack.version;
+                            color: CentralTokens.color-text-secondary;
+                            font-size: CentralTokens.font-mono;
+                            overflow: elide;
+                        }
+                        Text {
+                            text: pack.summary;
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-caption;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+
+                if MarketplaceState.pack-preview-id == pack.pack-id : VerticalLayout {
+                    spacing: CentralTokens.spacing-2xs;
+                    padding-top: CentralTokens.spacing-xs;
+                    Text {
+                        text: "Types  " + pack.types;
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-caption;
+                    }
+                    Text {
+                        text: "Views  " + pack.views;
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-caption;
+                    }
+                    Text {
+                        text: "Templates  " + pack.templates;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 600;
+                    }
+                }
+
+                HorizontalLayout {
+                    alignment: end;
+                    spacing: CentralTokens.spacing-sm;
+                    padding-top: CentralTokens.spacing-xs;
+
+                    Rectangle {
+                        width: 112px;
+                        height: 36px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        Text {
+                            text: "Preview";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-body-sm;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            accessible-role: button;
+                            accessible-label: "Preview " + pack.pack-id;
+                            clicked => {
+                                MarketplaceState.pack-preview-id = pack.pack-id;
+                                MarketplaceState.pack-preview-types = pack.types;
+                                MarketplaceState.pack-preview-views = pack.views;
+                                MarketplaceState.pack-preview-templates = pack.templates;
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        width: 112px;
+                        height: 36px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: pack.injected
+                            ? CentralTokens.color-bg-surface-elevated
+                            : CentralTokens.color-accent-primary;
+                        Text {
+                            text: pack.injected ? "Injected" : "Inject";
+                            color: pack.injected
+                                ? CentralTokens.color-accent-success
+                                : CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-body-sm;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            accessible-role: button;
+                            accessible-label: "Inject " + pack.pack-id;
+                            clicked => {
+                                MarketplaceState.packs[index].injected = true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

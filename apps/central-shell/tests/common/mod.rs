@@ -1,22 +1,21 @@
-//! Shared Slint harness for shell integration tests.
-//! Each integration test file keeps a single `#[test]` so the Slint testing backend
-//! is initialized once in that process.
-//!
-//! Helpers stay in one module even though each integration binary uses only a subset.
+//! Shared harness for shell integration tests.
+//! Sprint 4 space-rail tests, Sprint 13 tool tests, and the Extension Library tests each use a subset.
 #![allow(dead_code)]
 
 use std::cell::Cell;
 use std::future::Future;
 use std::rc::Rc;
 
+use central_shell::CentralWin11Shell;
 use i_slint_backend_testing::ElementHandle;
-use slint::ComponentHandle;
+use slint::platform::{PointerEventButton, WindowEvent};
+use slint::{ComponentHandle, SharedString};
 
 pub const SPACE: &str = "space-personal-vault";
 
-struct QuitOnDrop;
+struct QuitGuard;
 
-impl Drop for QuitOnDrop {
+impl Drop for QuitGuard {
     fn drop(&mut self) {
         let _ = slint::quit_event_loop();
     }
@@ -24,15 +23,15 @@ impl Drop for QuitOnDrop {
 
 pub fn with_shell<F, Fut>(check: F)
 where
-    F: FnOnce(central_shell::CentralWin11Shell) -> Fut + 'static,
+    F: FnOnce(CentralWin11Shell) -> Fut + 'static,
     Fut: Future<Output = ()> + 'static,
 {
     i_slint_backend_testing::init_integration_test_with_system_time();
     let finished = Rc::new(Cell::new(false));
     let flag = finished.clone();
     slint::spawn_local(async move {
-        let _quit = QuitOnDrop;
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let _quit = QuitGuard;
+        let window = CentralWin11Shell::new().expect("shell window");
         window.show().expect("show shell");
         central_shell::wire_tol_tools(&window);
         check(window).await;
@@ -43,7 +42,7 @@ where
     assert!(finished.get(), "shell test panicked before it finished");
 }
 
-pub fn label(window: &central_shell::CentralWin11Shell, id: &str) -> Vec<ElementHandle> {
+pub fn label(window: &CentralWin11Shell, id: &str) -> Vec<ElementHandle> {
     ElementHandle::find_by_accessible_label(window, id).collect()
 }
 
@@ -58,14 +57,14 @@ pub fn inside(outer: &ElementHandle, inner: &ElementHandle) -> bool {
         && inner_pos.y + inner_size.height <= outer_pos.y + outer_size.height + 1.0
 }
 
-pub fn run_shell<Fut>(f: impl FnOnce(central_shell::CentralWin11Shell) -> Fut + 'static)
+pub fn run_shell<Fut>(f: impl FnOnce(CentralWin11Shell) -> Fut + 'static)
 where
     Fut: Future<Output = ()> + 'static,
 {
     i_slint_backend_testing::init_integration_test_with_system_time();
     slint::spawn_local(async move {
-        let _quit = QuitOnDrop;
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let _quit = QuitGuard;
+        let window = CentralWin11Shell::new().expect("shell window");
         window
             .window()
             .set_size(slint::LogicalSize::new(1680.0, 2200.0));
@@ -95,24 +94,64 @@ pub fn apply(
     snapshot
 }
 
-pub fn bind(window: &central_shell::CentralWin11Shell, snapshot: &ui_bridge::UiViewportSnapshot) {
+pub fn bind(window: &CentralWin11Shell, snapshot: &ui_bridge::UiViewportSnapshot) {
     central_shell::bind_snapshot_to_slint(window, snapshot);
 }
 
-pub fn labeled(
-    window: &central_shell::CentralWin11Shell,
-    label: &str,
-) -> Vec<i_slint_backend_testing::ElementHandle> {
-    i_slint_backend_testing::ElementHandle::find_by_accessible_label(window, label).collect()
+pub fn labeled(window: &CentralWin11Shell, label: &str) -> Vec<ElementHandle> {
+    ElementHandle::find_by_accessible_label(window, label).collect()
 }
 
-pub fn by_id(
-    window: &central_shell::CentralWin11Shell,
-    id: &str,
-) -> Vec<i_slint_backend_testing::ElementHandle> {
-    i_slint_backend_testing::ElementHandle::find_by_element_id(window, id).collect()
+pub fn by_id(window: &CentralWin11Shell, id: &str) -> Vec<ElementHandle> {
+    ElementHandle::find_by_element_id(window, id).collect()
 }
 
-pub fn accessible_text(value: Option<slint::SharedString>) -> String {
+pub fn accessible_text(value: Option<SharedString>) -> String {
     value.map(|text| text.to_string()).unwrap_or_default()
+}
+
+pub fn open_marketplace() -> CentralWin11Shell {
+    let window = CentralWin11Shell::new().expect("shell window");
+    let bridge = window.global::<central_shell::CentralUiBridge>();
+    bridge.set_extension_library_open(true);
+    window.show().expect("show shell");
+    window
+        .window()
+        .set_size(slint::LogicalSize::new(1680.0, 960.0));
+    window
+}
+
+pub fn press(window: &CentralWin11Shell, text: &str) {
+    let text = SharedString::from(text);
+    window
+        .window()
+        .dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+    window
+        .window()
+        .dispatch_event(WindowEvent::KeyReleased { text });
+}
+
+pub fn label_count(window: &CentralWin11Shell, label: &str) -> usize {
+    ElementHandle::find_by_accessible_label(window, label).count()
+}
+
+pub fn label_value(window: &CentralWin11Shell, label: &str) -> String {
+    let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
+    assert_eq!(found.len(), 1, "accessible-label {label}");
+    found[0]
+        .accessible_value()
+        .map(|value| value.to_string())
+        .unwrap_or_default()
+}
+
+pub fn label_size(window: &CentralWin11Shell, label: &str) -> slint::LogicalSize {
+    let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
+    assert_eq!(found.len(), 1, "accessible-label {label}");
+    found[0].size()
+}
+
+pub async fn click_label(window: &CentralWin11Shell, label: &str) {
+    let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
+    assert_eq!(found.len(), 1, "accessible-label {label}");
+    found[0].single_click(PointerEventButton::Left).await;
 }

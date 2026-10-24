@@ -21,6 +21,7 @@ import {
     UiTemplateCard,
     UiShareSpaceGroup,
 } from "models.slint";
+import { MarketplaceOverlay } from "marketplace/storefront.slint";
 import { ObjectPageEditor } from "cvs-blk.slint";
 import {
     ObjectTabStrip,
@@ -1919,6 +1920,12 @@ export component CentralWin11Shell inherits Window {
                     }
                 }
             }
+        }
+    }
+
+    if CentralUiBridge.extension_library_open : MarketplaceOverlay {
+        request-close => {
+            CentralUiBridge.extension_library_open = false;
         }
     }
 
