@@ -2,6 +2,7 @@ mod bookmark;
 mod chrome;
 mod media_object;
 mod sprint18;
+mod sprint26;
 
 pub use bookmark::{
     fetch_bookmark_preview, parse_bookmark_html, BookmarkError, BookmarkPreview,
@@ -25,6 +26,11 @@ pub use sprint18::{
     kind_for_type_token, kind_from_slash, link_card_kind, project_blocks, template_line,
     LinkCardStyle, MentionKind, MentionPiece, ObjectDirectory, ProjectedBlock, ResolvedObject,
     Sprint18Surface, TextMention,
+};
+pub use sprint26::{
+    confirm_unsafe_address, open_web_address, render_inline_math, CellMove, CellPos, LinkCardFace,
+    LinkTargetFacts, PageMatch, PasteLinkChoice, PasteLinkOutcome, SyncedBlockStore, TextAnchor,
+    TocRailEntry, WebAddressOpen,
 };
 
 #[derive(Debug, Error)]
