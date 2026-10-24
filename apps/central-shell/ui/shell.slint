@@ -4,8 +4,10 @@
 // ============================================================================
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
+import { ChannelsRail } from "channels.slint";
 import {
     UiSpace,
+    UiCommunityHub,
     UiObjectType,
     UiProperty,
     UiBlock,
@@ -42,6 +44,8 @@ export global CentralUiBridge {
     in-out property <string> accent_hex: "#3B82F6";
     in-out property <string> m3_token_strip: "#09090B|#111114|#1C1C21";
     in-out property <bool> channels_rail_collapsed: false;
+    in-out property <string> channels_active_pin: "";
+    in-out property <[UiCommunityHub]> community_hubs: [];
     in-out property <bool> space_sidebar_collapsed: false;
     in-out property <string> mobile_nav_tab: "home";
     in-out property <bool> fonts_loaded: false;
@@ -271,159 +275,24 @@ export component CentralWin11Shell inherits Window {
         // ====================================================================
         // ZONE 1: Outer `ChannelsRail` (200px — Live Vault Spaces)
         // ====================================================================
-        zone-channels := Rectangle {
-            width: root.width < 760px ? 0px : (CentralUiBridge.channels_rail_collapsed ? 56px : CentralTokens.layout-channels-rail-width);
-            clip: true;
-            background: CentralTokens.color-bg-rail-outer;
-            border-width: 1px;
-            border-color: CentralTokens.color-border-subtle;
-
-            VerticalLayout {
-                padding: CentralTokens.spacing-sm;
-                spacing: CentralTokens.spacing-sm;
-
-                // Spaces Rail Header + "+ New Space" Trigger
-                HorizontalLayout {
-                    height: 28px;
-                    alignment: space-between;
-                    padding-left: CentralTokens.spacing-xs;
-                    padding-right: CentralTokens.spacing-xs;
-
-                    Text {
-                        text: "Spaces";
-                        color: CentralTokens.color-text-primary;
-                        font-size: CentralTokens.font-h3;
-                        font-weight: 600;
-                        vertical-alignment: center;
-                    }
-
-                    Rectangle {
-                        width: 78px;
-                        height: 24px;
-                        border-radius: CentralTokens.radius-sm;
-                        background: CentralTokens.color-accent-primary;
-
-                        Text {
-                            text: "+ New Space";
-                            color: CentralTokens.color-text-primary;
-                            font-size: 10px;
-                            font-weight: 600;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-
-                        TouchArea {
-                            clicked => {
-                                CentralUiBridge.new_space_name = "";
-                                CentralUiBridge.new_space_private = true;
-                                CentralUiBridge.new_space_modal_open = true;
-                            }
-                        }
-                    }
-                }
-
-                // Filter Spaces Input
-                Rectangle {
-                    height: 30px;
-                    background: CentralTokens.color-bg-surface-card;
-                    border-radius: CentralTokens.radius-sm;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-border-subtle;
-
-                    HorizontalLayout {
-                        padding-left: CentralTokens.spacing-sm;
-                        padding-right: CentralTokens.spacing-sm;
-                        spacing: 6px;
-
-                        Image {
-                            source: CentralIcons.search;
-                            width: 14px;
-                            height: 14px;
-                            vertical-alignment: center;
-                        }
-
-                        TextInput {
-                            horizontal-stretch: 1;
-                            text <=> CentralUiBridge.space_filter_query;
-                            color: CentralTokens.color-text-primary;
-                            font-size: CentralTokens.font-caption;
-                            vertical-alignment: center;
-                            edited => {
-                                CentralUiBridge.filter_spaces(self.text);
-                            }
-                        }
-                    }
-                }
-
-                // Live Spaces List (`for sp in root.spaces`)
-                VerticalLayout {
-                    vertical-stretch: 1;
-                    spacing: 4px;
-                    alignment: start;
-
-                    for sp in root.spaces : Rectangle {
-                        height: 36px;
-                        border-radius: CentralTokens.radius-sm;
-                        background: sp.is_active ? CentralTokens.color-bg-surface-active : transparent;
-                        border-width: sp.is_active ? 1px : 0px;
-                        border-color: CentralTokens.color-accent-primary;
-
-                        HorizontalLayout {
-                            padding-left: CentralTokens.spacing-sm;
-                            padding-right: CentralTokens.spacing-sm;
-                            spacing: CentralTokens.spacing-sm;
-
-                            Rectangle {
-                                width: 22px;
-                                height: 22px;
-                                border-radius: 11px;
-                                background: sp.is_private
-                                    ? CentralTokens.color-privacy-private-vault
-                                    : CentralTokens.color-accent-primary;
-                                y: (parent.height - self.height) / 2;
-
-                                Text {
-                                    text: sp.icon;
-                                    color: CentralTokens.color-text-primary;
-                                    font-size: CentralTokens.font-caption;
-                                    font-weight: 700;
-                                    horizontal-alignment: center;
-                                    vertical-alignment: center;
-                                }
-                            }
-
-                            VerticalLayout {
-                                horizontal-stretch: 1;
-                                alignment: center;
-                                Text {
-                                    text: sp.name;
-                                    color: sp.is_active ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
-                                    font-size: CentralTokens.font-body-sm;
-                                    font-weight: sp.is_active ? 600 : 500;
-                                    overflow: elide;
-                                }
-                                Text {
-                                    text: sp.is_private ? "🔒 Private Vault" : "🌐 Shared Space";
-                                    color: CentralTokens.color-text-muted;
-                                    font-size: 10px;
-                                }
-                            }
-
-                            Text {
-                                text: "\{sp.object_count}";
-                                color: CentralTokens.color-text-muted;
-                                font-size: CentralTokens.font-caption;
-                                vertical-alignment: center;
-                            }
-                        }
-
-                        TouchArea {
-                            clicked => {
-                                CentralUiBridge.select_space(sp.id);
-                            }
-                        }
-                    }
-                }
+        zone-channels := ChannelsRail {
+            shell-width: root.width;
+            collapsed <=> CentralUiBridge.channels_rail_collapsed;
+            active-pin <=> CentralUiBridge.channels_active_pin;
+            spaces: CentralUiBridge.spaces;
+            hubs: CentralUiBridge.community_hubs;
+            filter-query <=> CentralUiBridge.space_filter_query;
+            open-new-space => {
+                CentralUiBridge.new_space_name = "";
+                CentralUiBridge.new_space_private = true;
+                CentralUiBridge.new_space_modal_open = true;
+            }
+            select-space(space-id) => {
+                CentralUiBridge.select_space(space-id);
+            }
+            filter-edited(query) => {
+                CentralUiBridge.filter_spaces(query);
+            }
 
                 // Bottom-Left User Identity + `Ext` + Settings (`⚙`)
                 Rectangle {
@@ -518,7 +387,6 @@ export component CentralWin11Shell inherits Window {
                         }
                     }
                 }
-            }
         }
 
         // ====================================================================
@@ -3002,8 +2870,17 @@ export component CentralWin11Shell inherits Window {
                             vertical-alignment: center;
                         }
 
-                        TouchArea {
+                        create-space-confirm := TouchArea {
+                            accessible-role: button;
+                            accessible-label: "Create Space";
                             clicked => {
+                                CentralUiBridge.create_space(
+                                    CentralUiBridge.new_space_name,
+                                    CentralUiBridge.new_space_private
+                                );
+                                CentralUiBridge.new_space_modal_open = false;
+                            }
+                            accessible-action-default => {
                                 CentralUiBridge.create_space(
                                     CentralUiBridge.new_space_name,
                                     CentralUiBridge.new_space_private

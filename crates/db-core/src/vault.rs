@@ -1,10 +1,10 @@
 use crate::crdt::{CrdtError, ManagedDoc};
 use crate::indexer::{evaluate_predicate, IndexerError, SqliteIndexer, ViewQueryResult};
 use crate::types::{
-    Blake3Hash, FilterPredicate, HeaderPosition, LayoutType, ObjectDoc, ObjectType,
-    ObjectTypeCategory, ObjectTypeLayoutConfig, PropertiesViewMode, PropertyFormat, PropertyValue,
-    QueryCapability, RegisteredProperty, SelectOptionPill, ShareGrant, SpaceConfig, SpaceId,
-    ViewProperties, Visibility,
+    Blake3Hash, FilterPredicate, HeaderPosition, JoinedCommunityHub, LayoutType, ObjectDoc,
+    ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PropertiesViewMode, PropertyFormat,
+    PropertyValue, QueryCapability, RegisteredProperty, SelectOptionPill, ShareGrant, SpaceConfig,
+    SpaceId, ViewProperties, Visibility,
 };
 use ed25519_dalek::{Signature, Signer, SigningKey};
 use rand::rngs::OsRng;
@@ -30,6 +30,16 @@ pub enum VaultError {
     ObjectNotFound(String),
     #[error("object type not found in space {space_id}: {type_key}")]
     TypeNotFound { space_id: String, type_key: String },
+    #[error("community hub id, display name, and relay URL are required")]
+    InvalidCommunityHub,
+}
+
+/// Content-addressed UCAN root for a space. Stable for the same owner and space id.
+pub fn derive_ucan_root_cid(owner_pubkey: &str, space_id: &str) -> String {
+    let payload = format!(
+        "{{\"v\":1,\"typ\":\"ucan-root\",\"iss\":\"{owner_pubkey}\",\"space\":\"{space_id}\",\"can\":\"space/admin\"}}"
+    );
+    Blake3Hash::from_bytes(payload.as_bytes()).to_string()
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -148,7 +158,7 @@ impl VaultManager {
             name: "Personal Vault".to_string(),
             visibility: Visibility::Private,
             owner_pubkey: self.public_key_hex.clone(),
-            ucan_root_cid: format!("ucan-root-{space_id}"),
+            ucan_root_cid: derive_ucan_root_cid(&self.public_key_hex, space_id),
             relay_url: None,
             installed_packs: Vec::new(),
         };
@@ -361,13 +371,29 @@ impl VaultManager {
             name: name.trim().to_string(),
             visibility,
             owner_pubkey: self.public_key_hex.clone(),
-            ucan_root_cid: format!("ucan-root-{space_id}"),
+            ucan_root_cid: derive_ucan_root_cid(&self.public_key_hex, &space_id),
             relay_url: None,
             installed_packs: Vec::new(),
         };
         self.indexer.upsert_space(&cfg)?;
         self.seed_system_types_for_space(&space_id)?;
         Ok(cfg)
+    }
+
+    pub fn join_community_hub(&self, mut hub: JoinedCommunityHub) -> Result<(), VaultError> {
+        hub.hub_id = hub.hub_id.trim().to_string();
+        hub.display_name = hub.display_name.trim().to_string();
+        hub.relay_url = hub.relay_url.trim().to_string();
+        if hub.hub_id.is_empty() || hub.display_name.is_empty() || hub.relay_url.is_empty() {
+            return Err(VaultError::InvalidCommunityHub);
+        }
+        let joined_at = chrono::Utc::now().timestamp_millis();
+        self.indexer.upsert_community_hub(&hub, joined_at)?;
+        Ok(())
+    }
+
+    pub fn list_joined_community_hubs(&self) -> Result<Vec<JoinedCommunityHub>, VaultError> {
+        Ok(self.indexer.list_community_hubs()?)
     }
 
     pub fn list_types_with_counts(
