@@ -1,0 +1,102 @@
+import { CentralTokens } from "../design-tokens.slint";
+
+export component InstalledField inherits VerticalLayout {
+    in property <string> caption;
+    in-out property <string> value;
+    spacing: CentralTokens.spacing-xs;
+    vertical-stretch: 0;
+
+    Text {
+        text: caption;
+        color: CentralTokens.color-text-secondary;
+        font-size: CentralTokens.font-caption;
+        font-weight: 700;
+    }
+
+    Rectangle {
+        height: 36px;
+        border-radius: CentralTokens.radius-sm;
+        background: CentralTokens.color-bg-canvas;
+        border-width: 1px;
+        border-color: CentralTokens.color-border-strong;
+
+        HorizontalLayout {
+            padding-left: CentralTokens.spacing-sm;
+            padding-right: CentralTokens.spacing-sm;
+            TextInput {
+                horizontal-stretch: 1;
+                text <=> root.value;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                vertical-alignment: center;
+            }
+        }
+    }
+}
+
+export component InstalledAction inherits Rectangle {
+    in property <string> title;
+    in property <string> detail;
+    in property <string> action-label;
+    in property <string> dewey-id;
+    in-out property <string> status: "ready";
+    callback activate();
+
+    height: 168px;
+    vertical-stretch: 0;
+    horizontal-stretch: 1;
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-lg;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-xs;
+
+        Text {
+            text: root.title;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-h3;
+            font-weight: 700;
+        }
+
+        Text {
+            text: root.detail;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-body-sm;
+            wrap: word-wrap;
+        }
+
+        Text {
+            text: root.status;
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            wrap: word-wrap;
+        }
+
+        Rectangle {
+            height: 36px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-accent-primary;
+
+            Text {
+                text: root.action-label;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            TouchArea {
+                accessible-role: button;
+                accessible-label: root.dewey-id;
+                accessible-value: root.status;
+                clicked => {
+                    root.activate();
+                }
+            }
+        }
+    }
+}

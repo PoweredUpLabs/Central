@@ -16,6 +16,9 @@ pub use topbar::{
     install_topbar, record_topbar_navigation, run_topbar_query, TopbarDocument, TopbarQuery,
 };
 
+pub mod installed_ui;
+pub use installed_ui::{run_installed_surface, wire_installed_actions, Sprint14Host};
+
 /// Embedded icon SVGs plus the UI font family the shell applies.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ShellFontCatalog {
