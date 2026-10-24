@@ -12,3 +12,6 @@ thiserror.workspace = true
 tracing.workspace = true
 uuid.workspace = true
 db-core.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

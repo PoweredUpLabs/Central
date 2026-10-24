@@ -1,0 +1,32 @@
+# license: MIT
+# Central original English word list for on-device spellcheck.
+# Written for Central. MIT.
+a
+ada
+alpha
+an
+and
+beta
+builder
+central
+code
+details
+for
+heading
+hello
+item
+kept
+marks
+meets
+note
+notes
+of
+pasted
+profile
+return
+role
+ship
+task
+the
+to
+world
