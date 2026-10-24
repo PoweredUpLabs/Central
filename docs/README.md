@@ -7,17 +7,20 @@ This tree ingests governance patterns from
 [`PoweredUpLabs/Central`](https://github.com/PoweredUpLabs/Central)
 (forge path; product name is Central only).
 
-| Folder | Purpose |
-|--------|---------|
+| Folder / file | Purpose |
+|---------------|---------|
+| [`roadmap.md`](roadmap.md) | **Living product roadmap** (Shell, sidebars, editor, extensions) |
 | [`rules/`](rules/) | Agent mandate and design-language notes for this repo |
 | [`taxonomy/`](taxonomy/) | Dewey address scheme, APP / platform / area codes, pack catalog |
 | [`versioning/`](versioning/) | Date + batch release stamps |
-| [`templates/`](templates/) | Feature registry, incidents, roadmap, `/NF` skill stub |
+| [`templates/`](templates/) | Feature registry, incidents, roadmap *template*, `/NF` skill stub |
 | [`testing/`](testing/) | Workspace vs crate-local test ownership |
 | [`design-process/`](design-process/) | Round 1 / Round 2 design gates |
 | [`source/`](source/) | Attribution and ingest provenance |
 
 **Product architecture** remains at the repo root: [`ARCHITECTURE.md`](../ARCHITECTURE.md).
+**Product roadmap** for planned UI/surfaces: [`roadmap.md`](roadmap.md)
+(`docs/templates/roadmap.md` is only a release-batch template, not the product list).
 Do not treat this `docs/` tree as a second architecture source of truth.
 
 **Agent Store specs** (Figma contracts, Anytype UI notes, Gemini MCP diagnostics)
