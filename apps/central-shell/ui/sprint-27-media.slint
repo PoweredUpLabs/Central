@@ -1,0 +1,289 @@
+// Sprint 27 — media, canvas, and capture. Central, Material 3.
+// Sprint 20 owns the first file and bookmark objects. This surface extends them.
+
+import { CentralTokens } from "design-tokens.slint";
+
+export global Sprint27Bridge {
+    in-out property <bool> open: false;
+    in-out property <string> cvs_blk_240_205: "";
+    in-out property <string> cvs_blk_240_206: "";
+    in-out property <string> cvs_blk_240_207: "";
+    in-out property <string> cvs_blk_240_208: "";
+    in-out property <string> cvs_blk_240_209: "";
+    in-out property <string> cvs_blk_240_210: "";
+    in-out property <string> cvs_blk_280_201: "";
+    in-out property <string> cvs_blk_280_202: "";
+    in-out property <string> cvs_qry_300_101: "";
+    in-out property <string> shl_top_130_202: "";
+    in-out property <string> shl_top_160_201: "";
+    in-out property <string> shl_hst_050_201: "";
+    in-out property <string> shl_hst_050_202_and: "";
+
+    callback crop_image();
+    callback annotate_pdf();
+    callback link_file();
+    callback drop_folder();
+    callback insert_existing();
+    callback save_bookmark();
+    callback place_canvas();
+    callback stroke_ink();
+    callback layout_mind();
+    callback quick_capture();
+    callback share_capture();
+    callback mount_vault();
+    callback android_pick();
+}
+
+component RowAction inherits Rectangle {
+    in property <string> label;
+    in property <string> caption;
+    callback act();
+
+    width: 112px;
+    height: 28px;
+    border-radius: CentralTokens.radius-sm;
+    background: CentralTokens.color-accent-primary;
+
+    Text {
+        text: root.caption;
+        color: CentralTokens.color-bg-canvas;
+        font-size: CentralTokens.font-caption;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    TouchArea {
+        width: parent.width;
+        height: parent.height;
+        accessible-role: button;
+        accessible-label: root.label;
+        clicked => {
+            root.act();
+        }
+    }
+}
+
+component DeweyRow inherits Rectangle {
+    in property <string> dewey;
+    in property <string> title;
+    in property <string> value;
+
+    height: 48px;
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-sm;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    accessible-role: text;
+    accessible-label: root.dewey;
+    accessible-value: root.value;
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-sm;
+        alignment: center;
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            Text {
+                text: root.title;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                overflow: elide;
+            }
+            Text {
+                text: root.value;
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                overflow: elide;
+            }
+        }
+
+        @children
+    }
+}
+
+export component Sprint27Media inherits Rectangle {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+
+    if Sprint27Bridge.open : Rectangle {
+        width: 100%;
+        height: 100%;
+        background: CentralTokens.color-bg-canvas;
+
+        VerticalLayout {
+            padding: CentralTokens.spacing-sm;
+            spacing: CentralTokens.spacing-xs;
+
+            Text {
+                text: "Central media";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-h3;
+                font-weight: 700;
+            }
+
+            DeweyRow {
+                dewey: "CVS.BLK.240.205.DSK";
+                title: "Image caption and crop";
+                value: Sprint27Bridge.cvs_blk_240_205;
+                RowAction {
+                    label: "Sprint 27 crop image";
+                    caption: "Crop";
+                    act => {
+                        Sprint27Bridge.crop_image();
+                    }
+                }
+            }
+            DeweyRow {
+                dewey: "CVS.BLK.240.206.DSK";
+                title: "PDF annotate";
+                value: Sprint27Bridge.cvs_blk_240_206;
+                RowAction {
+                    label: "Sprint 27 annotate pdf";
+                    caption: "Annotate";
+                    act => {
+                        Sprint27Bridge.annotate_pdf();
+                    }
+                }
+            }
+            DeweyRow {
+                dewey: "CVS.BLK.240.207.DSK";
+                title: "Link file in place";
+                value: Sprint27Bridge.cvs_blk_240_207;
+                RowAction {
+                    label: "Sprint 27 link file";
+                    caption: "Link";
+                    act => {
+                        Sprint27Bridge.link_file();
+                    }
+                }
+            }
+            DeweyRow {
+                dewey: "CVS.BLK.240.208.DSK";
+                title: "Folder drop collection";
+                value: Sprint27Bridge.cvs_blk_240_208;
+                RowAction {
+                    label: "Sprint 27 drop folder";
+                    caption: "Drop";
+                    act => {
+                        Sprint27Bridge.drop_folder();
+                    }
+                }
+            }
+            DeweyRow {
+                dewey: "CVS.BLK.240.209.DSK";
+                title: "Insert existing file";
+                value: Sprint27Bridge.cvs_blk_240_209;
+                RowAction {
+                    label: "Sprint 27 insert existing";
+                    caption: "Insert";
+                    act => {
+                        Sprint27Bridge.insert_existing();
+                    }
+                }
+            }
+            DeweyRow {
+                dewey: "CVS.BLK.240.210.DSK";
+                title: "Bookmark preview";
+                value: Sprint27Bridge.cvs_blk_240_210;
+                RowAction {
+                    label: "Sprint 27 save bookmark";
+                    caption: "Save";
+                    act => {
+                        Sprint27Bridge.save_bookmark();
+                    }
+                }
+            }
+            DeweyRow {
+                dewey: "CVS.BLK.280.201.DSK";
+                title: "Freeform canvas";
+                value: Sprint27Bridge.cvs_blk_280_201;
+                RowAction {
+                    label: "Sprint 27 place canvas";
+                    caption: "Place";
+                    act => {
+                        Sprint27Bridge.place_canvas();
+                    }
+                }
+            }
+            DeweyRow {
+                dewey: "CVS.BLK.280.202.DSK";
+                title: "Ink handwriting";
+                value: Sprint27Bridge.cvs_blk_280_202;
+                RowAction {
+                    label: "Sprint 27 stroke ink";
+                    caption: "Ink";
+                    act => {
+                        Sprint27Bridge.stroke_ink();
+                    }
+                }
+            }
+            DeweyRow {
+                dewey: "CVS.QRY.300.101.DSK";
+                title: "Mind map";
+                value: Sprint27Bridge.cvs_qry_300_101;
+                RowAction {
+                    label: "Sprint 27 layout mind";
+                    caption: "Layout";
+                    act => {
+                        Sprint27Bridge.layout_mind();
+                    }
+                }
+            }
+            DeweyRow {
+                dewey: "SHL.TOP.130.202.DSK";
+                title: "Quick capture";
+                value: Sprint27Bridge.shl_top_130_202;
+                RowAction {
+                    label: "Sprint 27 quick capture";
+                    caption: "Capture";
+                    act => {
+                        Sprint27Bridge.quick_capture();
+                    }
+                }
+            }
+            DeweyRow {
+                dewey: "SHL.TOP.160.201.DSK";
+                title: "Share sheet capture";
+                value: Sprint27Bridge.shl_top_160_201;
+                RowAction {
+                    label: "Sprint 27 share capture";
+                    caption: "Share";
+                    act => {
+                        Sprint27Bridge.share_capture();
+                    }
+                }
+            }
+            DeweyRow {
+                dewey: "SHL.HST.050.201.DSK";
+                title: "Vault folder mount";
+                value: Sprint27Bridge.shl_hst_050_201;
+                RowAction {
+                    label: "Sprint 27 mount vault";
+                    caption: "Mount";
+                    act => {
+                        Sprint27Bridge.mount_vault();
+                    }
+                }
+            }
+            DeweyRow {
+                dewey: "SHL.HST.050.202.AND";
+                title: "Android document picker";
+                value: Sprint27Bridge.shl_hst_050_202_and;
+                RowAction {
+                    label: "Sprint 27 android pick";
+                    caption: "Pick";
+                    act => {
+                        Sprint27Bridge.android_pick();
+                    }
+                }
+            }
+        }
+    }
+}

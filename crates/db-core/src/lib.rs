@@ -8,6 +8,7 @@ pub mod sprint22;
 pub mod sprint24;
 pub mod sprint25;
 pub mod sprint26;
+pub mod sprint27;
 pub mod sprint28;
 pub mod sprint30;
 pub mod sprint31;
@@ -50,6 +51,12 @@ pub use sprint20::{
 pub use sprint26::{
     InlineQuerySnapshot, InlineQueryViewCopy, PickerRow, BLANK_TEMPLATE_START, INHERITED_TITLE_KEY,
     INLINE_QUERY_VIEWS_KEY, QUERY_RULES_KEY, TEMPLATE_LABEL_KEY,
+};
+pub use sprint27::{
+    AndroidPickerAttach, CaptureTarget, ExistingFileInsert, FolderDropResult, MindMapLayout,
+    MindMapNode, QuickCaptureMenu, ShareCaptureKind, ShareSheetCapture, VaultMount,
+    CAPTURE_PINNED_KEY, CAPTURE_TYPE_KEY, FOLDER_PARENT_KEY, FOLDER_PATH_KEY, LINKED_FILE_KEY,
+    MIND_PARENT_KEY, VAULT_MOUNT_FORMAT,
 };
 pub use sprint30::{
     fuller_search, perform_shell_action, AccessibilityPrefs, CustomShortcut, DatePrefs,
