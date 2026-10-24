@@ -10,6 +10,9 @@ import {
     UiShareGrantRow,
     UiNavLink,
     UiCommunityHub,
+    UiSchemaProperty,
+    UiTemplateCard,
+    UiShareSpaceGroup,
 } from "models.slint";
 
 export global CentralUiBridge {
@@ -194,6 +197,23 @@ export global CentralUiBridge {
     in-out property <string> status_filter: "All";
     in-out property <bool> sort_descending: true;
     in-out property <int> shared_data_badge_count: 0;
+    in-out property <[UiShareSpaceGroup]> share_groups: [];
+    in-out property <string> share_outbound_summary: "none";
+    in-out property <string> share_inbound_summary: "none";
+    in-out property <string> share_group_summary: "none";
+    in-out property <string> share_revoke_target: "";
+    in-out property <string> share_revoke_title: "";
+    in-out property <string> selected_grant_id: "";
+    in-out property <bool> schema_panel_open: false;
+    in-out property <string> schema_property_name: "";
+    in-out property <string> schema_property_format: "text";
+    in-out property <[UiSchemaProperty]> schema_properties: [];
+    in-out property <string> schema_property_summary: "none";
+    in-out property <string> template_name: "";
+    in-out property <string> template_target_type: "task";
+    in-out property <string> template_blocks: "";
+    in-out property <string> selected_template_id: "";
+    in-out property <[UiTemplateCard]> templates: [];
 
     // ------------------------------------------------------------------------
     // STEP 6: End-to-End Callbacks Wired to `db-core` SQLite + Automerge
@@ -242,5 +262,9 @@ export global CentralUiBridge {
     callback navigate_back();
     callback navigate_forward();
     callback record_navigation();
+    callback save_type_schema(/* type_key */ string, /* prop_name */ string, /* prop_format */ string);
+    callback save_template(/* name */ string, /* target_type */ string, /* block_lines */ string);
+    callback apply_template(/* template_id */ string);
+    callback select_template(/* template_id */ string);
 }
 

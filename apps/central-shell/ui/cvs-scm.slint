@@ -1,0 +1,469 @@
+// CVS.SCM — type creation, property schema, and system/template block trees.
+
+import { CentralTokens } from "design-tokens.slint";
+import { UiSchemaProperty, UiTemplateCard } from "models.slint";
+
+export component SchemaWorkspace inherits Rectangle {
+    in-out property <bool> open: false;
+    in property <string> selected_type_key;
+    in property <string> selected_type_name;
+    in-out property <string> type_name;
+    in-out property <string> type_props_csv;
+    in property <[UiSchemaProperty]> schema_properties;
+    in property <string> schema_summary;
+    in-out property <string> property_name;
+    in-out property <string> property_format: "text";
+    in property <[UiTemplateCard]> templates;
+    in-out property <string> template_name;
+    in-out property <string> template_target: "task";
+    in-out property <string> template_blocks;
+    in-out property <string> selected_template_id;
+    callback create_type(string, string);
+    callback save_schema(string, string, string);
+    callback save_template(string, string, string);
+    callback apply_template(string);
+    callback select_template(string);
+
+    function cycle-format() {
+        if root.property_format == "text" {
+            root.property_format = "number";
+        } else if root.property_format == "number" {
+            root.property_format = "select";
+        } else if root.property_format == "select" {
+            root.property_format = "date";
+        } else if root.property_format == "date" {
+            root.property_format = "checkbox";
+        } else if root.property_format == "checkbox" {
+            root.property_format = "relation";
+        } else {
+            root.property_format = "text";
+        }
+    }
+
+    width: 100%;
+    height: 100%;
+    background: transparent;
+
+    if !root.open : Rectangle {
+        x: parent.width - self.width - 16px;
+        y: parent.height - self.height - 16px;
+        width: 88px;
+        height: 36px;
+        border-radius: CentralTokens.radius-sm;
+        background: CentralTokens.color-accent-primary;
+
+        Text {
+            text: "Types";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 700;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+
+        TouchArea {
+            width: parent.width;
+            height: parent.height;
+            accessible-role: button;
+            accessible-label: "Open types";
+            clicked => { root.open = true; }
+        }
+    }
+
+    if root.open : Rectangle {
+        width: 100%;
+        height: 100%;
+        background: #000000A8;
+
+        TouchArea {
+            width: parent.width;
+            height: parent.height;
+        }
+
+        Rectangle {
+            width: Math.min(720px, parent.width - 32px);
+            height: parent.height - 48px;
+            x: (parent.width - self.width) / 2;
+            y: 24px;
+            background: CentralTokens.color-bg-surface-card;
+            border-radius: CentralTokens.radius-lg;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-strong;
+            clip: true;
+
+            Flickable {
+                width: parent.width;
+                height: parent.height;
+                content-height: schema-body.preferred-height;
+
+                schema-body := VerticalLayout {
+                    width: parent.width;
+                    padding: CentralTokens.spacing-lg;
+                    spacing: CentralTokens.spacing-md;
+
+                    HorizontalLayout {
+                        alignment: space-between;
+                        Text {
+                            text: "Central types";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-h2;
+                            font-weight: 700;
+                        }
+                        Rectangle {
+                            width: 72px;
+                            height: 32px;
+                            border-radius: CentralTokens.radius-sm;
+                            background: CentralTokens.color-bg-surface-elevated;
+                            Text {
+                                text: "Close";
+                                color: CentralTokens.color-text-secondary;
+                                font-size: CentralTokens.font-body-sm;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                width: parent.width;
+                                height: parent.height;
+                                clicked => { root.open = false; }
+                            }
+                        }
+                    }
+
+                    Text {
+                        text: "Editing " + root.selected_type_name;
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-body-sm;
+                    }
+
+                    VerticalLayout {
+                        spacing: CentralTokens.spacing-xs;
+                        Text {
+                            text: "New type";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-h3;
+                            font-weight: 700;
+                        }
+                        Text {
+                            text: "Name";
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-caption;
+                        }
+                        Rectangle {
+                            height: 32px;
+                            background: CentralTokens.color-bg-canvas;
+                            border-radius: CentralTokens.radius-sm;
+                            border-width: 1px;
+                            border-color: CentralTokens.color-border-strong;
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 10px;
+                                TextInput {
+                                    horizontal-stretch: 1;
+                                    text <=> root.type_name;
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: CentralTokens.font-body-md;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                        Text {
+                            text: "Properties, comma separated";
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-caption;
+                        }
+                        Rectangle {
+                            height: 32px;
+                            background: CentralTokens.color-bg-canvas;
+                            border-radius: CentralTokens.radius-sm;
+                            border-width: 1px;
+                            border-color: CentralTokens.color-border-strong;
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 10px;
+                                TextInput {
+                                    horizontal-stretch: 1;
+                                    text <=> root.type_props_csv;
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: CentralTokens.font-body-sm;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                        Rectangle {
+                            width: 140px;
+                            height: 36px;
+                            border-radius: CentralTokens.radius-sm;
+                            background: CentralTokens.color-accent-primary;
+                            Text {
+                                text: "Create type";
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-sm;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                width: parent.width;
+                                height: parent.height;
+                                accessible-role: button;
+                                accessible-label: "CVS.SCM.210.201.DSK";
+                                accessible-value: root.selected_type_key;
+                                clicked => {
+                                    root.create_type(root.type_name, root.type_props_csv);
+                                }
+                            }
+                        }
+                    }
+
+                    VerticalLayout {
+                        spacing: CentralTokens.spacing-xs;
+                        Text {
+                            text: "Property schema";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-h3;
+                            font-weight: 700;
+                        }
+
+                        for prop in root.schema_properties : Rectangle {
+                            height: 28px;
+                            background: CentralTokens.color-bg-surface-elevated;
+                            border-radius: CentralTokens.radius-xs;
+                            HorizontalLayout {
+                                padding-left: CentralTokens.spacing-sm;
+                                padding-right: CentralTokens.spacing-sm;
+                                spacing: CentralTokens.spacing-sm;
+                                Text {
+                                    text: prop.name;
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: CentralTokens.font-body-sm;
+                                    vertical-alignment: center;
+                                    horizontal-stretch: 1;
+                                }
+                                Text {
+                                    text: prop.format;
+                                    color: CentralTokens.color-text-secondary;
+                                    font-size: CentralTokens.font-caption;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+
+                        HorizontalLayout {
+                            spacing: CentralTokens.spacing-sm;
+                            Rectangle {
+                                height: 32px;
+                                horizontal-stretch: 1;
+                                background: CentralTokens.color-bg-canvas;
+                                border-radius: CentralTokens.radius-sm;
+                                border-width: 1px;
+                                border-color: CentralTokens.color-border-strong;
+                                HorizontalLayout {
+                                    padding-left: 10px;
+                                    padding-right: 10px;
+                                    TextInput {
+                                        horizontal-stretch: 1;
+                                        text <=> root.property_name;
+                                        color: CentralTokens.color-text-primary;
+                                        font-size: CentralTokens.font-body-sm;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+                            Rectangle {
+                                width: 110px;
+                                height: 32px;
+                                border-radius: CentralTokens.radius-sm;
+                                background: CentralTokens.color-bg-surface-elevated;
+                                Text {
+                                    text: root.property_format;
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: CentralTokens.font-caption;
+                                    font-weight: 600;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                                TouchArea {
+                                    width: parent.width;
+                                    height: parent.height;
+                                    clicked => { root.cycle-format(); }
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            width: 140px;
+                            height: 36px;
+                            border-radius: CentralTokens.radius-sm;
+                            background: CentralTokens.color-accent-secondary;
+                            Text {
+                                text: "Save schema";
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-sm;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                width: parent.width;
+                                height: parent.height;
+                                accessible-role: button;
+                                accessible-label: "CVS.SCM.210.202.DSK";
+                                accessible-value: root.schema_summary;
+                                clicked => {
+                                    root.save_schema(root.selected_type_key, root.property_name, root.property_format);
+                                }
+                            }
+                        }
+                    }
+
+                    VerticalLayout {
+                        spacing: CentralTokens.spacing-xs;
+                        Text {
+                            text: "Template";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-h3;
+                            font-weight: 700;
+                        }
+                        Text {
+                            text: "system/template block tree. One block per line, or separate lines with |.";
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-caption;
+                            wrap: word-wrap;
+                        }
+                        Rectangle {
+                            height: 32px;
+                            background: CentralTokens.color-bg-canvas;
+                            border-radius: CentralTokens.radius-sm;
+                            border-width: 1px;
+                            border-color: CentralTokens.color-border-strong;
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 10px;
+                                TextInput {
+                                    horizontal-stretch: 1;
+                                    text <=> root.template_name;
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: CentralTokens.font-body-sm;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                        Rectangle {
+                            height: 32px;
+                            background: CentralTokens.color-bg-canvas;
+                            border-radius: CentralTokens.radius-sm;
+                            border-width: 1px;
+                            border-color: CentralTokens.color-border-strong;
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 10px;
+                                TextInput {
+                                    horizontal-stretch: 1;
+                                    text <=> root.template_target;
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: CentralTokens.font-body-sm;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                        Rectangle {
+                            height: 64px;
+                            background: CentralTokens.color-bg-canvas;
+                            border-radius: CentralTokens.radius-sm;
+                            border-width: 1px;
+                            border-color: CentralTokens.color-border-strong;
+                            HorizontalLayout {
+                                padding: CentralTokens.spacing-sm;
+                                TextInput {
+                                    horizontal-stretch: 1;
+                                    text <=> root.template_blocks;
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: CentralTokens.font-body-sm;
+                                    vertical-alignment: top;
+                                    single-line: false;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                        Rectangle {
+                            width: 160px;
+                            height: 36px;
+                            border-radius: CentralTokens.radius-sm;
+                            background: CentralTokens.color-accent-primary;
+                            Text {
+                                text: "Save template";
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-sm;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                width: parent.width;
+                                height: parent.height;
+                                accessible-role: button;
+                                accessible-label: "CVS.SCM.220.201.DSK";
+                                accessible-value: root.template_blocks;
+                                clicked => {
+                                    root.save_template(root.template_name, root.template_target, root.template_blocks);
+                                }
+                            }
+                        }
+
+                        for card in root.templates : Rectangle {
+                            height: 36px;
+                            background: card.id == root.selected_template_id
+                                ? CentralTokens.color-bg-surface-active
+                                : CentralTokens.color-bg-surface-elevated;
+                            border-radius: CentralTokens.radius-xs;
+                            HorizontalLayout {
+                                padding-left: CentralTokens.spacing-sm;
+                                padding-right: CentralTokens.spacing-sm;
+                                Text {
+                                    text: card.name + "  ·  " + card.target_type;
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: CentralTokens.font-caption;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                }
+                            }
+                            TouchArea {
+                                width: parent.width;
+                                height: parent.height;
+                                clicked => {
+                                    root.selected_template_id = card.id;
+                                    root.select_template(card.id);
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        width: 180px;
+                        height: 36px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-privacy-shared-ucan;
+                        Text {
+                            text: "Apply template";
+                            color: CentralTokens.color-bg-canvas;
+                            font-size: CentralTokens.font-body-sm;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            width: parent.width;
+                            height: parent.height;
+                            accessible-role: button;
+                            accessible-label: "CVS.SCM.220.202.DSK";
+                            accessible-value: root.selected_template_id == "" ? "none" : root.selected_template_id;
+                            clicked => {
+                                root.apply_template(root.selected_template_id);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
