@@ -45,6 +45,65 @@ pub enum Visibility {
     Public,
 }
 
+/// Capability presented to [`crate::VaultManager::query_objects`].
+///
+/// - Local shell: [`QueryCapability::Owner`] (full Spaces + private fields).
+/// - HTTP / MCP: claims from a **verified** UCAN ([`QueryCapability::Ucan`]).
+/// - Missing capability (`None` at the call site): the query returns nothing.
+///
+/// Callers must not pass SQL. Dewey: `ENG.VLT.220.101.COR`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum QueryCapability {
+    /// Vault owner / in-process shell — unrestricted read of the local index.
+    Owner,
+    /// Scoped access derived from a verified UCAN token.
+    Ucan {
+        allowed_space_ids: Vec<SpaceId>,
+        /// When false, `private_properties` are stripped from every returned doc.
+        allow_private_fields: bool,
+        /// When `Some`, only these object IDs may be returned (within allowed spaces).
+        allowed_object_ids: Option<Vec<ObjectId>>,
+    },
+}
+
+impl QueryCapability {
+    pub fn owner() -> Self {
+        Self::Owner
+    }
+
+    pub fn allows_space(&self, space_id: &str) -> bool {
+        match self {
+            Self::Owner => true,
+            Self::Ucan {
+                allowed_space_ids, ..
+            } => allowed_space_ids.iter().any(|s| s == space_id),
+        }
+    }
+
+    pub fn allow_private_fields(&self) -> bool {
+        match self {
+            Self::Owner => true,
+            Self::Ucan {
+                allow_private_fields,
+                ..
+            } => *allow_private_fields,
+        }
+    }
+
+    pub fn allows_object(&self, object_id: &str) -> bool {
+        match self {
+            Self::Owner => true,
+            Self::Ucan {
+                allowed_object_ids, ..
+            } => match allowed_object_ids {
+                None => true,
+                Some(ids) => ids.iter().any(|id| id == object_id),
+            },
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ObjectTypeCategory {
@@ -87,7 +146,7 @@ pub enum ObjectType {
     Transaction,
     Invoice,
     Receipt,
-    // SubTerra & Community
+    // Community & events
     User,
     EventTicket,
     ShowLog,

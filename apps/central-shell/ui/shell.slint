@@ -1,5 +1,5 @@
 // ============================================================================
-// Central (PoweredUp OS) — Windows 11 4-Zone Live Anytype-Style Object Shell
+// Central — Windows 11 4-Zone Live Anytype-Style Object Shell
 // Zero hardcoded dummy rows — 100% reactive against `db_core::VaultManager`
 // ============================================================================
 
@@ -135,7 +135,7 @@ export global CentralUiBridge {
 }
 
 export component CentralWin11Shell inherits Window {
-    title: "Central (PoweredUp OS) — Sovereign Local-First Object Workspace";
+    title: "Central — Sovereign Local-First Object Workspace";
     preferred-width: 1680px;
     preferred-height: 920px;
     min-width: 1120px;
@@ -374,6 +374,7 @@ export component CentralWin11Shell inherits Window {
                             }
 
                             // Settings / Reset Vault Button
+                            // Test tag: Dewey v4 ID (see docs/testing/test-tags.md)
                             Rectangle {
                                 width: 26px;
                                 height: 26px;
@@ -390,6 +391,8 @@ export component CentralWin11Shell inherits Window {
                                 }
 
                                 TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "SHL.SET.220.101.DSK";
                                     clicked => {
                                         CentralUiBridge.settings_modal_open = true;
                                     }
@@ -1032,7 +1035,7 @@ export component CentralWin11Shell inherits Window {
                                         padding-left: 8px;
                                         padding-right: 8px;
                                         Text {
-                                            text: "🌐 Share Public Props → PoweredUpLabs";
+                                            text: "🌐 Share Public Props → Space";
                                             color: CentralTokens.color-privacy-shared-ucan;
                                             font-size: 11px;
                                             font-weight: 600;
@@ -1042,9 +1045,11 @@ export component CentralWin11Shell inherits Window {
 
                                     TouchArea {
                                         clicked => {
+                                            // Cross-space share target is chosen by the user via Spaces;
+                                            // placeholder target until the space picker lands.
                                             CentralUiBridge.share_object_to_space(
                                                 CentralUiBridge.active_object.id,
-                                                "space-powereduplabs"
+                                                "space-shared"
                                             );
                                         }
                                     }
@@ -1750,7 +1755,7 @@ export component CentralWin11Shell inherits Window {
                                         horizontal-stretch: 1;
                                         text: block.text;
                                         color: block.block_type == "code"
-                                            ? CentralTokens.color-accent-subterra-neon
+                                            ? CentralTokens.color-accent-success
                                             : CentralTokens.color-text-primary;
                                         font-size: block.block_type == "h1"
                                             ? CentralTokens.font-h1
@@ -2198,7 +2203,7 @@ export component CentralWin11Shell inherits Window {
 
                                         Text {
                                             text: row.priority;
-                                            color: CentralTokens.color-accent-axiom-gold;
+                                            color: CentralTokens.color-accent-warning;
                                             font-size: 11px;
                                             font-weight: 600;
                                             horizontal-alignment: center;
@@ -2435,7 +2440,7 @@ export component CentralWin11Shell inherits Window {
                                     Text {
                                         width: 150px;
                                         text: "Start: \{Math.floor(item.start_minute_24h / 60)}h  ·  Duration: \{item.duration_minutes}m";
-                                        color: CentralTokens.color-accent-subterra-neon;
+                                        color: CentralTokens.color-accent-success;
                                         font-size: CentralTokens.font-caption;
                                         font-weight: 600;
                                         vertical-alignment: center;
@@ -2986,7 +2991,7 @@ export component CentralWin11Shell inherits Window {
                 }
 
                 Text {
-                    text: "Identity: \{CentralUiBridge.profile_username}\nWiping the local vault deletes vault.sqlite, WAL files, and automerge/*.am, then re-seeds the 4 empty Spaces and 7 system types (0 objects).";
+                    text: "Identity: \{CentralUiBridge.profile_username}\nWiping the local vault deletes vault.sqlite, WAL files, and automerge/*.am, then re-seeds Personal Vault and the 7 system types (0 objects).";
                     color: CentralTokens.color-text-secondary;
                     font-size: CentralTokens.font-body-sm;
                 }

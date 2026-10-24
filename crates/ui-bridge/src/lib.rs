@@ -11,9 +11,7 @@ use contracts::{
     SidebarTypeTreeNode, SidebarViewMode, SpaceId, SyncHealthState, TopBarContract,
     ViewLayoutMode, Visibility,
 };
-use db_core::{
-    FilterOperator, FilterPredicate, SortOrder, SortRule, VaultManager, ViewProperties,
-};
+use db_core::{FilterOperator, FilterPredicate, QueryCapability, VaultManager};
 use editor_block::{BlockKind, BlockNode, BlockTreeStateMachine};
 use serde::{Deserialize, Serialize};
 use tokio::sync::mpsc;
@@ -504,7 +502,10 @@ impl UiViewportSnapshot {
         }
 
         // Populate recently_edited & favorites strictly from real objects in the active space
-        let all_space_objs = vault.list_space_objects(&active_space_id, None).unwrap_or_default();
+        let owner = QueryCapability::owner();
+        let all_space_objs = vault
+            .list_space_objects(&active_space_id, None, Some(&owner))
+            .unwrap_or_default();
         self.sidebar.recently_edited = all_space_objs
             .iter()
             .take(6)
@@ -520,7 +521,7 @@ impl UiViewportSnapshot {
             })
             .collect();
 
-        // Execute dynamic SQL query view for `selected_type_key`
+        // Canonical typed-object query (`ENG.VLT.220.101.COR`) — do not open SQLite here.
         let target_type = vault.resolve_type_from_key(&active_space_id, &self.selected_type_key);
         let mut filters = Vec::new();
         if self.status_filter != "All" && !self.status_filter.trim().is_empty() {
@@ -531,28 +532,17 @@ impl UiViewportSnapshot {
             });
         }
 
-        let view_props = ViewProperties {
-            view_id: format!("view-{}", self.selected_type_key),
-            name: self.selected_type_plural.clone(),
-            space_id: active_space_id.clone(),
-            layout_mode: ViewLayoutMode::Table,
-            target_type: Some(target_type),
-            filters,
-            sorts: vec![SortRule {
-                property_key: "updated_at".to_string(),
-                order: if self.sort_descending {
-                    SortOrder::Desc
-                } else {
-                    SortOrder::Asc
-                },
-            }],
-            group_by: None,
-        };
-
-        let query_rows: Vec<db_core::ObjectDoc> = vault
-            .execute_view_query(&view_props)
-            .map(|r| r.groups.into_iter().flat_map(|g| g.objects).collect())
+        let mut query_rows: Vec<db_core::ObjectDoc> = vault
+            .query_objects(&active_space_id, Some(&target_type), &filters, Some(&owner))
             .unwrap_or_default();
+        query_rows.sort_by(|a, b| {
+            let ord = a.updated_at.cmp(&b.updated_at);
+            if self.sort_descending {
+                ord.reverse()
+            } else {
+                ord
+            }
+        });
 
         let mut query_cards = Vec::with_capacity(query_rows.len());
         for doc in &query_rows {
@@ -1282,17 +1272,14 @@ mod tests {
     use tempfile::tempdir;
 
     #[tokio::test]
-    async fn test_clean_vault_snapshot_has_four_empty_spaces_and_seven_system_types() {
+    async fn test_clean_vault_snapshot_has_personal_vault_and_seven_system_types() {
         let dir = tempdir().unwrap();
         let vault = VaultManager::init_or_load(dir.path()).unwrap();
         let snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
 
-        assert_eq!(snapshot.ui_spaces.len(), 4);
+        assert_eq!(snapshot.ui_spaces.len(), 1);
         assert_eq!(snapshot.ui_spaces[0].name, "Personal Vault");
         assert!(snapshot.ui_spaces[0].is_private);
-        assert_eq!(snapshot.ui_spaces[1].name, "PoweredUpLabs");
-        assert_eq!(snapshot.ui_spaces[2].name, "SubTerra Metro");
-        assert_eq!(snapshot.ui_spaces[3].name, "Axiom Project");
 
         assert_eq!(snapshot.ui_object_types.len(), 7);
         for t in &snapshot.ui_object_types {

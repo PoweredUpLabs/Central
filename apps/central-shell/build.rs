@@ -1,6 +1,14 @@
 fn main() {
-    let config =
-        slint_build::CompilerConfiguration::new().with_style("material-dark".into());
+    // ElementHandle (i-slint-backend-testing) requires Slint compiler debug info.
+    // Always on for debug/test builds; for release set SLINT_EMIT_DEBUG_INFO=1.
+    let profile = std::env::var("PROFILE").unwrap_or_default();
+    let emit_debug = profile != "release"
+        || std::env::var_os("SLINT_EMIT_DEBUG_INFO").is_some();
+
+    let config = slint_build::CompilerConfiguration::new()
+        .with_style("material-dark".into())
+        .with_debug_info(emit_debug);
+
     slint_build::compile_with_config("ui/shell.slint", config)
         .expect("failed to compile ui/shell.slint with material-dark style");
 }

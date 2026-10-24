@@ -939,7 +939,7 @@ fn lookup_property<'a>(doc: &'a ObjectDoc, key: &str) -> Option<&'a PropertyValu
         .or_else(|| doc.private_properties.get(key))
 }
 
-fn evaluate_predicate(doc: &ObjectDoc, predicate: &FilterPredicate) -> bool {
+pub(crate) fn evaluate_predicate(doc: &ObjectDoc, predicate: &FilterPredicate) -> bool {
     let Some(actual) = lookup_property(doc, &predicate.property_key) else {
         return false;
     };

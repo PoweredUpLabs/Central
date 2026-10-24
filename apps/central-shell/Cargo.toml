@@ -5,6 +5,10 @@ edition.workspace = true
 license.workspace = true
 build = "build.rs"
 
+[lib]
+name = "central_shell"
+path = "src/lib.rs"
+
 [[bin]]
 name = "central-shell"
 path = "src/main.rs"
@@ -19,6 +23,7 @@ db-core.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
+i-slint-backend-testing.workspace = true
 
 [build-dependencies]
 slint-build.workspace = true

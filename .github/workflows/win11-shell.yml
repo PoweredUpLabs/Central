@@ -23,6 +23,8 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Run ui-bridge and central-shell tests
+        env:
+          SLINT_EMIT_DEBUG_INFO: "1"
         run: cargo test -p ui-bridge -p central-shell
 
       - name: Build release central-shell.exe

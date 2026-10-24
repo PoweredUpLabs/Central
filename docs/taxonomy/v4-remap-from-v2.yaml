@@ -1,0 +1,337 @@
+# Dewey v4 — remaps
+# 1) From 2-letter seeds (APP.PP.AA.SSS.FFF)
+# 2) From prior front-platform v4 IDs (PPP.LLL.MMM.SSS.FFF) → trailing-platform
+# See dewey-draft.md. Brand hub/pack seeds intentionally omitted.
+schemaVersion: 4
+oldScheme: "APP.PP.AA.SSS.FFF"
+priorV4Scheme: "PPP.LLL.MMM.SSS.FFF"
+newScheme: "LLL.MMM.SSS.FFF.PPP"
+grepRegex: '\\b[A-Z]{3}\\.[A-Z]{3}\\.\\d{3}\\.\\d{3}\\.[A-Z]{3}(?:-\\d{3})?\\b'
+seeds:
+  - old: CT.DT.UI.001.001
+    new: [SHL.HST.010.001.DSK, SHL.HST.030.001.WIN]
+    name: Win11 4-zone Slint shell
+  - old: CT.DT.VT.001.001
+    new: [ENG.VLT.210.201.COR]
+    name: VaultManager + system Types bootstrap
+  - old: CT.DT.AG.001.001
+    new: [AGT.RTR.210.201.COR]
+    name: Pepper agent crate (router trait)
+    statusNote: "Audited 🧪 — no llama-cpp-rs/rig-core deps yet"
+  - old: CT.DT.SY.001.001
+    new: [ENG.SYN.210.401.COR]
+    name: Iroh / UCAN share grants
+  - old: CT.CX.DV.001.001
+    new: [ENG.OPS.010.101.BLD]
+    name: Docs / Dewey ingest
+priorV4ToTrailing:
+  - old: AND.PLG.NFC.410.401
+    new: PLG.NFC.410.401.AND
+  - old: BLD.ENG.OPS.010.101
+    new: ENG.OPS.010.101.BLD
+  - old: DSK.AGT.ARB.410.501
+    new: AGT.ARB.410.501.DSK
+  - old: DSK.AGT.CMD.210.201
+    new: AGT.CMD.210.201.DSK
+  - old: DSK.AGT.CMD.210.202
+    new: AGT.CMD.210.202.DSK
+  - old: DSK.AGT.CMD.210.203
+    new: AGT.CMD.210.203.DSK
+  - old: DSK.AGT.CMD.310.201
+    new: AGT.CMD.310.201.DSK
+  - old: DSK.AGT.DRW.010.001
+    new: AGT.DRW.010.001.DSK
+  - old: DSK.AGT.DRW.210.501
+    new: AGT.DRW.210.501.DSK
+  - old: DSK.AGT.OBJ.110.401
+    new: AGT.OBJ.110.401.DSK
+  - old: DSK.AGT.OBJ.110.402
+    new: AGT.OBJ.110.402.DSK
+  - old: DSK.AGT.OBJ.110.403
+    new: AGT.OBJ.110.403.DSK
+  - old: DSK.AGT.OBJ.110.404
+    new: AGT.OBJ.110.404.DSK
+  - old: DSK.AGT.OBJ.210.501
+    new: AGT.OBJ.210.501.DSK
+  - old: DSK.AGT.OBJ.210.502
+    new: AGT.OBJ.210.502.DSK
+  - old: DSK.AGT.RTR.210.201
+    new: AGT.RTR.210.201.COR
+  - old: DSK.CVS.BLK.010.001
+    new: CVS.BLK.010.001.DSK
+  - old: DSK.CVS.BLK.110.201
+    new: CVS.BLK.110.201.DSK
+  - old: DSK.CVS.BLK.110.202
+    new: CVS.BLK.110.202.DSK
+  - old: DSK.CVS.BLK.110.203
+    new: CVS.BLK.110.203.DSK
+  - old: DSK.CVS.BLK.120.101
+    new: CVS.BLK.120.101.DSK
+  - old: DSK.CVS.BLK.120.201
+    new: CVS.BLK.120.201.DSK
+  - old: DSK.CVS.BLK.120.202
+    new: CVS.BLK.120.202.DSK
+  - old: DSK.CVS.BLK.120.401
+    new: CVS.BLK.120.401.DSK
+  - old: DSK.CVS.BLK.210.301
+    new: CVS.BLK.210.301.DSK
+  - old: DSK.CVS.BLK.210.302
+    new: CVS.BLK.210.302.DSK
+  - old: DSK.CVS.BLK.210.303
+    new: CVS.BLK.210.303.DSK
+  - old: DSK.CVS.BLK.210.304
+    new: CVS.BLK.210.304.DSK
+  - old: DSK.CVS.BLK.210.305
+    new: CVS.BLK.210.305.DSK
+  - old: DSK.CVS.DSH.010.001
+    new: CVS.DSH.010.001.DSK
+  - old: DSK.CVS.DSH.110.201
+    new: CVS.DSH.110.201.DSK
+  - old: DSK.CVS.DSH.110.202
+    new: CVS.DSH.110.202.DSK
+  - old: DSK.CVS.DSH.210.101
+    new: CVS.DSH.210.101.DSK
+  - old: DSK.CVS.DSH.220.101
+    new: CVS.DSH.220.101.DSK
+  - old: DSK.CVS.DSH.310.101
+    new: CVS.DSH.310.101.DSK
+  - old: DSK.CVS.DSH.310.102
+    new: CVS.DSH.310.102.DSK
+  - old: DSK.CVS.DSH.310.103
+    new: CVS.DSH.310.103.DSK
+  - old: DSK.CVS.DSH.310.104
+    new: CVS.DSH.310.104.DSK
+  - old: DSK.CVS.QRY.010.001
+    new: CVS.QRY.010.001.DSK
+  - old: DSK.CVS.QRY.010.201
+    new: CVS.QRY.010.201.DSK
+  - old: DSK.CVS.QRY.110.201
+    new: CVS.QRY.110.201.DSK
+  - old: DSK.CVS.QRY.110.202
+    new: CVS.QRY.110.202.DSK
+  - old: DSK.CVS.QRY.110.203
+    new: CVS.QRY.110.203.DSK
+  - old: DSK.CVS.QRY.210.201
+    new: CVS.QRY.210.201.DSK
+  - old: DSK.CVS.QRY.210.202
+    new: CVS.QRY.210.202.DSK
+  - old: DSK.CVS.QRY.220.201
+    new: CVS.QRY.220.201.DSK
+  - old: DSK.CVS.QRY.220.202
+    new: CVS.QRY.220.202.DSK
+  - old: DSK.CVS.QRY.230.201
+    new: CVS.QRY.230.201.DSK
+  - old: DSK.CVS.QRY.240.101
+    new: CVS.QRY.240.101.DSK
+  - old: DSK.CVS.QRY.240.102
+    new: CVS.QRY.240.102.DSK
+  - old: DSK.CVS.QRY.240.201
+    new: CVS.QRY.240.201.DSK
+  - old: DSK.CVS.QRY.420.001
+    new: CVS.QRY.420.001.DSK
+  - old: DSK.CVS.SCM.210.201
+    new: CVS.SCM.210.201.DSK
+  - old: DSK.CVS.SCM.210.202
+    new: CVS.SCM.210.202.DSK
+  - old: DSK.CVS.SCM.220.201
+    new: CVS.SCM.220.201.DSK
+  - old: DSK.CVS.SCM.220.202
+    new: CVS.SCM.220.202.DSK
+  - old: DSK.CVS.SHR.210.101
+    new: CVS.SHR.210.101.DSK
+  - old: DSK.CVS.SHR.210.102
+    new: CVS.SHR.210.102.DSK
+  - old: DSK.CVS.SHR.210.103
+    new: CVS.SHR.210.103.DSK
+  - old: DSK.CVS.SHR.210.401
+    new: CVS.SHR.210.401.DSK
+  - old: DSK.ENG.CAS.210.201
+    new: ENG.CAS.210.201.COR
+  - old: DSK.ENG.QAH.010.101
+    new: ENG.QAH.010.101.BLD
+  - old: DSK.ENG.SYN.210.401
+    new: ENG.SYN.210.401.COR
+  - old: DSK.ENG.VEC.210.101
+    new: ENG.VEC.210.101.COR
+  - old: DSK.ENG.VLT.210.201
+    new: ENG.VLT.210.201.COR
+  - old: DSK.ENG.VLT.220.101
+    new: ENG.VLT.220.101.COR
+  - old: DSK.ENG.VLT.220.201
+    new: ENG.VLT.220.201.COR
+  - old: DSK.ENG.VLT.220.202
+    new: ENG.VLT.220.202.COR
+  - old: DSK.ENG.VLT.220.203
+    new: ENG.VLT.220.203.COR
+  - old: DSK.ENG.XRT.210.201
+    new: ENG.XRT.210.201.COR
+  - old: DSK.HUB.AXM.210.101
+    new: HUB.AXM.210.101.DSK
+  - old: DSK.HUB.CUS.010.401
+    new: HUB.CUS.010.401.DSK
+  - old: DSK.HUB.SUB.010.401
+    new: HUB.SUB.010.401.DSK
+  - old: DSK.HUB.TSH.210.201
+    new: HUB.TSH.210.201.DSK
+  - old: DSK.MKT.HUB.210.201
+    new: MKT.HUB.210.201.DSK
+  - old: DSK.MKT.PCK.210.201
+    new: MKT.PCK.210.201.DSK
+  - old: DSK.MKT.PLG.210.201
+    new: MKT.PLG.210.201.DSK
+  - old: DSK.MKT.STR.010.001
+    new: MKT.STR.010.001.DSK
+  - old: DSK.MKT.STR.110.101
+    new: MKT.STR.110.101.DSK
+  - old: DSK.MKT.THB.210.201
+    new: MKT.THB.210.201.DSK
+  - old: DSK.MKT.TOL.210.201
+    new: MKT.TOL.210.201.DSK
+  - old: DSK.MKT.TPK.210.201
+    new: MKT.TPK.210.201.DSK
+  - old: DSK.MKT.TPL.210.201
+    new: MKT.TPL.210.201.DSK
+  - old: DSK.MKT.TTL.210.201
+    new: MKT.TTL.210.201.DSK
+  - old: DSK.PCK.CRM.110.201
+    new: PCK.CRM.110.201.DSK
+  - old: DSK.PCK.EVT.110.201
+    new: PCK.EVT.110.201.DSK
+  - old: DSK.PCK.FRL.010.201
+    new: PCK.FRL.010.201.DSK
+  - old: DSK.PCK.JRN.110.201
+    new: PCK.JRN.110.201.DSK
+  - old: DSK.PCK.POL.110.201
+    new: PCK.POL.110.201.DSK
+  - old: DSK.PLG.ATP.610.201
+    new: PLG.ATP.610.201.DSK
+  - old: DSK.PLG.BNK.610.201
+    new: PLG.BNK.610.201.DSK
+  - old: DSK.PLG.GCL.610.201
+    new: PLG.GCL.610.201.DSK
+  - old: DSK.PLG.GML.610.201
+    new: PLG.GML.610.201.DSK
+  - old: DSK.PLG.MED.610.201
+    new: PLG.MED.610.201.DSK
+  - old: DSK.SHL.CHN.010.001
+    new: SHL.CHN.010.001.DSK
+  - old: DSK.SHL.CHN.110.201
+    new: SHL.CHN.110.201.DSK
+  - old: DSK.SHL.CHN.120.201
+    new: SHL.CHN.120.201.DSK
+  - old: DSK.SHL.CHN.210.101
+    new: SHL.CHN.210.101.DSK
+  - old: DSK.SHL.CHN.210.201
+    new: SHL.CHN.210.201.DSK
+  - old: DSK.SHL.CHN.220.101
+    new: SHL.CHN.220.101.DSK
+  - old: DSK.SHL.CHN.410.201
+    new: SHL.CHN.410.201.DSK
+  - old: DSK.SHL.HST.010.001
+    new: SHL.HST.010.001.DSK
+  - old: DSK.SHL.HST.010.002
+    new: SHL.HST.010.002.DSK
+  - old: DSK.SHL.HST.010.003
+    new: SHL.HST.010.003.DSK
+  - old: DSK.SHL.SET.210.201
+    new: SHL.SET.210.201.DSK
+  - old: DSK.SHL.SET.210.202
+    new: SHL.SET.210.202.DSK
+  - old: DSK.SHL.SET.220.101
+    new: SHL.SET.220.101.DSK
+  - old: DSK.SHL.SET.220.201
+    new: SHL.SET.220.201.DSK
+  - old: DSK.SHL.SPC.010.001
+    new: SHL.SPC.010.001.DSK
+  - old: DSK.SHL.SPC.110.201
+    new: SHL.SPC.110.201.DSK
+  - old: DSK.SHL.SPC.210.101
+    new: SHL.SPC.210.101.DSK
+  - old: DSK.SHL.SPC.210.201
+    new: SHL.SPC.210.201.DSK
+  - old: DSK.SHL.SPC.210.202
+    new: SHL.SPC.210.202.DSK
+  - old: DSK.SHL.SPC.220.101
+    new: SHL.SPC.220.101.DSK
+  - old: DSK.SHL.SPC.220.201
+    new: SHL.SPC.220.201.DSK
+  - old: DSK.SHL.SPC.220.202
+    new: SHL.SPC.220.202.DSK
+  - old: DSK.SHL.SPC.230.101
+    new: SHL.SPC.230.101.DSK
+  - old: DSK.SHL.SPC.230.102
+    new: SHL.SPC.230.102.DSK
+  - old: DSK.SHL.SPC.230.103
+    new: SHL.SPC.230.103.DSK
+  - old: DSK.SHL.SPC.240.201
+    new: SHL.SPC.240.201.DSK
+  - old: DSK.SHL.SPC.240.202
+    new: SHL.SPC.240.202.DSK
+  - old: DSK.SHL.SPC.240.203
+    new: SHL.SPC.240.203.DSK
+  - old: DSK.SHL.TOP.010.001
+    new: SHL.TOP.010.001.DSK
+  - old: DSK.SHL.TOP.110.101
+    new: SHL.TOP.110.101.DSK
+  - old: DSK.SHL.TOP.110.102
+    new: SHL.TOP.110.102.DSK
+  - old: DSK.SHL.TOP.120.101
+    new: SHL.TOP.120.101.DSK
+  - old: DSK.SHL.TOP.130.201
+    new: SHL.TOP.130.201.DSK
+  - old: DSK.SHL.TOP.140.101
+    new: SHL.TOP.140.101.DSK
+  - old: DSK.SHL.TOP.140.401
+    new: SHL.TOP.140.401.DSK
+  - old: DSK.SHL.TOP.150.201
+    new: SHL.TOP.150.201.DSK
+  - old: DSK.TOL.BIL.110.201
+    new: TOL.BIL.110.201.DSK
+  - old: DSK.TOL.BIL.210.201
+    new: TOL.BIL.210.201.DSK
+  - old: DSK.TOL.BIL.310.101
+    new: TOL.BIL.310.101.DSK
+  - old: DSK.TOL.BIL.350.201
+    new: TOL.BIL.350.201.DSK
+  - old: DSK.TOL.BIL.510.501
+    new: TOL.BIL.510.501.DSK
+  - old: DSK.TOL.CAL.310.201
+    new: TOL.CAL.310.201.DSK
+  - old: DSK.TOL.LDG.010.201
+    new: TOL.LDG.010.201.DSK
+  - old: DSK.TOL.LDG.110.201
+    new: TOL.LDG.110.201.DSK
+  - old: DSK.TOL.LDG.210.201
+    new: TOL.LDG.210.201.DSK
+  - old: DSK.TOL.LDG.220.201
+    new: TOL.LDG.220.201.DSK
+  - old: DSK.TOL.LDG.310.101
+    new: TOL.LDG.310.101.DSK
+  - old: DSK.TOL.LDG.510.501
+    new: TOL.LDG.510.501.DSK
+  - old: DSK.TOL.TIM.110.201
+    new: TOL.TIM.110.201.DSK
+  - old: DSK.TOL.TIM.210.201
+    new: TOL.TIM.210.201.DSK
+  - old: DSK.TOL.TIM.310.101
+    new: TOL.TIM.310.101.DSK
+  - old: DSK.TOL.TIM.350.201
+    new: TOL.TIM.350.201.DSK
+  - old: DSK.TOL.VOT.110.201
+    new: TOL.VOT.110.201.DSK
+  - old: DSK.TOL.VOT.210.201
+    new: TOL.VOT.210.201.DSK
+  - old: DSK.TOL.VOT.310.101
+    new: TOL.VOT.310.101.DSK
+  - old: MOB.SHL.HST.020.001
+    new: SHL.HST.020.001.MOB
+  - old: SVR.ENG.SRV.010.201
+    new: ENG.SRV.010.201.SVR
+  - old: SVR.ENG.VLT.010.001
+    new: ENG.VLT.010.001.COR
+  - old: WIN.SHL.HST.030.001
+    new: SHL.HST.030.001.WIN
+omittedBrandSeeds:
+  note: >
+    Former brand ecosystems are not remapped. HUB and PCK layers remain generic;
+    third-party MMM codes register when published. Vault does not seed them.

@@ -1,17 +1,17 @@
 {
-  "pack_id": "pack-axiom-policy",
-  "name": "Axiom Project Policy & Discourse Graph",
+  "pack_id": "pack-discourse-voting",
+  "name": "Discourse & Roadmap Voting",
   "version": "1.0.0",
   "description": "Open logic graphs, policy research synthesis, and decentralized community roadmap voting.",
   "cid": "99887766554433221100ffeeddccbbaa00112233445566778899aabbccddeeff",
-  "author_pubkey": "axiom-governance-ed25519-root",
-  "signature": "signed-pack-axiom-policy",
+  "author_pubkey": "central-governance-ed25519-root",
+  "signature": "signed-pack-discourse-voting",
   "types": [],
   "views": [
     {
-      "view_id": "view-axiom-roadmap",
-      "name": "Axiom Policy & Roadmap Voting",
-      "space_id": "space-axiom-public",
+      "view_id": "view-roadmap-voting",
+      "name": "Policy & Roadmap Voting",
+      "space_id": "space-public",
       "layout_mode": "roadmap_voting",
       "target_type": "voting_topic",
       "filters": [],
@@ -23,7 +23,7 @@
   "tools": [
     {
       "extension_id": "tool-community-engine",
-      "name": "Axiom Decentralized Discourse & Voting Engine",
+      "name": "Decentralized Discourse & Voting Engine",
       "version": "0.1.0",
       "is_connector": false,
       "wasm_cid": null,

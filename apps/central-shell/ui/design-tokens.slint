@@ -1,7 +1,8 @@
 // ============================================================================
-// Central (PoweredUp OS) — Unified Google Material Design 3 & Anytype Tokens
+// Central — Unified Google Material Design 3 & Anytype Tokens
 // Source of Truth: Figma File `TM96mhCuhdP5nIbdWvMNKg` (Nodes `4:22`, `14:110`, `15:1221`)
 // Style: `material-dark` paired with 24px Material Symbols vector SVGs
+// Accent: user-selectable (settings/pages). Label palette: ≥10 basic colors.
 // ============================================================================
 
 export global CentralTokens {
@@ -24,26 +25,61 @@ export global CentralTokens {
     out property <color> color-border-strong: #34343E;
     out property <color> color-border-focus: #3B82F6;
 
-    // 4. Semantic Brand, Sovereign Privacy & Swimlane Accents
-    out property <color> color-accent-primary: #3B82F6;       // Schemes/Primary (Backlog Blue)
-    out property <color> color-accent-pepper-ai: #A855F7;     // Schemes/Tertiary (Design Purple / Pepper AI / Ext)
-    out property <color> color-accent-subterra-neon: #10B981; // SubTerra Emerald
-    out property <color> color-accent-axiom-gold: #F59E0B;    // Axiom Gold / Review Amber
+    // 4. Semantic accents & status (default accent = primary blue; user override later)
+    out property <color> color-accent-primary: #3B82F6;       // Default user accent / Schemes/Primary
+    out property <color> color-accent-secondary: #A855F7;     // Tertiary / Pepper / extensions
+    out property <color> color-accent-success: #10B981;       // Success emerald
+    out property <color> color-accent-warning: #F59E0B;       // Warning / review amber
     out property <color> color-privacy-private-vault: #F43F5E;// Private Vault / To-Do Pink-Rose
     out property <color> color-privacy-shared-ucan: #06B6D4;  // UCAN Cyan
     out property <color> color-status-conflict-amber: #F59E0B;// Conflict / Review Amber
     out property <color> color-status-balanced-green: #22C55E;// Balanced / Done Green
     out property <color> color-status-danger-revoke: #EF4444; // Schemes/Error (Doing Red / UCAN Revoke)
 
-    // 5. Anytype Multi-Select Property Option Pill Colors (`Access`: Errand, Computer, Home, Phone)
+    // 5. Basic label palette (≥10) — property tags, cards, Kanban columns, views
+    //    Pair as bg/fg for pills; solid_* for card/column swatches.
+    out property <color> color-label-red: #EF4444;
+    out property <color> color-label-orange: #F97316;
+    out property <color> color-label-amber: #F59E0B;
+    out property <color> color-label-yellow: #EAB308;
+    out property <color> color-label-lime: #84CC16;
+    out property <color> color-label-green: #22C55E;
+    out property <color> color-label-teal: #14B8A6;
+    out property <color> color-label-cyan: #06B6D4;
+    out property <color> color-label-blue: #3B82F6;
+    out property <color> color-label-indigo: #6366F1;
+    out property <color> color-label-violet: #8B5CF6;
+    out property <color> color-label-pink: #EC4899;
+
+    out property <color> color-tag-red-bg: #5D2D2D;
+    out property <color> color-tag-red-fg: #FCA5A5;
+    out property <color> color-tag-orange-bg: #5D3A2D;
+    out property <color> color-tag-orange-fg: #FDBA74;
+    out property <color> color-tag-amber-bg: #5D4A2D;
+    out property <color> color-tag-amber-fg: #FCD34D;
+    out property <color> color-tag-yellow-bg: #5D552D;
+    out property <color> color-tag-yellow-fg: #FDE047;
+    out property <color> color-tag-lime-bg: #3F5D2D;
+    out property <color> color-tag-lime-fg: #BEF264;
     out property <color> color-tag-green-bg: #2D5D3F;
-    out property <color> color-tag-green-fg: #A6E22E;
+    out property <color> color-tag-green-fg: #86EFAC;
+    out property <color> color-tag-teal-bg: #2D5D55;
+    out property <color> color-tag-teal-fg: #5EEAD4;
+    out property <color> color-tag-cyan-bg: #2D4F5D;
+    out property <color> color-tag-cyan-fg: #67E8F9;
+    out property <color> color-tag-blue-bg: #2D3F5D;
+    out property <color> color-tag-blue-fg: #93C5FD;
+    out property <color> color-tag-indigo-bg: #35355D;
+    out property <color> color-tag-indigo-fg: #A5B4FC;
+    out property <color> color-tag-violet-bg: #452D5D;
+    out property <color> color-tag-violet-fg: #C4B5FD;
+    out property <color> color-tag-pink-bg: #5D2D4A;
+    out property <color> color-tag-pink-fg: #F9A8D4;
+
+    // Legacy aliases (map to new semantic names; prefer color-label-* / color-accent-*)
+    out property <color> color-accent-pepper-ai: #A855F7;
     out property <color> color-tag-purple-bg: #5D2D5D;
     out property <color> color-tag-purple-fg: #E22EA6;
-    out property <color> color-tag-blue-bg: #2D3F5D;
-    out property <color> color-tag-blue-fg: #2EA6E2;
-    out property <color> color-tag-red-bg: #5D2D2D;
-    out property <color> color-tag-red-fg: #E22E2E;
 
     // 6. Spacing & M3 Corner Shape Scale (`Corner/Extra-small..Full`)
     out property <length> spacing-2xs: 2px;
@@ -67,7 +103,7 @@ export global CentralTokens {
     out property <length> layout-inspector-drawer-width: 420px;
     out property <length> layout-topbar-height: 44px;
 
-    // 8. Typography Sizes
+    // 8. Typography Sizes (family unlocked — Figma import / future in-app font loader)
     out property <length> font-hero-title: 28px;
     out property <length> font-h1: 22px;
     out property <length> font-h2: 18px;

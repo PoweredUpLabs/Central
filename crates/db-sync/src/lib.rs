@@ -259,6 +259,32 @@ impl UcanToken {
         }
     }
 
+    /// Maps a **verified** UCAN into vault query claims for [`db_core::VaultManager::query_objects`].
+    /// Private-space scopes may include private fields; shared/public projections never do.
+    pub fn to_query_capability(&self) -> db_core::QueryCapability {
+        match &self.scope {
+            UcanCapabilityScope::Private { space_id } => db_core::QueryCapability::Ucan {
+                allowed_space_ids: vec![space_id.clone()],
+                allow_private_fields: true,
+                allowed_object_ids: None,
+            },
+            UcanCapabilityScope::SharedSpace {
+                target_space,
+                object_id,
+                ..
+            } => db_core::QueryCapability::Ucan {
+                allowed_space_ids: vec![target_space.clone()],
+                allow_private_fields: false,
+                allowed_object_ids: Some(vec![object_id.clone()]),
+            },
+            UcanCapabilityScope::Public { object_id, .. } => db_core::QueryCapability::Ucan {
+                allowed_space_ids: Vec::new(),
+                allow_private_fields: false,
+                allowed_object_ids: Some(vec![object_id.clone()]),
+            },
+        }
+    }
+
     fn signing_payload(
         issuer_pubkey: &str,
         audience_pubkey: &str,
@@ -747,7 +773,7 @@ mod tests {
         );
         id_alice.sign_object(&mut person).unwrap();
 
-        // Store inside Alice's SharedDataManager and share into "space-subterra-crew"
+        // Store inside Alice's SharedDataManager and share into "space-crew"
         let (grant, ucan_token, redacted_projection) = {
             let mut mgr = node_alice.manager.write().await;
             mgr.store_local_object(person);
@@ -755,7 +781,7 @@ mod tests {
                 &id_alice,
                 &bob_pubkey,
                 "person-contractor-01",
-                "space-subterra-crew",
+                "space-crew",
                 None,
                 3_600_000,
             )
@@ -785,7 +811,7 @@ mod tests {
         let fetched_by_bob = node_bob
             .fetch_shared_object_from_peer(
                 alice_addr.clone(),
-                "space-subterra-crew",
+                "space-crew",
                 "person-contractor-01",
                 &ucan_token,
             )
@@ -825,7 +851,7 @@ mod tests {
         let post_revoke = node_bob
             .fetch_shared_object_from_peer(
                 alice_addr,
-                "space-subterra-crew",
+                "space-crew",
                 "person-contractor-01",
                 &ucan_token,
             )

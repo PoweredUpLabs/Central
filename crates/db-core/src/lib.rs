@@ -19,9 +19,9 @@ pub use types::{
     FilterOperator, FilterPredicate, HeaderPosition, InferenceRoutePreference, LayoutType,
     ObjectDoc, ObjectId, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PackManifest,
     PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind, PropertyUsageRow,
-    PropertyValue, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill, ShareGrant,
-    SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, TemplateSchema, TypeSchema,
-    ViewLayoutMode, ViewProperties, Visibility,
+    PropertyValue, QueryCapability, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill,
+    ShareGrant, SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, TemplateSchema,
+    TypeSchema, ViewLayoutMode, ViewProperties, Visibility,
 };
 pub use vault::{parse_property_value, StoredMasterIdentity, VaultError, VaultManager};
 
@@ -97,14 +97,14 @@ mod tests {
             .set_property(
                 false,
                 "email",
-                PropertyValue::Text("alice@powereduplabs.io".to_string()),
+                PropertyValue::Text("alice@central.local".to_string()),
             )
             .unwrap();
         node_b
             .set_property(
                 false,
                 "email",
-                PropertyValue::Text("alice@subterra.metro".to_string()),
+                PropertyValue::Text("alice@example.org".to_string()),
             )
             .unwrap();
 
@@ -118,10 +118,10 @@ mod tests {
             PropertyValue::MultiValueConflict(branches) => {
                 assert_eq!(branches.len(), 2);
                 assert!(branches.contains(&PropertyValue::Text(
-                    "alice@powereduplabs.io".to_string()
+                    "alice@central.local".to_string()
                 )));
                 assert!(branches.contains(&PropertyValue::Text(
-                    "alice@subterra.metro".to_string()
+                    "alice@example.org".to_string()
                 )));
             }
             other => panic!("expected MultiValueConflict, got {other:?}"),
@@ -270,6 +270,213 @@ mod tests {
         assert_eq!(
             indexer.query_property_usage(space_id, "access").unwrap().len(),
             3
+        );
+    }
+
+    /// Dewey: `ENG.VLT.220.201.COR`
+    #[test]
+    fn eng_vlt_220_201_create_and_update_object_type() {
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let space_id = "space-personal-vault";
+
+        let created = vault
+            .create_custom_type(space_id, "Errand", vec!["Access".to_string(), "Notes".to_string()])
+            .unwrap();
+        assert_eq!(created.singular_name, "Errand");
+        assert_eq!(created.object_type.canonical_name(), "errand");
+        assert!(created.panel_properties.contains(&"access".to_string()));
+
+        let updated = vault
+            .update_object_type(
+                space_id,
+                "errand",
+                Some("Household Errand"),
+                Some(vec!["Access".to_string(), "Priority".to_string()]),
+            )
+            .unwrap();
+        assert_eq!(updated.singular_name, "Household Errand");
+        assert_eq!(updated.plural_name, "Household Errands");
+        assert!(updated.panel_properties.contains(&"priority".to_string()));
+        assert!(!updated.panel_properties.contains(&"notes".to_string()));
+    }
+
+    /// Dewey: `ENG.VLT.220.202.COR`
+    #[test]
+    fn eng_vlt_220_202_create_object_of_type_in_space() {
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let space_id = "space-personal-vault";
+
+        let layout = vault
+            .create_custom_type(space_id, "Ticket", vec!["Venue".to_string()])
+            .unwrap();
+        let doc = vault
+            .create_object(space_id, layout.object_type.clone(), "Night One", None)
+            .unwrap();
+
+        assert_eq!(doc.space_id, space_id);
+        assert_eq!(doc.object_type, layout.object_type);
+        assert_eq!(doc.title(), "Night One");
+        assert!(vault.get_object(&doc.id).unwrap().is_some());
+    }
+
+    /// Dewey: `ENG.VLT.220.203.COR`
+    #[test]
+    fn eng_vlt_220_203_set_and_change_typed_property() {
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let space_id = "space-personal-vault";
+
+        let doc = vault
+            .create_object(space_id, ObjectType::Task, "Ship typed DB", None)
+            .unwrap();
+        let after_set = vault
+            .set_object_property(&doc.id, "status", "select", "In Progress", true)
+            .unwrap();
+        assert_eq!(
+            after_set.public_properties.get("status"),
+            Some(&PropertyValue::Select("In Progress".to_string()))
+        );
+
+        let after_change = vault
+            .set_object_property(&doc.id, "status", "select", "Done", true)
+            .unwrap();
+        assert_eq!(
+            after_change.public_properties.get("status"),
+            Some(&PropertyValue::Select("Done".to_string()))
+        );
+        assert_eq!(
+            after_change.public_properties.get("priority"),
+            Some(&PropertyValue::Select("Medium".to_string()))
+        );
+    }
+
+    /// Dewey: `ENG.VLT.220.101.COR`
+    #[test]
+    fn eng_vlt_220_101_query_objects_by_space_type_and_property_filter() {
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let space_id = "space-personal-vault";
+        let owner = QueryCapability::owner();
+
+        let a = vault
+            .create_object(space_id, ObjectType::Task, "Alpha", Some("Todo"))
+            .unwrap();
+        let _b = vault
+            .create_object(space_id, ObjectType::Task, "Beta", Some("Done"))
+            .unwrap();
+        let _note = vault
+            .create_object(space_id, ObjectType::Note, "Scratch", None)
+            .unwrap();
+
+        assert!(vault
+            .query_objects(space_id, Some(&ObjectType::Task), &[], None)
+            .unwrap()
+            .is_empty());
+
+        let all_tasks = vault
+            .query_objects(space_id, Some(&ObjectType::Task), &[], Some(&owner))
+            .unwrap();
+        assert_eq!(all_tasks.len(), 2);
+
+        let todo_only = vault
+            .query_objects(
+                space_id,
+                Some(&ObjectType::Task),
+                &[FilterPredicate {
+                    property_key: "status".to_string(),
+                    operator: FilterOperator::Eq,
+                    value: PropertyValue::Select("Todo".to_string()),
+                }],
+                Some(&owner),
+            )
+            .unwrap();
+        assert_eq!(todo_only.len(), 1);
+        assert_eq!(todo_only[0].id, a.id);
+        assert_eq!(todo_only[0].title(), "Alpha");
+    }
+
+    /// Dewey: `ENG.VLT.220.101.COR` — owner capability sees Spaces and private fields.
+    #[test]
+    fn eng_vlt_220_101_owner_scope_sees_private_fields() {
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let space_id = "space-personal-vault";
+
+        let doc = vault
+            .create_object(space_id, ObjectType::Person, "Ada", None)
+            .unwrap();
+        vault
+            .set_object_property(&doc.id, "phone", "text", "+1-555-0100", false)
+            .unwrap();
+
+        let rows = vault
+            .query_objects(
+                space_id,
+                Some(&ObjectType::Person),
+                &[],
+                Some(&QueryCapability::owner()),
+            )
+            .unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(
+            rows[0].private_properties.get("phone"),
+            Some(&PropertyValue::Text("+1-555-0100".to_string()))
+        );
+    }
+
+    /// Dewey: `ENG.VLT.220.101.COR` — UCAN restricted to another Space returns nothing.
+    #[test]
+    fn eng_vlt_220_101_restricted_space_returns_empty() {
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let personal = "space-personal-vault";
+        vault
+            .create_object(personal, ObjectType::Task, "Secret", None)
+            .unwrap();
+
+        let guest = QueryCapability::Ucan {
+            allowed_space_ids: vec!["space-guest-only".to_string()],
+            allow_private_fields: false,
+            allowed_object_ids: None,
+        };
+        let rows = vault
+            .query_objects(personal, Some(&ObjectType::Task), &[], Some(&guest))
+            .unwrap();
+        assert!(rows.is_empty());
+    }
+
+    /// Dewey: `ENG.VLT.220.101.COR` — UCAN without private permission strips private fields.
+    #[test]
+    fn eng_vlt_220_101_private_fields_hidden_without_capability() {
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let space_id = "space-personal-vault";
+
+        let doc = vault
+            .create_object(space_id, ObjectType::Person, "Grace", None)
+            .unwrap();
+        vault
+            .set_object_property(&doc.id, "phone", "text", "+1-555-0199", false)
+            .unwrap();
+        vault
+            .set_object_property(&doc.id, "email", "text", "grace@example.com", true)
+            .unwrap();
+
+        let scoped = QueryCapability::Ucan {
+            allowed_space_ids: vec![space_id.to_string()],
+            allow_private_fields: false,
+            allowed_object_ids: None,
+        };
+        let rows = vault
+            .query_objects(space_id, Some(&ObjectType::Person), &[], Some(&scoped))
+            .unwrap();
+        assert_eq!(rows.len(), 1);
+        assert!(rows[0].private_properties.is_empty());
+        assert_eq!(
+            rows[0].public_properties.get("email"),
+            Some(&PropertyValue::Text("grace@example.com".to_string()))
         );
     }
 }

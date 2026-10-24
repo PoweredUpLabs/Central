@@ -56,7 +56,7 @@ pub struct PublicIntakeResponse {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct SubTerraNtagGateRequest {
+pub struct NtagGateRequest {
     pub attestation: Ntag424TapAttestation,
     pub required_role: Option<String>,
     pub venue: String,
@@ -64,7 +64,7 @@ pub struct SubTerraNtagGateRequest {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct SubTerraNtagGateResponse {
+pub struct NtagGateResponse {
     pub admitted: bool,
     pub role: String,
     pub show_log: Option<ObjectDoc>,
@@ -102,8 +102,8 @@ pub fn build_router(state: ServerNodeState) -> Router {
         .route("/api/v1/cas/blobs/:cid", get(get_cas_blob))
         .route("/api/v1/intake/:space_id", post(post_public_intake))
         .route(
-            "/api/v1/subterra/verify-ntag424",
-            post(verify_subterra_ntag424_handler),
+            "/api/v1/community/verify-ntag424",
+            post(verify_ntag424_handler),
         )
         .with_state(state)
 }
@@ -242,16 +242,16 @@ async fn post_public_intake(
     )
 }
 
-async fn verify_subterra_ntag424_handler(
+async fn verify_ntag424_handler(
     State(state): State<ServerNodeState>,
-    Json(req): Json<SubTerraNtagGateRequest>,
-) -> (StatusCode, Json<SubTerraNtagGateResponse>) {
+    Json(req): Json<NtagGateRequest>,
+) -> (StatusCode, Json<NtagGateResponse>) {
     match req.attestation.verify(req.required_role.as_deref()) {
         Ok(()) => {
             let now = chrono::Utc::now().timestamp_millis();
             let mut show_log = ObjectDoc::new(
                 format!("showlog-{}", Uuid::new_v4()),
-                "space-subterra-metro",
+                "space-community",
                 ObjectType::ShowLog,
                 Visibility::SharedSpace,
             );
@@ -278,7 +278,7 @@ async fn verify_subterra_ntag424_handler(
 
             (
                 StatusCode::OK,
-                Json(SubTerraNtagGateResponse {
+                Json(NtagGateResponse {
                     admitted: true,
                     role: req.attestation.role,
                     show_log: Some(show_log),
@@ -288,7 +288,7 @@ async fn verify_subterra_ntag424_handler(
         }
         Err(err) => (
             StatusCode::FORBIDDEN,
-            Json(SubTerraNtagGateResponse {
+            Json(NtagGateResponse {
                 admitted: false,
                 role: req.attestation.role,
                 show_log: None,
@@ -309,7 +309,7 @@ mod tests {
     use tower::ServiceExt;
 
     #[tokio::test]
-    async fn test_server_node_health_relay_cas_intake_and_subterra_ntag424_authority() {
+    async fn test_server_node_health_relay_cas_intake_and_ntag424_authority() {
         let dir = tempdir().unwrap();
         let cas_store = BlobStore::new(dir.path()).await.unwrap();
         let state = ServerNodeState::new(cas_store);
@@ -331,7 +331,7 @@ mod tests {
         // 2. Multi-tenant Blind Sync Relay POST + GET
         let env = BlindRelayEnvelope {
             envelope_id: "env-001".to_string(),
-            space_id: "space-subterra-metro".to_string(),
+            space_id: "space-community".to_string(),
             sender_node_pubkey: "peer-pubkey-1".to_string(),
             ciphertext_base64: "YW55dHlwZS1jcmR0LWVuY3J5cHRlZA==".to_string(),
             ucan_token_cid: "bafy-ucan-1".to_string(),
@@ -342,7 +342,7 @@ mod tests {
             .oneshot(
                 Request::builder()
                     .method("POST")
-                    .uri("/api/v1/relay/space-subterra-metro/envelopes")
+                    .uri("/api/v1/relay/space-community/envelopes")
                     .header("content-type", "application/json")
                     .body(axum::body::Body::from(serde_json::to_vec(&env).unwrap()))
                     .unwrap(),
@@ -355,7 +355,7 @@ mod tests {
             .clone()
             .oneshot(
                 Request::builder()
-                    .uri("/api/v1/relay/space-subterra-metro/envelopes")
+                    .uri("/api/v1/relay/space-community/envelopes")
                     .body(axum::body::Body::empty())
                     .unwrap(),
             )
@@ -368,7 +368,7 @@ mod tests {
         assert_eq!(envelopes[0].envelope_id, "env-001");
 
         // 3. CAS Media Cache PUT + GET
-        let media_payload = b"SubTerra Metro Flyer Binary Blob";
+        let media_payload = b"Community Event Flyer Binary Blob";
         let put_cas_resp = app
             .clone()
             .oneshot(
@@ -400,7 +400,7 @@ mod tests {
 
         // 4. Public Intake Form Endpoint
         let intake = PublicIntakeSubmission {
-            title: "Book SubTerra Sound System".to_string(),
+            title: "Book Community Sound System".to_string(),
             submitter_email: "promoter@denver.org".to_string(),
             message: "Looking for 4-point rig for November warehouse show.".to_string(),
         };
@@ -409,7 +409,7 @@ mod tests {
             .oneshot(
                 Request::builder()
                     .method("POST")
-                    .uri("/api/v1/intake/space-subterra-metro")
+                    .uri("/api/v1/intake/space-community")
                     .header("content-type", "application/json")
                     .body(axum::body::Body::from(serde_json::to_vec(&intake).unwrap()))
                     .unwrap(),
@@ -418,23 +418,23 @@ mod tests {
             .unwrap();
         assert_eq!(intake_resp.status(), StatusCode::CREATED);
 
-        // 5. SubTerra Metro NTAG424 Authority Node Verification (Valid Crew tap vs Insufficient Role tap)
+        // 5. NTAG424 Authority Node Verification (Valid Crew tap vs Insufficient Role tap)
         let mut csprng = OsRng;
         let authority_key = SigningKey::generate(&mut csprng);
         let valid_attestation = Ntag424TapAttestation::sign_tag(
             &authority_key,
-            "user-subterra-01",
-            "dj_subterra",
+            "user-community-01",
+            "dj_central",
             "04a1b2c3d4e5f6",
             "Crew",
         )
         .unwrap();
 
-        let gate_req = SubTerraNtagGateRequest {
+        let gate_req = NtagGateRequest {
             attestation: valid_attestation.clone(),
             required_role: Some("Crew".to_string()),
-            venue: "SubTerra Vault Stage A".to_string(),
-            easter_egg_code: Some("METRO-GENESIS-EGG".to_string()),
+            venue: "Central Vault Stage A".to_string(),
+            easter_egg_code: Some("COMMUNITY-GENESIS-EGG".to_string()),
         };
 
         let gate_ok_resp = app
@@ -442,7 +442,7 @@ mod tests {
             .oneshot(
                 Request::builder()
                     .method("POST")
-                    .uri("/api/v1/subterra/verify-ntag424")
+                    .uri("/api/v1/community/verify-ntag424")
                     .header("content-type", "application/json")
                     .body(axum::body::Body::from(
                         serde_json::to_vec(&gate_req).unwrap(),
@@ -454,17 +454,17 @@ mod tests {
         assert_eq!(gate_ok_resp.status(), StatusCode::OK);
 
         // Require "Authority" role when tag only has "Crew" -> 403 FORBIDDEN
-        let gate_denied_req = SubTerraNtagGateRequest {
+        let gate_denied_req = NtagGateRequest {
             attestation: valid_attestation,
             required_role: Some("Authority".to_string()),
-            venue: "SubTerra Root Vault".to_string(),
+            venue: "Central Root Vault".to_string(),
             easter_egg_code: None,
         };
         let gate_denied_resp = app
             .oneshot(
                 Request::builder()
                     .method("POST")
-                    .uri("/api/v1/subterra/verify-ntag424")
+                    .uri("/api/v1/community/verify-ntag424")
                     .header("content-type", "application/json")
                     .body(axum::body::Body::from(
                         serde_json::to_vec(&gate_denied_req).unwrap(),

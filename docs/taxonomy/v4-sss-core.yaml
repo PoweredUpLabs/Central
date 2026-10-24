@@ -1,0 +1,16 @@
+# Dewey v4 — Core UI SSS matrix (SHL, CVS, AGT, MKT)
+# LOCKED with LLL.MMM.SSS.FFF.PPP grammar — see dewey-draft.md.
+schemaVersion: 4
+segment: SSS
+appliesToLayers: [SHL, CVS, AGT, MKT]
+ranges:
+  - { from: 0, to: 99, role: "Region frame & router" }
+  - { from: 100, to: 199, role: "Headers, pins & toolbars" }
+  - { from: 200, to: 299, role: "Primary canvas / lists / grids" }
+  - { from: 300, to: 399, role: "Cards, widgets, rows & leaf items" }
+  - { from: 400, to: 499, role: "Modals, popovers & pickers" }
+  - { from: 500, to: 599, role: "Reserved — a11y / i18n chrome" }
+  - { from: 600, to: 699, role: "Reserved — UI performance instrumentation" }
+  - { from: 700, to: 799, role: "Reserved — telemetry / diagnostics panels" }
+  - { from: 800, to: 899, role: "Preferences & layout memory" }
+  - { from: 900, to: 999, role: "Empty, loading & error states" }

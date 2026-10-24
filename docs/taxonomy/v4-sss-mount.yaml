@@ -1,0 +1,16 @@
+# Dewey v4 — Installed-module SSS shell-mount matrix (TOL, PCK, PLG, HUB)
+# LOCKED with LLL.MMM.SSS.FFF.PPP grammar — see dewey-draft.md.
+schemaVersion: 4
+segment: SSS
+appliesToLayers: [TOL, PCK, PLG, HUB]
+ranges:
+  - { from: 0, to: 99, role: "Manifest & lifecycle", mount: "Space enable/disable" }
+  - { from: 100, to: 199, role: "Schema & object injections", mount: "CVS.SCM" }
+  - { from: 200, to: 299, role: "Zone 4 full canvas views", mount: "CVS.QRY" }
+  - { from: 300, to: 349, role: "Dashboard bento widgets", mount: "CVS.DSH" }
+  - { from: 350, to: 399, role: "Rail / topbar / slash widgets", mount: "SHL / CVS.BLK" }
+  - { from: 400, to: 499, role: "Modals, wizards & hardware flows", mount: "overlays" }
+  - { from: 500, to: 599, role: "Pepper AI & scoped agent hooks", mount: "AGT" }
+  - { from: 600, to: 699, role: "Background sync / webhook / relay", mount: "ENG" }
+  - { from: 700, to: 799, role: "Reserved — deprecation / migration shims" }
+  - { from: 800, to: 999, role: "Reserved — future mount points" }
