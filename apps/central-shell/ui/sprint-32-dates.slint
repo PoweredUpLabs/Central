@@ -1,0 +1,160 @@
+// Sprint 32 — dates, files, and backup.
+// Material 3 dark palette (`material-dark` / MaterialPalette) plus Central tokens.
+// Own module; shell.slint only imports this file.
+
+import { CentralTokens } from "design-tokens.slint";
+import { MaterialPalette } from "sprint-21-editor.slint";
+
+export global Sprint32Bridge {
+    in-out property <bool> open: false;
+    in-out property <string> number-zero: "";
+    in-out property <string> reading-order: "";
+    in-out property <string> multi-edit: "";
+    in-out property <string> journal-mention: "";
+    in-out property <string> reminder: "";
+    in-out property <string> recurrence: "";
+    in-out property <string> calendar-day: "";
+    in-out property <string> local-backup: "";
+    in-out property <string> space-transfer: "";
+    in-out property <string> dependents-bin: "";
+    in-out property <string> local-only-sync: "";
+    in-out property <string> file-fetch: "";
+    in-out property <string> purge-bytes: "";
+    in-out property <string> wake-ping: "";
+}
+
+component DeweyRow inherits Rectangle {
+    in property <string> heading;
+    in property <string> dewey;
+    in property <string> summary;
+    height: 44px;
+    horizontal-stretch: 1;
+    background: MaterialPalette.control;
+    border-radius: CentralTokens.radius-sm;
+    border-width: 1px;
+    border-color: MaterialPalette.border;
+
+    VerticalLayout {
+        padding-left: 8px;
+        padding-right: 8px;
+        padding-top: 4px;
+        spacing: 2px;
+        Text {
+            text: root.heading;
+            color: MaterialPalette.foreground;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+            overflow: elide;
+        }
+        Text {
+            text: root.summary;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            overflow: elide;
+        }
+        @children
+    }
+
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.summary;
+    }
+}
+
+export component Sprint32Dates inherits Rectangle {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+
+    if Sprint32Bridge.open : Rectangle {
+        width: 100%;
+        height: 100%;
+        background: MaterialPalette.background;
+
+        VerticalLayout {
+            padding: 12px;
+            spacing: 8px;
+
+            Text {
+                text: "Central — Dates, files, and backup";
+                color: MaterialPalette.foreground;
+                font-size: CentralTokens.font-h3;
+                font-weight: 700;
+            }
+
+            DeweyRow {
+                heading: "Number zero";
+                dewey: "ENG.VLT.230.209.COR";
+                summary: Sprint32Bridge.number-zero;
+            }
+            DeweyRow {
+                heading: "Reading-order document";
+                dewey: "ENG.VLT.260.204.COR";
+                summary: Sprint32Bridge.reading-order;
+            }
+            DeweyRow {
+                heading: "Multi-operation edit";
+                dewey: "ENG.VLT.260.205.COR";
+                summary: Sprint32Bridge.multi-edit;
+            }
+            DeweyRow {
+                heading: "Journal today / tomorrow";
+                dewey: "ENG.VLT.270.101.COR";
+                summary: Sprint32Bridge.journal-mention;
+            }
+            DeweyRow {
+                heading: "Reminder snooze";
+                dewey: "ENG.VLT.270.201.COR";
+                summary: Sprint32Bridge.reminder;
+            }
+            DeweyRow {
+                heading: "Recurring rule";
+                dewey: "ENG.VLT.270.202.COR";
+                summary: Sprint32Bridge.recurrence;
+            }
+            DeweyRow {
+                heading: "Calendar day";
+                dewey: "ENG.VLT.270.203.COR";
+                summary: Sprint32Bridge.calendar-day;
+            }
+            DeweyRow {
+                heading: "Local backup";
+                dewey: "ENG.VLT.280.201.COR";
+                summary: Sprint32Bridge.local-backup;
+            }
+            DeweyRow {
+                heading: "Copy / move spaces";
+                dewey: "ENG.VLT.280.202.COR";
+                summary: Sprint32Bridge.space-transfer;
+            }
+            DeweyRow {
+                heading: "Dependents to bin";
+                dewey: "ENG.VLT.290.201.COR";
+                summary: Sprint32Bridge.dependents-bin;
+            }
+            DeweyRow {
+                heading: "Local-only sync";
+                dewey: "ENG.SYN.210.403.COR";
+                summary: Sprint32Bridge.local-only-sync;
+            }
+            DeweyRow {
+                heading: "File fetch policy";
+                dewey: "ENG.SYN.220.201.COR";
+                summary: Sprint32Bridge.file-fetch;
+            }
+            DeweyRow {
+                heading: "Purge frees bytes";
+                dewey: "ENG.CAS.210.202.COR";
+                summary: Sprint32Bridge.purge-bytes;
+            }
+            DeweyRow {
+                heading: "Reminder wake ping";
+                dewey: "ENG.SRV.020.202.SVR";
+                summary: Sprint32Bridge.wake-ping;
+            }
+        }
+    }
+}

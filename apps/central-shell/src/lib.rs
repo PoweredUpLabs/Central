@@ -62,6 +62,10 @@ mod sprint28;
 pub use sprint28::publish_sprint28;
 pub use sprint28::Sprint28Surface;
 
+mod sprint32;
+pub use sprint32::publish_sprint32;
+pub use sprint32::Sprint32Surface;
+
 mod sprint33;
 pub use sprint33::{wire_sprint33_host, wire_sprint33_shell};
 

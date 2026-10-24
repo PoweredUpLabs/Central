@@ -315,6 +315,47 @@ impl DeviceFileCache {
         })
     }
 
+    /// Dewey: `ENG.CAS.210.202.COR` — total bytes currently held in the device cache.
+    pub async fn storage_total_bytes(&self) -> u64 {
+        let index = self.index.lock().await;
+        index.lengths.values().copied().sum()
+    }
+
+    /// Dewey: `ENG.CAS.210.202.COR` — purge a file, free its bytes, and lower the total.
+    pub async fn purge_file(&self, cid: &Blake3Hash) -> Result<u64, CasError> {
+        let (freed, thumb_cid) = {
+            let index = self.index.lock().await;
+            if index.pins.contains(cid.as_str()) {
+                return Err(CasError::Pinned);
+            }
+            let freed = index.lengths.get(cid.as_str()).copied().unwrap_or(0);
+            let thumb = index
+                .thumbnails
+                .get(cid.as_str())
+                .cloned()
+                .map(Blake3Hash::from_hex);
+            (freed, thumb)
+        };
+        self.remove_local_blob(cid).await?;
+        if let Some(thumb_cid) = thumb_cid.as_ref() {
+            let thumb_path = self.store.blob_path(thumb_cid);
+            match fs::remove_file(&thumb_path).await {
+                Ok(()) => {}
+                Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
+                Err(err) => return Err(CasError::Io(err)),
+            }
+        }
+        let mut index = self.index.lock().await;
+        index.lengths.remove(cid.as_str());
+        index.receipts.remove(cid.as_str());
+        if let Some(thumb_cid) = thumb_cid {
+            index.thumbnails.remove(cid.as_str());
+            index.lengths.remove(thumb_cid.as_str());
+        }
+        self.persist(&index).await?;
+        Ok(freed)
+    }
+
     async fn remove_local_blob(&self, cid: &Blake3Hash) -> Result<(), CasError> {
         let path = self.store.blob_path(cid);
         match fs::remove_file(&path).await {
