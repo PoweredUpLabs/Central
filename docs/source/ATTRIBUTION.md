@@ -13,6 +13,6 @@ Adapted content lives under Central `docs/` with Central naming (Spaces, Objects
 Types, Pepper, Slint, Vault, UCAN, Packs, extensions). Blind copies of Node /
 Electron / Tauri / PWA product blueprints were **not** checked in.
 
-Full Conflicts / Needs decision / Skipped list:
-Project Agent Store
-`docs/grounded-rules-ingest-report.md`.
+Full Conflicts / Needs decision / Skipped list (Project Agent Store, not in git):
+
+`/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/grounded-rules-ingest-report.md`
