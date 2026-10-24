@@ -857,7 +857,9 @@ pub fn build_conflict_resolution_prompt(conflict: &ConflictNotification) -> Stri
 mod tests {
     use super::*;
     use conn_anytype_mcp::{spawn_mock_anytype_server, MockAnytypeServerState};
+    use db_core::types::{AgentProperties, InferenceRoutePreference};
     use memory_vector::DEFAULT_EMBEDDING_DIM;
+    use std::sync::atomic::{AtomicUsize, Ordering};
 
     struct MockDualBackend;
 
@@ -1009,6 +1011,188 @@ mod tests {
             }
             other => panic!("unexpected Anytype MCP outcome: {other:?}"),
         }
+    }
+
+    fn route_request(touches_private_properties: bool) -> InferenceRequest {
+        InferenceRequest {
+            system_prompt: "You are Pepper.".into(),
+            user_prompt: "Summarize the open object".into(),
+            temperature: 0.2,
+            touches_private_properties,
+        }
+    }
+
+    fn pepper_agent(route: InferenceRoutePreference) -> RuntimeAgent {
+        RuntimeAgent {
+            properties: AgentProperties {
+                agent_id: "agent-pepper".into(),
+                name: "Pepper".into(),
+                system_prompt: "You are Pepper.".into(),
+                routing_preference: route,
+                local_model_id: "hermes-3-llama-3.1-8b.Q4_K_M.gguf".into(),
+                cloud_model_id: "gemini-2.5-flash".into(),
+                temperature: 0.2,
+                mcp_tool_grants: Vec::new(),
+                scoped_spaces: vec!["space-personal".into()],
+                active_thread_ids: Vec::new(),
+            },
+        }
+    }
+
+    struct ProbeBackend {
+        fail_local: bool,
+        fail_cloud: bool,
+        local_calls: AtomicUsize,
+        cloud_calls: AtomicUsize,
+    }
+
+    impl ProbeBackend {
+        fn new(fail_local: bool, fail_cloud: bool) -> Self {
+            Self {
+                fail_local,
+                fail_cloud,
+                local_calls: AtomicUsize::new(0),
+                cloud_calls: AtomicUsize::new(0),
+            }
+        }
+
+        fn local_calls(&self) -> usize {
+            self.local_calls.load(Ordering::SeqCst)
+        }
+
+        fn cloud_calls(&self) -> usize {
+            self.cloud_calls.load(Ordering::SeqCst)
+        }
+    }
+
+    #[async_trait]
+    impl DualInferenceBackend for ProbeBackend {
+        async fn infer_local_gguf(
+            &self,
+            model_id: &str,
+            _request: &InferenceRequest,
+        ) -> Result<InferenceResponse, PepperError> {
+            self.local_calls.fetch_add(1, Ordering::SeqCst);
+            if self.fail_local {
+                return Err(PepperError::InferenceFailure(
+                    "local gguf unavailable".into(),
+                ));
+            }
+            Ok(InferenceResponse {
+                routed_to: InferenceTarget::LocalGguf {
+                    model_id: model_id.to_string(),
+                },
+                output_text: "local".into(),
+                suggested_tool_call: None,
+            })
+        }
+
+        async fn infer_cloud_rig(
+            &self,
+            model_id: &str,
+            _request: &InferenceRequest,
+        ) -> Result<InferenceResponse, PepperError> {
+            self.cloud_calls.fetch_add(1, Ordering::SeqCst);
+            if self.fail_cloud {
+                return Err(PepperError::InferenceFailure(
+                    "cloud api unavailable".into(),
+                ));
+            }
+            Ok(InferenceResponse {
+                routed_to: InferenceTarget::CloudApi {
+                    model_id: model_id.to_string(),
+                },
+                output_text: "cloud".into(),
+                suggested_tool_call: None,
+            })
+        }
+    }
+
+    /// Dewey: `AGT.RTR.210.201.COR` — route between local GGUF and a cloud API.
+    /// Uses the `DualInferenceBackend` trait only; no llama.cpp or rig runtime.
+    #[tokio::test]
+    async fn agt_rtr_210_201_route_between_local_gguf_and_cloud_api() {
+        let local_only = DualInferenceRouter::new(ProbeBackend::new(false, false));
+        let local = local_only
+            .route(
+                &pepper_agent(InferenceRoutePreference::LocalOnly),
+                &route_request(false),
+            )
+            .await
+            .unwrap();
+        assert!(matches!(
+            local.routed_to,
+            InferenceTarget::LocalGguf { ref model_id } if model_id == "hermes-3-llama-3.1-8b.Q4_K_M.gguf"
+        ));
+        assert_eq!(local_only.backend.cloud_calls(), 0);
+
+        let cloud_only = DualInferenceRouter::new(ProbeBackend::new(false, false));
+        let cloud = cloud_only
+            .route(
+                &pepper_agent(InferenceRoutePreference::CloudOnly),
+                &route_request(true),
+            )
+            .await
+            .unwrap();
+        assert!(matches!(
+            cloud.routed_to,
+            InferenceTarget::CloudApi { ref model_id } if model_id == "gemini-2.5-flash"
+        ));
+        assert_eq!(cloud_only.backend.local_calls(), 0);
+
+        let local_miss = DualInferenceRouter::new(ProbeBackend::new(true, false));
+        let fallback = local_miss
+            .route(
+                &pepper_agent(InferenceRoutePreference::HybridLocalFirst),
+                &route_request(false),
+            )
+            .await
+            .unwrap();
+        assert!(matches!(
+            fallback.routed_to,
+            InferenceTarget::CloudApi { .. }
+        ));
+        assert_eq!(local_miss.backend.local_calls(), 1);
+        assert_eq!(local_miss.backend.cloud_calls(), 1);
+
+        let cloud_miss = DualInferenceRouter::new(ProbeBackend::new(false, true));
+        let local_fallback = cloud_miss
+            .route(
+                &pepper_agent(InferenceRoutePreference::HybridCloudFirst),
+                &route_request(false),
+            )
+            .await
+            .unwrap();
+        assert!(matches!(
+            local_fallback.routed_to,
+            InferenceTarget::LocalGguf { .. }
+        ));
+        assert_eq!(cloud_miss.backend.cloud_calls(), 1);
+        assert_eq!(cloud_miss.backend.local_calls(), 1);
+
+        let private_guard = DualInferenceRouter::new(ProbeBackend::new(false, false));
+        let private_local = private_guard
+            .route(
+                &pepper_agent(InferenceRoutePreference::HybridCloudFirst),
+                &route_request(true),
+            )
+            .await
+            .unwrap();
+        assert!(matches!(
+            private_local.routed_to,
+            InferenceTarget::LocalGguf { .. }
+        ));
+        assert_eq!(private_guard.backend.cloud_calls(), 0);
+
+        let no_cloud_fallback = DualInferenceRouter::new(ProbeBackend::new(true, false));
+        let stuck_local = no_cloud_fallback
+            .route(
+                &pepper_agent(InferenceRoutePreference::LocalOnly),
+                &route_request(false),
+            )
+            .await;
+        assert!(stuck_local.is_err());
+        assert_eq!(no_cloud_fallback.backend.cloud_calls(), 0);
     }
 
     #[test]

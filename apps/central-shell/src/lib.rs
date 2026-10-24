@@ -8,6 +8,8 @@ use ui_bridge::{
     contracts::SyncHealthState, BackendBridgeHandle, UiBridgeHandle, UiIntent, UiViewportSnapshot,
 };
 
+pub mod dashboard;
+
 slint::include_modules!();
 
 mod sprint17;
@@ -824,6 +826,15 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
     bridge.on_revoke_share_grant(move |grant_id| {
         let _ = tx.try_send(UiIntent::RevokeShareGrant {
             grant_id: grant_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    window.global::<CvsDsh>().on_commit_capture(move |note| {
+        let _ = tx.try_send(UiIntent::CreateObject {
+            type_key: "note".to_string(),
+            title: note.to_string(),
+            initial_status: None,
         });
     });
 

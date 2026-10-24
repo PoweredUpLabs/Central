@@ -1,0 +1,382 @@
+import { CentralTokens } from "design-tokens.slint";
+
+export struct TolLedgerRow {
+    description: string,
+    debit_account: string,
+    credit_account: string,
+    amount_cents: string,
+    amount_label: string,
+}
+
+export global TolLedgerState {
+    in-out property <string> extension_id: "tool-ledger-finance";
+    in-out property <string> space_name: "Personal Vault";
+    in-out property <string> manifest_name: "Actual-Style Double-Entry Ledger";
+    in-out property <bool> ledger_active: false;
+    in-out property <string> schema_summary: "";
+    in-out property <bool> schemas_injected: false;
+    in-out property <string> net_cents: "0";
+    in-out property <string> budget_cents: "0";
+    in-out property <string> remaining_cents: "0";
+    in-out property <string> net_label: "$0.00";
+    in-out property <string> budget_label: "$0.00";
+    in-out property <string> remaining_label: "$0.00";
+    in-out property <bool> ledger_balanced: true;
+    in-out property <[TolLedgerRow]> ledger_rows: [];
+    in-out property <string> receipt_merchant: "";
+    in-out property <string> receipt_total_cents: "0";
+    in-out property <string> receipt_total_label: "$0.00";
+    in-out property <string> receipt_scan_cid: "";
+    in-out property <string> tool_name: "categorize_transactions";
+    in-out property <bool> tool_registered: false;
+    in-out property <string> pending_category: "";
+    in-out property <string> pending_deductible: "1099:no";
+}
+
+component ToolHeader inherits HorizontalLayout {
+    in property <string> product;
+    height: 32px;
+    spacing: CentralTokens.spacing-sm;
+    alignment: start;
+    Text {
+        text: "Central";
+        color: CentralTokens.color-accent-primary;
+        font-size: CentralTokens.font-body-sm;
+        font-weight: 700;
+        vertical-alignment: center;
+    }
+    Text {
+        text: product;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-h2;
+        font-weight: 700;
+        vertical-alignment: center;
+    }
+}
+
+component ActivateLedger inherits VerticalLayout {
+    spacing: CentralTokens.spacing-xs;
+    Text {
+        text: TolLedgerState.manifest_name;
+        color: CentralTokens.color-text-secondary;
+        font-size: CentralTokens.font-caption;
+    }
+    Rectangle {
+        height: 40px;
+        border-radius: CentralTokens.radius-sm;
+        background: TolLedgerState.ledger_active ? CentralTokens.color-accent-success : CentralTokens.color-accent-primary;
+        Text {
+            width: 100%;
+            height: 100%;
+            text: TolLedgerState.ledger_active ? "Ledger active in " + TolLedgerState.space_name : "Activate Ledger in " + TolLedgerState.space_name;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 700;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        TouchArea {
+            accessible-role: button;
+            accessible-label: "TOL.LDG.010.201.DSK";
+            accessible-description: TolLedgerState.manifest_name;
+            accessible-value: TolLedgerState.extension_id + "|" + TolLedgerState.space_name + "|" + (TolLedgerState.ledger_active ? "active" : "inactive");
+            clicked => { TolLedgerState.ledger_active = true; }
+        }
+    }
+}
+
+component InjectLedgerSchemas inherits VerticalLayout {
+    spacing: CentralTokens.spacing-xs;
+    Text {
+        text: TolLedgerState.schemas_injected ? TolLedgerState.schema_summary : "Transaction, BudgetAccount, and Receipt are not in this Space yet.";
+        color: CentralTokens.color-text-secondary;
+        font-size: CentralTokens.font-caption;
+        wrap: word-wrap;
+    }
+    Rectangle {
+        height: 40px;
+        border-radius: CentralTokens.radius-sm;
+        background: TolLedgerState.schemas_injected ? CentralTokens.color-bg-surface-elevated : CentralTokens.color-accent-primary;
+        Text {
+            width: 100%;
+            height: 100%;
+            text: TolLedgerState.schemas_injected ? "Schemas injected" : "Inject Transaction, BudgetAccount, and Receipt";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 700;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        TouchArea {
+            accessible-role: button;
+            accessible-label: "TOL.LDG.110.201.DSK";
+            accessible-value: TolLedgerState.schemas_injected ? TolLedgerState.schema_summary : "pending";
+            clicked => { TolLedgerState.schemas_injected = true; }
+        }
+    }
+}
+
+component NetWorthBento inherits Rectangle {
+    background: CentralTokens.color-bg-surface-elevated;
+    border-radius: CentralTokens.radius-lg;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    accessible-role: text;
+    accessible-label: "TOL.LDG.310.101.DSK";
+    accessible-description: TolLedgerState.net_label;
+    accessible-value: "net:" + TolLedgerState.net_cents + "|budget:" + TolLedgerState.budget_cents + "|remaining:" + TolLedgerState.remaining_cents;
+    HorizontalLayout {
+        Rectangle {
+            width: 4px;
+            background: CentralTokens.color-accent-primary;
+        }
+        VerticalLayout {
+            padding: CentralTokens.spacing-md;
+            spacing: CentralTokens.spacing-xs;
+            Text {
+                text: "Net worth";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+            }
+            Text {
+                text: TolLedgerState.net_label;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-h1;
+                font-weight: 700;
+            }
+            Text {
+                text: "Budget " + TolLedgerState.budget_label + "  ·  Left " + TolLedgerState.remaining_label;
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-body-sm;
+            }
+        }
+    }
+}
+
+component CategorizeTool inherits Rectangle {
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-lg;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    VerticalLayout {
+        padding: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-sm;
+        alignment: start;
+        Text {
+            text: "MCP tool";
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+        }
+        Rectangle {
+            height: 40px;
+            border-radius: CentralTokens.radius-sm;
+            background: TolLedgerState.tool_registered ? CentralTokens.color-tag-green-bg : CentralTokens.color-accent-secondary;
+            Text {
+                width: 100%;
+                height: 100%;
+                text: TolLedgerState.tool_registered ? TolLedgerState.tool_name + " · " + TolLedgerState.pending_category : "Register " + TolLedgerState.tool_name;
+                color: TolLedgerState.tool_registered ? CentralTokens.color-tag-green-fg : CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "TOL.LDG.510.501.DSK";
+                accessible-value: TolLedgerState.tool_registered ? TolLedgerState.tool_name + "|" + TolLedgerState.pending_category + "|" + TolLedgerState.pending_deductible : "unregistered";
+                clicked => { TolLedgerState.tool_registered = true; }
+            }
+        }
+    }
+}
+
+component LedgerColumns inherits HorizontalLayout {
+    in property <string> description;
+    in property <string> debit;
+    in property <string> credit;
+    in property <string> amount;
+    in property <color> tone: CentralTokens.color-text-primary;
+    in property <bool> strong: false;
+    spacing: CentralTokens.spacing-sm;
+    height: 28px;
+    Text {
+        text: description;
+        color: tone;
+        font-weight: strong ? 700 : 500;
+        font-size: CentralTokens.font-body-sm;
+        horizontal-stretch: 2;
+        overflow: elide;
+        vertical-alignment: center;
+    }
+    Text {
+        text: debit;
+        color: tone;
+        font-weight: strong ? 700 : 500;
+        font-size: CentralTokens.font-body-sm;
+        horizontal-stretch: 2;
+        overflow: elide;
+        vertical-alignment: center;
+    }
+    Text {
+        text: credit;
+        color: tone;
+        font-weight: strong ? 700 : 500;
+        font-size: CentralTokens.font-body-sm;
+        horizontal-stretch: 2;
+        overflow: elide;
+        vertical-alignment: center;
+    }
+    Text {
+        text: amount;
+        color: tone;
+        font-weight: strong ? 700 : 500;
+        font-size: CentralTokens.font-body-sm;
+        horizontal-stretch: 1;
+        horizontal-alignment: right;
+        vertical-alignment: center;
+    }
+}
+
+component DoubleEntryLedgerView inherits Rectangle {
+    min-height: 180px;
+    vertical-stretch: 1;
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-lg;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    property <string> state_label: TolLedgerState.ledger_balanced ? "balanced" : "unbalanced";
+    property <string> shown_debit: TolLedgerState.ledger_rows.length > 0 ? TolLedgerState.ledger_rows[0].debit_account : "";
+    property <string> shown_credit: TolLedgerState.ledger_rows.length > 0 ? TolLedgerState.ledger_rows[0].credit_account : "";
+    property <string> shown_amount: TolLedgerState.ledger_rows.length > 0 ? TolLedgerState.ledger_rows[0].amount_cents : "0";
+    property <string> rows_count: "\{TolLedgerState.ledger_rows.length}";
+    accessible-role: text;
+    accessible-label: "TOL.LDG.210.201.DSK";
+    accessible-description: TolLedgerState.ledger_rows.length > 0 ? TolLedgerState.ledger_rows[0].description : "";
+    accessible-value: state_label + "|" + shown_debit + "|" + shown_credit + "|" + shown_amount + "|rows:" + rows_count;
+    VerticalLayout {
+        padding: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-sm;
+        HorizontalLayout {
+            alignment: space-between;
+            Text {
+                text: "Double-entry ledger";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-md;
+                font-weight: 700;
+            }
+            Rectangle {
+                width: 96px;
+                height: 24px;
+                border-radius: CentralTokens.radius-full;
+                background: TolLedgerState.ledger_balanced ? CentralTokens.color-tag-green-bg : CentralTokens.color-tag-red-bg;
+                Text {
+                    width: 100%;
+                    height: 100%;
+                    text: TolLedgerState.ledger_balanced ? "Balanced" : "Unbalanced";
+                    color: TolLedgerState.ledger_balanced ? CentralTokens.color-tag-green-fg : CentralTokens.color-tag-red-fg;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+        LedgerColumns {
+            description: "Description";
+            debit: "Debit";
+            credit: "Credit";
+            amount: "Amount";
+            tone: CentralTokens.color-text-secondary;
+            strong: true;
+        }
+        if TolLedgerState.ledger_rows.length == 0 : Text {
+            text: "No transactions in this Space.";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-body-sm;
+        }
+        for row in TolLedgerState.ledger_rows : LedgerColumns {
+            description: row.description;
+            debit: row.debit_account;
+            credit: row.credit_account;
+            amount: row.amount_label;
+        }
+    }
+}
+
+component ReceiptInspector inherits Rectangle {
+    height: 156px;
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-lg;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    accessible-role: text;
+    accessible-label: "TOL.LDG.220.201.DSK";
+    accessible-description: TolLedgerState.receipt_total_label;
+    accessible-value: TolLedgerState.receipt_merchant + "|" + TolLedgerState.receipt_total_cents + "|" + TolLedgerState.receipt_scan_cid;
+    VerticalLayout {
+        padding: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-xs;
+        Text {
+            text: "Receipt inspector";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-md;
+            font-weight: 700;
+        }
+        if TolLedgerState.receipt_merchant == "" : Text {
+            text: "No receipt selected.";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-body-sm;
+        }
+        if TolLedgerState.receipt_merchant != "" : VerticalLayout {
+            spacing: CentralTokens.spacing-xs;
+            HorizontalLayout {
+                spacing: CentralTokens.spacing-sm;
+                Text { text: "Merchant"; width: 72px; color: CentralTokens.color-text-secondary; font-size: CentralTokens.font-caption; }
+                Text { text: TolLedgerState.receipt_merchant; color: CentralTokens.color-text-primary; font-size: CentralTokens.font-body-sm; font-weight: 700; }
+            }
+            HorizontalLayout {
+                spacing: CentralTokens.spacing-sm;
+                Text { text: "Total"; width: 72px; color: CentralTokens.color-text-secondary; font-size: CentralTokens.font-caption; }
+                Text { text: TolLedgerState.receipt_total_label; color: CentralTokens.color-text-primary; font-size: CentralTokens.font-body-sm; }
+            }
+            HorizontalLayout {
+                spacing: CentralTokens.spacing-sm;
+                Text { text: "Scan"; width: 72px; color: CentralTokens.color-text-secondary; font-size: CentralTokens.font-caption; }
+                Text { text: TolLedgerState.receipt_scan_cid; color: CentralTokens.color-text-secondary; font-size: CentralTokens.font-caption; }
+            }
+        }
+    }
+}
+
+export component TolLedgerTools inherits Window {
+    title: "Central — Ledger";
+    preferred-width: 1040px;
+    preferred-height: 960px;
+    min-width: 720px;
+    min-height: 640px;
+    background: CentralTokens.color-bg-canvas;
+    default-font-family: "sans-serif";
+    default-font-size: CentralTokens.font-body-md;
+
+    VerticalLayout {
+        width: 100%;
+        height: 100%;
+        padding: CentralTokens.spacing-lg;
+        spacing: CentralTokens.spacing-md;
+        ToolHeader { product: "Ledger"; }
+        Rectangle { height: 1px; background: CentralTokens.color-border-subtle; }
+        ActivateLedger {}
+        InjectLedgerSchemas {}
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-md;
+            height: 148px;
+            NetWorthBento { horizontal-stretch: 1; }
+            CategorizeTool { width: 320px; }
+        }
+        DoubleEntryLedgerView {}
+        ReceiptInspector {}
+    }
+}
