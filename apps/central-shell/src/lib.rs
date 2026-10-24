@@ -8,10 +8,19 @@ use ui_bridge::{
     contracts::SyncHealthState, BackendBridgeHandle, UiBridgeHandle, UiIntent, UiViewportSnapshot,
 };
 
+pub mod dashboard;
+
 slint::include_modules!();
 
+mod tol_cal;
+mod tol_tools;
 mod topbar;
 
+pub use tol_cal::{
+    estimate_compound_and_1099, format_dollars, TaxEstimate, ESTIMATE_NET_1099_CENTS,
+    ESTIMATE_PRINCIPAL_CENTS, ESTIMATE_RATE_BPS, ESTIMATE_YEARS,
+};
+pub use tol_tools::wire_tol_tools;
 pub use topbar::{
     install_topbar, record_topbar_navigation, run_topbar_query, TopbarDocument, TopbarQuery,
 };
@@ -173,11 +182,15 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
             object_count: sp.object_count,
         })
         .collect();
-    bridge.set_spaces(sync_rows(bridge.get_spaces(), slint_spaces, |left, right| {
-        left.id == right.id
-    }));
+    bridge.set_spaces(sync_rows(
+        bridge.get_spaces(),
+        slint_spaces,
+        |left, right| left.id == right.id,
+    ));
 
-    bridge.set_active_space_id(SharedString::from(snapshot.sidebar.active_space_id.as_str()));
+    bridge.set_active_space_id(SharedString::from(
+        snapshot.sidebar.active_space_id.as_str(),
+    ));
     if let Some(active_sp) = snapshot
         .ui_spaces
         .iter()
@@ -811,6 +824,15 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
     bridge.on_revoke_share_grant(move |grant_id| {
         let _ = tx.try_send(UiIntent::RevokeShareGrant {
             grant_id: grant_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    window.global::<CvsDsh>().on_commit_capture(move |note| {
+        let _ = tx.try_send(UiIntent::CreateObject {
+            type_key: "note".to_string(),
+            title: note.to_string(),
+            initial_status: None,
         });
     });
 

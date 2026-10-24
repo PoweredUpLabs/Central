@@ -1,0 +1,297 @@
+import { CentralIcons, CentralTokens } from "../design-tokens.slint";
+import { AgtBridge } from "bridge.slint";
+import { SurfaceCard } from "chrome.slint";
+
+component GrantRow inherits Rectangle {
+    in property <string> label;
+    in property <bool> checked;
+    callback toggled();
+    height: 28px;
+    border-radius: CentralTokens.radius-sm;
+    background: CentralTokens.color-bg-canvas;
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-sm;
+        Image {
+            source: root.checked ? CentralIcons.check-box : CentralIcons.check-box-outline-blank;
+            width: 16px;
+            height: 16px;
+        }
+        Text {
+            text: root.label;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-caption;
+            vertical-alignment: center;
+        }
+    }
+    TouchArea {
+        clicked => {
+            root.toggled();
+        }
+    }
+}
+
+export component AgtObjectView inherits Rectangle {
+    background: CentralTokens.color-bg-rail-inner;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    VerticalLayout {
+        padding: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-sm;
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-sm;
+            alignment: center;
+            Text {
+                text: AgtBridge.selected-agent-name;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-h3;
+                font-weight: 700;
+                horizontal-stretch: 1;
+            }
+            Text {
+                text: AgtBridge.selected-status;
+                color: CentralTokens.color-accent-pepper-ai;
+                font-size: CentralTokens.font-caption;
+                vertical-alignment: center;
+            }
+        }
+        Text {
+            text: "Space agent · " + AgtBridge.selected-agent-id;
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+        }
+
+        prompt-card := SurfaceCard {
+            heading: "System prompt";
+            prompt-input := TextInput {
+                text <=> AgtBridge.selected-prompt;
+                single-line: false;
+                wrap: word-wrap;
+                height: 64px;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                accessible-role: text-input;
+                accessible-label: "AGT.OBJ.110.401.DSK";
+                accessible-value: self.text;
+            }
+        }
+
+        routing-card := SurfaceCard {
+            heading: "Temperature & routing";
+            accessible-role: text;
+            accessible-label: "AGT.OBJ.110.402.DSK";
+            accessible-value: AgtBridge.routing-value();
+            HorizontalLayout {
+                spacing: CentralTokens.spacing-sm;
+                route-cycle := Rectangle {
+                    height: 36px;
+                    horizontal-stretch: 1;
+                    border-radius: CentralTokens.radius-sm;
+                    background: CentralTokens.color-bg-canvas;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-subtle;
+                    Text {
+                        text: AgtBridge.route-caption(AgtBridge.selected-route);
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => {
+                            AgtBridge.cycle-route();
+                        }
+                    }
+                }
+                temp-step := Rectangle {
+                    width: 88px;
+                    height: 36px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: AgtBridge.selected-temp;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-sm;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => {
+                            AgtBridge.bump-temperature();
+                        }
+                    }
+                }
+            }
+        }
+
+        scope-card := SurfaceCard {
+            heading: "Space memory lock";
+            accessible-role: text;
+            accessible-label: "AGT.OBJ.110.403.DSK";
+            accessible-value: AgtBridge.scope-value();
+            Text {
+                text: "Locked · " + AgtBridge.selected-scope;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                overflow: elide;
+            }
+            HorizontalLayout {
+                spacing: CentralTokens.spacing-sm;
+                Rectangle {
+                    height: 28px;
+                    horizontal-stretch: 1;
+                    border-radius: CentralTokens.radius-full;
+                    background: CentralTokens.color-bg-canvas;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-privacy-private-vault;
+                    Text {
+                        text: "Home locked";
+                        color: CentralTokens.color-privacy-private-vault;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+                scope-work := Rectangle {
+                    height: 28px;
+                    horizontal-stretch: 1;
+                    border-radius: CentralTokens.radius-full;
+                    background: AgtBridge.work-locked() ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-canvas;
+                    border-width: 1px;
+                    border-color: AgtBridge.work-locked() ? CentralTokens.color-accent-pepper-ai : CentralTokens.color-border-subtle;
+                    Text {
+                        text: AgtBridge.work-locked() ? "Work locked" : "Work unlocked";
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-caption;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => {
+                            AgtBridge.toggle-work-scope();
+                        }
+                    }
+                }
+            }
+        }
+
+        grants-card := SurfaceCard {
+            heading: "MCP tool grants";
+            accessible-role: text;
+            accessible-label: "AGT.OBJ.110.404.DSK";
+            accessible-value: AgtBridge.grants-label();
+            GrantRow {
+                label: "query_view";
+                checked: AgtBridge.grant-query;
+                toggled => {
+                    AgtBridge.toggle-grant("query_view");
+                }
+            }
+            GrantRow {
+                label: "create_task";
+                checked: AgtBridge.grant-create;
+                toggled => {
+                    AgtBridge.toggle-grant("create_task");
+                }
+            }
+            grant-mediate := GrantRow {
+                label: "mediate_crdt_conflict";
+                checked: AgtBridge.grant-mediate;
+                toggled => {
+                    AgtBridge.toggle-grant("mediate_crdt_conflict");
+                }
+            }
+        }
+
+        thread-card := SurfaceCard {
+            heading: "Conversation";
+            accessible-role: list;
+            accessible-label: "AGT.OBJ.210.501.DSK";
+            accessible-value: AgtBridge.thread-value();
+            Rectangle {
+                border-radius: CentralTokens.radius-md;
+                background: CentralTokens.color-bg-canvas;
+                VerticalLayout {
+                    padding: CentralTokens.spacing-sm;
+                    spacing: CentralTokens.spacing-xs;
+                    Text {
+                        text: AgtBridge.selected-agent-name + " · " + AgtBridge.thread-opening;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-caption;
+                        wrap: word-wrap;
+                    }
+                    if AgtBridge.thread-count == "2": Text {
+                        text: "You · " + AgtBridge.thread-last;
+                        color: CentralTokens.color-accent-pepper-ai;
+                        font-size: CentralTokens.font-caption;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+            HorizontalLayout {
+                spacing: CentralTokens.spacing-sm;
+                thread-draft := TextInput {
+                    horizontal-stretch: 1;
+                    text <=> AgtBridge.thread-draft;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                }
+                send-thread := Rectangle {
+                    width: 64px;
+                    height: 32px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: CentralTokens.color-accent-pepper-ai;
+                    Text {
+                        text: "Send";
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => {
+                            AgtBridge.send-thread();
+                        }
+                    }
+                }
+            }
+        }
+
+        peer-hook := SurfaceCard {
+            heading: "Agent query";
+            accessible-role: button;
+            accessible-label: "AGT.OBJ.210.502.DSK";
+            accessible-value: AgtBridge.peer-state;
+            ask-peer := Rectangle {
+                height: 32px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-accent-pepper-ai;
+                Text {
+                    text: "Ask " + AgtBridge.peer-name();
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    clicked => {
+                        AgtBridge.ask-peer();
+                    }
+                }
+            }
+            if AgtBridge.peer-state != "idle": Text {
+                text: "Reply · check open invoices";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                wrap: word-wrap;
+            }
+        }
+    }
+}

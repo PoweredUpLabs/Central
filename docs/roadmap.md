@@ -79,15 +79,15 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `CVS.DSH`
 
-- [ ] `CVS.DSH.010.001.DSK` Responsive bento-grid dashboard canvas & widget slot router
-- [ ] `CVS.DSH.110.201.DSK` + Add Widget toolbar
-- [ ] `CVS.DSH.110.202.DSK` Customize Dashboard Layout
-- [ ] `CVS.DSH.210.101.DSK` Global Master Command Center view
-- [ ] `CVS.DSH.220.101.DSK` Space Overview Dashboard view
-- [ ] `CVS.DSH.310.101.DSK` Built-in widget: QuickCaptureCard
-- [ ] `CVS.DSH.310.102.DSK` Built-in widget: TodayScheduleCard
-- [ ] `CVS.DSH.310.103.DSK` Built-in widget: PinnedObjectsCard
-- [ ] `CVS.DSH.310.104.DSK` Built-in widget: StorageHealthCard
+- [ ] `CVS.DSH.010.001.DSK` Responsive bento-grid dashboard canvas & widget slot router <!-- tests: cvs_dsh_010_001_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `CVS.DSH.110.201.DSK` + Add Widget toolbar <!-- tests: cvs_dsh_110_201_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `CVS.DSH.110.202.DSK` Customize Dashboard Layout <!-- tests: cvs_dsh_110_202_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `CVS.DSH.210.101.DSK` Global Master Command Center view <!-- tests: cvs_dsh_210_101_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `CVS.DSH.220.101.DSK` Space Overview Dashboard view <!-- tests: cvs_dsh_220_101_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `CVS.DSH.310.101.DSK` Built-in widget: QuickCaptureCard <!-- tests: cvs_dsh_310_101_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `CVS.DSH.310.102.DSK` Built-in widget: TodayScheduleCard <!-- tests: cvs_dsh_310_102_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `CVS.DSH.310.103.DSK` Built-in widget: PinnedObjectsCard <!-- tests: cvs_dsh_310_103_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `CVS.DSH.310.104.DSK` Built-in widget: StorageHealthCard <!-- tests: cvs_dsh_310_104_* in apps/central-shell; not promoted pending Joshua review -->
 
 #### `CVS.BLK`
 
@@ -473,7 +473,7 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `ENG.CAS.220.201.COR` Pin a file so its bytes stay on the device, or drop the local bytes once a backup exists, and reclaim cache that is safe to drop
 - [ ] `ENG.CAS.220.101.COR` Serve a thumbnail or the full bytes, and honor a playback range so a scrub fetches the requested span
 - [ ] `ENG.CAS.220.202.COR` A backup receipt marks a large file stored; until that receipt exists, another device can still fetch the bytes from a peer that holds them
-- [ ] `CVS.DSH.310.105.DSK` A file-backup widget counts files that are stored, sending, or storage-limited
+- [ ] `CVS.DSH.310.105.DSK` A file-backup widget counts files that are stored, sending, or storage-limited <!-- tests: cvs_dsh_310_105_* in apps/central-shell; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.230.205.COR` A property’s scope is fixed when it is created: everyone in the Space, the owner’s devices, or this device only
 - [ ] `ENG.VLT.230.206.COR` Values remain stored after a type change or after a collection is removed, and they show again when that schema returns
 - [ ] `ENG.VLT.230.208.COR` A property can be left out of search

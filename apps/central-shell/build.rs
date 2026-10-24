@@ -9,6 +9,6 @@ fn main() {
         .with_style("material-dark".into())
         .with_debug_info(emit_debug);
 
-    slint_build::compile_with_config("ui/shell.slint", config)
-        .expect("failed to compile ui/shell.slint with material-dark style");
+    slint_build::compile_with_config("ui/central.slint", config)
+        .expect("failed to compile ui/central.slint with material-dark style");
 }

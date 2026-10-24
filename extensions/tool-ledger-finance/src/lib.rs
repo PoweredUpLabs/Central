@@ -4,10 +4,36 @@ use db_core::types::{
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-#[derive(Debug, Error)]
+mod mcp;
+mod schemas;
+mod space;
+mod views;
+
+pub use mcp::{
+    CategorizeTransactionsOutcome, CategorizedTransaction, LedgerMcpRegistry,
+    CATEGORIZE_TRANSACTIONS,
+};
+pub use schemas::{
+    budget_account_object, budget_account_schema, budget_account_type, inject_ledger_schemas,
+    AccountKind,
+};
+pub use space::{activate_ledger_in_space, LedgerSpaceActivation};
+pub use views::{
+    format_cents, mount_double_entry_ledger, mount_receipt_inspector, net_worth_budget,
+    receipt_object, BudgetAccountSnapshot, LedgerEntryRow, MountedDoubleEntryLedger,
+    MountedReceiptInspector, NetWorthBudgetCard,
+};
+
+#[derive(Debug, Error, PartialEq, Eq)]
 pub enum LedgerError {
     #[error("unbalanced double-entry transaction: debit={debit_cents}, credit={credit_cents}")]
     UnbalancedEntry { debit_cents: i64, credit_cents: i64 },
+    #[error("mcp tool is not registered: {tool}")]
+    ToolNotRegistered { tool: &'static str },
+    #[error("receipt inspector expected a receipt object")]
+    NotAReceipt,
+    #[error("receipt is missing {field}")]
+    MissingReceiptField { field: &'static str },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -42,7 +68,10 @@ impl DoubleEntryPosting {
                 || desc.contains("contractor"))
     }
 
-    pub fn to_transaction_object(&self, space_id: impl Into<SpaceId>) -> Result<ObjectDoc, LedgerError> {
+    pub fn to_transaction_object(
+        &self,
+        space_id: impl Into<SpaceId>,
+    ) -> Result<ObjectDoc, LedgerError> {
         let amount_cents = self.validate_balanced()?;
         let deductible = self.auto_categorize_1099();
 

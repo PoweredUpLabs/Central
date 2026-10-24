@@ -1,0 +1,266 @@
+// Central voting — TOL.VOT schema, roadmap board, and top active poll.
+
+import { CentralTokens } from "design-tokens.slint";
+
+export global TolVotState {
+    in-out property <string> schema-status: "absent";
+    in-out property <string> board-topic: "";
+    in-out property <string> board-stage: "RFC";
+    in-out property <string> poll-title: "";
+    in-out property <int> poll-upvotes: 0;
+    in-out property <int> poll-downvotes: 0;
+    in-out property <int> poll-net: 0;
+    in-out property <string> poll-net-label: "";
+    in-out property <string> poll-status: "";
+    callback inject-schema();
+    callback advance-topic();
+    callback upvote-top-poll();
+}
+
+export component TolVotSchemaCard inherits Rectangle {
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-lg;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    clip: true;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+
+        Text {
+            text: "Central Polls";
+            color: CentralTokens.color-label-violet;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+        }
+
+        Text {
+            text: "VotingTopic schema";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 700;
+            overflow: elide;
+        }
+
+        Text {
+            text: TolVotState.schema-status == "absent" ? "Not in this space" : "Injected into the space";
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            overflow: elide;
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+        }
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-label-violet;
+
+            Text {
+                text: "Inject schema";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "TOL.VOT.110.201.DSK";
+                accessible-value: TolVotState.schema-status;
+                clicked => {
+                    TolVotState.inject-schema();
+                }
+            }
+        }
+    }
+}
+
+export component TolVotBoard inherits Rectangle {
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-lg;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    clip: true;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+
+        HorizontalLayout {
+            alignment: space-between;
+            Text {
+                text: "Topic voting";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                font-weight: 700;
+            }
+            Text {
+                text: TolVotState.board-topic;
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                overflow: elide;
+            }
+        }
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-xs;
+
+            Rectangle {
+                horizontal-stretch: 1;
+                height: 22px;
+                border-radius: CentralTokens.radius-sm;
+                background: TolVotState.board-stage == "RFC"
+                    ? CentralTokens.color-tag-blue-bg
+                    : CentralTokens.color-bg-surface-elevated;
+                Text {
+                    text: "RFC";
+                    color: TolVotState.board-stage == "RFC"
+                        ? CentralTokens.color-tag-blue-fg
+                        : CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+                height: 22px;
+                border-radius: CentralTokens.radius-sm;
+                background: TolVotState.board-stage == "ActiveVote"
+                    ? CentralTokens.color-tag-violet-bg
+                    : CentralTokens.color-bg-surface-elevated;
+                Text {
+                    text: "Active vote";
+                    color: TolVotState.board-stage == "ActiveVote"
+                        ? CentralTokens.color-tag-violet-fg
+                        : CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+                height: 22px;
+                border-radius: CentralTokens.radius-sm;
+                background: TolVotState.board-stage == "Ratified"
+                    ? CentralTokens.color-tag-green-bg
+                    : CentralTokens.color-bg-surface-elevated;
+                Text {
+                    text: "Ratified";
+                    color: TolVotState.board-stage == "Ratified"
+                        ? CentralTokens.color-tag-green-fg
+                        : CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-label-violet;
+
+            Text {
+                text: "Advance stage";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "TOL.VOT.210.201.DSK";
+                accessible-value: "mounted:" + TolVotState.board-topic + "@" + TolVotState.board-stage;
+                clicked => {
+                    TolVotState.advance-topic();
+                }
+            }
+        }
+    }
+}
+
+export component TolVotPollsCard inherits Rectangle {
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-lg;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    clip: true;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+
+        Text {
+            text: "Central Polls";
+            color: CentralTokens.color-label-violet;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+        }
+
+        Text {
+            text: "Top active poll";
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            font-weight: 600;
+        }
+
+        Text {
+            text: TolVotState.poll-title;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 700;
+            overflow: elide;
+        }
+
+        Text {
+            text: TolVotState.poll-net-label;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+        }
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-bg-surface-elevated;
+            border-width: 1px;
+            border-color: CentralTokens.color-label-violet;
+
+            Text {
+                text: "Upvote";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "TOL.VOT.310.101.DSK";
+                accessible-value: TolVotState.poll-status;
+                clicked => {
+                    TolVotState.upvote-top-poll();
+                }
+            }
+        }
+    }
+}

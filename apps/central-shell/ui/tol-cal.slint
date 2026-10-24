@@ -1,0 +1,86 @@
+// Central tax — TOL.CAL compound-interest and 1099 self-employment estimator.
+
+import { CentralTokens } from "design-tokens.slint";
+
+export global TolCalState {
+    in-out property <int> principal-cents: 0;
+    in-out property <int> annual-rate-bps: 0;
+    in-out property <int> years: 0;
+    in-out property <int> net-1099-cents: 0;
+    in-out property <string> assumptions: "";
+    in-out property <string> net-label: "";
+    in-out property <string> future-label: "—";
+    in-out property <string> tax-label: "—";
+    in-out property <string> estimate-status: "idle";
+    callback estimate();
+}
+
+export component TolCalEstimator inherits Rectangle {
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-lg;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    clip: true;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+
+        Text {
+            text: "Central Tax";
+            color: CentralTokens.color-label-amber;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+        }
+
+        Text {
+            text: "1099 estimator";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 700;
+            overflow: elide;
+        }
+
+        Text {
+            text: TolCalState.assumptions;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            overflow: elide;
+        }
+
+        Text {
+            text: TolCalState.net-label + "  ·  Future " + TolCalState.future-label + "  ·  SE tax " + TolCalState.tax-label;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-caption;
+            overflow: elide;
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+        }
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-label-amber;
+
+            Text {
+                text: "Estimate";
+                color: CentralTokens.color-bg-canvas;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "TOL.CAL.310.201.DSK";
+                accessible-value: TolCalState.estimate-status;
+                clicked => {
+                    TolCalState.estimate();
+                }
+            }
+        }
+    }
+}
