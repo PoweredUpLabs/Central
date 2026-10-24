@@ -12,11 +12,13 @@ pub mod dashboard;
 
 slint::include_modules!();
 
+mod sprint15;
 mod sprint17;
 mod tol_cal;
 mod tol_tools;
 mod topbar;
 
+pub use sprint15::{bind_chrome_view, chrome_payload};
 pub use sprint17::{
     publish_calendar, publish_graph, publish_inline, publish_links, publish_list, publish_saved,
     publish_sprint17, wire_graph_home, wire_inline_toggle, wire_saved_view,
@@ -475,6 +477,11 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
         .filter(|token| !token.is_empty())
         .unwrap_or("star");
     bridge.set_active_object_icon(SharedString::from(object_icon));
+    let chrome = window.global::<Sprint15Chrome>();
+    bind_chrome_view(&chrome, &snapshot.object_chrome);
+    if snapshot.active_view_mode_str == "object_editor" {
+        chrome.set_open(true);
+    }
 
     // 7. Viewport Router & TopBar Breadcrumbs
     bridge.set_active_view_mode(SharedString::from(snapshot.active_view_mode_str.as_str()));
@@ -1011,10 +1018,11 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
         });
     });
 
-    let tx = ui_handle.intent_tx;
+    let tx = ui_handle.intent_tx.clone();
     bridge.on_reset_vault(move || {
         let _ = tx.try_send(UiIntent::ResetVault);
     });
+    sprint15::wire_sprint15_callbacks(window, ui_handle.intent_tx);
 
     // Pump updated snapshots from the VaultManager actor back into the Slint UI event loop
     let mut snapshot_rx = ui_handle.snapshot_rx;

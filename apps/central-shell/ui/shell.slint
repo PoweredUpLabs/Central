@@ -34,6 +34,8 @@ import {
 import { SchemaWorkspace } from "cvs-scm.slint";
 import { ShareGrantDashboard } from "cvs-shr.slint";
 import { CopilotDrawer, ZoneTopbar } from "topbar.slint";
+import { Sprint15ObjectChrome, Sprint15Chrome } from "sprint-15-object-chrome.slint";
+export { Sprint15Chrome } from "sprint-15-object-chrome.slint";
 import { CvsDashboard, CvsDashboardOpener } from "cvs-dsh.slint";
 export { CvsDsh } from "cvs-dsh.slint";
 import { TolTimTimerPill } from "tol-tim.slint";
@@ -1269,6 +1271,11 @@ export component CentralWin11Shell inherits Window {
         select_template(template_id) => {
             CentralUiBridge.select_template(template_id);
         }
+    }
+
+    if Sprint15Chrome.open : Sprint15ObjectChrome {
+        x: root.width - self.width;
+        height: root.height;
     }
 
     Sprint16Library {}

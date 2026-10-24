@@ -181,6 +181,101 @@ impl SqliteIndexer {
                 joined_at INTEGER NOT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS space_chrome_state (
+                space_id TEXT NOT NULL,
+                state_key TEXT NOT NULL,
+                state_value TEXT NOT NULL,
+                PRIMARY KEY (space_id, state_key)
+            );
+
+            CREATE TABLE IF NOT EXISTS type_chrome_settings (
+                space_id TEXT NOT NULL,
+                type_key TEXT NOT NULL,
+                settings_json TEXT NOT NULL,
+                PRIMARY KEY (space_id, type_key)
+            );
+
+            CREATE TABLE IF NOT EXISTS object_layout_overrides (
+                object_id TEXT PRIMARY KEY,
+                layout TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS object_chrome_meta (
+                object_id TEXT NOT NULL,
+                meta_key TEXT NOT NULL,
+                meta_value TEXT NOT NULL,
+                PRIMARY KEY (object_id, meta_key)
+            );
+
+            CREATE TABLE IF NOT EXISTS object_revisions (
+                revision_id TEXT PRIMARY KEY,
+                object_id TEXT NOT NULL,
+                seq INTEGER NOT NULL,
+                created_at INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                properties_json TEXT NOT NULL,
+                body_bytes BLOB NOT NULL
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_object_revisions_object
+                ON object_revisions(object_id, seq ASC);
+
+            CREATE TABLE IF NOT EXISTS object_snapshot_events (
+                event_id TEXT PRIMARY KEY,
+                object_id TEXT NOT NULL,
+                snapshot_id TEXT NOT NULL,
+                space_id TEXT NOT NULL,
+                ucan_cid TEXT NOT NULL,
+                kind TEXT NOT NULL,
+                payload_json TEXT NOT NULL,
+                created_at INTEGER NOT NULL
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_object_snapshot_events
+                ON object_snapshot_events(object_id, created_at ASC);
+
+            CREATE TABLE IF NOT EXISTS object_covers (
+                object_id TEXT PRIMARY KEY,
+                source TEXT NOT NULL,
+                focal_x REAL NOT NULL,
+                focal_y REAL NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS object_filings (
+                object_id TEXT NOT NULL,
+                collection_id TEXT NOT NULL,
+                PRIMARY KEY (object_id, collection_id)
+            );
+
+            CREATE TABLE IF NOT EXISTS object_collection_props (
+                object_id TEXT NOT NULL,
+                collection_id TEXT NOT NULL,
+                prop_key TEXT NOT NULL,
+                prop_value TEXT NOT NULL,
+                PRIMARY KEY (object_id, collection_id, prop_key)
+            );
+
+            CREATE TABLE IF NOT EXISTS object_file_blobs (
+                object_id TEXT NOT NULL,
+                blob_key TEXT NOT NULL,
+                bytes BLOB NOT NULL,
+                PRIMARY KEY (object_id, blob_key)
+            );
+
+            CREATE TABLE IF NOT EXISTS object_saved_views (
+                object_id TEXT NOT NULL,
+                view_id TEXT NOT NULL,
+                PRIMARY KEY (object_id, view_id)
+            );
+
+            CREATE TABLE IF NOT EXISTS object_create_gates (
+                object_id TEXT PRIMARY KEY,
+                space_id TEXT NOT NULL,
+                step TEXT NOT NULL,
+                editor_focused INTEGER NOT NULL,
+                type_key TEXT NOT NULL,
+                template_id TEXT NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS collection_filings (
                 space_id TEXT NOT NULL,
                 collection_id TEXT NOT NULL,
@@ -1231,6 +1326,10 @@ impl SqliteIndexer {
             updated_at: row.get(9)?,
             automerge_bytes: row.get(10)?,
         })
+    }
+
+    pub(crate) fn connection(&self) -> &Connection {
+        &self.conn
     }
 }
 

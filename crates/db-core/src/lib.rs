@@ -35,8 +35,8 @@ pub use types::{
     TEMPLATE_COLLECTION_ROLE, TEMPLATE_VERSION_KEY,
 };
 pub use vault::{
-    derive_ucan_root_cid, parse_property_value, GalleryThumbnailBinding, StoredMasterIdentity,
-    VaultError, VaultManager, GALLERY_THUMBNAIL_MAX_BYTES,
+    derive_ucan_root_cid, parse_property_value, ChromeView, GalleryThumbnailBinding,
+    StoredMasterIdentity, VaultError, VaultManager, GALLERY_THUMBNAIL_MAX_BYTES,
 };
 
 #[cfg(test)]

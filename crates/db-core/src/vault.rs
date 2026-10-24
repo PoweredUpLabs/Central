@@ -1298,6 +1298,11 @@ fn property_format_from_token(token: &str) -> PropertyFormat {
     }
 }
 
+#[path = "object_chrome.rs"]
+mod object_chrome;
+
+pub use object_chrome::ChromeView;
+
 pub fn parse_property_value(prop_type: &str, value_str: &str) -> PropertyValue {
     match prop_type {
         "number" => PropertyValue::Number(value_str.trim().parse::<f64>().unwrap_or(0.0)),
