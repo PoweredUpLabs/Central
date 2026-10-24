@@ -20,6 +20,8 @@ fn entry(title: &str, minute: i32) -> central_shell::UiObjectCard {
         is_private: true,
         start_minute_24h: minute,
         duration_minutes: 45,
+        thumbnail_cid: String::new().into(),
+        thumbnail_bytes: 0,
     }
 }
 
