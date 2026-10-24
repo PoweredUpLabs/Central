@@ -1,5 +1,6 @@
 mod bookmark;
 mod media_object;
+mod sprint18;
 
 pub use bookmark::{
     fetch_bookmark_preview, parse_bookmark_html, BookmarkError, BookmarkPreview,
@@ -17,6 +18,13 @@ use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use uuid::Uuid;
 
+pub use sprint18::{
+    apply_editor_text, apply_sprint18_action, compose_mention_text, inline_property_kind,
+    kind_for_type_token, kind_from_slash, link_card_kind, project_blocks, template_line,
+    LinkCardStyle, MentionKind, MentionPiece, ObjectDirectory, ProjectedBlock, ResolvedObject,
+    Sprint18Surface, TextMention,
+};
+
 #[derive(Debug, Error)]
 pub enum BlockEditorError {
     #[error("automerge error: {0}")]
@@ -29,6 +37,14 @@ pub enum BlockEditorError {
     NonTextBlock { index: usize },
     #[error("cannot merge first block (index 0) with previous")]
     CannotMergeFirstBlock,
+    #[error("unknown block {id}")]
+    MissingBlock { id: String },
+    #[error("block {id} is not a {expected}")]
+    WrongKind { id: String, expected: &'static str },
+    #[error("table cell {row},{col} is outside the table")]
+    TableCellOutOfBounds { row: usize, col: usize },
+    #[error("unsupported editor action {action}")]
+    UnsupportedAction { action: String },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -59,16 +75,88 @@ pub enum BlockKind {
         caption: String,
         mime_type: String,
     },
+    /// `CVS.BLK.210.306` — one bulleted item. A run of these is a bulleted list.
+    BulletedItem {
+        text: String,
+    },
+    /// `CVS.BLK.210.306` — one numbered item. The number is assigned from the run.
+    NumberedItem {
+        text: String,
+    },
+    /// `CVS.BLK.210.306` — a quote. The body is this block's text, not nested blocks.
+    Quote {
+        text: String,
+    },
+    /// `CVS.BLK.210.306` — a toggle. `body` is text on this block. Nested blocks are later.
+    Toggle {
+        summary: String,
+        body: String,
+        open: bool,
+    },
+    /// `CVS.BLK.210.306` — a callout with a single text body. Nested callouts are later.
+    Callout {
+        text: String,
+        tone: String,
+    },
+    /// `CVS.BLK.210.306` — a horizontal divider.
+    Divider {
+        rule: String,
+    },
+    /// `CVS.BLK.230.201` — header row plus body cells.
+    Table {
+        headers: Vec<String>,
+        rows: Vec<Vec<String>>,
+    },
+    /// `CVS.BLK.230.202` — a link to another object as text, a card, or an inline chip.
+    LinkCard {
+        target_object_id: ObjectId,
+        title: String,
+        style: LinkCardStyle,
+    },
+    /// `CVS.BLK.230.202` — one property shown inside the page.
+    InlineProperty {
+        source_object_id: ObjectId,
+        property_key: String,
+        label: String,
+        value: String,
+    },
+    /// `CVS.BLK.230.203` — table of contents. `depth` 2 keeps heading levels 1 and 2.
+    TableOfContents {
+        depth: u8,
+    },
+    /// `CVS.BLK.230.203` — two columns of text. Dragging blocks into a column is later.
+    Columns {
+        left: String,
+        right: String,
+    },
+    /// `CVS.BLK.210.310` — text that contains object and member mentions.
+    MentionText {
+        text: String,
+        mentions: Vec<TextMention>,
+    },
 }
 
 impl BlockKind {
     pub fn text_content(&self) -> Option<&str> {
         match self {
-            Self::Heading { text, .. } => Some(text.as_str()),
-            Self::Paragraph { text } => Some(text.as_str()),
+            Self::Heading { text, .. }
+            | Self::Paragraph { text }
+            | Self::TaskItem { text, .. }
+            | Self::BulletedItem { text }
+            | Self::NumberedItem { text }
+            | Self::Quote { text }
+            | Self::Callout { text, .. }
+            | Self::MentionText { text, .. } => Some(text.as_str()),
             Self::Code { code, .. } => Some(code.as_str()),
-            Self::TaskItem { text, .. } => Some(text.as_str()),
-            Self::ObjectEmbed { .. } | Self::MediaAttachment { .. } => None,
+            Self::Toggle { summary, .. } => Some(summary.as_str()),
+            Self::LinkCard { title, .. } => Some(title.as_str()),
+            Self::InlineProperty { value, .. } => Some(value.as_str()),
+            Self::Columns { left, .. } => Some(left.as_str()),
+            Self::ObjectEmbed { .. }
+            | Self::MediaAttachment { .. }
+            | Self::Divider { .. }
+            | Self::Table { .. }
+            | Self::TableOfContents { .. } => None,
         }
     }
 
@@ -87,7 +175,58 @@ impl BlockKind {
                 text: new_text,
                 checked: *checked,
             }),
-            Self::ObjectEmbed { .. } | Self::MediaAttachment { .. } => None,
+            Self::BulletedItem { .. } => Some(Self::BulletedItem { text: new_text }),
+            Self::NumberedItem { .. } => Some(Self::NumberedItem { text: new_text }),
+            Self::Quote { .. } => Some(Self::Quote { text: new_text }),
+            Self::Callout { tone, .. } => Some(Self::Callout {
+                text: new_text,
+                tone: tone.clone(),
+            }),
+            Self::Toggle { body, open, .. } => Some(Self::Toggle {
+                summary: new_text,
+                body: body.clone(),
+                open: *open,
+            }),
+            Self::LinkCard {
+                target_object_id,
+                style,
+                ..
+            } => Some(Self::LinkCard {
+                target_object_id: target_object_id.clone(),
+                title: new_text,
+                style: *style,
+            }),
+            Self::InlineProperty {
+                source_object_id,
+                property_key,
+                label,
+                ..
+            } => Some(Self::InlineProperty {
+                source_object_id: source_object_id.clone(),
+                property_key: property_key.clone(),
+                label: label.clone(),
+                value: new_text,
+            }),
+            Self::Columns { right, .. } => Some(Self::Columns {
+                left: new_text,
+                right: right.clone(),
+            }),
+            Self::MentionText { mentions, .. } => {
+                let mentions = mentions
+                    .iter()
+                    .filter(|mention| mention.end <= new_text.len())
+                    .cloned()
+                    .collect();
+                Some(Self::MentionText {
+                    text: new_text,
+                    mentions,
+                })
+            }
+            Self::ObjectEmbed { .. }
+            | Self::MediaAttachment { .. }
+            | Self::Divider { .. }
+            | Self::Table { .. }
+            | Self::TableOfContents { .. } => None,
         }
     }
 
@@ -105,7 +244,31 @@ impl BlockKind {
                 text: remainder_text,
                 checked: false,
             }),
-            Self::ObjectEmbed { .. } | Self::MediaAttachment { .. } => None,
+            Self::BulletedItem { .. } => Some(Self::BulletedItem {
+                text: remainder_text,
+            }),
+            Self::NumberedItem { .. } => Some(Self::NumberedItem {
+                text: remainder_text,
+            }),
+            Self::Quote { .. } => Some(Self::Quote {
+                text: remainder_text,
+            }),
+            Self::Callout { tone, .. } => Some(Self::Callout {
+                text: remainder_text,
+                tone: tone.clone(),
+            }),
+            Self::Toggle { .. }
+            | Self::LinkCard { .. }
+            | Self::InlineProperty { .. }
+            | Self::Columns { .. }
+            | Self::MentionText { .. } => Some(Self::Paragraph {
+                text: remainder_text,
+            }),
+            Self::ObjectEmbed { .. }
+            | Self::MediaAttachment { .. }
+            | Self::Divider { .. }
+            | Self::Table { .. }
+            | Self::TableOfContents { .. } => None,
         }
     }
 }
@@ -382,7 +545,7 @@ impl BlockTreeStateMachine {
     }
 
     /// Updates a block's text and converts its `BlockKind` if the text begins with a slash command
-    /// (`/h1`, `/h2`, `/todo`, `/code`, `/embed`, `/text`).
+    /// (`/h1`, `/h2`, `/todo`, `/code`, `/embed`, `/text`, plus the sprint 18 kinds).
     pub fn update_block_text_or_slash(
         &mut self,
         block_id: &str,
@@ -393,77 +556,7 @@ impl BlockTreeStateMachine {
             return Ok(None);
         };
         let existing = &current_blocks[idx];
-        let trimmed = raw_text.trim_start();
-
-        let new_kind = if let Some(rest) = trimmed.strip_prefix("/h1") {
-            BlockKind::Heading {
-                level: 1,
-                text: rest.trim_start().to_string(),
-            }
-        } else if let Some(rest) = trimmed.strip_prefix("/h2") {
-            BlockKind::Heading {
-                level: 2,
-                text: rest.trim_start().to_string(),
-            }
-        } else if let Some(rest) = trimmed.strip_prefix("/todo") {
-            BlockKind::TaskItem {
-                text: rest.trim_start().to_string(),
-                checked: false,
-            }
-        } else if let Some(rest) = trimmed.strip_prefix("/code") {
-            BlockKind::Code {
-                language: "rust".to_string(),
-                code: rest.trim_start().to_string(),
-            }
-        } else if let Some(rest) = trimmed.strip_prefix("/embed") {
-            let target = rest.trim();
-            BlockKind::ObjectEmbed {
-                target_object_id: if target.is_empty() {
-                    "linked-object".to_string()
-                } else {
-                    target.to_string()
-                },
-                display_mode: "card".to_string(),
-            }
-        } else if let Some(rest) = trimmed.strip_prefix("/text") {
-            BlockKind::Paragraph {
-                text: rest.trim_start().to_string(),
-            }
-        } else {
-            match &existing.kind {
-                BlockKind::Heading { level, .. } => BlockKind::Heading {
-                    level: *level,
-                    text: raw_text.to_string(),
-                },
-                BlockKind::Paragraph { .. } => BlockKind::Paragraph {
-                    text: raw_text.to_string(),
-                },
-                BlockKind::Code { language, .. } => BlockKind::Code {
-                    language: language.clone(),
-                    code: raw_text.to_string(),
-                },
-                BlockKind::TaskItem { checked, .. } => BlockKind::TaskItem {
-                    text: raw_text.to_string(),
-                    checked: *checked,
-                },
-                BlockKind::ObjectEmbed { display_mode, .. } => BlockKind::ObjectEmbed {
-                    target_object_id: raw_text.to_string(),
-                    display_mode: display_mode.clone(),
-                },
-                BlockKind::MediaAttachment {
-                    blob_cid,
-                    thumbnail_cid,
-                    mime_type,
-                    ..
-                } => BlockKind::MediaAttachment {
-                    blob_cid: blob_cid.clone(),
-                    thumbnail_cid: thumbnail_cid.clone(),
-                    caption: raw_text.to_string(),
-                    mime_type: mime_type.clone(),
-                },
-            }
-        };
-
+        let new_kind = apply_editor_text(&existing.kind, raw_text);
         let updated = BlockNode::with_id(existing.id.clone(), new_kind);
         self.update_block(idx, updated.clone())?;
         Ok(Some(updated))

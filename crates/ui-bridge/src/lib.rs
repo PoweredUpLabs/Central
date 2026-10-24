@@ -13,7 +13,12 @@ use contracts::{
     TopBarContract, ViewLayoutMode, ViewProperties, Visibility,
 };
 use db_core::{ChromeView, FilterOperator, FilterPredicate, QueryCapability, VaultManager};
-use editor_block::{BlockKind, BlockNode, BlockTreeStateMachine};
+pub use editor_block::{
+    apply_sprint18_action, compose_mention_text, inline_property_kind, kind_for_type_token,
+    kind_from_slash, link_card_kind, template_line, BlockKind, BlockNode, BlockTreeStateMachine,
+    LinkCardStyle, MentionKind, MentionPiece, ObjectDirectory, ProjectedBlock, ResolvedObject,
+    Sprint18Surface,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use tokio::sync::mpsc;
@@ -206,6 +211,13 @@ pub enum UiIntent {
         block_id: String,
         block_type: String,
     },
+    /// Sprint 18 block edit. `action` is `toggle`, `link-style`, `table-cell`, or `refresh-mentions`.
+    Sprint18Edit {
+        object_id: ObjectId,
+        block_id: String,
+        action: String,
+        arg: String,
+    },
     ReorderBlock {
         object_id: ObjectId,
         from_index: usize,
@@ -395,6 +407,16 @@ pub struct UiViewportSnapshot {
     pub active_object_card: Option<UiObjectCard>,
     pub active_object_properties: Vec<UiProperty>,
     pub active_object_blocks: Vec<UiBlock>,
+    /// `CVS.BLK.210.306` digest. Empty when the open object has none of those kinds.
+    pub sprint18_prose: String,
+    /// `CVS.BLK.230.201` digest.
+    pub sprint18_table: String,
+    /// `CVS.BLK.230.202` digest.
+    pub sprint18_links: String,
+    /// `CVS.BLK.230.203` digest.
+    pub sprint18_structure: String,
+    /// `CVS.BLK.210.310` digest.
+    pub sprint18_mentions: String,
     pub selected_type_key: String,
     pub selected_type_name: String,
     pub selected_type_plural: String,
@@ -521,6 +543,11 @@ impl UiViewportSnapshot {
             active_object_card: None,
             active_object_properties: Vec::new(),
             active_object_blocks: Vec::new(),
+            sprint18_prose: String::new(),
+            sprint18_table: String::new(),
+            sprint18_links: String::new(),
+            sprint18_structure: String::new(),
+            sprint18_mentions: String::new(),
             selected_type_key: "task".to_string(),
             selected_type_name: "Task".to_string(),
             selected_type_plural: "Tasks".to_string(),
@@ -836,11 +863,11 @@ impl UiViewportSnapshot {
 
                 self.active_object_card = Some(doc_to_ui_card(&doc));
                 self.active_object_properties = build_ui_properties_for_doc(vault, &doc);
-                self.active_object_blocks = build_ui_blocks_from_sm(&block_sm);
+                self.set_active_blocks_from_sm(&block_sm);
             } else {
                 self.active_object_card = None;
                 self.active_object_properties.clear();
-                self.active_object_blocks.clear();
+                self.clear_active_blocks();
                 self.active_view_mode_str = "query_view".to_string();
             }
         }
@@ -1136,33 +1163,8 @@ impl UiViewportSnapshot {
                             if let Some(idx) = blocks.iter().position(|b| b.id == *block_id) {
                                 let current_txt =
                                     blocks[idx].kind.text_content().unwrap_or("").to_string();
-                                let new_kind = match block_type.as_str() {
-                                    "h1" => BlockKind::Heading {
-                                        level: 1,
-                                        text: current_txt,
-                                    },
-                                    "h2" => BlockKind::Heading {
-                                        level: 2,
-                                        text: current_txt,
-                                    },
-                                    "todo" => BlockKind::TaskItem {
-                                        text: current_txt,
-                                        checked: false,
-                                    },
-                                    "code" => BlockKind::Code {
-                                        language: "rust".to_string(),
-                                        code: current_txt,
-                                    },
-                                    "embed" => BlockKind::ObjectEmbed {
-                                        target_object_id: if current_txt.is_empty() {
-                                            "linked-object".to_string()
-                                        } else {
-                                            current_txt
-                                        },
-                                        display_mode: "card".to_string(),
-                                    },
-                                    _ => BlockKind::Paragraph { text: current_txt },
-                                };
+                                let new_kind = kind_for_type_token(block_type, &current_txt)
+                                    .unwrap_or(BlockKind::Paragraph { text: current_txt });
                                 let _ = sm.update_block(
                                     idx,
                                     BlockNode::with_id(block_id.clone(), new_kind),
@@ -1376,7 +1378,7 @@ impl UiViewportSnapshot {
                     self.selected_type_key = "task".to_string();
                     self.active_object_card = None;
                     self.active_object_properties.clear();
-                    self.active_object_blocks.clear();
+                    self.clear_active_blocks();
                     self.active_view_mode_str = "query_view".to_string();
                     self.active_view_tab = "table".to_string();
                     self.status_filter = "All".to_string();
@@ -1468,6 +1470,34 @@ impl UiViewportSnapshot {
             UiIntent::OpenToolShortcut { tool_id } => {
                 self.active_tool_id = tool_id.clone();
                 self.active_view_mode_str = "tool".to_string();
+            }
+            UiIntent::Sprint18Edit {
+                object_id,
+                block_id,
+                action,
+                arg,
+            } => {
+                if let Ok(Some(doc)) = vault.get_object(object_id) {
+                    if let Ok(mut editor) =
+                        BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes)
+                    {
+                        let directory = query_object_directory(
+                            vault,
+                            &self.sidebar.active_space_id,
+                            Some(&QueryCapability::owner()),
+                        )
+                        .unwrap_or_default();
+                        let _ = apply_sprint18_action(
+                            &mut editor,
+                            block_id,
+                            action,
+                            arg,
+                            &directory,
+                        );
+                        let _ = vault
+                            .save_object_automerge_bytes(object_id, editor.to_automerge_bytes());
+                    }
+                }
             }
             UiIntent::SetSidebarViewMode { mode } => {
                 if let Some(parsed) = SidebarViewMode::from_token(mode) {
@@ -2094,6 +2124,9 @@ fn template_lines(raw: &str) -> Vec<&str> {
 
 fn kind_from_template_line(line: &str) -> BlockKind {
     let trimmed = line.trim();
+    if let Some(kind) = kind_from_slash(trimmed) {
+        return kind;
+    }
     if let Some(rest) = trimmed.strip_prefix("/h1") {
         BlockKind::Heading {
             level: 1,
@@ -2131,17 +2164,7 @@ fn kind_from_template_line(line: &str) -> BlockKind {
 }
 
 fn line_from_block(kind: &BlockKind) -> String {
-    match kind {
-        BlockKind::Heading { level: 1, text } => format!("/h1 {text}"),
-        BlockKind::Heading { text, .. } => format!("/h2 {text}"),
-        BlockKind::TaskItem { text, .. } => format!("/todo {text}"),
-        BlockKind::Code { code, .. } => format!("/code {code}"),
-        BlockKind::ObjectEmbed {
-            target_object_id, ..
-        } => format!("/embed {target_object_id}"),
-        BlockKind::Paragraph { text } => text.clone(),
-        BlockKind::MediaAttachment { caption, .. } => caption.clone(),
-    }
+    template_line(kind)
 }
 
 fn template_block_bytes(raw: &str) -> Vec<u8> {
@@ -2387,38 +2410,79 @@ fn format_prop_value(val: &PropertyValue) -> String {
     }
 }
 
-fn build_ui_blocks_from_sm(sm: &BlockTreeStateMachine) -> Vec<UiBlock> {
-    let nodes = sm.blocks().unwrap_or_default();
-    nodes
+fn projected_to_ui_block(block: ProjectedBlock) -> UiBlock {
+    UiBlock {
+        id: block.id,
+        index: block.index,
+        block_type: block.block_type,
+        text: block.text,
+        checked: block.checked,
+        meta: block.meta,
+    }
+}
+
+impl UiViewportSnapshot {
+    fn clear_active_blocks(&mut self) {
+        self.active_object_blocks.clear();
+        self.sprint18_prose.clear();
+        self.sprint18_table.clear();
+        self.sprint18_links.clear();
+        self.sprint18_structure.clear();
+        self.sprint18_mentions.clear();
+    }
+
+    fn set_active_blocks_from_sm(&mut self, editor: &BlockTreeStateMachine) {
+        let nodes = editor.blocks().unwrap_or_default();
+        let surface = Sprint18Surface::from_nodes(&nodes);
+        self.sprint18_prose = surface.prose;
+        self.sprint18_table = surface.table;
+        self.sprint18_links = surface.links;
+        self.sprint18_structure = surface.structure;
+        self.sprint18_mentions = surface.mentions;
+        self.active_object_blocks = surface.blocks.into_iter().map(projected_to_ui_block).collect();
+    }
+}
+
+/// Loads objects and members through [`VaultManager::query_objects`] only.
+///
+/// Members are `Person` and `User` rows from that same API. A missing capability
+/// returns an empty directory.
+pub fn query_object_directory(
+    vault: &VaultManager,
+    space_id: &str,
+    capability: Option<&QueryCapability>,
+) -> Result<ObjectDirectory, db_core::VaultError> {
+    let docs = vault.query_objects(space_id, None, &[], capability)?;
+    let mut member_ids = std::collections::BTreeSet::new();
+    for object_type in [ObjectType::Person, ObjectType::User] {
+        for doc in vault.query_objects(space_id, Some(&object_type), &[], capability)? {
+            member_ids.insert(doc.id);
+        }
+    }
+    let entries = docs
         .into_iter()
-        .enumerate()
-        .map(|(idx, node)| {
-            let (block_type, text, checked, meta) = match node.kind {
-                BlockKind::Heading { level: 1, text } => ("h1", text, false, "H1".to_string()),
-                BlockKind::Heading { level: _, text } => ("h2", text, false, "H2".to_string()),
-                BlockKind::Paragraph { text } => ("paragraph", text, false, "Text".to_string()),
-                BlockKind::TaskItem { text, checked } => {
-                    ("todo", text, checked, "[] Todo".to_string())
-                }
-                BlockKind::Code { language, code } => ("code", code, false, language),
-                BlockKind::ObjectEmbed {
-                    target_object_id,
-                    display_mode,
-                } => ("embed", target_object_id, false, display_mode),
-                BlockKind::MediaAttachment {
-                    caption, mime_type, ..
-                } => ("paragraph", caption, false, mime_type),
-            };
-            UiBlock {
-                id: node.id,
-                index: idx as i32,
-                block_type: block_type.to_string(),
-                text,
-                checked,
-                meta,
+        .map(|doc| {
+            let mut properties = BTreeMap::new();
+            for (key, value) in doc
+                .public_properties
+                .iter()
+                .chain(doc.private_properties.iter())
+            {
+                properties.insert(key.clone(), format_prop_value(value));
+            }
+            let title = doc.title().to_string();
+            let type_name = doc.object_type.display_name().to_string();
+            let member = member_ids.contains(&doc.id);
+            ResolvedObject {
+                id: doc.id,
+                title,
+                type_name,
+                member,
+                properties,
             }
         })
-        .collect()
+        .collect();
+    Ok(ObjectDirectory { entries })
 }
 
 pub struct UiBridgeHandle {
