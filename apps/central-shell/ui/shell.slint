@@ -34,6 +34,8 @@ import {
 import { SchemaWorkspace } from "cvs-scm.slint";
 import { ShareGrantDashboard } from "cvs-shr.slint";
 import { CopilotDrawer, ZoneTopbar } from "topbar.slint";
+import { CvsDashboard, CvsDashboardOpener } from "cvs-dsh.slint";
+export { CvsDsh } from "cvs-dsh.slint";
 import { TolTimTimerPill, TolTimSchedulerMount } from "tol-tim.slint";
 import { TolToolsDock } from "tol-tools-dock.slint";
 export { TolTimState } from "tol-tim.slint";
@@ -511,6 +513,30 @@ export component CentralWin11Shell inherits Window {
                             channel: CentralUiBridge.active_space_name;
                             messages: CentralUiBridge.query_objects;
                         }
+                    }
+
+                    CvsDashboardOpener {
+                        x: parent.width - self.width - 8px;
+                        y: 8px;
+                        z: 3;
+                        width: 176px;
+                        height: 68px;
+                    }
+
+                    CvsDashboard {
+                        x: 0px;
+                        y: 0px;
+                        z: 2;
+                        width: 100%;
+                        height: 100%;
+                        shell-width: root.width;
+                        channels-collapsed: CentralUiBridge.channels_rail_collapsed;
+                        space-collapsed: CentralUiBridge.space_sidebar_collapsed;
+                        space-name: CentralUiBridge.active_space_name;
+                        space-id: CentralUiBridge.active_space_id;
+                        space-count: CentralUiBridge.spaces.length;
+                        schedule-objects: CentralUiBridge.query_objects;
+                        pinned-objects: CentralUiBridge.recent_objects;
                     }
                 }
 
