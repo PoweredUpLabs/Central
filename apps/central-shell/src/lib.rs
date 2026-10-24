@@ -48,6 +48,9 @@ pub use sprint20::{wire_sprint20_host, wire_sprint20_shell};
 mod sprint25;
 pub use sprint25::{wire_sprint25_host, wire_sprint25_shell};
 
+mod sprint30;
+pub use sprint30::{wire_sprint30_host, wire_sprint30_shell};
+
 mod sprint22;
 pub use sprint22::publish_sprint22;
 pub use sprint22::Sprint22Surface;
