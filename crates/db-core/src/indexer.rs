@@ -1,9 +1,9 @@
 use crate::types::{
     BinEntry, ChannelPreferences, CollectionFiling, FilterOperator, FilterPredicate,
-    JoinedCommunityHub, ObjectDoc, ObjectId, ObjectType, ObjectTypeLayoutConfig,
-    PropertyLibraryRecord, PropertyUsageRow, PropertyValue, RegisteredProperty,
-    RemovalHistoryEntry, SelectOptionPill, ShareGrant, SortOrder, SpaceConfig, SpaceId,
-    ViewLayoutMode, ViewProperties, Visibility,
+    JoinedCommunityHub, LocalApiKey, LocalApiKeyAccess, ObjectChangeRevision, ObjectDoc, ObjectId,
+    ObjectType, ObjectTypeLayoutConfig, PropertyLibraryRecord, PropertyUsageRow, PropertyValue,
+    RegisteredProperty, RemovalHistoryEntry, SelectOptionPill, ShareGrant, SortOrder, SpaceConfig,
+    SpaceId, SpaceMember, UcanMemberCapability, ViewLayoutMode, ViewProperties, Visibility,
 };
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
@@ -181,6 +181,137 @@ impl SqliteIndexer {
                 joined_at INTEGER NOT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS object_change_history (
+                revision_id TEXT PRIMARY KEY,
+                object_id TEXT NOT NULL,
+                space_id TEXT NOT NULL,
+                revision_index INTEGER NOT NULL,
+                summary TEXT NOT NULL,
+                snapshot_json TEXT NOT NULL,
+                created_at INTEGER NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_object_change_history_object
+                ON object_change_history(object_id, revision_index ASC);
+
+            CREATE TABLE IF NOT EXISTS object_history_cursor (
+                object_id TEXT PRIMARY KEY,
+                revision_index INTEGER NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS space_members (
+                member_id TEXT PRIMARY KEY,
+                space_id TEXT NOT NULL,
+                display_name TEXT NOT NULL,
+                audience_pubkey TEXT NOT NULL,
+                capability TEXT NOT NULL,
+                ucan_cid TEXT NOT NULL,
+                ucan_token_json TEXT NOT NULL,
+                left_at INTEGER
+            );
+
+            CREATE TABLE IF NOT EXISTS local_api_keys (
+                key_id TEXT PRIMARY KEY,
+                token TEXT NOT NULL,
+                space_ids_json TEXT NOT NULL,
+                access TEXT NOT NULL,
+                created_at INTEGER NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS space_chrome_state (
+                space_id TEXT NOT NULL,
+                state_key TEXT NOT NULL,
+                state_value TEXT NOT NULL,
+                PRIMARY KEY (space_id, state_key)
+            );
+
+            CREATE TABLE IF NOT EXISTS type_chrome_settings (
+                space_id TEXT NOT NULL,
+                type_key TEXT NOT NULL,
+                settings_json TEXT NOT NULL,
+                PRIMARY KEY (space_id, type_key)
+            );
+
+            CREATE TABLE IF NOT EXISTS object_layout_overrides (
+                object_id TEXT PRIMARY KEY,
+                layout TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS object_chrome_meta (
+                object_id TEXT NOT NULL,
+                meta_key TEXT NOT NULL,
+                meta_value TEXT NOT NULL,
+                PRIMARY KEY (object_id, meta_key)
+            );
+
+            CREATE TABLE IF NOT EXISTS object_revisions (
+                revision_id TEXT PRIMARY KEY,
+                object_id TEXT NOT NULL,
+                seq INTEGER NOT NULL,
+                created_at INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                properties_json TEXT NOT NULL,
+                body_bytes BLOB NOT NULL
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_object_revisions_object
+                ON object_revisions(object_id, seq ASC);
+
+            CREATE TABLE IF NOT EXISTS object_snapshot_events (
+                event_id TEXT PRIMARY KEY,
+                object_id TEXT NOT NULL,
+                snapshot_id TEXT NOT NULL,
+                space_id TEXT NOT NULL,
+                ucan_cid TEXT NOT NULL,
+                kind TEXT NOT NULL,
+                payload_json TEXT NOT NULL,
+                created_at INTEGER NOT NULL
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_object_snapshot_events
+                ON object_snapshot_events(object_id, created_at ASC);
+
+            CREATE TABLE IF NOT EXISTS object_covers (
+                object_id TEXT PRIMARY KEY,
+                source TEXT NOT NULL,
+                focal_x REAL NOT NULL,
+                focal_y REAL NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS object_filings (
+                object_id TEXT NOT NULL,
+                collection_id TEXT NOT NULL,
+                PRIMARY KEY (object_id, collection_id)
+            );
+
+            CREATE TABLE IF NOT EXISTS object_collection_props (
+                object_id TEXT NOT NULL,
+                collection_id TEXT NOT NULL,
+                prop_key TEXT NOT NULL,
+                prop_value TEXT NOT NULL,
+                PRIMARY KEY (object_id, collection_id, prop_key)
+            );
+
+            CREATE TABLE IF NOT EXISTS object_file_blobs (
+                object_id TEXT NOT NULL,
+                blob_key TEXT NOT NULL,
+                bytes BLOB NOT NULL,
+                PRIMARY KEY (object_id, blob_key)
+            );
+
+            CREATE TABLE IF NOT EXISTS object_saved_views (
+                object_id TEXT NOT NULL,
+                view_id TEXT NOT NULL,
+                PRIMARY KEY (object_id, view_id)
+            );
+
+            CREATE TABLE IF NOT EXISTS object_create_gates (
+                object_id TEXT PRIMARY KEY,
+                space_id TEXT NOT NULL,
+                step TEXT NOT NULL,
+                editor_focused INTEGER NOT NULL,
+                type_key TEXT NOT NULL,
+                template_id TEXT NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS collection_filings (
                 space_id TEXT NOT NULL,
                 collection_id TEXT NOT NULL,
@@ -1231,6 +1362,263 @@ impl SqliteIndexer {
             updated_at: row.get(9)?,
             automerge_bytes: row.get(10)?,
         })
+    }
+
+    pub fn next_object_revision_index(&self, object_id: &str) -> Result<i64, IndexerError> {
+        let current: i64 = self.conn.query_row(
+            "SELECT COALESCE(MAX(revision_index), -1) FROM object_change_history WHERE object_id = ?1",
+            params![object_id],
+            |row| row.get(0),
+        )?;
+        Ok(current + 1)
+    }
+
+    pub fn append_object_revision(
+        &self,
+        revision: &ObjectChangeRevision,
+    ) -> Result<(), IndexerError> {
+        self.conn.execute(
+            "INSERT INTO object_change_history (
+                revision_id, object_id, space_id, revision_index, summary, snapshot_json, created_at
+             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            params![
+                revision.revision_id,
+                revision.object_id,
+                revision.space_id,
+                revision.index,
+                revision.summary,
+                revision.snapshot_json,
+                revision.created_at,
+            ],
+        )?;
+        self.conn.execute(
+            "INSERT INTO object_history_cursor (object_id, revision_index) VALUES (?1, ?2)
+             ON CONFLICT(object_id) DO UPDATE SET revision_index = excluded.revision_index",
+            params![revision.object_id, revision.index],
+        )?;
+        Ok(())
+    }
+
+    pub fn list_object_revisions(
+        &self,
+        object_id: &str,
+    ) -> Result<Vec<ObjectChangeRevision>, IndexerError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT revision_id, object_id, space_id, revision_index, summary, snapshot_json, created_at
+             FROM object_change_history WHERE object_id = ?1 ORDER BY revision_index ASC",
+        )?;
+        let rows = stmt.query_map(params![object_id], |row| {
+            Ok(ObjectChangeRevision {
+                revision_id: row.get(0)?,
+                object_id: row.get(1)?,
+                space_id: row.get(2)?,
+                index: row.get(3)?,
+                summary: row.get(4)?,
+                snapshot_json: row.get(5)?,
+                created_at: row.get(6)?,
+            })
+        })?;
+        let mut out = Vec::new();
+        for row in rows {
+            out.push(row?);
+        }
+        Ok(out)
+    }
+
+    pub fn object_revision_by_id(
+        &self,
+        revision_id: &str,
+    ) -> Result<Option<ObjectChangeRevision>, IndexerError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT revision_id, object_id, space_id, revision_index, summary, snapshot_json, created_at
+             FROM object_change_history WHERE revision_id = ?1",
+        )?;
+        let row = stmt
+            .query_row(params![revision_id], |row| {
+                Ok(ObjectChangeRevision {
+                    revision_id: row.get(0)?,
+                    object_id: row.get(1)?,
+                    space_id: row.get(2)?,
+                    index: row.get(3)?,
+                    summary: row.get(4)?,
+                    snapshot_json: row.get(5)?,
+                    created_at: row.get(6)?,
+                })
+            })
+            .optional()?;
+        Ok(row)
+    }
+
+    pub fn object_revision_at(
+        &self,
+        object_id: &str,
+        index: i64,
+    ) -> Result<Option<ObjectChangeRevision>, IndexerError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT revision_id, object_id, space_id, revision_index, summary, snapshot_json, created_at
+             FROM object_change_history WHERE object_id = ?1 AND revision_index = ?2",
+        )?;
+        let row = stmt
+            .query_row(params![object_id, index], |row| {
+                Ok(ObjectChangeRevision {
+                    revision_id: row.get(0)?,
+                    object_id: row.get(1)?,
+                    space_id: row.get(2)?,
+                    index: row.get(3)?,
+                    summary: row.get(4)?,
+                    snapshot_json: row.get(5)?,
+                    created_at: row.get(6)?,
+                })
+            })
+            .optional()?;
+        Ok(row)
+    }
+
+    pub fn object_history_cursor(&self, object_id: &str) -> Result<Option<i64>, IndexerError> {
+        let mut stmt = self
+            .conn
+            .prepare("SELECT revision_index FROM object_history_cursor WHERE object_id = ?1")?;
+        let cursor = stmt
+            .query_row(params![object_id], |row| row.get(0))
+            .optional()?;
+        Ok(cursor)
+    }
+
+    pub fn set_object_history_cursor(
+        &self,
+        object_id: &str,
+        index: i64,
+    ) -> Result<(), IndexerError> {
+        self.conn.execute(
+            "INSERT INTO object_history_cursor (object_id, revision_index) VALUES (?1, ?2)
+             ON CONFLICT(object_id) DO UPDATE SET revision_index = excluded.revision_index",
+            params![object_id, index],
+        )?;
+        Ok(())
+    }
+
+    pub fn upsert_space_member(&self, member: &SpaceMember) -> Result<(), IndexerError> {
+        self.conn.execute(
+            "INSERT INTO space_members (
+                member_id, space_id, display_name, audience_pubkey, capability, ucan_cid, ucan_token_json, left_at
+             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+             ON CONFLICT(member_id) DO UPDATE SET
+                display_name = excluded.display_name,
+                capability = excluded.capability,
+                ucan_cid = excluded.ucan_cid,
+                ucan_token_json = excluded.ucan_token_json,
+                left_at = excluded.left_at",
+            params![
+                member.member_id,
+                member.space_id,
+                member.display_name,
+                member.audience_pubkey,
+                member.capability.as_str(),
+                member.ucan_cid,
+                member.ucan_token_json,
+                member.left_at,
+            ],
+        )?;
+        Ok(())
+    }
+
+    pub fn get_space_member(&self, member_id: &str) -> Result<Option<SpaceMember>, IndexerError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT member_id, space_id, display_name, audience_pubkey, capability, ucan_cid, ucan_token_json, left_at
+             FROM space_members WHERE member_id = ?1",
+        )?;
+        let row = stmt
+            .query_row(params![member_id], Self::row_to_space_member)
+            .optional()?;
+        Ok(row)
+    }
+
+    pub fn list_space_members(&self, space_id: &str) -> Result<Vec<SpaceMember>, IndexerError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT member_id, space_id, display_name, audience_pubkey, capability, ucan_cid, ucan_token_json, left_at
+             FROM space_members WHERE space_id = ?1 ORDER BY rowid ASC",
+        )?;
+        let rows = stmt.query_map(params![space_id], Self::row_to_space_member)?;
+        let mut out = Vec::new();
+        for row in rows {
+            out.push(row?);
+        }
+        Ok(out)
+    }
+
+    fn row_to_space_member(row: &rusqlite::Row<'_>) -> Result<SpaceMember, rusqlite::Error> {
+        let capability_raw: String = row.get(4)?;
+        let capability = UcanMemberCapability::parse(&capability_raw).ok_or_else(|| {
+            rusqlite::Error::FromSqlConversionFailure(
+                4,
+                rusqlite::types::Type::Text,
+                Box::new(std::io::Error::new(
+                    std::io::ErrorKind::InvalidData,
+                    format!("unknown UCAN capability {capability_raw}"),
+                )),
+            )
+        })?;
+        Ok(SpaceMember {
+            member_id: row.get(0)?,
+            space_id: row.get(1)?,
+            display_name: row.get(2)?,
+            audience_pubkey: row.get(3)?,
+            capability,
+            ucan_cid: row.get(5)?,
+            ucan_token_json: row.get(6)?,
+            left_at: row.get(7)?,
+        })
+    }
+
+    pub fn upsert_local_api_key(&self, key: &LocalApiKey) -> Result<(), IndexerError> {
+        let spaces = serde_json::to_string(&key.space_ids)?;
+        self.conn.execute(
+            "INSERT INTO local_api_keys (key_id, token, space_ids_json, access, created_at)
+             VALUES (?1, ?2, ?3, ?4, ?5)
+             ON CONFLICT(key_id) DO UPDATE SET
+                token = excluded.token,
+                space_ids_json = excluded.space_ids_json,
+                access = excluded.access",
+            params![key.key_id, key.token, spaces, key.access.as_str(), key.created_at],
+        )?;
+        Ok(())
+    }
+
+    pub fn get_local_api_key(&self, key_id: &str) -> Result<Option<LocalApiKey>, IndexerError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT key_id, token, space_ids_json, access, created_at FROM local_api_keys WHERE key_id = ?1",
+        )?;
+        let row = stmt
+            .query_row(params![key_id], |row| {
+                let spaces_json: String = row.get(2)?;
+                let access_raw: String = row.get(3)?;
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    spaces_json,
+                    access_raw,
+                    row.get::<_, i64>(4)?,
+                ))
+            })
+            .optional()?;
+        let Some((key_id, token, spaces_json, access_raw, created_at)) = row else {
+            return Ok(None);
+        };
+        let space_ids = serde_json::from_str(&spaces_json)?;
+        let access = LocalApiKeyAccess::parse(&access_raw).ok_or_else(|| {
+            IndexerError::ObjectNotFound(format!("unknown api key access {access_raw}"))
+        })?;
+        Ok(Some(LocalApiKey {
+            key_id,
+            token,
+            space_ids,
+            access,
+            created_at,
+        }))
+    }
+
+    pub(crate) fn connection(&self) -> &Connection {
+        &self.conn
     }
 }
 

@@ -598,6 +598,23 @@ pub enum SidebarViewMode {
     CompactLinks,
 }
 
+impl SidebarViewMode {
+    pub fn as_token(&self) -> &'static str {
+        match self {
+            Self::Widgets => "widgets",
+            Self::CompactLinks => "compact_links",
+        }
+    }
+
+    pub fn from_token(token: &str) -> Option<Self> {
+        match token {
+            "widgets" => Some(Self::Widgets),
+            "compact_links" => Some(Self::CompactLinks),
+            _ => None,
+        }
+    }
+}
+
 /// Anytype Object Type Layout (`Basic`, `Profile`, `Action`, `Note`, `Bookmark`, `Set`, `Collection`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -821,6 +838,121 @@ pub struct ExtensionCapabilityManifest {
     pub allowed_emit_types: Vec<ObjectType>,
     pub allowed_domains: Vec<String>,
     pub required_ucan_capabilities: Vec<String>,
+}
+
+/// UCAN ability granted to a Space member. Invite and leave use this, not an ACL role.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum UcanMemberCapability {
+    Read,
+    Write,
+    Share,
+}
+
+impl UcanMemberCapability {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Read => "read",
+            Self::Write => "write",
+            Self::Share => "share",
+        }
+    }
+
+    pub fn ability(self) -> &'static str {
+        match self {
+            Self::Read => "space/read",
+            Self::Write => "space/write",
+            Self::Share => "space/share",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "read" => Some(Self::Read),
+            "write" => Some(Self::Write),
+            "share" => Some(Self::Share),
+            _ => None,
+        }
+    }
+}
+
+/// A Space member held by a UCAN capability. `left_at` is set when they leave.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SpaceMember {
+    pub member_id: String,
+    pub space_id: SpaceId,
+    pub display_name: String,
+    pub audience_pubkey: String,
+    pub capability: UcanMemberCapability,
+    pub ucan_cid: String,
+    pub ucan_token_json: String,
+    pub left_at: Option<i64>,
+}
+
+impl SpaceMember {
+    pub fn is_active(&self) -> bool {
+        self.left_at.is_none() && !self.ucan_token_json.contains("\"revoked\":true")
+    }
+}
+
+/// Local API key scope: read, or read and write, for the listed Spaces only.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LocalApiKeyAccess {
+    Read,
+    ReadWrite,
+}
+
+impl LocalApiKeyAccess {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Read => "read",
+            Self::ReadWrite => "read-write",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "read" => Some(Self::Read),
+            "read-write" | "read_write" => Some(Self::ReadWrite),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LocalApiKey {
+    pub key_id: String,
+    pub token: String,
+    pub space_ids: Vec<SpaceId>,
+    pub access: LocalApiKeyAccess,
+    pub created_at: i64,
+}
+
+impl LocalApiKey {
+    /// `write` is false for a read, true for a mutation. Other Spaces are denied.
+    pub fn allows(&self, space_id: &str, write: bool) -> bool {
+        if !self.space_ids.iter().any(|id| id == space_id) {
+            return false;
+        }
+        match self.access {
+            LocalApiKeyAccess::Read => !write,
+            LocalApiKeyAccess::ReadWrite => true,
+        }
+    }
+}
+
+/// One readable revision of an object. Restoring an older row keeps later rows
+/// so the history panel can move forward again.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ObjectChangeRevision {
+    pub revision_id: String,
+    pub object_id: ObjectId,
+    pub space_id: SpaceId,
+    pub index: i64,
+    pub summary: String,
+    pub snapshot_json: String,
+    pub created_at: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
