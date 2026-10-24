@@ -1,5 +1,6 @@
 pub mod crdt;
 pub mod indexer;
+pub mod library;
 pub mod schema;
 pub mod types;
 pub mod vault;
@@ -15,14 +16,16 @@ pub use schema::{
     builtin_schemas, SchemaRegistry, SchemaValidationError,
 };
 pub use types::{
-    AgentProperties, BinEntry, Blake3Hash, ChannelPreferences, ExtensionCapabilityManifest,
-    FilterOperator, FilterPredicate, HeaderPosition, InferenceRoutePreference, LayoutType,
-    JoinedCommunityHub, ObjectDoc, ObjectId, ObjectType, ObjectTypeCategory,
-    ObjectTypeLayoutConfig, PackManifest,
-    PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind, PropertyUsageRow,
-    PropertyValue, QueryCapability, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill,
-    ShareGrant, SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, TemplateSchema,
-    TypeSchema, ViewLayoutMode, ViewProperties, Visibility,
+    AgentProperties, BinEntry, Blake3Hash, ChannelPreferences, CollectionFiling, DisplayFormat,
+    ExtensionCapabilityManifest, FilterOperator, FilterPredicate, HeaderPosition,
+    InferenceRoutePreference, LayoutType, JoinedCommunityHub, LibraryPropertyDraft, ObjectDoc,
+    ObjectId, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PackManifest,
+    PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind, PropertyLibraryRecord,
+    PropertyUsageRow, PropertyValue, QueryCapability, RegisteredProperty, RemovalHistoryEntry,
+    SelectOptionPill, ShareGrant, SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId,
+    TemplateSchema, TemplateStamp, TypeLibraryRecord, TypeSchema, ViewLayoutMode, ViewProperties,
+    Visibility, SOURCE_TEMPLATE_ID_KEY, SOURCE_TEMPLATE_VERSION_KEY, SYSTEM_ROLE_KEY,
+    TEMPLATE_COLLECTION_ROLE, TEMPLATE_VERSION_KEY,
 };
 pub use vault::{
     derive_ucan_root_cid, parse_property_value, StoredMasterIdentity, VaultError, VaultManager,

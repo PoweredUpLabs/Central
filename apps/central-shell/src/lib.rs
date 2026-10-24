@@ -19,6 +19,9 @@ pub use topbar::{
 pub mod installed_ui;
 pub use installed_ui::{run_installed_surface, wire_installed_actions, Sprint14Host};
 
+mod sprint16;
+pub use sprint16::wire_sprint16;
+
 /// Embedded icon SVGs plus the UI font family the shell applies.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ShellFontCatalog {

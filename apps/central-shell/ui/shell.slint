@@ -33,6 +33,8 @@ import {
 import { SchemaWorkspace } from "cvs-scm.slint";
 import { ShareGrantDashboard } from "cvs-shr.slint";
 import { CopilotDrawer, ZoneTopbar } from "topbar.slint";
+import { Sprint16Bridge, Sprint16Library } from "sprint-16.slint";
+export { Sprint16Bridge } from "sprint-16.slint";
 
 export component CentralWin11Shell inherits Window {
     title: "Central — Sovereign Local-First Object Workspace";
@@ -1941,6 +1943,8 @@ export component CentralWin11Shell inherits Window {
             CentralUiBridge.select_template(template_id);
         }
     }
+
+    Sprint16Library {}
 }
 
 

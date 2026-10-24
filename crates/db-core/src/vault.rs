@@ -34,6 +34,16 @@ pub enum VaultError {
     SpaceNotFound(String),
     #[error("community hub id, display name, and relay URL are required")]
     InvalidCommunityHub,
+    #[error("property format is fixed after creation for {key}")]
+    FormatFixed { key: String },
+    #[error("template stamp is read-only")]
+    StampReadOnly,
+    #[error("template version is not newer than the stamped version")]
+    TemplateVersionNotNewer,
+    #[error("object link target {target_id} is not an allowed type")]
+    ObjectLinkTypeRejected { target_id: String },
+    #[error("value does not match property format {format}")]
+    InvalidPropertyValue { format: String },
 }
 
 /// Content-addressed UCAN root for a space. Stable for the same owner and space id.
@@ -55,7 +65,7 @@ pub struct StoredMasterIdentity {
 /// master Ed25519 identity keypair, Spaces, System/Custom Object Types, and live Objects.
 pub struct VaultManager {
     data_dir: PathBuf,
-    indexer: SqliteIndexer,
+    pub(crate) indexer: SqliteIndexer,
     signing_key: SigningKey,
     public_key_hex: String,
 }
@@ -693,6 +703,12 @@ impl VaultManager {
         value_str: &str,
         is_public: bool,
     ) -> Result<ObjectDoc, VaultError> {
+        if prop_key == crate::library::SOURCE_TEMPLATE_ID_KEY
+            || prop_key == crate::library::SOURCE_TEMPLATE_VERSION_KEY
+        {
+            return Err(VaultError::StampReadOnly);
+        }
+
         let mut doc = self
             .indexer
             .get_object(object_id)?
@@ -902,6 +918,23 @@ impl VaultManager {
 
         let mut docs = self.indexer.list_objects_in_space(space_id, object_type)?;
         docs.retain(|doc| capability.allows_object(&doc.id));
+        // Templates are objects of the target type filed in the hidden template
+        // collection. Ordinary queries leave that collection and its members out.
+        let hidden_collection = crate::library::hidden_template_collection_id(space_id);
+        let hidden_members: std::collections::HashSet<String> = self
+            .indexer
+            .list_member_ids(&hidden_collection)?
+            .into_iter()
+            .collect();
+        docs.retain(|doc| {
+            doc.id != hidden_collection
+                && !hidden_members.contains(&doc.id)
+                && doc
+                    .public_properties
+                    .get(crate::library::SYSTEM_ROLE_KEY)
+                    .and_then(PropertyValue::as_text)
+                    != Some(crate::library::TEMPLATE_COLLECTION_ROLE)
+        });
 
         if !capability.allow_private_fields() {
             for doc in &mut docs {
@@ -1076,7 +1109,7 @@ impl VaultManager {
         self.save_object_automerge_bytes(&created.id, template.automerge_bytes)
     }
 
-    fn sign_and_persist_doc(&self, doc: &mut ObjectDoc) -> Result<(), VaultError> {
+    pub(crate) fn sign_and_persist_doc(&self, doc: &mut ObjectDoc) -> Result<(), VaultError> {
         doc.author_pubkey = self.public_key_hex.clone();
         let digest = Blake3Hash::from_bytes(&serde_json::to_vec(&doc.public_properties)?);
         let sig: Signature = self.signing_key.sign(digest.as_str().as_bytes());
@@ -1092,7 +1125,7 @@ impl VaultManager {
     }
 }
 
-fn slug_property_key(name: &str) -> String {
+pub(crate) fn slug_property_key(name: &str) -> String {
     let key: String = name
         .trim()
         .to_lowercase()
