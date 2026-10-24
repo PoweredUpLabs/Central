@@ -1076,6 +1076,30 @@ impl VaultManager {
         self.save_object_automerge_bytes(&created.id, template.automerge_bytes)
     }
 
+    /// Writes one typed property and persists the object.
+    pub fn set_typed_property(
+        &self,
+        object_id: &str,
+        prop_key: &str,
+        value: PropertyValue,
+        is_public: bool,
+    ) -> Result<ObjectDoc, VaultError> {
+        let mut doc = self
+            .indexer
+            .get_object(object_id)?
+            .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?;
+        if is_public {
+            doc.private_properties.remove(prop_key);
+            doc.public_properties.insert(prop_key.to_string(), value);
+        } else {
+            doc.public_properties.remove(prop_key);
+            doc.private_properties.insert(prop_key.to_string(), value);
+        }
+        doc.updated_at = chrono::Utc::now().timestamp_millis();
+        self.sign_and_persist_doc(&mut doc)?;
+        Ok(doc)
+    }
+
     fn sign_and_persist_doc(&self, doc: &mut ObjectDoc) -> Result<(), VaultError> {
         doc.author_pubkey = self.public_key_hex.clone();
         let digest = Blake3Hash::from_bytes(&serde_json::to_vec(&doc.public_properties)?);

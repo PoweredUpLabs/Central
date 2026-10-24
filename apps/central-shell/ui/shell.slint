@@ -38,6 +38,8 @@ import { TolToolsDock } from "tol-tools-dock.slint";
 export { TolTimState } from "tol-tim.slint";
 export { TolVotState } from "tol-vot.slint";
 export { TolCalState } from "tol-cal.slint";
+import { Sprint17Queries } from "sprint-17-queries.slint";
+export { Sprint17Bridge } from "sprint-17-queries.slint";
 
 export component CentralWin11Shell inherits Window {
     title: "Central — Sovereign Local-First Object Workspace";
@@ -519,6 +521,7 @@ export component CentralWin11Shell inherits Window {
                                         { id: "calendar", label: "Month" },
                                         { id: "graph", label: "Graph" },
                                         { id: "chat", label: "Chat" },
+                                        { id: "sprint17", label: "Queries" },
                                     ] : Rectangle {
                                         height: 26px;
                                         y: (parent.height - self.height) / 2;
@@ -1251,6 +1254,10 @@ export component CentralWin11Shell inherits Window {
                         if CentralUiBridge.active_view_tab == "chat" : ChannelChatView {
                             channel: CentralUiBridge.active_space_name;
                             messages: CentralUiBridge.query_objects;
+                        }
+
+                        if CentralUiBridge.active_view_tab == "sprint17" : Sprint17Queries {
+                            vertical-stretch: 1;
                         }
                     }
                 }
