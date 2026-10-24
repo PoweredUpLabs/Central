@@ -42,6 +42,8 @@ export { TolVotState } from "tol-vot.slint";
 export { TolCalState } from "tol-cal.slint";
 export { TolLedgerTools, TolLedgerState } from "tol-ldg.slint";
 export { TolBillbotTools, TolBillbotState } from "tol-bil.slint";
+import { Sprint20Surface } from "sprint-20.slint";
+export { Sprint20Host, Sprint20Bridge } from "sprint-20.slint";
 
 export component CentralWin11Shell inherits Window {
     title: "Central — Sovereign Local-First Object Workspace";
@@ -1945,6 +1947,10 @@ export component CentralWin11Shell inherits Window {
                                 CentralUiBridge.reset_vault();
                             }
                         }
+                    }
+
+                    Sprint20Surface {
+                        vertical-stretch: 0;
                     }
                 }
             }

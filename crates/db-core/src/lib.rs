@@ -1,6 +1,7 @@
 pub mod crdt;
 pub mod indexer;
 pub mod schema;
+pub mod sprint20;
 pub mod types;
 pub mod vault;
 
@@ -17,12 +18,16 @@ pub use schema::{
 pub use types::{
     AgentProperties, BinEntry, Blake3Hash, ChannelPreferences, ExtensionCapabilityManifest,
     FilterOperator, FilterPredicate, HeaderPosition, InferenceRoutePreference, LayoutType,
-    JoinedCommunityHub, ObjectDoc, ObjectId, ObjectType, ObjectTypeCategory,
-    ObjectTypeLayoutConfig, PackManifest,
+    JoinedCommunityHub, LocalApiKey, LocalApiKeyAccess, ObjectChangeRevision, ObjectDoc, ObjectId,
+    ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PackManifest,
     PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind, PropertyUsageRow,
     PropertyValue, QueryCapability, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill,
-    ShareGrant, SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, TemplateSchema,
+    ShareGrant, SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, SpaceMember,
+    TemplateSchema, UcanMemberCapability,
     TypeSchema, ViewLayoutMode, ViewProperties, Visibility,
+};
+pub use sprint20::{
+    CENTRAL_SEED_NAMES, CENTRAL_SPACE_FOLDER_FORMAT, CENTRAL_SYSTEM_PROPERTY_NAMES,
 };
 pub use vault::{
     derive_ucan_root_cid, parse_property_value, StoredMasterIdentity, VaultError, VaultManager,

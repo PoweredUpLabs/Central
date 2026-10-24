@@ -793,6 +793,7 @@ name = "central-shell"
 version = "0.1.0"
 dependencies = [
  "db-core",
+ "editor-block",
  "i-slint-backend-testing",
  "installed-surfaces",
  "memory-vector",
@@ -6242,6 +6243,7 @@ name = "server-node"
 version = "0.1.0"
 dependencies = [
  "axum",
+ "base64 0.22.1",
  "blake3",
  "chrono",
  "db-core",

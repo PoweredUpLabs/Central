@@ -9,7 +9,9 @@ use axum::{
     routing::{get, post, put},
     Json, Router,
 };
+use base64::Engine;
 use db_core::types::{Blake3Hash, ObjectDoc, ObjectType, PropertyValue, SpaceId, Visibility};
+use db_sync::ensure_ciphertext;
 use hw_solana_nfc::Ntag424TapAttestation;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -71,12 +73,21 @@ pub struct NtagGateResponse {
     pub reason: Option<String>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PushNoticeEnvelope {
+    pub notice_id: String,
+    pub space_id: SpaceId,
+    pub ciphertext_base64: String,
+}
+
 #[derive(Clone)]
 pub struct ServerNodeState {
     pub cas_store: BlobStore,
     pub blind_relay_queues: Arc<RwLock<HashMap<SpaceId, Vec<BlindRelayEnvelope>>>>,
     pub intake_objects: Arc<RwLock<Vec<ObjectDoc>>>,
     pub show_logs: Arc<RwLock<Vec<ObjectDoc>>>,
+    pub push_enabled: Arc<RwLock<HashMap<SpaceId, bool>>>,
+    pub push_notices: Arc<RwLock<HashMap<SpaceId, Vec<PushNoticeEnvelope>>>>,
 }
 
 impl ServerNodeState {
@@ -86,6 +97,8 @@ impl ServerNodeState {
             blind_relay_queues: Arc::new(RwLock::new(HashMap::new())),
             intake_objects: Arc::new(RwLock::new(Vec::new())),
             show_logs: Arc::new(RwLock::new(Vec::new())),
+            push_enabled: Arc::new(RwLock::new(HashMap::new())),
+            push_notices: Arc::new(RwLock::new(HashMap::new())),
         }
     }
 }
@@ -97,6 +110,11 @@ pub fn build_router(state: ServerNodeState) -> Router {
         .route(
             "/api/v1/relay/:space_id/envelopes",
             post(post_relay_envelope).get(list_relay_envelopes),
+        )
+        .route("/api/v1/push/:space_id", post(set_push_relay))
+        .route(
+            "/api/v1/push/:space_id/notices",
+            post(post_push_notice).get(list_push_notices),
         )
         .route("/api/v1/cas/blobs", put(put_cas_blob))
         .route("/api/v1/cas/blobs/:cid", get(get_cas_blob))
@@ -160,6 +178,114 @@ async fn post_relay_envelope(
         .or_default()
         .push(envelope.clone());
     (StatusCode::CREATED, Json(envelope))
+}
+
+async fn set_push_relay(
+    Path(space_id): Path<String>,
+    State(state): State<ServerNodeState>,
+    Json(body): Json<serde_json::Value>,
+) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
+    let enabled = body
+        .get("enabled")
+        .and_then(|value| value.as_bool())
+        .ok_or_else(|| {
+            (
+                StatusCode::BAD_REQUEST,
+                Json(serde_json::json!({"error": "enabled must be a boolean"})),
+            )
+        })?;
+    state
+        .push_enabled
+        .write()
+        .await
+        .insert(space_id.clone(), enabled);
+    Ok(Json(serde_json::json!({
+        "space_id": space_id,
+        "enabled": enabled,
+    })))
+}
+
+async fn post_push_notice(
+    Path(space_id): Path<String>,
+    State(state): State<ServerNodeState>,
+    Json(body): Json<serde_json::Value>,
+) -> Result<(StatusCode, Json<PushNoticeEnvelope>), (StatusCode, Json<serde_json::Value>)> {
+    let enabled = state
+        .push_enabled
+        .read()
+        .await
+        .get(&space_id)
+        .copied()
+        .unwrap_or(false);
+    if !enabled {
+        return Err((
+            StatusCode::NOT_FOUND,
+            Json(serde_json::json!({"error": "push relay disabled"})),
+        ));
+    }
+    let object = body.as_object().ok_or_else(|| {
+        (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({"error": "ciphertext only"})),
+        )
+    })?;
+    if object
+        .keys()
+        .any(|key| key != "ciphertext_base64" && key != "notice_id")
+    {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({"error": "ciphertext only"})),
+        ));
+    }
+    let ciphertext_base64 = object
+        .get("ciphertext_base64")
+        .and_then(|value| value.as_str())
+        .ok_or_else(|| {
+            (
+                StatusCode::BAD_REQUEST,
+                Json(serde_json::json!({"error": "ciphertext only"})),
+            )
+        })?;
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(ciphertext_base64)
+        .map_err(|_| {
+            (
+                StatusCode::BAD_REQUEST,
+                Json(serde_json::json!({"error": "ciphertext only"})),
+            )
+        })?;
+    if ensure_ciphertext(&bytes).is_err() {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({"error": "ciphertext only"})),
+        ));
+    }
+    let notice = PushNoticeEnvelope {
+        notice_id: object
+            .get("notice_id")
+            .and_then(|value| value.as_str())
+            .map(str::to_string)
+            .unwrap_or_else(|| format!("notice-{}", Uuid::new_v4())),
+        space_id: space_id.clone(),
+        ciphertext_base64: ciphertext_base64.to_string(),
+    };
+    state
+        .push_notices
+        .write()
+        .await
+        .entry(space_id)
+        .or_default()
+        .push(notice.clone());
+    Ok((StatusCode::CREATED, Json(notice)))
+}
+
+async fn list_push_notices(
+    Path(space_id): Path<String>,
+    State(state): State<ServerNodeState>,
+) -> Json<Vec<PushNoticeEnvelope>> {
+    let guard = state.push_notices.read().await;
+    Json(guard.get(&space_id).cloned().unwrap_or_default())
 }
 
 async fn list_relay_envelopes(
@@ -302,6 +428,7 @@ async fn verify_ntag424_handler(
 mod tests {
     use super::*;
     use axum::http::Request;
+    use base64::Engine;
     use ed25519_dalek::SigningKey;
     use http_body_util::BodyExt;
     use rand::rngs::OsRng;
@@ -475,5 +602,155 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(gate_denied_resp.status(), StatusCode::FORBIDDEN);
+    }
+
+    /// Dewey: `ENG.SRV.020.201.SVR` — optional push relay stores ciphertext only.
+    #[tokio::test]
+    async fn eng_srv_020_201_optional_push_relay_ciphertext_only() {
+        let dir = tempdir().unwrap();
+        let cas_store = BlobStore::new(dir.path()).await.unwrap();
+        let state = ServerNodeState::new(cas_store);
+        let app = build_router(state);
+        let cipher_bytes = [0xC3_u8, 0x28, 0xFF, 0x01, 0xFE];
+        let ciphertext_base64 =
+            base64::engine::general_purpose::STANDARD.encode(cipher_bytes);
+
+        let disabled = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/push/space-chat/notices")
+                    .header("content-type", "application/json")
+                    .body(axum::body::Body::from(
+                        serde_json::json!({ "ciphertext_base64": ciphertext_base64 }).to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(disabled.status(), StatusCode::NOT_FOUND);
+
+        let enable = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/push/space-chat")
+                    .header("content-type", "application/json")
+                    .body(axum::body::Body::from(
+                        serde_json::json!({ "enabled": true }).to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(enable.status(), StatusCode::OK);
+
+        let plaintext = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/push/space-chat/notices")
+                    .header("content-type", "application/json")
+                    .body(axum::body::Body::from(
+                        serde_json::json!({
+                            "ciphertext_base64": ciphertext_base64,
+                            "message": "hello from the conversation"
+                        })
+                        .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(plaintext.status(), StatusCode::BAD_REQUEST);
+
+        let utf8_payload = base64::engine::general_purpose::STANDARD.encode(b"hello from the conversation");
+        let utf8_notice = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/push/space-chat/notices")
+                    .header("content-type", "application/json")
+                    .body(axum::body::Body::from(
+                        serde_json::json!({ "ciphertext_base64": utf8_payload }).to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(utf8_notice.status(), StatusCode::BAD_REQUEST);
+
+        let stored = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/push/space-chat/notices")
+                    .header("content-type", "application/json")
+                    .body(axum::body::Body::from(
+                        serde_json::json!({
+                            "notice_id": "notice-1",
+                            "ciphertext_base64": ciphertext_base64
+                        })
+                        .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(stored.status(), StatusCode::CREATED);
+
+        let listed = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/push/space-chat/notices")
+                    .body(axum::body::Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(listed.status(), StatusCode::OK);
+        let listed_bytes = listed.into_body().collect().await.unwrap().to_bytes();
+        let raw = String::from_utf8(listed_bytes.to_vec()).unwrap();
+        assert!(!raw.contains("hello from the conversation"));
+        let notices: Vec<PushNoticeEnvelope> = serde_json::from_str(&raw).unwrap();
+        assert_eq!(notices.len(), 1);
+        assert_eq!(notices[0].ciphertext_base64, ciphertext_base64);
+        assert_eq!(notices[0].notice_id, "notice-1");
+
+        let disable = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/push/space-chat")
+                    .header("content-type", "application/json")
+                    .body(axum::body::Body::from(
+                        serde_json::json!({ "enabled": false }).to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(disable.status(), StatusCode::OK);
+        let after_disable = app
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/push/space-chat/notices")
+                    .header("content-type", "application/json")
+                    .body(axum::body::Body::from(
+                        serde_json::json!({ "ciphertext_base64": ciphertext_base64 }).to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(after_disable.status(), StatusCode::NOT_FOUND);
     }
 }
