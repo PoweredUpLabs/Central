@@ -22,6 +22,7 @@ import {
     GraphCanvasView,
     ChannelChatView,
 } from "staging-layouts.slint";
+import { CopilotDrawer, ZoneTopbar } from "topbar.slint";
 
 export { TolLedgerTools, TolLedgerState } from "tol-ldg.slint";
 export { TolBillbotTools, TolBillbotState } from "tol-bil.slint";
@@ -138,6 +139,20 @@ export global CentralUiBridge {
     in-out property <string> active_view_tab: "table";
     in-out property <string> breadcrumb_trail: "Personal Vault / Tasks";
     in-out property <string> sync_status_label: "Iroh QUIC · 1 Peer";
+    in-out property <string> sync_tone: "synced";
+    in-out property <string> search_query: "";
+    in-out property <string> search_results_label: "";
+    in-out property <string> search_hit_id: "";
+    in-out property <bool> copilot_drawer_open: false;
+    in-out property <bool> share_context_open: false;
+    in-out property <string> share_target_space: "space-shared";
+    in-out property <string> share_trigger_label: "";
+    in-out property <bool> nav_can_back: false;
+    in-out property <bool> nav_can_forward: false;
+    in-out property <string> nav_cursor: "";
+    in-out property <string> nav_back: "";
+    in-out property <string> nav_forward: "";
+    in-out property <bool> nav_suppress: false;
 
     // Active Object in Object Editor (`active_view_mode == "object_editor"`)
     in-out property <UiObjectCard> active_object: {
@@ -212,6 +227,10 @@ export global CentralUiBridge {
     callback share_object_to_space(/* obj_id */ string, /* target_space */ string);
     callback revoke_share_grant(/* grant_id */ string);
     callback reset_vault();
+    callback submit_search(/* query */ string);
+    callback navigate_back();
+    callback navigate_forward();
+    callback record_navigation();
 }
 
 export component CentralWin11Shell inherits Window {
@@ -230,6 +249,10 @@ export component CentralWin11Shell inherits Window {
     in-out property <[UiProperty]> active_object_properties <=> CentralUiBridge.active_object_properties;
     in-out property <[UiBlock]> active_object_blocks <=> CentralUiBridge.active_object_blocks;
     in-out property <string> active_view_mode <=> CentralUiBridge.active_view_mode;
+
+    public function focus-topbar() {
+        zone-topbar.grab-shortcut-focus();
+    }
 
     shell-frame := Rectangle {
         width: 100%;
@@ -693,174 +716,43 @@ export component CentralWin11Shell inherits Window {
             vertical-stretch: 1;
             spacing: 0px;
 
-            // ZONE 3: `TopBar` (44px fixed — Navigation + Breadcrumbs + Global "+ New Object" + Sync)
-            zone-topbar := Rectangle {
-                height: CentralTokens.layout-topbar-height;
-                background: CentralTokens.color-bg-rail-outer;
-                border-width: 1px;
-                border-color: CentralTokens.color-border-subtle;
-
-                HorizontalLayout {
-                    padding-left: CentralTokens.spacing-md;
-                    padding-right: CentralTokens.spacing-md;
-                    alignment: space-between;
-
-                    // Left Navigation: Back to Set Query View + Settings
-                    HorizontalLayout {
-                        spacing: CentralTokens.spacing-sm;
-
-                        Rectangle {
-                            width: 86px;
-                            height: 28px;
-                            y: (parent.height - self.height) / 2;
-                            border-radius: CentralTokens.radius-sm;
-                            background: CentralTokens.color-bg-surface-card;
-                            border-width: 1px;
-                            border-color: CentralTokens.color-border-subtle;
-
-                            Text {
-                                text: "← All \{CentralUiBridge.selected_type_plural}";
-                                color: CentralTokens.color-text-secondary;
-                                font-size: 11px;
-                                font-weight: 600;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                                overflow: elide;
-                            }
-
-                            TouchArea {
-                                clicked => {
-                                    CentralUiBridge.active_view_mode = "query_view";
-                                }
-                            }
-                        }
-
-                        Rectangle {
-                            width: 28px;
-                            height: 28px;
-                            y: (parent.height - self.height) / 2;
-                            border-radius: CentralTokens.radius-sm;
-                            background: CentralTokens.color-bg-surface-card;
-
-                            Image {
-                                source: CentralIcons.settings;
-                                width: 16px;
-                                height: 16px;
-                                x: (parent.width - self.width) / 2;
-                                y: (parent.height - self.height) / 2;
-                            }
-
-                            TouchArea {
-                                clicked => {
-                                    CentralUiBridge.settings_modal_open = true;
-                                }
-                            }
-                        }
-                    }
-
-                    // Center Active Breadcrumb Capsule
-                    Rectangle {
-                        height: 30px;
-                        y: (parent.height - self.height) / 2;
-                        border-radius: 15px;
-                        background: CentralTokens.color-bg-surface-card;
-                        border-width: 1px;
-                        border-color: CentralTokens.color-accent-primary;
-
-                        HorizontalLayout {
-                            padding-left: CentralTokens.spacing-md;
-                            padding-right: CentralTokens.spacing-md;
-                            spacing: 6px;
-
-                            Image {
-                                source: CentralIcons.check-box;
-                                width: 14px;
-                                height: 14px;
-                                vertical-alignment: center;
-                            }
-
-                            Text {
-                                text: CentralUiBridge.breadcrumb_trail;
-                                color: CentralTokens.color-text-primary;
-                                font-size: CentralTokens.font-body-sm;
-                                font-weight: 600;
-                                vertical-alignment: center;
-                            }
-                        }
-                    }
-
-                    // Right Action Cluster: Global "+ New Object" + Sync Status + Win11 Caption
-                    HorizontalLayout {
-                        spacing: CentralTokens.spacing-sm;
-
-                        // Global "+ New Object" Button in TopBar (with Quick Type Picker)
-                        Rectangle {
-                            width: 120px;
-                            height: 28px;
-                            y: (parent.height - self.height) / 2;
-                            border-radius: CentralTokens.radius-sm;
-                            background: CentralTokens.color-accent-primary;
-
-                            Text {
-                                text: "+ New Object ▾";
-                                color: CentralTokens.color-text-primary;
-                                font-size: CentralTokens.font-caption;
-                                font-weight: 700;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                            }
-
-                            TouchArea {
-                                clicked => {
-                                    CentralUiBridge.quick_new_object_open = !CentralUiBridge.quick_new_object_open;
-                                }
-                            }
-                        }
-
-                        // Iroh QUIC P2P Sync Health Badge
-                        Rectangle {
-                            height: 24px;
-                            y: (parent.height - self.height) / 2;
-                            border-radius: 12px;
-                            background: CentralTokens.color-bg-surface-card;
-                            border-width: 1px;
-                            border-color: CentralTokens.color-status-balanced-green;
-
-                            HorizontalLayout {
-                                padding-left: 8px;
-                                padding-right: 8px;
-                                Text {
-                                    text: CentralUiBridge.sync_status_label;
-                                    color: CentralTokens.color-status-balanced-green;
-                                    font-size: CentralTokens.font-caption;
-                                    font-weight: 600;
-                                    vertical-alignment: center;
-                                }
-                            }
-                        }
-
-                        // Win11 Caption Controls (`—  □  ✕`)
-                        HorizontalLayout {
-                            spacing: 10px;
-                            Text {
-                                text: "—";
-                                color: CentralTokens.color-text-secondary;
-                                font-size: 12px;
-                                vertical-alignment: center;
-                            }
-                            Text {
-                                text: "□";
-                                color: CentralTokens.color-text-secondary;
-                                font-size: 12px;
-                                vertical-alignment: center;
-                            }
-                            Text {
-                                text: "✕";
-                                color: CentralTokens.color-text-secondary;
-                                font-size: 12px;
-                                vertical-alignment: center;
-                            }
-                        }
+            // ZONE 3: `TopBar` (44px fixed — breadcrumbs, search, +New, sync, share, Co-Pilot)
+            zone-topbar := ZoneTopbar {
+                view-mode <=> CentralUiBridge.active_view_mode;
+                type-plural: CentralUiBridge.selected_type_plural;
+                breadcrumb-trail <=> CentralUiBridge.breadcrumb_trail;
+                search-query <=> CentralUiBridge.search_query;
+                search-results: CentralUiBridge.search_results_label;
+                search-hit-id: CentralUiBridge.search_hit_id;
+                quick-new-open <=> CentralUiBridge.quick_new_object_open;
+                sync-label: CentralUiBridge.sync_status_label;
+                sync-tone: CentralUiBridge.sync_tone;
+                share-open <=> CentralUiBridge.share_context_open;
+                share-target <=> CentralUiBridge.share_target_space;
+                share-trigger <=> CentralUiBridge.share_trigger_label;
+                active-object-id: CentralUiBridge.active_object.id;
+                copilot-open <=> CentralUiBridge.copilot_drawer_open;
+                can-back: CentralUiBridge.nav_can_back;
+                can-forward: CentralUiBridge.nav_can_forward;
+                settings-open <=> CentralUiBridge.settings_modal_open;
+                search-submitted(query) => {
+                    CentralUiBridge.submit_search(query);
+                }
+                go-back => {
+                    CentralUiBridge.navigate_back();
+                }
+                go-forward => {
+                    CentralUiBridge.navigate_forward();
+                }
+                navigation-changed => {
+                    CentralUiBridge.record_navigation();
+                }
+                share-requested(obj, space) => {
+                    CentralUiBridge.share_object_to_space(obj, space);
+                }
+                open-hit(id) => {
+                    if id != "" {
+                        CentralUiBridge.open_object(id);
                     }
                 }
             }
@@ -2711,6 +2603,8 @@ export component CentralWin11Shell inherits Window {
                         }
                     }
                 }
+
+                if CentralUiBridge.copilot_drawer_open : copilot-drawer := CopilotDrawer { }
             }
         }
     }
