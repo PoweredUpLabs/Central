@@ -159,6 +159,8 @@ pub fn show_sprint17(window: &CentralWin11Shell) {
     bridge.set_active_view_tab("sprint17".into());
 }
 
+pub mod sprint23;
+
 pub async fn click_label(window: &CentralWin11Shell, label: &str) {
     let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
     assert_eq!(found.len(), 1, "accessible-label {label}");

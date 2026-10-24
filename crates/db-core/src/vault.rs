@@ -62,6 +62,10 @@ pub enum VaultError {
     ObjectLinkTypeRejected { target_id: String },
     #[error("value does not match property format {format}")]
     InvalidPropertyValue { format: String },
+    #[error("the space conversation stays for the life of the space")]
+    ConversationStays,
+    #[error("device {0} is not one of the owner's devices")]
+    DeviceNotOwner(String),
 }
 
 /// Content-addressed UCAN root for a space. Stable for the same owner and space id.
@@ -145,6 +149,7 @@ impl VaultManager {
         if manager.indexer.list_spaces()?.is_empty() {
             manager.seed_fresh_vault()?;
         }
+        manager.ensure_sprint23()?;
 
         Ok(manager)
     }
@@ -423,6 +428,7 @@ impl VaultManager {
         self.indexer.upsert_space(&cfg)?;
         self.seed_system_types_for_space(&space_id)?;
         self.install_central_seed_library(&space_id)?;
+        self.ensure_space_conversation(&space_id)?;
         Ok(cfg)
     }
 
@@ -513,6 +519,7 @@ impl VaultManager {
             hidden_properties: vec!["Links".to_string(), "Backlinks".to_string()],
         };
         self.indexer.upsert_type_layout(space_id, &layout)?;
+        self.ensure_type_widget(space_id, &layout)?;
         Ok(layout)
     }
 
@@ -935,6 +942,7 @@ impl VaultManager {
 
     /// Soft-deletes an object into the Space bin. The row stays in the vault until purge.
     pub fn move_object_to_bin(&self, object_id: &str) -> Result<BinEntry, VaultError> {
+        self.reject_conversation_mutation(object_id)?;
         Ok(self.indexer.move_to_bin(object_id, "local-user")?)
     }
 
@@ -948,6 +956,7 @@ impl VaultManager {
 
     /// Permanently removes a binned object, its index row, and the local Automerge file.
     pub fn purge_object_from_bin(&self, object_id: &str) -> Result<bool, VaultError> {
+        self.reject_conversation_mutation(object_id)?;
         let purged = self.indexer.purge_from_bin(object_id, "local-user")?;
         if purged {
             let am_file = self
@@ -980,6 +989,7 @@ impl VaultManager {
     }
 
     pub fn delete_object(&self, object_id: &str) -> Result<bool, VaultError> {
+        self.reject_conversation_mutation(object_id)?;
         let _ = self.indexer.move_to_bin(object_id, "local-user");
         let purged = self.indexer.purge_from_bin(object_id, "local-user")?;
         let am_file = self
@@ -1034,6 +1044,11 @@ impl VaultManager {
                     .get(crate::library::SYSTEM_ROLE_KEY)
                     .and_then(PropertyValue::as_text)
                     != Some(crate::library::TEMPLATE_COLLECTION_ROLE)
+                && doc
+                    .public_properties
+                    .get(crate::library::SYSTEM_ROLE_KEY)
+                    .and_then(PropertyValue::as_text)
+                    != Some(sprint23::SPACE_CONVERSATION_ROLE)
         });
 
         if !capability.allow_private_fields() {
@@ -1396,6 +1411,16 @@ fn property_format_from_token(token: &str) -> PropertyFormat {
 mod object_chrome;
 
 pub use object_chrome::ChromeView;
+
+#[path = "sprint23.rs"]
+mod sprint23;
+
+pub use sprint23::{
+    format_deep_link, BinBulkAction, DeepLinkKind, JournalOpen, NoticeKind, ResolvedLink,
+    SearchHit, SearchHitKind, SpaceHome, SpaceNotice, SpaceProfile, SpaceSyncDetail,
+    Sprint23Entry, SyncPhase, TypeSurface, TypeSurfaceKind, WikiKind, WikiNode, WorkKind,
+    SPACE_CONVERSATION_ROLE,
+};
 
 pub fn parse_property_value(prop_type: &str, value_str: &str) -> PropertyValue {
     match prop_type {
