@@ -5,6 +5,7 @@ pub mod query_collection;
 pub mod schema;
 pub mod sprint20;
 pub mod sprint22;
+pub mod sprint24;
 pub mod sprint26;
 pub mod surfaces;
 pub mod types;
@@ -32,12 +33,12 @@ pub use types::{
     InferenceRoutePreference, LayoutType, JoinedCommunityHub, LibraryPropertyDraft, LocalApiKey,
     LocalApiKeyAccess, ObjectChangeRevision, ObjectDoc, ObjectId, ObjectType, ObjectTypeCategory,
     ObjectTypeLayoutConfig, PackManifest, PropertiesViewMode, PropertyDefinition, PropertyFormat,
-    PropertyKind, PropertyLibraryRecord, PropertyUsageRow, PropertyValue, QueryCapability,
-    RegisteredProperty, RemovalHistoryEntry, SelectOptionPill, ShareGrant, SidebarViewMode,
-    SortOrder, SortRule, SpaceConfig, SpaceId, SpaceMember, TemplateSchema, TemplateStamp,
-    TypeLibraryRecord, TypeSchema, UcanMemberCapability, ViewLayoutMode, ViewProperties, Visibility,
-    SOURCE_TEMPLATE_ID_KEY, SOURCE_TEMPLATE_VERSION_KEY, SYSTEM_ROLE_KEY, TEMPLATE_COLLECTION_ROLE,
-    TEMPLATE_VERSION_KEY,
+    PropertyKind, PropertyLibraryRecord, PropertyScope, PropertyUsageRow, PropertyValue,
+    QueryCapability, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill, ShareGrant,
+    SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, SpaceMember, TemplateSchema,
+    TemplateStamp, TypeLibraryRecord, TypeSchema, UcanMemberCapability, ViewLayoutMode,
+    ViewProperties, Visibility, SOURCE_TEMPLATE_ID_KEY, SOURCE_TEMPLATE_VERSION_KEY,
+    SYSTEM_ROLE_KEY, TEMPLATE_COLLECTION_ROLE, TEMPLATE_VERSION_KEY,
 };
 pub use sprint20::{
     CENTRAL_SEED_NAMES, CENTRAL_SPACE_FOLDER_FORMAT, CENTRAL_SYSTEM_PROPERTY_NAMES,
@@ -48,6 +49,10 @@ pub use sprint26::{
 };
 pub use surfaces::{
     FavoriteNode, SidebarWidget, SidebarWidgetKind, ACCOUNT_FAVORITES_SPACE, MEETINGS_BUNDLE_ID,
+};
+pub use sprint24::{
+    FrontierAuthor, FrontierChange, ImportFailure, ImportReport, ImportSource, ObjectFileEntry,
+    ObjectFileSource, ObjectFileStatus, PrivateReadFrontier, SchemaValueView,
 };
 pub use vault::{
     derive_ucan_root_cid, format_deep_link, parse_property_value, BinBulkAction, ChromeView,

@@ -561,6 +561,14 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
     bridge.set_s19_unread(snapshot.sprint19_unread);
     bridge.set_s19_bundle_value(SharedString::from(snapshot.sprint19_bundle_value.as_str()));
     bridge.set_s19_bundle_installed(snapshot.sprint19_bundle_installed);
+    bridge.set_s24_file_list(SharedString::from(snapshot.sprint24_file_list.as_str()));
+    bridge.set_s24_files(sync_rows(
+        bridge.get_s24_files(),
+        snapshot.sprint24_files.iter().map(to_slint_link).collect(),
+        |left, right| left.id == right.id,
+    ));
+    bridge.set_s24_attach(SharedString::from(snapshot.sprint24_attach.as_str()));
+    bridge.set_s24_graph(SharedString::from(snapshot.sprint24_graph.as_str()));
 }
 
 /// Spawns the live SQLite WAL + Automerge `VaultManager` actor and returns the initial clean `UiViewportSnapshot`.
@@ -1089,6 +1097,31 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
         let _ = tx.try_send(UiIntent::InstallTypeBundle {
             bundle_id: bundle_id.to_string(),
         });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_sprint24_paste(move || {
+        let _ = tx.try_send(UiIntent::AttachOfflinePaste);
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_sprint24_drop(move || {
+        let _ = tx.try_send(UiIntent::AttachOfflineDrag);
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_sprint24_raise_budget(move || {
+        let _ = tx.try_send(UiIntent::RaiseFileBudget);
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_sprint24_retry_limited(move || {
+        let _ = tx.try_send(UiIntent::RetryLimitedFile);
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_sprint24_export_graph(move || {
+        let _ = tx.try_send(UiIntent::ExportLinkGraph);
     });
 
     let tx = ui_handle.intent_tx.clone();
