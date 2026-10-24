@@ -3,6 +3,7 @@ pub mod indexer;
 pub mod library;
 pub mod query_collection;
 pub mod schema;
+pub mod surfaces;
 pub mod types;
 pub mod vault;
 
@@ -33,6 +34,9 @@ pub use types::{
     TemplateSchema, TemplateStamp, TypeLibraryRecord, TypeSchema, ViewLayoutMode, ViewProperties,
     Visibility, SOURCE_TEMPLATE_ID_KEY, SOURCE_TEMPLATE_VERSION_KEY, SYSTEM_ROLE_KEY,
     TEMPLATE_COLLECTION_ROLE, TEMPLATE_VERSION_KEY,
+};
+pub use surfaces::{
+    FavoriteNode, SidebarWidget, SidebarWidgetKind, ACCOUNT_FAVORITES_SPACE, MEETINGS_BUNDLE_ID,
 };
 pub use vault::{
     derive_ucan_root_cid, parse_property_value, ChromeView, GalleryThumbnailBinding,

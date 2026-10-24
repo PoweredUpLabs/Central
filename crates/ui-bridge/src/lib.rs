@@ -280,6 +280,17 @@ pub enum UiIntent {
     PurgeObjectFromBin {
         object_id: ObjectId,
     },
+    SetSidebarViewMode {
+        mode: String,
+    },
+    OpenSidebarWidget {
+        widget_id: String,
+    },
+    OpenSpaceConversation,
+    MarkConversationRead,
+    InstallTypeBundle {
+        bundle_id: String,
+    },
     ToggleFavorite {
         object_id: ObjectId,
     },
@@ -414,6 +425,19 @@ pub struct UiViewportSnapshot {
     pub active_agent_id: String,
     pub active_tool_id: String,
     pub active_saved_view_id: String,
+    pub sprint19_mode: String,
+    pub sprint19_widgets: Vec<UiNavLink>,
+    pub sprint19_opened: String,
+    pub sprint19_widget_cursor: i32,
+    pub sprint19_favorites: Vec<UiNavLink>,
+    pub sprint19_favorites_value: String,
+    pub sprint19_conversation_id: String,
+    pub sprint19_conversation_open: bool,
+    pub sprint19_messages: Vec<UiNavLink>,
+    pub sprint19_messages_value: String,
+    pub sprint19_unread: i32,
+    pub sprint19_bundle_value: String,
+    pub sprint19_bundle_installed: bool,
     pub object_chrome: ChromeView,
 }
 
@@ -524,6 +548,19 @@ impl UiViewportSnapshot {
             active_agent_id: String::new(),
             active_tool_id: String::new(),
             active_saved_view_id: String::new(),
+            sprint19_mode: "widgets".to_string(),
+            sprint19_widgets: Vec::new(),
+            sprint19_opened: "ready:".to_string(),
+            sprint19_widget_cursor: 0,
+            sprint19_favorites: Vec::new(),
+            sprint19_favorites_value: "space-pins:".to_string(),
+            sprint19_conversation_id: "count:0".to_string(),
+            sprint19_conversation_open: false,
+            sprint19_messages: Vec::new(),
+            sprint19_messages_value: "unread:0".to_string(),
+            sprint19_unread: 0,
+            sprint19_bundle_value: String::new(),
+            sprint19_bundle_installed: false,
             object_chrome: ChromeView::default(),
         };
         snap.sync_with_vault(vault);
@@ -851,6 +888,7 @@ impl UiViewportSnapshot {
         if let Some(latest) = saved_views.first() {
             self.saved_view_name = latest.title().to_string();
         }
+        self.sync_sprint19(vault);
     }
 
     /// Executes a `UiIntent` against the persistent `VaultManager` (SQLite WAL + Automerge `.am` files)
@@ -1431,6 +1469,37 @@ impl UiViewportSnapshot {
                 self.active_tool_id = tool_id.clone();
                 self.active_view_mode_str = "tool".to_string();
             }
+            UiIntent::SetSidebarViewMode { mode } => {
+                if let Some(parsed) = SidebarViewMode::from_token(mode) {
+                    let space_id = self.sidebar.active_space_id.clone();
+                    let _ = vault.set_sidebar_view_mode(&space_id, parsed);
+                }
+            }
+            UiIntent::OpenSidebarWidget { widget_id } => {
+                let space_id = self.sidebar.active_space_id.clone();
+                if widget_id.is_empty() {
+                    self.sprint19_widget_cursor += 1;
+                } else if let Ok(widgets) = vault.list_sidebar_widgets(&space_id) {
+                    if let Some(index) = widgets.iter().position(|widget| widget.id == *widget_id) {
+                        self.sprint19_widget_cursor = index as i32 + 1;
+                    }
+                }
+            }
+            UiIntent::OpenSpaceConversation => {
+                let space_id = self.sidebar.active_space_id.clone();
+                let _ = vault.ensure_space_conversation(&space_id);
+                self.sprint19_conversation_open = true;
+            }
+            UiIntent::MarkConversationRead => {
+                let space_id = self.sidebar.active_space_id.clone();
+                let _ = vault.mark_conversation_read(&space_id);
+            }
+            UiIntent::InstallTypeBundle { bundle_id } => {
+                let space_id = self.sidebar.active_space_id.clone();
+                if vault.install_type_bundle(&space_id, bundle_id).is_ok() {
+                    let _ = vault.adopt_bundles_onto_owner_peer(&space_id);
+                }
+            }
             UiIntent::ObjectChrome { action, payload } => {
                 if let Ok(view) = vault.apply_object_chrome(
                     &self.sidebar.active_space_id,
@@ -1621,6 +1690,95 @@ impl UiViewportSnapshot {
         self.ui_space_saved_views = saved_views;
         self.ui_space_tools = tools;
         self.ui_space_bin = bin;
+    }
+}
+
+impl UiViewportSnapshot {
+    fn sync_sprint19(&mut self, vault: &VaultManager) {
+        let space_id = self.sidebar.active_space_id.clone();
+        let cursor = self.sprint19_widget_cursor;
+        let conversation_open = self.sprint19_conversation_open;
+
+        self.sprint19_mode = vault
+            .sidebar_view_mode(&space_id)
+            .map(|mode| mode.as_token().to_string())
+            .unwrap_or_else(|_| "widgets".to_string());
+        self.sidebar.sidebar_view_mode = SidebarViewMode::from_token(&self.sprint19_mode)
+            .unwrap_or(SidebarViewMode::Widgets);
+
+        let widgets = vault.list_sidebar_widgets(&space_id).unwrap_or_default();
+        self.sprint19_widgets = widgets
+            .iter()
+            .map(|widget| UiNavLink {
+                id: widget.id.clone(),
+                title: widget.title.clone(),
+                detail: widget.kind.as_str().to_string(),
+            })
+            .collect();
+        if cursor > 0 && !widgets.is_empty() {
+            let index = (cursor as usize - 1) % widgets.len();
+            self.sprint19_opened = vault
+                .open_sidebar_widget(&space_id, &widgets[index].id)
+                .unwrap_or_else(|err| format!("open-error:{err}"));
+        } else {
+            self.sprint19_opened = vault
+                .sidebar_widget_kinds_label(&space_id)
+                .unwrap_or_else(|_| "ready:".to_string());
+        }
+
+        let favorites = vault.list_account_favorites().unwrap_or_default();
+        self.sprint19_favorites = favorites
+            .iter()
+            .map(|node| UiNavLink {
+                id: node.id.clone(),
+                title: node.title.clone(),
+                detail: if node.is_folder {
+                    "folder".to_string()
+                } else {
+                    "link".to_string()
+                },
+            })
+            .collect();
+        let pin_titles = self
+            .ui_space_favorites
+            .iter()
+            .map(|link| link.title.clone())
+            .collect::<Vec<_>>();
+        self.sprint19_favorites_value = vault
+            .account_favorites_label(&pin_titles)
+            .unwrap_or_else(|_| format!("space-pins:{}", pin_titles.join(",")));
+
+        self.sprint19_conversation_id = vault
+            .space_conversation_label(&space_id)
+            .unwrap_or_else(|_| "count:0".to_string());
+        let messages = vault
+            .list_conversation_messages(&space_id)
+            .unwrap_or_default();
+        self.sprint19_messages = messages
+            .iter()
+            .map(|message| UiNavLink {
+                id: message.id.clone(),
+                title: message.author.clone(),
+                detail: message.body.clone(),
+            })
+            .collect();
+        self.sprint19_messages_value = vault
+            .conversation_layout_label(&space_id)
+            .unwrap_or_else(|_| "unread:0".to_string());
+        self.sprint19_unread = vault.conversation_unread_count(&space_id).unwrap_or(0);
+
+        self.sprint19_bundle_value = vault
+            .bundle_status_label(&space_id)
+            .unwrap_or_default();
+        self.sprint19_bundle_installed = self.sprint19_bundle_value.contains("installed:");
+        if let Ok(adopted) = vault.peer_bundle_summary(&space_id) {
+            if !adopted.is_empty() {
+                self.sprint19_bundle_value = format!("{}|adopted:{adopted}", self.sprint19_bundle_value);
+            }
+        }
+
+        self.sprint19_widget_cursor = cursor;
+        self.sprint19_conversation_open = conversation_open;
     }
 }
 

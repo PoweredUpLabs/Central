@@ -36,6 +36,8 @@ pub enum VaultError {
     SpaceNotFound(String),
     #[error("community hub id, display name, and relay URL are required")]
     InvalidCommunityHub,
+    #[error("{0}")]
+    InvalidInput(String),
     #[error("property format is fixed after creation for {key}")]
     FormatFixed { key: String },
     #[error("template stamp is read-only")]
@@ -595,7 +597,31 @@ impl VaultManager {
         initial_status: Option<&str>,
     ) -> Result<ObjectDoc, VaultError> {
         let obj_id = format!("obj-{}", Uuid::new_v4());
-        let visibility = if space_id == "space-personal-vault" {
+        self.create_object_with_id(&obj_id, space_id, object_type, title, initial_status)
+    }
+
+    /// Same write as [`Self::create_object`] with a caller-chosen id.
+    /// Journal days and synced trees use stable ids so two devices can be compared.
+    pub fn create_object_with_id(
+        &self,
+        object_id: &str,
+        space_id: &str,
+        object_type: ObjectType,
+        title: &str,
+        initial_status: Option<&str>,
+    ) -> Result<ObjectDoc, VaultError> {
+        let object_id = object_id.trim();
+        if object_id.is_empty() {
+            return Err(VaultError::InvalidInput("object id is empty".into()));
+        }
+        if self.indexer.get_object(object_id)?.is_some() {
+            return Err(VaultError::InvalidInput(format!(
+                "object id already exists: {object_id}"
+            )));
+        }
+        let obj_id = object_id.to_string();
+        let visibility = if space_id == "space-personal-vault" || space_id.starts_with("space-owner-")
+        {
             Visibility::Private
         } else {
             Visibility::SharedSpace
@@ -739,6 +765,30 @@ impl VaultManager {
             doc.public_properties.remove(prop_key);
             doc.private_properties
                 .insert(prop_key.to_string(), typed_val);
+        }
+        doc.updated_at = chrono::Utc::now().timestamp_millis();
+        self.sign_and_persist_doc(&mut doc)?;
+        Ok(doc)
+    }
+
+    /// Writes a typed property without parsing it from a string.
+    pub fn set_property_value(
+        &self,
+        object_id: &str,
+        key: &str,
+        value: PropertyValue,
+        is_public: bool,
+    ) -> Result<ObjectDoc, VaultError> {
+        let mut doc = self
+            .indexer
+            .get_object(object_id)?
+            .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?;
+        if is_public {
+            doc.private_properties.remove(key);
+            doc.public_properties.insert(key.to_string(), value);
+        } else {
+            doc.public_properties.remove(key);
+            doc.private_properties.insert(key.to_string(), value);
         }
         doc.updated_at = chrono::Utc::now().timestamp_millis();
         self.sign_and_persist_doc(&mut doc)?;
