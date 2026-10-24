@@ -15,6 +15,7 @@ slint::include_modules!();
 mod sprint15;
 mod sprint17;
 mod sprint21;
+mod sprint23;
 mod tol_cal;
 mod tol_tools;
 mod topbar;
@@ -25,6 +26,7 @@ pub use sprint17::{
     publish_sprint17, wire_graph_home, wire_inline_toggle, wire_saved_view,
 };
 pub use sprint21::{collection_titles, install_sprint21};
+pub use sprint23::{publish_sprint23, wire_sprint23};
 pub use tol_cal::{
     estimate_compound_and_1099, format_dollars, TaxEstimate, ESTIMATE_NET_1099_CENTS,
     ESTIMATE_PRINCIPAL_CENTS, ESTIMATE_RATE_BPS, ESTIMATE_YEARS,
@@ -42,6 +44,9 @@ pub use sprint16::wire_sprint16;
 
 mod sprint20;
 pub use sprint20::{wire_sprint20_host, wire_sprint20_shell};
+
+mod sprint25;
+pub use sprint25::{wire_sprint25_host, wire_sprint25_shell};
 
 mod sprint22;
 pub use sprint22::publish_sprint22;
@@ -563,6 +568,14 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
     bridge.set_s19_unread(snapshot.sprint19_unread);
     bridge.set_s19_bundle_value(SharedString::from(snapshot.sprint19_bundle_value.as_str()));
     bridge.set_s19_bundle_installed(snapshot.sprint19_bundle_installed);
+    bridge.set_s24_file_list(SharedString::from(snapshot.sprint24_file_list.as_str()));
+    bridge.set_s24_files(sync_rows(
+        bridge.get_s24_files(),
+        snapshot.sprint24_files.iter().map(to_slint_link).collect(),
+        |left, right| left.id == right.id,
+    ));
+    bridge.set_s24_attach(SharedString::from(snapshot.sprint24_attach.as_str()));
+    bridge.set_s24_graph(SharedString::from(snapshot.sprint24_graph.as_str()));
 }
 
 /// Spawns the live SQLite WAL + Automerge `VaultManager` actor and returns the initial clean `UiViewportSnapshot`.
@@ -1091,6 +1104,31 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
         let _ = tx.try_send(UiIntent::InstallTypeBundle {
             bundle_id: bundle_id.to_string(),
         });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_sprint24_paste(move || {
+        let _ = tx.try_send(UiIntent::AttachOfflinePaste);
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_sprint24_drop(move || {
+        let _ = tx.try_send(UiIntent::AttachOfflineDrag);
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_sprint24_raise_budget(move || {
+        let _ = tx.try_send(UiIntent::RaiseFileBudget);
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_sprint24_retry_limited(move || {
+        let _ = tx.try_send(UiIntent::RetryLimitedFile);
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_sprint24_export_graph(move || {
+        let _ = tx.try_send(UiIntent::ExportLinkGraph);
     });
 
     let tx = ui_handle.intent_tx.clone();

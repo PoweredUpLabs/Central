@@ -7,8 +7,8 @@
 use crate::crdt::ManagedDoc;
 use crate::types::{
     CollectionFiling, DisplayFormat, LibraryPropertyDraft, ObjectDoc, ObjectType, PropertyFormat,
-    PropertyLibraryRecord, PropertyValue, QueryCapability, RegisteredProperty, TemplateStamp,
-    TypeLibraryRecord, Visibility,
+    PropertyLibraryRecord, PropertyScope, PropertyValue, QueryCapability, RegisteredProperty,
+    TemplateStamp, TypeLibraryRecord, Visibility,
 };
 use crate::vault::{slug_property_key, VaultError, VaultManager};
 use std::collections::BTreeMap;
@@ -321,10 +321,21 @@ impl VaultManager {
     }
 
     /// Dewey: `ENG.VLT.230.202.COR`. One definition, shared by many types. Format stays put.
+    /// Scope defaults to everyone in the Space.
     pub fn define_library_property(
         &self,
         space_id: &str,
         draft: LibraryPropertyDraft,
+    ) -> Result<PropertyLibraryRecord, VaultError> {
+        self.define_scoped_library_property(space_id, draft, PropertyScope::Space)
+    }
+
+    /// Dewey: `ENG.VLT.230.205.COR`. Scope is fixed on the first save.
+    pub fn define_scoped_library_property(
+        &self,
+        space_id: &str,
+        draft: LibraryPropertyDraft,
+        scope: PropertyScope,
     ) -> Result<PropertyLibraryRecord, VaultError> {
         let name = draft.name.trim();
         if name.is_empty() {
@@ -335,6 +346,9 @@ impl VaultManager {
         let relation_type_keys = normalize_type_keys(self, space_id, &draft.relation_type_keys);
 
         if let Some(mut existing) = self.indexer.get_property_library(space_id, &key)? {
+            if existing.scope != scope {
+                return Err(VaultError::ScopeFixed { key: existing.key });
+            }
             if existing.format != draft.format {
                 return Err(VaultError::FormatFixed { key: existing.key });
             }
@@ -369,6 +383,8 @@ impl VaultManager {
             display_format: draft.display_format,
             used_by_types: used_by_types.clone(),
             hidden: false,
+            scope,
+            search_excluded: false,
         };
         self.indexer.upsert_registered_property(&RegisteredProperty {
             property_id: record.property_id.clone(),

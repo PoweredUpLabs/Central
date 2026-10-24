@@ -50,13 +50,18 @@ import { Sprint16Bridge, Sprint16Library } from "sprint-16.slint";
 export { Sprint16Bridge } from "sprint-16.slint";
 import { Sprint17Queries } from "sprint-17-queries.slint";
 export { Sprint17Bridge, Sprint17Edge, Sprint17Group, Sprint17Row } from "sprint-17-queries.slint";
+import { Sprint23Chrome, Sprint23Bridge } from "sprint-23.slint";
+export { Sprint23Bridge, Sprint23Row } from "sprint-23.slint";
 import { Sprint18EditorBlocks } from "sprint-18-blocks.slint";
 import { Sprint20Surface } from "sprint-20.slint";
 export { Sprint20Host, Sprint20Bridge } from "sprint-20.slint";
 import { Sprint21EditorChrome, Sprint21MarksLauncher, Sprint21Session } from "sprint-21-editor.slint";
 export { Sprint21Session }
+import { Sprint25Surface } from "sprint-25.slint";
+export { Sprint25Host, Sprint25Bridge } from "sprint-25.slint";
 import { Sprint22Bridge, Sprint22Views } from "sprint-22-views.slint";
 export { Sprint22Bridge } from "sprint-22-views.slint";
+import { Sprint24Files } from "sprint-24.slint";
 import { Sprint28Bridge, Sprint28Views } from "sprint-28-views.slint";
 export { Sprint28Bridge } from "sprint-28-views.slint";
 
@@ -1249,6 +1254,10 @@ export component CentralWin11Shell inherits Window {
                     Sprint20Surface {
                         vertical-stretch: 0;
                     }
+
+                    Sprint25Surface {
+                        vertical-stretch: 0;
+                    }
                 }
             }
         }
@@ -1299,7 +1308,17 @@ export component CentralWin11Shell inherits Window {
         height: root.height;
     }
 
+    if Sprint23Bridge.open : Sprint23Chrome {
+        x: 0px;
+        y: 0px;
+        width: root.width;
+        height: root.height;
+        z: 40;
+    }
+
     Sprint16Library {}
+
+    Sprint24Files {}
 
     if !Sprint21Session.surface-open : Sprint21MarksLauncher {
         x: parent.width - self.width - 8px;
