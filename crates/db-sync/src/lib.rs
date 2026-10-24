@@ -259,6 +259,32 @@ impl UcanToken {
         }
     }
 
+    /// Maps a **verified** UCAN into vault query claims for [`db_core::VaultManager::query_objects`].
+    /// Private-space scopes may include private fields; shared/public projections never do.
+    pub fn to_query_capability(&self) -> db_core::QueryCapability {
+        match &self.scope {
+            UcanCapabilityScope::Private { space_id } => db_core::QueryCapability::Ucan {
+                allowed_space_ids: vec![space_id.clone()],
+                allow_private_fields: true,
+                allowed_object_ids: None,
+            },
+            UcanCapabilityScope::SharedSpace {
+                target_space,
+                object_id,
+                ..
+            } => db_core::QueryCapability::Ucan {
+                allowed_space_ids: vec![target_space.clone()],
+                allow_private_fields: false,
+                allowed_object_ids: Some(vec![object_id.clone()]),
+            },
+            UcanCapabilityScope::Public { object_id, .. } => db_core::QueryCapability::Ucan {
+                allowed_space_ids: Vec::new(),
+                allow_private_fields: false,
+                allowed_object_ids: Some(vec![object_id.clone()]),
+            },
+        }
+    }
+
     fn signing_payload(
         issuer_pubkey: &str,
         audience_pubkey: &str,

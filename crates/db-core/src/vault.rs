@@ -3,8 +3,8 @@ use crate::indexer::{evaluate_predicate, IndexerError, SqliteIndexer, ViewQueryR
 use crate::types::{
     Blake3Hash, FilterPredicate, HeaderPosition, LayoutType, ObjectDoc, ObjectType,
     ObjectTypeCategory, ObjectTypeLayoutConfig, PropertiesViewMode, PropertyFormat, PropertyValue,
-    RegisteredProperty, SelectOptionPill, ShareGrant, SpaceConfig, SpaceId, ViewProperties,
-    Visibility,
+    QueryCapability, RegisteredProperty, SelectOptionPill, ShareGrant, SpaceConfig, SpaceId,
+    ViewProperties, Visibility,
 };
 use ed25519_dalek::{Signature, Signer, SigningKey};
 use rand::rngs::OsRng;
@@ -617,8 +617,9 @@ impl VaultManager {
         &self,
         space_id: &str,
         filter_type: Option<&ObjectType>,
+        capability: Option<&QueryCapability>,
     ) -> Result<Vec<ObjectDoc>, VaultError> {
-        self.query_objects(space_id, filter_type, &[])
+        self.query_objects(space_id, filter_type, &[], capability)
     }
 
     pub fn update_object_title(
@@ -800,16 +801,38 @@ impl VaultManager {
     }
 
     /// Canonical typed-object query from the SQLite projection.
-    /// Filter by Space, optional type, and property predicates.
-    /// **UI, HTTP API, and MCP must call this** — do not open SQLite or Automerge for reads.
+    ///
+    /// Filter by Space, optional type, and property predicates. Applies
+    /// [`QueryCapability`] scope before returning rows:
+    /// - `None` → empty (no capability)
+    /// - [`QueryCapability::Owner`] → full local index (shell)
+    /// - [`QueryCapability::Ucan`] → only allowed Spaces; private fields only if permitted
+    ///
+    /// **UI, HTTP API, and MCP must call this** — do not open SQLite, Automerge, or pass SQL.
     /// Dewey: `ENG.VLT.220.101.COR`.
     pub fn query_objects(
         &self,
         space_id: &str,
         object_type: Option<&ObjectType>,
         property_filters: &[FilterPredicate],
+        capability: Option<&QueryCapability>,
     ) -> Result<Vec<ObjectDoc>, VaultError> {
+        let Some(capability) = capability else {
+            return Ok(Vec::new());
+        };
+        if !capability.allows_space(space_id) {
+            return Ok(Vec::new());
+        }
+
         let mut docs = self.indexer.list_objects_in_space(space_id, object_type)?;
+        docs.retain(|doc| capability.allows_object(&doc.id));
+
+        if !capability.allow_private_fields() {
+            for doc in &mut docs {
+                doc.private_properties.clear();
+            }
+        }
+
         if !property_filters.is_empty() {
             docs.retain(|doc| {
                 property_filters

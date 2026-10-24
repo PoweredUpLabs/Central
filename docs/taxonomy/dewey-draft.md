@@ -200,7 +200,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 
 **Rule:** Every ID starts as 📋. Promote to ✅ only after a **passing Rust test + review** (see `docs/features.md` / `docs/roadmap.md` / `docs/sprint-plan.md`). Prior audit notes are **unverified** until re-proven.
 
-**IDE jump rule (later sprint):** annotate Slint/Rust with `// @dewey ENG.VLT.220.101.COR` (full trailing-platform ID) — **not started yet.** annotate Slint/Rust with `// @dewey DSK.<LLL>.<MMM>.<SSS>` — **not started yet.**
+**IDE jump rule (later sprint):** annotate Slint/Rust with `// @dewey ENG.VLT.220.101.COR` (full trailing-platform ID) — **not started yet.**
 
 ### Layer 1: SHL — Shell Frame & Persistent Rails (Zones 1–3)
 
@@ -458,7 +458,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `ENG.VLT.220.201.COR` Create and update an ObjectType in a Space (typed object DB write) (📋)
 - `ENG.VLT.220.202.COR` Create an object of a type in a Space (typed object DB write) (📋)
 - `ENG.VLT.220.203.COR` Set and change a typed property on an object (typed object DB write) (📋)
-- `ENG.VLT.220.101.COR` Query objects by Space, type, and property filter from the SQLite projection — **only** query path for UI / HTTP / MCP (📋)
+- `ENG.VLT.220.101.COR` Query objects by Space, type, and property filter from the SQLite projection — **only** query path for UI / HTTP / MCP; requires `QueryCapability` (owner full access, or verified UCAN scope; `None` → empty; no caller SQL) (📋) — tests: `eng_vlt_220_101_*` in `crates/db-core`
 
 **ENG.SYN**
 

@@ -276,7 +276,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.VLT.220.201.COR` Create and update an ObjectType in a Space (typed object DB write)
 - [ ] `ENG.VLT.220.202.COR` Create an object of a type in a Space (typed object DB write)
 - [ ] `ENG.VLT.220.203.COR` Set and change a typed property on an object (typed object DB write)
-- [ ] `ENG.VLT.220.101.COR` Query objects by Space, type, and property filter from the SQLite projection (only query path for UI / HTTP / MCP)
+- [ ] `ENG.VLT.220.101.COR` Query objects by Space, type, and property filter from the SQLite projection (only query path for UI / HTTP / MCP; `QueryCapability` owner vs UCAN scope; `None` → empty; no caller SQL) <!-- tests: eng_vlt_220_101_* in crates/db-core; not promoted pending Joshua review -->
 
 #### `ENG.SYN`
 

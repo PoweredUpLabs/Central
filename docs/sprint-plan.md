@@ -28,7 +28,7 @@ Do **not** add `@dewey` source annotations until the sprint that introduces them
 | | |
 |---|---|
 | **Goal** | Prove the typed object database in `db-core` as the single query surface, then remaining ENG crates |
-| **Scope** | **First:** vault typed-object contracts (ObjectType / object / property / query). **Then:** bootstrap VLT + CAS, SYN, VEC, XRT, SRV, QAH, OPS — **cargo unit/integration only**. UI / HTTP / MCP must call `VaultManager::query_objects` (not SQLite/Automerge directly). |
+| **Scope** | **First:** vault typed-object contracts (ObjectType / object / property / query + UCAN `QueryCapability`). **Then:** bootstrap VLT + CAS, SYN, VEC, XRT, SRV, QAH, OPS — **cargo unit/integration only**. UI / HTTP / MCP must call `VaultManager::query_objects` with a capability (not SQLite/Automerge/SQL directly). |
 | **IDs (order)** | 1. `ENG.VLT.220.201.COR` Create/update ObjectType · 2. `ENG.VLT.220.202.COR` Create object · 3. `ENG.VLT.220.203.COR` Set/change typed property · 4. `ENG.VLT.220.101.COR` Query by Space/type/property filter · then `ENG.VLT.210.201.COR` bootstrap and remaining `*.ENG.*` |
 | **Figma** | Engine modules as contract diagrams only if needed |
 | **Exit** | Four typed-DB contracts have passing Rust tests (Joshua reviews before Features promotion); then other ENG IDs |

@@ -11,7 +11,7 @@ use contracts::{
     SidebarTypeTreeNode, SidebarViewMode, SpaceId, SyncHealthState, TopBarContract,
     ViewLayoutMode, Visibility,
 };
-use db_core::{FilterOperator, FilterPredicate, VaultManager};
+use db_core::{FilterOperator, FilterPredicate, QueryCapability, VaultManager};
 use editor_block::{BlockKind, BlockNode, BlockTreeStateMachine};
 use serde::{Deserialize, Serialize};
 use tokio::sync::mpsc;
@@ -502,7 +502,10 @@ impl UiViewportSnapshot {
         }
 
         // Populate recently_edited & favorites strictly from real objects in the active space
-        let all_space_objs = vault.list_space_objects(&active_space_id, None).unwrap_or_default();
+        let owner = QueryCapability::owner();
+        let all_space_objs = vault
+            .list_space_objects(&active_space_id, None, Some(&owner))
+            .unwrap_or_default();
         self.sidebar.recently_edited = all_space_objs
             .iter()
             .take(6)
@@ -530,7 +533,7 @@ impl UiViewportSnapshot {
         }
 
         let mut query_rows: Vec<db_core::ObjectDoc> = vault
-            .query_objects(&active_space_id, Some(&target_type), &filters)
+            .query_objects(&active_space_id, Some(&target_type), &filters, Some(&owner))
             .unwrap_or_default();
         query_rows.sort_by(|a, b| {
             let ord = a.updated_at.cmp(&b.updated_at);

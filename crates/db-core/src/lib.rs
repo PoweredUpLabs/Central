@@ -19,9 +19,9 @@ pub use types::{
     FilterOperator, FilterPredicate, HeaderPosition, InferenceRoutePreference, LayoutType,
     ObjectDoc, ObjectId, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PackManifest,
     PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind, PropertyUsageRow,
-    PropertyValue, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill, ShareGrant,
-    SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, TemplateSchema, TypeSchema,
-    ViewLayoutMode, ViewProperties, Visibility,
+    PropertyValue, QueryCapability, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill,
+    ShareGrant, SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, TemplateSchema,
+    TypeSchema, ViewLayoutMode, ViewProperties, Visibility,
 };
 pub use vault::{parse_property_value, StoredMasterIdentity, VaultError, VaultManager};
 
@@ -358,6 +358,7 @@ mod tests {
         let dir = tempdir().unwrap();
         let vault = VaultManager::init_or_load(dir.path()).unwrap();
         let space_id = "space-personal-vault";
+        let owner = QueryCapability::owner();
 
         let a = vault
             .create_object(space_id, ObjectType::Task, "Alpha", Some("Todo"))
@@ -369,8 +370,13 @@ mod tests {
             .create_object(space_id, ObjectType::Note, "Scratch", None)
             .unwrap();
 
+        assert!(vault
+            .query_objects(space_id, Some(&ObjectType::Task), &[], None)
+            .unwrap()
+            .is_empty());
+
         let all_tasks = vault
-            .query_objects(space_id, Some(&ObjectType::Task), &[])
+            .query_objects(space_id, Some(&ObjectType::Task), &[], Some(&owner))
             .unwrap();
         assert_eq!(all_tasks.len(), 2);
 
@@ -383,10 +389,94 @@ mod tests {
                     operator: FilterOperator::Eq,
                     value: PropertyValue::Select("Todo".to_string()),
                 }],
+                Some(&owner),
             )
             .unwrap();
         assert_eq!(todo_only.len(), 1);
         assert_eq!(todo_only[0].id, a.id);
         assert_eq!(todo_only[0].title(), "Alpha");
+    }
+
+    /// Dewey: `ENG.VLT.220.101.COR` — owner capability sees Spaces and private fields.
+    #[test]
+    fn eng_vlt_220_101_owner_scope_sees_private_fields() {
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let space_id = "space-personal-vault";
+
+        let doc = vault
+            .create_object(space_id, ObjectType::Person, "Ada", None)
+            .unwrap();
+        vault
+            .set_object_property(&doc.id, "phone", "text", "+1-555-0100", false)
+            .unwrap();
+
+        let rows = vault
+            .query_objects(
+                space_id,
+                Some(&ObjectType::Person),
+                &[],
+                Some(&QueryCapability::owner()),
+            )
+            .unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(
+            rows[0].private_properties.get("phone"),
+            Some(&PropertyValue::Text("+1-555-0100".to_string()))
+        );
+    }
+
+    /// Dewey: `ENG.VLT.220.101.COR` — UCAN restricted to another Space returns nothing.
+    #[test]
+    fn eng_vlt_220_101_restricted_space_returns_empty() {
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let personal = "space-personal-vault";
+        vault
+            .create_object(personal, ObjectType::Task, "Secret", None)
+            .unwrap();
+
+        let guest = QueryCapability::Ucan {
+            allowed_space_ids: vec!["space-guest-only".to_string()],
+            allow_private_fields: false,
+            allowed_object_ids: None,
+        };
+        let rows = vault
+            .query_objects(personal, Some(&ObjectType::Task), &[], Some(&guest))
+            .unwrap();
+        assert!(rows.is_empty());
+    }
+
+    /// Dewey: `ENG.VLT.220.101.COR` — UCAN without private permission strips private fields.
+    #[test]
+    fn eng_vlt_220_101_private_fields_hidden_without_capability() {
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let space_id = "space-personal-vault";
+
+        let doc = vault
+            .create_object(space_id, ObjectType::Person, "Grace", None)
+            .unwrap();
+        vault
+            .set_object_property(&doc.id, "phone", "text", "+1-555-0199", false)
+            .unwrap();
+        vault
+            .set_object_property(&doc.id, "email", "text", "grace@example.com", true)
+            .unwrap();
+
+        let scoped = QueryCapability::Ucan {
+            allowed_space_ids: vec![space_id.to_string()],
+            allow_private_fields: false,
+            allowed_object_ids: None,
+        };
+        let rows = vault
+            .query_objects(space_id, Some(&ObjectType::Person), &[], Some(&scoped))
+            .unwrap();
+        assert_eq!(rows.len(), 1);
+        assert!(rows[0].private_properties.is_empty());
+        assert_eq!(
+            rows[0].public_properties.get("email"),
+            Some(&PropertyValue::Text("grace@example.com".to_string()))
+        );
     }
 }
