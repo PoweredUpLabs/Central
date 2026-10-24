@@ -800,6 +800,8 @@ dependencies = [
  "slint-build",
  "tempfile",
  "tokio",
+ "tool-community-engine",
+ "tool-time-engine",
  "tracing",
  "tracing-subscriber",
  "ui-bridge",

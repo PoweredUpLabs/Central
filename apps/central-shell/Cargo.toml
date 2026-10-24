@@ -22,6 +22,8 @@ ui-bridge.workspace = true
 db-core.workspace = true
 installed-surfaces.workspace = true
 memory-vector.workspace = true
+tool-time-engine.workspace = true
+tool-community-engine.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
