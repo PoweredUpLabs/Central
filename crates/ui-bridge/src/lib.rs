@@ -12,7 +12,7 @@ use contracts::{
     SidebarViewItem, SidebarViewMode, SortOrder, SortRule, SpaceId, SyncHealthState,
     TopBarContract, ViewLayoutMode, ViewProperties, Visibility,
 };
-use db_core::{FilterOperator, FilterPredicate, QueryCapability, VaultManager};
+use db_core::{ChromeView, FilterOperator, FilterPredicate, QueryCapability, VaultManager};
 use editor_block::{BlockKind, BlockNode, BlockTreeStateMachine};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -336,6 +336,10 @@ pub enum UiIntent {
     SelectTemplate {
         template_id: String,
     },
+    ObjectChrome {
+        action: String,
+        payload: String,
+    },
     SplitEditorBlock {
         note_id: ObjectId,
         block_index: usize,
@@ -434,6 +438,7 @@ pub struct UiViewportSnapshot {
     pub sprint19_unread: i32,
     pub sprint19_bundle_value: String,
     pub sprint19_bundle_installed: bool,
+    pub object_chrome: ChromeView,
 }
 
 impl UiViewportSnapshot {
@@ -556,8 +561,10 @@ impl UiViewportSnapshot {
             sprint19_unread: 0,
             sprint19_bundle_value: String::new(),
             sprint19_bundle_installed: false,
+            object_chrome: ChromeView::default(),
         };
         snap.sync_with_vault(vault);
+        snap.object_chrome = vault.object_chrome_view(active_space_id);
         snap
     }
 
@@ -1493,10 +1500,36 @@ impl UiViewportSnapshot {
                     let _ = vault.adopt_bundles_onto_owner_peer(&space_id);
                 }
             }
+            UiIntent::ObjectChrome { action, payload } => {
+                if let Ok(view) = vault.apply_object_chrome(
+                    &self.sidebar.active_space_id,
+                    action,
+                    payload,
+                ) {
+                    if view.editor_focused {
+                        let capability = QueryCapability::owner();
+                        if let Ok(docs) = vault.query_objects(
+                            &self.sidebar.active_space_id,
+                            None,
+                            &[],
+                            Some(&capability),
+                        ) {
+                            if let Some(doc) = docs.into_iter().find(|doc| doc.id == view.object_id)
+                            {
+                                self.selected_type_key =
+                                    doc.object_type.canonical_name().to_string();
+                                self.active_object_card = Some(doc_to_ui_card(&doc));
+                                self.active_view_mode_str = "object_editor".to_string();
+                            }
+                        }
+                    }
+                }
+            }
             _ => {}
         }
 
         self.sync_with_vault(vault);
+        self.object_chrome = vault.object_chrome_view(&self.sidebar.active_space_id);
     }
 
     fn sync_space_rail(

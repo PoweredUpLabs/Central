@@ -1,7 +1,7 @@
 use crate::types::{
-    BinEntry, ChannelPreferences, FilterOperator, FilterPredicate, JoinedCommunityHub, ObjectDoc,
-    ObjectId, ObjectType,
-    ObjectTypeLayoutConfig, PropertyUsageRow, PropertyValue, RegisteredProperty,
+    BinEntry, ChannelPreferences, CollectionFiling, FilterOperator, FilterPredicate,
+    JoinedCommunityHub, ObjectDoc, ObjectId, ObjectType, ObjectTypeLayoutConfig,
+    PropertyLibraryRecord, PropertyUsageRow, PropertyValue, RegisteredProperty,
     RemovalHistoryEntry, SelectOptionPill, ShareGrant, SortOrder, SpaceConfig, SpaceId,
     ViewLayoutMode, ViewProperties, Visibility,
 };
@@ -179,6 +179,127 @@ impl SqliteIndexer {
                 display_name TEXT NOT NULL,
                 relay_url TEXT NOT NULL,
                 joined_at INTEGER NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS space_chrome_state (
+                space_id TEXT NOT NULL,
+                state_key TEXT NOT NULL,
+                state_value TEXT NOT NULL,
+                PRIMARY KEY (space_id, state_key)
+            );
+
+            CREATE TABLE IF NOT EXISTS type_chrome_settings (
+                space_id TEXT NOT NULL,
+                type_key TEXT NOT NULL,
+                settings_json TEXT NOT NULL,
+                PRIMARY KEY (space_id, type_key)
+            );
+
+            CREATE TABLE IF NOT EXISTS object_layout_overrides (
+                object_id TEXT PRIMARY KEY,
+                layout TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS object_chrome_meta (
+                object_id TEXT NOT NULL,
+                meta_key TEXT NOT NULL,
+                meta_value TEXT NOT NULL,
+                PRIMARY KEY (object_id, meta_key)
+            );
+
+            CREATE TABLE IF NOT EXISTS object_revisions (
+                revision_id TEXT PRIMARY KEY,
+                object_id TEXT NOT NULL,
+                seq INTEGER NOT NULL,
+                created_at INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                properties_json TEXT NOT NULL,
+                body_bytes BLOB NOT NULL
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_object_revisions_object
+                ON object_revisions(object_id, seq ASC);
+
+            CREATE TABLE IF NOT EXISTS object_snapshot_events (
+                event_id TEXT PRIMARY KEY,
+                object_id TEXT NOT NULL,
+                snapshot_id TEXT NOT NULL,
+                space_id TEXT NOT NULL,
+                ucan_cid TEXT NOT NULL,
+                kind TEXT NOT NULL,
+                payload_json TEXT NOT NULL,
+                created_at INTEGER NOT NULL
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_object_snapshot_events
+                ON object_snapshot_events(object_id, created_at ASC);
+
+            CREATE TABLE IF NOT EXISTS object_covers (
+                object_id TEXT PRIMARY KEY,
+                source TEXT NOT NULL,
+                focal_x REAL NOT NULL,
+                focal_y REAL NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS object_filings (
+                object_id TEXT NOT NULL,
+                collection_id TEXT NOT NULL,
+                PRIMARY KEY (object_id, collection_id)
+            );
+
+            CREATE TABLE IF NOT EXISTS object_collection_props (
+                object_id TEXT NOT NULL,
+                collection_id TEXT NOT NULL,
+                prop_key TEXT NOT NULL,
+                prop_value TEXT NOT NULL,
+                PRIMARY KEY (object_id, collection_id, prop_key)
+            );
+
+            CREATE TABLE IF NOT EXISTS object_file_blobs (
+                object_id TEXT NOT NULL,
+                blob_key TEXT NOT NULL,
+                bytes BLOB NOT NULL,
+                PRIMARY KEY (object_id, blob_key)
+            );
+
+            CREATE TABLE IF NOT EXISTS object_saved_views (
+                object_id TEXT NOT NULL,
+                view_id TEXT NOT NULL,
+                PRIMARY KEY (object_id, view_id)
+            );
+
+            CREATE TABLE IF NOT EXISTS object_create_gates (
+                object_id TEXT PRIMARY KEY,
+                space_id TEXT NOT NULL,
+                step TEXT NOT NULL,
+                editor_focused INTEGER NOT NULL,
+                type_key TEXT NOT NULL,
+                template_id TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS collection_filings (
+                space_id TEXT NOT NULL,
+                collection_id TEXT NOT NULL,
+                object_id TEXT NOT NULL,
+                values_json TEXT NOT NULL,
+                PRIMARY KEY (collection_id, object_id)
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_collection_filings_object
+                ON collection_filings(object_id);
+
+            CREATE TABLE IF NOT EXISTS property_library (
+                space_id TEXT NOT NULL,
+                property_key TEXT NOT NULL,
+                meta_json TEXT NOT NULL,
+                PRIMARY KEY (space_id, property_key)
+            );
+
+            CREATE TABLE IF NOT EXISTS type_installs (
+                space_id TEXT NOT NULL,
+                type_key TEXT NOT NULL,
+                hidden INTEGER NOT NULL DEFAULT 0,
+                default_template_id TEXT,
+                PRIMARY KEY (space_id, type_key)
             );
             ",
         )?;
@@ -1042,6 +1163,141 @@ impl SqliteIndexer {
         })
     }
 
+    pub fn upsert_collection_filing(&self, filing: &CollectionFiling) -> Result<(), IndexerError> {
+        let values_json = serde_json::to_string(&filing.values)?;
+        self.conn.execute(
+            "INSERT INTO collection_filings (space_id, collection_id, object_id, values_json)
+             VALUES (?1, ?2, ?3, ?4)
+             ON CONFLICT(collection_id, object_id) DO UPDATE SET
+                space_id = excluded.space_id,
+                values_json = excluded.values_json",
+            params![
+                filing.space_id,
+                filing.collection_id,
+                filing.object_id,
+                values_json
+            ],
+        )?;
+        Ok(())
+    }
+
+    pub fn list_filings_for_object(
+        &self,
+        object_id: &str,
+    ) -> Result<Vec<CollectionFiling>, IndexerError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT space_id, collection_id, object_id, values_json
+             FROM collection_filings
+             WHERE object_id = ?1
+             ORDER BY collection_id ASC",
+        )?;
+        let rows = stmt.query_map(params![object_id], |row| {
+            let values_json: String = row.get(3)?;
+            let values = serde_json::from_str(&values_json).unwrap_or_default();
+            Ok(CollectionFiling {
+                space_id: row.get(0)?,
+                collection_id: row.get(1)?,
+                object_id: row.get(2)?,
+                values,
+            })
+        })?;
+        rows.collect::<Result<Vec<_>, _>>().map_err(Into::into)
+    }
+
+    pub fn list_member_ids(&self, collection_id: &str) -> Result<Vec<String>, IndexerError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT object_id FROM collection_filings
+             WHERE collection_id = ?1
+             ORDER BY object_id ASC",
+        )?;
+        let rows = stmt.query_map(params![collection_id], |row| row.get::<_, String>(0))?;
+        rows.collect::<Result<Vec<_>, _>>().map_err(Into::into)
+    }
+
+    pub fn upsert_property_library(
+        &self,
+        record: &PropertyLibraryRecord,
+    ) -> Result<(), IndexerError> {
+        let json = serde_json::to_string(record)?;
+        self.conn.execute(
+            "INSERT INTO property_library (space_id, property_key, meta_json)
+             VALUES (?1, ?2, ?3)
+             ON CONFLICT(space_id, property_key) DO UPDATE SET
+                meta_json = excluded.meta_json",
+            params![record.space_id, record.key, json],
+        )?;
+        Ok(())
+    }
+
+    pub fn get_property_library(
+        &self,
+        space_id: &str,
+        property_key: &str,
+    ) -> Result<Option<PropertyLibraryRecord>, IndexerError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT meta_json FROM property_library WHERE space_id = ?1 AND property_key = ?2",
+        )?;
+        let raw: Option<String> = stmt
+            .query_row(params![space_id, property_key], |row| row.get(0))
+            .optional()?;
+        match raw {
+            Some(json) => Ok(Some(serde_json::from_str(&json)?)),
+            None => Ok(None),
+        }
+    }
+
+    pub fn list_property_library(
+        &self,
+        space_id: &str,
+    ) -> Result<Vec<PropertyLibraryRecord>, IndexerError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT meta_json FROM property_library WHERE space_id = ?1 ORDER BY property_key ASC",
+        )?;
+        let rows = stmt.query_map(params![space_id], |row| row.get::<_, String>(0))?;
+        let mut out = Vec::new();
+        for row in rows {
+            out.push(serde_json::from_str(&row?)?);
+        }
+        Ok(out)
+    }
+
+    pub fn upsert_type_install(
+        &self,
+        space_id: &str,
+        type_key: &str,
+        hidden: bool,
+        default_template_id: Option<&str>,
+    ) -> Result<(), IndexerError> {
+        self.conn.execute(
+            "INSERT INTO type_installs (space_id, type_key, hidden, default_template_id)
+             VALUES (?1, ?2, ?3, ?4)
+             ON CONFLICT(space_id, type_key) DO UPDATE SET
+                hidden = excluded.hidden,
+                default_template_id = excluded.default_template_id",
+            params![space_id, type_key, hidden as i32, default_template_id],
+        )?;
+        Ok(())
+    }
+
+    pub fn get_type_install(
+        &self,
+        space_id: &str,
+        type_key: &str,
+    ) -> Result<Option<(bool, Option<String>)>, IndexerError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT hidden, default_template_id FROM type_installs
+             WHERE space_id = ?1 AND type_key = ?2",
+        )?;
+        let row = stmt
+            .query_row(params![space_id, type_key], |record| {
+                let hidden: i32 = record.get(0)?;
+                let default_template_id: Option<String> = record.get(1)?;
+                Ok((hidden != 0, default_template_id))
+            })
+            .optional()?;
+        Ok(row)
+    }
+
     fn row_to_object_doc(row: &rusqlite::Row<'_>) -> Result<ObjectDoc, rusqlite::Error> {
         let type_str: String = row.get(2)?;
         let vis_str: String = row.get(3)?;
@@ -1070,6 +1326,10 @@ impl SqliteIndexer {
             updated_at: row.get(9)?,
             automerge_bytes: row.get(10)?,
         })
+    }
+
+    pub(crate) fn connection(&self) -> &Connection {
+        &self.conn
     }
 }
 

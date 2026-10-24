@@ -34,6 +34,8 @@ import {
 import { SchemaWorkspace } from "cvs-scm.slint";
 import { ShareGrantDashboard } from "cvs-shr.slint";
 import { CopilotDrawer, ZoneTopbar } from "topbar.slint";
+import { Sprint15ObjectChrome, Sprint15Chrome } from "sprint-15-object-chrome.slint";
+export { Sprint15Chrome } from "sprint-15-object-chrome.slint";
 import { CvsDashboard, CvsDashboardOpener } from "cvs-dsh.slint";
 export { CvsDsh } from "cvs-dsh.slint";
 import { TolTimTimerPill } from "tol-tim.slint";
@@ -44,6 +46,8 @@ export { TolCalState } from "tol-cal.slint";
 export { TolLedgerTools, TolLedgerState } from "tol-ldg.slint";
 export { TolBillbotTools, TolBillbotState } from "tol-bil.slint";
 import { Sprint19Sidebar, Sprint19Conversation } from "sprint-19.slint";
+import { Sprint16Bridge, Sprint16Library } from "sprint-16.slint";
+export { Sprint16Bridge } from "sprint-16.slint";
 import { Sprint17Queries } from "sprint-17-queries.slint";
 export { Sprint17Bridge, Sprint17Edge, Sprint17Group, Sprint17Row } from "sprint-17-queries.slint";
 
@@ -1260,6 +1264,13 @@ export component CentralWin11Shell inherits Window {
             CentralUiBridge.select_template(template_id);
         }
     }
+
+    if Sprint15Chrome.open : Sprint15ObjectChrome {
+        x: root.width - self.width;
+        height: root.height;
+    }
+
+    Sprint16Library {}
 }
 
 
