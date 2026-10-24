@@ -10,6 +10,12 @@ use ui_bridge::{
 
 slint::include_modules!();
 
+mod topbar;
+
+pub use topbar::{
+    install_topbar, record_topbar_navigation, run_topbar_query, TopbarDocument, TopbarQuery,
+};
+
 /// Embedded icon SVGs plus the UI font family the shell applies.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ShellFontCatalog {
@@ -335,19 +341,21 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
         .join(" / ");
     bridge.set_breadcrumb_trail(SharedString::from(trail));
 
-    let sync_str = match &snapshot.top_bar.sync_health {
-        SyncHealthState::OfflineLocal => "Offline Local Vault".to_string(),
+    let (sync_str, sync_tone) = match &snapshot.top_bar.sync_health {
+        SyncHealthState::OfflineLocal => ("Offline Local Vault".to_string(), "offline"),
         SyncHealthState::SyncingPeers { connected_peers } => {
-            format!("Syncing · {connected_peers} Peers")
+            (format!("Syncing · {connected_peers} Peers"), "syncing")
         }
         SyncHealthState::SyncedUpToDate { connected_peers } => {
-            format!("Iroh QUIC · {connected_peers} Peer")
+            (format!("Iroh QUIC · {connected_peers} Peer"), "synced")
         }
         SyncHealthState::ConflictAttentionRequired { conflict_count } => {
-            format!("Conflicts ({conflict_count})")
+            (format!("Conflicts ({conflict_count})"), "conflict")
         }
     };
     bridge.set_sync_status_label(SharedString::from(sync_str));
+    bridge.set_sync_tone(SharedString::from(sync_tone));
+    record_topbar_navigation(window);
 }
 
 /// Spawns the live SQLite WAL + Automerge `VaultManager` actor and returns the initial clean `UiViewportSnapshot`.
@@ -376,6 +384,7 @@ pub fn spawn_backend_bridge_actor(
 }
 
 pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBridgeHandle) {
+    install_topbar(window, Some(ui_handle.intent_tx.clone()));
     let bridge = window.global::<CentralUiBridge>();
 
     // Step 3: Space Switcher, "+ New Space", Object Types, "+ New Type", "+ New Object"
