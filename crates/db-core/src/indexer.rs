@@ -1,5 +1,6 @@
 use crate::types::{
-    BinEntry, ChannelPreferences, FilterOperator, FilterPredicate, ObjectDoc, ObjectId, ObjectType,
+    BinEntry, ChannelPreferences, FilterOperator, FilterPredicate, JoinedCommunityHub, ObjectDoc,
+    ObjectId, ObjectType,
     ObjectTypeLayoutConfig, PropertyUsageRow, PropertyValue, RegisteredProperty,
     RemovalHistoryEntry, SelectOptionPill, ShareGrant, SortOrder, SpaceConfig, SpaceId,
     ViewLayoutMode, ViewProperties, Visibility,
@@ -172,6 +173,13 @@ impl SqliteIndexer {
 
             CREATE INDEX IF NOT EXISTS idx_removal_history_space
                 ON removal_history(space_id, removed_at DESC);
+
+            CREATE TABLE IF NOT EXISTS community_hubs (
+                hub_id TEXT PRIMARY KEY,
+                display_name TEXT NOT NULL,
+                relay_url TEXT NOT NULL,
+                joined_at INTEGER NOT NULL
+            );
             ",
         )?;
         self.migrate_gallery_layout()?;
@@ -328,6 +336,38 @@ impl SqliteIndexer {
                 ucan_root_cid: row.get(4)?,
                 relay_url: row.get(5)?,
                 installed_packs,
+            })
+        })?;
+        rows.collect::<Result<Vec<_>, _>>().map_err(Into::into)
+    }
+
+    pub fn upsert_community_hub(
+        &self,
+        hub: &JoinedCommunityHub,
+        joined_at: i64,
+    ) -> Result<(), IndexerError> {
+        self.conn.execute(
+            "INSERT INTO community_hubs (hub_id, display_name, relay_url, joined_at)
+             VALUES (?1, ?2, ?3, ?4)
+             ON CONFLICT(hub_id) DO UPDATE SET
+                display_name = excluded.display_name,
+                relay_url = excluded.relay_url",
+            params![hub.hub_id, hub.display_name, hub.relay_url, joined_at],
+        )?;
+        Ok(())
+    }
+
+    pub fn list_community_hubs(&self) -> Result<Vec<JoinedCommunityHub>, IndexerError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT hub_id, display_name, relay_url
+             FROM community_hubs
+             ORDER BY joined_at ASC, hub_id ASC",
+        )?;
+        let rows = stmt.query_map([], |row| {
+            Ok(JoinedCommunityHub {
+                hub_id: row.get(0)?,
+                display_name: row.get(1)?,
+                relay_url: row.get(2)?,
             })
         })?;
         rows.collect::<Result<Vec<_>, _>>().map_err(Into::into)

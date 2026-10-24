@@ -412,6 +412,15 @@ impl ObjectDoc {
     }
 }
 
+/// A third-party public community hub the vault has joined.
+/// The product does not seed hubs; rows appear only after an explicit join.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct JoinedCommunityHub {
+    pub hub_id: String,
+    pub display_name: String,
+    pub relay_url: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SpaceConfig {
     pub space_id: SpaceId,

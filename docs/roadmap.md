@@ -59,14 +59,14 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `SHL.TOP`
 
-- [ ] `SHL.TOP.010.001.DSK` Sticky horizontal topbar layout <!-- prior evidence unverified (✅): n/a -->
-- [ ] `SHL.TOP.110.101.DSK` Breadcrumb trail display <!-- prior evidence unverified (🧪): `breadcrumb_trail` property -->
-- [ ] `SHL.TOP.110.102.DSK` Back / forward navigation stack
-- [ ] `SHL.TOP.120.101.DSK` Global command & i8 semantic vector search bar
-- [ ] `SHL.TOP.130.201.DSK` Primary + New Object button <!-- prior evidence unverified (✅): `UiIntent::CreateObject` -->
-- [ ] `SHL.TOP.140.101.DSK` Iroh P2P sync status pill <!-- prior evidence unverified (🧪): chrome present; not full live peer health -->
-- [ ] `SHL.TOP.140.401.DSK` Share Object UCAN context trigger <!-- prior evidence unverified (🧪): share button; placeholder target space -->
-- [ ] `SHL.TOP.150.201.DSK` [🤖 Ask Pepper] Co-Pilot Drawer toggle (Cmd+J)
+- [ ] `SHL.TOP.010.001.DSK` Sticky horizontal topbar layout <!-- tests: shl_top_010_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.TOP.110.101.DSK` Breadcrumb trail display <!-- tests: shl_top_110_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.TOP.110.102.DSK` Back / forward navigation stack <!-- tests: shl_top_110_102_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.TOP.120.101.DSK` Global command & i8 semantic vector search bar <!-- tests: shl_top_120_101_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.TOP.130.201.DSK` Primary + New Object button <!-- tests: shl_top_130_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.TOP.140.101.DSK` Iroh P2P sync status pill <!-- tests: shl_top_140_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.TOP.140.401.DSK` Share Object UCAN context trigger <!-- tests: shl_top_140_401_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.TOP.150.201.DSK` [🤖 Ask Pepper] Co-Pilot Drawer toggle (Cmd+J) <!-- tests: shl_top_150_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 
 #### `SHL.SET`
 

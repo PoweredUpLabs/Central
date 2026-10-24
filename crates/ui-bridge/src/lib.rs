@@ -331,6 +331,7 @@ impl UiViewportSnapshot {
                 filter_query: String::new(),
                 pinned_spaces: Vec::new(),
                 unpinned_spaces: Vec::new(),
+                community_hubs: Vec::new(),
                 user_profile: ChannelUserProfileFooter {
                     username: format!("ed25519:{}…", &vault.public_key_hex()[..8]),
                     public_key_hex: vault.public_key_hex().to_string(),
@@ -518,6 +519,7 @@ impl UiViewportSnapshot {
         self.sidebar.types_tree = types_tree;
         if let Some(rail) = &mut self.channels_rail {
             rail.pinned_spaces = rail_items;
+            rail.community_hubs = vault.list_joined_community_hubs().unwrap_or_default();
             rail.user_profile.username = format!("ed25519:{}…", &vault.public_key_hex()[..8]);
             rail.user_profile.public_key_hex = vault.public_key_hex().to_string();
         }

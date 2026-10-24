@@ -4,8 +4,10 @@
 // ============================================================================
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
+import { ChannelsRail } from "channels.slint";
 import {
     UiSpace,
+    UiCommunityHub,
     UiObjectType,
     UiProperty,
     UiBlock,
@@ -14,6 +16,14 @@ import {
     UiShareGrantRow,
 } from "models.slint";
 import { CvsQueryViews } from "cvs-qry.slint";
+import {
+    ObjectTabStrip,
+    CollectionListView,
+    CalendarMonthView,
+    GraphCanvasView,
+    ChannelChatView,
+} from "staging-layouts.slint";
+import { CopilotDrawer, ZoneTopbar } from "topbar.slint";
 
 export global CentralUiBridge {
     // ------------------------------------------------------------------------
@@ -31,6 +41,8 @@ export global CentralUiBridge {
     in-out property <string> accent_hex: "#3B82F6";
     in-out property <string> m3_token_strip: "#09090B|#111114|#1C1C21";
     in-out property <bool> channels_rail_collapsed: false;
+    in-out property <string> channels_active_pin: "";
+    in-out property <[UiCommunityHub]> community_hubs: [];
     in-out property <bool> space_sidebar_collapsed: false;
     in-out property <string> mobile_nav_tab: "home";
     in-out property <bool> fonts_loaded: false;
@@ -125,6 +137,20 @@ export global CentralUiBridge {
     in-out property <string> active_view_tab: "table";
     in-out property <string> breadcrumb_trail: "Personal Vault / Tasks";
     in-out property <string> sync_status_label: "Iroh QUIC · 1 Peer";
+    in-out property <string> sync_tone: "synced";
+    in-out property <string> search_query: "";
+    in-out property <string> search_results_label: "";
+    in-out property <string> search_hit_id: "";
+    in-out property <bool> copilot_drawer_open: false;
+    in-out property <bool> share_context_open: false;
+    in-out property <string> share_target_space: "space-shared";
+    in-out property <string> share_trigger_label: "";
+    in-out property <bool> nav_can_back: false;
+    in-out property <bool> nav_can_forward: false;
+    in-out property <string> nav_cursor: "";
+    in-out property <string> nav_back: "";
+    in-out property <string> nav_forward: "";
+    in-out property <bool> nav_suppress: false;
 
     // Active Object in Object Editor (`active_view_mode == "object_editor"`)
     in-out property <UiObjectCard> active_object: {
@@ -210,6 +236,10 @@ export global CentralUiBridge {
     callback share_object_to_space(/* obj_id */ string, /* target_space */ string);
     callback revoke_share_grant(/* grant_id */ string);
     callback reset_vault();
+    callback submit_search(/* query */ string);
+    callback navigate_back();
+    callback navigate_forward();
+    callback record_navigation();
 }
 
 export component CentralWin11Shell inherits Window {
@@ -228,6 +258,10 @@ export component CentralWin11Shell inherits Window {
     in-out property <[UiProperty]> active_object_properties <=> CentralUiBridge.active_object_properties;
     in-out property <[UiBlock]> active_object_blocks <=> CentralUiBridge.active_object_blocks;
     in-out property <string> active_view_mode <=> CentralUiBridge.active_view_mode;
+
+    public function focus-topbar() {
+        zone-topbar.grab-shortcut-focus();
+    }
 
     shell-frame := Rectangle {
         width: 100%;
@@ -250,159 +284,24 @@ export component CentralWin11Shell inherits Window {
         // ====================================================================
         // ZONE 1: Outer `ChannelsRail` (200px — Live Vault Spaces)
         // ====================================================================
-        zone-channels := Rectangle {
-            width: root.width < 760px ? 0px : (CentralUiBridge.channels_rail_collapsed ? 56px : CentralTokens.layout-channels-rail-width);
-            clip: true;
-            background: CentralTokens.color-bg-rail-outer;
-            border-width: 1px;
-            border-color: CentralTokens.color-border-subtle;
-
-            VerticalLayout {
-                padding: CentralTokens.spacing-sm;
-                spacing: CentralTokens.spacing-sm;
-
-                // Spaces Rail Header + "+ New Space" Trigger
-                HorizontalLayout {
-                    height: 28px;
-                    alignment: space-between;
-                    padding-left: CentralTokens.spacing-xs;
-                    padding-right: CentralTokens.spacing-xs;
-
-                    Text {
-                        text: "Spaces";
-                        color: CentralTokens.color-text-primary;
-                        font-size: CentralTokens.font-h3;
-                        font-weight: 600;
-                        vertical-alignment: center;
-                    }
-
-                    Rectangle {
-                        width: 78px;
-                        height: 24px;
-                        border-radius: CentralTokens.radius-sm;
-                        background: CentralTokens.color-accent-primary;
-
-                        Text {
-                            text: "+ New Space";
-                            color: CentralTokens.color-text-primary;
-                            font-size: 10px;
-                            font-weight: 600;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-
-                        TouchArea {
-                            clicked => {
-                                CentralUiBridge.new_space_name = "";
-                                CentralUiBridge.new_space_private = true;
-                                CentralUiBridge.new_space_modal_open = true;
-                            }
-                        }
-                    }
-                }
-
-                // Filter Spaces Input
-                Rectangle {
-                    height: 30px;
-                    background: CentralTokens.color-bg-surface-card;
-                    border-radius: CentralTokens.radius-sm;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-border-subtle;
-
-                    HorizontalLayout {
-                        padding-left: CentralTokens.spacing-sm;
-                        padding-right: CentralTokens.spacing-sm;
-                        spacing: 6px;
-
-                        Image {
-                            source: CentralIcons.search;
-                            width: 14px;
-                            height: 14px;
-                            vertical-alignment: center;
-                        }
-
-                        TextInput {
-                            horizontal-stretch: 1;
-                            text <=> CentralUiBridge.space_filter_query;
-                            color: CentralTokens.color-text-primary;
-                            font-size: CentralTokens.font-caption;
-                            vertical-alignment: center;
-                            edited => {
-                                CentralUiBridge.filter_spaces(self.text);
-                            }
-                        }
-                    }
-                }
-
-                // Live Spaces List (`for sp in root.spaces`)
-                VerticalLayout {
-                    vertical-stretch: 1;
-                    spacing: 4px;
-                    alignment: start;
-
-                    for sp in root.spaces : Rectangle {
-                        height: 36px;
-                        border-radius: CentralTokens.radius-sm;
-                        background: sp.is_active ? CentralTokens.color-bg-surface-active : transparent;
-                        border-width: sp.is_active ? 1px : 0px;
-                        border-color: CentralTokens.color-accent-primary;
-
-                        HorizontalLayout {
-                            padding-left: CentralTokens.spacing-sm;
-                            padding-right: CentralTokens.spacing-sm;
-                            spacing: CentralTokens.spacing-sm;
-
-                            Rectangle {
-                                width: 22px;
-                                height: 22px;
-                                border-radius: 11px;
-                                background: sp.is_private
-                                    ? CentralTokens.color-privacy-private-vault
-                                    : CentralTokens.color-accent-primary;
-                                y: (parent.height - self.height) / 2;
-
-                                Text {
-                                    text: sp.icon;
-                                    color: CentralTokens.color-text-primary;
-                                    font-size: CentralTokens.font-caption;
-                                    font-weight: 700;
-                                    horizontal-alignment: center;
-                                    vertical-alignment: center;
-                                }
-                            }
-
-                            VerticalLayout {
-                                horizontal-stretch: 1;
-                                alignment: center;
-                                Text {
-                                    text: sp.name;
-                                    color: sp.is_active ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
-                                    font-size: CentralTokens.font-body-sm;
-                                    font-weight: sp.is_active ? 600 : 500;
-                                    overflow: elide;
-                                }
-                                Text {
-                                    text: sp.is_private ? "🔒 Private Vault" : "🌐 Shared Space";
-                                    color: CentralTokens.color-text-muted;
-                                    font-size: 10px;
-                                }
-                            }
-
-                            Text {
-                                text: "\{sp.object_count}";
-                                color: CentralTokens.color-text-muted;
-                                font-size: CentralTokens.font-caption;
-                                vertical-alignment: center;
-                            }
-                        }
-
-                        TouchArea {
-                            clicked => {
-                                CentralUiBridge.select_space(sp.id);
-                            }
-                        }
-                    }
-                }
+        zone-channels := ChannelsRail {
+            shell-width: root.width;
+            collapsed <=> CentralUiBridge.channels_rail_collapsed;
+            active-pin <=> CentralUiBridge.channels_active_pin;
+            spaces: CentralUiBridge.spaces;
+            hubs: CentralUiBridge.community_hubs;
+            filter-query <=> CentralUiBridge.space_filter_query;
+            open-new-space => {
+                CentralUiBridge.new_space_name = "";
+                CentralUiBridge.new_space_private = true;
+                CentralUiBridge.new_space_modal_open = true;
+            }
+            select-space(space-id) => {
+                CentralUiBridge.select_space(space-id);
+            }
+            filter-edited(query) => {
+                CentralUiBridge.filter_spaces(query);
+            }
 
                 // Bottom-Left User Identity + `Ext` + Settings (`⚙`)
                 Rectangle {
@@ -497,7 +396,6 @@ export component CentralWin11Shell inherits Window {
                         }
                     }
                 }
-            }
         }
 
         // ====================================================================
@@ -827,174 +725,43 @@ export component CentralWin11Shell inherits Window {
             vertical-stretch: 1;
             spacing: 0px;
 
-            // ZONE 3: `TopBar` (44px fixed — Navigation + Breadcrumbs + Global "+ New Object" + Sync)
-            zone-topbar := Rectangle {
-                height: CentralTokens.layout-topbar-height;
-                background: CentralTokens.color-bg-rail-outer;
-                border-width: 1px;
-                border-color: CentralTokens.color-border-subtle;
-
-                HorizontalLayout {
-                    padding-left: CentralTokens.spacing-md;
-                    padding-right: CentralTokens.spacing-md;
-                    alignment: space-between;
-
-                    // Left Navigation: Back to Set Query View + Settings
-                    HorizontalLayout {
-                        spacing: CentralTokens.spacing-sm;
-
-                        Rectangle {
-                            width: 86px;
-                            height: 28px;
-                            y: (parent.height - self.height) / 2;
-                            border-radius: CentralTokens.radius-sm;
-                            background: CentralTokens.color-bg-surface-card;
-                            border-width: 1px;
-                            border-color: CentralTokens.color-border-subtle;
-
-                            Text {
-                                text: "← All \{CentralUiBridge.selected_type_plural}";
-                                color: CentralTokens.color-text-secondary;
-                                font-size: 11px;
-                                font-weight: 600;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                                overflow: elide;
-                            }
-
-                            TouchArea {
-                                clicked => {
-                                    CentralUiBridge.active_view_mode = "query_view";
-                                }
-                            }
-                        }
-
-                        Rectangle {
-                            width: 28px;
-                            height: 28px;
-                            y: (parent.height - self.height) / 2;
-                            border-radius: CentralTokens.radius-sm;
-                            background: CentralTokens.color-bg-surface-card;
-
-                            Image {
-                                source: CentralIcons.settings;
-                                width: 16px;
-                                height: 16px;
-                                x: (parent.width - self.width) / 2;
-                                y: (parent.height - self.height) / 2;
-                            }
-
-                            TouchArea {
-                                clicked => {
-                                    CentralUiBridge.settings_modal_open = true;
-                                }
-                            }
-                        }
-                    }
-
-                    // Center Active Breadcrumb Capsule
-                    Rectangle {
-                        height: 30px;
-                        y: (parent.height - self.height) / 2;
-                        border-radius: 15px;
-                        background: CentralTokens.color-bg-surface-card;
-                        border-width: 1px;
-                        border-color: CentralTokens.color-accent-primary;
-
-                        HorizontalLayout {
-                            padding-left: CentralTokens.spacing-md;
-                            padding-right: CentralTokens.spacing-md;
-                            spacing: 6px;
-
-                            Image {
-                                source: CentralIcons.check-box;
-                                width: 14px;
-                                height: 14px;
-                                vertical-alignment: center;
-                            }
-
-                            Text {
-                                text: CentralUiBridge.breadcrumb_trail;
-                                color: CentralTokens.color-text-primary;
-                                font-size: CentralTokens.font-body-sm;
-                                font-weight: 600;
-                                vertical-alignment: center;
-                            }
-                        }
-                    }
-
-                    // Right Action Cluster: Global "+ New Object" + Sync Status + Win11 Caption
-                    HorizontalLayout {
-                        spacing: CentralTokens.spacing-sm;
-
-                        // Global "+ New Object" Button in TopBar (with Quick Type Picker)
-                        Rectangle {
-                            width: 120px;
-                            height: 28px;
-                            y: (parent.height - self.height) / 2;
-                            border-radius: CentralTokens.radius-sm;
-                            background: CentralTokens.color-accent-primary;
-
-                            Text {
-                                text: "+ New Object ▾";
-                                color: CentralTokens.color-text-primary;
-                                font-size: CentralTokens.font-caption;
-                                font-weight: 700;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                            }
-
-                            TouchArea {
-                                clicked => {
-                                    CentralUiBridge.quick_new_object_open = !CentralUiBridge.quick_new_object_open;
-                                }
-                            }
-                        }
-
-                        // Iroh QUIC P2P Sync Health Badge
-                        Rectangle {
-                            height: 24px;
-                            y: (parent.height - self.height) / 2;
-                            border-radius: 12px;
-                            background: CentralTokens.color-bg-surface-card;
-                            border-width: 1px;
-                            border-color: CentralTokens.color-status-balanced-green;
-
-                            HorizontalLayout {
-                                padding-left: 8px;
-                                padding-right: 8px;
-                                Text {
-                                    text: CentralUiBridge.sync_status_label;
-                                    color: CentralTokens.color-status-balanced-green;
-                                    font-size: CentralTokens.font-caption;
-                                    font-weight: 600;
-                                    vertical-alignment: center;
-                                }
-                            }
-                        }
-
-                        // Win11 Caption Controls (`—  □  ✕`)
-                        HorizontalLayout {
-                            spacing: 10px;
-                            Text {
-                                text: "—";
-                                color: CentralTokens.color-text-secondary;
-                                font-size: 12px;
-                                vertical-alignment: center;
-                            }
-                            Text {
-                                text: "□";
-                                color: CentralTokens.color-text-secondary;
-                                font-size: 12px;
-                                vertical-alignment: center;
-                            }
-                            Text {
-                                text: "✕";
-                                color: CentralTokens.color-text-secondary;
-                                font-size: 12px;
-                                vertical-alignment: center;
-                            }
-                        }
+            // ZONE 3: `TopBar` (44px fixed — breadcrumbs, search, +New, sync, share, Co-Pilot)
+            zone-topbar := ZoneTopbar {
+                view-mode <=> CentralUiBridge.active_view_mode;
+                type-plural: CentralUiBridge.selected_type_plural;
+                breadcrumb-trail <=> CentralUiBridge.breadcrumb_trail;
+                search-query <=> CentralUiBridge.search_query;
+                search-results: CentralUiBridge.search_results_label;
+                search-hit-id: CentralUiBridge.search_hit_id;
+                quick-new-open <=> CentralUiBridge.quick_new_object_open;
+                sync-label: CentralUiBridge.sync_status_label;
+                sync-tone: CentralUiBridge.sync_tone;
+                share-open <=> CentralUiBridge.share_context_open;
+                share-target <=> CentralUiBridge.share_target_space;
+                share-trigger <=> CentralUiBridge.share_trigger_label;
+                active-object-id: CentralUiBridge.active_object.id;
+                copilot-open <=> CentralUiBridge.copilot_drawer_open;
+                can-back: CentralUiBridge.nav_can_back;
+                can-forward: CentralUiBridge.nav_can_forward;
+                settings-open <=> CentralUiBridge.settings_modal_open;
+                search-submitted(query) => {
+                    CentralUiBridge.submit_search(query);
+                }
+                go-back => {
+                    CentralUiBridge.navigate_back();
+                }
+                go-forward => {
+                    CentralUiBridge.navigate_forward();
+                }
+                navigation-changed => {
+                    CentralUiBridge.record_navigation();
+                }
+                share-requested(obj, space) => {
+                    CentralUiBridge.share_object_to_space(obj, space);
+                }
+                open-hit(id) => {
+                    if id != "" {
+                        CentralUiBridge.open_object(id);
                     }
                 }
             }
@@ -1073,6 +840,17 @@ export component CentralWin11Shell inherits Window {
                     if root.active_view_mode == "object_editor" : VerticalLayout {
                         padding: CentralTokens.spacing-lg;
                         spacing: CentralTokens.spacing-md;
+
+                        if CentralUiBridge.recent_objects.length > 0 : ObjectTabStrip {
+                            tabs: CentralUiBridge.recent_objects;
+                            active-id: CentralUiBridge.active_object.id;
+                            open(id) => { CentralUiBridge.open_object(id); }
+                            close(id) => {
+                                if (CentralUiBridge.active_object.id == id) {
+                                    CentralUiBridge.active_view_mode = "query_view";
+                                }
+                            }
+                        }
 
                         // Top Object Metadata Bar: Type Badge + Share to Space + Delete with Confirmation
                         HorizontalLayout {
@@ -1946,6 +1724,17 @@ export component CentralWin11Shell inherits Window {
                         padding: CentralTokens.spacing-lg;
                         spacing: CentralTokens.spacing-md;
 
+                        if CentralUiBridge.recent_objects.length > 0 : ObjectTabStrip {
+                            tabs: CentralUiBridge.recent_objects;
+                            active-id: CentralUiBridge.active_object.id;
+                            open(id) => { CentralUiBridge.open_object(id); }
+                            close(id) => {
+                                if (CentralUiBridge.active_object.id == id) {
+                                    CentralUiBridge.active_view_mode = "query_view";
+                                }
+                            }
+                        }
+
                         CvsQueryViews {
                             horizontal-stretch: 1;
                             vertical-stretch: CentralUiBridge.active_view_tab == "shared_data" ? 0 : 1;
@@ -2059,8 +1848,29 @@ export component CentralWin11Shell inherits Window {
                                 }
                             }
                         }
+
+                        if CentralUiBridge.active_view_tab == "list" : CollectionListView {
+                            title: CentralUiBridge.selected_type_plural;
+                            rows: CentralUiBridge.query_objects;
+                            pick-layout(layout) => { CentralUiBridge.set_view_tab(layout); }
+                        }
+
+                        if CentralUiBridge.active_view_tab == "calendar" : CalendarMonthView {
+                            rows: CentralUiBridge.query_objects;
+                        }
+
+                        if CentralUiBridge.active_view_tab == "graph" : GraphCanvasView {
+                            objects: CentralUiBridge.query_objects;
+                        }
+
+                        if CentralUiBridge.active_view_tab == "chat" : ChannelChatView {
+                            channel: CentralUiBridge.active_space_name;
+                            messages: CentralUiBridge.query_objects;
+                        }
                     }
                 }
+
+                if CentralUiBridge.copilot_drawer_open : copilot-drawer := CopilotDrawer { }
             }
         }
     }
@@ -2262,8 +2072,17 @@ export component CentralWin11Shell inherits Window {
                             vertical-alignment: center;
                         }
 
-                        TouchArea {
+                        create-space-confirm := TouchArea {
+                            accessible-role: button;
+                            accessible-label: "Create Space";
                             clicked => {
+                                CentralUiBridge.create_space(
+                                    CentralUiBridge.new_space_name,
+                                    CentralUiBridge.new_space_private
+                                );
+                                CentralUiBridge.new_space_modal_open = false;
+                            }
+                            accessible-action-default => {
                                 CentralUiBridge.create_space(
                                     CentralUiBridge.new_space_name,
                                     CentralUiBridge.new_space_private

@@ -19,15 +19,16 @@ pub use schema::{
 pub use types::{
     AgentProperties, BinEntry, Blake3Hash, ChannelPreferences, ExtensionCapabilityManifest,
     FilterOperator, FilterPredicate, HeaderPosition, InferenceRoutePreference, LayoutType,
-    ObjectDoc, ObjectId, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PackManifest,
+    JoinedCommunityHub, ObjectDoc, ObjectId, ObjectType, ObjectTypeCategory,
+    ObjectTypeLayoutConfig, PackManifest,
     PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind, PropertyUsageRow,
     PropertyValue, QueryCapability, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill,
     ShareGrant, SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, TemplateSchema,
     TypeSchema, ViewLayoutMode, ViewProperties, Visibility,
 };
 pub use vault::{
-    parse_property_value, GalleryThumbnailBinding, StoredMasterIdentity, VaultError, VaultManager,
-    GALLERY_THUMBNAIL_MAX_BYTES,
+    derive_ucan_root_cid, parse_property_value, GalleryThumbnailBinding, StoredMasterIdentity,
+    VaultError, VaultManager, GALLERY_THUMBNAIL_MAX_BYTES,
 };
 
 #[cfg(test)]
