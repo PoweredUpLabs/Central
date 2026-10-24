@@ -1,0 +1,25 @@
+[package]
+name = "installed-surfaces"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+blake3.workspace = true
+hex.workspace = true
+rand.workspace = true
+ed25519-dalek.workspace = true
+wasmtime.workspace = true
+db-core.workspace = true
+conn-banking-sync.workspace = true
+tool-time-engine.workspace = true
+hw-solana-nfc.workspace = true
+hw-media-automation.workspace = true
+conn-anytype-mcp.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
