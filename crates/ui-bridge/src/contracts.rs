@@ -1,7 +1,8 @@
 pub use db_core::types::{
     AgentProperties, BinEntry, Blake3Hash, ChannelPreferences, ExtensionCapabilityManifest,
     FilterOperator, FilterPredicate, HeaderPosition, InferenceRoutePreference, LayoutType,
-    ObjectDoc, ObjectId, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PackManifest,
+    JoinedCommunityHub, ObjectDoc, ObjectId, ObjectType, ObjectTypeCategory,
+    ObjectTypeLayoutConfig, PackManifest,
     PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind, PropertyUsageRow,
     PropertyValue, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill, ShareGrant,
     SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, TemplateSchema, TypeSchema,
@@ -39,6 +40,7 @@ pub struct ChannelsRailContract {
     pub filter_query: String,
     pub pinned_spaces: Vec<ChannelSpaceRailItem>,
     pub unpinned_spaces: Vec<ChannelSpaceRailItem>,
+    pub community_hubs: Vec<JoinedCommunityHub>,
     pub user_profile: ChannelUserProfileFooter,
 }
 

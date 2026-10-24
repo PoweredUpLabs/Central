@@ -9,6 +9,7 @@ import {
     UiKanbanColumn,
     UiShareGrantRow,
     UiNavLink,
+    UiCommunityHub,
 } from "models.slint";
 
 export global CentralUiBridge {
@@ -27,6 +28,8 @@ export global CentralUiBridge {
     in-out property <string> accent_hex: "#3B82F6";
     in-out property <string> m3_token_strip: "#09090B|#111114|#1C1C21";
     in-out property <bool> channels_rail_collapsed: false;
+    in-out property <string> channels_active_pin: "";
+    in-out property <[UiCommunityHub]> community_hubs: [];
     in-out property <bool> space_sidebar_collapsed: false;
     in-out property <string> mobile_nav_tab: "home";
     in-out property <bool> fonts_loaded: false;
