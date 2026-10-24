@@ -46,6 +46,8 @@ pub enum VaultError {
     ApiKeyNotFound(String),
     #[error("member name and audience are required")]
     InvalidMember,
+    #[error("holder does not have the space root capability")]
+    NotSpaceRootHolder,
     #[error("relay URL is required")]
     RelayUrlRequired,
     #[error("portable space folder: {0}")]
