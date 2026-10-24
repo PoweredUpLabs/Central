@@ -793,6 +793,7 @@ name = "central-shell"
 version = "0.1.0"
 dependencies = [
  "db-core",
+ "editor-block",
  "i-slint-backend-testing",
  "installed-surfaces",
  "memory-vector",
@@ -1674,6 +1675,7 @@ dependencies = [
  "db-core",
  "serde",
  "serde_json",
+ "tempfile",
  "thiserror 2.0.21",
  "tracing",
  "uuid",

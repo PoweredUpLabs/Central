@@ -1,3 +1,7 @@
+mod chrome;
+
+pub use chrome::{collection_titles, ChromeReadout, ChromeWorkspace};
+
 use automerge::{transaction::Transactable, AutoCommit, ObjId, ObjType, ReadDoc, ScalarValue, Value};
 use db_core::types::{Blake3Hash, ObjectId};
 use serde::{Deserialize, Serialize};

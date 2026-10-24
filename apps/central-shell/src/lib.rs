@@ -12,9 +12,12 @@ pub mod dashboard;
 
 slint::include_modules!();
 
+mod sprint21;
 mod tol_cal;
 mod tol_tools;
 mod topbar;
+
+pub use sprint21::{collection_titles, install_sprint21};
 
 pub use tol_cal::{
     estimate_compound_and_1099, format_dollars, TaxEstimate, ESTIMATE_NET_1099_CENTS,

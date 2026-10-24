@@ -43,6 +43,8 @@ export { TolVotState } from "tol-vot.slint";
 export { TolCalState } from "tol-cal.slint";
 export { TolLedgerTools, TolLedgerState } from "tol-ldg.slint";
 export { TolBillbotTools, TolBillbotState } from "tol-bil.slint";
+import { Sprint21EditorChrome, Sprint21MarksLauncher, Sprint21Session } from "sprint-21-editor.slint";
+export { Sprint21Session }
 
 export component CentralWin11Shell inherits Window {
     title: "Central — Sovereign Local-First Object Workspace";
@@ -1244,6 +1246,17 @@ export component CentralWin11Shell inherits Window {
         select_template(template_id) => {
             CentralUiBridge.select_template(template_id);
         }
+    }
+
+    if !Sprint21Session.surface-open : Sprint21MarksLauncher {
+        x: parent.width - self.width - 8px;
+        y: parent.height - self.height - 8px;
+    }
+    if Sprint21Session.surface-open : Sprint21EditorChrome {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
     }
 }
 

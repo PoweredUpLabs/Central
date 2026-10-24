@@ -4,7 +4,7 @@ use central_shell::{
     bind_snapshot_to_slint, resolve_vault_data_dir, spawn_backend_bridge_actor,
     wire_ui_callbacks_to_bridge, CentralWin11Shell,
 };
-use db_core::VaultManager;
+use db_core::{QueryCapability, VaultManager};
 use slint::ComponentHandle;
 use tracing::info;
 use ui_bridge::create_ui_bridge_channels;
@@ -29,6 +29,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         );
         vault.reset_vault()?;
     }
+    let sprint21_collections = central_shell::collection_titles(
+        &vault,
+        "space-personal-vault",
+        Some(&QueryCapability::Owner),
+    );
 
     let (ui_handle, backend_handle) = create_ui_bridge_channels(128);
     let initial_snapshot = spawn_backend_bridge_actor(vault, backend_handle);
@@ -36,6 +41,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let window = CentralWin11Shell::new()?;
     bind_snapshot_to_slint(&window, &initial_snapshot);
     wire_ui_callbacks_to_bridge(&window, ui_handle);
+    central_shell::install_sprint21(&window, &sprint21_collections);
     central_shell::wire_tol_tools(&window);
     let catalog = central_shell::load_shell_font_catalog();
     let bridge = window.global::<central_shell::CentralUiBridge>();
