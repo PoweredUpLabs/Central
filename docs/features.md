@@ -14,6 +14,8 @@ Move an ID from `docs/roadmap.md` → this file when:
 
 On promotion: check off / remove the roadmap row, add the ID here under its layer/module with ✅ and a link to the test (path or CI job).
 
+Optional: list `kit_components` (UI kit slugs) the feature uses — see [`versioning/versioning.md`](versioning/versioning.md). Do not invent a version on the Dewey ID.
+
 Do **not** list scaffolds, manual-only checks, Playwright-only checks, or prior unaudited greps as features.
 
 ## Implemented

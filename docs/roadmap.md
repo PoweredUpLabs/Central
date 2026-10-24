@@ -14,6 +14,7 @@ A Dewey ID moves from **this roadmap** to **`docs/features.md`** only after a **
 Until then the ID stays 📋 here. Partial scaffolds do **not** earn 🧪 or ✅.
 Prior audit notes in the Dewey draft are **unverified** — use them as sprint hints only.
 Playwright is deferred (Wasm-only, later sprint) and does **not** promote native IDs.
+Dewey IDs are **not** semver’d; the shared UI kit is (`docs/versioning/versioning.md`, kit **`0.1.0`**). Optional `kit_components` slugs may be added per row later — no backfill now.
 
 See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testing/test-tags.md`](testing/test-tags.md), and [`docs/sprint-plan.md`](sprint-plan.md).
 

@@ -176,6 +176,8 @@ Agents are both a global orchestrator ("Jarvis" / Pepper) and first-class databa
 - **`docs/roadmap.md`** (later, after sign-off): 📋 rows only  
 - **`N-####`:** per-repo `/NF` counter. Optional UI tag `@N-####` (N3) maps 1:1 to that reservation → one v4 Dewey ID (or a small explicit set on the `/NF` row).  
 - **Batch stamps** `vYY.MM.DDbX` stay orthogonal; never embed in the Dewey ID.
+- **No per-ID version.** Dewey IDs are immutable addresses. Shared Figma page 3 ↔ Slint UI kit uses its own semver (`docs/versioning/versioning.md`, current **`0.1.0`**).
+- **Optional** `kit_components: [slug, …]` on a feature row — stable UI kit slugs this feature uses (for major-kit recheck). Do **not** backfill all rows now.
 
 ---
 
