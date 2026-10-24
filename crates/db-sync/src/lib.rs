@@ -11,7 +11,12 @@ use tokio::sync::RwLock;
 use uuid::Uuid;
 
 mod ciphertext_relay;
+mod sprint32;
 pub use ciphertext_relay::{ensure_ciphertext, point_space_at_relay, CiphertextRelay};
+pub use sprint32::{
+    assert_peer_allowed, is_local_network_addr, peers_for_sync_reach, should_fetch_file,
+    FileFetchPolicy, SyncReach,
+};
 
 pub const CENTRAL_SYNC_ALPN: &[u8] = b"central/p2p-sync/v1";
 
