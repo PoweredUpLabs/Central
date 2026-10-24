@@ -36,6 +36,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let window = CentralWin11Shell::new()?;
     bind_snapshot_to_slint(&window, &initial_snapshot);
     wire_ui_callbacks_to_bridge(&window, ui_handle);
+    central_shell::wire_tol_tools(&window);
     let catalog = central_shell::load_shell_font_catalog();
     let bridge = window.global::<central_shell::CentralUiBridge>();
     bridge.set_fonts_loaded(true);
