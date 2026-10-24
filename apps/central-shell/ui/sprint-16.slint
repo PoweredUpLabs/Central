@@ -1,0 +1,288 @@
+// Sprint 16 — templates and the property library. Central, Material 3.
+// Included from shell.slint. Sprint 7 keeps the template editor and apply action.
+
+import { CentralTokens } from "design-tokens.slint";
+
+export global Sprint16Bridge {
+    in-out property <bool> open: false;
+    in-out property <string> picker_summary: "";
+    in-out property <string> stamp_summary: "";
+    in-out property <string> library_summary: "";
+    in-out property <string> formats_summary: "";
+    in-out property <string> display_summary: "";
+    in-out property <string> types_summary: "";
+    in-out property <string> option_0_name: "";
+    in-out property <string> option_0_token: "";
+    in-out property <string> option_1_name: "";
+    in-out property <string> option_1_token: "";
+    in-out property <string> offered_title: "";
+    in-out property <bool> library_refreshed: false;
+    in-out property <string> link_rejection: "";
+
+    callback offer_default_template();
+    callback copy_template_forward();
+    callback refresh_property_library();
+    callback apply_property_formats();
+    callback apply_display_formats();
+    callback restore_hidden_type();
+
+    public pure function option-color(token: string) -> color {
+        if token == "green" {
+            CentralTokens.color-label-green
+        } else if token == "blue" {
+            CentralTokens.color-label-blue
+        } else if token == "red" {
+            CentralTokens.color-label-red
+        } else if token == "purple" {
+            CentralTokens.color-label-violet
+        } else if token == "amber" {
+            CentralTokens.color-label-amber
+        } else {
+            CentralTokens.color-text-muted
+        }
+    }
+}
+
+component LibraryAction inherits Rectangle {
+    in property <string> heading;
+    in property <string> summary;
+    in property <string> dewey;
+    callback act();
+
+    height: 104px;
+    background: CentralTokens.color-bg-surface-elevated;
+    border-radius: CentralTokens.radius-md;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+        Text {
+            text: root.heading;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-md;
+            font-weight: 700;
+        }
+        Text {
+            text: root.summary;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            wrap: word-wrap;
+        }
+    }
+
+    TouchArea {
+        width: parent.width;
+        height: parent.height;
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.summary;
+        clicked => {
+            root.act();
+        }
+    }
+}
+
+export component Sprint16Library inherits Rectangle {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+
+    if Sprint16Bridge.open : Rectangle {
+        width: 100%;
+        height: 100%;
+        background: transparent;
+
+        Rectangle {
+            width: 760px;
+            height: 1040px;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            background: CentralTokens.color-bg-surface-card;
+            border-radius: CentralTokens.radius-lg;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-strong;
+            clip: true;
+
+            Flickable {
+                width: parent.width;
+                height: parent.height;
+                content-height: library-body.preferred-height;
+
+                library-body := VerticalLayout {
+                    width: parent.width;
+                    padding: CentralTokens.spacing-lg;
+                    spacing: CentralTokens.spacing-sm;
+
+                    HorizontalLayout {
+                        alignment: space-between;
+                        VerticalLayout {
+                            spacing: CentralTokens.spacing-xs;
+                            Text {
+                                text: "Central";
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-h2;
+                                font-weight: 700;
+                            }
+                            Text {
+                                text: "Templates and the property library";
+                                color: CentralTokens.color-text-secondary;
+                                font-size: CentralTokens.font-body-sm;
+                            }
+                        }
+                        Rectangle {
+                            width: 72px;
+                            height: 32px;
+                            border-radius: CentralTokens.radius-sm;
+                            background: CentralTokens.color-bg-surface-elevated;
+                            Text {
+                                text: "Close";
+                                color: CentralTokens.color-text-secondary;
+                                font-size: CentralTokens.font-body-sm;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                width: parent.width;
+                                height: parent.height;
+                                accessible-role: button;
+                                accessible-label: "Close library";
+                                clicked => {
+                                    Sprint16Bridge.open = false;
+                                }
+                            }
+                        }
+                    }
+
+                    LibraryAction {
+                        heading: "Template picker";
+                        summary: Sprint16Bridge.picker_summary;
+                        dewey: "CVS.SCM.400.101.DSK";
+                        act => {
+                            Sprint16Bridge.offer_default_template();
+                        }
+                    }
+
+                    LibraryAction {
+                        heading: "Template stamp";
+                        summary: Sprint16Bridge.stamp_summary;
+                        dewey: "CVS.SCM.220.203.DSK";
+                        act => {
+                            Sprint16Bridge.copy_template_forward();
+                        }
+                    }
+                    Text {
+                        text: "The source template and version are read-only. Copy current template values when that version is newer.";
+                        color: CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-caption;
+                        wrap: word-wrap;
+                    }
+
+                    Rectangle {
+                        height: 188px;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        border-radius: CentralTokens.radius-md;
+                        border-width: 1px;
+                        border-color: CentralTokens.color-border-subtle;
+
+                        VerticalLayout {
+                            padding: CentralTokens.spacing-sm;
+                            spacing: CentralTokens.spacing-xs;
+                            Text {
+                                text: "Property library";
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-md;
+                                font-weight: 700;
+                            }
+                            Text {
+                                text: "Format, colored options, allowed types, and objects using the property";
+                                color: CentralTokens.color-text-secondary;
+                                font-size: CentralTokens.font-caption;
+                                wrap: word-wrap;
+                            }
+                            HorizontalLayout {
+                                height: 20px;
+                                spacing: CentralTokens.spacing-md;
+                                if Sprint16Bridge.option_0_name != "" : HorizontalLayout {
+                                    spacing: CentralTokens.spacing-xs;
+                                    Rectangle {
+                                        width: 12px;
+                                        height: 12px;
+                                        border-radius: CentralTokens.radius-full;
+                                        background: Sprint16Bridge.option-color(Sprint16Bridge.option_0_token);
+                                    }
+                                    Text {
+                                        text: Sprint16Bridge.option_0_name;
+                                        color: CentralTokens.color-text-primary;
+                                        font-size: CentralTokens.font-caption;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                                if Sprint16Bridge.option_1_name != "" : HorizontalLayout {
+                                    spacing: CentralTokens.spacing-xs;
+                                    Rectangle {
+                                        width: 12px;
+                                        height: 12px;
+                                        border-radius: CentralTokens.radius-full;
+                                        background: Sprint16Bridge.option-color(Sprint16Bridge.option_1_token);
+                                    }
+                                    Text {
+                                        text: Sprint16Bridge.option_1_name;
+                                        color: CentralTokens.color-text-primary;
+                                        font-size: CentralTokens.font-caption;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+                            Text {
+                                text: Sprint16Bridge.library_summary;
+                                color: CentralTokens.color-text-secondary;
+                                font-size: CentralTokens.font-caption;
+                                wrap: word-wrap;
+                            }
+                        }
+
+                        TouchArea {
+                            width: parent.width;
+                            height: parent.height;
+                            accessible-role: button;
+                            accessible-label: "CVS.SCM.230.101.DSK";
+                            accessible-value: Sprint16Bridge.library_summary;
+                            clicked => {
+                                Sprint16Bridge.refresh_property_library();
+                            }
+                        }
+                    }
+
+                    LibraryAction {
+                        heading: "Property formats";
+                        summary: Sprint16Bridge.formats_summary;
+                        dewey: "CVS.SCM.230.201.DSK";
+                        act => {
+                            Sprint16Bridge.apply_property_formats();
+                        }
+                    }
+
+                    LibraryAction {
+                        heading: "Display formats";
+                        summary: Sprint16Bridge.display_summary;
+                        dewey: "CVS.SCM.230.202.DSK";
+                        act => {
+                            Sprint16Bridge.apply_display_formats();
+                        }
+                    }
+
+                    LibraryAction {
+                        heading: "Type library";
+                        summary: Sprint16Bridge.types_summary;
+                        dewey: "CVS.SCM.210.203.DSK";
+                        act => {
+                            Sprint16Bridge.restore_hidden_type();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

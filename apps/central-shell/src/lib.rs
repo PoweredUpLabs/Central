@@ -33,6 +33,9 @@ pub use topbar::{
 pub mod installed_ui;
 pub use installed_ui::{run_installed_surface, wire_installed_actions, Sprint14Host};
 
+mod sprint16;
+pub use sprint16::wire_sprint16;
+
 mod sprint20;
 pub use sprint20::{wire_sprint20_host, wire_sprint20_shell};
 

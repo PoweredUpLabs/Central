@@ -1,5 +1,6 @@
 pub mod crdt;
 pub mod indexer;
+pub mod library;
 pub mod query_collection;
 pub mod schema;
 pub mod sprint20;
@@ -23,15 +24,17 @@ pub use schema::{
     builtin_schemas, SchemaRegistry, SchemaValidationError,
 };
 pub use types::{
-    AgentProperties, BinEntry, Blake3Hash, ChannelPreferences, ExtensionCapabilityManifest,
-    FilterOperator, FilterPredicate, HeaderPosition, InferenceRoutePreference, LayoutType,
-    JoinedCommunityHub, LocalApiKey, LocalApiKeyAccess, ObjectChangeRevision, ObjectDoc, ObjectId,
-    ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PackManifest,
-    PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind, PropertyUsageRow,
-    PropertyValue, QueryCapability, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill,
-    ShareGrant, SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, SpaceMember,
-    TemplateSchema, UcanMemberCapability,
-    TypeSchema, ViewLayoutMode, ViewProperties, Visibility,
+    AgentProperties, BinEntry, Blake3Hash, ChannelPreferences, CollectionFiling, DisplayFormat,
+    ExtensionCapabilityManifest, FilterOperator, FilterPredicate, HeaderPosition,
+    InferenceRoutePreference, LayoutType, JoinedCommunityHub, LibraryPropertyDraft, LocalApiKey,
+    LocalApiKeyAccess, ObjectChangeRevision, ObjectDoc, ObjectId, ObjectType, ObjectTypeCategory,
+    ObjectTypeLayoutConfig, PackManifest, PropertiesViewMode, PropertyDefinition, PropertyFormat,
+    PropertyKind, PropertyLibraryRecord, PropertyUsageRow, PropertyValue, QueryCapability,
+    RegisteredProperty, RemovalHistoryEntry, SelectOptionPill, ShareGrant, SidebarViewMode,
+    SortOrder, SortRule, SpaceConfig, SpaceId, SpaceMember, TemplateSchema, TemplateStamp,
+    TypeLibraryRecord, TypeSchema, UcanMemberCapability, ViewLayoutMode, ViewProperties, Visibility,
+    SOURCE_TEMPLATE_ID_KEY, SOURCE_TEMPLATE_VERSION_KEY, SYSTEM_ROLE_KEY, TEMPLATE_COLLECTION_ROLE,
+    TEMPLATE_VERSION_KEY,
 };
 pub use sprint20::{
     CENTRAL_SEED_NAMES, CENTRAL_SPACE_FOLDER_FORMAT, CENTRAL_SYSTEM_PROPERTY_NAMES,

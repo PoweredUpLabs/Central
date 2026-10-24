@@ -43,6 +43,8 @@ export { TolVotState } from "tol-vot.slint";
 export { TolCalState } from "tol-cal.slint";
 export { TolLedgerTools, TolLedgerState } from "tol-ldg.slint";
 export { TolBillbotTools, TolBillbotState } from "tol-bil.slint";
+import { Sprint16Bridge, Sprint16Library } from "sprint-16.slint";
+export { Sprint16Bridge } from "sprint-16.slint";
 import { Sprint17Queries } from "sprint-17-queries.slint";
 export { Sprint17Bridge, Sprint17Edge, Sprint17Group, Sprint17Row } from "sprint-17-queries.slint";
 import { Sprint20Surface } from "sprint-20.slint";
@@ -1257,6 +1259,8 @@ export component CentralWin11Shell inherits Window {
             CentralUiBridge.select_template(template_id);
         }
     }
+
+    Sprint16Library {}
 }
 
 
