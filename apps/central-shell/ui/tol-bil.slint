@@ -1,0 +1,314 @@
+import { CentralTokens } from "design-tokens.slint";
+
+export struct TolInvoiceRow {
+    invoice_number: string,
+    client_id: string,
+    status: string,
+    total_cents: string,
+    total_label: string,
+}
+
+export global TolBillbotState {
+    in-out property <string> schema_summary: "";
+    in-out property <bool> schemas_injected: false;
+    in-out property <[TolInvoiceRow]> invoice_rows: [];
+    in-out property <string> unpaid_count: "0";
+    in-out property <string> unpaid_total: "0";
+    in-out property <string> unpaid_headline: "0 unpaid";
+    in-out property <string> unpaid_amount_label: "$0.00";
+    in-out property <string> tool_name: "generate_invoice";
+    in-out property <bool> tool_registered: false;
+    in-out property <string> pending_total: "0";
+    in-out property <string> draft_invoice_ref: "";
+    in-out property <bool> embed_open: false;
+    in-out property <string> slash_command: "";
+    in-out property <string> invoice_ref: "";
+}
+
+component ToolHeader inherits HorizontalLayout {
+    in property <string> product;
+    height: 32px;
+    spacing: CentralTokens.spacing-sm;
+    alignment: start;
+    Text {
+        text: "Central";
+        color: CentralTokens.color-accent-primary;
+        font-size: CentralTokens.font-body-sm;
+        font-weight: 700;
+        vertical-alignment: center;
+    }
+    Text {
+        text: product;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-h2;
+        font-weight: 700;
+        vertical-alignment: center;
+    }
+}
+
+component InjectInvoiceSchemas inherits VerticalLayout {
+    spacing: CentralTokens.spacing-xs;
+    Text {
+        text: TolBillbotState.schemas_injected ? TolBillbotState.schema_summary : "Invoice schema is not in this Space yet.";
+        color: CentralTokens.color-text-secondary;
+        font-size: CentralTokens.font-caption;
+        wrap: word-wrap;
+    }
+    Rectangle {
+        height: 40px;
+        border-radius: CentralTokens.radius-sm;
+        background: TolBillbotState.schemas_injected ? CentralTokens.color-bg-surface-elevated : CentralTokens.color-accent-primary;
+        Text {
+            width: 100%;
+            height: 100%;
+            text: TolBillbotState.schemas_injected ? "Invoice schema injected" : "Inject Invoice schema";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 700;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        TouchArea {
+            accessible-role: button;
+            accessible-label: "TOL.BIL.110.201.DSK";
+            accessible-value: TolBillbotState.schemas_injected ? TolBillbotState.schema_summary : "pending";
+            clicked => { TolBillbotState.schemas_injected = true; }
+        }
+    }
+}
+
+component InvoiceBoardRowView inherits HorizontalLayout {
+    in property <string> invoice_number;
+    in property <string> client_id;
+    in property <string> status;
+    in property <string> total_label;
+    height: 36px;
+    spacing: CentralTokens.spacing-sm;
+    property <bool> paid: status == "Paid";
+    property <bool> overdue: status == "Overdue";
+    property <color> pill_bg: paid ? CentralTokens.color-tag-green-bg : overdue ? CentralTokens.color-tag-red-bg : CentralTokens.color-tag-amber-bg;
+    property <color> pill_fg: paid ? CentralTokens.color-tag-green-fg : overdue ? CentralTokens.color-tag-red-fg : CentralTokens.color-tag-amber-fg;
+    Text {
+        text: invoice_number;
+        width: 120px;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-body-sm;
+        font-weight: 700;
+        vertical-alignment: center;
+    }
+    Text {
+        text: client_id;
+        horizontal-stretch: 1;
+        color: CentralTokens.color-text-secondary;
+        font-size: CentralTokens.font-body-sm;
+        overflow: elide;
+        vertical-alignment: center;
+    }
+    Rectangle {
+        height: 22px;
+        border-radius: CentralTokens.radius-full;
+        background: pill_bg;
+        y: (parent.height - self.height) / 2;
+        HorizontalLayout {
+            padding-left: CentralTokens.spacing-sm;
+            padding-right: CentralTokens.spacing-sm;
+            Text {
+                text: status;
+                color: pill_fg;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+        }
+    }
+    Text {
+        text: total_label;
+        width: 110px;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-body-sm;
+        font-weight: 700;
+        horizontal-alignment: right;
+        vertical-alignment: center;
+    }
+}
+
+component InvoicePreviewBoard inherits Rectangle {
+    min-height: 180px;
+    vertical-stretch: 1;
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-lg;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    property <string> shown_number: TolBillbotState.invoice_rows.length > 0 ? TolBillbotState.invoice_rows[0].invoice_number : "";
+    property <string> shown_status: TolBillbotState.invoice_rows.length > 0 ? TolBillbotState.invoice_rows[0].status : "";
+    property <string> shown_cents: TolBillbotState.invoice_rows.length > 0 ? TolBillbotState.invoice_rows[0].total_cents : "0";
+    property <string> rows_count: "\{TolBillbotState.invoice_rows.length}";
+    accessible-role: text;
+    accessible-label: "TOL.BIL.210.201.DSK";
+    accessible-description: TolBillbotState.invoice_rows.length > 0 ? TolBillbotState.invoice_rows[0].invoice_number + " · " + TolBillbotState.invoice_rows[0].total_label : "";
+    accessible-value: shown_number + "|" + shown_status + "|" + shown_cents + "|rows:" + rows_count;
+    VerticalLayout {
+        padding: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-sm;
+        Text {
+            text: "Invoice preview";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-md;
+            font-weight: 700;
+        }
+        if TolBillbotState.invoice_rows.length == 0 : Text {
+            text: "No invoices in this Space.";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-body-sm;
+        }
+        for row in TolBillbotState.invoice_rows : InvoiceBoardRowView {
+            invoice_number: row.invoice_number;
+            client_id: row.client_id;
+            status: row.status;
+            total_label: row.total_label;
+        }
+    }
+}
+
+component UnpaidInvoicesBento inherits Rectangle {
+    background: CentralTokens.color-bg-surface-elevated;
+    border-radius: CentralTokens.radius-lg;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    accessible-role: text;
+    accessible-label: "TOL.BIL.310.101.DSK";
+    accessible-description: TolBillbotState.unpaid_amount_label;
+    accessible-value: "count:" + TolBillbotState.unpaid_count + "|total:" + TolBillbotState.unpaid_total;
+    HorizontalLayout {
+        Rectangle { width: 4px; background: CentralTokens.color-accent-warning; }
+        VerticalLayout {
+            padding: CentralTokens.spacing-md;
+            spacing: CentralTokens.spacing-xs;
+            Text {
+                text: "Unpaid invoices";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+            }
+            Text {
+                text: TolBillbotState.unpaid_headline;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-h2;
+                font-weight: 700;
+            }
+            Text {
+                text: TolBillbotState.unpaid_amount_label;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-h1;
+                font-weight: 700;
+            }
+        }
+    }
+}
+
+component GenerateInvoiceTool inherits Rectangle {
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-lg;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    VerticalLayout {
+        padding: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-sm;
+        Text {
+            text: "MCP tool";
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+        }
+        Rectangle {
+            height: 40px;
+            border-radius: CentralTokens.radius-sm;
+            background: TolBillbotState.tool_registered ? CentralTokens.color-tag-green-bg : CentralTokens.color-accent-secondary;
+            Text {
+                width: 100%;
+                height: 100%;
+                text: TolBillbotState.tool_registered ? TolBillbotState.tool_name + " · " + TolBillbotState.pending_total : "Register " + TolBillbotState.tool_name;
+                color: TolBillbotState.tool_registered ? CentralTokens.color-tag-green-fg : CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "TOL.BIL.510.501.DSK";
+                accessible-value: TolBillbotState.tool_registered ? TolBillbotState.tool_name + "|" + TolBillbotState.pending_total : "unregistered";
+                clicked => { TolBillbotState.tool_registered = true; }
+            }
+        }
+    }
+}
+
+component InvoiceSlashEmbedCard inherits Rectangle {
+    height: 132px;
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-lg;
+    border-width: 1px;
+    border-color: TolBillbotState.embed_open ? CentralTokens.color-accent-primary : CentralTokens.color-border-subtle;
+    VerticalLayout {
+        padding: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-xs;
+        Text {
+            text: TolBillbotState.embed_open ? TolBillbotState.slash_command : "Insert /invoice embed";
+            color: CentralTokens.color-accent-primary;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+        }
+        Text {
+            text: TolBillbotState.embed_open ? TolBillbotState.invoice_ref : "Embed an invoice in the page";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-h2;
+            font-weight: 700;
+        }
+        Text {
+            text: "Invoice embed";
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-body-sm;
+        }
+    }
+    TouchArea {
+        accessible-role: button;
+        accessible-label: "TOL.BIL.350.201.DSK";
+        accessible-description: TolBillbotState.embed_open ? TolBillbotState.slash_command + " " + TolBillbotState.invoice_ref : "";
+        accessible-value: TolBillbotState.embed_open ? TolBillbotState.slash_command + "|" + TolBillbotState.invoice_ref : "closed";
+        clicked => {
+            TolBillbotState.embed_open = true;
+            TolBillbotState.slash_command = "/invoice";
+            TolBillbotState.invoice_ref = TolBillbotState.draft_invoice_ref;
+        }
+    }
+}
+
+export component TolBillbotTools inherits Window {
+    title: "Central — BillBot";
+    preferred-width: 1040px;
+    preferred-height: 960px;
+    min-width: 720px;
+    min-height: 640px;
+    background: CentralTokens.color-bg-canvas;
+    default-font-family: "sans-serif";
+    default-font-size: CentralTokens.font-body-md;
+
+    VerticalLayout {
+        width: 100%;
+        height: 100%;
+        padding: CentralTokens.spacing-lg;
+        spacing: CentralTokens.spacing-md;
+        ToolHeader { product: "BillBot"; }
+        Rectangle { height: 1px; background: CentralTokens.color-border-subtle; }
+        InjectInvoiceSchemas {}
+        InvoicePreviewBoard {}
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-md;
+            height: 148px;
+            UnpaidInvoicesBento { horizontal-stretch: 1; }
+            GenerateInvoiceTool { width: 320px; }
+        }
+        InvoiceSlashEmbedCard {}
+    }
+}

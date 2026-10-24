@@ -31,6 +31,8 @@ i-slint-backend-testing.workspace = true
 tokio.workspace = true
 db-core.workspace = true
 ui-bridge.workspace = true
+tool-ledger-finance.workspace = true
+tool-billbot.workspace = true
 
 [build-dependencies]
 slint-build.workspace = true
