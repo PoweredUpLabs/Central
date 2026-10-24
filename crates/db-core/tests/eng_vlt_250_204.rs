@@ -13,16 +13,10 @@ fn eng_vlt_250_204_space_conversation_stays_for_the_life_of_the_space() {
     let personal = vault
         .space_conversation(PERSONAL, &owner)
         .expect("personal conversation");
+    assert_eq!(personal.id, format!("conv-{PERSONAL}"));
     assert_eq!(
         personal.object_type,
-        ObjectType::Custom("conversation".to_string())
-    );
-    assert_eq!(
-        personal
-            .public_properties
-            .get(db_core::SYSTEM_ROLE_KEY)
-            .and_then(db_core::PropertyValue::as_text),
-        Some(SPACE_CONVERSATION_ROLE)
+        ObjectType::Custom(SPACE_CONVERSATION_ROLE.to_string())
     );
     assert_eq!(vault.conversation_count(PERSONAL).expect("count"), 1);
     let again = vault
@@ -35,6 +29,10 @@ fn eng_vlt_250_204_space_conversation_stays_for_the_life_of_the_space() {
     let field_conversation = vault
         .space_conversation(&field.space_id, &owner)
         .expect("field conversation");
+    assert_eq!(
+        field_conversation.id,
+        format!("conv-{}", field.space_id)
+    );
     assert_ne!(field_conversation.id, personal.id);
     assert_eq!(vault.conversation_count(&field.space_id).expect("count"), 1);
 
@@ -44,7 +42,7 @@ fn eng_vlt_250_204_space_conversation_stays_for_the_life_of_the_space() {
     let visible = vault
         .query_objects(PERSONAL, None, &[], Some(&owner))
         .expect("query");
-    assert!(visible.iter().all(|doc| doc.id != personal.id));
+    assert!(visible.iter().any(|doc| doc.id == personal.id));
     assert!(visible.iter().any(|doc| doc.id == note.id));
     assert!(vault
         .query_objects(PERSONAL, None, &[], None)

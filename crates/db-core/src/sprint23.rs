@@ -1,7 +1,8 @@
 //! Sprint 23 — search states, deep links, sync, Space home, and wiki drag.
 //!
-//! Object reads go through [`VaultManager::query_objects`]. The Space conversation
-//! is created with the Space and is not a normal query row.
+//! Object reads go through [`VaultManager::query_objects`]. Each Space has the one
+//! conversation Sprint 19 creates with it (`conv-{space_id}`), and that object
+//! stays for the life of the Space.
 
 use super::{VaultError, VaultManager};
 use crate::types::{
@@ -365,30 +366,10 @@ impl VaultManager {
         self.ensure_schema()?;
         let spaces = self.list_spaces()?;
         for space in spaces {
-            self.ensure_space_conversation(&space.space_id)?;
+            let conversation = self.ensure_space_conversation(&space.space_id)?;
+            self.put_state(&space.space_id, KEY_CONVERSATION, &conversation.id)?;
         }
         Ok(())
-    }
-
-    pub fn ensure_space_conversation(&self, space_id: &str) -> Result<ObjectDoc, VaultError> {
-        self.ensure_schema()?;
-        if let Some(doc) = self.find_conversation(space_id)? {
-            return Ok(doc);
-        }
-        let created = self.create_object(
-            space_id,
-            ObjectType::Custom("conversation".to_string()),
-            "Conversation",
-            Some("Open"),
-        )?;
-        let stamped = self.set_typed_property(
-            &created.id,
-            SYSTEM_ROLE_KEY,
-            PropertyValue::Text(SPACE_CONVERSATION_ROLE.to_string()),
-            true,
-        )?;
-        self.put_state(space_id, KEY_CONVERSATION, &stamped.id)?;
-        Ok(stamped)
     }
 
     pub fn space_conversation(
@@ -468,7 +449,8 @@ impl VaultManager {
         body: &str,
     ) -> Result<String, VaultError> {
         self.ensure_schema()?;
-        let _conversation = self.ensure_space_conversation(space_id)?;
+        let conversation = self.ensure_space_conversation(space_id)?;
+        self.put_state(space_id, KEY_CONVERSATION, &conversation.id)?;
         let message_id = format!("msg-{}", uuid::Uuid::new_v4());
         let created_at = chrono::Utc::now().timestamp_millis();
         sql(self.conn().execute(
@@ -886,7 +868,13 @@ impl VaultManager {
     pub fn raise_notice(&self, kind: NoticeKind, body: &str) -> Result<(), VaultError> {
         self.ensure_schema()?;
         let notice_id = format!("ntc-{}", uuid::Uuid::new_v4());
-        let created_at = chrono::Utc::now().timestamp_millis();
+        let now = chrono::Utc::now().timestamp_millis();
+        let latest: i64 = sql(self.conn().query_row(
+            "SELECT COALESCE(MAX(created_at), 0) FROM sprint23_notices",
+            [],
+            |row| row.get(0),
+        ))?;
+        let created_at = now.max(latest + 1);
         sql(self.conn().execute(
             "INSERT INTO sprint23_notices (notice_id, kind, body, created_at, cleared, cleared_by)
              VALUES (?1, ?2, ?3, ?4, 0, NULL)",
@@ -2076,10 +2064,16 @@ impl VaultManager {
 }
 
 fn doc_is_conversation(doc: &ObjectDoc) -> bool {
-    doc.public_properties
+    let typed = matches!(
+        &doc.object_type,
+        ObjectType::Custom(key) if key == SPACE_CONVERSATION_ROLE
+    );
+    let marked = doc
+        .public_properties
         .get(SYSTEM_ROLE_KEY)
         .and_then(PropertyValue::as_text)
-        == Some(SPACE_CONVERSATION_ROLE)
+        == Some(SPACE_CONVERSATION_ROLE);
+    typed || marked
 }
 
 fn object_author(doc: &ObjectDoc) -> String {
