@@ -45,11 +45,14 @@ export { TolVotState } from "tol-vot.slint";
 export { TolCalState } from "tol-cal.slint";
 export { TolLedgerTools, TolLedgerState } from "tol-ldg.slint";
 export { TolBillbotTools, TolBillbotState } from "tol-bil.slint";
+import { Sprint19Sidebar, Sprint19Conversation } from "sprint-19.slint";
 import { Sprint16Bridge, Sprint16Library } from "sprint-16.slint";
 export { Sprint16Bridge } from "sprint-16.slint";
 import { Sprint17Queries } from "sprint-17-queries.slint";
 export { Sprint17Bridge, Sprint17Edge, Sprint17Group, Sprint17Row } from "sprint-17-queries.slint";
 import { Sprint18EditorBlocks } from "sprint-18-blocks.slint";
+import { Sprint20Surface } from "sprint-20.slint";
+export { Sprint20Host, Sprint20Bridge } from "sprint-20.slint";
 
 export component CentralWin11Shell inherits Window {
     title: "Central — Sovereign Local-First Object Workspace";
@@ -218,6 +221,12 @@ export component CentralWin11Shell inherits Window {
             border-color: CentralTokens.color-border-subtle;
 
             SpaceSidebar {}
+
+            Sprint19Sidebar {
+                y: parent.height - self.height;
+                height: 420px;
+                width: 100%;
+            }
         }
 
         // ====================================================================
@@ -1230,6 +1239,10 @@ export component CentralWin11Shell inherits Window {
                             }
                         }
                     }
+
+                    Sprint20Surface {
+                        vertical-stretch: 0;
+                    }
                 }
             }
         }
@@ -1240,6 +1253,8 @@ export component CentralWin11Shell inherits Window {
             CentralUiBridge.extension_library_open = false;
         }
     }
+
+    Sprint19Conversation {}
 
     SchemaWorkspace {
         open <=> CentralUiBridge.schema_panel_open;

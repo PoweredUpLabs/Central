@@ -10,6 +10,9 @@ use thiserror::Error;
 use tokio::sync::RwLock;
 use uuid::Uuid;
 
+mod ciphertext_relay;
+pub use ciphertext_relay::{ensure_ciphertext, point_space_at_relay, CiphertextRelay};
+
 pub const CENTRAL_SYNC_ALPN: &[u8] = b"central/p2p-sync/v1";
 
 #[derive(Debug, Error)]
@@ -32,6 +35,12 @@ pub enum SyncError {
     Serialization(#[from] serde_json::Error),
     #[error("iroh P2P transport error: {0}")]
     IrohTransport(String),
+    #[error("sync relay stores ciphertext only")]
+    PlaintextRejected,
+    #[error("ciphertext not found: {0}")]
+    CiphertextNotFound(String),
+    #[error("vault error: {0}")]
+    Vault(String),
 }
 
 // ============================================================================
