@@ -10,6 +10,15 @@ use ui_bridge::{
 
 slint::include_modules!();
 
+mod tol_cal;
+mod tol_tools;
+
+pub use tol_cal::{
+    estimate_compound_and_1099, format_dollars, TaxEstimate, ESTIMATE_NET_1099_CENTS,
+    ESTIMATE_PRINCIPAL_CENTS, ESTIMATE_RATE_BPS, ESTIMATE_YEARS,
+};
+pub use tol_tools::wire_tol_tools;
+
 /// Embedded icon SVGs plus the UI font family the shell applies.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ShellFontCatalog {
@@ -153,11 +162,15 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
             object_count: sp.object_count,
         })
         .collect();
-    bridge.set_spaces(sync_rows(bridge.get_spaces(), slint_spaces, |left, right| {
-        left.id == right.id
-    }));
+    bridge.set_spaces(sync_rows(
+        bridge.get_spaces(),
+        slint_spaces,
+        |left, right| left.id == right.id,
+    ));
 
-    bridge.set_active_space_id(SharedString::from(snapshot.sidebar.active_space_id.as_str()));
+    bridge.set_active_space_id(SharedString::from(
+        snapshot.sidebar.active_space_id.as_str(),
+    ));
     if let Some(active_sp) = snapshot
         .ui_spaces
         .iter()
@@ -169,7 +182,9 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
 
     if let Some(rail) = &snapshot.channels_rail {
         bridge.set_profile_username(SharedString::from(rail.user_profile.username.as_str()));
-        bridge.set_vault_public_key(SharedString::from(rail.user_profile.public_key_hex.as_str()));
+        bridge.set_vault_public_key(SharedString::from(
+            rail.user_profile.public_key_hex.as_str(),
+        ));
     }
 
     // 2. Object Types (`[UiObjectType]`) with live counts

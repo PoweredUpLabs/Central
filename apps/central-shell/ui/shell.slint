@@ -13,6 +13,11 @@ import {
     UiKanbanColumn,
     UiShareGrantRow,
 } from "models.slint";
+import { TolTimTimerPill, TolTimSchedulerMount } from "tol-tim.slint";
+import { TolToolsDock } from "tol-tools-dock.slint";
+export { TolTimState } from "tol-tim.slint";
+export { TolVotState } from "tol-vot.slint";
+export { TolCalState } from "tol-cal.slint";
 
 export global CentralUiBridge {
     // ------------------------------------------------------------------------
@@ -914,6 +919,10 @@ export component CentralWin11Shell inherits Window {
                     // Right Action Cluster: Global "+ New Object" + Sync Status + Win11 Caption
                     HorizontalLayout {
                         spacing: CentralTokens.spacing-sm;
+
+                        TolTimTimerPill {
+                            y: (parent.height - self.height) / 2;
+                        }
 
                         // Global "+ New Object" Button in TopBar (with Quick Type Picker)
                         Rectangle {
@@ -2520,6 +2529,8 @@ export component CentralWin11Shell inherits Window {
                                 font-size: CentralTokens.font-caption;
                             }
 
+                            TolTimSchedulerMount {}
+
                             for item in CentralUiBridge.query_objects : Rectangle {
                                 height: 42px;
                                 background: CentralTokens.color-bg-surface-card;
@@ -2789,6 +2800,7 @@ export component CentralWin11Shell inherits Window {
                     }
                 }
             }
+            TolToolsDock {}
         }
     }
 
