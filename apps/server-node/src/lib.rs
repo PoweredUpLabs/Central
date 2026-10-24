@@ -80,6 +80,14 @@ pub struct PushNoticeEnvelope {
     pub ciphertext_base64: String,
 }
 
+/// Dewey: `ENG.SRV.020.202.SVR` — empty wake signal; no reminder body.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ReminderWakePing {
+    pub ping_id: String,
+    pub space_id: SpaceId,
+    pub object_id: String,
+}
+
 #[derive(Clone)]
 pub struct ServerNodeState {
     pub cas_store: BlobStore,
@@ -88,6 +96,7 @@ pub struct ServerNodeState {
     pub show_logs: Arc<RwLock<Vec<ObjectDoc>>>,
     pub push_enabled: Arc<RwLock<HashMap<SpaceId, bool>>>,
     pub push_notices: Arc<RwLock<HashMap<SpaceId, Vec<PushNoticeEnvelope>>>>,
+    pub reminder_wake_pings: Arc<RwLock<HashMap<SpaceId, Vec<ReminderWakePing>>>>,
 }
 
 impl ServerNodeState {
@@ -99,6 +108,7 @@ impl ServerNodeState {
             show_logs: Arc::new(RwLock::new(Vec::new())),
             push_enabled: Arc::new(RwLock::new(HashMap::new())),
             push_notices: Arc::new(RwLock::new(HashMap::new())),
+            reminder_wake_pings: Arc::new(RwLock::new(HashMap::new())),
         }
     }
 }
@@ -115,6 +125,10 @@ pub fn build_router(state: ServerNodeState) -> Router {
         .route(
             "/api/v1/push/:space_id/notices",
             post(post_push_notice).get(list_push_notices),
+        )
+        .route(
+            "/api/v1/reminders/:space_id/wake",
+            post(post_reminder_wake_ping).get(list_reminder_wake_pings),
         )
         .route("/api/v1/cas/blobs", put(put_cas_blob))
         .route("/api/v1/cas/blobs/:cid", get(get_cas_blob))
@@ -286,6 +300,76 @@ async fn list_push_notices(
 ) -> Json<Vec<PushNoticeEnvelope>> {
     let guard = state.push_notices.read().await;
     Json(guard.get(&space_id).cloned().unwrap_or_default())
+}
+
+/// Dewey: `ENG.SRV.020.202.SVR` — wake ping is an empty signal (object id only).
+async fn post_reminder_wake_ping(
+    Path(space_id): Path<String>,
+    State(state): State<ServerNodeState>,
+    Json(body): Json<serde_json::Value>,
+) -> Result<(StatusCode, Json<ReminderWakePing>), (StatusCode, Json<serde_json::Value>)> {
+    let object = body.as_object().ok_or_else(|| {
+        (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({"error": "wake ping must be empty of reminder body"})),
+        )
+    })?;
+    // Reject any reminder body / rule / ciphertext — the server never reads them.
+    const FORBIDDEN: &[&str] = &[
+        "body",
+        "reminder",
+        "reminder_body",
+        "message",
+        "ciphertext_base64",
+        "recurrence_rule",
+        "rule",
+        "snooze",
+    ];
+    if object.keys().any(|key| FORBIDDEN.contains(&key.as_str())) {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({"error": "wake ping must be empty of reminder body"})),
+        ));
+    }
+    let object_id = object
+        .get("object_id")
+        .and_then(|value| value.as_str())
+        .ok_or_else(|| {
+            (
+                StatusCode::BAD_REQUEST,
+                Json(serde_json::json!({"error": "object_id required"})),
+            )
+        })?;
+    let ping = ReminderWakePing {
+        ping_id: object
+            .get("ping_id")
+            .and_then(|value| value.as_str())
+            .map(str::to_string)
+            .unwrap_or_else(|| format!("wake-{}", Uuid::new_v4())),
+        space_id: space_id.clone(),
+        object_id: object_id.to_string(),
+    };
+    state
+        .reminder_wake_pings
+        .write()
+        .await
+        .entry(space_id)
+        .or_default()
+        .push(ping.clone());
+    Ok((StatusCode::CREATED, Json(ping)))
+}
+
+async fn list_reminder_wake_pings(
+    Path(space_id): Path<String>,
+    State(state): State<ServerNodeState>,
+) -> Json<Vec<ReminderWakePing>> {
+    let guard = state.reminder_wake_pings.read().await;
+    Json(guard.get(&space_id).cloned().unwrap_or_default())
+}
+
+/// Device-side helper: decrypt locally and decide whether to notify.
+pub fn device_decides_reminder_notify(reminder_body: &str, due: bool) -> bool {
+    due && !reminder_body.is_empty()
 }
 
 async fn list_relay_envelopes(
@@ -752,5 +836,102 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(after_disable.status(), StatusCode::NOT_FOUND);
+    }
+
+    /// Dewey: `ENG.SRV.020.202.SVR` — reminder wake ping is an empty signal.
+    #[tokio::test]
+    async fn eng_srv_020_202_reminder_wake_ping_is_empty_signal() {
+        let dir = tempdir().unwrap();
+        let cas_store = BlobStore::new(dir.path()).await.unwrap();
+        let state = ServerNodeState::new(cas_store);
+        let app = build_router(state);
+
+        let rejected = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/reminders/space-home/wake")
+                    .header("content-type", "application/json")
+                    .body(axum::body::Body::from(
+                        serde_json::json!({
+                            "object_id": "obj-1",
+                            "body": "secret reminder text"
+                        })
+                        .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(rejected.status(), StatusCode::BAD_REQUEST);
+
+        let rejected_rule = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/reminders/space-home/wake")
+                    .header("content-type", "application/json")
+                    .body(axum::body::Body::from(
+                        serde_json::json!({
+                            "object_id": "obj-1",
+                            "recurrence_rule": "FREQ=DAILY"
+                        })
+                        .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(rejected_rule.status(), StatusCode::BAD_REQUEST);
+
+        let ok = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/reminders/space-home/wake")
+                    .header("content-type", "application/json")
+                    .body(axum::body::Body::from(
+                        serde_json::json!({
+                            "ping_id": "wake-1",
+                            "object_id": "obj-reminder-1"
+                        })
+                        .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(ok.status(), StatusCode::CREATED);
+        let ok_bytes = ok.into_body().collect().await.unwrap().to_bytes();
+        let raw = String::from_utf8(ok_bytes.to_vec()).unwrap();
+        assert!(!raw.contains("secret"));
+        assert!(!raw.contains("FREQ"));
+        let ping: ReminderWakePing = serde_json::from_str(&raw).unwrap();
+        assert_eq!(ping.object_id, "obj-reminder-1");
+        assert_eq!(ping.space_id, "space-home");
+        // Wake ping carries no reminder body field — only ids.
+        let ping_value = serde_json::to_value(&ping).unwrap();
+        assert!(ping_value.get("body").is_none());
+        assert!(ping_value.get("reminder").is_none());
+
+        let listed = app
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/reminders/space-home/wake")
+                    .body(axum::body::Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(listed.status(), StatusCode::OK);
+        let listed_bytes = listed.into_body().collect().await.unwrap().to_bytes();
+        let listed_raw = String::from_utf8(listed_bytes.to_vec()).unwrap();
+        assert!(!listed_raw.contains("secret reminder"));
+        assert!(device_decides_reminder_notify("Bring statements", true));
+        assert!(!device_decides_reminder_notify("Bring statements", false));
+        assert!(!device_decides_reminder_notify("", true));
     }
 }

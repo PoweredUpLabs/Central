@@ -13,6 +13,7 @@ pub mod sprint28;
 pub mod sprint29;
 pub mod sprint30;
 pub mod sprint31;
+pub mod sprint32;
 pub mod surfaces;
 pub mod types;
 pub mod vault;
@@ -71,6 +72,11 @@ pub use surfaces::{
 pub use sprint24::{
     FrontierAuthor, FrontierChange, ImportFailure, ImportReport, ImportSource, ObjectFileEntry,
     ObjectFileSource, ObjectFileStatus, PrivateReadFrontier, SchemaValueView,
+};
+pub use sprint32::{
+    number_cell_display, number_value_is_set, CalendarDay, DependentDisposition, JournalMention,
+    NumberCellFocus, ObjectEditOp, ReadingOrderDocument, ReadingOrderTable, ReadingOrderView,
+    RecurrenceRule, ReminderData, SpaceBackupSchedule, SpaceTransferMode,
 };
 pub use vault::{
     derive_ucan_root_cid, format_deep_link, parse_property_value, BinBulkAction, ChromeView,
