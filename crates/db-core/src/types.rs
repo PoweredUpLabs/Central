@@ -990,6 +990,30 @@ pub enum DisplayFormat {
     MapPoint,
 }
 
+/// Who can read a property. Fixed when the property is created.
+/// Dewey: `ENG.VLT.230.205.COR`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum PropertyScope {
+    /// Everyone in the Space.
+    #[default]
+    Space,
+    /// The owner's devices. Other members do not see the value.
+    OwnerDevices,
+    /// This device only. The value is not copied to the owner's other devices.
+    ThisDevice,
+}
+
+impl PropertyScope {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Space => "space",
+            Self::OwnerDevices => "owner_devices",
+            Self::ThisDevice => "this_device",
+        }
+    }
+}
+
 /// One Space-wide property definition shared by many types.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PropertyLibraryRecord {
@@ -1005,6 +1029,12 @@ pub struct PropertyLibraryRecord {
     pub display_format: Option<DisplayFormat>,
     pub used_by_types: Vec<String>,
     pub hidden: bool,
+    /// Fixed at creation. Missing rows from older vaults are Space-wide.
+    #[serde(default)]
+    pub scope: PropertyScope,
+    /// When set, search skips this property's values. Dewey: `ENG.VLT.230.208.COR`.
+    #[serde(default)]
+    pub search_excluded: bool,
 }
 
 /// Input for creating a library property. Format is fixed after the first save.

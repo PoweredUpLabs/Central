@@ -1,5 +1,5 @@
 use async_trait::async_trait;
-use db_core::types::Blake3Hash;
+pub use db_core::types::Blake3Hash;
 use image::{codecs::jpeg::JpegEncoder, imageops::FilterType, DynamicImage};
 use std::collections::{HashSet, VecDeque};
 use std::io::Cursor;
@@ -28,7 +28,25 @@ pub enum CasError {
     },
     #[error("peer blob fetch failed for CID {0}: {1}")]
     PeerFetchFailed(Blake3Hash, String),
+    #[error("file is pinned on this device")]
+    Pinned,
+    #[error("local bytes stay until a backup receipt exists")]
+    BackupRequired,
+    #[error("playback range {start}..{end} is invalid")]
+    InvalidRange { start: u64, end: u64 },
+    #[error("peer returned {got} bytes for a {expected}-byte span")]
+    RangeLength { expected: u64, got: u64 },
+    #[error("thumbnail is not available for {0}")]
+    ThumbnailUnavailable(Blake3Hash),
+    #[error("file is {len} bytes; a backup receipt needs at least {minimum}")]
+    NotLargeEnough { len: u64, minimum: u64 },
 }
+
+pub mod device_cache;
+
+pub use device_cache::{
+    DeviceFileCache, MediaPeers, MediaRequest, ServedBytes, LARGE_FILE_MIN_BYTES,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct IngestedAsset {
