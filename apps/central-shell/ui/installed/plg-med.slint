@@ -1,0 +1,19 @@
+import { InstalledAction } from "action.slint";
+
+export component MediaPluginPanel inherits VerticalLayout {
+    in-out property <string> status: "ready";
+    callback run-media();
+    spacing: 8px;
+    vertical-stretch: 0;
+
+    InstalledAction {
+        title: "Media automation";
+        detail: "Send OBS and DaVinci commands over local IPC.";
+        action-label: "Run media commands";
+        dewey-id: "PLG.MED.610.201.DSK";
+        status <=> root.status;
+        activate => {
+            root.run-media();
+        }
+    }
+}

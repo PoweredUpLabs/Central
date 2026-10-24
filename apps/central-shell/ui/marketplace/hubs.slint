@@ -1,0 +1,115 @@
+// MKT.THB — Tab 1: browse and join Community Hubs.
+
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { MarketplaceState } from "catalog.slint";
+
+export component HubTab inherits Rectangle {
+    min-height: 120px;
+    background: transparent;
+    accessible-role: text;
+    accessible-label: "MKT.THB.210.201.DSK";
+    accessible-value: "visible:"
+        + MarketplaceState.name-if(MarketplaceState.matches(MarketplaceState.hubs[0].name), MarketplaceState.hubs[0].name)
+        + ";relay:"
+        + MarketplaceState.name-if(MarketplaceState.matches(MarketplaceState.hubs[0].name), MarketplaceState.hubs[0].relay)
+        + ";joined:"
+        + MarketplaceState.id-if(MarketplaceState.hubs[0].joined, MarketplaceState.hubs[0].hub-id);
+
+    VerticalLayout {
+        width: parent.width;
+        spacing: CentralTokens.spacing-sm;
+
+        for hub[index] in MarketplaceState.hubs : Rectangle {
+            visible: MarketplaceState.matches(hub.name);
+            height: MarketplaceState.matches(hub.name) ? 128px : 0px;
+            background: CentralTokens.color-bg-surface-card;
+            border-radius: CentralTokens.radius-md;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-subtle;
+            clip: true;
+
+            VerticalLayout {
+                padding: CentralTokens.spacing-md;
+                spacing: CentralTokens.spacing-sm;
+
+                HorizontalLayout {
+                    spacing: CentralTokens.spacing-sm;
+                    Image {
+                        source: CentralIcons.hub;
+                        width: 20px;
+                        height: 20px;
+                    }
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: CentralTokens.spacing-xs;
+                        Text {
+                            text: hub.name;
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-body-md;
+                            font-weight: 700;
+                            overflow: elide;
+                        }
+                        Text {
+                            text: hub.relay;
+                            color: CentralTokens.color-text-secondary;
+                            font-size: CentralTokens.font-mono;
+                            overflow: elide;
+                        }
+                        Text {
+                            text: hub.summary;
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-caption;
+                            wrap: word-wrap;
+                        }
+                    }
+                    Text {
+                        text: hub.joined ? "Joined" : "Not joined";
+                        color: hub.joined ? CentralTokens.color-accent-success : CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+                }
+
+                HorizontalLayout {
+                    alignment: end;
+                    if !hub.joined : Rectangle {
+                        width: 128px;
+                        height: 36px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-accent-primary;
+                        Text {
+                            text: "Join";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-body-sm;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            accessible-role: button;
+                            accessible-label: "Join " + hub.hub-id;
+                            clicked => {
+                                MarketplaceState.hubs[index].joined = true;
+                            }
+                        }
+                    }
+                    if hub.joined : Rectangle {
+                        width: 128px;
+                        height: 36px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        Text {
+                            text: "Joined";
+                            color: CentralTokens.color-accent-success;
+                            font-size: CentralTokens.font-body-sm;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

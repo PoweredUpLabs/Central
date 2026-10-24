@@ -230,43 +230,43 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `PCK.CRM`
 
-- [ ] `PCK.CRM.110.201.DSK` Sovereign CRM Pack schema + pipeline injection
+- [ ] `PCK.CRM.110.201.DSK` Sovereign CRM Pack schema + pipeline injection <!-- tests: pck_crm_110_201_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
 
 #### `PCK.JRN`
 
-- [ ] `PCK.JRN.110.201.DSK` Second-Brain Journal Pack templates
+- [ ] `PCK.JRN.110.201.DSK` Second-Brain Journal Pack templates <!-- tests: pck_jrn_110_201_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
 
 ### PLG — Installed Plugins & Connectors
 
 #### `PLG.BNK`
 
-- [ ] `PLG.BNK.610.201.DSK` Banking-Sync encrypted setup & ingestion
+- [ ] `PLG.BNK.610.201.DSK` Banking-Sync encrypted setup & ingestion <!-- tests: plg_bnk_610_201_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
 
 #### `PLG.GML`
 
-- [ ] `PLG.GML.610.201.DSK` Gmail Wasm OAuth/IMAP ingestion
+- [ ] `PLG.GML.610.201.DSK` Gmail Wasm OAuth/IMAP ingestion <!-- tests: plg_gml_610_201_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
 
 #### `PLG.GCL`
 
-- [ ] `PLG.GCL.610.201.DSK` Google Calendar ↔ TimeBlock sync
+- [ ] `PLG.GCL.610.201.DSK` Google Calendar ↔ TimeBlock sync <!-- tests: plg_gcl_610_201_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
 
 #### `PLG.NFC`
 
-- [ ] `PLG.NFC.410.401.AND` NTAG424 tag tap verification <!-- prior evidence unverified (🧪): `hw-solana-nfc` + server verify; no mobile shell -->
+- [ ] `PLG.NFC.410.401.AND` NTAG424 tag tap verification <!-- tests: plg_nfc_410_401_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
 
 #### `PLG.MED`
 
-- [ ] `PLG.MED.610.201.DSK` Media-Automation IPC (DaVinci/OBS)
+- [ ] `PLG.MED.610.201.DSK` Media-Automation IPC (DaVinci/OBS) <!-- tests: plg_med_610_201_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
 
 #### `PLG.ATP`
 
-- [ ] `PLG.ATP.610.201.DSK` Anytype MCP connector client <!-- prior evidence unverified (🧪): `conn-anytype-mcp`; not Extension Library UX -->
+- [ ] `PLG.ATP.610.201.DSK` Anytype MCP connector client <!-- tests: plg_atp_610_201_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
 
 ### HUB — Public Community Spaces / Hubs
 
 #### `HUB.CUS`
 
-- [ ] `HUB.CUS.010.401.DSK` Custom User-Hosted Hub join/host flow
+- [ ] `HUB.CUS.010.401.DSK` Custom User-Hosted Hub join/host flow <!-- tests: hub_cus_010_401_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
 
 ### ENG — Headless Rust Engines, QA & Ops
 
