@@ -795,6 +795,7 @@ dependencies = [
  "db-core",
  "slint",
  "slint-build",
+ "tempfile",
  "tokio",
  "tracing",
  "tracing-subscriber",
@@ -1374,7 +1375,9 @@ dependencies = [
  "automerge",
  "blake3",
  "chrono",
+ "ed25519-dalek",
  "hex",
+ "rand 0.8.8",
  "rusqlite",
  "serde",
  "serde_json",
@@ -7482,10 +7485,12 @@ dependencies = [
 name = "ui-bridge"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "db-core",
  "editor-block",
  "serde",
  "serde_json",
+ "tempfile",
  "thiserror 2.0.21",
  "tokio",
  "tracing",

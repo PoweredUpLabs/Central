@@ -207,6 +207,90 @@ impl SqliteIndexer {
         Ok(())
     }
 
+    pub fn list_spaces(&self) -> Result<Vec<SpaceConfig>, IndexerError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT space_id, name, visibility, owner_pubkey, ucan_root_cid, relay_url, installed_packs_json
+             FROM spaces
+             ORDER BY rowid ASC",
+        )?;
+        let rows = stmt.query_map([], |row| {
+            let vis_str: String = row.get(2)?;
+            let packs_str: String = row.get(6)?;
+            let visibility: Visibility =
+                serde_json::from_str(&vis_str).unwrap_or(Visibility::Private);
+            let installed_packs: Vec<String> =
+                serde_json::from_str(&packs_str).unwrap_or_default();
+            Ok(SpaceConfig {
+                space_id: row.get(0)?,
+                name: row.get(1)?,
+                visibility,
+                owner_pubkey: row.get(3)?,
+                ucan_root_cid: row.get(4)?,
+                relay_url: row.get(5)?,
+                installed_packs,
+            })
+        })?;
+        rows.collect::<Result<Vec<_>, _>>().map_err(Into::into)
+    }
+
+    pub fn count_objects_in_space(&self, space_id: &str) -> Result<u32, IndexerError> {
+        let count: i64 = self.conn.query_row(
+            "SELECT COUNT(*) FROM objects o
+             LEFT JOIN bin_items b ON b.object_id = o.id
+             WHERE o.space_id = ?1 AND b.object_id IS NULL",
+            params![space_id],
+            |row| row.get(0),
+        )?;
+        Ok(count.max(0) as u32)
+    }
+
+    pub fn count_objects_by_type(
+        &self,
+        space_id: &str,
+        object_type: &ObjectType,
+    ) -> Result<u32, IndexerError> {
+        let type_json = serde_json::to_string(object_type)?;
+        let count: i64 = self.conn.query_row(
+            "SELECT COUNT(*) FROM objects o
+             LEFT JOIN bin_items b ON b.object_id = o.id
+             WHERE o.space_id = ?1 AND o.object_type = ?2 AND b.object_id IS NULL",
+            params![space_id, type_json],
+            |row| row.get(0),
+        )?;
+        Ok(count.max(0) as u32)
+    }
+
+    pub fn list_objects_in_space(
+        &self,
+        space_id: &str,
+        filter_type: Option<&ObjectType>,
+    ) -> Result<Vec<ObjectDoc>, IndexerError> {
+        if let Some(target_type) = filter_type {
+            let type_json = serde_json::to_string(target_type)?;
+            let mut stmt = self.conn.prepare_cached(
+                "SELECT o.id, o.space_id, o.object_type, o.visibility, o.public_props_json, o.private_props_json,
+                        o.author_pubkey, o.signature, o.created_at, o.updated_at, o.automerge_bytes
+                 FROM objects o
+                 LEFT JOIN bin_items b ON b.object_id = o.id
+                 WHERE o.space_id = ?1 AND o.object_type = ?2 AND b.object_id IS NULL
+                 ORDER BY o.updated_at DESC, o.created_at DESC",
+            )?;
+            let rows = stmt.query_map(params![space_id, type_json], Self::row_to_object_doc)?;
+            Ok(rows.collect::<Result<Vec<_>, _>>()?)
+        } else {
+            let mut stmt = self.conn.prepare_cached(
+                "SELECT o.id, o.space_id, o.object_type, o.visibility, o.public_props_json, o.private_props_json,
+                        o.author_pubkey, o.signature, o.created_at, o.updated_at, o.automerge_bytes
+                 FROM objects o
+                 LEFT JOIN bin_items b ON b.object_id = o.id
+                 WHERE o.space_id = ?1 AND b.object_id IS NULL
+                 ORDER BY o.updated_at DESC, o.created_at DESC",
+            )?;
+            let rows = stmt.query_map(params![space_id], Self::row_to_object_doc)?;
+            Ok(rows.collect::<Result<Vec<_>, _>>()?)
+        }
+    }
+
     pub fn upsert_object(&self, doc: &ObjectDoc) -> Result<(), IndexerError> {
         let object_type_json = serde_json::to_string(&doc.object_type)?;
         let visibility_json = serde_json::to_string(&doc.visibility)?;
@@ -531,6 +615,22 @@ impl SqliteIndexer {
             Some(json) => Ok(Some(serde_json::from_str(&json)?)),
             None => Ok(None),
         }
+    }
+
+    pub fn list_type_layouts(
+        &self,
+        space_id: &str,
+    ) -> Result<Vec<ObjectTypeLayoutConfig>, IndexerError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT layout_json FROM type_layouts WHERE space_id = ?1 ORDER BY rowid ASC",
+        )?;
+        let rows = stmt.query_map(params![space_id], |r| r.get::<_, String>(0))?;
+        let mut out = Vec::new();
+        for r in rows {
+            let json = r?;
+            out.push(serde_json::from_str(&json)?);
+        }
+        Ok(out)
     }
 
     pub fn upsert_channel_preferences(

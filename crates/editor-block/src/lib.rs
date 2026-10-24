@@ -333,6 +333,129 @@ impl BlockTreeStateMachine {
         Ok(())
     }
 
+    /// Inserts a new continuation block right after `after_block_id` via `split_block` at the end of the block.
+    pub fn split_or_insert_after(
+        &mut self,
+        after_block_id: &str,
+    ) -> Result<BlockNode, BlockEditorError> {
+        let current_blocks = self.blocks()?;
+        if let Some(idx) = current_blocks.iter().position(|b| b.id == after_block_id) {
+            if let Some(txt) = current_blocks[idx].kind.text_content() {
+                let (_, inserted) = self.split_block(idx, txt.len())?;
+                return Ok(inserted);
+            }
+            let next_node = BlockNode::new(BlockKind::Paragraph {
+                text: String::new(),
+            });
+            self.insert_block(idx + 1, next_node.clone())?;
+            return Ok(next_node);
+        }
+        let next_node = BlockNode::new(BlockKind::Paragraph {
+            text: String::new(),
+        });
+        self.append_block(next_node.clone())?;
+        Ok(next_node)
+    }
+
+    /// Deletes a block by its `block_id` (`Backspace` on an empty block).
+    pub fn delete_block_by_id(&mut self, block_id: &str) -> Result<bool, BlockEditorError> {
+        let current_blocks = self.blocks()?;
+        if let Some(idx) = current_blocks.iter().position(|b| b.id == block_id) {
+            self.doc.delete(&self.blocks_list_id, idx)?;
+            self.mutation_count += 1;
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    /// Updates a block's text and converts its `BlockKind` if the text begins with a slash command
+    /// (`/h1`, `/h2`, `/todo`, `/code`, `/embed`, `/text`).
+    pub fn update_block_text_or_slash(
+        &mut self,
+        block_id: &str,
+        raw_text: &str,
+    ) -> Result<Option<BlockNode>, BlockEditorError> {
+        let current_blocks = self.blocks()?;
+        let Some(idx) = current_blocks.iter().position(|b| b.id == block_id) else {
+            return Ok(None);
+        };
+        let existing = &current_blocks[idx];
+        let trimmed = raw_text.trim_start();
+
+        let new_kind = if let Some(rest) = trimmed.strip_prefix("/h1") {
+            BlockKind::Heading {
+                level: 1,
+                text: rest.trim_start().to_string(),
+            }
+        } else if let Some(rest) = trimmed.strip_prefix("/h2") {
+            BlockKind::Heading {
+                level: 2,
+                text: rest.trim_start().to_string(),
+            }
+        } else if let Some(rest) = trimmed.strip_prefix("/todo") {
+            BlockKind::TaskItem {
+                text: rest.trim_start().to_string(),
+                checked: false,
+            }
+        } else if let Some(rest) = trimmed.strip_prefix("/code") {
+            BlockKind::Code {
+                language: "rust".to_string(),
+                code: rest.trim_start().to_string(),
+            }
+        } else if let Some(rest) = trimmed.strip_prefix("/embed") {
+            let target = rest.trim();
+            BlockKind::ObjectEmbed {
+                target_object_id: if target.is_empty() {
+                    "linked-object".to_string()
+                } else {
+                    target.to_string()
+                },
+                display_mode: "card".to_string(),
+            }
+        } else if let Some(rest) = trimmed.strip_prefix("/text") {
+            BlockKind::Paragraph {
+                text: rest.trim_start().to_string(),
+            }
+        } else {
+            match &existing.kind {
+                BlockKind::Heading { level, .. } => BlockKind::Heading {
+                    level: *level,
+                    text: raw_text.to_string(),
+                },
+                BlockKind::Paragraph { .. } => BlockKind::Paragraph {
+                    text: raw_text.to_string(),
+                },
+                BlockKind::Code { language, .. } => BlockKind::Code {
+                    language: language.clone(),
+                    code: raw_text.to_string(),
+                },
+                BlockKind::TaskItem { checked, .. } => BlockKind::TaskItem {
+                    text: raw_text.to_string(),
+                    checked: *checked,
+                },
+                BlockKind::ObjectEmbed { display_mode, .. } => BlockKind::ObjectEmbed {
+                    target_object_id: raw_text.to_string(),
+                    display_mode: display_mode.clone(),
+                },
+                BlockKind::MediaAttachment {
+                    blob_cid,
+                    thumbnail_cid,
+                    mime_type,
+                    ..
+                } => BlockKind::MediaAttachment {
+                    blob_cid: blob_cid.clone(),
+                    thumbnail_cid: thumbnail_cid.clone(),
+                    caption: raw_text.to_string(),
+                    mime_type: mime_type.clone(),
+                },
+            }
+        };
+
+        let updated = BlockNode::with_id(existing.id.clone(), new_kind);
+        self.update_block(idx, updated.clone())?;
+        Ok(Some(updated))
+    }
+
     fn get_block_obj_id(&self, index: usize) -> Result<ObjId, BlockEditorError> {
         match self.doc.get(&self.blocks_list_id, index)? {
             Some((Value::Object(ObjType::Map), id)) => Ok(id),

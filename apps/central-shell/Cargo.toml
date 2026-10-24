@@ -17,5 +17,8 @@ slint.workspace = true
 ui-bridge.workspace = true
 db-core.workspace = true
 
+[dev-dependencies]
+tempfile.workspace = true
+
 [build-dependencies]
 slint-build.workspace = true

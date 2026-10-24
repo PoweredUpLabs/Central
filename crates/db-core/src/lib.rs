@@ -2,6 +2,7 @@ pub mod crdt;
 pub mod indexer;
 pub mod schema;
 pub mod types;
+pub mod vault;
 
 pub use crdt::{
     ConflictNotification, CrdtError, ManagedDoc, COMPACTION_MUTATION_THRESHOLD,
@@ -22,6 +23,7 @@ pub use types::{
     SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, TemplateSchema, TypeSchema,
     ViewLayoutMode, ViewProperties, Visibility,
 };
+pub use vault::{parse_property_value, StoredMasterIdentity, VaultError, VaultManager};
 
 #[cfg(test)]
 mod tests {
