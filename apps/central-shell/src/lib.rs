@@ -10,6 +10,12 @@ use ui_bridge::{
 
 slint::include_modules!();
 
+mod topbar;
+
+pub use topbar::{
+    install_topbar, record_topbar_navigation, run_topbar_query, TopbarDocument, TopbarQuery,
+};
+
 /// Embedded icon SVGs plus the UI font family the shell applies.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ShellFontCatalog {
@@ -375,6 +381,14 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
         slint_blocks,
         |left, right| left.id == right.id,
     ));
+    let object_icon = snapshot
+        .active_object_properties
+        .iter()
+        .find(|prop| prop.key == "icon")
+        .map(|prop| prop.value.as_str())
+        .filter(|token| !token.is_empty())
+        .unwrap_or("star");
+    bridge.set_active_object_icon(SharedString::from(object_icon));
 
     // 7. Viewport Router & TopBar Breadcrumbs
     bridge.set_active_view_mode(SharedString::from(snapshot.active_view_mode_str.as_str()));
@@ -391,19 +405,21 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
         .join(" / ");
     bridge.set_breadcrumb_trail(SharedString::from(trail));
 
-    let sync_str = match &snapshot.top_bar.sync_health {
-        SyncHealthState::OfflineLocal => "Offline Local Vault".to_string(),
+    let (sync_str, sync_tone) = match &snapshot.top_bar.sync_health {
+        SyncHealthState::OfflineLocal => ("Offline Local Vault".to_string(), "offline"),
         SyncHealthState::SyncingPeers { connected_peers } => {
-            format!("Syncing · {connected_peers} Peers")
+            (format!("Syncing · {connected_peers} Peers"), "syncing")
         }
         SyncHealthState::SyncedUpToDate { connected_peers } => {
-            format!("Iroh QUIC · {connected_peers} Peer")
+            (format!("Iroh QUIC · {connected_peers} Peer"), "synced")
         }
         SyncHealthState::ConflictAttentionRequired { conflict_count } => {
-            format!("Conflicts ({conflict_count})")
+            (format!("Conflicts ({conflict_count})"), "conflict")
         }
     };
     bridge.set_sync_status_label(SharedString::from(sync_str));
+    bridge.set_sync_tone(SharedString::from(sync_tone));
+    record_topbar_navigation(window);
 }
 
 /// Spawns the live SQLite WAL + Automerge `VaultManager` actor and returns the initial clean `UiViewportSnapshot`.
@@ -432,6 +448,7 @@ pub fn spawn_backend_bridge_actor(
 }
 
 pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBridgeHandle) {
+    install_topbar(window, Some(ui_handle.intent_tx.clone()));
     let bridge = window.global::<CentralUiBridge>();
 
     // Step 3: Space Switcher, "+ New Space", Object Types, "+ New Type", "+ New Object"
@@ -666,6 +683,24 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
                     object_id: obj_id,
                     from_index: from_idx as usize,
                     to_index: to_idx as usize,
+                });
+            }
+        }
+    });
+
+    let weak_for_merge = window.as_weak();
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_merge_with_previous_block(move |block_index| {
+        if block_index > 0 {
+            if let Some(win) = weak_for_merge.upgrade() {
+                let obj_id = win
+                    .global::<CentralUiBridge>()
+                    .get_active_object()
+                    .id
+                    .to_string();
+                let _ = tx.try_send(UiIntent::MergeEditorBlock {
+                    note_id: obj_id,
+                    block_index: block_index as usize,
                 });
             }
         }

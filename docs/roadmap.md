@@ -59,14 +59,14 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `SHL.TOP`
 
-- [ ] `SHL.TOP.010.001.DSK` Sticky horizontal topbar layout <!-- prior evidence unverified (✅): n/a -->
-- [ ] `SHL.TOP.110.101.DSK` Breadcrumb trail display <!-- prior evidence unverified (🧪): `breadcrumb_trail` property -->
-- [ ] `SHL.TOP.110.102.DSK` Back / forward navigation stack
-- [ ] `SHL.TOP.120.101.DSK` Global command & i8 semantic vector search bar
-- [ ] `SHL.TOP.130.201.DSK` Primary + New Object button <!-- prior evidence unverified (✅): `UiIntent::CreateObject` -->
-- [ ] `SHL.TOP.140.101.DSK` Iroh P2P sync status pill <!-- prior evidence unverified (🧪): chrome present; not full live peer health -->
-- [ ] `SHL.TOP.140.401.DSK` Share Object UCAN context trigger <!-- prior evidence unverified (🧪): share button; placeholder target space -->
-- [ ] `SHL.TOP.150.201.DSK` [🤖 Ask Pepper] Co-Pilot Drawer toggle (Cmd+J)
+- [ ] `SHL.TOP.010.001.DSK` Sticky horizontal topbar layout <!-- tests: shl_top_010_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.TOP.110.101.DSK` Breadcrumb trail display <!-- tests: shl_top_110_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.TOP.110.102.DSK` Back / forward navigation stack <!-- tests: shl_top_110_102_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.TOP.120.101.DSK` Global command & i8 semantic vector search bar <!-- tests: shl_top_120_101_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.TOP.130.201.DSK` Primary + New Object button <!-- tests: shl_top_130_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.TOP.140.101.DSK` Iroh P2P sync status pill <!-- tests: shl_top_140_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.TOP.140.401.DSK` Share Object UCAN context trigger <!-- tests: shl_top_140_401_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.TOP.150.201.DSK` [🤖 Ask Pepper] Co-Pilot Drawer toggle (Cmd+J) <!-- tests: shl_top_150_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 
 #### `SHL.SET`
 
@@ -91,19 +91,19 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `CVS.BLK`
 
-- [ ] `CVS.BLK.010.001.DSK` Zone 4 Object Editor scroll container <!-- prior evidence unverified (✅): n/a -->
-- [ ] `CVS.BLK.110.201.DSK` Editable object title <!-- prior evidence unverified (✅): `update_object_title` -->
-- [ ] `CVS.BLK.110.202.DSK` Object icon picker
-- [ ] `CVS.BLK.110.203.DSK` Clickable Type badge mutation <!-- prior evidence unverified (✅): `change_object_type` -->
-- [ ] `CVS.BLK.120.101.DSK` Dynamic properties & relations header <!-- prior evidence unverified (✅): n/a -->
-- [ ] `CVS.BLK.120.201.DSK` Inline property value editing <!-- prior evidence unverified (✅): `update_object_property` -->
-- [ ] `CVS.BLK.120.202.DSK` + Add Property schema popover <!-- prior evidence unverified (✅): `add_property_to_object` -->
-- [ ] `CVS.BLK.120.401.DSK` Per-property privacy lock toggle <!-- prior evidence unverified (✅): `toggle_property_visibility` -->
-- [ ] `CVS.BLK.210.301.DSK` Enter key → split / insert block <!-- prior evidence unverified (✅): `split_or_insert_block` / `editor-block::split_or_insert_after` -->
-- [ ] `CVS.BLK.210.302.DSK` Backspace at offset 0 → merge into previous block <!-- prior evidence unverified (🧪): `MergeEditorBlock` + `editor-block::merge` exist; **not wired in `central-shell`** -->
-- [ ] `CVS.BLK.210.303.DSK` `/slash` command kind conversion (`/h1`, `/todo`, `/code`, `/embed`) <!-- prior evidence unverified (✅): `update_block_text_or_slash` -->
-- [ ] `CVS.BLK.210.304.DSK` Block reorder up / down <!-- prior evidence unverified (✅): `reorder_block` in shell -->
-- [ ] `CVS.BLK.210.305.DSK` Delete empty / selected block <!-- prior evidence unverified (✅): `delete_block` -->
+- [ ] `CVS.BLK.010.001.DSK` Zone 4 Object Editor scroll container <!-- tests: cvs_blk_010_001_object_editor_scroll_container in apps/central-shell/tests/cvs_blk_010_001_object_editor_scroll_container.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.110.201.DSK` Editable object title <!-- tests: cvs_blk_110_201_editable_object_title in apps/central-shell/tests/cvs_blk_110_201_editable_object_title.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.110.202.DSK` Object icon picker <!-- tests: cvs_blk_110_202_object_icon_picker in apps/central-shell/tests/cvs_blk_110_202_object_icon_picker.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.110.203.DSK` Clickable Type badge mutation <!-- tests: cvs_blk_110_203_type_badge_mutation in apps/central-shell/tests/cvs_blk_110_203_type_badge_mutation.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.120.101.DSK` Dynamic properties & relations header <!-- tests: cvs_blk_120_101_properties_relations_header in apps/central-shell/tests/cvs_blk_120_101_properties_relations_header.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.120.201.DSK` Inline property value editing <!-- tests: cvs_blk_120_201_inline_property_value in apps/central-shell/tests/cvs_blk_120_201_inline_property_value.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.120.202.DSK` + Add Property schema popover <!-- tests: cvs_blk_120_202_add_property_popover in apps/central-shell/tests/cvs_blk_120_202_add_property_popover.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.120.401.DSK` Per-property privacy lock toggle <!-- tests: cvs_blk_120_401_property_privacy_lock in apps/central-shell/tests/cvs_blk_120_401_property_privacy_lock.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.210.301.DSK` Enter key → split / insert block <!-- tests: cvs_blk_210_301_enter_splits_or_inserts_block in apps/central-shell/tests/cvs_blk_210_301_enter_splits_or_inserts_block.rs and crates/editor-block/tests/cvs_blk.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.210.302.DSK` Backspace at offset 0 → merge into previous block <!-- tests: cvs_blk_210_302_backspace_merges_previous_block in apps/central-shell/tests/cvs_blk_210_302_backspace_merges_previous_block.rs, cvs_blk_210_302_backspace_merges_into_previous in crates/editor-block/tests/cvs_blk.rs, cvs_blk_210_302_merge_editor_block_intent in crates/ui-bridge; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.210.303.DSK` `/slash` command kind conversion (`/h1`, `/todo`, `/code`, `/embed`) <!-- tests: cvs_blk_210_303_slash_kind_conversion in crates/editor-block/tests/cvs_blk.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.210.304.DSK` Block reorder up / down <!-- tests: cvs_blk_210_304_reorder_block_down in apps/central-shell/tests/cvs_blk_210_304_reorder_block_down.rs and cvs_blk_210_304_reorder_up_and_down in crates/editor-block/tests/cvs_blk.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.210.305.DSK` Delete empty / selected block <!-- tests: cvs_blk_210_305_delete_selected_block in apps/central-shell/tests/cvs_blk_210_305_delete_selected_block.rs and cvs_blk_210_305_delete_empty_or_selected_block in crates/editor-block/tests/cvs_blk.rs; not promoted pending Joshua review -->
 
 #### `CVS.QRY`
 
