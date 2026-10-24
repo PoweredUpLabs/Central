@@ -7,6 +7,7 @@ pub mod sprint20;
 pub mod sprint22;
 pub mod sprint24;
 pub mod sprint25;
+pub mod sprint26;
 pub mod sprint28;
 pub mod surfaces;
 pub mod types;
@@ -43,6 +44,10 @@ pub use types::{
 };
 pub use sprint20::{
     CENTRAL_SEED_NAMES, CENTRAL_SPACE_FOLDER_FORMAT, CENTRAL_SYSTEM_PROPERTY_NAMES,
+};
+pub use sprint26::{
+    InlineQuerySnapshot, InlineQueryViewCopy, PickerRow, BLANK_TEMPLATE_START, INHERITED_TITLE_KEY,
+    INLINE_QUERY_VIEWS_KEY, QUERY_RULES_KEY, TEMPLATE_LABEL_KEY,
 };
 pub use surfaces::{
     FavoriteNode, SidebarWidget, SidebarWidgetKind, ACCOUNT_FAVORITES_SPACE, MEETINGS_BUNDLE_ID,
