@@ -1,5 +1,6 @@
 pub mod crdt;
 pub mod indexer;
+pub mod query_collection;
 pub mod schema;
 pub mod surfaces;
 pub mod types;
@@ -8,7 +9,13 @@ pub mod vault;
 pub use crdt::{
     ConflictNotification, CrdtError, ManagedDoc, COMPACTION_MUTATION_THRESHOLD,
 };
-pub use indexer::{IndexerError, SqliteIndexer, ViewGroupBucket, ViewQueryResult};
+pub use indexer::{
+    IndexerError, SqliteIndexer, ViewGroupBucket, ViewQueryResult, GALLERY_LAYOUT_MIGRATION,
+};
+pub use query_collection::{
+    utc_day_millis, CalendarDayGroup, DeviceDisplay, InlineBlockKind, InlineBlockRows, LinkEdge,
+    LinkGraph, ObjectLinkPanel, QueryEvaluation, QuerySource, SavedViewRecord,
+};
 pub use schema::{
     anytype::{
         anytype_builtin_schemas, default_book_layout_config, default_powerline_property_registry,
@@ -29,7 +36,8 @@ pub use surfaces::{
     FavoriteNode, SidebarWidget, SidebarWidgetKind, ACCOUNT_FAVORITES_SPACE, MEETINGS_BUNDLE_ID,
 };
 pub use vault::{
-    derive_ucan_root_cid, parse_property_value, StoredMasterIdentity, VaultError, VaultManager,
+    derive_ucan_root_cid, parse_property_value, GalleryThumbnailBinding, StoredMasterIdentity,
+    VaultError, VaultManager, GALLERY_THUMBNAIL_MAX_BYTES,
 };
 
 #[cfg(test)]
