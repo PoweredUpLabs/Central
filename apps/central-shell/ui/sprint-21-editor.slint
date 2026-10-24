@@ -1,0 +1,354 @@
+// Sprint 21 — editor marks, structure, and object chrome.
+// Material 3 dark palette from the material-dark style (`Palette`) plus Central tokens.
+
+import { CentralTokens } from "design-tokens.slint";
+import { Palette } from "std-widgets.slint";
+
+// material-dark exposes Material 3 through `Palette` (style `MaterialPalette`).
+export global MaterialPalette {
+    out property <brush> background: Palette.background;
+    out property <brush> foreground: Palette.foreground;
+    out property <brush> control: Palette.control-background;
+    out property <brush> accent: Palette.accent-background;
+    out property <brush> accent-text: Palette.accent-foreground;
+    out property <brush> border: Palette.border;
+}
+
+export global Sprint21Session {
+    in-out property <bool> surface-open: false;
+    in-out property <bool> suppress: false;
+    callback apply(string);
+
+    in-out property <string> block-text: "";
+    in-out property <string> description-text: "";
+    in-out property <string> title-text: "";
+    in-out property <int> title-weight: 700;
+    in-out property <bool> title-struck: false;
+    in-out property <string> layout: "task";
+    in-out property <string> cover-kind: "none";
+    in-out property <string> undo-value: "";
+    in-out property <string> indent-value: "";
+    in-out property <string> marks-value: "";
+    in-out property <string> drag-value: "";
+    in-out property <string> duplicate-value: "";
+    in-out property <string> paste-value: "";
+    in-out property <string> language-value: "";
+    in-out property <string> heading-value: "";
+    in-out property <string> find-value: "";
+    in-out property <string> spell-value: "";
+    in-out property <string> figure-value: "";
+    in-out property <string> preview-value: "";
+    in-out property <string> description-value: "";
+    in-out property <string> cover-value: "";
+    in-out property <string> strike-value: "";
+    in-out property <string> note-value: "";
+    in-out property <string> profile-value: "";
+    in-out property <string> task-value: "";
+    in-out property <string> diff-value: "";
+    in-out property <string> link-value: "";
+    in-out property <string> markdown-value: "";
+    in-out property <string> discard-value: "";
+    in-out property <string> stamps-value: "";
+    in-out property <string> filing-value: "";
+    in-out property <string> profile-name: "";
+    in-out property <string> profile-image: "";
+    in-out property <string> profile-featured: "";
+    in-out property <string> equation-text: "";
+    in-out property <string> diagram-text: "";
+    in-out property <string> chart-text: "";
+}
+
+component MarkButton inherits Rectangle {
+    in property <string> dewey;
+    in property <string> caption;
+    in property <string> value;
+    in property <string> command;
+    height: 30px;
+    horizontal-stretch: 1;
+    border-radius: CentralTokens.radius-sm;
+    background: MaterialPalette.control;
+    border-width: 1px;
+    border-color: MaterialPalette.border;
+
+    Text {
+        text: caption;
+        color: MaterialPalette.foreground;
+        font-size: 11px;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    TouchArea {
+        accessible-role: button;
+        accessible-label: dewey;
+        accessible-value: value;
+        clicked => {
+            Sprint21Session.apply(root.command);
+        }
+    }
+}
+
+component BodyLine inherits Text {
+    text: Sprint21Session.block-text;
+    color: MaterialPalette.foreground;
+    font-size: CentralTokens.font-body-sm;
+    overflow: elide;
+    accessible-role: text;
+    accessible-label: "sprint21-body";
+    accessible-value: Sprint21Session.block-text;
+}
+
+export component Sprint21MarksLauncher inherits Rectangle {
+    width: 72px;
+    height: 28px;
+    border-radius: CentralTokens.radius-sm;
+    background: MaterialPalette.accent;
+    Text {
+        text: "Marks";
+        color: MaterialPalette.accent-text;
+        font-size: 12px;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    TouchArea {
+        accessible-role: button;
+        accessible-label: "Open editor marks";
+        clicked => {
+            Sprint21Session.surface-open = true;
+        }
+    }
+}
+
+export component Sprint21EditorChrome inherits Rectangle {
+    background: MaterialPalette.background;
+
+    VerticalLayout {
+        padding: 8px;
+        spacing: 4px;
+
+        if Sprint21Session.cover-kind == "gradient" : HorizontalLayout {
+            height: 22px;
+            Rectangle {
+                horizontal-stretch: 1;
+                background: CentralTokens.color-bg-surface-card;
+            }
+            Rectangle {
+                horizontal-stretch: 1;
+                background: MaterialPalette.accent;
+            }
+        }
+        if Sprint21Session.cover-kind != "gradient" : Rectangle {
+            height: 22px;
+            border-radius: CentralTokens.radius-xs;
+            background: Sprint21Session.cover-kind == "solid" ? CentralTokens.color-bg-surface-card
+                : Sprint21Session.cover-kind == "image" ? CentralTokens.color-label-indigo
+                : MaterialPalette.control;
+            Text {
+                text: Sprint21Session.cover-kind == "image" ? "Cover image" : Sprint21Session.cover-kind == "solid" ? "Solid cover" : "";
+                color: MaterialPalette.foreground;
+                font-size: 11px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        if Sprint21Session.layout == "note" : BodyLine {}
+
+        Rectangle {
+            height: 28px;
+            Text {
+                text: Sprint21Session.title-text;
+                x: 0;
+                y: 0;
+                width: 100%;
+                height: 100%;
+                color: Sprint21Session.layout == "note" ? CentralTokens.color-text-secondary : MaterialPalette.foreground;
+                font-size: Sprint21Session.layout == "note" ? CentralTokens.font-body-md : CentralTokens.font-h2;
+                font-weight: Sprint21Session.title-weight;
+                vertical-alignment: center;
+                overflow: elide;
+                accessible-role: text;
+                accessible-label: "sprint21-title";
+                accessible-value: Sprint21Session.title-text;
+            }
+            if Sprint21Session.title-struck : Rectangle {
+                height: 2px;
+                y: (parent.height - self.height) / 2;
+                background: MaterialPalette.foreground;
+            }
+        }
+
+        if Sprint21Session.layout != "note" : BodyLine {}
+
+        Rectangle {
+            height: 32px;
+            border-radius: CentralTokens.radius-sm;
+            background: MaterialPalette.control;
+            border-width: 1px;
+            border-color: MaterialPalette.border;
+            description-input := TextInput {
+                x: 8px;
+                width: parent.width - 16px;
+                text <=> Sprint21Session.description-text;
+                color: MaterialPalette.foreground;
+                font-size: CentralTokens.font-body-sm;
+                vertical-alignment: center;
+                accessible-role: text;
+                accessible-label: "CVS.BLK.110.205.DSK";
+                accessible-value: Sprint21Session.description-value;
+                edited => {
+                    if (!Sprint21Session.suppress) {
+                        Sprint21Session.apply("description:" + self.text);
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            height: 32px;
+            border-radius: CentralTokens.radius-sm;
+            background: MaterialPalette.control;
+            border-width: 1px;
+            border-color: MaterialPalette.border;
+            block-input := TextInput {
+                x: 8px;
+                width: parent.width - 16px;
+                text <=> Sprint21Session.block-text;
+                color: MaterialPalette.foreground;
+                font-size: CentralTokens.font-body-sm;
+                vertical-alignment: center;
+                accessible-role: text;
+                accessible-label: "sprint21-block-text";
+                accessible-value: Sprint21Session.block-text;
+                edited => {
+                    if (!Sprint21Session.suppress) {
+                        Sprint21Session.apply("text:" + self.text);
+                    }
+                }
+            }
+        }
+
+        if Sprint21Session.layout == "profile" : Rectangle {
+            height: 48px;
+            border-radius: CentralTokens.radius-md;
+            background: CentralTokens.color-bg-surface-card;
+            border-width: 1px;
+            border-color: MaterialPalette.border;
+            accessible-role: text;
+            accessible-label: "sprint21-profile-card";
+            accessible-value: Sprint21Session.profile-name + " " + Sprint21Session.profile-image + " " + Sprint21Session.profile-featured;
+            VerticalLayout {
+                padding-left: 8px;
+                padding-right: 8px;
+                alignment: center;
+                Text {
+                    text: Sprint21Session.profile-name;
+                    color: MaterialPalette.foreground;
+                    font-weight: 700;
+                    font-size: 13px;
+                }
+                Text {
+                    text: Sprint21Session.profile-image + " · " + Sprint21Session.profile-featured;
+                    color: CentralTokens.color-text-secondary;
+                    font-size: 11px;
+                }
+            }
+        }
+
+        Rectangle {
+            height: 36px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-bg-surface-card;
+            border-width: 1px;
+            border-color: MaterialPalette.border;
+            Text {
+                x: 8px;
+                width: parent.width - 16px;
+                text: Sprint21Session.stamps-value;
+                color: CentralTokens.color-text-secondary;
+                font-size: 10px;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.BLK.130.102.DSK";
+                accessible-value: Sprint21Session.stamps-value;
+                clicked => {
+                    Sprint21Session.apply("stamp-edit");
+                }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 4px;
+            MarkButton { dewey: "CVS.BLK.210.311.DSK"; caption: "Undo"; command: "undo"; value: Sprint21Session.undo-value; }
+            MarkButton { dewey: "CVS.BLK.210.312.DSK"; caption: "Indent"; command: "indent"; value: Sprint21Session.indent-value; }
+            MarkButton { dewey: "CVS.BLK.210.313.DSK"; caption: "Marks"; command: "marks"; value: Sprint21Session.marks-value; }
+            MarkButton { dewey: "CVS.BLK.210.314.DSK"; caption: "Drag"; command: "drag"; value: Sprint21Session.drag-value; }
+        }
+        HorizontalLayout {
+            spacing: 4px;
+            MarkButton { dewey: "CVS.BLK.210.315.DSK"; caption: "Duplicate"; command: "duplicate"; value: Sprint21Session.duplicate-value; }
+            MarkButton { dewey: "CVS.BLK.210.316.DSK"; caption: "Paste"; command: "paste"; value: Sprint21Session.paste-value; }
+            MarkButton { dewey: "CVS.BLK.210.317.DSK"; caption: "Language"; command: "language"; value: Sprint21Session.language-value; }
+            MarkButton { dewey: "CVS.BLK.210.318.DSK"; caption: "Heading"; command: "heading"; value: Sprint21Session.heading-value; }
+        }
+        HorizontalLayout {
+            spacing: 4px;
+            MarkButton { dewey: "CVS.BLK.170.101.DSK"; caption: "Replace"; command: "replace"; value: Sprint21Session.find-value; }
+            MarkButton { dewey: "CVS.BLK.170.301.DSK"; caption: "Spelling"; command: "spell"; value: Sprint21Session.spell-value; }
+            MarkButton { dewey: "CVS.BLK.230.204.DSK"; caption: "Figure"; command: "figure"; value: Sprint21Session.figure-value; }
+            MarkButton { dewey: "CVS.BLK.240.203.DSK"; caption: "Preview"; command: "preview"; value: Sprint21Session.preview-value; }
+        }
+        HorizontalLayout {
+            spacing: 4px;
+            MarkButton { dewey: "CVS.BLK.110.207.DSK"; caption: "Cover"; command: "cover"; value: Sprint21Session.cover-value; }
+            MarkButton { dewey: "CVS.BLK.140.002.DSK"; caption: "Done"; command: "strike"; value: Sprint21Session.strike-value; }
+            MarkButton { dewey: "CVS.BLK.140.003.DSK"; caption: "Note"; command: "note"; value: Sprint21Session.note-value; }
+            MarkButton { dewey: "CVS.BLK.140.004.DSK"; caption: "Profile"; command: "profile"; value: Sprint21Session.profile-value; }
+        }
+        HorizontalLayout {
+            spacing: 4px;
+            MarkButton { dewey: "CVS.BLK.140.005.DSK"; caption: "Plan"; command: "task"; value: Sprint21Session.task-value; }
+            MarkButton { dewey: "CVS.BLK.160.102.DSK"; caption: "Difference"; command: "diff"; value: Sprint21Session.diff-value; }
+            MarkButton { dewey: "CVS.BLK.410.207.DSK"; caption: "Block link"; command: "link"; value: Sprint21Session.link-value; }
+            MarkButton { dewey: "CVS.BLK.410.208.DSK"; caption: "Markdown"; command: "markdown"; value: Sprint21Session.markdown-value; }
+        }
+        HorizontalLayout {
+            spacing: 4px;
+            MarkButton { dewey: "CVS.BLK.400.202.DSK"; caption: "Discard"; command: "discard"; value: Sprint21Session.discard-value; }
+            MarkButton { dewey: "CVS.BLK.130.201.DSK"; caption: "File"; command: "file"; value: Sprint21Session.filing-value; }
+        }
+
+        Text {
+            text: Sprint21Session.equation-text + "  " + Sprint21Session.diagram-text + "  " + Sprint21Session.chart-text;
+            color: CentralTokens.color-text-secondary;
+            font-size: 11px;
+            overflow: elide;
+        }
+        Text {
+            text: Sprint21Session.spell-value;
+            color: CentralTokens.color-text-secondary;
+            font-size: 11px;
+            overflow: elide;
+        }
+        Text {
+            text: Sprint21Session.diff-value;
+            color: MaterialPalette.foreground;
+            font-size: 11px;
+            overflow: elide;
+            wrap: no-wrap;
+        }
+        Text {
+            text: Sprint21Session.markdown-value;
+            color: MaterialPalette.foreground;
+            font-size: 11px;
+            overflow: elide;
+            wrap: no-wrap;
+        }
+    }
+}

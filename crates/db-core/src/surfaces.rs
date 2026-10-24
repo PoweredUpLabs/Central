@@ -197,6 +197,9 @@ fn format_token(format: &PropertyFormat) -> &'static str {
         PropertyFormat::Email => "email",
         PropertyFormat::Phone => "phone",
         PropertyFormat::Objects => "objects",
+        PropertyFormat::ShortText => "short_text",
+        PropertyFormat::LongText => "long_text",
+        PropertyFormat::Markdown => "markdown",
     }
 }
 

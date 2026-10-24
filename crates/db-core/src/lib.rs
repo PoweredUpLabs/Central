@@ -4,6 +4,7 @@ pub mod library;
 pub mod query_collection;
 pub mod schema;
 pub mod sprint20;
+pub mod sprint22;
 pub mod sprint26;
 pub mod surfaces;
 pub mod types;
