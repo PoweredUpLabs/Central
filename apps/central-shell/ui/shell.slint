@@ -34,6 +34,8 @@ import {
 import { SchemaWorkspace } from "cvs-scm.slint";
 import { ShareGrantDashboard } from "cvs-shr.slint";
 import { CopilotDrawer, ZoneTopbar } from "topbar.slint";
+import { Sprint15ObjectChrome, Sprint15Chrome } from "sprint-15-object-chrome.slint";
+export { Sprint15Chrome } from "sprint-15-object-chrome.slint";
 import { CvsDashboard, CvsDashboardOpener } from "cvs-dsh.slint";
 export { CvsDsh } from "cvs-dsh.slint";
 import { TolTimTimerPill } from "tol-tim.slint";
@@ -43,6 +45,10 @@ export { TolVotState } from "tol-vot.slint";
 export { TolCalState } from "tol-cal.slint";
 export { TolLedgerTools, TolLedgerState } from "tol-ldg.slint";
 export { TolBillbotTools, TolBillbotState } from "tol-bil.slint";
+import { Sprint16Bridge, Sprint16Library } from "sprint-16.slint";
+export { Sprint16Bridge } from "sprint-16.slint";
+import { Sprint17Queries } from "sprint-17-queries.slint";
+export { Sprint17Bridge, Sprint17Edge, Sprint17Group, Sprint17Row } from "sprint-17-queries.slint";
 import { Sprint21EditorChrome, Sprint21MarksLauncher, Sprint21Session } from "sprint-21-editor.slint";
 export { Sprint21Session }
 
@@ -514,6 +520,10 @@ export component CentralWin11Shell inherits Window {
                         if CentralUiBridge.active_view_tab == "chat" : ChannelChatView {
                             channel: CentralUiBridge.active_space_name;
                             messages: CentralUiBridge.query_objects;
+                        }
+
+                        if CentralUiBridge.active_view_tab == "sprint17" : Sprint17Queries {
+                            vertical-stretch: 1;
                         }
                     }
 
@@ -1247,6 +1257,13 @@ export component CentralWin11Shell inherits Window {
             CentralUiBridge.select_template(template_id);
         }
     }
+
+    if Sprint15Chrome.open : Sprint15ObjectChrome {
+        x: root.width - self.width;
+        height: root.height;
+    }
+
+    Sprint16Library {}
 
     if !Sprint21Session.surface-open : Sprint21MarksLauncher {
         x: parent.width - self.width - 8px;

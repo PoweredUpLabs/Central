@@ -21,6 +21,7 @@ slint.workspace = true
 ui-bridge.workspace = true
 db-core.workspace = true
 editor-block.workspace = true
+serde_json.workspace = true
 installed-surfaces.workspace = true
 memory-vector.workspace = true
 tool-time-engine.workspace = true

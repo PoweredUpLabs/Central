@@ -35,10 +35,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some(&QueryCapability::Owner),
     );
 
+    let window = CentralWin11Shell::new()?;
+    let _ = central_shell::publish_sprint17(&window, &vault);
     let (ui_handle, backend_handle) = create_ui_bridge_channels(128);
     let initial_snapshot = spawn_backend_bridge_actor(vault, backend_handle);
-
-    let window = CentralWin11Shell::new()?;
     bind_snapshot_to_slint(&window, &initial_snapshot);
     wire_ui_callbacks_to_bridge(&window, ui_handle);
     central_shell::install_sprint21(&window, &sprint21_collections);
