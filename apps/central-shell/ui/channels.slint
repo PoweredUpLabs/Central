@@ -1,0 +1,364 @@
+// Zone 1 channels rail (`SHL.CHN`). Host geometry stays on `zone-channels` in shell.slint.
+// The settings footer is passed through `@children` so `open-settings` stays on the window.
+
+import { CentralTokens, CentralIcons } from "design-tokens.slint";
+import { UiSpace, UiCommunityHub } from "models.slint";
+
+component ChannelPin inherits Rectangle {
+    in property <string> caption;
+    in property <string> dewey;
+    in property <bool> selected;
+    in property <color> accent;
+    in property <image> icon;
+    callback activate();
+
+    height: 36px;
+    border-radius: CentralTokens.radius-sm;
+    background: root.selected ? CentralTokens.color-bg-surface-active : transparent;
+    border-width: root.selected ? 1px : 0px;
+    border-color: root.accent;
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-sm;
+        alignment: center;
+
+        Image {
+            source: root.icon;
+            width: 16px;
+            height: 16px;
+        }
+
+        Text {
+            text: root.caption;
+            horizontal-stretch: 1;
+            overflow: elide;
+            vertical-alignment: center;
+            color: root.selected ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: root.selected ? 600 : 500;
+        }
+    }
+
+    TouchArea {
+        accessible-role: button;
+        accessible-checkable: true;
+        accessible-checked: root.selected;
+        accessible-label: root.dewey;
+        clicked => { root.activate(); }
+        accessible-action-default => { root.activate(); }
+    }
+}
+
+export component ChannelsRail inherits Rectangle {
+    in property <length> shell-width;
+    in-out property <bool> collapsed: false;
+    in-out property <string> active-pin: "";
+    in property <[UiSpace]> spaces: [];
+    in property <[UiCommunityHub]> hubs: [];
+    in-out property <string> filter-query: "";
+    callback open-new-space();
+    callback select-space(string);
+    callback filter-edited(string);
+
+    width: root.shell-width < 760px ? 0px : (root.collapsed ? 56px : CentralTokens.layout-channels-rail-width);
+    vertical-stretch: 1;
+    clip: true;
+    background: CentralTokens.color-bg-rail-outer;
+    accessible-role: navigation;
+    accessible-label: "SHL.CHN.010.001.DSK";
+    accessible-expandable: true;
+    accessible-expanded: !root.collapsed;
+    accessible-value: root.collapsed ? "collapsed" : "open";
+    accessible-action-default => {
+        root.collapsed = !root.collapsed;
+    }
+
+    VerticalLayout {
+        width: 100%;
+        height: 100%;
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-sm;
+
+        HorizontalLayout {
+            height: 28px;
+            alignment: space-between;
+            padding-left: CentralTokens.spacing-xs;
+            padding-right: CentralTokens.spacing-xs;
+
+            Rectangle {
+                width: 24px;
+                height: 24px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-bg-surface-elevated;
+
+                Image {
+                    source: root.collapsed ? CentralIcons.arrow-forward : CentralIcons.arrow-back;
+                    width: 14px;
+                    height: 14px;
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
+                }
+
+                channels-rail-collapse := TouchArea {
+                    accessible-role: button;
+                    accessible-label: root.collapsed ? "Expand channels" : "Collapse channels";
+                    clicked => { root.collapsed = !root.collapsed; }
+                    accessible-action-default => { root.collapsed = !root.collapsed; }
+                }
+            }
+
+            if !root.collapsed : Text {
+                text: "Spaces";
+                horizontal-stretch: 1;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-h3;
+                font-weight: 600;
+                vertical-alignment: center;
+            }
+
+            if !root.collapsed : Rectangle {
+                width: 78px;
+                height: 24px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-accent-primary;
+
+                Text {
+                    text: "+ New Space";
+                    color: CentralTokens.color-text-primary;
+                    font-size: 10px;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "SHL.CHN.410.201.DSK";
+                    clicked => { root.open-new-space(); }
+                    accessible-action-default => { root.open-new-space(); }
+                }
+            }
+        }
+
+        if !root.collapsed : VerticalLayout {
+            spacing: 4px;
+
+            ChannelPin {
+                caption: "Command Center";
+                dewey: "SHL.CHN.110.201.DSK";
+                icon: CentralIcons.home;
+                accent: CentralTokens.color-accent-primary;
+                selected: root.active-pin == "command_center";
+                activate => { root.active-pin = "command_center"; }
+            }
+
+            ChannelPin {
+                caption: "Pepper HQ";
+                dewey: "SHL.CHN.120.201.DSK";
+                icon: CentralIcons.stars-filled;
+                accent: CentralTokens.color-accent-pepper-ai;
+                selected: root.active-pin == "pepper_hq";
+                activate => { root.active-pin = "pepper_hq"; }
+            }
+        }
+
+        // Kept ahead of every other text field so the shell filter stays the first TextInput.
+        Rectangle {
+            height: 30px;
+            background: CentralTokens.color-bg-surface-card;
+            border-radius: CentralTokens.radius-sm;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-subtle;
+
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                padding-right: CentralTokens.spacing-sm;
+                spacing: 6px;
+
+                Image {
+                    source: CentralIcons.search;
+                    width: 14px;
+                    height: 14px;
+                    vertical-alignment: center;
+                }
+
+                TextInput {
+                    horizontal-stretch: 1;
+                    text <=> root.filter-query;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                    edited => { root.filter-edited(self.text); }
+                }
+            }
+        }
+
+        if !root.collapsed : channels-spaces-list := Rectangle {
+            vertical-stretch: 1;
+            accessible-role: list;
+            accessible-label: "SHL.CHN.210.101.DSK";
+            accessible-item-count: root.spaces.length;
+
+            VerticalLayout {
+                spacing: 4px;
+                alignment: start;
+
+                for sp in root.spaces : Rectangle {
+                    height: 36px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: sp.is_active ? CentralTokens.color-bg-surface-active : transparent;
+                    border-width: sp.is_active ? 1px : 0px;
+                    border-color: CentralTokens.color-accent-primary;
+
+                    HorizontalLayout {
+                        padding-left: CentralTokens.spacing-sm;
+                        padding-right: CentralTokens.spacing-sm;
+                        spacing: CentralTokens.spacing-sm;
+
+                        Rectangle {
+                            width: 22px;
+                            height: 22px;
+                            border-radius: 11px;
+                            background: sp.is_private
+                                ? CentralTokens.color-privacy-private-vault
+                                : CentralTokens.color-accent-primary;
+
+                            Text {
+                                text: sp.icon;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-caption;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            alignment: center;
+                            Text {
+                                text: sp.name;
+                                overflow: elide;
+                                color: sp.is_active ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+                                font-size: CentralTokens.font-body-sm;
+                                font-weight: sp.is_active ? 600 : 500;
+                            }
+                            Text {
+                                text: sp.is_private ? "🔒 Private Vault" : "🌐 Shared Space";
+                                color: CentralTokens.color-text-muted;
+                                font-size: 10px;
+                            }
+                        }
+
+                        Text {
+                            text: "\{sp.object_count}";
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-caption;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    TouchArea {
+                        accessible-role: list-item;
+                        accessible-label: "SHL.CHN.210.201.DSK";
+                        accessible-description: sp.id;
+                        accessible-item-selected: sp.is_active;
+                        clicked => {
+                            root.active-pin = "";
+                            root.select-space(sp.id);
+                        }
+                        accessible-action-default => {
+                            root.active-pin = "";
+                            root.select-space(sp.id);
+                        }
+                    }
+                }
+            }
+        }
+
+        if !root.collapsed : VerticalLayout {
+            spacing: 4px;
+
+            Text {
+                text: "Community Hubs";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+            }
+
+            channels-hubs-list := Rectangle {
+                height: root.hubs.length == 0 ? 28px : root.hubs.length * 40px;
+                accessible-role: list;
+                accessible-label: "SHL.CHN.220.101.DSK";
+                accessible-item-count: root.hubs.length;
+
+                if root.hubs.length == 0 : Text {
+                    text: "No joined hubs";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                }
+
+                VerticalLayout {
+                    spacing: 4px;
+                    alignment: start;
+
+                    for hub in root.hubs : Rectangle {
+                        height: 36px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: transparent;
+
+                        HorizontalLayout {
+                            padding-left: CentralTokens.spacing-sm;
+                            padding-right: CentralTokens.spacing-sm;
+                            spacing: CentralTokens.spacing-sm;
+
+                            Image {
+                                source: CentralIcons.hub;
+                                width: 16px;
+                                height: 16px;
+                            }
+
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                alignment: center;
+                                Text {
+                                    text: hub.display_name;
+                                    overflow: elide;
+                                    accessible-role: none;
+                                    color: CentralTokens.color-text-secondary;
+                                    font-size: CentralTokens.font-body-sm;
+                                    font-weight: 500;
+                                }
+                                Text {
+                                    text: hub.relay_url;
+                                    overflow: elide;
+                                    accessible-role: none;
+                                    color: CentralTokens.color-text-muted;
+                                    font-size: 10px;
+                                }
+                            }
+                        }
+
+                        TouchArea {
+                            accessible-role: list-item;
+                            accessible-label: hub.display_name;
+                            accessible-description: hub.hub_id;
+                        }
+                    }
+                }
+            }
+        }
+
+        @children
+    }
+
+    channels-rail-right-border := Rectangle {
+        x: parent.width - self.width;
+        width: 1px;
+        height: 100%;
+        background: CentralTokens.color-border-subtle;
+    }
+}

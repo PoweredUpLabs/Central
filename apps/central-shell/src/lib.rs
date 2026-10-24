@@ -176,6 +176,23 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
     if let Some(rail) = &snapshot.channels_rail {
         bridge.set_profile_username(SharedString::from(rail.user_profile.username.as_str()));
         bridge.set_vault_public_key(SharedString::from(rail.user_profile.public_key_hex.as_str()));
+        let slint_hubs: Vec<UiCommunityHub> = rail
+            .community_hubs
+            .iter()
+            .filter(|hub| {
+                filter_q.is_empty() || hub.display_name.to_lowercase().contains(&filter_q)
+            })
+            .map(|hub| UiCommunityHub {
+                hub_id: SharedString::from(hub.hub_id.as_str()),
+                display_name: SharedString::from(hub.display_name.as_str()),
+                relay_url: SharedString::from(hub.relay_url.as_str()),
+            })
+            .collect();
+        bridge.set_community_hubs(sync_rows(
+            bridge.get_community_hubs(),
+            slint_hubs,
+            |left, right| left.hub_id == right.hub_id,
+        ));
     }
 
     // 2. Object Types (`[UiObjectType]`) with live counts
