@@ -4,7 +4,7 @@ use crate::types::{
     BinEntry, Blake3Hash, FilterPredicate, HeaderPosition, JoinedCommunityHub, LayoutType,
     ObjectDoc, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PropertiesViewMode,
     PropertyFormat, PropertyValue, QueryCapability, RegisteredProperty, SelectOptionPill,
-    ShareGrant, SpaceConfig, SpaceId, ViewProperties, Visibility,
+    ShareGrant, SpaceConfig, SpaceId, ViewLayoutMode, ViewProperties, Visibility,
 };
 use ed25519_dalek::{Signature, Signer, SigningKey};
 use rand::rngs::OsRng;
@@ -30,6 +30,8 @@ pub enum VaultError {
     ObjectNotFound(String),
     #[error("object type not found in space {space_id}: {type_key}")]
     TypeNotFound { space_id: String, type_key: String },
+    #[error("gallery thumbnail is {0} bytes; budget is 20480")]
+    ThumbnailBudget(usize),
     #[error("space not found: {0}")]
     SpaceNotFound(String),
     #[error("community hub id, display name, and relay URL are required")]
@@ -53,6 +55,17 @@ pub fn derive_ucan_root_cid(owner_pubkey: &str, space_id: &str) -> String {
     );
     Blake3Hash::from_bytes(payload.as_bytes()).to_string()
 }
+
+/// Content-addressed gallery thumbnail returned with a vault query (`CVS.QRY.240.102.DSK`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GalleryThumbnailBinding {
+    pub object_id: String,
+    pub cid: Blake3Hash,
+    pub byte_len: usize,
+}
+
+/// Same 20KB ceiling as `storage_cas::MAX_THUMBNAIL_BYTES`.
+pub const GALLERY_THUMBNAIL_MAX_BYTES: usize = 20 * 1024;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StoredMasterIdentity {
@@ -139,6 +152,10 @@ impl VaultManager {
         }
         if am_dir.exists() {
             let _ = fs::remove_dir_all(&am_dir);
+        }
+        let cas_dir = self.data_dir.join("cas");
+        if cas_dir.exists() {
+            let _ = fs::remove_dir_all(&cas_dir);
         }
 
         let fresh = Self::init_or_load(&self.data_dir)?;
@@ -996,6 +1013,113 @@ impl VaultManager {
         Ok(self.indexer.list_share_grants(space_id)?)
     }
 
+    /// Persists a saved query view and indexes its layout, including `Gallery`.
+    ///
+    /// The view object is readable through [`Self::query_objects`]. The layout slug
+    /// is also stored by the gallery migration (`CVS.QRY.240.201.DSK`).
+    pub fn save_query_view(&self, view: &ViewProperties) -> Result<ViewProperties, VaultError> {
+        let mut stored = view.clone();
+        if stored.name.trim().is_empty() {
+            stored.name = "Untitled view".to_string();
+        }
+        if stored.view_id.is_empty() {
+            let doc = self.create_object(
+                &stored.space_id,
+                ObjectType::View,
+                &stored.name,
+                Some("Backlog"),
+            )?;
+            stored.view_id = doc.id;
+        }
+        self.set_object_property(
+            &stored.view_id,
+            "layout_mode",
+            "select",
+            stored.layout_mode.as_slug(),
+            true,
+        )?;
+        if let Some(group) = &stored.group_by {
+            self.set_object_property(&stored.view_id, "group_by", "text", group, true)?;
+        }
+        if let Some(target) = &stored.target_type {
+            self.set_object_property(
+                &stored.view_id,
+                "target_type",
+                "text",
+                target.canonical_name(),
+                true,
+            )?;
+        }
+        self.indexer.upsert_saved_view(&stored)?;
+        Ok(stored)
+    }
+
+    pub fn schema_migration_applied(&self, id: &str) -> Result<bool, VaultError> {
+        Ok(self.indexer.has_schema_migration(id)?)
+    }
+
+    pub fn saved_view_layout(&self, view_id: &str) -> Result<Option<ViewLayoutMode>, VaultError> {
+        Ok(self.indexer.saved_view_layout(view_id)?)
+    }
+
+    fn thumbnail_path(&self, cid: &Blake3Hash) -> PathBuf {
+        self.data_dir
+            .join("cas")
+            .join(cid.shard_prefix())
+            .join(cid.as_str())
+    }
+
+    /// Stores a gallery thumbnail in the vault CAS and links it on the object.
+    ///
+    /// Rejects empty blobs and anything that is not strictly under 20KB.
+    /// Dewey: `CVS.QRY.240.102.DSK`.
+    pub fn bind_gallery_thumbnail(
+        &self,
+        object_id: &str,
+        bytes: &[u8],
+    ) -> Result<GalleryThumbnailBinding, VaultError> {
+        if bytes.is_empty() || bytes.len() >= GALLERY_THUMBNAIL_MAX_BYTES {
+            return Err(VaultError::ThumbnailBudget(bytes.len()));
+        }
+        if self.indexer.get_object(object_id)?.is_none() {
+            return Err(VaultError::ObjectNotFound(object_id.to_string()));
+        }
+        let cid = Blake3Hash::from_bytes(bytes);
+        let path = self.thumbnail_path(&cid);
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        fs::write(&path, bytes)?;
+        self.set_object_property(object_id, "thumbnail_cid", "cid", cid.as_str(), true)?;
+        Ok(GalleryThumbnailBinding {
+            object_id: object_id.to_string(),
+            cid,
+            byte_len: bytes.len(),
+        })
+    }
+
+    /// Resolves the thumbnail linked on a document returned by [`Self::query_objects`].
+    pub fn gallery_thumbnail_binding(&self, doc: &ObjectDoc) -> Option<GalleryThumbnailBinding> {
+        let cid = match doc
+            .public_properties
+            .get("thumbnail_cid")
+            .or_else(|| doc.private_properties.get("thumbnail_cid"))?
+        {
+            PropertyValue::CidAttachment(hash) => hash.clone(),
+            PropertyValue::Text(text) if !text.is_empty() => Blake3Hash::from_hex(text),
+            _ => return None,
+        };
+        let len = fs::metadata(self.thumbnail_path(&cid)).ok()?.len() as usize;
+        if len == 0 || len >= GALLERY_THUMBNAIL_MAX_BYTES {
+            return None;
+        }
+        Some(GalleryThumbnailBinding {
+            object_id: doc.id.clone(),
+            cid,
+            byte_len: len,
+        })
+    }
+
     /// Adds one property to a type's panel schema and registers its format.
     /// Dewey: `CVS.SCM.210.202.DSK`.
     pub fn add_type_schema_property(
@@ -1109,6 +1233,30 @@ impl VaultManager {
         self.save_object_automerge_bytes(&created.id, template.automerge_bytes)
     }
 
+    /// Writes one typed property and persists the object.
+    pub fn set_typed_property(
+        &self,
+        object_id: &str,
+        prop_key: &str,
+        value: PropertyValue,
+        is_public: bool,
+    ) -> Result<ObjectDoc, VaultError> {
+        let mut doc = self
+            .indexer
+            .get_object(object_id)?
+            .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?;
+        if is_public {
+            doc.private_properties.remove(prop_key);
+            doc.public_properties.insert(prop_key.to_string(), value);
+        } else {
+            doc.public_properties.remove(prop_key);
+            doc.private_properties.insert(prop_key.to_string(), value);
+        }
+        doc.updated_at = chrono::Utc::now().timestamp_millis();
+        self.sign_and_persist_doc(&mut doc)?;
+        Ok(doc)
+    }
+
     pub(crate) fn sign_and_persist_doc(&self, doc: &mut ObjectDoc) -> Result<(), VaultError> {
         doc.author_pubkey = self.public_key_hex.clone();
         let digest = Blake3Hash::from_bytes(&serde_json::to_vec(&doc.public_properties)?);
@@ -1169,6 +1317,7 @@ pub fn parse_property_value(prop_type: &str, value_str: &str) -> PropertyValue {
             PropertyValue::Boolean(b)
         }
         "relation" => PropertyValue::Relation(value_str.trim().to_string()),
+        "cid" => PropertyValue::CidAttachment(Blake3Hash::from_hex(value_str.trim())),
         _ => PropertyValue::Text(value_str.to_string()),
     }
 }

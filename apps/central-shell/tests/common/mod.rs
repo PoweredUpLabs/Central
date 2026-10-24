@@ -150,6 +150,15 @@ pub fn label_size(window: &CentralWin11Shell, label: &str) -> slint::LogicalSize
     found[0].size()
 }
 
+pub fn show_sprint17(window: &CentralWin11Shell) {
+    window
+        .window()
+        .set_size(slint::LogicalSize::new(1800.0, 1800.0));
+    let bridge = window.global::<central_shell::CentralUiBridge>();
+    bridge.set_active_view_mode("query_view".into());
+    bridge.set_active_view_tab("sprint17".into());
+}
+
 pub async fn click_label(window: &CentralWin11Shell, label: &str) {
     let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
     assert_eq!(found.len(), 1, "accessible-label {label}");
