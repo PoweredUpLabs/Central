@@ -7,7 +7,7 @@ catalog:
   repo: PoweredUpLabs/Central
   productionBranch: main
   addressScheme: "APP.PP.AA.SSS.FFF"
-  addressSchemeDraftV4: "PPP.LLL.MMM.SSS.FFF"
+  addressSchemeDraftV4: "LLL.MMM.SSS.FFF.PPP"
   sourceUpstream: SubTerraCo/grounded-rules@66c5081
 
 items:

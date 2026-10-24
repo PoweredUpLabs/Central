@@ -134,7 +134,7 @@ impl VaultManager {
 
     /// Low-level SQLite projection access for engines that must mutate the index.
     /// **Do not query objects through this** — callers (UI, HTTP, MCP) must use
-    /// [`Self::query_objects`] (`DSK.ENG.VLT.220.101`).
+    /// [`Self::query_objects`] (`ENG.VLT.220.101.COR`).
     pub fn indexer(&self) -> &SqliteIndexer {
         &self.indexer
     }
@@ -386,7 +386,7 @@ impl VaultManager {
     }
 
     /// Creates a custom ObjectType layout in a Space (typed object DB write).
-    /// Dewey: `DSK.ENG.VLT.220.201` (create path).
+    /// Dewey: `ENG.VLT.220.201.COR` (create path).
     pub fn create_custom_type(
         &self,
         space_id: &str,
@@ -445,7 +445,7 @@ impl VaultManager {
     }
 
     /// Updates an existing ObjectType layout in a Space (name and/or panel properties).
-    /// Dewey: `DSK.ENG.VLT.220.201` (update path).
+    /// Dewey: `ENG.VLT.220.201.COR` (update path).
     pub fn update_object_type(
         &self,
         space_id: &str,
@@ -529,7 +529,7 @@ impl VaultManager {
 
     /// Creates a new `ObjectDoc` backed by an Automerge CRDT document, signs it with the vault's
     /// master Ed25519 keypair, persists `.am` binary on disk, and indexes into SQLite WAL.
-    /// Dewey: `DSK.ENG.VLT.220.202`.
+    /// Dewey: `ENG.VLT.220.202.COR`.
     pub fn create_object(
         &self,
         space_id: &str,
@@ -653,7 +653,7 @@ impl VaultManager {
     }
 
     /// Sets or changes a typed property on an object (CRDT + SQLite projection).
-    /// Dewey: `DSK.ENG.VLT.220.203`.
+    /// Dewey: `ENG.VLT.220.203.COR`.
     pub fn set_object_property(
         &self,
         object_id: &str,
@@ -802,7 +802,7 @@ impl VaultManager {
     /// Canonical typed-object query from the SQLite projection.
     /// Filter by Space, optional type, and property predicates.
     /// **UI, HTTP API, and MCP must call this** — do not open SQLite or Automerge for reads.
-    /// Dewey: `DSK.ENG.VLT.220.101`.
+    /// Dewey: `ENG.VLT.220.101.COR`.
     pub fn query_objects(
         &self,
         space_id: &str,

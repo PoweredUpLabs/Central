@@ -18,7 +18,7 @@
 
 - Dev-dep: `i-slint-backend-testing = "=1.18.1"` (must match workspace Slint).
 - Init: `init_no_event_loop()` for unit-style UI tests; `init_integration_test_with_system_time()` when an event loop is required (one such init per integration-test process).
-- Example: `apps/central-shell/tests/shell_ui_smoke.rs` opens settings via `DSK.SHL.SET.220.101`.
+- Example: `apps/central-shell/tests/shell_ui_smoke.rs` opens settings via `SHL.SET.220.101.DSK`.
 - CI: `.github/workflows/cargo-test.yml`.
 
 ## What we keep from Grounded Rules

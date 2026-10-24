@@ -5,7 +5,7 @@ use i_slint_backend_testing::ElementHandle;
 use slint::ComponentHandle;
 use slint::platform::PointerEventButton;
 
-const SETTINGS_DEWEY_TAG: &str = "DSK.SHL.SET.220.101";
+const SETTINGS_DEWEY_TAG: &str = "SHL.SET.220.101.DSK";
 
 #[test]
 fn shell_settings_control_found_by_dewey_accessible_label() {

@@ -10,7 +10,7 @@ Central uses **three orthogonal tracks**. Do not mix them.
 |-------|------------------|--------|
 | **Release / batch** | Implementation sessions, `/NF` work | `vYY.MM.DD` / `vYY.MM.DDbX` |
 | **UI kit** | Shared Figma page 3 components ↔ Slint kit parts | Semver (`MAJOR.MINOR.PATCH`) |
-| **Dewey feature ID** | Product address only — **not versioned** | Immutable `PPP.LLL.MMM.SSS.FFF[-III]` |
+| **Dewey feature ID** | Product address only — **not versioned** | Immutable `LLL.MMM.SSS.FFF.PPP[-III]` |
 
 ---
 
@@ -65,7 +65,7 @@ Optional field (YAML / table / comment — any one form is fine):
 
 ```yaml
 # Example only — do not require on every row today
-id: DSK.SHL.TOP.130.201
+id: SHL.TOP.130.201.DSK
 kit_components:
   - topbar-primary-new-button
   - m3-filled-button

@@ -273,7 +273,7 @@ mod tests {
         );
     }
 
-    /// Dewey: `DSK.ENG.VLT.220.201`
+    /// Dewey: `ENG.VLT.220.201.COR`
     #[test]
     fn eng_vlt_220_201_create_and_update_object_type() {
         let dir = tempdir().unwrap();
@@ -301,7 +301,7 @@ mod tests {
         assert!(!updated.panel_properties.contains(&"notes".to_string()));
     }
 
-    /// Dewey: `DSK.ENG.VLT.220.202`
+    /// Dewey: `ENG.VLT.220.202.COR`
     #[test]
     fn eng_vlt_220_202_create_object_of_type_in_space() {
         let dir = tempdir().unwrap();
@@ -321,7 +321,7 @@ mod tests {
         assert!(vault.get_object(&doc.id).unwrap().is_some());
     }
 
-    /// Dewey: `DSK.ENG.VLT.220.203`
+    /// Dewey: `ENG.VLT.220.203.COR`
     #[test]
     fn eng_vlt_220_203_set_and_change_typed_property() {
         let dir = tempdir().unwrap();
@@ -352,7 +352,7 @@ mod tests {
         );
     }
 
-    /// Dewey: `DSK.ENG.VLT.220.101`
+    /// Dewey: `ENG.VLT.220.101.COR`
     #[test]
     fn eng_vlt_220_101_query_objects_by_space_type_and_property_filter() {
         let dir = tempdir().unwrap();

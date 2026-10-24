@@ -6,7 +6,7 @@
 > Store canvas: `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/sprint-plan.md`.
 
 Each sprint: write the Rust test(s) for the listed Dewey IDs → verify or build the code → promote on green CI + PR review.  
-Figma (parallel): **one page per module** (`PPP.LLL.MMM`), **one frame per feature ID**.  
+Figma (parallel): **one page per module** (`LLL.MMM` / feature IDs end in `.PPP`), **one frame per feature ID**.  
 Do **not** add `@dewey` source annotations until the sprint that introduces them (after harness conventions land).
 
 **Harness decision (Joshua):** Rust-native — Slint `i-slint-backend-testing` (`ElementHandle` by `accessible-label`) for UI, plus `cargo test` unit/integration for engines. **Playwright is deferred** to a later Wasm-only sprint.
@@ -19,7 +19,7 @@ Do **not** add `@dewey` source annotations until the sprint that introduces them
 |---|---|
 | **Goal** | Make every later sprint testable in CI without a display |
 | **Scope** | `central-shell` lib export, Slint testing backend, one example shell UI test, test-tag ↔ v4 ID convention, workspace `cargo test` CI workflow |
-| **IDs** | Harness only (no promotions). Example tags `DSK.SHL.SET.220.101` for the smoke control |
+| **IDs** | Harness only (no promotions). Example tags `SHL.SET.220.101.DSK` for the smoke control |
 | **Figma** | n/a (infra) |
 | **Exit** | `cargo test` green in CI; example `ElementHandle` test finds shell control by Dewey `accessible-label`; docs describe tag convention |
 
@@ -29,7 +29,7 @@ Do **not** add `@dewey` source annotations until the sprint that introduces them
 |---|---|
 | **Goal** | Prove the typed object database in `db-core` as the single query surface, then remaining ENG crates |
 | **Scope** | **First:** vault typed-object contracts (ObjectType / object / property / query). **Then:** bootstrap VLT + CAS, SYN, VEC, XRT, SRV, QAH, OPS — **cargo unit/integration only**. UI / HTTP / MCP must call `VaultManager::query_objects` (not SQLite/Automerge directly). |
-| **IDs (order)** | 1. `DSK.ENG.VLT.220.201` Create/update ObjectType · 2. `DSK.ENG.VLT.220.202` Create object · 3. `DSK.ENG.VLT.220.203` Set/change typed property · 4. `DSK.ENG.VLT.220.101` Query by Space/type/property filter · then `DSK.ENG.VLT.210.201` bootstrap and remaining `*.ENG.*` |
+| **IDs (order)** | 1. `ENG.VLT.220.201.COR` Create/update ObjectType · 2. `ENG.VLT.220.202.COR` Create object · 3. `ENG.VLT.220.203.COR` Set/change typed property · 4. `ENG.VLT.220.101.COR` Query by Space/type/property filter · then `ENG.VLT.210.201.COR` bootstrap and remaining `*.ENG.*` |
 | **Figma** | Engine modules as contract diagrams only if needed |
 | **Exit** | Four typed-DB contracts have passing Rust tests (Joshua reviews before Features promotion); then other ENG IDs |
 
@@ -40,7 +40,7 @@ Do **not** add `@dewey` source annotations until the sprint that introduces them
 | **Goal** | Window host, tokens, adaptive chrome, settings surfaces |
 | **Scope** | `SHL.HST`, `SHL.SET` + `accessible-label` on each tested control |
 | **IDs** | `SHL.HST.*`, `SHL.SET.*` |
-| **Figma** | Pages `DSK.SHL.HST`, `DSK.SHL.SET` |
+| **Figma** | Pages `SHL.HST`, `SHL.SET` |
 | **Exit** | Passing Slint/`cargo` tests + review for each ID |
 
 ## Sprint 3 — SHL channels rail
@@ -50,7 +50,7 @@ Do **not** add `@dewey` source annotations until the sprint that introduces them
 | **Goal** | Zone 1 channels, pins, spaces list, new space |
 | **Scope** | `SHL.CHN` |
 | **IDs** | `SHL.CHN.*` |
-| **Figma** | Page `DSK.SHL.CHN` |
+| **Figma** | Page `SHL.CHN` |
 | **Exit** | Passing tests + review for each ID |
 
 ## Sprint 4 — SHL space sidebar
@@ -60,7 +60,7 @@ Do **not** add `@dewey` source annotations until the sprint that introduces them
 | **Goal** | Zone 2 space rail: agents, types, favorites, bin |
 | **Scope** | `SHL.SPC` |
 | **IDs** | `SHL.SPC.*` |
-| **Figma** | Page `DSK.SHL.SPC` |
+| **Figma** | Page `SHL.SPC` |
 | **Exit** | Passing tests + review for each ID |
 
 ## Sprint 5 — SHL topbar
@@ -70,7 +70,7 @@ Do **not** add `@dewey` source annotations until the sprint that introduces them
 | **Goal** | Zone 3 topbar: breadcrumbs, search, +New, sync, share, Co-Pilot toggle |
 | **Scope** | `SHL.TOP` |
 | **IDs** | `SHL.TOP.*` |
-| **Figma** | Page `DSK.SHL.TOP` |
+| **Figma** | Page `SHL.TOP` |
 | **Exit** | Passing tests + review for each ID |
 
 ## Sprint 6 — CVS dashboards
@@ -80,7 +80,7 @@ Do **not** add `@dewey` source annotations until the sprint that introduces them
 | **Goal** | Global Command Center + Space Overview bento |
 | **Scope** | `CVS.DSH` |
 | **IDs** | `CVS.DSH.*` |
-| **Figma** | Page `DSK.CVS.DSH` |
+| **Figma** | Page `CVS.DSH` |
 | **Exit** | Passing tests + review for each ID |
 
 ## Sprint 7 — CVS schema & sharing
@@ -90,7 +90,7 @@ Do **not** add `@dewey` source annotations until the sprint that introduces them
 | **Goal** | Type/schema editing + ShareGrant / UCAN share UI |
 | **Scope** | `CVS.SCM`, `CVS.SHR` |
 | **IDs** | `CVS.SCM.*`, `CVS.SHR.*` |
-| **Figma** | Pages `DSK.CVS.SCM`, `DSK.CVS.SHR` |
+| **Figma** | Pages `CVS.SCM`, `CVS.SHR` |
 | **Exit** | Passing tests + review for each ID |
 
 ## Sprint 8 — CVS block editor
@@ -100,7 +100,7 @@ Do **not** add `@dewey` source annotations until the sprint that introduces them
 | **Goal** | Object page / block tree editor |
 | **Scope** | `CVS.BLK` (+ `editor-block` crate tests) |
 | **IDs** | `CVS.BLK.*` |
-| **Figma** | Page `DSK.CVS.BLK` |
+| **Figma** | Page `CVS.BLK` |
 | **Exit** | Passing tests + review for each ID |
 
 ## Sprint 9 — CVS query views
@@ -110,7 +110,7 @@ Do **not** add `@dewey` source annotations until the sprint that introduces them
 | **Goal** | Table, Kanban, Timeline, Gallery, filters |
 | **Scope** | `CVS.QRY` |
 | **IDs** | `CVS.QRY.*` |
-| **Figma** | Page `DSK.CVS.QRY` |
+| **Figma** | Page `CVS.QRY` |
 | **Exit** | Passing tests + review for each ID |
 
 ## Sprint 10 — AGT agents

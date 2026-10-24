@@ -518,7 +518,7 @@ impl UiViewportSnapshot {
             })
             .collect();
 
-        // Canonical typed-object query (`DSK.ENG.VLT.220.101`) — do not open SQLite here.
+        // Canonical typed-object query (`ENG.VLT.220.101.COR`) — do not open SQLite here.
         let target_type = vault.resolve_type_from_key(&active_space_id, &self.selected_type_key);
         let mut filters = Vec::new();
         if self.status_filter != "All" && !self.status_filter.trim().is_empty() {

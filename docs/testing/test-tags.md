@@ -8,14 +8,14 @@ Every control under test sets:
 
 ```slint
 accessible-role: button; // or text / … as appropriate
-accessible-label: "DSK.SHL.SET.220.101"; // full Dewey v4 ID
+accessible-label: "SHL.SET.220.101.DSK"; // full Dewey v4 ID
 ```
 
 Tests locate it with the Slint testing backend (see `apps/central-shell/tests/shell_ui_smoke.rs`):
 
 ```rust
 i_slint_backend_testing::init_integration_test_with_system_time();
-// spawn_local + ElementHandle::find_by_accessible_label(&window, "DSK.SHL.SET.220.101")
+// spawn_local + ElementHandle::find_by_accessible_label(&window, "SHL.SET.220.101.DSK")
 // then single_click / assert state; quit_event_loop + run_event_loop
 ```
 
@@ -23,7 +23,7 @@ Prefer putting `accessible-role` / `accessible-label` on the interactive `TouchA
 
 | Rule | Detail |
 |------|--------|
-| Label value | Exact Dewey v4 ID: `<PPP>.<LLL>.<MMM>.<SSS>.<FFF>[-III]` |
+| Label value | Exact Dewey v4 ID: `<LLL>.<MMM>.<SSS>.<FFF>.<PPP>[-III]` |
 | One primary control | Prefer a single interactive element per ID (entry control) |
 | Human text | Visible `text:` stays user-facing; do **not** put the Dewey ID in visible copy |
 | `@dewey` comments | Deferred to a later sprint — tags are `accessible-label` / test names only for now |
@@ -33,12 +33,12 @@ Prefer putting `accessible-role` / `accessible-label` on the interactive `TouchA
 No Slint labels. Map IDs via test module path + name:
 
 ```rust
-/// Dewey: `SVR.ENG.VLT.010.001`
+/// Dewey: `ENG.VLT.010.001.COR`
 #[test]
 fn eng_vlt_010_001_vault_bootstrap() { /* … */ }
 ```
 
-Optional: keep a one-line `// dewey: SVR.ENG.VLT.010.001` above the test until `@dewey` annotations are introduced.
+Optional: keep a one-line `// dewey: ENG.VLT.010.001.COR` above the test until `@dewey` annotations are introduced.
 
 ## Build requirement
 

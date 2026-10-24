@@ -1,5 +1,5 @@
 # Dewey v4 — Universal FFF implementation matrix
-# READY TO LOCK (awaiting sign-off) — see dewey-draft.md.
+# LOCKED with LLL.MMM.SSS.FFF.PPP grammar — see dewey-draft.md.
 schemaVersion: 4
 segment: FFF
 ranges:

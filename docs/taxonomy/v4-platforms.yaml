@@ -1,13 +1,18 @@
-# Dewey v4 — Platform codes (PPP)
-# READY TO LOCK (awaiting sign-off) — see dewey-draft.md.
+# Dewey v4 — Platform codes (PPP, trailing segment)
+# LOCKED with LLL.MMM.SSS.FFF.PPP grammar — see dewey-draft.md.
 # Supersedes platform-codes.yaml for new work.
 schemaVersion: 4
 segment: PPP
-default: DSK
+position: trailing
+defaultShell: DSK
+defaultCore: COR
 platforms:
+  - code: COR
+    name: Shared Rust core
+    note: "ENG.VLT/SYN/CAS/VEC/XRT and AGT.RTR — used by Desktop, Mobile, Web, and Docker."
   - code: DSK
-    name: Desktop umbrella
-    note: "95% default — shared Slint UI and Rust core across Windows/macOS/Linux."
+    name: Desktop shell & screens
+    note: "Desktop Slint shell/zones/canvas only — not shared backend crates."
   - code: WIN
     name: Windows 11 native
   - code: MAC
@@ -24,8 +29,14 @@ platforms:
     name: WebAssembly
   - code: SVR
     name: Headless server / Docker
-    note: "apps/server-node, NAS stack, Cloudflared. Replaces former NOD draft alias."
+    note: "ENG.SRV — apps/server-node, NAS stack, Cloudflared."
   - code: MCP
     name: MCP surface
   - code: BLD
     name: CI / build toolchain
+    note: "ENG.QAH and ENG.OPS."
+overrides:
+  - { layer: ENG, modules: [VLT, SYN, CAS, VEC, XRT], platform: COR }
+  - { layer: AGT, modules: [RTR], platform: COR }
+  - { layer: ENG, modules: [SRV], platform: SVR }
+  - { layer: ENG, modules: [QAH, OPS], platform: BLD }
