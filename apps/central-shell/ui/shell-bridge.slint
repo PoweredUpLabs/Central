@@ -177,6 +177,12 @@ export global CentralUiBridge {
     };
     in-out property <[UiProperty]> active_object_properties: [];
     in-out property <[UiBlock]> active_object_blocks: [];
+    in-out property <string> sprint18_prose: "";
+    in-out property <string> sprint18_table: "";
+    in-out property <string> sprint18_links: "";
+    in-out property <string> sprint18_structure: "";
+    in-out property <string> sprint18_mentions: "";
+    in-out property <string> sprint18_cell_value: "";
     in-out property <string> focused_block_id: "";
     in-out property <string> active_object_icon: "star";
     in-out property <bool> confirm_delete_open: false;
@@ -279,6 +285,10 @@ export global CentralUiBridge {
     callback toggle_block_todo(/* block_id */ string);
     callback set_block_type(/* block_id */ string, /* new_type */ string);
     callback reorder_block(/* from_idx */ int, /* to_idx */ int);
+    callback sprint18_toggle(/* block_id */ string);
+    callback sprint18_link_style(/* block_id */ string, /* style */ string);
+    callback sprint18_edit_cell(/* block_id */ string, /* row */ int, /* col */ int, /* text */ string);
+    callback sprint18_refresh_mentions();
 
     callback set_view_tab(/* view_tab */ string);
     callback set_view_filter(/* status_filter */ string, /* sort_descending */ bool);
