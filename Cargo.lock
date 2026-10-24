@@ -798,6 +798,8 @@ dependencies = [
  "slint-build",
  "tempfile",
  "tokio",
+ "tool-billbot",
+ "tool-ledger-finance",
  "tracing",
  "tracing-subscriber",
  "ui-bridge",

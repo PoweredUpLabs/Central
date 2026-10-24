@@ -3,6 +3,19 @@ use db_core::types::{
     Visibility,
 };
 
+mod mcp;
+mod schemas;
+mod slash;
+mod views;
+
+pub use mcp::{BillbotError, BillbotMcpRegistry, GenerateInvoiceRequest, GENERATE_INVOICE};
+pub use schemas::inject_invoice_schemas;
+pub use slash::{parse_invoice_slash, InvoiceSlashEmbed, INVOICE_SLASH};
+pub use views::{
+    format_cents, invoice_object, invoice_total_cents, mount_invoice_preview, unpaid_invoices,
+    InvoiceBoardRow, MountedInvoiceBoard, UnpaidInvoicesWidget,
+};
+
 pub fn generate_invoice_from_time_blocks(
     invoice_id: impl Into<ObjectId>,
     space_id: impl Into<SpaceId>,
@@ -13,7 +26,12 @@ pub fn generate_invoice_from_time_blocks(
     issued_at_ms: i64,
 ) -> ObjectDoc {
     let total_cents = (i64::from(billable_minutes) * hourly_rate_cents) / 60;
-    let mut doc = ObjectDoc::new(invoice_id, space_id, ObjectType::Invoice, Visibility::Private);
+    let mut doc = ObjectDoc::new(
+        invoice_id,
+        space_id,
+        ObjectType::Invoice,
+        Visibility::Private,
+    );
     doc.public_properties.insert(
         "invoice_number".to_string(),
         PropertyValue::Text(invoice_number.to_string()),
