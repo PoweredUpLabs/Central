@@ -27,7 +27,7 @@ pub fn parse_hex_color(hex_str: &str) -> Color {
 
 /// Resolves the platform-appropriate persistent local vault directory:
 /// - `CENTRAL_DATA_DIR` environment variable if set
-/// - `%APPDATA%\PoweredUpLabs\Central` on Windows
+/// - `%APPDATA%\Central` on Windows
 /// - `$HOME/.local/share/central-vault` on Linux/macOS
 pub fn resolve_vault_data_dir() -> PathBuf {
     if let Ok(custom) = std::env::var("CENTRAL_DATA_DIR") {
@@ -37,9 +37,7 @@ pub fn resolve_vault_data_dir() -> PathBuf {
     }
     if let Ok(appdata) = std::env::var("APPDATA") {
         if !appdata.trim().is_empty() {
-            return PathBuf::from(appdata)
-                .join("PoweredUpLabs")
-                .join("Central");
+            return PathBuf::from(appdata).join("Central");
         }
     }
     if let Ok(home) = std::env::var("HOME") {
@@ -623,8 +621,8 @@ mod tests {
         let (mut ui_handle, backend_handle) = create_ui_bridge_channels(32);
         let initial = spawn_backend_bridge_actor(vault, backend_handle);
 
-        // Fresh boot has 4 empty spaces and 7 system types with 0 objects
-        assert_eq!(initial.ui_spaces.len(), 4);
+        // Fresh boot has Personal Vault and 7 system types with 0 objects
+        assert_eq!(initial.ui_spaces.len(), 1);
         assert_eq!(initial.sidebar.active_space_id, "space-personal-vault");
         assert!(initial.ui_query_objects.is_empty());
 
@@ -663,6 +661,6 @@ mod tests {
             .unwrap();
         let snap3 = ui_handle.snapshot_rx.recv().await.unwrap();
         assert!(snap3.ui_query_objects.is_empty());
-        assert_eq!(snap3.ui_spaces.len(), 4);
+        assert_eq!(snap3.ui_spaces.len(), 1);
     }
 }

@@ -25,7 +25,7 @@ members = [
 version = "0.1.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
-authors = ["PoweredUpLabs <architect@powereduplabs.io>"]
+authors = ["Central contributors"]
 
 [workspace.dependencies]
 tokio = { version = "1.40", features = ["full"] }

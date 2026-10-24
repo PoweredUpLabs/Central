@@ -1,17 +1,17 @@
 {
   "pack_id": "pack-freelance-ops",
-  "name": "PoweredUpLabs Freelance & 1099 Financial OS",
+  "name": "Freelance & 1099 Financial Ops",
   "version": "1.0.0",
   "description": "Double-entry ledger, 24h radial time-blocking, 1099 invoice automation, and SimpleFIN bank feed connectors.",
   "cid": "f1e2d3c4b5a697887766554433221100ffeeddccbbaa99887766554433221100",
-  "author_pubkey": "powereduplabs-ed25519-root",
+  "author_pubkey": "central-freelance-ed25519-root",
   "signature": "signed-pack-freelance-ops",
   "types": [],
   "views": [
     {
       "view_id": "view-freelance-ledger",
       "name": "1099 Double-Entry Ledger",
-      "space_id": "space-personal",
+      "space_id": "space-personal-vault",
       "layout_mode": "double_entry_ledger",
       "target_type": "transaction",
       "filters": [],
@@ -21,7 +21,7 @@
     {
       "view_id": "view-radial-day",
       "name": "24h Radial Time Clock",
-      "space_id": "space-personal",
+      "space_id": "space-personal-vault",
       "layout_mode": "timeline24h",
       "target_type": "time_block",
       "filters": [],
@@ -33,7 +33,7 @@
   "tools": [
     {
       "extension_id": "tool-ledger-finance",
-      "name": "Actual-Style Double-Entry Ledger",
+      "name": "Double-Entry Ledger",
       "version": "0.1.0",
       "is_connector": false,
       "wasm_cid": null,

@@ -747,7 +747,7 @@ mod tests {
         );
         id_alice.sign_object(&mut person).unwrap();
 
-        // Store inside Alice's SharedDataManager and share into "space-subterra-crew"
+        // Store inside Alice's SharedDataManager and share into "space-crew"
         let (grant, ucan_token, redacted_projection) = {
             let mut mgr = node_alice.manager.write().await;
             mgr.store_local_object(person);
@@ -755,7 +755,7 @@ mod tests {
                 &id_alice,
                 &bob_pubkey,
                 "person-contractor-01",
-                "space-subterra-crew",
+                "space-crew",
                 None,
                 3_600_000,
             )
@@ -785,7 +785,7 @@ mod tests {
         let fetched_by_bob = node_bob
             .fetch_shared_object_from_peer(
                 alice_addr.clone(),
-                "space-subterra-crew",
+                "space-crew",
                 "person-contractor-01",
                 &ucan_token,
             )
@@ -825,7 +825,7 @@ mod tests {
         let post_revoke = node_bob
             .fetch_shared_object_from_peer(
                 alice_addr,
-                "space-subterra-crew",
+                "space-crew",
                 "person-contractor-01",
                 &ucan_token,
             )

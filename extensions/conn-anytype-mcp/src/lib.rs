@@ -671,12 +671,12 @@ impl MockAnytypeServerState {
                 default_object_type: "note".to_string(),
             },
             AnytypeSpaceDto {
-                id: "space-axiom".to_string(),
-                name: "Axiom: The Sovernity Party".to_string(),
+                id: "space-community".to_string(),
+                name: "Community Hub".to_string(),
                 subtitle: "Community Space".to_string(),
-                icon: "icon-axiom-blue".to_string(),
+                icon: "icon-community-blue".to_string(),
                 is_pinned: true,
-                homepage_object_id: "obj-axiom-home".to_string(),
+                homepage_object_id: "obj-community-home".to_string(),
                 sidebar_view_mode: SidebarViewMode::Widgets,
                 default_object_type: "page".to_string(),
             },
@@ -1087,7 +1087,7 @@ mod tests {
             AnytypeMcpToolOutcome::SpacesList { spaces } => {
                 assert_eq!(spaces.len(), 4);
                 assert_eq!(spaces[0].name, "Powerline");
-                assert_eq!(spaces[1].name, "Axiom: The Sovernity Party");
+                assert_eq!(spaces[1].name, "Community Hub");
             }
             other => panic!("unexpected outcome: {other:?}"),
         }

@@ -355,7 +355,7 @@ mod tests {
         let dir = tempdir().unwrap();
         let store = BlobStore::new(dir.path()).await.unwrap();
 
-        let remote_payload = b"full-resolution flyer from SubTerra peer".to_vec();
+        let remote_payload = b"full-resolution flyer from peer".to_vec();
         let remote_cid = Blake3Hash::from_bytes(&remote_payload);
 
         let mut peer_map = HashMap::new();

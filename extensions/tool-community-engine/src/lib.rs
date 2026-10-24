@@ -29,7 +29,7 @@ pub fn record_topic_vote(doc: &mut ObjectDoc, is_upvote: bool) -> i64 {
 pub fn capability_manifest() -> ExtensionCapabilityManifest {
     ExtensionCapabilityManifest {
         extension_id: "tool-community-engine".to_string(),
-        name: "Axiom Decentralized Discourse & Voting Engine".to_string(),
+        name: "Decentralized Discourse & Voting Engine".to_string(),
         version: "0.1.0".to_string(),
         is_connector: false,
         wasm_cid: None,

@@ -240,18 +240,18 @@ mod tests {
             .unwrap();
         store
             .upsert_embedding(
-                "note-subterra-lineup",
-                "space-subterra",
+                "note-community-lineup",
+                "space-community",
                 &vec_music,
-                "SubTerra Metro cNFT ticket and NTAG424 gate check",
+                "Community cNFT ticket and NTAG424 gate check",
             )
             .unwrap();
         store
             .upsert_embedding(
-                "note-axiom-voting",
+                "note-discourse-voting",
                 "space-personal",
                 &vec_policy,
-                "Axiom Project policy graph and discourse rules",
+                "Discourse policy graph and voting rules",
             )
             .unwrap();
 
@@ -265,7 +265,7 @@ mod tests {
             .search_scoped(&["space-personal".to_string()], &query, 5)
             .unwrap();
 
-        // Only the 2 objects in "space-personal" should be returned ("space-subterra" is excluded)
+        // Only the 2 objects in "space-personal" should be returned ("space-community" is excluded)
         assert_eq!(results.len(), 2);
         assert_eq!(results[0].object_id, "note-1099-deductions");
         assert!(results[0].similarity > 0.99);

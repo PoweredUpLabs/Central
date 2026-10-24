@@ -9,9 +9,10 @@
 | Downstream | https://github.com/PoweredUpLabs/Central `docs/` |
 | Branch | `cursor/central-dev-cloud` |
 
-Adapted content lives under Central `docs/` with Central naming (Spaces, Objects,
-Types, Pepper, Slint, Vault, UCAN, Packs, extensions). Blind copies of Node /
-Electron / Tauri / PWA product blueprints were **not** checked in.
+Adapted content lives under Central `docs/` with Central-only product naming
+(Spaces, Objects, Types, Pepper, Slint, Vault, UCAN, Packs, extensions). Blind
+copies of Node / Electron / Tauri / PWA product blueprints were **not** checked
+in. Upstream forge URLs above are historical attribution only.
 
 Full Conflicts / Needs decision / Skipped list (Project Agent Store, not in git):
 

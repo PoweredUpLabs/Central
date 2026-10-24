@@ -97,14 +97,14 @@ mod tests {
             .set_property(
                 false,
                 "email",
-                PropertyValue::Text("alice@powereduplabs.io".to_string()),
+                PropertyValue::Text("alice@central.local".to_string()),
             )
             .unwrap();
         node_b
             .set_property(
                 false,
                 "email",
-                PropertyValue::Text("alice@subterra.metro".to_string()),
+                PropertyValue::Text("alice@example.org".to_string()),
             )
             .unwrap();
 
@@ -118,10 +118,10 @@ mod tests {
             PropertyValue::MultiValueConflict(branches) => {
                 assert_eq!(branches.len(), 2);
                 assert!(branches.contains(&PropertyValue::Text(
-                    "alice@powereduplabs.io".to_string()
+                    "alice@central.local".to_string()
                 )));
                 assert!(branches.contains(&PropertyValue::Text(
-                    "alice@subterra.metro".to_string()
+                    "alice@example.org".to_string()
                 )));
             }
             other => panic!("expected MultiValueConflict, got {other:?}"),

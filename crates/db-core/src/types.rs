@@ -87,7 +87,7 @@ pub enum ObjectType {
     Transaction,
     Invoice,
     Receipt,
-    // SubTerra & Community
+    // Community & events
     User,
     EventTicket,
     ShowLog,

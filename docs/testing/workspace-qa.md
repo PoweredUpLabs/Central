@@ -1,6 +1,6 @@
 # Workspace QA ownership (Central-adapted)
 
-> Adapted from `SubTerraCo/grounded-rules` `tests/README.md` and constitution §12.
+> Adapted from upstream grounded-rules workspace QA notes.
 > Primary verification in Central is **`cargo test`**, not Playwright/Node.
 
 ## Scope split
@@ -20,7 +20,7 @@
 ## What we do not port
 
 - `pnpm test:workspace` / Playwright projects as the Grounded Rules primary gate.
-- Twin-SDK API identity tests for `@subterra/app-sdk` / `@subterra/integration-sdk`.
+- Twin-SDK API identity tests from the upstream Node SDK era.
 - Node reusable workflow `ci-node.yml` as Central’s build gate (Central already has Cargo + optional Win11 shell workflow).
 
 Tag-contract ideas from `playwright-kit/TAG_CONTRACT.md` (`@N-####`, ROADMAP-driven grep)

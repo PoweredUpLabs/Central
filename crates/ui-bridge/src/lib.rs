@@ -1282,17 +1282,14 @@ mod tests {
     use tempfile::tempdir;
 
     #[tokio::test]
-    async fn test_clean_vault_snapshot_has_four_empty_spaces_and_seven_system_types() {
+    async fn test_clean_vault_snapshot_has_personal_vault_and_seven_system_types() {
         let dir = tempdir().unwrap();
         let vault = VaultManager::init_or_load(dir.path()).unwrap();
         let snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
 
-        assert_eq!(snapshot.ui_spaces.len(), 4);
+        assert_eq!(snapshot.ui_spaces.len(), 1);
         assert_eq!(snapshot.ui_spaces[0].name, "Personal Vault");
         assert!(snapshot.ui_spaces[0].is_private);
-        assert_eq!(snapshot.ui_spaces[1].name, "PoweredUpLabs");
-        assert_eq!(snapshot.ui_spaces[2].name, "SubTerra Metro");
-        assert_eq!(snapshot.ui_spaces[3].name, "Axiom Project");
 
         assert_eq!(snapshot.ui_object_types.len(), 7);
         for t in &snapshot.ui_object_types {

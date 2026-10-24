@@ -4,14 +4,14 @@ pub fn user_schema() -> TypeSchema {
     TypeSchema {
         object_type: ObjectType::User,
         display_name: "User".to_string(),
-        description: "SubTerra community profile with cryptographically signed NTAG424 NFC tag UUID".to_string(),
+        description: "Community profile with cryptographically signed NTAG424 NFC tag UUID".to_string(),
         properties: vec![
             PropertyDefinition {
                 key: "handle".to_string(),
                 kind: PropertyKind::Text,
                 required: true,
                 default_private: false,
-                description: "Public SubTerra handle".to_string(),
+                description: "Public community handle".to_string(),
             },
             PropertyDefinition {
                 key: "ntag424_uid".to_string(),
@@ -37,7 +37,7 @@ pub fn user_schema() -> TypeSchema {
                 ]),
                 required: true,
                 default_private: false,
-                description: "SubTerra Metro ACL role".to_string(),
+                description: "Community Space ACL role".to_string(),
             },
         ],
     }
@@ -92,7 +92,7 @@ pub fn show_log_schema() -> TypeSchema {
     TypeSchema {
         object_type: ObjectType::ShowLog,
         display_name: "ShowLog".to_string(),
-        description: "Live event attendance log and SubTerra Easter egg unlock record".to_string(),
+        description: "Live event attendance log and Easter egg unlock record".to_string(),
         properties: vec![
             PropertyDefinition {
                 key: "venue".to_string(),
@@ -123,7 +123,7 @@ pub fn voting_topic_schema() -> TypeSchema {
     TypeSchema {
         object_type: ObjectType::VotingTopic,
         display_name: "VotingTopic".to_string(),
-        description: "Axiom Project decentralized discourse and roadmap voting proposal".to_string(),
+        description: "Decentralized discourse and roadmap voting proposal".to_string(),
         properties: vec![
             PropertyDefinition {
                 key: "title".to_string(),

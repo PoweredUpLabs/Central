@@ -367,7 +367,7 @@ pub struct CommunityHubEntry {
 pub struct MarketplaceEngine {
     pub sandbox: WasmExtensionSandbox,
     pub ipc_supervisor: LocalIpcSupervisor,
-    /// Tab 1: Joined remote Community Hubs (e.g., SubTerra Metro)
+    /// Tab 1: Joined remote Community Hubs
     pub joined_hubs: HashMap<String, CommunityHubEntry>,
     /// Tab 2: Installed Workspace Packs keyed by `(SpaceId, pack_id)`
     pub installed_packs: HashMap<(SpaceId, String), PackManifest>,
@@ -392,7 +392,7 @@ impl MarketplaceEngine {
         }
     }
 
-    /// Tab 1: Joins a remote Community Hub relay (such as SubTerra Metro).
+    /// Tab 1: Joins a remote Community Hub relay.
     pub fn join_community_hub(&mut self, hub: CommunityHubEntry) {
         self.joined_hubs.insert(hub.hub_id.clone(), hub);
     }

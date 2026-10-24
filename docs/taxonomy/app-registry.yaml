@@ -1,38 +1,20 @@
 # Dewey APP segment — Central-adapted registry
-# Source grammar: SubTerraCo/grounded-rules codes/APP_REGISTRY.yaml
-# Remapped to PoweredUpLabs/Central Spaces, packs, crates, and ecosystems.
+# Source grammar adapted from grounded-rules codes/APP_REGISTRY.yaml (upstream read-only).
+# Remapped to Central Spaces, packs, and crates. Product name is Central only.
 schemaVersion: 1
 apps:
   - code: CT
-    name: Central (PoweredUp OS)
+    name: Central
     role: shell
     localPath: apps/central-shell
     repo: PoweredUpLabs/Central
-    note: "Sovereign Slint desktop/Wasm shell over the pure-Rust vault. Root product."
-
-  - code: PL
-    name: PoweredUpLabs Space
-    role: space
-    localPath: null
-    note: "Personal/freelance Space ecosystem (tasks, time blocks, 1099). Vault space-id space-powereduplabs."
-
-  - code: MT
-    name: SubTerra Metro Space
-    role: space
-    localPath: null
-    note: "Multi-tenant community Space (events, tickets, NFC). Vault space-id space-subterra-metro. Alias SM."
-
-  - code: AX
-    name: Axiom Project Space
-    role: space
-    localPath: null
-    note: "Policy / discourse Space. Vault space-id space-axiom-project. Grounded Rules marked Open Axiom cut for SubTerraCo/luna — Central still lists Axiom as an ecosystem in ARCHITECTURE.md (see ingest Conflicts)."
+    note: "Sovereign Slint desktop/Wasm shell over the pure-Rust vault. Root product. Forge path may remain PoweredUpLabs/Central."
 
   - code: PV
     name: Personal Vault Space
     role: space
     localPath: null
-    note: "Default private vault partition. Vault space-id space-personal-vault."
+    note: "Default private vault partition. Vault space-id space-personal-vault. Users create additional Spaces/channels."
 
   - code: PR
     name: Pepper
@@ -44,7 +26,7 @@ apps:
     name: db-core
     role: crate
     localPath: crates/db-core
-    note: "Automerge ObjectDoc, SQLite WAL indexer, VaultManager, schemas."
+    note: "Automerge ObjectDoc, SQLite WAL indexer (rusqlite), VaultManager, schemas."
 
   - code: SY
     name: db-sync
@@ -92,7 +74,7 @@ apps:
     name: Open Books (extension intent)
     role: extension
     localPath: extensions/tool-ledger-finance
-    note: "Double-entry ledger tooling. Actual API wrapping is not required by Central architecture."
+    note: "Double-entry ledger tooling."
 
   - code: BK
     name: Banking
@@ -115,8 +97,14 @@ apps:
   - code: CM
     name: Community
     role: pack
-    localPath: packs/pack-subterra-metro
-    note: "Voting / discussion Types for Metro. Alias CH."
+    localPath: packs/pack-community-events
+    note: "Events / tickets / NFC community pack. Alias CH."
+
+  - code: DV
+    name: Discourse Voting
+    role: pack
+    localPath: packs/pack-discourse-voting
+    note: "Roadmap voting / discourse Types (no separate branded product line)."
 
   - code: MD
     name: Media
@@ -128,14 +116,14 @@ apps:
     name: Anytype connector
     role: connector
     localPath: extensions/conn-anytype-mcp
-    note: "Local API / MCP bridge (127.0.0.1:31009). Dewey role integration in GR; Central models it as a Connector extension."
+    note: "Local API / MCP bridge (127.0.0.1:31009). Central models it as a Connector extension."
 
   - code: GR
     name: Grounded Rules (upstream)
     role: governance
     localPath: null
     repo: SubTerraCo/grounded-rules
-    note: "Upstream rules source (read-only). Alias GV. Not a Central runtime."
+    note: "Upstream rules source (read-only historical attribution). Alias GV. Not a Central runtime."
 
   - code: HA
     name: Home Assistant (intent)

@@ -1,5 +1,5 @@
 # Dewey AA — area segment (Central-adapted)
-# Source: SubTerraCo/grounded-rules codes/AREA_CODES.yaml
+# Source grammar: upstream grounded-rules codes/AREA_CODES.yaml
 schemaVersion: 1
 areas:
   - code: UI
@@ -20,7 +20,7 @@ areas:
   - code: NF
     name: NFC / crypto tags
   - code: SO
-    name: Social / feed (SubTerra Metro)
+    name: Social / feed (community Spaces)
   - code: EV
     name: Events / ticketing
   - code: IN

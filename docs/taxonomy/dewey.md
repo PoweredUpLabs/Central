@@ -1,8 +1,8 @@
 # Dewey address system (Central-adapted)
 
-> Adapted from `SubTerraCo/grounded-rules` `CI_OPS_CONSTITUTION.md` §3 and
-> `codes/*.yaml`. Segment grammar is preserved. APP rows are remapped to
-> Central’s Spaces / packs / crates where the fit is clear.
+> Adapted from upstream grounded-rules Dewey constitution and `codes/*.yaml`.
+> Segment grammar is preserved. APP rows are remapped to Central’s Spaces /
+> packs / crates where the fit is clear.
 
 ## Address form
 
@@ -33,7 +33,7 @@ references; **new Central work uses the five-part form**.
 
 - Prefer current codes from [`app-registry.yaml`](app-registry.yaml).
 - Alias codes from Grounded Rules (`ST`, `LO`, `OD`, `MB`, `BB`, `GV`, …) remain
-  valid when citing older SubTerra records; they are **not** folders to create
+  valid when citing older upstream records; they are **not** folders to create
   in this Cargo workspace.
 
 ## Catalog

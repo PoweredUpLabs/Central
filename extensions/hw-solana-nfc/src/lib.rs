@@ -11,7 +11,7 @@ pub enum NfcVerifyError {
     InvalidUidLength(usize),
     #[error("NTAG424 hardware signature verification failed: {0}")]
     InvalidSignature(String),
-    #[error("insufficient SubTerra role '{role}' for required gate policy '{required}'")]
+    #[error("insufficient community role '{role}' for required gate policy '{required}'")]
     InsufficientRole { role: String, required: String },
 }
 

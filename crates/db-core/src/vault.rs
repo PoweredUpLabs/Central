@@ -47,10 +47,10 @@ pub struct VaultManager {
 
 impl VaultManager {
     /// Initializes a clean local vault at `data_dir` or loads an existing one.
-    /// On a fresh boot, generates the user's master Ed25519 keypair, seeds the 4 empty Spaces
-    /// (`Personal Vault`, `PoweredUpLabs`, `SubTerra Metro`, `Axiom Project`), and seeds the
-    /// 7 system types (`Page / Note`, `Task`, `Person / Contact`, `Project`, `Invoice`,
-    /// `Financial Transaction`, `Agent`) into every space with 0 objects.
+    /// On a fresh boot, generates the user's master Ed25519 keypair, seeds the default
+    /// private **Personal Vault** Space, and seeds the 7 system types (`Page / Note`, `Task`,
+    /// `Person / Contact`, `Project`, `Invoice`, `Financial Transaction`, `Agent`) with 0 objects.
+    /// Additional Spaces/channels are created by the user (one vault, one shell, many Spaces).
     pub fn init_or_load(data_dir: impl AsRef<Path>) -> Result<Self, VaultError> {
         let data_dir = data_dir.as_ref().to_path_buf();
         fs::create_dir_all(&data_dir)?;
@@ -96,7 +96,7 @@ impl VaultManager {
     }
 
     /// Wipes the local SQLite database, WAL files, master identity, and Automerge binary store,
-    /// then re-bootstraps a fresh empty vault with the 4 empty Spaces and 7 system types.
+    /// then re-bootstraps a fresh empty vault with Personal Vault and the 7 system types.
     pub fn reset_vault(&mut self) -> Result<(), VaultError> {
         // Replace indexer with an in-memory connection first so SQLite file locks are released on Windows & Linux
         self.indexer = SqliteIndexer::open_in_memory()?;
@@ -134,27 +134,20 @@ impl VaultManager {
     }
 
     fn seed_fresh_vault(&mut self) -> Result<(), VaultError> {
-        let initial_spaces = [
-            ("space-personal-vault", "Personal Vault", Visibility::Private),
-            ("space-powereduplabs", "PoweredUpLabs", Visibility::SharedSpace),
-            ("space-subterra-metro", "SubTerra Metro", Visibility::SharedSpace),
-            ("space-axiom-project", "Axiom Project", Visibility::Public),
-        ];
-
-        for (space_id, name, visibility) in initial_spaces {
-            let cfg = SpaceConfig {
-                space_id: space_id.to_string(),
-                name: name.to_string(),
-                visibility,
-                owner_pubkey: self.public_key_hex.clone(),
-                ucan_root_cid: format!("ucan-root-{space_id}"),
-                relay_url: None,
-                installed_packs: Vec::new(),
-            };
-            self.indexer.upsert_space(&cfg)?;
-            self.seed_system_types_for_space(space_id)?;
-        }
-
+        // One vault / one shell: seed only the private Personal Vault.
+        // Users create additional Spaces/channels via the shell ("+ New Space").
+        let space_id = "space-personal-vault";
+        let cfg = SpaceConfig {
+            space_id: space_id.to_string(),
+            name: "Personal Vault".to_string(),
+            visibility: Visibility::Private,
+            owner_pubkey: self.public_key_hex.clone(),
+            ucan_root_cid: format!("ucan-root-{space_id}"),
+            relay_url: None,
+            installed_packs: Vec::new(),
+        };
+        self.indexer.upsert_space(&cfg)?;
+        self.seed_system_types_for_space(space_id)?;
         Ok(())
     }
 

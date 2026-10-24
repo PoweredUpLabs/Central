@@ -1,6 +1,6 @@
 # Versioning (date + batch)
 
-> Adapted from `SubTerraCo/grounded-rules` `CI_OPS_CONSTITUTION.md` §4.
+> Adapted from upstream grounded-rules versioning constitution.
 > Format is shared; each repo stamps independently.
 
 ## Stamp format
@@ -23,14 +23,12 @@ Rules:
 |--------|------|
 | `cursor/*` (or date stamp branches) | Active feature / batch work |
 | `cursor/central-dev-cloud` | Current continuing-dev branch |
-| `main` | Production default for `PoweredUpLabs/Central` |
+| `main` | Production default for Central (forge: `PoweredUpLabs/Central`) |
 
-### Needs decision
+### Locked (C3)
 
-Grounded Rules locks **`master`** as the production branch for every SubTerraCo
-repo. Central’s GitHub default is **`main`**. This doc documents the **current
-Central fact** (`main`) and does **not** silently rename the default branch.
-See the ingest report.
+Default branch is **`main`**. Upstream grounded-rules historically used `master`;
+that lock is **not** applied here.
 
 ## Fleet dashboard
 

@@ -1,9 +1,8 @@
 # Material Design notes (adapted)
 
-> Adapted from `SubTerraCo/grounded-rules` `.cursor/rules/material-3.mdc` and
-> `Docs/DESIGN_RECORDS/GV-0003-material-3.md`. Only the **framework choice**
-> (Material Design 3) and **4dp spacing** habit are treated as transferable.
-> Palette ownership is **not** blindly copied.
+> Adapted from upstream grounded-rules Material 3 notes. Only the **framework
+> choice** (Material Design 3) and **4dp spacing** habit are treated as
+> transferable. Palette ownership is Central’s.
 
 ## What applies in Central today
 
@@ -11,22 +10,13 @@
   `apps/central-shell/ui/design-tokens.slint` (canvas / rail / card / accent tokens).
 - Prefer tokens over hardcoded one-off colors in new Slint.
 - Do not add MUI, shadcn, Material Web, or a parallel component kit beside Slint.
+- **Accent:** user-selectable for settings/pages (`color-accent-primary` default).
+- **Basic label palette:** ≥10 colors (`color-label-*` / `color-tag-*-bg/fg`) for
+  property tags, cards, Kanban columns, and views.
+- **Font family:** not locked. Leave to Figma UI MCP import; roadmap includes an
+  in-app font loader / on-the-fly font changer.
 
-## Needs decision (not adapted as policy)
+## Upstream palette (not applied)
 
-Grounded Rules locks a SubTerra four-color seed palette:
-
-| Role (GR) | Hex |
-|-----------|-----|
-| Purple | `#400080` |
-| Pink | `#ED1CAD` |
-| Light blue | `#1CEDC5` |
-| Teal | `#008080` |
-
-Central’s live shell tokens currently center on Material 3 dark surfaces and
-blue / emerald / gold / rose accents (see `design-tokens.slint`). Whether to
-**replace**, **supplement**, or **keep Central’s palette** is listed in the
-ingest report under **Needs decision** — do not invent a merge here.
-
-Font families locked in Grounded Rules (Roboto / Roboto Flex, PI-004) are also
-**not** applied until the user confirms they fit Central’s Slint / brand rules.
+Grounded Rules historically locked a four-color seed palette. Central does **not**
+adopt that as product branding. Use `design-tokens.slint` instead.

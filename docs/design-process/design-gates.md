@@ -1,7 +1,6 @@
 # Design gates (Round 1 / Round 2)
 
-> Adapted from `SubTerraCo/grounded-rules` `CI_OPS_CONSTITUTION.md` §5 and
-> the conflict-audit habit in `Docs/DESIGN_RECORDS/`.
+> Adapted from upstream grounded-rules design-gate / conflict-audit habits.
 
 ## When required
 
@@ -23,5 +22,5 @@ or NFC auth should run:
 
 - Invent Central product policy that Grounded Rules never stated and
   `ARCHITECTURE.md` does not already authorize.
-- Force SubTerraCo Node/Tauri/PWA topology into this monorepo to “satisfy” an
-  old design record — file it under Conflicts instead.
+- Force Node/Tauri/PWA topology into this monorepo to “satisfy” an old upstream
+  design record — file it under Conflicts instead.

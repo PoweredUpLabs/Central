@@ -1,5 +1,5 @@
 # Dewey PP — platform segment (Central-adapted)
-# Source: SubTerraCo/grounded-rules codes/PLATFORM_CODES.yaml
+# Source grammar: upstream grounded-rules codes/PLATFORM_CODES.yaml
 schemaVersion: 1
 platforms:
   - code: DT

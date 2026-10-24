@@ -3,8 +3,9 @@
 This tree ingests governance patterns from
 [`SubTerraCo/grounded-rules`](https://github.com/SubTerraCo/grounded-rules)
 (read-only clone tip `66c5081`, 2026-10-01) and adapts them for
-**Central (PoweredUp OS)** — the pure-Rust local-first monorepo at
-[`PoweredUpLabs/Central`](https://github.com/PoweredUpLabs/Central).
+**Central** — the pure-Rust local-first monorepo at
+[`PoweredUpLabs/Central`](https://github.com/PoweredUpLabs/Central)
+(forge path; product name is Central only).
 
 | Folder | Purpose |
 |--------|---------|
