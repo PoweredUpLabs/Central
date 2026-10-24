@@ -841,12 +841,15 @@ pub struct ExtensionCapabilityManifest {
 }
 
 /// UCAN ability granted to a Space member. Invite and leave use this, not an ACL role.
+/// `Root` is the Space root (`space/admin`); handing it is Sprint 31, not an ACL role.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum UcanMemberCapability {
     Read,
     Write,
     Share,
+    /// Space root capability (`space/admin`). Holder can hand this root to another member.
+    Root,
 }
 
 impl UcanMemberCapability {
@@ -855,6 +858,7 @@ impl UcanMemberCapability {
             Self::Read => "read",
             Self::Write => "write",
             Self::Share => "share",
+            Self::Root => "root",
         }
     }
 
@@ -863,6 +867,7 @@ impl UcanMemberCapability {
             Self::Read => "space/read",
             Self::Write => "space/write",
             Self::Share => "space/share",
+            Self::Root => "space/admin",
         }
     }
 
@@ -871,8 +876,13 @@ impl UcanMemberCapability {
             "read" => Some(Self::Read),
             "write" => Some(Self::Write),
             "share" => Some(Self::Share),
+            "root" | "admin" => Some(Self::Root),
             _ => None,
         }
+    }
+
+    pub fn is_space_root(self) -> bool {
+        matches!(self, Self::Root)
     }
 }
 
