@@ -32,6 +32,8 @@ fn card() -> central_shell::UiObjectCard {
         is_private: true,
         start_minute_24h: 540,
         duration_minutes: 60,
+        thumbnail_cid: "".into(),
+        thumbnail_bytes: 0,
     }
 }
 
