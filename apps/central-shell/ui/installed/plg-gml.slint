@@ -1,0 +1,19 @@
+import { InstalledAction } from "action.slint";
+
+export component GmailPluginPanel inherits VerticalLayout {
+    in-out property <string> status: "ready";
+    callback ingest-gmail();
+    spacing: 8px;
+    vertical-stretch: 0;
+
+    InstalledAction {
+        title: "Gmail";
+        detail: "Seal an OAuth code locally and ingest mailbox messages through a Wasm guest.";
+        action-label: "Ingest mailbox";
+        dewey-id: "PLG.GML.610.201.DSK";
+        status <=> root.status;
+        activate => {
+            root.ingest-gmail();
+        }
+    }
+}

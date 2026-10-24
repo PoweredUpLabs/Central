@@ -1,0 +1,19 @@
+import { InstalledAction } from "action.slint";
+
+export component NfcPluginPanel inherits VerticalLayout {
+    in-out property <string> status: "ready";
+    callback verify-nfc();
+    spacing: 8px;
+    vertical-stretch: 0;
+
+    InstalledAction {
+        title: "NTAG424";
+        detail: "Verify a tag tap with a fresh challenge and a signature. A UID alone is not enough.";
+        action-label: "Verify tag tap";
+        dewey-id: "PLG.NFC.410.401.AND";
+        status <=> root.status;
+        activate => {
+            root.verify-nfc();
+        }
+    }
+}

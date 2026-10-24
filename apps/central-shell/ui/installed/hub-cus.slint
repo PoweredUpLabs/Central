@@ -1,0 +1,31 @@
+import { InstalledAction, InstalledField } from "action.slint";
+
+export component CustomHubPanel inherits VerticalLayout {
+    in-out property <string> status: "ready";
+    in-out property <string> hub-name: "Custom Hub";
+    in-out property <string> hub-relay: "https://relay.central.local/custom";
+    callback host-join-hub();
+    spacing: 8px;
+    vertical-stretch: 0;
+
+    InstalledField {
+        caption: "Hub name";
+        value <=> root.hub-name;
+    }
+
+    InstalledField {
+        caption: "Relay";
+        value <=> root.hub-relay;
+    }
+
+    InstalledAction {
+        title: "Custom hub";
+        detail: "Host a user-hosted hub and join it from this vault.";
+        action-label: "Host and join hub";
+        dewey-id: "HUB.CUS.010.401.DSK";
+        status <=> root.status;
+        activate => {
+            root.host-join-hub();
+        }
+    }
+}
