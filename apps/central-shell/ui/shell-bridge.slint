@@ -238,6 +238,12 @@ export global CentralUiBridge {
     in-out property <string> s19_bundle_value: "available:bundle-meetings";
     in-out property <bool> s19_bundle_installed: false;
 
+    // Sprint 24 — files on the open object, offline attach, link-graph export.
+    in-out property <string> s24_file_list: "count:0";
+    in-out property <[UiNavLink]> s24_files: [];
+    in-out property <string> s24_attach: "offline|stored:0|sending:0|limited:0|retry:waiting";
+    in-out property <string> s24_graph: "nodes:0|edges:0";
+
     // ------------------------------------------------------------------------
     // STEP 6: End-to-End Callbacks Wired to `db-core` SQLite + Automerge
     // ------------------------------------------------------------------------
@@ -296,5 +302,10 @@ export global CentralUiBridge {
     callback open_space_conversation();
     callback mark_conversation_read();
     callback install_type_bundle(/* bundle_id */ string);
+    callback sprint24_paste();
+    callback sprint24_drop();
+    callback sprint24_raise_budget();
+    callback sprint24_retry_limited();
+    callback sprint24_export_graph();
 }
 

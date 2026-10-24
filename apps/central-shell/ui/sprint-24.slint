@@ -1,0 +1,213 @@
+// Sprint 24 — file list, offline attach, and link-graph export.
+// Material 3 surfaces come from CentralTokens. Included from shell.slint.
+
+import { CentralTokens } from "design-tokens.slint";
+import { CentralUiBridge } from "shell-bridge.slint";
+
+component FileRow inherits Rectangle {
+    in property <string> name;
+    in property <string> detail;
+    height: 22px;
+    border-radius: CentralTokens.radius-md;
+    background: CentralTokens.color-bg-surface-elevated;
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+
+        Text {
+            text: name;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-caption;
+            font-weight: 600;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+
+        Text {
+            text: detail;
+            color: CentralTokens.color-accent-primary;
+            font-size: CentralTokens.font-caption;
+            vertical-alignment: center;
+        }
+    }
+}
+
+component ActionButton inherits Rectangle {
+    in property <string> label;
+    in property <string> access-name;
+    callback pressed();
+    height: 32px;
+    border-radius: CentralTokens.radius-md;
+    background: CentralTokens.color-bg-surface-active;
+
+    Text {
+        text: label;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-caption;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        accessible-role: button;
+        accessible-label: access-name;
+        clicked => {
+            root.pressed();
+        }
+    }
+}
+
+export component Sprint24Files inherits Rectangle {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+
+    Rectangle {
+    x: parent.width - self.width - 12px;
+    y: parent.height - self.height - 12px;
+    width: 340px;
+    height: 430px;
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-lg;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-strong;
+    clip: true;
+
+    VerticalLayout {
+        width: 100%;
+        height: 100%;
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+
+        Text {
+            text: "Files";
+            height: 18px;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 700;
+            vertical-alignment: center;
+        }
+
+        Rectangle {
+            height: 88px;
+            border-radius: CentralTokens.radius-md;
+            background: CentralTokens.color-bg-canvas;
+            accessible-role: list;
+            accessible-label: "CVS.BLK.240.101.DSK";
+            accessible-value: CentralUiBridge.s24_file_list;
+
+            VerticalLayout {
+                padding: CentralTokens.spacing-xs;
+                spacing: 2px;
+
+                if CentralUiBridge.s24_files.length == 0 : Text {
+                    text: "No files";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                }
+
+                for file in CentralUiBridge.s24_files : FileRow {
+                    name: file.title;
+                    detail: file.detail;
+                }
+            }
+        }
+
+        Rectangle {
+            height: 48px;
+            border-radius: CentralTokens.radius-md;
+            background: CentralTokens.color-bg-surface-elevated;
+            accessible-role: text;
+            accessible-label: "CVS.BLK.240.204.DSK";
+            accessible-value: CentralUiBridge.s24_attach;
+
+            Text {
+                text: "Offline attach";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        HorizontalLayout {
+            height: 32px;
+            spacing: CentralTokens.spacing-xs;
+
+            ActionButton {
+                horizontal-stretch: 1;
+                label: "Paste";
+                access-name: "sprint24-paste";
+                pressed => {
+                    CentralUiBridge.sprint24_paste();
+                }
+            }
+
+            ActionButton {
+                horizontal-stretch: 1;
+                label: "Drop";
+                access-name: "sprint24-drop";
+                pressed => {
+                    CentralUiBridge.sprint24_drop();
+                }
+            }
+        }
+
+        HorizontalLayout {
+            height: 32px;
+            spacing: CentralTokens.spacing-xs;
+
+            ActionButton {
+                horizontal-stretch: 1;
+                label: "Budget";
+                access-name: "sprint24-raise-budget";
+                pressed => {
+                    CentralUiBridge.sprint24_raise_budget();
+                }
+            }
+
+            ActionButton {
+                horizontal-stretch: 1;
+                label: "Retry";
+                access-name: "sprint24-retry";
+                pressed => {
+                    CentralUiBridge.sprint24_retry_limited();
+                }
+            }
+        }
+
+        Rectangle {
+            height: 40px;
+            border-radius: CentralTokens.radius-md;
+            background: CentralTokens.color-accent-primary;
+
+            Text {
+                text: "Export link graph";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            TouchArea {
+                width: 100%;
+                height: 100%;
+                accessible-role: button;
+                accessible-label: "CVS.QRY.270.201.DSK";
+                accessible-value: CentralUiBridge.s24_graph;
+                clicked => {
+                    CentralUiBridge.sprint24_export_graph();
+                }
+            }
+        }
+    }
+    }
+}

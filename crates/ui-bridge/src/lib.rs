@@ -291,6 +291,11 @@ pub enum UiIntent {
     InstallTypeBundle {
         bundle_id: String,
     },
+    AttachOfflinePaste,
+    AttachOfflineDrag,
+    RaiseFileBudget,
+    RetryLimitedFile,
+    ExportLinkGraph,
     ToggleFavorite {
         object_id: ObjectId,
     },
@@ -438,6 +443,11 @@ pub struct UiViewportSnapshot {
     pub sprint19_unread: i32,
     pub sprint19_bundle_value: String,
     pub sprint19_bundle_installed: bool,
+    pub sprint24_file_list: String,
+    pub sprint24_files: Vec<UiNavLink>,
+    pub sprint24_attach: String,
+    pub sprint24_graph: String,
+    pub sprint24_graph_exported: bool,
     pub object_chrome: ChromeView,
 }
 
@@ -561,6 +571,11 @@ impl UiViewportSnapshot {
             sprint19_unread: 0,
             sprint19_bundle_value: String::new(),
             sprint19_bundle_installed: false,
+            sprint24_file_list: "count:0".to_string(),
+            sprint24_files: Vec::new(),
+            sprint24_attach: "offline|stored:0|sending:0|limited:0|retry:waiting".to_string(),
+            sprint24_graph: "nodes:0|edges:0".to_string(),
+            sprint24_graph_exported: false,
             object_chrome: ChromeView::default(),
         };
         snap.sync_with_vault(vault);
@@ -889,6 +904,7 @@ impl UiViewportSnapshot {
             self.saved_view_name = latest.title().to_string();
         }
         self.sync_sprint19(vault);
+        self.sync_sprint24(vault);
     }
 
     /// Executes a `UiIntent` against the persistent `VaultManager` (SQLite WAL + Automerge `.am` files)
@@ -1500,6 +1516,21 @@ impl UiViewportSnapshot {
                     let _ = vault.adopt_bundles_onto_owner_peer(&space_id);
                 }
             }
+            UiIntent::AttachOfflinePaste => {
+                let _ = vault.take_staged_attach(db_core::ObjectFileSource::Paste);
+            }
+            UiIntent::AttachOfflineDrag => {
+                let _ = vault.take_staged_attach(db_core::ObjectFileSource::Drag);
+            }
+            UiIntent::RaiseFileBudget => {
+                let _ = vault.apply_staged_storage_budget();
+            }
+            UiIntent::RetryLimitedFile => {
+                let _ = vault.retry_focused_limited();
+            }
+            UiIntent::ExportLinkGraph => {
+                self.sprint24_graph_exported = true;
+            }
             UiIntent::ObjectChrome { action, payload } => {
                 if let Ok(view) = vault.apply_object_chrome(
                     &self.sidebar.active_space_id,
@@ -1779,6 +1810,39 @@ impl UiViewportSnapshot {
 
         self.sprint19_widget_cursor = cursor;
         self.sprint19_conversation_open = conversation_open;
+    }
+
+    fn sync_sprint24(&mut self, vault: &VaultManager) {
+        let space_id = self.sidebar.active_space_id.clone();
+        let owner = QueryCapability::owner();
+        let focus = vault.focused_object_id().unwrap_or_default();
+        let files = if focus.is_empty() {
+            Vec::new()
+        } else {
+            vault.list_object_files(&focus).unwrap_or_default()
+        };
+        self.sprint24_files = files
+            .iter()
+            .map(|file| UiNavLink {
+                id: file.file_id.clone(),
+                title: file.name.clone(),
+                detail: file.status.as_str().to_string(),
+            })
+            .collect();
+        self.sprint24_file_list = vault
+            .focused_file_list_label()
+            .unwrap_or_else(|_| "count:0".to_string());
+        self.sprint24_attach = vault.focused_attach_label().unwrap_or_else(|_| {
+            "offline|stored:0|sending:0|limited:0|retry:waiting".to_string()
+        });
+        let graph = vault
+            .export_link_graph_label(&space_id, Some(&owner))
+            .unwrap_or_else(|_| "nodes:0|edges:0".to_string());
+        self.sprint24_graph = if self.sprint24_graph_exported {
+            format!("{graph}|exported")
+        } else {
+            graph
+        };
     }
 }
 

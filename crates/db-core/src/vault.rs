@@ -40,6 +40,8 @@ pub enum VaultError {
     InvalidInput(String),
     #[error("property format is fixed after creation for {key}")]
     FormatFixed { key: String },
+    #[error("property scope is fixed after creation for {key}")]
+    ScopeFixed { key: String },
     #[error("template stamp is read-only")]
     StampReadOnly,
     #[error("template version is not newer than the stamped version")]
@@ -674,6 +676,11 @@ impl VaultManager {
         // Attach any custom default properties configured on the type layout
         if let Ok(Some(layout)) = self.indexer.get_type_layout(space_id, &object_type) {
             for prop_key in &layout.panel_properties {
+                if let Ok(Some(record)) = self.indexer.get_property_library(space_id, prop_key) {
+                    if record.scope != crate::types::PropertyScope::Space {
+                        continue;
+                    }
+                }
                 if !managed.doc.public_properties.contains_key(prop_key)
                     && !managed.doc.private_properties.contains_key(prop_key)
                 {
@@ -1016,6 +1023,7 @@ impl VaultManager {
                     .all(|pred| evaluate_predicate(doc, pred))
             });
         }
+        crate::sprint24::project_scoped_properties(self, capability, &mut docs)?;
         Ok(docs)
     }
 
