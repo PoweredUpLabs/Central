@@ -1,47 +1,21 @@
 # Central features (implemented)
 
-> **Source of finished work.** A Dewey v4 ID appears here only after a **passing Rust test + review**.
+> **Promoted work only.** A Dewey ID is listed here only after a passing Rust-native test and Joshua’s review.
 > Codes: [`docs/taxonomy/dewey-draft.md`](taxonomy/dewey-draft.md) (LOCKED).
-> Unfinished work: [`docs/roadmap.md`](roadmap.md).
+> Unfinished work stays in [`docs/roadmap.md`](roadmap.md). This file does not copy the roadmap.
 > Tags: [`docs/testing/test-tags.md`](testing/test-tags.md).
 
 ## Promotion rule
 
-Move an ID from `docs/roadmap.md` → this file when:
+A row moves from `docs/roadmap.md` to this file only when both are true:
 
-1. A dedicated **Rust** test for that Dewey ID **passes** in CI (`cargo test` — Slint `ElementHandle` and/or crate unit/integration), and
-2. The implementing PR has been **reviewed**.
+1. A dedicated **Rust-native** test for that Dewey ID passes (`cargo test` — Slint `ElementHandle` and/or a crate unit or integration test).
+2. Joshua has reviewed the change.
 
-On promotion: check off / remove the roadmap row, add the ID here under its layer/module with ✅ and a link to the test (path or CI job).
+Until both are true, the ID stays planned on the roadmap. Scaffolds, manual checks, Playwright-only checks, and prior unaudited greps do not promote a row.
 
-Optional: list `kit_components` (UI kit slugs) the feature uses — see [`versioning/versioning.md`](versioning/versioning.md). Do not invent a version on the Dewey ID.
+On promotion, remove the roadmap row and add the ID here with the test path. Dewey IDs are not versioned. An optional `kit_components` list may sit on the promoted row — see [`versioning/versioning.md`](versioning/versioning.md).
 
-Do **not** list scaffolds, manual-only checks, Playwright-only checks, or prior unaudited greps as features.
+## Promoted
 
-## Implemented
-
-_None yet — statuses were reset. Sprint plan drives the first promotions._
-
-### SHL — Shell Frame
-
-_(empty)_
-
-### CVS — Core Canvas
-
-_(empty)_
-
-### AGT — Agents
-
-_(empty)_
-
-### MKT — Marketplace
-
-_(empty)_
-
-### TOL / PCK / PLG / HUB — Extensions
-
-_(empty)_
-
-### ENG — Engines & Ops
-
-_(empty)_
+None. No ID has passed a Rust-native test and Joshua’s review.

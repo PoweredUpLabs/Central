@@ -1,17 +1,17 @@
 # Central product roadmap
 
-> **Source of unfinished work.** All Dewey v4 IDs start here as 📋.
-> Codes: [`docs/taxonomy/dewey-draft.md`](taxonomy/dewey-draft.md) (LOCKED).
-> Implemented inventory: [`docs/features.md`](features.md) (empty until tests pass).
+> **Source of unfinished work.** Every ID in this file is **planned**. None are marked done.
+> The locked Dewey draft’s 142 IDs are all listed below, together with the harvested rows. Codes: [`docs/taxonomy/dewey-draft.md`](taxonomy/dewey-draft.md) (LOCKED).
+> Promoted inventory: [`docs/features.md`](features.md). That list stays empty until a Rust-native test passes and Joshua reviews the change.
 
 ## Promotion rule
 
-A Dewey ID moves from **this roadmap** to **`docs/features.md`** only after a **passing Rust test + review**:
+A Dewey ID moves from **this roadmap** to **`docs/features.md`** only after both of these:
 
-1. A dedicated **Rust** test for that ID **passes** in CI (`cargo test` — Slint `ElementHandle` by `accessible-label` and/or crate unit/integration), and
-2. The change has been **reviewed** (PR review).
+1. A dedicated **Rust-native** test for that ID **passes** (`cargo test` — Slint `ElementHandle` by `accessible-label` and/or a crate unit or integration test), and
+2. Joshua has reviewed the change.
 
-Until then the ID stays 📋 here. Partial scaffolds do **not** earn 🧪 or ✅.
+Until then the ID stays planned here. Partial scaffolds do **not** count as done.
 Prior audit notes in the Dewey draft are **unverified** — use them as sprint hints only.
 Playwright is deferred (Wasm-only, later sprint) and does **not** promote native IDs.
 Dewey IDs are **not** semver’d; the shared UI kit is (`docs/versioning/versioning.md`, kit **`0.1.0`**). Optional `kit_components` slugs may be added per row later — no backfill now.
@@ -305,6 +305,210 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 #### `ENG.OPS`
 
 - [ ] `ENG.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate <!-- tests: eng_ops_010_101_* in crates/db-core/tests; not promoted pending Joshua review -->
+
+## Future sprints — harvested behavior
+
+Status: **planned**. These rows are future sprints. Sprint 1 engine rows above are unchanged. The locked draft still lists the original 142 IDs; this section adds to the roadmap only.
+
+Suggested sprint numbers continue after the current sprint plan (Sprints 0–14). They are an order for later work, not an edit to `docs/sprint-plan.md`.
+
+Each row is reimplemented on Central’s stack: Rust, Slint, the typed object database, the SQLite query index, Automerge, and UCAN. Space seeds use Central names only.
+
+A second pass added suggested sprints 21–25 after the protocol and helper repositories were re-read. Sharing in that pass stays on UCAN. Installable packs stay on Central’s marketplace.
+
+The object menu calls existing rows where the behavior is already listed: change type (`CVS.BLK.110.203`), move to the bin (`SHL.SPC.240.201`), share (`SHL.TOP.140.401`), in-Space favorites (`SHL.SPC.230.101`), and add a property (`CVS.BLK.120.202`). `CVS.SCM.210.202` stays the type-inspector shell. `CVS.SCM.220.201` and `CVS.SCM.220.202` stay the template editor and apply action.
+
+### Suggested sprint 15 — Object chrome
+
+- [ ] `CVS.BLK.140.001.DSK` Open an object in the layout its type recommends: document, note, task, profile, bookmark, query, collection, or media
+- [ ] `CVS.BLK.130.101.DSK` Properties sidebar for regular properties, grouped by the object’s type and by each collection it is filed under, separate from the featured header row
+- [ ] `CVS.SCM.410.101.DSK` Type-settings sidebar: singular and plural name, icon, layout, header alignment, full width, and how featured properties are drawn
+- [ ] `CVS.SCM.410.201.DSK` In type settings, assign each property to featured, sidebar, files, or hidden
+- [ ] `CVS.SCM.410.202.DSK` Set the type’s default template and default view from the type-settings sidebar
+- [ ] `CVS.BLK.410.001.DSK` Top-right object menu; omit an action the object is not allowed to perform
+- [ ] `CVS.BLK.410.202.DSK` Menu: open this object with a different layout
+- [ ] `CVS.BLK.410.203.DSK` Menu: duplicate the object, copying property values and the body; file bytes and saved views remain on the source
+- [ ] `CVS.BLK.410.204.DSK` Menu: copy a stable link to the object
+- [ ] `CVS.BLK.410.205.DSK` Menu: save this object as a template of its type
+- [ ] `CVS.SHR.410.401.DSK` Menu: publish a read-only snapshot of the object, or take that snapshot down
+- [ ] `CVS.BLK.160.101.DSK` Version history panel for the open object
+- [ ] `CVS.BLK.160.201.DSK` Restore an earlier revision by writing it forward as a new change
+- [ ] `CVS.BLK.400.201.DSK` After creating an object, ask for a type and then a template before the editor takes focus
+- [ ] `CVS.BLK.110.204.DSK` Cover image with a focal position, separate from the object icon
+
+### Suggested sprint 16 — Templates and the property library
+
+- [ ] `ENG.VLT.230.201.COR` A template is an object of its target type, filed in a hidden template collection and left out of ordinary queries
+- [ ] `CVS.SCM.400.101.DSK` Template picker lists that type’s templates by title and offers the default
+- [ ] `CVS.SCM.220.203.DSK` Stamp the source template and its version on new objects, show the stamp read-only, and let the user copy current template values forward when the version is newer
+- [ ] `ENG.VLT.230.202.COR` Space-wide property library: one definition shared by many types, with the format fixed after creation
+- [ ] `ENG.VLT.230.203.COR` An object has one type and may be filed under many collections; each collection adds its own property values
+- [ ] `CVS.SCM.230.101.DSK` Property library screen: format, colored options, allowed target types, and which objects use the property
+- [ ] `CVS.SCM.230.201.DSK` Property formats for URL, email, phone, checkbox, files, date with or without a time, and object links limited to chosen types
+- [ ] `CVS.SCM.230.202.DSK` Display formats for currency, percent, rating, duration, a date range, and a map point
+- [ ] `ENG.VLT.230.204.COR` Uninstalling a type or property hides it in the library and keeps existing objects and stored values
+- [ ] `CVS.SCM.210.203.DSK` Type library: installed types in the Space, with hidden types available to restore
+
+### Suggested sprint 17 — Queries, views, and links
+
+- [ ] `ENG.VLT.240.201.COR` A query object evaluates a live source of types and properties; a collection object stores an ordered membership list
+- [ ] `CVS.BLK.220.201.DSK` Inline query or collection block inside a page
+- [ ] `CVS.QRY.250.101.DSK` List view
+- [ ] `CVS.QRY.260.201.DSK` Calendar view grouped by one date property
+- [ ] `CVS.QRY.270.101.DSK` Graph of links between objects, including as a Space home
+- [ ] `CVS.QRY.250.202.DSK` A saved view stores shared filters, sorts, and columns; device-only display choices stay on the device
+- [ ] `CVS.BLK.150.101.DSK` Links and backlinks panel for the open object
+
+### Suggested sprint 18 — Editor blocks
+
+- [ ] `CVS.BLK.210.306.DSK` Bulleted list, numbered list, quote, toggle, callout, and divider blocks
+- [ ] `CVS.BLK.230.201.DSK` Table block with a header row and cells
+- [ ] `CVS.BLK.230.202.DSK` Link card to another object (text, card, or inline) and an inline property block
+- [ ] `CVS.BLK.230.203.DSK` Table of contents and side-by-side columns
+- [ ] `CVS.BLK.210.310.DSK` Mentions of objects and members inside text
+
+### Suggested sprint 19 — Sidebar, favorites, conversation, and trees
+
+- [ ] `SHL.SPC.250.101.DSK` Space sidebar switches between a widget board and a compact link list
+- [ ] `SHL.SPC.250.201.DSK` Sidebar widgets open a single link, a tree, a short list, a compact list, or a type’s default view
+- [ ] `SHL.CHN.230.201.DSK` Account-wide favorites tree with folders, synced across the owner’s devices, separate from a Space pin list
+- [ ] `SHL.SPC.320.201.DSK` Space conversation entry on the Space sidebar
+- [ ] `CVS.BLK.260.201.DSK` Conversation layout with messages, authors, and mark-as-read
+- [ ] `ENG.VLT.250.201.COR` Journal collection: one page per calendar day; when two devices create the same day, the lowest id is the page shown
+- [ ] `ENG.VLT.250.202.COR` Wiki tree on ordinary pages: parent, order, and a folder flag
+- [ ] `CVS.SCM.250.201.DSK` Optional type bundles install when the user asks, and a second device adopts the same definitions
+
+### Suggested sprint 20 — Seeds, files, members, history, and keys
+
+- [ ] `ENG.VLT.250.203.COR` New Space seed library: Page, Note, Task, Profile, Bookmark, File, Image, Audio, Video, Query, and Collection, plus system properties for name, description, created, modified, created by, modified by, last opened, links, backlinks, and tag
+- [ ] `CVS.BLK.240.201.DSK` File, image, audio, video, and PDF objects, shown as a link or an embed
+- [ ] `CVS.BLK.240.202.DSK` Bookmark object that fetches a title, description, and preview image
+- [ ] `CVS.SHR.220.201.DSK` Space members list, invite, and leave, expressed as UCAN capabilities
+- [ ] `ENG.VLT.260.201.COR` Store a readable change history per object so the history panel can restore forward
+- [ ] `ENG.VLT.260.202.COR` Export a Space to a portable folder and import that folder into another vault
+- [ ] `ENG.SYN.210.402.COR` A sync relay stores ciphertext only, and the owner can point a Space at another relay without rewriting objects
+- [ ] `SHL.SET.230.201.DSK` Local API keys scoped to chosen Spaces and to read or read-write
+- [ ] `ENG.SRV.020.201.SVR` Optional push relay for conversation notices; the relay stores ciphertext only
+
+### Suggested sprint 21 — Editor marks, structure, and object chrome
+
+- [ ] `CVS.BLK.210.311.DSK` Undo and redo on the open object
+- [ ] `CVS.BLK.210.312.DSK` Indent and outdent a block, including items in a list
+- [ ] `CVS.BLK.210.313.DSK` Inline marks for bold, italic, strike, underline, code, and link, plus alignment and text or background color
+- [ ] `CVS.BLK.210.314.DSK` Drag a block, including into a column or beside another block
+- [ ] `CVS.BLK.210.315.DSK` Duplicate the selected block
+- [ ] `CVS.BLK.210.316.DSK` Paste structured text and keep headings, lists, and links
+- [ ] `CVS.BLK.210.317.DSK` Choose the language on a code block
+- [ ] `CVS.BLK.210.318.DSK` A third-level heading, and a heading that collapses the blocks under it
+- [ ] `CVS.BLK.170.101.DSK` Find and replace inside the open object
+- [ ] `CVS.BLK.170.301.DSK` On-device spellcheck with a personal word list; shipped dictionaries are MIT or BSD
+- [ ] `CVS.BLK.230.204.DSK` An equation, diagram, or chart the shell renders on the device
+- [ ] `CVS.BLK.240.203.DSK` A bookmark or file preview shows empty, working, ready, or failed, and a failed preview can be retried
+- [ ] `CVS.BLK.110.205.DSK` A description slot under the title, one per object
+- [ ] `CVS.BLK.110.207.DSK` A cover can be a solid color or a gradient as well as an image
+- [ ] `CVS.BLK.140.002.DSK` A completed task strikes its title
+- [ ] `CVS.BLK.140.003.DSK` A note leads with the body and keeps a light title
+- [ ] `CVS.BLK.140.004.DSK` A profile draws a contact card with the name, image, and featured properties
+- [ ] `CVS.BLK.140.005.DSK` A task can sit in inbox, anytime, or someday, and can carry a planned day and a deadline
+- [ ] `CVS.BLK.160.102.DSK` Show the difference between two revisions; the history view includes synced fields
+- [ ] `CVS.BLK.410.207.DSK` Copy a link that opens a specific block
+- [ ] `CVS.BLK.410.208.DSK` Export the open object as Markdown
+- [ ] `CVS.BLK.400.202.DSK` Discard a new object the user leaves before editing
+- [ ] `CVS.BLK.130.102.DSK` Stamps and the template record are read-only in the properties sidebar
+- [ ] `CVS.BLK.130.201.DSK` File the object under more collections, or remove a filing, while the type stays the same
+
+### Suggested sprint 22 — Views, filters, and the property library
+
+- [ ] `CVS.QRY.110.204.DSK` Filter builder with and/or groups, comparisons, text match, empty checks, and relative dates such as yesterday, today, this week, and a number of days ago
+- [ ] `CVS.QRY.110.205.DSK` Group a date property by day, week, month, or year
+- [ ] `CVS.QRY.210.203.DSK` Table columns can be shown or hidden, resized, wrapped, and given a date display
+- [ ] `CVS.QRY.210.204.DSK` Set one property on several selected rows
+- [ ] `CVS.QRY.210.105.DSK` A view column can summarize count, empty, sum, average, median, minimum, and maximum
+- [ ] `CVS.QRY.220.203.DSK` On a board, hide a group, color a group, and order cards by hand inside a group
+- [ ] `CVS.QRY.240.103.DSK` Gallery cards choose a size, a cover property, fit or fill, and whether the icon shows
+- [ ] `CVS.QRY.250.205.DSK` A saved view stays editable when a property it names is gone, and that rule is marked; a view group keeps at least one view
+- [ ] `CVS.QRY.250.103.DSK` A list row can be a single line, or a title with the description under it
+- [ ] `CVS.QRY.010.202.DSK` A row created inside a view uses that view’s default type and template
+- [ ] `CVS.QRY.410.101.DSK` Open a row beside the list and keep the list on screen
+- [ ] `CVS.QRY.250.203.DSK` Drag objects into a collection and reorder the members
+- [ ] `CVS.QRY.250.204.DSK` Edit the types and properties a query watches
+- [ ] `CVS.QRY.260.102.DSK` Open a calendar day and list the objects dated that day
+- [ ] `CVS.BLK.220.202.DSK` A page can hold several named view groups, each with its own ordered views
+- [ ] `CVS.SCM.220.204.DSK` A collection remembers its own default template for rows created inside it
+- [ ] `CVS.SCM.230.203.DSK` Open a select option as its own object
+- [ ] `CVS.SCM.230.204.DSK` A property can carry a default value and a maximum number of values
+- [ ] `CVS.SCM.230.205.DSK` A member property stores Space identities, and a person who has left stays until someone changes the value
+- [ ] `CVS.SCM.230.206.DSK` Property formats for short text, long text, and markdown
+- [ ] `CVS.SCM.230.207.DSK` An object-link picker can require chosen types and an extra saved condition
+- [ ] `CVS.SCM.230.208.DSK` A number can be drawn as a bar against a maximum
+- [ ] `ENG.VLT.230.207.COR` When a multi-value property is set back to one value, the stored extras remain and the row shows the first value with a count
+- [ ] `ENG.VLT.240.202.COR` A type can declare a record list that one query reads across every object of that type
+
+### Suggested sprint 23 — Search, links, and Space chrome
+
+- [ ] `SHL.TOP.120.102.DSK` Search leads with title matches, then a snippet that opens the matching block or message
+- [ ] `SHL.TOP.120.103.DSK` Search across every Space the owner can read, and narrow the results to one author
+- [ ] `SHL.HST.410.201.DSK` A link can open a Space, an object, a block, a file, or a member
+- [ ] `SHL.TOP.140.102.DSK` Sync detail for a Space: unknown, offline, syncing, synced, or error, with counts for the relay, the local network, and direct peers
+- [ ] `CVS.BLK.140.101.DSK` The open object shows its own sync state and the time it last synced
+- [ ] `SHL.TOP.140.202.DSK` Sync the open Space now
+- [ ] `SHL.TOP.160.101.DSK` Long-running work, including import and export, shows progress and can be cancelled
+- [ ] `SHL.TOP.170.101.DSK` While the app is open, a new mention or reaction raises a notice, and the notice clears when any of the owner’s devices reads it
+- [ ] `SHL.SPC.010.201.DSK` Edit the Space name, icon, and description
+- [ ] `SHL.SPC.110.202.DSK` Choose the Space home: a widget board, the link graph, or one object
+- [ ] `SHL.SPC.250.202.DSK` A new type appears as a sidebar widget that can be removed or hidden while the type remains, and a list widget shows a capped number of rows
+- [ ] `SHL.SPC.250.203.DSK` Drag sidebar entries to reorder them
+- [ ] `SHL.SPC.260.201.DSK` Create a folder in the wiki tree
+- [ ] `SHL.SPC.260.301.DSK` Drag a wiki page to a new parent or a new position among its siblings
+- [ ] `SHL.SPC.270.201.DSK` Open today’s journal page, creating that day’s page when it is missing
+- [ ] `SHL.SPC.240.204.DSK` Restore or purge several bin items in one action
+- [ ] `SHL.CHN.410.202.DSK` Delete a Space after the user types its name
+- [ ] `ENG.VLT.250.204.COR` Each Space has one conversation, created with the Space, and that conversation stays for the life of the Space
+- [ ] `CVS.SCM.410.203.DSK` A type can add a second document or a record list, and the editor shows each as its own surface
+
+### Suggested sprint 24 — Files, scopes, history, and import
+
+- [ ] `CVS.BLK.240.101.DSK` A file list for the open object
+- [ ] `CVS.BLK.240.204.DSK` Attach a file by drag or paste while offline; each file shows stored, sending, or storage-limited, and a limited file can be retried
+- [ ] `ENG.CAS.220.201.COR` Pin a file so its bytes stay on the device, or drop the local bytes once a backup exists, and reclaim cache that is safe to drop
+- [ ] `ENG.CAS.220.101.COR` Serve a thumbnail or the full bytes, and honor a playback range so a scrub fetches the requested span
+- [ ] `ENG.CAS.220.202.COR` A backup receipt marks a large file stored; until that receipt exists, another device can still fetch the bytes from a peer that holds them
+- [ ] `CVS.DSH.310.105.DSK` A file-backup widget counts files that are stored, sending, or storage-limited
+- [ ] `ENG.VLT.230.205.COR` A property’s scope is fixed when it is created: everyone in the Space, the owner’s devices, or this device only
+- [ ] `ENG.VLT.230.206.COR` Values remain stored after a type change or after a collection is removed, and they show again when that schema returns
+- [ ] `ENG.VLT.230.208.COR` A property can be left out of search
+- [ ] `ENG.VLT.260.203.COR` Import Markdown, HTML, plain text, CSV, or a folder of notes, and keep a report of the rows that failed
+- [ ] `ENG.VLT.260.404.COR` A private read frontier for the account, shared across the owner’s devices and kept off other members’ views; the owner’s own edits start read, and work an agent writes on the owner’s behalf starts unread
+- [ ] `CVS.QRY.270.201.DSK` Export the link graph
+
+### Suggested sprint 25 — Account, devices, conversation, and agents
+
+- [ ] `SHL.SET.220.202.DSK` Show the recovery phrase for confirmation, and restore that vault on another device from the phrase
+- [ ] `SHL.SET.220.203.DSK` Switch which vault account this machine opens
+- [ ] `CVS.SHR.220.101.DSK` A member card shows the name, a short identity, the description, and an avatar, so two people who share a name stay distinct
+- [ ] `SHL.SET.240.101.DSK` A device list shows name, system, app version, and which device runs scheduled work; presence comes from the live connection
+- [ ] `SHL.SET.240.201.DSK` Rename this device, or remove another device; a removed device key stays removed, and the device in use refuses to remove itself
+- [ ] `SHL.SET.250.201.DSK` This device can advertise to other members of a Space, or stay quiet, while the owner’s other devices still sync
+- [ ] `SHL.SET.260.101.DSK` A help panel for shortcuts and commands
+- [ ] `ENG.SYN.220.401.COR` The owner’s devices find each other on the local network and over the direct path, including while the relay is unreachable
+- [ ] `CVS.BLK.260.101.DSK` An unread divider and a jump to the first unread message, including a message that arrives between ones already read; reading moves only forward
+- [ ] `CVS.BLK.260.202.DSK` Reactions on a message, with an unread reaction badge for the author of that message
+- [ ] `CVS.BLK.260.203.DSK` Reply to a message, edit or delete your own message, and show an edited marker from the change itself
+- [ ] `CVS.BLK.260.204.DSK` A mentions filter treats a reply as a mention, and can jump to the first unread mention
+- [ ] `CVS.BLK.260.205.DSK` Attach a file or an object link to a message, and open the conversation’s files and links back at that message
+- [ ] `CVS.BLK.260.102.DSK` Search inside one conversation, one Space, or every Space, jump to the message, and open a conversation from a few letters of its name
+- [ ] `CVS.BLK.260.206.DSK` An action line in a conversation reads as something the author did
+- [ ] `CVS.BLK.260.401.DSK` A Space notice level, with a per-conversation override of all, mentions, or mute; the choice stays on the owner’s devices
+- [ ] `CVS.BLK.260.402.DSK` From a group conversation, send a note that only one other member can read, shown under the original message for those two; the two-person Space uses a UCAN grant
+- [ ] `CVS.BLK.260.403.DSK` Words this device watches; another person’s message that contains one badges the conversation, and the list stays on this device
+- [ ] `CVS.BLK.270.101.DSK` A meeting records when it happened, how long it ran, and who took part, and it opens three surfaces: notes, a separate summary, and a transcript of turns the writer can revise
+- [ ] `CVS.SHR.230.201.DSK` An incoming two-person conversation can be accepted or declined, and a decline sticks; membership is a UCAN grant
+- [ ] `AGT.CMD.210.204.DSK` Choose which of the owner’s devices runs scheduled agent work
+- [ ] `AGT.CMD.210.205.DSK` Open an agent run’s effect trace and replay it
+- [ ] `AGT.CMD.210.206.DSK` Background memory extracts facts, rolls them up, and lets them decay, then later conversations receive that memory
+- [ ] `AGT.CMD.220.201.DSK` Schedules and event triggers are objects in the vault
+- [ ] `AGT.CMD.220.202.DSK` Agent programs live in the vault, and editing one applies while the app stays open
+- [ ] `AGT.OBJ.110.405.DSK` Credentials stay on the host and are kept out of the prompt and the effect trace
 
 ## More to come
 
