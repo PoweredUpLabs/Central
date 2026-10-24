@@ -272,39 +272,39 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `ENG.VLT`
 
-- [ ] `ENG.VLT.210.201.COR` Vault bootstrap — `VaultManager`, Automerge, compaction, SQLite WAL <!-- prior evidence unverified (✅): n/a -->
-- [ ] `ENG.VLT.220.201.COR` Create and update an ObjectType in a Space (typed object DB write)
-- [ ] `ENG.VLT.220.202.COR` Create an object of a type in a Space (typed object DB write)
-- [ ] `ENG.VLT.220.203.COR` Set and change a typed property on an object (typed object DB write)
+- [ ] `ENG.VLT.210.201.COR` Vault bootstrap — `VaultManager`, Automerge, compaction, SQLite WAL <!-- tests: eng_vlt_210_201_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.220.201.COR` Create and update an ObjectType in a Space (typed object DB write) <!-- tests: eng_vlt_220_201_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.220.202.COR` Create an object of a type in a Space (typed object DB write) <!-- tests: eng_vlt_220_202_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.220.203.COR` Set and change a typed property on an object (typed object DB write) <!-- tests: eng_vlt_220_203_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.220.101.COR` Query objects by Space, type, and property filter from the SQLite projection (only query path for UI / HTTP / MCP; `QueryCapability` owner vs UCAN scope; `None` → empty; no caller SQL) <!-- tests: eng_vlt_220_101_* in crates/db-core; not promoted pending Joshua review -->
 
 #### `ENG.SYN`
 
-- [ ] `ENG.SYN.210.401.COR` `crates/db-sync` Ed25519, UCAN, Iroh QUIC P2P <!-- prior evidence unverified (✅): n/a -->
+- [ ] `ENG.SYN.210.401.COR` `crates/db-sync` Ed25519, UCAN, Iroh QUIC P2P <!-- tests: eng_syn_210_401_* in crates/db-sync; not promoted pending Joshua review -->
 
 #### `ENG.CAS`
 
-- [ ] `ENG.CAS.210.201.COR` `crates/storage-cas` BLAKE3, thumbnailer, lazy fetch <!-- prior evidence unverified (✅): n/a -->
+- [ ] `ENG.CAS.210.201.COR` `crates/storage-cas` BLAKE3, thumbnailer, lazy fetch <!-- tests: eng_cas_210_201_* in crates/storage-cas; not promoted pending Joshua review -->
 
 #### `ENG.VEC`
 
-- [ ] `ENG.VEC.210.101.COR` `crates/memory-vector` i8 quantized SIMD search <!-- prior evidence unverified (✅): n/a -->
+- [ ] `ENG.VEC.210.101.COR` `crates/memory-vector` i8 quantized SIMD search <!-- tests: eng_vec_210_101_* in crates/memory-vector; not promoted pending Joshua review -->
 
 #### `ENG.XRT`
 
-- [ ] `ENG.XRT.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor <!-- prior evidence unverified (✅): n/a -->
+- [ ] `ENG.XRT.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor <!-- tests: eng_xrt_210_201_* in crates/ext-runtime; not promoted pending Joshua review -->
 
 #### `ENG.SRV`
 
-- [ ] `ENG.SRV.010.201.SVR` Headless Docker / NAS Server Node — Axum relay, CAS, intake, NTAG424 verify <!-- prior evidence unverified (🧪): APIs + tests ✅; `Dockerfile` + `docker-compose.nas.yml` + cloudflared present -->
+- [ ] `ENG.SRV.010.201.SVR` Headless Docker / NAS Server Node — Axum relay, CAS, intake, NTAG424 verify <!-- tests: eng_srv_010_201_* in apps/server-node; not promoted pending Joshua review -->
 
 #### `ENG.QAH`
 
-- [ ] `ENG.QAH.010.101.BLD` Slint UI smoke harness & `@N-####` runner
+- [ ] `ENG.QAH.010.101.BLD` Slint UI smoke harness & `@N-####` runner <!-- tests: eng_qah_010_101_* in apps/central-shell/tests/shell_ui_smoke.rs; not promoted pending Joshua review -->
 
 #### `ENG.OPS`
 
-- [ ] `ENG.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate
+- [ ] `ENG.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate <!-- tests: eng_ops_010_101_* in crates/db-core/tests; not promoted pending Joshua review -->
 
 ## More to come
 

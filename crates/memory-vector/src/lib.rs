@@ -216,8 +216,9 @@ pub fn simd_dot_product_i8(a: &[i8], b: &[i8]) -> i32 {
 mod tests {
     use super::*;
 
+    /// Dewey: `ENG.VEC.210.101.COR` — i8 quantized SIMD search.
     #[test]
-    fn test_768d_i8_quantization_memory_reduction_and_retrieval_accuracy() {
+    fn eng_vec_210_101_i8_quantized_simd_search() {
         let mut store = QuantizedVectorStore::with_default_768d();
 
         let mut vec_finance = vec![0.0_f32; DEFAULT_EMBEDDING_DIM];

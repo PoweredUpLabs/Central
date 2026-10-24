@@ -308,8 +308,9 @@ mod tests {
     use tempfile::tempdir;
     use tower::ServiceExt;
 
+    /// Dewey: `ENG.SRV.010.201.SVR` — Axum relay, CAS, intake, NTAG424 verify.
     #[tokio::test]
-    async fn test_server_node_health_relay_cas_intake_and_ntag424_authority() {
+    async fn eng_srv_010_201_health_relay_cas_intake_and_ntag424() {
         let dir = tempdir().unwrap();
         let cas_store = BlobStore::new(dir.path()).await.unwrap();
         let state = ServerNodeState::new(cas_store);
