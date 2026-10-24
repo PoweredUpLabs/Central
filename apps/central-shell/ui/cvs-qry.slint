@@ -4,6 +4,7 @@
 
 import { CentralTokens } from "design-tokens.slint";
 import { UiObjectCard } from "models.slint";
+import { TolTimSchedulerMount } from "tol-tim.slint";
 
 component QueryLane inherits Rectangle {
     in property <string> lane;
@@ -628,6 +629,8 @@ export component CvsQueryViews inherits VerticalLayout {
             vertical-stretch: 1;
             spacing: CentralTokens.spacing-md;
             alignment: start;
+
+            TolTimSchedulerMount {}
 
             Rectangle {
                 height: 148px;
