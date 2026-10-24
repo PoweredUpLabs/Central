@@ -20,6 +20,7 @@ tracing-subscriber.workspace = true
 slint.workspace = true
 ui-bridge.workspace = true
 db-core.workspace = true
+serde_json.workspace = true
 installed-surfaces.workspace = true
 memory-vector.workspace = true
 

@@ -25,7 +25,8 @@ pub use types::{
     TypeSchema, ViewLayoutMode, ViewProperties, Visibility,
 };
 pub use vault::{
-    derive_ucan_root_cid, parse_property_value, StoredMasterIdentity, VaultError, VaultManager,
+    derive_ucan_root_cid, parse_property_value, ChromeView, StoredMasterIdentity, VaultError,
+    VaultManager,
 };
 
 #[cfg(test)]
