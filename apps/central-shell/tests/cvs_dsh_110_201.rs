@@ -14,7 +14,7 @@ fn cvs_dsh_110_201_add_widget_toolbar() {
         window.global::<central_shell::CvsDsh>().set_open(true);
         window
             .window()
-            .set_size(slint::LogicalSize::new(1680.0, 920.0));
+            .set_size(slint::LogicalSize::new(1680.0, 1600.0));
         window.show().unwrap();
 
         let add: Vec<_> =
