@@ -11,9 +11,7 @@ use contracts::{
     SidebarTypeTreeNode, SidebarViewMode, SpaceId, SyncHealthState, TopBarContract,
     ViewLayoutMode, Visibility,
 };
-use db_core::{
-    FilterOperator, FilterPredicate, SortOrder, SortRule, VaultManager, ViewProperties,
-};
+use db_core::{FilterOperator, FilterPredicate, VaultManager};
 use editor_block::{BlockKind, BlockNode, BlockTreeStateMachine};
 use serde::{Deserialize, Serialize};
 use tokio::sync::mpsc;
@@ -520,7 +518,7 @@ impl UiViewportSnapshot {
             })
             .collect();
 
-        // Execute dynamic SQL query view for `selected_type_key`
+        // Canonical typed-object query (`DSK.ENG.VLT.220.101`) — do not open SQLite here.
         let target_type = vault.resolve_type_from_key(&active_space_id, &self.selected_type_key);
         let mut filters = Vec::new();
         if self.status_filter != "All" && !self.status_filter.trim().is_empty() {
@@ -531,28 +529,17 @@ impl UiViewportSnapshot {
             });
         }
 
-        let view_props = ViewProperties {
-            view_id: format!("view-{}", self.selected_type_key),
-            name: self.selected_type_plural.clone(),
-            space_id: active_space_id.clone(),
-            layout_mode: ViewLayoutMode::Table,
-            target_type: Some(target_type),
-            filters,
-            sorts: vec![SortRule {
-                property_key: "updated_at".to_string(),
-                order: if self.sort_descending {
-                    SortOrder::Desc
-                } else {
-                    SortOrder::Asc
-                },
-            }],
-            group_by: None,
-        };
-
-        let query_rows: Vec<db_core::ObjectDoc> = vault
-            .execute_view_query(&view_props)
-            .map(|r| r.groups.into_iter().flat_map(|g| g.objects).collect())
+        let mut query_rows: Vec<db_core::ObjectDoc> = vault
+            .query_objects(&active_space_id, Some(&target_type), &filters)
             .unwrap_or_default();
+        query_rows.sort_by(|a, b| {
+            let ord = a.updated_at.cmp(&b.updated_at);
+            if self.sort_descending {
+                ord.reverse()
+            } else {
+                ord
+            }
+        });
 
         let mut query_cards = Vec::with_capacity(query_rows.len());
         for doc in &query_rows {

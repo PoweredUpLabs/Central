@@ -272,4 +272,121 @@ mod tests {
             3
         );
     }
+
+    /// Dewey: `DSK.ENG.VLT.220.201`
+    #[test]
+    fn eng_vlt_220_201_create_and_update_object_type() {
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let space_id = "space-personal-vault";
+
+        let created = vault
+            .create_custom_type(space_id, "Errand", vec!["Access".to_string(), "Notes".to_string()])
+            .unwrap();
+        assert_eq!(created.singular_name, "Errand");
+        assert_eq!(created.object_type.canonical_name(), "errand");
+        assert!(created.panel_properties.contains(&"access".to_string()));
+
+        let updated = vault
+            .update_object_type(
+                space_id,
+                "errand",
+                Some("Household Errand"),
+                Some(vec!["Access".to_string(), "Priority".to_string()]),
+            )
+            .unwrap();
+        assert_eq!(updated.singular_name, "Household Errand");
+        assert_eq!(updated.plural_name, "Household Errands");
+        assert!(updated.panel_properties.contains(&"priority".to_string()));
+        assert!(!updated.panel_properties.contains(&"notes".to_string()));
+    }
+
+    /// Dewey: `DSK.ENG.VLT.220.202`
+    #[test]
+    fn eng_vlt_220_202_create_object_of_type_in_space() {
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let space_id = "space-personal-vault";
+
+        let layout = vault
+            .create_custom_type(space_id, "Ticket", vec!["Venue".to_string()])
+            .unwrap();
+        let doc = vault
+            .create_object(space_id, layout.object_type.clone(), "Night One", None)
+            .unwrap();
+
+        assert_eq!(doc.space_id, space_id);
+        assert_eq!(doc.object_type, layout.object_type);
+        assert_eq!(doc.title(), "Night One");
+        assert!(vault.get_object(&doc.id).unwrap().is_some());
+    }
+
+    /// Dewey: `DSK.ENG.VLT.220.203`
+    #[test]
+    fn eng_vlt_220_203_set_and_change_typed_property() {
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let space_id = "space-personal-vault";
+
+        let doc = vault
+            .create_object(space_id, ObjectType::Task, "Ship typed DB", None)
+            .unwrap();
+        let after_set = vault
+            .set_object_property(&doc.id, "status", "select", "In Progress", true)
+            .unwrap();
+        assert_eq!(
+            after_set.public_properties.get("status"),
+            Some(&PropertyValue::Select("In Progress".to_string()))
+        );
+
+        let after_change = vault
+            .set_object_property(&doc.id, "status", "select", "Done", true)
+            .unwrap();
+        assert_eq!(
+            after_change.public_properties.get("status"),
+            Some(&PropertyValue::Select("Done".to_string()))
+        );
+        assert_eq!(
+            after_change.public_properties.get("priority"),
+            Some(&PropertyValue::Select("Medium".to_string()))
+        );
+    }
+
+    /// Dewey: `DSK.ENG.VLT.220.101`
+    #[test]
+    fn eng_vlt_220_101_query_objects_by_space_type_and_property_filter() {
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let space_id = "space-personal-vault";
+
+        let a = vault
+            .create_object(space_id, ObjectType::Task, "Alpha", Some("Todo"))
+            .unwrap();
+        let _b = vault
+            .create_object(space_id, ObjectType::Task, "Beta", Some("Done"))
+            .unwrap();
+        let _note = vault
+            .create_object(space_id, ObjectType::Note, "Scratch", None)
+            .unwrap();
+
+        let all_tasks = vault
+            .query_objects(space_id, Some(&ObjectType::Task), &[])
+            .unwrap();
+        assert_eq!(all_tasks.len(), 2);
+
+        let todo_only = vault
+            .query_objects(
+                space_id,
+                Some(&ObjectType::Task),
+                &[FilterPredicate {
+                    property_key: "status".to_string(),
+                    operator: FilterOperator::Eq,
+                    value: PropertyValue::Select("Todo".to_string()),
+                }],
+            )
+            .unwrap();
+        assert_eq!(todo_only.len(), 1);
+        assert_eq!(todo_only[0].id, a.id);
+        assert_eq!(todo_only[0].title(), "Alpha");
+    }
 }

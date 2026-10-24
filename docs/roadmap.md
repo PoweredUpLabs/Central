@@ -272,7 +272,11 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `ENG.VLT`
 
-- [ ] `DSK.ENG.VLT.210.201` `crates/db-core` VaultManager, Automerge, compaction, SQLite WAL <!-- prior evidence unverified (✅): n/a -->
+- [ ] `DSK.ENG.VLT.210.201` Vault bootstrap — `VaultManager`, Automerge, compaction, SQLite WAL <!-- prior evidence unverified (✅): n/a -->
+- [ ] `DSK.ENG.VLT.220.201` Create and update an ObjectType in a Space (typed object DB write)
+- [ ] `DSK.ENG.VLT.220.202` Create an object of a type in a Space (typed object DB write)
+- [ ] `DSK.ENG.VLT.220.203` Set and change a typed property on an object (typed object DB write)
+- [ ] `DSK.ENG.VLT.220.101` Query objects by Space, type, and property filter from the SQLite projection (only query path for UI / HTTP / MCP)
 
 #### `ENG.SYN`
 

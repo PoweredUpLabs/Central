@@ -23,15 +23,15 @@ Do **not** add `@dewey` source annotations until the sprint that introduces them
 | **Figma** | n/a (infra) |
 | **Exit** | `cargo test` green in CI; example `ElementHandle` test finds shell control by Dewey `accessible-label`; docs describe tag convention |
 
-## Sprint 1 — ENG engines (headless contracts)
+## Sprint 1 — ENG engines (typed object DB first, then other engines)
 
 | | |
 |---|---|
-| **Goal** | Prove vault, CAS, sync, vector, runtime, server, QA harness crates |
-| **Scope** | `db-core`, `storage-cas`, `db-sync`, `memory-vector`, `ext-runtime`, `server-node`, engine QA hooks — **cargo unit/integration only** |
-| **IDs** | All `*.ENG.*` (VLT, CAS, SYN, VEC, XRT, SRV, QAH, OPS) |
+| **Goal** | Prove the typed object database in `db-core` as the single query surface, then remaining ENG crates |
+| **Scope** | **First:** vault typed-object contracts (ObjectType / object / property / query). **Then:** bootstrap VLT + CAS, SYN, VEC, XRT, SRV, QAH, OPS — **cargo unit/integration only**. UI / HTTP / MCP must call `VaultManager::query_objects` (not SQLite/Automerge directly). |
+| **IDs (order)** | 1. `DSK.ENG.VLT.220.201` Create/update ObjectType · 2. `DSK.ENG.VLT.220.202` Create object · 3. `DSK.ENG.VLT.220.203` Set/change typed property · 4. `DSK.ENG.VLT.220.101` Query by Space/type/property filter · then `DSK.ENG.VLT.210.201` bootstrap and remaining `*.ENG.*` |
 | **Figma** | Engine modules as contract diagrams only if needed |
-| **Exit** | Every ENG ID has a passing Rust test; promotions to Features |
+| **Exit** | Four typed-DB contracts have passing Rust tests (Joshua reviews before Features promotion); then other ENG IDs |
 
 ## Sprint 2 — SHL host & settings
 

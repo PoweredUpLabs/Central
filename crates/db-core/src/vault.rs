@@ -1,9 +1,10 @@
 use crate::crdt::{CrdtError, ManagedDoc};
-use crate::indexer::{IndexerError, SqliteIndexer, ViewQueryResult};
+use crate::indexer::{evaluate_predicate, IndexerError, SqliteIndexer, ViewQueryResult};
 use crate::types::{
-    Blake3Hash, HeaderPosition, LayoutType, ObjectDoc, ObjectType, ObjectTypeCategory,
-    ObjectTypeLayoutConfig, PropertiesViewMode, PropertyFormat, PropertyValue, RegisteredProperty,
-    SelectOptionPill, ShareGrant, SpaceConfig, SpaceId, ViewProperties, Visibility,
+    Blake3Hash, FilterPredicate, HeaderPosition, LayoutType, ObjectDoc, ObjectType,
+    ObjectTypeCategory, ObjectTypeLayoutConfig, PropertiesViewMode, PropertyFormat, PropertyValue,
+    RegisteredProperty, SelectOptionPill, ShareGrant, SpaceConfig, SpaceId, ViewProperties,
+    Visibility,
 };
 use ed25519_dalek::{Signature, Signer, SigningKey};
 use rand::rngs::OsRng;
@@ -27,6 +28,8 @@ pub enum VaultError {
     Hex(#[from] hex::FromHexError),
     #[error("object not found in vault: {0}")]
     ObjectNotFound(String),
+    #[error("object type not found in space {space_id}: {type_key}")]
+    TypeNotFound { space_id: String, type_key: String },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -129,6 +132,9 @@ impl VaultManager {
         &self.public_key_hex
     }
 
+    /// Low-level SQLite projection access for engines that must mutate the index.
+    /// **Do not query objects through this** — callers (UI, HTTP, MCP) must use
+    /// [`Self::query_objects`] (`DSK.ENG.VLT.220.101`).
     pub fn indexer(&self) -> &SqliteIndexer {
         &self.indexer
     }
@@ -379,6 +385,8 @@ impl VaultManager {
         Ok(out)
     }
 
+    /// Creates a custom ObjectType layout in a Space (typed object DB write).
+    /// Dewey: `DSK.ENG.VLT.220.201` (create path).
     pub fn create_custom_type(
         &self,
         space_id: &str,
@@ -436,6 +444,63 @@ impl VaultManager {
         Ok(layout)
     }
 
+    /// Updates an existing ObjectType layout in a Space (name and/or panel properties).
+    /// Dewey: `DSK.ENG.VLT.220.201` (update path).
+    pub fn update_object_type(
+        &self,
+        space_id: &str,
+        type_key: &str,
+        singular_name: Option<&str>,
+        panel_property_names: Option<Vec<String>>,
+    ) -> Result<ObjectTypeLayoutConfig, VaultError> {
+        let resolved = self.resolve_type_from_key(space_id, type_key);
+        let mut layout = self
+            .indexer
+            .get_type_layout(space_id, &resolved)?
+            .ok_or_else(|| VaultError::TypeNotFound {
+                space_id: space_id.to_string(),
+                type_key: type_key.to_string(),
+            })?;
+
+        if let Some(name) = singular_name {
+            let trimmed = name.trim();
+            if !trimmed.is_empty() {
+                layout.singular_name = trimmed.to_string();
+                layout.plural_name = format!("{trimmed}s");
+            }
+        }
+
+        if let Some(prop_names) = panel_property_names {
+            let mut panel_props = Vec::new();
+            for prop_name in prop_names {
+                let p_trimmed = prop_name.trim();
+                if p_trimmed.is_empty() {
+                    continue;
+                }
+                let p_key: String = p_trimmed
+                    .to_lowercase()
+                    .chars()
+                    .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
+                    .collect();
+                self.indexer.upsert_registered_property(&RegisteredProperty {
+                    property_id: format!("{space_id}-prop-{p_key}"),
+                    space_id: space_id.to_string(),
+                    key: p_key.clone(),
+                    name: p_trimmed.to_string(),
+                    format: PropertyFormat::Text,
+                    icon_token: "settings".to_string(),
+                    options: Vec::new(),
+                    is_system: false,
+                })?;
+                panel_props.push(p_key);
+            }
+            layout.panel_properties = panel_props;
+        }
+
+        self.indexer.upsert_type_layout(space_id, &layout)?;
+        Ok(layout)
+    }
+
     pub fn resolve_type_from_key(&self, space_id: &str, type_key: &str) -> ObjectType {
         match type_key {
             "note" | "page" | "page / note" => ObjectType::Note,
@@ -464,6 +529,7 @@ impl VaultManager {
 
     /// Creates a new `ObjectDoc` backed by an Automerge CRDT document, signs it with the vault's
     /// master Ed25519 keypair, persists `.am` binary on disk, and indexes into SQLite WAL.
+    /// Dewey: `DSK.ENG.VLT.220.202`.
     pub fn create_object(
         &self,
         space_id: &str,
@@ -546,12 +612,13 @@ impl VaultManager {
         Ok(self.indexer.get_object(object_id)?)
     }
 
+    /// Lists objects in a Space (optional type). Delegates to [`Self::query_objects`].
     pub fn list_space_objects(
         &self,
         space_id: &str,
         filter_type: Option<&ObjectType>,
     ) -> Result<Vec<ObjectDoc>, VaultError> {
-        Ok(self.indexer.list_objects_in_space(space_id, filter_type)?)
+        self.query_objects(space_id, filter_type, &[])
     }
 
     pub fn update_object_title(
@@ -585,6 +652,8 @@ impl VaultManager {
         Ok(doc)
     }
 
+    /// Sets or changes a typed property on an object (CRDT + SQLite projection).
+    /// Dewey: `DSK.ENG.VLT.220.203`.
     pub fn set_object_property(
         &self,
         object_id: &str,
@@ -730,6 +799,29 @@ impl VaultManager {
         Ok(purged)
     }
 
+    /// Canonical typed-object query from the SQLite projection.
+    /// Filter by Space, optional type, and property predicates.
+    /// **UI, HTTP API, and MCP must call this** — do not open SQLite or Automerge for reads.
+    /// Dewey: `DSK.ENG.VLT.220.101`.
+    pub fn query_objects(
+        &self,
+        space_id: &str,
+        object_type: Option<&ObjectType>,
+        property_filters: &[FilterPredicate],
+    ) -> Result<Vec<ObjectDoc>, VaultError> {
+        let mut docs = self.indexer.list_objects_in_space(space_id, object_type)?;
+        if !property_filters.is_empty() {
+            docs.retain(|doc| {
+                property_filters
+                    .iter()
+                    .all(|pred| evaluate_predicate(doc, pred))
+            });
+        }
+        Ok(docs)
+    }
+
+    /// View-shaped query (sorts / group_by) built on the same SQLite projection as
+    /// [`Self::query_objects`]. Prefer `query_objects` for Space/type/property reads.
     pub fn execute_view_query(&self, view: &ViewProperties) -> Result<ViewQueryResult, VaultError> {
         Ok(self.indexer.execute_view_query(view)?)
     }
