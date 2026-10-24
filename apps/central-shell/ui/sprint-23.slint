@@ -1,0 +1,478 @@
+// Sprint 23 — search states, deep links, sync, Space home, and wiki drag.
+// Material 3 surfaces from CentralTokens. Sprint 5 owns the first search field and sync pill.
+
+import { CentralTokens } from "design-tokens.slint";
+
+export struct Sprint23Row {
+    key: string,
+    title: string,
+    kind: string,
+    meta: string,
+}
+
+export global Sprint23Bridge {
+    in-out property <bool> open: false;
+    in-out property <string> panel: "";
+    in-out property <string> space-id: "";
+    in-out property <string> reader-device: "device-phone";
+    in-out property <int> drag-armed: -1;
+
+    in-out property <string> search-summary: "";
+    in-out property <string> scope-summary: "";
+    in-out property <string> link-summary: "";
+    in-out property <string> sync-summary: "";
+    in-out property <string> object-sync-summary: "";
+    in-out property <string> sync-now-summary: "";
+    in-out property <string> work-summary: "";
+    in-out property <string> notice-summary: "";
+    in-out property <string> profile-summary: "";
+    in-out property <string> profile-name: "";
+    in-out property <string> profile-icon: "";
+    in-out property <string> profile-description: "";
+    in-out property <string> home-summary: "";
+    in-out property <string> widget-summary: "";
+    in-out property <string> sidebar-summary: "";
+    in-out property <[Sprint23Row]> sidebar-rows: [];
+    in-out property <string> folder-summary: "";
+    in-out property <string> wiki-summary: "";
+    in-out property <[Sprint23Row]> wiki-rows: [];
+    in-out property <string> journal-summary: "";
+    in-out property <string> bin-summary: "";
+    in-out property <[Sprint23Row]> bin-rows: [];
+    in-out property <string> delete-summary: "";
+    in-out property <string> surface-summary: "";
+
+    callback open-snippet();
+    callback narrow-author();
+    callback open-next-link();
+    callback cycle-sync();
+    callback refresh-object-sync();
+    callback sync-now();
+    callback cancel-work();
+    callback read-notices();
+    callback save-profile(string, string, string);
+    callback cycle-home();
+    callback cycle-widget();
+    callback commit-sidebar(int, int);
+    callback create-folder();
+    callback commit-wiki(int, int);
+    callback open-journal();
+    callback toggle-bin(int);
+    callback purge-bin();
+    callback commit-bin();
+    callback confirm-delete(string);
+    callback advance-surface();
+}
+
+component ActionCard inherits Rectangle {
+    in property <string> dewey;
+    in property <string> summary;
+    in property <string> caption;
+    callback activate();
+
+    height: 88px;
+    horizontal-stretch: 1;
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-md;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+        alignment: start;
+
+        Text {
+            text: root.caption;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 600;
+            overflow: elide;
+        }
+
+        Text {
+            text: root.summary;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            wrap: word-wrap;
+        }
+    }
+
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.summary;
+        clicked => {
+            root.activate();
+        }
+    }
+}
+
+component DragHit inherits Rectangle {
+    in property <int> row-index;
+    in property <string> row-label;
+    in property <string> title;
+    callback commit(int, int);
+
+    height: 40px;
+    horizontal-stretch: 1;
+    background: CentralTokens.color-bg-surface-elevated;
+    border-radius: CentralTokens.radius-sm;
+
+    Text {
+        x: CentralTokens.spacing-sm;
+        y: 0px;
+        height: 100%;
+        vertical-alignment: center;
+        text: root.title;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-body-sm;
+        overflow: elide;
+    }
+
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        accessible-role: button;
+        accessible-label: root.row-label;
+        accessible-value: root.title;
+        clicked => {
+            if (Sprint23Bridge.drag-armed >= 0 && Sprint23Bridge.drag-armed != root.row-index) {
+                root.commit(Sprint23Bridge.drag-armed, root.row-index);
+                Sprint23Bridge.drag-armed = -1;
+            } else {
+                Sprint23Bridge.drag-armed = root.row-index;
+            }
+        }
+    }
+}
+
+component BinHit inherits Rectangle {
+    in property <int> row-index;
+    in property <string> title;
+
+    height: 40px;
+    horizontal-stretch: 1;
+    background: CentralTokens.color-bg-surface-elevated;
+    border-radius: CentralTokens.radius-sm;
+
+    Text {
+        x: CentralTokens.spacing-sm;
+        y: 0px;
+        height: 100%;
+        vertical-alignment: center;
+        text: root.title;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-body-sm;
+        overflow: elide;
+    }
+
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        accessible-role: button;
+        accessible-label: "sprint23-bin-row";
+        accessible-value: root.title;
+        clicked => {
+            Sprint23Bridge.toggle-bin(root.row-index);
+        }
+    }
+}
+
+component ProfileField inherits Rectangle {
+    in property <string> caption;
+    in property <string> access;
+    in-out property <string> value;
+
+    height: 64px;
+    horizontal-stretch: 1;
+
+    VerticalLayout {
+        spacing: CentralTokens.spacing-xs;
+
+        Text {
+            text: root.caption;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+        }
+
+        TextInput {
+            height: 36px;
+            horizontal-stretch: 1;
+            text <=> root.value;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            vertical-alignment: center;
+            accessible-role: text;
+            accessible-label: root.access;
+            accessible-value: root.value;
+        }
+    }
+}
+
+export component Sprint23Chrome inherits Rectangle {
+    width: 100%;
+    height: 100%;
+    background: CentralTokens.color-bg-canvas;
+
+    TouchArea {
+        width: 100%;
+        height: 100%;
+    }
+
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        z: 1;
+        background: transparent;
+
+        VerticalLayout {
+            width: 100%;
+            padding: CentralTokens.spacing-lg;
+            spacing: CentralTokens.spacing-sm;
+            alignment: start;
+
+            if Sprint23Bridge.panel == "SHL.TOP.120.102.DSK" : ActionCard {
+                dewey: "SHL.TOP.120.102.DSK";
+                caption: "Search";
+                summary: Sprint23Bridge.search-summary;
+                activate => {
+                    Sprint23Bridge.open-snippet();
+                }
+            }
+
+            if Sprint23Bridge.panel == "SHL.TOP.120.103.DSK" : ActionCard {
+                dewey: "SHL.TOP.120.103.DSK";
+                caption: "Search scope";
+                summary: Sprint23Bridge.scope-summary;
+                activate => {
+                    Sprint23Bridge.narrow-author();
+                }
+            }
+
+            if Sprint23Bridge.panel == "SHL.HST.410.201.DSK" : ActionCard {
+                dewey: "SHL.HST.410.201.DSK";
+                caption: "Deep link";
+                summary: Sprint23Bridge.link-summary;
+                activate => {
+                    Sprint23Bridge.open-next-link();
+                }
+            }
+
+            if Sprint23Bridge.panel == "SHL.TOP.140.102.DSK" : ActionCard {
+                dewey: "SHL.TOP.140.102.DSK";
+                caption: "Sync detail";
+                summary: Sprint23Bridge.sync-summary;
+                activate => {
+                    Sprint23Bridge.cycle-sync();
+                }
+            }
+
+            if Sprint23Bridge.panel == "CVS.BLK.140.101.DSK" : ActionCard {
+                dewey: "CVS.BLK.140.101.DSK";
+                caption: "Object sync";
+                summary: Sprint23Bridge.object-sync-summary;
+                activate => {
+                    Sprint23Bridge.refresh-object-sync();
+                }
+            }
+
+            if Sprint23Bridge.panel == "SHL.TOP.140.202.DSK" : ActionCard {
+                dewey: "SHL.TOP.140.202.DSK";
+                caption: "Sync now";
+                summary: Sprint23Bridge.sync-now-summary;
+                activate => {
+                    Sprint23Bridge.sync-now();
+                }
+            }
+
+            if Sprint23Bridge.panel == "SHL.TOP.160.101.DSK" : ActionCard {
+                dewey: "SHL.TOP.160.101.DSK";
+                caption: "Work";
+                summary: Sprint23Bridge.work-summary;
+                activate => {
+                    Sprint23Bridge.cancel-work();
+                }
+            }
+
+            if Sprint23Bridge.panel == "SHL.TOP.170.101.DSK" : ActionCard {
+                dewey: "SHL.TOP.170.101.DSK";
+                caption: "Notices";
+                summary: Sprint23Bridge.notice-summary;
+                activate => {
+                    Sprint23Bridge.read-notices();
+                }
+            }
+
+            if Sprint23Bridge.panel == "SHL.SPC.010.201.DSK" : VerticalLayout {
+                spacing: CentralTokens.spacing-sm;
+
+                ProfileField {
+                    caption: "Name";
+                    access: "sprint23-profile-name";
+                    value <=> Sprint23Bridge.profile-name;
+                }
+
+                ProfileField {
+                    caption: "Icon";
+                    access: "sprint23-profile-icon";
+                    value <=> Sprint23Bridge.profile-icon;
+                }
+
+                ProfileField {
+                    caption: "Description";
+                    access: "sprint23-profile-description";
+                    value <=> Sprint23Bridge.profile-description;
+                }
+
+                ActionCard {
+                    dewey: "SHL.SPC.010.201.DSK";
+                    caption: "Save Space";
+                    summary: Sprint23Bridge.profile-summary;
+                    activate => {
+                        Sprint23Bridge.save-profile(Sprint23Bridge.profile-name, Sprint23Bridge.profile-icon, Sprint23Bridge.profile-description);
+                    }
+                }
+            }
+
+            if Sprint23Bridge.panel == "SHL.SPC.110.202.DSK" : ActionCard {
+                dewey: "SHL.SPC.110.202.DSK";
+                caption: "Space home";
+                summary: Sprint23Bridge.home-summary;
+                activate => {
+                    Sprint23Bridge.cycle-home();
+                }
+            }
+
+            if Sprint23Bridge.panel == "SHL.SPC.250.202.DSK" : ActionCard {
+                dewey: "SHL.SPC.250.202.DSK";
+                caption: "Type widget";
+                summary: Sprint23Bridge.widget-summary;
+                activate => {
+                    Sprint23Bridge.cycle-widget();
+                }
+            }
+
+            if Sprint23Bridge.panel == "SHL.SPC.250.203.DSK" : VerticalLayout {
+                spacing: CentralTokens.spacing-xs;
+
+                ActionCard {
+                    dewey: "SHL.SPC.250.203.DSK";
+                    caption: "Sidebar";
+                    summary: Sprint23Bridge.sidebar-summary;
+                    activate => { }
+                }
+
+                for row[index] in Sprint23Bridge.sidebar-rows : DragHit {
+                    row-index: index;
+                    row-label: "sprint23-sidebar-row";
+                    title: row.title;
+                    commit(source, target) => {
+                        Sprint23Bridge.commit-sidebar(source, target);
+                    }
+                }
+            }
+
+            if Sprint23Bridge.panel == "SHL.SPC.260.201.DSK" : ActionCard {
+                dewey: "SHL.SPC.260.201.DSK";
+                caption: "Wiki folder";
+                summary: Sprint23Bridge.folder-summary;
+                activate => {
+                    Sprint23Bridge.create-folder();
+                }
+            }
+
+            if Sprint23Bridge.panel == "SHL.SPC.260.301.DSK" : VerticalLayout {
+                spacing: CentralTokens.spacing-xs;
+
+                ActionCard {
+                    dewey: "SHL.SPC.260.301.DSK";
+                    caption: "Wiki";
+                    summary: Sprint23Bridge.wiki-summary;
+                    activate => { }
+                }
+
+                for row[index] in Sprint23Bridge.wiki-rows : DragHit {
+                    row-index: index;
+                    row-label: "sprint23-wiki-row";
+                    title: row.title;
+                    commit(source, target) => {
+                        Sprint23Bridge.commit-wiki(source, target);
+                    }
+                }
+            }
+
+            if Sprint23Bridge.panel == "SHL.SPC.270.201.DSK" : ActionCard {
+                dewey: "SHL.SPC.270.201.DSK";
+                caption: "Journal";
+                summary: Sprint23Bridge.journal-summary;
+                activate => {
+                    Sprint23Bridge.open-journal();
+                }
+            }
+
+            if Sprint23Bridge.panel == "SHL.SPC.240.204.DSK" : VerticalLayout {
+                spacing: CentralTokens.spacing-xs;
+
+                for row[index] in Sprint23Bridge.bin-rows : BinHit {
+                    row-index: index;
+                    title: row.title;
+                }
+
+                ActionCard {
+                    dewey: "sprint23-bin-purge";
+                    caption: "Purge";
+                    summary: "purge";
+                    activate => {
+                        Sprint23Bridge.purge-bin();
+                    }
+                }
+
+                ActionCard {
+                    dewey: "SHL.SPC.240.204.DSK";
+                    caption: "Bin";
+                    summary: Sprint23Bridge.bin-summary;
+                    activate => {
+                        Sprint23Bridge.commit-bin();
+                    }
+                }
+            }
+
+            if Sprint23Bridge.panel == "SHL.CHN.410.202.DSK" : VerticalLayout {
+                spacing: CentralTokens.spacing-sm;
+
+                Text {
+                    text: "Type the Space name";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 600;
+                }
+
+                TextInput {
+                    height: 40px;
+                    horizontal-stretch: 1;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    vertical-alignment: center;
+                    accessible-role: text;
+                    accessible-label: "SHL.CHN.410.202.DSK";
+                    accessible-value: Sprint23Bridge.delete-summary;
+                    edited => {
+                        Sprint23Bridge.confirm-delete(self.text);
+                    }
+                }
+            }
+
+            if Sprint23Bridge.panel == "CVS.SCM.410.203.DSK" : ActionCard {
+                dewey: "CVS.SCM.410.203.DSK";
+                caption: "Type surfaces";
+                summary: Sprint23Bridge.surface-summary;
+                activate => {
+                    Sprint23Bridge.advance-surface();
+                }
+            }
+        }
+    }
+}
