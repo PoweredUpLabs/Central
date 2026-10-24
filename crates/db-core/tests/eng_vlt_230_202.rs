@@ -1,0 +1,76 @@
+//! Dewey: `ENG.VLT.230.202.COR` — one Space-wide property definition shared by many types.
+//! The format is fixed after creation.
+
+use db_core::{LibraryPropertyDraft, ObjectType, PropertyFormat, VaultError, VaultManager};
+
+fn draft(format: PropertyFormat, type_keys: &[&str]) -> LibraryPropertyDraft {
+    LibraryPropertyDraft {
+        name: "Stage".to_string(),
+        format,
+        options: Vec::new(),
+        date_includes_time: false,
+        relation_type_keys: Vec::new(),
+        display_format: None,
+        type_keys: type_keys.iter().map(|key| (*key).to_string()).collect(),
+    }
+}
+
+#[test]
+fn eng_vlt_230_202_shared_property_format_fixed_after_creation() {
+    let dir = tempfile::tempdir().expect("temp vault");
+    let vault = VaultManager::init_or_load(dir.path()).expect("vault");
+    let space = "space-personal-vault";
+
+    let created = vault
+        .define_library_property(space, draft(PropertyFormat::Select, &["task", "note"]))
+        .expect("define stage");
+    assert_eq!(created.key, "stage");
+    assert_eq!(created.format, PropertyFormat::Select);
+    assert_eq!(created.used_by_types, vec!["note".to_string(), "task".to_string()]);
+
+    let changed = vault.define_library_property(space, draft(PropertyFormat::Number, &["project"]));
+    match changed.expect_err("format change") {
+        VaultError::FormatFixed { key } => assert_eq!(key, "stage"),
+        other => panic!("expected a fixed format, got {other}"),
+    }
+
+    let unchanged = vault
+        .library_property(space, "stage")
+        .expect("read")
+        .expect("stage");
+    assert_eq!(unchanged.format, PropertyFormat::Select);
+    assert_eq!(
+        unchanged.used_by_types,
+        vec!["note".to_string(), "task".to_string()]
+    );
+
+    let shared = vault
+        .attach_library_property(space, "stage", "project")
+        .expect("attach project");
+    assert_eq!(shared.property_id, created.property_id);
+    assert_eq!(shared.format, PropertyFormat::Select);
+    assert_eq!(
+        shared.used_by_types,
+        vec!["note".to_string(), "project".to_string(), "task".to_string()]
+    );
+
+    let registered = vault
+        .indexer()
+        .list_registered_properties(space)
+        .expect("registry");
+    let stage_rows: Vec<_> = registered.iter().filter(|row| row.key == "stage").collect();
+    assert_eq!(stage_rows.len(), 1);
+    assert_eq!(stage_rows[0].format, PropertyFormat::Select);
+
+    let layouts = vault.list_types_with_counts(space).expect("layouts");
+    for object_type in [ObjectType::Task, ObjectType::Note, ObjectType::Project] {
+        let layout = layouts
+            .iter()
+            .find(|(row, _)| row.object_type == object_type)
+            .expect("layout");
+        assert!(
+            layout.0.panel_properties.iter().any(|key| key == "stage"),
+            "{object_type:?} should share stage"
+        );
+    }
+}
