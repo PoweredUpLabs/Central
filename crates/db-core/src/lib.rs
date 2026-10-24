@@ -3,6 +3,7 @@ pub mod indexer;
 pub mod library;
 pub mod query_collection;
 pub mod schema;
+pub mod sprint22;
 pub mod types;
 pub mod vault;
 

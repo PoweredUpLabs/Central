@@ -643,6 +643,10 @@ pub enum PropertyFormat {
     Email,
     Phone,
     Objects,
+    /// Sprint 22 text body. Sprint 16 keeps the first `Text` format.
+    ShortText,
+    LongText,
+    Markdown,
 }
 
 /// Colored tag/option pill for `Select` and `MultiSelect` properties (e.g. `Errand` Green, `Computer` Purple, `Home` Blue, `Phone` Red).
