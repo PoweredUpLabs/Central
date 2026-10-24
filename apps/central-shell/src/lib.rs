@@ -86,6 +86,14 @@ pub fn resolve_vault_data_dir() -> PathBuf {
     PathBuf::from("./central-vault-data")
 }
 
+fn to_slint_link(link: &ui_bridge::UiNavLink) -> UiNavLink {
+    UiNavLink {
+        id: SharedString::from(link.id.as_str()),
+        title: SharedString::from(link.title.as_str()),
+        detail: SharedString::from(link.detail.as_str()),
+    }
+}
+
 fn to_slint_card(c: &ui_bridge::UiObjectCard) -> UiObjectCard {
     UiObjectCard {
         id: SharedString::from(c.id.as_str()),
@@ -194,6 +202,52 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
     bridge.set_selected_type_key(SharedString::from(snapshot.selected_type_key.as_str()));
     bridge.set_selected_type_name(SharedString::from(snapshot.selected_type_name.as_str()));
     bridge.set_selected_type_plural(SharedString::from(snapshot.selected_type_plural.as_str()));
+    bridge.set_space_type_counts(SharedString::from(snapshot.space_type_counts.as_str()));
+    bridge.set_space_agents(sync_rows(
+        bridge.get_space_agents(),
+        snapshot.ui_space_agents.iter().map(to_slint_link).collect(),
+        |left, right| left.id == right.id,
+    ));
+    bridge.set_space_agents_summary(SharedString::from(snapshot.space_agents_summary.as_str()));
+    bridge.set_space_favorites(sync_rows(
+        bridge.get_space_favorites(),
+        snapshot
+            .ui_space_favorites
+            .iter()
+            .map(to_slint_link)
+            .collect(),
+        |left, right| left.id == right.id,
+    ));
+    bridge.set_space_favorites_summary(SharedString::from(
+        snapshot.space_favorites_summary.as_str(),
+    ));
+    bridge.set_space_saved_views(sync_rows(
+        bridge.get_space_saved_views(),
+        snapshot
+            .ui_space_saved_views
+            .iter()
+            .map(to_slint_link)
+            .collect(),
+        |left, right| left.id == right.id,
+    ));
+    bridge.set_space_saved_views_summary(SharedString::from(
+        snapshot.space_saved_views_summary.as_str(),
+    ));
+    bridge.set_space_tools(sync_rows(
+        bridge.get_space_tools(),
+        snapshot.ui_space_tools.iter().map(to_slint_link).collect(),
+        |left, right| left.id == right.id,
+    ));
+    bridge.set_space_tools_summary(SharedString::from(snapshot.space_tools_summary.as_str()));
+    bridge.set_space_bin(sync_rows(
+        bridge.get_space_bin(),
+        snapshot.ui_space_bin.iter().map(to_slint_link).collect(),
+        |left, right| left.id == right.id,
+    ));
+    bridge.set_space_bin_summary(SharedString::from(snapshot.space_bin_summary.as_str()));
+    bridge.set_agent_chat_id(SharedString::from(snapshot.active_agent_id.as_str()));
+    bridge.set_active_tool_id(SharedString::from(snapshot.active_tool_id.as_str()));
+    bridge.set_active_saved_view_id(SharedString::from(snapshot.active_saved_view_id.as_str()));
 
     // 3. Query Objects (`[UiObjectCard]`) & Recent Objects
     let slint_query_objs: Vec<UiObjectCard> = snapshot
@@ -643,6 +697,62 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
     bridge.on_revoke_share_grant(move |grant_id| {
         let _ = tx.try_send(UiIntent::RevokeShareGrant {
             grant_id: grant_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_open_space_overview(move || {
+        let _ = tx.try_send(UiIntent::OpenSpaceOverview);
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_open_agent(move |agent_id| {
+        let _ = tx.try_send(UiIntent::OpenAgentChat {
+            agent_id: agent_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_create_agent(move |name| {
+        let _ = tx.try_send(UiIntent::CreateObject {
+            type_key: "system/agent".to_string(),
+            title: name.to_string(),
+            initial_status: Some("Backlog".to_string()),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_open_saved_view(move |view_id| {
+        let _ = tx.try_send(UiIntent::OpenView {
+            view_id: view_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_open_tool(move |tool_id| {
+        let _ = tx.try_send(UiIntent::OpenToolShortcut {
+            tool_id: tool_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_toggle_favorite(move |object_id| {
+        let _ = tx.try_send(UiIntent::ToggleFavorite {
+            object_id: object_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_restore_from_bin(move |object_id| {
+        let _ = tx.try_send(UiIntent::RestoreObjectFromBin {
+            object_id: object_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_purge_from_bin(move |object_id| {
+        let _ = tx.try_send(UiIntent::PurgeObjectFromBin {
+            object_id: object_id.to_string(),
         });
     });
 

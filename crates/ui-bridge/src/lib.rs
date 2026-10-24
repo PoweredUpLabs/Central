@@ -7,8 +7,9 @@ use contracts::{
     KanbanBoardContract, KanbanCardContract, KanbanColumnContract, LayoutType, ObjectId,
     ObjectType, ObjectTypeEditorContract, PropertiesViewMode, PropertyFormat,
     PropertyRegistryContract, PropertyValue, RadialClockPickerContract, SelectOptionPill,
-    SharedDataDashboardContract, SidebarContract, SidebarObjectLinkItem, SidebarSpaceItem,
-    SidebarTypeTreeNode, SidebarViewMode, SpaceId, SyncHealthState, TopBarContract,
+    SharedDataDashboardContract,     SidebarAgentItem, SidebarContract, SidebarObjectLinkItem, SidebarSpaceItem,
+    SidebarTypeTreeNode, SidebarViewItem, SidebarViewMode, SpaceId, SyncHealthState,
+    TopBarContract,
     ViewLayoutMode, Visibility,
 };
 use db_core::{FilterOperator, FilterPredicate, QueryCapability, VaultManager};
@@ -90,6 +91,14 @@ pub struct UiShareGrantRow {
     pub visibility_label: String,
     pub ucan_cid: String,
     pub revoked: bool,
+}
+
+/// One space-rail row: agent, favorite, saved view, tool shortcut, or bin item.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UiNavLink {
+    pub id: String,
+    pub title: String,
+    pub detail: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -236,6 +245,19 @@ pub enum UiIntent {
     OpenView {
         view_id: ObjectId,
     },
+    PurgeObjectFromBin {
+        object_id: ObjectId,
+    },
+    ToggleFavorite {
+        object_id: ObjectId,
+    },
+    OpenAgentChat {
+        agent_id: ObjectId,
+    },
+    OpenSpaceOverview,
+    OpenToolShortcut {
+        tool_id: String,
+    },
     MoveKanbanCard {
         object_id: ObjectId,
         target_column_id: String,
@@ -308,6 +330,20 @@ pub struct UiViewportSnapshot {
     pub active_view_tab: String,
     pub status_filter: String,
     pub sort_descending: bool,
+    pub ui_space_agents: Vec<UiNavLink>,
+    pub ui_space_favorites: Vec<UiNavLink>,
+    pub ui_space_saved_views: Vec<UiNavLink>,
+    pub ui_space_tools: Vec<UiNavLink>,
+    pub ui_space_bin: Vec<UiNavLink>,
+    pub space_agents_summary: String,
+    pub space_favorites_summary: String,
+    pub space_saved_views_summary: String,
+    pub space_tools_summary: String,
+    pub space_bin_summary: String,
+    pub space_type_counts: String,
+    pub active_agent_id: String,
+    pub active_tool_id: String,
+    pub active_saved_view_id: String,
 }
 
 impl UiViewportSnapshot {
@@ -385,6 +421,20 @@ impl UiViewportSnapshot {
             active_view_tab: "table".to_string(),
             status_filter: "All".to_string(),
             sort_descending: true,
+            ui_space_agents: Vec::new(),
+            ui_space_favorites: Vec::new(),
+            ui_space_saved_views: Vec::new(),
+            ui_space_tools: Vec::new(),
+            ui_space_bin: Vec::new(),
+            space_agents_summary: "0".to_string(),
+            space_favorites_summary: "0".to_string(),
+            space_saved_views_summary: "0".to_string(),
+            space_tools_summary: "0".to_string(),
+            space_bin_summary: "0".to_string(),
+            space_type_counts: String::new(),
+            active_agent_id: String::new(),
+            active_tool_id: String::new(),
+            active_saved_view_id: String::new(),
         };
         snap.sync_with_vault(vault);
         snap
@@ -503,11 +553,12 @@ impl UiViewportSnapshot {
             rail.user_profile.public_key_hex = vault.public_key_hex().to_string();
         }
 
-        // Populate recently_edited & favorites strictly from real objects in the active space
+        // Populate recently edited, favorites, agents, views, tools, and the bin from the vault.
         let owner = QueryCapability::owner();
         let all_space_objs = vault
             .list_space_objects(&active_space_id, None, Some(&owner))
             .unwrap_or_default();
+        self.sync_space_rail(vault, &active_space_id, &all_space_objs);
         self.sidebar.recently_edited = all_space_objs
             .iter()
             .take(6)
@@ -749,8 +800,11 @@ impl UiViewportSnapshot {
                     }
                     self.selected_type_key = doc.object_type.canonical_name().to_string();
                     self.active_object_card = Some(doc_to_ui_card(&doc));
-                    // Only switch to object_editor automatically if created via global "+ New Object" (initial_status is None)
-                    if initial_status.is_none() {
+                    if doc.object_type == ObjectType::Agent {
+                        self.active_agent_id = doc.id.clone();
+                        self.active_view_mode_str = "agent_chat".to_string();
+                    } else if initial_status.is_none() {
+                        // Only switch to object_editor automatically if created via global "+ New Object"
                         self.active_view_mode_str = "object_editor".to_string();
                     }
                 }
@@ -1047,10 +1101,275 @@ impl UiViewportSnapshot {
                     ext.is_open = !ext.is_open;
                 }
             }
+            UiIntent::MoveObjectToBin { object_id } => {
+                let _ = vault.move_object_to_bin(object_id);
+                if self
+                    .active_object_card
+                    .as_ref()
+                    .is_some_and(|card| &card.id == object_id)
+                {
+                    self.active_object_card = None;
+                    self.active_view_mode_str = "query_view".to_string();
+                }
+            }
+            UiIntent::RestoreObjectFromBin { object_id } => {
+                let _ = vault.restore_object_from_bin(object_id);
+            }
+            UiIntent::PurgeObjectFromBin { object_id } => {
+                let _ = vault.purge_object_from_bin(object_id);
+            }
+            UiIntent::ToggleFavorite { object_id } => {
+                let pinned = vault
+                    .get_object(object_id)
+                    .ok()
+                    .flatten()
+                    .is_some_and(|doc| {
+                        matches!(
+                            doc.public_properties.get("favorite"),
+                            Some(PropertyValue::Boolean(true))
+                        )
+                    });
+                let next = if pinned { "false" } else { "true" };
+                let _ = vault.set_object_property(object_id, "favorite", "checkbox", next, true);
+            }
+            UiIntent::OpenAgentChat { agent_id } => {
+                if let Ok(Some(doc)) = vault.get_object(agent_id) {
+                    if doc.object_type == ObjectType::Agent {
+                        self.selected_type_key = doc.object_type.canonical_name().to_string();
+                        self.active_object_card = Some(doc_to_ui_card(&doc));
+                        self.active_agent_id = doc.id.clone();
+                        self.active_view_mode_str = "agent_chat".to_string();
+                    }
+                }
+            }
+            UiIntent::OpenSpaceOverview => {
+                self.active_object_card = None;
+                self.active_view_mode_str = "space_overview".to_string();
+            }
+            UiIntent::OpenView { view_id } => {
+                if let Ok(Some(doc)) = vault.get_object(view_id) {
+                    self.active_saved_view_id = view_id.clone();
+                    self.active_object_card = None;
+                    self.active_view_mode_str = "query_view".to_string();
+                    let layout = doc
+                        .public_properties
+                        .get("layout_mode")
+                        .and_then(PropertyValue::as_text)
+                        .unwrap_or("table");
+                    self.active_view_tab = view_tab_for_layout(layout).to_string();
+                    if let Some(target) = doc
+                        .public_properties
+                        .get("target_type")
+                        .and_then(PropertyValue::as_text)
+                    {
+                        if !target.is_empty() {
+                            self.selected_type_key = target.to_string();
+                        }
+                    }
+                }
+            }
+            UiIntent::OpenToolShortcut { tool_id } => {
+                self.active_tool_id = tool_id.clone();
+                self.active_view_mode_str = "tool".to_string();
+            }
             _ => {}
         }
 
         self.sync_with_vault(vault);
+    }
+
+    fn sync_space_rail(
+        &mut self,
+        vault: &db_core::VaultManager,
+        active_space_id: &str,
+        all_space_objs: &[db_core::ObjectDoc],
+    ) {
+        let agents: Vec<UiNavLink> = all_space_objs
+            .iter()
+            .filter(|doc| doc.object_type == ObjectType::Agent)
+            .map(|doc| UiNavLink {
+                id: doc.id.clone(),
+                title: doc.title().to_string(),
+                detail: doc
+                    .public_properties
+                    .get("routing_preference")
+                    .and_then(PropertyValue::as_text)
+                    .unwrap_or("hybrid_local_first")
+                    .to_string(),
+            })
+            .collect();
+        self.sidebar.agents = all_space_objs
+            .iter()
+            .filter(|doc| doc.object_type == ObjectType::Agent)
+            .map(|doc| SidebarAgentItem {
+                agent_id: doc.id.clone(),
+                name: doc.title().to_string(),
+                status_label: doc
+                    .public_properties
+                    .get("status")
+                    .and_then(PropertyValue::as_text)
+                    .unwrap_or("ready")
+                    .to_string(),
+                routing_badge: doc
+                    .public_properties
+                    .get("routing_preference")
+                    .and_then(PropertyValue::as_text)
+                    .unwrap_or("hybrid_local_first")
+                    .to_string(),
+            })
+            .collect();
+
+        let favorites: Vec<UiNavLink> = all_space_objs
+            .iter()
+            .filter(|doc| {
+                matches!(
+                    doc.public_properties.get("favorite"),
+                    Some(PropertyValue::Boolean(true))
+                )
+            })
+            .map(|doc| UiNavLink {
+                id: doc.id.clone(),
+                title: doc.title().to_string(),
+                detail: doc.object_type.display_name().to_string(),
+            })
+            .collect();
+        self.sidebar.favorites = favorites
+            .iter()
+            .map(|link| {
+                let object_type = all_space_objs
+                    .iter()
+                    .find(|doc| doc.id == link.id)
+                    .map(|doc| doc.object_type.clone())
+                    .unwrap_or(ObjectType::Note);
+                SidebarObjectLinkItem {
+                    object_id: link.id.clone(),
+                    title: link.title.clone(),
+                    object_type,
+                    icon_token: "star".to_string(),
+                    is_completed: false,
+                }
+            })
+            .collect();
+        self.sidebar.pinned_objects = favorites.iter().map(|link| link.id.clone()).collect();
+
+        let saved_views: Vec<UiNavLink> = all_space_objs
+            .iter()
+            .filter(|doc| doc.object_type == ObjectType::View)
+            .map(|doc| {
+                let layout = doc
+                    .public_properties
+                    .get("layout_mode")
+                    .and_then(PropertyValue::as_text)
+                    .unwrap_or("table");
+                UiNavLink {
+                    id: doc.id.clone(),
+                    title: doc.title().to_string(),
+                    detail: view_tab_for_layout(layout).to_string(),
+                }
+            })
+            .collect();
+        self.sidebar.views = all_space_objs
+            .iter()
+            .filter(|doc| doc.object_type == ObjectType::View)
+            .map(|doc| {
+                let layout = doc
+                    .public_properties
+                    .get("layout_mode")
+                    .and_then(PropertyValue::as_text)
+                    .unwrap_or("table");
+                let tab = view_tab_for_layout(layout);
+                SidebarViewItem {
+                    view_id: doc.id.clone(),
+                    title: doc.title().to_string(),
+                    layout_mode: layout_mode_from_tab(tab),
+                    badge_count: 0,
+                    is_pinned: true,
+                }
+            })
+            .collect();
+
+        let tools: Vec<UiNavLink> = vault
+            .list_spaces()
+            .unwrap_or_default()
+            .into_iter()
+            .find(|space| space.space_id == active_space_id)
+            .map(|space| {
+                space
+                    .installed_packs
+                    .into_iter()
+                    .map(|tool_id| UiNavLink {
+                        id: tool_id.clone(),
+                        title: tool_id,
+                        detail: "installed".to_string(),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+
+        let bin: Vec<UiNavLink> = vault
+            .list_bin_items(active_space_id)
+            .unwrap_or_default()
+            .into_iter()
+            .map(|entry| UiNavLink {
+                id: entry.object_id,
+                title: entry.object_title,
+                detail: entry.object_type.display_name().to_string(),
+            })
+            .collect();
+        self.sidebar.bin_item_count = bin.len() as u32;
+
+        let mut type_parts: Vec<String> = self
+            .ui_object_types
+            .iter()
+            .map(|kind| format!("{}:{}", kind.key, kind.object_count))
+            .collect();
+        type_parts.sort();
+
+        self.space_agents_summary = nav_summary(&agents);
+        self.space_favorites_summary = nav_summary(&favorites);
+        self.space_saved_views_summary = nav_summary(&saved_views);
+        self.space_tools_summary = nav_summary(&tools);
+        self.space_bin_summary = nav_summary(&bin);
+        self.space_type_counts = type_parts.join(",");
+        self.ui_space_agents = agents;
+        self.ui_space_favorites = favorites;
+        self.ui_space_saved_views = saved_views;
+        self.ui_space_tools = tools;
+        self.ui_space_bin = bin;
+    }
+}
+
+fn nav_summary(links: &[UiNavLink]) -> String {
+    if links.is_empty() {
+        "0".to_string()
+    } else {
+        let titles = links
+            .iter()
+            .map(|link| link.title.as_str())
+            .collect::<Vec<_>>()
+            .join("|");
+        format!("{}:{titles}", links.len())
+    }
+}
+
+fn view_tab_for_layout(layout: &str) -> &'static str {
+    match layout {
+        "kanban" => "kanban",
+        "timeline" | "timeline24h" => "timeline",
+        "gallery" => "gallery",
+        _ => "table",
+    }
+}
+
+fn layout_mode_from_tab(tab: &str) -> ViewLayoutMode {
+    match tab {
+        "kanban" => ViewLayoutMode::Kanban,
+        "timeline" => ViewLayoutMode::Timeline24h,
+        "double_entry_ledger" => ViewLayoutMode::DoubleEntryLedger,
+        "receipt_inspector" => ViewLayoutMode::ReceiptInspector,
+        "invoice_preview" => ViewLayoutMode::InvoicePreview,
+        "roadmap_voting" => ViewLayoutMode::RoadmapVoting,
+        _ => ViewLayoutMode::Table,
     }
 }
 
