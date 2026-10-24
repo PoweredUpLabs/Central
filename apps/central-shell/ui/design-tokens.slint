@@ -26,7 +26,8 @@ export global CentralTokens {
     out property <color> color-border-focus: #3B82F6;
 
     // 4. Semantic accents & status (default accent = primary blue; user override later)
-    out property <color> color-accent-primary: #3B82F6;       // Default user accent / Schemes/Primary
+    // in-out so Settings appearance can restyle the shell at runtime.
+    in-out property <color> color-accent-primary: #3B82F6;    // Default user accent / Schemes/Primary
     out property <color> color-accent-secondary: #A855F7;     // Tertiary / Pepper / extensions
     out property <color> color-accent-success: #10B981;       // Success emerald
     out property <color> color-accent-warning: #F59E0B;       // Warning / review amber

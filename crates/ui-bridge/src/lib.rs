@@ -320,6 +320,7 @@ impl UiViewportSnapshot {
                 unpinned_spaces: Vec::new(),
                 user_profile: ChannelUserProfileFooter {
                     username: format!("ed25519:{}…", &vault.public_key_hex()[..8]),
+                    public_key_hex: vault.public_key_hex().to_string(),
                     avatar_cid: None,
                     sync_paused: false,
                     unread_notifications: 0,
@@ -499,6 +500,7 @@ impl UiViewportSnapshot {
         if let Some(rail) = &mut self.channels_rail {
             rail.pinned_spaces = rail_items;
             rail.user_profile.username = format!("ed25519:{}…", &vault.public_key_hex()[..8]);
+            rail.user_profile.public_key_hex = vault.public_key_hex().to_string();
         }
 
         // Populate recently_edited & favorites strictly from real objects in the active space

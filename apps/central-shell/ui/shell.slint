@@ -25,6 +25,72 @@ export global CentralUiBridge {
     in-out property <string> space_filter_query: "";
     in-out property <bool> space_switcher_open: false;
     in-out property <string> profile_username: "ed25519:local";
+    in-out property <string> vault_public_key: "";
+    in-out property <string> accent_theme: "blue";
+    in-out property <string> accent_hex: "#3B82F6";
+    in-out property <string> m3_token_strip: "#09090B|#111114|#1C1C21";
+    in-out property <bool> channels_rail_collapsed: false;
+    in-out property <bool> space_sidebar_collapsed: false;
+    in-out property <string> mobile_nav_tab: "home";
+    in-out property <bool> fonts_loaded: false;
+    in-out property <string> ui_font_family: "sans-serif";
+    in-out property <string> icon_font_family: "Material Symbols";
+    in-out property <int> icon_count: 17;
+    in-out property <bool> confirm_wipe_open: false;
+
+    public function apply-accent(theme: string) {
+        if theme == "violet" {
+            self.accent_theme = "violet";
+            self.accent_hex = "#8B5CF6";
+            CentralTokens.color-accent-primary = #8B5CF6;
+        } else if theme == "teal" {
+            self.accent_theme = "teal";
+            self.accent_hex = "#14B8A6";
+            CentralTokens.color-accent-primary = #14B8A6;
+        } else if theme == "rose" {
+            self.accent_theme = "rose";
+            self.accent_hex = "#F43F5E";
+            CentralTokens.color-accent-primary = #F43F5E;
+        } else {
+            self.accent_theme = "blue";
+            self.accent_hex = "#3B82F6";
+            CentralTokens.color-accent-primary = #3B82F6;
+        }
+    }
+
+    public function cycle-accent() {
+        if self.accent_theme == "blue" {
+            self.apply-accent("violet");
+        } else if self.accent_theme == "violet" {
+            self.apply-accent("teal");
+        } else if self.accent_theme == "teal" {
+            self.apply-accent("rose");
+        } else {
+            self.apply-accent("blue");
+        }
+    }
+
+    public function cycle-rails() {
+        if !self.channels_rail_collapsed {
+            self.channels_rail_collapsed = true;
+        } else if !self.space_sidebar_collapsed {
+            self.space_sidebar_collapsed = true;
+        } else {
+            self.channels_rail_collapsed = false;
+            self.space_sidebar_collapsed = false;
+        }
+    }
+
+    public function cycle-font() {
+        if !self.fonts_loaded {
+            self.ui_font_family = "sans-serif";
+            self.fonts_loaded = true;
+        } else if self.ui_font_family == "sans-serif" {
+            self.ui_font_family = "monospace";
+        } else {
+            self.ui_font_family = "sans-serif";
+        }
+    }
 
     in-out property <[UiObjectType]> object_types: [];
     in-out property <string> selected_type_key: "task";
@@ -138,9 +204,11 @@ export component CentralWin11Shell inherits Window {
     title: "Central — Sovereign Local-First Object Workspace";
     preferred-width: 1680px;
     preferred-height: 920px;
-    min-width: 1120px;
-    min-height: 680px;
+    min-width: 360px;
+    min-height: 480px;
     background: CentralTokens.color-bg-canvas;
+    default-font-family: CentralUiBridge.ui_font_family;
+    default-font-size: CentralTokens.font-body-md;
 
     // Convenience root-level aliases for Step 4 & Step 5 bindings
     in-out property <[UiSpace]> spaces <=> CentralUiBridge.spaces;
@@ -149,14 +217,30 @@ export component CentralWin11Shell inherits Window {
     in-out property <[UiBlock]> active_object_blocks <=> CentralUiBridge.active_object_blocks;
     in-out property <string> active_view_mode <=> CentralUiBridge.active_view_mode;
 
+    shell-frame := Rectangle {
+        width: 100%;
+        height: 100%;
+        background: CentralTokens.color-bg-canvas;
+        accessible-role: text;
+        accessible-label: "SHL.HST.010.001.DSK";
+        accessible-value: "zones:4";
+
+    VerticalLayout {
+        spacing: 0px;
+        horizontal-stretch: 1;
+        vertical-stretch: 1;
+
     HorizontalLayout {
         spacing: 0px;
+        horizontal-stretch: 1;
+        vertical-stretch: 1;
 
         // ====================================================================
-        // ZONE 1: Outer `ChannelsRail` (200px fixed — Live Vault Spaces)
+        // ZONE 1: Outer `ChannelsRail` (200px — Live Vault Spaces)
         // ====================================================================
-        Rectangle {
-            width: CentralTokens.layout-channels-rail-width;
+        zone-channels := Rectangle {
+            width: root.width < 760px ? 0px : (CentralUiBridge.channels_rail_collapsed ? 56px : CentralTokens.layout-channels-rail-width);
+            clip: true;
             background: CentralTokens.color-bg-rail-outer;
             border-width: 1px;
             border-color: CentralTokens.color-border-subtle;
@@ -390,9 +474,9 @@ export component CentralWin11Shell inherits Window {
                                     y: (parent.height - self.height) / 2;
                                 }
 
-                                TouchArea {
+                                open-settings := TouchArea {
                                     accessible-role: button;
-                                    accessible-label: "SHL.SET.220.101.DSK";
+                                    accessible-label: "Open settings";
                                     clicked => {
                                         CentralUiBridge.settings_modal_open = true;
                                     }
@@ -407,8 +491,9 @@ export component CentralWin11Shell inherits Window {
         // ====================================================================
         // ZONE 2: Inner `SpaceSidebar` (240px fixed — Space Switcher + Types/Sets + "+ New")
         // ====================================================================
-        Rectangle {
-            width: CentralTokens.layout-space-sidebar-width;
+        zone-space := Rectangle {
+            width: root.width < 760px ? 0px : (CentralUiBridge.space_sidebar_collapsed ? 0px : CentralTokens.layout-space-sidebar-width);
+            clip: true;
             background: CentralTokens.color-bg-rail-inner;
             border-width: 1px;
             border-color: CentralTokens.color-border-subtle;
@@ -731,7 +816,7 @@ export component CentralWin11Shell inherits Window {
             spacing: 0px;
 
             // ZONE 3: `TopBar` (44px fixed — Navigation + Breadcrumbs + Global "+ New Object" + Sync)
-            Rectangle {
+            zone-topbar := Rectangle {
                 height: CentralTokens.layout-topbar-height;
                 background: CentralTokens.color-bg-rail-outer;
                 border-width: 1px;
@@ -962,7 +1047,7 @@ export component CentralWin11Shell inherits Window {
                 padding: CentralTokens.spacing-md;
                 spacing: CentralTokens.spacing-md;
 
-                Rectangle {
+                zone-canvas := Rectangle {
                     horizontal-stretch: 1;
                     vertical-stretch: 1;
                     background: CentralTokens.color-bg-canvas;
@@ -2687,6 +2772,84 @@ export component CentralWin11Shell inherits Window {
         }
     }
 
+        if root.width < 760px : Rectangle {
+            height: 64px;
+            background: CentralTokens.color-bg-surface-card;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-subtle;
+            accessible-role: tab;
+            accessible-label: "SHL.HST.020.001.MOB";
+            accessible-value: "home|spaces|search|settings|" + CentralUiBridge.mobile_nav_tab;
+
+            HorizontalLayout {
+                spacing: 0px;
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                    background: CentralUiBridge.mobile_nav_tab == "home" ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-card;
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 2px;
+                        Image { source: CentralIcons.home; width: 18px; height: 18px; horizontal-alignment: center; }
+                        Text { text: "Home"; color: CentralTokens.color-text-primary; font-size: 10px; horizontal-alignment: center; }
+                    }
+                    mobile-nav-home := TouchArea {
+                        clicked => {
+                            CentralUiBridge.mobile_nav_tab = "home";
+                            CentralUiBridge.active_view_mode = "query_view";
+                        }
+                    }
+                }
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                    background: CentralUiBridge.mobile_nav_tab == "spaces" ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-card;
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 2px;
+                        Image { source: CentralIcons.hub; width: 18px; height: 18px; horizontal-alignment: center; }
+                        Text { text: "Spaces"; color: CentralTokens.color-text-primary; font-size: 10px; horizontal-alignment: center; }
+                    }
+                    mobile-nav-spaces := TouchArea {
+                        clicked => { CentralUiBridge.mobile_nav_tab = "spaces"; }
+                    }
+                }
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                    background: CentralUiBridge.mobile_nav_tab == "search" ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-card;
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 2px;
+                        Image { source: CentralIcons.search; width: 18px; height: 18px; horizontal-alignment: center; }
+                        Text { text: "Search"; color: CentralTokens.color-text-primary; font-size: 10px; horizontal-alignment: center; }
+                    }
+                    mobile-nav-search := TouchArea {
+                        clicked => { CentralUiBridge.mobile_nav_tab = "search"; }
+                    }
+                }
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                    background: CentralUiBridge.mobile_nav_tab == "settings" ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-card;
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 2px;
+                        Image { source: CentralIcons.settings; width: 18px; height: 18px; horizontal-alignment: center; }
+                        Text { text: "Settings"; color: CentralTokens.color-text-primary; font-size: 10px; horizontal-alignment: center; }
+                    }
+                    mobile-nav-settings := TouchArea {
+                        clicked => {
+                            CentralUiBridge.mobile_nav_tab = "settings";
+                            CentralUiBridge.settings_modal_open = true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    }
+
     // ========================================================================
     // MODAL 1: "+ New Space" Slint Modal (Step 3)
     // ========================================================================
@@ -2962,7 +3125,7 @@ export component CentralWin11Shell inherits Window {
     }
 
     // ========================================================================
-    // MODAL 3: Settings & "Reset / Wipe Local Vault" Modal
+    // MODAL 3: Settings — appearance, rails, vault key, wipe
     // ========================================================================
     if CentralUiBridge.settings_modal_open : Rectangle {
         width: 100%;
@@ -2970,75 +3133,290 @@ export component CentralWin11Shell inherits Window {
         background: #000000A8;
 
         Rectangle {
-            width: 500px;
-            height: 230px;
+            width: Math.min(560px, parent.width - 24px);
+            height: Math.min(680px, parent.height - 24px);
             x: (parent.width - self.width) / 2;
             y: (parent.height - self.height) / 2;
             background: CentralTokens.color-bg-surface-card;
             border-radius: CentralTokens.radius-lg;
-            border-width: 2px;
-            border-color: CentralTokens.color-status-danger-revoke;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-strong;
+            clip: true;
 
-            VerticalLayout {
-                padding: CentralTokens.spacing-lg;
-                spacing: CentralTokens.spacing-md;
+            Flickable {
+                width: parent.width;
+                height: parent.height;
+                content-height: settings-body.preferred-height;
 
-                Text {
-                    text: "Vault Settings & Local Storage Administration";
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-h2;
-                    font-weight: 700;
-                }
+                settings-body := VerticalLayout {
+                    width: parent.width;
+                    padding: CentralTokens.spacing-lg;
+                    spacing: CentralTokens.spacing-md;
 
-                Text {
-                    text: "Identity: \{CentralUiBridge.profile_username}\nWiping the local vault deletes vault.sqlite, WAL files, and automerge/*.am, then re-seeds Personal Vault and the 7 system types (0 objects).";
-                    color: CentralTokens.color-text-secondary;
-                    font-size: CentralTokens.font-body-sm;
-                }
+                    HorizontalLayout {
+                        alignment: space-between;
+                        Text {
+                            text: "Settings";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-h2;
+                            font-weight: 700;
+                            vertical-alignment: center;
+                        }
+                        Rectangle {
+                            width: 72px;
+                            height: 28px;
+                            border-radius: CentralTokens.radius-sm;
+                            background: CentralTokens.color-bg-surface-elevated;
+                            Text {
+                                text: "Close";
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-caption;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            close-settings := TouchArea {
+                                clicked => {
+                                    CentralUiBridge.settings_modal_open = false;
+                                    CentralUiBridge.confirm_wipe_open = false;
+                                }
+                            }
+                        }
+                    }
 
-                HorizontalLayout {
-                    alignment: space-between;
+                    Text {
+                        text: "Appearance";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                    }
+
+                    HorizontalLayout {
+                        spacing: CentralTokens.spacing-sm;
+                        alignment: start;
+
+                        Rectangle {
+                            width: 28px; height: 28px; border-radius: 14px; background: #3B82F6;
+                            TouchArea { clicked => { CentralUiBridge.apply-accent("blue"); } }
+                        }
+                        Rectangle {
+                            width: 28px; height: 28px; border-radius: 14px; background: #8B5CF6;
+                            TouchArea { clicked => { CentralUiBridge.apply-accent("violet"); } }
+                        }
+                        Rectangle {
+                            width: 28px; height: 28px; border-radius: 14px; background: #14B8A6;
+                            TouchArea { clicked => { CentralUiBridge.apply-accent("teal"); } }
+                        }
+                        Rectangle {
+                            width: 28px; height: 28px; border-radius: 14px; background: #F43F5E;
+                            TouchArea { clicked => { CentralUiBridge.apply-accent("rose"); } }
+                        }
+                    }
 
                     Rectangle {
-                        width: 210px;
-                        height: 34px;
+                        height: 36px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-accent-primary;
+                        HorizontalLayout {
+                            padding-left: CentralTokens.spacing-md;
+                            padding-right: CentralTokens.spacing-md;
+                            alignment: space-between;
+                            Text {
+                                text: "Accent: " + CentralUiBridge.accent_theme;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-sm;
+                                font-weight: 700;
+                                vertical-alignment: center;
+                            }
+                            Rectangle {
+                                width: 18px;
+                                height: 18px;
+                                border-radius: 9px;
+                                background: CentralTokens.color-accent-primary;
+                                border-width: 2px;
+                                border-color: CentralTokens.color-text-primary;
+                            }
+                        }
+                        TouchArea {
+                            accessible-role: button;
+                            accessible-label: "SHL.SET.210.201.DSK";
+                            accessible-value: CentralUiBridge.accent_theme + "|" + CentralUiBridge.accent_hex;
+                            clicked => { CentralUiBridge.cycle-accent(); }
+                        }
+                    }
+
+                    Text {
+                        text: "Material 3 surfaces";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                    }
+
+                    Rectangle {
+                        height: 48px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-bg-canvas;
+                        border-width: 1px;
+                        border-color: CentralTokens.color-border-subtle;
+                        accessible-role: text;
+                        accessible-label: "SHL.HST.010.002.DSK";
+                        accessible-value: CentralUiBridge.m3_token_strip + "|" + CentralUiBridge.accent_hex;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            padding: 8px;
+                            Rectangle { width: 28px; height: 28px; border-radius: 4px; background: CentralTokens.color-bg-canvas; border-width: 1px; border-color: CentralTokens.color-border-strong; }
+                            Rectangle { width: 28px; height: 28px; border-radius: 4px; background: CentralTokens.color-bg-rail-outer; }
+                            Rectangle { width: 28px; height: 28px; border-radius: 4px; background: CentralTokens.color-bg-surface-card; border-width: 1px; border-color: CentralTokens.color-border-subtle; }
+                            Text {
+                                text: CentralUiBridge.m3_token_strip;
+                                color: CentralTokens.color-text-secondary;
+                                font-size: 10px;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+
+                    Text {
+                        text: "Typography & icons";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                    }
+
+                    Rectangle {
+                        height: 36px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        Text {
+                            text: CentralUiBridge.fonts_loaded
+                                ? CentralUiBridge.ui_font_family + " · " + CentralUiBridge.icon_font_family + " (" + CentralUiBridge.icon_count + ")"
+                                : "Load typography & icons";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-body-sm;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            accessible-role: button;
+                            accessible-label: "SHL.HST.010.003.DSK";
+                            accessible-value: CentralUiBridge.fonts_loaded
+                                ? CentralUiBridge.ui_font_family + "|" + CentralUiBridge.icon_font_family + "|" + CentralUiBridge.icon_count
+                                : "unloaded";
+                            clicked => { CentralUiBridge.cycle-font(); }
+                        }
+                    }
+
+                    Text {
+                        text: "Rails";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                    }
+
+                    Rectangle {
+                        height: 36px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        Text {
+                            text: "Channels " + (CentralUiBridge.channels_rail_collapsed ? "collapsed" : "open") + " · Space " + (CentralUiBridge.space_sidebar_collapsed ? "collapsed" : "open");
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-body-sm;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            accessible-role: button;
+                            accessible-label: "SHL.SET.210.202.DSK";
+                            accessible-value: (CentralUiBridge.channels_rail_collapsed ? "channels:collapsed" : "channels:open") + "," + (CentralUiBridge.space_sidebar_collapsed ? "space:collapsed" : "space:open");
+                            clicked => { CentralUiBridge.cycle-rails(); }
+                        }
+                    }
+
+                    Text {
+                        text: "Vault identity";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                    }
+
+                    Rectangle {
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-bg-canvas;
+                        border-width: 1px;
+                        border-color: CentralTokens.color-border-subtle;
+                        accessible-role: text;
+                        accessible-label: "SHL.SET.220.101.DSK";
+                        accessible-value: CentralUiBridge.vault_public_key == "" ? CentralUiBridge.profile_username : CentralUiBridge.vault_public_key;
+                        VerticalLayout {
+                            padding: CentralTokens.spacing-sm;
+                            spacing: 4px;
+                            Text {
+                                text: CentralUiBridge.profile_username;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-sm;
+                                font-weight: 700;
+                            }
+                            Text {
+                                text: CentralUiBridge.vault_public_key == "" ? "No Ed25519 public key loaded" : CentralUiBridge.vault_public_key;
+                                color: CentralTokens.color-text-secondary;
+                                font-size: CentralTokens.font-mono;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+
+                    Text {
+                        text: "Local vault";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                    }
+
+                    Text {
+                        text: "Wiping deletes vault.sqlite, WAL files, and automerge/*.am, then re-seeds Personal Vault.";
+                        color: CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-caption;
+                        wrap: word-wrap;
+                    }
+
+                    if !CentralUiBridge.confirm_wipe_open : Rectangle {
+                        height: 36px;
                         border-radius: CentralTokens.radius-sm;
                         background: CentralTokens.color-status-danger-revoke;
-
                         Text {
-                            text: "⚠ Reset / Wipe Local Vault";
+                            text: "Reset / Wipe Local Vault";
                             color: CentralTokens.color-text-primary;
                             font-size: CentralTokens.font-body-sm;
                             font-weight: 700;
                             horizontal-alignment: center;
                             vertical-alignment: center;
                         }
-
                         TouchArea {
-                            clicked => {
-                                CentralUiBridge.settings_modal_open = false;
-                                CentralUiBridge.reset_vault();
-                            }
+                            accessible-role: button;
+                            accessible-label: "SHL.SET.220.201.DSK";
+                            accessible-value: "armed";
+                            clicked => { CentralUiBridge.confirm_wipe_open = true; }
                         }
                     }
 
-                    Rectangle {
-                        width: 100px;
-                        height: 34px;
+                    if CentralUiBridge.confirm_wipe_open : Rectangle {
+                        height: 36px;
                         border-radius: CentralTokens.radius-sm;
-                        background: CentralTokens.color-bg-surface-elevated;
-
+                        background: CentralTokens.color-status-danger-revoke;
                         Text {
-                            text: "Close";
+                            text: "Confirm wipe local vault";
                             color: CentralTokens.color-text-primary;
                             font-size: CentralTokens.font-body-sm;
+                            font-weight: 700;
                             horizontal-alignment: center;
                             vertical-alignment: center;
                         }
-
-                        TouchArea {
+                        confirm-wipe := TouchArea {
+                            accessible-role: button;
+                            accessible-label: "Confirm wipe local vault";
                             clicked => {
+                                CentralUiBridge.confirm_wipe_open = false;
                                 CentralUiBridge.settings_modal_open = false;
+                                CentralUiBridge.reset_vault();
                             }
                         }
                     }
