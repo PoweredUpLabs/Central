@@ -1,6 +1,7 @@
 pub mod crdt;
 pub mod indexer;
 pub mod schema;
+pub mod surfaces;
 pub mod types;
 pub mod vault;
 
@@ -23,6 +24,9 @@ pub use types::{
     PropertyValue, QueryCapability, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill,
     ShareGrant, SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, TemplateSchema,
     TypeSchema, ViewLayoutMode, ViewProperties, Visibility,
+};
+pub use surfaces::{
+    FavoriteNode, SidebarWidget, SidebarWidgetKind, ACCOUNT_FAVORITES_SPACE, MEETINGS_BUNDLE_ID,
 };
 pub use vault::{
     derive_ucan_root_cid, parse_property_value, StoredMasterIdentity, VaultError, VaultManager,
