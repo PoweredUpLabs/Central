@@ -1,0 +1,32 @@
+[package]
+name = "ext-runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+wasmtime.workspace = true
+blake3.workspace = true
+ed25519-dalek.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+hex.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+db-core.workspace = true
+db-sync.workspace = true
+hw-solana-nfc.workspace = true
+hw-media-automation.workspace = true
+tool-ledger-finance.workspace = true
+conn-banking-sync.workspace = true
+tool-billbot.workspace = true
+tool-time-engine.workspace = true
+tool-community-engine.workspace = true
+conn-anytype-mcp.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+rand.workspace = true

@@ -1,0 +1,72 @@
+[workspace]
+resolver = "2"
+members = [
+    "apps/central-shell",
+    "apps/server-node",
+    "crates/db-core",
+    "crates/storage-cas",
+    "crates/db-sync",
+    "crates/memory-vector",
+    "crates/agent-pepper",
+    "crates/ext-runtime",
+    "crates/editor-block",
+    "crates/ui-bridge",
+    "extensions/tool-ledger-finance",
+    "extensions/conn-banking-sync",
+    "extensions/tool-billbot",
+    "extensions/tool-time-engine",
+    "extensions/tool-community-engine",
+    "extensions/hw-solana-nfc",
+    "extensions/hw-media-automation",
+    "extensions/conn-anytype-mcp",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+authors = ["PoweredUpLabs <architect@powereduplabs.io>"]
+
+[workspace.dependencies]
+tokio = { version = "1.40", features = ["full"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+rusqlite = { version = "0.32.1", features = ["bundled"] }
+automerge = "0.5.11"
+iroh = { version = "0.35.0", default-features = false }
+blake3 = { version = "1.5", features = ["serde"] }
+ed25519-dalek = { version = "2.1.1", features = ["rand_core", "serde"] }
+rand = "0.8"
+axum = { version = "0.7", features = ["ws", "json", "macros"] }
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+wasmtime = { version = "27.0.0", default-features = false, features = ["cranelift", "runtime", "std", "wat"] }
+image = { version = "0.25.5", default-features = false, features = ["jpeg", "png", "webp"] }
+thiserror = "2.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+hex = "0.4"
+base64 = "0.22"
+uuid = { version = "1.10", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+async-trait = "0.1"
+tempfile = "3.12"
+slint = { version = "1.18.1", default-features = false, features = ["compat-1-2", "std", "backend-default", "renderer-femtovg", "renderer-software"] }
+slint-build = "1.18.1"
+
+db-core = { path = "crates/db-core" }
+storage-cas = { path = "crates/storage-cas" }
+db-sync = { path = "crates/db-sync" }
+memory-vector = { path = "crates/memory-vector" }
+agent-pepper = { path = "crates/agent-pepper" }
+ext-runtime = { path = "crates/ext-runtime" }
+editor-block = { path = "crates/editor-block" }
+ui-bridge = { path = "crates/ui-bridge" }
+tool-ledger-finance = { path = "extensions/tool-ledger-finance" }
+conn-banking-sync = { path = "extensions/conn-banking-sync" }
+tool-billbot = { path = "extensions/tool-billbot" }
+tool-time-engine = { path = "extensions/tool-time-engine" }
+tool-community-engine = { path = "extensions/tool-community-engine" }
+hw-solana-nfc = { path = "extensions/hw-solana-nfc" }
+hw-media-automation = { path = "extensions/hw-media-automation" }
+conn-anytype-mcp = { path = "extensions/conn-anytype-mcp" }

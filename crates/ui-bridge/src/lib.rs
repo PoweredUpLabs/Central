@@ -1,0 +1,1390 @@
+pub mod contracts;
+
+use contracts::{
+    BlockEditorCanvasContract, BreadcrumbSegment, ChannelPreferencesContract,
+    ChannelSpaceRailItem, ChannelUserProfileFooter, ChannelsRailContract,
+    DoubleEntryLedgerContract, ExtensionLibraryContract, HeaderPosition, HomeDashboardContract,
+    KanbanBoardContract, KanbanCardContract, KanbanColumnContract, LayoutType, ObjectId,
+    ObjectType, ObjectTypeEditorContract, PropertiesViewMode, PropertyFormat,
+    PropertyRegistryContract, PropertyValue, RadialClockPickerContract, SelectOptionPill,
+    SharedDataDashboardContract, SidebarContract, SidebarObjectLinkItem, SidebarSpaceItem,
+    SidebarTypeTreeNode, SidebarViewMode, SpaceId, SyncHealthState, TopBarContract,
+    ViewLayoutMode, Visibility,
+};
+use db_core::{
+    FilterOperator, FilterPredicate, SortOrder, SortRule, VaultManager, ViewProperties,
+};
+use editor_block::{BlockKind, BlockNode, BlockTreeStateMachine};
+use serde::{Deserialize, Serialize};
+use tokio::sync::mpsc;
+
+// ============================================================================
+// Reactive UI Models (Mirrored 1:1 with `apps/central-shell/ui/models.slint`)
+// ============================================================================
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UiSpace {
+    pub id: String,
+    pub name: String,
+    pub icon: String,
+    pub is_private: bool,
+    pub is_active: bool,
+    pub object_count: i32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UiObjectType {
+    pub key: String,
+    pub name: String,
+    pub plural_name: String,
+    pub icon: String,
+    pub object_count: i32,
+    pub is_system: bool,
+    pub is_selected: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UiProperty {
+    pub key: String,
+    pub name: String,
+    /// `"text"` | `"number"` | `"select"` | `"date"` | `"checkbox"` | `"relation"`
+    pub prop_type: String,
+    pub value: String,
+    pub is_public: bool,
+    pub relation_target_id: String,
+    pub relation_target_title: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UiBlock {
+    pub id: String,
+    pub index: i32,
+    /// `"h1"` | `"h2"` | `"paragraph"` | `"todo"` | `"code"` | `"embed"`
+    pub block_type: String,
+    pub text: String,
+    pub checked: bool,
+    pub meta: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UiObjectCard {
+    pub id: String,
+    pub space_id: String,
+    pub title: String,
+    pub type_key: String,
+    pub type_name: String,
+    pub status: String,
+    pub priority: String,
+    pub updated_at_label: String,
+    pub summary_props: String,
+    pub is_private: bool,
+    pub start_minute_24h: i32,
+    pub duration_minutes: i32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UiShareGrantRow {
+    pub grant_id: String,
+    pub object_id: String,
+    pub object_title: String,
+    pub source_space: String,
+    pub target_space: String,
+    pub visibility_label: String,
+    pub ucan_cid: String,
+    pub revoked: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "intent", rename_all = "snake_case")]
+pub enum UiIntent {
+    SwitchSpace {
+        space_id: SpaceId,
+    },
+    CreateSpace {
+        name: String,
+        is_private: bool,
+    },
+    SelectTypeSet {
+        type_key: String,
+    },
+    CreateCustomType {
+        name: String,
+        default_properties_csv: String,
+    },
+    CreateObject {
+        type_key: String,
+        title: String,
+        initial_status: Option<String>,
+    },
+    OpenObject {
+        object_id: ObjectId,
+    },
+    DeleteObject {
+        object_id: ObjectId,
+    },
+    UpdateObjectTitle {
+        object_id: ObjectId,
+        new_title: String,
+    },
+    ChangeObjectType {
+        object_id: ObjectId,
+        new_type_key: String,
+    },
+    UpdateObjectProperty {
+        object_id: ObjectId,
+        prop_key: String,
+        prop_type: String,
+        value: String,
+        is_public: bool,
+    },
+    TogglePropertyVisibility {
+        object_id: ObjectId,
+        prop_key: String,
+    },
+    AddPropertyToObject {
+        object_id: ObjectId,
+        prop_name: String,
+        prop_type: String,
+        initial_value: String,
+        is_public: bool,
+        save_to_type_schema: bool,
+    },
+    UpdateBlockText {
+        object_id: ObjectId,
+        block_id: String,
+        new_text: String,
+    },
+    SplitOrInsertBlock {
+        object_id: ObjectId,
+        after_block_id: String,
+    },
+    DeleteBlock {
+        object_id: ObjectId,
+        block_id: String,
+    },
+    ToggleBlockTodo {
+        object_id: ObjectId,
+        block_id: String,
+    },
+    SetBlockType {
+        object_id: ObjectId,
+        block_id: String,
+        block_type: String,
+    },
+    ReorderBlock {
+        object_id: ObjectId,
+        from_index: usize,
+        to_index: usize,
+    },
+    SetViewMode {
+        view_mode: String,
+    },
+    SetViewTab {
+        view_tab: String,
+    },
+    SetViewFilter {
+        status_filter: String,
+        sort_descending: bool,
+    },
+    MoveCardStatus {
+        object_id: ObjectId,
+        new_status: String,
+    },
+    AdjustTimeBlock {
+        object_id: ObjectId,
+        start_minute_24h: i32,
+        duration_minutes: i32,
+    },
+    CreateShareGrant {
+        object_id: ObjectId,
+        target_space: SpaceId,
+    },
+    ResetVault,
+    FilterChannels {
+        query: String,
+    },
+    ToggleExtensionLibrary,
+    UpdateChannelPreferences {
+        space_id: SpaceId,
+        homepage_object_id: ObjectId,
+        sidebar_view_mode: SidebarViewMode,
+        default_object_type: ObjectType,
+    },
+    SaveObjectTypeLayout {
+        space_id: SpaceId,
+        object_type: ObjectType,
+        plural_name: String,
+        layout_type: LayoutType,
+        header_position: HeaderPosition,
+        properties_view: PropertiesViewMode,
+        full_width: bool,
+        header_properties: Vec<String>,
+        panel_properties: Vec<String>,
+        hidden_properties: Vec<String>,
+    },
+    UpsertSpaceProperty {
+        space_id: SpaceId,
+        key: String,
+        name: String,
+        format: PropertyFormat,
+        options: Vec<SelectOptionPill>,
+    },
+    MoveObjectToBin {
+        object_id: ObjectId,
+    },
+    RestoreObjectFromBin {
+        object_id: ObjectId,
+    },
+    OpenView {
+        view_id: ObjectId,
+    },
+    MoveKanbanCard {
+        object_id: ObjectId,
+        target_column_id: String,
+    },
+    ScheduleTimeBlock {
+        time_block_id: ObjectId,
+        start_minute_24h: u16,
+        duration_minutes: u16,
+    },
+    RecordLedgerTransaction {
+        description: String,
+        debit_account: String,
+        credit_account: String,
+        amount_cents: i64,
+        tax_deductible_1099: bool,
+    },
+    RevokeShareGrant {
+        grant_id: String,
+    },
+    SplitEditorBlock {
+        note_id: ObjectId,
+        block_index: usize,
+        cursor_offset: usize,
+    },
+    MergeEditorBlock {
+        note_id: ObjectId,
+        block_index: usize,
+    },
+    ReorderEditorBlock {
+        note_id: ObjectId,
+        from_index: usize,
+        to_index: usize,
+    },
+    ResolvePropertyConflict {
+        object_id: ObjectId,
+        property_key: String,
+        chosen_value: PropertyValue,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct UiViewportSnapshot {
+    pub channels_rail: Option<ChannelsRailContract>,
+    pub sidebar: SidebarContract,
+    pub top_bar: TopBarContract,
+    pub channel_preferences: Option<ChannelPreferencesContract>,
+    pub home_dashboard: Option<HomeDashboardContract>,
+    pub object_type_editor: Option<ObjectTypeEditorContract>,
+    pub property_registry: Option<PropertyRegistryContract>,
+    pub kanban: Option<KanbanBoardContract>,
+    pub radial_clock: Option<RadialClockPickerContract>,
+    pub ledger: Option<DoubleEntryLedgerContract>,
+    pub shared_data: Option<SharedDataDashboardContract>,
+    pub block_editor: Option<BlockEditorCanvasContract>,
+    pub extension_library: Option<ExtensionLibraryContract>,
+    // Reactive live-vault slices
+    pub ui_spaces: Vec<UiSpace>,
+    pub ui_object_types: Vec<UiObjectType>,
+    pub ui_query_objects: Vec<UiObjectCard>,
+    pub ui_share_grants: Vec<UiShareGrantRow>,
+    pub active_object_card: Option<UiObjectCard>,
+    pub active_object_properties: Vec<UiProperty>,
+    pub active_object_blocks: Vec<UiBlock>,
+    pub selected_type_key: String,
+    pub selected_type_name: String,
+    pub selected_type_plural: String,
+    /// `"query_view"` or `"object_editor"`
+    pub active_view_mode_str: String,
+    /// `"table"` | `"kanban"` | `"timeline"` | `"gallery"` | `"shared_data"`
+    pub active_view_tab: String,
+    pub status_filter: String,
+    pub sort_descending: bool,
+}
+
+impl UiViewportSnapshot {
+    /// Builds a clean `UiViewportSnapshot` directly from a live `VaultManager` with zero hardcoded dummy rows.
+    pub fn from_vault(vault: &VaultManager, active_space_id: &str) -> Self {
+        let mut snap = Self {
+            channels_rail: Some(ChannelsRailContract {
+                filter_query: String::new(),
+                pinned_spaces: Vec::new(),
+                unpinned_spaces: Vec::new(),
+                user_profile: ChannelUserProfileFooter {
+                    username: format!("ed25519:{}…", &vault.public_key_hex()[..8]),
+                    avatar_cid: None,
+                    sync_paused: false,
+                    unread_notifications: 0,
+                },
+            }),
+            sidebar: SidebarContract {
+                active_space_id: active_space_id.to_string(),
+                banner_cid: None,
+                sidebar_view_mode: SidebarViewMode::Widgets,
+                spaces: Vec::new(),
+                pinned_widgets: Vec::new(),
+                favorites: Vec::new(),
+                recently_edited: Vec::new(),
+                types_tree: Vec::new(),
+                views: Vec::new(),
+                pinned_objects: Vec::new(),
+                agents: Vec::new(),
+                bin_item_count: 0,
+                shared_data_badge_count: 0,
+                marketplace_updates_count: 0,
+            },
+            top_bar: TopBarContract {
+                breadcrumbs: Vec::new(),
+                active_view_mode: ViewLayoutMode::Table,
+                sync_health: SyncHealthState::SyncedUpToDate { connected_peers: 1 },
+                active_conflicts: Vec::new(),
+                search_query: String::new(),
+                pepper_drawer_open: false,
+            },
+            channel_preferences: None,
+            home_dashboard: None,
+            object_type_editor: None,
+            property_registry: None,
+            kanban: None,
+            radial_clock: None,
+            ledger: None,
+            shared_data: Some(SharedDataDashboardContract {
+                active_outbound_grants: Vec::new(),
+                active_inbound_grants: Vec::new(),
+                revoked_audit_log: Vec::new(),
+            }),
+            block_editor: None,
+            extension_library: Some(ExtensionLibraryContract {
+                is_open: false,
+                active_tab: 0,
+                trigger_icon_token: "extension".to_string(),
+                community_hubs: Vec::new(),
+                workspace_packs: Vec::new(),
+                extensions: Vec::new(),
+            }),
+            ui_spaces: Vec::new(),
+            ui_object_types: Vec::new(),
+            ui_query_objects: Vec::new(),
+            ui_share_grants: Vec::new(),
+            active_object_card: None,
+            active_object_properties: Vec::new(),
+            active_object_blocks: Vec::new(),
+            selected_type_key: "task".to_string(),
+            selected_type_name: "Task".to_string(),
+            selected_type_plural: "Tasks".to_string(),
+            active_view_mode_str: "query_view".to_string(),
+            active_view_tab: "table".to_string(),
+            status_filter: "All".to_string(),
+            sort_descending: true,
+        };
+        snap.sync_with_vault(vault);
+        snap
+    }
+
+    /// Recomputes all reactive models (`ui_spaces`, `ui_object_types`, `ui_query_objects`,
+    /// `kanban`, `active_object_*`, `ui_share_grants`) directly from SQLite WAL + Automerge.
+    pub fn sync_with_vault(&mut self, vault: &VaultManager) {
+        let spaces = vault.list_spaces().unwrap_or_default();
+        if !spaces.iter().any(|s| s.space_id == self.sidebar.active_space_id) {
+            if let Some(first) = spaces.first() {
+                self.sidebar.active_space_id = first.space_id.clone();
+            }
+        }
+        let active_space_id = self.sidebar.active_space_id.clone();
+
+        let types_with_counts = vault
+            .list_types_with_counts(&active_space_id)
+            .unwrap_or_default();
+
+        // Ensure selected_type_key exists in this space
+        if !types_with_counts
+            .iter()
+            .any(|(l, _)| l.object_type.canonical_name() == self.selected_type_key)
+        {
+            if let Some((first_layout, _)) = types_with_counts.first() {
+                self.selected_type_key = first_layout.object_type.canonical_name().to_string();
+                self.selected_type_name = first_layout.singular_name.clone();
+                self.selected_type_plural = first_layout.plural_name.clone();
+            }
+        }
+
+        let mut ui_spaces = Vec::with_capacity(spaces.len());
+        let mut rail_items = Vec::with_capacity(spaces.len());
+        let mut sidebar_spaces = Vec::with_capacity(spaces.len());
+
+        for sp in &spaces {
+            let is_active = sp.space_id == active_space_id;
+            let is_private = sp.visibility == Visibility::Private;
+            let obj_count = vault
+                .indexer()
+                .count_objects_in_space(&sp.space_id)
+                .unwrap_or(0) as i32;
+            let initial = sp
+                .name
+                .chars()
+                .next()
+                .map(|c| c.to_uppercase().to_string())
+                .unwrap_or_else(|| "S".to_string());
+
+            ui_spaces.push(UiSpace {
+                id: sp.space_id.clone(),
+                name: sp.name.clone(),
+                icon: initial.clone(),
+                is_private,
+                is_active,
+                object_count: obj_count,
+            });
+
+            rail_items.push(ChannelSpaceRailItem {
+                space_id: sp.space_id.clone(),
+                name: sp.name.clone(),
+                subtitle: if is_private {
+                    "Private Vault".to_string()
+                } else {
+                    "Shared Space".to_string()
+                },
+                icon_token: initial.clone(),
+                is_pinned: true,
+                is_selected: is_active,
+            });
+
+            sidebar_spaces.push(SidebarSpaceItem {
+                space_id: sp.space_id.clone(),
+                display_name: sp.name.clone(),
+                icon_token: initial,
+                visibility: sp.visibility.clone(),
+                unread_conflict_count: 0,
+                is_active,
+            });
+        }
+
+        let mut ui_object_types = Vec::with_capacity(types_with_counts.len());
+        let mut types_tree = Vec::with_capacity(types_with_counts.len());
+        for (layout, count) in &types_with_counts {
+            let key = layout.object_type.canonical_name().to_string();
+            let is_selected = key == self.selected_type_key;
+            if is_selected {
+                self.selected_type_name = layout.singular_name.clone();
+                self.selected_type_plural = layout.plural_name.clone();
+            }
+            ui_object_types.push(UiObjectType {
+                key,
+                name: layout.singular_name.clone(),
+                plural_name: layout.plural_name.clone(),
+                icon: layout.icon_token.clone(),
+                object_count: *count as i32,
+                is_system: layout.category == db_core::ObjectTypeCategory::SystemType,
+                is_selected,
+            });
+            types_tree.push(SidebarTypeTreeNode {
+                object_type: layout.object_type.clone(),
+                plural_label: layout.plural_name.clone(),
+                icon_token: layout.icon_token.clone(),
+                object_count: *count,
+            });
+        }
+
+        self.ui_spaces = ui_spaces;
+        self.ui_object_types = ui_object_types;
+        self.sidebar.spaces = sidebar_spaces;
+        self.sidebar.types_tree = types_tree;
+        if let Some(rail) = &mut self.channels_rail {
+            rail.pinned_spaces = rail_items;
+            rail.user_profile.username = format!("ed25519:{}…", &vault.public_key_hex()[..8]);
+        }
+
+        // Populate recently_edited & favorites strictly from real objects in the active space
+        let all_space_objs = vault.list_space_objects(&active_space_id, None).unwrap_or_default();
+        self.sidebar.recently_edited = all_space_objs
+            .iter()
+            .take(6)
+            .map(|doc| SidebarObjectLinkItem {
+                object_id: doc.id.clone(),
+                title: doc.title().to_string(),
+                object_type: doc.object_type.clone(),
+                icon_token: "check_box".to_string(),
+                is_completed: matches!(
+                    doc.public_properties.get("status"),
+                    Some(PropertyValue::Select(s)) if s == "Done"
+                ),
+            })
+            .collect();
+
+        // Execute dynamic SQL query view for `selected_type_key`
+        let target_type = vault.resolve_type_from_key(&active_space_id, &self.selected_type_key);
+        let mut filters = Vec::new();
+        if self.status_filter != "All" && !self.status_filter.trim().is_empty() {
+            filters.push(FilterPredicate {
+                property_key: "status".to_string(),
+                operator: FilterOperator::Eq,
+                value: PropertyValue::Select(self.status_filter.clone()),
+            });
+        }
+
+        let view_props = ViewProperties {
+            view_id: format!("view-{}", self.selected_type_key),
+            name: self.selected_type_plural.clone(),
+            space_id: active_space_id.clone(),
+            layout_mode: ViewLayoutMode::Table,
+            target_type: Some(target_type),
+            filters,
+            sorts: vec![SortRule {
+                property_key: "updated_at".to_string(),
+                order: if self.sort_descending {
+                    SortOrder::Desc
+                } else {
+                    SortOrder::Asc
+                },
+            }],
+            group_by: None,
+        };
+
+        let query_rows: Vec<db_core::ObjectDoc> = vault
+            .execute_view_query(&view_props)
+            .map(|r| r.groups.into_iter().flat_map(|g| g.objects).collect())
+            .unwrap_or_default();
+
+        let mut query_cards = Vec::with_capacity(query_rows.len());
+        for doc in &query_rows {
+            query_cards.push(doc_to_ui_card(doc));
+        }
+        self.ui_query_objects = query_cards;
+
+        // Build Kanban columns (`Backlog`, `Todo`, `In Progress`, `Done`) from `ui_query_objects`
+        let col_defs = [
+            ("Backlog", "#3B82F6"),
+            ("Todo", "#A855F7"),
+            ("In Progress", "#F59E0B"),
+            ("Done", "#22C55E"),
+        ];
+        let mut kanban_cols = Vec::with_capacity(col_defs.len());
+        for (col_name, color_hex) in col_defs {
+            let cards: Vec<KanbanCardContract> = self
+                .ui_query_objects
+                .iter()
+                .filter(|c| c.status.eq_ignore_ascii_case(col_name))
+                .map(|c| KanbanCardContract {
+                    object_id: c.id.clone(),
+                    title: c.title.clone(),
+                    subtitle: c.summary_props.clone(),
+                    priority_tag: Some(c.priority.clone()),
+                    due_timestamp_ms: None,
+                    assignee_name: None,
+                    thumbnail_cid: None,
+                    has_conflict: false,
+                })
+                .collect();
+            kanban_cols.push(KanbanColumnContract {
+                column_id: col_name.to_string(),
+                header_title: col_name.to_string(),
+                accent_color_token: color_hex.to_string(),
+                cards,
+                wip_limit: None,
+            });
+        }
+        self.kanban = Some(KanbanBoardContract {
+            view_id: format!("view-{}", self.selected_type_key),
+            group_by_property: "status".to_string(),
+            columns: kanban_cols,
+            total_card_count: self.ui_query_objects.len() as u32,
+        });
+
+        // Build ShareGrant rows
+        let grants = vault.list_share_grants(&active_space_id).unwrap_or_default();
+        self.sidebar.shared_data_badge_count = grants.iter().filter(|g| !g.revoked).count() as u32;
+        self.ui_share_grants = grants
+            .into_iter()
+            .map(|g| {
+                let obj_title = vault
+                    .get_object(&g.object_id)
+                    .ok()
+                    .flatten()
+                    .map(|d| d.title().to_string())
+                    .unwrap_or_else(|| g.object_id.clone());
+                UiShareGrantRow {
+                    grant_id: g.grant_id,
+                    object_id: g.object_id,
+                    object_title: obj_title,
+                    source_space: g.source_space,
+                    target_space: g.target_space.clone(),
+                    visibility_label: format!("Shared → {}", g.target_space),
+                    ucan_cid: g.ucan_token_cid,
+                    revoked: g.revoked,
+                }
+            })
+            .collect();
+
+        // Refresh active_object_card, active_object_properties, and active_object_blocks if editing an object
+        if let Some(current_card) = &self.active_object_card {
+            let obj_id = current_card.id.clone();
+            if let Ok(Some(mut doc)) = vault.get_object(&obj_id) {
+                // Ensure Automerge block list has at least 1 block
+                let mut block_sm = BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes)
+                    .unwrap_or_else(|_| BlockTreeStateMachine::new());
+                if block_sm.is_empty() {
+                    let _ = block_sm.append_block(BlockNode::new(BlockKind::Paragraph {
+                        text: String::new(),
+                    }));
+                    let new_bytes = block_sm.to_automerge_bytes();
+                    if let Ok(updated_doc) = vault.save_object_automerge_bytes(&obj_id, new_bytes) {
+                        doc = updated_doc;
+                    }
+                }
+
+                self.active_object_card = Some(doc_to_ui_card(&doc));
+                self.active_object_properties = build_ui_properties_for_doc(vault, &doc);
+                self.active_object_blocks = build_ui_blocks_from_sm(&block_sm);
+            } else {
+                self.active_object_card = None;
+                self.active_object_properties.clear();
+                self.active_object_blocks.clear();
+                self.active_view_mode_str = "query_view".to_string();
+            }
+        }
+
+        // Update TopBar breadcrumbs
+        let active_space_name = spaces
+            .iter()
+            .find(|s| s.space_id == active_space_id)
+            .map(|s| s.name.clone())
+            .unwrap_or_else(|| "Personal Vault".to_string());
+
+        let mut crumbs = vec![
+            BreadcrumbSegment {
+                object_id: active_space_id,
+                label: active_space_name,
+                icon_token: "home".to_string(),
+            },
+            BreadcrumbSegment {
+                object_id: self.selected_type_key.clone(),
+                label: self.selected_type_plural.clone(),
+                icon_token: "check_box".to_string(),
+            },
+        ];
+        if self.active_view_mode_str == "object_editor" {
+            if let Some(card) = &self.active_object_card {
+                crumbs.push(BreadcrumbSegment {
+                    object_id: card.id.clone(),
+                    label: card.title.clone(),
+                    icon_token: "star".to_string(),
+                });
+            }
+        }
+        self.top_bar.breadcrumbs = crumbs;
+    }
+
+    /// Executes a `UiIntent` against the persistent `VaultManager` (SQLite WAL + Automerge `.am` files)
+    /// and immediately refreshes the reactive `UiViewportSnapshot`.
+    pub fn apply_intent_with_vault(&mut self, vault: &mut VaultManager, intent: &UiIntent) {
+        match intent {
+            UiIntent::SwitchSpace { space_id } => {
+                self.sidebar.active_space_id = space_id.clone();
+                self.active_object_card = None;
+                self.active_view_mode_str = "query_view".to_string();
+            }
+            UiIntent::CreateSpace { name, is_private } => {
+                if !name.trim().is_empty() {
+                    if let Ok(cfg) = vault.create_space(name, *is_private) {
+                        self.sidebar.active_space_id = cfg.space_id;
+                        self.active_object_card = None;
+                        self.active_view_mode_str = "query_view".to_string();
+                    }
+                }
+            }
+            UiIntent::SelectTypeSet { type_key } => {
+                self.selected_type_key = type_key.clone();
+                self.active_object_card = None;
+                self.active_view_mode_str = "query_view".to_string();
+                if self.active_view_tab == "shared_data" {
+                    self.active_view_tab = "table".to_string();
+                }
+            }
+            UiIntent::CreateCustomType {
+                name,
+                default_properties_csv,
+            } => {
+                if !name.trim().is_empty() {
+                    let props: Vec<String> = default_properties_csv
+                        .split(',')
+                        .map(|s| s.trim().to_string())
+                        .filter(|s| !s.is_empty())
+                        .collect();
+                    if let Ok(layout) =
+                        vault.create_custom_type(&self.sidebar.active_space_id, name, props)
+                    {
+                        self.selected_type_key = layout.object_type.canonical_name().to_string();
+                        self.active_object_card = None;
+                        self.active_view_mode_str = "query_view".to_string();
+                    }
+                }
+            }
+            UiIntent::CreateObject {
+                type_key,
+                title,
+                initial_status,
+            } => {
+                let effective_key = if type_key.trim().is_empty() {
+                    self.selected_type_key.clone()
+                } else {
+                    type_key.clone()
+                };
+                let obj_type =
+                    vault.resolve_type_from_key(&self.sidebar.active_space_id, &effective_key);
+                if let Ok(doc) = vault.create_object(
+                    &self.sidebar.active_space_id,
+                    obj_type,
+                    title,
+                    initial_status.as_deref(),
+                ) {
+                    // Seed initial empty paragraph block in Automerge
+                    let mut sm = BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes)
+                        .unwrap_or_else(|_| BlockTreeStateMachine::new());
+                    if sm.is_empty() {
+                        let _ = sm.append_block(BlockNode::new(BlockKind::Paragraph {
+                            text: String::new(),
+                        }));
+                        let _ = vault.save_object_automerge_bytes(&doc.id, sm.to_automerge_bytes());
+                    }
+                    self.selected_type_key = doc.object_type.canonical_name().to_string();
+                    self.active_object_card = Some(doc_to_ui_card(&doc));
+                    // Only switch to object_editor automatically if created via global "+ New Object" (initial_status is None)
+                    if initial_status.is_none() {
+                        self.active_view_mode_str = "object_editor".to_string();
+                    }
+                }
+            }
+            UiIntent::OpenObject { object_id } => {
+                if let Ok(Some(doc)) = vault.get_object(object_id) {
+                    self.selected_type_key = doc.object_type.canonical_name().to_string();
+                    self.active_object_card = Some(doc_to_ui_card(&doc));
+                    self.active_view_mode_str = "object_editor".to_string();
+                }
+            }
+            UiIntent::DeleteObject { object_id } => {
+                let _ = vault.delete_object(object_id);
+                if self
+                    .active_object_card
+                    .as_ref()
+                    .is_some_and(|c| &c.id == object_id)
+                {
+                    self.active_object_card = None;
+                    self.active_view_mode_str = "query_view".to_string();
+                }
+            }
+            UiIntent::UpdateObjectTitle {
+                object_id,
+                new_title,
+            } => {
+                let _ = vault.update_object_title(object_id, new_title);
+            }
+            UiIntent::ChangeObjectType {
+                object_id,
+                new_type_key,
+            } => {
+                let new_type =
+                    vault.resolve_type_from_key(&self.sidebar.active_space_id, new_type_key);
+                if let Ok(doc) = vault.change_object_type(object_id, new_type) {
+                    self.selected_type_key = doc.object_type.canonical_name().to_string();
+                }
+            }
+            UiIntent::UpdateObjectProperty {
+                object_id,
+                prop_key,
+                prop_type,
+                value,
+                is_public,
+            } => {
+                let _ = vault.set_object_property(object_id, prop_key, prop_type, value, *is_public);
+            }
+            UiIntent::TogglePropertyVisibility {
+                object_id,
+                prop_key,
+            } => {
+                let _ = vault.toggle_property_visibility(object_id, prop_key);
+            }
+            UiIntent::AddPropertyToObject {
+                object_id,
+                prop_name,
+                prop_type,
+                initial_value,
+                is_public,
+                save_to_type_schema,
+            } => {
+                if !prop_name.trim().is_empty() {
+                    let _ = vault.add_property_to_object(
+                        object_id,
+                        prop_name,
+                        prop_type,
+                        initial_value,
+                        *is_public,
+                        *save_to_type_schema,
+                    );
+                }
+            }
+            UiIntent::UpdateBlockText {
+                object_id,
+                block_id,
+                new_text,
+            } => {
+                if let Ok(Some(doc)) = vault.get_object(object_id) {
+                    if let Ok(mut sm) =
+                        BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes)
+                    {
+                        let _ = sm.update_block_text_or_slash(block_id, new_text);
+                        let _ =
+                            vault.save_object_automerge_bytes(object_id, sm.to_automerge_bytes());
+                    }
+                }
+            }
+            UiIntent::SplitOrInsertBlock {
+                object_id,
+                after_block_id,
+            } => {
+                if let Ok(Some(doc)) = vault.get_object(object_id) {
+                    if let Ok(mut sm) =
+                        BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes)
+                    {
+                        let _ = sm.split_or_insert_after(after_block_id);
+                        let _ =
+                            vault.save_object_automerge_bytes(object_id, sm.to_automerge_bytes());
+                    }
+                }
+            }
+            UiIntent::DeleteBlock {
+                object_id,
+                block_id,
+            } => {
+                if let Ok(Some(doc)) = vault.get_object(object_id) {
+                    if let Ok(mut sm) =
+                        BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes)
+                    {
+                        let _ = sm.delete_block_by_id(block_id);
+                        if sm.is_empty() {
+                            let _ = sm.append_block(BlockNode::new(BlockKind::Paragraph {
+                                text: String::new(),
+                            }));
+                        }
+                        let _ =
+                            vault.save_object_automerge_bytes(object_id, sm.to_automerge_bytes());
+                    }
+                }
+            }
+            UiIntent::ToggleBlockTodo {
+                object_id,
+                block_id,
+            } => {
+                if let Ok(Some(doc)) = vault.get_object(object_id) {
+                    if let Ok(mut sm) =
+                        BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes)
+                    {
+                        if let Ok(blocks) = sm.blocks() {
+                            if let Some(idx) = blocks.iter().position(|b| b.id == *block_id) {
+                                let updated_kind = match &blocks[idx].kind {
+                                    BlockKind::TaskItem { text, checked } => BlockKind::TaskItem {
+                                        text: text.clone(),
+                                        checked: !checked,
+                                    },
+                                    other => BlockKind::TaskItem {
+                                        text: other.text_content().unwrap_or("").to_string(),
+                                        checked: true,
+                                    },
+                                };
+                                let _ = sm.update_block(
+                                    idx,
+                                    BlockNode::with_id(block_id.clone(), updated_kind),
+                                );
+                                let _ = vault.save_object_automerge_bytes(
+                                    object_id,
+                                    sm.to_automerge_bytes(),
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+            UiIntent::SetBlockType {
+                object_id,
+                block_id,
+                block_type,
+            } => {
+                if let Ok(Some(doc)) = vault.get_object(object_id) {
+                    if let Ok(mut sm) =
+                        BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes)
+                    {
+                        if let Ok(blocks) = sm.blocks() {
+                            if let Some(idx) = blocks.iter().position(|b| b.id == *block_id) {
+                                let current_txt =
+                                    blocks[idx].kind.text_content().unwrap_or("").to_string();
+                                let new_kind = match block_type.as_str() {
+                                    "h1" => BlockKind::Heading {
+                                        level: 1,
+                                        text: current_txt,
+                                    },
+                                    "h2" => BlockKind::Heading {
+                                        level: 2,
+                                        text: current_txt,
+                                    },
+                                    "todo" => BlockKind::TaskItem {
+                                        text: current_txt,
+                                        checked: false,
+                                    },
+                                    "code" => BlockKind::Code {
+                                        language: "rust".to_string(),
+                                        code: current_txt,
+                                    },
+                                    "embed" => BlockKind::ObjectEmbed {
+                                        target_object_id: if current_txt.is_empty() {
+                                            "linked-object".to_string()
+                                        } else {
+                                            current_txt
+                                        },
+                                        display_mode: "card".to_string(),
+                                    },
+                                    _ => BlockKind::Paragraph { text: current_txt },
+                                };
+                                let _ = sm.update_block(
+                                    idx,
+                                    BlockNode::with_id(block_id.clone(), new_kind),
+                                );
+                                let _ = vault.save_object_automerge_bytes(
+                                    object_id,
+                                    sm.to_automerge_bytes(),
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+            UiIntent::ReorderBlock {
+                object_id,
+                from_index,
+                to_index,
+            } => {
+                if let Ok(Some(doc)) = vault.get_object(object_id) {
+                    if let Ok(mut sm) =
+                        BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes)
+                    {
+                        let _ = sm.reorder_block(*from_index, *to_index);
+                        let _ =
+                            vault.save_object_automerge_bytes(object_id, sm.to_automerge_bytes());
+                    }
+                }
+            }
+            UiIntent::SetViewMode { view_mode } => {
+                self.active_view_mode_str = view_mode.clone();
+            }
+            UiIntent::SetViewTab { view_tab } => {
+                self.active_view_tab = view_tab.clone();
+                self.active_view_mode_str = "query_view".to_string();
+            }
+            UiIntent::SetViewFilter {
+                status_filter,
+                sort_descending,
+            } => {
+                self.status_filter = status_filter.clone();
+                self.sort_descending = *sort_descending;
+            }
+            UiIntent::MoveCardStatus {
+                object_id,
+                new_status,
+            }
+            | UiIntent::MoveKanbanCard {
+                object_id,
+                target_column_id: new_status,
+            } => {
+                let _ = vault.set_object_property(object_id, "status", "select", new_status, true);
+            }
+            UiIntent::AdjustTimeBlock {
+                object_id,
+                start_minute_24h,
+                duration_minutes,
+            } => {
+                let _ = vault.set_object_property(
+                    object_id,
+                    "start_minute_24h",
+                    "number",
+                    &start_minute_24h.to_string(),
+                    true,
+                );
+                let _ = vault.set_object_property(
+                    object_id,
+                    "duration_minutes",
+                    "number",
+                    &duration_minutes.to_string(),
+                    true,
+                );
+            }
+            UiIntent::CreateShareGrant {
+                object_id,
+                target_space,
+            } => {
+                let _ = vault.create_share_grant(object_id, target_space);
+            }
+            UiIntent::RevokeShareGrant { grant_id } => {
+                let _ = vault.revoke_share_grant(grant_id);
+            }
+            UiIntent::ResetVault => {
+                if vault.reset_vault().is_ok() {
+                    self.sidebar.active_space_id = "space-personal-vault".to_string();
+                    self.selected_type_key = "task".to_string();
+                    self.active_object_card = None;
+                    self.active_object_properties.clear();
+                    self.active_object_blocks.clear();
+                    self.active_view_mode_str = "query_view".to_string();
+                    self.active_view_tab = "table".to_string();
+                    self.status_filter = "All".to_string();
+                }
+            }
+            UiIntent::FilterChannels { query } => {
+                if let Some(rail) = &mut self.channels_rail {
+                    rail.filter_query = query.clone();
+                }
+            }
+            UiIntent::ToggleExtensionLibrary => {
+                if let Some(ext) = &mut self.extension_library {
+                    ext.is_open = !ext.is_open;
+                }
+            }
+            _ => {}
+        }
+
+        self.sync_with_vault(vault);
+    }
+}
+
+fn doc_to_ui_card(doc: &db_core::ObjectDoc) -> UiObjectCard {
+    let title = doc.title().to_string();
+    let status = match doc.public_properties.get("status") {
+        Some(PropertyValue::Select(s)) | Some(PropertyValue::Text(s)) => s.clone(),
+        _ => "Backlog".to_string(),
+    };
+    let priority = match doc.public_properties.get("priority") {
+        Some(PropertyValue::Select(s)) | Some(PropertyValue::Text(s)) => s.clone(),
+        _ => "Medium".to_string(),
+    };
+    let start_minute_24h = match doc.public_properties.get("start_minute_24h") {
+        Some(PropertyValue::Number(n)) => *n as i32,
+        _ => 540,
+    };
+    let duration_minutes = match doc.public_properties.get("duration_minutes") {
+        Some(PropertyValue::Number(n)) => *n as i32,
+        _ => 60,
+    };
+
+    let mut summary_parts = Vec::new();
+    for (k, v) in &doc.public_properties {
+        if k == "title" || k == "status" || k == "priority" {
+            continue;
+        }
+        summary_parts.push(format!("{k}: {}", format_prop_value(v)));
+    }
+    for (k, _) in &doc.private_properties {
+        summary_parts.push(format!("🔒 {k}"));
+    }
+    let summary_props = if summary_parts.is_empty() {
+        format!("Type: {}", doc.object_type.display_name())
+    } else {
+        summary_parts.join(" · ")
+    };
+
+    let updated_dt = chrono::DateTime::from_timestamp_millis(doc.updated_at)
+        .map(|dt| dt.format("%Y-%m-%d %H:%M").to_string())
+        .unwrap_or_else(|| "just now".to_string());
+
+    UiObjectCard {
+        id: doc.id.clone(),
+        space_id: doc.space_id.clone(),
+        title,
+        type_key: doc.object_type.canonical_name().to_string(),
+        type_name: doc.object_type.display_name().to_string(),
+        status,
+        priority,
+        updated_at_label: updated_dt,
+        summary_props,
+        is_private: doc.visibility == Visibility::Private || !doc.private_properties.is_empty(),
+        start_minute_24h,
+        duration_minutes,
+    }
+}
+
+fn build_ui_properties_for_doc(vault: &VaultManager, doc: &db_core::ObjectDoc) -> Vec<UiProperty> {
+    let mut out = Vec::new();
+
+    for (k, v) in &doc.public_properties {
+        if k == "title" {
+            continue;
+        }
+        out.push(make_ui_property(vault, k, v, true));
+    }
+    for (k, v) in &doc.private_properties {
+        out.push(make_ui_property(vault, k, v, false));
+    }
+    out
+}
+
+fn make_ui_property(
+    vault: &VaultManager,
+    key: &str,
+    val: &PropertyValue,
+    is_public: bool,
+) -> UiProperty {
+    let (prop_type, value_str, rel_id, rel_title) = match val {
+        PropertyValue::Text(s) => ("text", s.clone(), String::new(), String::new()),
+        PropertyValue::Number(n) => ("number", format!("{n}"), String::new(), String::new()),
+        PropertyValue::Boolean(b) => (
+            "checkbox",
+            if *b { "true" } else { "false" }.to_string(),
+            String::new(),
+            String::new(),
+        ),
+        PropertyValue::DateTime(ts) => ("date", ts.to_string(), String::new(), String::new()),
+        PropertyValue::Select(s) => ("select", s.clone(), String::new(), String::new()),
+        PropertyValue::MultiSelect(items) => {
+            ("select", items.join(", "), String::new(), String::new())
+        }
+        PropertyValue::Relation(target_id) => {
+            let target_title = vault
+                .get_object(target_id)
+                .ok()
+                .flatten()
+                .map(|d| d.title().to_string())
+                .unwrap_or_else(|| {
+                    if target_id.is_empty() {
+                        "Click to link object…".to_string()
+                    } else {
+                        target_id.clone()
+                    }
+                });
+            (
+                "relation",
+                target_id.clone(),
+                target_id.clone(),
+                target_title,
+            )
+        }
+        other => (
+            "text",
+            format_prop_value(other),
+            String::new(),
+            String::new(),
+        ),
+    };
+
+    let display_name = key
+        .split('_')
+        .map(|w| {
+            let mut chars = w.chars();
+            match chars.next() {
+                Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+                None => String::new(),
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ");
+
+    UiProperty {
+        key: key.to_string(),
+        name: display_name,
+        prop_type: prop_type.to_string(),
+        value: value_str,
+        is_public,
+        relation_target_id: rel_id,
+        relation_target_title: rel_title,
+    }
+}
+
+fn format_prop_value(val: &PropertyValue) -> String {
+    match val {
+        PropertyValue::Text(s) | PropertyValue::Select(s) | PropertyValue::Relation(s) => s.clone(),
+        PropertyValue::Number(n) => format!("{n}"),
+        PropertyValue::Boolean(b) => if *b { "true" } else { "false" }.to_string(),
+        PropertyValue::DateTime(ts) => ts.to_string(),
+        PropertyValue::MultiSelect(v) => v.join(", "),
+        PropertyValue::CidAttachment(cid) => cid.to_string(),
+        PropertyValue::MultiValueConflict(branches) => {
+            format!("Conflict ({} branches)", branches.len())
+        }
+    }
+}
+
+fn build_ui_blocks_from_sm(sm: &BlockTreeStateMachine) -> Vec<UiBlock> {
+    let nodes = sm.blocks().unwrap_or_default();
+    nodes
+        .into_iter()
+        .enumerate()
+        .map(|(idx, node)| {
+            let (block_type, text, checked, meta) = match node.kind {
+                BlockKind::Heading { level: 1, text } => ("h1", text, false, "H1".to_string()),
+                BlockKind::Heading { level: _, text } => ("h2", text, false, "H2".to_string()),
+                BlockKind::Paragraph { text } => ("paragraph", text, false, "Text".to_string()),
+                BlockKind::TaskItem { text, checked } => {
+                    ("todo", text, checked, "[] Todo".to_string())
+                }
+                BlockKind::Code { language, code } => ("code", code, false, language),
+                BlockKind::ObjectEmbed {
+                    target_object_id,
+                    display_mode,
+                } => ("embed", target_object_id, false, display_mode),
+                BlockKind::MediaAttachment {
+                    caption, mime_type, ..
+                } => ("paragraph", caption, false, mime_type),
+            };
+            UiBlock {
+                id: node.id,
+                index: idx as i32,
+                block_type: block_type.to_string(),
+                text,
+                checked,
+                meta,
+            }
+        })
+        .collect()
+}
+
+pub struct UiBridgeHandle {
+    pub intent_tx: mpsc::Sender<UiIntent>,
+    pub snapshot_rx: mpsc::Receiver<UiViewportSnapshot>,
+}
+
+pub struct BackendBridgeHandle {
+    pub intent_rx: mpsc::Receiver<UiIntent>,
+    pub snapshot_tx: mpsc::Sender<UiViewportSnapshot>,
+}
+
+pub fn create_ui_bridge_channels(buffer: usize) -> (UiBridgeHandle, BackendBridgeHandle) {
+    let (intent_tx, intent_rx) = mpsc::channel(buffer);
+    let (snapshot_tx, snapshot_rx) = mpsc::channel(buffer);
+    (
+        UiBridgeHandle {
+            intent_tx,
+            snapshot_rx,
+        },
+        BackendBridgeHandle {
+            intent_rx,
+            snapshot_tx,
+        },
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tempfile::tempdir;
+
+    #[tokio::test]
+    async fn test_clean_vault_snapshot_has_four_empty_spaces_and_seven_system_types() {
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
+
+        assert_eq!(snapshot.ui_spaces.len(), 4);
+        assert_eq!(snapshot.ui_spaces[0].name, "Personal Vault");
+        assert!(snapshot.ui_spaces[0].is_private);
+        assert_eq!(snapshot.ui_spaces[1].name, "PoweredUpLabs");
+        assert_eq!(snapshot.ui_spaces[2].name, "SubTerra Metro");
+        assert_eq!(snapshot.ui_spaces[3].name, "Axiom Project");
+
+        assert_eq!(snapshot.ui_object_types.len(), 7);
+        for t in &snapshot.ui_object_types {
+            assert_eq!(t.object_count, 0);
+        }
+        assert!(snapshot.ui_query_objects.is_empty());
+    }
+
+    #[tokio::test]
+    async fn test_live_vault_intents_end_to_end() {
+        let dir = tempdir().unwrap();
+        let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let mut snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
+
+        // 1. Create a Task object -> opens in object_editor & increments Tasks count to 1
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::CreateObject {
+                type_key: "task".to_string(),
+                title: "Verify QUIC Sync".to_string(),
+                initial_status: None,
+            },
+        );
+        assert_eq!(snapshot.active_view_mode_str, "object_editor");
+        let created_id = snapshot.active_object_card.as_ref().unwrap().id.clone();
+        assert_eq!(
+            snapshot.active_object_card.as_ref().unwrap().title,
+            "Verify QUIC Sync"
+        );
+        let task_type = snapshot
+            .ui_object_types
+            .iter()
+            .find(|t| t.key == "task")
+            .unwrap();
+        assert_eq!(task_type.object_count, 1);
+
+        // 2. Toggle property visibility from Public (🌐) to Private (🔒)
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::TogglePropertyVisibility {
+                object_id: created_id.clone(),
+                prop_key: "priority".to_string(),
+            },
+        );
+        let prio_prop = snapshot
+            .active_object_properties
+            .iter()
+            .find(|p| p.key == "priority")
+            .unwrap();
+        assert!(!prio_prop.is_public);
+
+        // 3. Block editor: type `/h1 Architecture Heading` and split block
+        let first_block_id = snapshot.active_object_blocks[0].id.clone();
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::UpdateBlockText {
+                object_id: created_id.clone(),
+                block_id: first_block_id.clone(),
+                new_text: "/h1 Architecture Heading".to_string(),
+            },
+        );
+        assert_eq!(snapshot.active_object_blocks[0].block_type, "h1");
+        assert_eq!(
+            snapshot.active_object_blocks[0].text,
+            "Architecture Heading"
+        );
+
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::SplitOrInsertBlock {
+                object_id: created_id.clone(),
+                after_block_id: first_block_id,
+            },
+        );
+        assert_eq!(snapshot.active_object_blocks.len(), 2);
+
+        // 4. Move card status to "In Progress" and filter query view
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::MoveCardStatus {
+                object_id: created_id.clone(),
+                new_status: "In Progress".to_string(),
+            },
+        );
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::SetViewFilter {
+                status_filter: "In Progress".to_string(),
+                sort_descending: true,
+            },
+        );
+        assert_eq!(snapshot.ui_query_objects.len(), 1);
+        assert_eq!(snapshot.ui_query_objects[0].status, "In Progress");
+    }
+}

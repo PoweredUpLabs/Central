@@ -1,0 +1,33 @@
+[package]
+name = "server-node"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "server-node"
+path = "src/main.rs"
+
+[dependencies]
+tokio.workspace = true
+axum.workspace = true
+tower.workspace = true
+http-body-util.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+blake3.workspace = true
+ed25519-dalek.workspace = true
+hex.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+db-core.workspace = true
+storage-cas.workspace = true
+db-sync.workspace = true
+hw-solana-nfc.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+rand.workspace = true

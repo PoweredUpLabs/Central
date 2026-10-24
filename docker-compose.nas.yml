@@ -1,0 +1,54 @@
+version: "3.9"
+
+services:
+  server-node:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: central-server-node
+    restart: unless-stopped
+    environment:
+      - CENTRAL_CAS_DIR=/data/cas
+      - CENTRAL_BIND_ADDR=0.0.0.0:8080
+      - RUST_LOG=info,server_node=debug
+    volumes:
+      - central_cas_data:/data/cas
+      - central_sqlite_data:/data/sqlite
+    ports:
+      - "8080:8080"
+    networks:
+      - central_nas_net
+
+  nginx-wasm:
+    image: nginx:alpine
+    container_name: central-nginx-wasm
+    restart: unless-stopped
+    depends_on:
+      - server-node
+    ports:
+      - "8081:80"
+    volumes:
+      - ./packs:/usr/share/nginx/html/packs:ro
+    networks:
+      - central_nas_net
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: central-cloudflared-tunnel
+    restart: unless-stopped
+    depends_on:
+      - server-node
+      - nginx-wasm
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN:-stub-local-token}
+    networks:
+      - central_nas_net
+
+volumes:
+  central_cas_data:
+  central_sqlite_data:
+
+networks:
+  central_nas_net:
+    driver: bridge

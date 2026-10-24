@@ -1,0 +1,37 @@
+{
+  "pack_id": "pack-subterra-metro",
+  "name": "SubTerra Collective Metro Hub",
+  "version": "1.0.0",
+  "description": "Solana cNFT event ticketing, NTAG424 hardware authentication, show tracking, and crew production pipelines.",
+  "cid": "a1b2c3d4e5f60718293a4b5c6d7e8f90112233445566778899aabbccddeeff00",
+  "author_pubkey": "subterra-collective-ed25519-root",
+  "signature": "signed-pack-subterra-metro",
+  "types": [],
+  "views": [
+    {
+      "view_id": "view-subterra-shows",
+      "name": "SubTerra Show Roster & Gate Status",
+      "space_id": "space-subterra-metro",
+      "layout_mode": "kanban",
+      "target_type": "event_ticket",
+      "filters": [],
+      "sorts": [],
+      "group_by": "event_name"
+    }
+  ],
+  "templates": [],
+  "tools": [
+    {
+      "extension_id": "hw-solana-nfc",
+      "name": "NTAG424 NFC Hardware Verifier & Solana cNFT Gate",
+      "version": "0.1.0",
+      "is_connector": false,
+      "wasm_cid": null,
+      "allowed_read_types": ["user", "event_ticket"],
+      "allowed_emit_types": ["show_log"],
+      "allowed_domains": ["api.mainnet-beta.solana.com"],
+      "required_ucan_capabilities": ["hw/nfc", "object/write"]
+    }
+  ],
+  "connectors": []
+}

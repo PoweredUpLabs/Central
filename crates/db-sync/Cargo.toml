@@ -1,0 +1,25 @@
+[package]
+name = "db-sync"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+iroh.workspace = true
+blake3.workspace = true
+ed25519-dalek.workspace = true
+rand.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+hex.workspace = true
+base64.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+db-core.workspace = true
+storage-cas.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

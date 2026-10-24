@@ -1,0 +1,77 @@
+// ============================================================================
+// Central (PoweredUp OS) — Reactive Slint UI Models (`apps/central-shell/ui/models.slint`)
+// Mirrored 1:1 with `crates/ui-bridge` and fed strictly from `db_core::VaultManager`
+// ============================================================================
+
+export struct UiSpace {
+    id: string,
+    name: string,
+    icon: string,
+    is_private: bool,
+    is_active: bool,
+    object_count: int,
+}
+
+export struct UiObjectType {
+    key: string,
+    name: string,
+    plural_name: string,
+    icon: string,
+    object_count: int,
+    is_system: bool,
+    is_selected: bool,
+}
+
+export struct UiProperty {
+    key: string,
+    name: string,
+    // "text" | "number" | "select" | "date" | "checkbox" | "relation"
+    prop_type: string,
+    value: string,
+    is_public: bool,
+    relation_target_id: string,
+    relation_target_title: string,
+}
+
+export struct UiBlock {
+    id: string,
+    index: int,
+    // "h1" | "h2" | "paragraph" | "todo" | "code" | "embed"
+    block_type: string,
+    text: string,
+    checked: bool,
+    meta: string,
+}
+
+export struct UiObjectCard {
+    id: string,
+    space_id: string,
+    title: string,
+    type_key: string,
+    type_name: string,
+    status: string,
+    priority: string,
+    updated_at_label: string,
+    summary_props: string,
+    is_private: bool,
+    start_minute_24h: int,
+    duration_minutes: int,
+}
+
+export struct UiKanbanColumn {
+    column_id: string,
+    title: string,
+    accent_color: color,
+    cards: [UiObjectCard],
+}
+
+export struct UiShareGrantRow {
+    grant_id: string,
+    object_id: string,
+    object_title: string,
+    source_space: string,
+    target_space: string,
+    visibility_label: string,
+    ucan_cid: string,
+    revoked: bool,
+}

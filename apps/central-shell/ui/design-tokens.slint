@@ -1,0 +1,99 @@
+// ============================================================================
+// Central (PoweredUp OS) — Unified Google Material Design 3 & Anytype Tokens
+// Source of Truth: Figma File `TM96mhCuhdP5nIbdWvMNKg` (Nodes `4:22`, `14:110`, `15:1221`)
+// Style: `material-dark` paired with 24px Material Symbols vector SVGs
+// ============================================================================
+
+export global CentralTokens {
+    // 1. Material 3 Dark Surface Hierarchy (`--md-sys-color-surface-container-*`)
+    out property <color> color-bg-canvas: #09090B;            // Schemes/Surface Container Lowest
+    out property <color> color-bg-rail-outer: #111114;        // Schemes/Surface Container Low
+    out property <color> color-bg-rail-inner: #16161A;        // Schemes/Surface Container
+    out property <color> color-bg-surface-card: #1C1C21;      // Schemes/Surface Container High
+    out property <color> color-bg-surface-elevated: #24242B;  // Schemes/Surface Container Highest
+    out property <color> color-bg-surface-active: #2C2C35;    // Schemes/Secondary Container
+    out property <color> color-bg-row-zebra: #0E0E12;
+
+    // 2. Material 3 Typography & Foreground Colors (`--md-sys-color-on-surface*`)
+    out property <color> color-text-primary: #F4F4F6;         // Schemes/On Surface
+    out property <color> color-text-secondary: #9E9EA8;       // Schemes/On Surface Variant
+    out property <color> color-text-muted: #63636E;           // Schemes/Outline
+
+    // 3. Material 3 Outline & Focus Tokens (`--md-sys-color-outline*`)
+    out property <color> color-border-subtle: #23232A;        // Schemes/Outline Variant
+    out property <color> color-border-strong: #34343E;
+    out property <color> color-border-focus: #3B82F6;
+
+    // 4. Semantic Brand, Sovereign Privacy & Swimlane Accents
+    out property <color> color-accent-primary: #3B82F6;       // Schemes/Primary (Backlog Blue)
+    out property <color> color-accent-pepper-ai: #A855F7;     // Schemes/Tertiary (Design Purple / Pepper AI / Ext)
+    out property <color> color-accent-subterra-neon: #10B981; // SubTerra Emerald
+    out property <color> color-accent-axiom-gold: #F59E0B;    // Axiom Gold / Review Amber
+    out property <color> color-privacy-private-vault: #F43F5E;// Private Vault / To-Do Pink-Rose
+    out property <color> color-privacy-shared-ucan: #06B6D4;  // UCAN Cyan
+    out property <color> color-status-conflict-amber: #F59E0B;// Conflict / Review Amber
+    out property <color> color-status-balanced-green: #22C55E;// Balanced / Done Green
+    out property <color> color-status-danger-revoke: #EF4444; // Schemes/Error (Doing Red / UCAN Revoke)
+
+    // 5. Anytype Multi-Select Property Option Pill Colors (`Access`: Errand, Computer, Home, Phone)
+    out property <color> color-tag-green-bg: #2D5D3F;
+    out property <color> color-tag-green-fg: #A6E22E;
+    out property <color> color-tag-purple-bg: #5D2D5D;
+    out property <color> color-tag-purple-fg: #E22EA6;
+    out property <color> color-tag-blue-bg: #2D3F5D;
+    out property <color> color-tag-blue-fg: #2EA6E2;
+    out property <color> color-tag-red-bg: #5D2D2D;
+    out property <color> color-tag-red-fg: #E22E2E;
+
+    // 6. Spacing & M3 Corner Shape Scale (`Corner/Extra-small..Full`)
+    out property <length> spacing-2xs: 2px;
+    out property <length> spacing-xs: 4px;
+    out property <length> spacing-sm: 8px;
+    out property <length> spacing-md: 12px;
+    out property <length> spacing-lg: 16px;
+    out property <length> spacing-xl: 24px;
+    out property <length> spacing-2xl: 32px;
+
+    out property <length> radius-xs: 4px;     // Corner/Extra-small
+    out property <length> radius-sm: 6px;     // Corner/Small-compact
+    out property <length> radius-md: 8px;     // Corner/Small
+    out property <length> radius-lg: 12px;    // Corner/Medium
+    out property <length> radius-xl: 16px;    // Corner/Large
+    out property <length> radius-full: 999px; // Corner/Full
+
+    // 7. 4-Zone Windows 11 Shell Geometry
+    out property <length> layout-channels-rail-width: 200px;
+    out property <length> layout-space-sidebar-width: 240px;
+    out property <length> layout-inspector-drawer-width: 420px;
+    out property <length> layout-topbar-height: 44px;
+
+    // 8. Typography Sizes
+    out property <length> font-hero-title: 28px;
+    out property <length> font-h1: 22px;
+    out property <length> font-h2: 18px;
+    out property <length> font-h3: 15px;
+    out property <length> font-body-md: 14px;
+    out property <length> font-body-sm: 13px;
+    out property <length> font-caption: 11px;
+    out property <length> font-mono: 12px;
+}
+
+export global CentralIcons {
+    out property <image> extension: @image-url("icons/extension.svg");
+    out property <image> person: @image-url("icons/person.svg");
+    out property <image> help-outline: @image-url("icons/help_outline.svg");
+    out property <image> arrow-back: @image-url("icons/arrow_back.svg");
+    out property <image> arrow-forward: @image-url("icons/arrow_forward.svg");
+    out property <image> settings: @image-url("icons/settings.svg");
+    out property <image> check-box: @image-url("icons/check_box.svg");
+    out property <image> check-box-outline-blank: @image-url("icons/check_box_outline_blank.svg");
+    out property <image> search: @image-url("icons/search.svg");
+    out property <image> stars-filled: @image-url("icons/stars_filled.svg");
+    out property <image> star: @image-url("icons/star.svg");
+    out property <image> more-vert: @image-url("icons/more_vert.svg");
+    out property <image> add: @image-url("icons/add.svg");
+    out property <image> delete: @image-url("icons/delete.svg");
+    out property <image> home: @image-url("icons/home.svg");
+    out property <image> hub: @image-url("icons/hub.svg");
+    out property <image> notifications: @image-url("icons/notifications.svg");
+}
