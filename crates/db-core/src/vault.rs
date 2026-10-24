@@ -878,6 +878,9 @@ impl VaultManager {
             "date" => PropertyFormat::Date,
             "checkbox" => PropertyFormat::Checkbox,
             "relation" => PropertyFormat::Objects,
+            "short_text" | "short" => PropertyFormat::ShortText,
+            "long_text" | "long" => PropertyFormat::LongText,
+            "markdown" | "md" => PropertyFormat::Markdown,
             _ => PropertyFormat::Text,
         };
 
@@ -1382,6 +1385,9 @@ fn property_format_from_token(token: &str) -> PropertyFormat {
         "date" | "datetime" => PropertyFormat::Date,
         "checkbox" | "boolean" => PropertyFormat::Checkbox,
         "relation" | "objects" | "object" => PropertyFormat::Objects,
+        "short_text" | "short" => PropertyFormat::ShortText,
+        "long_text" | "long" => PropertyFormat::LongText,
+        "markdown" | "md" => PropertyFormat::Markdown,
         _ => PropertyFormat::Text,
     }
 }

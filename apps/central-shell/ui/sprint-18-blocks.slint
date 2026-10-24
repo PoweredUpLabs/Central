@@ -1,0 +1,549 @@
+// Sprint 18 editor blocks. Material 3 tokens, Central brand.
+// Dewey IDs are accessible labels. Nested callouts, synced blocks, marks,
+// indent, drag, and spellcheck are later sprints.
+
+import { CentralTokens } from "design-tokens.slint";
+import { UiBlock } from "models.slint";
+
+export component Sprint18EditorBlocks inherits VerticalLayout {
+    in property <[UiBlock]> blocks: [];
+    in property <string> prose: "";
+    in property <string> table: "";
+    in property <string> links: "";
+    in property <string> structure: "";
+    in property <string> mentions: "";
+    in-out property <string> focused-block-id: "";
+    in-out property <string> cell-value: "";
+
+    callback toggle-disclosure(/* block-id */ string);
+    callback link-style(/* block-id */ string, /* style */ string);
+    callback edit-cell(/* block-id */ string, /* row */ int, /* col */ int, /* text */ string);
+    callback refresh-mentions();
+
+    spacing: 0px;
+
+    if root.prose != "" : VerticalLayout {
+        spacing: CentralTokens.spacing-xs;
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-bg-surface-elevated;
+            accessible-role: list;
+            accessible-label: "CVS.BLK.210.306.DSK";
+            accessible-value: root.prose;
+
+            Text {
+                text: "Lists, quotes, toggles, callouts, and dividers";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                vertical-alignment: center;
+                x: CentralTokens.spacing-sm;
+            }
+        }
+
+        for block in root.blocks : VerticalLayout {
+            if block.block_type == "bullet" || block.block_type == "numbered" || block.block_type == "quote" || block.block_type == "callout" || block.block_type == "divider" || block.block_type == "toggle" : Rectangle {
+                height: block.block_type == "toggle" && block.checked ? 64px : block.block_type == "divider" ? 16px : 36px;
+                border-radius: CentralTokens.radius-sm;
+                background: block.block_type == "callout"
+                    ? (block.meta == "warning" ? CentralTokens.color-tag-amber-bg : CentralTokens.color-tag-blue-bg)
+                    : CentralTokens.color-bg-surface-card;
+                border-width: 1px;
+                border-color: block.block_type == "quote"
+                    ? CentralTokens.color-accent-primary
+                    : CentralTokens.color-border-subtle;
+
+                HorizontalLayout {
+                    padding-left: CentralTokens.spacing-sm;
+                    padding-right: CentralTokens.spacing-sm;
+                    spacing: CentralTokens.spacing-sm;
+
+                    if block.block_type == "bullet" : Text {
+                        text: "•";
+                        color: CentralTokens.color-accent-primary;
+                        font-size: CentralTokens.font-body-md;
+                        vertical-alignment: center;
+                    }
+                    if block.block_type == "numbered" : Text {
+                        text: block.meta + ".";
+                        color: CentralTokens.color-accent-primary;
+                        font-size: CentralTokens.font-body-md;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+                    if block.block_type == "quote" : Rectangle {
+                        width: 3px;
+                        height: 20px;
+                        y: 8px;
+                        background: CentralTokens.color-accent-primary;
+                        border-radius: CentralTokens.radius-xs;
+                    }
+                    if block.block_type == "divider" : Rectangle {
+                        height: 1px;
+                        y: 7px;
+                        horizontal-stretch: 1;
+                        background: CentralTokens.color-border-strong;
+                    }
+
+                    if block.block_type != "divider" : Text {
+                        text: block.text;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-md;
+                        font-weight: block.block_type == "quote" ? 600 : 400;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                    }
+
+                    if block.block_type == "toggle" : Rectangle {
+                        width: 88px;
+                        height: 28px;
+                        y: 4px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-accent-primary;
+
+                        Text {
+                            text: block.checked ? "Hide" : "Show";
+                            color: CentralTokens.color-bg-canvas;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+
+                        TouchArea {
+                            accessible-role: button;
+                            accessible-label: "Toggle disclosure";
+                            accessible-value: block.checked ? "open" : "closed";
+                            clicked => {
+                                root.toggle-disclosure(block.id);
+                            }
+                        }
+                    }
+                }
+
+                if block.block_type == "toggle" && block.checked : Text {
+                    text: block.meta;
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-body-sm;
+                    x: CentralTokens.spacing-lg;
+                    y: 36px;
+                }
+            }
+        }
+    }
+
+    if root.table != "" : VerticalLayout {
+        spacing: CentralTokens.spacing-xs;
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-bg-surface-elevated;
+            accessible-role: list;
+            accessible-label: "CVS.BLK.230.201.DSK";
+            accessible-value: root.table;
+
+            Text {
+                text: "Table";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                vertical-alignment: center;
+                x: CentralTokens.spacing-sm;
+            }
+        }
+
+        for block in root.blocks : VerticalLayout {
+            if block.block_type == "table" : Rectangle {
+                height: 96px;
+                border-radius: CentralTokens.radius-md;
+                background: CentralTokens.color-bg-surface-card;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-subtle;
+
+                VerticalLayout {
+                    padding: CentralTokens.spacing-sm;
+                    spacing: CentralTokens.spacing-xs;
+
+                    Rectangle {
+                        height: 28px;
+                        border-radius: CentralTokens.radius-xs;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        accessible-role: text;
+                        accessible-label: "Table header";
+                        accessible-value: block.meta;
+
+                        Text {
+                            text: block.meta;
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-body-sm;
+                            font-weight: 700;
+                            vertical-alignment: center;
+                            x: CentralTokens.spacing-sm;
+                        }
+                    }
+
+                    Rectangle {
+                        height: 28px;
+                        accessible-role: text;
+                        accessible-label: "Table body";
+                        accessible-value: block.text;
+
+                        Text {
+                            text: block.text;
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-body-sm;
+                            vertical-alignment: center;
+                            x: CentralTokens.spacing-sm;
+                        }
+                    }
+
+                    Rectangle {
+                        width: 120px;
+                        height: 24px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-accent-primary;
+
+                        Text {
+                            text: "Edit cell";
+                            color: CentralTokens.color-bg-canvas;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+
+                        TouchArea {
+                            accessible-role: button;
+                            accessible-label: "Edit table cell";
+                            clicked => {
+                                root.edit-cell(block.id, 1, 1, root.cell-value);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if root.links != "" : VerticalLayout {
+        spacing: CentralTokens.spacing-xs;
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-bg-surface-elevated;
+            accessible-role: list;
+            accessible-label: "CVS.BLK.230.202.DSK";
+            accessible-value: root.links;
+
+            Text {
+                text: "Link card and inline property";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                vertical-alignment: center;
+                x: CentralTokens.spacing-sm;
+            }
+        }
+
+        for block in root.blocks : VerticalLayout {
+            if block.block_type == "link_text" || block.block_type == "link_card" || block.block_type == "link_inline" : Rectangle {
+                height: block.block_type == "link_card" ? 72px : 40px;
+                border-radius: block.block_type == "link_inline" ? CentralTokens.radius-full : CentralTokens.radius-md;
+                background: block.block_type == "link_text"
+                    ? CentralTokens.color-bg-canvas
+                    : CentralTokens.color-bg-surface-card;
+                border-width: block.block_type == "link_text" ? 0px : 1px;
+                border-color: CentralTokens.color-border-subtle;
+
+                HorizontalLayout {
+                    padding-left: CentralTokens.spacing-sm;
+                    padding-right: CentralTokens.spacing-sm;
+                    spacing: CentralTokens.spacing-sm;
+
+                    Rectangle {
+                        width: 64px;
+                        height: 24px;
+                        y: 8px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        Text {
+                            text: "Text";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-caption;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            width: parent.width;
+                            height: parent.height;
+                            accessible-role: button;
+                            accessible-label: "Link style text";
+                            clicked => { root.link-style(block.id, "text"); }
+                        }
+                    }
+                    Rectangle {
+                        width: 64px;
+                        height: 24px;
+                        y: 8px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        Text {
+                            text: "Card";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-caption;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            width: parent.width;
+                            height: parent.height;
+                            accessible-role: button;
+                            accessible-label: "Link style card";
+                            clicked => { root.link-style(block.id, "card"); }
+                        }
+                    }
+                    Rectangle {
+                        width: 64px;
+                        height: 24px;
+                        y: 8px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        Text {
+                            text: "Inline";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-caption;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            width: parent.width;
+                            height: parent.height;
+                            accessible-role: button;
+                            accessible-label: "Link style inline";
+                            clicked => { root.link-style(block.id, "inline"); }
+                        }
+                    }
+
+                    Text {
+                        text: block.text;
+                        color: CentralTokens.color-accent-primary;
+                        font-size: CentralTokens.font-body-md;
+                        font-weight: block.block_type == "link_card" ? 700 : 500;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                    }
+                }
+            }
+
+            if block.block_type == "inline_property" : Rectangle {
+                height: 36px;
+                border-radius: CentralTokens.radius-full;
+                background: CentralTokens.color-tag-cyan-bg;
+                accessible-role: text;
+                accessible-label: "Inline property";
+                accessible-value: block.meta + "=" + block.text;
+
+                HorizontalLayout {
+                    padding-left: CentralTokens.spacing-md;
+                    padding-right: CentralTokens.spacing-md;
+                    spacing: CentralTokens.spacing-sm;
+                    Text {
+                        text: block.meta;
+                        color: CentralTokens.color-tag-cyan-fg;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        text: block.text;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-sm;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+    }
+
+    if root.structure != "" : VerticalLayout {
+        spacing: CentralTokens.spacing-xs;
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-bg-surface-elevated;
+            accessible-role: list;
+            accessible-label: "CVS.BLK.230.203.DSK";
+            accessible-value: root.structure + "\nfocus:" + root.focused-block-id;
+
+            Text {
+                text: "Contents and columns";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                vertical-alignment: center;
+                x: CentralTokens.spacing-sm;
+            }
+        }
+
+        for block in root.blocks : VerticalLayout {
+            if block.block_type == "toc" : Text {
+                text: block.text;
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                height: 32px;
+            }
+
+            if block.block_type == "h1" || block.block_type == "h2" : Rectangle {
+                height: 28px;
+                x: block.block_type == "h2" ? CentralTokens.spacing-lg : 0px;
+                border-radius: CentralTokens.radius-xs;
+                background: root.focused-block-id == block.id
+                    ? CentralTokens.color-bg-surface-active
+                    : CentralTokens.color-bg-canvas;
+
+                Text {
+                    text: block.text;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: block.block_type == "h1" ? 700 : 500;
+                    vertical-alignment: center;
+                    x: CentralTokens.spacing-sm;
+                }
+
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "Toc " + block.id;
+                    accessible-value: block.text;
+                    clicked => {
+                        root.focused-block-id = block.id;
+                    }
+                }
+            }
+
+            if block.block_type == "columns" : HorizontalLayout {
+                height: 72px;
+                spacing: CentralTokens.spacing-sm;
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                    border-radius: CentralTokens.radius-md;
+                    background: CentralTokens.color-bg-surface-card;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-subtle;
+                    accessible-role: text;
+                    accessible-label: "Column left";
+                    accessible-value: block.text;
+
+                    Text {
+                        text: block.text;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-md;
+                        x: CentralTokens.spacing-sm;
+                        y: CentralTokens.spacing-sm;
+                    }
+                }
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                    border-radius: CentralTokens.radius-md;
+                    background: CentralTokens.color-bg-surface-card;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-subtle;
+                    accessible-role: text;
+                    accessible-label: "Column right";
+                    accessible-value: block.meta;
+
+                    Text {
+                        text: block.meta;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-md;
+                        x: CentralTokens.spacing-sm;
+                        y: CentralTokens.spacing-sm;
+                    }
+                }
+            }
+        }
+    }
+
+    if root.mentions != "" : VerticalLayout {
+        spacing: CentralTokens.spacing-xs;
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-bg-surface-elevated;
+            accessible-role: list;
+            accessible-label: "CVS.BLK.210.310.DSK";
+            accessible-value: root.mentions;
+
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                padding-right: CentralTokens.spacing-sm;
+                spacing: CentralTokens.spacing-sm;
+                alignment: start;
+
+                Rectangle {
+                    width: 88px;
+                    height: 22px;
+                    y: 3px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: CentralTokens.color-accent-primary;
+                    Text {
+                        text: "Refresh";
+                        color: CentralTokens.color-bg-canvas;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        width: parent.width;
+                        height: parent.height;
+                        accessible-role: button;
+                        accessible-label: "Refresh mentions";
+                        clicked => { root.refresh-mentions(); }
+                    }
+                }
+
+                Text {
+                    text: "Mentions";
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        for block in root.blocks : VerticalLayout {
+            if block.block_type == "mention_text" : Rectangle {
+                height: 56px;
+                border-radius: CentralTokens.radius-md;
+                background: CentralTokens.color-bg-surface-card;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-subtle;
+
+                VerticalLayout {
+                    padding: CentralTokens.spacing-sm;
+                    spacing: 2px;
+                    Text {
+                        text: block.text;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-md;
+                    }
+                    Text {
+                        text: block.meta;
+                        color: CentralTokens.color-accent-secondary;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                    }
+                }
+            }
+        }
+    }
+}
