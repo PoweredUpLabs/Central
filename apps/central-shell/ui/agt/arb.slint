@@ -1,0 +1,99 @@
+import { CentralTokens } from "../design-tokens.slint";
+import { AgtBridge } from "bridge.slint";
+import { SurfaceCard } from "chrome.slint";
+
+component BranchButton inherits Rectangle {
+    in property <string> label;
+    in property <string> value;
+    in property <bool> chosen;
+    callback pressed();
+    height: 36px;
+    border-radius: CentralTokens.radius-sm;
+    background: root.chosen ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-canvas;
+    border-width: 1px;
+    border-color: root.chosen ? CentralTokens.color-status-balanced-green : CentralTokens.color-border-subtle;
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-sm;
+        Text {
+            text: root.label;
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            vertical-alignment: center;
+        }
+        Text {
+            text: root.value;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+    }
+    TouchArea {
+        clicked => {
+            root.pressed();
+        }
+    }
+}
+
+export component AgtConflictCard inherits SurfaceCard {
+    heading: "Conflict";
+    border-color: AgtBridge.conflict-open ? CentralTokens.color-status-conflict-amber : CentralTokens.color-status-balanced-green;
+    accessible-role: list;
+    accessible-label: "AGT.ARB.410.501.DSK";
+    accessible-value: AgtBridge.conflict-value();
+    Text {
+        text: AgtBridge.conflict-object-id + " · " + AgtBridge.conflict-property;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-body-sm;
+        font-weight: 700;
+    }
+    Text {
+        text: AgtBridge.conflict-open ? "Two offline edits. Pick a winner or merge them." : AgtBridge.conflict-resolution + " · " + AgtBridge.conflict-winner;
+        color: CentralTokens.color-text-secondary;
+        font-size: CentralTokens.font-caption;
+        wrap: word-wrap;
+    }
+    HorizontalLayout {
+        spacing: CentralTokens.spacing-sm;
+        pick-branch-0 := BranchButton {
+            horizontal-stretch: 1;
+            label: "A";
+            value: AgtBridge.conflict-branch-0;
+            chosen: !AgtBridge.conflict-open && AgtBridge.conflict-winner == AgtBridge.conflict-branch-0;
+            pressed => {
+                AgtBridge.pick-branch(0);
+            }
+        }
+        pick-branch-1 := BranchButton {
+            horizontal-stretch: 1;
+            label: "B";
+            value: AgtBridge.conflict-branch-1;
+            chosen: !AgtBridge.conflict-open && AgtBridge.conflict-winner == AgtBridge.conflict-branch-1;
+            pressed => {
+                AgtBridge.pick-branch(1);
+            }
+        }
+    }
+    merge-branches := Rectangle {
+        height: 32px;
+        border-radius: CentralTokens.radius-sm;
+        background: CentralTokens.color-bg-surface-elevated;
+        Text {
+            text: "Merge both";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        TouchArea {
+            clicked => {
+                AgtBridge.merge-branches();
+            }
+        }
+    }
+}
