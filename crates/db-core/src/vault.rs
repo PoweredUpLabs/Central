@@ -1,10 +1,10 @@
 use crate::crdt::{CrdtError, ManagedDoc};
 use crate::indexer::{evaluate_predicate, IndexerError, SqliteIndexer, ViewQueryResult};
 use crate::types::{
-    Blake3Hash, FilterPredicate, HeaderPosition, JoinedCommunityHub, LayoutType, ObjectDoc,
-    ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PropertiesViewMode, PropertyFormat,
-    PropertyValue, QueryCapability, RegisteredProperty, SelectOptionPill, ShareGrant, SpaceConfig,
-    SpaceId, ViewLayoutMode, ViewProperties, Visibility,
+    BinEntry, Blake3Hash, FilterPredicate, HeaderPosition, JoinedCommunityHub, LayoutType,
+    ObjectDoc, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PropertiesViewMode,
+    PropertyFormat, PropertyValue, QueryCapability, RegisteredProperty, SelectOptionPill,
+    ShareGrant, SpaceConfig, SpaceId, ViewLayoutMode, ViewProperties, Visibility,
 };
 use ed25519_dalek::{Signature, Signer, SigningKey};
 use rand::rngs::OsRng;
@@ -32,6 +32,8 @@ pub enum VaultError {
     TypeNotFound { space_id: String, type_key: String },
     #[error("gallery thumbnail is {0} bytes; budget is 20480")]
     ThumbnailBudget(usize),
+    #[error("space not found: {0}")]
+    SpaceNotFound(String),
     #[error("community hub id, display name, and relay URL are required")]
     InvalidCommunityHub,
 }
@@ -830,6 +832,52 @@ impl VaultManager {
         doc.updated_at = chrono::Utc::now().timestamp_millis();
         self.sign_and_persist_doc(&mut doc)?;
         Ok(doc)
+    }
+
+    /// Soft-deletes an object into the Space bin. The row stays in the vault until purge.
+    pub fn move_object_to_bin(&self, object_id: &str) -> Result<BinEntry, VaultError> {
+        Ok(self.indexer.move_to_bin(object_id, "local-user")?)
+    }
+
+    pub fn list_bin_items(&self, space_id: &str) -> Result<Vec<BinEntry>, VaultError> {
+        Ok(self.indexer.list_bin_items(space_id)?)
+    }
+
+    pub fn restore_object_from_bin(&self, object_id: &str) -> Result<bool, VaultError> {
+        Ok(self.indexer.restore_from_bin(object_id)?)
+    }
+
+    /// Permanently removes a binned object, its index row, and the local Automerge file.
+    pub fn purge_object_from_bin(&self, object_id: &str) -> Result<bool, VaultError> {
+        let purged = self.indexer.purge_from_bin(object_id, "local-user")?;
+        if purged {
+            let am_file = self
+                .data_dir
+                .join("automerge")
+                .join(format!("{object_id}.am"));
+            if am_file.exists() {
+                let _ = fs::remove_file(am_file);
+            }
+        }
+        Ok(purged)
+    }
+
+    /// Records an installed Tool on the Space so the sidebar can link to it.
+    pub fn install_tool_shortcut(&self, space_id: &str, tool_id: &str) -> Result<(), VaultError> {
+        let tool_id = tool_id.trim();
+        if tool_id.is_empty() {
+            return Ok(());
+        }
+        let mut spaces = self.list_spaces()?;
+        let space = spaces
+            .iter_mut()
+            .find(|candidate| candidate.space_id == space_id)
+            .ok_or_else(|| VaultError::SpaceNotFound(space_id.to_string()))?;
+        if !space.installed_packs.iter().any(|id| id == tool_id) {
+            space.installed_packs.push(tool_id.to_string());
+        }
+        self.indexer.upsert_space(space)?;
+        Ok(())
     }
 
     pub fn delete_object(&self, object_id: &str) -> Result<bool, VaultError> {
