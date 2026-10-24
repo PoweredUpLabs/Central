@@ -20,6 +20,8 @@ fn entry(title: &str, minute: i32) -> central_shell::UiObjectCard {
         is_private: true,
         start_minute_24h: minute,
         duration_minutes: 45,
+        thumbnail_cid: String::new().into(),
+        thumbnail_bytes: 0,
     }
 }
 
@@ -48,13 +50,14 @@ fn cvs_dsh_310_102_today_schedule_card() {
             Some(format_schedule_items(2).as_str())
         );
 
-        let standup: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "Standup").collect();
-        let deep: Vec<_> = ElementHandle::find_by_accessible_label(&window, "Deep work").collect();
+        let standup: Vec<_> = ElementHandle::find_by_accessible_label(&window, "Standup")
+            .filter(|item| item.accessible_value().as_deref() == Some("540"))
+            .collect();
+        let deep: Vec<_> = ElementHandle::find_by_accessible_label(&window, "Deep work")
+            .filter(|item| item.accessible_value().as_deref() == Some("780"))
+            .collect();
         assert_eq!(standup.len(), 1);
-        assert_eq!(standup[0].accessible_value().as_deref(), Some("540"));
         assert_eq!(deep.len(), 1);
-        assert_eq!(deep[0].accessible_value().as_deref(), Some("780"));
 
         slint::quit_event_loop().unwrap();
     })

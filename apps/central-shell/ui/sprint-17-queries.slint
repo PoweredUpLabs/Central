@@ -1,0 +1,364 @@
+// Sprint 17 — queries, views, and links.
+// Material 3 surfaces from CentralTokens. Table, kanban, timeline, and gallery stay in sprint 9.
+
+import { CentralTokens } from "design-tokens.slint";
+
+export struct Sprint17Row {
+    primary: string,
+    secondary: string,
+}
+
+export struct Sprint17Group {
+    day: string,
+    titles: string,
+}
+
+export struct Sprint17Edge {
+    source: string,
+    target: string,
+}
+
+export global Sprint17Bridge {
+    in-out property <string> page-title: "";
+    in-out property <string> inline-kind: "query";
+    in-out property <string> inline-titles: "";
+    in-out property <string> inline-summary: "";
+    in-out property <[Sprint17Row]> inline-rows: [];
+    callback toggle-inline-block();
+
+    in-out property <string> list-summary: "";
+    in-out property <[Sprint17Row]> list-rows: [];
+
+    in-out property <string> calendar-property: "due";
+    in-out property <string> calendar-summary: "";
+    in-out property <[Sprint17Group]> calendar-days: [];
+
+    in-out property <bool> graph-is-home: false;
+    in-out property <string> graph-edges-summary: "";
+    in-out property <string> graph-summary: "";
+    in-out property <[Sprint17Edge]> graph-edges: [];
+    callback use-graph-as-home();
+
+    in-out property <string> saved-view-id: "";
+    in-out property <string> saved-filters: "";
+    in-out property <string> saved-sorts: "";
+    in-out property <string> saved-columns: "";
+    in-out property <string> device-density: "comfortable";
+    in-out property <bool> device-icons: true;
+    in-out property <string> saved-summary: "";
+    callback cycle-device-display();
+
+    in-out property <string> link-object: "";
+    in-out property <string> links-summary: "";
+    in-out property <[Sprint17Row]> link-rows: [];
+    in-out property <[Sprint17Row]> backlink-rows: [];
+}
+
+component QueryCard inherits Rectangle {
+    in property <string> heading;
+    in property <string> dewey;
+    in property <string> summary;
+    in property <bool> clickable: false;
+    callback activate();
+
+    horizontal-stretch: 1;
+    height: 176px;
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-md;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+
+    VerticalLayout {
+        width: 100%;
+        height: 100%;
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+        alignment: start;
+
+        Text {
+            text: root.heading;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 700;
+        }
+
+        @children
+    }
+
+    if root.clickable : TouchArea {
+        width: 100%;
+        height: 100%;
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.summary;
+        clicked => {
+            root.activate();
+        }
+    }
+
+    if !root.clickable : Rectangle {
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        accessible-role: text;
+        accessible-label: root.dewey;
+        accessible-value: root.summary;
+    }
+}
+
+export component Sprint17Queries inherits Rectangle {
+    vertical-stretch: 1;
+    background: CentralTokens.color-bg-canvas;
+
+    VerticalLayout {
+        spacing: CentralTokens.spacing-sm;
+        alignment: start;
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-sm;
+            height: 176px;
+
+            QueryCard {
+                heading: "Page";
+                dewey: "CVS.BLK.220.201.DSK";
+                summary: Sprint17Bridge.inline-summary;
+                clickable: true;
+                activate => {
+                    Sprint17Bridge.toggle-inline-block();
+                }
+
+                Text {
+                    text: Sprint17Bridge.page-title;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-h3;
+                    font-weight: 700;
+                    overflow: elide;
+                }
+
+                Rectangle {
+                    height: 96px;
+                    background: CentralTokens.color-bg-surface-elevated;
+                    border-radius: CentralTokens.radius-sm;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-subtle;
+
+                    VerticalLayout {
+                        padding: CentralTokens.spacing-xs;
+                        spacing: CentralTokens.spacing-2xs;
+                        Text {
+                            text: Sprint17Bridge.inline-kind == "collection" ? "Collection" : "Query";
+                            color: CentralTokens.color-accent-primary;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 700;
+                        }
+                        if Sprint17Bridge.inline-rows.length == 0 : Text {
+                            text: "No rows in this block.";
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-caption;
+                        }
+                        for row in Sprint17Bridge.inline-rows : Text {
+                            text: row.primary;
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-caption;
+                            overflow: elide;
+                        }
+                    }
+                }
+            }
+
+            QueryCard {
+                heading: "List";
+                dewey: "CVS.QRY.250.101.DSK";
+                summary: Sprint17Bridge.list-summary;
+
+                Text {
+                    text: "Name";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 700;
+                }
+                if Sprint17Bridge.list-rows.length == 0 : Text {
+                    text: "No objects in this list.";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                }
+                for row in Sprint17Bridge.list-rows : Text {
+                    text: row.primary;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    overflow: elide;
+                }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-sm;
+            height: 176px;
+
+            QueryCard {
+                heading: "Calendar";
+                dewey: "CVS.QRY.260.201.DSK";
+                summary: Sprint17Bridge.calendar-summary;
+
+                Text {
+                    text: "Grouped by " + Sprint17Bridge.calendar-property;
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-caption;
+                }
+
+                HorizontalLayout {
+                    spacing: CentralTokens.spacing-xs;
+                    if Sprint17Bridge.calendar-days.length == 0 : Text {
+                        text: "No dated objects.";
+                        color: CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-caption;
+                    }
+                    for day in Sprint17Bridge.calendar-days : Rectangle {
+                        width: 132px;
+                        height: 72px;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        border-radius: CentralTokens.radius-sm;
+                        VerticalLayout {
+                            padding: CentralTokens.spacing-xs;
+                            spacing: CentralTokens.spacing-2xs;
+                            Text {
+                                text: day.day;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-caption;
+                                font-weight: 700;
+                            }
+                            Text {
+                                text: day.titles;
+                                color: CentralTokens.color-text-secondary;
+                                font-size: CentralTokens.font-caption;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+                }
+            }
+
+            QueryCard {
+                heading: Sprint17Bridge.graph-is-home ? "Space home" : "Link graph";
+                dewey: "CVS.QRY.270.101.DSK";
+                summary: Sprint17Bridge.graph-summary;
+                clickable: true;
+                activate => {
+                    Sprint17Bridge.use-graph-as-home();
+                }
+
+                if Sprint17Bridge.graph-edges.length == 0 : Text {
+                    text: "No links yet.";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                }
+                for edge in Sprint17Bridge.graph-edges : Text {
+                    text: edge.source + "  →  " + edge.target;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    overflow: elide;
+                }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-sm;
+            height: 176px;
+
+            QueryCard {
+                heading: "Saved view";
+                dewey: "CVS.QRY.250.202.DSK";
+                summary: Sprint17Bridge.saved-summary;
+                clickable: true;
+                activate => {
+                    Sprint17Bridge.cycle-device-display();
+                }
+
+                Text {
+                    text: "Filters  " + Sprint17Bridge.saved-filters;
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-caption;
+                    overflow: elide;
+                }
+                Text {
+                    text: "Sorts  " + Sprint17Bridge.saved-sorts;
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-caption;
+                    overflow: elide;
+                }
+                Text {
+                    text: "Columns  " + Sprint17Bridge.saved-columns;
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-caption;
+                    overflow: elide;
+                }
+                Text {
+                    text: "On this device  " + Sprint17Bridge.device-density + (Sprint17Bridge.device-icons ? "  ·  icons" : "  ·  icons hidden");
+                    color: CentralTokens.color-accent-primary;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 700;
+                    overflow: elide;
+                }
+            }
+
+            QueryCard {
+                heading: "Links";
+                dewey: "CVS.BLK.150.101.DSK";
+                summary: Sprint17Bridge.links-summary;
+
+                Text {
+                    text: Sprint17Bridge.link-object;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 700;
+                    overflow: elide;
+                }
+                HorizontalLayout {
+                    spacing: CentralTokens.spacing-sm;
+                    VerticalLayout {
+                        spacing: CentralTokens.spacing-2xs;
+                        horizontal-stretch: 1;
+                        Text {
+                            text: "Links";
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 700;
+                        }
+                        if Sprint17Bridge.link-rows.length == 0 : Text {
+                            text: "None";
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-caption;
+                        }
+                        for row in Sprint17Bridge.link-rows : Text {
+                            text: row.primary;
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-caption;
+                            overflow: elide;
+                        }
+                    }
+                    VerticalLayout {
+                        spacing: CentralTokens.spacing-2xs;
+                        horizontal-stretch: 1;
+                        Text {
+                            text: "Backlinks";
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 700;
+                        }
+                        if Sprint17Bridge.backlink-rows.length == 0 : Text {
+                            text: "None";
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-caption;
+                        }
+                        for row in Sprint17Bridge.backlink-rows : Text {
+                            text: row.primary;
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-caption;
+                            overflow: elide;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
