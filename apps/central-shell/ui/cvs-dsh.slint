@@ -1,0 +1,777 @@
+// Central — CVS.DSH Command Center and Space Overview bento.
+// Material 3 tokens only. Visible copy stays human; Dewey IDs are accessible-labels.
+// Slot order, column breakpoints, storage health, and file-backup counts match
+// `apps/central-shell/src/dashboard.rs`.
+
+import { CentralTokens } from "design-tokens.slint";
+import { UiObjectCard } from "models.slint";
+
+export global CvsDsh {
+    in-out property <bool> open: false;
+    in-out property <string> scope: "command_center";
+    in-out property <bool> customize: false;
+    in-out property <int> layout-columns: 0;
+    in-out property <int> rotation: 0;
+    in-out property <int> extra-slots: 0;
+    in-out property <string> capture-draft: "";
+    in-out property <string> captured-note: "";
+    in-out property <string> hidden-pin-id: "";
+    in-out property <int> storage-used-mb: 0;
+    in-out property <int> storage-budget-mb: 1024;
+    in-out property <int> files-stored: 0;
+    in-out property <int> files-sending: 0;
+    in-out property <int> files-storage-limited: 0;
+    in-out property <int> priority-count: 0;
+    in-out property <int> collision-count: 0;
+    in-out property <string> ai-status: "Local ready";
+    in-out property <string> timeline-label: "No cross-space events yet";
+    callback commit-capture(string);
+
+    public pure function kind-at(index: int) -> string {
+        if index == 0 {
+            "quick-capture"
+        } else if index == 1 {
+            "today-schedule"
+        } else if index == 2 {
+            "pinned-objects"
+        } else if index == 3 {
+            "storage-health"
+        } else {
+            "file-backup"
+        }
+    }
+
+    public pure function rotated-kind(position: int) -> string {
+        if position + self.rotation < 5 {
+            self.kind-at(position + self.rotation)
+        } else {
+            self.kind-at(position + self.rotation - 5)
+        }
+    }
+
+    public pure function order-list() -> string {
+        self.rotated-kind(0) + "," + self.rotated-kind(1) + "," + self.rotated-kind(2) + "," + self.rotated-kind(3) + "," + self.rotated-kind(4)
+            + (self.extra-slots >= 1 ? ",added-slot-1" : "")
+            + (self.extra-slots >= 2 ? ",added-slot-2" : "")
+            + (self.extra-slots >= 3 ? ",added-slot-3" : "")
+    }
+
+    public pure function slot-number(kind: string) -> int {
+        if self.rotated-kind(0) == kind {
+            1
+        } else if self.rotated-kind(1) == kind {
+            2
+        } else if self.rotated-kind(2) == kind {
+            3
+        } else if self.rotated-kind(3) == kind {
+            4
+        } else {
+            5
+        }
+    }
+
+    public pure function storage-word() -> string {
+        if self.storage-budget-mb <= 0 {
+            "unknown"
+        } else if self.storage-used-mb >= self.storage-budget-mb {
+            "full"
+        } else if self.storage-used-mb * 100 >= self.storage-budget-mb * 80 {
+            "tight"
+        } else {
+            "healthy"
+        }
+    }
+
+    public pure function storage-label() -> string {
+        "\{self.storage-word()}|\{self.storage-used-mb}/\{self.storage-budget-mb}"
+    }
+
+    public pure function command-label(active: bool, spaces: int) -> string {
+        if active {
+            "active|spaces:\{spaces}|priority:\{self.priority-count}|collisions:\{self.collision-count}|ai:\{self.ai-status}|timeline:\{self.timeline-label}"
+        } else {
+            "inactive|spaces:\{spaces}|priority:\{self.priority-count}|collisions:\{self.collision-count}|ai:\{self.ai-status}|timeline:\{self.timeline-label}"
+        }
+    }
+
+    public pure function space-label(active: bool, space-id: string, space-name: string) -> string {
+        if active {
+            "active|id:\{space-id}|name:\{space-name}"
+        } else {
+            "inactive|id:\{space-id}|name:\{space-name}"
+        }
+    }
+
+    public pure function layout-label() -> string {
+        (self.customize ? "editing" : "viewing") + "|cols:\{self.layout-columns}|rotation:\{self.rotation}"
+    }
+
+    public pure function added-label() -> string {
+        "added:\{self.extra-slots}"
+    }
+}
+
+component ToolButton inherits Rectangle {
+    in property <string> label;
+    in property <string> access-name;
+    in property <string> status: "";
+    in property <color> button-fill: CentralTokens.color-bg-surface-card;
+    callback pressed();
+    height: 32px;
+    horizontal-stretch: 1;
+    min-width: 0px;
+    border-radius: CentralTokens.radius-sm;
+    background: button-fill;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+
+    Text {
+        text: label;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-caption;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    TouchArea {
+        accessible-role: button;
+        accessible-label: access-name;
+        accessible-value: status;
+        clicked => {
+            root.pressed();
+        }
+    }
+}
+
+component WidgetChrome inherits Rectangle {
+    in property <string> dewey;
+    in property <string> status-text;
+    in property <string> card-title;
+    in property <string> eyebrow;
+    in property <string> slot-kind;
+    in property <color> accent: CentralTokens.color-accent-primary;
+    accessible-role: text;
+    accessible-label: dewey;
+    accessible-value: status-text;
+    min-height: 168px;
+    horizontal-stretch: 1;
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-lg;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    clip: true;
+
+    VerticalLayout {
+        spacing: 0px;
+        Rectangle {
+            height: 4px;
+            background: accent;
+        }
+        VerticalLayout {
+            padding: CentralTokens.spacing-md;
+            spacing: CentralTokens.spacing-sm;
+            HorizontalLayout {
+                alignment: space-between;
+                spacing: CentralTokens.spacing-sm;
+                Text {
+                    text: eyebrow;
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+                Text {
+                    text: "Slot \{CvsDsh.slot-number(slot-kind)}";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                }
+            }
+            Text {
+                text: card-title;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-h3;
+                font-weight: 700;
+            }
+            @children
+        }
+    }
+}
+
+component QuickCaptureCard inherits WidgetChrome {
+    dewey: "CVS.DSH.310.101.DSK";
+    card-title: "Quick capture";
+    eyebrow: "Inbox";
+    slot-kind: "quick-capture";
+    accent: CentralTokens.color-accent-primary;
+    status-text: CvsDsh.captured-note == "" ? "empty" : CvsDsh.captured-note;
+
+    Text {
+        text: CvsDsh.scope == "space_overview" ? "Saved into this space" : "Saved across the vault";
+        color: CentralTokens.color-text-muted;
+        font-size: CentralTokens.font-caption;
+        wrap: word-wrap;
+    }
+
+    Rectangle {
+        height: 32px;
+        background: CentralTokens.color-bg-canvas;
+        border-radius: CentralTokens.radius-sm;
+        border-width: 1px;
+        border-color: CentralTokens.color-border-subtle;
+        TextInput {
+            x: 8px;
+            y: 4px;
+            width: parent.width - 16px;
+            height: 24px;
+            text <=> CvsDsh.capture-draft;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            accessible-label: "Quick capture draft";
+        }
+    }
+
+    if CvsDsh.captured-note != "" : Text {
+        text: CvsDsh.captured-note;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-body-sm;
+        wrap: word-wrap;
+    }
+
+    Rectangle {
+        height: 32px;
+        border-radius: CentralTokens.radius-sm;
+        background: CentralTokens.color-accent-primary;
+        Text {
+            text: "Capture";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 700;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        TouchArea {
+            accessible-role: button;
+            accessible-label: "Capture note";
+            clicked => {
+                if CvsDsh.capture-draft != "" {
+                    CvsDsh.captured-note = CvsDsh.capture-draft;
+                    CvsDsh.commit-capture(CvsDsh.capture-draft);
+                    CvsDsh.capture-draft = "";
+                }
+            }
+        }
+    }
+}
+
+component TodayScheduleCard inherits WidgetChrome {
+    in property <[UiObjectCard]> entries;
+    dewey: "CVS.DSH.310.102.DSK";
+    card-title: "Today";
+    eyebrow: "Schedule";
+    slot-kind: "today-schedule";
+    accent: CentralTokens.color-label-amber;
+    status-text: "items:\{entries.length}";
+
+    Text {
+        text: CvsDsh.scope == "space_overview" ? "Today in this space" : "Today across spaces";
+        color: CentralTokens.color-text-muted;
+        font-size: CentralTokens.font-caption;
+    }
+
+    if entries.length == 0 : Text {
+        text: "Nothing scheduled today";
+        color: CentralTokens.color-text-secondary;
+        font-size: CentralTokens.font-body-sm;
+    }
+
+    for card in entries : Rectangle {
+        visible: true;
+        height: 28px;
+        accessible-role: list-item;
+        accessible-label: card.title;
+        accessible-value: "\{card.start_minute_24h}";
+        Text {
+            text: "\{card.title} · \{card.start_minute_24h}m";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}
+
+component PinnedObjectsCard inherits WidgetChrome {
+    in property <[UiObjectCard]> entries;
+    dewey: "CVS.DSH.310.103.DSK";
+    card-title: "Pinned";
+    eyebrow: "Objects";
+    slot-kind: "pinned-objects";
+    accent: CentralTokens.color-label-violet;
+    status-text: "pins:\{CvsDsh.hidden-pin-id == "" ? entries.length : entries.length - 1}|hidden:\{CvsDsh.hidden-pin-id}";
+
+    Text {
+        text: CvsDsh.scope == "space_overview" ? "Pinned in this space" : "Pinned across spaces";
+        color: CentralTokens.color-text-muted;
+        font-size: CentralTokens.font-caption;
+    }
+
+    if entries.length == 0 : Text {
+        text: "No pinned objects yet";
+        color: CentralTokens.color-text-secondary;
+        font-size: CentralTokens.font-body-sm;
+    }
+
+    for card in entries : Rectangle {
+        visible: card.id != CvsDsh.hidden-pin-id;
+        height: card.id == CvsDsh.hidden-pin-id ? 0px : 28px;
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-sm;
+            alignment: space-between;
+            Text {
+                text: card.title;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            Rectangle {
+                width: 64px;
+                height: 24px;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-bg-surface-elevated;
+                Text {
+                    text: "Unpin";
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "unpin:\{card.id}";
+                    clicked => {
+                        CvsDsh.hidden-pin-id = card.id;
+                    }
+                }
+            }
+        }
+    }
+}
+
+component StorageHealthCard inherits WidgetChrome {
+    dewey: "CVS.DSH.310.104.DSK";
+    card-title: "Storage";
+    eyebrow: "Vault";
+    slot-kind: "storage-health";
+    accent: CentralTokens.color-accent-success;
+    status-text: CvsDsh.storage-label();
+
+    Text {
+        text: CvsDsh.storage-word() == "healthy" ? "Local vault has room"
+            : (CvsDsh.storage-word() == "tight" ? "Local vault is nearly full"
+                : (CvsDsh.storage-word() == "full" ? "Local vault is full" : "Storage budget is unset"));
+        color: CentralTokens.color-text-secondary;
+        font-size: CentralTokens.font-body-sm;
+        wrap: word-wrap;
+    }
+
+    Text {
+        text: "\{CvsDsh.storage-used-mb} / \{CvsDsh.storage-budget-mb} MB";
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-h3;
+        font-weight: 700;
+    }
+
+    Rectangle {
+        height: 8px;
+        border-radius: CentralTokens.radius-full;
+        background: CentralTokens.color-bg-surface-active;
+        Rectangle {
+            x: 0px;
+            y: 0px;
+            height: 8px;
+            width: CvsDsh.storage-budget-mb <= 0 ? 0px
+                : (CvsDsh.storage-used-mb >= CvsDsh.storage-budget-mb ? parent.width
+                    : parent.width * CvsDsh.storage-used-mb / CvsDsh.storage-budget-mb);
+            border-radius: CentralTokens.radius-full;
+            background: CvsDsh.storage-word() == "healthy" ? CentralTokens.color-accent-success
+                : (CvsDsh.storage-word() == "tight" ? CentralTokens.color-accent-warning
+                    : CentralTokens.color-status-danger-revoke);
+        }
+    }
+}
+
+component FileBackupCard inherits WidgetChrome {
+    dewey: "CVS.DSH.310.105.DSK";
+    card-title: "File backup";
+    eyebrow: "Files";
+    slot-kind: "file-backup";
+    accent: CentralTokens.color-label-cyan;
+    status-text: "stored:\{CvsDsh.files-stored}|sending:\{CvsDsh.files-sending}|limited:\{CvsDsh.files-storage-limited}";
+
+    Text {
+        text: "Stored, sending, or storage-limited";
+        color: CentralTokens.color-text-muted;
+        font-size: CentralTokens.font-caption;
+    }
+
+    HorizontalLayout {
+        spacing: CentralTokens.spacing-sm;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: CentralTokens.spacing-xs;
+            Text {
+                text: "\{CvsDsh.files-stored}";
+                color: CentralTokens.color-status-balanced-green;
+                font-size: CentralTokens.font-h2;
+                font-weight: 700;
+                horizontal-alignment: center;
+            }
+            Text {
+                text: "Stored";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                horizontal-alignment: center;
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: CentralTokens.spacing-xs;
+            Text {
+                text: "\{CvsDsh.files-sending}";
+                color: CentralTokens.color-accent-warning;
+                font-size: CentralTokens.font-h2;
+                font-weight: 700;
+                horizontal-alignment: center;
+            }
+            Text {
+                text: "Sending";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                horizontal-alignment: center;
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: CentralTokens.spacing-xs;
+            Text {
+                text: "\{CvsDsh.files-storage-limited}";
+                color: CentralTokens.color-status-danger-revoke;
+                font-size: CentralTokens.font-h3;
+                font-weight: 700;
+                horizontal-alignment: center;
+            }
+            Text {
+                text: "Limited";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                horizontal-alignment: center;
+            }
+        }
+    }
+}
+
+component AddedSlot inherits Rectangle {
+    in property <int> n;
+    min-height: 64px;
+    horizontal-stretch: 1;
+    background: CentralTokens.color-bg-surface-elevated;
+    border-radius: CentralTokens.radius-md;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-strong;
+    accessible-role: text;
+    accessible-label: "added-slot-\{n}";
+    accessible-value: "added-slot-\{n}";
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-md;
+        alignment: center;
+        Text {
+            text: "Added widget \{n}";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 600;
+        }
+    }
+}
+
+component RoutedSlot inherits Rectangle {
+    in property <int> position;
+    in property <[UiObjectCard]> schedule-entries;
+    in property <[UiObjectCard]> pinned-entries;
+    horizontal-stretch: 1;
+    min-height: 168px;
+    property <string> kind: CvsDsh.rotated-kind(position);
+
+    VerticalLayout {
+        if kind == "quick-capture" : QuickCaptureCard {}
+        if kind == "today-schedule" : TodayScheduleCard { entries: schedule-entries; }
+        if kind == "pinned-objects" : PinnedObjectsCard { entries: pinned-entries; }
+        if kind == "storage-health" : StorageHealthCard {}
+        if kind == "file-backup" : FileBackupCard {}
+    }
+}
+
+export component CvsDashboardOpener inherits Rectangle {
+    visible: !CvsDsh.open;
+    background: transparent;
+
+    VerticalLayout {
+        spacing: CentralTokens.spacing-xs;
+        ToolButton {
+            label: "Command Center";
+            access-name: "Open Command Center";
+            button-fill: CentralTokens.color-accent-primary;
+            pressed => {
+                CvsDsh.scope = "command_center";
+                CvsDsh.open = true;
+            }
+        }
+        ToolButton {
+            label: "Space Overview";
+            access-name: "Open Space Overview";
+            button-fill: CentralTokens.color-bg-surface-elevated;
+            pressed => {
+                CvsDsh.scope = "space_overview";
+                CvsDsh.open = true;
+            }
+        }
+    }
+}
+
+export component CvsDashboard inherits Rectangle {
+    visible: CvsDsh.open;
+    background: CentralTokens.color-bg-canvas;
+    clip: true;
+
+    in property <string> space-name: "Personal Vault";
+    in property <string> space-id: "space-personal-vault";
+    in property <int> space-count: 0;
+    in property <[UiObjectCard]> schedule-objects;
+    in property <[UiObjectCard]> pinned-objects;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-lg;
+        spacing: CentralTokens.spacing-md;
+
+        VerticalLayout {
+            spacing: CentralTokens.spacing-xs;
+            Text {
+                text: "Central";
+                color: CentralTokens.color-accent-primary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+            }
+            Text {
+                text: CvsDsh.scope == "space_overview" ? "Space Overview" : "Command Center";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-hero-title;
+                font-weight: 700;
+            }
+        }
+
+        if CvsDsh.scope == "command_center" : VerticalLayout {
+            spacing: CentralTokens.spacing-xs;
+            Text {
+                text: "Morning brief across every space";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-body-sm;
+            }
+            Text {
+                text: "\{space-count} spaces · \{CvsDsh.priority-count} high priority · \{CvsDsh.collision-count} property collisions";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                wrap: word-wrap;
+            }
+            Text {
+                text: "Pepper · \{CvsDsh.ai-status}";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-body-sm;
+            }
+            Text {
+                text: CvsDsh.timeline-label;
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                wrap: word-wrap;
+            }
+        }
+
+        if CvsDsh.scope == "space_overview" : VerticalLayout {
+            spacing: CentralTokens.spacing-xs;
+            Text {
+                text: space-name;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-h2;
+                font-weight: 700;
+            }
+            Text {
+                text: "Objects and tools in this space only";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-body-sm;
+            }
+        }
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-sm;
+            ToolButton {
+                label: "+ Add widget";
+                access-name: "CVS.DSH.110.201.DSK";
+                status: CvsDsh.added-label();
+                button-fill: CentralTokens.color-accent-primary;
+                pressed => {
+                    if CvsDsh.extra-slots < 3 {
+                        CvsDsh.extra-slots += 1;
+                    }
+                }
+            }
+            ToolButton {
+                label: "Customize layout";
+                access-name: "CVS.DSH.110.202.DSK";
+                status: CvsDsh.layout-label();
+                pressed => {
+                    CvsDsh.customize = !CvsDsh.customize;
+                }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-sm;
+            ToolButton {
+                label: "Command Center";
+                access-name: "CVS.DSH.210.101.DSK";
+                status: CvsDsh.command-label(CvsDsh.scope == "command_center", space-count);
+                button-fill: CvsDsh.scope == "command_center"
+                    ? CentralTokens.color-accent-primary
+                    : CentralTokens.color-bg-surface-card;
+                pressed => {
+                    CvsDsh.scope = "command_center";
+                }
+            }
+            ToolButton {
+                label: "Space Overview";
+                access-name: "CVS.DSH.220.101.DSK";
+                status: CvsDsh.space-label(CvsDsh.scope == "space_overview", space-id, space-name);
+                button-fill: CvsDsh.scope == "space_overview"
+                    ? CentralTokens.color-label-teal
+                    : CentralTokens.color-bg-surface-card;
+                pressed => {
+                    CvsDsh.scope = "space_overview";
+                }
+            }
+            ToolButton {
+                label: "Close";
+                access-name: "Close dashboard";
+                pressed => {
+                    CvsDsh.open = false;
+                }
+            }
+        }
+
+        if CvsDsh.customize : HorizontalLayout {
+            spacing: CentralTokens.spacing-sm;
+            ToolButton {
+                label: "1 column";
+                access-name: "Use 1 column";
+                pressed => {
+                    CvsDsh.layout-columns = 1;
+                }
+            }
+            ToolButton {
+                label: "2 columns";
+                access-name: "Use 2 columns";
+                pressed => {
+                    CvsDsh.layout-columns = 2;
+                }
+            }
+            ToolButton {
+                label: "3 columns";
+                access-name: "Use 3 columns";
+                pressed => {
+                    CvsDsh.layout-columns = 3;
+                }
+            }
+            ToolButton {
+                label: "Move later";
+                access-name: "Move slot later";
+                pressed => {
+                    CvsDsh.rotation = CvsDsh.rotation >= 4 ? 0 : CvsDsh.rotation + 1;
+                }
+            }
+        }
+
+        bento := Rectangle {
+            vertical-stretch: 1;
+            horizontal-stretch: 1;
+            accessible-role: text;
+            accessible-label: "CVS.DSH.010.001.DSK";
+            property <int> clamped-extra: CvsDsh.extra-slots < 0 ? 0 : (CvsDsh.extra-slots > 3 ? 3 : CvsDsh.extra-slots);
+            property <int> columns: (CvsDsh.customize && CvsDsh.layout-columns > 0)
+                ? CvsDsh.layout-columns
+                : (self.width < 700px ? 1 : (self.width < 1000px ? 2 : 3));
+            property <int> slot-total: 5 + clamped-extra;
+            accessible-value: "cols:\{columns}|slots:\{slot-total}|order:\{CvsDsh.order-list()}";
+
+            VerticalLayout {
+                spacing: CentralTokens.spacing-sm;
+                Text {
+                    text: "\{columns} columns · \{slot-total} slots";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                }
+
+                if columns == 1 : VerticalLayout {
+                    spacing: CentralTokens.spacing-sm;
+                    RoutedSlot { position: 0; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                    RoutedSlot { position: 1; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                    RoutedSlot { position: 2; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                    RoutedSlot { position: 3; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                    RoutedSlot { position: 4; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                }
+                if columns == 2 : VerticalLayout {
+                    spacing: CentralTokens.spacing-sm;
+                    HorizontalLayout {
+                        spacing: CentralTokens.spacing-sm;
+                        alignment: stretch;
+                        RoutedSlot { position: 0; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                        RoutedSlot { position: 1; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                    }
+                    HorizontalLayout {
+                        spacing: CentralTokens.spacing-sm;
+                        alignment: stretch;
+                        RoutedSlot { position: 2; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                        RoutedSlot { position: 3; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                    }
+                    HorizontalLayout {
+                        spacing: CentralTokens.spacing-sm;
+                        alignment: stretch;
+                        RoutedSlot { position: 4; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                    }
+                }
+                if columns == 3 : VerticalLayout {
+                    spacing: CentralTokens.spacing-sm;
+                    HorizontalLayout {
+                        spacing: CentralTokens.spacing-sm;
+                        alignment: stretch;
+                        RoutedSlot { position: 0; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                        RoutedSlot { position: 1; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                        RoutedSlot { position: 2; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                    }
+                    HorizontalLayout {
+                        spacing: CentralTokens.spacing-sm;
+                        alignment: stretch;
+                        RoutedSlot { position: 3; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                        RoutedSlot { position: 4; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                    }
+                }
+
+                if CvsDsh.extra-slots >= 1 : AddedSlot { n: 1; }
+                if CvsDsh.extra-slots >= 2 : AddedSlot { n: 2; }
+                if CvsDsh.extra-slots >= 3 : AddedSlot { n: 3; }
+            }
+        }
+    }
+}
