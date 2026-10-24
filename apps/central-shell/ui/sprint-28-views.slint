@@ -1,0 +1,229 @@
+// Sprint 28 — views and the property library.
+// Material 3 dark palette (`material-dark` / MaterialPalette) plus Central tokens.
+// Sprint 22 keeps the filter builder and the first summaries.
+
+import { CentralTokens } from "design-tokens.slint";
+import { MaterialPalette } from "sprint-21-editor.slint";
+
+export global Sprint28Bridge {
+    in-out property <bool> open: false;
+    in-out property <string> view-copy: "";
+    in-out property <string> view-search: "";
+    in-out property <string> batch-edit: "";
+    in-out property <string> kanban-cover: "";
+    in-out property <string> gallery-play: "";
+    in-out property <string> list-properties: "";
+    in-out property <string> calendar-drag: "";
+    in-out property <string> calendar-create: "";
+    in-out property <string> graph-controls: "";
+    in-out property <string> anchor-filter: "";
+    in-out property <string> manual-order: "";
+    in-out property <string> drop-view: "";
+    in-out property <string> timeline: "";
+    in-out property <string> matrix: "";
+    in-out property <string> spreadsheet: "";
+    in-out property <string> select-options: "";
+    in-out property <string> collection-limit: "";
+    in-out property <string> reuse: "";
+    in-out property <string> primary-face: "";
+    in-out property <string> bare-link: "";
+    in-out property <string> saved-search: "";
+}
+
+component DeweyRow inherits Rectangle {
+    in property <string> heading;
+    in property <string> dewey;
+    in property <string> summary;
+    height: 44px;
+    horizontal-stretch: 1;
+    background: MaterialPalette.control;
+    border-radius: CentralTokens.radius-sm;
+    border-width: 1px;
+    border-color: MaterialPalette.border;
+
+    VerticalLayout {
+        padding-left: 8px;
+        padding-right: 8px;
+        padding-top: 4px;
+        spacing: 2px;
+        Text {
+            text: root.heading;
+            color: MaterialPalette.foreground;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+            overflow: elide;
+        }
+        Text {
+            text: root.summary;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            overflow: elide;
+        }
+        @children
+    }
+
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.summary;
+    }
+}
+
+export component Sprint28Views inherits Rectangle {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+
+    if Sprint28Bridge.open : Rectangle {
+        width: 100%;
+        height: 100%;
+        background: MaterialPalette.background;
+
+        VerticalLayout {
+            padding: 12px;
+            spacing: 6px;
+
+            Text {
+                text: "Views and the property library";
+                color: MaterialPalette.foreground;
+                font-size: CentralTokens.font-body-md;
+                font-weight: 700;
+            }
+
+            HorizontalLayout {
+                spacing: 8px;
+
+                VerticalLayout {
+                    spacing: 4px;
+                    horizontal-stretch: 1;
+
+                    DeweyRow {
+                        heading: "View copy";
+                        dewey: "CVS.QRY.010.203.DSK";
+                        summary: Sprint28Bridge.view-copy;
+                    }
+                    DeweyRow {
+                        heading: "Search in view";
+                        dewey: "CVS.QRY.110.206.DSK";
+                        summary: Sprint28Bridge.view-search;
+                    }
+                    DeweyRow {
+                        heading: "Batch edit";
+                        dewey: "CVS.QRY.210.205.DSK";
+                        summary: Sprint28Bridge.batch-edit;
+                    }
+                    DeweyRow {
+                        heading: "Kanban cover";
+                        dewey: "CVS.QRY.220.204.DSK";
+                        summary: Sprint28Bridge.kanban-cover;
+                    }
+                    DeweyRow {
+                        heading: "Gallery playback";
+                        dewey: "CVS.QRY.240.104.DSK";
+                        summary: Sprint28Bridge.gallery-play;
+                    }
+                    DeweyRow {
+                        heading: "List properties";
+                        dewey: "CVS.QRY.250.206.DSK";
+                        summary: Sprint28Bridge.list-properties;
+                    }
+                    DeweyRow {
+                        heading: "Calendar drag";
+                        dewey: "CVS.QRY.260.202.DSK";
+                        summary: Sprint28Bridge.calendar-drag;
+                    }
+                }
+
+                VerticalLayout {
+                    spacing: 4px;
+                    horizontal-stretch: 1;
+
+                    DeweyRow {
+                        heading: "Calendar day";
+                        dewey: "CVS.QRY.260.203.DSK";
+                        summary: Sprint28Bridge.calendar-create;
+                    }
+                    DeweyRow {
+                        heading: "Graph";
+                        dewey: "CVS.QRY.270.202.DSK";
+                        summary: Sprint28Bridge.graph-controls;
+                    }
+                    DeweyRow {
+                        heading: "Current user";
+                        dewey: "CVS.QRY.280.101.DSK";
+                        summary: Sprint28Bridge.anchor-filter;
+                    }
+                    DeweyRow {
+                        heading: "Manual order";
+                        dewey: "CVS.QRY.280.201.DSK";
+                        summary: Sprint28Bridge.manual-order;
+                    }
+                    Text {
+                        text: "Confirming a manual order clears a conflicting sort. Empty values sort last.";
+                        color: CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-caption;
+                        wrap: word-wrap;
+                    }
+                    DeweyRow {
+                        heading: "Drop on view";
+                        dewey: "CVS.QRY.280.202.DSK";
+                        summary: Sprint28Bridge.drop-view;
+                    }
+                    DeweyRow {
+                        heading: "Range timeline";
+                        dewey: "CVS.QRY.290.101.DSK";
+                        summary: Sprint28Bridge.timeline;
+                    }
+                    DeweyRow {
+                        heading: "Matrix";
+                        dewey: "CVS.QRY.310.101.DSK";
+                        summary: Sprint28Bridge.matrix;
+                    }
+                }
+
+                VerticalLayout {
+                    spacing: 4px;
+                    horizontal-stretch: 1;
+
+                    DeweyRow {
+                        heading: "Spreadsheet";
+                        dewey: "CVS.QRY.320.201.DSK";
+                        summary: Sprint28Bridge.spreadsheet;
+                    }
+                    DeweyRow {
+                        heading: "Select options";
+                        dewey: "CVS.SCM.230.209.DSK";
+                        summary: Sprint28Bridge.select-options;
+                    }
+                    DeweyRow {
+                        heading: "Collection limit";
+                        dewey: "CVS.SCM.260.201.DSK";
+                        summary: Sprint28Bridge.collection-limit;
+                    }
+                    DeweyRow {
+                        heading: "Reuse";
+                        dewey: "CVS.SCM.260.202.DSK";
+                        summary: Sprint28Bridge.reuse;
+                    }
+                    DeweyRow {
+                        heading: "Primary face";
+                        dewey: "CVS.SCM.260.203.DSK";
+                        summary: Sprint28Bridge.primary-face;
+                    }
+                    DeweyRow {
+                        heading: "Link";
+                        dewey: "CVS.BLK.150.201.DSK";
+                        summary: Sprint28Bridge.bare-link;
+                    }
+                    DeweyRow {
+                        heading: "Save search";
+                        dewey: "SHL.TOP.120.201.DSK";
+                        summary: Sprint28Bridge.saved-search;
+                    }
+                }
+            }
+        }
+    }
+}
