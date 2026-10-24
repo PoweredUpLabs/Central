@@ -172,6 +172,8 @@ export global CentralUiBridge {
         is_private: true,
         start_minute_24h: 540,
         duration_minutes: 60,
+        thumbnail_cid: "",
+        thumbnail_bytes: 0,
     };
     in-out property <[UiProperty]> active_object_properties: [];
     in-out property <[UiBlock]> active_object_blocks: [];
@@ -202,6 +204,13 @@ export global CentralUiBridge {
     in-out property <[UiShareGrantRow]> share_grants: [];
     in-out property <string> status_filter: "All";
     in-out property <bool> sort_descending: true;
+    in-out property <string> group_by: "status";
+    in-out property <string> saved_view_name: "";
+    in-out property <int> saved_view_count: 0;
+    in-out property <string> gallery_thumb_cid: "";
+    in-out property <int> gallery_thumb_bytes: 0;
+    in-out property <int> clock_minute_24h: 540;
+    in-out property <string> last_card_move: "";
     in-out property <int> shared_data_badge_count: 0;
     in-out property <[UiShareSpaceGroup]> share_groups: [];
     in-out property <string> share_outbound_summary: "none";
@@ -263,6 +272,8 @@ export global CentralUiBridge {
 
     callback set_view_tab(/* view_tab */ string);
     callback set_view_filter(/* status_filter */ string, /* sort_descending */ bool);
+    callback set_group_by(/* group_by */ string);
+    callback create_saved_view();
     callback move_card_status(/* obj_id */ string, /* new_status */ string);
     callback adjust_time_block(/* obj_id */ string, /* start_minute_24h */ int, /* duration_minutes */ int);
     callback share_object_to_space(/* obj_id */ string, /* target_space */ string);

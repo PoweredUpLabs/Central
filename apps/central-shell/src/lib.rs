@@ -12,10 +12,15 @@ pub mod dashboard;
 
 slint::include_modules!();
 
+mod sprint17;
 mod tol_cal;
 mod tol_tools;
 mod topbar;
 
+pub use sprint17::{
+    publish_calendar, publish_graph, publish_inline, publish_links, publish_list, publish_saved,
+    publish_sprint17, wire_graph_home, wire_inline_toggle, wire_saved_view,
+};
 pub use tol_cal::{
     estimate_compound_and_1099, format_dollars, TaxEstimate, ESTIMATE_NET_1099_CENTS,
     ESTIMATE_PRINCIPAL_CENTS, ESTIMATE_RATE_BPS, ESTIMATE_YEARS,
@@ -27,6 +32,9 @@ pub use topbar::{
 
 pub mod installed_ui;
 pub use installed_ui::{run_installed_surface, wire_installed_actions, Sprint14Host};
+
+mod sprint16;
+pub use sprint16::wire_sprint16;
 
 /// Embedded icon SVGs plus the UI font family the shell applies.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -126,6 +134,8 @@ fn to_slint_card(c: &ui_bridge::UiObjectCard) -> UiObjectCard {
         is_private: c.is_private,
         start_minute_24h: c.start_minute_24h,
         duration_minutes: c.duration_minutes,
+        thumbnail_cid: SharedString::from(c.thumbnail_cid.as_str()),
+        thumbnail_bytes: c.thumbnail_bytes,
     }
 }
 
@@ -307,26 +317,27 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
         |left, right| left.id == right.id,
     ));
 
-    // 4. Kanban Columns (`[UiKanbanColumn]`)
-    let col_defs = [
-        ("Backlog", "#3B82F6"),
-        ("Todo", "#A855F7"),
-        ("In Progress", "#F59E0B"),
-        ("Done", "#22C55E"),
-    ];
-    let slint_cols: Vec<UiKanbanColumn> = col_defs
-        .into_iter()
-        .map(|(col_id, hex)| {
-            let cards: Vec<UiObjectCard> = snapshot
-                .ui_query_objects
+    // 4. Kanban columns already grouped by the vault query snapshot.
+    let slint_cols: Vec<UiKanbanColumn> = snapshot
+        .kanban
+        .iter()
+        .flat_map(|board| board.columns.iter())
+        .map(|col| {
+            let cards: Vec<UiObjectCard> = col
+                .cards
                 .iter()
-                .filter(|c| c.status.eq_ignore_ascii_case(col_id))
-                .map(to_slint_card)
+                .filter_map(|card| {
+                    snapshot
+                        .ui_query_objects
+                        .iter()
+                        .find(|row| row.id == card.object_id)
+                        .map(to_slint_card)
+                })
                 .collect();
             UiKanbanColumn {
-                column_id: SharedString::from(col_id),
-                title: SharedString::from(col_id),
-                accent_color: parse_hex_color(hex),
+                column_id: SharedString::from(col.column_id.as_str()),
+                title: SharedString::from(col.header_title.as_str()),
+                accent_color: parse_hex_color(&col.accent_color_token),
                 cards: ModelRc::from(Rc::new(VecModel::from(cards))),
             }
         })
@@ -470,6 +481,12 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
     bridge.set_active_view_tab(SharedString::from(snapshot.active_view_tab.as_str()));
     bridge.set_status_filter(SharedString::from(snapshot.status_filter.as_str()));
     bridge.set_sort_descending(snapshot.sort_descending);
+    bridge.set_group_by(SharedString::from(snapshot.group_by.as_str()));
+    bridge.set_saved_view_name(SharedString::from(snapshot.saved_view_name.as_str()));
+    bridge.set_saved_view_count(snapshot.saved_view_count);
+    bridge.set_gallery_thumb_cid(SharedString::from(snapshot.gallery_thumb_cid.as_str()));
+    bridge.set_gallery_thumb_bytes(snapshot.gallery_thumb_bytes);
+    bridge.set_clock_minute_24h(snapshot.clock_minute_24h);
 
     let trail = snapshot
         .top_bar
@@ -851,6 +868,18 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
             status_filter: status_filter.to_string(),
             sort_descending,
         });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_set_group_by(move |group_by| {
+        let _ = tx.try_send(UiIntent::SetGroupBy {
+            group_by: group_by.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_create_saved_view(move || {
+        let _ = tx.try_send(UiIntent::CreateSavedView);
     });
 
     let tx = ui_handle.intent_tx.clone();

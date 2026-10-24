@@ -451,10 +451,50 @@ pub enum ViewLayoutMode {
     Kanban,
     Table,
     Timeline24h,
+    Gallery,
     DoubleEntryLedger,
     ReceiptInspector,
     InvoicePreview,
     RoadmapVoting,
+}
+
+impl ViewLayoutMode {
+    pub fn as_slug(&self) -> &'static str {
+        match self {
+            Self::Kanban => "kanban",
+            Self::Table => "table",
+            Self::Timeline24h => "timeline24h",
+            Self::Gallery => "gallery",
+            Self::DoubleEntryLedger => "double_entry_ledger",
+            Self::ReceiptInspector => "receipt_inspector",
+            Self::InvoicePreview => "invoice_preview",
+            Self::RoadmapVoting => "roadmap_voting",
+        }
+    }
+
+    pub fn from_slug(slug: &str) -> Option<Self> {
+        match slug {
+            "kanban" => Some(Self::Kanban),
+            "table" => Some(Self::Table),
+            "timeline" | "timeline24h" => Some(Self::Timeline24h),
+            "gallery" => Some(Self::Gallery),
+            "double_entry_ledger" => Some(Self::DoubleEntryLedger),
+            "receipt_inspector" => Some(Self::ReceiptInspector),
+            "invoice_preview" => Some(Self::InvoicePreview),
+            "roadmap_voting" => Some(Self::RoadmapVoting),
+            _ => None,
+        }
+    }
+
+    /// Maps the query-view tab id onto a saved layout.
+    pub fn from_query_tab(tab: &str) -> Self {
+        match tab {
+            "kanban" => Self::Kanban,
+            "timeline" => Self::Timeline24h,
+            "gallery" => Self::Gallery,
+            _ => Self::Table,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -793,4 +833,86 @@ pub struct PackManifest {
     pub templates: Vec<TemplateSchema>,
     pub tools: Vec<ExtensionCapabilityManifest>,
     pub connectors: Vec<ExtensionCapabilityManifest>,
+}
+
+/// Bookkeeping keys for type templates and the hidden template collection.
+pub const TEMPLATE_VERSION_KEY: &str = "template_version";
+pub const SOURCE_TEMPLATE_ID_KEY: &str = "source_template_id";
+pub const SOURCE_TEMPLATE_VERSION_KEY: &str = "source_template_version";
+pub const SYSTEM_ROLE_KEY: &str = "system_role";
+pub const TEMPLATE_COLLECTION_ROLE: &str = "template_collection";
+
+/// How a stored value is drawn. The storage format stays on [`PropertyFormat`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DisplayFormat {
+    Currency,
+    Percent,
+    Rating,
+    Duration,
+    DateRange,
+    MapPoint,
+}
+
+/// One Space-wide property definition shared by many types.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PropertyLibraryRecord {
+    pub property_id: String,
+    pub space_id: SpaceId,
+    pub key: String,
+    pub name: String,
+    pub format: PropertyFormat,
+    pub icon_token: String,
+    pub options: Vec<SelectOptionPill>,
+    pub date_includes_time: bool,
+    pub relation_type_keys: Vec<String>,
+    pub display_format: Option<DisplayFormat>,
+    pub used_by_types: Vec<String>,
+    pub hidden: bool,
+}
+
+/// Input for creating a library property. Format is fixed after the first save.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryPropertyDraft {
+    pub name: String,
+    pub format: PropertyFormat,
+    pub options: Vec<SelectOptionPill>,
+    pub date_includes_time: bool,
+    pub relation_type_keys: Vec<String>,
+    pub display_format: Option<DisplayFormat>,
+    pub type_keys: Vec<String>,
+}
+
+/// Property values a collection adds for one filed object.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CollectionFiling {
+    pub space_id: SpaceId,
+    pub collection_id: ObjectId,
+    pub object_id: ObjectId,
+    pub values: BTreeMap<String, PropertyValue>,
+}
+
+/// Installed or hidden type row for the type library.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TypeLibraryRecord {
+    pub space_id: SpaceId,
+    pub type_key: String,
+    pub singular_name: String,
+    pub hidden: bool,
+    pub default_template_id: Option<ObjectId>,
+}
+
+/// Read-only source template stamp on an object created from a type template.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TemplateStamp {
+    pub template_id: ObjectId,
+    pub template_title: String,
+    pub stamped_version: u64,
+    pub current_version: u64,
+}
+
+impl TemplateStamp {
+    pub fn version_is_newer(&self) -> bool {
+        self.current_version > self.stamped_version
+    }
 }

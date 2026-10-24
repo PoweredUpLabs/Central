@@ -9,8 +9,8 @@ use contracts::{
     PropertyRegistryContract, PropertyValue, RadialClockPickerContract, SelectOptionPill,
     ShareDirection, SharedDataDashboardContract, SharedGrantRowContract, SidebarAgentItem,
     SidebarContract, SidebarObjectLinkItem, SidebarSpaceItem, SidebarTypeTreeNode,
-    SidebarViewItem, SidebarViewMode, SpaceId, SyncHealthState, TopBarContract,
-    ViewLayoutMode, Visibility,
+    SidebarViewItem, SidebarViewMode, SortOrder, SortRule, SpaceId, SyncHealthState,
+    TopBarContract, ViewLayoutMode, ViewProperties, Visibility,
 };
 use db_core::{FilterOperator, FilterPredicate, QueryCapability, VaultManager};
 pub use editor_block::{
@@ -85,6 +85,8 @@ pub struct UiObjectCard {
     pub is_private: bool,
     pub start_minute_24h: i32,
     pub duration_minutes: i32,
+    pub thumbnail_cid: String,
+    pub thumbnail_bytes: i32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -231,6 +233,10 @@ pub enum UiIntent {
         status_filter: String,
         sort_descending: bool,
     },
+    SetGroupBy {
+        group_by: String,
+    },
+    CreateSavedView,
     MoveCardStatus {
         object_id: ObjectId,
         new_status: String,
@@ -405,6 +411,13 @@ pub struct UiViewportSnapshot {
     pub active_view_tab: String,
     pub status_filter: String,
     pub sort_descending: bool,
+    /// `"status"` | `"priority"` | `"none"`
+    pub group_by: String,
+    pub saved_view_name: String,
+    pub saved_view_count: i32,
+    pub gallery_thumb_cid: String,
+    pub gallery_thumb_bytes: i32,
+    pub clock_minute_24h: i32,
     pub ui_space_agents: Vec<UiNavLink>,
     pub ui_space_favorites: Vec<UiNavLink>,
     pub ui_space_saved_views: Vec<UiNavLink>,
@@ -513,6 +526,12 @@ impl UiViewportSnapshot {
             active_view_tab: "table".to_string(),
             status_filter: "All".to_string(),
             sort_descending: true,
+            group_by: "status".to_string(),
+            saved_view_name: String::new(),
+            saved_view_count: 0,
+            gallery_thumb_cid: String::new(),
+            gallery_thumb_bytes: 0,
+            clock_minute_24h: 540,
             ui_space_agents: Vec::new(),
             ui_space_favorites: Vec::new(),
             ui_space_saved_views: Vec::new(),
@@ -682,7 +701,7 @@ impl UiViewportSnapshot {
             .query_objects(&active_space_id, Some(&target_type), &filters, Some(&owner))
             .unwrap_or_default();
         query_rows.sort_by(|a, b| {
-            let ord = a.updated_at.cmp(&b.updated_at);
+            let ord = a.updated_at.cmp(&b.updated_at).then(a.id.cmp(&b.id));
             if self.sort_descending {
                 ord.reverse()
             } else {
@@ -690,33 +709,42 @@ impl UiViewportSnapshot {
             }
         });
 
+        self.gallery_thumb_cid.clear();
+        self.gallery_thumb_bytes = 0;
         let mut query_cards = Vec::with_capacity(query_rows.len());
         for doc in &query_rows {
-            query_cards.push(doc_to_ui_card(doc));
+            let mut card = doc_to_ui_card(doc);
+            if let Some(binding) = vault.gallery_thumbnail_binding(doc) {
+                card.thumbnail_cid = binding.cid.to_string();
+                card.thumbnail_bytes = i32::try_from(binding.byte_len).unwrap_or(i32::MAX);
+                if self.gallery_thumb_cid.is_empty() {
+                    self.gallery_thumb_cid = card.thumbnail_cid.clone();
+                    self.gallery_thumb_bytes = card.thumbnail_bytes;
+                }
+            }
+            query_cards.push(card);
         }
         self.ui_query_objects = query_cards;
 
-        // Build Kanban columns (`Backlog`, `Todo`, `In Progress`, `Done`) from `ui_query_objects`
-        let col_defs = [
-            ("Backlog", "#3B82F6"),
-            ("Todo", "#A855F7"),
-            ("In Progress", "#F59E0B"),
-            ("Done", "#22C55E"),
-        ];
-        let mut kanban_cols = Vec::with_capacity(col_defs.len());
-        for (col_name, color_hex) in col_defs {
+        let lanes = kanban_lane_defs(&self.group_by);
+        let mut kanban_cols = Vec::with_capacity(lanes.len());
+        for (col_name, color_hex) in lanes {
             let cards: Vec<KanbanCardContract> = self
                 .ui_query_objects
                 .iter()
-                .filter(|c| c.status.eq_ignore_ascii_case(col_name))
-                .map(|c| KanbanCardContract {
-                    object_id: c.id.clone(),
-                    title: c.title.clone(),
-                    subtitle: c.summary_props.clone(),
-                    priority_tag: Some(c.priority.clone()),
+                .filter(|card| query_group_key(card, &self.group_by).eq_ignore_ascii_case(col_name))
+                .map(|card| KanbanCardContract {
+                    object_id: card.id.clone(),
+                    title: card.title.clone(),
+                    subtitle: card.summary_props.clone(),
+                    priority_tag: Some(card.priority.clone()),
                     due_timestamp_ms: None,
                     assignee_name: None,
-                    thumbnail_cid: None,
+                    thumbnail_cid: if card.thumbnail_cid.is_empty() {
+                        None
+                    } else {
+                        Some(db_core::Blake3Hash::from_hex(&card.thumbnail_cid))
+                    },
                     has_conflict: false,
                 })
                 .collect();
@@ -730,10 +758,14 @@ impl UiViewportSnapshot {
         }
         self.kanban = Some(KanbanBoardContract {
             view_id: format!("view-{}", self.selected_type_key),
-            group_by_property: "status".to_string(),
+            group_by_property: self.group_by.clone(),
             columns: kanban_cols,
             total_card_count: self.ui_query_objects.len() as u32,
         });
+        self.radial_clock = Some(radial_clock_from_cards(
+            &self.ui_query_objects,
+            self.clock_minute_24h,
+        ));
 
         // ShareGrant rows, UCAN direction tables, and generic Space groups.
         let grants = vault.list_share_grants(&active_space_id).unwrap_or_default();
@@ -825,6 +857,20 @@ impl UiViewportSnapshot {
             }
         }
         self.top_bar.breadcrumbs = crumbs;
+        self.top_bar.active_view_mode = ViewLayoutMode::from_query_tab(&self.active_view_tab);
+
+        let saved_views = vault
+            .query_objects(
+                &self.sidebar.active_space_id,
+                Some(&ObjectType::View),
+                &[],
+                Some(&owner),
+            )
+            .unwrap_or_default();
+        self.saved_view_count = i32::try_from(saved_views.len()).unwrap_or(i32::MAX);
+        if let Some(latest) = saved_views.first() {
+            self.saved_view_name = latest.title().to_string();
+        }
     }
 
     /// Executes a `UiIntent` against the persistent `VaultManager` (SQLite WAL + Automerge `.am` files)
@@ -1131,6 +1177,44 @@ impl UiViewportSnapshot {
                 self.status_filter = status_filter.clone();
                 self.sort_descending = *sort_descending;
             }
+            UiIntent::SetGroupBy { group_by } => {
+                self.group_by = group_by.clone();
+            }
+            UiIntent::CreateSavedView => {
+                let space_id = self.sidebar.active_space_id.clone();
+                let target = vault.resolve_type_from_key(&space_id, &self.selected_type_key);
+                let mut filters = Vec::new();
+                if self.status_filter != "All" && !self.status_filter.trim().is_empty() {
+                    filters.push(FilterPredicate {
+                        property_key: "status".to_string(),
+                        operator: FilterOperator::Eq,
+                        value: PropertyValue::Select(self.status_filter.clone()),
+                    });
+                }
+                let view = ViewProperties {
+                    view_id: String::new(),
+                    name: format!("{} view", self.selected_type_name),
+                    space_id,
+                    layout_mode: ViewLayoutMode::from_query_tab(&self.active_view_tab),
+                    target_type: Some(target),
+                    filters,
+                    sorts: vec![SortRule {
+                        property_key: "updated_at".to_string(),
+                        order: if self.sort_descending {
+                            SortOrder::Desc
+                        } else {
+                            SortOrder::Asc
+                        },
+                    }],
+                    group_by: match self.group_by.as_str() {
+                        "" | "none" => None,
+                        other => Some(other.to_string()),
+                    },
+                };
+                if let Ok(saved) = vault.save_query_view(&view) {
+                    self.saved_view_name = saved.name;
+                }
+            }
             UiIntent::MoveCardStatus {
                 object_id,
                 new_status,
@@ -1146,6 +1230,7 @@ impl UiViewportSnapshot {
                 start_minute_24h,
                 duration_minutes,
             } => {
+                self.clock_minute_24h = *start_minute_24h;
                 let _ = vault.set_object_property(
                     object_id,
                     "start_minute_24h",
@@ -1252,6 +1337,12 @@ impl UiViewportSnapshot {
                     self.active_view_mode_str = "query_view".to_string();
                     self.active_view_tab = "table".to_string();
                     self.status_filter = "All".to_string();
+                    self.group_by = "status".to_string();
+                    self.saved_view_name.clear();
+                    self.saved_view_count = 0;
+                    self.gallery_thumb_cid.clear();
+                    self.gallery_thumb_bytes = 0;
+                    self.clock_minute_24h = 540;
                 }
             }
             UiIntent::FilterChannels { query } => {
@@ -1961,6 +2052,67 @@ fn doc_to_ui_card(doc: &db_core::ObjectDoc) -> UiObjectCard {
         is_private: doc.visibility == Visibility::Private || !doc.private_properties.is_empty(),
         start_minute_24h,
         duration_minutes,
+        thumbnail_cid: String::new(),
+        thumbnail_bytes: 0,
+    }
+}
+
+fn kanban_lane_defs(group_by: &str) -> Vec<(&'static str, &'static str)> {
+    match group_by {
+        "priority" => vec![
+            ("Low", "#3B82F6"),
+            ("Medium", "#8B5CF6"),
+            ("High", "#F59E0B"),
+        ],
+        "none" => vec![("All", "#14B8A6")],
+        _ => vec![
+            ("Backlog", "#3B82F6"),
+            ("Todo", "#8B5CF6"),
+            ("In Progress", "#F59E0B"),
+            ("Done", "#22C55E"),
+        ],
+    }
+}
+
+fn query_group_key<'a>(card: &'a UiObjectCard, group_by: &str) -> &'a str {
+    match group_by {
+        "priority" => card.priority.as_str(),
+        "none" => "All",
+        _ => card.status.as_str(),
+    }
+}
+
+fn radial_clock_from_cards(
+    cards: &[UiObjectCard],
+    clock_minute_24h: i32,
+) -> RadialClockPickerContract {
+    let mut scheduled: u32 = 0;
+    let slices = cards
+        .iter()
+        .map(|card| {
+            let start = card.start_minute_24h.clamp(0, 1439) as u16;
+            let duration = card.duration_minutes.clamp(0, 1440) as u16;
+            scheduled = scheduled.saturating_add(u32::from(duration));
+            contracts::ClockArcSliceContract {
+                time_block_id: card.id.clone(),
+                label: card.title.clone(),
+                start_minute_24h: start,
+                duration_minutes: duration,
+                start_angle_deg: RadialClockPickerContract::minute_to_angle_deg(start),
+                sweep_angle_deg: RadialClockPickerContract::minute_to_angle_deg(duration),
+                color_token: "#3B82F6".to_string(),
+                billable: false,
+                linked_task_id: None,
+            }
+        })
+        .collect();
+    RadialClockPickerContract {
+        date_iso: chrono::Utc::now().format("%Y-%m-%d").to_string(),
+        current_minute_24h: clock_minute_24h.clamp(0, 1439) as u16,
+        slices,
+        selected_slice_id: cards.first().map(|card| card.id.clone()),
+        total_scheduled_minutes: u16::try_from(scheduled).unwrap_or(u16::MAX),
+        total_billable_minutes: 0,
     }
 }
 
@@ -2272,6 +2424,178 @@ mod tests {
         );
         assert_eq!(snapshot.ui_query_objects.len(), 1);
         assert_eq!(snapshot.ui_query_objects[0].status, "In Progress");
+    }
+
+    fn seed_two_tasks() -> (tempfile::TempDir, VaultManager, UiViewportSnapshot) {
+        let dir = tempdir().unwrap();
+        let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let mut snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::CreateObject {
+                type_key: "task".to_string(),
+                title: "Alpha".to_string(),
+                initial_status: Some("Backlog".to_string()),
+            },
+        );
+        std::thread::sleep(std::time::Duration::from_millis(30));
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::CreateObject {
+                type_key: "task".to_string(),
+                title: "Bravo".to_string(),
+                initial_status: Some("Todo".to_string()),
+            },
+        );
+        (dir, vault, snapshot)
+    }
+
+    #[tokio::test]
+    async fn cvs_qry_110_201_status_filter_uses_vault_query() {
+        let (_dir, mut vault, mut snapshot) = seed_two_tasks();
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::SetViewFilter {
+                status_filter: "Todo".to_string(),
+                sort_descending: true,
+            },
+        );
+        assert_eq!(snapshot.ui_query_objects.len(), 1);
+        assert_eq!(snapshot.ui_query_objects[0].title, "Bravo");
+        assert_eq!(snapshot.ui_query_objects[0].status, "Todo");
+        assert_eq!(snapshot.status_filter, "Todo");
+    }
+
+    #[tokio::test]
+    async fn cvs_qry_110_202_sort_direction_uses_vault_query() {
+        let (_dir, mut vault, mut snapshot) = seed_two_tasks();
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::SetViewFilter {
+                status_filter: "All".to_string(),
+                sort_descending: false,
+            },
+        );
+        let titles: Vec<_> = snapshot
+            .ui_query_objects
+            .iter()
+            .map(|card| card.title.as_str())
+            .collect();
+        assert_eq!(titles, ["Alpha", "Bravo"]);
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::SetViewFilter {
+                status_filter: "All".to_string(),
+                sort_descending: true,
+            },
+        );
+        let titles: Vec<_> = snapshot
+            .ui_query_objects
+            .iter()
+            .map(|card| card.title.as_str())
+            .collect();
+        assert_eq!(titles, ["Bravo", "Alpha"]);
+    }
+
+    #[tokio::test]
+    async fn cvs_qry_110_203_group_by_rebuilds_columns_from_query() {
+        let (_dir, mut vault, mut snapshot) = seed_two_tasks();
+        let high_id = snapshot.ui_query_objects[0].id.clone();
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::UpdateObjectProperty {
+                object_id: high_id,
+                prop_key: "priority".to_string(),
+                prop_type: "select".to_string(),
+                value: "High".to_string(),
+                is_public: true,
+            },
+        );
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::SetGroupBy {
+                group_by: "priority".to_string(),
+            },
+        );
+        let board = snapshot.kanban.expect("kanban");
+        assert_eq!(board.group_by_property, "priority");
+        let names: Vec<_> = board
+            .columns
+            .iter()
+            .map(|column| column.column_id.as_str())
+            .collect();
+        assert_eq!(names, ["Low", "Medium", "High"]);
+        let high = board
+            .columns
+            .iter()
+            .find(|column| column.column_id == "High")
+            .unwrap();
+        assert_eq!(high.cards.len(), 1);
+    }
+
+    #[tokio::test]
+    async fn cvs_qry_220_202_move_card_status_updates_query() {
+        let (_dir, mut vault, mut snapshot) = seed_two_tasks();
+        let id = snapshot
+            .ui_query_objects
+            .iter()
+            .find(|card| card.title == "Alpha")
+            .unwrap()
+            .id
+            .clone();
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::MoveCardStatus {
+                object_id: id,
+                new_status: "Done".to_string(),
+            },
+        );
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::SetViewFilter {
+                status_filter: "Done".to_string(),
+                sort_descending: true,
+            },
+        );
+        assert_eq!(snapshot.ui_query_objects.len(), 1);
+        assert_eq!(snapshot.ui_query_objects[0].status, "Done");
+    }
+
+    #[tokio::test]
+    async fn cvs_qry_010_201_saved_view_is_queried_from_vault() {
+        let (_dir, mut vault, mut snapshot) = seed_two_tasks();
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::SetViewTab {
+                view_tab: "gallery".to_string(),
+            },
+        );
+        snapshot.apply_intent_with_vault(&mut vault, &UiIntent::CreateSavedView);
+        assert_eq!(
+            snapshot.top_bar.active_view_mode,
+            ViewLayoutMode::Gallery
+        );
+        assert!(snapshot.saved_view_count >= 1);
+        let owner = QueryCapability::owner();
+        let views = vault
+            .query_objects(
+                "space-personal-vault",
+                Some(&ObjectType::View),
+                &[],
+                Some(&owner),
+            )
+            .unwrap();
+        assert!(views.iter().any(|doc| {
+            doc.public_properties
+                .get("layout_mode")
+                .and_then(|value| value.as_text())
+                == Some("gallery")
+        }));
+        let view_id = views[0].id.clone();
+        assert_eq!(
+            vault.saved_view_layout(&view_id).unwrap(),
+            Some(ViewLayoutMode::Gallery)
+        );
     }
 
     #[test]

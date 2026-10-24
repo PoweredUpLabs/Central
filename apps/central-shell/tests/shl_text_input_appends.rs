@@ -173,7 +173,7 @@ fn text_fields_append_past_the_first_character() {
                 return Err(format!("space filter kept {filter_text:?}"));
             }
 
-            let query = find_one(&window, "CentralWin11Shell::query-title-input")?;
+            let query = find_one(&window, "CvsQueryViews::query-title-input")?;
             type_two_and_expect(&window, &query, "H", "i", || {
                 bridge
                     .get_query_objects()
