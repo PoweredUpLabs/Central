@@ -1,20 +1,20 @@
-> **DRAFT v4 (repo mirror).** Canonical working canvas also at
+> **Repo mirror — v4 READY TO LOCK (awaiting sign-off).** Canonical canvas:
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
-> Not law until Joshua closes Review notes. Do not overwrite Features/Roadmap or add `@dewey` annotations yet.
+> Do not overwrite Features/Roadmap or add `@dewey` annotations until Joshua signs off.
 
 
 # Central Dewey Codes — Collaborative Spec (v4: 3-Letter Marketplace, Dashboard & Agent Edition)
 
-> **Status: DRAFT v4 — 3-Letter 5-Part Hierarchy (`<PPP>.<LLL>.<MMM>.<SSS>.<FFF>`)**  
-> **Not law until Joshua closes the Review notes at the end.**  
-> Do **not** write `docs/features.md`, restructure `docs/roadmap.md`, touch Figma, or add `@dewey` annotations to code until approved.  
+> **Status: v4 — READY TO LOCK (awaiting sign-off)**  
+> Grammar: `<PPP>.<LLL>.<MMM>.<SSS>.<FFF>[-III]`  
+> Do **not** write `docs/features.md`, restructure `docs/roadmap.md`, touch Figma, or add `@dewey` annotations to code until Joshua signs off.  
 > Working canvas: this store file. Repo mirror: `docs/taxonomy/dewey-draft.md` on `cursor/central-dev-cloud`.  
 > Machine-readable registries: `docs/taxonomy/v4-*.yaml`.
 
 **Core upgrades in v4:**
 
-1. **3-letter mnemonic codes (`PPP.LLL.MMM`):** eliminates 2-letter collisions; human-readable namespace for Tools, Packs, Plugins, Community Hubs.
-2. **Dual-tier dashboards (`CVS.DSH`):** Global Master Command Center Dashboard (Zone 1) and Space Overview Dashboards (top of each Zone 2), plus bento widget injection from installed Tools/Packs.
+1. **3-letter mnemonic codes (`PPP.LLL.MMM`):** human-readable namespace for Tools, Packs, Plugins, Community Hubs.
+2. **Dual-tier dashboards (`CVS.DSH`):** Global Master Command Center (Zone 1) and Space Overview Dashboards (Zone 2), plus bento widget injection from installed Tools/Packs.
 3. **Tri-surface AI agents (`AGT`):** Global Pepper HQ (Zone 1), Space-scoped Agent objects (Zone 2), slide-over Co-Pilot Drawer (Zone 3 toggle).
 
 Statuses in §4 were **audited against the live repo** (2026-10-24). Evidence paths are one-liners. Legend: ✅ implemented · 🧪 partial/scaffold · 📋 planned.
@@ -60,7 +60,7 @@ Agents are both a global orchestrator ("Jarvis" / Pepper) and first-class databa
 
 ## 2. Why 3-letter codes (`<PPP>.<LLL>.<MMM>.<SSS>.<FFF>`)
 
-- **Reduced collisions vs 2-letter:** COM = Community, SCM = Schema/Content Model, SYN = Sync, SYS = System (see Review notes on MKT module reuse).
+- **Reduced collisions vs 2-letter:** COM = Community, SCM = Schema/Content Model, SYN = Sync, SYS = System. Marketplace tabs use distinct codes (`MKT.THB` / `TPK` / `TTL` / `TPL`) so they never collide with layers `HUB` / `PCK` / `TOL` / `PLG`.
 - **Marketplace growth:** 26³ = 17,576 three-letter combos; every Tool, Pack, Plugin, Hub gets a clean mnemonic when published (e.g. BIL Billbot, LDG Ledger, TIM Time-Engine).
 - **Strict grep (with optional incident):**  
   `\b[A-Z]{3}\.[A-Z]{3}\.[A-Z]{3}\.\d{3}\.\d{3}(?:-\d{3})?\b`
@@ -98,25 +98,23 @@ Agents are both a global orchestrator ("Jarvis" / Pepper) and first-class databa
 | AND | Android native | Android NDK (cargo-apk), NTAG424 hardware NFC reader intents. |
 | IOS | iOS native | iOS (cargo-apple), CoreNFC, Apple mobile packaging. |
 | WEB | WebAssembly | Browser `<canvas>` Wasm target (`wasm32-unknown-unknown`) and NGINX static hosting. |
-| SVR | Headless server / Docker | `apps/server-node` Docker container, NAS stack, Cloudflared relay. **(proposed rename from `NOD` — Review notes)** |
+| SVR | Headless server / Docker | `apps/server-node` Docker container, NAS stack, Cloudflared relay. |
 | MCP | MCP surface | Model Context Protocol server/tool surface exposed to external or internal agents. |
 | BLD | CI / build toolchain | Cargo workspace pipelines, Dewey linters, automated build runners. |
-
-> Draft still shows legacy `NOD.` rows in the tree below until Joshua confirms `SVR`; registries use `SVR` with a note.
 
 ### 3.3 System layers (`LLL`) and their modules (`MMM`)
 
 | Layer | Name | Module / region codes |
 |---|---|---|
 | SHL | Shell Frame (persistent rails) | HST Window Host & M3 Tokens · CHN Zone 1 Channels Rail · SPC Zone 2 Space Sidebar · TOP Zone 3 Topbar · SET Settings & Vault Admin |
-| CVS | Core Canvas (Zone 4 modes) | DSH Dashboard Canvas (global & space bento grids) · BLK Block Editor Canvas · QRY Query Views Engine · SHR Shared Data UCAN Ledger · SCM Schema, Types & Templates |
-| AGT | Pepper AI & Agent Spaces | CMD Global Pepper HQ Space · OBJ Space-Scoped Agent Object View · DRW Slide-Over Co-Pilot Drawer · RTR Dual Model Router & Memory · ARB CRDT Conflict Arbiter |
-| MKT | Marketplace Storefront UI | STR Storefront Frame & Search · THB Tab 1 Community Hubs · TPK Tab 2 Packs · TTL Tab 3 Tools · TPL Tab 4 Plugins **(proposed distinct tab codes — Review notes; v4 source reused HUB/PCK/TOL/PLG)** |
-| TOL | Installed Tools (in-shell) | LDG Ledger-Finance · BIL Billbot Invoicing · TIM Time-Engine · VOT Community-Engine Voting · CAL Finance & Tax Calculators |
-| PCK | Installed Packs (templates) | CRM Sovereign CRM Pack · JRN Second-Brain Journal Pack · *(third-party pack `MMM` codes registered when published)* |
-| PLG | Installed Plugins (bridges) | BNK Banking-Sync (Plaid/Teller/SimpleFIN) · GML Gmail · GCL Google Calendar · NFC Solana-NFC Hardware · MED Media-Automation (DaVinci/OBS) |
+| CVS | Core Canvas (Zone 4 modes) | DSH Dashboard Canvas · BLK Block Editor Canvas · QRY Query Views Engine · SHR Shared Data UCAN Ledger · SCM Schema, Types & Templates |
+| AGT | Pepper AI & Agent Spaces | CMD Global Pepper HQ · OBJ Space-Scoped Agent Object View · DRW Co-Pilot Drawer · RTR Dual Model Router · ARB CRDT Conflict Arbiter |
+| MKT | Marketplace Storefront UI | STR Storefront Frame · **THB** Tab 1 Hubs · **TPK** Tab 2 Packs · **TTL** Tab 3 Tools · **TPL** Tab 4 Plugins |
+| TOL | Installed Tools (in-shell) | LDG Ledger-Finance · BIL Billbot · TIM Time-Engine · VOT Community-Engine Voting · CAL Finance & Tax Calculators |
+| PCK | Installed Packs (templates) | CRM Sovereign CRM · JRN Second-Brain Journal · *(third-party pack `MMM` codes registered when published)* |
+| PLG | Installed Plugins (bridges) | BNK Banking-Sync · GML Gmail · GCL Google Calendar · NFC Solana-NFC · MED Media-Automation · ATP Anytype MCP |
 | HUB | Public Community Spaces | CUS Custom User-Hosted Hub · *(third-party hub `MMM` codes registered when published)* |
-| ENG | Headless Rust Engines & Ops | VLT Vault Core (db-core) · SYN P2P Sync & UCAN (db-sync) · CAS CAS Media (storage-cas) · VEC Vector Store (memory-vector) · XRT Wasm/IPC Host (ext-runtime) · SRV Server/NAS Node (server-node) · QAH Smoke QA · OPS DevOps & Docs |
+| ENG | Headless Rust Engines & Ops | VLT Vault Core · SYN P2P Sync & UCAN · CAS Media · VEC Vector Store · XRT Wasm/IPC Host · SRV Server/NAS Node · QAH Smoke QA · OPS DevOps & Docs |
 
 ### 3.4 Faceted `SSS` and `FFF` matrices
 
@@ -124,46 +122,46 @@ Agents are both a global orchestrator ("Jarvis" / Pepper) and first-class databa
 
 | SSS | Universal component role |
 |---|---|
-| 000–099 | Region frame & router: outer container, splitters, resize handles, mode router |
-| 100–199 | Headers, pins & toolbars: top pinned items (dashboard/agent pins), filter/sort bars, search bars |
-| 200–299 | Primary canvas / lists / grids: scrollable trees, bento widget grids, boards, tables, block canvas |
-| 300–399 | Cards, widgets, rows & leaf items: bento cards, kanban cards, table cells, block rows |
-| 400–499 | Modals, popovers & pickers: dialogs, context menus, radial clock picker, property pickers |
-| **500–599** | **Reserved (proposed):** accessibility / i18n chrome, focus traps, ARIA-equivalent labels |
-| **600–699** | **Reserved (proposed):** performance instrumentation hooks in UI (FPS, query latency badges) |
-| **700–799** | **Reserved (proposed):** telemetry / diagnostics panels (non-user-facing debug) |
-| 800–899 | Preferences & layout memory: saved widget positions, column widths, collapse states |
-| 900–999 | Empty, loading & error states: zero-data onboarding, permission banners |
+| 000–099 | Region frame & router |
+| 100–199 | Headers, pins & toolbars |
+| 200–299 | Primary canvas / lists / grids |
+| 300–399 | Cards, widgets, rows & leaf items |
+| 400–499 | Modals, popovers & pickers |
+| 500–599 | **Reserved:** accessibility / i18n chrome, focus traps, ARIA-equivalent labels |
+| 600–699 | **Reserved:** UI performance instrumentation (FPS, query latency badges) |
+| 700–799 | **Reserved:** telemetry / diagnostics panels (non-user-facing debug) |
+| 800–899 | Preferences & layout memory |
+| 900–999 | Empty, loading & error states |
 
 #### Installed module `SSS` shell-mount matrix (layers TOL, PCK, PLG, HUB)
 
 | SSS | Where it mounts in the Central shell |
 |---|---|
-| 000–099 | Manifest & lifecycle: `.pack`/`.wasm` manifest, UCAN capability grants, enable/disable toggle in Space |
-| 100–199 | Schema & object injections (CVS.SCM mount): custom ObjectTypes, property schemas, templates |
-| 200–299 | Zone 4 full canvas views (CVS.QRY mount): DoubleEntryLedger, ReceiptInspector, InvoicePreview, TopicVotingBoard |
-| 300–349 | Dashboard bento widgets (CVS.DSH mount): compact cards on Global Command or Space Overview dashboards |
-| 350–399 | Rail, topbar & editor slash widgets (SHL/BLK mount): Space Sidebar shortcuts, topbar timers, `/slash` embeds |
-| 400–499 | Modals, setup wizards & hardware flows: OAuth setup, 1099 export wizards, NTAG424 NFC tap popovers |
-| 500–599 | Pepper AI & scoped agent hooks (AGT mount): Space Agent templates and MCP tools registered when active |
-| 600–699 | Background sync, webhook & relay rules (ENG mount): ingestion jobs, P2P delta filters, hub ACLs |
-| **700–799** | **Reserved (proposed):** deprecation / migration shims when a pack supersedes another |
-| **800–999** | **Reserved** for future mount points |
+| 000–099 | Manifest & lifecycle |
+| 100–199 | Schema & object injections (CVS.SCM mount) |
+| 200–299 | Zone 4 full canvas views (CVS.QRY mount) |
+| 300–349 | Dashboard bento widgets (CVS.DSH mount) |
+| 350–399 | Rail, topbar & editor slash widgets (SHL / CVS.BLK mount) |
+| 400–499 | Modals, setup wizards & hardware flows |
+| 500–599 | Pepper AI & scoped agent hooks (AGT mount) |
+| 600–699 | Background sync, webhook & relay rules (ENG mount) |
+| 700–799 | **Reserved:** deprecation / migration shims |
+| 800–999 | **Reserved:** future mount points |
 
 #### Universal `FFF` matrix (implementation grain)
 
 | FFF | Implementation layer |
 |---|---|
-| 001–099 | Wireframe & visuals: static `.slint` layout, M3 tokens, typography, icons |
-| 100–199 | Read & query binding: ui-bridge VecModel binding, SQLite read projection, live display |
-| 200–299 | Write & CRUD callbacks: create/update/delete Automerge CRDT + SQLite state |
-| 300–399 | Micro-interactions: keyboard nav (Enter/Backspace), drag-and-drop, focus loops |
-| 400–499 | Privacy & UCAN sync: private/public property locks, UCAN capability checks |
-| 500–599 | Agent / MCP hooks: Pepper tool-calling, CRDT conflict-resolution hooks |
-| **600–699** | **Reserved (proposed):** deprecation / remove / migrate |
-| **700–799** | **Reserved (proposed):** performance / caching |
-| **800–899** | **Reserved (proposed):** i18n / a11y |
-| **900–999** | **Reserved (proposed):** telemetry / analytics opt-in |
+| 001–099 | Wireframe & visuals |
+| 100–199 | Read & query binding |
+| 200–299 | Write & CRUD callbacks |
+| 300–399 | Micro-interactions (keys, DnD, focus) |
+| 400–499 | Privacy & UCAN sync |
+| 500–599 | Agent / MCP hooks |
+| 600–699 | **Reserved:** deprecation / remove / migrate |
+| 700–799 | **Reserved:** performance / caching |
+| 800–899 | **Reserved:** i18n / a11y |
+| 900–999 | **Reserved:** telemetry / analytics opt-in |
 
 ### 3.5 Lifecycle (Features ↔ Roadmap)
 
@@ -172,18 +170,18 @@ Agents are both a global orchestrator ("Jarvis" / Pepper) and first-class databa
 | 📋 → 🧪 | Scaffold lands (UI shell or trait) but not production-complete |
 | 🧪 → ✅ | Behavior wired end-to-end with tests or live vault proof |
 | ✅ → 🗄 | Deprecated; ID **never reused** |
-| 📋 → 🚫 | Explicit wontfix (close Roadmap row; optional Features note) |
+| 📋 → 🚫 | Explicit wontfix |
 
-- **`docs/features.md`** (later): ✅ / 🧪 / 🗄 rows  
-- **`docs/roadmap.md`** (later): 📋 rows only  
-- **`N-####`:** per-repo `/NF` counter. Optional UI tag `@N-####` (N3) maps 1:1 to that reservation, which points at one v4 Dewey ID (or a small explicit set listed on the `/NF` row).  
-- **Batch stamps** `vYY.MM.DDbX` stay orthogonal (versioning doc); never embed in the Dewey ID.
+- **`docs/features.md`** (later, after sign-off): ✅ / 🧪 / 🗄 rows  
+- **`docs/roadmap.md`** (later, after sign-off): 📋 rows only  
+- **`N-####`:** per-repo `/NF` counter. Optional UI tag `@N-####` (N3) maps 1:1 to that reservation → one v4 Dewey ID (or a small explicit set on the `/NF` row).  
+- **Batch stamps** `vYY.MM.DDbX` stay orthogonal; never embed in the Dewey ID.
 
 ---
 
 ## 4. Master code tree (statuses audited)
 
-**IDE jump rule (later, after approval):** annotate Slint/Rust with `// @dewey DSK.<LLL>.<MMM>.<SSS>` — **not applied in this PR.**
+**IDE jump rule (later, after sign-off):** annotate Slint/Rust with `// @dewey DSK.<LLL>.<MMM>.<SSS>` — **not applied in this PR.**
 
 ### Layer 1: SHL — Shell Frame & Persistent Rails (Zones 1–3)
 
@@ -195,126 +193,200 @@ Agents are both a global orchestrator ("Jarvis" / Pepper) and first-class databa
 - `MOB.SHL.HST.020.001` Screen_09 adaptive mobile bottom navigation bar (📋)
 - `WIN.SHL.HST.030.001` Windows 11 native `.exe` build without WebView2 (✅) — `.github/workflows/win11-shell.yml`
 
-**DSK.SHL.CHN — Zone 1: Channels Rail (~200px global switcher)**
+**DSK.SHL.CHN — Zone 1: Channels Rail**
 
 - `DSK.SHL.CHN.010.001` Channels rail surface, subtle right border & collapse toggle (✅) — `shell.slint` ZONE 1
 - `DSK.SHL.CHN.110.201` Global Pin 1: Master Command Center Dashboard button (📋)
 - `DSK.SHL.CHN.120.201` Global Pin 2: Pepper HQ Agent Space button (📋)
-- `DSK.SHL.CHN.210.101` Local Private Spaces list bound to `VecModel<UiSpace>` (✅) — `main.rs` `bind_snapshot_to_slint` spaces; `shell.slint` space rows
-- `DSK.SHL.CHN.210.201` `select_space(space_id)` callback switching active vault partition (✅) — `main.rs` `on_select_space` → `UiIntent::SwitchSpace`
-- `DSK.SHL.CHN.220.101` Joined Public Community Hubs list (generic third-party hubs) (📋) — no hub join UI yet
-- `DSK.SHL.CHN.410.201` + New Space creation modal & UCAN root initialization (✅) — `shell.slint` new_space_modal; `UiIntent::CreateSpace`
+- `DSK.SHL.CHN.210.101` Local Spaces list bound to `VecModel<UiSpace>` (✅) — `main.rs` bind spaces
+- `DSK.SHL.CHN.210.201` `select_space(space_id)` switching active vault partition (✅) — `UiIntent::SwitchSpace`
+- `DSK.SHL.CHN.220.101` Joined Public Community Hubs list (generic third-party) (📋)
+- `DSK.SHL.CHN.410.201` + New Space creation modal & UCAN root initialization (✅) — `UiIntent::CreateSpace`
 
-**DSK.SHL.SPC — Zone 2: Space Sidebar (context-scoped navigation)**
+**DSK.SHL.SPC — Zone 2: Space Sidebar**
 
 - `DSK.SHL.SPC.010.001` Space sidebar container & active Space title header (✅)
 - `DSK.SHL.SPC.110.201` Space Pin 1: Space Overview Dashboard button (📋)
-- `DSK.SHL.SPC.210.101` Space Agents section: `system/agent` objects scoped to this Space (📋)
-- `DSK.SHL.SPC.210.201` Click Space Agent → open Agent Chat + New Agent button (📋)
-- `DSK.SHL.SPC.220.101` Object Types / Sets tree with live SQLite counts (✅) — types tree + `object_count` in shell/ui-bridge
-- `DSK.SHL.SPC.220.201` Click Object Type → Query View + New Type popover (✅) — `UiIntent::CreateCustomType`; `new_type_modal`
-- `DSK.SHL.SPC.230.101` Pinned Favorites, Saved Views & Installed Tool links (📋)
-- `DSK.SHL.SPC.240.201` Trash / Bin: soft-delete, restore & permanent purge (📋) — delete object exists; no bin restore UI
+- `DSK.SHL.SPC.210.101` Space Agents section listing `system/agent` objects (📋)
+- `DSK.SHL.SPC.210.201` Click Space Agent → open Agent Chat (`DSK.AGT.OBJ`) (📋)
+- `DSK.SHL.SPC.210.202` + New Agent button in Space Agents section (📋)
+- `DSK.SHL.SPC.220.101` Object Types / Sets tree with live SQLite counts (✅)
+- `DSK.SHL.SPC.220.201` Click Object Type → route Zone 4 to Query View (✅)
+- `DSK.SHL.SPC.220.202` + New Type popover / custom type creation (✅) — `UiIntent::CreateCustomType`
+- `DSK.SHL.SPC.230.101` Pinned Favorites list (📋)
+- `DSK.SHL.SPC.230.102` Saved Views nav links (📋)
+- `DSK.SHL.SPC.230.103` Installed Tool shortcut links (📋)
+- `DSK.SHL.SPC.240.201` Trash / Bin soft-delete list (📋)
+- `DSK.SHL.SPC.240.202` Restore from Bin (📋)
+- `DSK.SHL.SPC.240.203` Permanent purge from Bin (📋)
 
 **DSK.SHL.TOP — Zone 3: Topbar**
 
 - `DSK.SHL.TOP.010.001` Sticky horizontal topbar layout (✅)
-- `DSK.SHL.TOP.110.101` Breadcrumb trail & back/forward stack (🧪) — `breadcrumb_trail` property shown; not a full nav stack
-- `DSK.SHL.TOP.120.101` Global command & i8 semantic vector search bar (📋) — `memory-vector` exists; no topbar search UX
-- `DSK.SHL.TOP.130.201` Primary + New Object button in active Space (✅) — topbar + sidebar; `UiIntent::CreateObject`
-- `DSK.SHL.TOP.140.401` Iroh P2P sync status pill & Share Object UCAN trigger (🧪) — share button + sync pill chrome; not full live peer health
+- `DSK.SHL.TOP.110.101` Breadcrumb trail display (🧪) — `breadcrumb_trail` property
+- `DSK.SHL.TOP.110.102` Back / forward navigation stack (📋)
+- `DSK.SHL.TOP.120.101` Global command & i8 semantic vector search bar (📋)
+- `DSK.SHL.TOP.130.201` Primary + New Object button (✅) — `UiIntent::CreateObject`
+- `DSK.SHL.TOP.140.101` Iroh P2P sync status pill (🧪) — chrome present; not full live peer health
+- `DSK.SHL.TOP.140.401` Share Object UCAN context trigger (🧪) — share button; placeholder target space
 - `DSK.SHL.TOP.150.201` [🤖 Ask Pepper] Co-Pilot Drawer toggle (Cmd+J) (📋)
 
-**DSK.SHL.SET — Settings & Sovereign Vault Admin**
+**DSK.SHL.SET — Settings & Vault Admin**
 
-- `DSK.SHL.SET.210.201` Appearance, M3 accent theme & rail collapse preferences (📋) — tokens exist; no settings picker UX
-- `DSK.SHL.SET.220.201` Ed25519 identity display & Reset / Wipe Local Vault (✅) — settings modal + `UiIntent::ResetVault` / `VaultManager::reset_vault`
+- `DSK.SHL.SET.210.201` Appearance / M3 accent theme preferences (📋)
+- `DSK.SHL.SET.210.202` Rail collapse preferences (📋)
+- `DSK.SHL.SET.220.101` Ed25519 identity / profile display (🧪) — `profile_username` in settings modal; not a full key inspector
+- `DSK.SHL.SET.220.201` Reset / Wipe Local Vault button (✅) — `UiIntent::ResetVault` / `VaultManager::reset_vault`
 
 ### Layer 2: CVS — Core Workspace Canvas (Zone 4 modes)
 
 **DSK.CVS.DSH — Dashboard Canvas Engine**
 
 - `DSK.CVS.DSH.010.001` Responsive bento-grid dashboard canvas & widget slot router (📋)
-- `DSK.CVS.DSH.110.201` + Add Widget & Customize Dashboard Layout toolbar (📋)
+- `DSK.CVS.DSH.110.201` + Add Widget toolbar (📋)
+- `DSK.CVS.DSH.110.202` Customize Dashboard Layout (📋)
 - `DSK.CVS.DSH.210.101` Global Master Command Center view (📋)
 - `DSK.CVS.DSH.220.101` Space Overview Dashboard view (📋)
-- `DSK.CVS.DSH.310.101` Built-in core widgets (QuickCapture, TodaySchedule, …) (📋)
+- `DSK.CVS.DSH.310.101` Built-in widget: QuickCaptureCard (📋)
+- `DSK.CVS.DSH.310.102` Built-in widget: TodayScheduleCard (📋)
+- `DSK.CVS.DSH.310.103` Built-in widget: PinnedObjectsCard (📋)
+- `DSK.CVS.DSH.310.104` Built-in widget: StorageHealthCard (📋)
 
 **DSK.CVS.BLK — Block Editor Canvas**
 
 - `DSK.CVS.BLK.010.001` Zone 4 Object Editor scroll container (✅)
-- `DSK.CVS.BLK.110.201` Editable object title, icon & clickable Type badge mutation (✅) — `update_object_title`, `change_object_type`
-- `DSK.CVS.BLK.120.101` Dynamic properties & relations header (`VecModel<UiProperty>`) (✅)
-- `DSK.CVS.BLK.120.201` Inline property value editing & + Add Property schema popover (✅) — `update_object_property`, `add_property_to_object`
+- `DSK.CVS.BLK.110.201` Editable object title (✅) — `update_object_title`
+- `DSK.CVS.BLK.110.202` Object icon picker (📋)
+- `DSK.CVS.BLK.110.203` Clickable Type badge mutation (✅) — `change_object_type`
+- `DSK.CVS.BLK.120.101` Dynamic properties & relations header (✅)
+- `DSK.CVS.BLK.120.201` Inline property value editing (✅) — `update_object_property`
+- `DSK.CVS.BLK.120.202` + Add Property schema popover (✅) — `add_property_to_object`
 - `DSK.CVS.BLK.120.401` Per-property privacy lock toggle (✅) — `toggle_property_visibility`
-- `DSK.CVS.BLK.210.301` Polymorphic block editor: Enter split + `/slash` kind conversion (✅) — `editor-block::update_block_text_or_slash`, `split_or_insert_block`  
-  *(Review: propose split into separate FFF rows for split / merge / slash / reorder)*
+- `DSK.CVS.BLK.210.301` Enter key → split / insert block (✅) — `split_or_insert_block` / `editor-block::split_or_insert_after`
+- `DSK.CVS.BLK.210.302` Backspace at offset 0 → merge into previous block (🧪) — `MergeEditorBlock` + `editor-block::merge` exist; **not wired in `central-shell`**
+- `DSK.CVS.BLK.210.303` `/slash` command kind conversion (`/h1`, `/todo`, `/code`, `/embed`) (✅) — `update_block_text_or_slash`
+- `DSK.CVS.BLK.210.304` Block reorder up / down (✅) — `reorder_block` in shell
+- `DSK.CVS.BLK.210.305` Delete empty / selected block (✅) — `delete_block`
 
 **DSK.CVS.QRY — Core Query Views**
 
-- `DSK.CVS.QRY.010.001` View tab switcher (Table | Kanban | Timeline | Gallery) (✅) — `shell.slint` view tabs
-- `DSK.CVS.QRY.110.201` Dynamic filter, sort & group bar (✅) — `set_view_filter` / `status_filter` / `sort_descending`
-- `DSK.CVS.QRY.210.201` TableView grid & inline cell editing (✅)
-- `DSK.CVS.QRY.220.201` KanbanView status columns & card move (✅) — `MoveCardStatus`
-- `DSK.CVS.QRY.230.201` TimelineView 24-hour schedule grid (✅) — timeline tab + TimeBlock controls
-- `DSK.CVS.QRY.240.101` GalleryView card grid with CAS thumbnails (🧪) — gallery tab UI in shell; **no `ViewLayoutMode::Gallery` in `db-core`**
-- `DSK.CVS.QRY.420.001` RadialClockPicker interactive analog time selector (🧪) — hour/duration quick controls; not full analog dial component
+- `DSK.CVS.QRY.010.001` View tab switcher chrome (Table | Kanban | Timeline | Gallery) (✅)
+- `DSK.CVS.QRY.010.201` + New View button (📋)
+- `DSK.CVS.QRY.110.201` Status filter bar (✅) — `set_view_filter` / `status_filter`
+- `DSK.CVS.QRY.110.202` Sort ascending / descending toggle (✅) — `sort_descending`
+- `DSK.CVS.QRY.110.203` Group-by control (📋)
+- `DSK.CVS.QRY.210.201` TableView spreadsheet grid (✅)
+- `DSK.CVS.QRY.210.202` Table inline cell / title editing (✅)
+- `DSK.CVS.QRY.220.201` KanbanView status columns (✅)
+- `DSK.CVS.QRY.220.202` Kanban card move → status callback (✅) — `MoveCardStatus`
+- `DSK.CVS.QRY.230.201` TimelineView 24-hour schedule grid (✅)
+- `DSK.CVS.QRY.240.101` GalleryView visual card grid UI (🧪) — gallery tab in `shell.slint`
+- `DSK.CVS.QRY.240.201` **Prerequisite:** add `ViewLayoutMode::Gallery` to `db-core` + indexer/migration (📋) — **strict gate before Gallery → ✅**; no code in this PR
+- `DSK.CVS.QRY.240.102` Gallery CAS thumbnail binding (<20KB) (📋) — depends on `.240.201`
+- `DSK.CVS.QRY.420.001` RadialClockPicker analog dial (🧪) — hour/duration quick controls only; not full analog component
 
 **DSK.CVS.SHR — Shared Data Audit Dashboard**
 
-- `DSK.CVS.SHR.210.101` Outbound & inbound shared objects table grouped by Space (🧪) — shared_data tab lists grants; grouping labels are generic Spaces
-- `DSK.CVS.SHR.210.401` 1-click Revoke Share invalidating UCAN (✅) — `revoke_share_grant` / `UiIntent::RevokeShareGrant`
+- `DSK.CVS.SHR.210.101` Outbound shared objects table (🧪) — shared_data tab
+- `DSK.CVS.SHR.210.102` Inbound shared objects table (📋)
+- `DSK.CVS.SHR.210.103` Group grants by Space (generic labels) (🧪)
+- `DSK.CVS.SHR.210.401` 1-click Revoke Share (✅) — `UiIntent::RevokeShareGrant`
 
 **DSK.CVS.SCM — Schema, Types & Templates Manager**
 
-- `DSK.CVS.SCM.210.201` Custom ObjectType & property schema designer (🧪) — `CreateCustomType` modal exists; not full Anytype-style inspector
+- `DSK.CVS.SCM.210.201` Custom ObjectType creation (🧪) — `CreateCustomType` modal; not full inspector
+- `DSK.CVS.SCM.210.202` Property schema designer / type inspector (📋)
 - `DSK.CVS.SCM.220.201` Reusable Template (`system/template`) block-tree editor (📋)
+- `DSK.CVS.SCM.220.202` Apply template to new object (📋)
 
 ### Layer 3: AGT — Pepper AI & Agent Spaces
 
-**DSK.AGT.CMD / OBJ / DRW / ARB** — all (📋) (no Pepper HQ UI, agent chat, drawer, or conflict arbiter UI yet)
+**DSK.AGT.CMD — Global Pepper HQ**
+
+- `DSK.AGT.CMD.210.201` Multi-agent command center UI (📋)
+- `DSK.AGT.CMD.210.202` Background task monitor (📋)
+- `DSK.AGT.CMD.210.203` Procedural memory browser (📋)
+- `DSK.AGT.CMD.310.201` Local GGUF model downloader & manager (📋)
+
+**DSK.AGT.OBJ — Space-Scoped Agent Object View**
+
+- `DSK.AGT.OBJ.110.401` Agent header: system prompt editor (📋)
+- `DSK.AGT.OBJ.110.402` Temperature & routing controls (📋)
+- `DSK.AGT.OBJ.110.403` Scoped Space memory lock (📋)
+- `DSK.AGT.OBJ.110.404` MCP tool grant checkboxes (📋)
+- `DSK.AGT.OBJ.210.501` Persistent conversation thread UI (📋)
+- `DSK.AGT.OBJ.210.502` Agent-to-agent query hooks (📋)
+
+**DSK.AGT.DRW — Co-Pilot Drawer**
+
+- `DSK.AGT.DRW.010.001` Collapsible right-hand split drawer chrome (📋)
+- `DSK.AGT.DRW.210.501` Context-aware chat grounded on open ObjectDoc / View (📋)
 
 **DSK.AGT.RTR — Dual Inference Router (`crates/agent-pepper`)**
 
-- `DSK.AGT.RTR.210.201` Routing between local GGUF and cloud API (🧪) — `DualInferenceRouter` + `DualInferenceBackend` trait + Gemini URL validator + **MockDualBackend in tests**; **no `llama-cpp-rs` / `rig-core` deps in `Cargo.toml`**
+- `DSK.AGT.RTR.210.201` Route between local GGUF and cloud API (🧪) — `DualInferenceRouter` + trait + Gemini URL validator + MockDualBackend; **no `llama-cpp-rs` / `rig-core` deps**
+
+**DSK.AGT.ARB — CRDT Conflict Arbiter**
+
+- `DSK.AGT.ARB.410.501` Interactive merge / pick-winner card for `MultiValueConflict` (📋)
 
 ### Layer 4: MKT — Marketplace Storefront UI
 
-- `DSK.MKT.STR.010.001` Marketplace overlay frame & search (🧪) — `extension_library_open` toggle only; no 4-tab storefront body
-- Tab install flows (`THB`/`TPK`/`TTL`/`TPL` or source HUB/PCK/TOL/PLG) (📋)
+- `DSK.MKT.STR.010.001` Marketplace overlay frame (🧪) — `extension_library_open` toggle only
+- `DSK.MKT.STR.110.101` Marketplace search field (📋)
+- `DSK.MKT.THB.210.201` Tab 1: browse & join Community Hubs (📋)
+- `DSK.MKT.TPK.210.201` Tab 2: preview & inject `.pack` templates (📋)
+- `DSK.MKT.TTL.210.201` Tab 3: install / uninstall in-shell Tools (📋)
+- `DSK.MKT.TPL.210.201` Tab 4: install Plugins / connectors (📋)
 
 ### Layer 5: TOL — Installed Tools
 
-All TOL.* rows (📋) — crates exist under `extensions/` but are not mounted in the shell marketplace UI.
+- `DSK.TOL.LDG.010.201` Ledger-Finance manifest & Space activation (📋)
+- `DSK.TOL.LDG.110.201` Inject Transaction / BudgetAccount / Receipt schemas (📋)
+- `DSK.TOL.LDG.210.201` Mount DoubleEntryLedger view (📋)
+- `DSK.TOL.LDG.220.201` Mount ReceiptInspector view (📋)
+- `DSK.TOL.LDG.310.101` NetWorth / Budget bento card (📋)
+- `DSK.TOL.LDG.510.501` Register `categorize_transactions` MCP tool (📋)
+- `DSK.TOL.BIL.110.201` Inject Invoice schemas (📋)
+- `DSK.TOL.BIL.210.201` Mount InvoicePreview / billing board (📋)
+- `DSK.TOL.BIL.310.101` Unpaid Invoices bento widget (📋)
+- `DSK.TOL.BIL.350.201` `/invoice` slash-embed (📋)
+- `DSK.TOL.BIL.510.501` Register `generate_invoice` MCP tool (📋)
+- `DSK.TOL.TIM.110.201` Inject TimeBlock schema (📋)
+- `DSK.TOL.TIM.210.201` Mount auto-scheduler into TimelineView (📋)
+- `DSK.TOL.TIM.310.101` Active Billable Timer bento widget (📋)
+- `DSK.TOL.TIM.350.201` Compact timer pill in Topbar (📋)
+- `DSK.TOL.VOT.110.201` Inject VotingTopic schemas (📋)
+- `DSK.TOL.VOT.210.201` Mount TopicVoting / Roadmap Board (📋)
+- `DSK.TOL.VOT.310.101` Top Active Polls bento card (📋)
+- `DSK.TOL.CAL.310.201` Compound-interest / 1099 tax estimator widget (📋)
 
-### Layer 6: PCK — Installed Packs (first-party + third-party slots)
+### Layer 6: PCK — Installed Packs
 
-- `DSK.PCK.CRM.110.201` Sovereign CRM Pack (📋)
-- `DSK.PCK.JRN.110.201` Second-Brain & Journaling Pack (📋)
-- *(Third-party packs: register `MMM` when published — no pre-seeded brand packs.)*
+- `DSK.PCK.CRM.110.201` Sovereign CRM Pack schema + pipeline injection (📋)
+- `DSK.PCK.JRN.110.201` Second-Brain Journal Pack templates (📋)
 
 ### Layer 7: PLG — Installed Plugins & Connectors
 
-- `DSK.PLG.BNK.610.201` Banking-Sync (📋)
-- `DSK.PLG.GML.610.201` Gmail (📋)
-- `DSK.PLG.GCL.610.201` Google Calendar (📋)
-- `AND.PLG.NFC.410.401` Solana-NFC Hardware NTAG424 (🧪) — `extensions/hw-solana-nfc` + server verify path; no mobile shell
-- `DSK.PLG.MED.610.201` Media-Automation IPC (📋)
-- `DSK.PLG.ATP.610.201` Anytype MCP connector (🧪) — `extensions/conn-anytype-mcp` active client; not Extension Library UX
+- `DSK.PLG.BNK.610.201` Banking-Sync encrypted setup & ingestion (📋)
+- `DSK.PLG.GML.610.201` Gmail Wasm OAuth/IMAP ingestion (📋)
+- `DSK.PLG.GCL.610.201` Google Calendar ↔ TimeBlock sync (📋)
+- `AND.PLG.NFC.410.401` NTAG424 tag tap verification (🧪) — `hw-solana-nfc` + server verify; no mobile shell
+- `DSK.PLG.MED.610.201` Media-Automation IPC (DaVinci/OBS) (📋)
+- `DSK.PLG.ATP.610.201` Anytype MCP connector client (🧪) — `conn-anytype-mcp`; not Extension Library UX
 
 ### Layer 8: HUB — Public Community Spaces / Hubs
 
 - `DSK.HUB.CUS.010.401` Custom User-Hosted Hub join/host flow (📋)
-- *(Third-party hubs: register `MMM` when published.)*
 
 ### Layer 9: ENG — Headless Rust Engines, QA & Ops
 
 - `DSK.ENG.VLT.210.201` `crates/db-core` VaultManager, Automerge, compaction, SQLite WAL (✅)
-- `DSK.ENG.SYN.210.401` `crates/db-sync` Ed25519, UCAN, Iroh QUIC P2P (✅) — `IrohP2pNode` + integration test
-- `DSK.ENG.CAS.210.201` `crates/storage-cas` BLAKE3, <20KB thumbnailer, lazy fetch (✅)
+- `DSK.ENG.SYN.210.401` `crates/db-sync` Ed25519, UCAN, Iroh QUIC P2P (✅)
+- `DSK.ENG.CAS.210.201` `crates/storage-cas` BLAKE3, thumbnailer, lazy fetch (✅)
 - `DSK.ENG.VEC.210.101` `crates/memory-vector` i8 quantized SIMD search (✅)
 - `DSK.ENG.XRT.210.201` `crates/ext-runtime` Wasmtime + IPC supervisor (✅)
-- `SVR.ENG.SRV.010.201` `apps/server-node` Axum relay, CAS, intake, NTAG424 verify (🧪) — APIs + tests ✅; Docker Compose + cloudflared exist; **no Ugreen-specific integration**
+- `SVR.ENG.SRV.010.201` Headless Docker / NAS Server Node — Axum relay, CAS, intake, NTAG424 verify (🧪) — APIs + tests ✅; `Dockerfile` + `docker-compose.nas.yml` + cloudflared present
 - `DSK.ENG.QAH.010.101` Slint UI smoke harness & `@N-####` runner (📋)
 - `BLD.ENG.OPS.010.101` Dewey YAML validator & features↔roadmap sync gate (📋)
 
@@ -324,12 +396,10 @@ Counted from explicit `` `PPP.LLL.MMM.SSS.FFF` `` rows with a status emoji in §
 
 | Status | Count |
 |---|---|
-| ✅ | **30** |
-| 🧪 | **11** |
-| 📋 | **28** |
-| **Total IDs** | **69** |
-
-Additional TOL / MKT tab / AGT CMD·OBJ·DRW·ARB work is still planned as layer groups without every FFF row expanded yet — those expand when Features/Roadmap are generated. Counts may rise when bundled rows (e.g. `CVS.BLK.210.301`) are split.
+| ✅ | **36** |
+| 🧪 | **14** |
+| 📋 | **72** |
+| **Total IDs** | **122** |
 
 ---
 
@@ -347,49 +417,36 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 
 ---
 
-## 6. Files / registries (this PR)
+## 6. Files / registries
 
 | Path | Role |
 |---|---|
 | Store `docs/dewey-codes-draft.md` | This working canvas |
-| Repo `docs/taxonomy/dewey-draft.md` | DRAFT mirror |
-| `docs/taxonomy/v4-platforms.yaml` | PPP |
+| Repo `docs/taxonomy/dewey-draft.md` | Mirror (READY TO LOCK) |
+| `docs/taxonomy/v4-platforms.yaml` | PPP (includes `SVR`) |
 | `docs/taxonomy/v4-layers.yaml` | LLL |
-| `docs/taxonomy/v4-modules.yaml` | MMM per layer |
-| `docs/taxonomy/v4-sss-core.yaml` | Core UI SSS |
+| `docs/taxonomy/v4-modules.yaml` | MMM per layer (`MKT.THB/TPK/TTL/TPL`) |
+| `docs/taxonomy/v4-sss-core.yaml` | Core UI SSS (reserved 500–799) |
 | `docs/taxonomy/v4-sss-mount.yaml` | Installed-module SSS |
-| `docs/taxonomy/v4-fff.yaml` | FFF matrix |
+| `docs/taxonomy/v4-fff.yaml` | FFF matrix (reserved 600–999) |
 | `docs/taxonomy/v4-remap-from-v2.yaml` | Old → v4 seeds |
-| `docs/taxonomy/dewey.md` + 2-letter YAMLs | **Superseded by v4 draft** (kept for history) |
+| `docs/taxonomy/dewey.md` + 2-letter YAMLs | Superseded (kept for history) |
 
 ---
 
-## 7. Review notes (for Joshua — branding closed)
+## 7. Decisions log (closed)
 
-### Resolved
+| # | Decision | Outcome |
+|---|---|---|
+| B | Branding | Non-existent hubs/packs removed; `HUB`/`PCK` generic; `HUB.CUS`, `PCK.CRM`/`JRN` stay; third-party `MMM` on publish |
+| 1 | Platform `NOD` | Renamed to **`SVR`** everywhere |
+| 2 | MKT tab codes | **`THB` / `TPK` / `TTL` / `TPL`** (distinct from layers) |
+| 3 | Reserved ranges | SSS **500–799** and FFF **600–999** accepted as written |
+| 4 | Bundled rows | Split now — one ID per feature with audited status |
+| 5 | Gallery | Stays **🧪**; prerequisite `DSK.CVS.QRY.240.201` (`ViewLayoutMode::Gallery` + migration) is **📋**; no code yet |
+| 6 | `AGT.RTR` | Stays **🧪** |
+| 7 | Server title | **Headless Docker / NAS Server Node** (no Ugreen) |
+| 8 | Grep regex | `\b[A-Z]{3}\.[A-Z]{3}\.[A-Z]{3}\.\d{3}\.\d{3}(?:-\d{3})?\b` |
+| 9 | Features / Roadmap / `@dewey` / Figma | **Blocked until sign-off** |
 
-1. **Branding (closed).** Third-party hubs/packs that do not exist yet (`HUB.SUB`/`AXM`/`TSH`, `PCK.EVT`/`POL`/`FRL`) are **removed**. `HUB` and `PCK` remain generic slots; `HUB.CUS`, `PCK.CRM`, `PCK.JRN` stay. Examples in the diagram and `CHN.220` / SHR grouping are generic. Third-party `MMM` codes register when published. Vault will not seed them.
-
-### Still open — please answer
-
-2. **`NOD` → `SVR`?** `NOD` reads like Node.js under the pure-Rust guardrail, and `ENG.SRV` already names the server module. Prefer platform code **`SVR`** for `apps/server-node` / Docker / NAS. OK to rename all `NOD.*` → `SVR.*`?
-
-3. **MKT tab module codes.** Source reused layer codes `HUB`/`PCK`/`TOL`/`PLG` as MKT modules (positional parse works; grepping `DSK.MKT.HUB` vs `DSK.HUB.CUS` is noisy). Prefer distinct tab codes **`THB` / `TPK` / `TTL` / `TPL`** (draft proposal) or keep the reuse and document the exception?
-
-4. **Matrix gaps.** Draft reserves core SSS **500–799** (a11y / perf / telemetry) and FFF **600–999** (deprecate / perf / i18n / telemetry). Accept these reserved meanings, or leave them blank-reserved with no semantics yet?
-
-5. **Bundled rows — split?** Propose splitting at least:  
-   - `CVS.BLK.210.301` → separate FFF for Enter-split, Backspace-merge, `/slash` convert, reorder  
-   - `SHL.SET.220.201` → identity inspector vs wipe button  
-   - Any future hub ACL bundles similarly  
-   Approve split-now in the draft, or wait until Features.md generation?
-
-6. **Gallery (`QRY.240`).** Shell has a Gallery tab; `ViewLayoutMode` in `crates/db-core/src/types.rs` has no `Gallery` variant. Add the enum (+ migrations) as a Roadmap prerequisite for promoting Gallery to ✅?
-
-7. **AGT.RTR status.** Downgraded to 🧪 (trait + mock + Gemini URL checks only). Keep 🧪 until real `llama-cpp-rs` / `rig-core` (or chosen) backends land?
-
-8. **SRV / Docker.** Downgraded to 🧪 (Axum APIs solid; no Ugreen-specific code). Drop “Ugreen” from the row title unless/until that NAS path exists?
-
-9. **Regex.** Use `\b[A-Z]{3}\.[A-Z]{3}\.[A-Z]{3}\.\d{3}\.\d{3}(?:-\d{3})?\b` so `-III` incidents match. OK?
-
-10. **`@dewey` annotations / Features+Roadmap overwrite.** Confirm these stay blocked until you approve this draft (current instruction: yes).
+**Awaiting:** Joshua’s final sign-off to lock v4 and authorize Features/Roadmap generation.

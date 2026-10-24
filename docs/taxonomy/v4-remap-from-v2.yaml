@@ -1,8 +1,10 @@
 # Dewey v4 — remap from 2-letter seeds (APP.PP.AA.SSS.FFF)
-# DRAFT — see dewey-draft.md. Brand hub/pack seeds are intentionally omitted.
+# READY TO LOCK (awaiting sign-off) — see dewey-draft.md.
+# Brand hub/pack seeds are intentionally omitted.
 schemaVersion: 4
 oldScheme: "APP.PP.AA.SSS.FFF"
 newScheme: "PPP.LLL.MMM.SSS.FFF"
+grepRegex: '\\b[A-Z]{3}\\.[A-Z]{3}\\.[A-Z]{3}\\.\\d{3}\\.\\d{3}(?:-\\d{3})?\\b'
 seeds:
   - old: CT.DT.UI.001.001
     new: [DSK.SHL.HST.010.001, WIN.SHL.HST.030.001]
@@ -22,6 +24,5 @@ seeds:
     name: Docs / Dewey ingest
 omittedBrandSeeds:
   note: >
-    Former brand ecosystems (SubTerra / Axiom / Freelance Ops as product lines)
-    are not remapped. HUB and PCK layers remain generic; third-party MMM codes
-    register when published. Vault does not seed them.
+    Former brand ecosystems are not remapped. HUB and PCK layers remain generic;
+    third-party MMM codes register when published. Vault does not seed them.

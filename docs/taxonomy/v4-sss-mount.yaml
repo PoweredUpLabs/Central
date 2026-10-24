@@ -1,5 +1,5 @@
 # Dewey v4 — Installed-module SSS shell-mount matrix (TOL, PCK, PLG, HUB)
-# DRAFT — see dewey-draft.md.
+# READY TO LOCK (awaiting sign-off) — see dewey-draft.md.
 schemaVersion: 4
 segment: SSS
 appliesToLayers: [TOL, PCK, PLG, HUB]
@@ -12,5 +12,5 @@ ranges:
   - { from: 400, to: 499, role: "Modals, wizards & hardware flows", mount: "overlays" }
   - { from: 500, to: 599, role: "Pepper AI & scoped agent hooks", mount: "AGT" }
   - { from: 600, to: 699, role: "Background sync / webhook / relay", mount: "ENG" }
-  - { from: 700, to: 799, role: "Reserved — deprecation / migration shims (proposed)" }
+  - { from: 700, to: 799, role: "Reserved — deprecation / migration shims" }
   - { from: 800, to: 999, role: "Reserved — future mount points" }

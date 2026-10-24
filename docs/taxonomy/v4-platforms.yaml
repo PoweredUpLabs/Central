@@ -1,5 +1,6 @@
 # Dewey v4 — Platform codes (PPP)
-# DRAFT — see dewey-draft.md. Supersedes platform-codes.yaml for new work.
+# READY TO LOCK (awaiting sign-off) — see dewey-draft.md.
+# Supersedes platform-codes.yaml for new work.
 schemaVersion: 4
 segment: PPP
 default: DSK
@@ -23,8 +24,7 @@ platforms:
     name: WebAssembly
   - code: SVR
     name: Headless server / Docker
-    note: "Proposed rename from NOD (avoids Node.js reading). apps/server-node, NAS, Cloudflared."
-    aliases: [NOD]
+    note: "apps/server-node, NAS stack, Cloudflared. Replaces former NOD draft alias."
   - code: MCP
     name: MCP surface
   - code: BLD

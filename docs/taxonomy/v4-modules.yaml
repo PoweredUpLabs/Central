@@ -1,5 +1,5 @@
 # Dewey v4 — Modules (MMM) per layer
-# DRAFT — see dewey-draft.md.
+# READY TO LOCK (awaiting sign-off) — see dewey-draft.md.
 schemaVersion: 4
 segment: MMM
 modules:
@@ -22,12 +22,11 @@ modules:
     - { code: RTR, name: Dual Model Router & Memory }
     - { code: ARB, name: CRDT Conflict Arbiter }
   MKT:
-    # Distinct tab codes proposed (avoid reusing HUB/PCK/TOL/PLG layer codes).
     - { code: STR, name: Storefront Frame & Search }
-    - { code: THB, name: Tab 1 Community Hubs, note: "proposed; source used HUB" }
-    - { code: TPK, name: Tab 2 Packs, note: "proposed; source used PCK" }
-    - { code: TTL, name: Tab 3 Tools, note: "proposed; source used TOL" }
-    - { code: TPL, name: Tab 4 Plugins, note: "proposed; source used PLG" }
+    - { code: THB, name: Tab 1 Community Hubs }
+    - { code: TPK, name: Tab 2 Packs }
+    - { code: TTL, name: Tab 3 Tools }
+    - { code: TPL, name: Tab 4 Plugins }
   TOL:
     - { code: LDG, name: Ledger-Finance, localPath: extensions/tool-ledger-finance }
     - { code: BIL, name: Billbot Invoicing, localPath: extensions/tool-billbot }
@@ -54,6 +53,6 @@ modules:
     - { code: CAS, name: CAS Media, localPath: crates/storage-cas }
     - { code: VEC, name: Vector Store, localPath: crates/memory-vector }
     - { code: XRT, name: Wasm/IPC Host, localPath: crates/ext-runtime }
-    - { code: SRV, name: Server/NAS Node, localPath: apps/server-node }
+    - { code: SRV, name: Headless Docker / NAS Server Node, localPath: apps/server-node }
     - { code: QAH, name: Smoke QA }
     - { code: OPS, name: DevOps & Docs }
