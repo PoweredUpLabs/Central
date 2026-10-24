@@ -57,6 +57,8 @@ import { Sprint20Surface } from "sprint-20.slint";
 export { Sprint20Host, Sprint20Bridge } from "sprint-20.slint";
 import { Sprint21EditorChrome, Sprint21MarksLauncher, Sprint21Session } from "sprint-21-editor.slint";
 export { Sprint21Session }
+import { Sprint25Surface } from "sprint-25.slint";
+export { Sprint25Host, Sprint25Bridge } from "sprint-25.slint";
 import { Sprint22Bridge, Sprint22Views } from "sprint-22-views.slint";
 export { Sprint22Bridge } from "sprint-22-views.slint";
 import { Sprint24Files } from "sprint-24.slint";
@@ -1250,6 +1252,10 @@ export component CentralWin11Shell inherits Window {
                     }
 
                     Sprint20Surface {
+                        vertical-stretch: 0;
+                    }
+
+                    Sprint25Surface {
                         vertical-stretch: 0;
                     }
                 }

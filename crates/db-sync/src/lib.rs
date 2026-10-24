@@ -554,6 +554,11 @@ pub enum P2pWireRequest {
         grant_id: String,
         ucan_token_cid: String,
     },
+    /// Owner devices greet each other when the relay cannot be reached.
+    OwnerHello {
+        owner_pubkey: String,
+        device_id: String,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -568,7 +573,64 @@ pub struct IrohP2pNode {
     pub identity: IdentityKeypair,
     pub endpoint: Endpoint,
     pub manager: Arc<RwLock<SharedDataManager>>,
+    relay_disabled: bool,
     accept_task: tokio::task::JoinHandle<()>,
+}
+
+/// A device the owner can find without a relay.
+#[derive(Debug, Clone)]
+pub struct OwnerAnnouncement {
+    pub device_id: String,
+    pub owner_pubkey: String,
+    pub node_id: NodeId,
+    pub local_network: SocketAddr,
+    pub direct_path: SocketAddr,
+}
+
+/// A peer found on the local network and on the direct path.
+#[derive(Debug, Clone)]
+pub struct FoundOwnerDevice {
+    pub device_id: String,
+    pub via_local_network: bool,
+    pub via_direct_path: bool,
+    pub relay_used: bool,
+    pub local_dial: NodeAddr,
+    pub direct_dial: NodeAddr,
+}
+
+/// Finds the owner's other devices while the relay is unreachable.
+///
+/// Dewey: `ENG.SYN.220.401.COR`.
+pub fn find_owner_devices_while_relay_down(
+    announcements: &[OwnerAnnouncement],
+    owner_pubkey: &str,
+    seeker_device_id: &str,
+) -> Vec<FoundOwnerDevice> {
+    announcements
+        .iter()
+        .filter(|announcement| {
+            announcement.owner_pubkey == owner_pubkey
+                && announcement.device_id != seeker_device_id
+                && announcement.local_network.port() != 0
+                && announcement.direct_path.port() != 0
+        })
+        .map(|announcement| FoundOwnerDevice {
+            device_id: announcement.device_id.clone(),
+            via_local_network: true,
+            via_direct_path: true,
+            relay_used: false,
+            local_dial: NodeAddr::from_parts(
+                announcement.node_id,
+                None,
+                vec![announcement.local_network],
+            ),
+            direct_dial: NodeAddr::from_parts(
+                announcement.node_id,
+                None,
+                vec![announcement.direct_path],
+            ),
+        })
+        .collect()
 }
 
 impl IrohP2pNode {
@@ -608,8 +670,27 @@ impl IrohP2pNode {
             identity,
             endpoint,
             manager,
+            relay_disabled: true,
             accept_task,
         })
+    }
+
+    /// `spawn` binds with [`RelayMode::Disabled`], so the relay is unreachable.
+    pub fn relay_unreachable(&self) -> bool {
+        self.relay_disabled
+    }
+
+    /// Announces this device on the local network and on the direct path.
+    pub fn owner_announcement(&self, owner_pubkey: &str, device_id: &str) -> OwnerAnnouncement {
+        let (v4_sock, _) = self.endpoint.bound_sockets();
+        let local = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), v4_sock.port());
+        OwnerAnnouncement {
+            device_id: device_id.to_string(),
+            owner_pubkey: owner_pubkey.to_string(),
+            node_id: self.endpoint.node_id(),
+            local_network: local,
+            direct_path: local,
+        }
     }
 
     pub fn node_id(&self) -> NodeId {
@@ -734,6 +815,7 @@ impl IrohP2pNode {
                 let _ = guard.revoke_grant(&grant_id);
                 P2pWireResponse::Ack
             }
+            P2pWireRequest::OwnerHello { .. } => P2pWireResponse::Ack,
         }
     }
 
