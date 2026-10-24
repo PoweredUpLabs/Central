@@ -14,6 +14,9 @@ import {
     UiObjectCard,
     UiKanbanColumn,
     UiShareGrantRow,
+    UiSchemaProperty,
+    UiTemplateCard,
+    UiShareSpaceGroup,
 } from "models.slint";
 import { MarketplaceOverlay } from "marketplace/storefront.slint";
 import { ObjectPageEditor } from "cvs-blk.slint";
@@ -24,6 +27,8 @@ import {
     GraphCanvasView,
     ChannelChatView,
 } from "staging-layouts.slint";
+import { SchemaWorkspace } from "cvs-scm.slint";
+import { ShareGrantDashboard } from "cvs-shr.slint";
 import { CopilotDrawer, ZoneTopbar } from "topbar.slint";
 
 export global CentralUiBridge {
@@ -189,6 +194,23 @@ export global CentralUiBridge {
     in-out property <[UiObjectCard]> query_objects: [];
     in-out property <[UiKanbanColumn]> kanban_columns: [];
     in-out property <[UiShareGrantRow]> share_grants: [];
+    in-out property <[UiShareSpaceGroup]> share_groups: [];
+    in-out property <string> share_outbound_summary: "none";
+    in-out property <string> share_inbound_summary: "none";
+    in-out property <string> share_group_summary: "none";
+    in-out property <string> share_revoke_target: "";
+    in-out property <string> share_revoke_title: "";
+    in-out property <string> selected_grant_id: "";
+    in-out property <bool> schema_panel_open: false;
+    in-out property <string> schema_property_name: "";
+    in-out property <string> schema_property_format: "text";
+    in-out property <[UiSchemaProperty]> schema_properties: [];
+    in-out property <string> schema_property_summary: "none";
+    in-out property <string> template_name: "";
+    in-out property <string> template_target_type: "task";
+    in-out property <string> template_blocks: "";
+    in-out property <string> selected_template_id: "";
+    in-out property <[UiTemplateCard]> templates: [];
     in-out property <string> status_filter: "All";
     in-out property <bool> sort_descending: true;
     in-out property <int> shared_data_badge_count: 0;
@@ -227,6 +249,10 @@ export global CentralUiBridge {
     callback adjust_time_block(/* obj_id */ string, /* start_minute_24h */ int, /* duration_minutes */ int);
     callback share_object_to_space(/* obj_id */ string, /* target_space */ string);
     callback revoke_share_grant(/* grant_id */ string);
+    callback save_type_schema(/* type_key */ string, /* prop_name */ string, /* prop_format */ string);
+    callback save_template(/* name */ string, /* target_type */ string, /* block_lines */ string);
+    callback apply_template(/* template_id */ string);
+    callback select_template(/* template_id */ string);
     callback reset_vault();
     callback submit_search(/* query */ string);
     callback navigate_back();
@@ -1707,83 +1733,18 @@ export component CentralWin11Shell inherits Window {
                         // ----------------------------------------------------
                         // VIEW TAB 5: SHARED DATA & UCAN REVOCATION (`active_view_tab == "shared_data"`)
                         // ----------------------------------------------------
-                        if CentralUiBridge.active_view_tab == "shared_data" : VerticalLayout {
+                        if CentralUiBridge.active_view_tab == "shared_data" : ShareGrantDashboard {
                             vertical-stretch: 1;
-                            spacing: 6px;
-                            alignment: start;
-
-                            Text {
-                                text: "Cryptographic ShareGrant Records — Only 🌐 Public Properties are shared; 🔒 Private Properties never leave the local vault.";
-                                color: CentralTokens.color-text-secondary;
-                                font-size: CentralTokens.font-caption;
-                            }
-
-                            if CentralUiBridge.share_grants.length == 0 : Rectangle {
-                                height: 80px;
-                                background: CentralTokens.color-bg-surface-card;
-                                border-radius: CentralTokens.radius-sm;
-                                Text {
-                                    text: "No active or revoked ShareGrants in this space yet. Open any object and click '🌐 Share Public Props'.";
-                                    color: CentralTokens.color-text-muted;
-                                    font-size: CentralTokens.font-body-sm;
-                                    horizontal-alignment: center;
-                                    vertical-alignment: center;
-                                }
-                            }
-
-                            for grant in CentralUiBridge.share_grants : Rectangle {
-                                height: 38px;
-                                background: CentralTokens.color-bg-surface-card;
-                                border-radius: CentralTokens.radius-sm;
-                                border-width: 1px;
-                                border-color: grant.revoked
-                                    ? CentralTokens.color-status-danger-revoke
-                                    : CentralTokens.color-privacy-shared-ucan;
-
-                                HorizontalLayout {
-                                    padding-left: 10px;
-                                    padding-right: 10px;
-                                    alignment: space-between;
-
-                                    Text {
-                                        text: "\{grant.object_title}  ·  \{grant.visibility_label}  ·  UCAN: \{grant.ucan_cid}";
-                                        color: CentralTokens.color-text-primary;
-                                        font-size: CentralTokens.font-body-sm;
-                                        vertical-alignment: center;
-                                        overflow: elide;
-                                    }
-
-                                    if !grant.revoked : Rectangle {
-                                        width: 104px;
-                                        height: 24px;
-                                        y: (parent.height - self.height) / 2;
-                                        border-radius: 4px;
-                                        background: CentralTokens.color-status-danger-revoke;
-
-                                        Text {
-                                            text: "Revoke Share";
-                                            color: CentralTokens.color-text-primary;
-                                            font-size: 11px;
-                                            font-weight: 700;
-                                            horizontal-alignment: center;
-                                            vertical-alignment: center;
-                                        }
-
-                                        TouchArea {
-                                            clicked => {
-                                                CentralUiBridge.revoke_share_grant(grant.grant_id);
-                                            }
-                                        }
-                                    }
-
-                                    if grant.revoked : Text {
-                                        text: "REVOKED";
-                                        color: CentralTokens.color-status-danger-revoke;
-                                        font-size: 11px;
-                                        font-weight: 700;
-                                        vertical-alignment: center;
-                                    }
-                                }
+                            grants: CentralUiBridge.share_grants;
+                            groups: CentralUiBridge.share_groups;
+                            active_space_id: CentralUiBridge.active_space_id;
+                            outbound_summary: CentralUiBridge.share_outbound_summary;
+                            inbound_summary: CentralUiBridge.share_inbound_summary;
+                            group_summary: CentralUiBridge.share_group_summary;
+                            revoke_target: CentralUiBridge.share_revoke_target;
+                            revoke_title: CentralUiBridge.share_revoke_title;
+                            revoke(grant_id) => {
+                                CentralUiBridge.revoke_share_grant(grant_id);
                             }
                         }
 
@@ -2478,6 +2439,38 @@ export component CentralWin11Shell inherits Window {
     if CentralUiBridge.extension_library_open : MarketplaceOverlay {
         request-close => {
             CentralUiBridge.extension_library_open = false;
+        }
+    }
+
+    SchemaWorkspace {
+        open <=> CentralUiBridge.schema_panel_open;
+        selected_type_key: CentralUiBridge.selected_type_key;
+        selected_type_name: CentralUiBridge.selected_type_name;
+        type_name <=> CentralUiBridge.new_type_name;
+        type_props_csv <=> CentralUiBridge.new_type_props_csv;
+        schema_properties: CentralUiBridge.schema_properties;
+        schema_summary: CentralUiBridge.schema_property_summary;
+        property_name <=> CentralUiBridge.schema_property_name;
+        property_format <=> CentralUiBridge.schema_property_format;
+        templates: CentralUiBridge.templates;
+        template_name <=> CentralUiBridge.template_name;
+        template_target <=> CentralUiBridge.template_target_type;
+        template_blocks <=> CentralUiBridge.template_blocks;
+        selected_template_id <=> CentralUiBridge.selected_template_id;
+        create_type(name, props) => {
+            CentralUiBridge.create_custom_type(name, props);
+        }
+        save_schema(type_key, prop_name, prop_format) => {
+            CentralUiBridge.save_type_schema(type_key, prop_name, prop_format);
+        }
+        save_template(name, target, blocks) => {
+            CentralUiBridge.save_template(name, target, blocks);
+        }
+        apply_template(template_id) => {
+            CentralUiBridge.apply_template(template_id);
+        }
+        select_template(template_id) => {
+            CentralUiBridge.select_template(template_id);
         }
     }
 }
