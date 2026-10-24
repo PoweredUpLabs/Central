@@ -3,6 +3,7 @@ mod chrome;
 mod media_object;
 mod sprint18;
 mod sprint26;
+mod sprint27;
 
 pub use bookmark::{
     fetch_bookmark_preview, parse_bookmark_html, BookmarkError, BookmarkPreview,
@@ -31,6 +32,11 @@ pub use sprint26::{
     confirm_unsafe_address, open_web_address, render_inline_math, CellMove, CellPos, LinkCardFace,
     LinkTargetFacts, PageMatch, PasteLinkChoice, PasteLinkOutcome, SyncedBlockStore, TextAnchor,
     TocRailEntry, WebAddressOpen,
+};
+pub use sprint27::{
+    image_tools_demo, media_summaries, read_linked_path, BookmarkDraft, BookmarkSave, CanvasEdge,
+    CanvasNode, CropRect, FreeformCanvas, ImageTools, InkPoint, InkStroke, LinkedFile,
+    LinkedFileMode, MediaToolError, PageInk, PdfAnnotation, PdfDocument,
 };
 
 #[derive(Debug, Error)]
