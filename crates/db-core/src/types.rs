@@ -442,10 +442,50 @@ pub enum ViewLayoutMode {
     Kanban,
     Table,
     Timeline24h,
+    Gallery,
     DoubleEntryLedger,
     ReceiptInspector,
     InvoicePreview,
     RoadmapVoting,
+}
+
+impl ViewLayoutMode {
+    pub fn as_slug(&self) -> &'static str {
+        match self {
+            Self::Kanban => "kanban",
+            Self::Table => "table",
+            Self::Timeline24h => "timeline24h",
+            Self::Gallery => "gallery",
+            Self::DoubleEntryLedger => "double_entry_ledger",
+            Self::ReceiptInspector => "receipt_inspector",
+            Self::InvoicePreview => "invoice_preview",
+            Self::RoadmapVoting => "roadmap_voting",
+        }
+    }
+
+    pub fn from_slug(slug: &str) -> Option<Self> {
+        match slug {
+            "kanban" => Some(Self::Kanban),
+            "table" => Some(Self::Table),
+            "timeline" | "timeline24h" => Some(Self::Timeline24h),
+            "gallery" => Some(Self::Gallery),
+            "double_entry_ledger" => Some(Self::DoubleEntryLedger),
+            "receipt_inspector" => Some(Self::ReceiptInspector),
+            "invoice_preview" => Some(Self::InvoicePreview),
+            "roadmap_voting" => Some(Self::RoadmapVoting),
+            _ => None,
+        }
+    }
+
+    /// Maps the query-view tab id onto a saved layout.
+    pub fn from_query_tab(tab: &str) -> Self {
+        match tab {
+            "kanban" => Self::Kanban,
+            "timeline" => Self::Timeline24h,
+            "gallery" => Self::Gallery,
+            _ => Self::Table,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

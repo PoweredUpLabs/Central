@@ -2,7 +2,7 @@ use crate::types::{
     BinEntry, ChannelPreferences, FilterOperator, FilterPredicate, ObjectDoc, ObjectId, ObjectType,
     ObjectTypeLayoutConfig, PropertyUsageRow, PropertyValue, RegisteredProperty,
     RemovalHistoryEntry, SelectOptionPill, ShareGrant, SortOrder, SpaceConfig, SpaceId,
-    ViewProperties, Visibility,
+    ViewLayoutMode, ViewProperties, Visibility,
 };
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
@@ -35,6 +35,9 @@ pub struct ViewQueryResult {
     pub groups: Vec<ViewGroupBucket>,
     pub execution_micros: u128,
 }
+
+/// Indexer migration that records `ViewLayoutMode::Gallery` (`CVS.QRY.240.201.DSK`).
+pub const GALLERY_LAYOUT_MIGRATION: &str = "cvs.qry.240.201.gallery";
 
 /// SQLite WAL Indexer & Dynamic View Query Engine.
 pub struct SqliteIndexer {
@@ -171,7 +174,104 @@ impl SqliteIndexer {
                 ON removal_history(space_id, removed_at DESC);
             ",
         )?;
+        self.migrate_gallery_layout()?;
         Ok(())
+    }
+
+    /// Adds the saved-view index and records the gallery layout migration.
+    ///
+    /// Idempotent: existing vaults gain `saved_views.layout_mode` (plain TEXT, so
+    /// `gallery` round-trips) without rewriting object rows.
+    fn migrate_gallery_layout(&self) -> Result<(), IndexerError> {
+        self.conn.execute_batch(
+            "
+            CREATE TABLE IF NOT EXISTS schema_migrations (
+                id TEXT PRIMARY KEY,
+                applied_at INTEGER NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS saved_views (
+                view_id TEXT PRIMARY KEY,
+                space_id TEXT NOT NULL,
+                name TEXT NOT NULL,
+                layout_mode TEXT NOT NULL,
+                target_type TEXT,
+                filters_json TEXT NOT NULL DEFAULT '[]',
+                sorts_json TEXT NOT NULL DEFAULT '[]',
+                group_by TEXT,
+                source_object_id TEXT
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_saved_views_space
+                ON saved_views(space_id, layout_mode);
+            ",
+        )?;
+        let applied_at = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|duration| duration.as_millis() as i64)
+            .unwrap_or(0);
+        self.conn.execute(
+            "INSERT OR IGNORE INTO schema_migrations (id, applied_at) VALUES (?1, ?2)",
+            params![GALLERY_LAYOUT_MIGRATION, applied_at],
+        )?;
+        Ok(())
+    }
+
+    pub fn has_schema_migration(&self, id: &str) -> Result<bool, IndexerError> {
+        let count: i64 = self.conn.query_row(
+            "SELECT COUNT(*) FROM schema_migrations WHERE id = ?1",
+            params![id],
+            |row| row.get(0),
+        )?;
+        Ok(count > 0)
+    }
+
+    pub fn upsert_saved_view(&self, view: &ViewProperties) -> Result<(), IndexerError> {
+        let layout = view.layout_mode.as_slug();
+        let target = view
+            .target_type
+            .as_ref()
+            .map(serde_json::to_string)
+            .transpose()?;
+        let filters = serde_json::to_string(&view.filters)?;
+        let sorts = serde_json::to_string(&view.sorts)?;
+        self.conn.execute(
+            "INSERT INTO saved_views (
+                view_id, space_id, name, layout_mode, target_type, filters_json, sorts_json, group_by, source_object_id
+             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?1)
+             ON CONFLICT(view_id) DO UPDATE SET
+                space_id = excluded.space_id,
+                name = excluded.name,
+                layout_mode = excluded.layout_mode,
+                target_type = excluded.target_type,
+                filters_json = excluded.filters_json,
+                sorts_json = excluded.sorts_json,
+                group_by = excluded.group_by,
+                source_object_id = excluded.source_object_id",
+            params![
+                view.view_id,
+                view.space_id,
+                view.name,
+                layout,
+                target,
+                filters,
+                sorts,
+                view.group_by,
+            ],
+        )?;
+        Ok(())
+    }
+
+    pub fn saved_view_layout(&self, view_id: &str) -> Result<Option<ViewLayoutMode>, IndexerError> {
+        let slug: Option<String> = self
+            .conn
+            .query_row(
+                "SELECT layout_mode FROM saved_views WHERE view_id = ?1",
+                params![view_id],
+                |row| row.get(0),
+            )
+            .optional()?;
+        Ok(slug.as_deref().and_then(ViewLayoutMode::from_slug))
     }
 
     pub fn journal_mode(&self) -> Result<String, IndexerError> {

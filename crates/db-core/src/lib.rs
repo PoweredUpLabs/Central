@@ -7,7 +7,9 @@ pub mod vault;
 pub use crdt::{
     ConflictNotification, CrdtError, ManagedDoc, COMPACTION_MUTATION_THRESHOLD,
 };
-pub use indexer::{IndexerError, SqliteIndexer, ViewGroupBucket, ViewQueryResult};
+pub use indexer::{
+    IndexerError, SqliteIndexer, ViewGroupBucket, ViewQueryResult, GALLERY_LAYOUT_MIGRATION,
+};
 pub use schema::{
     anytype::{
         anytype_builtin_schemas, default_book_layout_config, default_powerline_property_registry,
@@ -23,7 +25,10 @@ pub use types::{
     ShareGrant, SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, TemplateSchema,
     TypeSchema, ViewLayoutMode, ViewProperties, Visibility,
 };
-pub use vault::{parse_property_value, StoredMasterIdentity, VaultError, VaultManager};
+pub use vault::{
+    parse_property_value, GalleryThumbnailBinding, StoredMasterIdentity, VaultError, VaultManager,
+    GALLERY_THUMBNAIL_MAX_BYTES,
+};
 
 #[cfg(test)]
 mod tests {

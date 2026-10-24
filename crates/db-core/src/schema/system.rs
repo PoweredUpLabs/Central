@@ -62,6 +62,7 @@ pub fn view_schema() -> TypeSchema {
                     "kanban".to_string(),
                     "table".to_string(),
                     "timeline24h".to_string(),
+                    "gallery".to_string(),
                     "double_entry_ledger".to_string(),
                     "receipt_inspector".to_string(),
                     "invoice_preview".to_string(),
