@@ -15,6 +15,16 @@ fn shl_chn_120_201_pepper_hq_pin() {
         bridge.set_channels_active_pin("command_center".into());
         let space_before = bridge.get_active_space_id().to_string();
 
+        // Pepper HQ stays absent until Sprint 33 turns AI on.
+        assert!(
+            ElementHandle::find_by_accessible_label(&window, "SHL.CHN.120.201.DSK")
+                .next()
+                .is_none()
+        );
+        window
+            .global::<central_shell::Sprint33Bridge>()
+            .set_ai_enabled(true);
+
         let pin: Vec<_> =
             ElementHandle::find_by_accessible_label(&window, "SHL.CHN.120.201.DSK").collect();
         assert_eq!(pin.len(), 1);

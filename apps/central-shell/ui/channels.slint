@@ -55,6 +55,8 @@ export component ChannelsRail inherits Rectangle {
     in property <length> shell-width;
     in-out property <bool> collapsed: false;
     in-out property <string> active-pin: "";
+    // Sprint 33 — Pepper HQ stays absent until the owner turns AI on.
+    in property <bool> ai-enabled: false;
     in property <[UiSpace]> spaces: [];
     in property <[UiCommunityHub]> hubs: [];
     in-out property <string> filter-query: "";
@@ -154,7 +156,7 @@ export component ChannelsRail inherits Rectangle {
                 activate => { root.active-pin = "command_center"; }
             }
 
-            ChannelPin {
+            if root.ai-enabled : ChannelPin {
                 caption: "Pepper HQ";
                 dewey: "SHL.CHN.120.201.DSK";
                 icon: CentralIcons.stars-filled;

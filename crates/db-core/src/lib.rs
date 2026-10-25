@@ -14,6 +14,7 @@ pub mod sprint29;
 pub mod sprint30;
 pub mod sprint31;
 pub mod sprint32;
+pub mod sprint33;
 pub mod surfaces;
 pub mod types;
 pub mod vault;
@@ -78,6 +79,7 @@ pub use sprint32::{
     NumberCellFocus, ObjectEditOp, ReadingOrderDocument, ReadingOrderTable, ReadingOrderView,
     RecurrenceRule, ReminderData, SpaceBackupSchedule, SpaceTransferMode,
 };
+pub use sprint33::{AssistantModelChoice, AssistantWriteResult};
 pub use vault::{
     derive_ucan_root_cid, format_deep_link, parse_property_value, BinBulkAction, ChromeView,
     DeepLinkKind, GalleryThumbnailBinding, JournalOpen, NoticeKind, ResolvedLink, SearchHit,

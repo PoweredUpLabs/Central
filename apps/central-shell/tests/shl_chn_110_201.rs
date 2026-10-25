@@ -25,8 +25,17 @@ fn shl_chn_110_201_command_center_pin() {
         assert_eq!(pin[0].accessible_checked(), Some(true));
         assert_eq!(bridge.get_active_space_id().as_str(), space_before);
 
+        // Pepper HQ is absent until Sprint 33 AI opt-in (`AGT.CMD.210.207.DSK`).
+        let pepper_hidden: Vec<_> =
+            ElementHandle::find_by_accessible_label(&window, "SHL.CHN.120.201.DSK").collect();
+        assert!(pepper_hidden.is_empty());
+
+        window
+            .global::<central_shell::Sprint33Bridge>()
+            .set_ai_enabled(true);
         let pepper: Vec<_> =
             ElementHandle::find_by_accessible_label(&window, "SHL.CHN.120.201.DSK").collect();
+        assert_eq!(pepper.len(), 1);
         assert_eq!(pepper[0].accessible_checked(), Some(false));
 
         slint::quit_event_loop().unwrap();

@@ -18,6 +18,8 @@ export component ZoneTopbar inherits FocusScope {
     in-out property <string> share-trigger;
     in property <string> active-object-id;
     in-out property <bool> copilot-open;
+    // Sprint 33 — Ask Pepper stays absent until the owner turns AI on.
+    in property <bool> ai-enabled: false;
     in property <bool> can-back;
     in property <bool> can-forward;
     in-out property <bool> settings-open;
@@ -49,7 +51,7 @@ export component ZoneTopbar inherits FocusScope {
         if (event.text == Key.Control) || (event.text == Key.Meta) {
             root.shortcut-mod = true;
             reject
-        } else if ((event.modifiers.control || event.modifiers.meta || root.shortcut-mod) && ((event.text == "j") || (event.text == "J"))) {
+        } else if (root.ai-enabled && (event.modifiers.control || event.modifiers.meta || root.shortcut-mod) && ((event.text == "j") || (event.text == "J"))) {
             root.copilot-open = !root.copilot-open;
             accept
         } else {
@@ -346,7 +348,7 @@ export component ZoneTopbar inherits FocusScope {
                     }
                 }
 
-                Rectangle {
+                if root.ai-enabled : Rectangle {
                     width: 112px;
                     height: 32px;
                     border-radius: CentralTokens.radius-sm;

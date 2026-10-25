@@ -32,6 +32,16 @@ fn shl_top_150_201_copilot_drawer_toggle() {
                 .collect();
         assert!(hidden.is_empty());
 
+        // Ask Pepper is absent until Sprint 33 AI opt-in (`AGT.CMD.210.207.DSK`).
+        assert!(
+            ElementHandle::find_by_accessible_label(&window, "SHL.TOP.150.201.DSK")
+                .next()
+                .is_none()
+        );
+        window
+            .global::<central_shell::Sprint33Bridge>()
+            .set_ai_enabled(true);
+
         let toggle: Vec<_> =
             ElementHandle::find_by_accessible_label(&window, "SHL.TOP.150.201.DSK").collect();
         assert_eq!(toggle.len(), 1);
