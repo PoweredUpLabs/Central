@@ -52,6 +52,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if let Err(err) = central_shell::wire_sprint29_shell(&window) {
         tracing::warn!("sprint 29 surface was not wired: {err}");
     }
+    if let Err(err) = central_shell::wire_sprint30_shell(&window) {
+        tracing::warn!("sprint 30 surface was not wired: {err}");
+    }
     if let Err(err) = central_shell::wire_sprint31_shell(&window) {
         tracing::warn!("sprint 31 surface was not wired: {err}");
     }
