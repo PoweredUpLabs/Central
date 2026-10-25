@@ -11,6 +11,7 @@ pub mod sprint26;
 pub mod sprint27;
 pub mod sprint28;
 pub mod sprint29;
+pub mod sprint30;
 pub mod sprint31;
 pub mod sprint32;
 pub mod surfaces;
@@ -58,6 +59,11 @@ pub use sprint27::{
     MindMapNode, QuickCaptureMenu, ShareCaptureKind, ShareSheetCapture, VaultMount,
     CAPTURE_PINNED_KEY, CAPTURE_TYPE_KEY, FOLDER_PARENT_KEY, FOLDER_PATH_KEY, LINKED_FILE_KEY,
     MIND_PARENT_KEY, VAULT_MOUNT_FORMAT,
+};
+pub use sprint30::{
+    fuller_search, perform_shell_action, AccessibilityPrefs, CustomShortcut, DatePrefs,
+    EditorPrefs, FullerSearchHit, FullerSearchQuery, InterfaceLanguage, Justify, OsKeyStore,
+    ShellActionKind, Sprint30Session, LOCAL_ONLY_EXPLAIN, PIN_SERVICE, SYSTEM_SHORTCUTS,
 };
 pub use sprint31::{HandedSpaceRoot, MemberRemovalOffer};
 pub use surfaces::{
