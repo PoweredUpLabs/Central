@@ -47,6 +47,9 @@ pub use installed_ui::{run_installed_surface, wire_installed_actions, Sprint14Ho
 mod sprint16;
 pub use sprint16::wire_sprint16;
 
+mod schema_ui;
+pub use schema_ui::wire_schema_ui;
+
 mod sprint20;
 pub use sprint20::{wire_sprint20_host, wire_sprint20_shell};
 
@@ -660,15 +663,21 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
 
 /// Spawns the live SQLite WAL + Automerge `VaultManager` actor and returns the initial clean `UiViewportSnapshot`.
 pub fn spawn_backend_bridge_actor(
-    mut vault: VaultManager,
+    vault: std::sync::Arc<std::sync::Mutex<VaultManager>>,
     mut backend_handle: BackendBridgeHandle,
 ) -> UiViewportSnapshot {
-    let initial_snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
+    let initial_snapshot = {
+        let vault = vault.lock().expect("vault");
+        UiViewportSnapshot::from_vault(&vault, "space-personal-vault")
+    };
     let mut active_snapshot = initial_snapshot.clone();
 
     tokio::spawn(async move {
         while let Some(intent) = backend_handle.intent_rx.recv().await {
-            active_snapshot.apply_intent_with_vault(&mut vault, &intent);
+            {
+                let mut vault = vault.lock().expect("vault");
+                active_snapshot.apply_intent_with_vault(&mut vault, &intent);
+            }
             if backend_handle
                 .snapshot_tx
                 .send(active_snapshot.clone())
@@ -1365,7 +1374,9 @@ mod tests {
     #[tokio::test]
     async fn test_backend_bridge_actor_persists_live_vault_mutations_and_reset() {
         let dir = tempdir().unwrap();
-        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let vault = std::sync::Arc::new(std::sync::Mutex::new(
+            VaultManager::init_or_load(dir.path()).unwrap(),
+        ));
         let (mut ui_handle, backend_handle) = create_ui_bridge_channels(32);
         let initial = spawn_backend_bridge_actor(vault, backend_handle);
 

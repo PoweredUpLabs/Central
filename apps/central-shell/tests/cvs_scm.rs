@@ -5,6 +5,12 @@
 #[path = "suite/_slint_backend_shim.rs"]
 mod i_slint_backend_testing;
 
+#[path = "suite/cvs_scm_110_201.rs"]
+mod cvs_scm_110_201;
+#[path = "suite/cvs_scm_110_202.rs"]
+mod cvs_scm_110_202;
+#[path = "suite/cvs_scm_110_203.rs"]
+mod cvs_scm_110_203;
 #[path = "suite/cvs_scm_210_201.rs"]
 mod cvs_scm_210_201;
 #[path = "suite/cvs_scm_210_202.rs"]
@@ -19,6 +25,8 @@ mod cvs_scm_220_202;
 mod cvs_scm_220_203;
 #[path = "suite/cvs_scm_220_204.rs"]
 mod cvs_scm_220_204;
+#[path = "suite/cvs_scm_220_205.rs"]
+mod cvs_scm_220_205;
 #[path = "suite/cvs_scm_230_101.rs"]
 mod cvs_scm_230_101;
 #[path = "suite/cvs_scm_230_201.rs"]
@@ -39,6 +47,10 @@ mod cvs_scm_230_207;
 mod cvs_scm_230_208;
 #[path = "suite/cvs_scm_230_209.rs"]
 mod cvs_scm_230_209;
+#[path = "suite/cvs_scm_240_101.rs"]
+mod cvs_scm_240_101;
+#[path = "suite/cvs_scm_240_201.rs"]
+mod cvs_scm_240_201;
 #[path = "suite/cvs_scm_250_201.rs"]
 mod cvs_scm_250_201;
 #[path = "suite/cvs_scm_260_201.rs"]
@@ -49,6 +61,8 @@ mod cvs_scm_260_202;
 mod cvs_scm_260_203;
 #[path = "suite/cvs_scm_400_101.rs"]
 mod cvs_scm_400_101;
+#[path = "suite/cvs_scm_400_102.rs"]
+mod cvs_scm_400_102;
 #[path = "suite/cvs_scm_410_203.rs"]
 mod cvs_scm_410_203;
 
@@ -136,6 +150,15 @@ fn main() -> ExitCode {
 
 fn dispatch(module: &str, test: &str) {
     match (module, test) {
+        ("cvs_scm_110_201", "cvs_scm_110_201_create_each_format") => {
+            cvs_scm_110_201::cvs_scm_110_201_create_each_format()
+        }
+        ("cvs_scm_110_202", "cvs_scm_110_202_type_delete_keep_or_bin") => {
+            cvs_scm_110_202::cvs_scm_110_202_type_delete_keep_or_bin()
+        }
+        ("cvs_scm_110_203", "cvs_scm_110_203_remove_from_type_keeps_values") => {
+            cvs_scm_110_203::cvs_scm_110_203_remove_from_type_keeps_values()
+        }
         ("cvs_scm_210_201", "cvs_scm_210_201_custom_object_type_creation") => {
             cvs_scm_210_201::cvs_scm_210_201_custom_object_type_creation()
         }
@@ -156,6 +179,15 @@ fn dispatch(module: &str, test: &str) {
         }
         ("cvs_scm_220_204", "cvs_scm_220_204_collection_default_template") => {
             cvs_scm_220_204::cvs_scm_220_204_collection_default_template()
+        }
+        ("cvs_scm_220_205", "cvs_scm_220_205_template_label") => {
+            cvs_scm_220_205::cvs_scm_220_205_template_label()
+        }
+        ("cvs_scm_240_101", "cvs_scm_240_101_usage_counts") => {
+            cvs_scm_240_101::cvs_scm_240_101_usage_counts()
+        }
+        ("cvs_scm_240_201", "cvs_scm_240_201_default_type_used_by_create") => {
+            cvs_scm_240_201::cvs_scm_240_201_default_type_used_by_create()
         }
         ("cvs_scm_230_101", "cvs_scm_230_101_property_library_screen") => {
             cvs_scm_230_101::cvs_scm_230_101_property_library_screen()
@@ -202,6 +234,9 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_scm_400_101", "cvs_scm_400_101_template_picker_lists_titles_and_default") => {
             cvs_scm_400_101::cvs_scm_400_101_template_picker_lists_titles_and_default()
         }
+        ("cvs_scm_400_102", "cvs_scm_400_102_blank_start_in_template_picker") => {
+            cvs_scm_400_102::cvs_scm_400_102_blank_start_in_template_picker()
+        }
         ("cvs_scm_410_203", "cvs_scm_410_203_type_adds_a_second_document_or_record_list") => {
             cvs_scm_410_203::cvs_scm_410_203_type_adds_a_second_document_or_record_list()
         }
@@ -210,6 +245,12 @@ fn dispatch(module: &str, test: &str) {
 }
 
 const TESTS: &[(&str, &str)] = &[
+    ("cvs_scm_110_201", "cvs_scm_110_201_create_each_format"),
+    ("cvs_scm_110_202", "cvs_scm_110_202_type_delete_keep_or_bin"),
+    (
+        "cvs_scm_110_203",
+        "cvs_scm_110_203_remove_from_type_keeps_values",
+    ),
     (
         "cvs_scm_210_201",
         "cvs_scm_210_201_custom_object_type_creation",
@@ -238,6 +279,7 @@ const TESTS: &[(&str, &str)] = &[
         "cvs_scm_220_204",
         "cvs_scm_220_204_collection_default_template",
     ),
+    ("cvs_scm_220_205", "cvs_scm_220_205_template_label"),
     ("cvs_scm_230_101", "cvs_scm_230_101_property_library_screen"),
     ("cvs_scm_230_201", "cvs_scm_230_201_property_formats"),
     ("cvs_scm_230_202", "cvs_scm_230_202_display_formats"),
@@ -256,6 +298,11 @@ const TESTS: &[(&str, &str)] = &[
     (
         "cvs_scm_230_209",
         "cvs_scm_230_209_select_options_reorder_rename_and_delete",
+    ),
+    ("cvs_scm_240_101", "cvs_scm_240_101_usage_counts"),
+    (
+        "cvs_scm_240_201",
+        "cvs_scm_240_201_default_type_used_by_create",
     ),
     (
         "cvs_scm_250_201",
@@ -276,6 +323,10 @@ const TESTS: &[(&str, &str)] = &[
     (
         "cvs_scm_400_101",
         "cvs_scm_400_101_template_picker_lists_titles_and_default",
+    ),
+    (
+        "cvs_scm_400_102",
+        "cvs_scm_400_102_blank_start_in_template_picker",
     ),
     (
         "cvs_scm_410_203",

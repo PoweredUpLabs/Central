@@ -810,6 +810,15 @@ pub struct PropertyUsageRow {
     pub is_completed: bool,
 }
 
+/// Where a property sits on a type (type editor sections).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PropertySection {
+    Header,
+    Panel,
+    Hidden,
+}
+
 /// Right-hand Object Type Editor configuration (Screenshot 03 `Editing type` panel).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ObjectTypeLayoutConfig {

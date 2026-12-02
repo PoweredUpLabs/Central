@@ -1,7 +1,12 @@
 pub mod contracts;
 pub mod editor;
+pub mod schema;
 pub mod views;
 
+pub use schema::{
+    apply_schema_intent, content_model_property_rows, content_model_type_rows, format_token,
+    parse_format_token, SchemaIntent, SchemaListRow, ELEVEN_FORMATS,
+};
 pub use views::{BatchMode, ViewsIntent, ViewsSession};
 
 use contracts::{
@@ -390,6 +395,8 @@ pub enum UiIntent {
         property_key: String,
         chosen_value: PropertyValue,
     },
+    /// Sprint 44 type / property schema mutations.
+    Schema(schema::SchemaIntent),
     /// Sprint 45 — tree editor intents for the open object.
     Editor {
         object_id: ObjectId,
@@ -1656,6 +1663,11 @@ impl UiViewportSnapshot {
                         "gallery" => "gallery".into(),
                         _ => "table".into(),
                     };
+                }
+            }
+            UiIntent::Schema(schema_intent) => {
+                if let Err(err) = apply_schema_intent(vault, schema_intent) {
+                    tracing::warn!("schema intent failed: {err}");
                 }
             }
             UiIntent::Editor { object_id, op } => {

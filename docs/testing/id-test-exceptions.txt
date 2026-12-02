@@ -13,6 +13,8 @@ CVS.DSH.310.105.DSK  # 2 matches: cvs_dsh_310_105_counts_stored_sending_and_stor
 CVS.QRY.240.102.DSK  # 2 matches: cvs_qry_240_102_gallery_cas_thumbnail_binding, cvs_qry_240_102_gallery_thumbnail_slot
 CVS.SCM.210.202.DSK  # 2 matches: cvs_scm_210_202_add_type_schema_property_keeps_format, cvs_scm_210_202_property_schema_designer
 CVS.SCM.220.201.DSK  # 2 matches: cvs_scm_220_201_save_template_and_220_202_apply_copies_block_bytes, cvs_scm_220_201_template_block_tree_editor
+CVS.SCM.220.205.DSK  # 2 matches: cvs_scm_220_205, cvs_scm_220_205_template_label
+CVS.SCM.400.102.DSK  # 2 matches: cvs_scm_400_102, cvs_scm_400_102_blank_start_in_template_picker
 CVS.SHR.220.202.DSK  # 2 matches: cvs_shr_220_202_holder_hands_space_root_to_member, cvs_shr_220_202_holder_hands_space_root_ucan
 ENG.CAS.210.201.COR  # zero matching tests
 ENG.CAS.210.202.COR  # zero matching tests

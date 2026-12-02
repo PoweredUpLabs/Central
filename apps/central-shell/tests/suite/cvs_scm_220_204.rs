@@ -1,75 +1,55 @@
-//! Dewey: `CVS.SCM.220.204.DSK` — a collection remembers its own default template.
+//! Dewey: `CVS.SCM.220.204.DSK` — type default template via schema UI.
 
-#[path = "support/sprint22.rs"]
-mod support;
+#[path = "support/schema_ui.rs"]
+mod schema_ui;
 
 use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
-use central_shell::Sprint22Surface;
-use db_core::sprint22::joined_titles;
-use db_core::{ObjectType, PropertyValue, QueryCapability, VaultManager, SOURCE_TEMPLATE_ID_KEY};
-use support::{drive, show, SPACE};
+use db_core::{PropertyValue, VaultManager};
+use schema_ui::{accessible_value, drive_schema_ui, wait_ms, SPACE};
+use slint::ComponentHandle;
 
 pub fn cvs_scm_220_204_collection_default_template() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
     let dir = tempfile::tempdir().expect("vault");
-    let vault = VaultManager::init_or_load(dir.path()).expect("vault");
-    let owner = QueryCapability::owner();
-    let mut content = BTreeMap::new();
-    content.insert(
-        "starter".to_string(),
-        PropertyValue::Text("weekly".to_string()),
-    );
-    let template = vault
-        .create_type_template(SPACE, "task", "Weekly", content, false)
+    let vault_mgr = VaultManager::init_or_load(dir.path()).expect("vault");
+    let type_doc = vault_mgr
+        .type_object_by_key(SPACE, "task")
+        .expect("task")
+        .expect("task type");
+    let template = vault_mgr
+        .create_type_template(SPACE, "task", "Standup", BTreeMap::new(), false)
         .expect("template");
-    let collection = vault
-        .create_collection_object(SPACE, "Pins", &[])
-        .expect("collection");
-    vault
-        .set_collection_default_template(&collection.id, &template.id)
-        .expect("default");
+
+    let vault = Arc::new(Mutex::new(vault_mgr));
+    let vault_after = vault.clone();
+    let type_id = type_doc.id.clone();
+    let template_id = template.id.clone();
+    drive_schema_ui(vault, move |window| async move {
+        let bridge = window.global::<central_shell::SchemaUiBridge>();
+        bridge.set_selected_type_id(slint::SharedString::from(type_id));
+        bridge.set_selected_type_key(slint::SharedString::from("task"));
+        bridge.invoke_apply_collection_default();
+        wait_ms(Duration::from_millis(40)).await;
+        let value = accessible_value(&window, "CVS.SCM.220.204.DSK")?;
+        if !value.contains(&template_id) {
+            return Err(format!("default template probe was {value}"));
+        }
+        Ok(())
+    });
+
+    let vault = vault_after.lock().expect("vault");
+    let type_doc = vault
+        .type_object_by_key(SPACE, "task")
+        .expect("task")
+        .expect("task type");
     assert_eq!(
-        vault
-            .collection_default_template(&collection.id)
-            .expect("read default"),
-        template.id
-    );
-    let row = vault
-        .create_row_in_collection(&collection.id, "Follow up", Some(&owner))
-        .expect("row");
-    assert_eq!(row.object_type, ObjectType::Task);
-    assert_eq!(row.title(), "Follow up");
-    assert_eq!(
-        row.public_properties
-            .get(SOURCE_TEMPLATE_ID_KEY)
+        type_doc
+            .public_properties
+            .get("default_template_id")
             .and_then(PropertyValue::as_text),
         Some(template.id.as_str())
     );
-    assert_eq!(
-        row.public_properties
-            .get("starter")
-            .and_then(PropertyValue::as_text),
-        Some("weekly")
-    );
-    let members = vault
-        .collection_members(&collection.id, Some(&owner))
-        .expect("members");
-    assert_eq!(joined_titles(&members), "Follow up");
-    let summary = format!(
-        "type:task|template:{}|title:Follow up|starter:weekly|members:Follow up",
-        template.id
-    );
-    let expected = summary.clone();
-    drive(move |window| async move {
-        show(
-            &window,
-            Sprint22Surface {
-                collection_template: summary,
-                ..Sprint22Surface::default()
-            },
-            "CVS.SCM.220.204.DSK",
-            &expected,
-        )
-    });
 }

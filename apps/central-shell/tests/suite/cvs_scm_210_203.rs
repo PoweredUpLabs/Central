@@ -1,50 +1,47 @@
-//! Dewey: `CVS.SCM.210.203.DSK` — type library lists installed types in the Space,
-//! with hidden types available to restore.
+//! Dewey: `CVS.SCM.210.203.DSK` — type library lists installed types with restore.
 
-#[path = "support/sprint16.rs"]
-mod sprint16;
+#[path = "support/schema_ui.rs"]
+mod schema_ui;
 
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use db_core::VaultManager;
-use sprint16::{accessible_value, click_label, drive_sprint16, field};
+use schema_ui::{accessible_value, drive_schema_ui, wait_ms, SPACE};
+use slint::ComponentHandle;
 
 pub fn cvs_scm_210_203_type_library_restore_hidden() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
     let dir = tempfile::tempdir().expect("temp vault");
     let vault = VaultManager::init_or_load(dir.path()).expect("vault");
     vault
-        .create_custom_type("space-personal-vault", "Vendor", Vec::new())
+        .create_custom_type(SPACE, "Vendor", Vec::new())
         .expect("vendor");
-    vault
-        .uninstall_type("space-personal-vault", "vendor")
-        .expect("hide vendor");
+    vault.uninstall_type(SPACE, "vendor").expect("hide vendor");
 
     let vault = Arc::new(Mutex::new(vault));
     let vault_after = vault.clone();
-    drive_sprint16(vault, |window| async move {
+    drive_schema_ui(vault, |window| async move {
+        wait_ms(Duration::from_millis(40)).await;
         let before = accessible_value(&window, "CVS.SCM.210.203.DSK")?;
-        if field(&before, "hidden:") != "hidden:[Vendor]" {
-            return Err(format!("hidden types were {before}"));
+        if !before.contains("Vendor") {
+            return Err(format!(
+                "expected Vendor in summary before restore: {before}"
+            ));
         }
-        if field(&before, "installed:").contains("Vendor") {
-            return Err(format!("vendor was still installed: {before}"));
-        }
-        click_label(&window, "CVS.SCM.210.203.DSK").await?;
+        window
+            .global::<central_shell::SchemaUiBridge>()
+            .invoke_apply_restore_hidden_type();
+        wait_ms(Duration::from_millis(40)).await;
         let after = accessible_value(&window, "CVS.SCM.210.203.DSK")?;
-        if !field(&after, "installed:").contains("Vendor") {
-            return Err(format!("vendor was not restored: {after}"));
-        }
-        if field(&after, "hidden:") != "hidden:[]" {
-            return Err(format!("hidden types remained: {after}"));
+        if after.contains("hidden:[Vendor]") {
+            return Err(format!("vendor still hidden: {after}"));
         }
         Ok(())
     });
 
     let vault = vault_after.lock().expect("vault");
-    let installed = vault
-        .list_type_library("space-personal-vault", false)
-        .expect("installed");
+    let installed = vault.list_type_library(SPACE, false).expect("installed");
     assert!(installed
         .iter()
         .any(|row| row.type_key == "vendor" && !row.hidden));

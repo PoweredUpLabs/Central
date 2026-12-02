@@ -1,0 +1,265 @@
+// Sprint 44 — select / multi-select option list (CVS.SCM.230.209 / 230.203).
+
+import { CentralTokens } from "../design-tokens.slint";
+
+export struct UiSchemaOption {
+    id: string,
+    name: string,
+    color: string,
+    order_index: int,
+}
+
+export component OptionEditor inherits Rectangle {
+    in-out property <bool> open: false;
+    in property <string> property_id: "";
+    in property <string> property_name: "";
+    in property <[UiSchemaOption]> options;
+    in-out property <string> draft_name: "";
+    in-out property <string> draft_color: "green";
+    in-out property <string> options_summary: "";
+    callback add-option();
+    callback rename-option(string, string);
+    callback recolor-option(string, string);
+    callback delete-option(string);
+    callback move-option-up(string);
+    callback open-option(string);
+    callback close();
+
+    pure function swatch(token: string) -> color {
+        if token == "green" { CentralTokens.color-label-green }
+        else if token == "blue" { CentralTokens.color-label-blue }
+        else if token == "red" { CentralTokens.color-label-red }
+        else if token == "orange" { CentralTokens.color-label-orange }
+        else if token == "amber" { CentralTokens.color-label-amber }
+        else if token == "yellow" { CentralTokens.color-label-yellow }
+        else if token == "lime" { CentralTokens.color-label-lime }
+        else if token == "teal" { CentralTokens.color-label-teal }
+        else if token == "cyan" { CentralTokens.color-label-cyan }
+        else if token == "indigo" { CentralTokens.color-label-indigo }
+        else if token == "violet" || token == "purple" { CentralTokens.color-label-violet }
+        else if token == "pink" { CentralTokens.color-label-pink }
+        else { CentralTokens.color-text-muted }
+    }
+
+    width: 100%;
+    height: 100%;
+    background: transparent;
+
+    if root.open : Rectangle {
+        width: 100%;
+        height: 100%;
+        background: #000000A8;
+        TouchArea { width: parent.width; height: parent.height; clicked => { root.close(); } }
+
+        Rectangle {
+            width: Math.min(440px, parent.width - 32px);
+            height: Math.min(520px, parent.height - 48px);
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            background: CentralTokens.color-bg-surface-card;
+            border-radius: CentralTokens.radius-lg;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-strong;
+            clip: true;
+
+            VerticalLayout {
+                padding: CentralTokens.spacing-lg;
+                spacing: CentralTokens.spacing-sm;
+
+                HorizontalLayout {
+                    alignment: space-between;
+                    Text {
+                        text: "Options · " + root.property_name;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-h3;
+                        font-weight: 700;
+                    }
+                    Rectangle {
+                        width: 72px;
+                        height: 28px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        Text {
+                            text: "Close";
+                            color: CentralTokens.color-text-secondary;
+                            font-size: CentralTokens.font-caption;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            width: parent.width;
+                            height: parent.height;
+                            clicked => { root.close(); }
+                        }
+                    }
+                }
+
+                Text {
+                    text: root.options_summary;
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                    accessible-role: text;
+                    // Rebound reorder / rename / delete summary.
+                }
+
+                for opt[index] in root.options : Rectangle {
+                    height: 36px;
+                    background: CentralTokens.color-bg-surface-elevated;
+                    border-radius: CentralTokens.radius-xs;
+                    HorizontalLayout {
+                        padding-left: CentralTokens.spacing-sm;
+                        padding-right: CentralTokens.spacing-sm;
+                        spacing: CentralTokens.spacing-sm;
+                        Rectangle {
+                            width: 14px;
+                            height: 14px;
+                            y: 11px;
+                            border-radius: 7px;
+                            background: root.swatch(opt.color);
+                        }
+                        TextInput {
+                            horizontal-stretch: 1;
+                            text: opt.name;
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-body-sm;
+                            vertical-alignment: center;
+                            edited => {
+                                root.rename-option(opt.id, self.text);
+                            }
+                        }
+                        Rectangle {
+                            width: 28px;
+                            height: 28px;
+                            y: 4px;
+                            border-radius: CentralTokens.radius-xs;
+                            background: CentralTokens.color-bg-canvas;
+                            Text {
+                                text: "↑";
+                                color: CentralTokens.color-text-secondary;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                width: parent.width;
+                                height: parent.height;
+                                accessible-role: button;
+                                accessible-label: "Move option up " + opt.id;
+                                clicked => { root.move-option-up(opt.id); }
+                            }
+                        }
+                        Rectangle {
+                            width: 28px;
+                            height: 28px;
+                            y: 4px;
+                            border-radius: CentralTokens.radius-xs;
+                            background: CentralTokens.color-bg-canvas;
+                            Text {
+                                text: "↗";
+                                color: CentralTokens.color-text-secondary;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                width: parent.width;
+                                height: parent.height;
+                                accessible-role: button;
+                                accessible-label: "Open option " + opt.id;
+                                accessible-value: opt.id;
+                                clicked => { root.open-option(opt.id); }
+                            }
+                        }
+                        Rectangle {
+                            width: 28px;
+                            height: 28px;
+                            y: 4px;
+                            border-radius: CentralTokens.radius-xs;
+                            background: CentralTokens.color-bg-canvas;
+                            Text {
+                                text: "✕";
+                                color: CentralTokens.color-label-red;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                width: parent.width;
+                                height: parent.height;
+                                accessible-role: button;
+                                accessible-label: "Delete option " + opt.id;
+                                clicked => { root.delete-option(opt.id); }
+                            }
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: CentralTokens.spacing-sm;
+                    Rectangle {
+                        height: 32px;
+                        horizontal-stretch: 1;
+                        background: CentralTokens.color-bg-canvas;
+                        border-radius: CentralTokens.radius-sm;
+                        border-width: 1px;
+                        border-color: CentralTokens.color-border-strong;
+                        HorizontalLayout {
+                            padding-left: 10px;
+                            padding-right: 10px;
+                            TextInput {
+                                horizontal-stretch: 1;
+                                text <=> root.draft_name;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-sm;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                    Rectangle {
+                        width: 72px;
+                        height: 32px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: root.swatch(root.draft_color);
+                        Text {
+                            text: root.draft_color;
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-caption;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            width: parent.width;
+                            height: parent.height;
+                            clicked => {
+                                if root.draft_color == "green" { root.draft_color = "blue"; }
+                                else if root.draft_color == "blue" { root.draft_color = "red"; }
+                                else if root.draft_color == "red" { root.draft_color = "amber"; }
+                                else if root.draft_color == "amber" { root.draft_color = "violet"; }
+                                else { root.draft_color = "green"; }
+                            }
+                        }
+                    }
+                    Rectangle {
+                        width: 64px;
+                        height: 32px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-accent-primary;
+                        Text {
+                            text: "Add";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-body-sm;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            width: parent.width;
+                            height: parent.height;
+                            accessible-role: button;
+                            accessible-label: "CVS.SCM.230.209.DSK";
+                            accessible-value: root.options_summary;
+                            clicked => { root.add-option(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
