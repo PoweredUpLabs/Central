@@ -135,6 +135,8 @@ mod shl_top_150_201;
 mod shl_top_160_101;
 #[path = "suite/shl_top_170_101.rs"]
 mod shl_top_170_101;
+#[path = "suite/sprint50_onboarding_settings.rs"]
+mod sprint50_onboarding_settings;
 
 use std::process::{Command, ExitCode};
 
@@ -326,6 +328,33 @@ fn dispatch(module: &str, test: &str) {
         }
         ("shl_set_230_201", "shl_set_230_201_local_api_keys_scoped_to_spaces_and_access") => {
             shl_set_230_201::shl_set_230_201_local_api_keys_scoped_to_spaces_and_access()
+        }
+        ("sprint50_onboarding_settings", "shl_onb_010_201_create_shows_phrase_once") => {
+            sprint50_onboarding_settings::shl_onb_010_201_create_shows_phrase_once()
+        }
+        ("sprint50_onboarding_settings", "shl_onb_010_202_restore_opens_same_account") => {
+            sprint50_onboarding_settings::shl_onb_010_202_restore_opens_same_account()
+        }
+        ("sprint50_onboarding_settings", "shl_set_250_301_reveal_phrase") => {
+            sprint50_onboarding_settings::shl_set_250_301_reveal_phrase()
+        }
+        ("sprint50_onboarding_settings", "shl_set_250_302_revoke_device") => {
+            sprint50_onboarding_settings::shl_set_250_302_revoke_device()
+        }
+        ("sprint50_onboarding_settings", "shl_set_260_201_import_node_config") => {
+            sprint50_onboarding_settings::shl_set_260_201_import_node_config()
+        }
+        ("sprint50_onboarding_settings", "shl_set_260_202_local_only_confirmation") => {
+            sprint50_onboarding_settings::shl_set_260_202_local_only_confirmation()
+        }
+        ("sprint50_onboarding_settings", "shl_set_250_303_pin_round_trip") => {
+            sprint50_onboarding_settings::shl_set_250_303_pin_round_trip()
+        }
+        ("sprint50_onboarding_settings", "shl_set_250_304_autolock_fires") => {
+            sprint50_onboarding_settings::shl_set_250_304_autolock_fires()
+        }
+        ("sprint50_onboarding_settings", "shl_set_sprint50_no_separate_sprint_vault_dirs") => {
+            sprint50_onboarding_settings::shl_set_sprint50_no_separate_sprint_vault_dirs()
         }
         ("shl_spc_010_001", "shl_spc_010_001_space_sidebar_shows_active_space_title") => {
             shl_spc_010_001::shl_spc_010_001_space_sidebar_shows_active_space_title()
@@ -554,6 +583,42 @@ const TESTS: &[(&str, &str)] = &[
     (
         "shl_set_230_201",
         "shl_set_230_201_local_api_keys_scoped_to_spaces_and_access",
+    ),
+    (
+        "sprint50_onboarding_settings",
+        "shl_onb_010_201_create_shows_phrase_once",
+    ),
+    (
+        "sprint50_onboarding_settings",
+        "shl_onb_010_202_restore_opens_same_account",
+    ),
+    (
+        "sprint50_onboarding_settings",
+        "shl_set_250_301_reveal_phrase",
+    ),
+    (
+        "sprint50_onboarding_settings",
+        "shl_set_250_302_revoke_device",
+    ),
+    (
+        "sprint50_onboarding_settings",
+        "shl_set_260_201_import_node_config",
+    ),
+    (
+        "sprint50_onboarding_settings",
+        "shl_set_260_202_local_only_confirmation",
+    ),
+    (
+        "sprint50_onboarding_settings",
+        "shl_set_250_303_pin_round_trip",
+    ),
+    (
+        "sprint50_onboarding_settings",
+        "shl_set_250_304_autolock_fires",
+    ),
+    (
+        "sprint50_onboarding_settings",
+        "shl_set_sprint50_no_separate_sprint_vault_dirs",
     ),
     (
         "shl_spc_010_001",

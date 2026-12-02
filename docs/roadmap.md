@@ -68,12 +68,23 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.TOP.140.401.DSK` Share Object UCAN context trigger <!-- tests: shl_top_140_401_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.TOP.150.201.DSK` [🤖 Ask Pepper] Co-Pilot Drawer toggle (Cmd+J) <!-- tests: shl_top_150_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 
+#### `SHL.ONB`
+
+- [ ] `SHL.ONB.010.201.DSK` First launch offers create or restore; create shows a new 12-word phrase once before entering the vault <!-- tests: shl_onb_010_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.ONB.010.202.DSK` Restore accepts a valid BIP-39 phrase and opens the same account on this device <!-- tests: shl_onb_010_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
+
 #### `SHL.SET`
 
 - [ ] `SHL.SET.210.201.DSK` Appearance / M3 accent theme preferences <!-- tests: shl_set_210_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.SET.210.202.DSK` Rail collapse preferences <!-- tests: shl_set_210_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.SET.220.101.DSK` Ed25519 identity / profile display <!-- tests: shl_set_220_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.SET.220.201.DSK` Reset / Wipe Local Vault button <!-- tests: shl_set_220_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.SET.250.301.DSK` Settings can reveal and copy the recovery phrase from the secret store <!-- tests: shl_set_250_301_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.SET.250.302.DSK` Device list shows every certified device; revoke removes it from the account space <!-- tests: shl_set_250_302_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.SET.250.303.DSK` PIN lock and unlock work on the user vault; the PIN is never written in plain text <!-- tests: shl_set_250_303_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.SET.250.304.DSK` Auto-lock returns to the lock screen after the configured idle time <!-- tests: shl_set_250_304_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.SET.260.201.DSK` Network mode switches among default, self-hosted (import config) and local-only <!-- tests: shl_set_260_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.SET.260.202.DSK` Local-only mode asks for confirmation and then refuses non-local dials <!-- tests: shl_set_260_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
 
 ### CVS — Core Workspace Canvas (Zone 4 modes)
 

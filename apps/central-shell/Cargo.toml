@@ -24,6 +24,7 @@ slint.workspace = true
 ui-bridge.workspace = true
 db-core.workspace = true
 editor-block.workspace = true
+vault-keys.workspace = true
 tempfile.workspace = true
 serde_json.workspace = true
 installed-surfaces.workspace = true
@@ -44,6 +45,7 @@ i-slint-backend-testing.workspace = true
 tokio.workspace = true
 db-core.workspace = true
 ui-bridge.workspace = true
+vault-keys.workspace = true
 tool-ledger-finance.workspace = true
 tool-billbot.workspace = true
 arboard = { version = "3.4", default-features = false, features = ["wayland-data-control"] }
