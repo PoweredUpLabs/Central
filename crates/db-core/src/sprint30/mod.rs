@@ -357,7 +357,18 @@ impl Sprint30Session {
         if next.exists() {
             fs::remove_dir_all(&next)?;
         }
+        let next_secrets = crate::store::account::default_secrets_path(&next);
+        if next_secrets.exists() {
+            if next_secrets.is_dir() {
+                fs::remove_dir_all(&next_secrets)?;
+            } else {
+                fs::remove_file(&next_secrets)?;
+            }
+        }
         copy_dir_recursive(&self.vault_folder, &next)?;
+        // Phrase / device keys live beside the vault folder; copy them too so
+        // sealed change payloads still open after relocate.
+        crate::store::account::copy_vault_secrets(&self.vault_folder, &next)?;
         // Drop the old handle by reopening at the new path.
         self.vault = VaultManager::init_or_load(&next)?;
         self.vault_folder = next;

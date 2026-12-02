@@ -132,6 +132,35 @@ pub fn default_secrets_path(data_dir: &Path) -> PathBuf {
     PathBuf::from(p)
 }
 
+/// Copy the sibling sealed secret store so a relocated vault can reopen with the
+/// same phrase and space keys (sealed change payloads stay readable).
+pub fn copy_vault_secrets(src_data_dir: &Path, dest_data_dir: &Path) -> Result<(), VaultError> {
+    let src = default_secrets_path(src_data_dir);
+    let dest = default_secrets_path(dest_data_dir);
+    if src.is_file() {
+        if let Some(parent) = dest.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        fs::copy(&src, &dest)?;
+        return Ok(());
+    }
+    if src.is_dir() {
+        fs::create_dir_all(&dest)?;
+        for entry in fs::read_dir(&src)? {
+            let entry = entry?;
+            let to = dest.join(entry.file_name());
+            if entry.file_type()?.is_file() {
+                fs::copy(entry.path(), to)?;
+            }
+        }
+        return Ok(());
+    }
+    Err(VaultError::InvalidInput(format!(
+        "vault secrets missing at {}",
+        src.display()
+    )))
+}
+
 pub fn load_or_create_crypto(
     data_dir: &Path,
     phrase: Option<&Phrase>,
