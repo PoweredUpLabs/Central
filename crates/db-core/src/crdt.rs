@@ -1,4 +1,6 @@
-use crate::types::{ObjectDoc, ObjectId, ObjectType, PropertyValue, SpaceId, Visibility};
+use crate::types::{
+    Blake3Hash, ObjectDoc, ObjectId, ObjectType, PropertyValue, SpaceId, Visibility,
+};
 use automerge::{
     transaction::Transactable, AutoCommit, ObjId, ObjType, ReadDoc, ScalarValue, Value,
 };
@@ -14,6 +16,8 @@ pub enum CrdtError {
     Automerge(#[from] automerge::AutomergeError),
     #[error("property serialization error: {0}")]
     Serialization(#[from] serde_json::Error),
+    #[error("document load error: {0}")]
+    Load(String),
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -24,14 +28,15 @@ pub struct ConflictNotification {
     pub branches: Vec<PropertyValue>,
 }
 
-/// Wraps an `ObjectDoc` and its underlying `automerge::AutoCommit` CRDT state,
-/// enforcing the 100-mutation `save_and_compact()` guardrail and preserving
-/// concurrent scalar conflicts in `PropertyValue::MultiValueConflict`.
+/// Wraps an `ObjectDoc` and its underlying `automerge::AutoCommit` CRDT state.
+/// Property values are stored as native Automerge scalars / string lists.
 pub struct ManagedDoc {
     pub doc: ObjectDoc,
     automerge: AutoCommit,
     public_map_id: ObjId,
     private_map_id: ObjId,
+    public_kinds_id: ObjId,
+    private_kinds_id: ObjId,
     blocks_list_id: ObjId,
     change_count_since_compact: usize,
     compaction_count: usize,
@@ -46,10 +51,20 @@ impl ManagedDoc {
         object_type: ObjectType,
         visibility: Visibility,
     ) -> Result<Self, CrdtError> {
+        let id = id.into();
+        let space_id = space_id.into();
         let mut automerge = AutoCommit::new();
+        automerge.put(automerge::ROOT, "id", id.as_str())?;
+        automerge.put(automerge::ROOT, "space_id", space_id.as_str())?;
+        automerge.put(automerge::ROOT, "object_type", object_type.canonical_name())?;
+        automerge.put(automerge::ROOT, "visibility", visibility_slug(&visibility))?;
         let public_map_id = automerge.put_object(automerge::ROOT, "public_props", ObjType::Map)?;
         let private_map_id =
             automerge.put_object(automerge::ROOT, "private_props", ObjType::Map)?;
+        let public_kinds_id =
+            automerge.put_object(automerge::ROOT, "public_kinds", ObjType::Map)?;
+        let private_kinds_id =
+            automerge.put_object(automerge::ROOT, "private_kinds", ObjType::Map)?;
         let blocks_list_id = automerge.put_object(automerge::ROOT, "blocks", ObjType::List)?;
         automerge.commit();
 
@@ -62,6 +77,8 @@ impl ManagedDoc {
             automerge,
             public_map_id,
             private_map_id,
+            public_kinds_id,
+            private_kinds_id,
             blocks_list_id,
             change_count_since_compact: 0,
             compaction_count: 0,
@@ -70,10 +87,85 @@ impl ManagedDoc {
         })
     }
 
+    /// Rebuild a `ManagedDoc` from saved Automerge bytes (snapshot or compacted save).
+    pub fn load_from_automerge_bytes(fallback_id: &str, bytes: &[u8]) -> Result<Self, CrdtError> {
+        let mut automerge = AutoCommit::load(bytes).map_err(|e| CrdtError::Load(e.to_string()))?;
+        let public_map_id = map_or_create(&mut automerge, "public_props")?;
+        let private_map_id = map_or_create(&mut automerge, "private_props")?;
+        let public_kinds_id = map_or_create(&mut automerge, "public_kinds")?;
+        let private_kinds_id = map_or_create(&mut automerge, "private_kinds")?;
+        let blocks_list_id = match automerge.get(automerge::ROOT, "blocks")? {
+            Some((Value::Object(ObjType::List), id)) => id,
+            _ => automerge.put_object(automerge::ROOT, "blocks", ObjType::List)?,
+        };
+
+        let id = read_root_str(&automerge, "id")?.unwrap_or_else(|| fallback_id.to_string());
+        let space_id =
+            read_root_str(&automerge, "space_id")?.unwrap_or_else(|| "space-personal-vault".into());
+        let type_key = read_root_str(&automerge, "object_type")?.unwrap_or_else(|| "note".into());
+        let object_type = object_type_from_key(&type_key);
+        let visibility = match read_root_str(&automerge, "visibility")?
+            .unwrap_or_else(|| "private".into())
+            .as_str()
+        {
+            "shared_space" | "shared" => Visibility::SharedSpace,
+            "public" => Visibility::Public,
+            _ => Visibility::Private,
+        };
+
+        let mut object_doc = ObjectDoc::new(id, space_id, object_type, visibility);
+        let public_kinds = read_kinds_map(&automerge, &public_kinds_id)?;
+        let private_kinds = read_kinds_map(&automerge, &private_kinds_id)?;
+        let (public_props, _) = extract_map_with_conflicts_static(
+            &automerge,
+            &public_map_id,
+            &object_doc.id,
+            false,
+            &public_kinds,
+        )?;
+        let (private_props, _) = extract_map_with_conflicts_static(
+            &automerge,
+            &private_map_id,
+            &object_doc.id,
+            true,
+            &private_kinds,
+        )?;
+        object_doc.public_properties = public_props;
+        object_doc.private_properties = private_props;
+        object_doc.automerge_bytes = automerge.save();
+
+        Ok(Self {
+            doc: object_doc,
+            automerge,
+            public_map_id,
+            private_map_id,
+            public_kinds_id,
+            private_kinds_id,
+            blocks_list_id,
+            change_count_since_compact: 0,
+            compaction_count: 0,
+            uncompacted_history_bytes: bytes.to_vec(),
+            conflict_events: Vec::new(),
+        })
+    }
+
+    pub fn automerge_mut(&mut self) -> &mut AutoCommit {
+        &mut self.automerge
+    }
+
+    pub fn automerge(&self) -> &AutoCommit {
+        &self.automerge
+    }
+
     pub fn with_actor_id(mut self, actor_bytes: &[u8]) -> Self {
         self.automerge
             .set_actor(automerge::ActorId::from(actor_bytes));
         self
+    }
+
+    pub fn set_actor_bytes(&mut self, actor_bytes: &[u8]) {
+        self.automerge
+            .set_actor(automerge::ActorId::from(actor_bytes));
     }
 
     pub fn change_count_since_compact(&self) -> usize {
@@ -92,8 +184,26 @@ impl ManagedDoc {
         std::mem::take(&mut self.conflict_events)
     }
 
-    /// Sets a property in either the `public_properties` or `private_properties` bucket.
-    /// Automatically compacts when incremental mutations reach `COMPACTION_MUTATION_THRESHOLD` (100).
+    pub fn set_object_type(&mut self, object_type: ObjectType) -> Result<(), CrdtError> {
+        self.automerge
+            .put(automerge::ROOT, "object_type", object_type.canonical_name())?;
+        self.automerge.commit();
+        self.doc.object_type = object_type;
+        self.doc.updated_at = chrono::Utc::now().timestamp_millis();
+        self.record_mutation_and_maybe_compact()
+    }
+
+    pub fn set_space_id(&mut self, space_id: impl Into<SpaceId>) -> Result<(), CrdtError> {
+        let space_id = space_id.into();
+        self.automerge
+            .put(automerge::ROOT, "space_id", space_id.as_str())?;
+        self.automerge.commit();
+        self.doc.space_id = space_id;
+        self.doc.updated_at = chrono::Utc::now().timestamp_millis();
+        self.record_mutation_and_maybe_compact()
+    }
+
+    /// Sets a property using native Automerge scalars / lists (not JSON text).
     pub fn set_property(
         &mut self,
         is_private: bool,
@@ -101,19 +211,41 @@ impl ManagedDoc {
         value: PropertyValue,
     ) -> Result<(), CrdtError> {
         let key = key.into();
-        let encoded = serde_json::to_string(&value)?;
         let map_id = if is_private {
-            &self.private_map_id
+            self.private_map_id.clone()
         } else {
-            &self.public_map_id
+            self.public_map_id.clone()
+        };
+        let kinds_id = if is_private {
+            self.private_kinds_id.clone()
+        } else {
+            self.public_kinds_id.clone()
         };
 
-        self.automerge.put(map_id, key.as_str(), encoded.as_str())?;
+        let other_map = if is_private {
+            self.public_map_id.clone()
+        } else {
+            self.private_map_id.clone()
+        };
+        let other_kinds = if is_private {
+            self.public_kinds_id.clone()
+        } else {
+            self.private_kinds_id.clone()
+        };
+
+        put_native_property(&mut self.automerge, &map_id, &key, &value)?;
+        self.automerge
+            .put(&kinds_id, key.as_str(), property_kind_slug(&value))?;
+        // Remove from the opposite bucket so visibility toggles are not dual-valued.
+        let _ = self.automerge.delete(&other_map, key.as_str());
+        let _ = self.automerge.delete(&other_kinds, key.as_str());
         self.automerge.commit();
 
         if is_private {
+            self.doc.public_properties.remove(&key);
             self.doc.private_properties.insert(key, value);
         } else {
+            self.doc.private_properties.remove(&key);
             self.doc.public_properties.insert(key, value);
         }
         self.doc.updated_at = chrono::Utc::now().timestamp_millis();
@@ -121,8 +253,6 @@ impl ManagedDoc {
         self.record_mutation_and_maybe_compact()
     }
 
-    /// Records a block edit inside the document's Automerge block list.
-    /// Automatically compacts when incremental mutations reach `COMPACTION_MUTATION_THRESHOLD` (100).
     pub fn record_block_edit(
         &mut self,
         block_index: usize,
@@ -155,54 +285,22 @@ impl ManagedDoc {
         Ok(())
     }
 
-    /// Squashes intermediate micro-commits into a clean, compacted Automerge snapshot
-    /// containing only the latest materialized properties and blocks, resetting `change_count_since_compact`.
+    /// Compacts Automerge encoding via `save()` while keeping history.
     pub fn save_and_compact(&mut self) -> Result<Vec<u8>, CrdtError> {
-        let current_blocks = self.read_blocks_snapshot()?;
-
-        let mut clean = AutoCommit::new();
-        clean.set_actor(self.automerge.get_actor().clone());
-        let public_map_id = clean.put_object(automerge::ROOT, "public_props", ObjType::Map)?;
-        let private_map_id = clean.put_object(automerge::ROOT, "private_props", ObjType::Map)?;
-        let blocks_list_id = clean.put_object(automerge::ROOT, "blocks", ObjType::List)?;
-
-        for (k, v) in &self.doc.public_properties {
-            let encoded = serde_json::to_string(v)?;
-            clean.put(&public_map_id, k.as_str(), encoded.as_str())?;
-        }
-        for (k, v) in &self.doc.private_properties {
-            let encoded = serde_json::to_string(v)?;
-            clean.put(&private_map_id, k.as_str(), encoded.as_str())?;
-        }
-        for (idx, text) in current_blocks.iter().enumerate() {
-            clean.insert(&blocks_list_id, idx, text.as_str())?;
-        }
-        clean.commit();
-
-        let compacted_bytes = clean.save();
-        self.automerge = clean;
-        self.public_map_id = public_map_id;
-        self.private_map_id = private_map_id;
-        self.blocks_list_id = blocks_list_id;
+        let compacted_bytes = self.automerge.save();
         self.change_count_since_compact = 0;
         self.compaction_count += 1;
         self.doc.automerge_bytes = compacted_bytes.clone();
-
         Ok(compacted_bytes)
     }
 
-    /// Forks this `ManagedDoc` with a distinct actor ID to simulate or execute offline concurrent edits.
     pub fn fork_with_actor(&mut self, actor_bytes: &[u8]) -> Result<Self, CrdtError> {
         let mut forked_am = self.automerge.fork();
         forked_am.set_actor(automerge::ActorId::from(actor_bytes));
-        let public_map_id = match forked_am.get(automerge::ROOT, "public_props")? {
-            Some((Value::Object(ObjType::Map), id)) => id,
-            _ => forked_am.put_object(automerge::ROOT, "public_props", ObjType::Map)?,
-        };
-        let private_map_id = match forked_am.get(automerge::ROOT, "private_props")? {
-            Some((Value::Object(ObjType::Map), id)) => id,
-            _ => forked_am.put_object(automerge::ROOT, "private_props", ObjType::Map)?,
-        };
+        let public_map_id = map_or_create(&mut forked_am, "public_props")?;
+        let private_map_id = map_or_create(&mut forked_am, "private_props")?;
+        let public_kinds_id = map_or_create(&mut forked_am, "public_kinds")?;
+        let private_kinds_id = map_or_create(&mut forked_am, "private_kinds")?;
         let blocks_list_id = match forked_am.get(automerge::ROOT, "blocks")? {
             Some((Value::Object(ObjType::List), id)) => id,
             _ => forked_am.put_object(automerge::ROOT, "blocks", ObjType::List)?,
@@ -214,6 +312,8 @@ impl ManagedDoc {
             automerge: forked_am,
             public_map_id,
             private_map_id,
+            public_kinds_id,
+            private_kinds_id,
             blocks_list_id,
             change_count_since_compact: 0,
             compaction_count: 0,
@@ -222,9 +322,6 @@ impl ManagedDoc {
         })
     }
 
-    /// Merges a remote `ManagedDoc` into `self` without destructive Last-Write-Wins.
-    /// Any concurrent edits to the same scalar property are captured in `PropertyValue::MultiValueConflict`
-    /// and emitted as `ConflictNotification` events for Pepper AI mediation.
     pub fn merge_remote(
         &mut self,
         remote: &mut ManagedDoc,
@@ -232,10 +329,22 @@ impl ManagedDoc {
         self.automerge.merge(&mut remote.automerge)?;
 
         let mut emitted = Vec::new();
-        let (public_props, mut pub_conflicts) =
-            self.extract_map_with_conflicts(&self.public_map_id, false)?;
-        let (private_props, mut priv_conflicts) =
-            self.extract_map_with_conflicts(&self.private_map_id, true)?;
+        let public_kinds = read_kinds_map(&self.automerge, &self.public_kinds_id)?;
+        let private_kinds = read_kinds_map(&self.automerge, &self.private_kinds_id)?;
+        let (public_props, mut pub_conflicts) = extract_map_with_conflicts_static(
+            &self.automerge,
+            &self.public_map_id,
+            &self.doc.id,
+            false,
+            &public_kinds,
+        )?;
+        let (private_props, mut priv_conflicts) = extract_map_with_conflicts_static(
+            &self.automerge,
+            &self.private_map_id,
+            &self.doc.id,
+            true,
+            &private_kinds,
+        )?;
 
         self.doc.public_properties = public_props;
         self.doc.private_properties = private_props;
@@ -249,7 +358,6 @@ impl ManagedDoc {
         Ok(emitted)
     }
 
-    /// Resolves a `MultiValueConflict` on `property_key` by writing the user- or Pepper-chosen winner.
     pub fn resolve_conflict(
         &mut self,
         is_private: bool,
@@ -259,62 +367,283 @@ impl ManagedDoc {
         self.set_property(is_private, property_key.to_string(), chosen_value)
     }
 
-    fn extract_map_with_conflicts(
-        &self,
-        map_id: &ObjId,
-        is_private: bool,
-    ) -> Result<(BTreeMap<String, PropertyValue>, Vec<ConflictNotification>), CrdtError> {
-        let mut props = BTreeMap::new();
-        let mut conflicts = Vec::new();
+    pub fn sync_doc_from_automerge(&mut self) -> Result<(), CrdtError> {
+        let public_kinds = read_kinds_map(&self.automerge, &self.public_kinds_id)?;
+        let private_kinds = read_kinds_map(&self.automerge, &self.private_kinds_id)?;
+        let (public_props, mut pub_conflicts) = extract_map_with_conflicts_static(
+            &self.automerge,
+            &self.public_map_id,
+            &self.doc.id,
+            false,
+            &public_kinds,
+        )?;
+        let (private_props, mut priv_conflicts) = extract_map_with_conflicts_static(
+            &self.automerge,
+            &self.private_map_id,
+            &self.doc.id,
+            true,
+            &private_kinds,
+        )?;
+        self.doc.public_properties = public_props;
+        self.doc.private_properties = private_props;
+        if let Some(t) = read_root_str(&self.automerge, "object_type")? {
+            self.doc.object_type = object_type_from_key(&t);
+        }
+        if let Some(space_id) = read_root_str(&self.automerge, "space_id")? {
+            self.doc.space_id = space_id;
+        }
+        self.doc.automerge_bytes = self.automerge.save();
+        self.conflict_events.append(&mut pub_conflicts);
+        self.conflict_events.append(&mut priv_conflicts);
+        Ok(())
+    }
+}
 
-        for key in self.automerge.keys(map_id) {
-            let all_values = self.automerge.get_all(map_id, key.as_str())?;
-            let mut decoded_branches = Vec::new();
-            for (val, _) in all_values {
-                if let Value::Scalar(s) = val {
-                    if let ScalarValue::Str(json_str) = s.as_ref() {
-                        if let Ok(parsed) = serde_json::from_str::<PropertyValue>(json_str) {
-                            if !decoded_branches.contains(&parsed) {
-                                decoded_branches.push(parsed);
-                            }
+fn map_or_create(doc: &mut AutoCommit, key: &str) -> Result<ObjId, CrdtError> {
+    match doc.get(automerge::ROOT, key)? {
+        Some((Value::Object(ObjType::Map), id)) => Ok(id),
+        _ => Ok(doc.put_object(automerge::ROOT, key, ObjType::Map)?),
+    }
+}
+
+fn property_kind_slug(value: &PropertyValue) -> &'static str {
+    match value {
+        PropertyValue::Text(_) => "text",
+        PropertyValue::Number(_) => "number",
+        PropertyValue::Boolean(_) => "boolean",
+        PropertyValue::DateTime(_) => "datetime",
+        PropertyValue::Select(_) => "select",
+        PropertyValue::MultiSelect(_) => "multi_select",
+        PropertyValue::Relation(_) => "relation",
+        PropertyValue::CidAttachment(_) => "cid",
+        PropertyValue::MultiValueConflict(_) => "conflict",
+    }
+}
+
+fn apply_kind(kind: Option<&str>, value: PropertyValue) -> PropertyValue {
+    match (kind, value) {
+        (Some("select"), PropertyValue::Text(s)) => PropertyValue::Select(s),
+        (Some("relation"), PropertyValue::Text(s)) => PropertyValue::Relation(s),
+        (Some("cid"), PropertyValue::Text(s)) => {
+            PropertyValue::CidAttachment(Blake3Hash::from_hex(s))
+        }
+        (Some("multi_select"), PropertyValue::Text(s)) => PropertyValue::MultiSelect(vec![s]),
+        (_, other) => other,
+    }
+}
+
+fn read_kinds_map(doc: &AutoCommit, map_id: &ObjId) -> Result<BTreeMap<String, String>, CrdtError> {
+    let mut out = BTreeMap::new();
+    for key in doc.keys(map_id) {
+        if let Some((Value::Scalar(s), _)) = doc.get(map_id, key.as_str())? {
+            if let ScalarValue::Str(t) = s.as_ref() {
+                out.insert(key, t.to_string());
+            }
+        }
+    }
+    Ok(out)
+}
+
+fn visibility_slug(v: &Visibility) -> &'static str {
+    match v {
+        Visibility::Private => "private",
+        Visibility::SharedSpace => "shared_space",
+        Visibility::Public => "public",
+    }
+}
+
+fn object_type_from_key(key: &str) -> ObjectType {
+    match key {
+        "note" => ObjectType::Note,
+        "page" => ObjectType::Page,
+        "task" => ObjectType::Task,
+        "person" | "contact" => ObjectType::Person,
+        "project" => ObjectType::Project,
+        "invoice" => ObjectType::Invoice,
+        "transaction" => ObjectType::Transaction,
+        "agent" | "system/agent" => ObjectType::Agent,
+        "view" | "system/view" => ObjectType::View,
+        "template" | "system/template" => ObjectType::Template,
+        "collection" => ObjectType::Collection,
+        "query" | "system/query" => ObjectType::Query,
+        "time_block" => ObjectType::TimeBlock,
+        "media_file" => ObjectType::MediaFile,
+        "book" => ObjectType::Book,
+        "company" => ObjectType::Company,
+        "document" => ObjectType::Document,
+        "bookmark" => ObjectType::Bookmark,
+        "file" => ObjectType::File,
+        "image" => ObjectType::Image,
+        "audio" => ObjectType::Audio,
+        "video" => ObjectType::Video,
+        "connector" | "system/connector" => ObjectType::Connector,
+        "pack" | "system/pack" => ObjectType::Pack,
+        "share_grant" | "system/share_grant" => ObjectType::ShareGrant,
+        other => ObjectType::Custom(other.to_string()),
+    }
+}
+
+fn read_root_str(doc: &AutoCommit, key: &str) -> Result<Option<String>, CrdtError> {
+    match doc.get(automerge::ROOT, key)? {
+        Some((Value::Scalar(s), _)) => match s.as_ref() {
+            ScalarValue::Str(t) => Ok(Some(t.to_string())),
+            _ => Ok(None),
+        },
+        _ => Ok(None),
+    }
+}
+
+fn put_native_property(
+    automerge: &mut AutoCommit,
+    map_id: &ObjId,
+    key: &str,
+    value: &PropertyValue,
+) -> Result<(), CrdtError> {
+    match value {
+        PropertyValue::Text(s) | PropertyValue::Select(s) | PropertyValue::Relation(s) => {
+            automerge.put(map_id, key, s.as_str())?;
+        }
+        PropertyValue::CidAttachment(h) => {
+            automerge.put(map_id, key, h.as_str())?;
+        }
+        PropertyValue::Number(n) => {
+            automerge.put(map_id, key, *n)?;
+        }
+        PropertyValue::Boolean(b) => {
+            automerge.put(map_id, key, *b)?;
+        }
+        PropertyValue::DateTime(ts) => {
+            automerge.put(map_id, key, ScalarValue::Timestamp(*ts))?;
+        }
+        PropertyValue::MultiSelect(items) => {
+            let list_id = automerge.put_object(map_id, key, ObjType::List)?;
+            for (i, item) in items.iter().enumerate() {
+                automerge.insert(&list_id, i, item.as_str())?;
+            }
+        }
+        PropertyValue::MultiValueConflict(branches) => {
+            // Persist as a tagged list of encoded branch maps for round-trip; merges use get_all.
+            let list_id = automerge.put_object(map_id, key, ObjType::List)?;
+            for (i, branch) in branches.iter().enumerate() {
+                let encoded = serde_json::to_string(branch)?;
+                automerge.insert(&list_id, i, encoded.as_str())?;
+            }
+        }
+    }
+    Ok(())
+}
+
+fn decode_scalar(s: &ScalarValue) -> Option<PropertyValue> {
+    match s {
+        ScalarValue::Str(text) => {
+            let t = text.to_string();
+            // Legacy JSON-encoded PropertyValue support.
+            if let Ok(parsed) = serde_json::from_str::<PropertyValue>(&t) {
+                return Some(parsed);
+            }
+            Some(PropertyValue::Text(t))
+        }
+        ScalarValue::F64(n) => Some(PropertyValue::Number(*n)),
+        ScalarValue::Int(n) => Some(PropertyValue::Number(*n as f64)),
+        ScalarValue::Uint(n) => Some(PropertyValue::Number(*n as f64)),
+        ScalarValue::Boolean(b) => Some(PropertyValue::Boolean(*b)),
+        ScalarValue::Timestamp(ts) => Some(PropertyValue::DateTime(*ts)),
+        ScalarValue::Bytes(b) => Some(PropertyValue::CidAttachment(Blake3Hash::from_hex(
+            hex::encode(b),
+        ))),
+        ScalarValue::Null | ScalarValue::Counter(_) | ScalarValue::Unknown { .. } => None,
+    }
+}
+
+fn decode_value(
+    doc: &AutoCommit,
+    val: Value<'_>,
+    id: &ObjId,
+) -> Result<Option<PropertyValue>, CrdtError> {
+    match val {
+        Value::Scalar(s) => Ok(decode_scalar(s.as_ref())),
+        Value::Object(ObjType::List) => {
+            let len = doc.length(id);
+            let mut items = Vec::with_capacity(len);
+            let mut as_conflict_branches = Vec::new();
+            let mut all_strings = true;
+            for i in 0..len {
+                if let Some((Value::Scalar(s), _)) = doc.get(id, i)? {
+                    if let ScalarValue::Str(text) = s.as_ref() {
+                        let t = text.to_string();
+                        if let Ok(parsed) = serde_json::from_str::<PropertyValue>(&t) {
+                            as_conflict_branches.push(parsed);
+                            all_strings = false;
+                        } else {
+                            items.push(t);
                         }
+                    } else if let Some(pv) = decode_scalar(s.as_ref()) {
+                        as_conflict_branches.push(pv);
+                        all_strings = false;
                     }
                 }
             }
-
-            if decoded_branches.len() > 1 {
-                // Sort deterministically by serialized representation so both peers see identical conflict order
-                decoded_branches.sort_by(|a, b| {
-                    serde_json::to_string(a)
-                        .unwrap_or_default()
-                        .cmp(&serde_json::to_string(b).unwrap_or_default())
-                });
-                let conflict_val = PropertyValue::MultiValueConflict(decoded_branches.clone());
-                props.insert(key.clone(), conflict_val);
-                conflicts.push(ConflictNotification {
-                    object_id: self.doc.id.clone(),
-                    property_key: key,
-                    is_private,
-                    branches: decoded_branches,
-                });
-            } else if let Some(single) = decoded_branches.into_iter().next() {
-                props.insert(key, single);
+            if !as_conflict_branches.is_empty() && items.is_empty() {
+                if as_conflict_branches.len() == 1 {
+                    Ok(Some(as_conflict_branches.remove(0)))
+                } else {
+                    Ok(Some(PropertyValue::MultiValueConflict(
+                        as_conflict_branches,
+                    )))
+                }
+            } else if all_strings {
+                Ok(Some(PropertyValue::MultiSelect(items)))
+            } else {
+                Ok(Some(PropertyValue::MultiValueConflict(
+                    as_conflict_branches,
+                )))
             }
         }
-
-        Ok((props, conflicts))
+        _ => Ok(None),
     }
+}
 
-    fn read_blocks_snapshot(&self) -> Result<Vec<String>, CrdtError> {
-        let len = self.automerge.length(&self.blocks_list_id);
-        let mut blocks = Vec::with_capacity(len);
-        for i in 0..len {
-            if let Some((Value::Scalar(s), _)) = self.automerge.get(&self.blocks_list_id, i)? {
-                if let ScalarValue::Str(text) = s.as_ref() {
-                    blocks.push(text.to_string());
+fn extract_map_with_conflicts_static(
+    automerge: &AutoCommit,
+    map_id: &ObjId,
+    object_id: &str,
+    is_private: bool,
+    kinds: &BTreeMap<String, String>,
+) -> Result<(BTreeMap<String, PropertyValue>, Vec<ConflictNotification>), CrdtError> {
+    let mut props = BTreeMap::new();
+    let mut conflicts = Vec::new();
+
+    for key in automerge.keys(map_id) {
+        let kind = kinds.get(&key).map(String::as_str);
+        let all_values = automerge.get_all(map_id, key.as_str())?;
+        let mut decoded_branches = Vec::new();
+        for (val, id) in all_values {
+            if let Some(parsed) = decode_value(automerge, val, &id)? {
+                let typed = apply_kind(kind, parsed);
+                if !decoded_branches.contains(&typed) {
+                    decoded_branches.push(typed);
                 }
             }
         }
-        Ok(blocks)
+
+        if decoded_branches.len() > 1 {
+            decoded_branches.sort_by(|a, b| {
+                serde_json::to_string(a)
+                    .unwrap_or_default()
+                    .cmp(&serde_json::to_string(b).unwrap_or_default())
+            });
+            let conflict_val = PropertyValue::MultiValueConflict(decoded_branches.clone());
+            props.insert(key.clone(), conflict_val);
+            conflicts.push(ConflictNotification {
+                object_id: object_id.to_string(),
+                property_key: key,
+                is_private,
+                branches: decoded_branches,
+            });
+        } else if let Some(single) = decoded_branches.into_iter().next() {
+            props.insert(key, single);
+        }
     }
+
+    Ok((props, conflicts))
 }

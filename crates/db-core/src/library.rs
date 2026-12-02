@@ -647,9 +647,7 @@ impl VaultManager {
             PropertyValue::Text(TEMPLATE_COLLECTION_ROLE.to_string()),
         )?;
         managed.set_property(false, "hidden", PropertyValue::Boolean(true))?;
-        let mut doc = managed.doc;
-        self.sign_and_persist_doc(&mut doc)?;
-        Ok(doc)
+        self.commit_new_managed(managed)
     }
 
     fn template_object(&self, template_id: &str) -> Result<ObjectDoc, VaultError> {
