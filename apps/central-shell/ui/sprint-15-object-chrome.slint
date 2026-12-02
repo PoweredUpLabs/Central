@@ -1,4 +1,8 @@
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
+import { TemplatePicker, TemplatesUiBridge } from "templates/picker.slint";
+import { TemplateEditor } from "templates/editor.slint";
+
+export { TemplatesUiBridge } from "templates/picker.slint";
 
 export global Sprint15Chrome {
     in-out property <bool> open: false;
@@ -13,6 +17,9 @@ export global Sprint15Chrome {
     in-out property <string> layout-draft: "media";
     in-out property <string> cover-draft: "";
     in-out property <string> focal-draft: "0.50,0.50";
+    in-out property <string> description-draft: "";
+    in-out property <string> icon-draft: "";
+    in-out property <bool> full-width-draft: false;
 
     in-out property <string> layout-catalog: "";
     in-out property <string> settings-line: "";
@@ -37,6 +44,8 @@ export global Sprint15Chrome {
     in-out property <string> restore-proof: "";
     in-out property <string> create-line: "step:;focused:false;type:;template:";
     in-out property <string> cover-line: "cover:@;icon:";
+    in-out property <string> description-line: "";
+    in-out property <string> width-line: "pad";
 
     callback refresh();
     callback commit-create();
@@ -50,6 +59,7 @@ export global Sprint15Chrome {
     callback publish();
     callback restore();
     callback set-cover();
+    callback apply-header-chrome();
 }
 
 export component Sprint15ObjectChrome inherits Rectangle {
@@ -75,6 +85,114 @@ export component Sprint15ObjectChrome inherits Rectangle {
                 font-size: CentralTokens.font-h3;
                 font-weight: 700;
                 vertical-alignment: center;
+            }
+        }
+
+        // Real object header: icon, cover focal, description, width.
+        Rectangle {
+            height: 56px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-bg-surface-elevated;
+            VerticalLayout {
+                padding: CentralTokens.spacing-xs;
+                spacing: 2px;
+                Text {
+                    text: "Icon " + TemplatesUiBridge.chrome_icon;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                }
+                Text {
+                    text: TemplatesUiBridge.chrome_description == ""
+                        ? "Description"
+                        : TemplatesUiBridge.chrome_description;
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-caption;
+                    overflow: elide;
+                    accessible-role: text;
+                    accessible-label: "CVS.BLK.110.301.DSK";
+                    accessible-value: TemplatesUiBridge.chrome_description;
+                }
+            }
+            TouchArea {
+                accessible-role: text;
+                accessible-label: "Object header description slot";
+                accessible-value: TemplatesUiBridge.chrome_description;
+            }
+        }
+
+        Rectangle {
+            height: 32px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-bg-canvas;
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                padding-right: CentralTokens.spacing-sm;
+                TextInput {
+                    horizontal-stretch: 1;
+                    text <=> Sprint15Chrome.description-draft;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        Rectangle {
+            height: 32px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-bg-canvas;
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                padding-right: CentralTokens.spacing-sm;
+                TextInput {
+                    horizontal-stretch: 1;
+                    text <=> Sprint15Chrome.icon-draft;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        Rectangle {
+            height: 32px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-bg-rail-inner;
+            Text {
+                x: CentralTokens.spacing-sm;
+                text: Sprint15Chrome.full-width-draft ? "Width: full" : "Width: padded";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.BLK.110.302.DSK";
+                accessible-value: TemplatesUiBridge.chrome_digest;
+                clicked => {
+                    Sprint15Chrome.full-width-draft = !Sprint15Chrome.full-width-draft;
+                    Sprint15Chrome.apply-header-chrome();
+                }
+            }
+        }
+
+        Rectangle {
+            height: 32px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-accent-primary;
+            Text {
+                x: CentralTokens.spacing-sm;
+                text: "Apply header chrome";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "Apply object header chrome";
+                accessible-value: TemplatesUiBridge.chrome_digest;
+                clicked => { Sprint15Chrome.apply-header-chrome(); }
             }
         }
 
@@ -285,7 +403,7 @@ export component Sprint15ObjectChrome inherits Rectangle {
             }
             TouchArea {
                 accessible-role: button;
-                accessible-label: "CVS.BLK.410.205.DSK";
+                accessible-label: "Object menu save template";
                 accessible-value: Sprint15Chrome.template-proof;
                 clicked => { Sprint15Chrome.save-template(); }
             }
@@ -385,5 +503,9 @@ export component Sprint15ObjectChrome inherits Rectangle {
                 clicked => { Sprint15Chrome.set-cover(); }
             }
         }
+
+        TemplatePicker { }
+
+        TemplateEditor { }
     }
 }

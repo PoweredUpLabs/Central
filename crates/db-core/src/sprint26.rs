@@ -81,6 +81,7 @@ impl VaultManager {
                 "blank start is not an editable template".into(),
             ));
         }
+        self.ensure_template_unlocked(template_id)?;
         let label = label.trim();
         if label.is_empty() {
             return Err(VaultError::InvalidInput("template label is empty".into()));
@@ -140,12 +141,13 @@ impl VaultManager {
             PropertyValue::Text(template.id.clone()),
             true,
         )?;
-        self.set_typed_property(
+        let stamped = self.set_typed_property(
             &created.id,
             SOURCE_TEMPLATE_VERSION_KEY,
             PropertyValue::Number(version),
             true,
-        )
+        )?;
+        self.open_template_switch(&stamped.id)
     }
 
     /// `CVS.SCM.400.102` — blank is always offered and is not an editable template.

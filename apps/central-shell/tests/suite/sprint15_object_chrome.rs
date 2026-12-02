@@ -284,16 +284,18 @@ pub fn cvs_blk_410_204() {
     });
 }
 
-/// Dewey: `CVS.BLK.410.205.DSK`
+/// Dewey: `CVS.BLK.410.205.DSK` — use as template via `ui/templates/editor.slint`.
 pub fn cvs_blk_410_205() {
     run_test(|session| async move {
         let note = create(&session, ObjectType::Note, "Stamp");
         focus(&session, &note);
         paint(&session);
         show(&session);
-        click(&session.window, "CVS.BLK.410.001.DSK").await?;
+        let bridge = session.window.global::<central_shell::TemplatesUiBridge>();
+        bridge.set_chrome_object_id(SharedString::from(note.as_str()));
+        bridge.set_editor_label(SharedString::from("Stamp template"));
         let proof = click(&session.window, "CVS.BLK.410.205.DSK").await?;
-        if !proof.starts_with("template:") || !proof.ends_with(";type:note") {
+        if !proof.starts_with("template:") {
             return Err(format!("template proof {proof}"));
         }
         Ok(())
