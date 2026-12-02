@@ -116,10 +116,15 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `CVS.QRY.210.202.DSK` Table inline cell / title editing <!-- prior evidence unverified (✅): n/a -->
 - [ ] `CVS.QRY.220.201.DSK` KanbanView status columns <!-- prior evidence unverified (✅): n/a -->
 - [ ] `CVS.QRY.220.202.DSK` Kanban card move → status callback <!-- prior evidence unverified (✅): `MoveCardStatus` -->
+- [ ] `CVS.QRY.220.301.DSK` Kanban column menu: hide a group, colour a group, and restore hidden groups <!-- sprint 47; not promoted pending Joshua review -->
 - [ ] `CVS.QRY.230.201.DSK` TimelineView 24-hour schedule grid <!-- prior evidence unverified (✅): n/a -->
 - [ ] `CVS.QRY.240.101.DSK` GalleryView visual card grid UI <!-- prior evidence unverified (🧪): gallery tab in `shell.slint` -->
 - [ ] `CVS.QRY.240.201.DSK` **Prerequisite:** add `ViewLayoutMode::Gallery` to `db-core` + indexer/migration <!-- prior evidence unverified (📋): **strict gate before Gallery → ✅**; no code in this PR -->
 - [ ] `CVS.QRY.240.102.DSK` Gallery CAS thumbnail binding (<20KB) <!-- prior evidence unverified (📋): depends on `.240.201` -->
+- [ ] `CVS.QRY.240.301.DSK` Gallery cards honour size, cover property, fit or fill, and icon visibility <!-- sprint 47; not promoted pending Joshua review -->
+- [ ] `CVS.QRY.250.301.DSK` List view switches between compact and regular row styles <!-- sprint 47; not promoted pending Joshua review -->
+- [ ] `CVS.QRY.260.301.DSK` Calendar opens a day list built from the date object <!-- sprint 47; not promoted pending Joshua review -->
+- [ ] `CVS.QRY.280.301.DSK` Dropping an object onto a view writes the properties that view filters on <!-- sprint 47; not promoted pending Joshua review -->
 - [ ] `CVS.QRY.420.001.DSK` RadialClockPicker analog dial <!-- prior evidence unverified (🧪): hour/duration quick controls only; not full analog component -->
 
 #### `CVS.SHR`
@@ -512,7 +517,7 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `ENG.VLT.230.208.COR` A property can be left out of search
 - [ ] `ENG.VLT.260.203.COR` Import Markdown, HTML, plain text, CSV, or a folder of notes, and keep a report of the rows that failed
 - [ ] `ENG.VLT.260.404.COR` A private read frontier for the account, shared across the owner’s devices and kept off other members’ views; the owner’s own edits start read, and work an agent writes on the owner’s behalf starts unread
-- [ ] `CVS.QRY.270.201.DSK` Export the link graph
+- [ ] `CVS.QRY.270.201.DSK` Graph search and type filter dim non-matching nodes without removing edges among matches <!-- sprint 47 rebind of prior export-graph row; not promoted pending Joshua review -->
 
 ### Suggested sprint 25 — Account, devices, conversation, and agents
 
@@ -602,7 +607,7 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 - [ ] `CVS.QRY.250.206.DSK` List rows show chosen properties beside or before the name, and those properties edit in place
 - [ ] `CVS.QRY.260.202.DSK` Drag a card on the calendar to change its date property
 - [ ] `CVS.QRY.260.203.DSK` Create an object on a chosen calendar day
-- [ ] `CVS.QRY.270.202.DSK` Graph controls: filter by type, cluster, local neighborhood, relation-only edges, drag-select, fit to the window, link or delete the selection, and draw an object with no links as unlinked
+- [ ] `CVS.QRY.270.202.DSK` An object with no links draws as an unlinked node <!-- sprint 47; not promoted pending Joshua review -->
 - [ ] `CVS.QRY.280.101.DSK` A filter can use Current user or This object
 - [ ] `CVS.QRY.280.201.DSK` Manual order is stored on the view; empty values sort last; confirming a manual order clears a conflicting sort; with no sort, new rows use creation time
 - [ ] `CVS.QRY.280.202.DSK` Dropping an object onto another view writes the properties that view filters on

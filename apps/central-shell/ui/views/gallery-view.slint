@@ -1,0 +1,145 @@
+// Sprint 47 — gallery layout body (`CVS.QRY.240.*.DSK`).
+import { CentralTokens } from "../design-tokens.slint";
+import { ViewsUiBridge } from "views-bridge.slint";
+
+export component GalleryView inherits VerticalLayout {
+    spacing: CentralTokens.spacing-xs;
+    vertical-stretch: 1;
+
+    Rectangle {
+        height: 28px;
+        background: CentralTokens.color-bg-rail-outer;
+        border-radius: CentralTokens.radius-sm;
+        accessible-role: list;
+        accessible-label: "CVS.QRY.240.103.DSK";
+        accessible-value: ViewsUiBridge.gallery_size + "|" + ViewsUiBridge.gallery_cover + "|" + ViewsUiBridge.gallery_fit + "|" + (ViewsUiBridge.gallery_show_icon ? "icon" : "no-icon");
+
+        HorizontalLayout {
+            padding-left: CentralTokens.spacing-xs;
+            padding-right: CentralTokens.spacing-xs;
+            spacing: CentralTokens.spacing-xs;
+            Text {
+                text: "Gallery";
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                vertical-alignment: center;
+            }
+            Rectangle {
+                width: 96px;
+                height: 22px;
+                y: (parent.height - self.height) / 2;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-accent-primary;
+                Text {
+                    text: "Apply opts";
+                    color: CentralTokens.color-text-primary;
+                    font-size: 10px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.QRY.240.301.DSK";
+                    accessible-value: "apply|" + ViewsUiBridge.draft_gallery_size + "|" + ViewsUiBridge.draft_gallery_cover + "|" + ViewsUiBridge.draft_gallery_fit + "|" + (ViewsUiBridge.draft_gallery_show_icon ? "icon" : "no-icon");
+                    clicked => { ViewsUiBridge.set_gallery_opts(); }
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        vertical-stretch: 1;
+        background: CentralTokens.color-bg-surface-card;
+        border-radius: CentralTokens.radius-sm;
+        border-width: 1px;
+        border-color: CentralTokens.color-border-subtle;
+        accessible-role: list;
+        accessible-label: "CVS.QRY.240.101.DSK";
+        accessible-value: ViewsUiBridge.gallery_size + "|" + ViewsUiBridge.total;
+
+        VerticalLayout {
+            padding: CentralTokens.spacing-sm;
+            spacing: CentralTokens.spacing-sm;
+
+            Rectangle {
+                height: 20px;
+                accessible-role: list;
+                accessible-label: "CVS.QRY.240.102.DSK";
+                accessible-value: ViewsUiBridge.gallery_has_any_cover ? "cover|present" : "placeholder";
+                Text {
+                    text: ViewsUiBridge.gallery_has_any_cover ? "cover slot" : "placeholder slot";
+                    color: CentralTokens.color-text-muted;
+                    font-size: 9px;
+                    vertical-alignment: center;
+                }
+            }
+
+            if ViewsUiBridge.empty : Rectangle {
+                height: 80px;
+                Text {
+                    text: "Empty gallery — create";
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-body-sm;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    clicked => { ViewsUiBridge.create_row(); }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: CentralTokens.spacing-sm;
+                alignment: start;
+                for card in ViewsUiBridge.cards : Rectangle {
+                    width: ViewsUiBridge.gallery_size == "S" ? 96px : (ViewsUiBridge.gallery_size == "L" ? 180px : 132px);
+                    height: ViewsUiBridge.gallery_size == "S" ? 110px : (ViewsUiBridge.gallery_size == "L" ? 200px : 150px);
+                    background: CentralTokens.color-bg-surface-elevated;
+                    border-radius: CentralTokens.radius-sm;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-subtle;
+                    accessible-role: button;
+                    accessible-label: "CVS.QRY.240.102.DSK";
+                    accessible-value: card.has_cover ? ("cover|" + card.cover) : "placeholder";
+
+                    VerticalLayout {
+                        spacing: 0px;
+                        Rectangle {
+                            vertical-stretch: 1;
+                            background: card.has_cover ? CentralTokens.color-label-teal : CentralTokens.color-bg-rail-outer;
+                            Text {
+                                text: card.has_cover ? (ViewsUiBridge.gallery_fit == "fill" ? "fill" : "fit") : "No cover";
+                                color: CentralTokens.color-text-primary;
+                                font-size: 10px;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+                        HorizontalLayout {
+                            padding: CentralTokens.spacing-xs;
+                            spacing: 4px;
+                            if card.show_icon : Text {
+                                text: "◇";
+                                color: CentralTokens.color-label-violet;
+                                font-size: 10px;
+                                vertical-alignment: center;
+                            }
+                            Text {
+                                text: card.title;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-caption;
+                                font-weight: 600;
+                                overflow: elide;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                    TouchArea {
+                        clicked => { ViewsUiBridge.open_beside(card.id); }
+                    }
+                }
+            }
+        }
+    }
+}

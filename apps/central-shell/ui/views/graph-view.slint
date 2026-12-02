@@ -1,0 +1,218 @@
+// Sprint 47 — graph layout body (`CVS.QRY.270.*.DSK`).
+import { CentralTokens } from "../design-tokens.slint";
+import { ViewsUiBridge } from "views-bridge.slint";
+
+export component GraphView inherits VerticalLayout {
+    spacing: CentralTokens.spacing-xs;
+    vertical-stretch: 1;
+
+    Rectangle {
+        height: 28px;
+        background: CentralTokens.color-bg-rail-outer;
+        border-radius: CentralTokens.radius-sm;
+        accessible-role: list;
+        accessible-label: "CVS.QRY.270.101.DSK";
+        accessible-value: ViewsUiBridge.graph_nodes_json;
+
+        HorizontalLayout {
+            padding-left: CentralTokens.spacing-xs;
+            padding-right: CentralTokens.spacing-xs;
+            spacing: CentralTokens.spacing-xs;
+            Text {
+                text: "Graph";
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                vertical-alignment: center;
+            }
+            Rectangle {
+                width: 72px;
+                height: 22px;
+                y: (parent.height - self.height) / 2;
+                border-radius: CentralTokens.radius-xs;
+                background: ViewsUiBridge.graph_show_labels ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                Text {
+                    text: "Labels";
+                    color: CentralTokens.color-text-primary;
+                    font-size: 10px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.QRY.270.201.DSK";
+                    accessible-value: ViewsUiBridge.graph_show_labels ? "labels|true" : "labels|false";
+                    clicked => {
+                        ViewsUiBridge.set_graph_opts(
+                            !ViewsUiBridge.graph_show_labels,
+                            ViewsUiBridge.graph_type_filter_csv,
+                            ViewsUiBridge.graph_search
+                        );
+                    }
+                }
+            }
+            Rectangle {
+                width: 88px;
+                height: 22px;
+                y: (parent.height - self.height) / 2;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-bg-surface-elevated;
+                Text {
+                    text: "Type=task";
+                    color: CentralTokens.color-text-primary;
+                    font-size: 10px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.QRY.270.201.DSK";
+                    accessible-value: "type|task";
+                    clicked => {
+                        ViewsUiBridge.set_graph_opts(ViewsUiBridge.graph_show_labels, "task", ViewsUiBridge.graph_search);
+                    }
+                }
+            }
+            Rectangle {
+                width: 96px;
+                height: 22px;
+                y: (parent.height - self.height) / 2;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-bg-surface-elevated;
+                Text {
+                    text: "Search Task";
+                    color: CentralTokens.color-text-primary;
+                    font-size: 10px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.QRY.270.201.DSK";
+                    accessible-value: "search|Task 0";
+                    clicked => {
+                        ViewsUiBridge.set_graph_opts(ViewsUiBridge.graph_show_labels, ViewsUiBridge.graph_type_filter_csv, "Task 0");
+                    }
+                }
+            }
+            Rectangle {
+                width: 72px;
+                height: 22px;
+                y: (parent.height - self.height) / 2;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-bg-surface-elevated;
+                Text {
+                    text: "Link";
+                    color: CentralTokens.color-text-primary;
+                    font-size: 10px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.QRY.270.101.DSK";
+                    accessible-value: "link|" + ViewsUiBridge.draft_link_source + "|" + ViewsUiBridge.draft_link_target;
+                    clicked => {
+                        ViewsUiBridge.link_graph_nodes(ViewsUiBridge.draft_link_source, ViewsUiBridge.draft_link_target);
+                    }
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        vertical-stretch: 1;
+        background: CentralTokens.color-bg-surface-card;
+        border-radius: CentralTokens.radius-sm;
+        border-width: 1px;
+        border-color: CentralTokens.color-border-subtle;
+        accessible-role: list;
+        accessible-label: "CVS.QRY.270.202.DSK";
+        accessible-value: ViewsUiBridge.graph_nodes_json;
+
+        VerticalLayout {
+            padding: CentralTokens.spacing-sm;
+            spacing: CentralTokens.spacing-xs;
+
+            for node in ViewsUiBridge.graph_nodes : Rectangle {
+                height: 28px;
+                background: node.dimmed ? CentralTokens.color-bg-rail-outer : CentralTokens.color-bg-surface-elevated;
+                border-radius: CentralTokens.radius-xs;
+                border-width: node.unlinked ? 1px : 0px;
+                border-color: CentralTokens.color-border-subtle;
+                opacity: node.dimmed ? 0.35 : 1.0;
+                accessible-role: button;
+                accessible-label: "CVS.QRY.270.202.DSK";
+                accessible-value: (node.unlinked ? "unlinked|" : "linked|") + node.id + "|" + node.title;
+
+                HorizontalLayout {
+                    padding-left: CentralTokens.spacing-sm;
+                    padding-right: CentralTokens.spacing-sm;
+                    spacing: CentralTokens.spacing-sm;
+                    Text {
+                        text: node.unlinked ? "○" : "●";
+                        color: node.unlinked ? CentralTokens.color-text-muted : CentralTokens.color-label-teal;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                    }
+                    if node.show_label : Text {
+                        text: node.title;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    Text {
+                        text: node.type_name;
+                        color: CentralTokens.color-text-secondary;
+                        font-size: 9px;
+                        vertical-alignment: center;
+                    }
+                }
+                TouchArea {
+                    clicked => { ViewsUiBridge.open_beside(node.id); }
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        height: 28px;
+        background: CentralTokens.color-bg-rail-outer;
+        border-radius: CentralTokens.radius-xs;
+        accessible-role: list;
+        accessible-label: "CVS.QRY.280.301.DSK";
+        accessible-value: ViewsUiBridge.draft_drop_object_id;
+
+        HorizontalLayout {
+            padding-left: CentralTokens.spacing-xs;
+            spacing: CentralTokens.spacing-xs;
+            Text {
+                text: "Drop onto view";
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                vertical-alignment: center;
+            }
+            Rectangle {
+                width: 64px;
+                height: 22px;
+                y: (parent.height - self.height) / 2;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-accent-primary;
+                Text {
+                    text: "Drop";
+                    color: CentralTokens.color-text-primary;
+                    font-size: 10px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.QRY.280.301.DSK";
+                    accessible-value: "drop|" + ViewsUiBridge.draft_drop_object_id;
+                    clicked => { ViewsUiBridge.drop_onto_view(ViewsUiBridge.draft_drop_object_id); }
+                }
+            }
+        }
+    }
+}
