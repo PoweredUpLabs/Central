@@ -25,8 +25,18 @@ mod cvs_qry_110_204;
 mod cvs_qry_110_205;
 #[path = "suite/cvs_qry_110_206.rs"]
 mod cvs_qry_110_206;
+#[path = "suite/cvs_qry_120_201.rs"]
+mod cvs_qry_120_201;
+#[path = "suite/cvs_qry_120_202.rs"]
+mod cvs_qry_120_202;
+#[path = "suite/cvs_qry_120_203.rs"]
+mod cvs_qry_120_203;
+#[path = "suite/cvs_qry_130_101.rs"]
+mod cvs_qry_130_101;
 #[path = "suite/cvs_qry_210_105.rs"]
 mod cvs_qry_210_105;
+#[path = "suite/cvs_qry_210_106.rs"]
+mod cvs_qry_210_106;
 #[path = "suite/cvs_qry_210_201.rs"]
 mod cvs_qry_210_201;
 #[path = "suite/cvs_qry_210_202.rs"]
@@ -99,6 +109,8 @@ mod cvs_qry_320_201;
 mod cvs_qry_410_101;
 #[path = "suite/cvs_qry_420_001.rs"]
 mod cvs_qry_420_001;
+#[path = "suite/cvs_qry_910_001.rs"]
+mod cvs_qry_910_001;
 
 use std::process::{Command, ExitCode};
 
@@ -191,6 +203,12 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_qry_110_201", "cvs_qry_110_201_status_filter_bar") => cvs_qry_110_201::cvs_qry_110_201_status_filter_bar(),
         ("cvs_qry_110_202", "cvs_qry_110_202_sort_toggle") => cvs_qry_110_202::cvs_qry_110_202_sort_toggle(),
         ("cvs_qry_110_203", "cvs_qry_110_203_group_by_control") => cvs_qry_110_203::cvs_qry_110_203_group_by_control(),
+        ("cvs_qry_120_201", "cvs_qry_120_201_two_sorts_order_the_grid") => cvs_qry_120_201::cvs_qry_120_201_two_sorts_order_the_grid(),
+        ("cvs_qry_120_202", "cvs_qry_120_202_view_tab_rename_duplicate_delete_reorder") => cvs_qry_120_202::cvs_qry_120_202_view_tab_rename_duplicate_delete_reorder(),
+        ("cvs_qry_120_203", "cvs_qry_120_203_layout_chooser_lists_six_layouts") => cvs_qry_120_203::cvs_qry_120_203_layout_chooser_lists_six_layouts(),
+        ("cvs_qry_130_101", "cvs_qry_130_101_filter_chips_and_clear") => cvs_qry_130_101::cvs_qry_130_101_filter_chips_and_clear(),
+        ("cvs_qry_210_106", "cvs_qry_210_106_extra_summaries") => cvs_qry_210_106::cvs_qry_210_106_extra_summaries(),
+        ("cvs_qry_910_001", "cvs_qry_910_001_empty_state_creates_a_row") => cvs_qry_910_001::cvs_qry_910_001_empty_state_creates_a_row(),
         ("cvs_qry_110_204", "cvs_qry_110_204_filter_builder") => cvs_qry_110_204::cvs_qry_110_204_filter_builder(),
         ("cvs_qry_110_205", "cvs_qry_110_205_group_date_by_day_week_month_year") => cvs_qry_110_205::cvs_qry_110_205_group_date_by_day_week_month_year(),
         ("cvs_qry_110_206", "cvs_qry_110_206_search_inside_view_matches_titles_and_body") => cvs_qry_110_206::cvs_qry_110_206_search_inside_view_matches_titles_and_body(),
@@ -249,6 +267,24 @@ const TESTS: &[(&str, &str)] = &[
     ("cvs_qry_110_201", "cvs_qry_110_201_status_filter_bar"),
     ("cvs_qry_110_202", "cvs_qry_110_202_sort_toggle"),
     ("cvs_qry_110_203", "cvs_qry_110_203_group_by_control"),
+    (
+        "cvs_qry_120_201",
+        "cvs_qry_120_201_two_sorts_order_the_grid",
+    ),
+    (
+        "cvs_qry_120_202",
+        "cvs_qry_120_202_view_tab_rename_duplicate_delete_reorder",
+    ),
+    (
+        "cvs_qry_120_203",
+        "cvs_qry_120_203_layout_chooser_lists_six_layouts",
+    ),
+    ("cvs_qry_130_101", "cvs_qry_130_101_filter_chips_and_clear"),
+    ("cvs_qry_210_106", "cvs_qry_210_106_extra_summaries"),
+    (
+        "cvs_qry_910_001",
+        "cvs_qry_910_001_empty_state_creates_a_row",
+    ),
     ("cvs_qry_110_204", "cvs_qry_110_204_filter_builder"),
     (
         "cvs_qry_110_205",

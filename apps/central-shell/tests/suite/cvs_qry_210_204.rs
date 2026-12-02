@@ -1,56 +1,48 @@
-//! Dewey: `CVS.QRY.210.204.DSK` — set one property on several selected rows.
+//! Dewey: `CVS.QRY.210.204.DSK` — set one property on selected rows via grid controls.
 
-#[path = "support/sprint22.rs"]
+#[path = "support/views43.rs"]
 mod support;
 
-use central_shell::Sprint22Surface;
-use db_core::sprint22::titles_of;
-use db_core::{ObjectType, PropertyValue, QueryCapability, VaultManager};
-use support::{drive, show, SPACE};
+use db_core::{ObjectType, PropertyValue, QueryCapability};
+use support::{boot_views, click_value, drive_views, seed_tasks, set_draft_batch, settle, SPACE};
 
 pub fn cvs_qry_210_204_set_property_on_selected_rows() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
-    let dir = tempfile::tempdir().expect("vault");
-    let vault = VaultManager::init_or_load(dir.path()).expect("vault");
-    let owner = QueryCapability::owner();
-    let apple = vault
-        .create_object(SPACE, ObjectType::Task, "Apple", Some("Todo"))
-        .expect("apple");
-    let mango = vault
-        .create_object(SPACE, ObjectType::Task, "Mango", Some("Todo"))
-        .expect("mango");
-    vault
-        .set_property_on_selected(
-            &[apple.id.clone(), mango.id.clone()],
-            "status",
-            PropertyValue::Select("Done".to_string()),
-        )
-        .expect("bulk status");
-    let mut rows = vault
-        .query_objects(SPACE, Some(&ObjectType::Task), &[], Some(&owner))
-        .expect("tasks");
-    rows.sort_by(|left, right| left.title().cmp(right.title()));
-    assert_eq!(
-        titles_of(&rows),
-        vec!["Apple".to_string(), "Mango".to_string()]
-    );
-    for row in &rows {
-        assert_eq!(
-            row.public_properties.get("status"),
-            Some(&PropertyValue::Select("Done".to_string()))
-        );
-    }
-    let summary = "status:Done|Apple,Mango".to_string();
-    let expected = summary.clone();
-    drive(move |window| async move {
-        show(
-            &window,
-            Sprint22Surface {
-                bulk: summary,
-                ..Sprint22Surface::default()
-            },
-            "CVS.QRY.210.204.DSK",
-            &expected,
-        )
+    let boot = boot_views(|vault| {
+        seed_tasks(vault, 30);
     });
+    drive_views(
+        boot,
+        |window, vault, _owner_id, _view_id, session, intent_rx| async move {
+            let ids = support::selected_row_ids(&window, 3);
+            if ids.len() < 3 {
+                return Err(format!("need 3 rows, got {}", ids.len()));
+            }
+            support::set_selected_ids_csv(&window, &ids.join(","));
+            support::invoke_select_rows(&window, &ids.join(","));
+            settle(&window, &vault, &session, &intent_rx).await;
+            set_draft_batch(&window, "status", "Done", "set");
+            click_value(&window, "CVS.QRY.210.204.DSK", "status=Done").await?;
+            settle(&window, &vault, &session, &intent_rx).await;
+
+            let mut changed = 0usize;
+            for id in &ids {
+                let doc = vault
+                    .borrow()
+                    .get_object(id)
+                    .map_err(|e| e.to_string())?
+                    .ok_or_else(|| format!("missing {id}"))?;
+                if doc.public_properties.get("status")
+                    == Some(&PropertyValue::Select("Done".into()))
+                {
+                    changed += 1;
+                }
+            }
+            if changed != 3 {
+                return Err(format!("expected 3 changed, got {changed}"));
+            }
+            let _ = (ObjectType::Task, QueryCapability::owner(), SPACE);
+            Ok(())
+        },
+    );
 }

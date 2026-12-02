@@ -5,6 +5,12 @@
 import { CentralTokens } from "design-tokens.slint";
 import { UiObjectCard } from "models.slint";
 import { TolTimSchedulerMount } from "tol-tim.slint";
+import { ViewsUiBridge } from "views/views-bridge.slint";
+export { ViewsUiBridge } from "views/views-bridge.slint";
+import { ViewTabs } from "views/view-tabs.slint";
+import { FilterBuilder } from "views/filter-builder.slint";
+import { SortEditor } from "views/sort-editor.slint";
+import { GridColumns } from "views/grid-columns.slint";
 
 component QueryLane inherits Rectangle {
     in property <string> lane;
@@ -250,7 +256,12 @@ export component CvsQueryViews inherits VerticalLayout {
                     accessible-role: button;
                     accessible-label: "CVS.QRY.010.201.DSK";
                     accessible-value: root.saved-view-name == "" ? "new" : root.saved-view-name;
-                    clicked => { root.make-view(); }
+                    clicked => {
+                        if (ViewsUiBridge.owner_id != "") {
+                            ViewsUiBridge.add_view(ViewsUiBridge.layout, ViewsUiBridge.active_view_id);
+                        }
+                        root.make-view();
+                    }
                 }
             }
 
@@ -270,15 +281,28 @@ export component CvsQueryViews inherits VerticalLayout {
                 }
                 TouchArea {
                     clicked => {
-                        root.create-row(
-                            root.type-key,
-                            "Untitled " + root.type-name,
-                            root.status-filter == "All" ? "Backlog" : root.status-filter
-                        );
+                        if (ViewsUiBridge.owner_id != "") {
+                            ViewsUiBridge.create_row();
+                        } else {
+                            root.create-row(
+                                root.type-key,
+                                "Untitled " + root.type-name,
+                                root.status-filter == "All" ? "Backlog" : root.status-filter
+                            );
+                        }
                     }
                 }
             }
         }
+    }
+
+    // Sprint 43 — view tabs, filters, sorts, grid column chrome
+    ViewTabs { }
+    FilterBuilder { }
+    SortEditor { }
+    if ViewsUiBridge.layout == "grid" || ViewsUiBridge.layout == "" : GridColumns {
+        vertical-stretch: ViewsUiBridge.owner_id == "" ? 0 : 1;
+        visible: ViewsUiBridge.owner_id != "";
     }
 
     Rectangle {
