@@ -6,6 +6,7 @@ use central_shell::host_linux::{
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
+#[cfg(unix)]
 use std::sync::{Arc, Mutex};
 
 fn env_map<'a>(pairs: &'a [(&'a str, &'a str)]) -> impl Fn(&str) -> Option<String> + 'a {
@@ -13,8 +14,7 @@ fn env_map<'a>(pairs: &'a [(&'a str, &'a str)]) -> impl Fn(&str) -> Option<Strin
     move |key| map.get(key).map(|v| (*v).to_string())
 }
 
-#[test]
-fn shl_hst_070_001_backend_prefers_wayland() {
+pub fn shl_hst_070_001_backend_prefers_wayland() {
     let wayland = env_map(&[("WAYLAND_DISPLAY", "wayland-1"), ("SLINT_BACKEND", "winit")]);
     assert_eq!(pick_backend(&wayland), Backend::Wayland);
 
@@ -22,13 +22,11 @@ fn shl_hst_070_001_backend_prefers_wayland() {
     assert_eq!(pick_backend(&x11_only), Backend::X11);
 }
 
-#[test]
-fn shl_hst_070_002_app_id_is_stable() {
+pub fn shl_hst_070_002_app_id_is_stable() {
     assert_eq!(APP_ID, "central");
 }
 
-#[test]
-fn shl_hst_070_004_no_second_top_level_window() {
+pub fn shl_hst_070_004_no_second_top_level_window() {
     let ui_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("ui");
     let mut offenders = Vec::new();
     visit_slint(&ui_root, &ui_root, &mut offenders);
@@ -80,8 +78,7 @@ fn visit_slint(root: &Path, dir: &Path, offenders: &mut Vec<String>) {
     offenders.sort();
 }
 
-#[test]
-fn shl_hst_070_006_no_super_key_shortcuts() {
+pub fn shl_hst_070_006_no_super_key_shortcuts() {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut hits = Vec::new();
     scan_for_super(manifest.join("ui").as_path(), &mut hits);
@@ -127,8 +124,7 @@ fn scan_for_super(dir: &Path, hits: &mut Vec<String>) {
     }
 }
 
-#[test]
-fn shl_hst_080_201_xdg_dirs_honour_overrides() {
+pub fn shl_hst_080_201_xdg_dirs_honour_overrides() {
     // unset → defaults under HOME
     let unset = env_map(&[("HOME", "/home/joshua")]);
     let dirs = app_dirs(&unset);
@@ -186,8 +182,7 @@ fn shl_hst_080_201_xdg_dirs_honour_overrides() {
     assert_eq!(dirs.cache, PathBuf::from("/home/joshua/.cache/central"));
 }
 
-#[test]
-fn shl_hst_080_202_legacy_vault_is_moved_once() {
+pub fn shl_hst_080_202_legacy_vault_is_moved_once() {
     let tmp = tempfile::tempdir().unwrap();
     let home = tmp.path();
     let legacy = home.join(".local/share/central-vault");
@@ -213,8 +208,7 @@ fn shl_hst_080_202_legacy_vault_is_moved_once() {
 }
 
 #[cfg(unix)]
-#[test]
-fn shl_hst_080_203_second_instance_forwards_link() {
+pub fn shl_hst_080_203_second_instance_forwards_link() {
     use central_shell::host_linux::{claim_single_instance, recv_forwarded_link, InstanceRole};
 
     let tmp = tempfile::tempdir().unwrap();
@@ -252,8 +246,12 @@ fn shl_hst_080_203_second_instance_forwards_link() {
     );
 }
 
-#[test]
-fn shl_hst_090_201_file_dialog_uses_portal() {
+#[cfg(not(unix))]
+pub fn shl_hst_080_203_second_instance_forwards_link() {
+    // Single-instance forwarding uses Unix domain sockets.
+}
+
+pub fn shl_hst_090_201_file_dialog_uses_portal() {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
     let source = fs::read_to_string(manifest).unwrap();
     assert!(
@@ -266,8 +264,7 @@ fn shl_hst_090_201_file_dialog_uses_portal() {
     );
 }
 
-#[test]
-fn shl_hst_090_202_clipboard_round_trip() {
+pub fn shl_hst_090_202_clipboard_round_trip() {
     if std::env::var_os("WAYLAND_DISPLAY").is_none() {
         // #[ignore] unless WAYLAND_DISPLAY is set — skip cleanly in headless CI.
         return;
@@ -279,8 +276,7 @@ fn shl_hst_090_202_clipboard_round_trip() {
     assert_eq!(got, marker);
 }
 
-#[test]
-fn shl_hst_900_201_panic_report_has_no_object_content() {
+pub fn shl_hst_900_201_panic_report_has_no_object_content() {
     let tmp = tempfile::tempdir().unwrap();
     let dirs = AppDirs {
         data: tmp.path().join("data"),

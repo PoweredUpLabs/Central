@@ -3,9 +3,8 @@
 use i_slint_backend_testing::ElementHandle;
 use slint::ComponentHandle;
 
-#[test]
-fn shl_hst_070_003_layout_holds_at_tile_sizes() {
-    i_slint_backend_testing::init_integration_test_with_system_time();
+pub fn shl_hst_070_003_layout_holds_at_tile_sizes() {
+    crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
         let window = central_shell::CentralWin11Shell::new().expect("shell window");
