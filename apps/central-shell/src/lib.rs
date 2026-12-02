@@ -58,6 +58,11 @@ pub use onboarding::{needs_onboarding, wire_onboarding};
 mod settings_ui;
 pub use settings_ui::wire_settings_ui;
 
+mod io_ui;
+pub use io_ui::{
+    wire_import_export, wire_import_export_host, ImportExportBridge, ImportExportHost,
+};
+
 mod sprint20;
 pub use sprint20::{wire_sprint20_host, wire_sprint20_shell};
 

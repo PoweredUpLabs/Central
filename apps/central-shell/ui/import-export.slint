@@ -1,0 +1,516 @@
+// Sprint 55 — Import and export dialogs (loaded directly by tests / io_ui host).
+// Material 3 tokens from CentralTokens. Product name: Central only.
+
+import { CentralTokens } from "design-tokens.slint";
+
+export global ImportExportBridge {
+    in-out property <string> mode: "import"; // import | export
+    in-out property <string> source_path: "";
+    in-out property <string> conflict_policy: "skip"; // skip | duplicate | replace
+    in-out property <string> csv_type: "note";
+    in-out property <string> progress: "idle";
+    in-out property <string> summary_label: "created:0|skipped:0|failed:0";
+    in-out property <string> last_error: "";
+    in-out property <string> export_scope: "object"; // object | view | space
+    in-out property <string> export_format: "markdown"; // markdown | bundle
+    in-out property <string> export_ids: "";
+    in-out property <string> export_owner_id: "";
+    in-out property <string> export_view_id: "";
+    in-out property <string> export_space_id: "";
+    in-out property <string> export_dest: "";
+    in-out property <string> space_id: "space-personal-vault";
+
+    callback pick-source();
+    callback set-conflict(string);
+    callback run-import();
+    callback set-export-scope(string);
+    callback set-export-format(string);
+    callback pick-dest();
+    callback run-export();
+}
+
+component PolicyChip inherits Rectangle {
+    in property <string> label;
+    in property <string> policy;
+    in property <string> dewey;
+    callback chosen(string);
+
+    height: 28px;
+    border-radius: CentralTokens.radius-sm;
+    background: ImportExportBridge.conflict_policy == root.policy
+        ? CentralTokens.color-accent-primary
+        : CentralTokens.color-bg-surface-active;
+
+    Text {
+        text: root.label;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-caption;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.policy;
+        clicked => {
+            root.chosen(root.policy);
+        }
+    }
+}
+
+component ScopeChip inherits Rectangle {
+    in property <string> label;
+    in property <string> scope;
+    callback chosen(string);
+
+    height: 28px;
+    border-radius: CentralTokens.radius-sm;
+    background: ImportExportBridge.export_scope == root.scope
+        ? CentralTokens.color-accent-primary
+        : CentralTokens.color-bg-surface-active;
+
+    Text {
+        text: root.label;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-caption;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        accessible-role: button;
+        accessible-label: "export-scope-" + root.scope;
+        accessible-value: root.scope;
+        clicked => {
+            root.chosen(root.scope);
+        }
+    }
+}
+
+component FormatChip inherits Rectangle {
+    in property <string> label;
+    in property <string> format;
+    callback chosen(string);
+
+    height: 28px;
+    border-radius: CentralTokens.radius-sm;
+    background: ImportExportBridge.export_format == root.format
+        ? CentralTokens.color-accent-primary
+        : CentralTokens.color-bg-surface-active;
+
+    Text {
+        text: root.label;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-caption;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        accessible-role: button;
+        accessible-label: "export-format-" + root.format;
+        accessible-value: root.format;
+        clicked => {
+            root.chosen(root.format);
+        }
+    }
+}
+
+export component ImportExportSurface inherits Rectangle {
+    width: 100%;
+    height: 100%;
+    background: CentralTokens.color-bg-canvas;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-md;
+
+        Text {
+            text: "Central — Import and export";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-h3;
+            font-weight: 700;
+        }
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-sm;
+            height: 32px;
+
+            Rectangle {
+                border-radius: CentralTokens.radius-sm;
+                background: ImportExportBridge.mode == "import"
+                    ? CentralTokens.color-accent-primary
+                    : CentralTokens.color-bg-surface-active;
+                Text {
+                    text: "Import";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    width: 100%;
+                    height: 100%;
+                    accessible-role: button;
+                    accessible-label: "import-mode";
+                    clicked => {
+                        ImportExportBridge.mode = "import";
+                    }
+                }
+            }
+
+            Rectangle {
+                border-radius: CentralTokens.radius-sm;
+                background: ImportExportBridge.mode == "export"
+                    ? CentralTokens.color-accent-primary
+                    : CentralTokens.color-bg-surface-active;
+                Text {
+                    text: "Export";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    width: 100%;
+                    height: 100%;
+                    accessible-role: button;
+                    accessible-label: "export-mode";
+                    clicked => {
+                        ImportExportBridge.mode = "export";
+                    }
+                }
+            }
+        }
+
+        if ImportExportBridge.mode == "import" : VerticalLayout {
+            spacing: CentralTokens.spacing-sm;
+
+            Text {
+                text: "Source file or folder";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+            }
+
+            Rectangle {
+                height: 36px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-bg-surface-card;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-subtle;
+
+                HorizontalLayout {
+                    padding-left: CentralTokens.spacing-sm;
+                    padding-right: CentralTokens.spacing-sm;
+                    spacing: CentralTokens.spacing-sm;
+
+                    Text {
+                        text: ImportExportBridge.source_path == "" ? "No path selected" : ImportExportBridge.source_path;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-sm;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                        overflow: elide;
+                    }
+
+                    Rectangle {
+                        width: 88px;
+                        height: 28px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-bg-surface-active;
+                        Text {
+                            text: "Pick…";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            width: 100%;
+                            height: 100%;
+                            accessible-role: button;
+                            accessible-label: "pick-import-source";
+                            clicked => {
+                                ImportExportBridge.pick-source();
+                            }
+                        }
+                    }
+                }
+            }
+
+            Text {
+                text: "When a title already exists";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+            }
+
+            HorizontalLayout {
+                spacing: CentralTokens.spacing-sm;
+                height: 28px;
+                PolicyChip {
+                    label: "Skip";
+                    policy: "skip";
+                    dewey: "conflict-skip";
+                    horizontal-stretch: 1;
+                    chosen(p) => {
+                        ImportExportBridge.set-conflict(p);
+                    }
+                }
+                PolicyChip {
+                    label: "Duplicate";
+                    policy: "duplicate";
+                    dewey: "conflict-duplicate";
+                    horizontal-stretch: 1;
+                    chosen(p) => {
+                        ImportExportBridge.set-conflict(p);
+                    }
+                }
+                PolicyChip {
+                    label: "Replace";
+                    policy: "replace";
+                    dewey: "conflict-replace";
+                    horizontal-stretch: 1;
+                    chosen(p) => {
+                        ImportExportBridge.set-conflict(p);
+                    }
+                }
+            }
+
+            Rectangle {
+                height: 36px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-accent-primary;
+                Text {
+                    text: "Import into vault";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    width: 100%;
+                    height: 100%;
+                    accessible-role: button;
+                    accessible-label: "run-import";
+                    accessible-value: ImportExportBridge.progress;
+                    clicked => {
+                        ImportExportBridge.run-import();
+                    }
+                }
+            }
+
+            Rectangle {
+                height: 48px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-bg-surface-card;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-subtle;
+                accessible-role: text;
+                accessible-label: "SHL.IO.010.201.DSK";
+                accessible-value: ImportExportBridge.summary_label;
+
+                VerticalLayout {
+                    padding: CentralTokens.spacing-sm;
+                    spacing: 2px;
+                    Text {
+                        text: "Import summary";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                    }
+                    Text {
+                        text: ImportExportBridge.summary_label;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-sm;
+                        font-weight: 600;
+                    }
+                }
+            }
+        }
+
+        if ImportExportBridge.mode == "export" : VerticalLayout {
+            spacing: CentralTokens.spacing-sm;
+
+            Text {
+                text: "Scope";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+            }
+
+            HorizontalLayout {
+                spacing: CentralTokens.spacing-sm;
+                height: 28px;
+                ScopeChip {
+                    label: "Object";
+                    scope: "object";
+                    horizontal-stretch: 1;
+                    chosen(s) => {
+                        ImportExportBridge.set-export-scope(s);
+                    }
+                }
+                ScopeChip {
+                    label: "View";
+                    scope: "view";
+                    horizontal-stretch: 1;
+                    chosen(s) => {
+                        ImportExportBridge.set-export-scope(s);
+                    }
+                }
+                ScopeChip {
+                    label: "Space";
+                    scope: "space";
+                    horizontal-stretch: 1;
+                    chosen(s) => {
+                        ImportExportBridge.set-export-scope(s);
+                    }
+                }
+            }
+
+            Text {
+                text: "Format";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+            }
+
+            HorizontalLayout {
+                spacing: CentralTokens.spacing-sm;
+                height: 28px;
+                FormatChip {
+                    label: "Markdown";
+                    format: "markdown";
+                    horizontal-stretch: 1;
+                    chosen(f) => {
+                        ImportExportBridge.set-export-format(f);
+                    }
+                }
+                FormatChip {
+                    label: "JSON bundle";
+                    format: "bundle";
+                    horizontal-stretch: 1;
+                    chosen(f) => {
+                        ImportExportBridge.set-export-format(f);
+                    }
+                }
+            }
+
+            Rectangle {
+                height: 36px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-bg-surface-card;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-subtle;
+                HorizontalLayout {
+                    padding-left: CentralTokens.spacing-sm;
+                    padding-right: CentralTokens.spacing-sm;
+                    spacing: CentralTokens.spacing-sm;
+                    Text {
+                        text: ImportExportBridge.export_dest == "" ? "No destination" : ImportExportBridge.export_dest;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-sm;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                        overflow: elide;
+                    }
+                    Rectangle {
+                        width: 88px;
+                        height: 28px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-bg-surface-active;
+                        Text {
+                            text: "Pick…";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            width: 100%;
+                            height: 100%;
+                            accessible-role: button;
+                            accessible-label: "pick-export-dest";
+                            clicked => {
+                                ImportExportBridge.pick-dest();
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                height: 36px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-accent-primary;
+                Text {
+                    text: "Export";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    width: 100%;
+                    height: 100%;
+                    accessible-role: button;
+                    accessible-label: "run-export";
+                    accessible-value: ImportExportBridge.export_scope + "|" + ImportExportBridge.export_format;
+                    clicked => {
+                        ImportExportBridge.run-export();
+                    }
+                }
+            }
+
+            Rectangle {
+                height: 40px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-bg-surface-card;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-subtle;
+                accessible-role: text;
+                accessible-label: "SHL.IO.010.202.DSK";
+                accessible-value: ImportExportBridge.export_scope + "|" + ImportExportBridge.export_format;
+
+                Text {
+                    text: "Scope " + ImportExportBridge.export_scope + " · format " + ImportExportBridge.export_format;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                    horizontal-alignment: center;
+                }
+            }
+        }
+
+        if ImportExportBridge.last_error != "" : Text {
+            text: ImportExportBridge.last_error;
+            color: CentralTokens.color-status-danger-revoke;
+            font-size: CentralTokens.font-caption;
+            wrap: word-wrap;
+        }
+
+        Text {
+            text: "Progress: " + ImportExportBridge.progress;
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+        }
+    }
+}

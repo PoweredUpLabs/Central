@@ -15,6 +15,7 @@
 
 pub mod crdt;
 pub mod indexer;
+pub mod io;
 pub mod library;
 pub mod model;
 pub mod query_collection;
@@ -40,6 +41,9 @@ pub mod vault;
 pub use crdt::{ConflictNotification, CrdtError, ManagedDoc, COMPACTION_MUTATION_THRESHOLD};
 pub use indexer::{
     IndexerError, SqliteIndexer, ViewGroupBucket, ViewQueryResult, GALLERY_LAYOUT_MIGRATION,
+};
+pub use io::{
+    ConflictPolicy, ExportScope, ImportOpts, ImportSummary, BUNDLE_FORMAT, BUNDLE_VERSION,
 };
 pub use model::{
     CardSize, Condition, DateObject, FileObjectMeta, FilterTree, FilterValue, RelativeDate,

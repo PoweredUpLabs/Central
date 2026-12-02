@@ -1589,6 +1589,7 @@ dependencies = [
  "chrono",
  "ed25519-dalek",
  "hex",
+ "pulldown-cmark",
  "rand 0.8.8",
  "rusqlite",
  "serde",
