@@ -876,6 +876,15 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
             });
             return;
         }
+        // Sprint 52 — empty media path opens the desktop portal picker.
+        let mut arg2 = arg2.to_string();
+        if action.as_str() == "insert-media" && arg2.is_empty() {
+            if let Some(path) = pick_file_via_portal() {
+                arg2 = path.display().to_string();
+            } else {
+                return;
+            }
+        }
         if let Some(intent) = editor_ui::editor_intent_from_ui(
             &obj_id,
             action.as_str(),

@@ -1,8 +1,10 @@
-//! Sprint 45/48 — translate ObjectPageEditor editor actions into `UiIntent::Editor`.
+//! Sprint 45/48/52 — translate ObjectPageEditor editor actions into `UiIntent::Editor`.
 
-use db_core::CalendarDay;
+use std::path::PathBuf;
+
+use db_core::{CalendarDay, ViewColumn, ViewDef, ViewLayout};
 use editor_block::BlockKindV2;
-use ui_bridge::{filter_slash, EditorIntent, LinkStyle, PasteLinkChoice, UiIntent};
+use ui_bridge::{filter_slash, EditorIntent, InlineKind, LinkStyle, PasteLinkChoice, UiIntent};
 
 fn kind_from_token(token: &str) -> BlockKindV2 {
     BlockKindV2::parse(token)
@@ -240,6 +242,62 @@ pub fn editor_intent_from_ui(
                     value: serde_json::json!(arg2),
                 },
             });
+        }
+        // Sprint 52
+        "insert-media" => EditorIntent::InsertMedia {
+            after: arg1.to_string(),
+            path: PathBuf::from(arg2),
+            as_link: arg3 == "link" || arg3 == "as_link" || arg3 == "true",
+        },
+        "insert-existing-file" => EditorIntent::InsertExistingFile {
+            after: arg1.to_string(),
+            file_object_id: arg2.to_string(),
+            as_link: arg3 == "link" || arg3 == "as_link" || arg3 == "true",
+        },
+        "insert-bookmark" => EditorIntent::InsertBookmark {
+            after: arg1.to_string(),
+            url: arg2.to_string(),
+        },
+        "retry-bookmark" => EditorIntent::RetryBookmark {
+            block_id: arg1.to_string(),
+        },
+        "resolve-bookmark" => EditorIntent::ResolveBookmark {
+            block_id: arg1.to_string(),
+            keep_image: arg2 == "keep" || arg2 == "keep_image" || arg2 == "true",
+        },
+        "place-inline-view" => EditorIntent::PlaceInlineView {
+            after: arg1.to_string(),
+            owner_id: arg2.to_string(),
+            kind: InlineKind::parse(arg3).unwrap_or(InlineKind::Query),
+        },
+        "update-inline-view" => {
+            // arg2 = view id|name|layout, arg3 = comma-separated columns
+            let mut parts = arg2.split('|');
+            let view_id = parts.next().unwrap_or("local").to_string();
+            let name = parts.next().unwrap_or("Local").to_string();
+            let layout = match parts.next().unwrap_or("grid") {
+                "list" => ViewLayout::List,
+                "kanban" | "board" => ViewLayout::Kanban,
+                "gallery" => ViewLayout::Gallery,
+                "calendar" => ViewLayout::Calendar,
+                "graph" => ViewLayout::Graph,
+                _ => ViewLayout::Grid,
+            };
+            let mut view = ViewDef::new(view_id, name, layout);
+            view.columns = arg3
+                .split(',')
+                .filter(|s| !s.is_empty())
+                .map(|key| ViewColumn {
+                    property_key: key.to_string(),
+                    visible: true,
+                    width: 120,
+                    summary: db_core::Summary::None,
+                })
+                .collect();
+            EditorIntent::UpdateInlineViewLocal {
+                block_id: arg1.to_string(),
+                view,
+            }
         }
         _ => return None,
     };
