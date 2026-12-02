@@ -1,45 +1,65 @@
-//! Dewey: `CVS.QRY.260.203.DSK` — create an object on a chosen calendar day.
+//! Dewey: `CVS.QRY.260.203.DSK` — create an object on a calendar day.
 
-#[path = "support/sprint28.rs"]
+#[path = "support/views47.rs"]
 mod support;
 
-use central_shell::Sprint28Surface;
-use db_core::sprint28::property_day;
-use db_core::{ObjectType, VaultManager};
-use support::{drive, owner, show, SPACE};
+use db_core::{ObjectType, QueryCapability};
+use support::{boot_views, click_value, drive_views, seed_tasks_47, settle, SPACE};
+use ui_bridge::views::{apply_views_intent, ViewsIntent};
 
 pub fn cvs_qry_260_203_create_object_on_chosen_calendar_day() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
-    let cap = owner();
-    let dir = tempfile::tempdir().expect("vault");
-    let vault = VaultManager::init_or_load(dir.path()).expect("vault");
-    let created = vault
-        .create_on_calendar_day(
-            SPACE,
-            ObjectType::Task,
-            "Standup",
-            "due",
-            "2026-05-01",
-            Some(&cap),
-        )
-        .expect("create");
-    assert_eq!(created.title(), "Standup");
-    assert_eq!(property_day(&created, "due").as_deref(), Some("2026-05-01"));
-    let visible = vault
-        .query_objects(SPACE, Some(&ObjectType::Task), &[], Some(&cap))
-        .expect("query");
-    assert!(visible.iter().any(|doc| doc.id == created.id));
-    let summary = "day:2026-05-01|title:Standup|visible:yes".to_string();
-    let expected = summary.clone();
-    drive(move |window| async move {
-        show(
-            &window,
-            Sprint28Surface {
-                calendar_create: summary,
-                ..Sprint28Surface::default()
-            },
-            "CVS.QRY.260.203.DSK",
-            &expected,
-        )
+    let boot = boot_views(|vault| {
+        let _ = seed_tasks_47(vault);
     });
+    drive_views(
+        boot,
+        |window, vault, owner_id, view_id, session, intent_rx| async move {
+            let before = vault
+                .borrow()
+                .query_objects(
+                    SPACE,
+                    Some(&ObjectType::Task),
+                    &[],
+                    Some(&QueryCapability::owner()),
+                )
+                .map_err(|e| e.to_string())?
+                .len();
+            {
+                let mut v = vault.borrow_mut();
+                let mut s = session.borrow_mut();
+                s.calendar_month = "2024-01".into();
+                apply_views_intent(
+                    &mut v,
+                    &mut s,
+                    &ViewsIntent::SetCalendarProperty {
+                        owner_id: owner_id.clone(),
+                        view_id: view_id.clone(),
+                        date_property: "due".into(),
+                    },
+                )
+                .map_err(|e| e.to_string())?;
+            }
+            central_shell::publish_views_session(&window, &session.borrow());
+            settle(&window, &vault, &session, &intent_rx).await;
+
+            click_value(&window, "CVS.QRY.260.203.DSK", "create|2024-01-22").await?;
+            settle(&window, &vault, &session, &intent_rx).await;
+
+            let after = vault
+                .borrow()
+                .query_objects(
+                    SPACE,
+                    Some(&ObjectType::Task),
+                    &[],
+                    Some(&QueryCapability::owner()),
+                )
+                .map_err(|e| e.to_string())?
+                .len();
+            if after <= before {
+                return Err(format!("expected create, before={before} after={after}"));
+            }
+            Ok(())
+        },
+    );
 }

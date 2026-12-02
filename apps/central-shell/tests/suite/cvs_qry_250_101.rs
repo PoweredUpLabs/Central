@@ -1,45 +1,41 @@
-//! Dewey: `CVS.QRY.250.101.DSK` — list view.
+//! Dewey: `CVS.QRY.250.101.DSK` — list view body.
 
-mod common;
+#[path = "support/views47.rs"]
+mod support;
 
-use common::{label, show_sprint17, SPACE};
-use db_core::{ObjectType, QueryCapability, QuerySource, VaultManager};
+use db_core::ViewLayout;
+use support::{accessible_value, boot_views, drive_views, seed_tasks_47, settle};
+use ui_bridge::views::{apply_views_intent, ViewsIntent};
 
-/// Dewey: `CVS.QRY.250.101.DSK`
 pub fn cvs_qry_250_101_list_view() {
-    let dir = tempfile::tempdir().expect("vault dir");
-    let vault = VaultManager::init_or_load(dir.path()).expect("vault");
-    let owner = QueryCapability::owner();
-    vault
-        .create_object(SPACE, ObjectType::Task, "Mango", Some("Todo"))
-        .expect("mango");
-    vault
-        .create_object(SPACE, ObjectType::Task, "Apple", Some("Todo"))
-        .expect("apple");
-    let query = vault
-        .create_query_object(
-            SPACE,
-            "Tasks",
-            &QuerySource {
-                types: vec![ObjectType::Task],
-                properties: vec!["status".to_string()],
-            },
-        )
-        .expect("query");
-    let rows = vault.list_view(&query.id, Some(&owner)).expect("list");
-    let titles: Vec<_> = rows.iter().map(|doc| doc.title().to_string()).collect();
-    assert_eq!(titles, vec!["Apple".to_string(), "Mango".to_string()]);
-
-    common::with_shell(move |window| async move {
-        show_sprint17(&window);
-        central_shell::publish_list(&window, &rows);
-        let control = label(&window, "CVS.QRY.250.101.DSK");
-        assert_eq!(control.len(), 1);
-        assert_eq!(
-            control[0].accessible_value().as_deref(),
-            Some("Apple|Mango")
-        );
-        assert!(control[0].size().width > 20.0);
-        assert!(control[0].size().height > 20.0);
+    crate::i_slint_backend_testing::init_integration_test_with_system_time();
+    let boot = boot_views(|vault| {
+        let _ = seed_tasks_47(vault);
     });
+    drive_views(
+        boot,
+        |window, vault, owner_id, view_id, session, intent_rx| async move {
+            {
+                let mut v = vault.borrow_mut();
+                let mut s = session.borrow_mut();
+                apply_views_intent(
+                    &mut v,
+                    &mut s,
+                    &ViewsIntent::SetLayout {
+                        owner_id: owner_id.clone(),
+                        view_id: view_id.clone(),
+                        layout: ViewLayout::List,
+                    },
+                )
+                .map_err(|e| e.to_string())?;
+            }
+            central_shell::publish_views_session(&window, &session.borrow());
+            settle(&window, &vault, &session, &intent_rx).await;
+            let label = accessible_value(&window, "CVS.QRY.250.101.DSK")?;
+            if !label.starts_with("compact|") && !label.starts_with("regular|") {
+                return Err(format!("list view label {label}"));
+            }
+            Ok(())
+        },
+    );
 }

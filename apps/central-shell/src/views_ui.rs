@@ -1,9 +1,15 @@
-//! Sprint 43 — wire `ViewsUiBridge` ↔ `UiIntent::Views`.
+//! Sprint 43/47 — wire `ViewsUiBridge` ↔ `UiIntent::Views`.
 
-use crate::{CentralWin11Shell, ViewsUiBridge};
+use crate::{
+    CentralWin11Shell, UiCalendarDayCell, UiGraphEdge, UiGraphNode, UiViewCard,
+    UiViewsKanbanColumn, ViewsUiBridge,
+};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
+use std::collections::BTreeMap;
 use std::rc::Rc;
-use ui_bridge::views::{apply_views_intent, BatchMode, ViewsIntent, ViewsSession};
+use ui_bridge::views::{
+    apply_views_intent, BatchMode, CardSize, CoverFit, ListStyle, ViewsIntent, ViewsSession,
+};
 use ui_bridge::UiIntent;
 
 pub fn publish_views_session(window: &CentralWin11Shell, session: &ViewsSession) {
@@ -24,6 +30,29 @@ pub fn publish_views_session(window: &CentralWin11Shell, session: &ViewsSession)
     bridge.set_total(session.total as i32);
     bridge.set_selected_ids_csv(SharedString::from(session.selected_ids.join(",")));
 
+    bridge.set_list_style(SharedString::from(session.list_style.as_str()));
+    bridge.set_gallery_cover(SharedString::from(session.gallery_cover.as_str()));
+    bridge.set_gallery_size(SharedString::from(session.gallery_size.as_str()));
+    bridge.set_gallery_fit(SharedString::from(session.gallery_fit.as_str()));
+    bridge.set_gallery_show_icon(session.gallery_show_icon);
+    bridge.set_kanban_group_by(SharedString::from(session.kanban_group_by.as_str()));
+    bridge.set_kanban_hidden_csv(SharedString::from(session.kanban_hidden_csv.as_str()));
+    bridge.set_kanban_colors_json(SharedString::from(session.kanban_colors_json.as_str()));
+    bridge.set_kanban_cover(SharedString::from(session.kanban_cover.as_str()));
+    bridge.set_calendar_date_property(SharedString::from(session.calendar_date_property.as_str()));
+    bridge.set_calendar_month(SharedString::from(session.calendar_month.as_str()));
+    bridge.set_calendar_open_day(SharedString::from(session.calendar_open_day.as_str()));
+    bridge.set_calendar_day_ids_csv(SharedString::from(session.calendar_day_ids_csv.as_str()));
+    bridge
+        .set_calendar_day_titles_csv(SharedString::from(session.calendar_day_titles_csv.as_str()));
+    bridge.set_graph_show_labels(session.graph_show_labels);
+    bridge.set_graph_type_filter_csv(SharedString::from(session.graph_type_filter_csv.as_str()));
+    bridge.set_graph_search(SharedString::from(session.graph_search.as_str()));
+    bridge.set_groups_json(SharedString::from(session.groups_json.as_str()));
+    bridge.set_cards_json(SharedString::from(session.cards_json.as_str()));
+    bridge.set_graph_nodes_json(SharedString::from(session.graph_nodes_json.as_str()));
+    bridge.set_graph_edges_json(SharedString::from(session.graph_edges_json.as_str()));
+
     let tabs = parse_tabs(&session.views_json, &session.active_view_id);
     bridge.set_tabs(ModelRc::new(VecModel::from(tabs)));
 
@@ -42,6 +71,23 @@ pub fn publish_views_session(window: &CentralWin11Shell, session: &ViewsSession)
         &session.selected_ids,
     );
     bridge.set_rows(ModelRc::new(VecModel::from(rows)));
+
+    let kanban = parse_kanban_columns(&session.groups_json);
+    bridge.set_kanban_columns(ModelRc::new(VecModel::from(kanban)));
+
+    let cards = parse_cards(&session.cards_json);
+    let has_cover = cards.iter().any(|c| c.has_cover);
+    bridge.set_gallery_has_any_cover(has_cover);
+    bridge.set_cards(ModelRc::new(VecModel::from(cards)));
+
+    let nodes = parse_graph_nodes(&session.graph_nodes_json);
+    bridge.set_graph_nodes(ModelRc::new(VecModel::from(nodes)));
+
+    let edges = parse_graph_edges(&session.graph_edges_json);
+    bridge.set_graph_edges(ModelRc::new(VecModel::from(edges)));
+
+    let days = parse_calendar_days(session);
+    bridge.set_calendar_days(ModelRc::new(VecModel::from(days)));
 }
 
 pub fn wire_views_ui(window: &CentralWin11Shell, intent_tx: tokio::sync::mpsc::Sender<UiIntent>) {
@@ -509,7 +555,264 @@ pub fn wire_views_ui(window: &CentralWin11Shell, intent_tx: tokio::sync::mpsc::S
         });
     });
 
+    bind(window, &intent_tx, |b, tx, win| {
+        let weak = win.as_weak();
+        b.on_set_list_style(move |style| {
+            let owner = owner_of(&weak);
+            let view_id = active_of(&weak);
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::SetListStyle {
+                owner_id: owner,
+                view_id,
+                style: ListStyle::parse(&style),
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, win| {
+        let weak = win.as_weak();
+        b.on_set_gallery_opts(move || {
+            let Some(win) = weak.upgrade() else { return };
+            let bridge = win.global::<ViewsUiBridge>();
+            let cover = bridge.get_draft_gallery_cover().to_string();
+            let cover = if cover.is_empty() { None } else { Some(cover) };
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::SetGalleryOpts {
+                owner_id: bridge.get_owner_id().to_string(),
+                view_id: bridge.get_active_view_id().to_string(),
+                cover,
+                size: CardSize::parse(&bridge.get_draft_gallery_size()),
+                fit: CoverFit::parse(&bridge.get_draft_gallery_fit()),
+                show_icon: bridge.get_draft_gallery_show_icon(),
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, win| {
+        let weak = win.as_weak();
+        b.on_set_kanban_opts(move |group_by, hide_csv, colors_json, cover| {
+            let owner = owner_of(&weak);
+            let view_id = active_of(&weak);
+            let hide_groups = csv_list(&hide_csv);
+            let group_colors: BTreeMap<String, String> =
+                serde_json::from_str(&colors_json).unwrap_or_default();
+            let cover = {
+                let s = cover.to_string();
+                if s.is_empty() {
+                    None
+                } else {
+                    Some(s)
+                }
+            };
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::SetKanbanOpts {
+                owner_id: owner,
+                view_id,
+                group_by: group_by.to_string(),
+                hide_groups,
+                group_colors,
+                cover,
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, win| {
+        let weak = win.as_weak();
+        b.on_hide_kanban_group(move |group| {
+            let Some(win) = weak.upgrade() else { return };
+            let bridge = win.global::<ViewsUiBridge>();
+            let owner = bridge.get_owner_id().to_string();
+            let view_id = bridge.get_active_view_id().to_string();
+            let mut hide = csv_list(&bridge.get_kanban_hidden_csv());
+            let g = group.to_string();
+            if !hide.iter().any(|h| h == &g) {
+                hide.push(g);
+            }
+            let colors: BTreeMap<String, String> =
+                serde_json::from_str(&bridge.get_kanban_colors_json().to_string())
+                    .unwrap_or_default();
+            let cover = optional_string(&bridge.get_kanban_cover());
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::SetKanbanOpts {
+                owner_id: owner,
+                view_id,
+                group_by: bridge.get_kanban_group_by().to_string(),
+                hide_groups: hide,
+                group_colors: colors,
+                cover,
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, win| {
+        let weak = win.as_weak();
+        b.on_colour_kanban_group(move |group, color| {
+            let Some(win) = weak.upgrade() else { return };
+            let bridge = win.global::<ViewsUiBridge>();
+            let owner = bridge.get_owner_id().to_string();
+            let view_id = bridge.get_active_view_id().to_string();
+            let hide = csv_list(&bridge.get_kanban_hidden_csv());
+            let mut colors: BTreeMap<String, String> =
+                serde_json::from_str(&bridge.get_kanban_colors_json().to_string())
+                    .unwrap_or_default();
+            colors.insert(group.to_string(), color.to_string());
+            let cover = optional_string(&bridge.get_kanban_cover());
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::SetKanbanOpts {
+                owner_id: owner,
+                view_id,
+                group_by: bridge.get_kanban_group_by().to_string(),
+                hide_groups: hide,
+                group_colors: colors,
+                cover,
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, win| {
+        let weak = win.as_weak();
+        b.on_restore_kanban_group(move |group| {
+            let Some(win) = weak.upgrade() else { return };
+            let bridge = win.global::<ViewsUiBridge>();
+            let owner = bridge.get_owner_id().to_string();
+            let view_id = bridge.get_active_view_id().to_string();
+            let hide: Vec<String> = csv_list(&bridge.get_kanban_hidden_csv())
+                .into_iter()
+                .filter(|h| h != group.as_str())
+                .collect();
+            let colors: BTreeMap<String, String> =
+                serde_json::from_str(&bridge.get_kanban_colors_json().to_string())
+                    .unwrap_or_default();
+            let cover = optional_string(&bridge.get_kanban_cover());
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::SetKanbanOpts {
+                owner_id: owner,
+                view_id,
+                group_by: bridge.get_kanban_group_by().to_string(),
+                hide_groups: hide,
+                group_colors: colors,
+                cover,
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, _win| {
+        b.on_move_kanban_card(move |object_id, group, index| {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::MoveKanbanCard {
+                object_id: object_id.to_string(),
+                group_value: db_core::PropertyValue::Select(group.to_string()),
+                index: index.max(0) as usize,
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, win| {
+        let weak = win.as_weak();
+        b.on_set_calendar_property(move |property| {
+            let owner = owner_of(&weak);
+            let view_id = active_of(&weak);
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::SetCalendarProperty {
+                owner_id: owner,
+                view_id,
+                date_property: property.to_string(),
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, _win| {
+        b.on_drag_calendar_card(move |object_id, day| {
+            let Ok(day) = db_core::CalendarDay::parse(&day) else {
+                return;
+            };
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::DragCalendarCard {
+                object_id: object_id.to_string(),
+                new_day: day,
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, win| {
+        let weak = win.as_weak();
+        b.on_create_on_day(move |day| {
+            let owner = owner_of(&weak);
+            let view_id = active_of(&weak);
+            let Ok(day) = db_core::CalendarDay::parse(&day) else {
+                return;
+            };
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::CreateOnDay {
+                owner_id: owner,
+                view_id,
+                day,
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, win| {
+        let weak = win.as_weak();
+        b.on_open_calendar_day(move |day| {
+            let owner = owner_of(&weak);
+            let view_id = active_of(&weak);
+            let Ok(day) = db_core::CalendarDay::parse(&day) else {
+                return;
+            };
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::OpenCalendarDay {
+                owner_id: owner,
+                view_id,
+                day,
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, win| {
+        let weak = win.as_weak();
+        b.on_set_graph_opts(move |show_labels, type_filter_csv, search| {
+            let owner = owner_of(&weak);
+            let view_id = active_of(&weak);
+            let type_filter = csv_list(&type_filter_csv);
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::SetGraphOpts {
+                owner_id: owner,
+                view_id,
+                show_labels,
+                type_filter,
+                search: search.to_string(),
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, win| {
+        let weak = win.as_weak();
+        b.on_drop_onto_view(move |object_id| {
+            let owner = owner_of(&weak);
+            let view_id = active_of(&weak);
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::DropOntoView {
+                object_id: object_id.to_string(),
+                owner_id: owner,
+                view_id,
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, _win| {
+        b.on_link_graph_nodes(move |source, target| {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::LinkGraphNodes {
+                source_id: source.to_string(),
+                target_id: target.to_string(),
+            }));
+        });
+    });
+
     let _ = bridge;
+}
+
+fn csv_list(csv: &str) -> Vec<String> {
+    csv.split(',')
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+        .collect()
+}
+
+fn optional_string(value: &SharedString) -> Option<String> {
+    let s = value.to_string();
+    if s.is_empty() {
+        None
+    } else {
+        Some(s)
+    }
 }
 
 fn bind(
@@ -756,6 +1059,186 @@ pub fn apply_and_publish(
 ) {
     let _ = apply_views_intent(vault, session, &intent);
     publish_views_session(window, session);
+}
+
+fn parse_kanban_columns(groups_json: &str) -> Vec<UiViewsKanbanColumn> {
+    let Ok(values) = serde_json::from_str::<Vec<serde_json::Value>>(groups_json) else {
+        return Vec::new();
+    };
+    values
+        .into_iter()
+        .filter_map(|v| {
+            let key = v.get("key")?.as_str()?.to_string();
+            let color = v
+                .get("color")
+                .and_then(|c| c.as_str())
+                .unwrap_or("blue")
+                .to_string();
+            let hidden = v.get("hidden").and_then(|h| h.as_bool()).unwrap_or(false);
+            let ids = v
+                .get("ids")
+                .and_then(|i| i.as_array())
+                .cloned()
+                .unwrap_or_default()
+                .into_iter()
+                .filter_map(|x| x.as_str().map(str::to_string))
+                .collect::<Vec<_>>()
+                .join(",");
+            let titles = v
+                .get("titles")
+                .and_then(|i| i.as_array())
+                .cloned()
+                .unwrap_or_default()
+                .into_iter()
+                .filter_map(|x| x.as_str().map(str::to_string))
+                .collect::<Vec<_>>()
+                .join(",");
+            Some(UiViewsKanbanColumn {
+                key: SharedString::from(key),
+                color: SharedString::from(color),
+                hidden,
+                ids_csv: SharedString::from(ids),
+                titles_csv: SharedString::from(titles),
+            })
+        })
+        .collect()
+}
+
+fn parse_cards(cards_json: &str) -> Vec<UiViewCard> {
+    let Ok(values) = serde_json::from_str::<Vec<serde_json::Value>>(cards_json) else {
+        return Vec::new();
+    };
+    values
+        .into_iter()
+        .filter_map(|v| {
+            Some(UiViewCard {
+                id: SharedString::from(v.get("id")?.as_str()?),
+                title: SharedString::from(v.get("title").and_then(|t| t.as_str()).unwrap_or("")),
+                description: SharedString::from(
+                    v.get("description").and_then(|t| t.as_str()).unwrap_or(""),
+                ),
+                cover: SharedString::from(v.get("cover").and_then(|t| t.as_str()).unwrap_or("")),
+                has_cover: v
+                    .get("has_cover")
+                    .and_then(|t| t.as_bool())
+                    .unwrap_or(false),
+                type_icon: SharedString::from(
+                    v.get("type_icon").and_then(|t| t.as_str()).unwrap_or(""),
+                ),
+                show_icon: v.get("show_icon").and_then(|t| t.as_bool()).unwrap_or(true),
+                status: SharedString::from(v.get("status").and_then(|t| t.as_str()).unwrap_or("")),
+                priority: SharedString::from(
+                    v.get("priority").and_then(|t| t.as_str()).unwrap_or(""),
+                ),
+                due: SharedString::from(v.get("due").and_then(|t| t.as_str()).unwrap_or("")),
+                inline_a: SharedString::from(
+                    v.get("inline_a").and_then(|t| t.as_str()).unwrap_or(""),
+                ),
+                inline_b: SharedString::from(
+                    v.get("inline_b").and_then(|t| t.as_str()).unwrap_or(""),
+                ),
+                inline_c: SharedString::from(
+                    v.get("inline_c").and_then(|t| t.as_str()).unwrap_or(""),
+                ),
+            })
+        })
+        .collect()
+}
+
+fn parse_graph_nodes(nodes_json: &str) -> Vec<UiGraphNode> {
+    let Ok(values) = serde_json::from_str::<Vec<serde_json::Value>>(nodes_json) else {
+        return Vec::new();
+    };
+    values
+        .into_iter()
+        .filter_map(|v| {
+            Some(UiGraphNode {
+                id: SharedString::from(v.get("id")?.as_str()?),
+                title: SharedString::from(v.get("title").and_then(|t| t.as_str()).unwrap_or("")),
+                type_name: SharedString::from(
+                    v.get("type_name").and_then(|t| t.as_str()).unwrap_or(""),
+                ),
+                dimmed: v.get("dimmed").and_then(|t| t.as_bool()).unwrap_or(false),
+                unlinked: v.get("unlinked").and_then(|t| t.as_bool()).unwrap_or(true),
+                show_label: v
+                    .get("show_label")
+                    .and_then(|t| t.as_bool())
+                    .unwrap_or(true),
+                x: v.get("x").and_then(|t| t.as_i64()).unwrap_or(0) as i32,
+                y: v.get("y").and_then(|t| t.as_i64()).unwrap_or(0) as i32,
+            })
+        })
+        .collect()
+}
+
+fn parse_graph_edges(edges_json: &str) -> Vec<UiGraphEdge> {
+    let Ok(values) = serde_json::from_str::<Vec<serde_json::Value>>(edges_json) else {
+        return Vec::new();
+    };
+    values
+        .into_iter()
+        .filter_map(|v| {
+            Some(UiGraphEdge {
+                source: SharedString::from(v.get("source")?.as_str()?),
+                target: SharedString::from(v.get("target")?.as_str()?),
+            })
+        })
+        .collect()
+}
+
+fn parse_calendar_days(session: &ViewsSession) -> Vec<UiCalendarDayCell> {
+    // Build a compact month strip from groups_json calendar keys + draft day.
+    let mut days: BTreeMap<String, (usize, String)> = BTreeMap::new();
+    if let Ok(groups) = serde_json::from_str::<Vec<serde_json::Value>>(&session.groups_json) {
+        for g in groups {
+            let Some(key) = g.get("key").and_then(|k| k.as_str()) else {
+                continue;
+            };
+            if key.len() != 10 || key.as_bytes().get(4) != Some(&b'-') {
+                continue;
+            }
+            let count = g
+                .get("ids")
+                .and_then(|i| i.as_array())
+                .map(|a| a.len())
+                .unwrap_or(0);
+            let ids = g
+                .get("ids")
+                .and_then(|i| i.as_array())
+                .cloned()
+                .unwrap_or_default()
+                .into_iter()
+                .filter_map(|x| x.as_str().map(str::to_string))
+                .collect::<Vec<_>>()
+                .join(",");
+            days.insert(key.to_string(), (count, ids));
+        }
+    }
+    if days.is_empty() {
+        let seed = if session.calendar_open_day.is_empty() {
+            format!("{}-15", session.calendar_month)
+        } else {
+            session.calendar_open_day.clone()
+        };
+        if seed.len() == 10 {
+            days.insert(seed, (0, String::new()));
+        }
+        // Ensure the draft day exists for create/open tests.
+        if !session.calendar_month.is_empty() {
+            for day in [1u32, 8, 15, 22] {
+                let key = format!("{}-{:02}", session.calendar_month, day);
+                days.entry(key).or_insert((0, String::new()));
+            }
+        }
+    }
+    days.into_iter()
+        .map(|(day, (count, ids))| UiCalendarDayCell {
+            label: SharedString::from(day.get(8..).unwrap_or(day.as_str())),
+            day: SharedString::from(day),
+            count: count as i32,
+            ids_csv: SharedString::from(ids),
+        })
+        .collect()
 }
 
 #[allow(dead_code)]

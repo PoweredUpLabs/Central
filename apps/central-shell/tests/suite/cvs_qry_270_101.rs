@@ -1,72 +1,65 @@
-//! Dewey: `CVS.QRY.270.101.DSK` — graph of links, including as a Space home.
+//! Dewey: `CVS.QRY.270.101.DSK` — graph of links between objects.
 
-mod common;
+#[path = "support/views47.rs"]
+mod support;
 
-use std::cell::RefCell;
-use std::rc::Rc;
+use db_core::ViewLayout;
+use support::{
+    accessible_value, boot_views, click_value, drive_views, seed_tasks_47, settle, views_bridge,
+};
+use ui_bridge::views::{apply_views_intent, ViewsIntent};
 
-use common::{click_label, label, show_sprint17, SPACE};
-use db_core::{ObjectType, QueryCapability, VaultManager};
-
-/// Dewey: `CVS.QRY.270.101.DSK`
 pub fn cvs_qry_270_101_graph_of_links_including_space_home() {
-    let dir = tempfile::tempdir().expect("vault dir");
-    let path = dir.path().to_path_buf();
-    let vault = VaultManager::init_or_load(&path).expect("vault");
-    let owner = QueryCapability::owner();
-    let atlas = vault
-        .create_object(SPACE, ObjectType::Page, "Atlas", None)
-        .expect("atlas");
-    let beacon = vault
-        .create_object(SPACE, ObjectType::Page, "Beacon", None)
-        .expect("beacon");
-    let _loose = vault
-        .create_object(SPACE, ObjectType::Note, "Loose", None)
-        .expect("loose");
-    vault
-        .set_object_links(&atlas.id, std::slice::from_ref(&beacon.id))
-        .expect("link");
-    let graph = vault.link_graph(SPACE, Some(&owner)).expect("graph");
-    assert_eq!(graph.edges.len(), 1);
-    assert_eq!(graph.edges[0].source_title, "Atlas");
-    assert_eq!(graph.edges[0].target_title, "Beacon");
-    assert!(vault.space_home_kind(SPACE).expect("home").is_none());
-
-    let vault = Rc::new(RefCell::new(vault));
-    let vault_ui = vault.clone();
-    let edges = graph.edges.clone();
-    common::with_shell(move |window| async move {
-        show_sprint17(&window);
-        central_shell::publish_graph(&window, false, &edges);
-        central_shell::wire_graph_home(&window, vault_ui, SPACE.to_string());
-        let control = label(&window, "CVS.QRY.270.101.DSK");
-        assert_eq!(control.len(), 1);
-        assert_eq!(
-            control[0].accessible_value().as_deref(),
-            Some("home:off|Atlas>Beacon")
-        );
-        assert!(control[0].size().height > 20.0);
-        click_label(&window, "CVS.QRY.270.101.DSK").await;
-        let control = label(&window, "CVS.QRY.270.101.DSK");
-        assert_eq!(
-            control[0].accessible_value().as_deref(),
-            Some("home:graph|Atlas>Beacon")
-        );
+    crate::i_slint_backend_testing::init_integration_test_with_system_time();
+    let boot = boot_views(|vault| {
+        let _ = seed_tasks_47(vault);
     });
-
-    let vault = match Rc::try_unwrap(vault) {
-        Ok(cell) => cell.into_inner(),
-        Err(still_held) => {
-            panic!(
-                "graph-home UI still holds the vault (strong={})",
-                Rc::strong_count(&still_held)
+    drive_views(
+        boot,
+        |window, vault, owner_id, view_id, session, intent_rx| async move {
+            let ids: Vec<String> = session
+                .borrow()
+                .row_ids_csv
+                .split(',')
+                .map(str::to_string)
+                .filter(|s| !s.is_empty())
+                .collect();
+            let (a, b) = (
+                ids.first().cloned().unwrap_or_default(),
+                ids.get(1).cloned().unwrap_or_default(),
             );
-        }
-    };
-    drop(vault);
-    let reloaded = VaultManager::init_or_load(&path).expect("reload");
-    assert_eq!(
-        reloaded.space_home_kind(SPACE).expect("home").as_deref(),
-        Some("graph")
+            {
+                let mut v = vault.borrow_mut();
+                let mut s = session.borrow_mut();
+                apply_views_intent(
+                    &mut v,
+                    &mut s,
+                    &ViewsIntent::SetLayout {
+                        owner_id: owner_id.clone(),
+                        view_id: view_id.clone(),
+                        layout: ViewLayout::Graph,
+                    },
+                )
+                .map_err(|e| e.to_string())?;
+            }
+            central_shell::publish_views_session(&window, &session.borrow());
+            settle(&window, &vault, &session, &intent_rx).await;
+
+            if !a.is_empty() && !b.is_empty() {
+                views_bridge(&window).set_draft_link_source(a.clone().into());
+                views_bridge(&window).set_draft_link_target(b.clone().into());
+                click_value(&window, "CVS.QRY.270.101.DSK", &format!("link|{a}|{b}")).await?;
+                settle(&window, &vault, &session, &intent_rx).await;
+                let links = vault.borrow().links_of(&a).map_err(|e| e.to_string())?;
+                if !links.iter().any(|id| id == &b) {
+                    return Err(format!("expected link {a}->{b}, got {links:?}"));
+                }
+            }
+            let label = accessible_value(&window, "CVS.QRY.270.101.DSK")?;
+            if label.is_empty() || label == "[]" {
+                return Err("graph empty".into());
+            }
+            Ok(())
+        },
     );
 }

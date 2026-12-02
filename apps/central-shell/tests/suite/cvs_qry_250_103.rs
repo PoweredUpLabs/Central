@@ -1,53 +1,43 @@
-//! Dewey: `CVS.QRY.250.103.DSK` — a list row is one line, or a title with a description.
+//! Dewey: `CVS.QRY.250.103.DSK` — list row styles compact vs regular.
 
-#[path = "support/sprint22.rs"]
+#[path = "support/views47.rs"]
 mod support;
 
-use central_shell::Sprint22Surface;
-use db_core::sprint22::{list_row_label, ListRowStyle};
-use db_core::{ObjectType, PropertyValue, VaultManager};
-use support::{drive, show, SPACE};
+use db_core::ViewLayout;
+use support::{accessible_value, boot_views, click_value, drive_views, seed_tasks_47, settle};
+use ui_bridge::views::{apply_views_intent, ViewsIntent};
 
 pub fn cvs_qry_250_103_list_row_single_or_description() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
-    let dir = tempfile::tempdir().expect("vault");
-    let vault = VaultManager::init_or_load(dir.path()).expect("vault");
-    let apple = vault
-        .create_object(SPACE, ObjectType::Task, "Apple", Some("Todo"))
-        .expect("apple");
-    let apple = vault
-        .set_typed_property(
-            &apple.id,
-            "description",
-            PropertyValue::Text("A fruit".to_string()),
-            true,
-        )
-        .expect("description");
-    let single = list_row_label(&apple, ListRowStyle::SingleLine);
-    let both = list_row_label(&apple, ListRowStyle::TitleAndDescription);
-    assert_eq!(single, "single:Apple");
-    assert_eq!(both, "title_description:Apple/A fruit");
-    let view = vault
-        .create_object(SPACE, ObjectType::View, "List", None)
-        .expect("view");
-    vault
-        .save_list_style(&view.id, ListRowStyle::TitleAndDescription)
-        .expect("save style");
-    assert_eq!(
-        vault.list_style(&view.id).expect("style"),
-        ListRowStyle::TitleAndDescription
-    );
-    let summary = format!("{single}|{both}");
-    let expected = summary.clone();
-    drive(move |window| async move {
-        show(
-            &window,
-            Sprint22Surface {
-                list_row: summary,
-                ..Sprint22Surface::default()
-            },
-            "CVS.QRY.250.103.DSK",
-            &expected,
-        )
+    let boot = boot_views(|vault| {
+        let _ = seed_tasks_47(vault);
     });
+    drive_views(
+        boot,
+        |window, vault, owner_id, view_id, session, intent_rx| async move {
+            {
+                let mut v = vault.borrow_mut();
+                let mut s = session.borrow_mut();
+                apply_views_intent(
+                    &mut v,
+                    &mut s,
+                    &ViewsIntent::SetLayout {
+                        owner_id: owner_id.clone(),
+                        view_id: view_id.clone(),
+                        layout: ViewLayout::List,
+                    },
+                )
+                .map_err(|e| e.to_string())?;
+            }
+            central_shell::publish_views_session(&window, &session.borrow());
+            settle(&window, &vault, &session, &intent_rx).await;
+            click_value(&window, "CVS.QRY.250.301.DSK", "regular").await?;
+            settle(&window, &vault, &session, &intent_rx).await;
+            let label = accessible_value(&window, "CVS.QRY.250.103.DSK")?;
+            if label != "regular" {
+                return Err(format!("expected regular, got {label}"));
+            }
+            Ok(())
+        },
+    );
 }
