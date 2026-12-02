@@ -1,0 +1,133 @@
+// Sprint 52 — inline query / collection host with local view copy.
+// Reuses sprint 47 view bodies by import only (does not edit cvs-qry.slint).
+
+import { CentralTokens } from "../design-tokens.slint";
+import { ListView } from "../views/list-view.slint";
+import { GalleryView } from "../views/gallery-view.slint";
+import { KanbanView } from "../views/kanban-view.slint";
+
+export component InlineViewBlock inherits Rectangle {
+    in-out property <string> block-id: "";
+    in-out property <string> owner-id: "";
+    in-out property <string> kind: "query";
+    in-out property <string> source-name: "";
+    in-out property <string> layout: "list";
+    in-out property <string> local-columns: "";
+    callback place-query(/* owner-id */ string);
+    callback place-collection(/* owner-id */ string);
+    callback update-local(/* layout */ string, /* columns */ string);
+
+    width: 100%;
+    height: 160px;
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-sm;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    accessible-role: list;
+    accessible-label: "CVS.BLK.220.201.DSK";
+    accessible-value: kind + "|" + owner-id + "|" + layout + "|" + local-columns;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-xs;
+        spacing: 4px;
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-xs;
+            height: 22px;
+            Text {
+                text: kind == "collection" ? "Inline collection" : "Inline query";
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                font-weight: 600;
+                vertical-alignment: center;
+            }
+            Text {
+                text: source-name;
+                color: CentralTokens.color-text-primary;
+                font-size: 11px;
+                font-weight: 700;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+                overflow: elide;
+                accessible-role: text;
+                accessible-label: "CVS.BLK.220.203.DSK";
+                accessible-value: "source:" + source-name + "|columns:" + local-columns;
+            }
+            Rectangle {
+                width: 48px;
+                height: 20px;
+                border-radius: CentralTokens.radius-xs;
+                background: layout == "list" ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                Text {
+                    text: "List";
+                    color: layout == "list" ? CentralTokens.color-bg-canvas : CentralTokens.color-text-secondary;
+                    font-size: 10px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    clicked => {
+                        root.layout = "list";
+                        root.update-local("list", root.local-columns);
+                    }
+                }
+            }
+            Rectangle {
+                width: 56px;
+                height: 20px;
+                border-radius: CentralTokens.radius-xs;
+                background: layout == "gallery" ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                Text {
+                    text: "Gallery";
+                    color: layout == "gallery" ? CentralTokens.color-bg-canvas : CentralTokens.color-text-secondary;
+                    font-size: 10px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    clicked => {
+                        root.layout = "gallery";
+                        root.update-local("gallery", root.local-columns);
+                    }
+                }
+            }
+            Rectangle {
+                width: 56px;
+                height: 20px;
+                border-radius: CentralTokens.radius-xs;
+                background: layout == "kanban" ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                Text {
+                    text: "Board";
+                    color: layout == "kanban" ? CentralTokens.color-bg-canvas : CentralTokens.color-text-secondary;
+                    font-size: 10px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    clicked => {
+                        root.layout = "kanban";
+                        root.update-local("kanban", root.local-columns);
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+            background: CentralTokens.color-bg-canvas;
+            border-radius: CentralTokens.radius-xs;
+            clip: true;
+
+            if layout == "list" : ListView { }
+            if layout == "gallery" : GalleryView { }
+            if layout == "kanban" : KanbanView { }
+            if layout != "list" && layout != "gallery" && layout != "kanban" : Text {
+                text: "Inline " + kind + " · " + layout;
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+    }
+}

@@ -1,14 +1,40 @@
-//! Sprint 45/48 — editor intents over `BlockDoc` (tree body) with device-local undo.
+//! Sprint 45/48/52 — editor intents over `BlockDoc` (tree body) with device-local undo.
 
 use std::collections::BTreeMap;
+use std::path::PathBuf;
 
-use db_core::CalendarDay;
+use db_core::{CalendarDay, ViewDef};
 use editor_block::{
     BlockDoc, BlockError, BlockId, BlockKindV2, BlockView, UndoStack, ROOT_BLOCK_ID,
 };
 use serde::{Deserialize, Serialize};
 
 use crate::UiBlock;
+
+/// Inline view host kind (sprint 52).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum InlineKind {
+    Query,
+    Collection,
+}
+
+impl InlineKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Query => "query",
+            Self::Collection => "collection",
+        }
+    }
+
+    pub fn parse(token: &str) -> Option<Self> {
+        match token {
+            "query" => Some(Self::Query),
+            "collection" => Some(Self::Collection),
+            _ => None,
+        }
+    }
+}
 
 /// Link insertion style for cards / text / mentions (sprint 48).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -245,6 +271,38 @@ pub enum EditorIntent {
     ExpandAncestors {
         block_id: String,
     },
+    // --- Sprint 52 ---
+    InsertMedia {
+        after: String,
+        path: PathBuf,
+        as_link: bool,
+    },
+    InsertExistingFile {
+        after: String,
+        file_object_id: String,
+        as_link: bool,
+    },
+    InsertBookmark {
+        after: String,
+        url: String,
+    },
+    RetryBookmark {
+        block_id: String,
+    },
+    /// Keep or skip a ready bookmark preview (`keep_image` stores preview as a file object).
+    ResolveBookmark {
+        block_id: String,
+        keep_image: bool,
+    },
+    PlaceInlineView {
+        after: String,
+        owner_id: String,
+        kind: InlineKind,
+    },
+    UpdateInlineViewLocal {
+        block_id: String,
+        view: ViewDef,
+    },
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -268,6 +326,40 @@ pub struct EditorApplyResult {
     pub link_without_block: Option<(String, String)>,
     /// Heading id to scroll/focus after TOC jump.
     pub toc_focus_id: Option<String>,
+    /// Sprint 52 — vault must create a file object / place inline before BlockDoc write.
+    pub pending_media: Option<PendingMediaInsert>,
+    pub pending_bookmark: Option<PendingBookmarkInsert>,
+    pub pending_inline: Option<PendingInlineInsert>,
+    pub pending_inline_view_update: Option<PendingInlineViewUpdate>,
+    pub pending_bookmark_retry: Option<String>,
+    pub pending_bookmark_resolve: Option<(String, bool)>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct PendingMediaInsert {
+    pub after: String,
+    pub path: Option<PathBuf>,
+    pub file_object_id: Option<String>,
+    pub as_link: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PendingBookmarkInsert {
+    pub after: String,
+    pub url: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PendingInlineInsert {
+    pub after: String,
+    pub owner_id: String,
+    pub kind: InlineKind,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct PendingInlineViewUpdate {
+    pub block_id: String,
+    pub view: ViewDef,
 }
 
 /// One slash-menu row.
@@ -404,9 +496,15 @@ pub fn slash_catalog() -> Vec<SlashItem> {
         },
         SlashItem {
             kind: BlockKindV2::InlineView,
-            label: "Inline view",
+            label: "Inline query",
             group: "Types",
-            aliases: &["view", "inline", "collection", "query"],
+            aliases: &["view", "inline", "inlinequery", "query"],
+        },
+        SlashItem {
+            kind: BlockKindV2::InlineView,
+            label: "Inline collection",
+            group: "Types",
+            aliases: &["collection", "inlinecollection"],
         },
     ]
 }
@@ -772,15 +870,10 @@ pub fn apply_editor_intent(
                     record(undo, inverse);
                 }
                 PasteLinkChoice::Bookmark => {
-                    // Bookmark fetch is sprint 52; remember choice and insert a placeholder link.
-                    let (id, mut inverse) = doc.insert_after(&bid(after), BlockKindV2::Link)?;
-                    inverse.extend(doc.set_prop(&id, "url", serde_json::json!(url))?);
-                    inverse.extend(doc.set_prop(
-                        &id,
-                        "link_style",
-                        serde_json::json!("bookmark"),
-                    )?);
-                    record(undo, inverse);
+                    result.pending_bookmark = Some(PendingBookmarkInsert {
+                        after: after.clone(),
+                        url: url.clone(),
+                    });
                 }
                 PasteLinkChoice::PlainUrl => {
                     let (id, mut inverse) =
@@ -812,6 +905,62 @@ pub fn apply_editor_intent(
         }
         EditorIntent::ExpandAncestors { block_id } => {
             let _ = expand_ancestors(doc, undo, block_id)?;
+        }
+        EditorIntent::InsertMedia {
+            after,
+            path,
+            as_link,
+        } => {
+            result.pending_media = Some(PendingMediaInsert {
+                after: after.clone(),
+                path: Some(path.clone()),
+                file_object_id: None,
+                as_link: *as_link,
+            });
+        }
+        EditorIntent::InsertExistingFile {
+            after,
+            file_object_id,
+            as_link,
+        } => {
+            result.pending_media = Some(PendingMediaInsert {
+                after: after.clone(),
+                path: None,
+                file_object_id: Some(file_object_id.clone()),
+                as_link: *as_link,
+            });
+        }
+        EditorIntent::InsertBookmark { after, url } => {
+            result.pending_bookmark = Some(PendingBookmarkInsert {
+                after: after.clone(),
+                url: url.clone(),
+            });
+        }
+        EditorIntent::RetryBookmark { block_id } => {
+            result.pending_bookmark_retry = Some(block_id.clone());
+        }
+        EditorIntent::ResolveBookmark {
+            block_id,
+            keep_image,
+        } => {
+            result.pending_bookmark_resolve = Some((block_id.clone(), *keep_image));
+        }
+        EditorIntent::PlaceInlineView {
+            after,
+            owner_id,
+            kind,
+        } => {
+            result.pending_inline = Some(PendingInlineInsert {
+                after: after.clone(),
+                owner_id: owner_id.clone(),
+                kind: *kind,
+            });
+        }
+        EditorIntent::UpdateInlineViewLocal { block_id, view } => {
+            result.pending_inline_view_update = Some(PendingInlineViewUpdate {
+                block_id: block_id.clone(),
+                view: view.clone(),
+            });
         }
     }
     Ok(result)
@@ -1244,14 +1393,48 @@ pub fn outline_to_ui_blocks(outline: &[BlockView]) -> Vec<UiBlock> {
             })
             .collect::<Vec<_>>()
             .join(",");
+        let file_id = view
+            .props
+            .get("file_object_id")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        let cid = view.props.get("cid").and_then(|v| v.as_str()).unwrap_or("");
+        let presentation = view
+            .props
+            .get("presentation")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        let preview_state = view
+            .props
+            .get("preview_state")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        let media_kind = view
+            .props
+            .get("media_kind")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        let bookmark_url = view.props.get("url").and_then(|v| v.as_str()).unwrap_or("");
+        let owner_id = view
+            .props
+            .get("owner_id")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
         let meta = format!(
-            "depth:{}|num:{}|lang:{}|collapsed:{}|marks:{}|kind:{}",
+            "depth:{}|num:{}|lang:{}|collapsed:{}|marks:{}|kind:{}|file:{}|cid:{}|presentation:{}|preview:{}|media_kind:{}|url:{}|owner:{}",
             view.depth,
             number,
             language,
             collapsed,
             marks,
-            view.kind.as_str()
+            view.kind.as_str(),
+            file_id,
+            cid,
+            presentation,
+            preview_state,
+            media_kind,
+            bookmark_url,
+            owner_id
         );
         out.push(UiBlock {
             id: view.id.0.clone(),
@@ -1279,7 +1462,8 @@ fn kind_to_ui_type(kind: BlockKindV2) -> String {
         BlockKindV2::Heading3 => "h3".into(),
         BlockKindV2::Checkbox => "todo".into(),
         BlockKindV2::Code => "code".into(),
-        BlockKindV2::Embed | BlockKindV2::InlineView => "embed".into(),
+        BlockKindV2::Embed => "embed".into(),
+        BlockKindV2::InlineView => "inline_view".into(),
         other => other.as_str().to_string(),
     }
 }
@@ -1293,6 +1477,239 @@ pub fn ensure_editable_body(doc: &mut BlockDoc<'_>) -> Result<BlockId, BlockErro
     }
     let (id, _) = doc.insert_child(&BlockId::root(), 0, BlockKindV2::Paragraph)?;
     Ok(id)
+}
+
+fn apply_prop_pairs(
+    doc: &mut BlockDoc<'_>,
+    id: &BlockId,
+    pairs: &[(String, serde_json::Value)],
+) -> Result<Vec<editor_block::BlockOp>, BlockError> {
+    let mut inverse = Vec::new();
+    for (key, value) in pairs {
+        inverse.extend(doc.set_prop(id, key, value.clone())?);
+    }
+    Ok(inverse)
+}
+
+/// Fulfill vault-backed sprint 52 pending ops (media, bookmark, inline view).
+pub fn fulfill_pending_editor_ops(
+    vault: &db_core::VaultManager,
+    space_id: &str,
+    page_id: &str,
+    doc: &mut BlockDoc<'_>,
+    undo: &mut UndoStack,
+    result: &EditorApplyResult,
+) -> Result<(), BlockError> {
+    use editor_block::{
+        insert_existing_file, insert_media_from_path, keep_bookmark_preview, preview_bookmark,
+        skip_bookmark_image, BlockKindV2, BookmarkBlockProps,
+    };
+
+    if let Some(pending) = &result.pending_media {
+        let props = if let Some(path) = &pending.path {
+            insert_media_from_path(vault, space_id, path, pending.as_link)
+                .map(|(_, props)| props)
+                .map_err(|err| BlockError::MissingBlock(err.to_string()))?
+        } else if let Some(file_id) = &pending.file_object_id {
+            insert_existing_file(vault, file_id, pending.as_link)
+                .map(|(_, props)| props)
+                .map_err(|err| BlockError::MissingBlock(err.to_string()))?
+        } else {
+            return Err(BlockError::MissingBlock(
+                "media insert missing source".into(),
+            ));
+        };
+        let (id, mut inverse) = doc.insert_after(&bid(&pending.after), BlockKindV2::Media)?;
+        inverse.extend(apply_prop_pairs(doc, &id, &props.to_prop_pairs())?);
+        if props.kind == editor_block::MediaObjectKind::Image {
+            inverse.extend(doc.splice_text(&id, 0, 0, &props.caption)?);
+        }
+        record(undo, inverse);
+        let _ = props;
+    }
+
+    if let Some(pending) = &result.pending_bookmark {
+        let preview = preview_bookmark(&pending.url, 0);
+        let (id, mut inverse) = doc.insert_after(&bid(&pending.after), BlockKindV2::Bookmark)?;
+        inverse.extend(apply_prop_pairs(doc, &id, &preview.to_prop_pairs())?);
+        if !preview.title.is_empty() {
+            inverse.extend(doc.splice_text(&id, 0, 0, &preview.title)?);
+        }
+        record(undo, inverse);
+    }
+
+    if let Some(block_id) = &result.pending_bookmark_retry {
+        let view = view_of(doc, &bid(block_id))?;
+        let url = view
+            .props
+            .get("url")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+        let retries = view
+            .props
+            .get("retry_count")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(0) as u32
+            + 1;
+        // Mark working, then fetch.
+        let mut inverse = doc.set_prop(
+            &bid(block_id),
+            "preview_state",
+            serde_json::json!("working"),
+        )?;
+        let preview = preview_bookmark(&url, retries);
+        inverse.extend(apply_prop_pairs(
+            doc,
+            &bid(block_id),
+            &preview.to_prop_pairs(),
+        )?);
+        record(undo, inverse);
+    }
+
+    if let Some((block_id, keep_image)) = &result.pending_bookmark_resolve {
+        let view = view_of(doc, &bid(block_id))?;
+        let mut props = BookmarkBlockProps {
+            url: view
+                .props
+                .get("url")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string(),
+            title: view
+                .props
+                .get("title")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string(),
+            description: view
+                .props
+                .get("description")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string(),
+            preview_image: view
+                .props
+                .get("preview_image")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string(),
+            preview_state: editor_block::PreviewState::parse(
+                view.props
+                    .get("preview_state")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("empty"),
+            )
+            .unwrap_or(editor_block::PreviewState::Empty),
+            image_file_object_id: view
+                .props
+                .get("image_file_object_id")
+                .and_then(|v| v.as_str())
+                .map(str::to_string),
+            image_cid: view
+                .props
+                .get("image_cid")
+                .and_then(|v| v.as_str())
+                .map(str::to_string),
+            kept: false,
+            retry_count: view
+                .props
+                .get("retry_count")
+                .and_then(|v| v.as_u64())
+                .unwrap_or(0) as u32,
+        };
+        if *keep_image {
+            let _ = keep_bookmark_preview(vault, space_id, &mut props, true)
+                .map_err(|err| BlockError::MissingBlock(err.to_string()))?;
+        } else {
+            skip_bookmark_image(&mut props);
+        }
+        let inverse = apply_prop_pairs(doc, &bid(block_id), &props.to_prop_pairs())?;
+        record(undo, inverse);
+    }
+
+    if let Some(pending) = &result.pending_inline {
+        let capability = db_core::QueryCapability::owner();
+        let snap = vault
+            .place_inline_query(page_id, &pending.owner_id, &capability)
+            .map_err(|err| BlockError::MissingBlock(err.to_string()))?;
+        let (id, mut inverse) = doc.insert_after(&bid(&pending.after), BlockKindV2::InlineView)?;
+        inverse.extend(doc.set_prop(&id, "owner_id", serde_json::json!(pending.owner_id))?);
+        inverse.extend(doc.set_prop(&id, "kind", serde_json::json!(pending.kind.as_str()))?);
+        inverse.extend(doc.set_prop(&id, "source_id", serde_json::json!(snap.source_id))?);
+        inverse.extend(doc.set_prop(&id, "source_name", serde_json::json!(snap.source_name))?);
+        let local_views = serde_json::to_value(&snap.views).unwrap_or_default();
+        inverse.extend(doc.set_prop(&id, "local_views", local_views)?);
+        if let Some(first) = snap.views.first() {
+            let mut view = db_core::ViewDef::new(
+                first.local_id.clone(),
+                first.name.clone(),
+                match first.layout.as_str() {
+                    "list" => db_core::ViewLayout::List,
+                    "kanban" | "board" => db_core::ViewLayout::Kanban,
+                    "gallery" => db_core::ViewLayout::Gallery,
+                    "calendar" => db_core::ViewLayout::Calendar,
+                    "graph" => db_core::ViewLayout::Graph,
+                    _ => db_core::ViewLayout::Grid,
+                },
+            );
+            view.columns = first
+                .columns
+                .iter()
+                .map(|key| db_core::ViewColumn {
+                    property_key: key.clone(),
+                    visible: true,
+                    width: 120,
+                    summary: db_core::Summary::None,
+                })
+                .collect();
+            inverse.extend(doc.set_prop(
+                &id,
+                "local_view",
+                serde_json::to_value(&view).unwrap_or_default(),
+            )?);
+        }
+        record(undo, inverse);
+    }
+
+    if let Some(pending) = &result.pending_inline_view_update {
+        let capability = db_core::QueryCapability::owner();
+        let columns: Vec<String> = pending
+            .view
+            .columns
+            .iter()
+            .filter(|c| c.visible)
+            .map(|c| c.property_key.clone())
+            .collect();
+        let layout = match pending.view.layout {
+            db_core::ViewLayout::List => "list",
+            db_core::ViewLayout::Kanban => "kanban",
+            db_core::ViewLayout::Gallery => "gallery",
+            db_core::ViewLayout::Calendar => "calendar",
+            db_core::ViewLayout::Graph => "graph",
+            _ => "grid",
+        };
+        let _ = vault.update_local_inline_view(
+            page_id,
+            &pending.view.id,
+            layout,
+            &columns,
+            &capability,
+        );
+        let mut inverse = doc.set_prop(
+            &bid(&pending.block_id),
+            "local_view",
+            serde_json::to_value(&pending.view).unwrap_or_default(),
+        )?;
+        inverse.extend(doc.set_prop(
+            &bid(&pending.block_id),
+            "local_columns",
+            serde_json::json!(columns),
+        )?);
+        record(undo, inverse);
+    }
+
+    Ok(())
 }
 
 #[cfg(test)]

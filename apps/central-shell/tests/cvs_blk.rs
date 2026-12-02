@@ -55,6 +55,8 @@ mod cvs_blk_240_101;
 mod cvs_blk_240_201;
 #[path = "suite/cvs_blk_240_202.rs"]
 mod cvs_blk_240_202;
+#[path = "suite/cvs_blk_240_203.rs"]
+mod cvs_blk_240_203;
 #[path = "suite/cvs_blk_240_204.rs"]
 mod cvs_blk_240_204;
 #[path = "suite/cvs_blk_260_201.rs"]
@@ -65,6 +67,8 @@ mod cvs_blk_sprint21;
 mod cvs_blk_sprint45;
 #[path = "suite/cvs_blk_sprint48.rs"]
 mod cvs_blk_sprint48;
+#[path = "suite/cvs_blk_sprint52.rs"]
+mod cvs_blk_sprint52;
 
 use std::process::{Command, ExitCode};
 
@@ -181,8 +185,14 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_blk_240_101", "cvs_blk_240_101_file_list_for_the_open_object") => cvs_blk_240_101::cvs_blk_240_101_file_list_for_the_open_object(),
         ("cvs_blk_240_201", "cvs_blk_240_201_file_image_audio_video_pdf_link_or_embed") => cvs_blk_240_201::cvs_blk_240_201_file_image_audio_video_pdf_link_or_embed(),
         ("cvs_blk_240_202", "cvs_blk_240_202_bookmark_fetches_title_description_and_image") => cvs_blk_240_202::cvs_blk_240_202_bookmark_fetches_title_description_and_image(),
+        ("cvs_blk_240_203", "cvs_blk_240_203_preview_states_and_retry") => cvs_blk_240_203::cvs_blk_240_203_preview_states_and_retry(),
         ("cvs_blk_240_204", "cvs_blk_240_204_offline_drag_paste_and_retry") => cvs_blk_240_204::cvs_blk_240_204_offline_drag_paste_and_retry(),
         ("cvs_blk_260_201", "cvs_blk_260_201_conversation_messages_authors_mark_read") => cvs_blk_260_201::cvs_blk_260_201_conversation_messages_authors_mark_read(),
+        ("cvs_blk_sprint52", "cvs_blk_240_301_insert_file_creates_object_and_block") => cvs_blk_sprint52::cvs_blk_240_301_insert_file_creates_object_and_block(),
+        ("cvs_blk_sprint52", "cvs_blk_240_302_reuse_existing_file_object") => cvs_blk_sprint52::cvs_blk_240_302_reuse_existing_file_object(),
+        ("cvs_blk_sprint52", "cvs_blk_240_303_bookmark_preview_before_save") => cvs_blk_sprint52::cvs_blk_240_303_bookmark_preview_before_save(),
+        ("cvs_blk_sprint52", "cvs_blk_220_203_inline_view_local_copy") => cvs_blk_sprint52::cvs_blk_220_203_inline_view_local_copy(),
+        ("cvs_blk_sprint52", "cvs_blk_240_304_retry_failed_preview") => cvs_blk_sprint52::cvs_blk_240_304_retry_failed_preview(),
         ("cvs_blk_sprint45", "cvs_blk_180_201_slash_menu_filters_and_inserts") => cvs_blk_sprint45::cvs_blk_180_201_slash_menu_filters_and_inserts(),
         ("cvs_blk_sprint45", "cvs_blk_180_202_markdown_shortcuts") => cvs_blk_sprint45::cvs_blk_180_202_markdown_shortcuts(),
         ("cvs_blk_sprint45", "cvs_blk_180_203_block_menu_actions") => cvs_blk_sprint45::cvs_blk_180_203_block_menu_actions(),
@@ -206,7 +216,6 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_blk_sprint45", "cvs_blk_sprint45_gate_concurrent_typing") => cvs_blk_sprint45::cvs_blk_sprint45_gate_concurrent_typing(),
         ("cvs_blk_sprint21", "cvs_blk_170_301_on_device_spellcheck_personal_list") => cvs_blk_sprint21::cvs_blk_170_301_on_device_spellcheck_personal_list(),
         ("cvs_blk_sprint21", "cvs_blk_230_204_equation_diagram_and_chart") => cvs_blk_sprint21::cvs_blk_230_204_equation_diagram_and_chart(),
-        ("cvs_blk_sprint21", "cvs_blk_240_203_preview_states_and_retry") => cvs_blk_sprint21::cvs_blk_240_203_preview_states_and_retry(),
         ("cvs_blk_sprint21", "cvs_blk_110_207_cover_color_gradient_or_image") => cvs_blk_sprint21::cvs_blk_110_207_cover_color_gradient_or_image(),
         ("cvs_blk_sprint21", "cvs_blk_140_002_completed_task_strikes_title") => cvs_blk_sprint21::cvs_blk_140_002_completed_task_strikes_title(),
         ("cvs_blk_sprint21", "cvs_blk_140_003_note_leads_with_body") => cvs_blk_sprint21::cvs_blk_140_003_note_leads_with_body(),
@@ -321,6 +330,10 @@ const TESTS: &[(&str, &str)] = &[
         "cvs_blk_240_202_bookmark_fetches_title_description_and_image",
     ),
     (
+        "cvs_blk_240_203",
+        "cvs_blk_240_203_preview_states_and_retry",
+    ),
+    (
         "cvs_blk_240_204",
         "cvs_blk_240_204_offline_drag_paste_and_retry",
     ),
@@ -328,6 +341,20 @@ const TESTS: &[(&str, &str)] = &[
         "cvs_blk_260_201",
         "cvs_blk_260_201_conversation_messages_authors_mark_read",
     ),
+    (
+        "cvs_blk_sprint52",
+        "cvs_blk_240_301_insert_file_creates_object_and_block",
+    ),
+    (
+        "cvs_blk_sprint52",
+        "cvs_blk_240_302_reuse_existing_file_object",
+    ),
+    (
+        "cvs_blk_sprint52",
+        "cvs_blk_240_303_bookmark_preview_before_save",
+    ),
+    ("cvs_blk_sprint52", "cvs_blk_220_203_inline_view_local_copy"),
+    ("cvs_blk_sprint52", "cvs_blk_240_304_retry_failed_preview"),
     (
         "cvs_blk_sprint45",
         "cvs_blk_180_201_slash_menu_filters_and_inserts",
@@ -386,10 +413,6 @@ const TESTS: &[(&str, &str)] = &[
     (
         "cvs_blk_sprint21",
         "cvs_blk_230_204_equation_diagram_and_chart",
-    ),
-    (
-        "cvs_blk_sprint21",
-        "cvs_blk_240_203_preview_states_and_retry",
     ),
     (
         "cvs_blk_sprint21",

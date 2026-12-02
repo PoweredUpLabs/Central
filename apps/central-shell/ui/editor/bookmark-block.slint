@@ -1,0 +1,161 @@
+// Sprint 52 — bookmark block with preview states and keep/skip.
+
+import { CentralTokens } from "../design-tokens.slint";
+
+export component BookmarkBlock inherits Rectangle {
+    in-out property <string> block-id: "";
+    in-out property <string> url: "";
+    in-out property <string> title: "";
+    in-out property <string> description: "";
+    in-out property <string> preview-image: "";
+    in-out property <string> preview-state: "empty";
+    in-out property <bool> kept: false;
+    in-out property <int> retry-count: 0;
+    callback fetch-preview(/* url */ string);
+    callback retry();
+    callback keep(/* keep-image */ bool);
+    callback skip();
+
+    width: 100%;
+    height: preview-state == "ready" ? 108px : 64px;
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-sm;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    accessible-role: list;
+    accessible-label: "CVS.BLK.240.202.DSK";
+    accessible-value: "title:" + title + "|description:" + description + "|image:" + preview-image;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-xs;
+        spacing: 4px;
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-xs;
+            height: 22px;
+            Text {
+                text: "Bookmark";
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                font-weight: 600;
+                vertical-alignment: center;
+            }
+            Text {
+                text: preview-state;
+                color: CentralTokens.color-text-secondary;
+                font-size: 10px;
+                vertical-alignment: center;
+                accessible-role: text;
+                accessible-label: "CVS.BLK.240.203.DSK";
+                accessible-value: "preview:" + preview-state + "|retried:" + retry-count;
+            }
+            Rectangle {
+                horizontal-stretch: 1;
+            }
+            if preview-state == "failed" : Rectangle {
+                width: 52px;
+                height: 20px;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-accent-primary;
+                accessible-role: button;
+                accessible-label: "CVS.BLK.240.304.DSK";
+                accessible-value: "retry-bookmark";
+                Text {
+                    text: "Retry";
+                    color: CentralTokens.color-bg-canvas;
+                    font-size: 10px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea { clicked => { root.retry(); } }
+            }
+        }
+
+        if preview-state == "empty" || preview-state == "working" : TextInput {
+            text <=> url;
+            color: CentralTokens.color-text-primary;
+            font-size: 12px;
+            accepted => { root.fetch-preview(self.text); }
+        }
+
+        if preview-state == "ready" : VerticalLayout {
+            spacing: 2px;
+            Text {
+                text: title;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                font-weight: 700;
+                overflow: elide;
+            }
+            Text {
+                text: description;
+                color: CentralTokens.color-text-secondary;
+                font-size: 11px;
+                overflow: elide;
+            }
+            Text {
+                text: preview-image;
+                color: CentralTokens.color-text-muted;
+                font-size: 10px;
+                overflow: elide;
+            }
+            if !kept : HorizontalLayout {
+                spacing: CentralTokens.spacing-xs;
+                height: 22px;
+                accessible-role: list;
+                accessible-label: "CVS.BLK.240.303.DSK";
+                accessible-value: "preview-ready";
+                Rectangle {
+                    width: 88px;
+                    height: 20px;
+                    border-radius: CentralTokens.radius-xs;
+                    background: CentralTokens.color-accent-primary;
+                    Text {
+                        text: "Keep + image";
+                        color: CentralTokens.color-bg-canvas;
+                        font-size: 10px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea { clicked => { root.keep(true); } }
+                }
+                Rectangle {
+                    width: 72px;
+                    height: 20px;
+                    border-radius: CentralTokens.radius-xs;
+                    background: CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "Keep text";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: 10px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea { clicked => { root.keep(false); } }
+                }
+                Rectangle {
+                    width: 52px;
+                    height: 20px;
+                    border-radius: CentralTokens.radius-xs;
+                    background: CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "Skip";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: 10px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea { clicked => { root.skip(); } }
+                }
+            }
+        }
+
+        if preview-state == "failed" : Text {
+            text: "Preview failed — retry keeps this block.";
+            color: CentralTokens.color-text-muted;
+            font-size: 11px;
+        }
+    }
+}

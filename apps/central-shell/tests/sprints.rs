@@ -211,7 +211,9 @@ fn dispatch(module: &str, test: &str) {
         ("sprint26_writing", "cvs_blk_230_101") => sprint26_writing::cvs_blk_230_101(),
         ("sprint26_writing", "cvs_blk_230_401") => sprint26_writing::cvs_blk_230_401(),
         ("sprint26_writing", "cvs_blk_010_101") => sprint26_writing::cvs_blk_010_101(),
-        ("sprint26_writing", "cvs_blk_220_203") => sprint26_writing::cvs_blk_220_203(),
+        ("sprint26_writing", "sprint26_inline_query_local_views_surface") => {
+            sprint26_writing::sprint26_inline_query_local_views_surface()
+        }
         ("sprint26_writing", "cvs_scm_220_205") => sprint26_writing::cvs_scm_220_205(),
         ("sprint26_writing", "cvs_scm_400_102") => sprint26_writing::cvs_scm_400_102(),
         ("sprint27_media", "cvs_blk_240_205") => sprint27_media::cvs_blk_240_205(),
@@ -369,7 +371,10 @@ const TESTS: &[(&str, &str)] = &[
     ("sprint26_writing", "cvs_blk_230_101"),
     ("sprint26_writing", "cvs_blk_230_401"),
     ("sprint26_writing", "cvs_blk_010_101"),
-    ("sprint26_writing", "cvs_blk_220_203"),
+    (
+        "sprint26_writing",
+        "sprint26_inline_query_local_views_surface",
+    ),
     ("sprint26_writing", "cvs_scm_220_205"),
     ("sprint26_writing", "cvs_scm_400_102"),
     ("sprint27_media", "cvs_blk_240_205"),
