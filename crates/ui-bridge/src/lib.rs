@@ -5,6 +5,7 @@ pub mod schema;
 pub mod search;
 pub mod settings;
 pub mod sidebar;
+pub mod templates;
 pub mod views;
 
 pub use io::{apply_io_intent, IoBridgeError, IoIntent, IoState};
@@ -21,6 +22,10 @@ pub use settings::{
 };
 pub use sidebar::{
     apply_sidebar_intent, SidebarIntent, SidebarSession, SpaceHome as SidebarSpaceHome, WidgetKind,
+};
+pub use templates::{
+    apply_template_intent, chrome_digest, refresh_editor, refresh_picker, view_defaults_digest,
+    Cover, Prefill, TemplateIntent, TemplatePickerRow, TemplatesSession,
 };
 pub use views::{BatchMode, CardSize, CoverFit, ListStyle, ViewsIntent, ViewsSession};
 
@@ -423,6 +428,8 @@ pub enum UiIntent {
     Settings(settings::SettingsIntent),
     /// Sprint 51 — space sidebar navigation, widgets, bin, and home.
     Sidebar(sidebar::SidebarIntent),
+    /// Sprint 57 — templates and object header chrome.
+    Template(templates::TemplateIntent),
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -556,6 +563,8 @@ pub struct UiViewportSnapshot {
     pub settings_state: settings::SettingsState,
     /// Sprint 51 space sidebar session (home, create, pins, widgets, bin).
     pub sidebar_session: sidebar::SidebarSession,
+    /// Sprint 57 templates + object header session.
+    pub templates_session: templates::TemplatesSession,
 }
 
 fn default_settings_state() -> settings::SettingsState {
@@ -706,6 +715,10 @@ impl UiViewportSnapshot {
             views_session: views::ViewsSession::default(),
             settings_state: settings::SettingsState::new(vault.data_dir()),
             sidebar_session: sidebar::SidebarSession::default(),
+            templates_session: templates::TemplatesSession {
+                space_id: active_space_id.to_string(),
+                ..templates::TemplatesSession::default()
+            },
         };
         let _ = settings::refresh_from_vault(vault, &mut snap.settings_state);
         // Opening an existing vault with a PIN starts locked; fresh sync leaves that flag.
@@ -1926,6 +1939,20 @@ impl UiViewportSnapshot {
                         tracing::warn!("settings intent failed: {err}");
                     }
                 }
+            }
+            UiIntent::Template(template_intent) => {
+                if self.templates_session.space_id.is_empty() {
+                    self.templates_session.space_id = self.sidebar.active_space_id.clone();
+                }
+                if let Err(err) =
+                    apply_template_intent(vault, &mut self.templates_session, template_intent)
+                {
+                    self.templates_session.last_error = err.to_string();
+                } else {
+                    self.templates_session.last_error.clear();
+                }
+                // Keep object chrome view aligned after ApplyChrome.
+                self.object_chrome = vault.object_chrome_view(&self.sidebar.active_space_id);
             }
             UiIntent::Sidebar(sidebar_intent) => {
                 let active_id = self.active_object_card.as_ref().map(|card| card.id.clone());

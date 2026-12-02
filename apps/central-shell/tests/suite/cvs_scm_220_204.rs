@@ -1,15 +1,15 @@
-//! Dewey: `CVS.SCM.220.204.DSK` — type default template via schema UI.
+//! Dewey: `CVS.SCM.220.204.DSK` — default template for a type / collection create path.
 
-#[path = "support/schema_ui.rs"]
-mod schema_ui;
+#[path = "support/templates57.rs"]
+mod templates57;
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use db_core::{PropertyValue, VaultManager};
-use schema_ui::{accessible_value, drive_schema_ui, wait_ms, SPACE};
-use slint::ComponentHandle;
+use slint::{ComponentHandle, SharedString};
+use templates57::{drive_templates_ui, set_shared, templates, wait_ms, SPACE};
 
 pub fn cvs_scm_220_204_collection_default_template() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
@@ -27,15 +27,15 @@ pub fn cvs_scm_220_204_collection_default_template() {
     let vault_after = vault.clone();
     let type_id = type_doc.id.clone();
     let template_id = template.id.clone();
-    drive_schema_ui(vault, move |window| async move {
-        let bridge = window.global::<central_shell::SchemaUiBridge>();
-        bridge.set_selected_type_id(slint::SharedString::from(type_id));
-        bridge.set_selected_type_key(slint::SharedString::from("task"));
-        bridge.invoke_apply_collection_default();
+    drive_templates_ui(vault, move |window| async move {
+        set_shared(&window, "task");
+        let bridge = templates(&window);
+        bridge.set_type_id(SharedString::from(type_id.as_str()));
+        bridge.invoke_set_default(SharedString::from(template_id.as_str()));
         wait_ms(Duration::from_millis(40)).await;
-        let value = accessible_value(&window, "CVS.SCM.220.204.DSK")?;
-        if !value.contains(&template_id) {
-            return Err(format!("default template probe was {value}"));
+        let result = bridge.get_last_result().to_string();
+        if !result.contains(&template_id) {
+            return Err(format!("default template result was {result}"));
         }
         Ok(())
     });

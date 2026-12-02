@@ -1,0 +1,163 @@
+// Sprint 57 — template picker: blank start + labeled templates for a type.
+
+import { CentralTokens } from "../design-tokens.slint";
+
+export struct UiTemplatePickerRow {
+    id: string,
+    label: string,
+    editable: bool,
+    inherited_name: string,
+    locked: bool,
+}
+
+export global TemplatesUiBridge {
+    in-out property <string> space_id: "";
+    in-out property <string> type_key: "page";
+    in-out property <string> type_id: "";
+    in-out property <string> picker_digest: "";
+    in-out property <string> selected_template_id: "";
+    in-out property <string> editor_body: "";
+    in-out property <bool> editor_locked: false;
+    in-out property <string> editor_label: "";
+    in-out property <string> inherited_name: "";
+    in-out property <string> chrome_object_id: "";
+    in-out property <string> chrome_icon: "";
+    in-out property <string> chrome_cover: "";
+    in-out property <string> chrome_focal: "0.50,0.50";
+    in-out property <string> chrome_description: "";
+    in-out property <bool> chrome_full_width: false;
+    in-out property <string> chrome_digest: "";
+    in-out property <string> view_id: "";
+    in-out property <string> view_owner_id: "";
+    in-out property <string> view_template_id: "";
+    in-out property <string> view_prefill: "prefill";
+    in-out property <string> view_template_digest: "";
+    in-out property <string> last_error: "";
+    in-out property <string> last_result: "";
+    in-out property <bool> picker_open: false;
+    in-out property <bool> editor_open: false;
+    in-out property <[UiTemplatePickerRow]> picker_rows: [];
+
+    callback refresh-picker();
+    callback pick-template(/* template_id */ string);
+    callback set-default(/* template_id */ string);
+    callback lock-template(/* locked */ bool);
+    callback save-editor-body();
+    callback save-editor-label();
+    callback use-as-template(/* object_id */ string, /* label */ string);
+    callback duplicate-template();
+    callback switch-until-edit(/* template_id */ string);
+    callback mark-user-edit();
+    callback set-view-template();
+    callback apply-chrome();
+    callback open-picker();
+    callback open-editor();
+}
+
+export component TemplatePicker inherits Rectangle {
+    width: 100%;
+    background: CentralTokens.color-bg-surface-elevated;
+    border-radius: CentralTokens.radius-sm;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    accessible-role: list;
+    accessible-label: "Template picker list";
+    accessible-value: TemplatesUiBridge.picker_digest;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+
+        Text {
+            text: "Templates";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 700;
+        }
+
+        Text {
+            text: TemplatesUiBridge.picker_digest;
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            wrap: word-wrap;
+            accessible-role: text;
+            accessible-label: "CVS.SCM.220.205.DSK";
+            accessible-value: "label:" + TemplatesUiBridge.editor_label;
+        }
+
+        for row[index] in TemplatesUiBridge.picker_rows : Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-xs;
+            background: row.id == TemplatesUiBridge.selected_template_id
+                ? CentralTokens.color-bg-surface-active
+                : CentralTokens.color-bg-canvas;
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-xs;
+                padding-right: CentralTokens.spacing-xs;
+                spacing: CentralTokens.spacing-xs;
+                Text {
+                    text: row.label + (row.locked ? " (locked)" : "") + (row.editable ? "" : " (blank)");
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+                Text {
+                    text: row.inherited_name;
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                }
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: index == 0 ? "CVS.SCM.400.102.DSK" : "Template picker row";
+                accessible-value: row.editable
+                    ? row.id
+                    : "blank:" + row.id;
+                clicked => {
+                    TemplatesUiBridge.pick-template(row.id);
+                }
+            }
+        }
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-rail-inner;
+            Text {
+                text: "Picker titles";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                vertical-alignment: center;
+                x: CentralTokens.spacing-sm;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.SCM.400.101.DSK";
+                accessible-value: TemplatesUiBridge.picker_digest;
+                clicked => { TemplatesUiBridge.refresh-picker(); }
+            }
+        }
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-accent-primary;
+            Text {
+                text: "Refresh picker";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "Refresh template picker";
+                accessible-value: TemplatesUiBridge.picker_digest;
+                clicked => { TemplatesUiBridge.refresh-picker(); }
+            }
+        }
+    }
+}

@@ -13,6 +13,10 @@ mod cvs_blk_110_201_editable_object_title;
 mod cvs_blk_110_202_object_icon_picker;
 #[path = "suite/cvs_blk_110_203_type_badge_mutation.rs"]
 mod cvs_blk_110_203_type_badge_mutation;
+#[path = "suite/cvs_blk_110_301.rs"]
+mod cvs_blk_110_301;
+#[path = "suite/cvs_blk_110_302.rs"]
+mod cvs_blk_110_302;
 #[path = "suite/cvs_blk_120_101_properties_relations_header.rs"]
 mod cvs_blk_120_101_properties_relations_header;
 #[path = "suite/cvs_blk_120_201_inline_property_value.rs"]
@@ -61,6 +65,10 @@ mod cvs_blk_240_203;
 mod cvs_blk_240_204;
 #[path = "suite/cvs_blk_260_201.rs"]
 mod cvs_blk_260_201;
+#[path = "suite/cvs_blk_400_301.rs"]
+mod cvs_blk_400_301;
+#[path = "suite/cvs_blk_400_302.rs"]
+mod cvs_blk_400_302;
 #[path = "suite/cvs_blk_sprint21.rs"]
 mod cvs_blk_sprint21;
 #[path = "suite/cvs_blk_sprint45.rs"]
@@ -227,6 +235,18 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_blk_sprint21", "cvs_blk_400_202_discard_untouched_keeps_edited") => cvs_blk_sprint21::cvs_blk_400_202_discard_untouched_keeps_edited(),
         ("cvs_blk_sprint21", "cvs_blk_130_102_stamps_and_template_are_read_only") => cvs_blk_sprint21::cvs_blk_130_102_stamps_and_template_are_read_only(),
         ("cvs_blk_sprint21", "cvs_blk_130_201_file_and_unfile_without_changing_type") => cvs_blk_sprint21::cvs_blk_130_201_file_and_unfile_without_changing_type(),
+        ("cvs_blk_110_301", "cvs_blk_110_301_description_on_user_vault") => {
+            cvs_blk_110_301::cvs_blk_110_301_description_on_user_vault()
+        }
+        ("cvs_blk_110_302", "cvs_blk_110_302_cover_and_width_persist") => {
+            cvs_blk_110_302::cvs_blk_110_302_cover_and_width_persist()
+        }
+        ("cvs_blk_400_301", "cvs_blk_400_301_locked_template_refuses_edits") => {
+            cvs_blk_400_301::cvs_blk_400_301_locked_template_refuses_edits()
+        }
+        ("cvs_blk_400_302", "cvs_blk_400_302_switch_refused_after_edit") => {
+            cvs_blk_400_302::cvs_blk_400_302_switch_refused_after_edit()
+        }
         other => panic!("unhandled test {other:?}"),
     }
 }
@@ -247,6 +267,19 @@ const TESTS: &[(&str, &str)] = &[
     (
         "cvs_blk_110_203_type_badge_mutation",
         "cvs_blk_110_203_type_badge_mutation",
+    ),
+    (
+        "cvs_blk_110_301",
+        "cvs_blk_110_301_description_on_user_vault",
+    ),
+    ("cvs_blk_110_302", "cvs_blk_110_302_cover_and_width_persist"),
+    (
+        "cvs_blk_400_301",
+        "cvs_blk_400_301_locked_template_refuses_edits",
+    ),
+    (
+        "cvs_blk_400_302",
+        "cvs_blk_400_302_switch_refused_after_edit",
     ),
     (
         "cvs_blk_120_101_properties_relations_header",
