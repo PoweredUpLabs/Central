@@ -71,6 +71,8 @@ pub enum VaultError {
     ConversationStays,
     #[error("device {0} is not one of the owner's devices")]
     DeviceNotOwner(String),
+    #[error("disk full: write refused; previous vault state left readable")]
+    DiskFull,
 }
 
 /// Content-addressed UCAN root for a space. Stable for the same owner and space id.

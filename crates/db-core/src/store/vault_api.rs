@@ -213,6 +213,11 @@ impl VaultManager {
         integrity::check_integrity(self.indexer.connection())
     }
 
+    /// Truncate-checkpoint the WAL (crash / backup helpers and tests).
+    pub fn checkpoint_wal(&self) -> Result<(), VaultError> {
+        crate::store::crash::checkpoint_wal(self.indexer.connection())
+    }
+
     pub(crate) fn commit_new_managed(
         &self,
         mut managed: ManagedDoc,
@@ -298,6 +303,12 @@ impl VaultManager {
         managed: &mut ManagedDoc,
         records: &[ChangeRecord],
     ) -> Result<(), VaultError> {
+        if crate::store::crash::fail_disk_full_enabled() {
+            // Refuse before opening a write transaction so the previous
+            // projection remains untouched and readable.
+            return Err(VaultError::DiskFull);
+        }
+
         let conn = self.indexer.connection();
         let tx = conn
             .unchecked_transaction()
@@ -309,6 +320,14 @@ impl VaultManager {
                 sealed.payload = self.seal_payload_for_record(rec)?;
                 changes::insert_change(&tx, &sealed)?;
             }
+        }
+
+        if crate::store::crash::abort_after_change_enabled() {
+            // Simulate kill -9 mid-transaction: drop the tx without commit.
+            // In-flight uncommitted changes are lost by design.
+            return Err(VaultError::InvalidInput(
+                "injected abort after change insert (uncommitted lost by design)".into(),
+            ));
         }
 
         if fail_projection_after_change_enabled() {

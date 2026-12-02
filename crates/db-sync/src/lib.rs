@@ -16,10 +16,10 @@ mod replicate;
 mod sprint32;
 pub use ciphertext_relay::{ensure_ciphertext, point_space_at_relay, CiphertextRelay};
 pub use replicate::{
-    fetch_blob_from_peer, framed_read, framed_write, handle_inbound_blob_stream, resume_blob_fetch,
-    store_opaque_sealed_chunk, BlobServeBinding, BlobStream, ObjectSyncState, Replicator,
-    SpaceSyncStatus, StatusMap, SyncMessage, SyncSummary, MAX_BLOB_FRAME_BYTES, MAX_FRAME_BYTES,
-    SPACE_SYNC_ALPN,
+    fetch_blob_from_peer, framed_read, framed_write, handle_inbound_blob_stream,
+    restore_account_from_node, resume_blob_fetch, store_opaque_sealed_chunk, BlobServeBinding,
+    BlobStream, ObjectSyncState, Replicator, SpaceSyncStatus, StatusMap, SyncMessage, SyncSummary,
+    MAX_BLOB_FRAME_BYTES, MAX_FRAME_BYTES, SPACE_SYNC_ALPN,
 };
 pub use sprint32::{
     assert_peer_allowed, is_local_network_addr, peers_for_sync_reach, should_fetch_file,
@@ -781,6 +781,12 @@ impl IrohP2pNode {
     /// Register CAS hooks used by inbound `central/blob/1` sessions.
     pub async fn bind_blob_serve(&self, binding: replicate::BlobServeBinding) {
         *self.blob_serve.write().await = Some(binding);
+    }
+
+    /// Drop inbound vault / CAS bindings so a restore can reclaim the vault lock.
+    pub async fn clear_serve_bindings(&self) {
+        *self.space_sync.write().await = None;
+        *self.blob_serve.write().await = None;
     }
 
     /// `spawn` binds with [`RelayMode::Disabled`], so the relay is unreachable.
