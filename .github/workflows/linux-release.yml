@@ -6,6 +6,9 @@ on:
       - "v*"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   linux-release:
     name: Build stripped central (x86_64-linux)
@@ -21,7 +24,8 @@ jobs:
             libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
             libxkbcommon-dev libssl-dev libpango1.0-dev \
             libx11-dev libxcursor-dev libxrandr-dev libxi-dev \
-            libgl1-mesa-dev libfontconfig1-dev pkg-config
+            libgl1-mesa-dev libfontconfig1-dev pkg-config \
+            librsvg2-bin
 
       - name: Install Rust toolchain from rust-toolchain.toml
         uses: dtolnay/rust-toolchain@master
@@ -35,13 +39,26 @@ jobs:
       - name: Build release central-shell
         run: cargo build --release --locked -p central-shell
 
-      - name: Strip and stage artifacts
+      - name: Stage tarball, checksums, and legacy binary name
         run: |
           set -euo pipefail
-          mkdir -p dist
-          cp target/release/central-shell dist/central-x86_64-linux
-          strip dist/central-x86_64-linux
-          (cd dist && sha256sum central-x86_64-linux > SHA256SUMS)
+          VERSION="${GITHUB_REF_NAME:-dev}"
+          VERSION="${VERSION#v}"
+          STAGE="central-${VERSION}-x86_64-linux"
+          mkdir -p "dist/${STAGE}/icons"
+          cp target/release/central-shell "dist/${STAGE}/central"
+          strip "dist/${STAGE}/central"
+          # Keep the flat binary name from sprint 34 for tooling that still expects it.
+          cp "dist/${STAGE}/central" dist/central-x86_64-linux
+          cp packaging/linux/central.desktop "dist/${STAGE}/central.desktop"
+          cp packaging/linux/icons/central.svg "dist/${STAGE}/icons/central.svg"
+          cp packaging/linux/icons/central-256.png "dist/${STAGE}/icons/central-256.png"
+          cp LICENSE "dist/${STAGE}/LICENSE"
+          tar -C dist -czf "dist/${STAGE}.tar.gz" "${STAGE}"
+          (
+            cd dist
+            sha256sum "${STAGE}.tar.gz" central-x86_64-linux > SHA256SUMS
+          )
           cat dist/SHA256SUMS
 
       - name: Upload Linux release artifacts
@@ -49,6 +66,17 @@ jobs:
         with:
           name: central-x86_64-linux
           path: |
+            dist/central-*-x86_64-linux.tar.gz
             dist/central-x86_64-linux
             dist/SHA256SUMS
           if-no-files-found: error
+
+      - name: Attach artifacts to the GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/central-*-x86_64-linux.tar.gz
+            dist/SHA256SUMS
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
