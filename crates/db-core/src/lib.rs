@@ -86,8 +86,8 @@ pub use sprint32::{
 };
 pub use sprint33::{AssistantModelChoice, AssistantWriteResult};
 pub use store::{
-    set_fail_projection_after_change, ApplyReport, ChangeRecord, Envelope, IntegrityReport,
-    ObjectQuery, QueryPage, ACCOUNT_SPACE_ID,
+    heads_digest, set_fail_projection_after_change, ApplyReport, ChangeRecord, Envelope,
+    IntegrityReport, ObjectQuery, QueryPage, ACCOUNT_SPACE_ID,
 };
 pub use surfaces::{
     FavoriteNode, SidebarWidget, SidebarWidgetKind, ACCOUNT_FAVORITES_SPACE, MEETINGS_BUNDLE_ID,

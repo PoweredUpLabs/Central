@@ -460,13 +460,51 @@ where
             spaces.insert(0, acc);
         }
     } else {
-        let SyncMessage::Hello {
-            account_public,
-            device_cert,
-            spaces: peer_spaces,
-        } = framed_read(recv).await?
-        else {
-            return Err(SyncError::IrohTransport("expected Hello".into()));
+        // Peer may be a vault (Hello) or a sync node (Challenge then Hello).
+        let first = framed_read(recv).await?;
+        let (account_public, device_cert, peer_spaces) = match first {
+            SyncMessage::Challenge { nonce } => {
+                let (signature, cert) = {
+                    let v = vault.lock().await;
+                    let signature = v
+                        .sign_device_challenge(&nonce)
+                        .map_err(|e| SyncError::Vault(e.to_string()))?;
+                    let cert = v
+                        .device_certificate_bytes()
+                        .map_err(|e| SyncError::Vault(e.to_string()))?;
+                    (signature, cert)
+                };
+                framed_write(
+                    send,
+                    &SyncMessage::ChallengeResponse {
+                        signature,
+                        device_cert: cert,
+                    },
+                )
+                .await?;
+                match framed_read(recv).await? {
+                    SyncMessage::Hello {
+                        account_public,
+                        device_cert,
+                        spaces: peer_spaces,
+                    } => (account_public, device_cert, peer_spaces),
+                    other => {
+                        return Err(SyncError::IrohTransport(format!(
+                            "expected Hello after challenge, got {other:?}"
+                        )));
+                    }
+                }
+            }
+            SyncMessage::Hello {
+                account_public,
+                device_cert,
+                spaces: peer_spaces,
+            } => (account_public, device_cert, peer_spaces),
+            other => {
+                return Err(SyncError::IrohTransport(format!(
+                    "expected Hello or Challenge, got {other:?}"
+                )));
+            }
         };
         let local_account = {
             let v = vault.lock().await;

@@ -20,6 +20,15 @@ pub enum SyncMessage {
         device_cert: Vec<u8>,
         spaces: Vec<String>,
     },
+    /// Sync-node auth (sprint 46). Vault peers never send this.
+    Challenge {
+        nonce: [u8; 32],
+    },
+    /// Device signature over the challenge nonce, plus the device certificate.
+    ChallengeResponse {
+        signature: Vec<u8>,
+        device_cert: Vec<u8>,
+    },
     Digest {
         space_id: String,
         page: Vec<(String, [u8; 32])>,

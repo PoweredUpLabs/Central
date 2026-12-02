@@ -321,6 +321,17 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 #### `ENG.SRV`
 
 - [ ] `ENG.SRV.010.201.SVR` Headless Docker / NAS Server Node — Axum relay, CAS, intake, NTAG424 verify <!-- tests: eng_srv_010_201_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.030.201.SVR` The node keeps envelopes and heads on disk and serves the same data after a restart <!-- tests: eng_srv_030_201_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.030.202.SVR` The node answers the replication protocol as a peer without holding a read key <!-- tests: eng_srv_030_202_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.030.203.SVR` The node stores sealed file chunks and serves a byte range of one <!-- tests: eng_srv_030_203_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.030.401.SVR` Only a device certified by an enrolled account can push or pull, proven by a signed challenge <!-- tests: eng_srv_030_401_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.030.402.SVR` Nothing the node stores contains readable object content <!-- tests: eng_srv_030_402_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.040.201.SVR` The node is configured by one file with environment overrides and keeps everything in one data directory <!-- tests: eng_srv_040_201_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.040.202.SVR` Each account has a storage quota, and a write over the quota is refused with a clear error <!-- tests: eng_srv_040_202_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.040.203.SVR` The node can export a consistent copy of its data for backup and start from that copy <!-- tests: eng_srv_040_203_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.040.204.SVR` A compose file runs the node as one service with one volume and no external database <!-- tests: eng_srv_040_204_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.040.205.SVR` The node prints a client config file with its address and public key <!-- tests: eng_srv_040_205_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.040.101.SVR` A health route reports the version, uptime and store size <!-- tests: eng_srv_040_101_* in apps/server-node; not promoted pending Joshua review -->
 
 #### `ENG.QAH`
 

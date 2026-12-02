@@ -1,30 +1,69 @@
+//! Central sync node (sprint 46): persistent sealed store + Iroh peer + HTTP.
+
+mod auth;
+mod blobs;
+mod config;
+mod node;
+mod store;
+mod sync;
+
+pub use auth::{HttpAuth, NodeAuth};
+pub use blobs::{BlobMessage, NodeBlobStore, BLOB_ALPN};
+pub use node::{Node, NodeConfig};
+pub use store::{is_well_formed_envelope, is_well_formed_envelope_bytes, NodeStore, Usage};
+
 use axum::{
     body::Bytes,
     extract::{
         ws::{Message, WebSocket, WebSocketUpgrade},
         Path, State,
     },
-    http::StatusCode,
+    http::{HeaderMap, StatusCode},
     response::IntoResponse,
     routing::{get, post, put},
     Json, Router,
 };
 use base64::Engine;
 use db_core::types::{Blake3Hash, ObjectDoc, ObjectType, PropertyValue, SpaceId, Visibility};
-use db_sync::ensure_ciphertext;
 use hw_solana_nfc::Ntag424TapAttestation;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::Arc;
+use std::time::Instant;
 use storage_cas::BlobStore;
+use thiserror::Error;
 use tokio::sync::RwLock;
 use uuid::Uuid;
+
+#[derive(Debug, Error)]
+pub enum NodeError {
+    #[error("config: {0}")]
+    Config(String),
+    #[error("store: {0}")]
+    Store(String),
+    #[error("auth: {0}")]
+    Auth(String),
+    #[error("sync: {0}")]
+    Sync(String),
+    #[error("quota exceeded: used {used} of {quota} bytes")]
+    QuotaExceeded { used: u64, quota: u64 },
+    #[error("not found: {0}")]
+    NotFound(String),
+    #[error(transparent)]
+    Io(#[from] std::io::Error),
+    #[error(transparent)]
+    Sqlite(#[from] rusqlite::Error),
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HealthResponse {
     pub status: String,
     pub service: String,
     pub version: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub uptime_secs: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub store_size_bytes: Option<u64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -97,6 +136,10 @@ pub struct ServerNodeState {
     pub push_enabled: Arc<RwLock<HashMap<SpaceId, bool>>>,
     pub push_notices: Arc<RwLock<HashMap<SpaceId, Vec<PushNoticeEnvelope>>>>,
     pub reminder_wake_pings: Arc<RwLock<HashMap<SpaceId, Vec<ReminderWakePing>>>>,
+    /// Present when started via [`Node::start`]; legacy unit tests leave these `None`.
+    pub node_store: Option<Arc<NodeStore>>,
+    pub node_auth: Option<Arc<NodeAuth>>,
+    pub started_at: Option<Instant>,
 }
 
 impl ServerNodeState {
@@ -109,13 +152,55 @@ impl ServerNodeState {
             push_enabled: Arc::new(RwLock::new(HashMap::new())),
             push_notices: Arc::new(RwLock::new(HashMap::new())),
             reminder_wake_pings: Arc::new(RwLock::new(HashMap::new())),
+            node_store: None,
+            node_auth: None,
+            started_at: None,
         }
     }
+
+    fn require_http_auth(
+        &self,
+        headers: &HeaderMap,
+    ) -> Result<(), (StatusCode, Json<serde_json::Value>)> {
+        let (Some(store), Some(auth)) = (&self.node_store, &self.node_auth) else {
+            return Ok(());
+        };
+        let account = header_str(headers, "x-central-account");
+        let cert = header_str(headers, "x-central-device-cert");
+        let nonce = header_str(headers, "x-central-challenge");
+        let sig = header_str(headers, "x-central-signature");
+        let material = HttpAuth::from_headers(account, cert, nonce, sig).map_err(|e| {
+            (
+                StatusCode::UNAUTHORIZED,
+                Json(serde_json::json!({"error": e.to_string()})),
+            )
+        })?;
+        auth.verify_device_auth(
+            store,
+            &material.account_public,
+            &material.device_cert,
+            &material.nonce,
+            &material.signature,
+            true,
+        )
+        .map_err(|e| {
+            (
+                StatusCode::UNAUTHORIZED,
+                Json(serde_json::json!({"error": e.to_string()})),
+            )
+        })?;
+        Ok(())
+    }
+}
+
+fn header_str<'a>(headers: &'a HeaderMap, name: &str) -> Option<&'a str> {
+    headers.get(name).and_then(|v| v.to_str().ok())
 }
 
 pub fn build_router(state: ServerNodeState) -> Router {
     Router::new()
         .route("/health", get(health_handler))
+        .route("/api/v1/auth/challenge", get(auth_challenge_handler))
         .route("/ws/sync", get(ws_sync_handler))
         .route(
             "/api/v1/relay/:space_id/envelopes",
@@ -140,12 +225,35 @@ pub fn build_router(state: ServerNodeState) -> Router {
         .with_state(state)
 }
 
-async fn health_handler() -> Json<HealthResponse> {
+async fn health_handler(State(state): State<ServerNodeState>) -> Json<HealthResponse> {
+    let uptime_secs = state.started_at.map(|t| t.elapsed().as_secs());
+    let store_size_bytes = state
+        .node_store
+        .as_ref()
+        .and_then(|s| s.store_size_bytes().ok());
     Json(HealthResponse {
         status: "ok".to_string(),
-        service: "central-server-node".to_string(),
+        service: "central".to_string(),
         version: env!("CARGO_PKG_VERSION").to_string(),
+        uptime_secs,
+        store_size_bytes,
     })
+}
+
+async fn auth_challenge_handler(
+    State(state): State<ServerNodeState>,
+) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
+    let auth = state.node_auth.as_ref().ok_or_else(|| {
+        (
+            StatusCode::NOT_FOUND,
+            Json(serde_json::json!({"error": "auth not configured"})),
+        )
+    })?;
+    let nonce = auth.issue_challenge();
+    Ok(Json(serde_json::json!({
+        "nonce": hex::encode(nonce),
+        "node_public_key": auth.public_key_hex(),
+    })))
 }
 
 async fn ws_sync_handler(
@@ -183,19 +291,23 @@ async fn handle_ws_sync_socket(mut socket: WebSocket, state: ServerNodeState) {
 async fn post_relay_envelope(
     Path(space_id): Path<String>,
     State(state): State<ServerNodeState>,
+    headers: HeaderMap,
     Json(mut envelope): Json<BlindRelayEnvelope>,
-) -> (StatusCode, Json<BlindRelayEnvelope>) {
+) -> Result<(StatusCode, Json<BlindRelayEnvelope>), (StatusCode, Json<serde_json::Value>)> {
+    state.require_http_auth(&headers)?;
     envelope.space_id = space_id.clone();
     let mut guard = state.blind_relay_queues.write().await;
     guard.entry(space_id).or_default().push(envelope.clone());
-    (StatusCode::CREATED, Json(envelope))
+    Ok((StatusCode::CREATED, Json(envelope)))
 }
 
 async fn set_push_relay(
     Path(space_id): Path<String>,
     State(state): State<ServerNodeState>,
+    headers: HeaderMap,
     Json(body): Json<serde_json::Value>,
 ) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
+    state.require_http_auth(&headers)?;
     let enabled = body
         .get("enabled")
         .and_then(|value| value.as_bool())
@@ -219,8 +331,10 @@ async fn set_push_relay(
 async fn post_push_notice(
     Path(space_id): Path<String>,
     State(state): State<ServerNodeState>,
+    headers: HeaderMap,
     Json(body): Json<serde_json::Value>,
 ) -> Result<(StatusCode, Json<PushNoticeEnvelope>), (StatusCode, Json<serde_json::Value>)> {
+    state.require_http_auth(&headers)?;
     let enabled = state
         .push_enabled
         .read()
@@ -266,7 +380,7 @@ async fn post_push_notice(
                 Json(serde_json::json!({"error": "ciphertext only"})),
             )
         })?;
-    if ensure_ciphertext(&bytes).is_err() {
+    if !is_well_formed_envelope_bytes(&bytes) {
         return Err((
             StatusCode::BAD_REQUEST,
             Json(serde_json::json!({"error": "ciphertext only"})),
@@ -294,17 +408,21 @@ async fn post_push_notice(
 async fn list_push_notices(
     Path(space_id): Path<String>,
     State(state): State<ServerNodeState>,
-) -> Json<Vec<PushNoticeEnvelope>> {
+    headers: HeaderMap,
+) -> Result<Json<Vec<PushNoticeEnvelope>>, (StatusCode, Json<serde_json::Value>)> {
+    state.require_http_auth(&headers)?;
     let guard = state.push_notices.read().await;
-    Json(guard.get(&space_id).cloned().unwrap_or_default())
+    Ok(Json(guard.get(&space_id).cloned().unwrap_or_default()))
 }
 
 /// Dewey: `ENG.SRV.020.202.SVR` — wake ping is an empty signal (object id only).
 async fn post_reminder_wake_ping(
     Path(space_id): Path<String>,
     State(state): State<ServerNodeState>,
+    headers: HeaderMap,
     Json(body): Json<serde_json::Value>,
 ) -> Result<(StatusCode, Json<ReminderWakePing>), (StatusCode, Json<serde_json::Value>)> {
+    state.require_http_auth(&headers)?;
     let object = body.as_object().ok_or_else(|| {
         (
             StatusCode::BAD_REQUEST,
@@ -359,9 +477,11 @@ async fn post_reminder_wake_ping(
 async fn list_reminder_wake_pings(
     Path(space_id): Path<String>,
     State(state): State<ServerNodeState>,
-) -> Json<Vec<ReminderWakePing>> {
+    headers: HeaderMap,
+) -> Result<Json<Vec<ReminderWakePing>>, (StatusCode, Json<serde_json::Value>)> {
+    state.require_http_auth(&headers)?;
     let guard = state.reminder_wake_pings.read().await;
-    Json(guard.get(&space_id).cloned().unwrap_or_default())
+    Ok(Json(guard.get(&space_id).cloned().unwrap_or_default()))
 }
 
 /// Device-side helper: decrypt locally and decide whether to notify.
@@ -372,16 +492,29 @@ pub fn device_decides_reminder_notify(reminder_body: &str, due: bool) -> bool {
 async fn list_relay_envelopes(
     Path(space_id): Path<String>,
     State(state): State<ServerNodeState>,
-) -> Json<Vec<BlindRelayEnvelope>> {
+    headers: HeaderMap,
+) -> Result<Json<Vec<BlindRelayEnvelope>>, (StatusCode, Json<serde_json::Value>)> {
+    state.require_http_auth(&headers)?;
     let guard = state.blind_relay_queues.read().await;
     let items = guard.get(&space_id).cloned().unwrap_or_default();
-    Json(items)
+    Ok(Json(items))
 }
 
 async fn put_cas_blob(
     State(state): State<ServerNodeState>,
+    headers: HeaderMap,
     body: Bytes,
 ) -> Result<(StatusCode, Json<CasUploadResponse>), (StatusCode, String)> {
+    state.require_http_auth(&headers).map_err(|(code, body)| {
+        (
+            code,
+            body.0
+                .get("error")
+                .and_then(|v| v.as_str())
+                .unwrap_or("unauthorized")
+                .to_string(),
+        )
+    })?;
     let (cid, deduplicated) = state
         .cas_store
         .put_bytes(&body)
@@ -401,7 +534,11 @@ async fn put_cas_blob(
 async fn get_cas_blob(
     Path(cid_hex): Path<String>,
     State(state): State<ServerNodeState>,
+    headers: HeaderMap,
 ) -> Result<Bytes, StatusCode> {
+    state
+        .require_http_auth(&headers)
+        .map_err(|(code, _)| code)?;
     let cid = Blake3Hash::from_hex(cid_hex);
     match state.cas_store.get_bytes(&cid).await {
         Ok(Some(bytes)) => Ok(Bytes::from(bytes)),
@@ -413,8 +550,10 @@ async fn get_cas_blob(
 async fn post_public_intake(
     Path(space_id): Path<String>,
     State(state): State<ServerNodeState>,
+    headers: HeaderMap,
     Json(submission): Json<PublicIntakeSubmission>,
-) -> (StatusCode, Json<PublicIntakeResponse>) {
+) -> Result<(StatusCode, Json<PublicIntakeResponse>), (StatusCode, Json<serde_json::Value>)> {
+    state.require_http_auth(&headers)?;
     let mut doc = ObjectDoc::new(
         format!("intake-{}", Uuid::new_v4()),
         space_id,
@@ -438,19 +577,21 @@ async fn post_public_intake(
 
     state.intake_objects.write().await.push(doc.clone());
 
-    (
+    Ok((
         StatusCode::CREATED,
         Json(PublicIntakeResponse {
             accepted: true,
             created_object: doc,
         }),
-    )
+    ))
 }
 
 async fn verify_ntag424_handler(
     State(state): State<ServerNodeState>,
+    headers: HeaderMap,
     Json(req): Json<NtagGateRequest>,
-) -> (StatusCode, Json<NtagGateResponse>) {
+) -> Result<(StatusCode, Json<NtagGateResponse>), (StatusCode, Json<serde_json::Value>)> {
+    state.require_http_auth(&headers)?;
     match req.attestation.verify(req.required_role.as_deref()) {
         Ok(()) => {
             let now = chrono::Utc::now().timestamp_millis();
@@ -478,7 +619,7 @@ async fn verify_ntag424_handler(
 
             state.show_logs.write().await.push(show_log.clone());
 
-            (
+            Ok((
                 StatusCode::OK,
                 Json(NtagGateResponse {
                     admitted: true,
@@ -486,9 +627,9 @@ async fn verify_ntag424_handler(
                     show_log: Some(show_log),
                     reason: None,
                 }),
-            )
+            ))
         }
-        Err(err) => (
+        Err(err) => Ok((
             StatusCode::FORBIDDEN,
             Json(NtagGateResponse {
                 admitted: false,
@@ -496,7 +637,7 @@ async fn verify_ntag424_handler(
                 show_log: None,
                 reason: Some(err.to_string()),
             }),
-        ),
+        )),
     }
 }
 

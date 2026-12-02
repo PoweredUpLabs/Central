@@ -24,6 +24,7 @@ ENG.CAS.220.202.COR  # zero matching tests
 ENG.SRV.010.201.SVR  # zero matching tests
 ENG.SRV.020.201.SVR  # zero matching tests
 ENG.SRV.020.202.SVR  # zero matching tests
+ENG.SRV.030.401.SVR  # 2 matches: eng_srv_030_401_unenrolled_account_refused, eng_srv_030_401_wrong_challenge_signature_refused (sprint 46 lists both)
 ENG.SYN.210.401.COR  # zero matching tests
 ENG.SYN.210.403.COR  # zero matching tests
 ENG.SYN.220.401.COR  # zero matching tests
