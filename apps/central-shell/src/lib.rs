@@ -72,6 +72,17 @@ pub use sprint32::Sprint32Surface;
 mod sprint33;
 pub use sprint33::{wire_sprint33_host, wire_sprint33_shell};
 
+pub mod host_linux;
+pub use host_linux::{
+    app_dirs, install_panic_report, migrate_legacy_data_dir, pick_backend, pick_file_via_portal,
+    save_file_via_portal, AppDirs, Backend, APP_ID,
+};
+
+#[cfg(unix)]
+pub use host_linux::{
+    claim_single_instance, recv_forwarded_link, spawn_instance_forwarder, InstanceRole,
+};
+
 /// Embedded icon SVGs plus the UI font family the shell applies.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ShellFontCatalog {
@@ -122,24 +133,21 @@ pub fn parse_hex_color(hex_str: &str) -> Color {
     }
 }
 
-/// Freedesktop application id: the Wayland `app_id`, the X11 `WM_CLASS`, and the
-/// basename of the installed `central.desktop` entry. Compositor window rules
-/// (Hyprland `class:^(central)$`) and launchers match on it.
-pub const XDG_APP_ID: &str = "central";
+/// Alias for [`APP_ID`] (kept for callers introduced by the Linux packaging groundwork).
+pub const XDG_APP_ID: &str = APP_ID;
 
-/// Tags every shell window with [`XDG_APP_ID`]. Call after the first window is
-/// created and before it is shown. Has no effect off Wayland / X11.
+/// Tags every shell window with [`APP_ID`]. Prefer calling before the first window
+/// is created. Has no effect off Wayland / X11.
 pub fn apply_xdg_app_id() {
-    if let Err(err) = slint::set_xdg_app_id(XDG_APP_ID) {
-        tracing::warn!("could not set the desktop application id: {err}");
-    }
+    host_linux::apply_xdg_app_id();
 }
 
 /// Resolves the platform-appropriate persistent local vault directory:
 /// - `CENTRAL_DATA_DIR` environment variable if set
 /// - `%APPDATA%\Central` on Windows
-/// - `$XDG_DATA_HOME/central-vault` on Linux/macOS when `XDG_DATA_HOME` is an absolute path
-/// - `$HOME/.local/share/central-vault` otherwise (the XDG default)
+/// - `$XDG_DATA_HOME/central/vault` (default `~/.local/share/central/vault`) on Linux/Unix
+///
+/// Legacy `~/.local/share/central-vault` is migrated once by [`migrate_legacy_data_dir`].
 pub fn resolve_vault_data_dir() -> PathBuf {
     vault_data_dir_from_env(|key| std::env::var(key).ok())
 }
@@ -153,20 +161,9 @@ fn vault_data_dir_from_env(env: impl Fn(&str) -> Option<String>) -> PathBuf {
         if let Some(appdata) = var("APPDATA") {
             return PathBuf::from(appdata).join("Central");
         }
-    } else if let Some(data_home) = var("XDG_DATA_HOME")
-        .map(PathBuf::from)
-        // The XDG Base Directory spec says a relative value is invalid and must be ignored.
-        .filter(|path| path.is_absolute())
-    {
-        return data_home.join("central-vault");
+        return PathBuf::from("./central-vault-data");
     }
-    if let Some(home) = var("HOME") {
-        return PathBuf::from(home)
-            .join(".local")
-            .join("share")
-            .join("central-vault");
-    }
-    PathBuf::from("./central-vault-data")
+    host_linux::app_dirs(&|key| env(key)).data.join("vault")
 }
 
 fn to_slint_link(link: &ui_bridge::UiNavLink) -> UiNavLink {
@@ -266,7 +263,9 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
 
     if let Some(rail) = &snapshot.channels_rail {
         bridge.set_profile_username(SharedString::from(rail.user_profile.username.as_str()));
-        bridge.set_vault_public_key(SharedString::from(rail.user_profile.public_key_hex.as_str()));
+        bridge.set_vault_public_key(SharedString::from(
+            rail.user_profile.public_key_hex.as_str(),
+        ));
         let slint_hubs: Vec<UiCommunityHub> = rail
             .community_hubs
             .iter()
@@ -578,7 +577,11 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
     bridge.set_s19_sidebar_mode(SharedString::from(snapshot.sprint19_mode.as_str()));
     bridge.set_s19_widgets(sync_rows(
         bridge.get_s19_widgets(),
-        snapshot.sprint19_widgets.iter().map(to_slint_link).collect(),
+        snapshot
+            .sprint19_widgets
+            .iter()
+            .map(to_slint_link)
+            .collect(),
         |left, right| left.id == right.id,
     ));
     bridge.set_s19_opened(SharedString::from(snapshot.sprint19_opened.as_str()));
@@ -591,17 +594,25 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
             .collect(),
         |left, right| left.id == right.id,
     ));
-    bridge.set_s19_favorites_value(SharedString::from(snapshot.sprint19_favorites_value.as_str()));
+    bridge.set_s19_favorites_value(SharedString::from(
+        snapshot.sprint19_favorites_value.as_str(),
+    ));
     bridge.set_s19_conversation_id(SharedString::from(
         snapshot.sprint19_conversation_id.as_str(),
     ));
     bridge.set_s19_conversation_open(snapshot.sprint19_conversation_open);
     bridge.set_s19_messages(sync_rows(
         bridge.get_s19_messages(),
-        snapshot.sprint19_messages.iter().map(to_slint_link).collect(),
+        snapshot
+            .sprint19_messages
+            .iter()
+            .map(to_slint_link)
+            .collect(),
         |left, right| left.id == right.id,
     ));
-    bridge.set_s19_messages_value(SharedString::from(snapshot.sprint19_messages_value.as_str()));
+    bridge.set_s19_messages_value(SharedString::from(
+        snapshot.sprint19_messages_value.as_str(),
+    ));
     bridge.set_s19_unread(snapshot.sprint19_unread);
     bridge.set_s19_bundle_value(SharedString::from(snapshot.sprint19_bundle_value.as_str()));
     bridge.set_s19_bundle_installed(snapshot.sprint19_bundle_installed);
@@ -885,7 +896,11 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
     let tx = ui_handle.intent_tx.clone();
     bridge.on_sprint18_toggle(move |block_id| {
         if let Some(win) = weak_for_s18_toggle.upgrade() {
-            let obj_id = win.global::<CentralUiBridge>().get_active_object().id.to_string();
+            let obj_id = win
+                .global::<CentralUiBridge>()
+                .get_active_object()
+                .id
+                .to_string();
             let _ = tx.try_send(UiIntent::Sprint18Edit {
                 object_id: obj_id,
                 block_id: block_id.to_string(),
@@ -899,7 +914,11 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
     let tx = ui_handle.intent_tx.clone();
     bridge.on_sprint18_link_style(move |block_id, style| {
         if let Some(win) = weak_for_s18_link.upgrade() {
-            let obj_id = win.global::<CentralUiBridge>().get_active_object().id.to_string();
+            let obj_id = win
+                .global::<CentralUiBridge>()
+                .get_active_object()
+                .id
+                .to_string();
             let _ = tx.try_send(UiIntent::Sprint18Edit {
                 object_id: obj_id,
                 block_id: block_id.to_string(),
@@ -913,7 +932,11 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
     let tx = ui_handle.intent_tx.clone();
     bridge.on_sprint18_edit_cell(move |block_id, row, col, text| {
         if let Some(win) = weak_for_s18_cell.upgrade() {
-            let obj_id = win.global::<CentralUiBridge>().get_active_object().id.to_string();
+            let obj_id = win
+                .global::<CentralUiBridge>()
+                .get_active_object()
+                .id
+                .to_string();
             let _ = tx.try_send(UiIntent::Sprint18Edit {
                 object_id: obj_id,
                 block_id: block_id.to_string(),
@@ -927,7 +950,11 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
     let tx = ui_handle.intent_tx.clone();
     bridge.on_sprint18_refresh_mentions(move || {
         if let Some(win) = weak_for_s18_mentions.upgrade() {
-            let obj_id = win.global::<CentralUiBridge>().get_active_object().id.to_string();
+            let obj_id = win
+                .global::<CentralUiBridge>()
+                .get_active_object()
+                .id
+                .to_string();
             let _ = tx.try_send(UiIntent::Sprint18Edit {
                 object_id: obj_id,
                 block_id: String::new(),
@@ -1225,7 +1252,7 @@ mod tests {
     #[test]
     fn vault_data_dir_follows_xdg_data_home() {
         let dir = data_dir_for(&[("XDG_DATA_HOME", "/xdg/data"), ("HOME", "/home/joshua")]);
-        assert_eq!(dir, PathBuf::from("/xdg/data/central-vault"));
+        assert_eq!(dir, PathBuf::from("/xdg/data/central/vault"));
     }
 
     #[cfg(not(windows))]
@@ -1233,7 +1260,10 @@ mod tests {
     fn vault_data_dir_ignores_relative_or_blank_xdg_data_home() {
         for invalid in ["relative/data", "  "] {
             let dir = data_dir_for(&[("XDG_DATA_HOME", invalid), ("HOME", "/home/joshua")]);
-            assert_eq!(dir, PathBuf::from("/home/joshua/.local/share/central-vault"));
+            assert_eq!(
+                dir,
+                PathBuf::from("/home/joshua/.local/share/central/vault")
+            );
         }
     }
 
@@ -1241,7 +1271,10 @@ mod tests {
     #[test]
     fn vault_data_dir_ignores_appdata_off_windows() {
         let dir = data_dir_for(&[("APPDATA", "/stray/appdata"), ("HOME", "/home/joshua")]);
-        assert_eq!(dir, PathBuf::from("/home/joshua/.local/share/central-vault"));
+        assert_eq!(
+            dir,
+            PathBuf::from("/home/joshua/.local/share/central/vault")
+        );
     }
 
     #[tokio::test]

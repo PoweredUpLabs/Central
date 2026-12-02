@@ -15,10 +15,50 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let args: Vec<String> = std::env::args().collect();
     let should_reset_vault = args.iter().any(|a| a == "--reset-vault");
+    let forward_link = args
+        .iter()
+        .skip(1)
+        .find(|arg| arg.starts_with("central://"))
+        .cloned();
+
+    #[cfg(unix)]
+    let linux_dirs = {
+        let dirs = central_shell::app_dirs(&|key| std::env::var(key).ok());
+        central_shell::install_panic_report(&dirs);
+        if let Ok(home) = std::env::var("HOME") {
+            match central_shell::migrate_legacy_data_dir(&dirs, std::path::Path::new(&home)) {
+                Ok(true) => info!(
+                    "migrated legacy vault into {}",
+                    dirs.data.join("vault").display()
+                ),
+                Ok(false) => {}
+                Err(err) => tracing::warn!("legacy vault migration skipped: {err}"),
+            }
+        }
+        let _ = central_shell::pick_backend(&|key| std::env::var(key).ok());
+        // Sprint 37: set the app id before creating the first window.
+        central_shell::apply_xdg_app_id();
+        match central_shell::claim_single_instance(&dirs, forward_link.as_deref())? {
+            central_shell::InstanceRole::Secondary => {
+                info!("another Central instance is running; forwarded launch and exiting");
+                return Ok(());
+            }
+            central_shell::InstanceRole::Primary(listener) => Some((dirs, listener)),
+        }
+    };
+
+    #[cfg(not(unix))]
+    {
+        let _ = &forward_link;
+        central_shell::apply_xdg_app_id();
+    }
 
     let data_dir = resolve_vault_data_dir();
     if args.iter().any(|arg| arg == "--installed") {
-        info!("Opening Central packs, plugins, and custom hubs against {:?}", data_dir);
+        info!(
+            "Opening Central packs, plugins, and custom hubs against {:?}",
+            data_dir
+        );
         return central_shell::run_installed_surface(&data_dir);
     }
     let mut vault = VaultManager::init_or_load(&data_dir)?;
@@ -36,7 +76,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
 
     let window = CentralWin11Shell::new()?;
-    central_shell::apply_xdg_app_id();
     let _ = central_shell::publish_sprint17(&window, &vault);
     let (ui_handle, backend_handle) = create_ui_bridge_channels(128);
     let initial_snapshot = spawn_backend_bridge_actor(vault, backend_handle);
@@ -68,6 +107,22 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     bridge.set_ui_font_family(catalog.ui_family.into());
     bridge.set_icon_font_family(catalog.icon_set.into());
     bridge.set_icon_count(catalog.icon_count as i32);
+
+    #[cfg(unix)]
+    if let Some((_dirs, listener)) = linux_dirs {
+        let ui = window.as_weak();
+        central_shell::spawn_instance_forwarder(listener, move |text| {
+            let ui = ui.clone();
+            let _ = slint::invoke_from_event_loop(move || {
+                if let Some(window) = ui.upgrade() {
+                    let _ = window.window().show();
+                    if !text.is_empty() {
+                        info!("opened forwarded deep link from secondary instance: {text}");
+                    }
+                }
+            });
+        });
+    }
 
     info!(
         "Central 4-Zone M3 Slint Shell initialized against live vault at {:?}",

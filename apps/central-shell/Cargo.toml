@@ -28,6 +28,13 @@ memory-vector.workspace = true
 tool-time-engine.workspace = true
 tool-community-engine.workspace = true
 
+# Linux: portal file dialogs (sprint 37). Other hosts keep rfd's native backend.
+[target.'cfg(target_os = "linux")'.dependencies]
+rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "tokio"] }
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+rfd = { version = "0.15" }
+
 [dev-dependencies]
 tempfile.workspace = true
 i-slint-backend-testing.workspace = true
@@ -36,6 +43,7 @@ db-core.workspace = true
 ui-bridge.workspace = true
 tool-ledger-finance.workspace = true
 tool-billbot.workspace = true
+arboard = { version = "3.4", default-features = false, features = ["wayland-data-control"] }
 
 [build-dependencies]
 slint-build.workspace = true

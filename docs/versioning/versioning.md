@@ -35,7 +35,7 @@ App binaries and release labels use the release/batch stamp (`vYY.MM.DD` / `vYY.
 
 Windows release files are named `central-win11-vYY.MM.DDbX.exe` (for example `central-win11-v26.10.24b1.exe`). Do not put `-shell` in release filenames.
 
-Linux release files follow the same style: `central-linux-vYY.MM.DDbX` (plain x86_64 binary) and `central-linux-vYY.MM.DDbX.tar.gz` (binary, `.desktop` entry, icon, license). The Arch Linux / Omarchy package is built by [`packaging/arch/PKGBUILD`](../../packaging/arch/PKGBUILD) with `CENTRAL_BATCH=vYY.MM.DDbX` and published as `central-vYY.MM.DDbX-x86_64.pkg.tar.zst`; inside the package the pacman version is `YY.MM.DDbX-1`.
+Linux release files follow the same style: `central-linux-vYY.MM.DDbX` (plain x86_64 binary) and `central-linux-vYY.MM.DDbX.tar.gz` (binary, `.desktop` entry, icon, license). The Arch Linux / Omarchy package is built by [`packaging/arch/PKGBUILD`](../../packaging/arch/PKGBUILD) with `CENTRAL_BATCH=vYY.MM.DDbX` as pacman package `central-desktop` (binary and Wayland app id `central`) and published as `central-vYY.MM.DDbX-x86_64.pkg.tar.zst`; inside the package the pacman version is `YY.MM.DDbX-1`.
 
 Dewey IDs are not version strings and do not appear in artifact names or release labels.
 

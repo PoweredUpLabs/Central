@@ -4,13 +4,14 @@
 #
 #   cd packaging/arch && CENTRAL_BATCH=vYY.MM.DDbX makepkg -sf
 #
-# makepkg names the result central-<YY.MM.DDbX>-1-x86_64.pkg.tar.zst. Release copies are
-# published as central-vYY.MM.DDbX-x86_64.pkg.tar.zst (docs/versioning/versioning.md).
+# Decision D9: package name `central-desktop`, installed binary and Wayland app id `central`.
+# makepkg names the result central-desktop-<YY.MM.DDbX>-1-x86_64.pkg.tar.zst. Release copies
+# are published as central-vYY.MM.DDbX-x86_64.pkg.tar.zst (docs/versioning/versioning.md).
 
 # No default on purpose: a stamped batch must never be rebuilt by accident.
 _batch="${CENTRAL_BATCH:?set CENTRAL_BATCH to the batch stamp, e.g. CENTRAL_BATCH=v26.12.01b1}"
 
-pkgname=central
+pkgname=central-desktop
 pkgver="${_batch#v}"
 pkgrel=1
 pkgdesc="Local-first object workspace: one vault, one shell, many Spaces"
@@ -28,14 +29,19 @@ depends=(
   'libglvnd'
   'ttf-font'
   'hicolor-icon-theme'
+  'xdg-desktop-portal'
 )
 optdepends=(
   'libx11: run under X11 or XWayland instead of native Wayland'
   'libxcursor: cursor themes under X11 or XWayland'
   'libxkbcommon-x11: keyboard input under X11 or XWayland'
+  'xdg-desktop-portal-hyprland: native file dialogs under Hyprland/Omarchy'
+  'xdg-desktop-portal-gtk: fallback portal implementation'
 )
 makedepends=('cargo' 'pkgconf')
 options=('!lto' '!debug')
+provides=('central')
+conflicts=('central')
 
 _repo() {
   realpath "$startdir/../.."
