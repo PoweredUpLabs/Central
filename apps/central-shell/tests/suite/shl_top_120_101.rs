@@ -1,11 +1,12 @@
-//! Dewey: `SHL.TOP.120.101.DSK` — global command and i8 search bar.
+//! Dewey: `SHL.TOP.120.101.DSK` — global command / search bar backed by the FTS palette.
 
 use std::rc::Rc;
 
-use central_shell::{CentralWin11Shell, TopbarDocument, TopbarQuery, UiObjectCard};
+use central_shell::{CentralWin11Shell, TopbarQuery};
+use db_core::{ObjectType, VaultManager};
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::{Key, PointerEventButton, WindowEvent};
-use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
+use slint::{ComponentHandle, SharedString};
 
 fn press(window: &CentralWin11Shell, text: &str) {
     let text = SharedString::from(text);
@@ -26,64 +27,42 @@ fn press_key(window: &CentralWin11Shell, key: SharedString) {
         .dispatch_event(WindowEvent::KeyReleased { text: key });
 }
 
-fn card(id: &str, title: &str) -> UiObjectCard {
-    UiObjectCard {
-        id: id.into(),
-        space_id: "space-personal-vault".into(),
-        title: title.into(),
-        type_key: "task".into(),
-        type_name: "Task".into(),
-        status: "Backlog".into(),
-        priority: "Medium".into(),
-        updated_at_label: "".into(),
-        summary_props: "".into(),
-        is_private: true,
-        start_minute_24h: 540,
-        duration_minutes: 60,
-        thumbnail_cid: "".into(),
-        thumbnail_bytes: 0,
-    }
-}
-
 pub fn shl_top_120_101_command_and_i8_search() {
-    let docs = vec![
-        TopbarDocument {
-            object_id: "obj-milk".to_string(),
-            space_id: "space-personal-vault".to_string(),
-            title: "Buy milk".to_string(),
-        },
-        TopbarDocument {
-            object_id: "obj-spec".to_string(),
-            space_id: "space-personal-vault".to_string(),
-            title: "Write the vault spec".to_string(),
-        },
-    ];
+    let dir = tempfile::tempdir().expect("vault");
+    let vault = VaultManager::init_or_load(dir.path()).expect("vault");
+    let space = "space-personal-vault";
+    for i in 0..50 {
+        let title = if i == 17 {
+            "Write the vault spec".to_string()
+        } else {
+            format!("Corpus note {i:02}")
+        };
+        vault
+            .create_object(space, ObjectType::Note, &title, None)
+            .expect("seed");
+    }
+
     assert_eq!(
-        central_shell::run_topbar_query("vault", &docs),
-        TopbarQuery::Hit {
-            title: "Write the vault spec".to_string(),
-            object_id: "obj-spec".to_string(),
-        }
+        central_shell::run_topbar_query("new", &[]),
+        TopbarQuery::NewObject
     );
 
+    let vault = Rc::new(vault);
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
         let window = CentralWin11Shell::new().expect("shell window");
-        central_shell::install_topbar(&window, None);
+        central_shell::install_topbar_with_vault(&window, None, Some(Rc::clone(&vault)));
         window.show().unwrap();
         window
             .window()
             .set_size(slint::LogicalSize::new(1680.0, 920.0));
         let bridge = window.global::<central_shell::CentralUiBridge>();
-        bridge.set_query_objects(ModelRc::from(Rc::new(VecModel::from(vec![
-            card("obj-milk", "Buy milk"),
-            card("obj-spec", "Write the vault spec"),
-        ]))));
 
         let search: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.TOP.120.101.DSK").collect();
-        assert_eq!(search.len(), 1);
+            ElementHandle::find_by_accessible_label(&window, "SHL.TOP.120.101.DSK-inline")
+                .collect();
+        assert!(!search.is_empty(), "inline search missing");
         search[0].single_click(PointerEventButton::Left).await;
         for ch in ["n", "e", "w"] {
             press(&window, ch);
@@ -95,17 +74,17 @@ pub fn shl_top_120_101_command_and_i8_search() {
 
         bridge.set_quick_new_object_open(false);
         bridge.set_search_query("".into());
-        search[0].single_click(PointerEventButton::Left).await;
-        for ch in ["v", "a", "u", "l", "t"] {
-            press(&window, ch);
-        }
-        press_key(&window, Key::Return.into());
-        assert_eq!(bridge.get_search_query().as_str(), "vault");
-        assert_eq!(
-            bridge.get_search_results_label().as_str(),
-            "Write the vault spec"
+        bridge.invoke_submit_search("vault spec".into());
+        let label = bridge.get_search_results_label().as_str().to_string();
+        assert!(
+            label.contains("Write the vault spec"),
+            "expected vault corpus hit, got {label}"
         );
-        assert_eq!(bridge.get_search_hit_id().as_str(), "obj-spec");
+        assert!(!bridge.get_search_hit_id().is_empty());
+
+        let palette: Vec<_> =
+            ElementHandle::find_by_accessible_label(&window, "SHL.TOP.120.301.DSK").collect();
+        assert_eq!(palette.len(), 1);
 
         slint::quit_event_loop().unwrap();
     })

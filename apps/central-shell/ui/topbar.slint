@@ -1,7 +1,12 @@
-// Central zone 3 top bar — breadcrumbs, search, +New, sync, share, Co-Pilot.
+// Central zone 3 top bar — breadcrumbs, search palette, +New, sync, share, Co-Pilot.
 // Material 3 surfaces come from CentralTokens. Included by shell.slint.
+// Sprint 54 owns this file plus ui/topbar/*.slint.
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
+import { SearchPalette, UiSearchHit } from "topbar/search-palette.slint";
+import { SyncPill } from "topbar/sync-pill.slint";
+
+export { UiSearchHit }
 
 export component ZoneTopbar inherits FocusScope {
     in-out property <string> view-mode;
@@ -24,34 +29,60 @@ export component ZoneTopbar inherits FocusScope {
     in property <bool> can-forward;
     in-out property <bool> settings-open;
 
+    // Sprint 54 palette state (driven from topbar.rs / tests).
+    in-out property <bool> palette-open: false;
+    in-out property <string> palette-query: "";
+    in-out property <string> palette-filter-type: "";
+    in-out property <string> palette-filter-space: "";
+    in property <[UiSearchHit]> palette-hits: [];
+    in-out property <string> palette-open-object-id: "";
+    in-out property <string> palette-open-block-id: "";
+    in-out property <bool> palette-open-beside: false;
+    in-out property <string> palette-save-collection-id: "";
+    in property <bool> split-available: false;
+    in-out property <bool> network-settings-open: false;
+
     callback search-submitted(string);
     callback go-back();
     callback go-forward();
     callback navigation-changed();
     callback share-requested(string, string);
     callback open-hit(string);
+    callback palette-query-changed(string);
+    callback palette-type-filter-changed(string);
+    callback palette-space-filter-changed(string);
+    callback palette-open-selected(bool);
+    callback palette-save-as-collection();
+    callback open-network-settings();
 
     property <bool> shortcut-mod: false;
     property <length> results-space: root.search-results == "" ? 0px : 40px;
     property <length> share-space: root.share-open ? 48px : 0px;
-    property <color> sync-color: root.sync-tone == "offline" ? CentralTokens.color-text-muted
-        : root.sync-tone == "syncing" ? CentralTokens.color-accent-warning
-        : root.sync-tone == "conflict" ? CentralTokens.color-status-conflict-amber
-        : CentralTokens.color-status-balanced-green;
+    property <length> palette-space: root.palette-open ? 320px : 0px;
 
     horizontal-stretch: 1;
     vertical-stretch: 0;
-    height: CentralTokens.layout-topbar-height + root.results-space + root.share-space;
+    height: CentralTokens.layout-topbar-height + root.results-space + root.share-space + root.palette-space;
 
     public function grab-shortcut-focus() {
         self.focus();
     }
 
     key-pressed(event) => {
-        // Omarchy / Hyprland owns Super; shortcuts use Control only (sprint 37).
+        // Omarchy / Hyprland owns Super; shortcuts use Control only (sprint 37 / 54).
+        // Never bind Super/Meta here.
         if (event.text == Key.Control) {
             root.shortcut-mod = true;
             reject
+        } else if ((event.modifiers.control || root.shortcut-mod) && ((event.text == "k") || (event.text == "K") || (event.text == "f") || (event.text == "F"))) {
+            root.palette-open = true;
+            accept
+        } else if (root.palette-open && (event.text == Key.Escape)) {
+            root.palette-open = false;
+            accept
+        } else if (root.palette-open && (event.modifiers.alt) && (event.text == Key.Return)) {
+            root.palette-open-selected(root.split-available);
+            accept
         } else if (root.ai-enabled && (event.modifiers.control || root.shortcut-mod) && ((event.text == "j") || (event.text == "J"))) {
             root.copilot-open = !root.copilot-open;
             accept
@@ -255,9 +286,16 @@ export component ZoneTopbar inherits FocusScope {
                                 font-size: CentralTokens.font-body-sm;
                                 vertical-alignment: center;
                                 accessible-role: text-input;
-                                accessible-label: "SHL.TOP.120.101.DSK";
+                                accessible-label: "SHL.TOP.120.101.DSK-inline";
                                 accessible-description: root.search-results;
                                 accepted => { root.search-submitted(self.text); }
+                                edited => {
+                                    if self.text != "" {
+                                        root.palette-open = true;
+                                        root.palette-query = self.text;
+                                        root.palette-query-changed(self.text);
+                                    }
+                                }
                             }
                         }
                     }
@@ -288,36 +326,13 @@ export component ZoneTopbar inherits FocusScope {
                     }
                 }
 
-                Rectangle {
-                    height: 32px;
-                    border-radius: CentralTokens.radius-full;
-                    background: CentralTokens.color-bg-surface-card;
-                    border-width: 1px;
-                    border-color: root.sync-color;
-                    accessible-role: text;
-                    accessible-label: "SHL.TOP.140.101.DSK";
-                    accessible-value: root.sync-tone + "|" + root.sync-label;
-
-                    HorizontalLayout {
-                        padding-left: CentralTokens.spacing-sm;
-                        padding-right: CentralTokens.spacing-sm;
-                        spacing: CentralTokens.spacing-xs;
-
-                        Rectangle {
-                            width: 8px;
-                            height: 8px;
-                            border-radius: CentralTokens.spacing-xs;
-                            background: root.sync-color;
-                            y: (parent.height - self.height) / 2;
-                        }
-
-                        Text {
-                            text: root.sync-label;
-                            color: root.sync-color;
-                            font-size: CentralTokens.font-caption;
-                            font-weight: 600;
-                            vertical-alignment: center;
-                        }
+                SyncPill {
+                    sync-label: root.sync-label;
+                    sync-tone: root.sync-tone;
+                    open-network-settings => {
+                        root.network-settings-open = true;
+                        root.settings-open = true;
+                        root.open-network-settings();
                     }
                 }
 
@@ -434,6 +449,33 @@ export component ZoneTopbar inherits FocusScope {
                     }
                 }
             }
+        }
+
+        SearchPalette {
+            open <=> root.palette-open;
+            query <=> root.palette-query;
+            filter-type <=> root.palette-filter-type;
+            filter-space <=> root.palette-filter-space;
+            hits: root.palette-hits;
+            open-object-id <=> root.palette-open-object-id;
+            open-block-id <=> root.palette-open-block-id;
+            open-beside <=> root.palette-open-beside;
+            save-collection-id <=> root.palette-save-collection-id;
+            split-available: root.split-available;
+            query-changed(q) => {
+                root.search-query = q;
+                root.palette-query-changed(q);
+            }
+            type-filter-changed(t) => { root.palette-type-filter-changed(t); }
+            space-filter-changed(s) => { root.palette-space-filter-changed(s); }
+            open-selected(beside) => {
+                root.palette-open-selected(beside);
+                if root.palette-open-object-id != "" {
+                    root.open-hit(root.palette-open-object-id);
+                }
+            }
+            save-as-collection => { root.palette-save-as-collection(); }
+            closed => { root.palette-open = false; }
         }
 
         if root.search-results != "" : Rectangle {
@@ -557,7 +599,7 @@ export component CopilotDrawer inherits Rectangle {
         }
 
         Text {
-            text: "Co-Pilot is ready for this object. Close it with the top bar toggle or Ctrl+J / Cmd+J.";
+            text: "Co-Pilot is ready for this object. Close it with the top bar toggle or Ctrl+J.";
             color: CentralTokens.color-text-secondary;
             font-size: CentralTokens.font-body-sm;
             wrap: word-wrap;

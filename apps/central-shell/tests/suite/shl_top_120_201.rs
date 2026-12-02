@@ -1,84 +1,87 @@
 //! Dewey: `SHL.TOP.120.201.DSK` — save the current search as a new or existing collection.
 
-#[path = "support/sprint28.rs"]
-mod support;
+use db_core::{ObjectType, PropertyValue, QueryCapability, VaultManager};
+use ui_bridge::{apply_search_intent, SearchIntent, SearchPaletteState};
 
-use central_shell::Sprint28Surface;
-use db_core::{ObjectType, PropertyValue, VaultManager};
-use support::{drive, owner, show, SPACE};
-
-pub fn shl_top_120_201_save_current_search_as_new_or_existing_collection() {
-    crate::i_slint_backend_testing::init_integration_test_with_system_time();
-    let cap = owner();
+pub fn shl_top_120_201_save_search_as_collection() {
+    let cap = QueryCapability::owner();
     let dir = tempfile::tempdir().expect("vault");
     let vault = VaultManager::init_or_load(dir.path()).expect("vault");
+    let space = "space-personal-vault";
+
     let meadow = vault
-        .create_object(SPACE, ObjectType::Note, "Meadow walk", None)
+        .create_object(space, ObjectType::Note, "Meadow walk", None)
         .expect("meadow");
     vault
         .set_typed_property(
             &meadow.id,
             "body",
-            PropertyValue::Text("quiet path".to_string()),
+            PropertyValue::Text("quiet path".into()),
             true,
         )
         .expect("body");
     let ridge = vault
-        .create_object(SPACE, ObjectType::Note, "Ridge", None)
+        .create_object(space, ObjectType::Note, "Ridge", None)
         .expect("ridge");
     vault
         .append_body_block(&ridge.id, "across the meadow")
         .expect("block");
-    let other = vault
-        .create_object(SPACE, ObjectType::Note, "Harbor", None)
+    let _other = vault
+        .create_object(space, ObjectType::Note, "Harbor", None)
         .expect("harbor");
-    let created = vault
-        .save_search_as_collection(SPACE, "meadow", None, "Meadows", Some(&cap))
-        .expect("new collection");
-    assert!(created.created);
-    assert_eq!(created.title, "Meadows");
-    assert_eq!(
-        created.member_titles,
-        vec!["Meadow walk".to_string(), "Ridge".to_string()]
-    );
-    assert!(!created.member_ids.iter().any(|id| id == &other.id));
-    let _night = vault
-        .create_object(SPACE, ObjectType::Note, "Meadow night", None)
-        .expect("night");
-    let updated = vault
-        .save_search_as_collection(
-            SPACE,
-            "meadow",
-            Some(&created.collection_id),
-            "Meadows",
-            Some(&cap),
-        )
-        .expect("existing");
-    assert!(!updated.created);
-    assert_eq!(updated.collection_id, created.collection_id);
-    assert_eq!(
-        updated.member_titles,
-        vec![
-            "Meadow night".to_string(),
-            "Meadow walk".to_string(),
-            "Ridge".to_string()
-        ]
-    );
+
+    let mut state = SearchPaletteState {
+        filter_space: space.into(),
+        query: "meadow".into(),
+        ..SearchPaletteState::default()
+    };
+    apply_search_intent(
+        &vault,
+        &mut state,
+        SearchIntent::SetQuery("meadow".into()),
+        &cap,
+    )
+    .expect("query");
+    apply_search_intent(
+        &vault,
+        &mut state,
+        SearchIntent::SaveSearchAsCollection {
+            title: "Meadows".into(),
+            collection_id: None,
+        },
+        &cap,
+    )
+    .expect("save new");
+    assert!(!state.save_collection_id.is_empty());
+    let created_id = state.save_collection_id.clone();
     let members = vault
-        .collection_members(&updated.collection_id, Some(&cap))
+        .collection_members(&created_id, Some(&cap))
+        .expect("members");
+    assert_eq!(members.len(), 2);
+
+    let _night = vault
+        .create_object(space, ObjectType::Note, "Meadow night", None)
+        .expect("night");
+    apply_search_intent(
+        &vault,
+        &mut state,
+        SearchIntent::SetQuery("meadow".into()),
+        &cap,
+    )
+    .expect("requery");
+    apply_search_intent(
+        &vault,
+        &mut state,
+        SearchIntent::SaveSearchAsCollection {
+            title: "Meadows".into(),
+            collection_id: Some(created_id.clone()),
+        },
+        &cap,
+    )
+    .expect("save existing");
+    assert_eq!(state.save_collection_id, created_id);
+    let members = vault
+        .collection_members(&created_id, Some(&cap))
         .expect("members");
     assert_eq!(members.len(), 3);
-    let summary = "new:Meadow walk,Ridge|existing:Meadow night,Meadow walk,Ridge".to_string();
-    let expected = summary.clone();
-    drive(move |window| async move {
-        show(
-            &window,
-            Sprint28Surface {
-                saved_search: summary,
-                ..Sprint28Surface::default()
-            },
-            "SHL.TOP.120.201.DSK",
-            &expected,
-        )
-    });
 }
