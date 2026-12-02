@@ -86,8 +86,11 @@ pub use sprint32::{
 };
 pub use sprint33::{AssistantModelChoice, AssistantWriteResult};
 pub use store::{
-    heads_digest, set_fail_projection_after_change, ApplyReport, ChangeRecord, Envelope,
-    IntegrityReport, ObjectQuery, QueryPage, ACCOUNT_SPACE_ID,
+    deterministic_crash_schedule, heads_digest, random_crash_schedule, restore_backup,
+    scheduled_backup, scheduled_backup_open, set_abort_after_change, set_fail_disk_full,
+    set_fail_projection_after_change, snapshot_vault_files, write_dated_vault_backup, ApplyReport,
+    BackupManifest, ChangeRecord, CrashStep, Envelope, IntegrityReport, ObjectQuery, QueryPage,
+    ACCOUNT_SPACE_ID, BACKUP_MANIFEST_VERSION, MANIFEST_FILE,
 };
 pub use surfaces::{
     FavoriteNode, SidebarWidget, SidebarWidgetKind, ACCOUNT_FAVORITES_SPACE, MEETINGS_BUNDLE_ID,

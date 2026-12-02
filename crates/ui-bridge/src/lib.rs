@@ -1,12 +1,17 @@
 pub mod contracts;
 pub mod editor;
 pub mod schema;
+pub mod settings;
 pub mod sidebar;
 pub mod views;
 
 pub use schema::{
     apply_schema_intent, content_model_property_rows, content_model_type_rows, format_token,
     parse_format_token, SchemaIntent, SchemaListRow, ELEVEN_FORMATS,
+};
+pub use settings::{
+    advance_idle_for_test, apply_settings_intent, refresh_from_vault, refuses_non_local_dials,
+    vault_exists, DeviceRow, NetworkMode, SettingsError, SettingsIntent, SettingsState,
 };
 pub use sidebar::{
     apply_sidebar_intent, SidebarIntent, SidebarSession, SpaceHome as SidebarSpaceHome, WidgetKind,
@@ -407,6 +412,8 @@ pub enum UiIntent {
         /// Nested editor op (field cannot be named `intent` under the UiIntent tag).
         op: EditorIntent,
     },
+    /// Sprint 50 — onboarding and vault settings.
+    Settings(settings::SettingsIntent),
     /// Sprint 51 — space sidebar navigation, widgets, bin, and home.
     Sidebar(sidebar::SidebarIntent),
 }
@@ -536,8 +543,16 @@ pub struct UiViewportSnapshot {
     pub object_chrome: ChromeView,
     /// Sprint 43 live views session (tabs, filters, sorts, grid model).
     pub views_session: views::ViewsSession,
+    /// Sprint 50 settings / onboarding session state.
+    #[serde(skip)]
+    #[serde(default = "default_settings_state")]
+    pub settings_state: settings::SettingsState,
     /// Sprint 51 space sidebar session (home, create, pins, widgets, bin).
     pub sidebar_session: sidebar::SidebarSession,
+}
+
+fn default_settings_state() -> settings::SettingsState {
+    settings::SettingsState::new(std::path::PathBuf::new())
 }
 
 impl UiViewportSnapshot {
@@ -682,8 +697,11 @@ impl UiViewportSnapshot {
             sprint24_graph_exported: false,
             object_chrome: ChromeView::default(),
             views_session: views::ViewsSession::default(),
+            settings_state: settings::SettingsState::new(vault.data_dir()),
             sidebar_session: sidebar::SidebarSession::default(),
         };
+        let _ = settings::refresh_from_vault(vault, &mut snap.settings_state);
+        // Opening an existing vault with a PIN starts locked; fresh sync leaves that flag.
         snap.sync_with_vault(vault);
         snap.object_chrome = vault.object_chrome_view(active_space_id);
         snap.sidebar_session
@@ -1861,6 +1879,24 @@ impl UiViewportSnapshot {
                             let _ = vault
                                 .save_object_automerge_bytes(object_id, sm.to_automerge_bytes());
                         }
+                    }
+                }
+            }
+            UiIntent::Settings(settings_intent) => {
+                match settings::apply_settings_intent(
+                    Some(vault),
+                    &mut self.settings_state,
+                    settings_intent,
+                ) {
+                    Ok(Some(_)) => {
+                        // Create/restore produced a vault in `settings_state.data_dir`.
+                        // The shell owns swapping the live vault handle.
+                        self.settings_state.vault_ready = true;
+                    }
+                    Ok(None) => {}
+                    Err(err) => {
+                        self.settings_state.last_error = err.to_string();
+                        tracing::warn!("settings intent failed: {err}");
                     }
                 }
             }

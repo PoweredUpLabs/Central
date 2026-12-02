@@ -1,0 +1,125 @@
+// Sprint 50 — show the 12-word phrase once, require acknowledgement.
+import { CentralTokens } from "../design-tokens.slint";
+
+export global OnboardingUiBridge {
+    in-out property <bool> onboarding_open: false;
+    in-out property <string> step: "welcome"; // welcome | phrase | restore | notice
+    in-out property <string> pending_phrase: "";
+    in-out property <bool> phrase_ack: false;
+    in-out property <string> restore_words: "";
+    in-out property <string> notice_phrase: "";
+    in-out property <string> last_error: "";
+    in-out property <string> account_pub: "";
+
+    callback create-vault();
+    callback confirm-phrase();
+    callback show-restore();
+    callback restore-vault();
+    callback acknowledge-notice();
+}
+
+export component OnboardingPhrase inherits Rectangle {
+    width: 100%;
+    height: 100%;
+    background: CentralTokens.color-bg-canvas;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-xl;
+        spacing: CentralTokens.spacing-md;
+        alignment: center;
+
+        Text {
+            text: "Write down your recovery phrase";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-h2;
+            font-weight: 700;
+            horizontal-alignment: center;
+        }
+        Text {
+            text: "These twelve words are shown once. Store them offline. Anyone with this phrase can open your vault.";
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-body-sm;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+
+        Rectangle {
+            border-radius: CentralTokens.radius-md;
+            background: CentralTokens.color-bg-surface-card;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-subtle;
+            VerticalLayout {
+                padding: CentralTokens.spacing-md;
+                Text {
+                    text: OnboardingUiBridge.pending_phrase;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-md;
+                    font-family: "monospace";
+                    wrap: word-wrap;
+                    horizontal-alignment: center;
+                }
+            }
+            accessible-role: text;
+            accessible-label: "SHL.ONB.010.201.DSK-phrase";
+            accessible-value: OnboardingUiBridge.pending_phrase;
+        }
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-sm;
+            alignment: center;
+            Rectangle {
+                width: 22px;
+                height: 22px;
+                border-radius: 4px;
+                background: OnboardingUiBridge.phrase_ack ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-strong;
+                TouchArea {
+                    accessible-role: checkbox;
+                    accessible-label: "SHL.ONB.010.201.DSK-ack";
+                    accessible-checkable: true;
+                    accessible-checked: OnboardingUiBridge.phrase_ack;
+                    clicked => {
+                        OnboardingUiBridge.phrase_ack = !OnboardingUiBridge.phrase_ack;
+                    }
+                }
+            }
+            Text {
+                text: "I have written these words down and understand they will not be shown again.";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                wrap: word-wrap;
+            }
+        }
+
+        Rectangle {
+            height: 44px;
+            border-radius: CentralTokens.radius-sm;
+            background: OnboardingUiBridge.phrase_ack ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+            Text {
+                text: "Enter vault";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-md;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "SHL.ONB.010.201.DSK-enter";
+                clicked => {
+                    if OnboardingUiBridge.phrase_ack {
+                        OnboardingUiBridge.confirm-phrase();
+                    }
+                }
+            }
+        }
+
+        if OnboardingUiBridge.last_error != "" : Text {
+            text: OnboardingUiBridge.last_error;
+            color: CentralTokens.color-status-danger-revoke;
+            font-size: CentralTokens.font-caption;
+            horizontal-alignment: center;
+        }
+    }
+}
