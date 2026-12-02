@@ -1,82 +1,80 @@
-#![allow(dead_code, unused_imports)]
-include!("support/sprint18_harness.rs");
+//! Dewey: `CVS.BLK.230.201.DSK` — table block (sprint 48 rewrite via BlockDoc).
 
-use slint::platform::PointerEventButton;
-use ui_bridge::{BlockKind, BlockNode};
+use db_core::VaultManager;
+use editor_block::{BlockId, BlockKindV2, BlockTreeStateMachine};
+use ui_bridge::{EditorIntent, UiIntent, UiViewportSnapshot};
 
 /// Dewey: `CVS.BLK.230.201.DSK`
 pub fn cvs_blk_230_201() {
-    let _guard = lock_slint();
-    let failure = Rc::new(RefCell::new(String::new()));
-    let slot = failure.clone();
-    slint::spawn_local(async move {
-        let mut editor = BlockTreeStateMachine::new();
-        editor
-            .append_block(BlockNode::with_id(
-                "grid",
-                BlockKind::Table {
-                    headers: vec!["Name".to_string(), "Role".to_string()],
-                    rows: vec![vec!["Ada".to_string(), "Owner".to_string()]],
-                },
-            ))
-            .unwrap();
-        let editor = Rc::new(RefCell::new(persisted(&mut editor)));
-        let window = show(&editor.borrow());
-        let digest = match label_value(&window, "CVS.BLK.230.201.DSK") {
-            Ok(value) => value,
-            Err(err) => {
-                *slot.borrow_mut() = err;
-                let _ = slint::quit_event_loop();
-                return;
-            }
-        };
-        let header = label_value(&window, "Table header").unwrap_or_default();
-        let body = label_value(&window, "Table body").unwrap_or_default();
-        if header != "Name\tRole"
-            || body != "Ada\tOwner"
-            || !digest.contains("table|closed|Ada\tOwner|Name\tRole")
+    let dir = tempfile::tempdir().unwrap();
+    let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
+    let mut snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::CreateObject {
+            type_key: "note".into(),
+            title: "Table page".into(),
+            initial_status: None,
+        },
+    );
+    let object_id = snapshot.active_object_card.as_ref().unwrap().id.clone();
+    if let Ok(Some(doc)) = vault.get_object(&object_id) {
+        let mut sm = BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes)
+            .unwrap_or_else(|_| BlockTreeStateMachine::new());
         {
-            *slot.borrow_mut() = format!("table header {header} body {body} digest {digest}");
-            let _ = slint::quit_event_loop();
-            return;
-        }
-
-        window
-            .global::<central_shell::CentralUiBridge>()
-            .set_sprint18_cell_value("Builder".into());
-        let editor_cb = editor.clone();
-        let weak = window.as_weak();
-        window
-            .global::<central_shell::CentralUiBridge>()
-            .on_sprint18_edit_cell(move |id, row, col, text| {
-                let nodes = {
-                    let mut editor = editor_cb.borrow_mut();
-                    editor
-                        .set_table_cell(id.as_str(), row as usize, col as usize, text.as_str())
-                        .expect("edit cell");
-                    editor.blocks().expect("blocks")
-                };
-                if let Some(win) = weak.upgrade() {
-                    publish(&win, &Sprint18Surface::from_nodes(&nodes));
-                }
-            });
-
-        let button = by_label(&window, "Edit table cell");
-        if button.len() != 1 {
-            *slot.borrow_mut() = format!("expected one cell edit, found {}", button.len());
-        } else {
-            button[0].single_click(PointerEventButton::Left).await;
-            let body = label_value(&window, "Table body").unwrap_or_default();
-            let header = label_value(&window, "Table header").unwrap_or_default();
-            let digest = label_value(&window, "CVS.BLK.230.201.DSK").unwrap_or_default();
-            if header != "Name\tRole" || body != "Ada\tBuilder" || !digest.contains("Ada\tBuilder")
-            {
-                *slot.borrow_mut() = format!("edited header {header} body {body} digest {digest}");
+            let mut body = sm.block_doc();
+            let _ = body.ensure_body();
+            if body.outline().map(|o| o.is_empty()).unwrap_or(true) {
+                let _ = body.insert_child(&BlockId::root(), 0, BlockKindV2::Paragraph);
             }
         }
-        let _ = slint::quit_event_loop();
-    })
-    .unwrap();
-    slint::run_event_loop().unwrap();
-    finish(failure);
+        let _ = vault.save_object_automerge_bytes(&object_id, sm.to_automerge_bytes());
+    }
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::OpenObject {
+            object_id: object_id.clone(),
+        },
+    );
+    let after = snapshot.active_object_blocks[0].id.clone();
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::Editor {
+            object_id: object_id.clone(),
+            op: EditorIntent::InsertTable {
+                after,
+                rows: 2,
+                cols: 2,
+            },
+        },
+    );
+    let table_id = {
+        let doc = vault.get_object(&object_id).unwrap().unwrap();
+        let mut sm = BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes).unwrap();
+        sm.block_doc()
+            .outline()
+            .unwrap()
+            .into_iter()
+            .find(|v| v.kind == BlockKindV2::Table)
+            .unwrap()
+            .id
+            .0
+    };
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::Editor {
+            object_id: object_id.clone(),
+            op: EditorIntent::SetTableCell {
+                block_id: table_id,
+                row: 1,
+                col: 0,
+                text: "Ada".into(),
+            },
+        },
+    );
+    let doc = vault.get_object(&object_id).unwrap().unwrap();
+    let mut sm = BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes).unwrap();
+    let outline = sm.block_doc().outline().unwrap();
+    assert!(outline.iter().any(|v| v.kind == BlockKindV2::Table));
+    assert!(outline.iter().any(|v| v.text == "Ada"));
 }

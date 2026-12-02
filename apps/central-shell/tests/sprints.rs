@@ -195,10 +195,18 @@ fn dispatch(module: &str, test: &str) {
         ("sprint26_writing", "cvs_blk_210_319") => sprint26_writing::cvs_blk_210_319(),
         ("sprint26_writing", "cvs_blk_210_320") => sprint26_writing::cvs_blk_210_320(),
         ("sprint26_writing", "cvs_blk_170_102") => sprint26_writing::cvs_blk_170_102(),
-        ("sprint26_writing", "cvs_blk_230_205") => sprint26_writing::cvs_blk_230_205(),
-        ("sprint26_writing", "cvs_blk_230_206") => sprint26_writing::cvs_blk_230_206(),
-        ("sprint26_writing", "cvs_blk_230_207") => sprint26_writing::cvs_blk_230_207(),
-        ("sprint26_writing", "cvs_blk_230_208") => sprint26_writing::cvs_blk_230_208(),
+        ("sprint26_writing", "sprint26_nested_callout_and_toggle") => {
+            sprint26_writing::sprint26_nested_callout_and_toggle()
+        }
+        ("sprint26_writing", "sprint26_paste_link_choice_surface") => {
+            sprint26_writing::sprint26_paste_link_choice_surface()
+        }
+        ("sprint26_writing", "sprint26_synced_block_surface") => {
+            sprint26_writing::sprint26_synced_block_surface()
+        }
+        ("sprint26_writing", "sprint26_table_multi_cell_surface") => {
+            sprint26_writing::sprint26_table_multi_cell_surface()
+        }
         ("sprint26_writing", "cvs_blk_230_209") => sprint26_writing::cvs_blk_230_209(),
         ("sprint26_writing", "cvs_blk_230_101") => sprint26_writing::cvs_blk_230_101(),
         ("sprint26_writing", "cvs_blk_230_401") => sprint26_writing::cvs_blk_230_401(),
@@ -345,10 +353,10 @@ const TESTS: &[(&str, &str)] = &[
     ("sprint26_writing", "cvs_blk_210_319"),
     ("sprint26_writing", "cvs_blk_210_320"),
     ("sprint26_writing", "cvs_blk_170_102"),
-    ("sprint26_writing", "cvs_blk_230_205"),
-    ("sprint26_writing", "cvs_blk_230_206"),
-    ("sprint26_writing", "cvs_blk_230_207"),
-    ("sprint26_writing", "cvs_blk_230_208"),
+    ("sprint26_writing", "sprint26_nested_callout_and_toggle"),
+    ("sprint26_writing", "sprint26_paste_link_choice_surface"),
+    ("sprint26_writing", "sprint26_synced_block_surface"),
+    ("sprint26_writing", "sprint26_table_multi_cell_surface"),
     ("sprint26_writing", "cvs_blk_230_209"),
     ("sprint26_writing", "cvs_blk_230_101"),
     ("sprint26_writing", "cvs_blk_230_401"),

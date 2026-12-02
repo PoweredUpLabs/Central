@@ -1,0 +1,75 @@
+// Sprint 48 — floating table-of-contents rail; jumps into collapsed sections.
+
+import { CentralTokens } from "../design-tokens.slint";
+
+export struct TocEntry {
+    id: string,
+    level: int,
+    title: string,
+    collapsed-ancestor: bool,
+}
+
+export component TocRail inherits Rectangle {
+    in-out property <bool> open: false;
+    in property <[TocEntry]> entries: [];
+    in-out property <string> focus-id: "";
+    callback jump(/* heading-id */ string);
+    callback toggle();
+
+    width: open ? 200px : 28px;
+    height: open ? Math.min(280px, 40px + entries.length * 24px) : 28px;
+    background: CentralTokens.color-bg-surface-elevated;
+    border-radius: CentralTokens.radius-md;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    accessible-role: list;
+    accessible-label: "CVS.BLK.220.301.DSK";
+    accessible-value: open ? ("open:" + focus-id) : "closed";
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-xs;
+        spacing: 2px;
+
+        Rectangle {
+            height: 22px;
+            Text {
+                text: open ? "Contents" : "TOC";
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea { clicked => { root.toggle(); root.open = !root.open; } }
+        }
+
+        for entry[index] in root.entries : Rectangle {
+            height: open ? 22px : 0px;
+            visible: open;
+            border-radius: CentralTokens.radius-xs;
+            background: entry.id == root.focus-id
+                ? CentralTokens.color-bg-surface-active
+                : transparent;
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-xs + (entry.level - 1) * 8px;
+                Text {
+                    text: entry.title;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: entry.level == 1 ? 700 : 400;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "Toc " + entry.id;
+                accessible-value: entry.title;
+                clicked => {
+                    root.focus-id = entry.id;
+                    root.jump(entry.id);
+                }
+            }
+        }
+    }
+}

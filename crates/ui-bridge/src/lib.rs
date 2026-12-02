@@ -25,7 +25,7 @@ use db_core::{ChromeView, FilterOperator, FilterPredicate, QueryCapability, Vaul
 pub use editor::{
     apply_editor_intent, detect_markdown_shortcut, ensure_editable_body, filter_slash,
     markdown_shortcut_kind, outline_to_ui_blocks, slash_catalog, EditorApplyResult, EditorIntent,
-    SlashItem,
+    LinkStyle, PasteLinkChoice, SlashItem,
 };
 pub use editor_block::{
     apply_sprint18_action, compose_mention_text, inline_property_kind, kind_for_type_token,
@@ -448,6 +448,27 @@ pub struct UiViewportSnapshot {
     /// Last find hits as `block_id:start-end` joined by `;`.
     #[serde(skip)]
     pub editor_find_hits: String,
+    /// Sprint 48 — remembered paste-of-URL choice (`mention`/`bookmark`/`url`/`text`).
+    #[serde(skip)]
+    pub paste_link_choice: String,
+    /// Sprint 48 — links / backlinks panel open for the active object.
+    #[serde(skip)]
+    pub links_panel_open: bool,
+    /// Sprint 48 — digest `links:…|backlinks:…` for the panel.
+    #[serde(skip)]
+    pub links_panel_digest: String,
+    /// Sprint 48 — TOC rail focus heading id.
+    #[serde(skip)]
+    pub toc_focus_id: String,
+    /// Sprint 48 — table cell TSV clipboard.
+    #[serde(skip)]
+    pub table_clipboard: String,
+    /// Sprint 48 — focused table cell `table_id:row:col`.
+    #[serde(skip)]
+    pub table_focus: String,
+    /// Sprint 48 — temporary drop target digest for CVS.BLK.210.307 until sidebar owns it.
+    #[serde(skip)]
+    pub editor_drop_target: String,
     /// `CVS.BLK.210.306` digest. Empty when the open object has none of those kinds.
     pub sprint18_prose: String,
     /// `CVS.BLK.230.201` digest.
@@ -594,6 +615,13 @@ impl UiViewportSnapshot {
             editor_undo: BTreeMap::new(),
             editor_clipboard: String::new(),
             editor_find_hits: String::new(),
+            paste_link_choice: "mention".into(),
+            links_panel_open: false,
+            links_panel_digest: String::new(),
+            toc_focus_id: String::new(),
+            table_clipboard: String::new(),
+            table_focus: String::new(),
+            editor_drop_target: String::new(),
             sprint18_prose: String::new(),
             sprint18_table: String::new(),
             sprint18_links: String::new(),
@@ -1671,7 +1699,37 @@ impl UiViewportSnapshot {
                 }
             }
             UiIntent::Editor { object_id, op } => {
-                if let Ok(Some(doc)) = vault.get_object(object_id) {
+                // Vault-only ops (no BlockDoc mutation).
+                if let EditorIntent::LinkWithoutBlock {
+                    source_id,
+                    target_id,
+                } = op
+                {
+                    let _ = vault.link_without_block(
+                        source_id,
+                        target_id,
+                        db_core::sprint28::LinkOrigin::Menu,
+                        Some(&QueryCapability::owner()),
+                    );
+                    if let Ok(panel) =
+                        vault.object_link_panel(source_id, Some(&QueryCapability::owner()))
+                    {
+                        let links = panel
+                            .links
+                            .iter()
+                            .map(|d| d.title().to_string())
+                            .collect::<Vec<_>>()
+                            .join(",");
+                        let backlinks = panel
+                            .backlinks
+                            .iter()
+                            .map(|d| d.title().to_string())
+                            .collect::<Vec<_>>()
+                            .join(",");
+                        self.links_panel_digest =
+                            format!("object:{source_id}|links:{links}|backlinks:{backlinks}");
+                    }
+                } else if let Ok(Some(doc)) = vault.get_object(object_id) {
                     if let Ok(mut sm) =
                         BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes)
                     {
@@ -1694,9 +1752,86 @@ impl UiViewportSnapshot {
                                     .collect::<Vec<_>>()
                                     .join(";");
                             }
+                            if let Some(tsv) = result.table_clipboard {
+                                self.table_clipboard = tsv;
+                            }
+                            if let Some((r, c)) = result.table_focus {
+                                self.table_focus = format!("{object_id}:{r}:{c}");
+                            }
+                            if let Some(choice) = result.paste_choice {
+                                self.paste_link_choice = choice;
+                            }
+                            if result.links_panel_open {
+                                self.links_panel_open = true;
+                                if let Ok(panel) = vault
+                                    .object_link_panel(object_id, Some(&QueryCapability::owner()))
+                                {
+                                    let links = panel
+                                        .links
+                                        .iter()
+                                        .map(|d| d.title().to_string())
+                                        .collect::<Vec<_>>()
+                                        .join(",");
+                                    let backlinks = panel
+                                        .backlinks
+                                        .iter()
+                                        .map(|d| d.title().to_string())
+                                        .collect::<Vec<_>>()
+                                        .join(",");
+                                    self.links_panel_digest = format!(
+                                        "object:{object_id}|links:{links}|backlinks:{backlinks}"
+                                    );
+                                }
+                            }
+                            if let Some(focus) = result.toc_focus_id {
+                                self.toc_focus_id = focus;
+                            }
+                            if let Some(open_id) = result.open_object_id.clone() {
+                                // Ensure date/<day> exists when a date mention is inserted.
+                                if let Some(day_str) = open_id.strip_prefix("date/") {
+                                    if let Ok(day) = db_core::CalendarDay::parse(day_str) {
+                                        let space = self
+                                            .active_object_card
+                                            .as_ref()
+                                            .map(|c| c.space_id.clone())
+                                            .unwrap_or_else(|| {
+                                                self.sidebar.active_space_id.clone()
+                                            });
+                                        let _ = vault.ensure_date_object(&space, &day);
+                                    }
+                                }
+                            }
+                            let link_targets = result.link_targets.clone();
+                            let _ = vault
+                                .save_object_automerge_bytes(object_id, sm.to_automerge_bytes());
+                            // Merge mention / link targets into the Objects links property.
+                            if !link_targets.is_empty() {
+                                if let Ok(Some(fresh)) = vault.get_object(object_id) {
+                                    let mut targets = fresh
+                                        .public_properties
+                                        .get("links")
+                                        .and_then(|v| match v {
+                                            db_core::PropertyValue::MultiSelect(ids) => {
+                                                Some(ids.clone())
+                                            }
+                                            _ => None,
+                                        })
+                                        .unwrap_or_default();
+                                    for t in &link_targets {
+                                        if !targets.iter().any(|x| x == t) {
+                                            targets.push(t.clone());
+                                        }
+                                    }
+                                    let _ = vault.set_object_links(object_id, &targets);
+                                }
+                            }
+                            if let Ok(Some(updated)) = vault.get_object(object_id) {
+                                let _ = vault.refill_object_links(&updated);
+                            }
+                        } else {
+                            let _ = vault
+                                .save_object_automerge_bytes(object_id, sm.to_automerge_bytes());
                         }
-                        let _ =
-                            vault.save_object_automerge_bytes(object_id, sm.to_automerge_bytes());
                     }
                 }
             }
