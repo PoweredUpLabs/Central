@@ -8,6 +8,10 @@ use slint::ComponentHandle;
 pub fn shl_spc_220_201_click_type_routes_zone4_to_query_view() {
     common::run_shell(|window| async move {
         let (_dir, vault) = common::personal_vault();
+        // Empty types are hidden by default (sprint 51); seed a note so the row stays listed.
+        vault
+            .create_object(common::SPACE, db_core::ObjectType::Note, "Seed note", None)
+            .expect("note");
         let snapshot = common::reload(&vault);
         common::bind(&window, &snapshot);
 

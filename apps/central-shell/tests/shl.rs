@@ -73,6 +73,8 @@ mod shl_spc_220_101;
 mod shl_spc_220_201;
 #[path = "suite/shl_spc_220_202.rs"]
 mod shl_spc_220_202;
+#[path = "suite/shl_spc_220_203.rs"]
+mod shl_spc_220_203;
 #[path = "suite/shl_spc_230_101.rs"]
 mod shl_spc_230_101;
 #[path = "suite/shl_spc_230_102.rs"]
@@ -95,6 +97,10 @@ mod shl_spc_250_201;
 mod shl_spc_250_202;
 #[path = "suite/shl_spc_250_203.rs"]
 mod shl_spc_250_203;
+#[path = "suite/shl_spc_250_204.rs"]
+mod shl_spc_250_204;
+#[path = "suite/shl_spc_250_205.rs"]
+mod shl_spc_250_205;
 #[path = "suite/shl_spc_260_201.rs"]
 mod shl_spc_260_201;
 #[path = "suite/shl_spc_260_301.rs"]
@@ -103,6 +109,8 @@ mod shl_spc_260_301;
 mod shl_spc_270_201;
 #[path = "suite/shl_spc_320_201.rs"]
 mod shl_spc_320_201;
+#[path = "suite/shl_spc_sprint51.rs"]
+mod shl_spc_sprint51;
 #[path = "suite/shl_text_input_appends.rs"]
 mod shl_text_input_appends;
 #[path = "suite/shl_top_010_001.rs"]
@@ -121,6 +129,8 @@ mod shl_top_120_103;
 mod shl_top_120_201;
 #[path = "suite/shl_top_130_201.rs"]
 mod shl_top_130_201;
+#[path = "suite/shl_top_130_202.rs"]
+mod shl_top_130_202;
 #[path = "suite/shl_top_140_101.rs"]
 mod shl_top_140_101;
 #[path = "suite/shl_top_140_102.rs"]
@@ -339,6 +349,27 @@ fn dispatch(module: &str, test: &str) {
         ("shl_spc_110_202", "shl_spc_110_202_choose_space_home_board_graph_or_object") => {
             shl_spc_110_202::shl_spc_110_202_choose_space_home_board_graph_or_object()
         }
+        ("shl_spc_sprint51", "shl_spc_110_301_create_menu_uses_default_template") => {
+            shl_spc_sprint51::shl_spc_110_301_create_menu_uses_default_template()
+        }
+        ("shl_spc_sprint51", "shl_spc_110_302_empty_types_hidden_by_default") => {
+            shl_spc_sprint51::shl_spc_110_302_empty_types_hidden_by_default()
+        }
+        ("shl_spc_sprint51", "shl_spc_250_301_widget_from_drop") => {
+            shl_spc_sprint51::shl_spc_250_301_widget_from_drop()
+        }
+        ("shl_spc_sprint51", "shl_spc_250_302_widget_kinds_open_targets") => {
+            shl_spc_sprint51::shl_spc_250_302_widget_kinds_open_targets()
+        }
+        ("shl_spc_sprint51", "shl_spc_240_301_bin_bulk_actions") => {
+            shl_spc_sprint51::shl_spc_240_301_bin_bulk_actions()
+        }
+        ("shl_spc_sprint51", "shl_spc_110_303_delete_space_confirmed") => {
+            shl_spc_sprint51::shl_spc_110_303_delete_space_confirmed()
+        }
+        ("shl_spc_220_203", "shl_spc_220_203_show_empty_types_toggle") => {
+            shl_spc_220_203::shl_spc_220_203_show_empty_types_toggle()
+        }
         ("shl_spc_210_101", "shl_spc_210_101_agents_section_lists_system_agents") => {
             shl_spc_210_101::shl_spc_210_101_agents_section_lists_system_agents()
         }
@@ -390,6 +421,12 @@ fn dispatch(module: &str, test: &str) {
         ("shl_spc_250_203", "shl_spc_250_203_drag_sidebar_entries_to_reorder_them") => {
             shl_spc_250_203::shl_spc_250_203_drag_sidebar_entries_to_reorder_them()
         }
+        ("shl_spc_250_204", "shl_spc_250_204_widget_from_open_or_drop") => {
+            shl_spc_250_204::shl_spc_250_204_widget_from_open_or_drop()
+        }
+        ("shl_spc_250_205", "shl_spc_250_205_widget_calendar_board_gallery") => {
+            shl_spc_250_205::shl_spc_250_205_widget_calendar_board_gallery()
+        }
         ("shl_spc_260_201", "shl_spc_260_201_create_a_folder_in_the_wiki_tree") => {
             shl_spc_260_201::shl_spc_260_201_create_a_folder_in_the_wiki_tree()
         }
@@ -429,6 +466,9 @@ fn dispatch(module: &str, test: &str) {
         ) => shl_top_120_201::shl_top_120_201_save_current_search_as_new_or_existing_collection(),
         ("shl_top_130_201", "shl_top_130_201_new_object_button") => {
             shl_top_130_201::shl_top_130_201_new_object_button()
+        }
+        ("shl_top_130_202", "shl_top_130_202_default_type_used_by_create") => {
+            shl_top_130_202::shl_top_130_202_default_type_used_by_create()
         }
         ("shl_top_140_101", "shl_top_140_101_sync_status_pill") => {
             shl_top_140_101::shl_top_140_101_sync_status_pill()
@@ -572,6 +612,22 @@ const TESTS: &[(&str, &str)] = &[
         "shl_spc_110_202_choose_space_home_board_graph_or_object",
     ),
     (
+        "shl_spc_sprint51",
+        "shl_spc_110_301_create_menu_uses_default_template",
+    ),
+    (
+        "shl_spc_sprint51",
+        "shl_spc_110_302_empty_types_hidden_by_default",
+    ),
+    ("shl_spc_sprint51", "shl_spc_250_301_widget_from_drop"),
+    (
+        "shl_spc_sprint51",
+        "shl_spc_250_302_widget_kinds_open_targets",
+    ),
+    ("shl_spc_sprint51", "shl_spc_240_301_bin_bulk_actions"),
+    ("shl_spc_sprint51", "shl_spc_110_303_delete_space_confirmed"),
+    ("shl_spc_220_203", "shl_spc_220_203_show_empty_types_toggle"),
+    (
         "shl_spc_210_101",
         "shl_spc_210_101_agents_section_lists_system_agents",
     ),
@@ -631,6 +687,14 @@ const TESTS: &[(&str, &str)] = &[
         "shl_spc_250_203_drag_sidebar_entries_to_reorder_them",
     ),
     (
+        "shl_spc_250_204",
+        "shl_spc_250_204_widget_from_open_or_drop",
+    ),
+    (
+        "shl_spc_250_205",
+        "shl_spc_250_205_widget_calendar_board_gallery",
+    ),
+    (
         "shl_spc_260_201",
         "shl_spc_260_201_create_a_folder_in_the_wiki_tree",
     ),
@@ -673,6 +737,10 @@ const TESTS: &[(&str, &str)] = &[
         "shl_top_120_201_save_current_search_as_new_or_existing_collection",
     ),
     ("shl_top_130_201", "shl_top_130_201_new_object_button"),
+    (
+        "shl_top_130_202",
+        "shl_top_130_202_default_type_used_by_create",
+    ),
     ("shl_top_140_101", "shl_top_140_101_sync_status_pill"),
     (
         "shl_top_140_102",

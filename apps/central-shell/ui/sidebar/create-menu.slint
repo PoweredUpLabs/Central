@@ -1,0 +1,110 @@
+// Sprint 51 — create menu: search types, blank or default template.
+
+import { CentralTokens } from "../design-tokens.slint";
+import { SidebarUiBridge, UiSidebarTypeRow } from "sidebar-bridge.slint";
+
+export component CreateMenu inherits Rectangle {
+    width: 100%;
+    background: CentralTokens.color-bg-surface-elevated;
+    border-radius: CentralTokens.radius-sm;
+    border-width: 1px;
+    border-color: CentralTokens.color-accent-primary;
+    accessible-role: list;
+    accessible-label: "SHL.SPC.110.301.DSK";
+    accessible-value: SidebarUiBridge.create_digest;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+
+        Text {
+            text: "Create";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 700;
+        }
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-canvas;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-subtle;
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                padding-right: CentralTokens.spacing-sm;
+                TextInput {
+                    horizontal-stretch: 1;
+                    text: SidebarUiBridge.create_search;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                    edited => {
+                        SidebarUiBridge.set-create-search(self.text);
+                    }
+                }
+            }
+        }
+
+        Text {
+            text: "Default type: " + SidebarUiBridge.default_type_key;
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            accessible-role: text;
+            accessible-label: "SHL.TOP.130.202.DSK";
+            accessible-value: SidebarUiBridge.default_type_key;
+        }
+
+        for row[index] in SidebarUiBridge.create_types : Rectangle {
+            height: 26px;
+            border-radius: CentralTokens.radius-xs;
+            background: transparent;
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-xs;
+                padding-right: CentralTokens.spacing-xs;
+                alignment: space-between;
+                Text {
+                    text: row.name;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                }
+                Text {
+                    text: row.empty ? "empty" : "\{row.count}";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                }
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "Create type option";
+                accessible-value: row.key;
+                clicked => {
+                    SidebarUiBridge.create-object(row.key, "");
+                }
+            }
+        }
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-accent-primary;
+            Text {
+                text: "Blank " + SidebarUiBridge.default_type_key;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "Create blank default";
+                clicked => {
+                    SidebarUiBridge.create-object(SidebarUiBridge.default_type_key, "");
+                }
+            }
+        }
+    }
+}
