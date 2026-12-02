@@ -301,10 +301,19 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 #### `ENG.QAH`
 
 - [ ] `ENG.QAH.010.101.BLD` Slint UI smoke harness & `@N-####` runner <!-- tests: eng_qah_010_101_* in apps/central-shell/tests/shell_ui_smoke.rs; not promoted pending Joshua review -->
+- [ ] `ENG.QAH.020.201.BLD` Shell UI tests link into at most eight binaries <!-- tests: eng_qah_020_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `ENG.QAH.020.202.BLD` Engine tests run without building the shell <!-- tests: eng_qah_020_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `ENG.QAH.020.101.BLD` Proof-surface report lists IDs on proof, session, or demo controls <!-- tests: eng_qah_020_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
 
 #### `ENG.OPS`
 
 - [ ] `ENG.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate <!-- tests: eng_ops_010_101_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.020.201.BLD` Pinned toolchain file selects the Rust release and CI uses it <!-- tests: eng_ops_020_201_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.020.202.BLD` Workspace tests run on pushes to staging and batch branches and on PRs into staging <!-- tests: eng_ops_020_202_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.020.203.BLD` Release job builds a stripped x86_64 Linux binary with a checksum <!-- tests: eng_ops_020_203_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.020.101.BLD` Licence audit fails the build on a dependency licence outside the allow list <!-- tests: eng_ops_020_101_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.020.102.BLD` Every roadmap ID has exactly one test whose name contains the ID in snake case <!-- tests: eng_ops_020_102_* in crates/db-core/tests; not promoted pending Joshua review -->
+
 
 ## Future sprints — harvested behavior
 

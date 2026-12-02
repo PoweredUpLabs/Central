@@ -5,6 +5,9 @@ edition.workspace = true
 license.workspace = true
 build = "build.rs"
 
+
+[lints]
+workspace = true
 [lib]
 name = "central_shell"
 path = "src/lib.rs"
@@ -47,3 +50,36 @@ arboard = { version = "3.4", default-features = false, features = ["wayland-data
 
 [build-dependencies]
 slint-build.workspace = true
+
+[[test]]
+name = "shl"
+harness = false
+
+[[test]]
+name = "cvs_blk"
+harness = false
+
+[[test]]
+name = "cvs_qry"
+harness = false
+
+[[test]]
+name = "cvs_scm"
+harness = false
+
+[[test]]
+name = "cvs_other"
+harness = false
+
+[[test]]
+name = "agt_mkt_tol"
+harness = false
+
+[[test]]
+name = "sprints"
+harness = false
+
+[[test]]
+name = "smoke"
+harness = false
+

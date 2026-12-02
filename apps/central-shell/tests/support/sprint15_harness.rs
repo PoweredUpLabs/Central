@@ -14,7 +14,7 @@ fn lock_slint() -> std::sync::MutexGuard<'static, ()> {
     static INIT: Once = Once::new();
     let guard = LOCK.lock().unwrap_or_else(|poison| poison.into_inner());
     INIT.call_once(|| {
-        i_slint_backend_testing::init_integration_test_with_system_time();
+        crate::i_slint_backend_testing::init_integration_test_with_system_time();
     });
     guard
 }

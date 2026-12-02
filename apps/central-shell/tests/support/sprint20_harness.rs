@@ -9,7 +9,7 @@ where
     F: FnOnce(central_shell::Sprint20Host) -> Fut + 'static,
     Fut: Future<Output = ()> + 'static,
 {
-    i_slint_backend_testing::init_integration_test_with_system_time();
+    crate::i_slint_backend_testing::init_integration_test_with_system_time();
     slint::spawn_local(async move {
         let window = central_shell::Sprint20Host::new().expect("sprint 20 window");
         central_shell::wire_sprint20_host(&window).expect("wire sprint 20");

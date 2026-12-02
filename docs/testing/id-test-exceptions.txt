@@ -1,0 +1,32 @@
+# Roadmap IDs that do not yet have exactly one matching Rust test name.
+# Format: <DEWEY_ID>  # reason
+# Maintained for ENG.OPS.020.102.BLD (sprint 34). List exceptions; do not hide them.
+# Matching uses LLL_MMM_SSS_FFF (platform suffix optional), per docs/testing/test-tags.md.
+
+AGT.RTR.210.201.COR  # zero matching tests
+CVS.BLK.210.302.DSK  # 2 matches: cvs_blk_210_302_backspace_merges_into_previous, cvs_blk_210_302_backspace_merges_previous_block
+CVS.BLK.210.304.DSK  # 2 matches: cvs_blk_210_304_reorder_block_down, cvs_blk_210_304_reorder_up_and_down
+CVS.BLK.210.305.DSK  # 2 matches: cvs_blk_210_305_delete_empty_or_selected_block, cvs_blk_210_305_delete_selected_block
+CVS.DSH.010.001.DSK  # 2 matches: cvs_dsh_010_001_bento_canvas_routes_widget_slots, cvs_dsh_010_001_route_packs_slots_across_widths
+CVS.DSH.310.104.DSK  # 2 matches: cvs_dsh_310_104_storage_health_card, cvs_dsh_310_104_storage_health_thresholds
+CVS.DSH.310.105.DSK  # 2 matches: cvs_dsh_310_105_counts_stored_sending_and_storage_limited, cvs_dsh_310_105_file_backup_widget_counts
+CVS.QRY.240.102.DSK  # 2 matches: cvs_qry_240_102_gallery_cas_thumbnail_binding, cvs_qry_240_102_gallery_thumbnail_slot
+CVS.SCM.210.202.DSK  # 2 matches: cvs_scm_210_202_add_type_schema_property_keeps_format, cvs_scm_210_202_property_schema_designer
+CVS.SCM.220.201.DSK  # 2 matches: cvs_scm_220_201_save_template_and_220_202_apply_copies_block_bytes, cvs_scm_220_201_template_block_tree_editor
+CVS.SHR.220.202.DSK  # 2 matches: cvs_shr_220_202_holder_hands_space_root_to_member, cvs_shr_220_202_holder_hands_space_root_ucan
+ENG.CAS.210.201.COR  # zero matching tests
+ENG.CAS.210.202.COR  # zero matching tests
+ENG.CAS.220.101.COR  # zero matching tests
+ENG.CAS.220.201.COR  # zero matching tests
+ENG.CAS.220.202.COR  # zero matching tests
+ENG.SRV.010.201.SVR  # zero matching tests
+ENG.SRV.020.201.SVR  # zero matching tests
+ENG.SRV.020.202.SVR  # zero matching tests
+ENG.SYN.210.401.COR  # zero matching tests
+ENG.SYN.210.403.COR  # zero matching tests
+ENG.SYN.220.401.COR  # zero matching tests
+ENG.VLT.210.201.COR  # 2 matches: eng_vlt_210_201_automerge_compaction_after_mutation_threshold, eng_vlt_210_201_vault_bootstrap_sqlite_wal_and_personal_space
+ENG.VLT.220.101.COR  # 4 matches: eng_vlt_220_101_owner_scope_sees_private_fields, eng_vlt_220_101_private_fields_hidden_without_capability, eng_vlt_220_101_query_objects_by_space_type_and_property_filter, eng_vlt_220_101_restricted_space_returns_empty
+SHL.HST.010.003.DSK  # 2 matches: shl_hst_010_003_font_catalog_embeds_material_icons, shl_hst_010_003_typography_and_icon_loader
+SHL.SET.250.202.DSK  # 2 matches: shl_set_250_202_numeric_pin_in_os_key_store, shl_set_250_202_pin_lives_in_os_key_store
+SHL.TOP.120.101.DSK  # 2 matches: shl_top_120_101_command_and_i8_search, shl_top_120_101_i8_ranks_closer_title
