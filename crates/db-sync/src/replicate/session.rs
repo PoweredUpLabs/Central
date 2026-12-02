@@ -7,9 +7,12 @@ use db_core::{VaultManager, ACCOUNT_SPACE_ID};
 use iroh::NodeAddr;
 use tokio::sync::{Mutex, RwLock};
 
+use super::blobs::{fetch_blob_from_peer, BlobServeBinding};
 use super::status::{ObjectSyncState, SpaceSyncStatus, StatusMap};
 use super::wire::{framed_read, framed_write, SyncMessage, SPACE_SYNC_ALPN};
 use crate::{IrohP2pNode, SpaceSyncBinding, SyncError, SyncReach};
+use storage_cas::{Cas, Cid};
+use vault_keys::SpaceKeys;
 
 /// Result of one `sync_with` call.
 #[derive(Debug, Clone, Default)]
@@ -28,16 +31,29 @@ pub struct Replicator {
     live_peers: Arc<RwLock<Vec<NodeAddr>>>,
     /// Optional interrupt after N envelopes (tests).
     pub interrupt_after: Arc<Mutex<Option<usize>>>,
+    /// Local sealed CAS used for `central/blob/1`.
+    pub cas: Arc<Mutex<Cas>>,
 }
 
 impl Replicator {
     pub async fn new(vault: Arc<Mutex<VaultManager>>, node: Arc<IrohP2pNode>) -> Self {
         let status = Arc::new(StatusMap::new());
         let interrupt_after = Arc::new(Mutex::new(None));
+        let cas_root = {
+            let v = vault.lock().await;
+            v.data_dir().join("cas")
+        };
+        let cas = Arc::new(Mutex::new(
+            Cas::open(cas_root).expect("open vault cas for blob serve"),
+        ));
         node.bind_space_sync(SpaceSyncBinding {
             vault: Arc::clone(&vault),
             status: Arc::clone(&status),
             interrupt_after: Arc::clone(&interrupt_after),
+        })
+        .await;
+        node.bind_blob_serve(BlobServeBinding {
+            cas: Arc::clone(&cas),
         })
         .await;
         Self {
@@ -47,7 +63,30 @@ impl Replicator {
             reach: SyncReach::Open,
             live_peers: Arc::new(RwLock::new(Vec::new())),
             interrupt_after,
+            cas,
         }
+    }
+
+    /// Fetch a sealed file from a peer over `central/blob/1` and open it.
+    pub async fn fetch_sealed_file(
+        &self,
+        peer: NodeAddr,
+        space_keys: &SpaceKeys,
+        space_id: &str,
+        cid: &Cid,
+        size: u64,
+    ) -> Result<Vec<u8>, SyncError> {
+        let cas = self.cas.lock().await;
+        fetch_blob_from_peer(
+            &self.node.endpoint,
+            peer,
+            &cas,
+            space_keys,
+            space_id,
+            cid,
+            size,
+        )
+        .await
     }
 
     pub fn status(&self, space_id: &str) -> SpaceSyncStatus {

@@ -56,7 +56,12 @@ fn sample_png() -> Vec<u8> {
 #[tokio::test]
 async fn eng_cas_220_101_thumbnail_full_bytes_and_playback_range() {
     let dir = tempfile::tempdir().expect("cache");
-    let cache = DeviceFileCache::open(dir.path()).await.expect("open");
+    let phrase = vault_keys::Phrase::generate();
+    let keys =
+        vault_keys::derive_space_keys(&vault_keys::derive_account(&phrase), "space-personal-vault");
+    let cache = storage_cas::DeviceFileCache::open_sealed(dir.path(), keys, "space-personal-vault")
+        .await
+        .expect("open");
     let png = sample_png();
     let cid = cache.put_media(&png).await.expect("media");
 

@@ -1603,6 +1603,7 @@ dependencies = [
 name = "db-sync"
 version = "0.1.0"
 dependencies = [
+ "async-trait",
  "base64 0.22.1",
  "blake3",
  "chrono",
@@ -7098,12 +7099,14 @@ dependencies = [
  "db-core",
  "hex",
  "image",
+ "rusqlite",
  "serde",
  "serde_json",
  "tempfile",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
+ "vault-keys",
 ]
 
 [[package]]
