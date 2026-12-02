@@ -618,6 +618,10 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 - [ ] `CVS.BLK.010.101.DSK` A table-of-contents rail beside the page, including jumps into collapsed sections
 - [ ] `CVS.BLK.220.301.DSK` Table of contents rail jumps into collapsed sections
 - [ ] `CVS.BLK.220.203.DSK` An inline query keeps the source name and rules in sync, while its views are a local copy
+- [ ] `CVS.BLK.240.301.DSK` Inserting a local file creates a file object and an embed or link block on the page
+- [ ] `CVS.BLK.240.302.DSK` A file already in the space can be inserted without duplicating bytes
+- [ ] `CVS.BLK.240.303.DSK` Bookmark preview can be kept or skipped before the block is saved
+- [ ] `CVS.BLK.240.304.DSK` Failed media or bookmark previews retry without losing the block
 - [ ] `CVS.SCM.220.205.DSK` A template has its own label, separate from the name new objects inherit or leave blank
 - [ ] `CVS.SCM.400.102.DSK` The template picker always offers a blank start that is not an editable template
 

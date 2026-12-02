@@ -1281,8 +1281,9 @@ pub fn cvs_blk_010_101() {
     });
 }
 
-/// Dewey: `CVS.BLK.220.203.DSK`
-pub fn cvs_blk_220_203() {
+/// Surface retained from sprint 26; Dewey `CVS.BLK.220.203.DSK` is owned by
+/// `cvs_blk_220_203_inline_view_local_copy` (sprint 52).
+pub fn sprint26_inline_query_local_views_surface() {
     drive(|window| async move {
         let dir = tempfile::tempdir().map_err(|err| err.to_string())?;
         let vault = VaultManager::init_or_load(dir.path()).map_err(|err| err.to_string())?;

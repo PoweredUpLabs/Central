@@ -1,0 +1,168 @@
+// Sprint 52 — media block: file/image/audio/video/PDF as embed or link.
+
+import { CentralTokens } from "../design-tokens.slint";
+
+export component MediaBlock inherits Rectangle {
+    in-out property <string> block-id: "";
+    in-out property <string> file-object-id: "";
+    in-out property <string> cid: "";
+    in-out property <string> media-kind: "file";
+    in-out property <string> presentation: "embed";
+    in-out property <string> caption: "";
+    in-out property <string> preview-state: "ready";
+    in-out property <string> name: "";
+    in-out property <float> crop-x: 0.0;
+    in-out property <float> crop-y: 0.0;
+    in-out property <float> crop-w: 1.0;
+    in-out property <float> crop-h: 1.0;
+    callback pick-file();
+    callback insert-existing(/* file-object-id */ string);
+    callback toggle-presentation();
+    callback set-caption(/* text */ string);
+    callback retry-preview();
+
+    width: 100%;
+    height: media-kind == "image" ? 120px : 72px;
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-sm;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    accessible-role: list;
+    accessible-label: "CVS.BLK.240.201.DSK";
+    accessible-value: media-kind + ":" + presentation + "|cid:" + cid + "|file:" + file-object-id + "|preview:" + preview-state;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-xs;
+        spacing: 4px;
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-xs;
+            height: 22px;
+            Text {
+                text: media-kind == "image" ? "Image"
+                    : media-kind == "audio" ? "Audio"
+                    : media-kind == "video" ? "Video"
+                    : media-kind == "pdf" ? "PDF"
+                    : "File";
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                font-weight: 600;
+                vertical-alignment: center;
+            }
+            Text {
+                text: name;
+                color: CentralTokens.color-text-secondary;
+                font-size: 10px;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+                overflow: elide;
+            }
+            Rectangle {
+                width: 64px;
+                height: 20px;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-bg-surface-elevated;
+                accessible-role: button;
+                accessible-label: "CVS.BLK.240.301.DSK";
+                accessible-value: "pick";
+                Text {
+                    text: "Pick file";
+                    color: CentralTokens.color-text-secondary;
+                    font-size: 10px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea { clicked => { root.pick-file(); } }
+            }
+            Rectangle {
+                width: 72px;
+                height: 20px;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-bg-surface-elevated;
+                accessible-role: button;
+                accessible-label: "CVS.BLK.240.302.DSK";
+                accessible-value: file-object-id;
+                Text {
+                    text: "Existing";
+                    color: CentralTokens.color-text-secondary;
+                    font-size: 10px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea { clicked => { root.insert-existing(root.file-object-id); } }
+            }
+            Rectangle {
+                width: 72px;
+                height: 20px;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-accent-primary;
+                Text {
+                    text: presentation == "link" ? "As embed" : "As link";
+                    color: CentralTokens.color-bg-canvas;
+                    font-size: 10px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea { clicked => { root.toggle-presentation(); } }
+            }
+        }
+
+        if presentation == "embed" : Rectangle {
+            height: media-kind == "image" ? 56px : 28px;
+            background: CentralTokens.color-bg-canvas;
+            border-radius: CentralTokens.radius-xs;
+            // Simple crop rectangle indicator for images.
+            if media-kind == "image" : Rectangle {
+                x: parent.width * crop-x;
+                y: parent.height * crop-y;
+                width: parent.width * crop-w;
+                height: parent.height * crop-h;
+                border-width: 1px;
+                border-color: CentralTokens.color-accent-primary;
+                background: #00000000;
+            }
+            Text {
+                text: media-kind == "pdf" ? "PDF page 1"
+                    : media-kind == "audio" ? "▶ audio"
+                    : media-kind == "video" ? "▶ video"
+                    : media-kind == "image" ? "image"
+                    : "file bytes";
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        if presentation == "link" : Text {
+            text: "↗ " + name;
+            color: CentralTokens.color-accent-primary;
+            font-size: CentralTokens.font-caption;
+        }
+
+        if media-kind == "image" : TextInput {
+            text <=> caption;
+            color: CentralTokens.color-text-primary;
+            font-size: 11px;
+            edited => { root.set-caption(self.text); }
+        }
+
+        if preview-state == "failed" : Rectangle {
+            height: 20px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-surface-elevated;
+            accessible-role: button;
+            accessible-label: "CVS.BLK.240.304.DSK";
+            accessible-value: "retry-media";
+            Text {
+                text: "Retry preview";
+                color: CentralTokens.color-accent-primary;
+                font-size: 10px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea { clicked => { root.retry-preview(); } }
+        }
+    }
+}

@@ -339,22 +339,7 @@ pub fn cvs_blk_230_204_equation_diagram_and_chart() {
     });
 }
 
-/// Dewey: `CVS.BLK.240.203.DSK`
-pub fn cvs_blk_240_203_preview_states_and_retry() {
-    drive(|window| async move {
-        let working = click(&window, "CVS.BLK.240.203.DSK").await?;
-        need(&working, "preview:working")?;
-        need(&working, "retried:0")?;
-        let ready = click(&window, "CVS.BLK.240.203.DSK").await?;
-        need(&ready, "preview:ready")?;
-        let failed = click(&window, "CVS.BLK.240.203.DSK").await?;
-        need(&failed, "preview:failed")?;
-        let retried = click(&window, "CVS.BLK.240.203.DSK").await?;
-        need(&retried, "preview:working")?;
-        need(&retried, "retried:1")?;
-        Ok(())
-    });
-}
+// CVS.BLK.240.203.DSK rebound to real BlockDoc preview states in `cvs_blk_240_203.rs`.
 
 /// Dewey: `CVS.BLK.110.205.DSK`
 pub fn cvs_blk_110_205_one_description_slot() {
