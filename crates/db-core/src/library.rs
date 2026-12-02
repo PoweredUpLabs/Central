@@ -267,6 +267,10 @@ impl VaultManager {
             SOURCE_TEMPLATE_VERSION_KEY.to_string(),
             PropertyValue::Number(stamped as f64),
         );
+        created.public_properties.insert(
+            crate::templates_ops::TEMPLATE_SWITCH_OPEN_KEY.to_string(),
+            PropertyValue::Boolean(true),
+        );
         persist(self, &mut created)?;
         Ok(created)
     }
@@ -295,6 +299,7 @@ impl VaultManager {
         template_id: &str,
         updates: BTreeMap<String, PropertyValue>,
     ) -> Result<ObjectDoc, VaultError> {
+        self.ensure_template_unlocked(template_id)?;
         let mut doc = self.template_object(template_id)?;
         for (key, value) in updates {
             if key == "title" || is_template_meta_key(&key) {
@@ -714,7 +719,7 @@ impl VaultManager {
         self.commit_new_managed(managed)
     }
 
-    fn template_object(&self, template_id: &str) -> Result<ObjectDoc, VaultError> {
+    pub(crate) fn template_object(&self, template_id: &str) -> Result<ObjectDoc, VaultError> {
         let doc = self
             .get_object(template_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(template_id.to_string()))?;

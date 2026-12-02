@@ -190,6 +190,9 @@ pub enum ListRowStyle {
 pub struct ViewCreateDefaults {
     pub object_type: ObjectType,
     pub template_id: String,
+    /// Sprint 57 — pre-fill the new object name, or leave it empty.
+    #[serde(default)]
+    pub prefill_name: crate::templates_ops::Prefill,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -921,20 +924,43 @@ impl VaultManager {
     ) -> Result<ObjectDoc, VaultError> {
         let view = require_view(self, view_id)?;
         let defaults = self.view_defaults(view_id)?;
+        let title_for_create = match defaults.prefill_name {
+            crate::templates_ops::Prefill::Empty => "",
+            crate::templates_ops::Prefill::Prefill => title,
+        };
         let created = if defaults.template_id.trim().is_empty() {
-            self.create_object(&view.space_id, defaults.object_type.clone(), title, None)?
+            if title_for_create.is_empty() {
+                let created =
+                    self.create_object(&view.space_id, defaults.object_type.clone(), "New", None)?;
+                self.update_object_title(&created.id, "")?
+            } else {
+                self.create_object(
+                    &view.space_id,
+                    defaults.object_type.clone(),
+                    title_for_create,
+                    None,
+                )?
+            }
         } else {
             let created = self.create_object_from_type_template(
                 &view.space_id,
                 &defaults.template_id,
-                Some(title),
+                if title_for_create.is_empty() {
+                    None
+                } else {
+                    Some(title_for_create)
+                },
             )?;
             if created.object_type != defaults.object_type {
                 return Err(VaultError::ObjectNotFound(
                     "view default type does not match the template".into(),
                 ));
             }
-            created
+            if matches!(defaults.prefill_name, crate::templates_ops::Prefill::Empty) {
+                self.update_object_title(&created.id, "")?
+            } else {
+                created
+            }
         };
         let visible =
             self.query_objects(&view.space_id, Some(&created.object_type), &[], capability)?;

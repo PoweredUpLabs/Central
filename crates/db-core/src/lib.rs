@@ -35,6 +35,7 @@ pub mod sprint32;
 pub mod sprint33;
 pub mod store;
 pub mod surfaces;
+pub mod templates_ops;
 pub mod types;
 pub mod vault;
 
@@ -61,6 +62,7 @@ pub use search::{SearchHit as FtsSearchHit, SearchOpts};
 pub use sprint20::{
     CENTRAL_SEED_NAMES, CENTRAL_SPACE_FOLDER_FORMAT, CENTRAL_SYSTEM_PROPERTY_NAMES,
 };
+pub use sprint22::ViewCreateDefaults;
 pub use sprint24::{
     FrontierAuthor, FrontierChange, ImportFailure, ImportReport, ImportSource, ObjectFileEntry,
     ObjectFileSource, ObjectFileStatus, PrivateReadFrontier, SchemaValueView,
@@ -96,6 +98,10 @@ pub use store::{
 };
 pub use surfaces::{
     FavoriteNode, SidebarWidget, SidebarWidgetKind, ACCOUNT_FAVORITES_SPACE, MEETINGS_BUNDLE_ID,
+};
+pub use templates_ops::{
+    Cover, ObjectChromeFields, Prefill, FULL_WIDTH_KEY, TEMPLATE_LOCKED_KEY,
+    TEMPLATE_SWITCH_OPEN_KEY,
 };
 pub use types::{
     AgentProperties, BinEntry, Blake3Hash, ChannelPreferences, CollectionFiling, DisplayFormat,

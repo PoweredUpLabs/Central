@@ -13,11 +13,13 @@ pub mod dashboard;
 slint::include_modules!();
 
 mod editor_ui;
+mod object_chrome_ui;
 mod sidebar_ui;
 mod sprint15;
 mod sprint17;
 mod sprint21;
 mod sprint23;
+mod templates_ui;
 mod tol_cal;
 mod tol_tools;
 mod topbar;
@@ -26,6 +28,9 @@ mod views_ui;
 pub use views_ui::{apply_and_publish, publish_views_session, wire_views_ui};
 
 pub use editor_ui::{editor_intent_from_ui, install_editor_defaults, slash_row_count};
+pub use object_chrome_ui::{
+    bind_chrome_and_templates, bind_object_chrome_view, wire_object_chrome_ui,
+};
 pub use sidebar_ui::{publish_sidebar_session, wire_sidebar_ui};
 pub use sprint15::{bind_chrome_view, chrome_payload};
 pub use sprint17::{
@@ -34,6 +39,9 @@ pub use sprint17::{
 };
 pub use sprint21::{collection_titles, install_sprint21};
 pub use sprint23::{publish_sprint23, wire_sprint23};
+pub use templates_ui::{
+    publish_picker_rows, publish_templates_session, wire_templates_ui, wire_templates_vault,
+};
 pub use tol_cal::{
     estimate_compound_and_1099, format_dollars, TaxEstimate, ESTIMATE_NET_1099_CENTS,
     ESTIMATE_PRINCIPAL_CENTS, ESTIMATE_RATE_BPS, ESTIMATE_YEARS,
@@ -578,7 +586,6 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
         .unwrap_or("star");
     bridge.set_active_object_icon(SharedString::from(object_icon));
     let chrome = window.global::<Sprint15Chrome>();
-    bind_chrome_view(&chrome, &snapshot.object_chrome);
     if snapshot.active_view_mode_str == "object_editor" {
         chrome.set_open(true);
     }
@@ -672,6 +679,8 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
     bridge.set_s24_graph(SharedString::from(snapshot.sprint24_graph.as_str()));
     views_ui::publish_views_session(window, &snapshot.views_session);
     sidebar_ui::publish_sidebar_session(window, snapshot);
+    templates_ui::publish_templates_session(window, snapshot);
+    object_chrome_ui::bind_chrome_and_templates(window, &snapshot.object_chrome);
 }
 
 /// Spawns the live SQLite WAL + Automerge `VaultManager` actor and returns the initial clean `UiViewportSnapshot`.
@@ -1300,7 +1309,8 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
     bridge.on_reset_vault(move || {
         let _ = tx.try_send(UiIntent::ResetVault);
     });
-    sprint15::wire_sprint15_callbacks(window, ui_handle.intent_tx.clone());
+    object_chrome_ui::wire_object_chrome_ui(window, ui_handle.intent_tx.clone());
+    templates_ui::wire_templates_ui(window, ui_handle.intent_tx.clone());
     views_ui::wire_views_ui(window, ui_handle.intent_tx.clone());
     sidebar_ui::wire_sidebar_ui(window, ui_handle.intent_tx.clone());
 
