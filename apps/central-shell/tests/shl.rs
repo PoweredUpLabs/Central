@@ -37,6 +37,8 @@ mod shl_hst_030_001;
 mod shl_hst_070_003;
 #[path = "suite/shl_hst_070_005.rs"]
 mod shl_hst_070_005;
+#[path = "suite/shl_hst_095.rs"]
+mod shl_hst_095;
 #[path = "suite/shl_hst_410_201.rs"]
 mod shl_hst_410_201;
 #[path = "suite/shl_hst_lnx.rs"]
@@ -300,6 +302,16 @@ fn dispatch(module: &str, test: &str) {
         ("shl_hst_lnx", "shl_hst_900_201_panic_report_has_no_object_content") => {
             shl_hst_lnx::shl_hst_900_201_panic_report_has_no_object_content()
         }
+        ("shl_hst_095", "shl_hst_095_001_desktop_entry_matches_app_id") => {
+            shl_hst_095::shl_hst_095_001_desktop_entry_matches_app_id()
+        }
+        ("shl_hst_095", "shl_hst_095_002_icons_exist_and_are_valid") => {
+            shl_hst_095::shl_hst_095_002_icons_exist_and_are_valid()
+        }
+        ("shl_hst_095", "shl_hst_095_201_scheme_handler_declared") => {
+            shl_hst_095::shl_hst_095_201_scheme_handler_declared()
+        }
+        ("shl_hst_095", "shl_hst_095_202_cli_flags") => shl_hst_095::shl_hst_095_202_cli_flags(),
         ("shl_set_210_201", "shl_set_210_201_appearance_accent_theme") => {
             shl_set_210_201::shl_set_210_201_appearance_accent_theme()
         }
@@ -522,6 +534,13 @@ const TESTS: &[(&str, &str)] = &[
         "shl_hst_lnx",
         "shl_hst_900_201_panic_report_has_no_object_content",
     ),
+    (
+        "shl_hst_095",
+        "shl_hst_095_001_desktop_entry_matches_app_id",
+    ),
+    ("shl_hst_095", "shl_hst_095_002_icons_exist_and_are_valid"),
+    ("shl_hst_095", "shl_hst_095_201_scheme_handler_declared"),
+    ("shl_hst_095", "shl_hst_095_202_cli_flags"),
     ("shl_set_210_201", "shl_set_210_201_appearance_accent_theme"),
     (
         "shl_set_210_202",
