@@ -1,4 +1,7 @@
 pub mod contracts;
+pub mod views;
+
+pub use views::{BatchMode, ViewsIntent, ViewsSession};
 
 use contracts::{
     BlockEditorCanvasContract, BreadcrumbSegment, ChannelPreferencesContract, ChannelSpaceRailItem,
@@ -357,6 +360,8 @@ pub enum UiIntent {
         action: String,
         payload: String,
     },
+    /// Sprint 43 views UI intents (grid, filters, sorts, view management).
+    Views(views::ViewsIntent),
     SplitEditorBlock {
         note_id: ObjectId,
         block_index: usize,
@@ -471,6 +476,8 @@ pub struct UiViewportSnapshot {
     pub sprint24_graph: String,
     pub sprint24_graph_exported: bool,
     pub object_chrome: ChromeView,
+    /// Sprint 43 live views session (tabs, filters, sorts, grid model).
+    pub views_session: views::ViewsSession,
 }
 
 impl UiViewportSnapshot {
@@ -604,6 +611,7 @@ impl UiViewportSnapshot {
             sprint24_graph: "nodes:0|edges:0".to_string(),
             sprint24_graph_exported: false,
             object_chrome: ChromeView::default(),
+            views_session: views::ViewsSession::default(),
         };
         snap.sync_with_vault(vault);
         snap.object_chrome = vault.object_chrome_view(active_space_id);
@@ -1583,6 +1591,44 @@ impl UiViewportSnapshot {
                             }
                         }
                     }
+                }
+            }
+            UiIntent::Views(views_intent) => {
+                if let Err(err) =
+                    views::apply_views_intent(vault, &mut self.views_session, views_intent)
+                {
+                    self.views_session.last_error = err.to_string();
+                }
+                // Keep the query grid cards aligned with the active view page.
+                if !self.views_session.row_ids_csv.is_empty() {
+                    let capability = QueryCapability::owner();
+                    let ids: Vec<&str> = self.views_session.row_ids_csv.split(',').collect();
+                    if let Ok(docs) = vault.query_objects(
+                        &self.sidebar.active_space_id,
+                        None,
+                        &[],
+                        Some(&capability),
+                    ) {
+                        let mut cards = Vec::new();
+                        for id in ids {
+                            if let Some(doc) = docs.iter().find(|d| d.id == id) {
+                                cards.push(doc_to_ui_card(doc));
+                            }
+                        }
+                        if !cards.is_empty() {
+                            self.ui_query_objects = cards;
+                        }
+                    }
+                } else if self.views_session.empty {
+                    self.ui_query_objects.clear();
+                }
+                // Map layout → legacy tab labels so existing shell chrome stays coherent.
+                if self.active_view_tab != "shared_data" {
+                    self.active_view_tab = match self.views_session.layout.as_str() {
+                        "kanban" => "kanban".into(),
+                        "gallery" => "gallery".into(),
+                        _ => "table".into(),
+                    };
                 }
             }
             _ => {}

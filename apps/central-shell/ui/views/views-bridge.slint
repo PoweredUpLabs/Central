@@ -1,0 +1,106 @@
+// Sprint 43 — Views UI bridge global. Wired from `views_ui.rs`.
+
+export struct UiViewTab {
+    id: string,
+    name: string,
+    active: bool,
+}
+
+export struct UiFilterChip {
+    id: string,
+    label: string,
+}
+
+export struct UiSortRow {
+    id: string,
+    property_key: string,
+    descending: bool,
+}
+
+export struct UiGridColumn {
+    property_key: string,
+    visible: bool,
+    width: int,
+    summary: string,
+    summary_text: string,
+    wrap: bool,
+    date_format: string,
+}
+
+export struct UiViewRow {
+    id: string,
+    title: string,
+    selected: bool,
+}
+
+export global ViewsUiBridge {
+    in-out property <string> owner_id: "";
+    in-out property <string> active_view_id: "";
+    in-out property <string> layout: "grid";
+    in-out property <string> search_text: "";
+    in-out property <string> filter_chips_label: "";
+    in-out property <string> filter_json: "";
+    in-out property <string> sorts_json: "";
+    in-out property <string> columns_json: "";
+    in-out property <string> summaries_json: "";
+    in-out property <string> views_json: "";
+    in-out property <string> last_error: "";
+    in-out property <string> beside_object_id: "";
+    in-out property <bool> empty: false;
+    in-out property <bool> sort_clear_prompt: false;
+    in-out property <int> total: 0;
+    in-out property <string> join_mode: "and";
+    in-out property <string> selected_ids_csv: "";
+    in-out property <string> draft_filter_property: "priority";
+    in-out property <string> draft_filter_condition: "equal";
+    in-out property <string> draft_filter_value: "High";
+    in-out property <string> draft_sort_property: "status";
+    in-out property <bool> draft_sort_descending: false;
+    in-out property <string> draft_batch_property: "status";
+    in-out property <string> draft_batch_value: "Done";
+    in-out property <string> draft_batch_mode: "set";
+    in-out property <string> draft_summary_property: "score";
+    in-out property <string> draft_summary_kind: "count_unique";
+    in-out property <string> rename_draft: "";
+
+    in-out property <[UiViewTab]> tabs: [];
+    in-out property <[UiFilterChip]> chips: [];
+    in-out property <[UiSortRow]> sorts: [];
+    in-out property <[UiGridColumn]> columns: [];
+    in-out property <[UiViewRow]> rows: [];
+
+    // View tab management
+    callback add_view(/* layout */ string, /* copy_from */ string);
+    callback rename_view(/* view_id */ string, /* name */ string);
+    callback duplicate_view(/* view_id */ string);
+    callback delete_view(/* view_id */ string);
+    callback reorder_views(/* ordered_csv */ string);
+    callback select_view(/* view_id */ string);
+    callback set_layout(/* layout */ string);
+
+    // Filters / sorts / columns
+    callback add_filter_rule();
+    callback clear_filters();
+    callback set_join_mode(/* mode */ string);
+    callback turn_into_group();
+    callback add_sort_rule();
+    callback remove_sort_rule(/* index */ int);
+    callback reorder_sorts(/* ordered_csv */ string);
+    callback toggle_sort_direction(/* index */ int);
+    callback set_columns_from_json(/* json */ string);
+    callback set_summary(/* property_key */ string, /* summary */ string);
+    callback toggle_column_visible(/* property_key */ string);
+    callback resize_column(/* property_key */ string, /* width */ int);
+    callback toggle_column_wrap(/* property_key */ string);
+    callback set_column_date_format(/* property_key */ string, /* format */ string);
+
+    // Grid selection / rows
+    callback search_in_view(/* text */ string);
+    callback select_rows(/* ids_csv */ string);
+    callback set_on_selected();
+    callback create_row();
+    callback open_beside(/* object_id */ string);
+    callback request_manual_order(/* ordered_csv */ string);
+    callback confirm_clear_sort_for_manual(/* ordered_csv */ string);
+    callback load_more();
+}

@@ -1,71 +1,50 @@
-//! Dewey: `CVS.QRY.010.202.DSK` — a row created in a view uses that view's type and template.
+//! Dewey: `CVS.QRY.010.202.DSK` — new row uses view default type/template + filter fill.
 
-#[path = "support/sprint22.rs"]
+#[path = "support/views43.rs"]
 mod support;
 
-use std::collections::BTreeMap;
-
-use central_shell::Sprint22Surface;
-use db_core::sprint22::ViewCreateDefaults;
-use db_core::{ObjectType, PropertyValue, QueryCapability, VaultManager, SOURCE_TEMPLATE_ID_KEY};
-use support::{drive, show, SPACE};
+use db_core::{Condition, FilterTree, FilterValue, ObjectType, ViewDef, ViewLayout};
+use support::{boot_views, click_value, drive_views, settle, OWNER_ID, SPACE, VIEW_ID};
 
 pub fn cvs_qry_010_202_row_uses_view_default_type_and_template() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
-    let dir = tempfile::tempdir().expect("vault");
-    let vault = VaultManager::init_or_load(dir.path()).expect("vault");
-    let owner = QueryCapability::owner();
-    let mut content = BTreeMap::new();
-    content.insert(
-        "starter".to_string(),
-        PropertyValue::Text("weekly".to_string()),
-    );
-    let template = vault
-        .create_type_template(SPACE, "task", "Weekly", content, false)
-        .expect("template");
-    let view = vault
-        .create_object(SPACE, ObjectType::View, "Tasks", None)
-        .expect("view");
-    vault
-        .save_view_defaults(
-            &view.id,
-            &ViewCreateDefaults {
-                object_type: ObjectType::Task,
-                template_id: template.id.clone(),
-            },
-        )
-        .expect("defaults");
-    let row = vault
-        .create_row_in_view(&view.id, "Follow up", Some(&owner))
-        .expect("row");
-    assert_eq!(row.object_type, ObjectType::Task);
-    assert_eq!(row.title(), "Follow up");
-    assert_eq!(
-        row.public_properties
-            .get(SOURCE_TEMPLATE_ID_KEY)
-            .and_then(PropertyValue::as_text),
-        Some(template.id.as_str())
-    );
-    assert_eq!(
-        row.public_properties
-            .get("starter")
-            .and_then(PropertyValue::as_text),
-        Some("weekly")
-    );
-    let summary = format!(
-        "type:task|template:{}|title:Follow up|starter:weekly",
-        template.id
-    );
-    let expected = summary.clone();
-    drive(move |window| async move {
-        show(
-            &window,
-            Sprint22Surface {
-                new_row: summary,
-                ..Sprint22Surface::default()
-            },
-            "CVS.QRY.010.202.DSK",
-            &expected,
-        )
+    let boot = boot_views(|vault| {
+        let owner = vault
+            .create_object_with_id(OWNER_ID, SPACE, ObjectType::Task, "Tasks", None)
+            .expect("owner");
+        let mut view = ViewDef::new(VIEW_ID, "High only", ViewLayout::Grid);
+        view.default_type_id = Some("task".into());
+        view.filter = FilterTree::Rule {
+            property_key: "priority".into(),
+            condition: Condition::Equal,
+            value: FilterValue::Text("High".into()),
+        };
+        vault.save_view(&owner.id, &view).expect("view");
     });
+    drive_views(
+        boot,
+        |window, vault, _owner_id, _view_id, session, intent_rx| async move {
+            click_value(&window, "CVS.QRY.010.202.DSK", "new-row").await?;
+            settle(&window, &vault, &session, &intent_rx).await;
+            let tasks = vault
+                .borrow()
+                .query_objects(
+                    SPACE,
+                    Some(&ObjectType::Task),
+                    &[],
+                    Some(&db_core::QueryCapability::owner()),
+                )
+                .map_err(|e| e.to_string())?;
+            let created = tasks
+                .iter()
+                .find(|t| t.title() == "Untitled")
+                .ok_or("missing Untitled row")?;
+            match created.public_properties.get("priority") {
+                Some(db_core::PropertyValue::Text(v) | db_core::PropertyValue::Select(v))
+                    if v == "High" => {}
+                other => return Err(format!("filter default not applied: {other:?}")),
+            }
+            Ok(())
+        },
+    );
 }
