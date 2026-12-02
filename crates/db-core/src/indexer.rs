@@ -566,6 +566,20 @@ impl SqliteIndexer {
         space_id: &str,
     ) -> Result<Vec<RegisteredProperty>, IndexerError> {
         let docs = self.list_objects_in_space(space_id, Some(&ObjectType::PropertyObject))?;
+        // Load options once; grouping by property beats N full-table scans.
+        let mut options_by_property: BTreeMap<String, Vec<ObjectDoc>> = BTreeMap::new();
+        for opt in self.list_objects_in_space(space_id, Some(&ObjectType::OptionObject))? {
+            if let Some(property_id) = opt
+                .public_properties
+                .get("property_id")
+                .and_then(PropertyValue::as_text)
+            {
+                options_by_property
+                    .entry(property_id.to_string())
+                    .or_default()
+                    .push(opt);
+            }
+        }
         let mut out = Vec::new();
         for doc in docs {
             let key = doc
@@ -594,16 +608,7 @@ impl SqliteIndexer {
                 .get("is_system")
                 .and_then(PropertyValue::as_bool)
                 .unwrap_or(false);
-            let mut option_docs: Vec<_> = self
-                .list_objects_in_space(space_id, Some(&ObjectType::OptionObject))?
-                .into_iter()
-                .filter(|opt| {
-                    opt.public_properties
-                        .get("property_id")
-                        .and_then(PropertyValue::as_text)
-                        == Some(doc.id.as_str())
-                })
-                .collect();
+            let mut option_docs = options_by_property.remove(&doc.id).unwrap_or_default();
             option_docs.sort_by(|a, b| {
                 let order_a = a
                     .public_properties
@@ -813,8 +818,16 @@ impl SqliteIndexer {
             if key.is_empty() {
                 continue;
             }
-            let object_type =
-                ObjectType::from_canonical_name(&key).unwrap_or(ObjectType::Custom(key));
+            let is_system = doc
+                .public_properties
+                .get("is_system")
+                .and_then(PropertyValue::as_bool)
+                .unwrap_or(false);
+            let object_type = if is_system {
+                ObjectType::from_canonical_name(&key).unwrap_or(ObjectType::Custom(key))
+            } else {
+                ObjectType::Custom(key)
+            };
             let panel = match doc.public_properties.get("panel_properties") {
                 Some(PropertyValue::Objects(ids)) => ids
                     .iter()
@@ -1054,6 +1067,23 @@ impl SqliteIndexer {
     }
 
     pub fn get_bin_entry(&self, object_id: &str) -> Result<Option<BinEntry>, IndexerError> {
+        // Sprint 39: bin is `archived` on the object; `bin_items` may be gone.
+        if let Some(doc) = self.get_object(object_id)? {
+            if crate::model::query::is_archived(&doc) {
+                return Ok(Some(BinEntry {
+                    object_id: doc.id.clone(),
+                    space_id: doc.space_id.clone(),
+                    object_title: doc.title().to_string(),
+                    object_type: doc.object_type.clone(),
+                    deleted_at: doc.updated_at,
+                    deleted_by: "local-user".to_string(),
+                }));
+            }
+            return Ok(None);
+        }
+        if !self.table_exists("bin_items")? {
+            return Ok(None);
+        }
         let mut stmt = self.conn.prepare(
             "SELECT object_id, space_id, object_title, object_type, deleted_at, deleted_by
              FROM bin_items WHERE object_id = ?1",

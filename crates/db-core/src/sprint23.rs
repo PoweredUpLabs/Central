@@ -1946,6 +1946,17 @@ impl VaultManager {
 
     fn first_home_object(&self, space_id: &str) -> Result<Option<String>, VaultError> {
         let mut docs = self.query_objects(space_id, None, &[], Some(&QueryCapability::owner()))?;
+        docs.retain(|doc| {
+            !matches!(
+                doc.object_type,
+                ObjectType::TypeObject
+                    | ObjectType::PropertyObject
+                    | ObjectType::OptionObject
+                    | ObjectType::MemberObject
+                    | ObjectType::View
+                    | ObjectType::Template
+            )
+        });
         docs.sort_by(|left, right| left.title().cmp(right.title()).then(left.id.cmp(&right.id)));
         Ok(docs.into_iter().next().map(|doc| doc.id))
     }

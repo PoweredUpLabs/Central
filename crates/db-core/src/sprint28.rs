@@ -1025,12 +1025,13 @@ impl VaultManager {
             return Err(VaultError::InvalidInput("option name is empty".into()));
         }
         let current = self.select_menu(space_id, property_key)?;
-        let _old_name = current
+        let old_name = current
             .iter()
             .find(|option| option.option_id == option_id)
             .map(|option| option.name.clone())
             .ok_or_else(|| VaultError::ObjectNotFound(option_id.to_string()))?;
-        // Values store option ids; renaming the option object updates every reader.
+        // Option objects hold the display name; id-backed values keep their id.
+        // Name-backed Select values still need a rewrite for older callers.
         let renamed = current
             .into_iter()
             .map(|mut option| {
@@ -1040,8 +1041,46 @@ impl VaultManager {
                 option
             })
             .collect();
-        let _ = capability;
-        write_options(self, space_id, property_key, renamed)
+        let menu = write_options(self, space_id, property_key, renamed)?;
+        if old_name != new_name {
+            let owner = QueryCapability::owner();
+            let docs =
+                self.query_objects(space_id, None, &[], Some(capability.unwrap_or(&owner)))?;
+            for doc in docs {
+                let Some(value) = doc
+                    .public_properties
+                    .get(property_key)
+                    .cloned()
+                    .or_else(|| doc.private_properties.get(property_key).cloned())
+                else {
+                    continue;
+                };
+                let next = match value {
+                    PropertyValue::Select(label) if label == old_name => {
+                        Some(PropertyValue::Select(new_name.to_string()))
+                    }
+                    PropertyValue::MultiSelect(labels) => {
+                        let rewritten: Vec<String> = labels
+                            .into_iter()
+                            .map(|label| {
+                                if label == old_name {
+                                    new_name.to_string()
+                                } else {
+                                    label
+                                }
+                            })
+                            .collect();
+                        Some(PropertyValue::MultiSelect(rewritten))
+                    }
+                    _ => None,
+                };
+                if let Some(next) = next {
+                    let is_public = doc.public_properties.contains_key(property_key);
+                    self.set_typed_property(&doc.id, property_key, next, is_public)?;
+                }
+            }
+        }
+        Ok(menu)
     }
 
     /// Deletes an option so it leaves the menus. The remaining saved order is unchanged.

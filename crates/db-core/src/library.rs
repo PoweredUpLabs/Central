@@ -41,6 +41,17 @@ pub fn hidden_template_collection_id(space_id: &str) -> String {
     format!("collection-templates-{space_id}")
 }
 
+fn display_format_slug(format: &DisplayFormat) -> &'static str {
+    match format {
+        DisplayFormat::Currency => "currency",
+        DisplayFormat::Percent => "percent",
+        DisplayFormat::Rating => "rating",
+        DisplayFormat::Duration => "duration",
+        DisplayFormat::DateRange => "date_range",
+        DisplayFormat::MapPoint => "map_point",
+    }
+}
+
 pub fn render_display_value(format: DisplayFormat, value: &PropertyValue) -> String {
     match format {
         DisplayFormat::Currency => match value {
@@ -388,6 +399,7 @@ impl VaultManager {
             .iter()
             .map(|type_key| format!("{space_id}-type-{type_key}"))
             .collect();
+        let display_format = draft.display_format.clone();
         self.apply_local(&created.id, |managed| {
             managed.set_property(
                 false,
@@ -406,6 +418,13 @@ impl VaultManager {
                     false,
                     "allowed_type_ids",
                     PropertyValue::Objects(allowed.clone()),
+                )?;
+            }
+            if let Some(display) = &display_format {
+                managed.set_property(
+                    false,
+                    "display_format",
+                    PropertyValue::Text(display_format_slug(display).to_string()),
                 )?;
             }
             Ok(())

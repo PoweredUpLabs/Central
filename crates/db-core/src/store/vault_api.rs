@@ -172,6 +172,15 @@ impl VaultManager {
                     .get(crate::library::SYSTEM_ROLE_KEY)
                     .and_then(PropertyValue::as_text)
                     != Some(crate::vault::SPACE_CONVERSATION_ROLE)
+                // Untyped space lists are user-facing: hide schema registry objects.
+                && (query.object_type.is_some()
+                    || !matches!(
+                        doc.object_type,
+                        ObjectType::TypeObject
+                            | ObjectType::PropertyObject
+                            | ObjectType::OptionObject
+                            | ObjectType::MemberObject
+                    ))
         });
         if let Some(capability) = capability {
             crate::sprint24::project_scoped_properties(self, capability, &mut page.rows)?;

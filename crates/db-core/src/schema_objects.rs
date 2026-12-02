@@ -530,7 +530,7 @@ impl VaultManager {
             .list_objects_in_space(&property.space_id, Some(&OPTION_KIND))?;
         docs.retain(|doc| {
             read_string_prop(doc, "property_id").as_deref() == Some(property_id)
-                && self.indexer.get_bin_entry(&doc.id).ok().flatten().is_none()
+                && !crate::model::query::is_archived(doc)
         });
         docs.sort_by(|a, b| {
             option_order(a)
@@ -567,8 +567,22 @@ impl VaultManager {
         let property = self
             .get_object(property_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(property_id.to_string()))?;
-        if self.get_object(id)?.is_some() {
-            return Ok(self.get_object(id)?.expect("checked"));
+        let mut id = id.to_string();
+        if let Some(existing) = self.get_object(&id)? {
+            if read_string_prop(&existing, "property_id").as_deref() == Some(property_id) {
+                return Ok(existing);
+            }
+            // Option id already belongs to another property (e.g. library reuse).
+            id = format!(
+                "{}-opt-{}",
+                property_id,
+                slug_property_key(if name.is_empty() { &id } else { name })
+            );
+            if let Some(again) = self.get_object(&id)? {
+                if read_string_prop(&again, "property_id").as_deref() == Some(property_id) {
+                    return Ok(again);
+                }
+            }
         }
         let color = {
             let trimmed = color.trim();
@@ -579,7 +593,7 @@ impl VaultManager {
             }
         };
         let mut managed = ManagedDoc::new(
-            id,
+            &id,
             &property.space_id,
             OPTION_KIND,
             visibility_for(&property.space_id),
@@ -1034,6 +1048,17 @@ impl VaultManager {
             _ => PropertyScope::Space,
         };
         let hidden = self.indexer.get_bin_entry(&doc.id).ok().flatten().is_some();
+        let display_format = read_string_prop(doc, "display_format").and_then(|token| {
+            Some(match token.as_str() {
+                "currency" => crate::types::DisplayFormat::Currency,
+                "percent" => crate::types::DisplayFormat::Percent,
+                "rating" => crate::types::DisplayFormat::Rating,
+                "duration" => crate::types::DisplayFormat::Duration,
+                "date_range" => crate::types::DisplayFormat::DateRange,
+                "map_point" => crate::types::DisplayFormat::MapPoint,
+                _ => return None,
+            })
+        });
         Ok(PropertyLibraryRecord {
             property_id: doc.id.clone(),
             space_id: doc.space_id.clone(),
@@ -1046,7 +1071,7 @@ impl VaultManager {
                 .map(|v| v == "true")
                 .unwrap_or(false),
             relation_type_keys,
-            display_format: None,
+            display_format,
             used_by_types,
             hidden,
             scope,

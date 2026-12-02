@@ -761,8 +761,13 @@ impl VaultManager {
             other => {
                 if let Ok(Some(doc)) = self.type_object_by_key(space_id, other) {
                     if let Some(key) = crate::model::type_key_of(&doc) {
-                        return ObjectType::from_canonical_name(&key)
-                            .unwrap_or(ObjectType::Custom(key));
+                        // User-defined types stay Custom even when the slug collides
+                        // with a built-in name (e.g. create_custom_type("Recipe")).
+                        if crate::model::type_is_system(&doc) {
+                            return ObjectType::from_canonical_name(&key)
+                                .unwrap_or(ObjectType::Custom(key));
+                        }
+                        return ObjectType::Custom(key);
                     }
                 }
                 if self
