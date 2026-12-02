@@ -757,11 +757,33 @@ impl VaultManager {
 
     pub fn save_view_filter(&self, view_id: &str, filter: &FilterGroup) -> Result<(), VaultError> {
         let _doc = require_view(self, view_id)?;
+        // Sprint 39: also store as FilterTree on the view object.
+        let mut views = self.views_of(view_id).unwrap_or_default();
+        if let Some(existing) = views.iter_mut().find(|v| v.id == view_id) {
+            existing.filter = crate::model::view::filter_group_to_tree(filter);
+            let _ = self.save_view(view_id, existing);
+        } else {
+            let mut def = crate::model::view::ViewDef::new(
+                view_id,
+                view_id,
+                crate::model::view::ViewLayout::Grid,
+            );
+            def.filter = crate::model::view::filter_group_to_tree(filter);
+            let _ = self.save_view(view_id, &def);
+        }
         save_json(self, view_id, FILTER_KEY, filter)?;
         Ok(())
     }
 
     pub fn load_view_filter(&self, view_id: &str) -> Result<FilterGroup, VaultError> {
+        if let Ok(views) = self.views_of(view_id) {
+            if let Some(view) = views.into_iter().find(|v| v.id == view_id) {
+                return Ok(crate::model::view::filter_tree_to_group(&view.filter));
+            }
+            if let Some(view) = self.views_of(view_id)?.into_iter().next() {
+                return Ok(crate::model::view::filter_tree_to_group(&view.filter));
+            }
+        }
         let doc = require_view(self, view_id)?;
         load_json(&doc, FILTER_KEY)?.ok_or_else(|| VaultError::ObjectNotFound(view_id.to_string()))
     }

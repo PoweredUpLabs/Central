@@ -16,6 +16,7 @@
 pub mod crdt;
 pub mod indexer;
 pub mod library;
+pub mod model;
 pub mod query_collection;
 pub mod schema;
 pub mod sprint20;
@@ -38,6 +39,11 @@ pub mod vault;
 pub use crdt::{ConflictNotification, CrdtError, ManagedDoc, COMPACTION_MUTATION_THRESHOLD};
 pub use indexer::{
     IndexerError, SqliteIndexer, ViewGroupBucket, ViewQueryResult, GALLERY_LAYOUT_MIGRATION,
+};
+pub use model::{
+    CardSize, Condition, DateObject, FileObjectMeta, FilterTree, FilterValue, RelativeDate,
+    SortRule as ViewSortRule, Summary, ViewColumn, ViewContext, ViewDef, ViewGroup, ViewLayout,
+    ViewResult,
 };
 pub use query_collection::{
     utc_day_millis, CalendarDayGroup, DeviceDisplay, InlineBlockKind, InlineBlockRows, LinkEdge,

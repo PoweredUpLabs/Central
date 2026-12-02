@@ -1724,7 +1724,6 @@ impl VaultManager {
             "DELETE FROM sprint23_wiki WHERE space_id = ?1",
             "DELETE FROM sprint23_surfaces WHERE space_id = ?1",
             "DELETE FROM space_chrome_state WHERE space_id = ?1",
-            "DELETE FROM bin_items WHERE space_id = ?1",
             "DELETE FROM type_layouts WHERE space_id = ?1",
             "DELETE FROM space_properties WHERE space_id = ?1",
             "DELETE FROM channel_preferences WHERE space_id = ?1",
@@ -1733,6 +1732,11 @@ impl VaultManager {
         ] {
             sql(self.conn().execute(statement, params![space_id]))?;
         }
+        // Optional legacy table (dropped in sprint 39).
+        let _ = self.conn().execute(
+            "DELETE FROM bin_items WHERE space_id = ?1",
+            params![space_id],
+        );
         for id in ids {
             sql(self.conn().execute(
                 "DELETE FROM sprint23_object_sync WHERE object_id = ?1",
