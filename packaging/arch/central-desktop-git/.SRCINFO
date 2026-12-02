@@ -1,6 +1,6 @@
 pkgbase = central-desktop-git
 	pkgdesc = Local-first object database (Central desktop shell, staging)
-	pkgver = 26.12.02b1.r0.g0000000
+	pkgver = 26.12.02b2.r0.g0000000
 	pkgrel = 1
 	url = https://github.com/PoweredUpLabs/Central
 	arch = x86_64

@@ -47,8 +47,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         let _ = central_shell::pick_backend(&|key| std::env::var(key).ok());
-        // Sprint 37: set the app id before creating the first window.
-        central_shell::apply_xdg_app_id();
         match central_shell::claim_single_instance(&dirs, forward_link.as_deref())? {
             central_shell::InstanceRole::Secondary => {
                 info!("another Central instance is running; forwarded launch and exiting");
@@ -61,7 +59,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     #[cfg(not(unix))]
     {
         let _ = &forward_link;
-        central_shell::apply_xdg_app_id();
     }
 
     let data_dir = resolve_vault_data_dir_with_override(cli.data_dir.as_deref());
@@ -88,6 +85,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let vault = Arc::new(Mutex::new(vault));
 
     let window = CentralWin11Shell::new()?;
+    // Slint requires a platform before set_xdg_app_id; call after the first window.
+    central_shell::apply_xdg_app_id();
     {
         let vault = vault.lock().expect("vault");
         let _ = central_shell::publish_sprint17(&window, &vault);

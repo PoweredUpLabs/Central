@@ -10,7 +10,7 @@
 # `central-vYY.MM.DDbX-x86_64.pkg.tar.zst` (docs/versioning/versioning.md).
 
 pkgname=central-desktop
-pkgver=26.12.02b1
+pkgver=26.12.02b2
 pkgrel=1
 pkgdesc="Local-first object database (Central desktop shell)"
 arch=('x86_64')
