@@ -43,8 +43,8 @@ impl VaultManager {
         for (object_id, mut records) in by_object {
             records.sort_by_key(|r| (r.created_at_ms, r.hash));
 
-            // Validate and collect new records first.
-            let mut to_apply = Vec::new();
+            // Validate and collect new records first (payloads opened to Automerge bytes).
+            let mut to_apply: Vec<ChangeRecord> = Vec::new();
             for rec in records {
                 if changes::change_exists(conn, &rec.hash)? {
                     report.already_had += 1;
@@ -54,7 +54,15 @@ impl VaultManager {
                     report.rejected.push((rec.hash, e.to_string()));
                     continue;
                 }
-                match automerge::Change::try_from(rec.payload.as_slice()) {
+                let plain =
+                    match self.open_payload_bytes(&rec.space_id, &rec.object_id, &rec.payload) {
+                        Ok(p) => p,
+                        Err(e) => {
+                            report.rejected.push((rec.hash, e.to_string()));
+                            continue;
+                        }
+                    };
+                match automerge::Change::try_from(plain.as_slice()) {
                     Ok(ch) if ch.hash().0 == rec.hash => {}
                     Ok(_) => {
                         report
@@ -69,7 +77,9 @@ impl VaultManager {
                         continue;
                     }
                 }
-                to_apply.push(rec);
+                let mut opened = (*rec).clone();
+                opened.payload = plain;
+                to_apply.push(opened);
             }
             if to_apply.is_empty() {
                 continue;
@@ -112,7 +122,9 @@ impl VaultManager {
                 if report.rejected.iter().any(|(h, _)| h == &rec.hash) {
                     continue;
                 }
-                changes::insert_change(&tx, rec)?;
+                let mut sealed = rec.clone();
+                sealed.payload = self.seal_payload_for_record(rec)?;
+                changes::insert_change(&tx, &sealed)?;
                 report.applied += 1;
             }
             changes::replace_object_heads(&tx, &object_id, &heads)?;
@@ -134,7 +146,12 @@ impl VaultManager {
         object_id: &str,
         their_heads: &[[u8; 32]],
     ) -> Result<Vec<ChangeRecord>, VaultError> {
-        changes::changes_missing_from(self.indexer.connection(), object_id, their_heads)
+        let mut records =
+            changes::changes_missing_from(self.indexer.connection(), object_id, their_heads)?;
+        for rec in &mut records {
+            rec.payload = self.open_payload_bytes(&rec.space_id, &rec.object_id, &rec.payload)?;
+        }
+        Ok(records)
     }
 
     pub fn rebuild_projection(&self) -> Result<usize, VaultError> {
@@ -215,7 +232,7 @@ impl VaultManager {
                 ch,
                 &space_id,
                 &object_id,
-                &self.public_key_hex,
+                &self.device_actor_hex(),
                 &self.signing_key,
             ));
         }
@@ -247,7 +264,7 @@ impl VaultManager {
                 ch,
                 &space_id,
                 &object_id,
-                &self.public_key_hex,
+                &self.device_actor_hex(),
                 &self.signing_key,
             ));
         }
@@ -259,7 +276,7 @@ impl VaultManager {
                     last,
                     &space_id,
                     &object_id,
-                    &self.public_key_hex,
+                    &self.device_actor_hex(),
                     &self.signing_key,
                 );
                 if !changes::change_exists(self.indexer.connection(), &rec.hash)? {
@@ -288,7 +305,9 @@ impl VaultManager {
 
         for rec in records {
             if !changes::change_exists(&tx, &rec.hash)? {
-                changes::insert_change(&tx, rec)?;
+                let mut sealed = rec.clone();
+                sealed.payload = self.seal_payload_for_record(rec)?;
+                changes::insert_change(&tx, &sealed)?;
             }
         }
 

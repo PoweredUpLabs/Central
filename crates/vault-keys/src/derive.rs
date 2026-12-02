@@ -132,6 +132,25 @@ pub fn new_space_keys() -> SpaceKeys {
     }
 }
 
+/// Derive stable space keys from the account wrap key and space id.
+///
+/// Same phrase + space ⇒ same keys on every device, so sealed envelopes open
+/// before the account-space space-record has been replicated.
+pub fn derive_space_keys(account: &AccountKeys, space_id: &str) -> SpaceKeys {
+    let mut read_info = b"central/space-read/v1/".to_vec();
+    read_info.extend_from_slice(space_id.as_bytes());
+    let mut routing_info = b"central/space-routing/v1/".to_vec();
+    routing_info.extend_from_slice(space_id.as_bytes());
+    let read_key = hkdf_32(&account.wrap_key, &read_info);
+    let routing_key = hkdf_32(&account.wrap_key, &routing_info);
+    let key_id = space_key_id(&read_key, &routing_key);
+    SpaceKeys {
+        key_id,
+        read_key,
+        routing_key,
+    }
+}
+
 /// Reserved rotation hook (decision D2): mint a fresh space key set.
 ///
 /// Callers wrap the result with [`wrap_space_keys`] and replace the stored blob.

@@ -290,10 +290,21 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.VLT.320.202.COR` Schema migrations are numbered, run once in order, and a vault from a newer build refuses to open with a clear message <!-- tests: eng_vlt_320_202_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.320.203.COR` The vault is copied to a dated backup before the first migration of a launch <!-- tests: eng_vlt_320_203_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.320.204.COR` Only one process can open a vault directory at a time <!-- tests: eng_vlt_320_204_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.320.401.COR` Change payloads are sealed at rest with the space read key; the projection is the only readable copy on disk <!-- tests: eng_vlt_320_401_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.320.402.COR` The vault's identity comes from the 12-word phrase, and no secret key is written to the vault folder <!-- tests: eng_vlt_320_402_* in crates/db-core; not promoted pending Joshua review -->
 
 #### `ENG.SYN`
 
 - [ ] `ENG.SYN.210.401.COR` `crates/db-sync` Ed25519, UCAN, Iroh QUIC P2P <!-- tests: eng_syn_210_401_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.250.201.COR` A change travels as an envelope whose routing part is readable with the routing key and whose content needs the read key <!-- tests: eng_syn_250_201_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.250.202.COR` Two devices compare a digest per object and exchange only the changes the other lacks <!-- tests: eng_syn_250_202_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.250.203.COR` Received changes are applied in dependency order, and an envelope with a bad signature or an unknown device is rejected <!-- tests: eng_syn_250_203_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.250.204.COR` An interrupted sync resumes without loss or duplication <!-- tests: eng_syn_250_204_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.250.205.COR` The list of spaces and their wrapped keys syncs between the account's devices <!-- tests: eng_syn_250_205_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.250.401.COR` Only devices certified by the account are accepted as replicas <!-- tests: eng_syn_250_401_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.260.201.COR` Replication runs over one Iroh stream with a versioned protocol name, on the local network without a relay <!-- tests: eng_syn_260_201_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.260.202.COR` A local change is pushed to connected peers, and a new connection starts a full comparison <!-- tests: eng_syn_260_202_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.260.101.COR` Sync status per space and per object is computed from the transport <!-- tests: eng_syn_260_101_* in crates/db-sync; not promoted pending Joshua review -->
 
 #### `ENG.CAS`
 

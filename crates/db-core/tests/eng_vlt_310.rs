@@ -113,16 +113,21 @@ fn eng_vlt_310_203_values_are_native_in_the_document() {
     }
 }
 
+fn secrets_path(data_dir: &std::path::Path) -> std::path::PathBuf {
+    let mut p = data_dir.as_os_str().to_os_string();
+    p.push(".secrets");
+    std::path::PathBuf::from(p)
+}
+
 #[test]
 fn eng_vlt_310_204_two_replicas_converge() {
     let dir_a = tempdir().unwrap();
     let dir_b = tempdir().unwrap();
 
-    // Same identity on both replicas.
+    // Same identity on both replicas (sibling sealed secret store).
     let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
-    let identity = std::fs::read_to_string(dir_a.path().join("master_identity.json")).unwrap();
     std::fs::create_dir_all(dir_b.path()).unwrap();
-    std::fs::write(dir_b.path().join("master_identity.json"), &identity).unwrap();
+    std::fs::copy(secrets_path(dir_a.path()), secrets_path(dir_b.path())).unwrap();
     drop(vault_a);
 
     let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
@@ -204,9 +209,8 @@ fn eng_vlt_310_205_history_survives_150_edits() {
     let dir_a = tempdir().unwrap();
     let dir_b = tempdir().unwrap();
     let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
-    let identity = std::fs::read_to_string(dir_a.path().join("master_identity.json")).unwrap();
     std::fs::create_dir_all(dir_b.path()).unwrap();
-    std::fs::write(dir_b.path().join("master_identity.json"), identity).unwrap();
+    std::fs::copy(secrets_path(dir_a.path()), secrets_path(dir_b.path())).unwrap();
     drop(vault_a);
 
     let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
@@ -250,15 +254,19 @@ fn eng_vlt_310_206_malformed_identity_is_an_error() {
     let dir = tempdir().unwrap();
     let vault = VaultManager::init_or_load(dir.path()).unwrap();
     drop(vault);
-    let path = dir.path().join("master_identity.json");
-    let mut stored: serde_json::Value =
-        serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
-    stored["secret_key_hex"] = serde_json::Value::String("deadbeef".into());
-    std::fs::write(&path, serde_json::to_string_pretty(&stored).unwrap()).unwrap();
+    // Corrupt the sealed secret store so the vault cannot recover its phrase/keys.
+    let path = secrets_path(dir.path());
+    std::fs::write(&path, b"not-a-valid-sealed-store").unwrap();
     match VaultManager::init_or_load(dir.path()) {
         Ok(_) => panic!("expected malformed identity error"),
         Err(err) => assert!(
-            err.to_string().contains("malformed") || err.to_string().contains("32-byte"),
+            err.to_string().contains("malformed")
+                || err.to_string().contains("32-byte")
+                || err.to_string().contains("auth")
+                || err.to_string().contains("seal")
+                || err.to_string().contains("secret")
+                || err.to_string().contains("open")
+                || err.to_string().contains("Invalid"),
             "unexpected error: {err}"
         ),
     }

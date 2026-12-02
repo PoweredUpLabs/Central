@@ -13,8 +13,9 @@ mod phrase;
 mod seal;
 
 pub use derive::{
-    derive_account, new_device, new_space_keys, rotate_space_keys, unwrap_space_keys,
-    verify_device, wrap_space_keys, AccountKeys, DeviceCertificate, DeviceKey, SpaceKeys,
+    derive_account, derive_space_keys, new_device, new_space_keys, rotate_space_keys,
+    unwrap_space_keys, verify_device, wrap_space_keys, AccountKeys, DeviceCertificate, DeviceKey,
+    SpaceKeys,
 };
 pub use keystore::{
     pin_verifier, reveal_account_phrase, store_account_phrase, MemoryStore, SealedFileStore,

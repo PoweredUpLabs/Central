@@ -106,18 +106,18 @@ pub fn shl_set_220_202_show_recovery_phrase_and_restore() {
             return Err(format!("hidden phrase was {hidden}"));
         }
         let shown = click(&window, "SHL.SET.220.202.DSK").await?;
-        if !shown.starts_with("shown:1|confirmed:0|restored:0|same-key:0|words:33|phrase:") {
+        if !shown.starts_with("shown:1|confirmed:0|restored:0|same-key:0|words:12|phrase:") {
             return Err(format!("shown phrase was {shown}"));
         }
         let phrase = shown.split("|phrase:").nth(1).unwrap_or("");
-        if phrase.split_whitespace().count() != 33 {
+        if phrase.split_whitespace().count() != 12 {
             return Err(format!(
                 "phrase word count {}",
                 phrase.split_whitespace().count()
             ));
         }
         let confirmed = click(&window, "SHL.SET.220.202.DSK").await?;
-        if !confirmed.starts_with("shown:1|confirmed:1|restored:0|same-key:0|words:33|") {
+        if !confirmed.starts_with("shown:1|confirmed:1|restored:0|same-key:0|words:12|") {
             return Err(format!("confirmed phrase was {confirmed}"));
         }
         let restored = click(&window, "SHL.SET.220.202.DSK").await?;
