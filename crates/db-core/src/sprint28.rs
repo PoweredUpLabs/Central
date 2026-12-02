@@ -1383,18 +1383,32 @@ impl VaultManager {
         title: &str,
         capability: Option<&QueryCapability>,
     ) -> Result<SavedSearchCollection, VaultError> {
-        let needle = query.trim().to_lowercase();
-        let mut hits = self.query_objects(space_id, None, &[], capability)?;
-        hits.retain(|doc| {
-            doc.object_type != ObjectType::Collection
-                && doc.object_type != ObjectType::View
-                && !needle.is_empty()
-                && (doc.title().to_lowercase().contains(&needle)
-                    || body_text(doc).to_lowercase().contains(&needle))
-        });
-        hits.sort_by(|left, right| left.title().cmp(right.title()).then(left.id.cmp(&right.id)));
-        let member_ids: Vec<String> = hits.iter().map(|doc| doc.id.clone()).collect();
-        let member_titles: Vec<String> = hits.iter().map(|doc| doc.title().to_string()).collect();
+        let hits = self.search(
+            query,
+            crate::search::SearchOpts {
+                space_id: Some(space_id.to_string()),
+                type_key: None,
+                limit: Some(500),
+            },
+            capability,
+        )?;
+        let mut member_ids = Vec::new();
+        let mut member_titles = Vec::new();
+        for hit in &hits {
+            let Some(doc) = self.get_object(&hit.object_id)? else {
+                continue;
+            };
+            if doc.object_type == ObjectType::Collection || doc.object_type == ObjectType::View {
+                continue;
+            }
+            member_ids.push(hit.object_id.clone());
+            member_titles.push(hit.title.clone());
+        }
+        // Stable title order for collection membership display.
+        let mut paired: Vec<(String, String)> = member_ids.into_iter().zip(member_titles).collect();
+        paired.sort_by(|a, b| a.1.cmp(&b.1).then(a.0.cmp(&b.0)));
+        let member_ids: Vec<String> = paired.iter().map(|(id, _)| id.clone()).collect();
+        let member_titles: Vec<String> = paired.into_iter().map(|(_, title)| title).collect();
         let (collection, created) =
             if let Some(collection_id) = collection_id.map(str::trim).filter(|id| !id.is_empty()) {
                 let existing = require_doc(self, collection_id)?;

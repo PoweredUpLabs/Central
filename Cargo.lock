@@ -937,7 +937,6 @@ dependencies = [
  "editor-block",
  "i-slint-backend-testing",
  "installed-surfaces",
- "memory-vector",
  "rfd",
  "serde_json",
  "slint",
