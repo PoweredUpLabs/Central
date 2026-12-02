@@ -114,6 +114,26 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     wire_schema_ui(&window, vault.clone());
     wire_settings_ui(&window, vault.clone());
     {
+        let enabled = vault
+            .lock()
+            .ok()
+            .map(|v| central_shell::local_api_host::local_api_enabled(&v))
+            .unwrap_or(false);
+        match central_shell::maybe_start_on_login(vault.clone(), enabled).await {
+            Ok(Some(server)) => {
+                info!(
+                    "local API listening on {} (challenge {})",
+                    server.local_addr,
+                    server.challenge()
+                );
+                // Keep the server alive for the process lifetime.
+                std::mem::forget(server);
+            }
+            Ok(None) => {}
+            Err(err) => tracing::warn!("local API did not start: {err}"),
+        }
+    }
+    {
         // Phrase-notice path for upgraded vaults that received a generated phrase.
         let mirrored = Arc::new(Mutex::new(
             vault.lock().ok().and_then(|_| None::<VaultManager>),

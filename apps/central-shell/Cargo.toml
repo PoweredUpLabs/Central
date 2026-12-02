@@ -31,6 +31,7 @@ installed-surfaces.workspace = true
 memory-vector.workspace = true
 tool-time-engine.workspace = true
 tool-community-engine.workspace = true
+local-api.workspace = true
 
 # Linux: portal file dialogs (sprint 37). Other hosts keep rfd's native backend.
 [target.'cfg(target_os = "linux")'.dependencies]

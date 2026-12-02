@@ -39,6 +39,8 @@ mod cvs_shr_220_201;
 mod cvs_shr_220_202;
 #[path = "suite/cvs_shr_230_202.rs"]
 mod cvs_shr_230_202;
+#[path = "suite/shl_set_230_301.rs"]
+mod shl_set_230_301;
 
 use std::process::{Command, ExitCode};
 
@@ -175,6 +177,9 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_shr_230_202", "cvs_shr_230_202_removal_offers_export_then_drops_open_access") => {
             cvs_shr_230_202::cvs_shr_230_202_removal_offers_export_then_drops_open_access()
         }
+        ("shl_set_230_301", "shl_set_230_301_keys_ui") => {
+            shl_set_230_301::shl_set_230_301_keys_ui()
+        }
         other => panic!("unhandled test {other:?}"),
     }
 }
@@ -227,4 +232,5 @@ const TESTS: &[(&str, &str)] = &[
         "cvs_shr_230_202",
         "cvs_shr_230_202_removal_offers_export_then_drops_open_access",
     ),
+    ("shl_set_230_301", "shl_set_230_301_keys_ui"),
 ];

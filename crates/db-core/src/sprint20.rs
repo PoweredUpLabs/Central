@@ -694,15 +694,20 @@ impl VaultManager {
                 return Err(VaultError::SpaceNotFound(space_id.clone()));
             }
         }
-        let key = LocalApiKey {
+        // Return the raw bearer once; persist only hash + display prefix.
+        let raw = format!("ck_{}", uuid::Uuid::new_v4().simple());
+        let stored = LocalApiKey {
             key_id: format!("key-{}", uuid::Uuid::new_v4()),
-            token: format!("ck_{}", uuid::Uuid::new_v4().simple()),
+            token: LocalApiKey::hash_raw_token(&raw),
             space_ids,
             access,
             created_at: chrono::Utc::now().timestamp_millis(),
         };
-        self.indexer.upsert_local_api_key(&key)?;
-        Ok(key)
+        self.indexer.upsert_local_api_key(&stored)?;
+        Ok(LocalApiKey {
+            token: raw,
+            ..stored
+        })
     }
 
     pub fn set_local_api_key_access(
@@ -721,5 +726,35 @@ impl VaultManager {
 
     pub fn get_local_api_key(&self, key_id: &str) -> Result<Option<LocalApiKey>, VaultError> {
         Ok(self.indexer.get_local_api_key(key_id)?)
+    }
+
+    pub fn list_local_api_keys(&self) -> Result<Vec<LocalApiKey>, VaultError> {
+        Ok(self.indexer.list_local_api_keys()?)
+    }
+
+    pub fn revoke_local_api_key(&self, key_id: &str) -> Result<bool, VaultError> {
+        Ok(self.indexer.delete_local_api_key(key_id)?)
+    }
+
+    /// Resolve a raw bearer token to the stored key row (hash compare).
+    pub fn authenticate_local_api_key(
+        &self,
+        raw_token: &str,
+    ) -> Result<Option<LocalApiKey>, VaultError> {
+        let raw = raw_token.trim();
+        if raw.is_empty() {
+            return Ok(None);
+        }
+        let expected = LocalApiKey::hash_raw_token(raw);
+        for key in self.indexer.list_local_api_keys()? {
+            if key.token == expected {
+                return Ok(Some(key));
+            }
+            // Legacy plaintext rows (pre-sprint-56) still authenticate until rotated.
+            if !key.is_hashed_at_rest() && key.token == raw {
+                return Ok(Some(key));
+            }
+        }
+        Ok(None)
     }
 }

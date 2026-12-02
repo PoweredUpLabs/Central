@@ -47,24 +47,57 @@ impl NetworkMode {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "settings_intent", rename_all = "snake_case")]
 pub enum SettingsIntent {
-    CreateVault { phrase_ack: bool },
-    RestoreVault { words: String },
+    CreateVault {
+        phrase_ack: bool,
+    },
+    RestoreVault {
+        words: String,
+    },
     RevealPhrase,
     CopyPhrase,
     AcknowledgeGeneratedPhrase,
-    SetNetworkMode { mode: NetworkMode },
-    ImportNodeConfig { toml: String },
-    SetLocalOnly { confirmed: bool },
+    SetNetworkMode {
+        mode: NetworkMode,
+    },
+    ImportNodeConfig {
+        toml: String,
+    },
+    SetLocalOnly {
+        confirmed: bool,
+    },
     ListDevices,
-    RevokeDevice { device_pub: String },
-    RenameDevice { device_pub: String, name: String },
-    SetPin { pin: String },
+    RevokeDevice {
+        device_pub: String,
+    },
+    RenameDevice {
+        device_pub: String,
+        name: String,
+    },
+    SetPin {
+        pin: String,
+    },
     ClearPin,
-    Unlock { pin: String },
+    Unlock {
+        pin: String,
+    },
     Lock,
-    SetAutoLockSecs { secs: u64 },
-    TickIdle { elapsed_ms: u64 },
+    SetAutoLockSecs {
+        secs: u64,
+    },
+    TickIdle {
+        elapsed_ms: u64,
+    },
     NoteActivity,
+    /// Sprint 56 — local API enablement and lifecycle.
+    SetLocalApiEnabled {
+        enabled: bool,
+    },
+    StartLocalApi,
+    StopLocalApi,
+    RefreshLocalApiChallenge,
+    RevokeLocalApiKey {
+        key_id: String,
+    },
 }
 
 /// One certified device row from the account space.
@@ -98,6 +131,9 @@ pub struct SettingsState {
     pub last_error: String,
     pub vault_ready: bool,
     pub install_warning: String,
+    pub local_api_enabled: bool,
+    pub local_api_running: bool,
+    pub local_api_challenge: String,
 }
 
 impl SettingsState {
@@ -122,6 +158,9 @@ impl SettingsState {
             last_error: String::new(),
             vault_ready: false,
             install_warning: "Do not keep the vault inside a cloud-synced folder (Drive, Dropbox, iCloud). Use a local path.".into(),
+            local_api_enabled: false,
+            local_api_running: false,
+            local_api_challenge: "0000".into(),
         }
     }
 }
@@ -223,6 +262,13 @@ fn read_account_settings(
             .and_then(PropertyValue::as_text)
         {
             state.node_config_toml = toml.to_string();
+        }
+        if let Some(enabled) = doc
+            .public_properties
+            .get("local_api_enabled")
+            .and_then(PropertyValue::as_bool)
+        {
+            state.local_api_enabled = enabled;
         }
     }
     Ok(())
@@ -580,6 +626,38 @@ pub fn apply_settings_intent(
         }
         SettingsIntent::NoteActivity => {
             state.idle_ms = 0;
+            Ok(None)
+        }
+        SettingsIntent::SetLocalApiEnabled { enabled } => {
+            state.local_api_enabled = *enabled;
+            if let Some(vault) = vault {
+                ensure_account_settings(vault)?;
+                vault.set_property_value(
+                    ACCOUNT_SETTINGS_ID,
+                    "local_api_enabled",
+                    PropertyValue::Boolean(*enabled),
+                    true,
+                )?;
+            }
+            Ok(None)
+        }
+        SettingsIntent::StartLocalApi => {
+            state.local_api_running = true;
+            state.local_api_enabled = true;
+            Ok(None)
+        }
+        SettingsIntent::StopLocalApi => {
+            state.local_api_running = false;
+            Ok(None)
+        }
+        SettingsIntent::RefreshLocalApiChallenge => {
+            // Host refreshes the live challenge; state keeps the last shown value.
+            Ok(None)
+        }
+        SettingsIntent::RevokeLocalApiKey { key_id } => {
+            if let Some(vault) = vault {
+                let _ = vault.revoke_local_api_key(key_id);
+            }
             Ok(None)
         }
     }
