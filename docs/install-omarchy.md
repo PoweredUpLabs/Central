@@ -29,15 +29,16 @@ makepkg -si
 ```
 
 These `PKGBUILD`s are **not** published to the AUR yet. Use `makepkg -si` from
-this repository until Joshua publishes them.
+this repository until Joshua publishes them. Once an AUR package exists you may
+also install with `yay -S central-desktop` (or `central-desktop-git`).
 
-## Where data lives
+## Where data lives (XDG)
 
 | Kind | Path |
 | --- | --- |
 | Vault | `$XDG_DATA_HOME/central/vault` (default `~/.local/share/central/vault`) |
 | Config | `$XDG_CONFIG_HOME/central` (default `~/.config/central`) |
-| State / crash reports | `$XDG_STATE_HOME/central` (default `~/.local/state/central`) |
+| State / crash reports / update notice | `$XDG_STATE_HOME/central` (default `~/.local/state/central`) |
 | Cache | `$XDG_CACHE_HOME/central` (default `~/.cache/central`) |
 
 Override the vault with `CENTRAL_DATA_DIR=/path` or `central --data-dir /path`.
@@ -46,14 +47,32 @@ Inspect the resolved paths with `central --print-paths`.
 **Do not keep the vault in a cloud-synced folder** (Dropbox, Google Drive, iCloud,
 Syncthing of the vault directory, and similar). Concurrent writers and file
 lockers corrupt SQLite WAL and Automerge history. Sync through Central itself
-once that path lands; until then keep the vault on local disk only.
+once that path lands; until then keep the vault on local disk only. This
+cloud-sync warning is mandatory for Omarchy installs.
 
-## Remove
+## Appearance: Omarchy theme following
+
+Theme following is **off by default** (decision D12). Turn it on in **Settings →
+Appearance** (the Omarchy theme-follow toggle). When enabled, Central reads
+`~/.config/omarchy/current/theme/colors.toml` (`mode`, `accent`, `background`,
+`foreground`) and maps those colours onto Material 3 token hooks. An invalid or
+missing file falls back to `material-dark`. Preference is stored under
+`~/.config/central/appearance.toml`, never inside the vault.
+
+## Upgrade
+
+Central shows a non-blocking notice when a newer `central-desktop` package (via
+pacman) or GitHub release is available. Pacman/yay performs the upgrade; Central
+does not write upgrade files into the vault. Data survives through migrations
+(S1/S2).
 
 ```bash
-sudo pacman -Rns central-desktop-git   # or central-desktop / central-desktop-bin
-# Optional: delete local data after uninstall
-rm -rf ~/.local/share/central ~/.config/central ~/.local/state/central ~/.cache/central
+# git / staging package
+cd packaging/arch/central-desktop-git && makepkg -si
+
+# or, once published
+sudo pacman -Syu central-desktop
+# yay -Syu central-desktop
 ```
 
 ## Hyprland window rule
@@ -67,9 +86,35 @@ windowrulev2 = opacity 1.0 override, class:^(central)$
 
 Confirm with `hyprctl clients` after launch: `class: central` and `xwayland: 0`.
 
+## namcap expectations
+
+After `makepkg`, run `namcap` on the package and the PKGBUILD:
+
+```bash
+namcap packaging/arch/central-desktop/PKGBUILD
+namcap central-desktop-*.pkg.tar.zst
+```
+
+Expect:
+
+- depends that cover Wayland / EGL / fontconfig / xdg-desktop-portal (see PKGBUILD)
+- no unexpected ELF `NEEDED` gaps for the shipped `central` binary
+- licence file installed under `/usr/share/licenses/central-desktop/`
+
+ELF may omit `libwayland` / `libxkbcommon` from `NEEDED` because winit/glutin
+dlopen them; they remain listed in `depends` on purpose.
+
 ## Parity acceptance
 
 After install, walk the Omarchy smoke checklist in
 [`docs/testing/parity-acceptance.md`](testing/parity-acceptance.md) (create
 vault, space, type, page, query layouts, sync, restore, local API, search,
 import/export, crash reopen).
+
+## Remove
+
+```bash
+sudo pacman -Rns central-desktop-git   # or central-desktop / central-desktop-bin
+# Optional: delete local data after uninstall
+rm -rf ~/.local/share/central ~/.config/central ~/.local/state/central ~/.cache/central
+```

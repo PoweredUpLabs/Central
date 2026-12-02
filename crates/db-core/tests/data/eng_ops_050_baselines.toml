@@ -1,0 +1,12 @@
+# Sprint 58 performance budgets (machine-relative).
+# Tests print measured milliseconds and fail only when >5× these baselines.
+# Cloud-agent debug sample (2026-12-02 America/Denver):
+#   cold_start_10k_ms=723153
+#   page_10k_ms=377
+#   splice_2k_blocks_ms=10079
+# VaultManager::init_or_load always runs check_integrity, so cold open of a 10k
+# object vault is dominated by change-signature verification in debug builds.
+
+cold_start_10k_ms = 750000
+page_10k_ms = 2000
+splice_2k_blocks_ms = 20000

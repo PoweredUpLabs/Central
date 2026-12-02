@@ -74,6 +74,27 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Slint requires a platform before set_xdg_app_id; call after the first window.
     central_shell::apply_xdg_app_id();
 
+    // Sprint 58 — appearance theme follow (D12 off by default) + non-blocking update notice.
+    {
+        let dirs = central_shell::app_dirs(&|key| std::env::var(key).ok());
+        let prefs = central_shell::load_appearance_prefs(&dirs);
+        let theme = central_shell::resolve_startup_theme(&dirs, &|key| std::env::var(key).ok());
+        central_shell::apply_mapped_theme(&window, &theme, prefs.omarchy_theme_follow);
+        if let Some(notice) =
+            central_shell::check_update_notice(env!("CARGO_PKG_VERSION"), &data_dir, None)
+        {
+            match central_shell::write_update_notice_state(&dirs, &notice) {
+                Ok(path) => info!(
+                    "update available: {} -> {} (notice at {})",
+                    notice.running_version,
+                    notice.latest_version,
+                    path.display()
+                ),
+                Err(err) => tracing::warn!("could not write update notice: {err}"),
+            }
+        }
+    }
+
     // Sprint 50: empty data dir shows create/restore before a vault is opened.
     if needs_onboarding(&data_dir) && !cli.reset_vault {
         let slot = Arc::new(Mutex::new(None));

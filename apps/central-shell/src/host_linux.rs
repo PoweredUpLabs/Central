@@ -1,5 +1,5 @@
 //! Linux (Omarchy / Arch) host helpers: XDG dirs, Wayland preference, single-instance,
-//! legacy vault migration, and crash reports.
+//! legacy vault migration, crash reports, Omarchy theme following, and update notices.
 //!
 //! Pure path/env helpers compile on every target so unit tests can run in CI. Unix-socket
 //! single-instance APIs are gated to `cfg(unix)`.
@@ -8,6 +8,8 @@ use std::fs;
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
+
+use serde::{Deserialize, Serialize};
 
 /// Freedesktop application id (Wayland `app_id`, X11 `WM_CLASS`, desktop entry basename).
 /// Locked by decision D9: package `central-desktop`, binary and app id `central`.
@@ -342,6 +344,276 @@ pub fn save_file_via_portal(default_name: &str) -> Option<PathBuf> {
     rfd::FileDialog::new()
         .set_file_name(default_name)
         .save_file()
+}
+
+// ---------------------------------------------------------------------------
+// Sprint 58 — Omarchy theme following (D12) + update notice
+// ---------------------------------------------------------------------------
+
+/// Material 3 dark brand defaults used when theme following is off or the file is invalid.
+pub const MATERIAL_DARK_BG: &str = "#09090B";
+pub const MATERIAL_DARK_FG: &str = "#F4F4F6";
+pub const MATERIAL_DARK_ACCENT: &str = "#3B82F6";
+
+/// Relative path under `$HOME` / `$XDG_CONFIG_HOME` parent for the active Omarchy theme.
+pub const OMARCHY_THEME_REL: &str = "omarchy/current/theme/colors.toml";
+
+/// Appearance preferences persisted under the Central config directory (not the vault).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AppearancePrefs {
+    /// D12 option 1: Omarchy theme following is off by default.
+    #[serde(default)]
+    pub omarchy_theme_follow: bool,
+}
+
+impl Default for AppearancePrefs {
+    fn default() -> Self {
+        Self {
+            omarchy_theme_follow: false,
+        }
+    }
+}
+
+/// Colours mapped from an Omarchy `colors.toml` onto Material token hooks.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MappedTheme {
+    pub mode: String,
+    pub accent: String,
+    pub background: String,
+    pub foreground: String,
+    pub used_fallback: bool,
+}
+
+impl MappedTheme {
+    pub fn material_dark() -> Self {
+        Self {
+            mode: "dark".to_string(),
+            accent: MATERIAL_DARK_ACCENT.to_string(),
+            background: MATERIAL_DARK_BG.to_string(),
+            foreground: MATERIAL_DARK_FG.to_string(),
+            used_fallback: true,
+        }
+    }
+}
+
+#[derive(Debug, Deserialize)]
+struct OmarchyColorsFile {
+    mode: Option<String>,
+    accent: Option<String>,
+    background: Option<String>,
+    foreground: Option<String>,
+}
+
+fn normalize_hex(raw: &str) -> Option<String> {
+    let trimmed = raw.trim().trim_matches('"').trim_matches('\'');
+    let hex = trimmed.trim_start_matches('#');
+    if hex.len() != 6 || !hex.chars().all(|c| c.is_ascii_hexdigit()) {
+        return None;
+    }
+    Some(format!("#{}", hex.to_ascii_uppercase()))
+}
+
+/// Resolve the Omarchy theme colours.toml path from an injectable HOME / XDG_CONFIG_HOME.
+pub fn omarchy_theme_path(env: &dyn Fn(&str) -> Option<String>) -> PathBuf {
+    let rel = PathBuf::from(OMARCHY_THEME_REL);
+    if let Some(xdg) = absolute_dir(env, "XDG_CONFIG_HOME") {
+        return xdg.join(rel);
+    }
+    home_dir(env).join(".config").join(rel)
+}
+
+/// Parse Omarchy `colors.toml`. Invalid or incomplete files fall back to material-dark.
+pub fn map_omarchy_colors_toml(body: &str) -> MappedTheme {
+    let parsed: Result<OmarchyColorsFile, _> = toml::from_str(body);
+    let Ok(file) = parsed else {
+        return MappedTheme::material_dark();
+    };
+    let Some(accent) = file.accent.as_deref().and_then(normalize_hex) else {
+        return MappedTheme::material_dark();
+    };
+    let Some(background) = file.background.as_deref().and_then(normalize_hex) else {
+        return MappedTheme::material_dark();
+    };
+    let Some(foreground) = file.foreground.as_deref().and_then(normalize_hex) else {
+        return MappedTheme::material_dark();
+    };
+    let mode = file
+        .mode
+        .as_deref()
+        .unwrap_or("dark")
+        .trim()
+        .to_ascii_lowercase();
+    if mode != "dark" && mode != "light" {
+        return MappedTheme::material_dark();
+    }
+    MappedTheme {
+        mode,
+        accent,
+        background,
+        foreground,
+        used_fallback: false,
+    }
+}
+
+/// Load and map the Omarchy theme file when it exists; otherwise material-dark.
+pub fn load_omarchy_theme(path: &Path) -> MappedTheme {
+    match fs::read_to_string(path) {
+        Ok(body) => map_omarchy_colors_toml(&body),
+        Err(_) => MappedTheme::material_dark(),
+    }
+}
+
+fn appearance_prefs_path(dirs: &AppDirs) -> PathBuf {
+    dirs.config.join("appearance.toml")
+}
+
+/// Load appearance preferences. Missing file → defaults (theme follow off).
+pub fn load_appearance_prefs(dirs: &AppDirs) -> AppearancePrefs {
+    let path = appearance_prefs_path(dirs);
+    match fs::read_to_string(&path) {
+        Ok(body) => toml::from_str(&body).unwrap_or_default(),
+        Err(_) => AppearancePrefs::default(),
+    }
+}
+
+/// Persist appearance preferences under the Central config directory (never the vault).
+pub fn save_appearance_prefs(dirs: &AppDirs, prefs: &AppearancePrefs) -> io::Result<()> {
+    fs::create_dir_all(&dirs.config)?;
+    let body =
+        toml::to_string_pretty(prefs).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
+    fs::write(appearance_prefs_path(dirs), body)
+}
+
+/// Toggle Omarchy theme following (appearance settings). Returns the new value.
+pub fn set_omarchy_theme_follow(dirs: &AppDirs, enabled: bool) -> io::Result<bool> {
+    let mut prefs = load_appearance_prefs(dirs);
+    prefs.omarchy_theme_follow = enabled;
+    save_appearance_prefs(dirs, &prefs)?;
+    Ok(prefs.omarchy_theme_follow)
+}
+
+/// Resolve the theme that should be applied for this start.
+///
+/// When following is disabled, always returns material-dark without reading the file.
+pub fn resolve_startup_theme(dirs: &AppDirs, env: &dyn Fn(&str) -> Option<String>) -> MappedTheme {
+    let prefs = load_appearance_prefs(dirs);
+    if !prefs.omarchy_theme_follow {
+        return MappedTheme::material_dark();
+    }
+    load_omarchy_theme(&omarchy_theme_path(env))
+}
+
+/// Non-blocking update notice. Never writes into the vault.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UpdateNotice {
+    pub running_version: String,
+    pub latest_version: String,
+    pub source: String,
+}
+
+/// Compare `running` to `latest` using a simple numeric/semver-ish key.
+pub fn version_is_newer(latest: &str, running: &str) -> bool {
+    fn parts(v: &str) -> Vec<u64> {
+        v.trim()
+            .trim_start_matches('v')
+            .split(|c: char| !c.is_ascii_digit())
+            .filter_map(|p| p.parse::<u64>().ok())
+            .collect()
+    }
+    let a = parts(latest);
+    let b = parts(running);
+    for i in 0..a.len().max(b.len()) {
+        let left = a.get(i).copied().unwrap_or(0);
+        let right = b.get(i).copied().unwrap_or(0);
+        if left != right {
+            return left > right;
+        }
+    }
+    false
+}
+
+/// Read the installed pacman version for `central-desktop` when pacman is available.
+pub fn read_pacman_package_version(package: &str) -> Option<String> {
+    let output = std::process::Command::new("pacman")
+        .args(["-Qi", package])
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    for line in stdout.lines() {
+        if let Some(rest) = line.strip_prefix("Version") {
+            let value = rest
+                .trim()
+                .trim_start_matches(':')
+                .trim()
+                .split('-')
+                .next()
+                .unwrap_or("")
+                .trim();
+            if !value.is_empty() {
+                return Some(value.to_string());
+            }
+        }
+    }
+    None
+}
+
+/// Fetch the latest GitHub release tag for PoweredUpLabs/Central when network is allowed.
+pub fn read_github_latest_release_tag() -> Option<String> {
+    let body = ureq::get("https://api.github.com/repos/PoweredUpLabs/Central/releases/latest")
+        .set("User-Agent", "central-desktop")
+        .set("Accept", "application/vnd.github+json")
+        .call()
+        .ok()?
+        .into_string()
+        .ok()?;
+    let json: serde_json::Value = serde_json::from_str(&body).ok()?;
+    json.get("tag_name")
+        .and_then(|v| v.as_str())
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+}
+
+/// Build an update notice when a newer package/release is known.
+///
+/// `latest_override` lets tests inject a version without touching the network or pacman.
+/// When `None`, tries pacman then GitHub releases. Writes nothing into `vault_dir`.
+pub fn check_update_notice(
+    running_version: &str,
+    vault_dir: &Path,
+    latest_override: Option<&str>,
+) -> Option<UpdateNotice> {
+    let _ = vault_dir; // intentionally unused: update path must not touch the vault
+    let (latest, source) = if let Some(v) = latest_override {
+        (v.to_string(), "override".to_string())
+    } else if let Some(v) = read_pacman_package_version("central-desktop") {
+        (v, "pacman".to_string())
+    } else {
+        let v = read_github_latest_release_tag()?;
+        (v, "github-releases".to_string())
+    };
+    if !version_is_newer(&latest, running_version) {
+        return None;
+    }
+    Some(UpdateNotice {
+        running_version: running_version.to_string(),
+        latest_version: latest,
+        source,
+    })
+}
+
+/// Persist a non-blocking update notice under the state directory (not the vault).
+pub fn write_update_notice_state(dirs: &AppDirs, notice: &UpdateNotice) -> io::Result<PathBuf> {
+    fs::create_dir_all(&dirs.state)?;
+    let path = dirs.state.join("update-notice.txt");
+    let body = format!(
+        "running={}\nlatest={}\nsource={}\nmessage=A newer central-desktop package is available. Upgrade with pacman/yay; Central will not write into the vault.\n",
+        notice.running_version, notice.latest_version, notice.source
+    );
+    fs::write(&path, body)?;
+    Ok(path)
 }
 
 #[cfg(test)]
