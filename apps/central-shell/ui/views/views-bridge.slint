@@ -1,4 +1,4 @@
-// Sprint 43 — Views UI bridge global. Wired from `views_ui.rs`.
+// Sprint 43/47 — Views UI bridge global. Wired from `views_ui.rs`.
 
 export struct UiViewTab {
     id: string,
@@ -33,6 +33,53 @@ export struct UiViewRow {
     selected: bool,
 }
 
+export struct UiViewsKanbanColumn {
+    key: string,
+    color: string,
+    hidden: bool,
+    ids_csv: string,
+    titles_csv: string,
+}
+
+export struct UiViewCard {
+    id: string,
+    title: string,
+    description: string,
+    cover: string,
+    has_cover: bool,
+    type_icon: string,
+    show_icon: bool,
+    status: string,
+    priority: string,
+    due: string,
+    inline_a: string,
+    inline_b: string,
+    inline_c: string,
+}
+
+export struct UiGraphNode {
+    id: string,
+    title: string,
+    type_name: string,
+    dimmed: bool,
+    unlinked: bool,
+    show_label: bool,
+    x: int,
+    y: int,
+}
+
+export struct UiGraphEdge {
+    source: string,
+    target: string,
+}
+
+export struct UiCalendarDayCell {
+    day: string,
+    label: string,
+    count: int,
+    ids_csv: string,
+}
+
 export global ViewsUiBridge {
     in-out property <string> owner_id: "";
     in-out property <string> active_view_id: "";
@@ -63,11 +110,54 @@ export global ViewsUiBridge {
     in-out property <string> draft_summary_kind: "count_unique";
     in-out property <string> rename_draft: "";
 
+    // Sprint 47 layout options / drafts
+    in-out property <string> list_style: "compact";
+    in-out property <string> gallery_cover: "";
+    in-out property <string> gallery_size: "M";
+    in-out property <string> gallery_fit: "fit";
+    in-out property <bool> gallery_show_icon: true;
+    in-out property <string> kanban_group_by: "status";
+    in-out property <string> kanban_hidden_csv: "";
+    in-out property <string> kanban_colors_json: "{}";
+    in-out property <string> kanban_cover: "";
+    in-out property <string> calendar_date_property: "due";
+    in-out property <string> calendar_month: "";
+    in-out property <string> calendar_open_day: "";
+    in-out property <string> calendar_day_ids_csv: "";
+    in-out property <string> calendar_day_titles_csv: "";
+    in-out property <bool> graph_show_labels: true;
+    in-out property <string> graph_type_filter_csv: "";
+    in-out property <string> graph_search: "";
+    in-out property <string> groups_json: "[]";
+    in-out property <string> cards_json: "[]";
+    in-out property <bool> gallery_has_any_cover: false;
+    in-out property <string> graph_nodes_json: "[]";
+    in-out property <string> graph_edges_json: "[]";
+    in-out property <string> draft_gallery_cover: "cover";
+    in-out property <string> draft_gallery_size: "L";
+    in-out property <string> draft_gallery_fit: "fill";
+    in-out property <bool> draft_gallery_show_icon: false;
+    in-out property <string> draft_kanban_group: "Done";
+    in-out property <string> draft_kanban_color: "red";
+    in-out property <string> draft_kanban_color_target: "Urgent";
+    in-out property <string> draft_move_object_id: "";
+    in-out property <string> draft_move_group: "Done";
+    in-out property <int> draft_move_index: 0;
+    in-out property <string> draft_calendar_day: "2024-01-15";
+    in-out property <string> draft_drop_object_id: "";
+    in-out property <string> draft_link_source: "";
+    in-out property <string> draft_link_target: "";
+
     in-out property <[UiViewTab]> tabs: [];
     in-out property <[UiFilterChip]> chips: [];
     in-out property <[UiSortRow]> sorts: [];
     in-out property <[UiGridColumn]> columns: [];
     in-out property <[UiViewRow]> rows: [];
+    in-out property <[UiViewsKanbanColumn]> kanban_columns: [];
+    in-out property <[UiViewCard]> cards: [];
+    in-out property <[UiGraphNode]> graph_nodes: [];
+    in-out property <[UiGraphEdge]> graph_edges: [];
+    in-out property <[UiCalendarDayCell]> calendar_days: [];
 
     // View tab management
     callback add_view(/* layout */ string, /* copy_from */ string);
@@ -103,4 +193,20 @@ export global ViewsUiBridge {
     callback request_manual_order(/* ordered_csv */ string);
     callback confirm_clear_sort_for_manual(/* ordered_csv */ string);
     callback load_more();
+
+    // Sprint 47 layout intents
+    callback set_list_style(/* style */ string);
+    callback set_gallery_opts();
+    callback set_kanban_opts(/* group_by */ string, /* hide_csv */ string, /* colors_json */ string, /* cover */ string);
+    callback hide_kanban_group(/* group */ string);
+    callback colour_kanban_group(/* group */ string, /* color */ string);
+    callback restore_kanban_group(/* group */ string);
+    callback move_kanban_card(/* object_id */ string, /* group */ string, /* index */ int);
+    callback set_calendar_property(/* property */ string);
+    callback drag_calendar_card(/* object_id */ string, /* day */ string);
+    callback create_on_day(/* day */ string);
+    callback open_calendar_day(/* day */ string);
+    callback set_graph_opts(/* show_labels */ bool, /* type_filter_csv */ string, /* search */ string);
+    callback drop_onto_view(/* object_id */ string);
+    callback link_graph_nodes(/* source */ string, /* target */ string);
 }

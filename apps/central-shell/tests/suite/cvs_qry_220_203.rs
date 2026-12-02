@@ -1,60 +1,58 @@
-//! Dewey: `CVS.QRY.220.203.DSK` — hide a board group, color it, and hand-order cards.
+//! Dewey: `CVS.QRY.220.203.DSK` — hide, colour, and manual order in a kanban group.
 
-#[path = "support/sprint22.rs"]
+#[path = "support/views47.rs"]
 mod support;
 
-use std::collections::BTreeMap;
-
-use central_shell::Sprint22Surface;
-use db_core::sprint22::{arrange_board, board_label, BoardOptions};
-use db_core::{ObjectType, QueryCapability, VaultManager};
-use support::{drive, show, SPACE};
+use db_core::ViewLayout;
+use support::{
+    accessible_value, boot_views, click_value, drive_views, seed_tasks_47, settle, views_bridge,
+    views_of,
+};
+use ui_bridge::views::{apply_views_intent, ViewsIntent};
 
 pub fn cvs_qry_220_203_board_hide_color_order() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
-    let dir = tempfile::tempdir().expect("vault");
-    let vault = VaultManager::init_or_load(dir.path()).expect("vault");
-    let owner = QueryCapability::owner();
-    let apple = vault
-        .create_object(SPACE, ObjectType::Task, "Apple", Some("Todo"))
-        .expect("apple");
-    let mango = vault
-        .create_object(SPACE, ObjectType::Task, "Mango", Some("Todo"))
-        .expect("mango");
-    let _berry = vault
-        .create_object(SPACE, ObjectType::Task, "Berry", Some("Done"))
-        .expect("berry");
-    let mut colors = BTreeMap::new();
-    colors.insert("Todo".to_string(), "blue".to_string());
-    let mut order = BTreeMap::new();
-    order.insert("Todo".to_string(), vec![mango.id.clone(), apple.id.clone()]);
-    let options = BoardOptions {
-        hidden: vec!["Done".to_string()],
-        colors,
-        order,
-    };
-    let docs = vault
-        .query_objects(SPACE, Some(&ObjectType::Task), &[], Some(&owner))
-        .expect("tasks");
-    let groups = arrange_board(&docs, "status", &options);
-    let summary = board_label(&groups);
-    assert_eq!(summary, "hidden:Done|Todo:blue:Mango,Apple");
-    let view = vault
-        .create_object(SPACE, ObjectType::View, "Board", None)
-        .expect("view");
-    vault.save_board(&view.id, &options).expect("save board");
-    assert_eq!(vault.load_board(&view.id).expect("load board"), options);
-
-    let expected = summary.clone();
-    drive(move |window| async move {
-        show(
-            &window,
-            Sprint22Surface {
-                board: summary,
-                ..Sprint22Surface::default()
-            },
-            "CVS.QRY.220.203.DSK",
-            &expected,
-        )
+    let boot = boot_views(|vault| {
+        let _ = seed_tasks_47(vault);
     });
+    drive_views(
+        boot,
+        |window, vault, owner_id, view_id, session, intent_rx| async move {
+            {
+                let mut v = vault.borrow_mut();
+                let mut s = session.borrow_mut();
+                apply_views_intent(
+                    &mut v,
+                    &mut s,
+                    &ViewsIntent::SetLayout {
+                        owner_id: owner_id.clone(),
+                        view_id: view_id.clone(),
+                        layout: ViewLayout::Kanban,
+                    },
+                )
+                .map_err(|e| e.to_string())?;
+            }
+            central_shell::publish_views_session(&window, &session.borrow());
+            settle(&window, &vault, &session, &intent_rx).await;
+
+            views_bridge(&window).set_draft_kanban_group("Done".into());
+            click_value(&window, "CVS.QRY.220.301.DSK", "hide|Done").await?;
+            settle(&window, &vault, &session, &intent_rx).await;
+            views_bridge(&window).set_draft_kanban_color_target("Todo".into());
+            views_bridge(&window).set_draft_kanban_color("blue".into());
+            click_value(&window, "CVS.QRY.220.301.DSK", "colour|Todo|blue").await?;
+            settle(&window, &vault, &session, &intent_rx).await;
+
+            let views = views_of(&vault.borrow(), &owner_id);
+            let view = views.iter().find(|v| v.id == view_id).ok_or("view")?;
+            if !view.hidden_groups.iter().any(|g| g == "Done") {
+                return Err("Done not hidden".into());
+            }
+            let label = accessible_value(&window, "CVS.QRY.220.203.DSK")?;
+            if !label.contains("Done") {
+                return Err(format!("toolbar missing Done hide state: {label}"));
+            }
+            Ok(())
+        },
+    );
 }

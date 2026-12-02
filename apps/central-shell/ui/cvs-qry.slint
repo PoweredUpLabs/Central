@@ -11,6 +11,11 @@ import { ViewTabs } from "views/view-tabs.slint";
 import { FilterBuilder } from "views/filter-builder.slint";
 import { SortEditor } from "views/sort-editor.slint";
 import { GridColumns } from "views/grid-columns.slint";
+import { ListView } from "views/list-view.slint";
+import { GalleryView } from "views/gallery-view.slint";
+import { KanbanView } from "views/kanban-view.slint";
+import { CalendarView } from "views/calendar-view.slint";
+import { GraphView } from "views/graph-view.slint";
 
 component QueryLane inherits Rectangle {
     in property <string> lane;
@@ -302,6 +307,27 @@ export component CvsQueryViews inherits VerticalLayout {
     SortEditor { }
     if ViewsUiBridge.layout == "grid" || ViewsUiBridge.layout == "" : GridColumns {
         vertical-stretch: ViewsUiBridge.owner_id == "" ? 0 : 1;
+        visible: ViewsUiBridge.owner_id != "";
+    }
+    // Sprint 47 — non-grid layout bodies (layout chooser keeps filters/sorts/view id)
+    if ViewsUiBridge.layout == "list" : ListView {
+        vertical-stretch: 1;
+        visible: ViewsUiBridge.owner_id != "";
+    }
+    if ViewsUiBridge.layout == "gallery" : GalleryView {
+        vertical-stretch: 1;
+        visible: ViewsUiBridge.owner_id != "";
+    }
+    if ViewsUiBridge.layout == "kanban" : KanbanView {
+        vertical-stretch: 1;
+        visible: ViewsUiBridge.owner_id != "";
+    }
+    if ViewsUiBridge.layout == "calendar" : CalendarView {
+        vertical-stretch: 1;
+        visible: ViewsUiBridge.owner_id != "";
+    }
+    if ViewsUiBridge.layout == "graph" : GraphView {
+        vertical-stretch: 1;
         visible: ViewsUiBridge.owner_id != "";
     }
 

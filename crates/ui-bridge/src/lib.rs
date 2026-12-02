@@ -7,7 +7,7 @@ pub use schema::{
     apply_schema_intent, content_model_property_rows, content_model_type_rows, format_token,
     parse_format_token, SchemaIntent, SchemaListRow, ELEVEN_FORMATS,
 };
-pub use views::{BatchMode, ViewsIntent, ViewsSession};
+pub use views::{BatchMode, CardSize, CoverFit, ListStyle, ViewsIntent, ViewsSession};
 
 use contracts::{
     BlockEditorCanvasContract, BreadcrumbSegment, ChannelPreferencesContract, ChannelSpaceRailItem,
