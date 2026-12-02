@@ -1,0 +1,51 @@
+name: Linux x86_64 release binary
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  linux-release:
+    name: Build stripped central (x86_64-linux)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Slint / graphics native deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
+            libxkbcommon-dev libssl-dev libpango1.0-dev \
+            libx11-dev libxcursor-dev libxrandr-dev libxi-dev \
+            libgl1-mesa-dev libfontconfig1-dev pkg-config
+
+      - name: Install Rust toolchain from rust-toolchain.toml
+        uses: dtolnay/rust-toolchain@master
+
+      - name: Cache Cargo registry and target
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build release central-shell
+        run: cargo build --release --locked -p central-shell
+
+      - name: Strip and stage artifacts
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp target/release/central-shell dist/central-x86_64-linux
+          strip dist/central-x86_64-linux
+          (cd dist && sha256sum central-x86_64-linux > SHA256SUMS)
+          cat dist/SHA256SUMS
+
+      - name: Upload Linux release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: central-x86_64-linux
+          path: |
+            dist/central-x86_64-linux
+            dist/SHA256SUMS
+          if-no-files-found: error

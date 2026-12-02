@@ -16,7 +16,7 @@ pub fn run<Fut>(check: impl FnOnce() -> Fut + 'static)
 where
     Fut: Future<Output = Result<(), String>> + 'static,
 {
-    i_slint_backend_testing::init_integration_test_with_system_time();
+    crate::i_slint_backend_testing::init_integration_test_with_system_time();
     let failure = Rc::new(RefCell::new(String::new()));
     let failure_slot = failure.clone();
     slint::spawn_local(async move {
@@ -35,7 +35,10 @@ fn label(window: &central_shell::CentralWin11Shell, id: &str) -> Result<ElementH
     if found.len() != 1 {
         return Err(format!("{id} matches {}", found.len()));
     }
-    found.into_iter().next().ok_or_else(|| format!("missing {id}"))
+    found
+        .into_iter()
+        .next()
+        .ok_or_else(|| format!("missing {id}"))
 }
 
 pub fn expect_value(
@@ -169,10 +172,7 @@ pub async fn inline_title_edit() -> Result<(), String> {
     let found: Vec<_> =
         ElementHandle::find_by_element_id(&window, "CvsQueryViews::query-title-input").collect();
     if found.len() != 1 {
-        return Err(format!(
-            "query-title-input matches {}",
-            found.len()
-        ));
+        return Err(format!("query-title-input matches {}", found.len()));
     }
     let label_text = found[0]
         .accessible_label()
@@ -258,4 +258,3 @@ pub async fn radial_clock() -> Result<(), String> {
         Err(format!("clock minute was {minute}"))
     }
 }
-

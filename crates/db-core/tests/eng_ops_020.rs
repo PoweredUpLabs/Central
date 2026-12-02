@@ -1,0 +1,288 @@
+//! Dewey: `ENG.OPS.020.*.BLD` — CI, toolchain, and licence harness (sprint 34).
+
+use std::fs;
+use std::path::{Path, PathBuf};
+
+fn workspace_root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .canonicalize()
+        .expect("workspace root")
+}
+
+fn read(root: &Path, rel: &str) -> String {
+    let path = root.join(rel);
+    fs::read_to_string(&path).unwrap_or_else(|e| panic!("read {}: {e}", path.display()))
+}
+
+fn is_dewey_v4_id(s: &str) -> bool {
+    let parts: Vec<&str> = s.split('.').collect();
+    if parts.len() != 5 {
+        return false;
+    }
+    let [lll, mmm, sss, fff, ppp] = [parts[0], parts[1], parts[2], parts[3], parts[4]];
+    lll.len() == 3
+        && lll.chars().all(|c| c.is_ascii_uppercase())
+        && mmm.len() == 3
+        && mmm.chars().all(|c| c.is_ascii_uppercase())
+        && sss.len() == 3
+        && sss.chars().all(|c| c.is_ascii_digit())
+        && fff.len() == 3
+        && fff.chars().all(|c| c.is_ascii_digit())
+        && ppp.len() == 3
+        && ppp.chars().all(|c| c.is_ascii_uppercase())
+}
+
+fn extract_dewey_ids(text: &str) -> Vec<String> {
+    let mut ids = Vec::new();
+    let bytes = text.as_bytes();
+    let mut i = 0;
+    while i + 14 < bytes.len() {
+        if bytes[i] == b'`' {
+            if let Some(end) = text[i + 1..].find('`') {
+                let candidate = &text[i + 1..i + 1 + end];
+                if is_dewey_v4_id(candidate) {
+                    ids.push(candidate.to_string());
+                }
+                i += 1 + end + 1;
+                continue;
+            }
+        }
+        i += 1;
+    }
+    ids.sort();
+    ids.dedup();
+    ids
+}
+
+fn id_to_snake(id: &str) -> String {
+    // Test names follow docs/testing/test-tags.md: LLL_MMM_SSS_FFF without the
+    // platform suffix (DSK/COR/…). Full five-segment snake is also accepted.
+    id.to_ascii_lowercase().replace('.', "_")
+}
+
+fn id_to_snake_no_platform(id: &str) -> String {
+    let parts: Vec<&str> = id.split('.').collect();
+    parts[..4]
+        .iter()
+        .map(|p| p.to_ascii_lowercase())
+        .collect::<Vec<_>>()
+        .join("_")
+}
+
+fn collect_test_fn_names(root: &Path) -> Vec<String> {
+    let mut names = Vec::new();
+    let mut walk = |dir: &Path| {
+        let mut stack = vec![dir.to_path_buf()];
+        while let Some(cur) = stack.pop() {
+            let Ok(entries) = fs::read_dir(&cur) else {
+                continue;
+            };
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if path.is_dir() {
+                    let name = path.file_name().and_then(|s| s.to_str()).unwrap_or("");
+                    if name == "target" || name == ".git" {
+                        continue;
+                    }
+                    stack.push(path);
+                    continue;
+                }
+                if path.extension().and_then(|s| s.to_str()) != Some("rs") {
+                    continue;
+                }
+                let Ok(text) = fs::read_to_string(&path) else {
+                    continue;
+                };
+                for cap in regex_fn_names(&text) {
+                    names.push(cap);
+                }
+            }
+        }
+    };
+    walk(&root.join("apps"));
+    walk(&root.join("crates"));
+    walk(&root.join("extensions"));
+    names.sort();
+    names.dedup();
+    names
+}
+
+fn regex_fn_names(text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for line in text.lines() {
+        let trimmed = line.trim();
+        // Shell harnesses (sprint 34) expose cases as `pub fn` for subprocess dispatch.
+        let rest = trimmed
+            .strip_prefix("pub fn ")
+            .or_else(|| trimmed.strip_prefix("fn "));
+        if let Some(rest) = rest {
+            let name: String = rest
+                .chars()
+                .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+                .collect();
+            if !name.is_empty() {
+                out.push(name);
+            }
+        }
+    }
+    out
+}
+
+/// Dewey: `ENG.OPS.020.201.BLD`
+#[test]
+fn eng_ops_020_201_toolchain_file_is_pinned_and_used_by_workflows() {
+    let root = workspace_root();
+    let toolchain = read(&root, "rust-toolchain.toml");
+    let channel = toolchain
+        .lines()
+        .find_map(|l| {
+            l.trim()
+                .strip_prefix("channel")
+                .and_then(|r| r.split('=').nth(1))
+                .map(|v| v.trim().trim_matches('"').to_string())
+        })
+        .expect("channel in rust-toolchain.toml");
+    assert!(
+        channel.chars().all(|c| c.is_ascii_digit() || c == '.') && channel.split('.').count() >= 3,
+        "channel must be a full version, got {channel}"
+    );
+
+    for rel in [
+        ".github/workflows/cargo-test.yml",
+        ".github/workflows/linux-release.yml",
+        ".github/workflows/win11-shell.yml",
+    ] {
+        let body = read(&root, rel);
+        assert!(
+            !body.contains("rust-toolchain@stable"),
+            "{rel} must not install @stable"
+        );
+        assert!(
+            body.contains("rust-toolchain.toml") || body.contains("dtolnay/rust-toolchain@master"),
+            "{rel} must use the pinned toolchain file"
+        );
+    }
+}
+
+/// Dewey: `ENG.OPS.020.202.BLD`
+#[test]
+fn eng_ops_020_202_workflow_triggers_cover_staging() {
+    let root = workspace_root();
+    let body = read(&root, ".github/workflows/cargo-test.yml");
+    assert!(
+        body.contains("staging"),
+        "cargo-test.yml must mention staging"
+    );
+    // Push branches include staging and v*
+    let push_idx = body.find("push:").expect("push trigger");
+    let pr_idx = body.find("pull_request:").expect("pull_request trigger");
+    let push_block = &body[push_idx..pr_idx];
+    assert!(
+        push_block.contains("staging") && push_block.contains("\"v*\""),
+        "push branches must include staging and v*"
+    );
+    let pr_block = &body[pr_idx..];
+    assert!(
+        pr_block.contains("staging"),
+        "pull_request branches must include staging"
+    );
+}
+
+/// Dewey: `ENG.OPS.020.203.BLD`
+#[test]
+fn eng_ops_020_203_release_workflow_builds_and_checksums() {
+    let root = workspace_root();
+    let body = read(&root, ".github/workflows/linux-release.yml");
+    assert!(
+        body.contains("--release") && body.contains("--locked"),
+        "release workflow must build with --release --locked"
+    );
+    assert!(
+        body.contains("central-x86_64-linux"),
+        "release workflow must stage central-x86_64-linux"
+    );
+    assert!(
+        body.contains("SHA256SUMS"),
+        "release workflow must upload SHA256SUMS"
+    );
+    assert!(
+        body.contains("actions/upload-artifact"),
+        "release workflow must upload artifacts"
+    );
+}
+
+/// Dewey: `ENG.OPS.020.101.BLD`
+#[test]
+fn eng_ops_020_101_deny_config_lists_allowed_licences() {
+    let root = workspace_root();
+    let body = read(&root, "deny.toml");
+    for lic in [
+        "MIT",
+        "Apache-2.0",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "ISC",
+        "Zlib",
+        "Unicode-3.0",
+        "MPL-2.0",
+    ] {
+        assert!(
+            body.contains(&format!("\"{lic}\"")),
+            "deny.toml allow list missing {lic}"
+        );
+    }
+    for banned in ["GPL-2.0", "GPL-3.0", "AGPL-3.0", "LGPL-2.1", "LGPL-3.0"] {
+        assert!(
+            !body.contains(&format!("\"{banned}\"")),
+            "deny.toml must not allow copyleft {banned}"
+        );
+    }
+}
+
+/// Dewey: `ENG.OPS.020.102.BLD`
+#[test]
+fn eng_ops_020_102_every_roadmap_id_has_one_test() {
+    let root = workspace_root();
+    let roadmap = read(&root, "docs/roadmap.md");
+    let ids = extract_dewey_ids(&roadmap);
+    assert!(!ids.is_empty(), "roadmap must list Dewey IDs");
+
+    let exceptions_path = root.join("docs/testing/id-test-exceptions.txt");
+    let exceptions: std::collections::BTreeSet<String> = fs::read_to_string(&exceptions_path)
+        .unwrap_or_default()
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+        .map(|l| l.split_whitespace().next().unwrap().to_string())
+        .collect();
+
+    let test_names = collect_test_fn_names(&root);
+    let mut failures = Vec::new();
+
+    for id in &ids {
+        if exceptions.contains(id) {
+            continue;
+        }
+        let snake_full = id_to_snake(id);
+        let snake = id_to_snake_no_platform(id);
+        let matches: Vec<_> = test_names
+            .iter()
+            .filter(|name| name.contains(&snake_full) || name.contains(&snake))
+            .cloned()
+            .collect();
+        if matches.len() != 1 {
+            failures.push(format!(
+                "{id} snake={snake} matches={} {:?}",
+                matches.len(),
+                matches
+            ));
+        }
+    }
+
+    assert!(
+        failures.is_empty(),
+        "roadmap IDs must have exactly one matching test (or an exception):\n{}",
+        failures.join("\n")
+    );
+}
