@@ -12,15 +12,19 @@ mod tree;
 mod undo;
 
 pub use bookmark::{
-    fetch_bookmark_preview, parse_bookmark_html, BookmarkError, BookmarkPreview,
-    CENTRAL_BOOKMARK_DESCRIPTION, CENTRAL_BOOKMARK_FIXTURE_URL, CENTRAL_BOOKMARK_IMAGE,
+    clear_bookmark_mocks, fetch_bookmark_preview, keep_bookmark_preview, mock_bookmark_body,
+    mock_bookmark_fail_times, parse_bookmark_html, preview_bookmark, skip_bookmark_image,
+    BookmarkBlockProps, BookmarkError, BookmarkPreview, CENTRAL_BOOKMARK_DESCRIPTION,
+    CENTRAL_BOOKMARK_FAIL_URL, CENTRAL_BOOKMARK_FIXTURE_URL, CENTRAL_BOOKMARK_IMAGE,
     CENTRAL_BOOKMARK_TITLE,
 };
 pub use chrome::{collection_titles, ChromeReadout, ChromeWorkspace};
 pub use markdown::normalize_markdown;
 pub use media_object::{
-    central_media_objects, media_action_label, media_body, presentation_summary,
-    toggle_media_presentation, MediaObjectKind, MediaObjectView, MediaPresentation,
+    central_media_objects, insert_existing_file, insert_media_from_path, list_space_file_objects,
+    media_action_label, media_body, mime_from_path, presentation_summary, props_from_file_doc,
+    toggle_media_presentation, MediaBlockProps, MediaCropRect, MediaObjectError, MediaObjectKind,
+    MediaObjectView, MediaPresentation, PreviewState,
 };
 pub use migrate::migrate_flat_blocks;
 pub use ops::{BlockOp, BlockSnapshot};

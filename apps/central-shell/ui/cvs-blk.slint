@@ -12,6 +12,9 @@ import { ColumnsBlock } from "editor/columns-block.slint";
 import { TocRail, TocEntry } from "editor/toc-rail.slint";
 import { LinkPicker, LinkPickerRow } from "editor/link-picker.slint";
 import { LinksPanel, LinksPanelRow } from "editor/links-panel.slint";
+import { MediaBlock } from "editor/media-block.slint";
+import { BookmarkBlock } from "editor/bookmark-block.slint";
+import { InlineViewBlock } from "editor/inline-view.slint";
 
 export component ObjectPageEditor inherits Flickable {
     horizontal-stretch: 1;
@@ -1293,6 +1296,9 @@ export component ObjectPageEditor inherits Flickable {
                     : block.block-type == "code" ? 56px
                     : block.block-type == "table" ? 96px
                     : block.block-type == "columns" ? 80px
+                    : block.block-type == "media" ? 120px
+                    : block.block-type == "bookmark" ? 108px
+                    : block.block-type == "inline_view" ? 160px
                     : 32px;
                 background: block.block-type == "code"
                     ? CentralTokens.color-bg-canvas
@@ -1328,7 +1334,68 @@ export component ObjectPageEditor inherits Flickable {
                     unwrap() => { root.emit-editor("unwrap-columns", block.id, "", ""); }
                 }
 
-                if block.block-type != "table" && block.block-type != "columns" : HorizontalLayout {
+                if block.block-type == "media" : MediaBlock {
+                    block-id: block.id;
+                    caption: block.text;
+                    file-object-id: block.meta;
+                    cid: block.meta;
+                    media-kind: "file";
+                    presentation: "embed";
+                    preview-state: "ready";
+                    name: block.text;
+                    pick-file() => {
+                        root.emit-editor("insert-media", root.focused-block-id, "", "embed");
+                    }
+                    insert-existing(file-id) => {
+                        root.emit-editor("insert-existing-file", root.focused-block-id, file-id, "embed");
+                    }
+                    toggle-presentation() => {
+                        root.emit-editor("set-prop", block.id, "presentation", "link");
+                    }
+                    set-caption(text) => {
+                        root.emit-editor("set-prop", block.id, "caption", text);
+                    }
+                    retry-preview() => {
+                        root.emit-editor("set-prop", block.id, "preview_state", "working");
+                    }
+                }
+
+                if block.block-type == "bookmark" : BookmarkBlock {
+                    block-id: block.id;
+                    title: block.text;
+                    url: "";
+                    preview-state: "ready";
+                    fetch-preview(url) => {
+                        root.emit-editor("insert-bookmark", root.focused-block-id, url, "");
+                    }
+                    retry() => {
+                        root.emit-editor("retry-bookmark", block.id, "", "");
+                    }
+                    keep(keep-image) => {
+                        root.emit-editor("resolve-bookmark", block.id, keep-image ? "keep" : "text", "");
+                    }
+                    skip() => {
+                        root.emit-editor("resolve-bookmark", block.id, "skip", "");
+                    }
+                }
+
+                if block.block-type == "inline_view" : InlineViewBlock {
+                    block-id: block.id;
+                    source-name: block.text;
+                    kind: "query";
+                    layout: "list";
+                    place-query(owner) => {
+                        root.emit-editor("place-inline-view", root.focused-block-id, owner, "query");
+                    }
+                    place-collection(owner) => {
+                        root.emit-editor("place-inline-view", root.focused-block-id, owner, "collection");
+                    }
+                    update-local(layout, columns) => {
+                        root.emit-editor("update-inline-view", block.id, "local|Local|" + layout, columns);
+                    }
+                }
+
+                if block.block-type != "table" && block.block-type != "columns" && block.block-type != "media" && block.block-type != "bookmark" && block.block-type != "inline_view" : HorizontalLayout {
                     padding-left: CentralTokens.spacing-sm + (root.nest-pad(nest));
                     padding-right: CentralTokens.spacing-sm;
                     spacing: CentralTokens.spacing-sm;
