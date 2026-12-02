@@ -48,10 +48,20 @@ fn env_nonempty(env: &dyn Fn(&str) -> Option<String>, key: &str) -> Option<Strin
     })
 }
 
+/// XDG Base Directory Spec: overrides must be absolute, meaning they start with `/`.
+///
+/// Do not use [`Path::is_absolute`]: on Windows that rejects Unix-style paths such as
+/// `/xdg/data`, which made sprint 37 acceptance tests fail on Windows CI while the
+/// injectable env still described a Linux layout. Omarchy/Linux behaviour is unchanged
+/// because a leading `/` is exactly what `Path::is_absolute` accepts there.
+fn is_xdg_absolute(path: &Path) -> bool {
+    path.to_string_lossy().starts_with('/')
+}
+
 fn absolute_dir(env: &dyn Fn(&str) -> Option<String>, key: &str) -> Option<PathBuf> {
     env_nonempty(env, key)
         .map(PathBuf::from)
-        .filter(|path| path.is_absolute())
+        .filter(|path| is_xdg_absolute(path))
 }
 
 fn home_dir(env: &dyn Fn(&str) -> Option<String>) -> PathBuf {
@@ -360,5 +370,39 @@ mod tests {
         );
         assert_eq!(dirs.cache, PathBuf::from("/home/joshua/.cache/central"));
         assert!(dirs.runtime.is_none());
+    }
+
+    #[test]
+    fn xdg_dirs_honour_unix_absolute_overrides() {
+        // Must pass on Windows CI too: XDG absolute means leading `/`, not Path::is_absolute.
+        let env = env_map(&[
+            ("HOME", "/home/joshua"),
+            ("XDG_DATA_HOME", "/xdg/data"),
+            ("XDG_CONFIG_HOME", "/xdg/config"),
+            ("XDG_STATE_HOME", "/xdg/state"),
+            ("XDG_CACHE_HOME", "/xdg/cache"),
+            ("XDG_RUNTIME_DIR", "/run/user/1000"),
+        ]);
+        let dirs = app_dirs(&env);
+        assert_eq!(dirs.data, PathBuf::from("/xdg/data/central"));
+        assert_eq!(dirs.config, PathBuf::from("/xdg/config/central"));
+        assert_eq!(dirs.state, PathBuf::from("/xdg/state/central"));
+        assert_eq!(dirs.cache, PathBuf::from("/xdg/cache/central"));
+        assert_eq!(dirs.runtime, Some(PathBuf::from("/run/user/1000/central")));
+    }
+
+    #[test]
+    fn xdg_dirs_ignore_relative_overrides() {
+        let env = env_map(&[
+            ("HOME", "/home/joshua"),
+            ("XDG_DATA_HOME", "relative/data"),
+            ("XDG_CACHE_HOME", "./cache"),
+        ]);
+        let dirs = app_dirs(&env);
+        assert_eq!(
+            dirs.data,
+            PathBuf::from("/home/joshua/.local/share/central")
+        );
+        assert_eq!(dirs.cache, PathBuf::from("/home/joshua/.cache/central"));
     }
 }

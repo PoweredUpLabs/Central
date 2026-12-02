@@ -125,6 +125,8 @@ fn scan_for_super(dir: &Path, hits: &mut Vec<String>) {
 }
 
 pub fn shl_hst_080_201_xdg_dirs_honour_overrides() {
+    // XDG absolute overrides are paths that start with `/` (spec), so this Linux
+    // acceptance case is also valid when the suite runs on Windows CI hosts.
     // unset → defaults under HOME
     let unset = env_map(&[("HOME", "/home/joshua")]);
     let dirs = app_dirs(&unset);
