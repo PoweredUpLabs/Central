@@ -4,7 +4,7 @@ use crate::ops::BlockOp;
 use crate::tree::{BlockDoc, BlockError};
 
 /// Per open object, device-local undo/redo.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone, PartialEq)]
 pub struct UndoStack {
     undo: Vec<Vec<BlockOp>>,
     redo: Vec<Vec<BlockOp>>,

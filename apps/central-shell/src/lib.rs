@@ -12,6 +12,7 @@ pub mod dashboard;
 
 slint::include_modules!();
 
+mod editor_ui;
 mod sprint15;
 mod sprint17;
 mod sprint21;
@@ -23,6 +24,7 @@ mod views_ui;
 
 pub use views_ui::{apply_and_publish, publish_views_session, wire_views_ui};
 
+pub use editor_ui::{editor_intent_from_ui, install_editor_defaults, slash_row_count};
 pub use sprint15::{bind_chrome_view, chrome_payload};
 pub use sprint17::{
     publish_calendar, publish_graph, publish_inline, publish_links, publish_list, publish_saved,
@@ -529,8 +531,19 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
             text: SharedString::from(b.text.as_str()),
             checked: b.checked,
             meta: SharedString::from(b.meta.as_str()),
+            depth: b.depth,
         })
         .collect();
+    bridge.set_editor_description(SharedString::from(
+        snapshot
+            .active_object_properties
+            .iter()
+            .find(|p| p.key == "description")
+            .map(|p| p.value.as_str())
+            .unwrap_or(""),
+    ));
+    bridge.set_editor_find_hits(SharedString::from(snapshot.editor_find_hits.as_str()));
+    bridge.set_editor_clipboard(SharedString::from(snapshot.editor_clipboard.as_str()));
     bridge.set_active_object_blocks(sync_rows(
         bridge.get_active_object_blocks(),
         slint_blocks,
@@ -825,6 +838,44 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
             block_id: block_id.to_string(),
             new_text: new_text.to_string(),
         });
+    });
+
+    let weak_for_editor = window.as_weak();
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_editor_intent(move |action, arg1, arg2, arg3| {
+        let Some(win) = weak_for_editor.upgrade() else {
+            return;
+        };
+        let bridge = win.global::<CentralUiBridge>();
+        let obj_id = bridge.get_active_object().id.to_string();
+        if action == "slash-filter" {
+            bridge.set_slash_menu_open(true);
+            bridge.set_slash_query(arg1.clone());
+            return;
+        }
+        if action == "description" {
+            let _ = tx.try_send(UiIntent::UpdateObjectProperty {
+                object_id: if arg1.is_empty() {
+                    obj_id
+                } else {
+                    arg1.to_string()
+                },
+                prop_key: "description".to_string(),
+                prop_type: "text".to_string(),
+                value: arg2.to_string(),
+                is_public: true,
+            });
+            return;
+        }
+        if let Some(intent) = editor_ui::editor_intent_from_ui(
+            &obj_id,
+            action.as_str(),
+            arg1.as_str(),
+            arg2.as_str(),
+            arg3.as_str(),
+        ) {
+            let _ = tx.try_send(intent);
+        }
     });
 
     let weak_for_split = window.as_weak();

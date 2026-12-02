@@ -1,0 +1,191 @@
+// Sprint 45 — floating marks toolbar over a text selection (CVS.BLK.180.204).
+
+import { CentralTokens } from "../design-tokens.slint";
+
+export component MarksToolbar inherits Rectangle {
+    in-out property <bool> open: false;
+    in-out property <string> block-id: "";
+    in-out property <int> sel-start: 0;
+    in-out property <int> sel-end: 0;
+    callback apply-mark(/* name */ string, /* value */ string);
+
+    height: open ? 34px : 0px;
+    visible: open;
+    border-radius: CentralTokens.radius-sm;
+    background: CentralTokens.color-bg-surface-elevated;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-strong;
+    accessible-role: none;
+    accessible-label: "CVS.BLK.180.204.DSK";
+    accessible-value: open
+        ? "open:" + block-id + ":" + sel-start + "-" + sel-end
+        : "closed";
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-xs;
+        padding-right: CentralTokens.spacing-xs;
+        spacing: CentralTokens.spacing-xs;
+
+        mark-btn := Rectangle {
+            width: 28px;
+            height: 26px;
+            y: (parent.height - self.height) / 2;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-surface-card;
+            Text {
+                text: "B";
+                color: CentralTokens.color-text-primary;
+                font-size: 11px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "mark:bold";
+                accessible-value: "bold";
+                clicked => { root.apply-mark("bold", "true"); }
+            }
+        }
+        Rectangle {
+            width: 28px;
+            height: 26px;
+            y: (parent.height - self.height) / 2;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-surface-card;
+            Text {
+                text: "I";
+                color: CentralTokens.color-text-primary;
+                font-size: 11px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "mark:italic";
+                clicked => { root.apply-mark("italic", "true"); }
+            }
+        }
+        Rectangle {
+            width: 28px;
+            height: 26px;
+            y: (parent.height - self.height) / 2;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-surface-card;
+            Text {
+                text: "S";
+                color: CentralTokens.color-text-primary;
+                font-size: 11px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "mark:strike";
+                clicked => { root.apply-mark("strike", "true"); }
+            }
+        }
+        Rectangle {
+            width: 28px;
+            height: 26px;
+            y: (parent.height - self.height) / 2;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-surface-card;
+            Text {
+                text: "U";
+                color: CentralTokens.color-text-primary;
+                font-size: 11px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "mark:underline";
+                clicked => { root.apply-mark("underline", "true"); }
+            }
+        }
+        Rectangle {
+            width: 28px;
+            height: 26px;
+            y: (parent.height - self.height) / 2;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-surface-card;
+            Text {
+                text: "</>";
+                color: CentralTokens.color-text-primary;
+                font-size: 10px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "mark:code";
+                clicked => { root.apply-mark("code", "true"); }
+            }
+        }
+        Rectangle {
+            width: 40px;
+            height: 26px;
+            y: (parent.height - self.height) / 2;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-surface-card;
+            Text {
+                text: "Link";
+                color: CentralTokens.color-text-primary;
+                font-size: 11px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "mark:link";
+                clicked => { root.apply-mark("link", "central://object/"); }
+            }
+        }
+        Rectangle {
+            width: 28px;
+            height: 26px;
+            y: (parent.height - self.height) / 2;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-surface-card;
+            Text {
+                text: "A";
+                color: CentralTokens.color-text-primary;
+                font-size: 11px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "mark:color";
+                clicked => { root.apply-mark("color", "#F4F4F6"); }
+            }
+        }
+        Rectangle {
+            width: 28px;
+            height: 26px;
+            y: (parent.height - self.height) / 2;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-surface-card;
+            Text {
+                text: "H";
+                color: CentralTokens.color-text-primary;
+                font-size: 11px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "mark:highlight";
+                clicked => { root.apply-mark("highlight", "#3B82F6"); }
+            }
+        }
+    }
+}
