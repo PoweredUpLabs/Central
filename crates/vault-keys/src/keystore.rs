@@ -8,11 +8,13 @@ use std::sync::Mutex;
 
 use argon2::{Algorithm, Argon2, Params, Version};
 use rand::RngCore;
-use secret_service::{EncryptionType, SecretService};
 use zeroize::Zeroize;
 
 use crate::phrase::Phrase;
 use crate::seal::{open, seal, KeyError};
+
+#[cfg(target_os = "linux")]
+use secret_service::{EncryptionType, SecretService};
 
 /// Secret-store name for the recovery phrase (reveal-only path).
 pub const ACCOUNT_PHRASE_SECRET_NAME: &str = "central.account.phrase";
@@ -77,6 +79,9 @@ impl std::fmt::Debug for MemoryStore {
 }
 
 /// OS Secret Service store (collection `default`, attribute `app=central`).
+///
+/// On non-Linux hosts this type exists for API stability but every call returns
+/// [`KeyError::Store`]; use [`SealedFileStore`] instead.
 pub struct SecretServiceStore;
 
 impl SecretServiceStore {
@@ -84,6 +89,7 @@ impl SecretServiceStore {
         Self
     }
 
+    #[cfg(target_os = "linux")]
     fn block_on<F, T>(fut: F) -> Result<T, KeyError>
     where
         F: std::future::Future<Output = Result<T, KeyError>>,
@@ -102,6 +108,7 @@ impl Default for SecretServiceStore {
     }
 }
 
+#[cfg(target_os = "linux")]
 impl SecretStore for SecretServiceStore {
     fn put(&self, name: &str, secret: &[u8]) -> Result<(), KeyError> {
         let name = name.to_string();
@@ -188,6 +195,27 @@ impl SecretStore for SecretServiceStore {
             }
             Ok(())
         })
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
+impl SecretStore for SecretServiceStore {
+    fn put(&self, _name: &str, _secret: &[u8]) -> Result<(), KeyError> {
+        Err(KeyError::Store(
+            "Secret Service is only available on Linux; use SealedFileStore".into(),
+        ))
+    }
+
+    fn get(&self, _name: &str) -> Result<Option<Vec<u8>>, KeyError> {
+        Err(KeyError::Store(
+            "Secret Service is only available on Linux; use SealedFileStore".into(),
+        ))
+    }
+
+    fn delete(&self, _name: &str) -> Result<(), KeyError> {
+        Err(KeyError::Store(
+            "Secret Service is only available on Linux; use SealedFileStore".into(),
+        ))
     }
 }
 
