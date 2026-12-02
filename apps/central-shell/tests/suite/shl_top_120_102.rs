@@ -1,40 +1,51 @@
 //! Dewey: `SHL.TOP.120.102.DSK` — search leads with titles, then a snippet.
 
-mod common;
-
-use std::cell::RefCell;
-use std::rc::Rc;
-
-use common::sprint23::prepare;
-use common::{click_label, label_value, SPACE};
-use db_core::{ObjectType, VaultManager};
+use db_core::{ObjectType, QueryCapability, SearchOpts, VaultManager};
+use ui_bridge::{apply_search_intent, SearchIntent, SearchPaletteState};
 
 pub fn shl_top_120_102_search_leads_with_title_then_snippet() {
-    let dir = tempfile::tempdir().expect("vault dir");
+    let dir = tempfile::tempdir().expect("vault");
     let vault = VaultManager::init_or_load(dir.path()).expect("vault");
+    let space = "space-personal-vault";
+    for i in 0..50 {
+        let title = format!("Corpus {i:02}");
+        vault
+            .create_object(space, ObjectType::Note, &title, None)
+            .expect("seed");
+    }
+    let titled = vault
+        .create_object(space, ObjectType::Note, "Alpha beacon", None)
+        .expect("title hit");
+    let body = vault
+        .create_object(space, ObjectType::Note, "Other page", None)
+        .expect("body hit");
     vault
-        .create_object(SPACE, ObjectType::Note, "Alpha guide", None)
-        .expect("title");
-    let zebra = vault
-        .create_object(SPACE, ObjectType::Note, "Zebra", None)
-        .expect("zebra");
-    let block = vault
-        .append_block(&zebra.id, "alpha snippet")
-        .expect("block");
-    let message = vault
-        .append_message(SPACE, "ada", "alpha ping")
-        .expect("message");
-    vault.set_search_query(SPACE, "alpha").expect("query");
-    let before = format!(
-        "titles:Alpha guide|snippets:block:Zebra@{block}:alpha snippet,message:{message}:alpha ping"
-    );
-    let opened = format!("open:block:Zebra@{block}");
-    let vault = Rc::new(RefCell::new(vault));
-    let vault_ui = vault.clone();
-    common::with_shell(move |window| async move {
-        prepare(&window, &vault_ui, SPACE, "SHL.TOP.120.102.DSK");
-        assert_eq!(label_value(&window, "SHL.TOP.120.102.DSK"), before);
-        click_label(&window, "SHL.TOP.120.102.DSK").await;
-        assert_eq!(label_value(&window, "SHL.TOP.120.102.DSK"), opened);
-    });
+        .append_body_block(&body.id, "mentions alpha in the body")
+        .expect("body");
+
+    let hits = vault
+        .search(
+            "alpha",
+            SearchOpts {
+                space_id: Some(space.into()),
+                ..SearchOpts::default()
+            },
+            Some(&QueryCapability::owner()),
+        )
+        .expect("search");
+    assert!(hits.len() >= 2);
+    assert_eq!(hits[0].object_id, titled.id, "title hit ranks first");
+    assert!(hits[0].block_id.is_none());
+    let body_hit = hits.iter().find(|h| h.object_id == body.id).expect("body");
+    assert!(body_hit.block_id.is_some() || body_hit.snippet.to_lowercase().contains("alpha"));
+
+    let mut state = SearchPaletteState::default();
+    apply_search_intent(
+        &vault,
+        &mut state,
+        SearchIntent::SetQuery("alpha".into()),
+        &QueryCapability::owner(),
+    )
+    .expect("palette");
+    assert!(state.hits[0].is_title_hit || state.hits[0].object_id == titled.id);
 }

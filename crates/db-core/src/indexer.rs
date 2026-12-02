@@ -338,6 +338,25 @@ impl SqliteIndexer {
         }
     }
 
+    /// Every projected object (including archived) for FTS rebuild.
+    pub fn list_all_objects(&self) -> Result<Vec<ObjectDoc>, IndexerError> {
+        let mut stmt = self.conn.prepare_cached(
+            "SELECT o.id, o.space_id, o.object_type, o.visibility, o.public_props_json, o.private_props_json,
+                    o.author_pubkey, o.signature, o.created_at, o.updated_at, o.automerge_bytes
+             FROM objects o
+             ORDER BY o.updated_at DESC, o.created_at DESC",
+        )?;
+        let rows = stmt.query_map([], Self::row_to_object_doc)?;
+        Ok(rows.collect::<Result<Vec<_>, _>>()?)
+    }
+
+    pub fn count_all_objects(&self) -> Result<usize, IndexerError> {
+        let count: i64 = self
+            .conn
+            .query_row("SELECT COUNT(*) FROM objects", [], |row| row.get(0))?;
+        Ok(count as usize)
+    }
+
     pub fn upsert_object(&self, doc: &ObjectDoc) -> Result<(), IndexerError> {
         let object_type_json = serde_json::to_string(&doc.object_type)?;
         let visibility_json = serde_json::to_string(&doc.visibility)?;

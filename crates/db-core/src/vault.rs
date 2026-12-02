@@ -192,6 +192,7 @@ impl VaultManager {
         manager.ensure_schema_objects_migrated()?;
         manager.ensure_sprint23()?;
         crate::model::migrate39::run_data_migrations(&manager)?;
+        manager.ensure_search_index()?;
 
         Ok(manager)
     }
@@ -1164,6 +1165,7 @@ impl VaultManager {
             crate::store::changes::replace_object_heads(conn, object_id, &heads)?;
         }
         self.indexer.upsert_object(&doc)?;
+        self.reindex_object_doc(&doc)?;
         Ok(doc)
     }
 

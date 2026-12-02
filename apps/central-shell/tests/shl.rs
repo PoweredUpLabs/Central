@@ -127,6 +127,10 @@ mod shl_top_120_102;
 mod shl_top_120_103;
 #[path = "suite/shl_top_120_201.rs"]
 mod shl_top_120_201;
+#[path = "suite/shl_top_120_301.rs"]
+mod shl_top_120_301;
+#[path = "suite/shl_top_120_302.rs"]
+mod shl_top_120_302;
 #[path = "suite/shl_top_130_201.rs"]
 mod shl_top_130_201;
 #[path = "suite/shl_top_130_202.rs"]
@@ -137,6 +141,8 @@ mod shl_top_140_101;
 mod shl_top_140_102;
 #[path = "suite/shl_top_140_202.rs"]
 mod shl_top_140_202;
+#[path = "suite/shl_top_140_301.rs"]
+mod shl_top_140_301;
 #[path = "suite/shl_top_140_401.rs"]
 mod shl_top_140_401;
 #[path = "suite/shl_top_150_201.rs"]
@@ -489,10 +495,15 @@ fn dispatch(module: &str, test: &str) {
         ("shl_top_120_103", "shl_top_120_103_search_every_space_then_one_author") => {
             shl_top_120_103::shl_top_120_103_search_every_space_then_one_author()
         }
-        (
-            "shl_top_120_201",
-            "shl_top_120_201_save_current_search_as_new_or_existing_collection",
-        ) => shl_top_120_201::shl_top_120_201_save_current_search_as_new_or_existing_collection(),
+        ("shl_top_120_201", "shl_top_120_201_save_search_as_collection") => {
+            shl_top_120_201::shl_top_120_201_save_search_as_collection()
+        }
+        ("shl_top_120_301", "shl_top_120_301_ctrl_k_no_super") => {
+            shl_top_120_301::shl_top_120_301_ctrl_k_no_super()
+        }
+        ("shl_top_120_302", "shl_top_120_302_body_hit_opens_block") => {
+            shl_top_120_302::shl_top_120_302_body_hit_opens_block()
+        }
         ("shl_top_130_201", "shl_top_130_201_new_object_button") => {
             shl_top_130_201::shl_top_130_201_new_object_button()
         }
@@ -501,6 +512,9 @@ fn dispatch(module: &str, test: &str) {
         }
         ("shl_top_140_101", "shl_top_140_101_sync_status_pill") => {
             shl_top_140_101::shl_top_140_101_sync_status_pill()
+        }
+        ("shl_top_140_301", "shl_top_140_301_pill_tracks_status") => {
+            shl_top_140_301::shl_top_140_301_pill_tracks_status()
         }
         ("shl_top_140_102", "shl_top_140_102_sync_detail_shows_phase_and_peer_counts") => {
             shl_top_140_102::shl_top_140_102_sync_detail_shows_phase_and_peer_counts()
@@ -799,14 +813,17 @@ const TESTS: &[(&str, &str)] = &[
     ),
     (
         "shl_top_120_201",
-        "shl_top_120_201_save_current_search_as_new_or_existing_collection",
+        "shl_top_120_201_save_search_as_collection",
     ),
+    ("shl_top_120_301", "shl_top_120_301_ctrl_k_no_super"),
+    ("shl_top_120_302", "shl_top_120_302_body_hit_opens_block"),
     ("shl_top_130_201", "shl_top_130_201_new_object_button"),
     (
         "shl_top_130_202",
         "shl_top_130_202_default_type_used_by_create",
     ),
     ("shl_top_140_101", "shl_top_140_101_sync_status_pill"),
+    ("shl_top_140_301", "shl_top_140_301_pill_tracks_status"),
     (
         "shl_top_140_102",
         "shl_top_140_102_sync_detail_shows_phase_and_peer_counts",

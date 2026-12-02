@@ -1,0 +1,175 @@
+// Sprint 54 — Ctrl+K search palette (no Super/Meta). Material 3 tokens only.
+
+import { CentralTokens } from "../design-tokens.slint";
+
+export struct UiSearchHit {
+    object_id: string,
+    title: string,
+    snippet: string,
+    block_id: string,
+    space_id: string,
+    selected: bool,
+}
+
+export component SearchPalette inherits Rectangle {
+    in-out property <bool> open: false;
+    in-out property <string> query: "";
+    in-out property <string> filter-type: "";
+    in-out property <string> filter-space: "";
+    in property <[UiSearchHit]> hits: [];
+    in-out property <string> open-object-id: "";
+    in-out property <string> open-block-id: "";
+    in-out property <bool> open-beside: false;
+    in-out property <string> save-collection-id: "";
+    in property <bool> split-available: false;
+
+    callback query-changed(string);
+    callback type-filter-changed(string);
+    callback space-filter-changed(string);
+    callback open-selected(bool);
+    callback save-as-collection();
+    callback closed();
+
+    width: 100%;
+    height: self.open ? 320px : 0px;
+    visible: self.open;
+    background: CentralTokens.color-bg-surface-elevated;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    border-radius: CentralTokens.radius-md;
+    accessible-role: text;
+    accessible-label: "SHL.TOP.120.301.DSK";
+    accessible-value: self.open ? ("open|" + self.query) : "closed";
+
+    if self.open : VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-xs;
+            Rectangle {
+                horizontal-stretch: 1;
+                height: 36px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-bg-surface-card;
+                border-width: 1px;
+                border-color: CentralTokens.color-accent-primary;
+                TextInput {
+                    width: 100%;
+                    height: 100%;
+                    text <=> root.query;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    vertical-alignment: center;
+                    accessible-role: text-input;
+                    accessible-label: "SHL.TOP.120.101.DSK";
+                    accessible-description: "palette";
+                    edited => { root.query-changed(self.text); }
+                    accepted => { root.open-selected(false); }
+                }
+            }
+            Rectangle {
+                width: 88px;
+                height: 36px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-bg-surface-card;
+                TextInput {
+                    width: 100%;
+                    height: 100%;
+                    text <=> root.filter-type;
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                    accessible-role: text-input;
+                    accessible-label: "SHL.TOP.120.101.DSK-type";
+                    edited => { root.type-filter-changed(self.text); }
+                }
+            }
+            Rectangle {
+                width: 120px;
+                height: 36px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-bg-surface-card;
+                TextInput {
+                    width: 100%;
+                    height: 100%;
+                    text <=> root.filter-space;
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                    accessible-role: text-input;
+                    accessible-label: "SHL.TOP.120.101.DSK-space";
+                    edited => { root.space-filter-changed(self.text); }
+                }
+            }
+            Rectangle {
+                width: 72px;
+                height: 36px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-accent-primary;
+                Text {
+                    text: "Save";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    width: 100%;
+                    height: 100%;
+                    accessible-role: button;
+                    accessible-label: "SHL.TOP.120.201.DSK";
+                    accessible-value: root.save-collection-id;
+                    clicked => { root.save-as-collection(); }
+                }
+            }
+        }
+
+        Flickable {
+            vertical-stretch: 1;
+            content-height: hits-body.preferred-height;
+            hits-body := VerticalLayout {
+                spacing: 0px;
+                for hit[index] in root.hits : Rectangle {
+                    height: 44px;
+                    background: hit.selected ? CentralTokens.color-bg-surface-active : transparent;
+                    accessible-role: list-item;
+                    accessible-label: hit.block_id == "" ? "SHL.TOP.120.102.DSK" : "SHL.TOP.120.302.DSK";
+                    accessible-value: hit.object_id + "|" + hit.title + "|" + hit.snippet + "|" + hit.block_id;
+                    HorizontalLayout {
+                        padding-left: CentralTokens.spacing-sm;
+                        padding-right: CentralTokens.spacing-sm;
+                        spacing: CentralTokens.spacing-sm;
+                        Text {
+                            text: hit.title;
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-body-sm;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                        Text {
+                            horizontal-stretch: 1;
+                            text: hit.snippet;
+                            color: CentralTokens.color-text-secondary;
+                            font-size: CentralTokens.font-caption;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                    }
+                    TouchArea {
+                        width: 100%;
+                        height: 100%;
+                        clicked => {
+                            root.open-object-id = hit.object_id;
+                            root.open-block-id = hit.block_id;
+                            root.open-beside = false;
+                            root.open-selected(false);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
