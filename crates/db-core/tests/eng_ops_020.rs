@@ -205,8 +205,8 @@ fn eng_ops_020_203_release_workflow_builds_and_checksums() {
         "release workflow must build with --release --locked"
     );
     assert!(
-        body.contains("central-x86_64-linux"),
-        "release workflow must stage central-x86_64-linux"
+        body.contains("central-x86_64-linux") || body.contains("x86_64-linux.tar.gz"),
+        "release workflow must stage central-x86_64-linux or the versioned linux tarball"
     );
     assert!(
         body.contains("SHA256SUMS"),

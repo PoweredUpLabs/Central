@@ -1,0 +1,73 @@
+# Maintainer: Central contributors
+#
+# Source package for Omarchy / Arch. Builds a tagged Central release.
+# Decision D9: pkgname `central-desktop`, binary and Wayland app id `central`.
+#
+#   cd packaging/arch/central-desktop && makepkg -si
+#
+# Bump `pkgver` and `sha256sums` when cutting a new `vYY.MM.DDbX` tag.
+# Release copies of the pacman package are published as
+# `central-vYY.MM.DDbX-x86_64.pkg.tar.zst` (docs/versioning/versioning.md).
+
+pkgname=central-desktop
+pkgver=26.12.01b1
+pkgrel=1
+pkgdesc="Local-first object database (Central desktop shell)"
+arch=('x86_64')
+url="https://github.com/PoweredUpLabs/Central"
+license=('MIT')
+# winit/glutin dlopen libwayland, libxkbcommon, and libEGL, so they stay listed
+# even when the ELF NEEDED table does not show them.
+depends=(
+  'fontconfig'
+  'freetype2'
+  'libxkbcommon'
+  'wayland'
+  'libglvnd'
+  'gcc-libs'
+  'glibc'
+  'hicolor-icon-theme'
+  'xdg-desktop-portal'
+)
+optdepends=(
+  'ttf-font: UI text rendering'
+  'libx11: run under X11 or XWayland'
+  'libxcursor: cursor themes under X11 or XWayland'
+  'libxkbcommon-x11: keyboard input under X11 or XWayland'
+  'xdg-desktop-portal-hyprland: native file dialogs under Hyprland/Omarchy'
+  'xdg-desktop-portal-gtk: fallback portal implementation'
+)
+makedepends=('rust' 'cargo' 'pkgconf')
+options=('!lto' '!debug')
+provides=('central')
+conflicts=('central')
+source=("https://github.com/PoweredUpLabs/Central/archive/refs/tags/v${pkgver}.tar.gz")
+# Placeholder until the tagged source archive for this pkgver is published.
+# Replace with `makepkg -g` output before the first AUR/release cut.
+sha256sums=('0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef')
+
+prepare() {
+  cd "Central-${pkgver}"
+  export CARGO_HOME="${CARGO_HOME:-$srcdir/cargo-home}"
+  cargo fetch --locked --target "x86_64-unknown-linux-gnu"
+}
+
+build() {
+  cd "Central-${pkgver}"
+  export CARGO_HOME="${CARGO_HOME:-$srcdir/cargo-home}"
+  export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$srcdir/target}"
+  cargo build --release --locked -p central-shell
+}
+
+package() {
+  cd "Central-${pkgver}"
+  local target_dir="${CARGO_TARGET_DIR:-$srcdir/target}"
+  install -Dm755 "$target_dir/release/central-shell" "$pkgdir/usr/bin/central"
+  install -Dm644 packaging/linux/central.desktop \
+    "$pkgdir/usr/share/applications/central.desktop"
+  install -Dm644 packaging/linux/icons/central.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/central.svg"
+  install -Dm644 packaging/linux/icons/central-256.png \
+    "$pkgdir/usr/share/icons/hicolor/256x256/apps/central.png"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/central-desktop/LICENSE"
+}
