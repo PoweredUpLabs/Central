@@ -19,15 +19,11 @@ fn eng_syn_230_201_phrase_has_12_words_and_checksum() {
         );
     }
 
-    let mut bad_words: Vec<String> = words.iter().map(|w| (*w).to_string()).collect();
-    // Swap to another valid English word that breaks the checksum.
-    bad_words[0] = if bad_words[0] == "abandon" {
-        "ability".to_string()
-    } else {
-        "abandon".to_string()
-    };
-    let bad = bad_words.join(" ");
-    assert!(Phrase::parse(&bad).is_err());
+    // Known-invalid: twelve English words with a broken checksum (last word
+    // should be "about" for all-abandon entropy). Avoids the 1/16 chance that
+    // swapping one random word still passes BIP-39 CS.
+    let bad = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon";
+    assert!(Phrase::parse(bad).is_err());
 
     // Official BIP-39 test vector for 128-bit entropy.
     let entropy = [0u8; 16];
