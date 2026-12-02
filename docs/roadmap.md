@@ -297,6 +297,10 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.VLT.320.204.COR` Only one process can open a vault directory at a time <!-- tests: eng_vlt_320_204_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.320.401.COR` Change payloads are sealed at rest with the space read key; the projection is the only readable copy on disk <!-- tests: eng_vlt_320_401_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.320.402.COR` The vault's identity comes from the 12-word phrase, and no secret key is written to the vault folder <!-- tests: eng_vlt_320_402_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.360.201.COR` After a hard kill, every change that committed is present and integrity check passes <!-- tests: eng_vlt_360_201_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.360.202.COR` A disk-full write fails cleanly and leaves the previous state readable <!-- tests: eng_vlt_360_202_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.360.203.COR` A scheduled backup is a consistent copy with a manifest <!-- tests: eng_vlt_360_203_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.360.204.COR` Restoring a backup into an empty directory yields the same query results as the source <!-- tests: eng_vlt_360_204_* in crates/db-core; not promoted pending Joshua review -->
 
 #### `ENG.SYN`
 
@@ -313,6 +317,8 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.SYN.270.201.COR` Blob transfer resumes after an interrupted stream without corrupting the cid <!-- tests: eng_syn_270_201_* in crates/db-sync; not promoted pending Joshua review -->
 - [ ] `ENG.SYN.270.202.COR` A node or peer that lacks the read key can still store and serve sealed chunks <!-- tests: eng_syn_270_202_* in crates/db-sync; node path deferred until sprint 46; not promoted pending Joshua review -->
 - [ ] `ENG.SYN.270.101.COR` Opening a remote file object blocks until enough chunks arrive or fails with a clear error <!-- tests: eng_syn_270_101_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.280.201.COR` A new empty device with the phrase and node config restores all spaces and file bytes <!-- tests: eng_syn_280_201_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.280.202.COR` Restore is resumable if the process dies halfway through the first sync <!-- tests: eng_syn_280_202_* in crates/db-sync; not promoted pending Joshua review -->
 
 #### `ENG.CAS`
 
@@ -362,6 +368,8 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.OPS.020.203.BLD` Release job builds a stripped x86_64 Linux binary with a checksum <!-- tests: eng_ops_020_203_* in crates/db-core/tests; not promoted pending Joshua review -->
 - [ ] `ENG.OPS.020.101.BLD` Licence audit fails the build on a dependency licence outside the allow list <!-- tests: eng_ops_020_101_* in crates/db-core/tests; not promoted pending Joshua review -->
 - [ ] `ENG.OPS.020.102.BLD` Every roadmap ID has exactly one test whose name contains the ID in snake case <!-- tests: eng_ops_020_102_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.040.201.BLD` Crash and disk-full scenarios are automated tests in CI <!-- tests: eng_ops_040_201_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.040.101.BLD` Backup and restore round-trip is automated and prints object counts <!-- tests: eng_ops_040_101_* in crates/db-core; not promoted pending Joshua review -->
 
 
 ## Future sprints — harvested behavior
