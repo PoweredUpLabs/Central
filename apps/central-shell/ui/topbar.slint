@@ -48,10 +48,11 @@ export component ZoneTopbar inherits FocusScope {
     }
 
     key-pressed(event) => {
-        if (event.text == Key.Control) || (event.text == Key.Meta) {
+        // Omarchy / Hyprland owns Super; shortcuts use Control only (sprint 37).
+        if (event.text == Key.Control) {
             root.shortcut-mod = true;
             reject
-        } else if (root.ai-enabled && (event.modifiers.control || event.modifiers.meta || root.shortcut-mod) && ((event.text == "j") || (event.text == "J"))) {
+        } else if (root.ai-enabled && (event.modifiers.control || root.shortcut-mod) && ((event.text == "j") || (event.text == "J"))) {
             root.copilot-open = !root.copilot-open;
             accept
         } else {
@@ -60,7 +61,7 @@ export component ZoneTopbar inherits FocusScope {
     }
 
     key-released(event) => {
-        if (event.text == Key.Control) || (event.text == Key.Meta) {
+        if (event.text == Key.Control) {
             root.shortcut-mod = false;
         }
         reject
