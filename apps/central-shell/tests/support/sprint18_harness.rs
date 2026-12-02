@@ -48,6 +48,7 @@ fn slint_block(block: &ProjectedBlock) -> central_shell::UiBlock {
         text: block.text.as_str().into(),
         checked: block.checked,
         meta: block.meta.as_str().into(),
+        depth: 1,
     }
 }
 

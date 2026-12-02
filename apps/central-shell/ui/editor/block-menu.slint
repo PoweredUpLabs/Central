@@ -1,0 +1,127 @@
+// Sprint 45 — block handle / context menu (CVS.BLK.180.203).
+
+import { CentralTokens } from "../design-tokens.slint";
+
+component BlockMenuRow inherits Rectangle {
+    in property <string> action-id;
+    in property <string> caption;
+    callback activate(/* id */ string);
+
+    height: 24px;
+    border-radius: CentralTokens.radius-xs;
+    background: CentralTokens.color-bg-surface-card;
+    Text {
+        text: root.caption;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-caption;
+        vertical-alignment: center;
+        x: CentralTokens.spacing-sm;
+    }
+    TouchArea {
+        accessible-role: button;
+        accessible-label: "block-menu:" + root.action-id;
+        clicked => {
+            root.activate(root.action-id);
+        }
+    }
+}
+
+export component BlockMenu inherits Rectangle {
+    in-out property <bool> open: false;
+    in-out property <string> block-id: "";
+    callback turn-into(/* kind */ string);
+    callback set-color(/* token */ string);
+    callback set-background(/* token */ string);
+    callback duplicate();
+    callback delete-block();
+    callback copy-markdown();
+    callback move-to-object(/* object-id */ string);
+
+    width: 220px;
+    height: open ? 260px : 0px;
+    visible: open;
+    background: CentralTokens.color-bg-surface-elevated;
+    border-radius: CentralTokens.radius-md;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-strong;
+    accessible-role: none;
+    accessible-label: "CVS.BLK.180.203.DSK";
+    accessible-value: open ? "open:" + block-id : "closed";
+
+    function dispatch(id: string) {
+        if id == "quote" || id == "heading1" || id == "bulleted" {
+            root.turn-into(id);
+        } else if id == "color" {
+            root.set-color("#F4F4F6");
+        } else if id == "background" {
+            root.set-background("#3B82F6");
+        } else if id == "duplicate" {
+            root.duplicate();
+        } else if id == "delete" {
+            root.delete-block();
+        } else if id == "markdown" {
+            root.copy-markdown();
+        } else if id == "move" {
+            root.move-to-object("");
+        }
+        root.open = false;
+    }
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-xs;
+        spacing: 2px;
+
+        Text {
+            text: "Block";
+            color: CentralTokens.color-text-muted;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        BlockMenuRow {
+            action-id: "quote";
+            caption: "Turn into quote";
+            activate(id) => { root.dispatch(id); }
+        }
+        BlockMenuRow {
+            action-id: "heading1";
+            caption: "Turn into heading 1";
+            activate(id) => { root.dispatch(id); }
+        }
+        BlockMenuRow {
+            action-id: "bulleted";
+            caption: "Turn into bullet";
+            activate(id) => { root.dispatch(id); }
+        }
+        BlockMenuRow {
+            action-id: "color";
+            caption: "Colour";
+            activate(id) => { root.dispatch(id); }
+        }
+        BlockMenuRow {
+            action-id: "background";
+            caption: "Background";
+            activate(id) => { root.dispatch(id); }
+        }
+        BlockMenuRow {
+            action-id: "duplicate";
+            caption: "Duplicate";
+            activate(id) => { root.dispatch(id); }
+        }
+        BlockMenuRow {
+            action-id: "delete";
+            caption: "Delete";
+            activate(id) => { root.dispatch(id); }
+        }
+        BlockMenuRow {
+            action-id: "markdown";
+            caption: "Copy as Markdown";
+            activate(id) => { root.dispatch(id); }
+        }
+        BlockMenuRow {
+            action-id: "move";
+            caption: "Move to object…";
+            activate(id) => { root.dispatch(id); }
+        }
+    }
+}
