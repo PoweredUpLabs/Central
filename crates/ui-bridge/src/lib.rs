@@ -1,6 +1,7 @@
 pub mod contracts;
 pub mod editor;
 pub mod schema;
+pub mod search;
 pub mod settings;
 pub mod sidebar;
 pub mod views;
@@ -8,6 +9,9 @@ pub mod views;
 pub use schema::{
     apply_schema_intent, content_model_property_rows, content_model_type_rows, format_token,
     parse_format_token, SchemaIntent, SchemaListRow, ELEVEN_FORMATS,
+};
+pub use search::{
+    apply_search_intent, PaletteHit, SearchError, SearchIntent, SearchPaletteState, SyncPillStatus,
 };
 pub use settings::{
     advance_idle_for_test, apply_settings_intent, refresh_from_vault, refuses_non_local_dials,

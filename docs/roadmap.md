@@ -69,8 +69,11 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.TOP.110.101.DSK` Breadcrumb trail display <!-- tests: shl_top_110_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.TOP.110.102.DSK` Back / forward navigation stack <!-- tests: shl_top_110_102_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.TOP.120.101.DSK` Global command & i8 semantic vector search bar <!-- tests: shl_top_120_101_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.TOP.120.301.DSK` The search palette is opened with Ctrl+K and does not use the Super key <!-- sprint 54; tests: shl_top_120_301_*; not promoted pending Joshua review -->
+- [ ] `SHL.TOP.120.302.DSK` Choosing a body hit opens the object at the matching block <!-- sprint 54; tests: shl_top_120_302_*; not promoted pending Joshua review -->
 - [ ] `SHL.TOP.130.201.DSK` Primary + New Object button <!-- tests: shl_top_130_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.TOP.140.101.DSK` Iroh P2P sync status pill <!-- tests: shl_top_140_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.TOP.140.301.DSK` The sync pill reflects live transport status for the current space <!-- sprint 54; tests: shl_top_140_301_*; not promoted pending Joshua review -->
 - [ ] `SHL.TOP.140.401.DSK` Share Object UCAN context trigger <!-- tests: shl_top_140_401_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.TOP.150.201.DSK` [🤖 Ask Pepper] Co-Pilot Drawer toggle (Cmd+J) <!-- tests: shl_top_150_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 
@@ -318,6 +321,8 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.VLT.360.202.COR` A disk-full write fails cleanly and leaves the previous state readable <!-- tests: eng_vlt_360_202_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.360.203.COR` A scheduled backup is a consistent copy with a manifest <!-- tests: eng_vlt_360_203_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.360.204.COR` Restoring a backup into an empty directory yields the same query results as the source <!-- tests: eng_vlt_360_204_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.370.201.COR` A persistent full-text index covers object titles and block body text <!-- sprint 54; tests: eng_vlt_370_201_*; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.370.202.COR` Search matches partial words and non-Latin text in titles and bodies <!-- sprint 54; tests: eng_vlt_370_202_*; not promoted pending Joshua review -->
 
 #### `ENG.SYN`
 
