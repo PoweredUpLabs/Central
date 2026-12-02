@@ -138,8 +138,13 @@ pub struct SettingsState {
 
 impl SettingsState {
     pub fn new(data_dir: impl Into<PathBuf>) -> Self {
+        let data_dir = data_dir.into();
+        // An on-disk vault means the shell is past first-run create/restore, even
+        // when the live VaultManager handle is not yet mirrored into the slot
+        // (main wires onboarding after init with an empty Option).
+        let vault_ready = vault_exists(&data_dir);
         Self {
-            data_dir: data_dir.into(),
+            data_dir,
             pending_phrase: None,
             phrase_ack_required: false,
             phrase_revealed: None,
@@ -156,7 +161,7 @@ impl SettingsState {
             auto_lock_secs: 300,
             idle_ms: 0,
             last_error: String::new(),
-            vault_ready: false,
+            vault_ready,
             install_warning: "Do not keep the vault inside a cloud-synced folder (Drive, Dropbox, iCloud). Use a local path.".into(),
             local_api_enabled: false,
             local_api_running: false,

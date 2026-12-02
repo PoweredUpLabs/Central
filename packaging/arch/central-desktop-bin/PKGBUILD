@@ -9,7 +9,7 @@
 # is attached to the GitHub release for tag `vYY.MM.DDbX`.
 
 pkgname=central-desktop-bin
-pkgver=26.12.02b2
+pkgver=26.12.02b3
 pkgrel=1
 pkgdesc="Local-first object database (Central desktop shell, prebuilt)"
 arch=('x86_64')
