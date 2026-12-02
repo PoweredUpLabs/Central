@@ -8,7 +8,7 @@ pub fn shl_top_130_201_new_object_button() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         window.show().unwrap();
         window
             .window()

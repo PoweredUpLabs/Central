@@ -9,7 +9,7 @@ use db_core::VaultManager;
 use slint::{ComponentHandle, SharedString};
 use ui_bridge::{apply_settings_intent, vault_exists, SettingsIntent, SettingsState};
 
-use crate::{CentralWin11Shell, OnboardingUiBridge};
+use crate::{CentralShell, OnboardingUiBridge};
 
 struct OnboardingSlot {
     state: SettingsState,
@@ -22,7 +22,7 @@ pub fn needs_onboarding(data_dir: &std::path::Path) -> bool {
 }
 
 pub fn wire_onboarding(
-    window: &CentralWin11Shell,
+    window: &CentralShell,
     data_dir: PathBuf,
     vault_slot: Arc<Mutex<Option<VaultManager>>>,
 ) {

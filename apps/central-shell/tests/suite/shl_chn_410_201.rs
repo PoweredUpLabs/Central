@@ -3,7 +3,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use central_shell::{bind_snapshot_to_slint, CentralWin11Shell};
+use central_shell::{bind_snapshot_to_slint, CentralShell};
 use db_core::{derive_ucan_root_cid, VaultManager, Visibility};
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
@@ -27,7 +27,7 @@ pub fn shl_chn_410_201_new_space_modal_initializes_ucan_root() {
     let vault = Rc::new(RefCell::new(vault));
 
     slint::spawn_local(async move {
-        let window = CentralWin11Shell::new().expect("shell window");
+        let window = CentralShell::new().expect("shell window");
         bind_snapshot_to_slint(&window, &snapshot.borrow());
         let weak = window.as_weak();
         let bridge = window.global::<central_shell::CentralUiBridge>();
@@ -67,7 +67,7 @@ pub fn shl_chn_410_201_new_space_modal_initializes_ucan_root() {
 
         bridge.set_new_space_name("Field Notes".into());
         let confirm: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralWin11Shell::create-space-confirm")
+            ElementHandle::find_by_element_id(&window, "CentralShell::create-space-confirm")
                 .collect();
         assert_eq!(confirm.len(), 1);
         confirm[0].single_click(PointerEventButton::Left).await;

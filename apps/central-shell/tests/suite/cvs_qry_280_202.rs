@@ -1,11 +1,12 @@
 //! Dewey: `CVS.QRY.280.202.DSK` — dropping an object onto a view writes the properties that view filters on.
 
-#[path = "support/sprint28.rs"]
-mod support;
-
-use central_shell::Sprint28Surface;
 use db_core::{FilterOperator, FilterPredicate, ObjectType, PropertyValue, VaultManager};
-use support::{drive, owner, show, SPACE};
+
+const SPACE: &str = "space-personal-vault";
+
+fn owner() -> db_core::QueryCapability {
+    db_core::QueryCapability::owner()
+}
 
 pub fn cvs_qry_280_202_drop_onto_view_writes_filtered_properties() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
@@ -68,17 +69,4 @@ pub fn cvs_qry_280_202_drop_onto_view_writes_filtered_properties() {
             .and_then(PropertyValue::as_text),
         Some("High")
     );
-    let summary = "wrote:status,priority|visible:yes|title:File the receipt".to_string();
-    let expected = summary.clone();
-    drive(move |window| async move {
-        show(
-            &window,
-            Sprint28Surface {
-                drop_view: summary,
-                ..Sprint28Surface::default()
-            },
-            "CVS.QRY.280.202.DSK",
-            &expected,
-        )
-    });
 }

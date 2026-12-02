@@ -8,15 +8,14 @@ pub fn shl_hst_010_003_typography_and_icon_loader() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         window.show().unwrap();
         let catalog = central_shell::load_shell_font_catalog();
         let bridge = window.global::<central_shell::CentralUiBridge>();
         bridge.set_icon_count(catalog.icon_count as i32);
 
         let opener: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralWin11Shell::open-settings")
-                .collect();
+            ElementHandle::find_by_element_id(&window, "CentralShell::open-settings").collect();
         opener[0].single_click(PointerEventButton::Left).await;
 
         let loader: Vec<_> =

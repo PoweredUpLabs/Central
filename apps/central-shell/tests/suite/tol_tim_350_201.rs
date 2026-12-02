@@ -12,7 +12,7 @@ pub fn tol_tim_350_201_compact_timer_pill() {
 
     common::with_shell(|window| async move {
         let topbar: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralWin11Shell::zone-topbar").collect();
+            ElementHandle::find_by_element_id(&window, "CentralShell::zone-topbar").collect();
         let pill = label(&window, "TOL.TIM.350.201.DSK");
         assert_eq!(topbar.len(), 1);
         assert_eq!(pill.len(), 1);

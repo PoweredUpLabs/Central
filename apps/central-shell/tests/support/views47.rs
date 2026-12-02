@@ -69,7 +69,7 @@ pub fn seed_tasks_47(vault: &mut VaultManager) -> String {
 }
 
 pub fn set_layout_and_settle(
-    window: &central_shell::CentralWin11Shell,
+    window: &central_shell::CentralShell,
     vault: &std::rc::Rc<std::cell::RefCell<VaultManager>>,
     session: &std::rc::Rc<std::cell::RefCell<ui_bridge::views::ViewsSession>>,
     intent_rx: &std::rc::Rc<std::cell::RefCell<tokio::sync::mpsc::Receiver<ui_bridge::UiIntent>>>,
@@ -79,7 +79,7 @@ pub fn set_layout_and_settle(
 }
 
 pub async fn switch_layout(
-    window: &central_shell::CentralWin11Shell,
+    window: &central_shell::CentralShell,
     vault: &std::rc::Rc<std::cell::RefCell<VaultManager>>,
     session: &std::rc::Rc<std::cell::RefCell<ui_bridge::views::ViewsSession>>,
     intent_rx: &std::rc::Rc<std::cell::RefCell<tokio::sync::mpsc::Receiver<ui_bridge::UiIntent>>>,

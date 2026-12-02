@@ -5,7 +5,7 @@ use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 
-fn value(window: &central_shell::CentralWin11Shell, label: &str) -> String {
+fn value(window: &central_shell::CentralShell, label: &str) -> String {
     let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
     assert_eq!(found.len(), 1, "{label}");
     found[0].accessible_value().unwrap_or_default().to_string()
@@ -15,7 +15,7 @@ pub fn cvs_dsh_010_001_bento_canvas_routes_widget_slots() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         let dash = window.global::<central_shell::CvsDsh>();
         dash.set_open(true);
         window

@@ -1,19 +1,25 @@
-//! Dewey: `CVS.SHR.220.202.DSK` — holder of a Space root capability hands that root to another member.
+//! Dewey: `CVS.SHR.220.202.DSK` — hand space root to another member (vault API).
 
-include!("support/sprint31_harness.rs");
+use db_core::{UcanMemberCapability, VaultManager};
+
+const SPACE: &str = "space-personal-vault";
 
 pub fn cvs_shr_220_202_holder_hands_space_root_to_member() {
-    run_sprint31(|window| async move {
-        let before = label_value(&window, "CVS.SHR.220.202.DSK");
-        assert!(before.contains("root:idle"), "{before}");
-        click_label(&window, "CVS.SHR.220.202.DSK").await;
-        let handed = label_value(&window, "CVS.SHR.220.202.DSK");
-        assert!(handed.contains("root:handed"), "{handed}");
-        assert!(handed.contains("can:space/admin"), "{handed}");
-        assert!(handed.contains("aud:bea-sprint31-aud"), "{handed}");
-        assert!(handed.contains("ucan:"), "{handed}");
-        assert!(handed.contains("prf:"), "{handed}");
-        assert!(handed.contains("member:Bea"), "{handed}");
-        assert!(!handed.to_ascii_lowercase().contains("acl"), "{handed}");
-    });
+    let dir = tempfile::tempdir().expect("vault");
+    let vault = VaultManager::init_or_load(dir.path()).expect("vault");
+    let holder = vault.public_key_hex().to_string();
+    let member = vault
+        .invite_space_member(SPACE, "Bea", "bea-sprint31-aud", UcanMemberCapability::Read)
+        .expect("invite");
+    let handed = vault
+        .hand_space_root_to_member(SPACE, &holder, &member.member_id)
+        .expect("hand root");
+    assert_eq!(handed.member.capability, UcanMemberCapability::Root);
+    assert!(handed.member.ucan_token_json.contains("prf"));
+    assert!(handed.member.ucan_token_json.contains("bea-sprint31-aud"));
+    assert!(!handed
+        .member
+        .ucan_token_json
+        .to_ascii_lowercase()
+        .contains("acl"));
 }

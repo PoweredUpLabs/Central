@@ -14,6 +14,7 @@ import {
     UiTemplateCard,
     UiShareSpaceGroup,
 } from "models.slint";
+import { UiSearchHit } from "topbar/search-palette.slint";
 
 export global CentralUiBridge {
     // ------------------------------------------------------------------------
@@ -147,6 +148,10 @@ export global CentralUiBridge {
     in-out property <string> search_query: "";
     in-out property <string> search_results_label: "";
     in-out property <string> search_hit_id: "";
+    in-out property <[UiSearchHit]> search_hits: [];
+    in-out property <bool> search_palette_open: false;
+    in-out property <string> search_palette_query: "";
+    in-out property <bool> ai_enabled: false;
     in-out property <bool> copilot_drawer_open: false;
     in-out property <bool> share_context_open: false;
     in-out property <string> share_target_space: "space-shared";

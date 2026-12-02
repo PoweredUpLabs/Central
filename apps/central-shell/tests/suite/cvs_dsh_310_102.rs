@@ -29,7 +29,7 @@ pub fn cvs_dsh_310_102_today_schedule_card() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         let bridge = window.global::<central_shell::CentralUiBridge>();
         bridge.set_query_objects(ModelRc::from(Rc::new(VecModel::from(vec![
             entry("Standup", 540),

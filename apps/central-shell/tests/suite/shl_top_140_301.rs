@@ -8,7 +8,7 @@ pub fn shl_top_140_301_pill_tracks_status() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell");
+        let window = central_shell::CentralShell::new().expect("shell");
         central_shell::install_topbar(&window, None);
         window.show().unwrap();
 

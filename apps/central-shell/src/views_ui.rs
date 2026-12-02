@@ -1,8 +1,8 @@
 //! Sprint 43/47 — wire `ViewsUiBridge` ↔ `UiIntent::Views`.
 
 use crate::{
-    CentralWin11Shell, UiCalendarDayCell, UiGraphEdge, UiGraphNode, UiViewCard,
-    UiViewsKanbanColumn, ViewsUiBridge,
+    CentralShell, UiCalendarDayCell, UiGraphEdge, UiGraphNode, UiViewCard, UiViewsKanbanColumn,
+    ViewsUiBridge,
 };
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::BTreeMap;
@@ -12,7 +12,7 @@ use ui_bridge::views::{
 };
 use ui_bridge::UiIntent;
 
-pub fn publish_views_session(window: &CentralWin11Shell, session: &ViewsSession) {
+pub fn publish_views_session(window: &CentralShell, session: &ViewsSession) {
     let bridge = window.global::<ViewsUiBridge>();
     bridge.set_owner_id(SharedString::from(session.owner_id.as_str()));
     bridge.set_active_view_id(SharedString::from(session.active_view_id.as_str()));
@@ -90,7 +90,7 @@ pub fn publish_views_session(window: &CentralWin11Shell, session: &ViewsSession)
     bridge.set_calendar_days(ModelRc::new(VecModel::from(days)));
 }
 
-pub fn wire_views_ui(window: &CentralWin11Shell, intent_tx: tokio::sync::mpsc::Sender<UiIntent>) {
+pub fn wire_views_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Sender<UiIntent>) {
     let bridge = window.global::<ViewsUiBridge>();
 
     bind(window, &intent_tx, |b, tx, win| {
@@ -816,20 +816,20 @@ fn optional_string(value: &SharedString) -> Option<String> {
 }
 
 fn bind(
-    window: &CentralWin11Shell,
+    window: &CentralShell,
     intent_tx: &tokio::sync::mpsc::Sender<UiIntent>,
-    f: impl FnOnce(&ViewsUiBridge, tokio::sync::mpsc::Sender<UiIntent>, &CentralWin11Shell),
+    f: impl FnOnce(&ViewsUiBridge, tokio::sync::mpsc::Sender<UiIntent>, &CentralShell),
 ) {
     f(&window.global::<ViewsUiBridge>(), intent_tx.clone(), window);
 }
 
-fn owner_of(weak: &slint::Weak<CentralWin11Shell>) -> String {
+fn owner_of(weak: &slint::Weak<CentralShell>) -> String {
     weak.upgrade()
         .map(|w| w.global::<ViewsUiBridge>().get_owner_id().to_string())
         .unwrap_or_default()
 }
 
-fn active_of(weak: &slint::Weak<CentralWin11Shell>) -> String {
+fn active_of(weak: &slint::Weak<CentralShell>) -> String {
     weak.upgrade()
         .map(|w| w.global::<ViewsUiBridge>().get_active_view_id().to_string())
         .unwrap_or_default()
@@ -1052,7 +1052,7 @@ fn nest_as_group(existing_json: &str, join: &str) -> db_core::FilterTree {
 
 /// Test helper: drive a views intent against a vault and publish to Slint.
 pub fn apply_and_publish(
-    window: &CentralWin11Shell,
+    window: &CentralShell,
     vault: &mut db_core::VaultManager,
     session: &mut ViewsSession,
     intent: ViewsIntent,

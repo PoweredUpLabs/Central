@@ -2,10 +2,11 @@
 
 use central_shell::{
     bind_snapshot_to_slint, format_print_paths, needs_onboarding,
-    resolve_vault_data_dir_with_override, spawn_backend_bridge_actor, wire_onboarding,
-    wire_schema_ui, wire_settings_ui, wire_ui_callbacks_to_bridge, CentralWin11Shell, HostCli,
+    resolve_vault_data_dir_with_override, spawn_backend_bridge_actor, wire_import_export_shell,
+    wire_onboarding, wire_schema_ui, wire_settings_api_shell, wire_settings_ui,
+    wire_ui_callbacks_to_bridge, CentralShell, HostCli,
 };
-use db_core::{QueryCapability, VaultManager};
+use db_core::VaultManager;
 use slint::ComponentHandle;
 use std::sync::{Arc, Mutex};
 use tracing::info;
@@ -69,7 +70,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         );
         return central_shell::run_installed_surface(&data_dir);
     }
-    let window = CentralWin11Shell::new()?;
+    let window = CentralShell::new()?;
     // Slint requires a platform before set_xdg_app_id; call after the first window.
     central_shell::apply_xdg_app_id();
 
@@ -96,11 +97,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         );
         vault.reset_vault()?;
     }
-    let sprint21_collections = central_shell::collection_titles(
-        &vault,
-        "space-personal-vault",
-        Some(&QueryCapability::Owner),
-    );
     let vault = Arc::new(Mutex::new(vault));
 
     {
@@ -113,6 +109,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     wire_ui_callbacks_to_bridge(&window, ui_handle);
     wire_schema_ui(&window, vault.clone());
     wire_settings_ui(&window, vault.clone());
+    wire_import_export_shell(&window, vault.clone());
+    wire_settings_api_shell(&window, vault.clone());
     {
         let enabled = vault
             .lock()
@@ -153,26 +151,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
     }
-    central_shell::install_sprint21(&window, &sprint21_collections);
     central_shell::wire_tol_tools(&window);
-    if let Err(err) = central_shell::wire_sprint20_shell(&window) {
-        tracing::warn!("sprint 20 surface was not wired: {err}");
-    }
-    if let Err(err) = central_shell::wire_sprint25_shell(&window) {
-        tracing::warn!("sprint 25 surface was not wired: {err}");
-    }
-    if let Err(err) = central_shell::wire_sprint29_shell(&window) {
-        tracing::warn!("sprint 29 surface was not wired: {err}");
-    }
-    if let Err(err) = central_shell::wire_sprint30_shell(&window) {
-        tracing::warn!("sprint 30 surface was not wired: {err}");
-    }
-    if let Err(err) = central_shell::wire_sprint31_shell(&window) {
-        tracing::warn!("sprint 31 surface was not wired: {err}");
-    }
-    if let Err(err) = central_shell::wire_sprint33_shell(&window) {
-        tracing::warn!("sprint 33 surface was not wired: {err}");
-    }
     let catalog = central_shell::load_shell_font_catalog();
     let bridge = window.global::<central_shell::CentralUiBridge>();
     bridge.set_fonts_loaded(true);

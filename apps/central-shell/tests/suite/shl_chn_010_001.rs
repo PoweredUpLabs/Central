@@ -12,7 +12,7 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         window.show().unwrap();
         let bridge = window.global::<central_shell::CentralUiBridge>();
 
@@ -62,7 +62,7 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
             rail[0].size().width
         );
         let space: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralWin11Shell::zone-space").collect();
+            ElementHandle::find_by_element_id(&window, "CentralShell::zone-space").collect();
         assert!(
             near(space[0].size().width, 240.0),
             "space sidebar width {}",

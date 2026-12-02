@@ -10,11 +10,11 @@ use db_core::{
 };
 use slint::{ComponentHandle, SharedString};
 
-use crate::CentralWin11Shell;
+use crate::CentralShell;
 
 const SPACE: &str = "space-personal-vault";
 
-pub fn wire_sprint16(window: &CentralWin11Shell, vault: Arc<Mutex<VaultManager>>) {
+pub fn wire_sprint16(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
     if let Err(err) = project(window, &vault.lock().expect("sprint 16 vault")) {
         set_failure(window, &err);
     }
@@ -111,12 +111,12 @@ enum CallbackKind {
 }
 
 fn bind_callback<F>(
-    window: &CentralWin11Shell,
+    window: &CentralShell,
     vault: &Arc<Mutex<VaultManager>>,
     action: F,
     kind: CallbackKind,
 ) where
-    F: Fn(&CentralWin11Shell, &VaultManager) -> Result<(), VaultError> + Send + 'static,
+    F: Fn(&CentralShell, &VaultManager) -> Result<(), VaultError> + Send + 'static,
 {
     let vault = vault.clone();
     let weak = window.as_weak();
@@ -150,7 +150,7 @@ fn bind_callback<F>(
     }
 }
 
-fn set_failure(window: &CentralWin11Shell, err: &VaultError) {
+fn set_failure(window: &CentralShell, err: &VaultError) {
     let message = SharedString::from(format!("error:{err}"));
     let bridge = window.global::<crate::Sprint16Bridge>();
     bridge.set_picker_summary(message.clone());
@@ -161,7 +161,7 @@ fn set_failure(window: &CentralWin11Shell, err: &VaultError) {
     bridge.set_types_summary(message);
 }
 
-fn project(window: &CentralWin11Shell, vault: &VaultManager) -> Result<(), VaultError> {
+fn project(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError> {
     let bridge = window.global::<crate::Sprint16Bridge>();
     let offered = bridge.get_offered_title().to_string();
     let refreshed = bridge.get_library_refreshed();

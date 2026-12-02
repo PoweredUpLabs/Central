@@ -1,11 +1,12 @@
 //! Dewey: `CVS.SCM.230.205.DSK` — a departed member stays until the value changes.
 
-#[path = "support/sprint22.rs"]
-mod support;
-
-use central_shell::Sprint22Surface;
 use db_core::{ObjectType, VaultManager};
-use support::{drive, show, SPACE};
+
+const SPACE: &str = "space-personal-vault";
+
+fn owner() -> db_core::QueryCapability {
+    db_core::QueryCapability::owner()
+}
 
 pub fn cvs_scm_230_205_member_property_keeps_departed() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
@@ -34,17 +35,4 @@ pub fn cvs_scm_230_205_member_property_keeps_departed() {
         .expect("reread");
     assert_eq!(after.stored, vec!["ada".to_string()]);
     assert!(after.departed.is_empty());
-    let summary = "stored:ada,ben|left:ben|changed:ada|left:none".to_string();
-    let expected = summary.clone();
-    drive(move |window| async move {
-        show(
-            &window,
-            Sprint22Surface {
-                members: summary,
-                ..Sprint22Surface::default()
-            },
-            "CVS.SCM.230.205.DSK",
-            &expected,
-        )
-    });
 }

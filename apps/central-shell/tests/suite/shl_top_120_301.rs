@@ -7,7 +7,7 @@ use i_slint_backend_testing::ElementHandle;
 use slint::platform::{Key, WindowEvent};
 use slint::{ComponentHandle, SharedString};
 
-fn press_chord(window: &central_shell::CentralWin11Shell, key: &str) {
+fn press_chord(window: &central_shell::CentralShell, key: &str) {
     window.window().dispatch_event(WindowEvent::KeyPressed {
         text: Key::Control.into(),
     });
@@ -82,7 +82,7 @@ pub fn shl_top_120_301_ctrl_k_no_super() {
 
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell");
+        let window = central_shell::CentralShell::new().expect("shell");
         central_shell::install_topbar(&window, None);
         window.show().unwrap();
         window.invoke_focus_topbar();

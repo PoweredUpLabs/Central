@@ -8,7 +8,7 @@ pub fn mkt_str_010_001_marketplace_overlay_frame() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         let bridge = window.global::<central_shell::CentralUiBridge>();
         window.show().unwrap();
         window

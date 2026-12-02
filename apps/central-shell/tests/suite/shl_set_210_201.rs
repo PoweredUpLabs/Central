@@ -8,12 +8,11 @@ pub fn shl_set_210_201_appearance_accent_theme() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         window.show().unwrap();
         let bridge = window.global::<central_shell::CentralUiBridge>();
         let opener: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralWin11Shell::open-settings")
-                .collect();
+            ElementHandle::find_by_element_id(&window, "CentralShell::open-settings").collect();
         opener[0].single_click(PointerEventButton::Left).await;
 
         let accent: Vec<_> =

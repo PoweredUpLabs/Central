@@ -442,17 +442,8 @@ pub fn cvs_blk_210_311_undo_and_redo() {
 
 /// Source check: no `ChromeWorkspace::demo` under apps/central-shell/src.
 pub fn cvs_blk_demo_document_not_installed() {
-    // Resolve against this crate's checkout only. A hardcoded absolute path to
-    // another worktree (e.g. /agent/repos/Central on an older tip) falsely fails
-    // when that tree still contains the removed demo install.
+    // Sprint 59 deleted `sprint21.rs`; scan the whole shell src tree instead.
     let src_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
-    let sprint21 = src_dir.join("sprint21.rs");
-    let src = std::fs::read_to_string(&sprint21)
-        .unwrap_or_else(|err| panic!("sprint21.rs missing at {}: {err}", sprint21.display()));
-    assert!(
-        !src.contains("ChromeWorkspace::demo"),
-        "sprint21 still installs ChromeWorkspace::demo"
-    );
     let mut hits = Vec::new();
     for entry in walkdir_src(src_dir.to_str().expect("utf-8 src dir")) {
         let Ok(text) = std::fs::read_to_string(&entry) else {

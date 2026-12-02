@@ -1,12 +1,12 @@
 //! Dewey: `SHL.CHN.220.101.DSK` — joined public community hubs, none seeded.
 
-use central_shell::{bind_snapshot_to_slint, CentralWin11Shell};
+use central_shell::{bind_snapshot_to_slint, CentralShell};
 use db_core::{JoinedCommunityHub, VaultManager};
 use i_slint_backend_testing::ElementHandle;
 use slint::ComponentHandle;
 use ui_bridge::UiViewportSnapshot;
 
-fn hub_names(window: &CentralWin11Shell) -> Vec<String> {
+fn hub_names(window: &CentralShell) -> Vec<String> {
     ["North Relay", "South Relay"]
         .into_iter()
         .filter(|name| {
@@ -30,7 +30,7 @@ pub fn shl_chn_220_101_joined_community_hubs_list() {
     let snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
 
     slint::spawn_local(async move {
-        let window = CentralWin11Shell::new().expect("shell window");
+        let window = CentralShell::new().expect("shell window");
         bind_snapshot_to_slint(&window, &snapshot);
         window.show().unwrap();
 

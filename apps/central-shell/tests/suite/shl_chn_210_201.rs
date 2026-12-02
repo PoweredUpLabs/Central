@@ -3,7 +3,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use central_shell::{bind_snapshot_to_slint, CentralWin11Shell};
+use central_shell::{bind_snapshot_to_slint, CentralShell};
 use db_core::{ObjectType, VaultManager};
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
@@ -33,7 +33,7 @@ pub fn shl_chn_210_201_select_space_switches_vault_partition() {
     let work_id = work.space_id.clone();
 
     slint::spawn_local(async move {
-        let window = CentralWin11Shell::new().expect("shell window");
+        let window = CentralShell::new().expect("shell window");
         bind_snapshot_to_slint(&window, &snapshot.borrow());
         let weak = window.as_weak();
         let bridge = window.global::<central_shell::CentralUiBridge>();

@@ -1,17 +1,17 @@
 //! Sprint 57 — wire `TemplatesUiBridge` ↔ `UiIntent::Template`.
 
-use crate::{CentralWin11Shell, TemplatesUiBridge, UiTemplatePickerRow};
+use crate::{CentralShell, TemplatesUiBridge, UiTemplatePickerRow};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use ui_bridge::{
     refresh_picker, Cover as TemplateCover, Prefill, TemplateIntent, TemplatePickerRow,
     TemplatesSession, UiIntent, UiViewportSnapshot,
 };
 
-pub fn publish_templates_session(window: &CentralWin11Shell, snapshot: &UiViewportSnapshot) {
+pub fn publish_templates_session(window: &CentralShell, snapshot: &UiViewportSnapshot) {
     publish_session(window, &snapshot.templates_session);
 }
 
-pub fn publish_picker_rows(window: &CentralWin11Shell, rows: &[TemplatePickerRow]) {
+pub fn publish_picker_rows(window: &CentralShell, rows: &[TemplatePickerRow]) {
     let mapped = rows
         .iter()
         .map(|row| UiTemplatePickerRow {
@@ -27,10 +27,7 @@ pub fn publish_picker_rows(window: &CentralWin11Shell, rows: &[TemplatePickerRow
         .set_picker_rows(ModelRc::new(VecModel::from(mapped)));
 }
 
-pub fn wire_templates_ui(
-    window: &CentralWin11Shell,
-    intent_tx: tokio::sync::mpsc::Sender<UiIntent>,
-) {
+pub fn wire_templates_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Sender<UiIntent>) {
     let bridge = window.global::<TemplatesUiBridge>();
 
     {
@@ -250,7 +247,7 @@ pub fn wire_templates_ui(
 
 /// Direct vault wiring for headless / suite tests (no intent channel).
 pub fn wire_templates_vault(
-    window: &CentralWin11Shell,
+    window: &CentralShell,
     vault: std::sync::Arc<std::sync::Mutex<db_core::VaultManager>>,
 ) {
     let bridge = window.global::<TemplatesUiBridge>();
@@ -517,7 +514,7 @@ fn apply_or_err(
     }
 }
 
-fn session_from_bridge(window: &CentralWin11Shell) -> TemplatesSession {
+fn session_from_bridge(window: &CentralShell) -> TemplatesSession {
     let bridge = window.global::<TemplatesUiBridge>();
     TemplatesSession {
         space_id: bridge.get_space_id().to_string(),
@@ -542,7 +539,7 @@ fn session_from_bridge(window: &CentralWin11Shell) -> TemplatesSession {
     }
 }
 
-fn publish_session(window: &CentralWin11Shell, session: &TemplatesSession) {
+fn publish_session(window: &CentralShell, session: &TemplatesSession) {
     let bridge = window.global::<TemplatesUiBridge>();
     bridge.set_space_id(SharedString::from(session.space_id.as_str()));
     bridge.set_type_key(SharedString::from(session.type_key.as_str()));

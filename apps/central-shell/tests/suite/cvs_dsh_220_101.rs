@@ -9,7 +9,7 @@ pub fn cvs_dsh_220_101_space_overview_dashboard_view() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         let bridge = window.global::<central_shell::CentralUiBridge>();
         let dash = window.global::<central_shell::CvsDsh>();
         bridge.set_active_space_id("space-field".into());

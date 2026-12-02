@@ -11,7 +11,7 @@ pub fn shl_top_010_001_sticky_topbar_layout() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         window.show().unwrap();
         window
             .window()
@@ -33,9 +33,9 @@ pub fn shl_top_010_001_sticky_topbar_layout() {
         );
 
         let zone: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralWin11Shell::zone-topbar").collect();
+            ElementHandle::find_by_element_id(&window, "CentralShell::zone-topbar").collect();
         let canvas: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralWin11Shell::zone-canvas").collect();
+            ElementHandle::find_by_element_id(&window, "CentralShell::zone-canvas").collect();
         assert_eq!(zone.len(), 1);
         assert_eq!(canvas.len(), 1);
         assert!(

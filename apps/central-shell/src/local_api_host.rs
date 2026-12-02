@@ -7,10 +7,10 @@ use std::sync::Arc;
 
 use db_core::{LocalApiKeyAccess, VaultManager};
 use local_api::{AuthState, LocalApiConfig, LocalApiServer};
-use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
+use slint::{ComponentHandle, Global, ModelRc, SharedString, VecModel};
 use ui_bridge::{apply_settings_intent, SettingsIntent, SettingsState};
 
-use crate::{SettingsApiBridge, SettingsApiHost, SettingsApiKeyRow};
+use crate::{CentralShell, SettingsApiBridge, SettingsApiHost, SettingsApiKeyRow};
 
 struct HostSlot {
     vault: Arc<std::sync::Mutex<VaultManager>>,
@@ -52,6 +52,31 @@ pub fn wire_settings_api_host(window: &SettingsApiHost) -> Result<(), String> {
     Ok(())
 }
 
+/// Wire settings-api onto the live shell (user vault).
+pub fn wire_settings_api_shell(window: &CentralShell, vault: Arc<std::sync::Mutex<VaultManager>>) {
+    let data_dir = vault
+        .lock()
+        .ok()
+        .map(|v| v.data_dir().to_path_buf())
+        .unwrap_or_default();
+    let auth = AuthState::new();
+    let mut settings = SettingsState::new(data_dir);
+    settings.local_api_enabled = vault
+        .lock()
+        .ok()
+        .map(|v| local_api_enabled(&v))
+        .unwrap_or(false);
+    settings.local_api_challenge = auth.current_challenge();
+    let slot = Rc::new(RefCell::new(HostSlot {
+        vault,
+        auth,
+        settings,
+        running: false,
+    }));
+    publish(window, &slot.borrow());
+    wire_callbacks(window, slot);
+}
+
 /// Start the loopback API when settings have it enabled (login path).
 pub async fn maybe_start_on_login(
     vault: Arc<std::sync::Mutex<VaultManager>>,
@@ -80,7 +105,11 @@ pub fn local_api_enabled(vault: &VaultManager) -> bool {
         .unwrap_or(false)
 }
 
-fn wire_callbacks(window: &SettingsApiHost, slot: Rc<RefCell<HostSlot>>) {
+fn wire_callbacks<W>(window: &W, slot: Rc<RefCell<HostSlot>>)
+where
+    W: ComponentHandle + 'static,
+    for<'a> SettingsApiBridge<'a>: Global<'a, W>,
+{
     {
         let slot = slot.clone();
         let weak = window.as_weak();
@@ -193,7 +222,11 @@ fn wire_callbacks(window: &SettingsApiHost, slot: Rc<RefCell<HostSlot>>) {
     }
 }
 
-fn publish(window: &SettingsApiHost, host: &HostSlot) {
+fn publish<W>(window: &W, host: &HostSlot)
+where
+    W: ComponentHandle,
+    for<'a> SettingsApiBridge<'a>: Global<'a, W>,
+{
     let bridge = window.global::<SettingsApiBridge>();
     bridge.set_api_enabled(host.settings.local_api_enabled);
     bridge.set_bind_label(SharedString::from("127.0.0.1:31009"));

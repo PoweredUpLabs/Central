@@ -1,7 +1,7 @@
 //! Sprint 57 — object chrome wiring on the user vault (no demo document path).
 
 use crate::sprint15::{bind_chrome_view, chrome_payload, wire_sprint15_callbacks};
-use crate::{CentralWin11Shell, Sprint15Chrome, TemplatesUiBridge};
+use crate::{CentralShell, Sprint15Chrome, TemplatesUiBridge};
 use db_core::ChromeView;
 use slint::{ComponentHandle, SharedString};
 use ui_bridge::{Cover as TemplateCover, TemplateIntent, UiIntent};
@@ -11,7 +11,7 @@ pub use crate::sprint15::{
 };
 
 pub fn wire_object_chrome_ui(
-    window: &CentralWin11Shell,
+    window: &CentralShell,
     intent_tx: tokio::sync::mpsc::Sender<UiIntent>,
 ) {
     wire_sprint15_callbacks(window, intent_tx.clone());
@@ -61,7 +61,7 @@ pub fn wire_object_chrome_ui(
     });
 }
 
-pub fn bind_chrome_and_templates(window: &CentralWin11Shell, view: &ChromeView) {
+pub fn bind_chrome_and_templates(window: &CentralShell, view: &ChromeView) {
     bind_chrome_view(&window.global::<Sprint15Chrome>(), view);
     let templates = window.global::<TemplatesUiBridge>();
     if !view.object_id.is_empty() {

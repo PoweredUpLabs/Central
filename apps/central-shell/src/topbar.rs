@@ -4,11 +4,11 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use db_core::{QueryCapability, VaultManager};
-use slint::{ComponentHandle, Model, ModelRc, SharedString};
+use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use tokio::sync::mpsc;
 use ui_bridge::{apply_search_intent, SearchIntent, SearchPaletteState, SyncPillStatus, UiIntent};
 
-use crate::{CentralUiBridge, CentralWin11Shell, UiObjectCard};
+use crate::{CentralShell, CentralUiBridge, UiObjectCard, UiSearchHit};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TopbarDocument {
@@ -106,8 +106,24 @@ fn push_model(docs: &mut Vec<TopbarDocument>, model: ModelRc<UiObjectCard>) {
     }
 }
 
-fn publish_palette(window: &CentralWin11Shell, state: &SearchPaletteState) {
+fn publish_palette(window: &CentralShell, state: &SearchPaletteState) {
     let bridge = window.global::<CentralUiBridge>();
+    bridge.set_search_palette_open(state.open);
+    bridge.set_search_palette_query(SharedString::from(state.query.as_str()));
+    let rows: Vec<UiSearchHit> = state
+        .hits
+        .iter()
+        .enumerate()
+        .map(|(idx, hit)| UiSearchHit {
+            object_id: SharedString::from(hit.object_id.as_str()),
+            title: SharedString::from(hit.title.as_str()),
+            snippet: SharedString::from(hit.snippet.as_str()),
+            block_id: SharedString::from(hit.block_id.as_deref().unwrap_or("")),
+            space_id: SharedString::from(hit.space_id.as_str()),
+            selected: idx == state.selected,
+        })
+        .collect();
+    bridge.set_search_hits(ModelRc::new(VecModel::from(rows)));
     if let Some(hit) = state
         .hits
         .get(state.selected)
@@ -132,7 +148,7 @@ fn publish_palette(window: &CentralWin11Shell, state: &SearchPaletteState) {
 }
 
 fn apply_topbar_query(
-    window: &CentralWin11Shell,
+    window: &CentralShell,
     query: &str,
     intents: Option<&mpsc::Sender<UiIntent>>,
     vault: Option<&VaultManager>,
@@ -298,7 +314,7 @@ fn write_nav(
     bridge.set_nav_can_forward(!forward.is_empty());
 }
 
-fn apply_place(window: &CentralWin11Shell, place: &NavPlace) {
+fn apply_place(window: &CentralShell, place: &NavPlace) {
     let bridge = window.global::<CentralUiBridge>();
     bridge.set_nav_suppress(true);
     bridge.set_active_view_mode(SharedString::from(place.view_mode.as_str()));
@@ -327,7 +343,7 @@ fn dispatch(intents: Option<&mpsc::Sender<UiIntent>>, place: &NavPlace) {
 }
 
 /// Remember the current view when it changes, so Back can return to it.
-pub fn record_topbar_navigation(window: &CentralWin11Shell) {
+pub fn record_topbar_navigation(window: &CentralShell) {
     let bridge = window.global::<CentralUiBridge>();
     if bridge.get_nav_suppress() {
         return;
@@ -352,11 +368,7 @@ pub fn record_topbar_navigation(window: &CentralWin11Shell) {
     write_nav(&bridge, &back, &[], &next);
 }
 
-fn travel(
-    window: &CentralWin11Shell,
-    intents: Option<&mpsc::Sender<UiIntent>>,
-    backward: bool,
-) -> bool {
+fn travel(window: &CentralShell, intents: Option<&mpsc::Sender<UiIntent>>, backward: bool) -> bool {
     let bridge = window.global::<CentralUiBridge>();
     let mut back = lines(&bridge.get_nav_back());
     let mut forward = lines(&bridge.get_nav_forward());
@@ -382,22 +394,22 @@ fn travel(
     true
 }
 
-fn go_back(window: &CentralWin11Shell, intents: Option<&mpsc::Sender<UiIntent>>) -> bool {
+fn go_back(window: &CentralShell, intents: Option<&mpsc::Sender<UiIntent>>) -> bool {
     travel(window, intents, true)
 }
 
-fn go_forward(window: &CentralWin11Shell, intents: Option<&mpsc::Sender<UiIntent>>) -> bool {
+fn go_forward(window: &CentralShell, intents: Option<&mpsc::Sender<UiIntent>>) -> bool {
     travel(window, intents, false)
 }
 
 /// Wires search, back, and forward. Pass the vault intent sender when the shell is live.
-pub fn install_topbar(window: &CentralWin11Shell, intents: Option<mpsc::Sender<UiIntent>>) {
+pub fn install_topbar(window: &CentralShell, intents: Option<mpsc::Sender<UiIntent>>) {
     install_topbar_with_vault(window, intents, None);
 }
 
 /// Same as [`install_topbar`] with an optional vault for FTS palette queries.
 pub fn install_topbar_with_vault(
-    window: &CentralWin11Shell,
+    window: &CentralShell,
     intents: Option<mpsc::Sender<UiIntent>>,
     vault: Option<Rc<VaultManager>>,
 ) {
@@ -455,7 +467,7 @@ pub fn install_topbar_with_vault(
 }
 
 /// Drive the sync pill from a host-provided status (tests / replicator subscription).
-pub fn set_topbar_sync_status(window: &CentralWin11Shell, status: SyncPillStatus) {
+pub fn set_topbar_sync_status(window: &CentralShell, status: SyncPillStatus) {
     let bridge = window.global::<CentralUiBridge>();
     bridge.set_sync_tone(SharedString::from(status.as_tone()));
     bridge.set_sync_status_label(SharedString::from(status.as_label()));

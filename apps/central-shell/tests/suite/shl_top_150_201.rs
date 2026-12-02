@@ -4,7 +4,7 @@ use i_slint_backend_testing::ElementHandle;
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, SharedString};
 
-fn press(window: &central_shell::CentralWin11Shell, text: SharedString, release: bool) {
+fn press(window: &central_shell::CentralShell, text: SharedString, release: bool) {
     window
         .window()
         .dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
@@ -19,7 +19,7 @@ pub fn shl_top_150_201_copilot_drawer_toggle() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         window.show().unwrap();
         window
             .window()
@@ -27,8 +27,7 @@ pub fn shl_top_150_201_copilot_drawer_toggle() {
         let bridge = window.global::<central_shell::CentralUiBridge>();
 
         let hidden: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralWin11Shell::copilot-drawer")
-                .collect();
+            ElementHandle::find_by_element_id(&window, "CentralShell::copilot-drawer").collect();
         assert!(hidden.is_empty());
 
         // Ask Pepper is absent until Sprint 33 AI opt-in (`AGT.CMD.210.207.DSK`).
@@ -38,7 +37,7 @@ pub fn shl_top_150_201_copilot_drawer_toggle() {
                 .is_none()
         );
         window
-            .global::<central_shell::Sprint33Bridge>()
+            .global::<central_shell::CentralUiBridge>()
             .set_ai_enabled(true);
 
         let toggle: Vec<_> =
@@ -50,8 +49,7 @@ pub fn shl_top_150_201_copilot_drawer_toggle() {
         assert!(bridge.get_copilot_drawer_open());
         assert_eq!(toggle[0].accessible_value().as_deref(), Some("open"));
         let drawer: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralWin11Shell::copilot-drawer")
-                .collect();
+            ElementHandle::find_by_element_id(&window, "CentralShell::copilot-drawer").collect();
         assert_eq!(drawer.len(), 1);
         assert!(
             (drawer[0].size().width - 320.0).abs() < 2.0,
@@ -67,8 +65,7 @@ pub fn shl_top_150_201_copilot_drawer_toggle() {
         assert!(!bridge.get_copilot_drawer_open());
         assert_eq!(toggle[0].accessible_value().as_deref(), Some("closed"));
         let closed: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralWin11Shell::copilot-drawer")
-                .collect();
+            ElementHandle::find_by_element_id(&window, "CentralShell::copilot-drawer").collect();
         assert!(closed.is_empty());
 
         slint::quit_event_loop().unwrap();

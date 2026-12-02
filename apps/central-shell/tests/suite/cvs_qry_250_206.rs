@@ -1,12 +1,13 @@
 //! Dewey: `CVS.QRY.250.206.DSK` — list rows show chosen properties beside or before the name.
 
-#[path = "support/sprint28.rs"]
-mod support;
-
-use central_shell::Sprint28Surface;
 use db_core::sprint28::{ListPropertyLayout, ListPropertyPlace};
 use db_core::{ObjectType, PropertyValue, VaultManager};
-use support::{drive, owner, show, SPACE};
+
+const SPACE: &str = "space-personal-vault";
+
+fn owner() -> db_core::QueryCapability {
+    db_core::QueryCapability::owner()
+}
 
 pub fn cvs_qry_250_206_list_rows_show_properties_beside_or_before_name() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
@@ -59,17 +60,4 @@ pub fn cvs_qry_250_206_list_rows_show_properties_beside_or_before_name() {
     assert!(beside[0].before.is_empty());
     assert_eq!(beside[0].beside, vec!["priority=Medium".to_string()]);
     assert_eq!(beside[0].title, "Alpha");
-    let summary = "before:status=Done|name:Alpha|beside:priority=Medium".to_string();
-    let expected = summary.clone();
-    drive(move |window| async move {
-        show(
-            &window,
-            Sprint28Surface {
-                list_properties: summary,
-                ..Sprint28Surface::default()
-            },
-            "CVS.QRY.250.206.DSK",
-            &expected,
-        )
-    });
 }

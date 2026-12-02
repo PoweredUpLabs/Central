@@ -53,7 +53,7 @@ fn slint_block(block: &ProjectedBlock) -> central_shell::UiBlock {
 }
 
 #[allow(dead_code)]
-fn publish(window: &central_shell::CentralWin11Shell, surface: &Sprint18Surface) {
+fn publish(window: &central_shell::CentralShell, surface: &Sprint18Surface) {
     let bridge = window.global::<central_shell::CentralUiBridge>();
     let rows: Vec<_> = surface.blocks.iter().map(slint_block).collect();
     bridge.set_active_object_blocks(ModelRc::from(Rc::new(VecModel::from(rows))));
@@ -65,8 +65,8 @@ fn publish(window: &central_shell::CentralWin11Shell, surface: &Sprint18Surface)
 }
 
 #[allow(dead_code)]
-fn show(editor: &BlockTreeStateMachine) -> central_shell::CentralWin11Shell {
-    let window = central_shell::CentralWin11Shell::new().expect("shell window");
+fn show(editor: &BlockTreeStateMachine) -> central_shell::CentralShell {
+    let window = central_shell::CentralShell::new().expect("shell window");
     let bridge = window.global::<central_shell::CentralUiBridge>();
     bridge.set_active_view_mode(SharedString::from("object_editor"));
     bridge.set_active_object(card());
@@ -80,12 +80,12 @@ fn show(editor: &BlockTreeStateMachine) -> central_shell::CentralWin11Shell {
 }
 
 #[allow(dead_code)]
-fn by_label(window: &central_shell::CentralWin11Shell, label: &str) -> Vec<ElementHandle> {
+fn by_label(window: &central_shell::CentralShell, label: &str) -> Vec<ElementHandle> {
     ElementHandle::find_by_accessible_label(window, label).collect()
 }
 
 #[allow(dead_code)]
-fn label_value(window: &central_shell::CentralWin11Shell, label: &str) -> Result<String, String> {
+fn label_value(window: &central_shell::CentralShell, label: &str) -> Result<String, String> {
     let found = by_label(window, label);
     if found.len() != 1 {
         return Err(format!("expected one {label}, found {}", found.len()));

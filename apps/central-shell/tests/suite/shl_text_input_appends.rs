@@ -5,8 +5,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use central_shell::{
-    bind_snapshot_to_slint, spawn_backend_bridge_actor, wire_ui_callbacks_to_bridge,
-    CentralWin11Shell,
+    bind_snapshot_to_slint, spawn_backend_bridge_actor, wire_ui_callbacks_to_bridge, CentralShell,
 };
 use db_core::VaultManager;
 use i_slint_backend_testing::ElementHandle;
@@ -14,7 +13,7 @@ use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, Model, SharedString};
 use ui_bridge::{create_ui_bridge_channels, UiIntent};
 
-fn press(window: &CentralWin11Shell, text: &str) {
+fn press(window: &CentralShell, text: &str) {
     let text = SharedString::from(text);
     window
         .window()
@@ -24,7 +23,7 @@ fn press(window: &CentralWin11Shell, text: &str) {
         .dispatch_event(WindowEvent::KeyReleased { text });
 }
 
-fn select_all(window: &CentralWin11Shell) {
+fn select_all(window: &CentralShell) {
     let control: SharedString = Key::Control.into();
     window.window().dispatch_event(WindowEvent::KeyPressed {
         text: control.clone(),
@@ -72,7 +71,7 @@ async fn wait_ms(duration: Duration) {
     .await;
 }
 
-fn find_one(window: &CentralWin11Shell, id: &str) -> Result<ElementHandle, String> {
+fn find_one(window: &CentralShell, id: &str) -> Result<ElementHandle, String> {
     let found: Vec<_> = ElementHandle::find_by_element_id(window, id).collect();
     if found.len() != 1 {
         return Err(format!("expected one {id}, found {}", found.len()));
@@ -84,7 +83,7 @@ fn find_one(window: &CentralWin11Shell, id: &str) -> Result<ElementHandle, Strin
 }
 
 async fn type_two_and_expect(
-    window: &CentralWin11Shell,
+    window: &CentralShell,
     input: &ElementHandle,
     first: &str,
     second: &str,
@@ -148,7 +147,7 @@ pub fn text_fields_append_past_the_first_character() {
 
     slint::spawn_local(async move {
         let outcome: Result<(), String> = async {
-            let window = CentralWin11Shell::new().map_err(|err| err.to_string())?;
+            let window = CentralShell::new().map_err(|err| err.to_string())?;
             bind_snapshot_to_slint(&window, &snapshot);
             wire_ui_callbacks_to_bridge(&window, ui_handle);
             window.show().map_err(|err| err.to_string())?;
@@ -227,7 +226,7 @@ pub fn text_fields_append_past_the_first_character() {
             }
 
             bridge.set_new_space_modal_open(true);
-            let space_name = find_one(&window, "CentralWin11Shell::new-space-name-input")?;
+            let space_name = find_one(&window, "CentralShell::new-space-name-input")?;
             space_name.single_click(PointerEventButton::Left).await;
             press(&window, "N");
             press(&window, "o");

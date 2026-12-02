@@ -1,12 +1,6 @@
 //! Dewey: `CVS.SCM.260.201.DSK` — a property can be limited to one collection instead of the whole space.
 
-#[path = "support/sprint28.rs"]
-mod support;
-
-use central_shell::Sprint28Surface;
 use db_core::{LibraryPropertyDraft, ObjectType, PropertyFormat, VaultManager};
-use support::{drive, owner, show, SPACE};
-
 fn text_property(name: &str) -> LibraryPropertyDraft {
     LibraryPropertyDraft {
         name: name.to_string(),
@@ -17,6 +11,12 @@ fn text_property(name: &str) -> LibraryPropertyDraft {
         display_format: None,
         type_keys: vec!["task".to_string()],
     }
+}
+
+const SPACE: &str = "space-personal-vault";
+
+fn owner() -> db_core::QueryCapability {
+    db_core::QueryCapability::owner()
 }
 
 pub fn cvs_scm_260_201_property_limited_to_one_collection() {
@@ -68,20 +68,4 @@ pub fn cvs_scm_260_201_property_limited_to_one_collection() {
     assert!(!outside_keys.contains(&estimate.key));
     assert!(outside_keys.contains(&notes.key));
     let _backlog = backlog;
-    let summary = format!(
-        "limited:{}|collection:Sprint|inside:yes|outside:no|space:{}",
-        estimate.key, notes.key
-    );
-    let expected = summary.clone();
-    drive(move |window| async move {
-        show(
-            &window,
-            Sprint28Surface {
-                collection_limit: summary,
-                ..Sprint28Surface::default()
-            },
-            "CVS.SCM.260.201.DSK",
-            &expected,
-        )
-    });
 }

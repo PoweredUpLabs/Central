@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use central_shell::{bind_snapshot_to_slint, CentralWin11Shell};
+use central_shell::{bind_snapshot_to_slint, CentralShell};
 use db_core::VaultManager;
 use i_slint_backend_testing::ElementHandle;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
@@ -18,7 +18,7 @@ fn space_row(id: &str, name: &str, active: bool) -> central_shell::UiSpace {
     }
 }
 
-fn descriptions(window: &CentralWin11Shell) -> Vec<String> {
+fn descriptions(window: &CentralShell) -> Vec<String> {
     ElementHandle::find_by_accessible_label(window, "SHL.CHN.210.201.DSK")
         .filter_map(|row| row.accessible_description().map(|value| value.to_string()))
         .collect()
@@ -33,7 +33,7 @@ pub fn shl_chn_210_101_spaces_list_bound_to_vec_model() {
     let snapshot = ui_bridge::UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
 
     slint::spawn_local(async move {
-        let window = CentralWin11Shell::new().expect("shell window");
+        let window = CentralShell::new().expect("shell window");
         bind_snapshot_to_slint(&window, &snapshot);
         window.show().unwrap();
 

@@ -6,7 +6,7 @@ use std::future::Future;
 use std::rc::Rc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use central_shell::{publish_views_session, wire_views_ui, CentralWin11Shell, ViewsUiBridge};
+use central_shell::{publish_views_session, wire_views_ui, CentralShell, ViewsUiBridge};
 use db_core::{
     ObjectType, PropertyValue, QueryCapability, VaultManager, ViewContext, ViewDef, ViewLayout,
     ViewSortRule,
@@ -166,7 +166,7 @@ pub async fn wait_ms(duration: Duration) {
     .await;
 }
 
-pub fn find_label(window: &CentralWin11Shell, label: &str) -> Result<ElementHandle, String> {
+pub fn find_label(window: &CentralShell, label: &str) -> Result<ElementHandle, String> {
     let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
     if found.is_empty() {
         return Err(format!("missing {label}"));
@@ -184,7 +184,7 @@ pub fn find_label(window: &CentralWin11Shell, label: &str) -> Result<ElementHand
 }
 
 pub fn find_by_value(
-    window: &CentralWin11Shell,
+    window: &CentralShell,
     label: &str,
     value: &str,
 ) -> Result<ElementHandle, String> {
@@ -198,23 +198,19 @@ pub fn find_by_value(
     Err(format!("no {label} with value containing {value:?}"))
 }
 
-pub async fn click_label(window: &CentralWin11Shell, label: &str) -> Result<(), String> {
+pub async fn click_label(window: &CentralShell, label: &str) -> Result<(), String> {
     let handle = find_label(window, label)?;
     handle.single_click(PointerEventButton::Left).await;
     Ok(())
 }
 
-pub async fn click_value(
-    window: &CentralWin11Shell,
-    label: &str,
-    value: &str,
-) -> Result<(), String> {
+pub async fn click_value(window: &CentralShell, label: &str, value: &str) -> Result<(), String> {
     let handle = find_by_value(window, label, value)?;
     handle.single_click(PointerEventButton::Left).await;
     Ok(())
 }
 
-pub fn accessible_value(window: &CentralWin11Shell, label: &str) -> Result<String, String> {
+pub fn accessible_value(window: &CentralShell, label: &str) -> Result<String, String> {
     Ok(find_label(window, label)?
         .accessible_value()
         .unwrap_or_default()
@@ -222,7 +218,7 @@ pub fn accessible_value(window: &CentralWin11Shell, label: &str) -> Result<Strin
 }
 
 fn pump_intents(
-    window: &CentralWin11Shell,
+    window: &CentralShell,
     vault: &Rc<RefCell<VaultManager>>,
     session: &Rc<RefCell<ViewsSession>>,
     intent_rx: &Rc<RefCell<tokio::sync::mpsc::Receiver<UiIntent>>>,
@@ -239,7 +235,7 @@ fn pump_intents(
 pub fn drive_views<F, Fut>(boot: ViewsBoot, body: F)
 where
     F: FnOnce(
-            CentralWin11Shell,
+            CentralShell,
             Rc<RefCell<VaultManager>>,
             String,
             String,
@@ -263,7 +259,7 @@ where
 
     slint::spawn_local(async move {
         let outcome: Result<(), String> = async {
-            let window = CentralWin11Shell::new().map_err(|err| err.to_string())?;
+            let window = CentralShell::new().map_err(|err| err.to_string())?;
             publish_views_session(&window, &session.borrow());
             wire_views_ui(&window, intent_tx);
             window.show().map_err(|err| err.to_string())?;
@@ -288,7 +284,7 @@ where
 }
 
 pub async fn settle(
-    window: &CentralWin11Shell,
+    window: &CentralShell,
     vault: &Rc<RefCell<VaultManager>>,
     session: &Rc<RefCell<ViewsSession>>,
     intent_rx: &Rc<RefCell<tokio::sync::mpsc::Receiver<UiIntent>>>,
@@ -326,14 +322,14 @@ pub fn query_titles(vault: &VaultManager, owner_id: &str, view_id: &str) -> Vec<
         .collect()
 }
 
-pub fn set_draft_sort(window: &CentralWin11Shell, property: &str, descending: bool) {
+pub fn set_draft_sort(window: &CentralShell, property: &str, descending: bool) {
     let bridge = window.global::<ViewsUiBridge>();
     bridge.set_draft_sort_property(SharedString::from(property));
     bridge.set_draft_sort_descending(descending);
 }
 
 pub fn set_draft_filter(
-    window: &CentralWin11Shell,
+    window: &CentralShell,
     property: &str,
     condition: &str,
     value: &str,
@@ -346,30 +342,30 @@ pub fn set_draft_filter(
     bridge.set_join_mode(SharedString::from(join));
 }
 
-pub fn set_draft_batch(window: &CentralWin11Shell, property: &str, value: &str, mode: &str) {
+pub fn set_draft_batch(window: &CentralShell, property: &str, value: &str, mode: &str) {
     let bridge = window.global::<ViewsUiBridge>();
     bridge.set_draft_batch_property(SharedString::from(property));
     bridge.set_draft_batch_value(SharedString::from(value));
     bridge.set_draft_batch_mode(SharedString::from(mode));
 }
 
-pub fn set_rename_draft(window: &CentralWin11Shell, name: &str) {
+pub fn set_rename_draft(window: &CentralShell, name: &str) {
     window
         .global::<ViewsUiBridge>()
         .set_rename_draft(SharedString::from(name));
 }
 
-pub fn set_summary_draft(window: &CentralWin11Shell, property: &str, kind: &str) {
+pub fn set_summary_draft(window: &CentralShell, property: &str, kind: &str) {
     let bridge = window.global::<ViewsUiBridge>();
     bridge.set_draft_summary_property(SharedString::from(property));
     bridge.set_draft_summary_kind(SharedString::from(kind));
 }
 
-pub fn views_bridge(window: &CentralWin11Shell) -> ViewsUiBridge<'_> {
+pub fn views_bridge(window: &CentralShell) -> ViewsUiBridge<'_> {
     window.global::<ViewsUiBridge>()
 }
 
-pub fn selected_row_ids(window: &CentralWin11Shell, limit: usize) -> Vec<String> {
+pub fn selected_row_ids(window: &CentralShell, limit: usize) -> Vec<String> {
     let rows = views_bridge(window).get_rows();
     let mut ids = Vec::new();
     for i in 0..rows.row_count().min(limit) {
@@ -380,31 +376,31 @@ pub fn selected_row_ids(window: &CentralWin11Shell, limit: usize) -> Vec<String>
     ids
 }
 
-pub fn all_row_ids(window: &CentralWin11Shell) -> Vec<String> {
+pub fn all_row_ids(window: &CentralShell) -> Vec<String> {
     selected_row_ids(window, usize::MAX)
 }
 
-pub fn invoke_select_rows(window: &CentralWin11Shell, ids_csv: &str) {
+pub fn invoke_select_rows(window: &CentralShell, ids_csv: &str) {
     views_bridge(window).invoke_select_rows(SharedString::from(ids_csv));
 }
 
-pub fn invoke_set_layout(window: &CentralWin11Shell, layout: &str) {
+pub fn invoke_set_layout(window: &CentralShell, layout: &str) {
     views_bridge(window).invoke_set_layout(SharedString::from(layout));
 }
 
-pub fn invoke_confirm_manual(window: &CentralWin11Shell, ordered_csv: &str) {
+pub fn invoke_confirm_manual(window: &CentralShell, ordered_csv: &str) {
     views_bridge(window).invoke_confirm_clear_sort_for_manual(SharedString::from(ordered_csv));
 }
 
-pub fn set_active_view_id(window: &CentralWin11Shell, view_id: &str) {
+pub fn set_active_view_id(window: &CentralShell, view_id: &str) {
     views_bridge(window).set_active_view_id(SharedString::from(view_id));
 }
 
-pub fn set_selected_ids_csv(window: &CentralWin11Shell, ids_csv: &str) {
+pub fn set_selected_ids_csv(window: &CentralShell, ids_csv: &str) {
     views_bridge(window).set_selected_ids_csv(SharedString::from(ids_csv));
 }
 
-pub fn row_count(window: &CentralWin11Shell) -> usize {
+pub fn row_count(window: &CentralShell) -> usize {
     views_bridge(window).get_rows().row_count()
 }
 

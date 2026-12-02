@@ -14,7 +14,7 @@ pub fn cvs_dsh_310_105_file_backup_widget_counts() {
             FileBackupState::Stored,
             FileBackupState::StorageLimited,
         ]);
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         let dash = window.global::<central_shell::CvsDsh>();
         dash.set_files_stored(counts.stored as i32);
         dash.set_files_sending(counts.sending as i32);

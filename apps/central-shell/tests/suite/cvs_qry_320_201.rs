@@ -1,11 +1,12 @@
 //! Dewey: `CVS.QRY.320.201.DSK` — export the current view to a spreadsheet file.
 
-#[path = "support/sprint28.rs"]
-mod support;
-
-use central_shell::Sprint28Surface;
 use db_core::{FilterOperator, FilterPredicate, ObjectType, PropertyValue, VaultManager};
-use support::{drive, owner, show, tick, SPACE};
+
+const SPACE: &str = "space-personal-vault";
+
+fn owner() -> db_core::QueryCapability {
+    db_core::QueryCapability::owner()
+}
 
 pub fn cvs_qry_320_201_export_current_view_to_spreadsheet() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
@@ -50,7 +51,6 @@ pub fn cvs_qry_320_201_export_current_view_to_spreadsheet() {
             .and_then(PropertyValue::as_text),
         Some("Backlog")
     );
-    tick();
     let alpha = vault
         .create_object(SPACE, ObjectType::Task, "Alpha", None)
         .expect("alpha");
@@ -73,17 +73,4 @@ pub fn cvs_qry_320_201_export_current_view_to_spreadsheet() {
     assert_eq!(exported.rows, 2);
     assert_eq!(on_disk, "title,status\nBravo,Open\nAlpha,Open");
     assert!(!on_disk.contains("Hidden"));
-    let summary = "file:csv|rows:2|cols:title,status|order:Bravo,Alpha".to_string();
-    let expected = summary.clone();
-    drive(move |window| async move {
-        show(
-            &window,
-            Sprint28Surface {
-                spreadsheet: summary,
-                ..Sprint28Surface::default()
-            },
-            "CVS.QRY.320.201.DSK",
-            &expected,
-        )
-    });
 }

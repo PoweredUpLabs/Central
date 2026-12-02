@@ -10,7 +10,7 @@ pub fn shl_set_220_201_reset_wipe_local_vault() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         window.show().unwrap();
         let wiped = Arc::new(AtomicBool::new(false));
         let flag = wiped.clone();
@@ -21,8 +21,7 @@ pub fn shl_set_220_201_reset_wipe_local_vault() {
             });
 
         let opener: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralWin11Shell::open-settings")
-                .collect();
+            ElementHandle::find_by_element_id(&window, "CentralShell::open-settings").collect();
         opener[0].single_click(PointerEventButton::Left).await;
 
         let reset: Vec<_> =
@@ -33,7 +32,7 @@ pub fn shl_set_220_201_reset_wipe_local_vault() {
         assert!(!wiped.load(Ordering::SeqCst), "first click arms confirm");
 
         let confirm: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralWin11Shell::confirm-wipe").collect();
+            ElementHandle::find_by_element_id(&window, "CentralShell::confirm-wipe").collect();
         assert_eq!(confirm.len(), 1);
         confirm[0].single_click(PointerEventButton::Left).await;
         assert!(wiped.load(Ordering::SeqCst), "confirm invokes reset_vault");

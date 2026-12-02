@@ -1,30 +1,25 @@
-//! Dewey: `CVS.SHR.230.202.DSK` — removing a member offers a Space export, then drops access even if open.
+//! Dewey: `CVS.SHR.230.202.DSK` — removal offers export then drops access (vault API).
 
-include!("support/sprint31_harness.rs");
+use db_core::{UcanMemberCapability, VaultManager};
+
+const SPACE: &str = "space-personal-vault";
 
 pub fn cvs_shr_230_202_removal_offers_export_then_drops_open_access() {
-    run_sprint31(|window| async move {
-        let before = label_value(&window, "CVS.SHR.230.202.DSK");
-        assert!(before.contains("removal:idle"), "{before}");
-        click_label(&window, "CVS.SHR.230.202.DSK").await;
-        let removed = label_value(&window, "CVS.SHR.230.202.DSK");
-        assert!(removed.contains("export:offered"), "{removed}");
-        assert!(removed.contains("access:dropped"), "{removed}");
-        assert!(removed.contains("was_open:1"), "{removed}");
-        assert!(removed.contains("ucan:revoked"), "{removed}");
-        assert!(removed.contains("path:"), "{removed}");
-        assert!(!removed.to_ascii_lowercase().contains("acl"), "{removed}");
-        assert!(
-            !removed.to_ascii_lowercase().contains("invite link"),
-            "{removed}"
-        );
-        assert!(
-            !removed.to_ascii_lowercase().contains("guest key"),
-            "{removed}"
-        );
-        assert!(
-            !removed.to_ascii_lowercase().contains("read receipt"),
-            "{removed}"
-        );
-    });
+    let dir = tempfile::tempdir().expect("vault");
+    let vault = VaultManager::init_or_load(dir.path()).expect("vault");
+    let member = vault
+        .invite_space_member(SPACE, "Cara", "cara-aud", UcanMemberCapability::Read)
+        .expect("invite");
+    let export_dest = dir.path().join("member-export");
+    std::fs::create_dir_all(&export_dest).expect("mkdir");
+    let offer = vault
+        .remove_space_member_with_export(&member.member_id, &export_dest)
+        .expect("remove with export");
+    assert!(offer.export_offered);
+    assert!(export_dest.join("manifest.json").is_file());
+    let left = vault
+        .get_space_member_record(&member.member_id)
+        .expect("lookup")
+        .expect("member row");
+    assert!(left.left_at.is_some());
 }
