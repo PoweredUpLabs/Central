@@ -86,6 +86,23 @@ fn wire(window: &central_shell::CentralWin11Shell, vault: &Rc<RefCell<db_core::V
     bind_click(window, vault, "set-cover", |chrome| {
         central_shell::chrome_payload("set-cover", chrome)
     });
+    // Sprint 57 — "Use as template" Dewey control in ui/templates/editor.slint.
+    let weak = window.as_weak();
+    let vault = vault.clone();
+    window
+        .global::<central_shell::TemplatesUiBridge>()
+        .on_use_as_template(move |object_id, label| {
+            let Some(win) = weak.upgrade() else { return };
+            let created = vault
+                .borrow()
+                .create_template_from_object(&object_id, &label)
+                .expect("use as template");
+            let proof = format!("template:{}", created.id);
+            win.global::<central_shell::TemplatesUiBridge>()
+                .set_last_result(SharedString::from(proof.as_str()));
+            win.global::<central_shell::TemplatesUiBridge>()
+                .set_selected_template_id(SharedString::from(created.id.as_str()));
+        });
 }
 
 #[allow(dead_code)]

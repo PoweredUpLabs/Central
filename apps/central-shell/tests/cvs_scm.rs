@@ -27,6 +27,8 @@ mod cvs_scm_220_203;
 mod cvs_scm_220_204;
 #[path = "suite/cvs_scm_220_205.rs"]
 mod cvs_scm_220_205;
+#[path = "suite/cvs_scm_220_301.rs"]
+mod cvs_scm_220_301;
 #[path = "suite/cvs_scm_230_101.rs"]
 mod cvs_scm_230_101;
 #[path = "suite/cvs_scm_230_201.rs"]
@@ -183,6 +185,9 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_scm_220_205", "cvs_scm_220_205_template_label") => {
             cvs_scm_220_205::cvs_scm_220_205_template_label()
         }
+        ("cvs_scm_220_301", "cvs_scm_220_301_view_default_template_and_prefill") => {
+            cvs_scm_220_301::cvs_scm_220_301_view_default_template_and_prefill()
+        }
         ("cvs_scm_240_101", "cvs_scm_240_101_usage_counts") => {
             cvs_scm_240_101::cvs_scm_240_101_usage_counts()
         }
@@ -280,6 +285,10 @@ const TESTS: &[(&str, &str)] = &[
         "cvs_scm_220_204_collection_default_template",
     ),
     ("cvs_scm_220_205", "cvs_scm_220_205_template_label"),
+    (
+        "cvs_scm_220_301",
+        "cvs_scm_220_301_view_default_template_and_prefill",
+    ),
     ("cvs_scm_230_101", "cvs_scm_230_101_property_library_screen"),
     ("cvs_scm_230_201", "cvs_scm_230_201_property_formats"),
     ("cvs_scm_230_202", "cvs_scm_230_202_display_formats"),

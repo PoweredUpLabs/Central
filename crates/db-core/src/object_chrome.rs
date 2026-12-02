@@ -252,6 +252,7 @@ impl VaultManager {
             "restore" => self.restore_earliest(space)?,
             "create" => self.advance_create_gate(space, &payload)?,
             "set-cover" => self.set_focused_cover(space, &payload)?,
+            "apply-chrome" => self.apply_chrome_action(space, &payload)?,
             "file-under" => {
                 self.file_under_collection(
                     space,
@@ -765,6 +766,55 @@ impl VaultManager {
              ON CONFLICT(object_id) DO UPDATE SET source = excluded.source, focal_x = excluded.focal_x, focal_y = excluded.focal_y",
             params![object_id, source, focal_x, focal_y],
         ).sql()?;
+        Ok(())
+    }
+
+    /// Sprint 57 — real description / icon / cover / width on the focused object.
+    fn apply_chrome_action(&self, space_id: &str, payload: &Value) -> Result<(), VaultError> {
+        let object_id = {
+            let focused = payload_str(payload, "object_id");
+            if focused.is_empty() {
+                self.focused_id(space_id)?
+            } else {
+                focused
+            }
+        };
+        let icon = {
+            let raw = payload_str(payload, "icon");
+            if raw.is_empty() {
+                None
+            } else {
+                Some(raw)
+            }
+        };
+        let description = {
+            let raw = payload_str(payload, "description");
+            if raw.is_empty() {
+                None
+            } else {
+                Some(raw)
+            }
+        };
+        let cover = {
+            let source = payload_str(payload, "cover");
+            if source.is_empty() {
+                None
+            } else {
+                let focal = payload_str(payload, "focal");
+                let (focal_x, focal_y) = parse_focal(&focal);
+                Some(crate::templates_ops::Cover {
+                    source,
+                    focal_x,
+                    focal_y,
+                })
+            }
+        };
+        let full_width = payload_str(payload, "width") == "full"
+            || payload
+                .get("full_width")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
+        let _ = self.apply_chrome_fields(&object_id, icon, cover, description, full_width)?;
         Ok(())
     }
 

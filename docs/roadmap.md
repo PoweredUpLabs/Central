@@ -112,6 +112,10 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `CVS.BLK.110.201.DSK` Editable object title <!-- tests: cvs_blk_110_201_editable_object_title in apps/central-shell/tests/cvs_blk_110_201_editable_object_title.rs; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.110.202.DSK` Object icon picker <!-- tests: cvs_blk_110_202_object_icon_picker in apps/central-shell/tests/cvs_blk_110_202_object_icon_picker.rs; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.110.203.DSK` Clickable Type badge mutation <!-- tests: cvs_blk_110_203_type_badge_mutation in apps/central-shell/tests/cvs_blk_110_203_type_badge_mutation.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.110.301.DSK` Description in the object header writes the description property on the user vault <!-- sprint 57; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.110.302.DSK` Cover focal point and full-width are stored on the object and survive reopen <!-- sprint 57; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.400.301.DSK` A locked template cannot be edited until unlocked <!-- sprint 57; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.400.302.DSK` Switching template is refused after the first user edit on the object <!-- sprint 57; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.120.101.DSK` Dynamic properties & relations header <!-- tests: cvs_blk_120_101_properties_relations_header in apps/central-shell/tests/cvs_blk_120_101_properties_relations_header.rs; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.120.201.DSK` Inline property value editing <!-- tests: cvs_blk_120_201_inline_property_value in apps/central-shell/tests/cvs_blk_120_201_inline_property_value.rs; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.120.202.DSK` + Add Property schema popover <!-- tests: cvs_blk_120_202_add_property_popover in apps/central-shell/tests/cvs_blk_120_202_add_property_popover.rs; not promoted pending Joshua review -->
@@ -157,6 +161,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `CVS.SCM.210.202.DSK` Property schema designer / type inspector <!-- tests: cvs_scm_210_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `CVS.SCM.220.201.DSK` Reusable Template (`system/template`) block-tree editor <!-- tests: cvs_scm_220_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `CVS.SCM.220.202.DSK` Apply template to new object <!-- tests: cvs_scm_220_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `CVS.SCM.220.301.DSK` A view can set a default template and whether the name is pre-filled or left empty <!-- sprint 57; not promoted pending Joshua review -->
 
 ### AGT — Pepper AI & Agent Spaces
 
