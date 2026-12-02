@@ -419,7 +419,10 @@ impl VaultManager {
                     .public_properties
                     .get("target_type")
                     .and_then(PropertyValue::as_text)
-                    .and_then(ObjectType::from_canonical_name);
+                    .map(|name| {
+                        ObjectType::from_canonical_name(name)
+                            .unwrap_or_else(|| ObjectType::Custom(name.to_string()))
+                    });
                 self.query_objects(&owner.space_id, target.as_ref(), &[], capability)
             }
             other => {
@@ -664,10 +667,17 @@ fn prop<'a>(doc: &'a ObjectDoc, key: &str) -> Option<&'a PropertyValue> {
 fn is_empty(value: Option<&PropertyValue>) -> bool {
     match value {
         None => true,
-        Some(PropertyValue::Text(t) | PropertyValue::Select(t) | PropertyValue::Relation(t)) => {
-            t.trim().is_empty()
-        }
-        Some(PropertyValue::MultiSelect(v)) => v.is_empty(),
+        Some(
+            PropertyValue::Text(t)
+            | PropertyValue::Select(t)
+            | PropertyValue::Relation(t)
+            | PropertyValue::Url(t)
+            | PropertyValue::Email(t)
+            | PropertyValue::Phone(t),
+        ) => t.trim().is_empty(),
+        Some(
+            PropertyValue::MultiSelect(v) | PropertyValue::Objects(v) | PropertyValue::Files(v),
+        ) => v.is_empty(),
         Some(PropertyValue::CidAttachment(h)) => h.as_str().is_empty(),
         Some(PropertyValue::MultiValueConflict(v)) => v.is_empty(),
         Some(PropertyValue::Number(_) | PropertyValue::Boolean(_) | PropertyValue::DateTime(_)) => {
@@ -1095,36 +1105,4 @@ pub fn load_filter_group_from_tree(
 
 pub fn legacy_predicates_from_view(view: &ViewDef) -> Vec<FilterPredicate> {
     tree_to_predicates(&view.filter)
-}
-
-impl ObjectType {
-    fn from_canonical_name(name: &str) -> Option<Self> {
-        // Reuse existing parser if present via display round-trip.
-        let candidates = [
-            ObjectType::Task,
-            ObjectType::Note,
-            ObjectType::Person,
-            ObjectType::Project,
-            ObjectType::Page,
-            ObjectType::Query,
-            ObjectType::Collection,
-            ObjectType::View,
-            ObjectType::File,
-            ObjectType::Image,
-            ObjectType::Video,
-            ObjectType::Audio,
-            ObjectType::MediaFile,
-            ObjectType::Book,
-            ObjectType::Document,
-        ];
-        for candidate in candidates {
-            if candidate.canonical_name() == name {
-                return Some(candidate);
-            }
-        }
-        if name.starts_with("system/") || name.contains('/') {
-            return Some(ObjectType::Custom(name.to_string()));
-        }
-        Some(ObjectType::Custom(name.to_string()))
-    }
 }

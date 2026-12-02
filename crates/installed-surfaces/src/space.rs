@@ -54,15 +54,74 @@ pub fn write_type_layout(
     properties: &[RegisteredProperty],
 ) -> Result<(), InstalledSurfaceError> {
     for property in properties {
-        vault
+        let prop_doc = if let Some(existing) = vault
+            .property_object_by_key(space_id, &property.key)
+            .map_err(VaultError::from)?
+        {
+            existing
+        } else {
+            vault
+                .create_property_object(
+                    space_id,
+                    &property.key,
+                    &property.name,
+                    property.format.clone(),
+                )
+                .map_err(VaultError::from)?
+        };
+        for (index, option) in property.options.iter().enumerate() {
+            let option_id = if option.option_id.is_empty() {
+                format!("{}-opt-{}", prop_doc.id, option.name)
+            } else if option.option_id.starts_with(&prop_doc.id) {
+                option.option_id.clone()
+            } else {
+                format!("{}-{}", prop_doc.id, option.option_id)
+            };
+            let order = format!(
+                "{}0",
+                char::from_u32(u32::from('a').saturating_add(index as u32)).unwrap_or('z')
+            );
+            let exists = vault
+                .option_objects(&prop_doc.id)
+                .map_err(VaultError::from)?
+                .iter()
+                .any(|doc| doc.id == option_id || doc.id.ends_with(&option.option_id));
+            if !exists {
+                let _ = vault
+                    .create_option_object_with_id(
+                        &option_id,
+                        &prop_doc.id,
+                        &option.name,
+                        &option.color_token,
+                        &order,
+                    )
+                    .map_err(VaultError::from)?;
+            }
+        }
+        if vault
             .indexer()
-            .upsert_registered_property(property)
-            .map_err(VaultError::from)?;
+            .schema_table_exists("space_properties")
+            .map_err(VaultError::from)?
+        {
+            vault
+                .indexer()
+                .upsert_registered_property(property)
+                .map_err(VaultError::from)?;
+        }
     }
     vault
-        .indexer()
-        .upsert_type_layout(space_id, layout)
+        .seed_type_object_for_layout(space_id, layout)
         .map_err(VaultError::from)?;
+    if vault
+        .indexer()
+        .schema_table_exists("type_layouts")
+        .map_err(VaultError::from)?
+    {
+        vault
+            .indexer()
+            .upsert_type_layout(space_id, layout)
+            .map_err(VaultError::from)?;
+    }
     Ok(())
 }
 
@@ -229,6 +288,11 @@ fn property_binding(value: &PropertyValue) -> (&'static str, String) {
         PropertyValue::MultiSelect(items) => ("text", items.join(",")),
         PropertyValue::Relation(object_id) => ("relation", object_id.clone()),
         PropertyValue::CidAttachment(cid) => ("text", cid.as_str().to_string()),
+        PropertyValue::Objects(ids) => ("relation", ids.join(",")),
+        PropertyValue::Url(s) | PropertyValue::Email(s) | PropertyValue::Phone(s) => {
+            ("text", s.clone())
+        }
+        PropertyValue::Files(ids) => ("text", ids.join(",")),
         PropertyValue::MultiValueConflict(_) => ("text", String::new()),
     }
 }

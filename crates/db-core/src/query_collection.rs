@@ -583,6 +583,11 @@ fn calendar_day(value: &PropertyValue) -> Option<String> {
         | PropertyValue::MultiSelect(_)
         | PropertyValue::Relation(_)
         | PropertyValue::CidAttachment(_)
+        | PropertyValue::Objects(_)
+        | PropertyValue::Url(_)
+        | PropertyValue::Email(_)
+        | PropertyValue::Phone(_)
+        | PropertyValue::Files(_)
         | PropertyValue::MultiValueConflict(_) => None,
     }
 }

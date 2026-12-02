@@ -1570,6 +1570,11 @@ fn text_match(actual: &PropertyValue, mode: TextMatchMode, needle: &str) -> bool
         | PropertyValue::DateTime(_)
         | PropertyValue::Relation(_)
         | PropertyValue::CidAttachment(_)
+        | PropertyValue::Objects(_)
+        | PropertyValue::Url(_)
+        | PropertyValue::Email(_)
+        | PropertyValue::Phone(_)
+        | PropertyValue::Files(_)
         | PropertyValue::MultiValueConflict(_) => {}
     }
     values.iter().any(|text| match mode {
@@ -1610,8 +1615,18 @@ fn shift_days(date: NaiveDate, days: i64) -> NaiveDate {
 fn is_empty_value(value: Option<&PropertyValue>) -> bool {
     match value {
         None => true,
-        Some(PropertyValue::Text(text) | PropertyValue::Select(text)) => text.trim().is_empty(),
-        Some(PropertyValue::MultiSelect(values)) => values.is_empty(),
+        Some(
+            PropertyValue::Text(text)
+            | PropertyValue::Select(text)
+            | PropertyValue::Url(text)
+            | PropertyValue::Email(text)
+            | PropertyValue::Phone(text),
+        ) => text.trim().is_empty(),
+        Some(
+            PropertyValue::MultiSelect(values)
+            | PropertyValue::Objects(values)
+            | PropertyValue::Files(values),
+        ) => values.is_empty(),
         Some(PropertyValue::Relation(object_id)) => object_id.trim().is_empty(),
         Some(PropertyValue::CidAttachment(hash)) => hash.as_str().is_empty(),
         Some(PropertyValue::MultiValueConflict(values)) => values.is_empty(),
@@ -1638,6 +1653,11 @@ fn property_date(value: &PropertyValue) -> Option<NaiveDate> {
         | PropertyValue::MultiSelect(_)
         | PropertyValue::Relation(_)
         | PropertyValue::CidAttachment(_)
+        | PropertyValue::Objects(_)
+        | PropertyValue::Url(_)
+        | PropertyValue::Email(_)
+        | PropertyValue::Phone(_)
+        | PropertyValue::Files(_)
         | PropertyValue::MultiValueConflict(_) => None,
     }
 }
@@ -1655,6 +1675,9 @@ fn value_label(value: &PropertyValue) -> String {
         PropertyValue::MultiSelect(values) => values.join(","),
         PropertyValue::Relation(object_id) => object_id.clone(),
         PropertyValue::CidAttachment(hash) => hash.to_string(),
+        PropertyValue::Objects(ids) => ids.join(", "),
+        PropertyValue::Url(s) | PropertyValue::Email(s) | PropertyValue::Phone(s) => s.clone(),
+        PropertyValue::Files(ids) => ids.join(", "),
         PropertyValue::MultiValueConflict(_) => "conflict".to_string(),
     }
 }

@@ -106,8 +106,15 @@ fn matches_kind(value: &PropertyValue, kind: &PropertyKind) -> bool {
             }
             _ => false,
         },
-        PropertyValue::Relation(_) => matches!(kind, PropertyKind::Relation(_)),
-        PropertyValue::CidAttachment(_) => matches!(kind, PropertyKind::CidAttachment),
+        PropertyValue::Relation(_) | PropertyValue::Objects(_) => {
+            matches!(kind, PropertyKind::Relation(_))
+        }
+        PropertyValue::CidAttachment(_) | PropertyValue::Files(_) => {
+            matches!(kind, PropertyKind::CidAttachment)
+        }
+        PropertyValue::Url(_) | PropertyValue::Email(_) | PropertyValue::Phone(_) => {
+            matches!(kind, PropertyKind::Text)
+        }
     }
 }
 

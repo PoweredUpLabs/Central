@@ -123,6 +123,13 @@ fn extract_property_link_targets(doc: &ObjectDoc) -> Vec<String> {
                     targets.push(id.clone());
                 }
             }
+            PropertyValue::Objects(ids) | PropertyValue::Files(ids) => {
+                for id in ids {
+                    if !id.trim().is_empty() {
+                        targets.push(id.clone());
+                    }
+                }
+            }
             PropertyValue::MultiSelect(ids) if objects_prop || key_l == "links" => {
                 for id in ids {
                     if !id.trim().is_empty() {

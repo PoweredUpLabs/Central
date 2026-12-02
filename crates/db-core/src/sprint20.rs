@@ -220,6 +220,9 @@ fn property_text(value: &PropertyValue) -> String {
         PropertyValue::MultiSelect(items) => items.join(", "),
         PropertyValue::Relation(object_id) => object_id.clone(),
         PropertyValue::CidAttachment(cid) => cid.to_string(),
+        PropertyValue::Objects(ids) => ids.join(", "),
+        PropertyValue::Url(s) | PropertyValue::Email(s) | PropertyValue::Phone(s) => s.clone(),
+        PropertyValue::Files(ids) => ids.join(", "),
         PropertyValue::MultiValueConflict(branches) => format!("{} values", branches.len()),
     }
 }
@@ -261,23 +264,55 @@ impl VaultManager {
             }
         }
 
+        self.ensure_system_property_objects(space_id)?;
         let system_props = central_system_properties();
         let panel_keys: Vec<String> = system_props
             .iter()
             .map(|prop| prop.key.to_string())
             .collect();
         for prop in &system_props {
-            self.indexer
-                .upsert_registered_property(&RegisteredProperty {
-                    property_id: format!("{space_id}-prop-{}", prop.key),
-                    space_id: space_id.to_string(),
-                    key: prop.key.to_string(),
-                    name: prop.name.to_string(),
-                    format: prop.format.clone(),
-                    icon_token: "settings".to_string(),
-                    options: Vec::new(),
-                    is_system: true,
-                })?;
+            let property =
+                if let Some(existing) = self.property_object_by_key(space_id, prop.key)? {
+                    self.apply_local(&existing.id, |managed| {
+                        managed.set_property(
+                            false,
+                            "name",
+                            PropertyValue::Text(prop.name.to_string()),
+                        )?;
+                        managed.set_property(
+                            false,
+                            "title",
+                            PropertyValue::Text(prop.name.to_string()),
+                        )?;
+                        managed.set_property(false, "is_system", PropertyValue::Boolean(true))?;
+                        Ok(())
+                    })?
+                } else {
+                    let created = self.create_property_object(
+                        space_id,
+                        prop.key,
+                        prop.name,
+                        prop.format.clone(),
+                    )?;
+                    self.apply_local(&created.id, |managed| {
+                        managed.set_property(false, "is_system", PropertyValue::Boolean(true))?;
+                        Ok(())
+                    })?
+                };
+            let _ = property;
+            if self.indexer.schema_table_exists("space_properties")? {
+                self.indexer
+                    .upsert_registered_property(&RegisteredProperty {
+                        property_id: format!("{space_id}-prop-{}", prop.key),
+                        space_id: space_id.to_string(),
+                        key: prop.key.to_string(),
+                        name: prop.name.to_string(),
+                        format: prop.format.clone(),
+                        icon_token: "settings".to_string(),
+                        options: Vec::new(),
+                        is_system: true,
+                    })?;
+            }
         }
 
         for spec in specs {
@@ -296,7 +331,10 @@ impl VaultManager {
                 panel_properties: panel_keys.clone(),
                 hidden_properties: Vec::new(),
             };
-            self.indexer.upsert_type_layout(space_id, &layout)?;
+            let _ = self.seed_type_object_for_layout(space_id, &layout)?;
+            if self.indexer.schema_table_exists("type_layouts")? {
+                self.indexer.upsert_type_layout(space_id, &layout)?;
+            }
         }
         Ok(())
     }
@@ -305,7 +343,14 @@ impl VaultManager {
         &self,
         space_id: &str,
     ) -> Result<Vec<RegisteredProperty>, VaultError> {
-        Ok(self.indexer.list_registered_properties(space_id)?)
+        let mut rows = Vec::new();
+        for doc in self.property_objects(space_id)? {
+            rows.push(self.registered_from_property_object(&doc)?);
+        }
+        if rows.is_empty() && self.indexer.schema_table_exists("space_properties")? {
+            return Ok(self.indexer.list_registered_properties(space_id)?);
+        }
+        Ok(rows)
     }
 
     pub(crate) fn append_object_history(
@@ -423,7 +468,9 @@ impl VaultManager {
             serde_json::to_vec_pretty(&properties)?,
         )?;
         for doc in docs {
-            let path = dest.join("objects").join(format!("{}.json", doc.id));
+            // Object ids may include `/` (e.g. system/* kinds); keep a flat objects/ tree.
+            let safe_id = doc.id.replace(['/', '\\'], "_");
+            let path = dest.join("objects").join(format!("{safe_id}.json"));
             fs::write(path, serde_json::to_vec_pretty(&doc)?)?;
         }
         Ok(())
@@ -462,18 +509,44 @@ impl VaultManager {
         let type_bytes = fs::read(src.join("types.json"))?;
         let layouts: Vec<ObjectTypeLayoutConfig> = serde_json::from_slice(&type_bytes)?;
         for layout in layouts {
-            self.indexer.upsert_type_layout(&space.space_id, &layout)?;
+            let _ = self.seed_type_object_for_layout(&space.space_id, &layout)?;
+            if self.indexer.schema_table_exists("type_layouts")? {
+                self.indexer.upsert_type_layout(&space.space_id, &layout)?;
+            }
         }
         let property_bytes = fs::read(src.join("properties.json"))?;
         let mut properties: Vec<RegisteredProperty> = serde_json::from_slice(&property_bytes)?;
         for property in &mut properties {
             property.space_id = space.space_id.clone();
             property.property_id = format!("{}-prop-{}", space.space_id, property.key);
-            self.indexer.upsert_registered_property(property)?;
+            if self
+                .property_object_by_key(&space.space_id, &property.key)?
+                .is_none()
+            {
+                let created = self.create_property_object(
+                    &space.space_id,
+                    &property.key,
+                    &property.name,
+                    property.format.clone(),
+                )?;
+                self.apply_local(&created.id, |managed| {
+                    managed.set_property(
+                        false,
+                        "is_system",
+                        PropertyValue::Boolean(property.is_system),
+                    )?;
+                    Ok(())
+                })?;
+            }
+            if self.indexer.schema_table_exists("space_properties")? {
+                self.indexer.upsert_registered_property(property)?;
+            }
         }
 
         let objects_dir = src.join("objects");
         if objects_dir.is_dir() {
+            let automerge_dir = self.data_dir.join("automerge");
+            fs::create_dir_all(&automerge_dir)?;
             for entry in fs::read_dir(&objects_dir)? {
                 let entry = entry?;
                 let path = entry.path();
@@ -483,10 +556,8 @@ impl VaultManager {
                 let bytes = fs::read(&path)?;
                 let mut doc: ObjectDoc = serde_json::from_slice(&bytes)?;
                 doc.space_id = space.space_id.clone();
-                let am_path = self
-                    .data_dir
-                    .join("automerge")
-                    .join(format!("{}.am", doc.id));
+                let safe_am_id = doc.id.replace(['/', '\\'], "_");
+                let am_path = automerge_dir.join(format!("{safe_am_id}.am"));
                 fs::write(am_path, &doc.automerge_bytes)?;
                 self.indexer.upsert_object(&doc)?;
             }
@@ -569,15 +640,15 @@ impl VaultManager {
             ucan_token_json: serde_json::to_string(&token)?,
             left_at: None,
         };
-        self.indexer.upsert_space_member(&member)?;
+        let _ = self.indexer.upsert_space_member(&member);
+        self.persist_space_member(&member)?;
         Ok(member)
     }
 
     /// Revokes the member's UCAN capability when they leave.
     pub fn leave_space_member(&self, member_id: &str) -> Result<SpaceMember, VaultError> {
         let mut member = self
-            .indexer
-            .get_space_member(member_id)?
+            .get_space_member_record(member_id)?
             .ok_or_else(|| VaultError::MemberNotFound(member_id.to_string()))?;
         let mut token: serde_json::Value = serde_json::from_str(&member.ucan_token_json)?;
         if let Some(object) = token.as_object_mut() {
@@ -585,12 +656,20 @@ impl VaultManager {
         }
         member.ucan_token_json = serde_json::to_string(&token)?;
         member.left_at = Some(chrono::Utc::now().timestamp_millis());
-        self.indexer.upsert_space_member(&member)?;
+        let _ = self.indexer.upsert_space_member(&member);
+        self.persist_space_member(&member)?;
         Ok(member)
     }
 
     pub fn list_space_members(&self, space_id: &str) -> Result<Vec<SpaceMember>, VaultError> {
-        Ok(self.indexer.list_space_members(space_id)?)
+        if self.indexer.schema_table_exists("space_members")? {
+            return Ok(self.indexer.list_space_members(space_id)?);
+        }
+        let mut rows = Vec::new();
+        for doc in self.member_objects(space_id)? {
+            rows.push(self.space_member_from_object(&doc));
+        }
+        Ok(rows)
     }
 
     /// Dewey: `SHL.SET.230.201.DSK`.

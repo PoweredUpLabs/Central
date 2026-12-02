@@ -242,7 +242,23 @@ fn library_summary(
     refreshed: bool,
 ) -> Result<(String, [(String, String); 2]), VaultError> {
     let mut rows = vault.list_library_properties(SPACE, false)?;
-    rows.retain(|row| !row.options.is_empty());
+    rows.retain(|row| {
+        if row.options.is_empty() {
+            return false;
+        }
+        // Seeded status/priority stay in the registry; the library screen shows user props.
+        vault
+            .property_object_by_key(SPACE, &row.key)
+            .ok()
+            .flatten()
+            .map(|doc| {
+                !doc.public_properties
+                    .get("is_system")
+                    .and_then(db_core::PropertyValue::as_bool)
+                    .unwrap_or(false)
+            })
+            .unwrap_or(true)
+    });
     rows.sort_by(|left, right| left.key.cmp(&right.key));
     let Some(record) = rows.first() else {
         return Ok(("empty".to_string(), blank_swatches()));
@@ -485,24 +501,37 @@ fn find_titled(
 }
 
 fn linked_type(vault: &VaultManager, sample: &ObjectDoc) -> Result<String, VaultError> {
-    let Some(PropertyValue::Relation(target_id)) = sample.public_properties.get("related_task")
-    else {
+    let Some(value) = sample.public_properties.get("related_task") else {
         return Ok("missing".to_string());
     };
+    let target_id = match value {
+        PropertyValue::Relation(id) => id.clone(),
+        PropertyValue::Objects(ids) => ids.first().cloned().unwrap_or_default(),
+        _ => return Ok("missing".to_string()),
+    };
+    if target_id.is_empty() {
+        return Ok("missing".to_string());
+    }
     let docs = vault.query_objects(SPACE, None, &[], Some(&owner()))?;
     Ok(docs
         .iter()
-        .find(|doc| &doc.id == target_id)
+        .find(|doc| doc.id == target_id)
         .map(|doc| doc.object_type.canonical_name().to_string())
         .unwrap_or_else(|| "missing".to_string()))
 }
 
 fn text_of(doc: &ObjectDoc, key: &str) -> String {
-    doc.public_properties
-        .get(key)
-        .and_then(PropertyValue::as_text)
-        .unwrap_or("missing")
-        .to_string()
+    match doc.public_properties.get(key) {
+        Some(PropertyValue::Files(ids) | PropertyValue::Objects(ids)) => {
+            if ids.is_empty() {
+                "missing".to_string()
+            } else {
+                ids.join(", ")
+            }
+        }
+        Some(value) => value.as_text().unwrap_or("missing").to_string(),
+        None => "missing".to_string(),
+    }
 }
 
 fn bool_of(doc: &ObjectDoc, key: &str) -> &'static str {

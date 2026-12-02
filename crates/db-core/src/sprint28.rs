@@ -1030,6 +1030,8 @@ impl VaultManager {
             .find(|option| option.option_id == option_id)
             .map(|option| option.name.clone())
             .ok_or_else(|| VaultError::ObjectNotFound(option_id.to_string()))?;
+        // Option objects hold the display name; id-backed values keep their id.
+        // Name-backed Select values still need a rewrite for older callers.
         let renamed = current
             .into_iter()
             .map(|mut option| {
@@ -1040,49 +1042,42 @@ impl VaultManager {
             })
             .collect();
         let menu = write_options(self, space_id, property_key, renamed)?;
-        let docs = self.query_objects(space_id, None, &[], capability)?;
-        for doc in docs {
-            match prop(&doc, property_key) {
-                Some(PropertyValue::Select(name)) if name == &old_name => {
-                    self.set_typed_property(
-                        &doc.id,
-                        property_key,
-                        PropertyValue::Select(new_name.to_string()),
-                        true,
-                    )?;
+        if old_name != new_name {
+            let owner = QueryCapability::owner();
+            let docs =
+                self.query_objects(space_id, None, &[], Some(capability.unwrap_or(&owner)))?;
+            for doc in docs {
+                let Some(value) = doc
+                    .public_properties
+                    .get(property_key)
+                    .cloned()
+                    .or_else(|| doc.private_properties.get(property_key).cloned())
+                else {
+                    continue;
+                };
+                let next = match value {
+                    PropertyValue::Select(label) if label == old_name => {
+                        Some(PropertyValue::Select(new_name.to_string()))
+                    }
+                    PropertyValue::MultiSelect(labels) => {
+                        let rewritten: Vec<String> = labels
+                            .into_iter()
+                            .map(|label| {
+                                if label == old_name {
+                                    new_name.to_string()
+                                } else {
+                                    label
+                                }
+                            })
+                            .collect();
+                        Some(PropertyValue::MultiSelect(rewritten))
+                    }
+                    _ => None,
+                };
+                if let Some(next) = next {
+                    let is_public = doc.public_properties.contains_key(property_key);
+                    self.set_typed_property(&doc.id, property_key, next, is_public)?;
                 }
-                Some(PropertyValue::MultiSelect(values))
-                    if values.iter().any(|value| value == &old_name) =>
-                {
-                    let next = values
-                        .iter()
-                        .map(|value| {
-                            if value == &old_name {
-                                new_name.to_string()
-                            } else {
-                                value.clone()
-                            }
-                        })
-                        .collect();
-                    self.set_typed_property(
-                        &doc.id,
-                        property_key,
-                        PropertyValue::MultiSelect(next),
-                        true,
-                    )?;
-                }
-                Some(
-                    PropertyValue::Text(_)
-                    | PropertyValue::Number(_)
-                    | PropertyValue::Boolean(_)
-                    | PropertyValue::DateTime(_)
-                    | PropertyValue::Select(_)
-                    | PropertyValue::MultiSelect(_)
-                    | PropertyValue::Relation(_)
-                    | PropertyValue::CidAttachment(_)
-                    | PropertyValue::MultiValueConflict(_),
-                )
-                | None => {}
             }
         }
         Ok(menu)
@@ -1507,6 +1502,11 @@ pub fn property_day(doc: &ObjectDoc, key: &str) -> Option<String> {
         | PropertyValue::MultiSelect(_)
         | PropertyValue::Relation(_)
         | PropertyValue::CidAttachment(_)
+        | PropertyValue::Objects(_)
+        | PropertyValue::Url(_)
+        | PropertyValue::Email(_)
+        | PropertyValue::Phone(_)
+        | PropertyValue::Files(_)
         | PropertyValue::MultiValueConflict(_) => None,
     }
 }
@@ -1654,6 +1654,11 @@ fn matches_anchor(doc: &ObjectDoc, property: &str, resolved: &str) -> bool {
             | PropertyValue::Boolean(_)
             | PropertyValue::DateTime(_)
             | PropertyValue::CidAttachment(_)
+            | PropertyValue::Objects(_)
+            | PropertyValue::Url(_)
+            | PropertyValue::Email(_)
+            | PropertyValue::Phone(_)
+            | PropertyValue::Files(_)
             | PropertyValue::MultiValueConflict(_),
         )
         | None => false,
@@ -1808,8 +1813,14 @@ fn is_empty_prop(doc: &ObjectDoc, key: &str) -> bool {
 
 fn is_empty_value(value: &PropertyValue) -> bool {
     match value {
-        PropertyValue::Text(text) | PropertyValue::Select(text) => text.trim().is_empty(),
-        PropertyValue::MultiSelect(values) => values.is_empty(),
+        PropertyValue::Text(text)
+        | PropertyValue::Select(text)
+        | PropertyValue::Url(text)
+        | PropertyValue::Email(text)
+        | PropertyValue::Phone(text) => text.trim().is_empty(),
+        PropertyValue::MultiSelect(values)
+        | PropertyValue::Objects(values)
+        | PropertyValue::Files(values) => values.is_empty(),
         PropertyValue::Relation(id) => id.trim().is_empty(),
         PropertyValue::CidAttachment(hash) => hash.as_str().is_empty(),
         PropertyValue::Number(_) | PropertyValue::Boolean(_) | PropertyValue::DateTime(_) => false,
@@ -1832,6 +1843,9 @@ fn display_value(value: &PropertyValue) -> String {
         PropertyValue::MultiSelect(values) => values.join("|"),
         PropertyValue::Relation(id) => id.clone(),
         PropertyValue::CidAttachment(hash) => hash.to_string(),
+        PropertyValue::Objects(ids) => ids.join(", "),
+        PropertyValue::Url(s) | PropertyValue::Email(s) | PropertyValue::Phone(s) => s.clone(),
+        PropertyValue::Files(ids) => ids.join(", "),
         PropertyValue::MultiValueConflict(_) => "conflict".to_string(),
     }
 }
@@ -1943,19 +1957,52 @@ fn write_options(
     property_key: &str,
     options: Vec<SelectOptionPill>,
 ) -> Result<Vec<SelectOptionPill>, VaultError> {
-    let mut record = vault
-        .library_property(space_id, property_key)?
+    let property = vault
+        .property_object_by_key(space_id, property_key)?
         .ok_or_else(|| VaultError::ObjectNotFound(property_key.to_string()))?;
-    record.options = options;
-    vault.indexer().upsert_property_library(&record)?;
-    if let Some(mut registered) = vault
-        .indexer()
-        .get_registered_property(space_id, property_key)?
-    {
-        registered.options = record.options.clone();
-        vault.indexer().upsert_registered_property(&registered)?;
+    let existing = vault.option_objects(&property.id)?;
+    let wanted: std::collections::BTreeSet<String> =
+        options.iter().map(|opt| opt.option_id.clone()).collect();
+    // Delete removed options (bin).
+    for doc in &existing {
+        if !wanted.contains(&doc.id) {
+            let _ = vault.indexer().move_to_bin(&doc.id, "select-menu");
+        }
     }
-    Ok(record.options)
+    let mut ordered = Vec::new();
+    for (index, opt) in options.iter().enumerate() {
+        let order = format!("a{index}");
+        if let Some(doc) = existing.iter().find(|doc| doc.id == opt.option_id) {
+            vault.apply_local(&doc.id, |managed| {
+                managed.set_property(false, "name", PropertyValue::Text(opt.name.clone()))?;
+                managed.set_property(false, "title", PropertyValue::Text(opt.name.clone()))?;
+                managed.set_property(
+                    false,
+                    "color",
+                    PropertyValue::Text(opt.color_token.clone()),
+                )?;
+                managed.set_property(false, "order", PropertyValue::Text(order.clone()))?;
+                Ok(())
+            })?;
+            let _ = vault.indexer().restore_from_bin(&doc.id);
+        } else {
+            vault.create_option_object_with_id(
+                &opt.option_id,
+                &property.id,
+                &opt.name,
+                &opt.color_token,
+                &order,
+            )?;
+        }
+        ordered.push(opt.clone());
+    }
+    if vault.indexer().schema_table_exists("property_library")? {
+        if let Ok(Some(mut record)) = vault.library_property(space_id, property_key) {
+            record.options = ordered.clone();
+            let _ = vault.indexer().upsert_property_library(&record);
+        }
+    }
+    Ok(ordered)
 }
 
 fn prop<'a>(doc: &'a ObjectDoc, key: &str) -> Option<&'a PropertyValue> {

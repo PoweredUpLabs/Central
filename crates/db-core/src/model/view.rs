@@ -325,11 +325,16 @@ fn property_to_filter_value(value: &PropertyValue) -> FilterValue {
     match value {
         PropertyValue::Text(s) => FilterValue::Text(s.clone()),
         PropertyValue::Select(s) => FilterValue::Select(s.clone()),
-        PropertyValue::Relation(s) => FilterValue::Text(s.clone()),
+        PropertyValue::Relation(s)
+        | PropertyValue::Url(s)
+        | PropertyValue::Email(s)
+        | PropertyValue::Phone(s) => FilterValue::Text(s.clone()),
         PropertyValue::Number(n) => FilterValue::Number(*n),
         PropertyValue::Boolean(b) => FilterValue::Bool(*b),
         PropertyValue::DateTime(ts) => FilterValue::Date(*ts),
-        PropertyValue::MultiSelect(ids) => FilterValue::Ids(ids.clone()),
+        PropertyValue::MultiSelect(ids)
+        | PropertyValue::Objects(ids)
+        | PropertyValue::Files(ids) => FilterValue::Ids(ids.clone()),
         PropertyValue::CidAttachment(h) => FilterValue::Text(h.as_str().to_string()),
         PropertyValue::MultiValueConflict(_) => FilterValue::None,
     }

@@ -1,7 +1,7 @@
 //! Numbered vault schema migrations (`PRAGMA user_version`).
 //!
 //! Sprint N uses migration numbers `N01`..=`N99`.
-//! Sprint 35: 3500..=3501. Sprint 39: 3901..=3903.
+//! Sprint 35: 3500..=3501. Sprint 38: 3801 (SQL) / 3802 (Rust). Sprint 39: 3901..=3903.
 
 use rusqlite::Connection;
 use std::fs;
@@ -12,6 +12,8 @@ use crate::vault::VaultError;
 
 /// Highest migration number this build knows how to apply.
 pub const LATEST_MIGRATION: i32 = 3903;
+/// User-version after sprint 38 side tables are dropped (set by Rust migration; may lag 3903).
+pub const SCHEMA_OBJECTS_USER_VERSION: i32 = 3802;
 
 const MIGRATION_3500: &str = r#"
 CREATE TABLE IF NOT EXISTS spaces (
@@ -338,6 +340,13 @@ CREATE TABLE IF NOT EXISTS quarantine (
 );
 "#;
 
+const MIGRATION_3801: &str = r#"
+CREATE TABLE IF NOT EXISTS last_opened_dates (
+  object_id TEXT PRIMARY KEY,
+  opened_at_ms INTEGER NOT NULL
+);
+"#;
+
 const MIGRATION_3901: &str = r#"
 CREATE TABLE IF NOT EXISTS object_links (
     source_id TEXT NOT NULL,
@@ -373,10 +382,16 @@ pub fn migrations() -> &'static [(i32, &'static str)] {
     &[
         (3500, MIGRATION_3500),
         (3501, MIGRATION_3501),
+        (3801, MIGRATION_3801),
         (3901, MIGRATION_3901),
         (3902, MIGRATION_3902),
         (3903, MIGRATION_3903),
     ]
+}
+
+/// Sets `PRAGMA user_version` after a Rust data migration finishes (e.g. 3802).
+pub fn set_user_version_public(conn: &Connection, version: i32) -> Result<(), VaultError> {
+    set_user_version(conn, version)
 }
 
 pub fn user_version(conn: &Connection) -> Result<i32, VaultError> {

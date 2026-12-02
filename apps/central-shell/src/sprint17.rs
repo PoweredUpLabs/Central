@@ -385,6 +385,9 @@ fn value_label(value: &PropertyValue) -> String {
         PropertyValue::MultiSelect(values) => values.join(","),
         PropertyValue::Relation(object_id) => object_id.clone(),
         PropertyValue::CidAttachment(hash) => hash.to_string(),
+        PropertyValue::Objects(ids) => ids.join(", "),
+        PropertyValue::Url(s) | PropertyValue::Email(s) | PropertyValue::Phone(s) => s.clone(),
+        PropertyValue::Files(ids) => ids.join(", "),
         PropertyValue::MultiValueConflict(_) => "conflict".to_string(),
     }
 }

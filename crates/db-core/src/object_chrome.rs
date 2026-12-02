@@ -88,6 +88,10 @@ pub fn recommended_layout(object_type: &ObjectType) -> ObjectLayout {
         | ObjectType::Audio
         | ObjectType::Video
         | ObjectType::Movie => ObjectLayout::Media,
+        ObjectType::TypeObject
+        | ObjectType::PropertyObject
+        | ObjectType::OptionObject
+        | ObjectType::MemberObject => ObjectLayout::Document,
     }
 }
 
@@ -1472,6 +1476,9 @@ fn prop_text(value: &PropertyValue) -> String {
         PropertyValue::MultiSelect(items) => items.join("|"),
         PropertyValue::Relation(id) => id.clone(),
         PropertyValue::CidAttachment(cid) => cid.to_string(),
+        PropertyValue::Objects(ids) => ids.join(", "),
+        PropertyValue::Url(s) | PropertyValue::Email(s) | PropertyValue::Phone(s) => s.clone(),
+        PropertyValue::Files(ids) => ids.join(", "),
         PropertyValue::MultiValueConflict(_) => "conflict".to_string(),
     }
 }
