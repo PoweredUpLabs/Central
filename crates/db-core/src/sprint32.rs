@@ -794,6 +794,8 @@ impl VaultManager {
             Some(&QueryCapability::owner()),
         )?;
         fs::create_dir_all(backup_root)?;
+        // Sprint 53 rebind: also write a consistent whole-vault backup with manifest.
+        let _ = crate::store::backup::write_dated_vault_backup(self, backup_root, now_ms)?;
         let file_name = format!("backup-{space_id}-{now_ms}.json");
         let path = backup_root.join(file_name);
         let archive = SpaceBackupArchive {
