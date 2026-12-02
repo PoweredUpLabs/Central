@@ -1,0 +1,51 @@
+# Maintainer: Central contributors
+#
+# Binary package for Omarchy / Arch. Installs the CI release tarball.
+# Decision D9: pkgname `central-desktop`, binary and Wayland app id `central`.
+#
+#   cd packaging/arch/central-desktop-bin && makepkg -si
+#
+# Bump `pkgver` and `sha256sums` when a new `central-<pkgver>-x86_64-linux.tar.gz`
+# is attached to the GitHub release for tag `vYY.MM.DDbX`.
+
+pkgname=central-desktop-bin
+pkgver=26.12.01b1
+pkgrel=1
+pkgdesc="Local-first object database (Central desktop shell, prebuilt)"
+arch=('x86_64')
+url="https://github.com/PoweredUpLabs/Central"
+license=('MIT')
+depends=(
+  'fontconfig'
+  'freetype2'
+  'libxkbcommon'
+  'wayland'
+  'libglvnd'
+  'gcc-libs'
+  'glibc'
+  'hicolor-icon-theme'
+  'xdg-desktop-portal'
+)
+optdepends=(
+  'ttf-font: UI text rendering'
+  'xdg-desktop-portal-hyprland: native file dialogs under Hyprland/Omarchy'
+  'xdg-desktop-portal-gtk: fallback portal implementation'
+)
+provides=('central-desktop' 'central')
+conflicts=('central-desktop' 'central')
+options=('!strip')
+source=("https://github.com/PoweredUpLabs/Central/releases/download/v${pkgver}/central-${pkgver}-x86_64-linux.tar.gz")
+# Placeholder until the release tarball for this pkgver is published.
+# Replace with `makepkg -g` / `sha256sum` of the real artifact before release.
+sha256sums=('fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210')
+
+package() {
+  cd "central-${pkgver}-x86_64-linux"
+  install -Dm755 central "$pkgdir/usr/bin/central"
+  install -Dm644 central.desktop "$pkgdir/usr/share/applications/central.desktop"
+  install -Dm644 icons/central.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/central.svg"
+  install -Dm644 icons/central-256.png \
+    "$pkgdir/usr/share/icons/hicolor/256x256/apps/central.png"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/central-desktop/LICENSE"
+}
