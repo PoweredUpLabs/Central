@@ -1,6 +1,6 @@
 pkgbase = central-desktop
 	pkgdesc = Local-first object database (Central desktop shell)
-	pkgver = 26.12.01b1
+	pkgver = 26.12.02b2
 	pkgrel = 1
 	url = https://github.com/PoweredUpLabs/Central
 	arch = x86_64
@@ -27,7 +27,7 @@ pkgbase = central-desktop
 	conflicts = central
 	options = !lto
 	options = !debug
-	source = https://github.com/PoweredUpLabs/Central/archive/refs/tags/v26.12.01b1.tar.gz
+	source = https://github.com/PoweredUpLabs/Central/archive/refs/tags/v26.12.02b2.tar.gz
 	sha256sums = 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
 
 pkgname = central-desktop

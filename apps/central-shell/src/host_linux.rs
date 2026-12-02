@@ -118,7 +118,11 @@ pub fn pick_backend(env: &dyn Fn(&str) -> Option<String>) -> Backend {
     }
 }
 
-/// Tag every shell window with [`APP_ID`]. Call before creating the first window.
+/// Tag every shell window with [`APP_ID`].
+///
+/// Call after the Slint platform is initialized (after the first
+/// `ComponentHandle::new()`). Calling earlier fails with "No default Slint
+/// platform was selected" and leaves Wayland `app_id` unset.
 pub fn apply_xdg_app_id() {
     if let Err(err) = slint::set_xdg_app_id(APP_ID) {
         tracing::warn!("could not set the desktop application id: {err}");
