@@ -1,9 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use central_shell::{
-    bind_snapshot_to_slint, format_print_paths, resolve_vault_data_dir_with_override,
-    spawn_backend_bridge_actor, wire_schema_ui, wire_ui_callbacks_to_bridge, CentralWin11Shell,
-    HostCli,
+    bind_snapshot_to_slint, format_print_paths, needs_onboarding,
+    resolve_vault_data_dir_with_override, spawn_backend_bridge_actor, wire_onboarding,
+    wire_schema_ui, wire_settings_ui, wire_ui_callbacks_to_bridge, CentralWin11Shell, HostCli,
 };
 use db_core::{QueryCapability, VaultManager};
 use slint::ComponentHandle;
@@ -69,6 +69,25 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         );
         return central_shell::run_installed_surface(&data_dir);
     }
+    let window = CentralWin11Shell::new()?;
+    // Slint requires a platform before set_xdg_app_id; call after the first window.
+    central_shell::apply_xdg_app_id();
+
+    // Sprint 50: empty data dir shows create/restore before a vault is opened.
+    if needs_onboarding(&data_dir) && !cli.reset_vault {
+        let slot = Arc::new(Mutex::new(None));
+        wire_onboarding(&window, data_dir.clone(), slot);
+        let catalog = central_shell::load_shell_font_catalog();
+        let bridge = window.global::<central_shell::CentralUiBridge>();
+        bridge.set_fonts_loaded(true);
+        bridge.set_ui_font_family(catalog.ui_family.into());
+        bridge.set_icon_font_family(catalog.icon_set.into());
+        bridge.set_icon_count(catalog.icon_count as i32);
+        info!("Central first-run onboarding at {:?}", data_dir);
+        window.run()?;
+        return Ok(());
+    }
+
     let mut vault = VaultManager::init_or_load(&data_dir)?;
     if cli.reset_vault {
         info!(
@@ -84,9 +103,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     let vault = Arc::new(Mutex::new(vault));
 
-    let window = CentralWin11Shell::new()?;
-    // Slint requires a platform before set_xdg_app_id; call after the first window.
-    central_shell::apply_xdg_app_id();
     {
         let vault = vault.lock().expect("vault");
         let _ = central_shell::publish_sprint17(&window, &vault);
@@ -95,7 +111,28 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let initial_snapshot = spawn_backend_bridge_actor(vault.clone(), backend_handle);
     bind_snapshot_to_slint(&window, &initial_snapshot);
     wire_ui_callbacks_to_bridge(&window, ui_handle);
-    wire_schema_ui(&window, vault);
+    wire_schema_ui(&window, vault.clone());
+    wire_settings_ui(&window, vault.clone());
+    {
+        // Phrase-notice path for upgraded vaults that received a generated phrase.
+        let mirrored = Arc::new(Mutex::new(
+            vault.lock().ok().and_then(|_| None::<VaultManager>),
+        ));
+        wire_onboarding(&window, data_dir.clone(), mirrored);
+        if let Ok(v) = vault.lock() {
+            if v.crypto()
+                .and_then(|c| c.generated_phrase_notice.clone())
+                .is_some()
+            {
+                if let Ok(words) = v.recovery_phrase_words() {
+                    let bridge = window.global::<central_shell::OnboardingUiBridge>();
+                    bridge.set_onboarding_open(true);
+                    bridge.set_step("notice".into());
+                    bridge.set_notice_phrase(words.into());
+                }
+            }
+        }
+    }
     central_shell::install_sprint21(&window, &sprint21_collections);
     central_shell::wire_tol_tools(&window);
     if let Err(err) = central_shell::wire_sprint20_shell(&window) {

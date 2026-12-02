@@ -50,6 +50,12 @@ pub use sprint16::wire_sprint16;
 mod schema_ui;
 pub use schema_ui::wire_schema_ui;
 
+mod onboarding;
+pub use onboarding::{needs_onboarding, wire_onboarding};
+
+mod settings_ui;
+pub use settings_ui::wire_settings_ui;
+
 mod sprint20;
 pub use sprint20::{wire_sprint20_host, wire_sprint20_shell};
 

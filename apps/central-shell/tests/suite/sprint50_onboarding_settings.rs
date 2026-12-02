@@ -1,0 +1,335 @@
+//! Sprint 50 acceptance — onboarding and vault settings (SHL.ONB / SHL.SET.250 / SHL.SET.260).
+
+use std::time::Duration;
+
+use db_core::VaultManager;
+use ui_bridge::{
+    advance_idle_for_test, apply_settings_intent, refuses_non_local_dials, vault_exists,
+    NetworkMode, SettingsIntent, SettingsState,
+};
+use vault_keys::{Phrase, SealedFileStore, SecretStore};
+
+fn secrets_path(data_dir: &std::path::Path) -> std::path::PathBuf {
+    let mut p = data_dir.as_os_str().to_os_string();
+    p.push(".secrets");
+    std::path::PathBuf::from(p)
+}
+
+/// Dewey: `SHL.ONB.010.201.DSK`
+pub fn shl_onb_010_201_create_shows_phrase_once() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut state = SettingsState::new(dir.path());
+    apply_settings_intent(
+        None,
+        &mut state,
+        &SettingsIntent::CreateVault { phrase_ack: false },
+    )
+    .unwrap();
+    let phrase = state.pending_phrase.clone().expect("pending phrase");
+    assert_eq!(phrase.split_whitespace().count(), 12);
+    assert!(state.phrase_ack_required);
+    assert!(!vault_exists(dir.path()) || !dir.path().join("vault.sqlite").exists());
+
+    apply_settings_intent(
+        None,
+        &mut state,
+        &SettingsIntent::CreateVault { phrase_ack: true },
+    )
+    .unwrap();
+    assert!(dir.path().join("vault.sqlite").exists());
+    assert!(!dir.path().join("master_identity.json").exists());
+    assert!(secrets_path(dir.path()).exists());
+    let vault = VaultManager::init_or_load(dir.path()).unwrap();
+    assert!(!vault.public_key_hex().is_empty());
+    let _ = phrase;
+}
+
+/// Dewey: `SHL.ONB.010.202.DSK`
+pub fn shl_onb_010_202_restore_opens_same_account() {
+    let a = tempfile::tempdir().unwrap();
+    let mut state_a = SettingsState::new(a.path());
+    apply_settings_intent(
+        None,
+        &mut state_a,
+        &SettingsIntent::CreateVault { phrase_ack: false },
+    )
+    .unwrap();
+    let words = state_a.pending_phrase.clone().unwrap();
+    let vault_a = apply_settings_intent(
+        None,
+        &mut state_a,
+        &SettingsIntent::CreateVault { phrase_ack: true },
+    )
+    .unwrap()
+    .expect("vault a");
+    let pub_a = vault_a.public_key_hex().to_string();
+    drop(vault_a);
+
+    let b = tempfile::tempdir().unwrap();
+    let mut state_b = SettingsState::new(b.path());
+    let vault_b = apply_settings_intent(
+        None,
+        &mut state_b,
+        &SettingsIntent::RestoreVault {
+            words: words.clone(),
+        },
+    )
+    .unwrap()
+    .expect("vault b");
+    assert_eq!(vault_b.public_key_hex(), pub_a);
+}
+
+/// Dewey: `SHL.SET.250.301.DSK`
+pub fn shl_set_250_301_reveal_phrase() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut state = SettingsState::new(dir.path());
+    apply_settings_intent(
+        None,
+        &mut state,
+        &SettingsIntent::CreateVault { phrase_ack: false },
+    )
+    .unwrap();
+    let words = state.pending_phrase.clone().unwrap();
+    let vault = apply_settings_intent(
+        None,
+        &mut state,
+        &SettingsIntent::CreateVault { phrase_ack: true },
+    )
+    .unwrap()
+    .unwrap();
+    state.phrase_revealed = None;
+    apply_settings_intent(Some(&vault), &mut state, &SettingsIntent::RevealPhrase).unwrap();
+    assert_eq!(state.phrase_revealed.as_deref(), Some(words.as_str()));
+    apply_settings_intent(Some(&vault), &mut state, &SettingsIntent::CopyPhrase).unwrap();
+    assert!(state.phrase_copied);
+}
+
+/// Dewey: `SHL.SET.250.302.DSK`
+pub fn shl_set_250_302_revoke_device() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut state = SettingsState::new(dir.path());
+    let vault = apply_settings_intent(
+        None,
+        &mut state,
+        &SettingsIntent::CreateVault { phrase_ack: false },
+    )
+    .ok();
+    let _ = vault;
+    apply_settings_intent(
+        None,
+        &mut state,
+        &SettingsIntent::CreateVault { phrase_ack: false },
+    )
+    .unwrap();
+    let vault = apply_settings_intent(
+        None,
+        &mut state,
+        &SettingsIntent::CreateVault { phrase_ack: true },
+    )
+    .unwrap()
+    .unwrap();
+
+    // Register a peer device certificate object.
+    let peer_pub = "aa".repeat(32);
+    vault
+        .create_object_with_id(
+            "device-peer-test",
+            db_core::ACCOUNT_SPACE_ID,
+            db_core::ObjectType::Custom("system/device".into()),
+            "Peer phone",
+            None,
+        )
+        .unwrap();
+    vault
+        .set_property_value(
+            "device-peer-test",
+            "public_key",
+            db_core::PropertyValue::Text(peer_pub.clone()),
+            true,
+        )
+        .unwrap();
+    vault
+        .set_property_value(
+            "device-peer-test",
+            "revoked",
+            db_core::PropertyValue::Boolean(false),
+            true,
+        )
+        .unwrap();
+
+    apply_settings_intent(Some(&vault), &mut state, &SettingsIntent::ListDevices).unwrap();
+    assert!(state.devices.iter().any(|d| d.device_pub == peer_pub));
+    apply_settings_intent(
+        Some(&vault),
+        &mut state,
+        &SettingsIntent::RevokeDevice {
+            device_pub: peer_pub.clone(),
+        },
+    )
+    .unwrap();
+    assert!(state
+        .devices
+        .iter()
+        .any(|d| d.device_pub == peer_pub && d.revoked));
+}
+
+/// Dewey: `SHL.SET.260.201.DSK`
+pub fn shl_set_260_201_import_node_config() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut state = SettingsState::new(dir.path());
+    apply_settings_intent(
+        None,
+        &mut state,
+        &SettingsIntent::CreateVault { phrase_ack: false },
+    )
+    .unwrap();
+    let vault = apply_settings_intent(
+        None,
+        &mut state,
+        &SettingsIntent::CreateVault { phrase_ack: true },
+    )
+    .unwrap()
+    .unwrap();
+    let toml = r#"
+node_id = "abc123"
+public_key = "deadbeef"
+addresses = ["127.0.0.1:7000"]
+"#;
+    apply_settings_intent(
+        Some(&vault),
+        &mut state,
+        &SettingsIntent::ImportNodeConfig { toml: toml.into() },
+    )
+    .unwrap();
+    assert_eq!(state.network_mode, NetworkMode::SelfHosted);
+    assert!(state.node_config_toml.contains("node_id"));
+}
+
+/// Dewey: `SHL.SET.260.202.DSK`
+pub fn shl_set_260_202_local_only_confirmation() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut state = SettingsState::new(dir.path());
+    apply_settings_intent(
+        None,
+        &mut state,
+        &SettingsIntent::CreateVault { phrase_ack: false },
+    )
+    .unwrap();
+    let vault = apply_settings_intent(
+        None,
+        &mut state,
+        &SettingsIntent::CreateVault { phrase_ack: true },
+    )
+    .unwrap()
+    .unwrap();
+    apply_settings_intent(
+        Some(&vault),
+        &mut state,
+        &SettingsIntent::SetLocalOnly { confirmed: false },
+    )
+    .unwrap();
+    assert!(state.local_only_confirm_pending);
+    assert_ne!(state.network_mode, NetworkMode::LocalOnly);
+    apply_settings_intent(
+        Some(&vault),
+        &mut state,
+        &SettingsIntent::SetLocalOnly { confirmed: true },
+    )
+    .unwrap();
+    assert_eq!(state.network_mode, NetworkMode::LocalOnly);
+    assert!(refuses_non_local_dials(state.network_mode));
+}
+
+/// Dewey: `SHL.SET.250.303.DSK`
+pub fn shl_set_250_303_pin_round_trip() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut state = SettingsState::new(dir.path());
+    apply_settings_intent(
+        None,
+        &mut state,
+        &SettingsIntent::CreateVault { phrase_ack: false },
+    )
+    .unwrap();
+    let vault = apply_settings_intent(
+        None,
+        &mut state,
+        &SettingsIntent::CreateVault { phrase_ack: true },
+    )
+    .unwrap()
+    .unwrap();
+    apply_settings_intent(
+        Some(&vault),
+        &mut state,
+        &SettingsIntent::SetPin { pin: "4242".into() },
+    )
+    .unwrap();
+    assert!(state.pin_set);
+    // Ensure PIN bytes are not stored as plaintext in the sealed store.
+    let store = SealedFileStore::open(secrets_path(dir.path()), "central-local-v1").unwrap();
+    let verifier = store.get("central.app.pin.verifier").unwrap().unwrap();
+    assert_ne!(verifier.as_slice(), b"4242");
+    apply_settings_intent(Some(&vault), &mut state, &SettingsIntent::Lock).unwrap();
+    assert!(state.pin_locked);
+    assert!(apply_settings_intent(
+        Some(&vault),
+        &mut state,
+        &SettingsIntent::Unlock { pin: "0000".into() },
+    )
+    .is_err());
+    apply_settings_intent(
+        Some(&vault),
+        &mut state,
+        &SettingsIntent::Unlock { pin: "4242".into() },
+    )
+    .unwrap();
+    assert!(!state.pin_locked);
+}
+
+/// Dewey: `SHL.SET.250.304.DSK`
+pub fn shl_set_250_304_autolock_fires() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut state = SettingsState::new(dir.path());
+    apply_settings_intent(
+        None,
+        &mut state,
+        &SettingsIntent::CreateVault { phrase_ack: false },
+    )
+    .unwrap();
+    let vault = apply_settings_intent(
+        None,
+        &mut state,
+        &SettingsIntent::CreateVault { phrase_ack: true },
+    )
+    .unwrap()
+    .unwrap();
+    apply_settings_intent(
+        Some(&vault),
+        &mut state,
+        &SettingsIntent::SetPin { pin: "9999".into() },
+    )
+    .unwrap();
+    apply_settings_intent(
+        Some(&vault),
+        &mut state,
+        &SettingsIntent::SetAutoLockSecs { secs: 1 },
+    )
+    .unwrap();
+    assert!(!state.pin_locked);
+    advance_idle_for_test(&mut state, Duration::from_millis(1000));
+    assert!(state.pin_locked);
+}
+
+/// Source check: sprint25/sprint30 shell wires no longer append separate vault dirs.
+pub fn shl_set_sprint50_no_separate_sprint_vault_dirs() {
+    let sprint25 = include_str!("../../src/sprint25.rs");
+    let sprint30 = include_str!("../../src/sprint30.rs");
+    assert!(
+        !sprint25.contains("join(\"sprint25\")"),
+        "sprint25 still opens a separate vault dir"
+    );
+    assert!(
+        !sprint30.contains("join(\"sprint30\")"),
+        "sprint30 still opens a separate vault dir"
+    );
+    let _ = Phrase::generate();
+}
