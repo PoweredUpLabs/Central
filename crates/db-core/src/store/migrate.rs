@@ -1,6 +1,7 @@
 //! Numbered vault schema migrations (`PRAGMA user_version`).
 //!
-//! Sprint N uses migration numbers `N01`..=`N99` (this sprint: 3500, 3501).
+//! Sprint N uses migration numbers `N01`..=`N99`.
+//! Sprint 35: 3500..=3501. Sprint 39: 3901..=3903.
 
 use rusqlite::Connection;
 use std::fs;
@@ -10,7 +11,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use crate::vault::VaultError;
 
 /// Highest migration number this build knows how to apply.
-pub const LATEST_MIGRATION: i32 = 3501;
+pub const LATEST_MIGRATION: i32 = 3903;
 
 const MIGRATION_3500: &str = r#"
 CREATE TABLE IF NOT EXISTS spaces (
@@ -337,10 +338,45 @@ CREATE TABLE IF NOT EXISTS quarantine (
 );
 "#;
 
+const MIGRATION_3901: &str = r#"
+CREATE TABLE IF NOT EXISTS object_links (
+    source_id TEXT NOT NULL,
+    target_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    PRIMARY KEY (source_id, target_id, kind)
+);
+CREATE INDEX IF NOT EXISTS idx_object_links_target ON object_links(target_id);
+CREATE TABLE IF NOT EXISTS sprint39_data_flags (
+    flag TEXT PRIMARY KEY,
+    applied_at INTEGER NOT NULL
+);
+"#;
+
+const MIGRATION_3902: &str = r#"
+-- File bytes move to CAS in Rust (see model::migrate39); schema marker only.
+CREATE TABLE IF NOT EXISTS sprint39_file_migrate (
+    done INTEGER NOT NULL DEFAULT 0
+);
+"#;
+
+// Schema version bump only. Side-table drops run in Rust after data migration
+// (`model::migrate39::drop_emptied_side_tables`) so rows can move first.
+const MIGRATION_3903: &str = r#"
+CREATE TABLE IF NOT EXISTS sprint39_side_tables_pending_drop (
+    ready INTEGER NOT NULL DEFAULT 1
+);
+"#;
+
 /// Ordered `(number, sql)` pairs. Each runs in its own transaction and then
 /// bumps `PRAGMA user_version`.
 pub fn migrations() -> &'static [(i32, &'static str)] {
-    &[(3500, MIGRATION_3500), (3501, MIGRATION_3501)]
+    &[
+        (3500, MIGRATION_3500),
+        (3501, MIGRATION_3501),
+        (3901, MIGRATION_3901),
+        (3902, MIGRATION_3902),
+        (3903, MIGRATION_3903),
+    ]
 }
 
 pub fn user_version(conn: &Connection) -> Result<i32, VaultError> {
