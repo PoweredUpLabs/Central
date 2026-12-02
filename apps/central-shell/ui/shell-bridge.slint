@@ -285,6 +285,14 @@ export global CentralUiBridge {
     callback toggle_block_todo(/* block_id */ string);
     callback set_block_type(/* block_id */ string, /* new_type */ string);
     callback reorder_block(/* from_idx */ int, /* to_idx */ int);
+    // Sprint 45 — tree editor intents (cvs-blk calls this global directly).
+    callback editor_intent(/* action */ string, /* arg1 */ string, /* arg2 */ string, /* arg3 */ string);
+    in-out property <bool> marks_toolbar_open: false;
+    in-out property <string> editor_description: "";
+    in-out property <string> editor_find_hits: "";
+    in-out property <string> editor_clipboard: "";
+    in-out property <string> slash_query: "";
+    in-out property <bool> slash_menu_open: false;
     callback sprint18_toggle(/* block_id */ string);
     callback sprint18_link_style(/* block_id */ string, /* style */ string);
     callback sprint18_edit_cell(/* block_id */ string, /* row */ int, /* col */ int, /* text */ string);

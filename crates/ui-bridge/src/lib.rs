@@ -1,4 +1,5 @@
 pub mod contracts;
+pub mod editor;
 pub mod schema;
 pub mod views;
 
@@ -21,11 +22,16 @@ use contracts::{
     Visibility,
 };
 use db_core::{ChromeView, FilterOperator, FilterPredicate, QueryCapability, VaultManager};
+pub use editor::{
+    apply_editor_intent, detect_markdown_shortcut, ensure_editable_body, filter_slash,
+    markdown_shortcut_kind, outline_to_ui_blocks, slash_catalog, EditorApplyResult, EditorIntent,
+    SlashItem,
+};
 pub use editor_block::{
     apply_sprint18_action, compose_mention_text, inline_property_kind, kind_for_type_token,
-    kind_from_slash, link_card_kind, template_line, BlockKind, BlockNode, BlockTreeStateMachine,
-    LinkCardStyle, MentionKind, MentionPiece, ObjectDirectory, ProjectedBlock, ResolvedObject,
-    Sprint18Surface,
+    kind_from_slash, link_card_kind, template_line, BlockDoc, BlockId, BlockKind, BlockKindV2,
+    BlockNode, BlockTreeStateMachine, BlockView, LinkCardStyle, MentionKind, MentionPiece,
+    ObjectDirectory, ProjectedBlock, ResolvedObject, Sprint18Surface, UndoStack,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -72,11 +78,14 @@ pub struct UiProperty {
 pub struct UiBlock {
     pub id: String,
     pub index: i32,
-    /// `"h1"` | `"h2"` | `"paragraph"` | `"todo"` | `"code"` | `"embed"`
+    /// `"h1"` | `"h2"` | `"paragraph"` | `"todo"` | `"code"` | `"embed"` | v2 kinds
     pub block_type: String,
     pub text: String,
     pub checked: bool,
     pub meta: String,
+    /// Nesting depth from [`BlockDoc::outline`] (1 = top-level).
+    #[serde(default)]
+    pub depth: i32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -388,6 +397,12 @@ pub enum UiIntent {
     },
     /// Sprint 44 type / property schema mutations.
     Schema(schema::SchemaIntent),
+    /// Sprint 45 — tree editor intents for the open object.
+    Editor {
+        object_id: ObjectId,
+        /// Nested editor op (field cannot be named `intent` under the UiIntent tag).
+        op: EditorIntent,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -424,6 +439,15 @@ pub struct UiViewportSnapshot {
     pub active_object_card: Option<UiObjectCard>,
     pub active_object_properties: Vec<UiProperty>,
     pub active_object_blocks: Vec<UiBlock>,
+    /// Device-local undo stacks keyed by object id (sprint 45).
+    #[serde(skip)]
+    pub editor_undo: BTreeMap<String, UndoStack>,
+    /// Last markdown copied from the editor (sprint 45).
+    #[serde(skip)]
+    pub editor_clipboard: String,
+    /// Last find hits as `block_id:start-end` joined by `;`.
+    #[serde(skip)]
+    pub editor_find_hits: String,
     /// `CVS.BLK.210.306` digest. Empty when the open object has none of those kinds.
     pub sprint18_prose: String,
     /// `CVS.BLK.230.201` digest.
@@ -567,6 +591,9 @@ impl UiViewportSnapshot {
             active_object_card: None,
             active_object_properties: Vec::new(),
             active_object_blocks: Vec::new(),
+            editor_undo: BTreeMap::new(),
+            editor_clipboard: String::new(),
+            editor_find_hits: String::new(),
             sprint18_prose: String::new(),
             sprint18_table: String::new(),
             sprint18_links: String::new(),
@@ -899,7 +926,7 @@ impl UiViewportSnapshot {
 
                 self.active_object_card = Some(doc_to_ui_card(&doc));
                 self.active_object_properties = build_ui_properties_for_doc(vault, &doc);
-                self.set_active_blocks_from_sm(&block_sm);
+                self.set_active_blocks_from_sm(&mut block_sm);
             } else {
                 self.active_object_card = None;
                 self.active_object_properties.clear();
@@ -1641,6 +1668,36 @@ impl UiViewportSnapshot {
             UiIntent::Schema(schema_intent) => {
                 if let Err(err) = apply_schema_intent(vault, schema_intent) {
                     tracing::warn!("schema intent failed: {err}");
+                }
+            }
+            UiIntent::Editor { object_id, op } => {
+                if let Ok(Some(doc)) = vault.get_object(object_id) {
+                    if let Ok(mut sm) =
+                        BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes)
+                    {
+                        let mut undo = self.editor_undo.remove(object_id).unwrap_or_default();
+                        let apply_result = {
+                            let mut body = sm.block_doc();
+                            let _ = ensure_editable_body(&mut body);
+                            apply_editor_intent(&mut body, &mut undo, op)
+                        };
+                        self.editor_undo.insert(object_id.clone(), undo);
+                        if let Ok(result) = apply_result {
+                            if let Some(md) = result.clipboard_markdown {
+                                self.editor_clipboard = md;
+                            }
+                            if !result.find_hits.is_empty() {
+                                self.editor_find_hits = result
+                                    .find_hits
+                                    .iter()
+                                    .map(|(id, start, end)| format!("{id}:{start}-{end}"))
+                                    .collect::<Vec<_>>()
+                                    .join(";");
+                            }
+                        }
+                        let _ =
+                            vault.save_object_automerge_bytes(object_id, sm.to_automerge_bytes());
+                    }
                 }
             }
             _ => {}
@@ -2547,6 +2604,7 @@ fn projected_to_ui_block(block: ProjectedBlock) -> UiBlock {
         text: block.text,
         checked: block.checked,
         meta: block.meta,
+        depth: 1,
     }
 }
 
@@ -2560,7 +2618,7 @@ impl UiViewportSnapshot {
         self.sprint18_mentions.clear();
     }
 
-    fn set_active_blocks_from_sm(&mut self, editor: &BlockTreeStateMachine) {
+    fn set_active_blocks_from_sm(&mut self, editor: &mut BlockTreeStateMachine) {
         let nodes = editor.blocks().unwrap_or_default();
         let surface = Sprint18Surface::from_nodes(&nodes);
         self.sprint18_prose = surface.prose;
@@ -2568,6 +2626,17 @@ impl UiViewportSnapshot {
         self.sprint18_links = surface.links;
         self.sprint18_structure = surface.structure;
         self.sprint18_mentions = surface.mentions;
+        {
+            let mut body = editor.block_doc();
+            if body.has_body().unwrap_or(false) {
+                if let Ok(outline) = body.outline() {
+                    if !outline.is_empty() {
+                        self.active_object_blocks = outline_to_ui_blocks(&outline);
+                        return;
+                    }
+                }
+            }
+        }
         self.active_object_blocks = surface
             .blocks
             .into_iter()

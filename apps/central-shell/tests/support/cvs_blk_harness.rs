@@ -61,6 +61,7 @@ fn block(id: &str, index: i32, text: &str) -> central_shell::UiBlock {
         text: text.into(),
         checked: false,
         meta: "Text".into(),
+        depth: 1,
     }
 }
 
