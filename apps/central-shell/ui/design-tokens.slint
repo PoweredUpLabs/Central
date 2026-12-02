@@ -6,19 +6,28 @@
 // ============================================================================
 
 export global CentralTokens {
+    // Sprint 58 / D12 — Omarchy theme-follow is off by default (opt-in from appearance).
+    // host_linux maps ~/.config/omarchy/current/theme/colors.toml onto the in-out hooks below.
+    in-out property <bool> omarchy-theme-follow: false;
+    // material-dark fallback constants (invalid Omarchy colours.toml restores these).
+    out property <color> material-dark-bg: #09090B;
+    out property <color> material-dark-fg: #F4F4F6;
+    out property <color> material-dark-accent: #3B82F6;
+
     // 1. Material 3 Dark Surface Hierarchy (`--md-sys-color-surface-container-*`)
-    out property <color> color-bg-canvas: #09090B;            // Schemes/Surface Container Lowest
-    out property <color> color-bg-rail-outer: #111114;        // Schemes/Surface Container Low
-    out property <color> color-bg-rail-inner: #16161A;        // Schemes/Surface Container
-    out property <color> color-bg-surface-card: #1C1C21;      // Schemes/Surface Container High
-    out property <color> color-bg-surface-elevated: #24242B;  // Schemes/Surface Container Highest
-    out property <color> color-bg-surface-active: #2C2C35;    // Schemes/Secondary Container
-    out property <color> color-bg-row-zebra: #0E0E12;
+    // in-out hooks so Omarchy theme following can restyle the shell at runtime.
+    in-out property <color> color-bg-canvas: #09090B;            // Schemes/Surface Container Lowest
+    in-out property <color> color-bg-rail-outer: #111114;        // Schemes/Surface Container Low
+    in-out property <color> color-bg-rail-inner: #16161A;        // Schemes/Surface Container
+    in-out property <color> color-bg-surface-card: #1C1C21;      // Schemes/Surface Container High
+    in-out property <color> color-bg-surface-elevated: #24242B;  // Schemes/Surface Container Highest
+    in-out property <color> color-bg-surface-active: #2C2C35;    // Schemes/Secondary Container
+    in-out property <color> color-bg-row-zebra: #0E0E12;
 
     // 2. Material 3 Typography & Foreground Colors (`--md-sys-color-on-surface*`)
-    out property <color> color-text-primary: #F4F4F6;         // Schemes/On Surface
-    out property <color> color-text-secondary: #9E9EA8;       // Schemes/On Surface Variant
-    out property <color> color-text-muted: #63636E;           // Schemes/Outline
+    in-out property <color> color-text-primary: #F4F4F6;         // Schemes/On Surface
+    in-out property <color> color-text-secondary: #9E9EA8;       // Schemes/On Surface Variant
+    in-out property <color> color-text-muted: #63636E;           // Schemes/Outline
 
     // 3. Material 3 Outline & Focus Tokens (`--md-sys-color-outline*`)
     out property <color> color-border-subtle: #23232A;        // Schemes/Outline Variant

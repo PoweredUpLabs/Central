@@ -940,11 +940,13 @@ dependencies = [
  "installed-surfaces",
  "local-api",
  "rfd",
+ "serde",
  "serde_json",
  "slint",
  "slint-build",
  "tempfile",
  "tokio",
+ "toml 0.8.23",
  "tool-billbot",
  "tool-community-engine",
  "tool-ledger-finance",
@@ -952,6 +954,7 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "ui-bridge",
+ "ureq",
  "vault-keys",
 ]
 

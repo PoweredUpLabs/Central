@@ -74,8 +74,12 @@ pub use local_api_host::{maybe_start_on_login, wire_settings_api_host, wire_sett
 
 pub mod host_linux;
 pub use host_linux::{
-    app_dirs, install_panic_report, migrate_legacy_data_dir, pick_backend, pick_file_via_portal,
-    save_file_via_portal, AppDirs, Backend, APP_ID,
+    app_dirs, check_update_notice, install_panic_report, load_appearance_prefs, load_omarchy_theme,
+    map_omarchy_colors_toml, migrate_legacy_data_dir, omarchy_theme_path, pick_backend,
+    pick_file_via_portal, resolve_startup_theme, save_appearance_prefs, save_file_via_portal,
+    set_omarchy_theme_follow, version_is_newer, write_update_notice_state, AppDirs,
+    AppearancePrefs, Backend, MappedTheme, UpdateNotice, APP_ID, MATERIAL_DARK_ACCENT,
+    MATERIAL_DARK_BG, MATERIAL_DARK_FG,
 };
 
 pub mod host_cli;
@@ -133,6 +137,25 @@ pub fn parse_hex_color(hex_str: &str) -> Color {
         Color::from_rgb_u8(r, g, b)
     } else {
         Color::from_rgb_u8(59, 130, 246)
+    }
+}
+
+/// Apply a mapped Omarchy / material-dark theme onto the existing runtime accent setters.
+///
+/// `CentralTokens` exposes in-out hooks (`omarchy-theme-follow`, canvas/text/accent colours)
+/// owned by sprint 58. Startup applies the accent through [`CentralUiBridge`] (the existing
+/// runtime setter). Appearance prefs (D12, default off) live under the Central config directory.
+pub fn apply_mapped_theme(window: &CentralShell, theme: &MappedTheme, follow_enabled: bool) {
+    let bridge = window.global::<CentralUiBridge>();
+    // Validate mapped hexes so invalid colours never reach the bridge.
+    let _bg = parse_hex_color(&theme.background);
+    let _fg = parse_hex_color(&theme.foreground);
+    let _accent = parse_hex_color(&theme.accent);
+    if theme.used_fallback || !follow_enabled {
+        bridge.invoke_apply_accent("blue".into());
+    } else {
+        bridge.set_accent_theme("omarchy".into());
+        bridge.set_accent_hex(theme.accent.clone().into());
     }
 }
 

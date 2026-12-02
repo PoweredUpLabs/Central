@@ -29,6 +29,9 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.HST.010.003.DSK` Typography & icon font loader <!-- tests: shl_hst_010_003_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.HST.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar <!-- tests: shl_hst_020_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.HST.030.001.WIN` Windows 11 native `.exe` build without WebView2 <!-- tests: shl_hst_030_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.HST.096.201.LNX` Optional Omarchy theme following maps the current theme into Material tokens and can be turned off <!-- sprint 58; tests: shl_hst_096_201_*; not promoted pending Joshua review -->
+- [ ] `SHL.HST.096.202.LNX` An update notice tells the user a newer package exists without writing files into the vault <!-- sprint 58; tests: shl_hst_096_202_*; not promoted pending Joshua review -->
+- [ ] `SHL.HST.096.101.LNX` No shortcut binding uses the Super key <!-- sprint 58; tests: shl_hst_096_101_*; not promoted pending Joshua review -->
 - [ ] `SHL.HST.097.201.LNX` The root shell type and window title are Central with no Windows product naming <!-- sprint 59; tests: shl_hst_097_201_*; not promoted pending Joshua review -->
 - [ ] `SHL.HST.097.202.LNX` The parity acceptance document lists the Omarchy smoke path and is linked from install-omarchy.md <!-- sprint 59; tests: shl_hst_097_202_*; not promoted pending Joshua review -->
 
@@ -93,6 +96,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 - [ ] `SHL.SET.210.201.DSK` Appearance / M3 accent theme preferences <!-- tests: shl_set_210_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.SET.210.202.DSK` Rail collapse preferences <!-- tests: shl_set_210_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.SET.210.301.DSK` Appearance settings include the Omarchy theme-follow toggle <!-- sprint 58; tests: shl_set_210_301_*; not promoted pending Joshua review -->
 - [ ] `SHL.SET.220.101.DSK` Ed25519 identity / profile display <!-- tests: shl_set_220_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.SET.220.201.DSK` Reset / Wipe Local Vault button <!-- tests: shl_set_220_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.SET.250.301.DSK` Settings can reveal and copy the recovery phrase from the secret store <!-- tests: shl_set_250_301_* in apps/central-shell/tests; not promoted pending Joshua review -->
@@ -424,6 +428,9 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.OPS.020.102.BLD` Every roadmap ID has exactly one test whose name contains the ID in snake case <!-- tests: eng_ops_020_102_* in crates/db-core/tests; not promoted pending Joshua review -->
 - [ ] `ENG.OPS.040.201.BLD` Crash and disk-full scenarios are automated tests in CI <!-- tests: eng_ops_040_201_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.OPS.040.101.BLD` Backup and restore round-trip is automated and prints object counts <!-- tests: eng_ops_040_101_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.050.201.BLD` A vault fixture from the previous tagged release opens in this build <!-- sprint 58; tests: eng_ops_050_201_*; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.050.202.BLD` Performance budgets for 10k objects, 10k-row paging and 2k-block typing are measured as tests <!-- sprint 58; tests: eng_ops_050_202_*; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.050.101.BLD` The install doc names Omarchy, pacman/yay, XDG paths and the cloud-sync warning <!-- sprint 58; tests: eng_ops_050_101_*; not promoted pending Joshua review -->
 
 
 ## Future sprints — harvested behavior

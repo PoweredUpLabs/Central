@@ -39,6 +39,8 @@ mod shl_hst_070_003;
 mod shl_hst_070_005;
 #[path = "suite/shl_hst_095.rs"]
 mod shl_hst_095;
+#[path = "suite/shl_hst_096.rs"]
+mod shl_hst_096;
 #[path = "suite/shl_hst_097.rs"]
 mod shl_hst_097;
 #[path = "suite/shl_hst_410_201.rs"]
@@ -49,6 +51,8 @@ mod shl_hst_lnx;
 mod shl_set_210_201;
 #[path = "suite/shl_set_210_202.rs"]
 mod shl_set_210_202;
+#[path = "suite/shl_set_210_301.rs"]
+mod shl_set_210_301;
 #[path = "suite/shl_set_220_101.rs"]
 mod shl_set_220_101;
 #[path = "suite/shl_set_220_201.rs"]
@@ -338,8 +342,20 @@ fn dispatch(module: &str, test: &str) {
             shl_hst_095::shl_hst_095_201_scheme_handler_declared()
         }
         ("shl_hst_095", "shl_hst_095_202_cli_flags") => shl_hst_095::shl_hst_095_202_cli_flags(),
+        ("shl_hst_096", "shl_hst_096_201_theme_follow_maps_and_falls_back") => {
+            shl_hst_096::shl_hst_096_201_theme_follow_maps_and_falls_back()
+        }
+        ("shl_hst_096", "shl_hst_096_202_update_notice_does_not_touch_vault") => {
+            shl_hst_096::shl_hst_096_202_update_notice_does_not_touch_vault()
+        }
+        ("shl_hst_096", "shl_hst_096_101_no_super_shortcuts") => {
+            shl_hst_096::shl_hst_096_101_no_super_shortcuts()
+        }
         ("shl_set_210_201", "shl_set_210_201_appearance_accent_theme") => {
             shl_set_210_201::shl_set_210_201_appearance_accent_theme()
+        }
+        ("shl_set_210_301", "shl_set_210_301_theme_toggle") => {
+            shl_set_210_301::shl_set_210_301_theme_toggle()
         }
         ("shl_set_210_202", "shl_set_210_202_rail_collapse_preferences") => {
             shl_set_210_202::shl_set_210_202_rail_collapse_preferences()
@@ -637,7 +653,17 @@ const TESTS: &[(&str, &str)] = &[
     ("shl_hst_095", "shl_hst_095_002_icons_exist_and_are_valid"),
     ("shl_hst_095", "shl_hst_095_201_scheme_handler_declared"),
     ("shl_hst_095", "shl_hst_095_202_cli_flags"),
+    (
+        "shl_hst_096",
+        "shl_hst_096_201_theme_follow_maps_and_falls_back",
+    ),
+    (
+        "shl_hst_096",
+        "shl_hst_096_202_update_notice_does_not_touch_vault",
+    ),
+    ("shl_hst_096", "shl_hst_096_101_no_super_shortcuts"),
     ("shl_set_210_201", "shl_set_210_201_appearance_accent_theme"),
+    ("shl_set_210_301", "shl_set_210_301_theme_toggle"),
     (
         "shl_set_210_202",
         "shl_set_210_202_rail_collapse_preferences",
