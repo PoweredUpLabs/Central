@@ -159,8 +159,14 @@ fn eng_ops_020_201_toolchain_file_is_pinned_and_used_by_workflows() {
             "{rel} must not install @stable"
         );
         assert!(
-            body.contains("rust-toolchain.toml") || body.contains("dtolnay/rust-toolchain@master"),
-            "{rel} must use the pinned toolchain file"
+            body.contains("rust-toolchain.toml"),
+            "{rel} must reference rust-toolchain.toml"
+        );
+        assert!(
+            body.contains(&format!("toolchain: \"{channel}\""))
+                || body.contains(&format!("toolchain: '{channel}'"))
+                || body.contains(&format!("toolchain: {channel}")),
+            "{rel} must install the pinned channel {channel}"
         );
     }
 }
