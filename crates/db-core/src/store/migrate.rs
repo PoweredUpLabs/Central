@@ -11,7 +11,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use crate::vault::VaultError;
 
 /// Highest migration number this build knows how to apply.
-pub const LATEST_MIGRATION: i32 = 3903;
+pub const LATEST_MIGRATION: i32 = 4201;
 /// User-version after sprint 38 side tables are dropped (set by Rust migration; may lag 3903).
 pub const SCHEMA_OBJECTS_USER_VERSION: i32 = 3802;
 
@@ -376,6 +376,14 @@ CREATE TABLE IF NOT EXISTS sprint39_side_tables_pending_drop (
 );
 "#;
 
+/// Sprint 42: seal change payloads at rest. The data rewrite runs in Rust
+/// (`VaultManager::run_seal_migration_4201`) after space keys are loaded.
+const MIGRATION_4201: &str = r#"
+CREATE TABLE IF NOT EXISTS sprint42_seal_pending (
+    ready INTEGER NOT NULL DEFAULT 1
+);
+"#;
+
 /// Ordered `(number, sql)` pairs. Each runs in its own transaction and then
 /// bumps `PRAGMA user_version`.
 pub fn migrations() -> &'static [(i32, &'static str)] {
@@ -386,6 +394,7 @@ pub fn migrations() -> &'static [(i32, &'static str)] {
         (3901, MIGRATION_3901),
         (3902, MIGRATION_3902),
         (3903, MIGRATION_3903),
+        (4201, MIGRATION_4201),
     ]
 }
 

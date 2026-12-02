@@ -23,6 +23,9 @@ uuid.workspace = true
 chrono.workspace = true
 db-core.workspace = true
 storage-cas.workspace = true
+vault-keys.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
+vault-keys.workspace = true
+rusqlite.workspace = true

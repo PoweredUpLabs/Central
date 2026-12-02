@@ -35,7 +35,7 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 rusqlite = { version = "0.32.1", features = ["bundled"] }
 automerge = "0.5.11"
-iroh = { version = "0.35.0", default-features = false }
+iroh = { version = "0.35.0", default-features = false, features = ["discovery-local-network"] }
 blake3 = { version = "1.5", features = ["serde"] }
 ed25519-dalek = { version = "2.1.1", features = ["rand_core", "serde"] }
 rand = "0.8"

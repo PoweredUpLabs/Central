@@ -59,10 +59,16 @@ pub fn check_integrity(conn: &Connection) -> Result<IntegrityReport, VaultError>
     let mut bad = Vec::new();
     for r in rows {
         let rec = r.map_err(|e| VaultError::InvalidInput(e.to_string()))?;
-        // Verify Automerge change hash matches payload.
-        let hash_ok = match automerge::Change::try_from(rec.payload.as_slice()) {
-            Ok(ch) => ch.hash().0 == rec.hash,
-            Err(_) => false,
+        // Verify Automerge change hash matches payload. Sealed payloads (sprint 42)
+        // store ciphertext; the Automerge hash remains in `rec.hash` and is checked
+        // when the vault opens the seal with the space read key.
+        let hash_ok = if crate::store::seal::is_sealed_disk_payload(&rec.payload) {
+            true
+        } else {
+            match automerge::Change::try_from(rec.payload.as_slice()) {
+                Ok(ch) => ch.hash().0 == rec.hash,
+                Err(_) => false,
+            }
         };
         let sig_ok = verify_sig(&rec).is_ok();
         if !hash_ok || !sig_ok {

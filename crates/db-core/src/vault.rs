@@ -110,60 +110,64 @@ pub struct VaultManager {
     pub(crate) automerge_actor: [u8; 16],
     pub(crate) _lock: crate::store::lock::VaultLock,
     pub(crate) open_integrity: crate::store::IntegrityReport,
+    /// Phrase-derived account / device / space keys (sprint 42). Absent only during
+    /// construction before crypto is attached.
+    pub(crate) crypto: Option<crate::store::account::VaultCryptoState>,
 }
 
 impl VaultManager {
     /// Initializes a clean local vault at `data_dir` or loads an existing one.
-    /// On a fresh boot, generates the user's master Ed25519 keypair, seeds the default
-    /// private **Personal Vault** Space, and seeds the 7 system types (`Page / Note`, `Task`,
-    /// `Person / Contact`, `Project`, `Invoice`, `Financial Transaction`, `Agent`) with 0 objects.
-    /// Additional Spaces/channels are created by the user (one vault, one shell, many Spaces).
+    ///
+    /// Sprint 42: identity comes from a BIP-39 phrase kept in a sibling sealed
+    /// secret store (`{data_dir}.secrets`). A legacy `master_identity.json` is
+    /// migrated once into that store as a device key and then deleted. A vault
+    /// that never had a phrase gets a fresh one on first open (sprint 50 shows it).
     pub fn init_or_load(data_dir: impl AsRef<Path>) -> Result<Self, VaultError> {
         let data_dir = data_dir.as_ref().to_path_buf();
-        fs::create_dir_all(&data_dir)?;
+        let secrets_path = crate::store::account::default_secrets_path(&data_dir);
+        let store = vault_keys::SealedFileStore::open(
+            &secrets_path,
+            crate::store::account::LOCAL_SECRETS_PASSPHRASE,
+        )
+        .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
+        Self::init_with_crypto(&data_dir, None, &store)
+    }
+
+    /// Open or create a vault whose account identity comes from `phrase`.
+    pub fn init_with_phrase(
+        data_dir: impl AsRef<Path>,
+        phrase: &vault_keys::Phrase,
+        store: &dyn vault_keys::SecretStore,
+    ) -> Result<Self, VaultError> {
+        Self::init_with_crypto(data_dir.as_ref(), Some(phrase), store)
+    }
+
+    pub(crate) fn init_with_crypto(
+        data_dir: &Path,
+        phrase: Option<&vault_keys::Phrase>,
+        store: &dyn vault_keys::SecretStore,
+    ) -> Result<Self, VaultError> {
+        fs::create_dir_all(data_dir)?;
         fs::create_dir_all(data_dir.join("automerge"))?;
 
-        let lock = crate::store::lock::VaultLock::acquire(&data_dir)?;
-
-        let identity_path = data_dir.join("master_identity.json");
-        let (signing_key, public_key_hex) = if identity_path.exists() {
-            let raw = fs::read_to_string(&identity_path)?;
-            let stored: StoredMasterIdentity = serde_json::from_str(&raw)?;
-            let secret_bytes = hex::decode(&stored.secret_key_hex)?;
-            let secret_arr: [u8; 32] = secret_bytes.try_into().map_err(|_| {
-                VaultError::InvalidInput(
-                    "malformed master identity key: expected 32-byte secret".into(),
-                )
-            })?;
-            let sk = SigningKey::from_bytes(&secret_arr);
-            let pk_hex = hex::encode(sk.verifying_key().to_bytes());
-            (sk, pk_hex)
-        } else {
-            let mut csprng = OsRng;
-            let sk = SigningKey::generate(&mut csprng);
-            let pk_hex = hex::encode(sk.verifying_key().to_bytes());
-            let stored = StoredMasterIdentity {
-                secret_key_hex: hex::encode(sk.to_bytes()),
-                public_key_hex: pk_hex.clone(),
-                created_at: chrono::Utc::now().timestamp_millis(),
-            };
-            fs::write(&identity_path, serde_json::to_string_pretty(&stored)?)?;
-            (sk, pk_hex)
-        };
-
-        let automerge_actor = load_or_create_automerge_actor(&data_dir)?;
+        let lock = crate::store::lock::VaultLock::acquire(data_dir)?;
+        let crypto = crate::store::account::load_or_create_crypto(data_dir, phrase, store)?;
+        let public_key_hex = crypto.account_public_hex();
+        let signing_key = crypto.device_signing.clone();
+        let automerge_actor = load_or_create_automerge_actor(data_dir)?;
 
         let db_path = data_dir.join("vault.sqlite");
         let indexer = SqliteIndexer::open(&db_path)?;
 
         let mut manager = Self {
-            data_dir,
+            data_dir: data_dir.to_path_buf(),
             indexer,
             signing_key,
             public_key_hex,
             automerge_actor,
             _lock: lock,
             open_integrity: crate::store::IntegrityReport::default(),
+            crypto: Some(crypto),
         };
 
         let _ = manager.import_all_legacy_am_files();
@@ -181,6 +185,8 @@ impl VaultManager {
         if manager.indexer.list_spaces()?.is_empty() {
             manager.seed_fresh_vault()?;
         }
+        manager.ensure_account_space()?;
+        manager.ensure_space_keys_for_all_spaces()?;
         manager.ensure_schema_objects_migrated()?;
         manager.ensure_sprint23()?;
         crate::model::migrate39::run_data_migrations(&manager)?;
@@ -264,6 +270,7 @@ impl VaultManager {
             installed_packs: Vec::new(),
         };
         self.indexer.upsert_space(&cfg)?;
+        self.register_space_keys(space_id, "Personal Vault")?;
         self.seed_system_types_for_space(space_id)?;
         Ok(())
     }
@@ -463,7 +470,12 @@ impl VaultManager {
     }
 
     pub fn list_spaces(&self) -> Result<Vec<SpaceConfig>, VaultError> {
-        Ok(self.indexer.list_spaces()?)
+        Ok(self
+            .indexer
+            .list_spaces()?
+            .into_iter()
+            .filter(|s| s.space_id != crate::store::account::ACCOUNT_SPACE_ID)
+            .collect())
     }
 
     pub fn create_space(&self, name: &str, is_private: bool) -> Result<SpaceConfig, VaultError> {
@@ -494,6 +506,7 @@ impl VaultManager {
             installed_packs: Vec::new(),
         };
         self.indexer.upsert_space(&cfg)?;
+        self.register_space_keys(&space_id, name.trim())?;
         self.seed_system_types_for_space(&space_id)?;
         self.install_central_seed_library(&space_id)?;
         self.ensure_space_conversation(&space_id)?;

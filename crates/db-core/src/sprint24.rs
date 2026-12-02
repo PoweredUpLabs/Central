@@ -295,6 +295,15 @@ impl VaultManager {
         if identity.exists() {
             fs::copy(&identity, dest.join("master_identity.json"))?;
         }
+        // Sibling sealed secret store holds the phrase / device keys needed to open
+        // sealed change payloads on another owner device.
+        let src_secrets = crate::store::account::default_secrets_path(self.data_dir());
+        let dest_secrets = crate::store::account::default_secrets_path(dest);
+        if src_secrets.is_file() {
+            fs::copy(&src_secrets, &dest_secrets)?;
+        } else if src_secrets.is_dir() {
+            copy_dir_files(&src_secrets, &dest_secrets)?;
+        }
         copy_if_exists(
             &self.data_dir().join(OWNER_DEVICE_FILE),
             &dest.join(OWNER_DEVICE_FILE),

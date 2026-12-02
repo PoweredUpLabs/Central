@@ -23,9 +23,12 @@ fn twin_vaults() -> (
     let dir_a = tempdir().unwrap();
     let dir_b = tempdir().unwrap();
     let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
-    let identity = std::fs::read_to_string(dir_a.path().join("master_identity.json")).unwrap();
     std::fs::create_dir_all(dir_b.path()).unwrap();
-    std::fs::write(dir_b.path().join("master_identity.json"), &identity).unwrap();
+    let mut secrets_a = dir_a.path().as_os_str().to_os_string();
+    secrets_a.push(".secrets");
+    let mut secrets_b = dir_b.path().as_os_str().to_os_string();
+    secrets_b.push(".secrets");
+    std::fs::copy(secrets_a, secrets_b).unwrap();
     drop(vault_a);
     let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
     let vault_b = VaultManager::init_or_load(dir_b.path()).unwrap();
