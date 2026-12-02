@@ -122,3 +122,13 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
 * Desktop ships **Slint** (`central-shell`); Tauri release timing is N/A. Commercial white-label is out of scope (MIT).
 
 Phases 1–8 historical execution notes remain valid for the headless backend; Slint shell work proceeds under `apps/central-shell` with live vault wiring.
+
+---
+
+# PUBLIC WEB & UNIFIED DESIGN PHILOSOPHY (PURE-RUST SSR)
+
+To keep **Central** and public-facing web apps (including `PoweredUpLabs/powereduplabs-website`) unified, self-hostable, and fully discoverable by Google Search and LLM/AI crawlers (`GPTBot`, `ClaudeBot`, `PerplexityBot`):
+
+* **Pure-Rust SSR (`Axum` + `Askama`):** Public web surfaces render semantic HTML5 (`<main>`, `<nav>`, `<article>`), route-specific **JSON-LD** (`Organization`, `SoftwareApplication`, `MusicAlbum`, `Product`), `/sitemap.xml`, and `/llms.txt` directly from shared Rust domain crates (`pul-core`) — deployable as a single low-RAM static binary or embedded directly into `apps/server-node`.
+* **Single-Source Design Tokens:** Canonical Material Design 3 dark tokens live in `tokens.json` (W3C DTCG format); a `build.rs` codegen step emits both `apps/central-shell/ui/design-tokens.slint` and web `tokens.css` for 1:1 visual parity.
+* **Targeted Interactive Islands:** Use lightweight **HTMX** for progressive web interactivity; mount **Slint Wasm** strictly as an optional interactive demo island, never as a `<canvas>`-only replacement for crawlable content.
