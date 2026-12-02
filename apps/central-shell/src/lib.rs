@@ -67,6 +67,9 @@ pub use onboarding::{needs_onboarding, wire_onboarding};
 mod settings_ui;
 pub use settings_ui::wire_settings_ui;
 
+pub mod local_api_host;
+pub use local_api_host::{maybe_start_on_login, wire_settings_api_host};
+
 mod sprint20;
 pub use sprint20::{wire_sprint20_host, wire_sprint20_shell};
 

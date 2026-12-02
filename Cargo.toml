@@ -13,6 +13,7 @@ members = [
     "crates/ui-bridge",
     "crates/installed-surfaces",
     "crates/vault-keys",
+    "crates/local-api",
     "extensions/tool-ledger-finance",
     "extensions/conn-banking-sync",
     "extensions/tool-billbot",
@@ -48,6 +49,7 @@ zeroize = { version = "1.8", features = ["derive"] }
 secret-service = { version = "5.0", features = ["rt-tokio-crypto-rust"] }
 axum = { version = "0.7", features = ["ws", "json", "macros"] }
 tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.5", features = ["cors", "trace"] }
 http-body-util = "0.1"
 wasmtime = { version = "27.0.0", default-features = false, features = ["cranelift", "runtime", "std", "wat"] }
 image = { version = "0.25.5", default-features = false, features = ["jpeg", "png", "webp"] }
@@ -77,6 +79,7 @@ ext-runtime = { path = "crates/ext-runtime" }
 editor-block = { path = "crates/editor-block" }
 ui-bridge = { path = "crates/ui-bridge" }
 installed-surfaces = { path = "crates/installed-surfaces" }
+local-api = { path = "crates/local-api" }
 vault-keys = { path = "crates/vault-keys" }
 tool-ledger-finance = { path = "extensions/tool-ledger-finance" }
 conn-banking-sync = { path = "extensions/conn-banking-sync" }

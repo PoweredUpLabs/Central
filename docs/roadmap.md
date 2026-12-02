@@ -94,6 +94,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.SET.250.304.DSK` Auto-lock returns to the lock screen after the configured idle time <!-- tests: shl_set_250_304_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.SET.260.201.DSK` Network mode switches among default, self-hosted (import config) and local-only <!-- tests: shl_set_260_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.SET.260.202.DSK` Local-only mode asks for confirmation and then refuses non-local dials <!-- tests: shl_set_260_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.SET.230.301.DSK` Settings lists keys, creates one through pairing, and revokes one <!-- sprint 56; tests: shl_set_230_301_* in apps/central-shell/tests; not promoted pending Joshua review -->
 
 ### CVS — Core Workspace Canvas (Zone 4 modes)
 
@@ -183,6 +184,12 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `AGT.OBJ.110.404.DSK` MCP tool grant checkboxes
 - [ ] `AGT.OBJ.210.501.DSK` Persistent conversation thread UI
 - [ ] `AGT.OBJ.210.502.DSK` Agent-to-agent query hooks
+
+#### `AGT.MCP`
+
+- [ ] `AGT.MCP.010.201.COR` MCP list and search tools return the same rows as the HTTP API <!-- sprint 56; tests: agt_mcp_010_201_* in crates/local-api; not promoted pending Joshua review -->
+- [ ] `AGT.MCP.010.202.COR` MCP create and update tools write through the vault and appear in the shell after refresh <!-- sprint 56; tests: agt_mcp_010_202_* in crates/local-api; not promoted pending Joshua review -->
+- [ ] `AGT.MCP.010.101.COR` MCP is served from the same process as the local API configuration <!-- sprint 56; tests: agt_mcp_010_101_* in crates/local-api; not promoted pending Joshua review -->
 
 #### `AGT.DRW`
 
@@ -379,6 +386,11 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.SRV.040.204.SVR` A compose file runs the node as one service with one volume and no external database <!-- tests: eng_srv_040_204_* in apps/server-node; not promoted pending Joshua review -->
 - [ ] `ENG.SRV.040.205.SVR` The node prints a client config file with its address and public key <!-- tests: eng_srv_040_205_* in apps/server-node; not promoted pending Joshua review -->
 - [ ] `ENG.SRV.040.101.SVR` A health route reports the version, uptime and store size <!-- tests: eng_srv_040_101_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.050.201.SVR` The local API listens on loopback only and refuses non-loopback binds <!-- sprint 56; tests: eng_srv_050_201_* in crates/local-api; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.050.202.SVR` Pairing with a 4-digit challenge issues a scoped API key <!-- sprint 56; tests: eng_srv_050_202_* in crates/local-api; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.050.203.SVR` Every route uses the vault query API with the key's capability <!-- sprint 56; tests: eng_srv_050_203_* in crates/local-api; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.050.204.SVR` A key limited to one space cannot read another <!-- sprint 56; tests: eng_srv_050_204_* in crates/local-api; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.050.101.SVR` Raw API key material is not stored; only a hash and a display prefix <!-- sprint 56; tests: eng_srv_050_101_* in crates/local-api; not promoted pending Joshua review -->
 
 #### `ENG.QAH`
 

@@ -1867,22 +1867,73 @@ impl SqliteIndexer {
         let Some((key_id, token, spaces_json, access_raw, created_at)) = row else {
             return Ok(None);
         };
-        let space_ids = serde_json::from_str(&spaces_json)?;
-        let access = LocalApiKeyAccess::parse(&access_raw).ok_or_else(|| {
-            IndexerError::ObjectNotFound(format!("unknown api key access {access_raw}"))
-        })?;
-        Ok(Some(LocalApiKey {
+        Ok(Some(decode_local_api_key(
             key_id,
             token,
-            space_ids,
-            access,
+            spaces_json,
+            access_raw,
             created_at,
-        }))
+        )?))
+    }
+
+    pub fn list_local_api_keys(&self) -> Result<Vec<LocalApiKey>, IndexerError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT key_id, token, space_ids_json, access, created_at FROM local_api_keys ORDER BY created_at ASC",
+        )?;
+        let rows = stmt.query_map([], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+                row.get::<_, String>(3)?,
+                row.get::<_, i64>(4)?,
+            ))
+        })?;
+        let mut out = Vec::new();
+        for row in rows {
+            let (key_id, token, spaces_json, access_raw, created_at) = row?;
+            out.push(decode_local_api_key(
+                key_id,
+                token,
+                spaces_json,
+                access_raw,
+                created_at,
+            )?);
+        }
+        Ok(out)
+    }
+
+    pub fn delete_local_api_key(&self, key_id: &str) -> Result<bool, IndexerError> {
+        let changed = self.conn.execute(
+            "DELETE FROM local_api_keys WHERE key_id = ?1",
+            params![key_id],
+        )?;
+        Ok(changed > 0)
     }
 
     pub(crate) fn connection(&self) -> &Connection {
         &self.conn
     }
+}
+
+fn decode_local_api_key(
+    key_id: String,
+    token: String,
+    spaces_json: String,
+    access_raw: String,
+    created_at: i64,
+) -> Result<LocalApiKey, IndexerError> {
+    let space_ids = serde_json::from_str(&spaces_json)?;
+    let access = LocalApiKeyAccess::parse(&access_raw).ok_or_else(|| {
+        IndexerError::ObjectNotFound(format!("unknown api key access {access_raw}"))
+    })?;
+    Ok(LocalApiKey {
+        key_id,
+        token,
+        space_ids,
+        access,
+        created_at,
+    })
 }
 
 fn lookup_property<'a>(doc: &'a ObjectDoc, key: &str) -> Option<&'a PropertyValue> {

@@ -1060,6 +1060,42 @@ pub struct LocalApiKey {
 }
 
 impl LocalApiKey {
+    /// Stored token form: `ph:<prefix>:<blake3_hex>`. Raw secrets are never persisted.
+    pub const HASH_PREFIX: &'static str = "ph:";
+
+    /// Hash a raw bearer token for at-rest storage.
+    pub fn hash_raw_token(raw: &str) -> String {
+        let digest = blake3::hash(raw.as_bytes());
+        let prefix = display_prefix_for_raw(raw);
+        format!("{}{}:{}", Self::HASH_PREFIX, prefix, digest.to_hex())
+    }
+
+    /// Display prefix stored beside the hash (never the full secret).
+    pub fn display_prefix(&self) -> String {
+        parse_stored_token(&self.token)
+            .map(|(prefix, _)| prefix)
+            .unwrap_or_else(|| display_prefix_for_raw(&self.token))
+    }
+
+    /// Blake3 hex digest when the row is stored hashed.
+    pub fn stored_hash(&self) -> Option<String> {
+        parse_stored_token(&self.token).map(|(_, hash)| hash)
+    }
+
+    /// True when `token` is the hashed at-rest form.
+    pub fn is_hashed_at_rest(&self) -> bool {
+        self.token.starts_with(Self::HASH_PREFIX)
+    }
+
+    /// Query capability derived from this key's space and access scopes.
+    pub fn query_capability(&self) -> QueryCapability {
+        QueryCapability::Ucan {
+            allowed_space_ids: self.space_ids.clone(),
+            allow_private_fields: matches!(self.access, LocalApiKeyAccess::ReadWrite),
+            allowed_object_ids: None,
+        }
+    }
+
     /// `write` is false for a read, true for a mutation. Other Spaces are denied.
     pub fn allows(&self, space_id: &str, write: bool) -> bool {
         if !self.space_ids.iter().any(|id| id == space_id) {
@@ -1070,6 +1106,20 @@ impl LocalApiKey {
             LocalApiKeyAccess::ReadWrite => true,
         }
     }
+}
+
+fn display_prefix_for_raw(raw: &str) -> String {
+    let body = raw.strip_prefix("ck_").unwrap_or(raw);
+    body.chars().take(8).collect()
+}
+
+fn parse_stored_token(token: &str) -> Option<(String, String)> {
+    let rest = token.strip_prefix(LocalApiKey::HASH_PREFIX)?;
+    let (prefix, hash) = rest.split_once(':')?;
+    if prefix.is_empty() || hash.is_empty() {
+        return None;
+    }
+    Some((prefix.to_string(), hash.to_string()))
 }
 
 /// One readable revision of an object. Restoring an older row keeps later rows
