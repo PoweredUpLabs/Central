@@ -20,10 +20,10 @@ pub fn cvs_blk_150_101_links_and_backlinks_panel() {
         .create_object(SPACE, ObjectType::Page, "Index", None)
         .expect("index");
     vault
-        .set_object_links(&atlas.id, &[beacon.id.clone()])
+        .set_object_links(&atlas.id, std::slice::from_ref(&beacon.id))
         .expect("outgoing");
     vault
-        .set_object_links(&index.id, &[atlas.id.clone()])
+        .set_object_links(&index.id, std::slice::from_ref(&atlas.id))
         .expect("incoming");
     let panel = vault
         .object_link_panel(&atlas.id, Some(&owner))

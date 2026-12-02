@@ -22,14 +22,14 @@ pub fn cvs_qry_270_202_graph_controls_filter_cluster_neighborhood_and_selection(
     let east = vault
         .create_object(SPACE, ObjectType::Task, "East", None)
         .expect("east");
-    let island = vault
+    let _island = vault
         .create_object(SPACE, ObjectType::Note, "Island", None)
         .expect("island");
     let gone = vault
         .create_object(SPACE, ObjectType::Task, "Gone", None)
         .expect("gone");
     vault
-        .set_object_links(&north.id, &[south.id.clone()])
+        .set_object_links(&north.id, std::slice::from_ref(&south.id))
         .expect("link");
     vault
         .set_typed_property(
@@ -161,7 +161,7 @@ pub fn cvs_qry_270_202_graph_controls_filter_cluster_neighborhood_and_selection(
     assert!(linked.edges_present);
 
     let remaining = vault
-        .delete_graph_selection(SPACE, &[gone.id.clone()], Some(&cap))
+        .delete_graph_selection(SPACE, std::slice::from_ref(&gone.id), Some(&cap))
         .expect("delete");
     assert!(!remaining.iter().any(|id| id == &gone.id));
 

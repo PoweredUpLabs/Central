@@ -273,8 +273,9 @@ impl BlockTreeStateMachine {
             self.normalized_span(start, end)?;
         let blocks = self.blocks()?;
         let mut pieces = Vec::new();
-        for index in start_index..=end_index {
-            let Some(text) = blocks[index].kind.text_content() else {
+        for (offset, block) in blocks[start_index..=end_index].iter().enumerate() {
+            let index = start_index + offset;
+            let Some(text) = block.kind.text_content() else {
                 continue;
             };
             let from = if index == start_index {
@@ -304,8 +305,9 @@ impl BlockTreeStateMachine {
         let blocks = self.blocks()?;
         let mut updates = Vec::new();
         let mut deletions = Vec::new();
-        for index in start_index..=end_index {
-            let Some(text) = blocks[index].kind.text_content() else {
+        for (offset, block) in blocks[start_index..=end_index].iter().enumerate() {
+            let index = start_index + offset;
+            let Some(text) = block.kind.text_content() else {
                 continue;
             };
             let from = if index == start_index {
@@ -320,9 +322,9 @@ impl BlockTreeStateMachine {
             };
             let kept = format!("{}{}", &text[..from], &text[to..]);
             if kept.is_empty() {
-                deletions.push(blocks[index].id.clone());
-            } else if let Some(kind) = blocks[index].kind.with_updated_text(kept) {
-                updates.push((index, blocks[index].id.clone(), kind));
+                deletions.push(block.id.clone());
+            } else if let Some(kind) = block.kind.with_updated_text(kept) {
+                updates.push((index, block.id.clone(), kind));
             }
         }
         for (index, id, kind) in updates {

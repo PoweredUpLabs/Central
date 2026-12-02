@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use db_core::VaultManager;
 use slint::ComponentHandle;
 use std::rc::Rc;

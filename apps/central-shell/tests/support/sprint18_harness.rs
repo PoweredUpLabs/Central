@@ -8,6 +8,7 @@ use i_slint_backend_testing::ElementHandle;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use ui_bridge::{BlockTreeStateMachine, ProjectedBlock, Sprint18Surface};
 
+#[allow(dead_code)]
 fn lock_slint() -> std::sync::MutexGuard<'static, ()> {
     static LOCK: Mutex<()> = Mutex::new(());
     static INIT: Once = Once::new();
@@ -18,6 +19,7 @@ fn lock_slint() -> std::sync::MutexGuard<'static, ()> {
     guard
 }
 
+#[allow(dead_code)]
 fn card() -> central_shell::UiObjectCard {
     central_shell::UiObjectCard {
         id: "obj-sprint18".into(),
@@ -37,6 +39,7 @@ fn card() -> central_shell::UiObjectCard {
     }
 }
 
+#[allow(dead_code)]
 fn slint_block(block: &ProjectedBlock) -> central_shell::UiBlock {
     central_shell::UiBlock {
         id: block.id.as_str().into(),
@@ -48,6 +51,7 @@ fn slint_block(block: &ProjectedBlock) -> central_shell::UiBlock {
     }
 }
 
+#[allow(dead_code)]
 fn publish(window: &central_shell::CentralWin11Shell, surface: &Sprint18Surface) {
     let bridge = window.global::<central_shell::CentralUiBridge>();
     let rows: Vec<_> = surface.blocks.iter().map(slint_block).collect();
@@ -59,6 +63,7 @@ fn publish(window: &central_shell::CentralWin11Shell, surface: &Sprint18Surface)
     bridge.set_sprint18_mentions(SharedString::from(surface.mentions.as_str()));
 }
 
+#[allow(dead_code)]
 fn show(editor: &BlockTreeStateMachine) -> central_shell::CentralWin11Shell {
     let window = central_shell::CentralWin11Shell::new().expect("shell window");
     let bridge = window.global::<central_shell::CentralUiBridge>();
@@ -73,10 +78,12 @@ fn show(editor: &BlockTreeStateMachine) -> central_shell::CentralWin11Shell {
     window
 }
 
+#[allow(dead_code)]
 fn by_label(window: &central_shell::CentralWin11Shell, label: &str) -> Vec<ElementHandle> {
     ElementHandle::find_by_accessible_label(window, label).collect()
 }
 
+#[allow(dead_code)]
 fn label_value(window: &central_shell::CentralWin11Shell, label: &str) -> Result<String, String> {
     let found = by_label(window, label);
     if found.len() != 1 {
@@ -88,10 +95,12 @@ fn label_value(window: &central_shell::CentralWin11Shell, label: &str) -> Result
         .to_string())
 }
 
+#[allow(dead_code)]
 fn finish(failure: Rc<RefCell<String>>) {
     assert!(failure.borrow().is_empty(), "{}", failure.borrow());
 }
 
+#[allow(dead_code)]
 fn persisted(editor: &mut BlockTreeStateMachine) -> BlockTreeStateMachine {
     let bytes = editor.to_automerge_bytes();
     BlockTreeStateMachine::from_automerge_bytes(&bytes).expect("reload blocks")

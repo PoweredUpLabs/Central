@@ -7,8 +7,10 @@ use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::{ComponentHandle, SharedString};
 
+#[allow(dead_code)]
 const SPACE: &str = "space-personal-vault";
 
+#[allow(dead_code)]
 fn lock_slint() -> std::sync::MutexGuard<'static, ()> {
     static LOCK: Mutex<()> = Mutex::new(());
     static INIT: Once = Once::new();
@@ -19,12 +21,14 @@ fn lock_slint() -> std::sync::MutexGuard<'static, ()> {
     guard
 }
 
+#[allow(dead_code)]
 struct Session {
     _dir: tempfile::TempDir,
     vault: Rc<RefCell<db_core::VaultManager>>,
     window: central_shell::CentralWin11Shell,
 }
 
+#[allow(dead_code)]
 fn session() -> Session {
     let dir = tempfile::tempdir().expect("tempdir");
     let vault = db_core::VaultManager::init_or_load(dir.path()).expect("vault");
@@ -44,6 +48,7 @@ fn session() -> Session {
     }
 }
 
+#[allow(dead_code)]
 fn wire(window: &central_shell::CentralWin11Shell, vault: &Rc<RefCell<db_core::VaultManager>>) {
     bind_click(window, vault, "refresh", |chrome| {
         central_shell::chrome_payload("refresh", chrome)
@@ -83,6 +88,7 @@ fn wire(window: &central_shell::CentralWin11Shell, vault: &Rc<RefCell<db_core::V
     });
 }
 
+#[allow(dead_code)]
 fn bind_click<F>(
     window: &central_shell::CentralWin11Shell,
     vault: &Rc<RefCell<db_core::VaultManager>>,
@@ -125,6 +131,7 @@ fn bind_click<F>(
     }
 }
 
+#[allow(dead_code)]
 fn paint(session: &Session) {
     let view = session.vault.borrow().object_chrome_view(SPACE);
     central_shell::bind_chrome_view(
@@ -133,14 +140,17 @@ fn paint(session: &Session) {
     );
 }
 
+#[allow(dead_code)]
 fn show(session: &Session) {
     session.window.show().expect("show shell");
 }
 
+#[allow(dead_code)]
 fn by_label(window: &central_shell::CentralWin11Shell, label: &str) -> Vec<ElementHandle> {
     ElementHandle::find_by_accessible_label(window, label).collect()
 }
 
+#[allow(dead_code)]
 async fn click(window: &central_shell::CentralWin11Shell, label: &str) -> Result<String, String> {
     let found = by_label(window, label);
     if found.len() != 1 {
@@ -157,6 +167,7 @@ async fn click(window: &central_shell::CentralWin11Shell, label: &str) -> Result
         .to_string())
 }
 
+#[allow(dead_code)]
 fn value(window: &central_shell::CentralWin11Shell, label: &str) -> Result<String, String> {
     let found = by_label(window, label);
     if found.len() != 1 {
@@ -168,10 +179,12 @@ fn value(window: &central_shell::CentralWin11Shell, label: &str) -> Result<Strin
         .to_string())
 }
 
+#[allow(dead_code)]
 fn chrome(session: &Session) -> central_shell::Sprint15Chrome<'_> {
     session.window.global::<central_shell::Sprint15Chrome>()
 }
 
+#[allow(dead_code)]
 fn run_test<Fut>(test: impl FnOnce(Session) -> Fut + 'static)
 where
     Fut: Future<Output = Result<(), String>> + 'static,

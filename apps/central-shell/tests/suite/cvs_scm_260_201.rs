@@ -37,10 +37,10 @@ pub fn cvs_scm_260_201_property_limited_to_one_collection() {
         .create_object(SPACE, ObjectType::Task, "Outside", None)
         .expect("outside");
     let sprint = vault
-        .create_collection_object(SPACE, "Sprint", &[inside.id.clone()])
+        .create_collection_object(SPACE, "Sprint", std::slice::from_ref(&inside.id))
         .expect("sprint");
     let backlog = vault
-        .create_collection_object(SPACE, "Backlog", &[outside.id.clone()])
+        .create_collection_object(SPACE, "Backlog", std::slice::from_ref(&outside.id))
         .expect("backlog");
     assert!(vault
         .property_applies_to_object(SPACE, &estimate.key, &outside.id, Some(&cap))

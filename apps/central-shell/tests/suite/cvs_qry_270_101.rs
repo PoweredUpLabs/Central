@@ -24,7 +24,7 @@ pub fn cvs_qry_270_101_graph_of_links_including_space_home() {
         .create_object(SPACE, ObjectType::Note, "Loose", None)
         .expect("loose");
     vault
-        .set_object_links(&atlas.id, &[beacon.id.clone()])
+        .set_object_links(&atlas.id, std::slice::from_ref(&beacon.id))
         .expect("link");
     let graph = vault.link_graph(SPACE, Some(&owner)).expect("graph");
     assert_eq!(graph.edges.len(), 1);

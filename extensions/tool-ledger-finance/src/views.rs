@@ -127,7 +127,7 @@ pub fn mount_double_entry_ledger(
             posted_at_ms: posting.posted_at_ms,
         });
     }
-    rows.sort_by(|left, right| right.posted_at_ms.cmp(&left.posted_at_ms));
+    rows.sort_by_key(|left| std::cmp::Reverse(left.posted_at_ms));
     Ok(MountedDoubleEntryLedger {
         view: mounted_view(
             format!("tol-ldg-ledger:{space_id}"),

@@ -21,7 +21,7 @@ pub fn cvs_blk_240_101_file_list_for_the_open_object() {
         .attach_offline_file(&open.id, "spec.pdf", b"hello", ObjectFileSource::Paste)
         .expect("spec");
     vault
-        .attach_offline_file(&open.id, "clip.bin", &vec![1u8; 20], ObjectFileSource::Drag)
+        .attach_offline_file(&open.id, "clip.bin", &[1u8; 20], ObjectFileSource::Drag)
         .expect("clip");
     vault
         .attach_offline_file(&other.id, "secret.bin", b"nope", ObjectFileSource::Paste)

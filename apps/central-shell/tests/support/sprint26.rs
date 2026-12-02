@@ -1,5 +1,7 @@
 //! Shared harness for sprint 26 writing shell tests.
 
+#![allow(dead_code)]
+
 use std::cell::RefCell;
 use std::future::Future;
 use std::rc::Rc;

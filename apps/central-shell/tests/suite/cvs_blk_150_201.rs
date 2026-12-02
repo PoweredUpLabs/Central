@@ -49,7 +49,7 @@ pub fn cvs_blk_150_201_link_two_objects_without_inserting_a_block() {
     assert_eq!(from_graph.blocks_before, from_graph.blocks_after);
     for id in [&menu_source.id, &graph_source.id] {
         let doc = vault.get_object(id).expect("load").expect("doc");
-        assert!(doc.public_properties.get("inline_block").is_none());
+        assert!(!doc.public_properties.contains_key("inline_block"));
     }
     let summary = "menu:edge|graph:edge|blocks:unchanged".to_string();
     let expected = summary.clone();

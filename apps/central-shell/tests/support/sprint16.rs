@@ -1,6 +1,8 @@
 //! Shared harness for Sprint 16 shell tests.
 //! Each Dewey ID lives in its own integration-test binary.
 
+#![allow(dead_code)]
+
 use std::cell::RefCell;
 use std::future::Future;
 use std::rc::Rc;

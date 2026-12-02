@@ -18,10 +18,10 @@ pub fn cvs_blk_240_204_offline_drag_paste_and_retry() {
         .stage_offline_attach(ObjectFileSource::Paste, "readme.txt", b"hello")
         .expect("stage paste");
     vault
-        .stage_offline_attach(ObjectFileSource::Drag, "clip.bin", &vec![2u8; 20])
+        .stage_offline_attach(ObjectFileSource::Drag, "clip.bin", &[2u8; 20])
         .expect("stage drag");
     vault
-        .stage_offline_attach(ObjectFileSource::Paste, "huge.bin", &vec![3u8; 100])
+        .stage_offline_attach(ObjectFileSource::Paste, "huge.bin", &[3u8; 100])
         .expect("stage limited");
     vault.stage_storage_budget(10_000).expect("stage budget");
 
