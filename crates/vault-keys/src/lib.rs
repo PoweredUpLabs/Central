@@ -1,0 +1,24 @@
+//! Central vault key hierarchy (sprint 36).
+//!
+//! Behaviour-only crypto for the Linux MVP: BIP-39 phrase, HKDF-derived account
+//! identity and wrap key, device certificates, per-space keys with `key_id`
+//! rotation hooks, XChaCha20-Poly1305 sealing, and secret stores.
+//! Wiring into the vault is sprint 42. No any-sync wire protocol.
+
+#![forbid(unsafe_code)]
+
+mod derive;
+mod keystore;
+mod phrase;
+mod seal;
+
+pub use derive::{
+    derive_account, new_device, new_space_keys, rotate_space_keys, unwrap_space_keys,
+    verify_device, wrap_space_keys, AccountKeys, DeviceCertificate, DeviceKey, SpaceKeys,
+};
+pub use keystore::{
+    pin_verifier, reveal_account_phrase, store_account_phrase, MemoryStore, SealedFileStore,
+    SecretServiceStore, SecretStore, ACCOUNT_PHRASE_SECRET_NAME,
+};
+pub use phrase::Phrase;
+pub use seal::{open, seal, KeyError};
