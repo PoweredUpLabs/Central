@@ -222,7 +222,9 @@ mod tests {
 
         let daily = load_object(&vault, &first.template_object_ids[0]).unwrap();
         assert_eq!(public_text(&daily, "template_key"), Some("daily-log"));
-        assert!(public_text(&daily, "entry_body").unwrap().contains("# Daily log"));
+        assert!(public_text(&daily, "entry_body")
+            .unwrap()
+            .contains("# Daily log"));
 
         let templates = vault
             .query_objects(

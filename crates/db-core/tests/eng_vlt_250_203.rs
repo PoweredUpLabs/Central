@@ -62,7 +62,10 @@ fn eng_vlt_250_203_central_seed_library() {
         .unwrap();
     assert_eq!(found.len(), 1);
     assert_eq!(
-        found[0].public_properties.get("name").and_then(PropertyValue::as_text),
+        found[0]
+            .public_properties
+            .get("name")
+            .and_then(PropertyValue::as_text),
         Some("Coast")
     );
     let blocked = vault

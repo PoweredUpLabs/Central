@@ -1161,7 +1161,11 @@ mod tests {
             .unwrap();
         assert_eq!(chad.object_type, ObjectType::Task);
         assert!(chad.is_completed);
-        let pill_names: Vec<&str> = chad.resolved_pills.iter().map(|p| p.name.as_str()).collect();
+        let pill_names: Vec<&str> = chad
+            .resolved_pills
+            .iter()
+            .map(|p| p.name.as_str())
+            .collect();
         assert_eq!(pill_names, vec!["Computer", "Phone"]);
         let pill_colors: Vec<&str> = chad
             .resolved_pills

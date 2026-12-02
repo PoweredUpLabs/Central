@@ -432,7 +432,11 @@ impl VaultManager {
                 cover: shown,
             });
         }
-        cards.sort_by(|left, right| left.title.cmp(&right.title).then(left.object_id.cmp(&right.object_id)));
+        cards.sort_by(|left, right| {
+            left.title
+                .cmp(&right.title)
+                .then(left.object_id.cmp(&right.object_id))
+        });
         Ok(cards)
     }
 
@@ -484,10 +488,11 @@ impl VaultManager {
         capability: Option<&QueryCapability>,
     ) -> Result<Vec<ListRowFace>, VaultError> {
         let view = view_doc(self, view_id)?;
-        let layout: ListPropertyLayout = load_json(&view, LIST_LAYOUT)?.unwrap_or(ListPropertyLayout {
-            keys: Vec::new(),
-            place: ListPropertyPlace::Beside,
-        });
+        let layout: ListPropertyLayout =
+            load_json(&view, LIST_LAYOUT)?.unwrap_or(ListPropertyLayout {
+                keys: Vec::new(),
+                place: ListPropertyPlace::Beside,
+            });
         let mut rows = Vec::new();
         for doc in self.view_docs(view_id, capability)? {
             let shown = layout
@@ -506,7 +511,11 @@ impl VaultManager {
                 beside,
             });
         }
-        rows.sort_by(|left, right| left.title.cmp(&right.title).then(left.object_id.cmp(&right.object_id)));
+        rows.sort_by(|left, right| {
+            left.title
+                .cmp(&right.title)
+                .then(left.object_id.cmp(&right.object_id))
+        });
         Ok(rows)
     }
 
@@ -574,7 +583,9 @@ impl VaultManager {
             })
             .collect();
         let node_ids: BTreeSet<String> = nodes.iter().map(|doc| doc.id.clone()).collect();
-        edges.retain(|edge| node_ids.contains(&edge.source_id) && node_ids.contains(&edge.target_id));
+        edges.retain(|edge| {
+            node_ids.contains(&edge.source_id) && node_ids.contains(&edge.target_id)
+        });
         if controls.relation_only {
             edges.retain(|edge| edge.kind == "relation");
         }
@@ -681,7 +692,11 @@ impl VaultManager {
         Ok(docs.into_iter().map(|doc| doc.id).collect())
     }
 
-    pub fn save_anchor_filter(&self, view_id: &str, filter: &AnchorFilter) -> Result<(), VaultError> {
+    pub fn save_anchor_filter(
+        &self,
+        view_id: &str,
+        filter: &AnchorFilter,
+    ) -> Result<(), VaultError> {
         let _view = view_doc(self, view_id)?;
         save_json(self, view_id, ANCHOR_FILTER, filter)
     }
@@ -805,7 +820,12 @@ impl VaultManager {
         }
         let doc = require_doc(self, object_id)?;
         let visible = self
-            .query_objects(&doc.space_id, Some(&doc.object_type), &saved.filters, capability)?
+            .query_objects(
+                &doc.space_id,
+                Some(&doc.object_type),
+                &saved.filters,
+                capability,
+            )?
             .iter()
             .any(|row| row.id == object_id);
         Ok(DroppedOnView {
@@ -926,7 +946,13 @@ impl VaultManager {
             saved.columns.clone()
         };
         let mut lines = Vec::new();
-        lines.push(columns.iter().map(|column| csv_escape(column)).collect::<Vec<_>>().join(","));
+        lines.push(
+            columns
+                .iter()
+                .map(|column| csv_escape(column))
+                .collect::<Vec<_>>()
+                .join(","),
+        );
         for id in &ordered.ids {
             let Some(doc) = by_id.get(id) else {
                 continue;
@@ -1025,7 +1051,9 @@ impl VaultManager {
                         true,
                     )?;
                 }
-                Some(PropertyValue::MultiSelect(values)) if values.iter().any(|value| value == &old_name) => {
+                Some(PropertyValue::MultiSelect(values))
+                    if values.iter().any(|value| value == &old_name) =>
+                {
                     let next = values
                         .iter()
                         .map(|value| {
@@ -1150,7 +1178,8 @@ impl VaultManager {
         source_id: &str,
         capability: Option<&QueryCapability>,
     ) -> Result<ReuseRecord, VaultError> {
-        if !self.owner_belongs_to_space(source_space)? || !self.owner_belongs_to_space(dest_space)?
+        if !self.owner_belongs_to_space(source_space)?
+            || !self.owner_belongs_to_space(dest_space)?
         {
             return Err(VaultError::InvalidInput(
                 "reuse stays inside spaces the owner already belongs to".into(),
@@ -1335,9 +1364,10 @@ impl VaultManager {
         let after_doc = require_doc(self, source_id)?;
         let after = block_count(&after_doc);
         let graph = self.link_graph(&source.space_id, capability)?;
-        let edge_present = graph.edges.iter().any(|edge| {
-            edge.source_id == source_id && edge.target_id == target_id
-        });
+        let edge_present = graph
+            .edges
+            .iter()
+            .any(|edge| edge.source_id == source_id && edge.target_id == target_id);
         Ok(BareLink {
             source_id: source_id.to_string(),
             target_id: target_id.to_string(),
@@ -1370,18 +1400,24 @@ impl VaultManager {
         hits.sort_by(|left, right| left.title().cmp(right.title()).then(left.id.cmp(&right.id)));
         let member_ids: Vec<String> = hits.iter().map(|doc| doc.id.clone()).collect();
         let member_titles: Vec<String> = hits.iter().map(|doc| doc.title().to_string()).collect();
-        let (collection, created) = if let Some(collection_id) = collection_id.map(str::trim).filter(|id| !id.is_empty())
-        {
-            let existing = require_doc(self, collection_id)?;
-            if existing.object_type != ObjectType::Collection {
-                return Err(VaultError::ObjectNotFound(format!(
-                    "{collection_id} is not a collection"
-                )));
-            }
-            (self.set_collection_order(collection_id, &member_ids)?, false)
-        } else {
-            (self.create_collection_object(space_id, title, &member_ids)?, true)
-        };
+        let (collection, created) =
+            if let Some(collection_id) = collection_id.map(str::trim).filter(|id| !id.is_empty()) {
+                let existing = require_doc(self, collection_id)?;
+                if existing.object_type != ObjectType::Collection {
+                    return Err(VaultError::ObjectNotFound(format!(
+                        "{collection_id} is not a collection"
+                    )));
+                }
+                (
+                    self.set_collection_order(collection_id, &member_ids)?,
+                    false,
+                )
+            } else {
+                (
+                    self.create_collection_object(space_id, title, &member_ids)?,
+                    true,
+                )
+            };
         let members = self.collection_members(&collection.id, capability)?;
         if members.len() != member_ids.len() {
             return Err(VaultError::InvalidInput(
@@ -1568,7 +1604,11 @@ fn push_edge(
     if target_id.is_empty() || target_id == source_id || !ids.contains(target_id) {
         return;
     }
-    if !seen.insert((source_id.to_string(), target_id.to_string(), kind.to_string())) {
+    if !seen.insert((
+        source_id.to_string(),
+        target_id.to_string(),
+        kind.to_string(),
+    )) {
         return;
     }
     edges.push(GraphEdgeFace {
@@ -1687,7 +1727,9 @@ fn cmp_present(left: &ObjectDoc, right: &ObjectDoc, key: &str) -> Ordering {
         (Some(PropertyValue::Boolean(left_flag)), Some(PropertyValue::Boolean(right_flag))) => {
             left_flag.cmp(right_flag)
         }
-        (Some(left_value), Some(right_value)) => display_value(left_value).cmp(&display_value(right_value)),
+        (Some(left_value), Some(right_value)) => {
+            display_value(left_value).cmp(&display_value(right_value))
+        }
         _ => Ordering::Equal,
     }
 }
@@ -1742,9 +1784,18 @@ fn order_created(docs: &[ObjectDoc]) -> Vec<String> {
 }
 
 fn titles_for(docs: &[ObjectDoc], ids: &[String]) -> Vec<String> {
-    let by_id: BTreeMap<&str, &str> = docs.iter().map(|doc| (doc.id.as_str(), doc.title())).collect();
+    let by_id: BTreeMap<&str, &str> = docs
+        .iter()
+        .map(|doc| (doc.id.as_str(), doc.title()))
+        .collect();
     ids.iter()
-        .map(|id| by_id.get(id.as_str()).copied().unwrap_or(id.as_str()).to_string())
+        .map(|id| {
+            by_id
+                .get(id.as_str())
+                .copied()
+                .unwrap_or(id.as_str())
+                .to_string()
+        })
         .collect()
 }
 
@@ -1807,7 +1858,8 @@ fn body_text(doc: &ObjectDoc) -> String {
         parts.push(text.to_string());
     }
     if let Ok(automerge) = AutoCommit::load(&doc.automerge_bytes) {
-        if let Ok(Some((Value::Object(ObjType::List), list_id))) = automerge.get(automerge::ROOT, "blocks")
+        if let Ok(Some((Value::Object(ObjType::List), list_id))) =
+            automerge.get(automerge::ROOT, "blocks")
         {
             let len = automerge.length(&list_id);
             for index in 0..len {
@@ -1896,7 +1948,10 @@ fn write_options(
         .ok_or_else(|| VaultError::ObjectNotFound(property_key.to_string()))?;
     record.options = options;
     vault.indexer().upsert_property_library(&record)?;
-    if let Some(mut registered) = vault.indexer().get_registered_property(space_id, property_key)? {
+    if let Some(mut registered) = vault
+        .indexer()
+        .get_registered_property(space_id, property_key)?
+    {
         registered.options = record.options.clone();
         vault.indexer().upsert_registered_property(&registered)?;
     }
@@ -1922,7 +1977,9 @@ fn require_doc(vault: &VaultManager, object_id: &str) -> Result<ObjectDoc, Vault
 fn view_doc(vault: &VaultManager, view_id: &str) -> Result<ObjectDoc, VaultError> {
     let doc = require_doc(vault, view_id)?;
     if doc.object_type != ObjectType::View {
-        return Err(VaultError::ObjectNotFound(format!("{view_id} is not a view")));
+        return Err(VaultError::ObjectNotFound(format!(
+            "{view_id} is not a view"
+        )));
     }
     Ok(doc)
 }

@@ -1,9 +1,7 @@
 //! Dewey: `ENG.VLT.230.206.COR` — values stay stored when a type changes or a
 //! collection is removed, and they show again when that schema returns.
 
-use db_core::{
-    LibraryPropertyDraft, ObjectType, PropertyFormat, PropertyValue, VaultManager,
-};
+use db_core::{LibraryPropertyDraft, ObjectType, PropertyFormat, PropertyValue, VaultManager};
 use std::collections::BTreeMap;
 
 fn draft(name: &str, type_key: &str) -> LibraryPropertyDraft {
@@ -31,12 +29,7 @@ fn eng_vlt_230_206_values_return_when_schema_returns() {
         .create_object(space, ObjectType::Note, "Field journal", None)
         .expect("note");
     vault
-        .set_property_value(
-            &note.id,
-            "genre",
-            PropertyValue::Text("field".into()),
-            true,
-        )
+        .set_property_value(&note.id, "genre", PropertyValue::Text("field".into()), true)
         .expect("set genre");
 
     let as_task = vault

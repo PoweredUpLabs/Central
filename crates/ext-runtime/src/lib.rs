@@ -272,7 +272,10 @@ impl WasmExtensionSandbox {
                 let space_id = caller.data().space_id.clone();
                 let ext_id = caller.data().manifest.extension_id.clone();
                 let mut doc = ObjectDoc::new(
-                    format!("wasm-emitted-{ext_id}-{}", caller.data().emitted_objects.len() + 1),
+                    format!(
+                        "wasm-emitted-{ext_id}-{}",
+                        caller.data().emitted_objects.len() + 1
+                    ),
                     space_id,
                     emit_type,
                     Visibility::Private,

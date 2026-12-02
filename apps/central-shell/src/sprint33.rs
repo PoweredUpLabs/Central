@@ -6,7 +6,9 @@ use std::rc::Rc;
 use db_core::{AssistantModelChoice, ObjectType, PropertyValue, VaultManager};
 use slint::{ComponentHandle, Global, SharedString};
 
-use crate::{resolve_vault_data_dir, CentralUiBridge, CentralWin11Shell, Sprint33Bridge, Sprint33Host};
+use crate::{
+    resolve_vault_data_dir, CentralUiBridge, CentralWin11Shell, Sprint33Bridge, Sprint33Host,
+};
 
 struct Sprint33Session {
     #[allow(dead_code)]
@@ -191,10 +193,7 @@ where
 }
 
 /// When AI turns off in the integrated shell, drop Pepper pin and close the drawer.
-fn install_shell_side_effects(
-    window: &CentralWin11Shell,
-    session: Rc<RefCell<Sprint33Session>>,
-) {
+fn install_shell_side_effects(window: &CentralWin11Shell, session: Rc<RefCell<Sprint33Session>>) {
     // Re-wrap toggle so shell chrome reacts after the vault write.
     let weak_toggle = window.as_weak();
     window.global::<Sprint33Bridge>().on_toggle_ai(move || {

@@ -26,7 +26,10 @@ fn eng_vlt_230_202_shared_property_format_fixed_after_creation() {
         .expect("define stage");
     assert_eq!(created.key, "stage");
     assert_eq!(created.format, PropertyFormat::Select);
-    assert_eq!(created.used_by_types, vec!["note".to_string(), "task".to_string()]);
+    assert_eq!(
+        created.used_by_types,
+        vec!["note".to_string(), "task".to_string()]
+    );
 
     let changed = vault.define_library_property(space, draft(PropertyFormat::Number, &["project"]));
     match changed.expect_err("format change") {
@@ -51,7 +54,11 @@ fn eng_vlt_230_202_shared_property_format_fixed_after_creation() {
     assert_eq!(shared.format, PropertyFormat::Select);
     assert_eq!(
         shared.used_by_types,
-        vec!["note".to_string(), "project".to_string(), "task".to_string()]
+        vec![
+            "note".to_string(),
+            "project".to_string(),
+            "task".to_string()
+        ]
     );
 
     let registered = vault

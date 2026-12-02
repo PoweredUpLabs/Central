@@ -1,5 +1,7 @@
 use crate::types::{ObjectDoc, ObjectId, ObjectType, PropertyValue, SpaceId, Visibility};
-use automerge::{transaction::Transactable, AutoCommit, ObjId, ObjType, ReadDoc, ScalarValue, Value};
+use automerge::{
+    transaction::Transactable, AutoCommit, ObjId, ObjType, ReadDoc, ScalarValue, Value,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use thiserror::Error;
@@ -128,8 +130,7 @@ impl ManagedDoc {
     ) -> Result<(), CrdtError> {
         let len = self.automerge.length(&self.blocks_list_id);
         if block_index >= len {
-            self.automerge
-                .insert(&self.blocks_list_id, len, content)?;
+            self.automerge.insert(&self.blocks_list_id, len, content)?;
         } else {
             self.automerge
                 .put(&self.blocks_list_id, block_index, content)?;
@@ -142,7 +143,8 @@ impl ManagedDoc {
 
     fn record_mutation_and_maybe_compact(&mut self) -> Result<(), CrdtError> {
         let incremental = self.automerge.save_incremental();
-        self.uncompacted_history_bytes.extend_from_slice(&incremental);
+        self.uncompacted_history_bytes
+            .extend_from_slice(&incremental);
         self.change_count_since_compact += 1;
 
         if self.change_count_since_compact >= COMPACTION_MUTATION_THRESHOLD {

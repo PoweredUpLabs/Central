@@ -54,10 +54,7 @@ impl VaultManager {
     }
 
     fn store_open_spaces(&self, open: &OpenMemberSpaces) -> Result<(), VaultError> {
-        fs::write(
-            self.open_spaces_path(),
-            serde_json::to_string_pretty(open)?,
-        )?;
+        fs::write(self.open_spaces_path(), serde_json::to_string_pretty(open)?)?;
         Ok(())
     }
 
@@ -357,7 +354,10 @@ mod tests {
         assert_eq!(handed.member.capability.ability(), "space/admin");
         assert!(handed.member.ucan_token_json.contains("\"typ\":\"ucan\""));
         assert!(handed.member.ucan_token_json.contains("space/admin"));
-        assert!(handed.member.ucan_token_json.contains(&handed.parent_root_cid));
+        assert!(handed
+            .member
+            .ucan_token_json
+            .contains(&handed.parent_root_cid));
         assert!(!handed
             .member
             .ucan_token_json

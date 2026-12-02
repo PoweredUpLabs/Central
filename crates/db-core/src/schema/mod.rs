@@ -53,10 +53,9 @@ impl SchemaRegistry {
     }
 
     pub fn validate(&self, doc: &ObjectDoc) -> Result<(), SchemaValidationError> {
-        let schema = self
-            .schemas
-            .get(&doc.object_type)
-            .ok_or_else(|| SchemaValidationError::UnknownType(doc.object_type.canonical_name().to_string()))?;
+        let schema = self.schemas.get(&doc.object_type).ok_or_else(|| {
+            SchemaValidationError::UnknownType(doc.object_type.canonical_name().to_string())
+        })?;
 
         for prop_def in &schema.properties {
             let val_opt = doc

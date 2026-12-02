@@ -1,12 +1,11 @@
 pub use db_core::types::{
     AgentProperties, BinEntry, Blake3Hash, ChannelPreferences, ExtensionCapabilityManifest,
-    FilterOperator, FilterPredicate, HeaderPosition, InferenceRoutePreference, LayoutType,
-    JoinedCommunityHub, ObjectDoc, ObjectId, ObjectType, ObjectTypeCategory,
-    ObjectTypeLayoutConfig, PackManifest,
-    PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind, PropertyUsageRow,
-    PropertyValue, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill, ShareGrant,
-    SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, TemplateSchema, TypeSchema,
-    ViewLayoutMode, ViewProperties, Visibility,
+    FilterOperator, FilterPredicate, HeaderPosition, InferenceRoutePreference, JoinedCommunityHub,
+    LayoutType, ObjectDoc, ObjectId, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig,
+    PackManifest, PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind,
+    PropertyUsageRow, PropertyValue, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill,
+    ShareGrant, SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, TemplateSchema,
+    TypeSchema, ViewLayoutMode, ViewProperties, Visibility,
 };
 use editor_block::{BlockKind, BlockNode};
 use serde::{Deserialize, Serialize};
@@ -440,7 +439,11 @@ impl BlockItemContract {
                 thumbnail_cid: None,
                 embedded_object_id: None,
             },
-            BlockKind::Toggle { summary, body, open } => Self {
+            BlockKind::Toggle {
+                summary,
+                body,
+                open,
+            } => Self {
                 block_id: node.id.clone(),
                 block_index: index as u32,
                 kind_tag: BlockKindTag::Toggle,

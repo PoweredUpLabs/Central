@@ -56,7 +56,10 @@ fn eng_vlt_230_208_property_can_be_left_out_of_search() {
     let hidden = vault
         .search_objects(space, "zephyr-token-91", Some(&owner))
         .expect("search omitted");
-    assert!(hidden.is_empty(), "omitted property values are not searchable");
+    assert!(
+        hidden.is_empty(),
+        "omitted property values are not searchable"
+    );
 
     let visible = vault
         .search_objects(space, "marigold-token-91", Some(&owner))

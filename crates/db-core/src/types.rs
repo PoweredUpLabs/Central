@@ -407,8 +407,13 @@ impl ObjectDoc {
     }
 
     pub fn has_conflicts(&self) -> bool {
-        self.private_properties.values().any(PropertyValue::is_conflict)
-            || self.public_properties.values().any(PropertyValue::is_conflict)
+        self.private_properties
+            .values()
+            .any(PropertyValue::is_conflict)
+            || self
+                .public_properties
+                .values()
+                .any(PropertyValue::is_conflict)
     }
 }
 

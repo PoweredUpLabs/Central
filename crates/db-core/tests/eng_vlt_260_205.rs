@@ -11,12 +11,7 @@ fn eng_vlt_260_205_invalid_multi_op_leaves_object_unchanged() {
         .create_object(space, ObjectType::Page, "Outline", None)
         .unwrap();
     vault
-        .set_typed_property(
-            &page.id,
-            "status",
-            PropertyValue::Text("open".into()),
-            true,
-        )
+        .set_typed_property(&page.id, "status", PropertyValue::Text("open".into()), true)
         .unwrap();
     let before = vault.get_object(&page.id).unwrap().unwrap();
 

@@ -26,13 +26,23 @@ pub struct CrmInjection {
 }
 
 pub fn crm_pack_manifest(space_id: &str) -> PackManifest {
-    let stages: Vec<String> = PIPELINE.iter().map(|(name, _)| (*name).to_string()).collect();
+    let stages: Vec<String> = PIPELINE
+        .iter()
+        .map(|(name, _)| (*name).to_string())
+        .collect();
     PackManifest {
         pack_id: CRM_PACK_ID.to_string(),
         name: "Sovereign CRM".to_string(),
         version: "0.1.0".to_string(),
-        description: "Account and deal types with a stage pipeline for a Central Space.".to_string(),
-        cid: pack_cid(&[CRM_PACK_ID, "0.1.0", "crm_account", "crm_deal", &stages.join("|")]),
+        description: "Account and deal types with a stage pipeline for a Central Space."
+            .to_string(),
+        cid: pack_cid(&[
+            CRM_PACK_ID,
+            "0.1.0",
+            "crm_account",
+            "crm_deal",
+            &stages.join("|"),
+        ]),
         author_pubkey: "central".to_string(),
         signature: pack_signature(CRM_PACK_ID),
         types: vec![account_schema(), deal_schema(&stages)],
@@ -262,8 +272,10 @@ mod tests {
             ObjectType::Custom("crm_deal".to_string()),
             Visibility::Private,
         );
-        deal.public_properties
-            .insert("title".to_string(), PropertyValue::Text("Example".to_string()));
+        deal.public_properties.insert(
+            "title".to_string(),
+            PropertyValue::Text("Example".to_string()),
+        );
         deal.public_properties.insert(
             "pipeline_stage".to_string(),
             PropertyValue::Select("Lead".to_string()),

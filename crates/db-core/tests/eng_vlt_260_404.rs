@@ -51,7 +51,10 @@ fn eng_vlt_260_404_private_read_frontier_stays_off_member_views() {
     assert!(!member_view.visible_to_members);
     assert!(member_view.changes.is_empty());
     assert!(member_view.account_id.is_empty());
-    assert!(vault.unread_frontier(&member(space)).expect("member unread").is_empty());
+    assert!(vault
+        .unread_frontier(&member(space))
+        .expect("member unread")
+        .is_empty());
 
     let docs = vault
         .query_objects(space, None, &[], Some(&member(space)))
@@ -66,7 +69,10 @@ fn eng_vlt_260_404_private_read_frontier_stays_off_member_views() {
                     .is_some_and(|text| text.contains("agent drafted"))
             })
     });
-    assert!(!leaked, "the frontier is not on the object members can read");
+    assert!(
+        !leaked,
+        "the frontier is not on the object members can read"
+    );
 
     let other_dir = tempfile::tempdir().expect("other device");
     vault

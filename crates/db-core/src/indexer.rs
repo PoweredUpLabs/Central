@@ -483,8 +483,7 @@ impl SqliteIndexer {
             let packs_str: String = row.get(6)?;
             let visibility: Visibility =
                 serde_json::from_str(&vis_str).unwrap_or(Visibility::Private);
-            let installed_packs: Vec<String> =
-                serde_json::from_str(&packs_str).unwrap_or_default();
+            let installed_packs: Vec<String> = serde_json::from_str(&packs_str).unwrap_or_default();
             Ok(SpaceConfig {
                 space_id: row.get(0)?,
                 name: row.get(1)?,
@@ -863,7 +862,9 @@ impl SqliteIndexer {
                 .unwrap_or_else(|| {
                     lookup_property(&doc, "status")
                         .and_then(PropertyValue::as_text)
-                        .map(|s| s.eq_ignore_ascii_case("done") || s.eq_ignore_ascii_case("completed"))
+                        .map(|s| {
+                            s.eq_ignore_ascii_case("done") || s.eq_ignore_ascii_case("completed")
+                        })
                         .unwrap_or(false)
                 });
 
@@ -906,7 +907,9 @@ impl SqliteIndexer {
             "SELECT layout_json FROM type_layouts WHERE space_id = ?1 AND type_key = ?2",
         )?;
         let raw_opt: Option<String> = stmt
-            .query_row(params![space_id, object_type.canonical_name()], |r| r.get(0))
+            .query_row(params![space_id, object_type.canonical_name()], |r| {
+                r.get(0)
+            })
             .optional()?;
         match raw_opt {
             Some(json) => Ok(Some(serde_json::from_str(&json)?)),
@@ -949,12 +952,10 @@ impl SqliteIndexer {
         &self,
         space_id: &str,
     ) -> Result<Option<ChannelPreferences>, IndexerError> {
-        let mut stmt = self.conn.prepare(
-            "SELECT preferences_json FROM channel_preferences WHERE space_id = ?1",
-        )?;
-        let raw_opt: Option<String> = stmt
-            .query_row(params![space_id], |r| r.get(0))
-            .optional()?;
+        let mut stmt = self
+            .conn
+            .prepare("SELECT preferences_json FROM channel_preferences WHERE space_id = ?1")?;
+        let raw_opt: Option<String> = stmt.query_row(params![space_id], |r| r.get(0)).optional()?;
         match raw_opt {
             Some(json) => Ok(Some(serde_json::from_str(&json)?)),
             None => Ok(None),
@@ -962,11 +963,7 @@ impl SqliteIndexer {
     }
 
     /// Soft-deletes an object into the Anytype Space `Bin` and logs a non-permanent entry in `Removal History`.
-    pub fn move_to_bin(
-        &self,
-        object_id: &str,
-        deleted_by: &str,
-    ) -> Result<BinEntry, IndexerError> {
+    pub fn move_to_bin(&self, object_id: &str, deleted_by: &str) -> Result<BinEntry, IndexerError> {
         let doc = self
             .get_object(object_id)?
             .ok_or_else(|| IndexerError::ObjectNotFound(object_id.to_string()))?;
@@ -1022,11 +1019,7 @@ impl SqliteIndexer {
         Ok(deleted > 0)
     }
 
-    pub fn purge_from_bin(
-        &self,
-        object_id: &str,
-        removed_by: &str,
-    ) -> Result<bool, IndexerError> {
+    pub fn purge_from_bin(&self, object_id: &str, removed_by: &str) -> Result<bool, IndexerError> {
         let Some(doc) = self.get_object(object_id)? else {
             return Ok(false);
         };
@@ -1041,10 +1034,8 @@ impl SqliteIndexer {
             "DELETE FROM relations WHERE source_id = ?1 OR target_id = ?1",
             params![object_id],
         )?;
-        self.conn.execute(
-            "DELETE FROM objects WHERE id = ?1",
-            params![object_id],
-        )?;
+        self.conn
+            .execute("DELETE FROM objects WHERE id = ?1", params![object_id])?;
         self.conn.execute(
             "INSERT INTO removal_history (removal_id, object_id, space_id, object_title, object_type, removed_at, removed_by, permanent)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 1)",
@@ -1125,7 +1116,8 @@ impl SqliteIndexer {
                  LEFT JOIN bin_items b ON b.object_id = o.id
                  WHERE o.space_id = ?1 AND o.object_type = ?2 AND b.object_id IS NULL",
             )?;
-            let rows = stmt.query_map(params![view.space_id, type_json], Self::row_to_object_doc)?;
+            let rows =
+                stmt.query_map(params![view.space_id, type_json], Self::row_to_object_doc)?;
             rows.collect::<Result<Vec<_>, _>>()?
         } else {
             let mut stmt = self.conn.prepare_cached(
@@ -1340,10 +1332,8 @@ impl SqliteIndexer {
         let public_str: String = row.get(4)?;
         let private_str: String = row.get(5)?;
 
-        let object_type: ObjectType =
-            serde_json::from_str(&type_str).unwrap_or(ObjectType::Note);
-        let visibility: Visibility =
-            serde_json::from_str(&vis_str).unwrap_or(Visibility::Private);
+        let object_type: ObjectType = serde_json::from_str(&type_str).unwrap_or(ObjectType::Note);
+        let visibility: Visibility = serde_json::from_str(&vis_str).unwrap_or(Visibility::Private);
         let public_properties: BTreeMap<String, PropertyValue> =
             serde_json::from_str(&public_str).unwrap_or_default();
         let private_properties: BTreeMap<String, PropertyValue> =
@@ -1579,7 +1569,13 @@ impl SqliteIndexer {
                 token = excluded.token,
                 space_ids_json = excluded.space_ids_json,
                 access = excluded.access",
-            params![key.key_id, key.token, spaces, key.access.as_str(), key.created_at],
+            params![
+                key.key_id,
+                key.token,
+                spaces,
+                key.access.as_str(),
+                key.created_at
+            ],
         )?;
         Ok(())
     }
@@ -1648,8 +1644,10 @@ pub(crate) fn evaluate_predicate(doc: &ObjectDoc, predicate: &FilterPredicate) -
             }
             _ => false,
         },
-        FilterOperator::Gt => compare_property_values(Some(actual), Some(&predicate.value))
-            == std::cmp::Ordering::Greater,
+        FilterOperator::Gt => {
+            compare_property_values(Some(actual), Some(&predicate.value))
+                == std::cmp::Ordering::Greater
+        }
         FilterOperator::Lt => {
             compare_property_values(Some(actual), Some(&predicate.value))
                 == std::cmp::Ordering::Less

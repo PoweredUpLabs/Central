@@ -23,12 +23,7 @@ fn eng_vlt_280_202_copy_move_objects_into_another_space() {
         )
         .unwrap();
     vault
-        .set_typed_property(
-            &b.id,
-            "parent",
-            PropertyValue::Relation(a.id.clone()),
-            true,
-        )
+        .set_typed_property(&b.id, "parent", PropertyValue::Relation(a.id.clone()), true)
         .unwrap();
 
     let (new_space, copied) = vault
@@ -66,11 +61,7 @@ fn eng_vlt_280_202_copy_move_objects_into_another_space() {
 
     let target = vault.create_space("Target", true).unwrap();
     let moved = vault
-        .transfer_objects_to_space(
-            &[a.id.clone()],
-            &target.space_id,
-            SpaceTransferMode::Move,
-        )
+        .transfer_objects_to_space(&[a.id.clone()], &target.space_id, SpaceTransferMode::Move)
         .unwrap();
     assert_eq!(moved.len(), 1);
     assert_eq!(moved[0].id, a.id);

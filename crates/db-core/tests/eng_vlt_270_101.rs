@@ -46,7 +46,10 @@ fn eng_vlt_270_101_today_tomorrow_journal_and_week_page() {
     let week_rows = vault
         .week_page_objects(space, &week, &QueryCapability::owner())
         .unwrap();
-    let titles: Vec<_> = week_rows.iter().map(|doc| doc.title().to_string()).collect();
+    let titles: Vec<_> = week_rows
+        .iter()
+        .map(|doc| doc.title().to_string())
+        .collect();
     assert!(titles.iter().any(|t| t == "2026-10-24"));
     assert!(titles.iter().any(|t| t == "2026-10-25"));
     assert!(titles.iter().any(|t| t == "Ship sprint"));

@@ -22,16 +22,14 @@ async fn eng_syn_210_403_local_only_mode_syncs_only_local_network_peers() {
     local_peer.direct_path = SocketAddr::new(IpAddr::V4(Ipv4Addr::new(203, 0, 113, 10)), 4242);
 
     let mut remote_only = travel.owner_announcement(owner, "travel-laptop");
-    remote_only.local_network =
-        SocketAddr::new(IpAddr::V4(Ipv4Addr::new(198, 51, 100, 8)), 4242);
+    remote_only.local_network = SocketAddr::new(IpAddr::V4(Ipv4Addr::new(198, 51, 100, 8)), 4242);
     remote_only.direct_path = SocketAddr::new(IpAddr::V4(Ipv4Addr::new(198, 51, 100, 8)), 4242);
 
     assert!(is_local_network_addr(local_peer.local_network.ip()));
     assert!(!is_local_network_addr(remote_only.local_network.ip()));
 
     let announcements = vec![local_peer.clone(), remote_only.clone()];
-    let local_only =
-        peers_for_sync_reach(&announcements, owner, "desktop", SyncReach::LocalOnly);
+    let local_only = peers_for_sync_reach(&announcements, owner, "desktop", SyncReach::LocalOnly);
     assert_eq!(local_only.len(), 1);
     assert_eq!(local_only[0].device_id, "phone");
     assert!(local_only[0].via_local_network);
@@ -42,11 +40,9 @@ async fn eng_syn_210_403_local_only_mode_syncs_only_local_network_peers() {
     assert_eq!(open.len(), 2);
 
     assert!(assert_peer_allowed(SyncReach::LocalOnly, IpAddr::V4(Ipv4Addr::LOCALHOST)).is_ok());
-    assert!(assert_peer_allowed(
-        SyncReach::LocalOnly,
-        IpAddr::V4(Ipv4Addr::new(8, 8, 8, 8))
-    )
-    .is_err());
+    assert!(
+        assert_peer_allowed(SyncReach::LocalOnly, IpAddr::V4(Ipv4Addr::new(8, 8, 8, 8))).is_err()
+    );
 
     let _: &OwnerAnnouncement = &local_peer;
     phone.shutdown().await;

@@ -287,19 +287,25 @@ impl VaultManager {
         blob_key: &str,
         bytes: &[u8],
     ) -> Result<(), VaultError> {
-        self.indexer().connection().execute(
-            "INSERT INTO object_file_blobs (object_id, blob_key, bytes) VALUES (?1, ?2, ?3)
+        self.indexer()
+            .connection()
+            .execute(
+                "INSERT INTO object_file_blobs (object_id, blob_key, bytes) VALUES (?1, ?2, ?3)
              ON CONFLICT(object_id, blob_key) DO UPDATE SET bytes = excluded.bytes",
-            params![object_id, blob_key, bytes],
-        ).sql()?;
+                params![object_id, blob_key, bytes],
+            )
+            .sql()?;
         Ok(())
     }
 
     pub fn remember_saved_view(&self, object_id: &str, view_id: &str) -> Result<(), VaultError> {
-        self.indexer().connection().execute(
-            "INSERT OR IGNORE INTO object_saved_views (object_id, view_id) VALUES (?1, ?2)",
-            params![object_id, view_id],
-        ).sql()?;
+        self.indexer()
+            .connection()
+            .execute(
+                "INSERT OR IGNORE INTO object_saved_views (object_id, view_id) VALUES (?1, ?2)",
+                params![object_id, view_id],
+            )
+            .sql()?;
         Ok(())
     }
 
@@ -309,10 +315,13 @@ impl VaultManager {
         object_id: &str,
         collection_id: &str,
     ) -> Result<(), VaultError> {
-        self.indexer().connection().execute(
-            "INSERT OR IGNORE INTO object_filings (object_id, collection_id) VALUES (?1, ?2)",
-            params![object_id, collection_id],
-        ).sql()?;
+        self.indexer()
+            .connection()
+            .execute(
+                "INSERT OR IGNORE INTO object_filings (object_id, collection_id) VALUES (?1, ?2)",
+                params![object_id, collection_id],
+            )
+            .sql()?;
         Ok(())
     }
 
@@ -501,11 +510,14 @@ impl VaultManager {
         let Some(parsed) = ObjectLayout::parse(&layout) else {
             return Ok(());
         };
-        self.indexer().connection().execute(
-            "INSERT INTO object_layout_overrides (object_id, layout) VALUES (?1, ?2)
+        self.indexer()
+            .connection()
+            .execute(
+                "INSERT INTO object_layout_overrides (object_id, layout) VALUES (?1, ?2)
              ON CONFLICT(object_id) DO UPDATE SET layout = excluded.layout",
-            params![object_id, parsed.as_str()],
-        ).sql()?;
+                params![object_id, parsed.as_str()],
+            )
+            .sql()?;
         Ok(())
     }
 
@@ -559,7 +571,11 @@ impl VaultManager {
             &type_key,
             doc.automerge_bytes.clone(),
         )?;
-        if let Some(body) = doc.public_properties.get("body").and_then(PropertyValue::as_text) {
+        if let Some(body) = doc
+            .public_properties
+            .get("body")
+            .and_then(PropertyValue::as_text)
+        {
             self.set_object_property(&saved.id, "body", "text", body, true)?;
         }
         let proof = format!("template:{};type:{type_key}", saved.id);
@@ -657,13 +673,16 @@ impl VaultManager {
                     }
                 };
                 let doc = self.create_object(space_id, ObjectType::Page, &title, None)?;
-                self.write_gate(space_id, &CreateGate {
-                    object_id: doc.id.clone(),
-                    step: "type".to_string(),
-                    editor_focused: false,
-                    type_key: String::new(),
-                    template_id: String::new(),
-                })?;
+                self.write_gate(
+                    space_id,
+                    &CreateGate {
+                        object_id: doc.id.clone(),
+                        step: "type".to_string(),
+                        editor_focused: false,
+                        type_key: String::new(),
+                        template_id: String::new(),
+                    },
+                )?;
                 self.set_state(space_id, "focus", &doc.id)?;
             }
             "type" => {
@@ -727,8 +746,7 @@ impl VaultManager {
     }
 
     fn recommended_for(&self, space_id: &str, doc: &ObjectDoc) -> ObjectLayout {
-        if let Ok(Some(settings)) = self.load_settings(space_id, doc.object_type.canonical_name())
-        {
+        if let Ok(Some(settings)) = self.load_settings(space_id, doc.object_type.canonical_name()) {
             if let Some(layout) = ObjectLayout::parse(&settings.layout) {
                 return layout;
             }
@@ -754,7 +772,11 @@ impl VaultManager {
     ) -> Result<(String, String), VaultError> {
         let mut featured = Vec::new();
         let mut sidebar = Vec::new();
-        for (key, value) in doc.public_properties.iter().chain(doc.private_properties.iter()) {
+        for (key, value) in doc
+            .public_properties
+            .iter()
+            .chain(doc.private_properties.iter())
+        {
             if skipped_property(key) {
                 continue;
             }
@@ -768,7 +790,10 @@ impl VaultManager {
         sidebar.sort();
         let singular = if settings.singular_name.is_empty() {
             doc.object_type.display_name().to_string()
-        } else if self.load_settings(space_id, doc.object_type.canonical_name())?.is_some() {
+        } else if self
+            .load_settings(space_id, doc.object_type.canonical_name())?
+            .is_some()
+        {
             settings.singular_name.clone()
         } else {
             doc.object_type.display_name().to_string()
@@ -826,7 +851,11 @@ impl VaultManager {
         ))
     }
 
-    fn read_snapshot(&self, snapshot_id: &str, presented_ucan: &str) -> Result<Option<String>, VaultError> {
+    fn read_snapshot(
+        &self,
+        snapshot_id: &str,
+        presented_ucan: &str,
+    ) -> Result<Option<String>, VaultError> {
         let latest = self.indexer().connection().query_row(
             "SELECT kind, ucan_cid, payload_json FROM object_snapshot_events WHERE snapshot_id = ?1 ORDER BY created_at DESC LIMIT 1",
             params![snapshot_id],
@@ -848,17 +877,22 @@ impl VaultManager {
     }
 
     fn cover_line(&self, _space_id: &str, doc: &ObjectDoc) -> Result<String, VaultError> {
-        let cover = self.indexer().connection().query_row(
-            "SELECT source, focal_x, focal_y FROM object_covers WHERE object_id = ?1",
-            params![doc.id],
-            |row| {
-                Ok((
-                    row.get::<_, String>(0)?,
-                    row.get::<_, f64>(1)?,
-                    row.get::<_, f64>(2)?,
-                ))
-            },
-        ).optional().sql()?;
+        let cover = self
+            .indexer()
+            .connection()
+            .query_row(
+                "SELECT source, focal_x, focal_y FROM object_covers WHERE object_id = ?1",
+                params![doc.id],
+                |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, f64>(1)?,
+                        row.get::<_, f64>(2)?,
+                    ))
+                },
+            )
+            .optional()
+            .sql()?;
         let icon = doc
             .public_properties
             .get("icon")
@@ -985,28 +1019,38 @@ impl VaultManager {
     }
 
     fn layout_override(&self, object_id: &str) -> Result<Option<String>, VaultError> {
-        self.indexer().connection().query_row(
-            "SELECT layout FROM object_layout_overrides WHERE object_id = ?1",
-            params![object_id],
-            |row| row.get(0),
-        ).optional().sql()
+        self.indexer()
+            .connection()
+            .query_row(
+                "SELECT layout FROM object_layout_overrides WHERE object_id = ?1",
+                params![object_id],
+                |row| row.get(0),
+            )
+            .optional()
+            .sql()
     }
 
     fn list_revisions(&self, object_id: &str) -> Result<Vec<RevisionRow>, VaultError> {
-        let mut stmt = self.indexer().connection().prepare(
-            "SELECT revision_id, seq, created_at, title, properties_json, body_bytes
+        let mut stmt = self
+            .indexer()
+            .connection()
+            .prepare(
+                "SELECT revision_id, seq, created_at, title, properties_json, body_bytes
              FROM object_revisions WHERE object_id = ?1 ORDER BY seq ASC",
-        ).sql()?;
-        let rows = stmt.query_map(params![object_id], |row| {
-            Ok(RevisionRow {
-                revision_id: row.get(0)?,
-                seq: row.get(1)?,
-                created_at: row.get(2)?,
-                title: row.get(3)?,
-                properties_json: row.get(4)?,
-                body_bytes: row.get(5)?,
+            )
+            .sql()?;
+        let rows = stmt
+            .query_map(params![object_id], |row| {
+                Ok(RevisionRow {
+                    revision_id: row.get(0)?,
+                    seq: row.get(1)?,
+                    created_at: row.get(2)?,
+                    title: row.get(3)?,
+                    properties_json: row.get(4)?,
+                    body_bytes: row.get(5)?,
+                })
             })
-        }).sql()?;
+            .sql()?;
         let mut out = Vec::new();
         for row in rows {
             out.push(row.sql()?);
@@ -1015,21 +1059,29 @@ impl VaultManager {
     }
 
     fn next_revision_seq(&self, object_id: &str) -> Result<i64, VaultError> {
-        let max_seq: Option<i64> = self.indexer().connection().query_row(
-            "SELECT MAX(seq) FROM object_revisions WHERE object_id = ?1",
-            params![object_id],
-            |row| row.get(0),
-        ).sql()?;
+        let max_seq: Option<i64> = self
+            .indexer()
+            .connection()
+            .query_row(
+                "SELECT MAX(seq) FROM object_revisions WHERE object_id = ?1",
+                params![object_id],
+                |row| row.get(0),
+            )
+            .sql()?;
         Ok(max_seq.unwrap_or(0) + 1)
     }
 
     fn latest_snapshot(&self, object_id: &str) -> Result<Option<SnapshotEvent>, VaultError> {
-        self.indexer().connection().query_row(
-            "SELECT event_id, snapshot_id, ucan_cid, kind, payload_json, created_at
+        self.indexer()
+            .connection()
+            .query_row(
+                "SELECT event_id, snapshot_id, ucan_cid, kind, payload_json, created_at
              FROM object_snapshot_events WHERE object_id = ?1 ORDER BY created_at DESC LIMIT 1",
-            params![object_id],
-            snapshot_row,
-        ).optional().sql()
+                params![object_id],
+                snapshot_row,
+            )
+            .optional()
+            .sql()
     }
 
     fn origin_publish(
@@ -1037,21 +1089,27 @@ impl VaultManager {
         object_id: &str,
         snapshot_id: &str,
     ) -> Result<Option<SnapshotEvent>, VaultError> {
-        self.indexer().connection().query_row(
-            "SELECT event_id, snapshot_id, ucan_cid, kind, payload_json, created_at
+        self.indexer()
+            .connection()
+            .query_row(
+                "SELECT event_id, snapshot_id, ucan_cid, kind, payload_json, created_at
              FROM object_snapshot_events
              WHERE object_id = ?1 AND snapshot_id = ?2 AND kind = 'publish'
              ORDER BY created_at ASC LIMIT 1",
-            params![object_id, snapshot_id],
-            snapshot_row,
-        ).optional().sql()
+                params![object_id, snapshot_id],
+                snapshot_row,
+            )
+            .optional()
+            .sql()
     }
 
     fn filings(&self, object_id: &str) -> Result<Vec<String>, VaultError> {
         let mut stmt = self.indexer().connection().prepare(
             "SELECT collection_id FROM object_filings WHERE object_id = ?1 ORDER BY collection_id ASC",
         ).sql()?;
-        let rows = stmt.query_map(params![object_id], |row| row.get::<_, String>(0)).sql()?;
+        let rows = stmt
+            .query_map(params![object_id], |row| row.get::<_, String>(0))
+            .sql()?;
         let mut out = Vec::new();
         for row in rows {
             out.push(row.sql()?);
@@ -1064,13 +1122,23 @@ impl VaultManager {
         object_id: &str,
         collection_id: &str,
     ) -> Result<Vec<String>, VaultError> {
-        let mut stmt = self.indexer().connection().prepare(
-            "SELECT prop_key, prop_value FROM object_collection_props
+        let mut stmt = self
+            .indexer()
+            .connection()
+            .prepare(
+                "SELECT prop_key, prop_value FROM object_collection_props
              WHERE object_id = ?1 AND collection_id = ?2 ORDER BY prop_key ASC",
-        ).sql()?;
-        let rows = stmt.query_map(params![object_id, collection_id], |row| {
-            Ok(format!("{}={}", row.get::<_, String>(0)?, row.get::<_, String>(1)?))
-        }).sql()?;
+            )
+            .sql()?;
+        let rows = stmt
+            .query_map(params![object_id, collection_id], |row| {
+                Ok(format!(
+                    "{}={}",
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?
+                ))
+            })
+            .sql()?;
         let mut out = Vec::new();
         for row in rows {
             out.push(row.sql()?);
@@ -1084,7 +1152,11 @@ impl VaultManager {
             "object_saved_views" => "SELECT COUNT(*) FROM object_saved_views WHERE object_id = ?1",
             _ => return Ok(0),
         };
-        let count: i64 = self.indexer().connection().query_row(sql, params![object_id], |row| row.get(0)).sql()?;
+        let count: i64 = self
+            .indexer()
+            .connection()
+            .query_row(sql, params![object_id], |row| row.get(0))
+            .sql()?;
         Ok(count as usize)
     }
 
@@ -1147,11 +1219,16 @@ impl VaultManager {
     }
 
     fn get_state(&self, space_id: &str, key: &str) -> Result<String, VaultError> {
-        let value = self.indexer().connection().query_row(
-            "SELECT state_value FROM space_chrome_state WHERE space_id = ?1 AND state_key = ?2",
-            params![space_id, key],
-            |row| row.get::<_, String>(0),
-        ).optional().sql()?;
+        let value = self
+            .indexer()
+            .connection()
+            .query_row(
+                "SELECT state_value FROM space_chrome_state WHERE space_id = ?1 AND state_key = ?2",
+                params![space_id, key],
+                |row| row.get::<_, String>(0),
+            )
+            .optional()
+            .sql()?;
         Ok(value.unwrap_or_default())
     }
 
@@ -1165,11 +1242,16 @@ impl VaultManager {
     }
 
     fn get_meta(&self, object_id: &str, key: &str) -> Result<String, VaultError> {
-        let value = self.indexer().connection().query_row(
-            "SELECT meta_value FROM object_chrome_meta WHERE object_id = ?1 AND meta_key = ?2",
-            params![object_id, key],
-            |row| row.get::<_, String>(0),
-        ).optional().sql()?;
+        let value = self
+            .indexer()
+            .connection()
+            .query_row(
+                "SELECT meta_value FROM object_chrome_meta WHERE object_id = ?1 AND meta_key = ?2",
+                params![object_id, key],
+                |row| row.get::<_, String>(0),
+            )
+            .optional()
+            .sql()?;
         Ok(value.unwrap_or_default())
     }
 }
@@ -1213,7 +1295,11 @@ fn settings_line(settings: &TypeChromeSettings) -> String {
         settings.icon_token,
         settings.layout,
         settings.header_alignment,
-        if settings.full_width { "full" } else { "normal" },
+        if settings.full_width {
+            "full"
+        } else {
+            "normal"
+        },
         settings.featured_draw
     )
 }
@@ -1306,8 +1392,10 @@ fn copied_props(source: &BTreeMap<String, PropertyValue>) -> BTreeMap<String, Pr
 }
 
 fn skip_copy(key: &str) -> bool {
-    matches!(key, "saved_view" | "saved_views" | "view_id" | "duplicated_from")
-        || key.starts_with("file_")
+    matches!(
+        key,
+        "saved_view" | "saved_views" | "view_id" | "duplicated_from"
+    ) || key.starts_with("file_")
 }
 
 fn zone_for(key: &str, value: &PropertyValue, settings: &TypeChromeSettings) -> &'static str {
@@ -1375,8 +1463,14 @@ fn parse_pairs(input: &str, pair_sep: char, kv_sep: char) -> BTreeMap<String, St
 
 fn parse_focal(raw: &str) -> (f64, f64) {
     let mut parts = raw.split(',');
-    let x: f64 = parts.next().and_then(|part| part.trim().parse().ok()).unwrap_or(0.5);
-    let y: f64 = parts.next().and_then(|part| part.trim().parse().ok()).unwrap_or(0.5);
+    let x: f64 = parts
+        .next()
+        .and_then(|part| part.trim().parse().ok())
+        .unwrap_or(0.5);
+    let y: f64 = parts
+        .next()
+        .and_then(|part| part.trim().parse().ok())
+        .unwrap_or(0.5);
     (x.clamp(0.0, 1.0), y.clamp(0.0, 1.0))
 }
 
