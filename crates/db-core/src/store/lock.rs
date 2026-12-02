@@ -14,6 +14,9 @@ struct VaultLockInner {
 
 impl Drop for VaultLockInner {
     fn drop(&mut self) {
+        // Explicitly unlock before the file handle closes so same-process reopen
+        // after UI teardown cannot race an advisory lock that still looks held.
+        let _ = self._file.unlock();
         if let Ok(mut map) = registry().lock() {
             map.remove(&self.path);
         }
@@ -39,6 +42,9 @@ impl VaultLock {
         let mut map = registry()
             .lock()
             .map_err(|_| VaultError::InvalidInput("vault lock poisoned".into()))?;
+
+        // Drop stale Weak entries left by prior VaultManager drops.
+        map.retain(|_, weak| weak.upgrade().is_some());
 
         if map.get(&path).and_then(|w| w.upgrade()).is_some() {
             return Err(VaultError::InvalidInput("vault is already open".into()));
