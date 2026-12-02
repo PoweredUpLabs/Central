@@ -4,11 +4,11 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
-
 [lints]
 workspace = true
+
 [[bin]]
-name = "server-node"
+name = "central-node"
 path = "src/main.rs"
 
 [dependencies]
@@ -27,11 +27,26 @@ ed25519-dalek.workspace = true
 hex.workspace = true
 uuid.workspace = true
 chrono.workspace = true
+rand.workspace = true
+rusqlite.workspace = true
+toml.workspace = true
+iroh.workspace = true
 db-core.workspace = true
 storage-cas.workspace = true
 db-sync.workspace = true
+vault-keys.workspace = true
 hw-solana-nfc.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
 rand.workspace = true
+tower.workspace = true
+http-body-util.workspace = true
+toml.workspace = true
+ed25519-dalek.workspace = true
+hex.workspace = true
+vault-keys.workspace = true
+db-core.workspace = true
+db-sync.workspace = true
+iroh.workspace = true
+tokio.workspace = true

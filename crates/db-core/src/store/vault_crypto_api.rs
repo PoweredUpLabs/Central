@@ -38,6 +38,15 @@ impl VaultManager {
             .ok_or_else(|| VaultError::InvalidInput("vault has no crypto state".into()))
     }
 
+    /// Sign a sync-node challenge nonce with this device key (sprint 46).
+    pub fn sign_device_challenge(&self, nonce: &[u8; 32]) -> Result<Vec<u8>, VaultError> {
+        use ed25519_dalek::Signer;
+        let crypto = self
+            .crypto()
+            .ok_or_else(|| VaultError::InvalidInput("vault has no crypto state".into()))?;
+        Ok(crypto.device_signing.sign(nonce).to_bytes().to_vec())
+    }
+
     /// Reveal the BIP-39 recovery phrase from the sibling sealed store (proof / settings).
     pub fn recovery_phrase_words(&self) -> Result<String, VaultError> {
         if let Some(notice) = self
