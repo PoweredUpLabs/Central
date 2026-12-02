@@ -41,6 +41,11 @@ pub use crdt::{ConflictNotification, CrdtError, ManagedDoc, COMPACTION_MUTATION_
 pub use indexer::{
     IndexerError, SqliteIndexer, ViewGroupBucket, ViewQueryResult, GALLERY_LAYOUT_MIGRATION,
 };
+pub use model::{
+    CardSize, Condition, DateObject, FileObjectMeta, FilterTree, FilterValue, RelativeDate,
+    SortRule as ViewSortRule, Summary, ViewColumn, ViewContext, ViewDef, ViewGroup, ViewLayout,
+    ViewResult,
+};
 pub use query_collection::{
     utc_day_millis, CalendarDayGroup, DeviceDisplay, InlineBlockKind, InlineBlockRows, LinkEdge,
     LinkGraph, ObjectLinkPanel, QueryEvaluation, QuerySource, SavedViewRecord,

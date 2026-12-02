@@ -430,10 +430,11 @@ impl VaultManager {
         space_id: &str,
         day: &CalendarDay,
     ) -> Result<ObjectDoc, VaultError> {
+        // Sprint 39: journal days are addressable date objects.
         if let Some(existing) = self.find_journal_by_day(space_id, day.as_str())? {
             return Ok(existing);
         }
-        let created = self.create_object(space_id, ObjectType::Page, day.as_str(), None)?;
+        let created = self.ensure_date_object(space_id, day)?;
         self.set_typed_property(
             &created.id,
             JOURNAL_DAY_KEY,
@@ -470,16 +471,21 @@ impl VaultManager {
         space_id: &str,
         day: &str,
     ) -> Result<Option<ObjectDoc>, VaultError> {
-        let docs = self.query_objects(
-            space_id,
-            Some(&ObjectType::Page),
-            &[],
-            Some(&QueryCapability::owner()),
-        )?;
+        let key = format!("date/{day}");
+        if let Some(doc) = self.get_object(&key)? {
+            if doc.space_id == space_id {
+                return Ok(Some(doc));
+            }
+        }
+        let docs = self.query_objects(space_id, None, &[], Some(&QueryCapability::owner()))?;
         Ok(docs.into_iter().find(|doc| {
-            prop_text(doc, JOURNAL_DAY_KEY)
-                .map(|value| value == day)
-                .unwrap_or(false)
+            doc.id == key
+                || prop_text(doc, JOURNAL_DAY_KEY)
+                    .map(|value| value == day)
+                    .unwrap_or(false)
+                || prop_text(doc, crate::model::dates::DATE_KEY_PROP)
+                    .map(|value| value == day || value == key)
+                    .unwrap_or(false)
         }))
     }
 

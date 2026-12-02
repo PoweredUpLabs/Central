@@ -1,6 +1,7 @@
 //! Numbered vault schema migrations (`PRAGMA user_version`).
 //!
-//! Sprint N uses migration numbers `N01`..=`N99` (sprint 38: 3801..=3802).
+//! Sprint N uses migration numbers `N01`..=`N99`.
+//! Sprint 35: 3500..=3501. Sprint 38: 3801 (SQL) / 3802 (Rust). Sprint 39: 3901..=3903.
 
 use rusqlite::Connection;
 use std::fs;
@@ -9,9 +10,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::vault::VaultError;
 
-/// Highest migration this build accepts. SQL list stops at 3801; Rust sets 3802 after data copy.
-pub const LATEST_MIGRATION: i32 = 3802;
-/// User-version after side tables are dropped (set by sprint 38 Rust migration).
+/// Highest migration number this build knows how to apply.
+pub const LATEST_MIGRATION: i32 = 3903;
+/// User-version after sprint 38 side tables are dropped (set by Rust migration; may lag 3903).
 pub const SCHEMA_OBJECTS_USER_VERSION: i32 = 3802;
 
 const MIGRATION_3500: &str = r#"
@@ -346,6 +347,35 @@ CREATE TABLE IF NOT EXISTS last_opened_dates (
 );
 "#;
 
+const MIGRATION_3901: &str = r#"
+CREATE TABLE IF NOT EXISTS object_links (
+    source_id TEXT NOT NULL,
+    target_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    PRIMARY KEY (source_id, target_id, kind)
+);
+CREATE INDEX IF NOT EXISTS idx_object_links_target ON object_links(target_id);
+CREATE TABLE IF NOT EXISTS sprint39_data_flags (
+    flag TEXT PRIMARY KEY,
+    applied_at INTEGER NOT NULL
+);
+"#;
+
+const MIGRATION_3902: &str = r#"
+-- File bytes move to CAS in Rust (see model::migrate39); schema marker only.
+CREATE TABLE IF NOT EXISTS sprint39_file_migrate (
+    done INTEGER NOT NULL DEFAULT 0
+);
+"#;
+
+// Schema version bump only. Side-table drops run in Rust after data migration
+// (`model::migrate39::drop_emptied_side_tables`) so rows can move first.
+const MIGRATION_3903: &str = r#"
+CREATE TABLE IF NOT EXISTS sprint39_side_tables_pending_drop (
+    ready INTEGER NOT NULL DEFAULT 1
+);
+"#;
+
 /// Ordered `(number, sql)` pairs. Each runs in its own transaction and then
 /// bumps `PRAGMA user_version`.
 pub fn migrations() -> &'static [(i32, &'static str)] {
@@ -353,10 +383,13 @@ pub fn migrations() -> &'static [(i32, &'static str)] {
         (3500, MIGRATION_3500),
         (3501, MIGRATION_3501),
         (3801, MIGRATION_3801),
+        (3901, MIGRATION_3901),
+        (3902, MIGRATION_3902),
+        (3903, MIGRATION_3903),
     ]
 }
 
-/// Sets `PRAGMA user_version` after the Rust data migration finishes (3802).
+/// Sets `PRAGMA user_version` after a Rust data migration finishes (e.g. 3802).
 pub fn set_user_version_public(conn: &Connection, version: i32) -> Result<(), VaultError> {
     set_user_version(conn, version)
 }

@@ -1716,6 +1716,7 @@ impl VaultManager {
 
     fn remove_space(&self, space_id: &str) -> Result<(), VaultError> {
         let ids = self.object_ids(space_id)?;
+        // Side tables may already be dropped (sprint 38 schema objects / sprint 39 views).
         for (table, statement) in [
             (
                 "sprint23_blocks",

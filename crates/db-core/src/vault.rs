@@ -183,6 +183,7 @@ impl VaultManager {
         }
         manager.ensure_schema_objects_migrated()?;
         manager.ensure_sprint23()?;
+        crate::model::migrate39::run_data_migrations(&manager)?;
 
         Ok(manager)
     }
@@ -1149,6 +1150,7 @@ impl VaultManager {
     /// Soft-deletes an object into the Space bin. The row stays in the vault until purge.
     pub fn move_object_to_bin(&self, object_id: &str) -> Result<BinEntry, VaultError> {
         self.reject_conversation_mutation(object_id)?;
+        self.set_archived(object_id, true)?;
         Ok(self.indexer.move_to_bin(object_id, "local-user")?)
     }
 
@@ -1157,6 +1159,9 @@ impl VaultManager {
     }
 
     pub fn restore_object_from_bin(&self, object_id: &str) -> Result<bool, VaultError> {
+        if self.get_object(object_id)?.is_some() {
+            let _ = self.set_archived(object_id, false);
+        }
         Ok(self.indexer.restore_from_bin(object_id)?)
     }
 
@@ -1314,7 +1319,10 @@ impl VaultManager {
                 true,
             )?;
         }
-        self.indexer.upsert_saved_view(&stored)?;
+        // Sprint 39: persist as a ViewDef on the view object itself.
+        let def = crate::model::query::view_props_to_def(&stored);
+        self.save_view(&stored.view_id, &def)?;
+        let _ = self.indexer.upsert_saved_view(&stored);
         Ok(stored)
     }
 

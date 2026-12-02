@@ -134,7 +134,7 @@ pub fn query_page_sql(
 
     let mut where_clauses = vec![
         "o.space_id = ?1".to_string(),
-        "b.object_id IS NULL".to_string(),
+        "COALESCE(json_extract(o.public_props_json, '$.archived.value'), 0) != 1".to_string(),
     ];
     let mut params_vec: Vec<Box<dyn rusqlite::types::ToSql>> =
         vec![Box::new(query.space_id.clone())];
@@ -214,11 +214,7 @@ pub fn query_page_sql(
     let where_sql = where_clauses.join(" AND ");
     let order_sql = order_clauses.join(", ");
 
-    let count_sql = format!(
-        "SELECT COUNT(*) FROM objects o
-         LEFT JOIN bin_items b ON b.object_id = o.id
-         WHERE {where_sql}"
-    );
+    let count_sql = format!("SELECT COUNT(*) FROM objects o WHERE {where_sql}");
 
     let param_refs: Vec<&dyn rusqlite::types::ToSql> =
         params_vec.iter().map(|p| p.as_ref()).collect();
@@ -230,7 +226,6 @@ pub fn query_page_sql(
         "SELECT o.id, o.space_id, o.object_type, o.visibility, o.public_props_json, o.private_props_json,
                 o.author_pubkey, o.signature, o.created_at, o.updated_at, o.automerge_bytes
          FROM objects o
-         LEFT JOIN bin_items b ON b.object_id = o.id
          WHERE {where_sql}
          ORDER BY {order_sql}
          LIMIT ?{} OFFSET ?{}",

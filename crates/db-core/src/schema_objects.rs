@@ -95,7 +95,14 @@ impl VaultManager {
                 rusqlite::params![SCHEMA_OBJECTS_MIGRATION, applied_at],
             )
             .map_err(|e| VaultError::Indexer(e.into()))?;
-        crate::store::migrate::set_user_version_public(self.indexer.connection(), 3802)?;
+        // Do not downgrade past sprint 39 SQL migrations (3901..=3903).
+        let current = crate::store::migrate::user_version(self.indexer.connection())?;
+        if current < crate::store::migrate::SCHEMA_OBJECTS_USER_VERSION {
+            crate::store::migrate::set_user_version_public(
+                self.indexer.connection(),
+                crate::store::migrate::SCHEMA_OBJECTS_USER_VERSION,
+            )?;
+        }
         Ok(())
     }
 

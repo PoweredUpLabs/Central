@@ -118,6 +118,7 @@ impl VaultManager {
             changes::replace_object_heads(&tx, &object_id, &heads)?;
             changes::upsert_snapshot(&tx, &object_id, &heads, &doc_bytes)?;
             upsert_object_on_conn(&tx, &managed.doc)?;
+            crate::model::links::refill_links_for_object(&tx, &managed.doc)?;
             tx.commit()
                 .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
         }
@@ -302,6 +303,7 @@ impl VaultManager {
         changes::replace_object_heads(&tx, &managed.doc.id, &heads)?;
         changes::upsert_snapshot(&tx, &managed.doc.id, &heads, &doc_bytes)?;
         upsert_object_on_conn(&tx, &managed.doc)?;
+        crate::model::links::refill_links_for_object(&tx, &managed.doc)?;
         tx.commit()
             .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
         Ok(())

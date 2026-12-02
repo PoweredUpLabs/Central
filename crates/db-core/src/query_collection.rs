@@ -7,6 +7,8 @@ use crate::types::{
     FilterPredicate, ObjectDoc, ObjectType, PropertyValue, QueryCapability, SortRule,
 };
 use crate::vault::{VaultError, VaultManager};
+use automerge::transaction::Transactable;
+use automerge::ReadDoc;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -225,12 +227,40 @@ impl VaultManager {
         member_ids: &[String],
     ) -> Result<ObjectDoc, VaultError> {
         let _doc = self.require_object(collection_id, &ObjectType::Collection)?;
-        self.set_typed_property(
-            collection_id,
-            MEMBERS,
-            PropertyValue::MultiSelect(dedupe_ids(member_ids)),
-            true,
-        )
+        let ordered = dedupe_ids(member_ids);
+        // Rewrite the Automerge list in place so concurrent appends can merge.
+        self.apply_local(collection_id, |managed| {
+            let am = managed.automerge_mut();
+            let map_id = match am
+                .get(automerge::ROOT, "public_props")
+                .map_err(|e| VaultError::InvalidInput(e.to_string()))?
+            {
+                Some((automerge::Value::Object(automerge::ObjType::Map), id)) => id,
+                _ => am
+                    .put_object(automerge::ROOT, "public_props", automerge::ObjType::Map)
+                    .map_err(|e| VaultError::InvalidInput(e.to_string()))?,
+            };
+            let list_id = match am
+                .get(&map_id, MEMBERS)
+                .map_err(|e| VaultError::InvalidInput(e.to_string()))?
+            {
+                Some((automerge::Value::Object(automerge::ObjType::List), id)) => id,
+                _ => am
+                    .put_object(&map_id, MEMBERS, automerge::ObjType::List)
+                    .map_err(|e| VaultError::InvalidInput(e.to_string()))?,
+            };
+            let len = am.length(&list_id);
+            for i in (0..len).rev() {
+                let _ = am.delete(&list_id, i);
+            }
+            for (i, id) in ordered.iter().enumerate() {
+                am.insert(&list_id, i, id.as_str())
+                    .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
+            }
+            am.commit();
+            managed.sync_doc_from_automerge()?;
+            Ok(())
+        })
     }
 
     /// Resolves the stored membership list through [`Self::query_objects`], in stored order.
@@ -361,7 +391,7 @@ impl VaultManager {
         Ok(file.homes.get(space_id).cloned())
     }
 
-    /// Replaces the ordered `links` list on an object.
+    /// Thin shim: stores targets on the `links` Objects property so derived links refill.
     pub fn set_object_links(
         &self,
         object_id: &str,

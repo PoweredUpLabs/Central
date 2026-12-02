@@ -291,25 +291,46 @@ impl VaultManager {
         blob_key: &str,
         bytes: &[u8],
     ) -> Result<(), VaultError> {
-        self.indexer()
-            .connection()
-            .execute(
-                "INSERT INTO object_file_blobs (object_id, blob_key, bytes) VALUES (?1, ?2, ?3)
-             ON CONFLICT(object_id, blob_key) DO UPDATE SET bytes = excluded.bytes",
-                params![object_id, blob_key, bytes],
-            )
-            .sql()?;
+        // Sprint 39: file bytes live in CAS; object holds cid/size metadata.
+        let cid = crate::model::file_object::put_cas_bytes(self.data_dir(), bytes)?;
+        if self.get_object(object_id)?.is_some() {
+            self.set_typed_property(
+                object_id,
+                "cid",
+                PropertyValue::CidAttachment(cid.clone()),
+                true,
+            )?;
+            self.set_typed_property(
+                object_id,
+                "blob_key",
+                PropertyValue::Text(blob_key.to_string()),
+                true,
+            )?;
+            self.set_typed_property(
+                object_id,
+                "size",
+                PropertyValue::Number(bytes.len() as f64),
+                true,
+            )?;
+        }
         Ok(())
     }
 
     pub fn remember_saved_view(&self, object_id: &str, view_id: &str) -> Result<(), VaultError> {
-        self.indexer()
-            .connection()
-            .execute(
-                "INSERT OR IGNORE INTO object_saved_views (object_id, view_id) VALUES (?1, ?2)",
-                params![object_id, view_id],
-            )
-            .sql()?;
+        if self.get_object(object_id)?.is_none() {
+            return Ok(());
+        }
+        let mut views = self.views_of(object_id).unwrap_or_default();
+        if !views.iter().any(|v| v.id == view_id) {
+            views.push(crate::model::view::ViewDef::new(
+                view_id,
+                view_id,
+                crate::model::view::ViewLayout::Grid,
+            ));
+            if let Some(view) = views.last() {
+                let _ = self.save_view(object_id, view);
+            }
+        }
         Ok(())
     }
 
@@ -319,13 +340,10 @@ impl VaultManager {
         object_id: &str,
         collection_id: &str,
     ) -> Result<(), VaultError> {
-        self.indexer()
-            .connection()
-            .execute(
-                "INSERT OR IGNORE INTO object_filings (object_id, collection_id) VALUES (?1, ?2)",
-                params![object_id, collection_id],
-            )
-            .sql()?;
+        if self.get_object(collection_id)?.is_none() {
+            return Ok(());
+        }
+        let _ = self.append_collection_member(collection_id, object_id);
         Ok(())
     }
 
@@ -1109,17 +1127,8 @@ impl VaultManager {
     }
 
     fn filings(&self, object_id: &str) -> Result<Vec<String>, VaultError> {
-        let mut stmt = self.indexer().connection().prepare(
-            "SELECT collection_id FROM object_filings WHERE object_id = ?1 ORDER BY collection_id ASC",
-        ).sql()?;
-        let rows = stmt
-            .query_map(params![object_id], |row| row.get::<_, String>(0))
-            .sql()?;
-        let mut out = Vec::new();
-        for row in rows {
-            out.push(row.sql()?);
-        }
-        Ok(out)
+        let filings = self.indexer().list_filings_for_object(object_id)?;
+        Ok(filings.into_iter().map(|f| f.collection_id).collect())
     }
 
     fn collection_props(
@@ -1152,6 +1161,33 @@ impl VaultManager {
     }
 
     fn count_rows(&self, table: &str, object_id: &str) -> Result<usize, VaultError> {
+        // Sprint 39 dropped these side tables; count from object data instead.
+        match table {
+            "object_file_blobs" => {
+                if let Some(doc) = self.get_object(object_id)? {
+                    let has = doc.public_properties.contains_key("cid")
+                        || doc.public_properties.contains_key("blob_key");
+                    return Ok(usize::from(has));
+                }
+                return Ok(0);
+            }
+            "object_saved_views" => {
+                return Ok(self.views_of(object_id).map(|v| v.len()).unwrap_or(0));
+            }
+            _ => {}
+        }
+        let exists: i64 = self
+            .indexer()
+            .connection()
+            .query_row(
+                "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?1",
+                params![table],
+                |row| row.get(0),
+            )
+            .unwrap_or(0);
+        if exists == 0 {
+            return Ok(0);
+        }
         let sql = match table {
             "object_file_blobs" => "SELECT COUNT(*) FROM object_file_blobs WHERE object_id = ?1",
             "object_saved_views" => "SELECT COUNT(*) FROM object_saved_views WHERE object_id = ?1",
@@ -1397,10 +1433,19 @@ fn copied_props(source: &BTreeMap<String, PropertyValue>) -> BTreeMap<String, Pr
 }
 
 fn skip_copy(key: &str) -> bool {
+    // CVS.BLK.410.203: property values + body copy; file bytes and saved views stay on source.
     matches!(
         key,
-        "saved_view" | "saved_views" | "view_id" | "duplicated_from"
+        "saved_view"
+            | "saved_views"
+            | "view_id"
+            | "duplicated_from"
+            | "cid"
+            | "blob_key"
+            | "size"
+            | crate::model::query::VIEW_ORDER_KEY
     ) || key.starts_with("file_")
+        || key.starts_with(crate::model::query::VIEW_PROP_PREFIX)
 }
 
 fn zone_for(key: &str, value: &PropertyValue, settings: &TypeChromeSettings) -> &'static str {
