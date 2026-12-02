@@ -447,9 +447,8 @@ pub fn cvs_blk_demo_document_not_installed() {
     // when that tree still contains the removed demo install.
     let src_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let sprint21 = src_dir.join("sprint21.rs");
-    let src = std::fs::read_to_string(&sprint21).unwrap_or_else(|err| {
-        panic!("sprint21.rs missing at {}: {err}", sprint21.display())
-    });
+    let src = std::fs::read_to_string(&sprint21)
+        .unwrap_or_else(|err| panic!("sprint21.rs missing at {}: {err}", sprint21.display()));
     assert!(
         !src.contains("ChromeWorkspace::demo"),
         "sprint21 still installs ChromeWorkspace::demo"
