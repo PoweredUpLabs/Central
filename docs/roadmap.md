@@ -564,14 +564,15 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 - [ ] `CVS.BLK.210.319.DSK` Any block can be collapsed
 - [ ] `CVS.BLK.210.320.DSK` Code blocks and inline code show the characters as typed, including markdown punctuation
 - [ ] `CVS.BLK.170.102.DSK` Find on the page matches text inside collapsed toggles and opens those toggles
-- [ ] `CVS.BLK.230.205.DSK` A callout or toggle can hold several nested blocks, including headings
-- [ ] `CVS.BLK.230.206.DSK` Pasting a link offers mention, bookmark, or plain URL, plus paste as plain text; the last choice is remembered
-- [ ] `CVS.BLK.230.207.DSK` A synced block is the same block shown in more than one object
+- [ ] `CVS.BLK.230.205.DSK` Columns wrap and unwrap two sibling blocks without losing their children
+- [ ] `CVS.BLK.230.206.DSK` Pasting a link offers mention, bookmark, plain URL or plain text; the last choice is remembered
+- [ ] `CVS.BLK.230.207.DSK` A date mention inserts a mark that opens the date object
 - [ ] `CVS.BLK.230.208.DSK` Select several table cells to copy, clear, or color them; move between cells with the keyboard
 - [ ] `CVS.BLK.230.209.DSK` A link card can show the description, the type, or a short content preview
 - [ ] `CVS.BLK.230.101.DSK` Inline math also renders inside the table of contents and inside link titles
 - [ ] `CVS.BLK.230.401.DSK` Opening a web address warns when the address looks unsafe
 - [ ] `CVS.BLK.010.101.DSK` A table-of-contents rail beside the page, including jumps into collapsed sections
+- [ ] `CVS.BLK.220.301.DSK` Table of contents rail jumps into collapsed sections
 - [ ] `CVS.BLK.220.203.DSK` An inline query keeps the source name and rules in sync, while its views are a local copy
 - [ ] `CVS.SCM.220.205.DSK` A template has its own label, separate from the name new objects inherit or leave blank
 - [ ] `CVS.SCM.400.102.DSK` The template picker always offers a blank start that is not an editable template

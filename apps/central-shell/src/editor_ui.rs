@@ -1,7 +1,8 @@
-//! Sprint 45 — translate ObjectPageEditor editor actions into `UiIntent::Editor`.
+//! Sprint 45/48 — translate ObjectPageEditor editor actions into `UiIntent::Editor`.
 
+use db_core::CalendarDay;
 use editor_block::BlockKindV2;
-use ui_bridge::{filter_slash, EditorIntent, UiIntent};
+use ui_bridge::{filter_slash, EditorIntent, LinkStyle, PasteLinkChoice, UiIntent};
 
 fn kind_from_token(token: &str) -> BlockKindV2 {
     BlockKindV2::parse(token)
@@ -22,6 +23,10 @@ fn parse_mark_args(arg3: &str) -> (Option<String>, usize, usize) {
     let start = parts.next().and_then(|s| s.parse().ok()).unwrap_or(0);
     let end = parts.next().and_then(|s| s.parse().ok()).unwrap_or(start);
     (value, start, end)
+}
+
+fn parse_u32(raw: &str) -> u32 {
+    raw.parse().unwrap_or(0)
 }
 
 /// Translate a Slint `editor-intent` callback into a vault `UiIntent::Editor`.
@@ -60,7 +65,6 @@ pub fn editor_intent_from_ui(
                 && (BlockKindV2::parse(arg2).is_some()
                     || matches!(arg2, "h1" | "h2" | "h3" | "todo"));
             if known_kind {
-                // Menu picked an explicit kind: clear slash text via turn-into on the block.
                 EditorIntent::SlashInsert {
                     block_id: arg1.to_string(),
                     query: arg2.to_string(),
@@ -116,12 +120,142 @@ pub fn editor_intent_from_ui(
                 index: 0,
             }
         }
+        // Sprint 48
+        "insert-table" => EditorIntent::InsertTable {
+            after: arg1.to_string(),
+            rows: parse_u32(arg2).max(1),
+            cols: parse_u32(arg3).max(1),
+        },
+        "set-table-cell" => {
+            // arg2 = "row|col", arg3 = text
+            let mut parts = arg2.split('|');
+            let row = parts.next().and_then(|s| s.parse().ok()).unwrap_or(0);
+            let col = parts.next().and_then(|s| s.parse().ok()).unwrap_or(0);
+            EditorIntent::SetTableCell {
+                block_id: arg1.to_string(),
+                row,
+                col,
+                text: arg3.to_string(),
+            }
+        }
+        "table-copy" => {
+            let (r0, c0, r1, c1) = parse_range(arg2);
+            EditorIntent::TableRangeCopy {
+                block_id: arg1.to_string(),
+                r0,
+                c0,
+                r1,
+                c1,
+            }
+        }
+        "table-clear" => {
+            let (r0, c0, r1, c1) = parse_range(arg2);
+            EditorIntent::TableRangeClear {
+                block_id: arg1.to_string(),
+                r0,
+                c0,
+                r1,
+                c1,
+            }
+        }
+        "table-colour" => {
+            let (r0, c0, r1, c1) = parse_range(arg2);
+            EditorIntent::TableRangeColour {
+                block_id: arg1.to_string(),
+                r0,
+                c0,
+                r1,
+                c1,
+                colour: arg3.to_string(),
+            }
+        }
+        "table-tab" => {
+            let mut parts = arg2.split('|');
+            let row = parts.next().and_then(|s| s.parse().ok()).unwrap_or(0);
+            let col = parts.next().and_then(|s| s.parse().ok()).unwrap_or(0);
+            EditorIntent::TableMoveFocus {
+                block_id: arg1.to_string(),
+                row,
+                col,
+                forward: arg3 != "back",
+            }
+        }
+        "wrap-columns" => EditorIntent::WrapColumns {
+            left: arg1.to_string(),
+            right: arg2.to_string(),
+        },
+        "unwrap-columns" => EditorIntent::UnwrapColumns {
+            block_id: arg1.to_string(),
+        },
+        "column-width" => EditorIntent::SetColumnWidth {
+            block_id: arg1.to_string(),
+            left_ratio: arg2.parse().unwrap_or(0.5),
+        },
+        "set-link" => EditorIntent::SetLink {
+            block_id: arg1.to_string(),
+            target_id: arg2.to_string(),
+            style: LinkStyle::parse(arg3).unwrap_or(LinkStyle::Card),
+        },
+        "insert-mention" => EditorIntent::InsertMention {
+            block_id: arg1.to_string(),
+            at: arg2.parse().unwrap_or(0),
+            target_id: arg3.to_string(),
+        },
+        "insert-date-mention" => {
+            let day = CalendarDay::parse(arg3).unwrap_or_else(|_| CalendarDay("1970-01-01".into()));
+            EditorIntent::InsertDateMention {
+                block_id: arg1.to_string(),
+                at: arg2.parse().unwrap_or(0),
+                day,
+            }
+        }
+        "insert-property" => EditorIntent::InsertPropertyBlock {
+            after: arg1.to_string(),
+            property_key: arg2.to_string(),
+        },
+        "paste-link" => EditorIntent::PasteLink {
+            after: arg1.to_string(),
+            url: arg2.to_string(),
+            choice: PasteLinkChoice::parse(arg3).unwrap_or(PasteLinkChoice::Mention),
+        },
+        "open-links-panel" => EditorIntent::OpenLinksPanel,
+        "link-without-block" => EditorIntent::LinkWithoutBlock {
+            source_id: if arg1.is_empty() {
+                object_id.clone()
+            } else {
+                arg1.to_string()
+            },
+            target_id: arg2.to_string(),
+        },
+        "toc-jump" => EditorIntent::TocJump {
+            heading_id: arg1.to_string(),
+        },
+        "drop-blocks" => {
+            // Temporary CVS.BLK.210.307 target until sprint 51 sidebar owns drops.
+            return Some(UiIntent::Editor {
+                object_id: object_id.clone(),
+                op: EditorIntent::SetProp {
+                    block_id: arg1.to_string(),
+                    key: "drop_target".into(),
+                    value: serde_json::json!(arg2),
+                },
+            });
+        }
         _ => return None,
     };
     Some(UiIntent::Editor {
         object_id,
         op: intent,
     })
+}
+
+fn parse_range(raw: &str) -> (u32, u32, u32, u32) {
+    let mut parts = raw.split('|');
+    let r0 = parts.next().and_then(|s| s.parse().ok()).unwrap_or(0);
+    let c0 = parts.next().and_then(|s| s.parse().ok()).unwrap_or(0);
+    let r1 = parts.next().and_then(|s| s.parse().ok()).unwrap_or(r0);
+    let c1 = parts.next().and_then(|s| s.parse().ok()).unwrap_or(c0);
+    (r0, c0, r1, c1)
 }
 
 /// Helper used by tests / shell bootstrap.

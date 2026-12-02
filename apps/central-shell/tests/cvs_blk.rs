@@ -63,6 +63,8 @@ mod cvs_blk_260_201;
 mod cvs_blk_sprint21;
 #[path = "suite/cvs_blk_sprint45.rs"]
 mod cvs_blk_sprint45;
+#[path = "suite/cvs_blk_sprint48.rs"]
+mod cvs_blk_sprint48;
 
 use std::process::{Command, ExitCode};
 
@@ -158,7 +160,13 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_blk_120_401_property_privacy_lock", "cvs_blk_120_401_property_privacy_lock") => cvs_blk_120_401_property_privacy_lock::cvs_blk_120_401_property_privacy_lock(),
         ("cvs_blk_140_101", "cvs_blk_140_101_open_object_shows_sync_state_and_time") => cvs_blk_140_101::cvs_blk_140_101_open_object_shows_sync_state_and_time(),
         ("cvs_blk_150_101", "cvs_blk_150_101_links_and_backlinks_panel") => cvs_blk_150_101::cvs_blk_150_101_links_and_backlinks_panel(),
-        ("cvs_blk_150_201", "cvs_blk_150_201_link_two_objects_without_inserting_a_block") => cvs_blk_150_201::cvs_blk_150_201_link_two_objects_without_inserting_a_block(),
+        ("cvs_blk_150_201", "cvs_blk_150_201_link_without_block") => cvs_blk_150_201::cvs_blk_150_201_link_without_block(),
+        ("cvs_blk_sprint48", "cvs_blk_220_301_toc_jumps_into_collapsed") => cvs_blk_sprint48::cvs_blk_220_301_toc_jumps_into_collapsed(),
+        ("cvs_blk_sprint48", "cvs_blk_230_205_columns_round_trip") => cvs_blk_sprint48::cvs_blk_230_205_columns_round_trip(),
+        ("cvs_blk_sprint48", "cvs_blk_230_206_paste_link_menu_remembers_choice") => cvs_blk_sprint48::cvs_blk_230_206_paste_link_menu_remembers_choice(),
+        ("cvs_blk_sprint48", "cvs_blk_230_207_date_mention_opens_date_object") => cvs_blk_sprint48::cvs_blk_230_207_date_mention_opens_date_object(),
+        ("cvs_blk_sprint48", "cvs_blk_230_208_table_multi_cell_actions") => cvs_blk_sprint48::cvs_blk_230_208_table_multi_cell_actions(),
+        ("cvs_blk_sprint48", "cvs_blk_sprint48_gate_round_trip") => cvs_blk_sprint48::cvs_blk_sprint48_gate_round_trip(),
         ("cvs_blk_210_301_enter_splits_or_inserts_block", "cvs_blk_210_301_enter_splits_or_inserts_block") => cvs_blk_210_301_enter_splits_or_inserts_block::cvs_blk_210_301_enter_splits_or_inserts_block(),
         ("cvs_blk_210_302_backspace_merges_previous_block", "cvs_blk_210_302_backspace_merges_previous_block") => cvs_blk_210_302_backspace_merges_previous_block::cvs_blk_210_302_backspace_merges_previous_block(),
         ("cvs_blk_210_304_reorder_block_down", "cvs_blk_210_304_reorder_block_down") => cvs_blk_210_304_reorder_block_down::cvs_blk_210_304_reorder_block_down(),
@@ -255,10 +263,25 @@ const TESTS: &[(&str, &str)] = &[
         "cvs_blk_150_101",
         "cvs_blk_150_101_links_and_backlinks_panel",
     ),
+    ("cvs_blk_150_201", "cvs_blk_150_201_link_without_block"),
     (
-        "cvs_blk_150_201",
-        "cvs_blk_150_201_link_two_objects_without_inserting_a_block",
+        "cvs_blk_sprint48",
+        "cvs_blk_220_301_toc_jumps_into_collapsed",
     ),
+    ("cvs_blk_sprint48", "cvs_blk_230_205_columns_round_trip"),
+    (
+        "cvs_blk_sprint48",
+        "cvs_blk_230_206_paste_link_menu_remembers_choice",
+    ),
+    (
+        "cvs_blk_sprint48",
+        "cvs_blk_230_207_date_mention_opens_date_object",
+    ),
+    (
+        "cvs_blk_sprint48",
+        "cvs_blk_230_208_table_multi_cell_actions",
+    ),
+    ("cvs_blk_sprint48", "cvs_blk_sprint48_gate_round_trip"),
     (
         "cvs_blk_210_301_enter_splits_or_inserts_block",
         "cvs_blk_210_301_enter_splits_or_inserts_block",

@@ -1,0 +1,146 @@
+// Sprint 48 — search objects and pick card / text / mention style.
+
+import { CentralTokens } from "../design-tokens.slint";
+
+export struct LinkPickerRow {
+    id: string,
+    title: string,
+    type-name: string,
+}
+
+export component LinkPicker inherits Rectangle {
+    in-out property <bool> open: false;
+    in-out property <string> query: "";
+    in property <[LinkPickerRow]> rows: [];
+    in-out property <string> style: "card"; // card | text | mention
+    callback pick(/* target-id */ string, /* style */ string);
+    callback close();
+
+    width: 300px;
+    height: open ? Math.min(320px, 72px + rows.length * 28px) : 0px;
+    visible: open;
+    background: CentralTokens.color-bg-surface-elevated;
+    border-radius: CentralTokens.radius-md;
+    border-width: 1px;
+    border-color: CentralTokens.color-accent-primary;
+    accessible-role: list;
+    accessible-label: "link-picker";
+    accessible-value: open ? ("open:" + query + "|" + style) : "closed";
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-xs;
+        spacing: CentralTokens.spacing-xs;
+
+        Text {
+            text: "Link to object";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+        }
+
+        Rectangle {
+            height: 26px;
+            background: CentralTokens.color-bg-canvas;
+            border-radius: CentralTokens.radius-xs;
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-xs;
+                TextInput {
+                    horizontal-stretch: 1;
+                    text <=> query;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-xs;
+            height: 22px;
+            Rectangle {
+                width: 64px;
+                height: 20px;
+                border-radius: CentralTokens.radius-xs;
+                background: root.style == "card"
+                    ? CentralTokens.color-bg-surface-active
+                    : CentralTokens.color-bg-surface-card;
+                Text {
+                    text: "card";
+                    color: CentralTokens.color-text-secondary;
+                    font-size: 10px;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea { clicked => { root.style = "card"; } }
+            }
+            Rectangle {
+                width: 64px;
+                height: 20px;
+                border-radius: CentralTokens.radius-xs;
+                background: root.style == "text"
+                    ? CentralTokens.color-bg-surface-active
+                    : CentralTokens.color-bg-surface-card;
+                Text {
+                    text: "text";
+                    color: CentralTokens.color-text-secondary;
+                    font-size: 10px;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea { clicked => { root.style = "text"; } }
+            }
+            Rectangle {
+                width: 64px;
+                height: 20px;
+                border-radius: CentralTokens.radius-xs;
+                background: root.style == "mention"
+                    ? CentralTokens.color-bg-surface-active
+                    : CentralTokens.color-bg-surface-card;
+                Text {
+                    text: "mention";
+                    color: CentralTokens.color-text-secondary;
+                    font-size: 10px;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea { clicked => { root.style = "mention"; } }
+            }
+        }
+
+        for row[index] in root.rows : Rectangle {
+            height: 26px;
+            border-radius: CentralTokens.radius-xs;
+            background: index == 0 ? CentralTokens.color-bg-surface-active : transparent;
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                padding-right: CentralTokens.spacing-sm;
+                spacing: CentralTokens.spacing-sm;
+                Text {
+                    horizontal-stretch: 1;
+                    text: row.title;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+                Text {
+                    text: row.type-name;
+                    color: CentralTokens.color-text-muted;
+                    font-size: 10px;
+                    vertical-alignment: center;
+                }
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "link-pick:" + row.id;
+                clicked => {
+                    root.pick(row.id, root.style);
+                    root.open = false;
+                    root.query = "";
+                }
+            }
+        }
+    }
+}

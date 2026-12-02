@@ -1,0 +1,151 @@
+// Sprint 48 — table block with header, cell edit, Tab move, multi-cell range actions.
+
+import { CentralTokens } from "../design-tokens.slint";
+
+export struct TableCellRow {
+    row: int,
+    col: int,
+    text: string,
+    colour: string,
+    selected: bool,
+}
+
+export component TableBlock inherits Rectangle {
+    in-out property <string> block-id: "";
+    in property <int> rows: 2;
+    in property <int> cols: 2;
+    in-out property <[TableCellRow]> cells: [];
+    in-out property <int> focus-row: 0;
+    in-out property <int> focus-col: 0;
+    in-out property <int> sel-r0: 0;
+    in-out property <int> sel-c0: 0;
+    in-out property <int> sel-r1: 0;
+    in-out property <int> sel-c1: 0;
+    callback set-cell(/* row */ int, /* col */ int, /* text */ string);
+    callback range-copy();
+    callback range-clear();
+    callback range-colour(/* colour */ string);
+    callback move-focus(/* forward */ bool);
+
+    width: 100%;
+    height: 36px + rows * 28px;
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-sm;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    accessible-role: list;
+    accessible-label: "CVS.BLK.230.201.DSK";
+    accessible-value: block-id + "|" + rows + "x" + cols;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-xs;
+        spacing: 2px;
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-xs;
+            height: 22px;
+            Text {
+                text: "Table";
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                font-weight: 600;
+                vertical-alignment: center;
+            }
+            Rectangle {
+                width: 48px;
+                height: 20px;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-bg-surface-elevated;
+                accessible-role: button;
+                accessible-label: "CVS.BLK.230.208.DSK";
+                accessible-value: "copy";
+                Text {
+                    text: "Copy";
+                    color: CentralTokens.color-text-secondary;
+                    font-size: 10px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea { clicked => { root.range-copy(); } }
+            }
+            Rectangle {
+                width: 48px;
+                height: 20px;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-bg-surface-elevated;
+                Text {
+                    text: "Clear";
+                    color: CentralTokens.color-text-secondary;
+                    font-size: 10px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea { clicked => { root.range-clear(); } }
+            }
+            Rectangle {
+                width: 56px;
+                height: 20px;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-bg-surface-elevated;
+                Text {
+                    text: "Colour";
+                    color: CentralTokens.color-label-blue;
+                    font-size: 10px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea { clicked => { root.range-colour("blue"); } }
+            }
+        }
+
+        for cell[index] in root.cells : Rectangle {
+            height: 26px;
+            border-radius: CentralTokens.radius-xs;
+            background: cell.selected || cell.colour == "blue"
+                ? CentralTokens.color-bg-surface-active
+                : CentralTokens.color-bg-canvas;
+            border-width: (cell.row == root.focus-row && cell.col == root.focus-col) ? 1px : 0px;
+            border-color: CentralTokens.color-accent-primary;
+
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-xs;
+                padding-right: CentralTokens.spacing-xs;
+                cell-input := TextInput {
+                    horizontal-stretch: 1;
+                    text: cell.text;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: cell.row == 0 ? 700 : 400;
+                    vertical-alignment: center;
+                    accessible-role: text;
+                    accessible-label: cell.row == 0 && cell.col == 0 ? "Table header" : "Table cell";
+                    accessible-value: self.text;
+                    edited => {
+                        root.set-cell(cell.row, cell.col, self.text);
+                    }
+                    key-pressed(event) => {
+                        if event.text == Key.Tab && event.modifiers.shift {
+                            root.move-focus(false);
+                            return accept;
+                        }
+                        if event.text == Key.Tab {
+                            root.move-focus(true);
+                            return accept;
+                        }
+                        reject
+                    }
+                }
+            }
+
+            TouchArea {
+                clicked => {
+                    if self.pressed && self.has-hover {
+                        // Shift+click range is driven by the shell setting sel-* before open.
+                    }
+                    root.focus-row = cell.row;
+                    root.focus-col = cell.col;
+                }
+            }
+        }
+    }
+}

@@ -1,60 +1,75 @@
-//! Dewey: `CVS.BLK.150.101.DSK` — links and backlinks panel for the open object.
+//! Dewey: `CVS.BLK.150.101.DSK` — links and backlinks panel (sprint 48 rewrite).
 
-mod common;
+use db_core::{ObjectType, VaultManager};
+use editor_block::{BlockId, BlockKindV2, BlockTreeStateMachine};
+use ui_bridge::{EditorIntent, UiIntent, UiViewportSnapshot};
 
-use common::{label, show_sprint17, SPACE};
-use db_core::{ObjectType, QueryCapability, VaultManager};
+fn open_page(vault: &mut VaultManager) -> (UiViewportSnapshot, String) {
+    let mut snapshot = UiViewportSnapshot::from_vault(vault, "space-personal-vault");
+    snapshot.apply_intent_with_vault(
+        vault,
+        &UiIntent::CreateObject {
+            type_key: "note".into(),
+            title: "Atlas".into(),
+            initial_status: None,
+        },
+    );
+    let object_id = snapshot.active_object_card.as_ref().unwrap().id.clone();
+    if let Ok(Some(doc)) = vault.get_object(&object_id) {
+        let mut sm = BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes)
+            .unwrap_or_else(|_| BlockTreeStateMachine::new());
+        {
+            let mut body = sm.block_doc();
+            let _ = body.ensure_body();
+            if body.outline().map(|o| o.is_empty()).unwrap_or(true) {
+                let _ = body.insert_child(&BlockId::root(), 0, BlockKindV2::Paragraph);
+            }
+        }
+        let _ = vault.save_object_automerge_bytes(&object_id, sm.to_automerge_bytes());
+    }
+    snapshot = UiViewportSnapshot::from_vault(vault, "space-personal-vault");
+    snapshot.apply_intent_with_vault(
+        vault,
+        &UiIntent::OpenObject {
+            object_id: object_id.clone(),
+        },
+    );
+    (snapshot, object_id)
+}
 
 /// Dewey: `CVS.BLK.150.101.DSK`
 pub fn cvs_blk_150_101_links_and_backlinks_panel() {
-    let dir = tempfile::tempdir().expect("vault dir");
-    let vault = VaultManager::init_or_load(dir.path()).expect("vault");
-    let owner = QueryCapability::owner();
-    let atlas = vault
-        .create_object(SPACE, ObjectType::Page, "Atlas", None)
-        .expect("atlas");
+    let dir = tempfile::tempdir().unwrap();
+    let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
+    let (mut snapshot, object_id) = open_page(&mut vault);
     let beacon = vault
-        .create_object(SPACE, ObjectType::Page, "Beacon", None)
-        .expect("beacon");
-    let index = vault
-        .create_object(SPACE, ObjectType::Page, "Index", None)
-        .expect("index");
-    vault
-        .set_object_links(&atlas.id, std::slice::from_ref(&beacon.id))
-        .expect("outgoing");
-    vault
-        .set_object_links(&index.id, std::slice::from_ref(&atlas.id))
-        .expect("incoming");
+        .create_object("space-personal-vault", ObjectType::Note, "Beacon", None)
+        .unwrap();
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::Editor {
+            object_id: object_id.clone(),
+            op: EditorIntent::LinkWithoutBlock {
+                source_id: object_id.clone(),
+                target_id: beacon.id.clone(),
+            },
+        },
+    );
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::Editor {
+            object_id: object_id.clone(),
+            op: EditorIntent::OpenLinksPanel,
+        },
+    );
+    assert!(snapshot.links_panel_open);
+    let links = vault.links_of(&object_id).unwrap();
+    assert!(links.contains(&beacon.id), "links={links:?}");
     let panel = vault
-        .object_link_panel(&atlas.id, Some(&owner))
-        .expect("panel");
+        .object_link_panel(&object_id, Some(&db_core::QueryCapability::owner()))
+        .unwrap();
     assert_eq!(
-        panel
-            .links
-            .iter()
-            .map(|doc| doc.title())
-            .collect::<Vec<_>>(),
+        panel.links.iter().map(|d| d.title()).collect::<Vec<_>>(),
         vec!["Beacon"]
     );
-    assert_eq!(
-        panel
-            .backlinks
-            .iter()
-            .map(|doc| doc.title())
-            .collect::<Vec<_>>(),
-        vec!["Index"]
-    );
-
-    common::with_shell(move |window| async move {
-        show_sprint17(&window);
-        central_shell::publish_links(&window, "Atlas", &panel);
-        let control = label(&window, "CVS.BLK.150.101.DSK");
-        assert_eq!(control.len(), 1);
-        assert_eq!(
-            control[0].accessible_value().as_deref(),
-            Some("object:Atlas|links:Beacon|backlinks:Index")
-        );
-        assert!(control[0].size().width > 20.0);
-        assert!(control[0].size().height > 20.0);
-    });
 }

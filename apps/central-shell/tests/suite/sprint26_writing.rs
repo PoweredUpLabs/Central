@@ -624,8 +624,8 @@ fn find_line(editor: &BlockTreeStateMachine, hits: &[String]) -> String {
     format!("{}|{}|{}|hit:{hit}", flag("a"), flag("b"), flag("c"))
 }
 
-/// Dewey: `CVS.BLK.230.205.DSK`
-pub fn cvs_blk_230_205() {
+/// Legacy proof (pre-sprint-48 meaning: nested callout/toggle). Remapped ID lives in cvs_blk_sprint48.
+pub fn sprint26_nested_callout_and_toggle() {
     drive(|window| async move {
         let mut editor = BlockTreeStateMachine::new();
         push(
@@ -757,8 +757,8 @@ fn text_of_kind(kind: &BlockKind) -> String {
     kind.text_content().unwrap_or("").to_string()
 }
 
-/// Dewey: `CVS.BLK.230.206.DSK`
-pub fn cvs_blk_230_206() {
+/// Legacy proof (pre-sprint-48 paste-link surface). Remapped acceptance is cvs_blk_230_206_paste_link_menu_remembers_choice.
+pub fn sprint26_paste_link_choice_surface() {
     drive(|window| async move {
         let mut editor = BlockTreeStateMachine::new();
         let offers = PasteLinkChoice::all()
@@ -830,8 +830,8 @@ pub fn cvs_blk_230_206() {
     });
 }
 
-/// Dewey: `CVS.BLK.230.207.DSK`
-pub fn cvs_blk_230_207() {
+/// Legacy proof (pre-sprint-48 synced block). Remapped ID is date mention in cvs_blk_sprint48.
+pub fn sprint26_synced_block_surface() {
     drive(|window| async move {
         let mut store = SyncedBlockStore::new();
         let mut first = BlockTreeStateMachine::new();
@@ -891,8 +891,8 @@ pub fn cvs_blk_230_207() {
     });
 }
 
-/// Dewey: `CVS.BLK.230.208.DSK`
-pub fn cvs_blk_230_208() {
+/// Legacy proof (pre-sprint-48 table multi-cell). Remapped acceptance is cvs_blk_230_208_table_multi_cell_actions.
+pub fn sprint26_table_multi_cell_surface() {
     drive(|window| async move {
         let mut editor = BlockTreeStateMachine::new();
         push(

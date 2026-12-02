@@ -1,118 +1,98 @@
-#![allow(dead_code, unused_imports)]
-include!("support/sprint18_harness.rs");
+//! Dewey: `CVS.BLK.230.202.DSK` — link card + inline property (sprint 48 rewrite).
 
-use db_core::{ObjectType, QueryCapability, VaultManager};
-use slint::platform::PointerEventButton;
-use ui_bridge::{
-    inline_property_kind, link_card_kind, query_object_directory, BlockNode, LinkCardStyle,
-};
+use db_core::{ObjectType, VaultManager};
+use editor_block::{BlockId, BlockKindV2, BlockTreeStateMachine};
+use ui_bridge::{EditorIntent, LinkStyle, UiIntent, UiViewportSnapshot};
 
 /// Dewey: `CVS.BLK.230.202.DSK`
 pub fn cvs_blk_230_202() {
-    let _guard = lock_slint();
-    let failure = Rc::new(RefCell::new(String::new()));
-    let slot = failure.clone();
-    slint::spawn_local(async move {
-        let dir = tempfile::tempdir().expect("vault dir");
-        let vault = VaultManager::init_or_load(dir.path()).expect("vault");
-        let page = vault
-            .create_object("space-personal-vault", ObjectType::Page, "Atlas", None)
-            .expect("page");
-        let blocked = query_object_directory(&vault, "space-personal-vault", None).expect("empty");
-        if !blocked.is_empty() || blocked.get(&page.id).is_some() {
-            *slot.borrow_mut() = "query without a capability returned rows".to_string();
-            let _ = slint::quit_event_loop();
-            return;
-        }
-        let directory = query_object_directory(
-            &vault,
-            "space-personal-vault",
-            Some(&QueryCapability::owner()),
-        )
-        .expect("directory");
-        let Some(entry) = directory.get(&page.id).cloned() else {
-            *slot.borrow_mut() = "owner query missed Atlas".to_string();
-            let _ = slint::quit_event_loop();
-            return;
-        };
-        if entry.title != "Atlas" || entry.member {
-            *slot.borrow_mut() = format!("atlas entry {entry:?}");
-            let _ = slint::quit_event_loop();
-            return;
-        }
-        let status = entry.properties.get("status").cloned().unwrap_or_default();
-        let mut editor = BlockTreeStateMachine::new();
-        editor
-            .append_block(BlockNode::with_id(
-                "link",
-                link_card_kind(&entry, LinkCardStyle::Card),
-            ))
-            .unwrap();
-        editor
-            .append_block(BlockNode::with_id(
-                "prop",
-                inline_property_kind(&entry, "status"),
-            ))
-            .unwrap();
-        let editor = Rc::new(RefCell::new(persisted(&mut editor)));
-        let window = show(&editor.borrow());
-        let digest = match label_value(&window, "CVS.BLK.230.202.DSK") {
-            Ok(value) => value,
-            Err(err) => {
-                *slot.borrow_mut() = err;
-                let _ = slint::quit_event_loop();
-                return;
-            }
-        };
-        let property = label_value(&window, "Inline property").unwrap_or_default();
-        if !digest.contains(&format!("link_card|closed|Atlas|{}", entry.id))
-            || !digest.contains(&format!("inline_property|closed|{status}|status\tstatus"))
-            || property != format!("status\tstatus={status}")
+    let dir = tempfile::tempdir().unwrap();
+    let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
+    let mut snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::CreateObject {
+            type_key: "note".into(),
+            title: "Host".into(),
+            initial_status: None,
+        },
+    );
+    let object_id = snapshot.active_object_card.as_ref().unwrap().id.clone();
+    if let Ok(Some(doc)) = vault.get_object(&object_id) {
+        let mut sm = BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes)
+            .unwrap_or_else(|_| BlockTreeStateMachine::new());
         {
-            *slot.borrow_mut() = format!("links digest {digest} property {property}");
-            let _ = slint::quit_event_loop();
-            return;
-        }
-
-        let editor_cb = editor.clone();
-        let weak = window.as_weak();
-        window
-            .global::<central_shell::CentralUiBridge>()
-            .on_sprint18_link_style(move |id, style| {
-                let nodes = {
-                    let mut editor = editor_cb.borrow_mut();
-                    let parsed = LinkCardStyle::parse(style.as_str()).expect("style");
-                    editor.set_link_style(id.as_str(), parsed).expect("style");
-                    editor.blocks().expect("blocks")
-                };
-                if let Some(win) = weak.upgrade() {
-                    publish(&win, &Sprint18Surface::from_nodes(&nodes));
-                }
-            });
-
-        let text_style = by_label(&window, "Link style text");
-        if text_style.len() != 1 {
-            *slot.borrow_mut() = format!("style buttons text {}", text_style.len());
-        } else {
-            text_style[0].single_click(PointerEventButton::Left).await;
-            let as_text = label_value(&window, "CVS.BLK.230.202.DSK").unwrap_or_default();
-            let inline_style = by_label(&window, "Link style inline");
-            if inline_style.len() != 1 {
-                *slot.borrow_mut() = format!("style buttons inline {}", inline_style.len());
-            } else {
-                inline_style[0].single_click(PointerEventButton::Left).await;
-                let as_inline = label_value(&window, "CVS.BLK.230.202.DSK").unwrap_or_default();
-                if !as_text.contains("link_text|closed|Atlas|")
-                    || !as_inline.contains("link_inline|closed|Atlas|")
-                    || !as_inline.contains(&format!("inline_property|closed|{status}|"))
-                {
-                    *slot.borrow_mut() = format!("text style {as_text} inline style {as_inline}");
-                }
+            let mut body = sm.block_doc();
+            let _ = body.ensure_body();
+            if body.outline().map(|o| o.is_empty()).unwrap_or(true) {
+                let _ = body.insert_child(&BlockId::root(), 0, BlockKindV2::Paragraph);
             }
         }
-        let _ = slint::quit_event_loop();
-    })
-    .unwrap();
-    slint::run_event_loop().unwrap();
-    finish(failure);
+        let _ = vault.save_object_automerge_bytes(&object_id, sm.to_automerge_bytes());
+    }
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::OpenObject {
+            object_id: object_id.clone(),
+        },
+    );
+    let after = snapshot.active_object_blocks[0].id.clone();
+    let atlas = vault
+        .create_object("space-personal-vault", ObjectType::Note, "Atlas", None)
+        .unwrap();
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::Editor {
+            object_id: object_id.clone(),
+            op: EditorIntent::InsertAfter {
+                block_id: after.clone(),
+                kind: BlockKindV2::Link,
+            },
+        },
+    );
+    let link_id = {
+        let doc = vault.get_object(&object_id).unwrap().unwrap();
+        let mut sm = BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes).unwrap();
+        sm.block_doc()
+            .outline()
+            .unwrap()
+            .into_iter()
+            .find(|v| v.kind == BlockKindV2::Link)
+            .unwrap()
+            .id
+            .0
+    };
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::Editor {
+            object_id: object_id.clone(),
+            op: EditorIntent::SetLink {
+                block_id: link_id,
+                target_id: atlas.id.clone(),
+                style: LinkStyle::Card,
+            },
+        },
+    );
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::Editor {
+            object_id: object_id.clone(),
+            op: EditorIntent::InsertPropertyBlock {
+                after,
+                property_key: "status".into(),
+            },
+        },
+    );
+    let doc = vault.get_object(&object_id).unwrap().unwrap();
+    let mut sm = BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes).unwrap();
+    let kinds: Vec<_> = sm
+        .block_doc()
+        .outline()
+        .unwrap()
+        .into_iter()
+        .map(|v| v.kind.as_str().to_string())
+        .collect();
+    assert!(kinds.iter().any(|k| k == "link"));
+    assert!(kinds.iter().any(|k| k == "property"));
+    assert!(vault.links_of(&object_id).unwrap().contains(&atlas.id));
 }

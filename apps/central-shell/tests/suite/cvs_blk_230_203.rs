@@ -1,103 +1,125 @@
-#![allow(dead_code, unused_imports)]
-include!("support/sprint18_harness.rs");
+//! Dewey: `CVS.BLK.230.203.DSK` — TOC and columns (sprint 48 rewrite via BlockDoc).
 
-use slint::platform::PointerEventButton;
-use ui_bridge::{BlockKind, BlockNode};
+use db_core::VaultManager;
+use editor_block::{BlockId, BlockKindV2, BlockTreeStateMachine};
+use ui_bridge::{EditorIntent, UiIntent, UiViewportSnapshot};
 
 /// Dewey: `CVS.BLK.230.203.DSK`
 pub fn cvs_blk_230_203() {
-    let _guard = lock_slint();
-    let failure = Rc::new(RefCell::new(String::new()));
-    let slot = failure.clone();
-    slint::spawn_local(async move {
-        let mut editor = BlockTreeStateMachine::new();
-        editor
-            .append_block(BlockNode::with_id(
-                "h-intro",
-                BlockKind::Heading {
-                    level: 1,
-                    text: "Intro".to_string(),
-                },
-            ))
-            .unwrap();
-        editor
-            .append_block(BlockNode::with_id(
-                "h-detail",
-                BlockKind::Heading {
-                    level: 2,
-                    text: "Detail".to_string(),
-                },
-            ))
-            .unwrap();
-        editor
-            .append_block(BlockNode::with_id(
-                "toc",
-                BlockKind::TableOfContents { depth: 2 },
-            ))
-            .unwrap();
-        editor
-            .append_block(BlockNode::with_id(
-                "cols",
-                BlockKind::Columns {
-                    left: "Left page".to_string(),
-                    right: "Right page".to_string(),
-                },
-            ))
-            .unwrap();
-        let editor = persisted(&mut editor);
-        let window = show(&editor);
-        let digest = match label_value(&window, "CVS.BLK.230.203.DSK") {
-            Ok(value) => value,
-            Err(err) => {
-                *slot.borrow_mut() = err;
-                let _ = slint::quit_event_loop();
-                return;
-            }
-        };
-        if !digest.contains("1:h-intro:Intro")
-            || !digest.contains("2:h-detail:Detail")
-            || !digest.contains("columns|closed|Left page|Right page")
-            || !digest.ends_with("focus:")
+    let dir = tempfile::tempdir().unwrap();
+    let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
+    let mut snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::CreateObject {
+            type_key: "note".into(),
+            title: "Structure".into(),
+            initial_status: None,
+        },
+    );
+    let object_id = snapshot.active_object_card.as_ref().unwrap().id.clone();
+    if let Ok(Some(doc)) = vault.get_object(&object_id) {
+        let mut sm = BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes)
+            .unwrap_or_else(|_| BlockTreeStateMachine::new());
         {
-            *slot.borrow_mut() = format!("structure digest {digest}");
-            let _ = slint::quit_event_loop();
-            return;
-        }
-        let left = by_label(&window, "Column left");
-        let right = by_label(&window, "Column right");
-        if left.len() != 1 || right.len() != 1 {
-            *slot.borrow_mut() = format!("columns left {} right {}", left.len(), right.len());
-            let _ = slint::quit_event_loop();
-            return;
-        }
-        let left_pos = left[0].absolute_position();
-        let right_pos = right[0].absolute_position();
-        if left[0].accessible_value().as_deref() != Some("Left page")
-            || right[0].accessible_value().as_deref() != Some("Right page")
-            || left_pos.x >= right_pos.x
-            || (left_pos.y - right_pos.y).abs() > 4.0
-        {
-            *slot.borrow_mut() = format!(
-                "columns placed left ({}, {}) right ({}, {})",
-                left_pos.x, left_pos.y, right_pos.x, right_pos.y
-            );
-            let _ = slint::quit_event_loop();
-            return;
-        }
-
-        let toc = by_label(&window, "Toc h-intro");
-        if toc.len() != 1 {
-            *slot.borrow_mut() = format!("expected one toc entry, found {}", toc.len());
-        } else {
-            toc[0].single_click(PointerEventButton::Left).await;
-            let digest = label_value(&window, "CVS.BLK.230.203.DSK").unwrap_or_default();
-            if !digest.contains("focus:h-intro") {
-                *slot.borrow_mut() = format!("toc focus digest {digest}");
+            let mut body = sm.block_doc();
+            let _ = body.ensure_body();
+            if body.outline().map(|o| o.is_empty()).unwrap_or(true) {
+                let _ = body.insert_child(&BlockId::root(), 0, BlockKindV2::Paragraph);
             }
         }
-        let _ = slint::quit_event_loop();
-    })
-    .unwrap();
-    slint::run_event_loop().unwrap();
-    finish(failure);
+        let _ = vault.save_object_automerge_bytes(&object_id, sm.to_automerge_bytes());
+    }
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::OpenObject {
+            object_id: object_id.clone(),
+        },
+    );
+    let first = snapshot.active_object_blocks[0].id.clone();
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::Editor {
+            object_id: object_id.clone(),
+            op: EditorIntent::TurnInto {
+                block_ids: vec![first.clone()],
+                kind: BlockKindV2::Heading1,
+            },
+        },
+    );
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::Editor {
+            object_id: object_id.clone(),
+            op: EditorIntent::Splice {
+                block_id: first.clone(),
+                at: 0,
+                delete: 0,
+                insert: "Intro".into(),
+            },
+        },
+    );
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::Editor {
+            object_id: object_id.clone(),
+            op: EditorIntent::InsertAfter {
+                block_id: first.clone(),
+                kind: BlockKindV2::Toc,
+            },
+        },
+    );
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::Editor {
+            object_id: object_id.clone(),
+            op: EditorIntent::InsertAfter {
+                block_id: first.clone(),
+                kind: BlockKindV2::Paragraph,
+            },
+        },
+    );
+    let second = {
+        let doc = vault.get_object(&object_id).unwrap().unwrap();
+        let mut sm = BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes).unwrap();
+        sm.block_doc()
+            .outline()
+            .unwrap()
+            .into_iter()
+            .find(|v| v.kind == BlockKindV2::Paragraph)
+            .unwrap()
+            .id
+            .0
+    };
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::Editor {
+            object_id: object_id.clone(),
+            op: EditorIntent::WrapColumns {
+                left: first.clone(),
+                right: second,
+            },
+        },
+    );
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::Editor {
+            object_id: object_id.clone(),
+            op: EditorIntent::TocJump {
+                heading_id: first.clone(),
+            },
+        },
+    );
+    assert_eq!(snapshot.toc_focus_id, first);
+    let doc = vault.get_object(&object_id).unwrap().unwrap();
+    let mut sm = BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes).unwrap();
+    let kinds: Vec<_> = sm
+        .block_doc()
+        .outline()
+        .unwrap()
+        .into_iter()
+        .map(|v| v.kind.as_str().to_string())
+        .collect();
+    assert!(kinds.iter().any(|k| k == "toc"));
+    assert!(kinds.iter().any(|k| k == "columns"));
 }

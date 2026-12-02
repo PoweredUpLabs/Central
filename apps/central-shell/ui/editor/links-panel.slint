@@ -1,0 +1,123 @@
+// Sprint 48 — links and backlinks for the open object; link without a block.
+
+import { CentralTokens } from "../design-tokens.slint";
+
+export struct LinksPanelRow {
+    id: string,
+    title: string,
+}
+
+export component LinksPanel inherits Rectangle {
+    in-out property <bool> open: false;
+    in property <string> object-title: "";
+    in property <[LinksPanelRow]> links: [];
+    in property <[LinksPanelRow]> backlinks: [];
+    in-out property <string> digest: "";
+    in-out property <string> pick-target-id: "";
+    callback open-object(/* id */ string);
+    callback link-without-block(/* target-id */ string);
+    callback close();
+
+    width: 280px;
+    height: open ? Math.min(360px, 96px + (links.length + backlinks.length) * 24px) : 0px;
+    visible: open;
+    background: CentralTokens.color-bg-surface-elevated;
+    border-radius: CentralTokens.radius-md;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-strong;
+    accessible-role: list;
+    accessible-label: "CVS.BLK.150.101.DSK";
+    accessible-value: digest;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+
+        HorizontalLayout {
+            alignment: space-between;
+            Text {
+                text: "Links — " + object-title;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                font-weight: 700;
+            }
+            Rectangle {
+                width: 48px;
+                height: 20px;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-bg-surface-card;
+                Text {
+                    text: "Close";
+                    color: CentralTokens.color-text-muted;
+                    font-size: 10px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea { clicked => { root.open = false; root.close(); } }
+            }
+        }
+
+        Text {
+            text: "Outgoing";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            font-weight: 600;
+        }
+        for row in root.links : Rectangle {
+            height: 22px;
+            Text {
+                text: row.title;
+                color: CentralTokens.color-accent-primary;
+                font-size: CentralTokens.font-caption;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.BLK.150.201.DSK";
+                accessible-value: row.id;
+                clicked => { root.open-object(row.id); }
+            }
+        }
+
+        Text {
+            text: "Backlinks";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            font-weight: 600;
+        }
+        for row in root.backlinks : Rectangle {
+            height: 22px;
+            Text {
+                text: row.title;
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                vertical-alignment: center;
+            }
+            TouchArea { clicked => { root.open-object(row.id); } }
+        }
+
+        Rectangle {
+            height: 24px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-surface-active;
+            accessible-role: button;
+            accessible-label: "CVS.BLK.150.201.DSK";
+            accessible-value: "link-without-block";
+            Text {
+                text: "Link without a block…";
+                color: CentralTokens.color-accent-primary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 600;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                clicked => {
+                    if root.pick-target-id != "" {
+                        root.link-without-block(root.pick-target-id);
+                    }
+                }
+            }
+        }
+    }
+}
