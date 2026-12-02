@@ -1,0 +1,373 @@
+//! Grouped central-shell integration harness (`cvs_blk`).
+//! Each suite case runs in its own process so Slint's testing backend (one init
+//! per process) works under the sprint-34 binary grouping.
+
+#[path = "suite/_slint_backend_shim.rs"]
+mod i_slint_backend_testing;
+
+#[path = "suite/cvs_blk_010_001_object_editor_scroll_container.rs"]
+mod cvs_blk_010_001_object_editor_scroll_container;
+#[path = "suite/cvs_blk_110_201_editable_object_title.rs"]
+mod cvs_blk_110_201_editable_object_title;
+#[path = "suite/cvs_blk_110_202_object_icon_picker.rs"]
+mod cvs_blk_110_202_object_icon_picker;
+#[path = "suite/cvs_blk_110_203_type_badge_mutation.rs"]
+mod cvs_blk_110_203_type_badge_mutation;
+#[path = "suite/cvs_blk_120_101_properties_relations_header.rs"]
+mod cvs_blk_120_101_properties_relations_header;
+#[path = "suite/cvs_blk_120_201_inline_property_value.rs"]
+mod cvs_blk_120_201_inline_property_value;
+#[path = "suite/cvs_blk_120_202_add_property_popover.rs"]
+mod cvs_blk_120_202_add_property_popover;
+#[path = "suite/cvs_blk_120_401_property_privacy_lock.rs"]
+mod cvs_blk_120_401_property_privacy_lock;
+#[path = "suite/cvs_blk_140_101.rs"]
+mod cvs_blk_140_101;
+#[path = "suite/cvs_blk_150_101.rs"]
+mod cvs_blk_150_101;
+#[path = "suite/cvs_blk_150_201.rs"]
+mod cvs_blk_150_201;
+#[path = "suite/cvs_blk_210_301_enter_splits_or_inserts_block.rs"]
+mod cvs_blk_210_301_enter_splits_or_inserts_block;
+#[path = "suite/cvs_blk_210_302_backspace_merges_previous_block.rs"]
+mod cvs_blk_210_302_backspace_merges_previous_block;
+#[path = "suite/cvs_blk_210_304_reorder_block_down.rs"]
+mod cvs_blk_210_304_reorder_block_down;
+#[path = "suite/cvs_blk_210_305_delete_selected_block.rs"]
+mod cvs_blk_210_305_delete_selected_block;
+#[path = "suite/cvs_blk_210_306.rs"]
+mod cvs_blk_210_306;
+#[path = "suite/cvs_blk_210_310.rs"]
+mod cvs_blk_210_310;
+#[path = "suite/cvs_blk_220_201.rs"]
+mod cvs_blk_220_201;
+#[path = "suite/cvs_blk_220_202.rs"]
+mod cvs_blk_220_202;
+#[path = "suite/cvs_blk_230_201.rs"]
+mod cvs_blk_230_201;
+#[path = "suite/cvs_blk_230_202.rs"]
+mod cvs_blk_230_202;
+#[path = "suite/cvs_blk_230_203.rs"]
+mod cvs_blk_230_203;
+#[path = "suite/cvs_blk_240_101.rs"]
+mod cvs_blk_240_101;
+#[path = "suite/cvs_blk_240_201.rs"]
+mod cvs_blk_240_201;
+#[path = "suite/cvs_blk_240_202.rs"]
+mod cvs_blk_240_202;
+#[path = "suite/cvs_blk_240_204.rs"]
+mod cvs_blk_240_204;
+#[path = "suite/cvs_blk_260_201.rs"]
+mod cvs_blk_260_201;
+#[path = "suite/cvs_blk_sprint21.rs"]
+mod cvs_blk_sprint21;
+
+use std::process::{Command, ExitCode};
+
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().collect();
+    if args.iter().any(|a| a == "--list") {
+        for (module, test) in TESTS {
+            println!("{module}::{test}: test");
+        }
+        println!();
+        return ExitCode::SUCCESS;
+    }
+
+    if let Ok(child) = std::env::var("CENTRAL_SHELL_TEST_CHILD") {
+        for (module, test) in TESTS {
+            let key = format!("{module}::{test}");
+            if key == child {
+                dispatch(module, test);
+                return ExitCode::SUCCESS;
+            }
+        }
+        eprintln!("unknown CENTRAL_SHELL_TEST_CHILD={child}");
+        return ExitCode::from(2);
+    }
+
+    let exe = std::env::current_exe().expect("current exe");
+    let filter = args
+        .iter()
+        .skip(1)
+        .find(|a| !a.starts_with('-') && *a != "--")
+        .cloned();
+    let exact = args.iter().any(|a| a == "--exact");
+
+    let mut passed = 0usize;
+    let mut failed = 0usize;
+    let mut failures = Vec::new();
+    for (module, test) in TESTS {
+        let key = format!("{module}::{test}");
+        if let Some(ref f) = filter {
+            if exact {
+                if &key != f && *test != f.as_str() {
+                    continue;
+                }
+            } else if !key.contains(f) && !test.contains(f) {
+                continue;
+            }
+        }
+        print!("test {key} ... ");
+        let status = Command::new(&exe)
+            .env("CENTRAL_SHELL_TEST_CHILD", &key)
+            .status()
+            .expect("spawn child test");
+        if status.success() {
+            println!("ok");
+            passed += 1;
+        } else {
+            println!("FAILED");
+            failed += 1;
+            failures.push(key);
+        }
+    }
+
+    println!();
+    if !failures.is_empty() {
+        println!("failures:");
+        for f in &failures {
+            println!("    {f}");
+        }
+        println!();
+    }
+    if failed == 0 {
+        println!(
+            "test result: ok. {passed} passed; {failed} failed; 0 ignored; 0 measured; 0 filtered out"
+        );
+        ExitCode::SUCCESS
+    } else {
+        println!(
+            "test result: FAILED. {passed} passed; {failed} failed; 0 ignored; 0 measured; 0 filtered out"
+        );
+        ExitCode::from(1)
+    }
+}
+
+fn dispatch(module: &str, test: &str) {
+    match (module, test) {
+        ("cvs_blk_010_001_object_editor_scroll_container", "cvs_blk_010_001_object_editor_scroll_container") => cvs_blk_010_001_object_editor_scroll_container::cvs_blk_010_001_object_editor_scroll_container(),
+        ("cvs_blk_110_201_editable_object_title", "cvs_blk_110_201_editable_object_title") => cvs_blk_110_201_editable_object_title::cvs_blk_110_201_editable_object_title(),
+        ("cvs_blk_110_202_object_icon_picker", "cvs_blk_110_202_object_icon_picker") => cvs_blk_110_202_object_icon_picker::cvs_blk_110_202_object_icon_picker(),
+        ("cvs_blk_110_203_type_badge_mutation", "cvs_blk_110_203_type_badge_mutation") => cvs_blk_110_203_type_badge_mutation::cvs_blk_110_203_type_badge_mutation(),
+        ("cvs_blk_120_101_properties_relations_header", "cvs_blk_120_101_properties_relations_header") => cvs_blk_120_101_properties_relations_header::cvs_blk_120_101_properties_relations_header(),
+        ("cvs_blk_120_201_inline_property_value", "cvs_blk_120_201_inline_property_value") => cvs_blk_120_201_inline_property_value::cvs_blk_120_201_inline_property_value(),
+        ("cvs_blk_120_202_add_property_popover", "cvs_blk_120_202_add_property_popover") => cvs_blk_120_202_add_property_popover::cvs_blk_120_202_add_property_popover(),
+        ("cvs_blk_120_401_property_privacy_lock", "cvs_blk_120_401_property_privacy_lock") => cvs_blk_120_401_property_privacy_lock::cvs_blk_120_401_property_privacy_lock(),
+        ("cvs_blk_140_101", "cvs_blk_140_101_open_object_shows_sync_state_and_time") => cvs_blk_140_101::cvs_blk_140_101_open_object_shows_sync_state_and_time(),
+        ("cvs_blk_150_101", "cvs_blk_150_101_links_and_backlinks_panel") => cvs_blk_150_101::cvs_blk_150_101_links_and_backlinks_panel(),
+        ("cvs_blk_150_201", "cvs_blk_150_201_link_two_objects_without_inserting_a_block") => cvs_blk_150_201::cvs_blk_150_201_link_two_objects_without_inserting_a_block(),
+        ("cvs_blk_210_301_enter_splits_or_inserts_block", "cvs_blk_210_301_enter_splits_or_inserts_block") => cvs_blk_210_301_enter_splits_or_inserts_block::cvs_blk_210_301_enter_splits_or_inserts_block(),
+        ("cvs_blk_210_302_backspace_merges_previous_block", "cvs_blk_210_302_backspace_merges_previous_block") => cvs_blk_210_302_backspace_merges_previous_block::cvs_blk_210_302_backspace_merges_previous_block(),
+        ("cvs_blk_210_304_reorder_block_down", "cvs_blk_210_304_reorder_block_down") => cvs_blk_210_304_reorder_block_down::cvs_blk_210_304_reorder_block_down(),
+        ("cvs_blk_210_305_delete_selected_block", "cvs_blk_210_305_delete_selected_block") => cvs_blk_210_305_delete_selected_block::cvs_blk_210_305_delete_selected_block(),
+        ("cvs_blk_210_306", "cvs_blk_210_306") => cvs_blk_210_306::cvs_blk_210_306(),
+        ("cvs_blk_210_310", "cvs_blk_210_310") => cvs_blk_210_310::cvs_blk_210_310(),
+        ("cvs_blk_220_201", "cvs_blk_220_201_inline_query_or_collection_block") => cvs_blk_220_201::cvs_blk_220_201_inline_query_or_collection_block(),
+        ("cvs_blk_220_202", "cvs_blk_220_202_named_view_groups") => cvs_blk_220_202::cvs_blk_220_202_named_view_groups(),
+        ("cvs_blk_230_201", "cvs_blk_230_201") => cvs_blk_230_201::cvs_blk_230_201(),
+        ("cvs_blk_230_202", "cvs_blk_230_202") => cvs_blk_230_202::cvs_blk_230_202(),
+        ("cvs_blk_230_203", "cvs_blk_230_203") => cvs_blk_230_203::cvs_blk_230_203(),
+        ("cvs_blk_240_101", "cvs_blk_240_101_file_list_for_the_open_object") => cvs_blk_240_101::cvs_blk_240_101_file_list_for_the_open_object(),
+        ("cvs_blk_240_201", "cvs_blk_240_201_file_image_audio_video_pdf_link_or_embed") => cvs_blk_240_201::cvs_blk_240_201_file_image_audio_video_pdf_link_or_embed(),
+        ("cvs_blk_240_202", "cvs_blk_240_202_bookmark_fetches_title_description_and_image") => cvs_blk_240_202::cvs_blk_240_202_bookmark_fetches_title_description_and_image(),
+        ("cvs_blk_240_204", "cvs_blk_240_204_offline_drag_paste_and_retry") => cvs_blk_240_204::cvs_blk_240_204_offline_drag_paste_and_retry(),
+        ("cvs_blk_260_201", "cvs_blk_260_201_conversation_messages_authors_mark_read") => cvs_blk_260_201::cvs_blk_260_201_conversation_messages_authors_mark_read(),
+        ("cvs_blk_sprint21", "cvs_blk_210_311_undo_and_redo") => cvs_blk_sprint21::cvs_blk_210_311_undo_and_redo(),
+        ("cvs_blk_sprint21", "cvs_blk_210_312_indent_and_outdent_list_item") => cvs_blk_sprint21::cvs_blk_210_312_indent_and_outdent_list_item(),
+        ("cvs_blk_sprint21", "cvs_blk_210_313_inline_marks_alignment_and_color") => cvs_blk_sprint21::cvs_blk_210_313_inline_marks_alignment_and_color(),
+        ("cvs_blk_sprint21", "cvs_blk_210_314_drag_block_beside_and_into_column") => cvs_blk_sprint21::cvs_blk_210_314_drag_block_beside_and_into_column(),
+        ("cvs_blk_sprint21", "cvs_blk_210_315_duplicate_selected_block") => cvs_blk_sprint21::cvs_blk_210_315_duplicate_selected_block(),
+        ("cvs_blk_sprint21", "cvs_blk_210_316_paste_keeps_headings_lists_and_links") => cvs_blk_sprint21::cvs_blk_210_316_paste_keeps_headings_lists_and_links(),
+        ("cvs_blk_sprint21", "cvs_blk_210_317_choose_code_block_language") => cvs_blk_sprint21::cvs_blk_210_317_choose_code_block_language(),
+        ("cvs_blk_sprint21", "cvs_blk_210_318_third_level_heading_collapses_blocks") => cvs_blk_sprint21::cvs_blk_210_318_third_level_heading_collapses_blocks(),
+        ("cvs_blk_sprint21", "cvs_blk_170_101_find_and_replace") => cvs_blk_sprint21::cvs_blk_170_101_find_and_replace(),
+        ("cvs_blk_sprint21", "cvs_blk_170_301_on_device_spellcheck_personal_list") => cvs_blk_sprint21::cvs_blk_170_301_on_device_spellcheck_personal_list(),
+        ("cvs_blk_sprint21", "cvs_blk_230_204_equation_diagram_and_chart") => cvs_blk_sprint21::cvs_blk_230_204_equation_diagram_and_chart(),
+        ("cvs_blk_sprint21", "cvs_blk_240_203_preview_states_and_retry") => cvs_blk_sprint21::cvs_blk_240_203_preview_states_and_retry(),
+        ("cvs_blk_sprint21", "cvs_blk_110_205_one_description_slot") => cvs_blk_sprint21::cvs_blk_110_205_one_description_slot(),
+        ("cvs_blk_sprint21", "cvs_blk_110_207_cover_color_gradient_or_image") => cvs_blk_sprint21::cvs_blk_110_207_cover_color_gradient_or_image(),
+        ("cvs_blk_sprint21", "cvs_blk_140_002_completed_task_strikes_title") => cvs_blk_sprint21::cvs_blk_140_002_completed_task_strikes_title(),
+        ("cvs_blk_sprint21", "cvs_blk_140_003_note_leads_with_body") => cvs_blk_sprint21::cvs_blk_140_003_note_leads_with_body(),
+        ("cvs_blk_sprint21", "cvs_blk_140_004_profile_contact_card") => cvs_blk_sprint21::cvs_blk_140_004_profile_contact_card(),
+        ("cvs_blk_sprint21", "cvs_blk_140_005_task_bucket_planned_day_and_deadline") => cvs_blk_sprint21::cvs_blk_140_005_task_bucket_planned_day_and_deadline(),
+        ("cvs_blk_sprint21", "cvs_blk_160_102_revision_diff_includes_synced_fields") => cvs_blk_sprint21::cvs_blk_160_102_revision_diff_includes_synced_fields(),
+        ("cvs_blk_sprint21", "cvs_blk_410_207_copy_link_to_block") => cvs_blk_sprint21::cvs_blk_410_207_copy_link_to_block(),
+        ("cvs_blk_sprint21", "cvs_blk_410_208_export_object_as_markdown") => cvs_blk_sprint21::cvs_blk_410_208_export_object_as_markdown(),
+        ("cvs_blk_sprint21", "cvs_blk_400_202_discard_untouched_keeps_edited") => cvs_blk_sprint21::cvs_blk_400_202_discard_untouched_keeps_edited(),
+        ("cvs_blk_sprint21", "cvs_blk_130_102_stamps_and_template_are_read_only") => cvs_blk_sprint21::cvs_blk_130_102_stamps_and_template_are_read_only(),
+        ("cvs_blk_sprint21", "cvs_blk_130_201_file_and_unfile_without_changing_type") => cvs_blk_sprint21::cvs_blk_130_201_file_and_unfile_without_changing_type(),
+        other => panic!("unhandled test {other:?}"),
+    }
+}
+
+const TESTS: &[(&str, &str)] = &[
+    (
+        "cvs_blk_010_001_object_editor_scroll_container",
+        "cvs_blk_010_001_object_editor_scroll_container",
+    ),
+    (
+        "cvs_blk_110_201_editable_object_title",
+        "cvs_blk_110_201_editable_object_title",
+    ),
+    (
+        "cvs_blk_110_202_object_icon_picker",
+        "cvs_blk_110_202_object_icon_picker",
+    ),
+    (
+        "cvs_blk_110_203_type_badge_mutation",
+        "cvs_blk_110_203_type_badge_mutation",
+    ),
+    (
+        "cvs_blk_120_101_properties_relations_header",
+        "cvs_blk_120_101_properties_relations_header",
+    ),
+    (
+        "cvs_blk_120_201_inline_property_value",
+        "cvs_blk_120_201_inline_property_value",
+    ),
+    (
+        "cvs_blk_120_202_add_property_popover",
+        "cvs_blk_120_202_add_property_popover",
+    ),
+    (
+        "cvs_blk_120_401_property_privacy_lock",
+        "cvs_blk_120_401_property_privacy_lock",
+    ),
+    (
+        "cvs_blk_140_101",
+        "cvs_blk_140_101_open_object_shows_sync_state_and_time",
+    ),
+    (
+        "cvs_blk_150_101",
+        "cvs_blk_150_101_links_and_backlinks_panel",
+    ),
+    (
+        "cvs_blk_150_201",
+        "cvs_blk_150_201_link_two_objects_without_inserting_a_block",
+    ),
+    (
+        "cvs_blk_210_301_enter_splits_or_inserts_block",
+        "cvs_blk_210_301_enter_splits_or_inserts_block",
+    ),
+    (
+        "cvs_blk_210_302_backspace_merges_previous_block",
+        "cvs_blk_210_302_backspace_merges_previous_block",
+    ),
+    (
+        "cvs_blk_210_304_reorder_block_down",
+        "cvs_blk_210_304_reorder_block_down",
+    ),
+    (
+        "cvs_blk_210_305_delete_selected_block",
+        "cvs_blk_210_305_delete_selected_block",
+    ),
+    ("cvs_blk_210_306", "cvs_blk_210_306"),
+    ("cvs_blk_210_310", "cvs_blk_210_310"),
+    (
+        "cvs_blk_220_201",
+        "cvs_blk_220_201_inline_query_or_collection_block",
+    ),
+    ("cvs_blk_220_202", "cvs_blk_220_202_named_view_groups"),
+    ("cvs_blk_230_201", "cvs_blk_230_201"),
+    ("cvs_blk_230_202", "cvs_blk_230_202"),
+    ("cvs_blk_230_203", "cvs_blk_230_203"),
+    (
+        "cvs_blk_240_101",
+        "cvs_blk_240_101_file_list_for_the_open_object",
+    ),
+    (
+        "cvs_blk_240_201",
+        "cvs_blk_240_201_file_image_audio_video_pdf_link_or_embed",
+    ),
+    (
+        "cvs_blk_240_202",
+        "cvs_blk_240_202_bookmark_fetches_title_description_and_image",
+    ),
+    (
+        "cvs_blk_240_204",
+        "cvs_blk_240_204_offline_drag_paste_and_retry",
+    ),
+    (
+        "cvs_blk_260_201",
+        "cvs_blk_260_201_conversation_messages_authors_mark_read",
+    ),
+    ("cvs_blk_sprint21", "cvs_blk_210_311_undo_and_redo"),
+    (
+        "cvs_blk_sprint21",
+        "cvs_blk_210_312_indent_and_outdent_list_item",
+    ),
+    (
+        "cvs_blk_sprint21",
+        "cvs_blk_210_313_inline_marks_alignment_and_color",
+    ),
+    (
+        "cvs_blk_sprint21",
+        "cvs_blk_210_314_drag_block_beside_and_into_column",
+    ),
+    (
+        "cvs_blk_sprint21",
+        "cvs_blk_210_315_duplicate_selected_block",
+    ),
+    (
+        "cvs_blk_sprint21",
+        "cvs_blk_210_316_paste_keeps_headings_lists_and_links",
+    ),
+    (
+        "cvs_blk_sprint21",
+        "cvs_blk_210_317_choose_code_block_language",
+    ),
+    (
+        "cvs_blk_sprint21",
+        "cvs_blk_210_318_third_level_heading_collapses_blocks",
+    ),
+    ("cvs_blk_sprint21", "cvs_blk_170_101_find_and_replace"),
+    (
+        "cvs_blk_sprint21",
+        "cvs_blk_170_301_on_device_spellcheck_personal_list",
+    ),
+    (
+        "cvs_blk_sprint21",
+        "cvs_blk_230_204_equation_diagram_and_chart",
+    ),
+    (
+        "cvs_blk_sprint21",
+        "cvs_blk_240_203_preview_states_and_retry",
+    ),
+    ("cvs_blk_sprint21", "cvs_blk_110_205_one_description_slot"),
+    (
+        "cvs_blk_sprint21",
+        "cvs_blk_110_207_cover_color_gradient_or_image",
+    ),
+    (
+        "cvs_blk_sprint21",
+        "cvs_blk_140_002_completed_task_strikes_title",
+    ),
+    ("cvs_blk_sprint21", "cvs_blk_140_003_note_leads_with_body"),
+    ("cvs_blk_sprint21", "cvs_blk_140_004_profile_contact_card"),
+    (
+        "cvs_blk_sprint21",
+        "cvs_blk_140_005_task_bucket_planned_day_and_deadline",
+    ),
+    (
+        "cvs_blk_sprint21",
+        "cvs_blk_160_102_revision_diff_includes_synced_fields",
+    ),
+    ("cvs_blk_sprint21", "cvs_blk_410_207_copy_link_to_block"),
+    (
+        "cvs_blk_sprint21",
+        "cvs_blk_410_208_export_object_as_markdown",
+    ),
+    (
+        "cvs_blk_sprint21",
+        "cvs_blk_400_202_discard_untouched_keeps_edited",
+    ),
+    (
+        "cvs_blk_sprint21",
+        "cvs_blk_130_102_stamps_and_template_are_read_only",
+    ),
+    (
+        "cvs_blk_sprint21",
+        "cvs_blk_130_201_file_and_unfile_without_changing_type",
+    ),
+];

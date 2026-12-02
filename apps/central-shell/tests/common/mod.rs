@@ -26,7 +26,7 @@ where
     F: FnOnce(CentralWin11Shell) -> Fut + 'static,
     Fut: Future<Output = ()> + 'static,
 {
-    i_slint_backend_testing::init_integration_test_with_system_time();
+    crate::i_slint_backend_testing::init_integration_test_with_system_time();
     let finished = Rc::new(Cell::new(false));
     let flag = finished.clone();
     slint::spawn_local(async move {
@@ -61,7 +61,7 @@ pub fn run_shell<Fut>(f: impl FnOnce(CentralWin11Shell) -> Fut + 'static)
 where
     Fut: Future<Output = ()> + 'static,
 {
-    i_slint_backend_testing::init_integration_test_with_system_time();
+    crate::i_slint_backend_testing::init_integration_test_with_system_time();
     slint::spawn_local(async move {
         let _quit = QuitGuard;
         let window = CentralWin11Shell::new().expect("shell window");
