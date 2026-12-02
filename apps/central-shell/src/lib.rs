@@ -122,28 +122,49 @@ pub fn parse_hex_color(hex_str: &str) -> Color {
     }
 }
 
+/// Freedesktop application id: the Wayland `app_id`, the X11 `WM_CLASS`, and the
+/// basename of the installed `central.desktop` entry. Compositor window rules
+/// (Hyprland `class:^(central)$`) and launchers match on it.
+pub const XDG_APP_ID: &str = "central";
+
+/// Tags every shell window with [`XDG_APP_ID`]. Call after the first window is
+/// created and before it is shown. Has no effect off Wayland / X11.
+pub fn apply_xdg_app_id() {
+    if let Err(err) = slint::set_xdg_app_id(XDG_APP_ID) {
+        tracing::warn!("could not set the desktop application id: {err}");
+    }
+}
+
 /// Resolves the platform-appropriate persistent local vault directory:
 /// - `CENTRAL_DATA_DIR` environment variable if set
 /// - `%APPDATA%\Central` on Windows
-/// - `$HOME/.local/share/central-vault` on Linux/macOS
+/// - `$XDG_DATA_HOME/central-vault` on Linux/macOS when `XDG_DATA_HOME` is an absolute path
+/// - `$HOME/.local/share/central-vault` otherwise (the XDG default)
 pub fn resolve_vault_data_dir() -> PathBuf {
-    if let Ok(custom) = std::env::var("CENTRAL_DATA_DIR") {
-        if !custom.trim().is_empty() {
-            return PathBuf::from(custom);
-        }
+    vault_data_dir_from_env(|key| std::env::var(key).ok())
+}
+
+fn vault_data_dir_from_env(env: impl Fn(&str) -> Option<String>) -> PathBuf {
+    let var = |key: &str| env(key).filter(|value| !value.trim().is_empty());
+    if let Some(custom) = var("CENTRAL_DATA_DIR") {
+        return PathBuf::from(custom);
     }
-    if let Ok(appdata) = std::env::var("APPDATA") {
-        if !appdata.trim().is_empty() {
+    if cfg!(windows) {
+        if let Some(appdata) = var("APPDATA") {
             return PathBuf::from(appdata).join("Central");
         }
+    } else if let Some(data_home) = var("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        // The XDG Base Directory spec says a relative value is invalid and must be ignored.
+        .filter(|path| path.is_absolute())
+    {
+        return data_home.join("central-vault");
     }
-    if let Ok(home) = std::env::var("HOME") {
-        if !home.trim().is_empty() {
-            return PathBuf::from(home)
-                .join(".local")
-                .join("share")
-                .join("central-vault");
-        }
+    if let Some(home) = var("HOME") {
+        return PathBuf::from(home)
+            .join(".local")
+            .join("share")
+            .join("central-vault");
     }
     PathBuf::from("./central-vault-data")
 }
@@ -1180,6 +1201,47 @@ mod tests {
         assert_eq!(catalog.ui_family, "sans-serif");
         assert_eq!(catalog.icon_set, "Material Symbols");
         assert_eq!(catalog.icon_count, 17);
+    }
+
+    fn data_dir_for(vars: &[(&str, &str)]) -> PathBuf {
+        vault_data_dir_from_env(|key| {
+            vars.iter()
+                .find(|(name, _)| *name == key)
+                .map(|(_, value)| value.to_string())
+        })
+    }
+
+    #[test]
+    fn vault_data_dir_prefers_explicit_override() {
+        let dir = data_dir_for(&[
+            ("CENTRAL_DATA_DIR", "/srv/central"),
+            ("XDG_DATA_HOME", "/xdg/data"),
+            ("HOME", "/home/joshua"),
+        ]);
+        assert_eq!(dir, PathBuf::from("/srv/central"));
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn vault_data_dir_follows_xdg_data_home() {
+        let dir = data_dir_for(&[("XDG_DATA_HOME", "/xdg/data"), ("HOME", "/home/joshua")]);
+        assert_eq!(dir, PathBuf::from("/xdg/data/central-vault"));
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn vault_data_dir_ignores_relative_or_blank_xdg_data_home() {
+        for invalid in ["relative/data", "  "] {
+            let dir = data_dir_for(&[("XDG_DATA_HOME", invalid), ("HOME", "/home/joshua")]);
+            assert_eq!(dir, PathBuf::from("/home/joshua/.local/share/central-vault"));
+        }
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn vault_data_dir_ignores_appdata_off_windows() {
+        let dir = data_dir_for(&[("APPDATA", "/stray/appdata"), ("HOME", "/home/joshua")]);
+        assert_eq!(dir, PathBuf::from("/home/joshua/.local/share/central-vault"));
     }
 
     #[tokio::test]

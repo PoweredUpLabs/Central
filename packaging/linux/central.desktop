@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Central
+GenericName=Object Workspace
+Comment=Local-first vault for notes, tasks, and everything else
+Exec=central
+Icon=central
+Terminal=false
+Categories=Office;ProjectManagement;
+Keywords=notes;tasks;pkm;vault;spaces;
+StartupNotify=true
+StartupWMClass=central
