@@ -2,10 +2,12 @@
 
 use central_shell::{
     bind_snapshot_to_slint, format_print_paths, resolve_vault_data_dir_with_override,
-    spawn_backend_bridge_actor, wire_ui_callbacks_to_bridge, CentralWin11Shell, HostCli,
+    spawn_backend_bridge_actor, wire_schema_ui, wire_ui_callbacks_to_bridge, CentralWin11Shell,
+    HostCli,
 };
 use db_core::{QueryCapability, VaultManager};
 use slint::ComponentHandle;
+use std::sync::{Arc, Mutex};
 use tracing::info;
 use ui_bridge::create_ui_bridge_channels;
 
@@ -83,13 +85,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         "space-personal-vault",
         Some(&QueryCapability::Owner),
     );
+    let vault = Arc::new(Mutex::new(vault));
 
     let window = CentralWin11Shell::new()?;
-    let _ = central_shell::publish_sprint17(&window, &vault);
+    {
+        let vault = vault.lock().expect("vault");
+        let _ = central_shell::publish_sprint17(&window, &vault);
+    }
     let (ui_handle, backend_handle) = create_ui_bridge_channels(128);
-    let initial_snapshot = spawn_backend_bridge_actor(vault, backend_handle);
+    let initial_snapshot = spawn_backend_bridge_actor(vault.clone(), backend_handle);
     bind_snapshot_to_slint(&window, &initial_snapshot);
     wire_ui_callbacks_to_bridge(&window, ui_handle);
+    wire_schema_ui(&window, vault);
     central_shell::install_sprint21(&window, &sprint21_collections);
     central_shell::wire_tol_tools(&window);
     if let Err(err) = central_shell::wire_sprint20_shell(&window) {

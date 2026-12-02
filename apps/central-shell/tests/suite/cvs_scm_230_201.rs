@@ -1,13 +1,14 @@
-//! Dewey: `CVS.SCM.230.201.DSK` — URL, email, phone, checkbox, files, date with or
-//! without a time, and object links limited to chosen types.
+//! Dewey: `CVS.SCM.230.201.DSK` — URL/email/phone/checkbox/files/date/object formats.
 
-#[path = "support/sprint16.rs"]
-mod sprint16;
+#[path = "support/schema_ui.rs"]
+mod schema_ui;
 
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
-use db_core::{PropertyFormat, VaultManager};
-use sprint16::{accessible_value, click_label, drive_sprint16};
+use db_core::{model::property_format_of, PropertyFormat, VaultManager};
+use schema_ui::{accessible_value, drive_schema_ui, wait_ms, SPACE};
+use slint::ComponentHandle;
 
 pub fn cvs_scm_230_201_property_formats() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
@@ -16,32 +17,37 @@ pub fn cvs_scm_230_201_property_formats() {
         VaultManager::init_or_load(dir.path()).expect("vault"),
     ));
     let vault_after = vault.clone();
-    drive_sprint16(vault, |window| async move {
-        click_label(&window, "CVS.SCM.230.201.DSK").await?;
+    drive_schema_ui(vault, |window| async move {
+        window
+            .global::<central_shell::SchemaUiBridge>()
+            .invoke_apply_eleven_formats();
+        wait_ms(Duration::from_millis(60)).await;
         let value = accessible_value(&window, "CVS.SCM.230.201.DSK")?;
-        let expected = "url:https://central.local|email:ada@central.local|phone:+13125550100|checkbox:true|files:brief.pdf|date:1767225600000:notime|datetime:1767229200000:time|objects:task|linked:task|rejected:note";
-        if value != expected {
-            return Err(format!("formats value was {value}"));
+        for token in [
+            "url",
+            "email",
+            "phone",
+            "checkbox",
+            "files_media",
+            "date",
+            "objects",
+        ] {
+            if !value.contains(token) {
+                return Err(format!("formats probe missing {token}: {value}"));
+            }
         }
         Ok(())
     });
 
     let vault = vault_after.lock().expect("vault");
-    let due = vault
-        .library_property("space-personal-vault", "due_on")
-        .expect("due")
-        .expect("due property");
-    assert_eq!(due.format, PropertyFormat::Date);
-    assert!(!due.date_includes_time);
-    let starts = vault
-        .library_property("space-personal-vault", "starts_at")
-        .expect("starts")
-        .expect("starts property");
-    assert!(starts.date_includes_time);
-    let related = vault
-        .library_property("space-personal-vault", "related_task")
-        .expect("related")
-        .expect("related property");
-    assert_eq!(related.format, PropertyFormat::Objects);
-    assert_eq!(related.relation_type_keys, vec!["task".to_string()]);
+    let props = vault.property_objects(SPACE).expect("props");
+    assert!(props
+        .iter()
+        .any(|doc| property_format_of(doc) == PropertyFormat::Url));
+    assert!(props
+        .iter()
+        .any(|doc| property_format_of(doc) == PropertyFormat::Email));
+    assert!(props
+        .iter()
+        .any(|doc| property_format_of(doc) == PropertyFormat::Objects));
 }

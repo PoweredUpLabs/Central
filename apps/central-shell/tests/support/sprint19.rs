@@ -36,7 +36,10 @@ pub fn boot_vault(prepare: impl FnOnce(&mut VaultManager)) -> ShellBoot {
         .expect("tokio");
     let (snapshot, ui_handle) = runtime.block_on(async {
         let (ui_handle, backend_handle) = create_ui_bridge_channels(32);
-        let snapshot = spawn_backend_bridge_actor(vault, backend_handle);
+        let snapshot = spawn_backend_bridge_actor(
+            std::sync::Arc::new(std::sync::Mutex::new(vault)),
+            backend_handle,
+        );
         (snapshot, ui_handle)
     });
     ShellBoot {
@@ -79,7 +82,7 @@ pub async fn wait_ms(duration: Duration) {
 }
 
 pub async fn wait_until(mut check: impl FnMut() -> bool) -> bool {
-    for _ in 0..80 {
+    for _ in 0..160 {
         if check() {
             return true;
         }

@@ -98,11 +98,11 @@ pub use types::{
     InferenceRoutePreference, JoinedCommunityHub, LayoutType, LibraryPropertyDraft, LocalApiKey,
     LocalApiKeyAccess, ObjectChangeRevision, ObjectDoc, ObjectId, ObjectType, ObjectTypeCategory,
     ObjectTypeLayoutConfig, PackManifest, PropertiesViewMode, PropertyDefinition, PropertyFormat,
-    PropertyKind, PropertyLibraryRecord, PropertyScope, PropertyUsage, PropertyUsageRow,
-    PropertyValue, QueryCapability, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill,
-    ShareGrant, SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, SpaceMember,
-    TemplateSchema, TemplateStamp, TypeLibraryRecord, TypeSchema, UcanMemberCapability,
-    ViewLayoutMode, ViewProperties, Visibility, SOURCE_TEMPLATE_ID_KEY,
+    PropertyKind, PropertyLibraryRecord, PropertyScope, PropertySection, PropertyUsage,
+    PropertyUsageRow, PropertyValue, QueryCapability, RegisteredProperty, RemovalHistoryEntry,
+    SelectOptionPill, ShareGrant, SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId,
+    SpaceMember, TemplateSchema, TemplateStamp, TypeLibraryRecord, TypeSchema,
+    UcanMemberCapability, ViewLayoutMode, ViewProperties, Visibility, SOURCE_TEMPLATE_ID_KEY,
     SOURCE_TEMPLATE_VERSION_KEY, SYSTEM_ROLE_KEY, TEMPLATE_COLLECTION_ROLE, TEMPLATE_VERSION_KEY,
 };
 pub use vault::{

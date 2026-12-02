@@ -1,56 +1,45 @@
-//! Dewey: `CVS.SCM.230.206.DSK` — short text, long text, and markdown property formats.
+//! Dewey: `CVS.SCM.230.206.DSK` — short text, long text, markdown.
 
-#[path = "support/sprint22.rs"]
-mod support;
+#[path = "support/schema_ui.rs"]
+mod schema_ui;
 
-use central_shell::Sprint22Surface;
-use db_core::sprint22::text_body_token;
-use db_core::{LibraryPropertyDraft, PropertyFormat, VaultManager};
-use support::{drive, show, SPACE};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
-fn draft(name: &str, format: PropertyFormat) -> LibraryPropertyDraft {
-    LibraryPropertyDraft {
-        name: name.to_string(),
-        format,
-        options: Vec::new(),
-        date_includes_time: false,
-        relation_type_keys: Vec::new(),
-        display_format: None,
-        type_keys: vec!["task".to_string()],
-    }
-}
+use db_core::{model::property_format_of, PropertyFormat, VaultManager};
+use schema_ui::{accessible_value, drive_schema_ui, wait_ms, SPACE};
+use slint::ComponentHandle;
 
 pub fn cvs_scm_230_206_short_long_markdown() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
     let dir = tempfile::tempdir().expect("vault");
-    let vault = VaultManager::init_or_load(dir.path()).expect("vault");
-    let brief = vault
-        .define_library_property(SPACE, draft("Brief", PropertyFormat::ShortText))
-        .expect("brief");
-    let body = vault
-        .define_library_property(SPACE, draft("Body", PropertyFormat::LongText))
-        .expect("body");
-    let notes = vault
-        .define_library_property(SPACE, draft("Notes", PropertyFormat::Markdown))
-        .expect("notes");
-    assert_eq!(brief.key, "brief");
-    assert_eq!(body.key, "body");
-    assert_eq!(notes.key, "notes");
-    assert_eq!(text_body_token(&brief.format), Some("short_text"));
-    assert_eq!(text_body_token(&body.format), Some("long_text"));
-    assert_eq!(text_body_token(&notes.format), Some("markdown"));
-    assert_eq!(text_body_token(&PropertyFormat::Text), None);
-    let summary = "brief:short_text|body:long_text|notes:markdown".to_string();
-    let expected = summary.clone();
-    drive(move |window| async move {
-        show(
-            &window,
-            Sprint22Surface {
-                text_formats: summary,
-                ..Sprint22Surface::default()
-            },
-            "CVS.SCM.230.206.DSK",
-            &expected,
-        )
+    let vault = Arc::new(Mutex::new(
+        VaultManager::init_or_load(dir.path()).expect("vault"),
+    ));
+    let vault_after = vault.clone();
+    drive_schema_ui(vault, |window| async move {
+        window
+            .global::<central_shell::SchemaUiBridge>()
+            .invoke_apply_short_long_md();
+        wait_ms(Duration::from_millis(40)).await;
+        let value = accessible_value(&window, "CVS.SCM.230.206.DSK")?;
+        for token in ["short_text", "long_text", "markdown"] {
+            if !value.contains(token) {
+                return Err(format!("missing {token} in {value}"));
+            }
+        }
+        Ok(())
     });
+
+    let vault = vault_after.lock().expect("vault");
+    let props = vault.property_objects(SPACE).expect("props");
+    assert!(props
+        .iter()
+        .any(|doc| property_format_of(doc) == PropertyFormat::ShortText));
+    assert!(props
+        .iter()
+        .any(|doc| property_format_of(doc) == PropertyFormat::LongText));
+    assert!(props
+        .iter()
+        .any(|doc| property_format_of(doc) == PropertyFormat::Markdown));
 }

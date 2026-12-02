@@ -125,7 +125,10 @@ pub fn text_fields_append_past_the_first_character() {
         .expect("tokio");
     let (snapshot, ui_handle) = runtime.block_on(async {
         let (mut ui_handle, backend_handle) = create_ui_bridge_channels(32);
-        let _initial = spawn_backend_bridge_actor(vault, backend_handle);
+        let _initial = spawn_backend_bridge_actor(
+            std::sync::Arc::new(std::sync::Mutex::new(vault)),
+            backend_handle,
+        );
         ui_handle
             .intent_tx
             .send(UiIntent::CreateObject {
