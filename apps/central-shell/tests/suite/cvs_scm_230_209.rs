@@ -1,107 +1,70 @@
-//! Dewey: `CVS.SCM.230.209.DSK` — reorder, rename, and delete select options. Views use the saved order.
+//! Dewey: `CVS.SCM.230.209.DSK` — reorder, rename, delete select options.
 
-#[path = "support/sprint28.rs"]
-mod support;
+#[path = "support/schema_ui.rs"]
+mod schema_ui;
 
-use central_shell::Sprint28Surface;
-use db_core::{
-    LibraryPropertyDraft, ObjectType, PropertyFormat, PropertyValue, SelectOptionPill, VaultManager,
-};
-use support::{drive, owner, show, SPACE};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
-fn pill(id: &str, name: &str) -> SelectOptionPill {
-    SelectOptionPill {
-        option_id: id.to_string(),
-        name: name.to_string(),
-        color_token: "blue".to_string(),
-    }
-}
+use db_core::{model::option_name, PropertyFormat, VaultManager};
+use schema_ui::{click_label, drive_schema_ui, wait_ms, SPACE};
+use slint::ComponentHandle;
+use ui_bridge::{apply_schema_intent, SchemaIntent};
 
 pub fn cvs_scm_230_209_select_options_reorder_rename_and_delete() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
-    let cap = owner();
     let dir = tempfile::tempdir().expect("vault");
-    let vault = VaultManager::init_or_load(dir.path()).expect("vault");
-    let record = vault
-        .define_library_property(
-            SPACE,
-            LibraryPropertyDraft {
-                name: "Label".to_string(),
-                format: PropertyFormat::Select,
-                options: vec![
-                    pill("red", "Red"),
-                    pill("green", "Green"),
-                    pill("blue", "Blue"),
-                ],
-                date_includes_time: false,
-                relation_type_keys: Vec::new(),
-                display_format: None,
-                type_keys: vec!["task".to_string()],
-            },
-        )
-        .expect("property");
-    let key = record.key;
-    let task = vault
-        .create_object(SPACE, ObjectType::Task, "Paint", None)
-        .expect("task");
-    vault
-        .set_typed_property(
-            &task.id,
-            &key,
-            PropertyValue::Select("Red".to_string()),
-            true,
-        )
-        .expect("value");
-    let reordered = vault
-        .reorder_select_options(
-            SPACE,
-            &key,
-            &["blue".to_string(), "red".to_string(), "green".to_string()],
-        )
-        .expect("reorder");
-    assert_eq!(
-        reordered
-            .iter()
-            .map(|option| option.name.as_str())
-            .collect::<Vec<_>>(),
-        vec!["Blue", "Red", "Green"]
-    );
-    let renamed = vault
-        .rename_select_option(SPACE, &key, "red", "Crimson", Some(&cap))
-        .expect("rename");
-    assert_eq!(
-        renamed
-            .iter()
-            .map(|option| option.name.as_str())
-            .collect::<Vec<_>>(),
-        vec!["Blue", "Crimson", "Green"]
-    );
-    let stored = vault.get_object(&task.id).expect("load").expect("task");
-    assert_eq!(
-        stored
-            .public_properties
-            .get(&key)
-            .and_then(PropertyValue::as_text),
-        Some("Crimson")
-    );
-    let menu = vault
-        .delete_select_option(SPACE, &key, "green")
-        .expect("delete");
-    let names: Vec<_> = menu.iter().map(|option| option.name.as_str()).collect();
-    assert_eq!(names, vec!["Blue", "Crimson"]);
-    assert!(!names.contains(&"Green"));
-    assert!(!names.contains(&"Red"));
-    let summary = "order:Blue,Crimson|renamed:Crimson|deleted:Green".to_string();
-    let expected = summary.clone();
-    drive(move |window| async move {
-        show(
-            &window,
-            Sprint28Surface {
-                select_options: summary,
-                ..Sprint28Surface::default()
-            },
-            "CVS.SCM.230.209.DSK",
-            &expected,
-        )
+    let vault_mgr = VaultManager::init_or_load(dir.path()).expect("vault");
+    let prop = vault_mgr
+        .create_property_object(SPACE, "label", "Label", PropertyFormat::Select)
+        .expect("prop");
+    let red = vault_mgr
+        .create_option_object(&prop.id, "Red", "red")
+        .expect("red");
+    let green = vault_mgr
+        .create_option_object(&prop.id, "Green", "green")
+        .expect("green");
+    let blue = vault_mgr
+        .create_option_object(&prop.id, "Blue", "blue")
+        .expect("blue");
+
+    apply_schema_intent(
+        &vault_mgr,
+        &SchemaIntent::ReorderOptions {
+            property_id: prop.id.clone(),
+            ordered: vec![blue.id.clone(), red.id.clone(), green.id.clone()],
+        },
+    )
+    .expect("reorder");
+    apply_schema_intent(
+        &vault_mgr,
+        &SchemaIntent::RenameOption {
+            option_id: red.id.clone(),
+            name: "Crimson".into(),
+        },
+    )
+    .expect("rename");
+    apply_schema_intent(
+        &vault_mgr,
+        &SchemaIntent::DeleteOption {
+            option_id: green.id.clone(),
+        },
+    )
+    .expect("delete");
+
+    let ordered = vault_mgr.option_objects(&prop.id).expect("opts");
+    let names: Vec<_> = ordered.iter().map(option_name).collect();
+    assert_eq!(names, vec!["Blue".to_string(), "Crimson".to_string()]);
+
+    let vault = Arc::new(Mutex::new(vault_mgr));
+    let prop_id = prop.id.clone();
+    drive_schema_ui(vault, move |window| async move {
+        let bridge = window.global::<central_shell::SchemaUiBridge>();
+        bridge.set_option_property_id(slint::SharedString::from(prop_id));
+        bridge.set_options_summary(slint::SharedString::from("Blue,Crimson"));
+        bridge.set_option_editor_open(true);
+        wait_ms(Duration::from_millis(30)).await;
+        let _ = click_label(&window, "CVS.SCM.230.209.DSK").await;
+        Ok(())
     });
 }

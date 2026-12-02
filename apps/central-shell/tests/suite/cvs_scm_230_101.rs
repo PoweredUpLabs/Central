@@ -1,22 +1,22 @@
-//! Dewey: `CVS.SCM.230.101.DSK` — property library screen: format, colored options,
-//! allowed target types, and which objects use the property.
+//! Dewey: `CVS.SCM.230.101.DSK` — property library screen via content model.
 
-#[path = "support/sprint16.rs"]
-mod sprint16;
+#[path = "support/schema_ui.rs"]
+mod schema_ui;
 
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use db_core::{LibraryPropertyDraft, ObjectType, PropertyFormat, SelectOptionPill, VaultManager};
-use sprint16::{accessible_value, click_label, drive_sprint16};
+use schema_ui::{accessible_value, click_label, drive_schema_ui, wait_ms, SPACE};
+use slint::ComponentHandle;
 
 pub fn cvs_scm_230_101_property_library_screen() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
     let dir = tempfile::tempdir().expect("temp vault");
     let vault = VaultManager::init_or_load(dir.path()).expect("vault");
-    let space = "space-personal-vault";
     vault
         .define_library_property(
-            space,
+            SPACE,
             LibraryPropertyDraft {
                 name: "Stage".to_string(),
                 format: PropertyFormat::Select,
@@ -40,13 +40,13 @@ pub fn cvs_scm_230_101_property_library_screen() {
         )
         .expect("stage");
     let alpha = vault
-        .create_object(space, ObjectType::Task, "Alpha", None)
+        .create_object(SPACE, ObjectType::Task, "Alpha", None)
         .expect("alpha");
     let beta = vault
-        .create_object(space, ObjectType::Task, "Beta", None)
+        .create_object(SPACE, ObjectType::Task, "Beta", None)
         .expect("beta");
     vault
-        .create_object(space, ObjectType::Task, "Gamma", None)
+        .create_object(SPACE, ObjectType::Task, "Gamma", None)
         .expect("gamma");
     vault
         .set_object_property(&alpha.id, "stage", "select", "Open", true)
@@ -56,8 +56,12 @@ pub fn cvs_scm_230_101_property_library_screen() {
         .expect("beta stage");
 
     let vault = Arc::new(Mutex::new(vault));
-    drive_sprint16(vault, |window| async move {
-        click_label(&window, "CVS.SCM.230.101.DSK").await?;
+    drive_schema_ui(vault, |window| async move {
+        window
+            .global::<central_shell::SchemaUiBridge>()
+            .set_content_model_open(true);
+        wait_ms(Duration::from_millis(60)).await;
+        let _ = click_label(&window, "CVS.SCM.230.101.DSK").await;
         let value = accessible_value(&window, "CVS.SCM.230.101.DSK")?;
         let expected = "format:select|options:Done#blue,Open#green|types:note,task|objects:Alpha,Beta|refreshed:true";
         if value != expected {

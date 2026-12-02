@@ -22,10 +22,11 @@ use crate::model::values::{
     SYSTEM_PROPERTY_SPECS,
 };
 use crate::types::{
-    HeaderPosition, LayoutType, ObjectDoc, ObjectId, ObjectType, ObjectTypeCategory,
-    ObjectTypeLayoutConfig, PropertiesViewMode, PropertyFormat, PropertyLibraryRecord,
-    PropertyScope, PropertyUsage, PropertyValue, QueryCapability, RegisteredProperty,
-    SelectOptionPill, SpaceMember, TypeLibraryRecord, Visibility,
+    ChannelPreferences, HeaderPosition, LayoutType, ObjectDoc, ObjectId, ObjectType,
+    ObjectTypeCategory, ObjectTypeLayoutConfig, PropertiesViewMode, PropertyFormat,
+    PropertyLibraryRecord, PropertyScope, PropertySection, PropertyUsage, PropertyValue,
+    QueryCapability, RegisteredProperty, SelectOptionPill, SidebarViewMode, SpaceMember,
+    TypeLibraryRecord, Visibility,
 };
 use crate::vault::{slug_property_key, VaultError, VaultManager};
 
@@ -1149,6 +1150,305 @@ impl VaultManager {
             })?;
         }
         Ok(())
+    }
+
+    /// Attach a property to a type in Header, Panel, or Hidden.
+    pub fn attach_property_to_type_section(
+        &self,
+        type_id: &str,
+        property_id: &str,
+        section: PropertySection,
+    ) -> Result<(), VaultError> {
+        let type_doc = self
+            .get_object(type_id)?
+            .ok_or_else(|| VaultError::ObjectNotFound(type_id.to_string()))?;
+        let key = type_key_of(&type_doc).unwrap_or_else(|| type_doc.id.clone());
+        // Drop from every section first so a move is a single place.
+        self.remove_property_from_type_object(&type_doc.id, property_id)?;
+        let field = match section {
+            PropertySection::Header => "featured_properties",
+            PropertySection::Panel => "panel_properties",
+            PropertySection::Hidden => "hidden_properties",
+        };
+        let mut list = read_id_list_prop(
+            &self
+                .get_object(&type_doc.id)?
+                .ok_or_else(|| VaultError::ObjectNotFound(type_doc.id.clone()))?,
+            field,
+        );
+        if !list.iter().any(|id| id == property_id) {
+            list.push(property_id.to_string());
+        }
+        self.apply_local(&type_doc.id, |managed| {
+            managed.set_property(false, field, PropertyValue::Objects(list.clone()))?;
+            Ok(())
+        })?;
+        let _ = key;
+        Ok(())
+    }
+
+    /// Remove a property from a type's Header/Panel/Hidden lists without binning it.
+    pub fn remove_property_from_type_object(
+        &self,
+        type_id: &str,
+        property_id: &str,
+    ) -> Result<(), VaultError> {
+        let type_doc = self
+            .get_object(type_id)?
+            .ok_or_else(|| VaultError::ObjectNotFound(type_id.to_string()))?;
+        let property_key = self
+            .get_object(property_id)?
+            .and_then(|doc| property_key_of(&doc))
+            .unwrap_or_default();
+        let strip = |ids: Vec<String>| -> Vec<String> {
+            ids.into_iter()
+                .filter(|id| id != property_id && (property_key.is_empty() || id != &property_key))
+                .collect()
+        };
+        let panel = strip(type_panel_properties(&type_doc));
+        let featured = strip(type_featured_properties(&type_doc));
+        let hidden = strip(read_id_list_prop(&type_doc, "hidden_properties"));
+        self.apply_local(type_id, |managed| {
+            managed.set_property(false, "panel_properties", PropertyValue::Objects(panel))?;
+            managed.set_property(
+                false,
+                "featured_properties",
+                PropertyValue::Objects(featured),
+            )?;
+            managed.set_property(false, "hidden_properties", PropertyValue::Objects(hidden))?;
+            Ok(())
+        })?;
+        Ok(())
+    }
+
+    pub fn rename_property_object(
+        &self,
+        property_id: &str,
+        name: &str,
+    ) -> Result<ObjectDoc, VaultError> {
+        let name = name.trim();
+        if name.is_empty() {
+            return Err(VaultError::InvalidInput("property name is empty".into()));
+        }
+        self.apply_local(property_id, |managed| {
+            managed.set_property(false, "name", PropertyValue::Text(name.to_string()))?;
+            managed.set_property(false, "title", PropertyValue::Text(name.to_string()))?;
+            Ok(())
+        })
+    }
+
+    pub fn set_property_object_defaults(
+        &self,
+        property_id: &str,
+        value: Option<PropertyValue>,
+        max_values: Option<u32>,
+    ) -> Result<ObjectDoc, VaultError> {
+        let property = self
+            .get_object(property_id)?
+            .ok_or_else(|| VaultError::ObjectNotFound(property_id.to_string()))?;
+        let key = property_key_of(&property).unwrap_or_default();
+        if !key.is_empty() {
+            let constraint = crate::sprint22::PropertyConstraint {
+                key: key.clone(),
+                default_value: value.clone(),
+                max_values: max_values.map(|n| n as usize),
+            };
+            self.set_property_constraint(&property.space_id, &constraint)?;
+        }
+        self.apply_local(property_id, |managed| {
+            if let Some(max) = max_values {
+                managed.set_property(false, "max_values", PropertyValue::Text(max.to_string()))?;
+            }
+            if let Some(default) = value {
+                managed.set_property(false, "default_value", default)?;
+            }
+            Ok(())
+        })
+    }
+
+    pub fn set_property_allowed_types(
+        &self,
+        property_id: &str,
+        allowed_type_ids: &[String],
+    ) -> Result<ObjectDoc, VaultError> {
+        self.apply_local(property_id, |managed| {
+            managed.set_property(
+                false,
+                "allowed_type_ids",
+                PropertyValue::Objects(allowed_type_ids.to_vec()),
+            )?;
+            Ok(())
+        })
+    }
+
+    pub fn rename_option_object(
+        &self,
+        option_id: &str,
+        name: &str,
+    ) -> Result<ObjectDoc, VaultError> {
+        let name = name.trim();
+        if name.is_empty() {
+            return Err(VaultError::InvalidInput("option name is empty".into()));
+        }
+        self.apply_local(option_id, |managed| {
+            managed.set_property(false, "name", PropertyValue::Text(name.to_string()))?;
+            managed.set_property(false, "title", PropertyValue::Text(name.to_string()))?;
+            Ok(())
+        })
+    }
+
+    pub fn recolor_option_object(
+        &self,
+        option_id: &str,
+        color: &str,
+    ) -> Result<ObjectDoc, VaultError> {
+        let color = {
+            let trimmed = color.trim();
+            if trimmed.is_empty() {
+                "gray"
+            } else {
+                trimmed
+            }
+        };
+        self.apply_local(option_id, |managed| {
+            managed.set_property(false, "color", PropertyValue::Text(color.to_string()))?;
+            Ok(())
+        })
+    }
+
+    pub fn reorder_option_objects(
+        &self,
+        property_id: &str,
+        ordered: &[String],
+    ) -> Result<Vec<ObjectDoc>, VaultError> {
+        let existing = self.option_objects(property_id)?;
+        let mut seen = BTreeSet::new();
+        let mut final_order = Vec::new();
+        for id in ordered {
+            if existing.iter().any(|doc| &doc.id == id) && seen.insert(id.clone()) {
+                final_order.push(id.clone());
+            }
+        }
+        for doc in &existing {
+            if seen.insert(doc.id.clone()) {
+                final_order.push(doc.id.clone());
+            }
+        }
+        for (index, id) in final_order.iter().enumerate() {
+            let order = format!("{:04}", index);
+            self.apply_local(id, |managed| {
+                managed.set_property(false, "order", PropertyValue::Text(order))?;
+                Ok(())
+            })?;
+        }
+        self.option_objects(property_id)
+    }
+
+    pub fn delete_option_object(&self, option_id: &str) -> Result<(), VaultError> {
+        let _ = self.move_object_to_bin(option_id)?;
+        Ok(())
+    }
+
+    /// Bin a type. When `also_bin_objects`, archive every object of that type too.
+    pub fn bin_type_object(&self, type_id: &str, also_bin_objects: bool) -> Result<(), VaultError> {
+        let type_doc = self
+            .get_object(type_id)?
+            .ok_or_else(|| VaultError::ObjectNotFound(type_id.to_string()))?;
+        let type_key = type_key_of(&type_doc).unwrap_or_else(|| type_doc.id.clone());
+        if also_bin_objects {
+            let object_type = self.resolve_type_from_key(&type_doc.space_id, &type_key);
+            let owner = QueryCapability::owner();
+            let docs =
+                self.query_objects(&type_doc.space_id, Some(&object_type), &[], Some(&owner))?;
+            for doc in docs {
+                if doc.id == type_doc.id {
+                    continue;
+                }
+                let _ = self.move_object_to_bin(&doc.id);
+            }
+        }
+        self.uninstall_type(&type_doc.space_id, &type_key)
+    }
+
+    pub fn restore_schema_item(&self, id: &str) -> Result<(), VaultError> {
+        let _ = self.restore_object_from_bin(id)?;
+        Ok(())
+    }
+
+    pub fn set_space_default_type(&self, space_id: &str, type_id: &str) -> Result<(), VaultError> {
+        let type_doc = self
+            .get_object(type_id)?
+            .ok_or_else(|| VaultError::ObjectNotFound(type_id.to_string()))?;
+        let type_key = type_key_of(&type_doc).unwrap_or_else(|| type_doc.id.clone());
+        let object_type = self.resolve_type_from_key(space_id, &type_key);
+        let mut prefs = self
+            .indexer
+            .get_channel_preferences(space_id)?
+            .unwrap_or_else(|| ChannelPreferences {
+                space_id: space_id.to_string(),
+                space_name: String::new(),
+                space_subtitle: String::new(),
+                icon_token: "space".to_string(),
+                banner_cid: None,
+                homepage_object_id: String::new(),
+                homepage_object_title: String::new(),
+                sidebar_view_mode: SidebarViewMode::Widgets,
+                default_object_type: ObjectType::Page,
+                notifications_enabled: true,
+                remote_storage_relay: None,
+            });
+        prefs.default_object_type = object_type;
+        self.indexer.upsert_channel_preferences(&prefs)?;
+        Ok(())
+    }
+
+    pub fn space_default_type(&self, space_id: &str) -> Result<ObjectType, VaultError> {
+        Ok(self
+            .indexer
+            .get_channel_preferences(space_id)?
+            .map(|prefs| prefs.default_object_type)
+            .unwrap_or(ObjectType::Page))
+    }
+
+    /// Create an object using the space's default type (content model picker).
+    pub fn create_object_with_space_default(
+        &self,
+        space_id: &str,
+        title: &str,
+    ) -> Result<ObjectDoc, VaultError> {
+        let object_type = self.space_default_type(space_id)?;
+        self.create_object(space_id, object_type, title, None)
+    }
+
+    pub fn set_type_default_template_id(
+        &self,
+        type_id: &str,
+        template_id: Option<String>,
+    ) -> Result<ObjectDoc, VaultError> {
+        self.apply_local(type_id, |managed| {
+            match template_id {
+                Some(id) if !id.is_empty() => {
+                    managed.set_property(false, "default_template_id", PropertyValue::Text(id))?;
+                }
+                _ => {
+                    managed.set_property(
+                        false,
+                        "default_template_id",
+                        PropertyValue::Text(String::new()),
+                    )?;
+                }
+            }
+            Ok(())
+        })
+    }
+
+    /// Object count for a type key in a space (non-archived).
+    pub fn type_object_count(&self, space_id: &str, type_key: &str) -> Result<usize, VaultError> {
+        let object_type = self.resolve_type_from_key(space_id, type_key);
+        let owner = QueryCapability::owner();
+        Ok(self
+            .query_objects(space_id, Some(&object_type), &[], Some(&owner))?
+            .len())
     }
 
     pub fn type_library_from_objects(

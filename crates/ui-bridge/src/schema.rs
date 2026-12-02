@@ -1,0 +1,263 @@
+//! Sprint 44 — type and property UI intents (`CVS.SCM.110` / `CVS.SCM.240`).
+
+use db_core::{
+    model::{property_format_slug, type_name},
+    PropertyFormat, PropertySection, PropertyValue, VaultError, VaultManager,
+};
+use serde::{Deserialize, Serialize};
+
+/// Schema mutations driven from `cvs-scm.slint` / `ui/schema/`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "schema_intent", rename_all = "snake_case")]
+pub enum SchemaIntent {
+    CreateProperty {
+        space_id: String,
+        name: String,
+        format: PropertyFormat,
+        allowed_type_ids: Vec<String>,
+    },
+    RenameProperty {
+        property_id: String,
+        name: String,
+    },
+    SetPropertyDefault {
+        property_id: String,
+        value: Option<PropertyValue>,
+        max_values: Option<u32>,
+    },
+    AddOption {
+        property_id: String,
+        name: String,
+        color: String,
+    },
+    RenameOption {
+        option_id: String,
+        name: String,
+    },
+    RecolorOption {
+        option_id: String,
+        color: String,
+    },
+    ReorderOptions {
+        property_id: String,
+        ordered: Vec<String>,
+    },
+    DeleteOption {
+        option_id: String,
+    },
+    AttachPropertyToType {
+        type_id: String,
+        property_id: String,
+        section: PropertySection,
+    },
+    RemovePropertyFromType {
+        type_id: String,
+        property_id: String,
+    },
+    BinProperty {
+        property_id: String,
+    },
+    BinType {
+        type_id: String,
+        also_bin_objects: bool,
+    },
+    RestoreSchemaItem {
+        id: String,
+    },
+    SetDefaultType {
+        space_id: String,
+        type_id: String,
+    },
+    SetTypeDefaultTemplate {
+        type_id: String,
+        template_id: Option<String>,
+    },
+}
+
+/// Eleven Anytype property formats offered in the create dialog.
+pub const ELEVEN_FORMATS: &[PropertyFormat] = &[
+    PropertyFormat::Text,
+    PropertyFormat::Number,
+    PropertyFormat::Select,
+    PropertyFormat::MultiSelect,
+    PropertyFormat::Date,
+    PropertyFormat::FilesMedia,
+    PropertyFormat::Checkbox,
+    PropertyFormat::Url,
+    PropertyFormat::Email,
+    PropertyFormat::Phone,
+    PropertyFormat::Objects,
+];
+
+pub fn format_token(format: &PropertyFormat) -> &'static str {
+    property_format_slug(format)
+}
+
+pub fn parse_format_token(token: &str) -> PropertyFormat {
+    db_core::model::property_format_token(token)
+}
+
+pub fn apply_schema_intent(vault: &VaultManager, intent: &SchemaIntent) -> Result<(), VaultError> {
+    match intent {
+        SchemaIntent::CreateProperty {
+            space_id,
+            name,
+            format,
+            allowed_type_ids,
+        } => {
+            let key = slug_key(name);
+            let created = vault.create_property_object(space_id, &key, name, format.clone())?;
+            if !allowed_type_ids.is_empty() {
+                vault.set_property_allowed_types(&created.id, allowed_type_ids)?;
+            }
+            Ok(())
+        }
+        SchemaIntent::RenameProperty { property_id, name } => {
+            let _ = vault.rename_property_object(property_id, name)?;
+            Ok(())
+        }
+        SchemaIntent::SetPropertyDefault {
+            property_id,
+            value,
+            max_values,
+        } => {
+            let _ = vault.set_property_object_defaults(property_id, value.clone(), *max_values)?;
+            Ok(())
+        }
+        SchemaIntent::AddOption {
+            property_id,
+            name,
+            color,
+        } => {
+            let _ = vault.create_option_object(property_id, name, color)?;
+            Ok(())
+        }
+        SchemaIntent::RenameOption { option_id, name } => {
+            let _ = vault.rename_option_object(option_id, name)?;
+            Ok(())
+        }
+        SchemaIntent::RecolorOption { option_id, color } => {
+            let _ = vault.recolor_option_object(option_id, color)?;
+            Ok(())
+        }
+        SchemaIntent::ReorderOptions {
+            property_id,
+            ordered,
+        } => {
+            let _ = vault.reorder_option_objects(property_id, ordered)?;
+            Ok(())
+        }
+        SchemaIntent::DeleteOption { option_id } => vault.delete_option_object(option_id),
+        SchemaIntent::AttachPropertyToType {
+            type_id,
+            property_id,
+            section,
+        } => vault.attach_property_to_type_section(type_id, property_id, *section),
+        SchemaIntent::RemovePropertyFromType {
+            type_id,
+            property_id,
+        } => vault.remove_property_from_type_object(type_id, property_id),
+        SchemaIntent::BinProperty { property_id } => {
+            let _ = vault.move_object_to_bin(property_id)?;
+            Ok(())
+        }
+        SchemaIntent::BinType {
+            type_id,
+            also_bin_objects,
+        } => vault.bin_type_object(type_id, *also_bin_objects),
+        SchemaIntent::RestoreSchemaItem { id } => vault.restore_schema_item(id),
+        SchemaIntent::SetDefaultType { space_id, type_id } => {
+            vault.set_space_default_type(space_id, type_id)
+        }
+        SchemaIntent::SetTypeDefaultTemplate {
+            type_id,
+            template_id,
+        } => {
+            let _ = vault.set_type_default_template_id(type_id, template_id.clone())?;
+            Ok(())
+        }
+    }
+}
+
+fn slug_key(name: &str) -> String {
+    let key: String = name
+        .trim()
+        .to_lowercase()
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
+        .collect();
+    if key.is_empty() {
+        "property".to_string()
+    } else {
+        key
+    }
+}
+
+/// One content-model row for types or properties.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SchemaListRow {
+    pub id: String,
+    pub name: String,
+    pub detail: String,
+    pub object_count: i32,
+    pub usage: String,
+    pub binned: bool,
+    pub format: String,
+}
+
+pub fn content_model_type_rows(
+    vault: &VaultManager,
+    space_id: &str,
+) -> Result<Vec<SchemaListRow>, VaultError> {
+    let mut rows = Vec::new();
+    for record in vault.list_type_library(space_id, true)? {
+        let type_id = format!("{space_id}-type-{}", record.type_key);
+        let count = vault.type_object_count(space_id, &record.type_key)? as i32;
+        rows.push(SchemaListRow {
+            id: type_id,
+            name: record.singular_name,
+            detail: record.type_key,
+            object_count: count,
+            usage: format!("objects:{count}"),
+            binned: record.hidden,
+            format: String::new(),
+        });
+    }
+    Ok(rows)
+}
+
+pub fn content_model_property_rows(
+    vault: &VaultManager,
+    space_id: &str,
+) -> Result<Vec<SchemaListRow>, VaultError> {
+    let mut rows = Vec::new();
+    for record in vault.list_library_properties(space_id, true)? {
+        let usage = vault.property_usage(&record.property_id)?;
+        let type_names: Vec<String> = usage
+            .type_ids
+            .iter()
+            .filter_map(|id| {
+                vault
+                    .get_object(id)
+                    .ok()
+                    .flatten()
+                    .map(|type_doc| type_name(&type_doc))
+            })
+            .collect();
+        let used_types = if type_names.is_empty() {
+            record.used_by_types.join(",")
+        } else {
+            type_names.join(",")
+        };
+        rows.push(SchemaListRow {
+            id: record.property_id,
+            name: record.name,
+            detail: record.key,
+            object_count: usage.object_count as i32,
+            usage: format!("objects:{}|types:{used_types}", usage.object_count),
+            binned: record.hidden,
+            format: property_format_slug(&record.format).to_string(),
+        });
+    }
+    Ok(rows)
+}
