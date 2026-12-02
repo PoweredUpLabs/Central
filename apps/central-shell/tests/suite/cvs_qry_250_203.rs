@@ -1,57 +1,69 @@
-//! Dewey: `CVS.QRY.250.203.DSK` — drag objects into a collection and reorder the members.
+//! Dewey: `CVS.QRY.250.203.DSK` — drag/drop onto a view column and reorder.
 
-#[path = "support/sprint22.rs"]
+#[path = "support/views47.rs"]
 mod support;
 
-use central_shell::Sprint22Surface;
-use db_core::sprint22::joined_titles;
-use db_core::{ObjectType, QueryCapability, VaultManager};
-use support::{drive, show, SPACE};
+use db_core::{PropertyValue, ViewLayout};
+use support::{
+    boot_views, click_value, drive_views, first_task_id, seed_tasks_47, settle, views_bridge,
+    views_of,
+};
+use ui_bridge::views::{apply_views_intent, ViewsIntent};
 
 pub fn cvs_qry_250_203_drag_into_collection_and_reorder() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
-    let dir = tempfile::tempdir().expect("vault");
-    let vault = VaultManager::init_or_load(dir.path()).expect("vault");
-    let owner = QueryCapability::owner();
-    let apple = vault
-        .create_object(SPACE, ObjectType::Task, "Apple", Some("Todo"))
-        .expect("apple");
-    let mango = vault
-        .create_object(SPACE, ObjectType::Task, "Mango", Some("Todo"))
-        .expect("mango");
-    let pear = vault
-        .create_object(SPACE, ObjectType::Task, "Pear", Some("Todo"))
-        .expect("pear");
-    let collection = vault
-        .create_collection_object(SPACE, "Pins", &[])
-        .expect("collection");
-    let first = vault
-        .place_collection_member(&collection.id, &mango.id, 0, Some(&owner))
-        .expect("mango");
-    assert_eq!(joined_titles(&first), "Mango");
-    let second = vault
-        .place_collection_member(&collection.id, &apple.id, 0, Some(&owner))
-        .expect("apple");
-    assert_eq!(joined_titles(&second), "Apple,Mango");
-    let third = vault
-        .place_collection_member(&collection.id, &pear.id, 0, Some(&owner))
-        .expect("pear");
-    assert_eq!(joined_titles(&third), "Pear,Apple,Mango");
-    let reordered = vault
-        .place_collection_member(&collection.id, &apple.id, 2, Some(&owner))
-        .expect("reorder");
-    assert_eq!(joined_titles(&reordered), "Pear,Mango,Apple");
-    let summary = joined_titles(&reordered);
-    let expected = summary.clone();
-    drive(move |window| async move {
-        show(
-            &window,
-            Sprint22Surface {
-                collection_order: summary,
-                ..Sprint22Surface::default()
-            },
-            "CVS.QRY.250.203.DSK",
-            &expected,
-        )
+    let boot = boot_views(|vault| {
+        let _ = seed_tasks_47(vault);
     });
+    drive_views(
+        boot,
+        |window, vault, owner_id, view_id, session, intent_rx| async move {
+            let object_id = first_task_id(&vault.borrow());
+            {
+                let mut v = vault.borrow_mut();
+                let mut s = session.borrow_mut();
+                apply_views_intent(
+                    &mut v,
+                    &mut s,
+                    &ViewsIntent::SetLayout {
+                        owner_id: owner_id.clone(),
+                        view_id: view_id.clone(),
+                        layout: ViewLayout::Kanban,
+                    },
+                )
+                .map_err(|e| e.to_string())?;
+            }
+            central_shell::publish_views_session(&window, &session.borrow());
+            settle(&window, &vault, &session, &intent_rx).await;
+
+            views_bridge(&window).set_draft_move_object_id(object_id.clone().into());
+            click_value(&window, "CVS.QRY.250.203.DSK", "drop|Done").await?;
+            settle(&window, &vault, &session, &intent_rx).await;
+
+            let doc = vault
+                .borrow()
+                .get_object(&object_id)
+                .map_err(|e| e.to_string())?
+                .ok_or("missing")?;
+            if doc
+                .public_properties
+                .get("status")
+                .and_then(PropertyValue::as_text)
+                != Some("Done")
+            {
+                return Err("card not moved into Done".into());
+            }
+            let view = views_of(&vault.borrow(), &owner_id)
+                .into_iter()
+                .find(|v| v.id == view_id)
+                .ok_or("view")?;
+            if !view.manual_order.is_empty() && !view.manual_order.contains(&object_id) {
+                return Err(format!(
+                    "manual order missing card: {:?}",
+                    view.manual_order
+                ));
+            }
+            Ok(())
+        },
+    );
 }

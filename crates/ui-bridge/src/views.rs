@@ -4,11 +4,12 @@
 //! (`query_view` with page size 100).
 
 use db_core::{
-    Condition, FilterTree, FilterValue, ObjectType, PropertyValue, QueryCapability, RelativeDate,
-    Summary, VaultError, VaultManager, ViewColumn, ViewContext, ViewDef, ViewLayout, ViewResult,
-    ViewSortRule,
+    CalendarDay, Condition, FilterTree, FilterValue, ObjectDoc, ObjectType, PropertyValue,
+    QueryCapability, RelativeDate, Summary, VaultError, VaultManager, ViewColumn, ViewContext,
+    ViewDef, ViewLayout, ViewResult, ViewSortRule,
 };
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 /// How `SetOnSelected` applies a value across the current selection.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -17,6 +18,129 @@ pub enum BatchMode {
     Set,
     Add,
     Remove,
+}
+
+/// List row density (`CVS.QRY.250.*.DSK`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ListStyle {
+    Compact,
+    Regular,
+}
+
+impl ListStyle {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Compact => "compact",
+            Self::Regular => "regular",
+        }
+    }
+
+    pub fn parse(raw: &str) -> Self {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "regular" | "title_and_description" | "titleanddescription" => Self::Regular,
+            _ => Self::Compact,
+        }
+    }
+}
+
+/// Gallery cover image fit (`CVS.QRY.240.*.DSK`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CoverFit {
+    Fit,
+    Fill,
+}
+
+impl CoverFit {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Fit => "fit",
+            Self::Fill => "fill",
+        }
+    }
+
+    pub fn parse(raw: &str) -> Self {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "fill" => Self::Fill,
+            _ => Self::Fit,
+        }
+    }
+}
+
+/// Gallery card size (`CVS.QRY.240.*.DSK`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CardSize {
+    S,
+    M,
+    L,
+}
+
+impl CardSize {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::S => "S",
+            Self::M => "M",
+            Self::L => "L",
+        }
+    }
+
+    pub fn parse(raw: &str) -> Self {
+        match raw.trim().to_ascii_uppercase().as_str() {
+            "S" | "SMALL" => Self::S,
+            "L" | "LARGE" => Self::L,
+            _ => Self::M,
+        }
+    }
+
+    pub fn to_core(self) -> db_core::CardSize {
+        match self {
+            Self::S => db_core::CardSize::S,
+            Self::M => db_core::CardSize::M,
+            Self::L => db_core::CardSize::L,
+        }
+    }
+
+    pub fn from_core(size: db_core::CardSize) -> Self {
+        match size {
+            db_core::CardSize::S => Self::S,
+            db_core::CardSize::M => Self::M,
+            db_core::CardSize::L => Self::L,
+        }
+    }
+}
+
+const VIEW_OPTS_PREFIX: &str = "__view_ui_opts__";
+const LABEL_COLORS: &[&str] = &[
+    "red", "orange", "amber", "yellow", "lime", "green", "teal", "cyan", "blue", "violet",
+];
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+struct ViewUiOpts {
+    #[serde(default)]
+    list_style: String,
+    #[serde(default)]
+    cover_fit: String,
+    #[serde(default = "default_true")]
+    show_icon: bool,
+    #[serde(default)]
+    group_colors: BTreeMap<String, String>,
+    #[serde(default)]
+    kanban_cover: Option<String>,
+    #[serde(default = "default_true")]
+    graph_show_labels: bool,
+    #[serde(default)]
+    graph_type_filter: Vec<String>,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+fn view_opts_key(view_id: &str) -> String {
+    format!("{VIEW_OPTS_PREFIX}{view_id}")
 }
 
 /// Typed views intents wrapped by [`crate::UiIntent::Views`].
@@ -107,6 +231,78 @@ pub enum ViewsIntent {
     },
     /// Request the next page of rows (offset += page size).
     LoadMore,
+    /// Compact vs regular list rows.
+    SetListStyle {
+        owner_id: String,
+        view_id: String,
+        style: ListStyle,
+    },
+    /// Gallery cover, size, fit, and type-icon visibility.
+    SetGalleryOpts {
+        owner_id: String,
+        view_id: String,
+        cover: Option<String>,
+        size: CardSize,
+        fit: CoverFit,
+        show_icon: bool,
+    },
+    /// Kanban group-by, hidden groups, colours, and cover property.
+    SetKanbanOpts {
+        owner_id: String,
+        view_id: String,
+        group_by: String,
+        hide_groups: Vec<String>,
+        group_colors: BTreeMap<String, String>,
+        cover: Option<String>,
+    },
+    /// Move a card into a group at an index (writes the group property + manual order).
+    MoveKanbanCard {
+        object_id: String,
+        group_value: PropertyValue,
+        index: usize,
+    },
+    /// Calendar date property binding.
+    SetCalendarProperty {
+        owner_id: String,
+        view_id: String,
+        date_property: String,
+    },
+    /// Drag a calendar card onto another day.
+    DragCalendarCard {
+        object_id: String,
+        new_day: CalendarDay,
+    },
+    /// Create an object dated to a calendar day.
+    CreateOnDay {
+        owner_id: String,
+        view_id: String,
+        day: CalendarDay,
+    },
+    /// Open a calendar day's object list (`date_object`).
+    OpenCalendarDay {
+        owner_id: String,
+        view_id: String,
+        day: CalendarDay,
+    },
+    /// Graph labels, type filter, and search dimming.
+    SetGraphOpts {
+        owner_id: String,
+        view_id: String,
+        show_labels: bool,
+        type_filter: Vec<String>,
+        search: String,
+    },
+    /// Drop an object onto the view so filter properties are written.
+    DropOntoView {
+        object_id: String,
+        owner_id: String,
+        view_id: String,
+    },
+    /// Graph "Link to…" action (no editor block; sprint 48 owns the picker UI).
+    LinkGraphNodes {
+        source_id: String,
+        target_id: String,
+    },
 }
 
 pub const VIEWS_PAGE_SIZE: usize = 100;
@@ -133,6 +329,28 @@ pub struct ViewsSession {
     pub empty: bool,
     pub last_error: String,
     pub beside_object_id: String,
+    // Sprint 47 — non-grid layout session fields
+    pub list_style: String,
+    pub gallery_cover: String,
+    pub gallery_size: String,
+    pub gallery_fit: String,
+    pub gallery_show_icon: bool,
+    pub kanban_group_by: String,
+    pub kanban_hidden_csv: String,
+    pub kanban_colors_json: String,
+    pub kanban_cover: String,
+    pub calendar_date_property: String,
+    pub calendar_month: String,
+    pub calendar_open_day: String,
+    pub calendar_day_ids_csv: String,
+    pub calendar_day_titles_csv: String,
+    pub graph_show_labels: bool,
+    pub graph_type_filter_csv: String,
+    pub graph_search: String,
+    pub groups_json: String,
+    pub cards_json: String,
+    pub graph_nodes_json: String,
+    pub graph_edges_json: String,
 }
 
 impl ViewsSession {
@@ -420,6 +638,12 @@ pub fn apply_views_intent(
         } => {
             mutate_view(vault, owner_id, view_id, |view| {
                 view.layout = *layout;
+                if matches!(layout, ViewLayout::Kanban) && view.group_by.is_none() {
+                    view.group_by = Some("status".into());
+                }
+                if matches!(layout, ViewLayout::Calendar) && view.date_property.is_none() {
+                    view.date_property = Some("due".into());
+                }
             })?;
             session.owner_id = owner_id.clone();
             session.active_view_id = view_id.clone();
@@ -427,6 +651,236 @@ pub fn apply_views_intent(
         }
         ViewsIntent::LoadMore => {
             session.offset = session.offset.saturating_add(VIEWS_PAGE_SIZE);
+            refresh_session(vault, session)?;
+        }
+        ViewsIntent::SetListStyle {
+            owner_id,
+            view_id,
+            style,
+        } => {
+            let mut opts = load_view_opts(vault, owner_id, view_id)?;
+            opts.list_style = style.as_str().to_string();
+            save_view_opts(vault, owner_id, view_id, &opts)?;
+            session.owner_id = owner_id.clone();
+            session.active_view_id = view_id.clone();
+            refresh_session(vault, session)?;
+        }
+        ViewsIntent::SetGalleryOpts {
+            owner_id,
+            view_id,
+            cover,
+            size,
+            fit,
+            show_icon,
+        } => {
+            mutate_view(vault, owner_id, view_id, |view| {
+                view.layout = ViewLayout::Gallery;
+                view.cover_property = cover.clone();
+                view.card_size = size.to_core();
+            })?;
+            let mut opts = load_view_opts(vault, owner_id, view_id)?;
+            opts.cover_fit = fit.as_str().to_string();
+            opts.show_icon = *show_icon;
+            save_view_opts(vault, owner_id, view_id, &opts)?;
+            session.owner_id = owner_id.clone();
+            session.active_view_id = view_id.clone();
+            refresh_session(vault, session)?;
+        }
+        ViewsIntent::SetKanbanOpts {
+            owner_id,
+            view_id,
+            group_by,
+            hide_groups,
+            group_colors,
+            cover,
+        } => {
+            mutate_view(vault, owner_id, view_id, |view| {
+                view.layout = ViewLayout::Kanban;
+                view.group_by = Some(group_by.clone());
+                view.hidden_groups = hide_groups.clone();
+                if cover.is_some() {
+                    view.cover_property = cover.clone();
+                }
+            })?;
+            let mut opts = load_view_opts(vault, owner_id, view_id)?;
+            opts.group_colors = group_colors.clone();
+            opts.kanban_cover = cover.clone();
+            save_view_opts(vault, owner_id, view_id, &opts)?;
+            session.owner_id = owner_id.clone();
+            session.active_view_id = view_id.clone();
+            refresh_session(vault, session)?;
+        }
+        ViewsIntent::MoveKanbanCard {
+            object_id,
+            group_value,
+            index,
+        } => {
+            let owner_id = session.owner_id.clone();
+            let view_id = session.active_view_id.clone();
+            let views = vault.views_of(&owner_id)?;
+            let view = views
+                .iter()
+                .find(|v| v.id == view_id)
+                .cloned()
+                .ok_or_else(|| VaultError::ObjectNotFound(view_id.clone()))?;
+            let group_key = view.group_by.as_deref().unwrap_or("status");
+            vault.set_typed_property(object_id, group_key, group_value.clone(), true)?;
+            let group_label = property_value_as_edit_text(group_value);
+            let ctx = ViewContext::now(chrono::Utc::now().timestamp_millis());
+            let result = vault.query_view(
+                &owner_id,
+                &view_id,
+                &ctx,
+                0,
+                VIEWS_PAGE_SIZE.saturating_mul(10),
+                Some(&QueryCapability::owner()),
+            )?;
+            let mut ordered: Vec<String> = result
+                .groups
+                .iter()
+                .find(|g| g.key == group_label)
+                .map(|g| g.rows.iter().map(|r| r.id.clone()).collect())
+                .unwrap_or_default();
+            ordered.retain(|id| id != object_id);
+            let insert_at = (*index).min(ordered.len());
+            ordered.insert(insert_at, object_id.clone());
+            // Preserve other groups' order, then rewrite the moved group's slice.
+            let mut manual = view.manual_order.clone();
+            manual.retain(|id| !ordered.contains(id) || id == object_id);
+            // Rebuild: all ids not in this group keep position; group ids follow `ordered`.
+            let mut next = Vec::new();
+            let mut inserted = false;
+            for id in &view.manual_order {
+                if ordered.contains(id) {
+                    if !inserted {
+                        next.extend(ordered.iter().cloned());
+                        inserted = true;
+                    }
+                } else {
+                    next.push(id.clone());
+                }
+            }
+            if !inserted {
+                next.extend(ordered);
+            }
+            mutate_view(vault, &owner_id, &view_id, |v| {
+                v.sorts.clear();
+                v.manual_order = next;
+            })?;
+            refresh_session(vault, session)?;
+        }
+        ViewsIntent::SetCalendarProperty {
+            owner_id,
+            view_id,
+            date_property,
+        } => {
+            mutate_view(vault, owner_id, view_id, |view| {
+                view.layout = ViewLayout::Calendar;
+                view.date_property = Some(date_property.clone());
+            })?;
+            session.owner_id = owner_id.clone();
+            session.active_view_id = view_id.clone();
+            refresh_session(vault, session)?;
+        }
+        ViewsIntent::DragCalendarCard { object_id, new_day } => {
+            let owner_id = session.owner_id.clone();
+            let view_id = session.active_view_id.clone();
+            let views = vault.views_of(&owner_id)?;
+            let view = views
+                .iter()
+                .find(|v| v.id == view_id)
+                .cloned()
+                .ok_or_else(|| VaultError::ObjectNotFound(view_id.clone()))?;
+            let prop_key = view.date_property.as_deref().unwrap_or("due");
+            let ms = day_to_millis(new_day.as_str()).unwrap_or(0);
+            vault.set_typed_property(object_id, prop_key, PropertyValue::DateTime(ms), true)?;
+            refresh_session(vault, session)?;
+        }
+        ViewsIntent::CreateOnDay {
+            owner_id,
+            view_id,
+            day,
+        } => {
+            session.owner_id = owner_id.clone();
+            session.active_view_id = view_id.clone();
+            let views = vault.views_of(owner_id)?;
+            let view = views
+                .iter()
+                .find(|v| &v.id == view_id)
+                .cloned()
+                .ok_or_else(|| VaultError::ObjectNotFound(view_id.clone()))?;
+            let space_id = vault
+                .get_object(owner_id)?
+                .map(|d| d.space_id)
+                .unwrap_or_else(|| "space-personal-vault".into());
+            let type_key = view.default_type_id.as_deref().unwrap_or("task");
+            let object_type = ObjectType::from_canonical_name(type_key)
+                .unwrap_or_else(|| ObjectType::Custom(type_key.to_string()));
+            let created = vault.create_object(&space_id, object_type, "Untitled", None)?;
+            apply_filter_defaults(vault, &created.id, &view.filter)?;
+            let prop_key = view.date_property.as_deref().unwrap_or("due");
+            let ms = day_to_millis(day.as_str()).unwrap_or(0);
+            vault.set_typed_property(&created.id, prop_key, PropertyValue::DateTime(ms), true)?;
+            session.calendar_open_day = day.as_str().to_string();
+            refresh_session(vault, session)?;
+            publish_day_list(vault, session, day)?;
+        }
+        ViewsIntent::OpenCalendarDay {
+            owner_id,
+            view_id,
+            day,
+        } => {
+            session.owner_id = owner_id.clone();
+            session.active_view_id = view_id.clone();
+            session.calendar_open_day = day.as_str().to_string();
+            refresh_session(vault, session)?;
+            publish_day_list(vault, session, day)?;
+        }
+        ViewsIntent::SetGraphOpts {
+            owner_id,
+            view_id,
+            show_labels,
+            type_filter,
+            search,
+        } => {
+            let mut opts = load_view_opts(vault, owner_id, view_id)?;
+            opts.graph_show_labels = *show_labels;
+            opts.graph_type_filter = type_filter.clone();
+            save_view_opts(vault, owner_id, view_id, &opts)?;
+            session.graph_search = search.clone();
+            session.graph_type_filter_csv = type_filter.join(",");
+            // Graph search dims nodes; it must not filter the underlying query rows away.
+            session.owner_id = owner_id.clone();
+            session.active_view_id = view_id.clone();
+            refresh_session(vault, session)?;
+        }
+        ViewsIntent::DropOntoView {
+            object_id,
+            owner_id,
+            view_id,
+        } => {
+            let views = vault.views_of(owner_id)?;
+            let view = views
+                .iter()
+                .find(|v| &v.id == view_id)
+                .cloned()
+                .ok_or_else(|| VaultError::ObjectNotFound(view_id.clone()))?;
+            apply_filter_defaults(vault, object_id, &view.filter)?;
+            session.owner_id = owner_id.clone();
+            session.active_view_id = view_id.clone();
+            refresh_session(vault, session)?;
+        }
+        ViewsIntent::LinkGraphNodes {
+            source_id,
+            target_id,
+        } => {
+            // Object-property link only (no editor block). Sprint 48 owns the picker UI.
+            let _ = vault.link_without_block(
+                source_id,
+                target_id,
+                db_core::sprint28::LinkOrigin::Graph,
+                Some(&QueryCapability::owner()),
+            )?;
             refresh_session(vault, session)?;
         }
     }
@@ -474,6 +928,37 @@ pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Resu
     session.sorts_json = serde_json::to_string(&active.sorts).unwrap_or_else(|_| "[]".into());
     session.columns_json = serde_json::to_string(&active.columns).unwrap_or_else(|_| "[]".into());
 
+    let opts =
+        load_view_opts(vault, &session.owner_id, &session.active_view_id).unwrap_or_default();
+    session.list_style = if opts.list_style.is_empty() {
+        ListStyle::Compact.as_str().to_string()
+    } else {
+        opts.list_style.clone()
+    };
+    session.gallery_cover = active.cover_property.clone().unwrap_or_default();
+    session.gallery_size = CardSize::from_core(active.card_size).as_str().to_string();
+    session.gallery_fit = if opts.cover_fit.is_empty() {
+        CoverFit::Fit.as_str().to_string()
+    } else {
+        opts.cover_fit.clone()
+    };
+    session.gallery_show_icon = opts.show_icon;
+    session.kanban_group_by = active.group_by.clone().unwrap_or_else(|| "status".into());
+    session.kanban_hidden_csv = active.hidden_groups.join(",");
+    session.kanban_colors_json =
+        serde_json::to_string(&opts.group_colors).unwrap_or_else(|_| "{}".into());
+    session.kanban_cover = opts
+        .kanban_cover
+        .clone()
+        .or_else(|| active.cover_property.clone())
+        .unwrap_or_default();
+    session.calendar_date_property = active.date_property.clone().unwrap_or_else(|| "due".into());
+    if session.calendar_month.is_empty() {
+        session.calendar_month = chrono::Utc::now().format("%Y-%m").to_string();
+    }
+    session.graph_show_labels = opts.graph_show_labels;
+    session.graph_type_filter_csv = opts.graph_type_filter.join(",");
+
     let ctx = ViewContext::now(chrono::Utc::now().timestamp_millis());
     let result = vault.query_view(
         &session.owner_id,
@@ -499,6 +984,16 @@ pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Resu
         .collect::<Vec<_>>()
         .join(",");
     session.empty = filtered.total == 0;
+    session.groups_json = publish_groups(&filtered, active, &opts);
+    session.cards_json = publish_cards(&filtered.rows, active, &opts);
+    let (nodes, edges) = publish_graph(vault, &filtered.rows, session, &opts);
+    session.graph_nodes_json = nodes;
+    session.graph_edges_json = edges;
+    if !session.calendar_open_day.is_empty() {
+        if let Ok(day) = CalendarDay::parse(&session.calendar_open_day) {
+            let _ = publish_day_list(vault, session, &day);
+        }
+    }
     session.last_error.clear();
     Ok(())
 }
@@ -670,6 +1165,246 @@ fn uuid_like() -> String {
         .map(|d| d.as_nanos())
         .unwrap_or(0);
     format!("{nanos:x}")
+}
+
+fn load_view_opts(
+    vault: &VaultManager,
+    owner_id: &str,
+    view_id: &str,
+) -> Result<ViewUiOpts, VaultError> {
+    let Some(doc) = vault.get_object(owner_id)? else {
+        return Ok(ViewUiOpts::default());
+    };
+    let key = view_opts_key(view_id);
+    let Some(PropertyValue::Text(json)) = doc
+        .public_properties
+        .get(&key)
+        .or_else(|| doc.private_properties.get(&key))
+        .cloned()
+    else {
+        return Ok(ViewUiOpts {
+            show_icon: true,
+            graph_show_labels: true,
+            ..ViewUiOpts::default()
+        });
+    };
+    Ok(serde_json::from_str(&json).unwrap_or_else(|_| ViewUiOpts {
+        show_icon: true,
+        graph_show_labels: true,
+        ..ViewUiOpts::default()
+    }))
+}
+
+fn save_view_opts(
+    vault: &VaultManager,
+    owner_id: &str,
+    view_id: &str,
+    opts: &ViewUiOpts,
+) -> Result<(), VaultError> {
+    let json = serde_json::to_string(opts).unwrap_or_else(|_| "{}".into());
+    vault.set_typed_property(
+        owner_id,
+        &view_opts_key(view_id),
+        PropertyValue::Text(json),
+        true,
+    )?;
+    Ok(())
+}
+
+fn day_to_millis(day: &str) -> Option<i64> {
+    let date = chrono::NaiveDate::parse_from_str(day, "%Y-%m-%d").ok()?;
+    Some(date.and_hms_opt(12, 0, 0)?.and_utc().timestamp_millis())
+}
+
+fn publish_day_list(
+    vault: &VaultManager,
+    session: &mut ViewsSession,
+    day: &CalendarDay,
+) -> Result<(), VaultError> {
+    let space_id = if session.space_id.is_empty() {
+        "space-personal-vault".into()
+    } else {
+        session.space_id.clone()
+    };
+    let date = vault.date_object(&space_id, day.clone())?;
+    let mut ids = Vec::new();
+    let mut titles = Vec::new();
+    for doc in date
+        .date_property_hits
+        .iter()
+        .chain(date.mentions.iter())
+        .chain(date.created_that_day.iter())
+    {
+        if ids.iter().any(|id| id == &doc.id) {
+            continue;
+        }
+        ids.push(doc.id.clone());
+        titles.push(doc.title().to_string());
+    }
+    session.calendar_day_ids_csv = ids.join(",");
+    session.calendar_day_titles_csv = titles.join(",");
+    Ok(())
+}
+
+fn prop_text(doc: &ObjectDoc, key: &str) -> String {
+    doc.public_properties
+        .get(key)
+        .or_else(|| doc.private_properties.get(key))
+        .map(property_value_as_edit_text)
+        .unwrap_or_default()
+}
+
+fn publish_groups(result: &ViewResult, view: &ViewDef, opts: &ViewUiOpts) -> String {
+    let hidden: std::collections::BTreeSet<&str> =
+        view.hidden_groups.iter().map(String::as_str).collect();
+    let mut keys: Vec<String> = result.groups.iter().map(|g| g.key.clone()).collect();
+    // Keep known statuses visible even when empty (unless hidden).
+    for status in ["Backlog", "Todo", "In Progress", "Done", "Urgent"] {
+        if !keys.iter().any(|k| k == status) && !hidden.contains(status) {
+            keys.push(status.to_string());
+        }
+    }
+    for key in &view.hidden_groups {
+        if !keys.iter().any(|k| k == key) {
+            keys.push(key.clone());
+        }
+    }
+    let mut out = Vec::new();
+    for key in keys {
+        let rows = result
+            .groups
+            .iter()
+            .find(|g| g.key == key)
+            .map(|g| &g.rows[..])
+            .unwrap_or(&[]);
+        let color = opts
+            .group_colors
+            .get(&key)
+            .cloned()
+            .unwrap_or_else(|| default_group_color(&key).to_string());
+        out.push(serde_json::json!({
+            "key": key,
+            "color": color,
+            "hidden": hidden.contains(key.as_str()),
+            "ids": rows.iter().map(|r| r.id.clone()).collect::<Vec<_>>(),
+            "titles": rows.iter().map(|r| r.title().to_string()).collect::<Vec<_>>(),
+        }));
+    }
+    serde_json::to_string(&out).unwrap_or_else(|_| "[]".into())
+}
+
+fn default_group_color(key: &str) -> &'static str {
+    match key {
+        "Done" => "green",
+        "In Progress" => "amber",
+        "Todo" => "blue",
+        "Urgent" => "red",
+        "Backlog" => "violet",
+        _ => {
+            let idx = key
+                .bytes()
+                .fold(0usize, |a, b| a.wrapping_add(usize::from(b)));
+            LABEL_COLORS[idx % LABEL_COLORS.len()]
+        }
+    }
+}
+
+fn publish_cards(rows: &[ObjectDoc], view: &ViewDef, opts: &ViewUiOpts) -> String {
+    let cover_key = view.cover_property.as_deref().unwrap_or("");
+    let mut out = Vec::new();
+    for doc in rows {
+        let cover = if cover_key.is_empty() {
+            prop_text(doc, "cover")
+        } else {
+            prop_text(doc, cover_key)
+        };
+        let description = prop_text(doc, "description");
+        let status = prop_text(doc, "status");
+        let priority = prop_text(doc, "priority");
+        let due = prop_text(doc, view.date_property.as_deref().unwrap_or("due"));
+        out.push(serde_json::json!({
+            "id": doc.id,
+            "title": doc.title(),
+            "description": description,
+            "cover": cover,
+            "has_cover": !cover.is_empty(),
+            "type_icon": doc.object_type.canonical_name(),
+            "show_icon": opts.show_icon,
+            "status": status,
+            "priority": priority,
+            "due": due,
+            "inline_a": status,
+            "inline_b": priority,
+            "inline_c": due,
+        }));
+    }
+    serde_json::to_string(&out).unwrap_or_else(|_| "[]".into())
+}
+
+fn publish_graph(
+    vault: &VaultManager,
+    rows: &[ObjectDoc],
+    session: &ViewsSession,
+    opts: &ViewUiOpts,
+) -> (String, String) {
+    let type_filter: std::collections::BTreeSet<String> = {
+        let from_session: std::collections::BTreeSet<String> = session
+            .graph_type_filter_csv
+            .split(',')
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_string)
+            .collect();
+        if from_session.is_empty() {
+            opts.graph_type_filter.iter().cloned().collect()
+        } else {
+            from_session
+        }
+    };
+    let needle = if !session.graph_search.trim().is_empty() {
+        session.graph_search.trim().to_ascii_lowercase()
+    } else {
+        String::new()
+    };
+    let mut nodes = Vec::new();
+    let mut edges = Vec::new();
+    let mut edge_seen = std::collections::BTreeSet::new();
+    let row_ids: std::collections::BTreeSet<String> = rows.iter().map(|r| r.id.clone()).collect();
+    for (index, doc) in rows.iter().enumerate() {
+        let type_name = doc.object_type.canonical_name().to_string();
+        let type_ok = type_filter.is_empty() || type_filter.contains(&type_name);
+        let search_ok = needle.is_empty() || doc.title().to_ascii_lowercase().contains(&needle);
+        let dimmed = !(type_ok && search_ok);
+        let links = vault.links_of(&doc.id).unwrap_or_default();
+        let backlinks = vault.backlinks_of(&doc.id).unwrap_or_default();
+        let linked = !links.is_empty() || !backlinks.is_empty();
+        nodes.push(serde_json::json!({
+            "id": doc.id,
+            "title": doc.title(),
+            "type_name": type_name,
+            "dimmed": dimmed,
+            "unlinked": !linked,
+            "show_label": opts.graph_show_labels,
+            "x": (index % 8) as i32,
+            "y": (index / 8) as i32,
+        }));
+        for target in links {
+            if !row_ids.contains(&target) {
+                continue;
+            }
+            let key = format!("{}->{}", doc.id, target);
+            if edge_seen.insert(key) {
+                edges.push(serde_json::json!({
+                    "source": doc.id,
+                    "target": target,
+                }));
+            }
+        }
+    }
+    (
+        serde_json::to_string(&nodes).unwrap_or_else(|_| "[]".into()),
+        serde_json::to_string(&edges).unwrap_or_else(|_| "[]".into()),
+    )
 }
 
 #[cfg(test)]

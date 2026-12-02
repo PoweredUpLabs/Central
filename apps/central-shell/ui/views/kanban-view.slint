@@ -1,0 +1,200 @@
+// Sprint 47 — kanban layout body (`CVS.QRY.220.*.DSK`).
+import { CentralTokens } from "../design-tokens.slint";
+import { ViewsUiBridge } from "views-bridge.slint";
+
+export component KanbanView inherits VerticalLayout {
+    spacing: CentralTokens.spacing-xs;
+    vertical-stretch: 1;
+
+    function label-color(name: string) -> color {
+        if (name == "red") { return CentralTokens.color-label-red; }
+        if (name == "orange") { return CentralTokens.color-label-orange; }
+        if (name == "amber") { return CentralTokens.color-label-amber; }
+        if (name == "yellow") { return CentralTokens.color-label-yellow; }
+        if (name == "lime") { return CentralTokens.color-label-lime; }
+        if (name == "green") { return CentralTokens.color-label-green; }
+        if (name == "teal") { return CentralTokens.color-label-teal; }
+        if (name == "cyan") { return CentralTokens.color-label-cyan; }
+        if (name == "blue") { return CentralTokens.color-label-blue; }
+        CentralTokens.color-label-violet
+    }
+
+    Rectangle {
+        height: 28px;
+        background: CentralTokens.color-bg-rail-outer;
+        border-radius: CentralTokens.radius-sm;
+        accessible-role: list;
+        accessible-label: "CVS.QRY.220.203.DSK";
+        accessible-value: ViewsUiBridge.kanban_hidden_csv + "|" + ViewsUiBridge.kanban_colors_json;
+
+        HorizontalLayout {
+            padding-left: CentralTokens.spacing-xs;
+            padding-right: CentralTokens.spacing-xs;
+            spacing: CentralTokens.spacing-xs;
+            Text {
+                text: "Board · " + ViewsUiBridge.kanban_group_by;
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                vertical-alignment: center;
+            }
+            Rectangle {
+                width: 70px;
+                height: 22px;
+                y: (parent.height - self.height) / 2;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-bg-surface-elevated;
+                Text {
+                    text: "Hide";
+                    color: CentralTokens.color-text-primary;
+                    font-size: 10px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.QRY.220.301.DSK";
+                    accessible-value: "hide|" + ViewsUiBridge.draft_kanban_group;
+                    clicked => { ViewsUiBridge.hide_kanban_group(ViewsUiBridge.draft_kanban_group); }
+                }
+            }
+            Rectangle {
+                width: 78px;
+                height: 22px;
+                y: (parent.height - self.height) / 2;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-bg-surface-elevated;
+                Text {
+                    text: "Colour";
+                    color: CentralTokens.color-text-primary;
+                    font-size: 10px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.QRY.220.301.DSK";
+                    accessible-value: "colour|" + ViewsUiBridge.draft_kanban_color_target + "|" + ViewsUiBridge.draft_kanban_color;
+                    clicked => {
+                        ViewsUiBridge.colour_kanban_group(
+                            ViewsUiBridge.draft_kanban_color_target,
+                            ViewsUiBridge.draft_kanban_color
+                        );
+                    }
+                }
+            }
+            Rectangle {
+                width: 78px;
+                height: 22px;
+                y: (parent.height - self.height) / 2;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-bg-surface-elevated;
+                Text {
+                    text: "Restore";
+                    color: CentralTokens.color-text-primary;
+                    font-size: 10px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.QRY.220.301.DSK";
+                    accessible-value: "restore|" + ViewsUiBridge.draft_kanban_group;
+                    clicked => { ViewsUiBridge.restore_kanban_group(ViewsUiBridge.draft_kanban_group); }
+                }
+            }
+            Rectangle {
+                width: 70px;
+                height: 22px;
+                y: (parent.height - self.height) / 2;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-accent-primary;
+                Text {
+                    text: "Move";
+                    color: CentralTokens.color-text-primary;
+                    font-size: 10px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.QRY.220.202.DSK";
+                    accessible-value: "move|" + ViewsUiBridge.draft_move_object_id + "|" + ViewsUiBridge.draft_move_group;
+                    clicked => {
+                        ViewsUiBridge.move_kanban_card(
+                            ViewsUiBridge.draft_move_object_id,
+                            ViewsUiBridge.draft_move_group,
+                            ViewsUiBridge.draft_move_index
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    HorizontalLayout {
+        spacing: CentralTokens.spacing-sm;
+        vertical-stretch: 1;
+        accessible-role: list;
+        accessible-label: "CVS.QRY.220.201.DSK";
+        accessible-value: ViewsUiBridge.groups_json;
+
+        for col in ViewsUiBridge.kanban_columns : Rectangle {
+            visible: !col.hidden;
+            horizontal-stretch: 1;
+            min-width: 140px;
+            background: CentralTokens.color-bg-rail-outer;
+            border-radius: CentralTokens.radius-md;
+            border-width: 2px;
+            border-color: root.label-color(col.color);
+            accessible-role: list;
+            accessible-label: "CVS.QRY.220.201.DSK";
+            accessible-value: col.key;
+
+            VerticalLayout {
+                padding: CentralTokens.spacing-sm;
+                spacing: CentralTokens.spacing-xs;
+
+                Text {
+                    text: col.key;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 700;
+                }
+
+                Text {
+                    text: col.titles_csv == "" ? "(empty)" : col.titles_csv;
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-caption;
+                    wrap: word-wrap;
+                }
+
+                Rectangle {
+                    height: 22px;
+                    border-radius: CentralTokens.radius-xs;
+                    background: CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "Drop here";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 10px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.250.203.DSK";
+                        accessible-value: "drop|" + col.key;
+                        clicked => {
+                            if (ViewsUiBridge.draft_drop_object_id != "") {
+                                ViewsUiBridge.drop_onto_view(ViewsUiBridge.draft_drop_object_id);
+                            }
+                            if (ViewsUiBridge.draft_move_object_id != "") {
+                                ViewsUiBridge.move_kanban_card(ViewsUiBridge.draft_move_object_id, col.key, 0);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
