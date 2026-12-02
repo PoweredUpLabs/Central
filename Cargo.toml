@@ -12,6 +12,7 @@ members = [
     "crates/editor-block",
     "crates/ui-bridge",
     "crates/installed-surfaces",
+    "crates/vault-keys",
     "extensions/tool-ledger-finance",
     "extensions/conn-banking-sync",
     "extensions/tool-billbot",
@@ -38,6 +39,13 @@ iroh = { version = "0.35.0", default-features = false }
 blake3 = { version = "1.5", features = ["serde"] }
 ed25519-dalek = { version = "2.1.1", features = ["rand_core", "serde"] }
 rand = "0.8"
+bip39 = { version = "2.2", features = ["rand"] }
+hkdf = "0.12"
+sha2 = "0.10"
+chacha20poly1305 = "0.10"
+argon2 = "0.5"
+zeroize = { version = "1.8", features = ["derive"] }
+secret-service = { version = "5.0", features = ["rt-tokio-crypto-rust"] }
 axum = { version = "0.7", features = ["ws", "json", "macros"] }
 tower = { version = "0.5", features = ["util"] }
 http-body-util = "0.1"
@@ -66,6 +74,7 @@ ext-runtime = { path = "crates/ext-runtime" }
 editor-block = { path = "crates/editor-block" }
 ui-bridge = { path = "crates/ui-bridge" }
 installed-surfaces = { path = "crates/installed-surfaces" }
+vault-keys = { path = "crates/vault-keys" }
 tool-ledger-finance = { path = "extensions/tool-ledger-finance" }
 conn-banking-sync = { path = "extensions/conn-banking-sync" }
 tool-billbot = { path = "extensions/tool-billbot" }
