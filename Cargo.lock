@@ -951,6 +951,7 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "ui-bridge",
+ "vault-keys",
 ]
 
 [[package]]
@@ -8010,12 +8011,15 @@ dependencies = [
  "chrono",
  "db-core",
  "editor-block",
+ "rand 0.8.8",
  "serde",
  "serde_json",
  "tempfile",
  "thiserror 2.0.21",
  "tokio",
+ "toml 0.8.23",
  "tracing",
+ "vault-keys",
 ]
 
 [[package]]

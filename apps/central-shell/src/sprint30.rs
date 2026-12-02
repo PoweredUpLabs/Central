@@ -45,7 +45,8 @@ pub fn wire_sprint30_host(window: &Sprint30Host) -> Result<(), String> {
 }
 
 pub fn wire_sprint30_shell(window: &CentralWin11Shell) -> Result<(), String> {
-    let dir = resolve_vault_data_dir().join("sprint30");
+    // Sprint 50: use the user vault directory (no separate sprint30/ folder).
+    let dir = resolve_vault_data_dir();
     let session = Sprint30Session::open(&dir).map_err(|err| err.to_string())?;
     install(
         window,

@@ -1,0 +1,94 @@
+// Sprint 50 — certified devices list, rename, revoke.
+import { CentralTokens } from "../design-tokens.slint";
+import { SettingsUiBridge, UiDeviceRow } from "vault.slint";
+
+export component SettingsDevicesPanel inherits Rectangle {
+    background: transparent;
+    VerticalLayout {
+        spacing: CentralTokens.spacing-sm;
+        Text {
+            text: "Devices";
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+        }
+        Rectangle {
+            height: 32px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-bg-surface-elevated;
+            Text {
+                text: "Refresh devices";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "SHL.SET.250.302.DSK-refresh";
+                clicked => { SettingsUiBridge.refresh-devices(); }
+            }
+        }
+        Rectangle {
+            accessible-role: text;
+            accessible-label: "SHL.SET.250.302.DSK";
+            accessible-value: SettingsUiBridge.probe_devices;
+            height: 1px;
+        }
+        for device[index] in SettingsUiBridge.devices : HorizontalLayout {
+            spacing: CentralTokens.spacing-sm;
+            alignment: space-between;
+            VerticalLayout {
+                Text {
+                    text: device.name + (device.is_this_device ? " (this device)" : "") + (device.revoked ? " · revoked" : "");
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 700;
+                }
+                Text {
+                    text: device.device_pub;
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-mono;
+                }
+            }
+            if !device.revoked && !device.is_this_device : Rectangle {
+                width: 72px;
+                height: 28px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-status-danger-revoke;
+                Text {
+                    text: "Revoke";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "SHL.SET.250.302.DSK-revoke";
+                    accessible-value: device.device_pub;
+                    clicked => { SettingsUiBridge.revoke-device(device.device_pub); }
+                }
+            }
+            if device.is_this_device : Rectangle {
+                width: 72px;
+                height: 28px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-bg-surface-elevated;
+                Text {
+                    text: "Rename";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "SHL.SET.250.302.DSK-rename";
+                    accessible-value: device.device_pub;
+                    clicked => { SettingsUiBridge.rename-device(device.device_pub, "This device"); }
+                }
+            }
+        }
+    }
+}
