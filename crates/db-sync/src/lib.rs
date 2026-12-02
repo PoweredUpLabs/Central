@@ -549,6 +549,7 @@ impl SharedDataManager {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
+#[allow(clippy::large_enum_variant)]
 pub enum P2pWireRequest {
     FetchSharedObject {
         target_space: SpaceId,

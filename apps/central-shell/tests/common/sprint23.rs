@@ -1,5 +1,7 @@
 //! Sprint 23 shell harness. Dewey controls are addressed by their full accessible label.
 
+#![allow(dead_code)]
+
 use std::cell::RefCell;
 use std::rc::Rc;
 

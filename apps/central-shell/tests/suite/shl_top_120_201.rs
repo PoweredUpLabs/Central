@@ -42,7 +42,7 @@ pub fn shl_top_120_201_save_current_search_as_new_or_existing_collection() {
         vec!["Meadow walk".to_string(), "Ridge".to_string()]
     );
     assert!(!created.member_ids.iter().any(|id| id == &other.id));
-    let night = vault
+    let _night = vault
         .create_object(SPACE, ObjectType::Note, "Meadow night", None)
         .expect("night");
     let updated = vault

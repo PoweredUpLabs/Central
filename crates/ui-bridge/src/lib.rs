@@ -1943,8 +1943,6 @@ fn project_share_dashboard(
             .map(|object| object.object_type.clone())
             .unwrap_or(ObjectType::Note);
         let outbound = grant.source_space == active_space_id;
-        let inbound =
-            grant.target_space == active_space_id && grant.source_space != active_space_id;
         let direction = if outbound {
             ShareDirection::OutboundFromVault
         } else {
@@ -1971,8 +1969,6 @@ fn project_share_dashboard(
             revoked_contract.push(contract_row);
         } else if outbound {
             outbound_contract.push(contract_row);
-        } else if inbound {
-            inbound_contract.push(contract_row);
         } else {
             inbound_contract.push(contract_row);
         }
@@ -2292,7 +2288,7 @@ fn doc_to_ui_card(doc: &db_core::ObjectDoc) -> UiObjectCard {
         }
         summary_parts.push(format!("{k}: {}", format_prop_value(v)));
     }
-    for (k, _) in &doc.private_properties {
+    for k in doc.private_properties.keys() {
         summary_parts.push(format!("🔒 {k}"));
     }
     let summary_props = if summary_parts.is_empty() {

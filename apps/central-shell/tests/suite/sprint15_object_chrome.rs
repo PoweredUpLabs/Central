@@ -67,9 +67,7 @@ pub fn cvs_blk_130_101() {
         session.vault.borrow().apply_object_chrome(
             SPACE,
             "assign-zones",
-            &format!(
-                r#"{{"type_key":"note","draft":"status=featured,author=sidebar,attachment=files,secret=hidden"}}"#
-            ),
+            r#"{"type_key":"note","draft":"status=featured,author=sidebar,attachment=files,secret=hidden"}"#,
         ).expect("zones");
         session
             .vault

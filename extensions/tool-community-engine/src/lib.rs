@@ -104,7 +104,7 @@ pub fn advance_stage(stage: &str) -> &'static str {
 }
 
 /// Groups topic titles under the roadmap columns, including empty stages.
-pub fn mount_roadmap<'a>(topics: &'a [RoadmapTopic]) -> Vec<(&'static str, Vec<&'a str>)> {
+pub fn mount_roadmap(topics: &[RoadmapTopic]) -> Vec<(&'static str, Vec<&str>)> {
     ROADMAP_STAGES
         .into_iter()
         .map(|stage| {

@@ -335,7 +335,7 @@ pub fn shl_spc_240_205() {
 pub fn shl_spc_250_204() {
     run(|window| async move {
         let initial = value(&window, "SHL.SPC.250.204.DSK")?;
-        if field(&initial, "from-object") != "" {
+        if !field(&initial, "from-object").is_empty() {
             return Err(format!("widget seed was {initial}"));
         }
         let from_object = click(&window, "SHL.SPC.250.204.DSK").await?;

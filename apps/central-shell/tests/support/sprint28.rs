@@ -1,6 +1,8 @@
 //! Shared harness for Sprint 28 shell tests.
 //! Each Dewey ID lives in its own integration-test binary.
 
+#![allow(dead_code)]
+
 use std::cell::RefCell;
 use std::future::Future;
 use std::rc::Rc;
@@ -82,6 +84,7 @@ pub fn show(
     expect_label(window, label, summary)
 }
 
+#[allow(dead_code)]
 pub fn tick() {
     std::thread::sleep(Duration::from_millis(40));
 }

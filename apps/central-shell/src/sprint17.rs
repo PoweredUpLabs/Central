@@ -1,7 +1,7 @@
 //! Sprint 17 shell bindings. Row sets come from `VaultManager::query_objects`.
 
 use std::cell::RefCell;
-use std::rc::Rc;
+use std::rc::{Rc, Weak};
 
 use db_core::{
     CalendarDayGroup, DeviceDisplay, FilterOperator, FilterPredicate, InlineBlockKind,
@@ -175,10 +175,14 @@ pub fn wire_inline_toggle(
     collection_id: String,
 ) {
     let weak = window.as_weak();
+    let vault = Rc::downgrade(&vault);
     window
         .global::<Sprint17Bridge>()
         .on_toggle_inline_block(move || {
             let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let Some(vault) = Weak::upgrade(&vault) else {
                 return;
             };
             let page_title = window
@@ -213,10 +217,16 @@ pub fn wire_inline_toggle(
 
 pub fn wire_saved_view(window: &CentralWin11Shell, vault: Rc<RefCell<VaultManager>>) {
     let weak = window.as_weak();
+    // Hold the vault weakly so exclusive vault locks release when owners drop,
+    // even if Slint keeps the callback alive across event-loop teardown.
+    let vault = Rc::downgrade(&vault);
     window
         .global::<Sprint17Bridge>()
         .on_cycle_device_display(move || {
             let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let Some(vault) = Weak::upgrade(&vault) else {
                 return;
             };
             let view_id = window
@@ -253,9 +263,13 @@ pub fn wire_graph_home(
     space_id: String,
 ) {
     let weak = window.as_weak();
+    let vault = Rc::downgrade(&vault);
     window
         .global::<Sprint17Bridge>()
         .on_use_graph_as_home(move || {
+            let Some(vault) = Weak::upgrade(&vault) else {
+                return;
+            };
             let _ = vault.borrow_mut().set_space_home_graph(&space_id);
             let Some(window) = weak.upgrade() else {
                 return;

@@ -61,7 +61,11 @@ fn eng_vlt_280_202_copy_move_objects_into_another_space() {
 
     let target = vault.create_space("Target", true).unwrap();
     let moved = vault
-        .transfer_objects_to_space(&[a.id.clone()], &target.space_id, SpaceTransferMode::Move)
+        .transfer_objects_to_space(
+            std::slice::from_ref(&a.id),
+            &target.space_id,
+            SpaceTransferMode::Move,
+        )
         .unwrap();
     assert_eq!(moved.len(), 1);
     assert_eq!(moved[0].id, a.id);

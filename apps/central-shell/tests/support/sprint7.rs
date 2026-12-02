@@ -1,6 +1,7 @@
 //! Shared harness for Sprint 7 CVS.SCM and CVS.SHR shell tests.
 //! Each Dewey ID lives in its own integration-test binary so the Slint
 //! testing backend is initialized once per process.
+
 #![allow(dead_code, unused_imports)]
 
 use std::cell::RefCell;

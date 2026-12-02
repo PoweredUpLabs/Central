@@ -94,6 +94,15 @@ pub fn cvs_qry_250_202_saved_view_stores_shared_fields_device_choices_stay_local
         assert!(!blob.contains("show_icons"));
     });
 
+    let vault = match Rc::try_unwrap(vault) {
+        Ok(cell) => cell.into_inner(),
+        Err(still_held) => {
+            panic!(
+                "saved-view UI still holds the vault (strong={})",
+                Rc::strong_count(&still_held)
+            );
+        }
+    };
     drop(vault);
     let reloaded = VaultManager::init_or_load(&path).expect("reload");
     let device = reloaded.device_display(&view_id).expect("device");

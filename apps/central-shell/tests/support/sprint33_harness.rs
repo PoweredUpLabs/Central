@@ -4,6 +4,7 @@ use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 
+#[allow(dead_code)]
 fn run_sprint33<F, Fut>(body: F)
 where
     F: FnOnce(central_shell::Sprint33Host) -> Fut + 'static,
@@ -24,10 +25,12 @@ where
     slint::run_event_loop().unwrap();
 }
 
+#[allow(dead_code)]
 fn by_label(window: &central_shell::Sprint33Host, label: &str) -> Vec<ElementHandle> {
     ElementHandle::find_by_accessible_label(window, label).collect()
 }
 
+#[allow(dead_code)]
 fn label_value(window: &central_shell::Sprint33Host, label: &str) -> String {
     let found = by_label(window, label);
     assert_eq!(found.len(), 1, "{label} matched {}", found.len());
@@ -37,6 +40,7 @@ fn label_value(window: &central_shell::Sprint33Host, label: &str) -> String {
         .to_string()
 }
 
+#[allow(dead_code)]
 fn assert_absent(window: &central_shell::Sprint33Host, label: &str) {
     let found = by_label(window, label);
     assert!(
@@ -46,6 +50,7 @@ fn assert_absent(window: &central_shell::Sprint33Host, label: &str) {
     );
 }
 
+#[allow(dead_code)]
 async fn click_label(window: &central_shell::Sprint33Host, label: &str) {
     let found = by_label(window, label);
     assert_eq!(found.len(), 1, "{label} matched {}", found.len());

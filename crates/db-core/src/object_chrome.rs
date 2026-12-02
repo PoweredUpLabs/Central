@@ -537,10 +537,11 @@ impl VaultManager {
             "duplicated_from".to_string(),
             PropertyValue::Text(source.id.clone()),
         );
-        doc.automerge_bytes = source.automerge_bytes.clone();
         doc.updated_at = chrono::Utc::now().timestamp_millis();
         self.sign_and_persist_doc(&mut doc)?;
-        let copy = self.load_object(space_id, &copy.id)?;
+        // Preserve the source body bytes even when they are opaque (non-Automerge)
+        // editor payloads — sign_and_persist rewrites a fresh Automerge document.
+        let copy = self.save_object_automerge_bytes(&copy.id, source.automerge_bytes.clone())?;
         let source_files = self.count_rows("object_file_blobs", &source.id)?;
         let copy_files = self.count_rows("object_file_blobs", &copy.id)?;
         let source_views = self.count_rows("object_saved_views", &source.id)?;

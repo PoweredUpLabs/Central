@@ -47,330 +47,40 @@ pub struct SqliteIndexer {
 
 impl SqliteIndexer {
     pub fn open(path: impl AsRef<Path>) -> Result<Self, IndexerError> {
+        let path = path.as_ref();
         let conn = Connection::open(path)?;
         let indexer = Self { conn };
-        indexer.initialize_schema()?;
+        indexer.initialize_connection()?;
+        let vault_dir = path.parent();
+        indexer.run_numbered_migrations(vault_dir)?;
         Ok(indexer)
     }
 
     pub fn open_in_memory() -> Result<Self, IndexerError> {
         let conn = Connection::open_in_memory()?;
         let indexer = Self { conn };
-        indexer.initialize_schema()?;
+        indexer.initialize_connection()?;
+        indexer.run_numbered_migrations(None)?;
         Ok(indexer)
     }
 
-    fn initialize_schema(&self) -> Result<(), IndexerError> {
+    fn initialize_connection(&self) -> Result<(), IndexerError> {
         self.conn.execute_batch(
             "
             PRAGMA journal_mode = WAL;
             PRAGMA synchronous = NORMAL;
             PRAGMA foreign_keys = ON;
-
-            CREATE TABLE IF NOT EXISTS spaces (
-                space_id TEXT PRIMARY KEY,
-                name TEXT NOT NULL,
-                visibility TEXT NOT NULL,
-                owner_pubkey TEXT NOT NULL,
-                ucan_root_cid TEXT NOT NULL,
-                relay_url TEXT,
-                installed_packs_json TEXT NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS objects (
-                id TEXT PRIMARY KEY,
-                space_id TEXT NOT NULL,
-                object_type TEXT NOT NULL,
-                visibility TEXT NOT NULL,
-                public_props_json TEXT NOT NULL,
-                private_props_json TEXT NOT NULL,
-                author_pubkey TEXT NOT NULL,
-                signature TEXT NOT NULL,
-                created_at INTEGER NOT NULL,
-                updated_at INTEGER NOT NULL,
-                automerge_bytes BLOB NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS relations (
-                source_id TEXT NOT NULL,
-                property_key TEXT NOT NULL,
-                target_id TEXT NOT NULL,
-                space_id TEXT NOT NULL,
-                PRIMARY KEY (source_id, property_key, target_id)
-            );
-
-            CREATE TABLE IF NOT EXISTS share_grants (
-                grant_id TEXT PRIMARY KEY,
-                object_id TEXT NOT NULL,
-                source_space TEXT NOT NULL,
-                target_space TEXT NOT NULL,
-                shared_properties_json TEXT NOT NULL,
-                ucan_token_cid TEXT NOT NULL,
-                revoked INTEGER NOT NULL DEFAULT 0,
-                created_at INTEGER NOT NULL,
-                revoked_at INTEGER
-            );
-
-            CREATE TABLE IF NOT EXISTS space_properties (
-                space_id TEXT NOT NULL,
-                property_key TEXT NOT NULL,
-                property_json TEXT NOT NULL,
-                PRIMARY KEY (space_id, property_key)
-            );
-
-            CREATE TABLE IF NOT EXISTS type_layouts (
-                space_id TEXT NOT NULL,
-                type_key TEXT NOT NULL,
-                layout_json TEXT NOT NULL,
-                PRIMARY KEY (space_id, type_key)
-            );
-
-            CREATE TABLE IF NOT EXISTS channel_preferences (
-                space_id TEXT PRIMARY KEY,
-                preferences_json TEXT NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS bin_items (
-                object_id TEXT PRIMARY KEY,
-                space_id TEXT NOT NULL,
-                object_title TEXT NOT NULL,
-                object_type TEXT NOT NULL,
-                deleted_at INTEGER NOT NULL,
-                deleted_by TEXT NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS removal_history (
-                removal_id TEXT PRIMARY KEY,
-                object_id TEXT NOT NULL,
-                space_id TEXT NOT NULL,
-                object_title TEXT NOT NULL,
-                object_type TEXT NOT NULL,
-                removed_at INTEGER NOT NULL,
-                removed_by TEXT NOT NULL,
-                permanent INTEGER NOT NULL DEFAULT 0
-            );
-
-            CREATE INDEX IF NOT EXISTS idx_objects_space_type
-                ON objects(space_id, object_type);
-
-            CREATE INDEX IF NOT EXISTS idx_objects_status_json
-                ON objects(space_id, json_extract(public_props_json, '$.status.value'));
-
-            CREATE INDEX IF NOT EXISTS idx_objects_title_json
-                ON objects(space_id, json_extract(public_props_json, '$.title.value'));
-
-            CREATE INDEX IF NOT EXISTS idx_objects_access_json
-                ON objects(space_id, json_extract(public_props_json, '$.access.value'));
-
-            CREATE INDEX IF NOT EXISTS idx_relations_target
-                ON relations(target_id, space_id);
-
-            CREATE INDEX IF NOT EXISTS idx_share_grants_space
-                ON share_grants(source_space, target_space, revoked);
-
-            CREATE INDEX IF NOT EXISTS idx_bin_items_space
-                ON bin_items(space_id, deleted_at DESC);
-
-            CREATE INDEX IF NOT EXISTS idx_removal_history_space
-                ON removal_history(space_id, removed_at DESC);
-
-            CREATE TABLE IF NOT EXISTS community_hubs (
-                hub_id TEXT PRIMARY KEY,
-                display_name TEXT NOT NULL,
-                relay_url TEXT NOT NULL,
-                joined_at INTEGER NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS object_change_history (
-                revision_id TEXT PRIMARY KEY,
-                object_id TEXT NOT NULL,
-                space_id TEXT NOT NULL,
-                revision_index INTEGER NOT NULL,
-                summary TEXT NOT NULL,
-                snapshot_json TEXT NOT NULL,
-                created_at INTEGER NOT NULL
-            );
-            CREATE INDEX IF NOT EXISTS idx_object_change_history_object
-                ON object_change_history(object_id, revision_index ASC);
-
-            CREATE TABLE IF NOT EXISTS object_history_cursor (
-                object_id TEXT PRIMARY KEY,
-                revision_index INTEGER NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS space_members (
-                member_id TEXT PRIMARY KEY,
-                space_id TEXT NOT NULL,
-                display_name TEXT NOT NULL,
-                audience_pubkey TEXT NOT NULL,
-                capability TEXT NOT NULL,
-                ucan_cid TEXT NOT NULL,
-                ucan_token_json TEXT NOT NULL,
-                left_at INTEGER
-            );
-
-            CREATE TABLE IF NOT EXISTS local_api_keys (
-                key_id TEXT PRIMARY KEY,
-                token TEXT NOT NULL,
-                space_ids_json TEXT NOT NULL,
-                access TEXT NOT NULL,
-                created_at INTEGER NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS space_chrome_state (
-                space_id TEXT NOT NULL,
-                state_key TEXT NOT NULL,
-                state_value TEXT NOT NULL,
-                PRIMARY KEY (space_id, state_key)
-            );
-
-            CREATE TABLE IF NOT EXISTS type_chrome_settings (
-                space_id TEXT NOT NULL,
-                type_key TEXT NOT NULL,
-                settings_json TEXT NOT NULL,
-                PRIMARY KEY (space_id, type_key)
-            );
-
-            CREATE TABLE IF NOT EXISTS object_layout_overrides (
-                object_id TEXT PRIMARY KEY,
-                layout TEXT NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS object_chrome_meta (
-                object_id TEXT NOT NULL,
-                meta_key TEXT NOT NULL,
-                meta_value TEXT NOT NULL,
-                PRIMARY KEY (object_id, meta_key)
-            );
-
-            CREATE TABLE IF NOT EXISTS object_revisions (
-                revision_id TEXT PRIMARY KEY,
-                object_id TEXT NOT NULL,
-                seq INTEGER NOT NULL,
-                created_at INTEGER NOT NULL,
-                title TEXT NOT NULL,
-                properties_json TEXT NOT NULL,
-                body_bytes BLOB NOT NULL
-            );
-
-            CREATE INDEX IF NOT EXISTS idx_object_revisions_object
-                ON object_revisions(object_id, seq ASC);
-
-            CREATE TABLE IF NOT EXISTS object_snapshot_events (
-                event_id TEXT PRIMARY KEY,
-                object_id TEXT NOT NULL,
-                snapshot_id TEXT NOT NULL,
-                space_id TEXT NOT NULL,
-                ucan_cid TEXT NOT NULL,
-                kind TEXT NOT NULL,
-                payload_json TEXT NOT NULL,
-                created_at INTEGER NOT NULL
-            );
-
-            CREATE INDEX IF NOT EXISTS idx_object_snapshot_events
-                ON object_snapshot_events(object_id, created_at ASC);
-
-            CREATE TABLE IF NOT EXISTS object_covers (
-                object_id TEXT PRIMARY KEY,
-                source TEXT NOT NULL,
-                focal_x REAL NOT NULL,
-                focal_y REAL NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS object_filings (
-                object_id TEXT NOT NULL,
-                collection_id TEXT NOT NULL,
-                PRIMARY KEY (object_id, collection_id)
-            );
-
-            CREATE TABLE IF NOT EXISTS object_collection_props (
-                object_id TEXT NOT NULL,
-                collection_id TEXT NOT NULL,
-                prop_key TEXT NOT NULL,
-                prop_value TEXT NOT NULL,
-                PRIMARY KEY (object_id, collection_id, prop_key)
-            );
-
-            CREATE TABLE IF NOT EXISTS object_file_blobs (
-                object_id TEXT NOT NULL,
-                blob_key TEXT NOT NULL,
-                bytes BLOB NOT NULL,
-                PRIMARY KEY (object_id, blob_key)
-            );
-
-            CREATE TABLE IF NOT EXISTS object_saved_views (
-                object_id TEXT NOT NULL,
-                view_id TEXT NOT NULL,
-                PRIMARY KEY (object_id, view_id)
-            );
-
-            CREATE TABLE IF NOT EXISTS object_create_gates (
-                object_id TEXT PRIMARY KEY,
-                space_id TEXT NOT NULL,
-                step TEXT NOT NULL,
-                editor_focused INTEGER NOT NULL,
-                type_key TEXT NOT NULL,
-                template_id TEXT NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS collection_filings (
-                space_id TEXT NOT NULL,
-                collection_id TEXT NOT NULL,
-                object_id TEXT NOT NULL,
-                values_json TEXT NOT NULL,
-                PRIMARY KEY (collection_id, object_id)
-            );
-
-            CREATE INDEX IF NOT EXISTS idx_collection_filings_object
-                ON collection_filings(object_id);
-
-            CREATE TABLE IF NOT EXISTS property_library (
-                space_id TEXT NOT NULL,
-                property_key TEXT NOT NULL,
-                meta_json TEXT NOT NULL,
-                PRIMARY KEY (space_id, property_key)
-            );
-
-            CREATE TABLE IF NOT EXISTS type_installs (
-                space_id TEXT NOT NULL,
-                type_key TEXT NOT NULL,
-                hidden INTEGER NOT NULL DEFAULT 0,
-                default_template_id TEXT,
-                PRIMARY KEY (space_id, type_key)
-            );
             ",
         )?;
-        self.migrate_gallery_layout()?;
         Ok(())
     }
 
-    /// Adds the saved-view index and records the gallery layout migration.
-    ///
-    /// Idempotent: existing vaults gain `saved_views.layout_mode` (plain TEXT, so
-    /// `gallery` round-trips) without rewriting object rows.
-    fn migrate_gallery_layout(&self) -> Result<(), IndexerError> {
-        self.conn.execute_batch(
-            "
-            CREATE TABLE IF NOT EXISTS schema_migrations (
-                id TEXT PRIMARY KEY,
-                applied_at INTEGER NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS saved_views (
-                view_id TEXT PRIMARY KEY,
-                space_id TEXT NOT NULL,
-                name TEXT NOT NULL,
-                layout_mode TEXT NOT NULL,
-                target_type TEXT,
-                filters_json TEXT NOT NULL DEFAULT '[]',
-                sorts_json TEXT NOT NULL DEFAULT '[]',
-                group_by TEXT,
-                source_object_id TEXT
-            );
-
-            CREATE INDEX IF NOT EXISTS idx_saved_views_space
-                ON saved_views(space_id, layout_mode);
-            ",
-        )?;
+    fn run_numbered_migrations(&self, vault_dir: Option<&Path>) -> Result<(), IndexerError> {
+        crate::store::migrate::run_migrations(&self.conn, vault_dir).map_err(|e| {
+            IndexerError::Sqlite(rusqlite::Error::ToSqlConversionFailure(Box::new(
+                std::io::Error::other(e.to_string()),
+            )))
+        })?;
         let applied_at = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|duration| duration.as_millis() as i64)
@@ -1326,7 +1036,7 @@ impl SqliteIndexer {
         Ok(row)
     }
 
-    fn row_to_object_doc(row: &rusqlite::Row<'_>) -> Result<ObjectDoc, rusqlite::Error> {
+    pub(crate) fn row_to_object_doc(row: &rusqlite::Row<'_>) -> Result<ObjectDoc, rusqlite::Error> {
         let type_str: String = row.get(2)?;
         let vis_str: String = row.get(3)?;
         let public_str: String = row.get(4)?;

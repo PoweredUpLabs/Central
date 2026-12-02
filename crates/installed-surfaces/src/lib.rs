@@ -1,5 +1,9 @@
 //! First-party pack, plugin, and custom-hub surfaces for Sprint 14.
 
+// Helpers and connector APIs are shared across packs; several are reserved for
+// upcoming connectors and only referenced from integration tests today.
+#![allow(dead_code, unused_imports)]
+
 mod anytype;
 mod banking;
 mod calendar;

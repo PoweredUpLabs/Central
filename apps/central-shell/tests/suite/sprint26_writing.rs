@@ -694,11 +694,11 @@ pub fn cvs_blk_230_205() {
             .find(|block| block.id == "inside")
             .map(|block| text_of_kind(&block.kind))
             .unwrap_or_default();
-        let mut reloaded = {
+        let reloaded = {
             let bytes = editor.to_automerge_bytes();
             BlockTreeStateMachine::from_automerge_bytes(&bytes).map_err(|err| err.to_string())?
         };
-        let again = nested_kinds(&mut reloaded, "callout")?;
+        let again = nested_kinds(&reloaded, "callout")?;
         if callout != "heading,paragraph,toggle"
             || toggle != "heading"
             || heading != "Inside"

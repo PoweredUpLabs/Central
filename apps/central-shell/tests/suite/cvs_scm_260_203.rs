@@ -16,10 +16,10 @@ pub fn cvs_scm_260_203_one_collection_is_the_primary_face() {
         .create_object(SPACE, ObjectType::Note, "Whiskers", None)
         .expect("note");
     let cats = vault
-        .create_collection_object(SPACE, "Cats", &[whiskers.id.clone()])
+        .create_collection_object(SPACE, "Cats", std::slice::from_ref(&whiskers.id))
         .expect("cats");
     let dogs = vault
-        .create_collection_object(SPACE, "Dogs", &[whiskers.id.clone()])
+        .create_collection_object(SPACE, "Dogs", std::slice::from_ref(&whiskers.id))
         .expect("dogs");
     vault
         .set_primary_collection(&whiskers.id, &cats.id, Some(&cap))

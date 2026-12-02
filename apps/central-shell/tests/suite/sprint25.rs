@@ -194,9 +194,9 @@ pub fn shl_set_240_201_rename_or_remove_device() {
         let initial = value(&window, "SHL.SET.240.201.DSK")?;
         let key = field(&initial, "key");
         if field(&initial, "self") != "Desk"
-            || field(&initial, "self-remove") != ""
+            || !field(&initial, "self-remove").is_empty()
             || field(&initial, "removed") != "0"
-            || field(&initial, "readd") != ""
+            || !field(&initial, "readd").is_empty()
             || key.len() != 8
         {
             return Err(format!("device keys started as {initial}"));

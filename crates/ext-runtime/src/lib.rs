@@ -460,9 +460,9 @@ mod tests {
         // 1. Verify calculator logic inside Wasmtime
         let (balance, _) = marketplace
             .sandbox
-            .invoke_ledger_calculator("tool-ledger-finance", "space-personal", 250_00, 100_00)
+            .invoke_ledger_calculator("tool-ledger-finance", "space-personal", 25_000, 10_000)
             .unwrap();
-        assert_eq!(balance, 150_00);
+        assert_eq!(balance, 15_000);
 
         // 2. Verify authorized read of ObjectType::Transaction succeeds
         marketplace

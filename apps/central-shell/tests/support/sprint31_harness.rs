@@ -4,6 +4,7 @@ use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 
+#[allow(dead_code)]
 fn run_sprint31<F, Fut>(body: F)
 where
     F: FnOnce(central_shell::Sprint31Host) -> Fut + 'static,
@@ -21,10 +22,12 @@ where
     slint::run_event_loop().unwrap();
 }
 
+#[allow(dead_code)]
 fn by_label(window: &central_shell::Sprint31Host, label: &str) -> Vec<ElementHandle> {
     ElementHandle::find_by_accessible_label(window, label).collect()
 }
 
+#[allow(dead_code)]
 fn label_value(window: &central_shell::Sprint31Host, label: &str) -> String {
     let found = by_label(window, label);
     assert_eq!(found.len(), 1, "{label}");
@@ -34,6 +37,7 @@ fn label_value(window: &central_shell::Sprint31Host, label: &str) -> String {
         .to_string()
 }
 
+#[allow(dead_code)]
 async fn click_label(window: &central_shell::Sprint31Host, label: &str) {
     let found = by_label(window, label);
     assert_eq!(found.len(), 1, "{label}");

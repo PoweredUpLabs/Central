@@ -8,6 +8,7 @@ use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 
+#[allow(dead_code)]
 fn lock_slint() -> std::sync::MutexGuard<'static, ()> {
     static LOCK: Mutex<()> = Mutex::new(());
     static INIT: Once = Once::new();
@@ -18,6 +19,7 @@ fn lock_slint() -> std::sync::MutexGuard<'static, ()> {
     guard
 }
 
+#[allow(dead_code)]
 fn card() -> central_shell::UiObjectCard {
     central_shell::UiObjectCard {
         id: "obj-1".into(),
@@ -37,6 +39,7 @@ fn card() -> central_shell::UiObjectCard {
     }
 }
 
+#[allow(dead_code)]
 fn text_prop(value: &str, public: bool) -> central_shell::UiProperty {
     central_shell::UiProperty {
         key: "notes".into(),
@@ -49,6 +52,7 @@ fn text_prop(value: &str, public: bool) -> central_shell::UiProperty {
     }
 }
 
+#[allow(dead_code)]
 fn block(id: &str, index: i32, text: &str) -> central_shell::UiBlock {
     central_shell::UiBlock {
         id: id.into(),
@@ -60,6 +64,7 @@ fn block(id: &str, index: i32, text: &str) -> central_shell::UiBlock {
     }
 }
 
+#[allow(dead_code)]
 fn object_type(key: &str, name: &str) -> central_shell::UiObjectType {
     central_shell::UiObjectType {
         key: key.into(),
@@ -72,6 +77,7 @@ fn object_type(key: &str, name: &str) -> central_shell::UiObjectType {
     }
 }
 
+#[allow(dead_code)]
 fn open_editor(
     properties: Vec<central_shell::UiProperty>,
     blocks: Vec<central_shell::UiBlock>,
@@ -93,10 +99,12 @@ fn open_editor(
     window
 }
 
+#[allow(dead_code)]
 fn by_label(window: &central_shell::CentralWin11Shell, label: &str) -> Vec<ElementHandle> {
     ElementHandle::find_by_accessible_label(window, label).collect()
 }
 
+#[allow(dead_code)]
 fn finish(failure: Rc<RefCell<String>>) {
     assert!(
         failure.borrow().is_empty(),

@@ -1,13 +1,14 @@
 use crate::crdt::{CrdtError, ManagedDoc};
-use crate::indexer::{evaluate_predicate, IndexerError, SqliteIndexer, ViewQueryResult};
+use crate::indexer::{IndexerError, SqliteIndexer, ViewQueryResult};
 use crate::types::{
     BinEntry, Blake3Hash, FilterPredicate, HeaderPosition, JoinedCommunityHub, LayoutType,
     ObjectDoc, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PropertiesViewMode,
     PropertyFormat, PropertyValue, QueryCapability, RegisteredProperty, SelectOptionPill,
     ShareGrant, SpaceConfig, SpaceId, ViewLayoutMode, ViewProperties, Visibility,
 };
-use ed25519_dalek::{Signature, Signer, SigningKey};
+use ed25519_dalek::SigningKey;
 use rand::rngs::OsRng;
+use rand::RngCore;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -98,13 +99,17 @@ pub struct StoredMasterIdentity {
     pub created_at: i64,
 }
 
-/// Manages the local-first SQLite WAL database, Automerge binary store (`automerge/*.am`),
+/// Manages the local-first SQLite WAL database, Automerge change log + projection,
 /// master Ed25519 identity keypair, Spaces, System/Custom Object Types, and live Objects.
 pub struct VaultManager {
     pub(crate) data_dir: PathBuf,
     pub(crate) indexer: SqliteIndexer,
     pub(crate) signing_key: SigningKey,
     pub(crate) public_key_hex: String,
+    /// Per-device Automerge actor (not the account signing key).
+    pub(crate) automerge_actor: [u8; 16],
+    pub(crate) _lock: crate::store::lock::VaultLock,
+    pub(crate) open_integrity: crate::store::IntegrityReport,
 }
 
 impl VaultManager {
@@ -118,12 +123,18 @@ impl VaultManager {
         fs::create_dir_all(&data_dir)?;
         fs::create_dir_all(data_dir.join("automerge"))?;
 
+        let lock = crate::store::lock::VaultLock::acquire(&data_dir)?;
+
         let identity_path = data_dir.join("master_identity.json");
         let (signing_key, public_key_hex) = if identity_path.exists() {
             let raw = fs::read_to_string(&identity_path)?;
             let stored: StoredMasterIdentity = serde_json::from_str(&raw)?;
             let secret_bytes = hex::decode(&stored.secret_key_hex)?;
-            let secret_arr: [u8; 32] = secret_bytes.try_into().unwrap_or([1u8; 32]);
+            let secret_arr: [u8; 32] = secret_bytes.try_into().map_err(|_| {
+                VaultError::InvalidInput(
+                    "malformed master identity key: expected 32-byte secret".into(),
+                )
+            })?;
             let sk = SigningKey::from_bytes(&secret_arr);
             let pk_hex = hex::encode(sk.verifying_key().to_bytes());
             (sk, pk_hex)
@@ -140,6 +151,8 @@ impl VaultManager {
             (sk, pk_hex)
         };
 
+        let automerge_actor = load_or_create_automerge_actor(&data_dir)?;
+
         let db_path = data_dir.join("vault.sqlite");
         let indexer = SqliteIndexer::open(&db_path)?;
 
@@ -148,7 +161,22 @@ impl VaultManager {
             indexer,
             signing_key,
             public_key_hex,
+            automerge_actor,
+            _lock: lock,
+            open_integrity: crate::store::IntegrityReport::default(),
         };
+
+        let _ = manager.import_all_legacy_am_files();
+        manager.open_integrity = manager.check_integrity()?;
+        if !manager.open_integrity.affected_object_ids.is_empty()
+            || !manager.open_integrity.sqlite_ok
+        {
+            tracing::warn!(
+                sqlite_ok = manager.open_integrity.sqlite_ok,
+                quarantined = manager.open_integrity.quarantined_rows,
+                "vault integrity check quarantined rows"
+            );
+        }
 
         if manager.indexer.list_spaces()?.is_empty() {
             manager.seed_fresh_vault()?;
@@ -164,13 +192,25 @@ impl VaultManager {
         // Replace indexer with an in-memory connection first so SQLite file locks are released on Windows & Linux
         self.indexer = SqliteIndexer::open_in_memory()?;
 
-        let db_path = self.data_dir.join("vault.sqlite");
-        let wal_path = self.data_dir.join("vault.sqlite-wal");
-        let shm_path = self.data_dir.join("vault.sqlite-shm");
-        let id_path = self.data_dir.join("master_identity.json");
-        let am_dir = self.data_dir.join("automerge");
+        let data_dir = self.data_dir.clone();
+        let db_path = data_dir.join("vault.sqlite");
+        let wal_path = data_dir.join("vault.sqlite-wal");
+        let shm_path = data_dir.join("vault.sqlite-shm");
+        let id_path = data_dir.join("master_identity.json");
+        let am_dir = data_dir.join("automerge");
+        let lock_path = data_dir.join("central.lock");
 
-        for p in [&db_path, &wal_path, &shm_path, &id_path] {
+        // Release the exclusive lock before wiping so init_or_load can reacquire.
+        let dummy = data_dir.join(".reset-lock-tmp");
+        let _ = fs::create_dir_all(&dummy);
+        let old_lock = std::mem::replace(
+            &mut self._lock,
+            crate::store::lock::VaultLock::acquire(&dummy)?,
+        );
+        drop(old_lock);
+        let _ = fs::remove_dir_all(&dummy);
+
+        for p in [&db_path, &wal_path, &shm_path, &id_path, &lock_path] {
             if p.exists() {
                 let _ = fs::remove_file(p);
             }
@@ -178,12 +218,12 @@ impl VaultManager {
         if am_dir.exists() {
             let _ = fs::remove_dir_all(&am_dir);
         }
-        let cas_dir = self.data_dir.join("cas");
+        let cas_dir = data_dir.join("cas");
         if cas_dir.exists() {
             let _ = fs::remove_dir_all(&cas_dir);
         }
 
-        let fresh = Self::init_or_load(&self.data_dir)?;
+        let fresh = Self::init_or_load(&data_dir)?;
         *self = fresh;
         Ok(())
     }
@@ -194,6 +234,11 @@ impl VaultManager {
 
     pub fn public_key_hex(&self) -> &str {
         &self.public_key_hex
+    }
+
+    /// Integrity report captured during [`Self::init_or_load`].
+    pub fn open_integrity_report(&self) -> &crate::store::IntegrityReport {
+        &self.open_integrity
     }
 
     /// Low-level SQLite projection access for engines that must mutate the index.
@@ -725,8 +770,7 @@ impl VaultManager {
             }
         }
 
-        let mut doc = managed.doc;
-        self.sign_and_persist_doc(&mut doc)?;
+        let doc = self.commit_new_managed(managed)?;
         let summary = format!("Created {}", doc.title());
         self.append_object_history(&doc, &summary)?;
         Ok(doc)
@@ -751,17 +795,18 @@ impl VaultManager {
         object_id: &str,
         new_title: &str,
     ) -> Result<ObjectDoc, VaultError> {
-        let mut doc = self
+        let previous_title = self
             .indexer
             .get_object(object_id)?
-            .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?;
-        let previous_title = doc.title().to_string();
+            .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?
+            .title()
+            .to_string();
         let next_title = new_title.trim().to_string();
-        doc.public_properties
-            .insert("title".to_string(), PropertyValue::Text(next_title.clone()));
-        doc.updated_at = chrono::Utc::now().timestamp_millis();
+        let doc = self.apply_local(object_id, |managed| {
+            managed.set_property(false, "title", PropertyValue::Text(next_title.clone()))?;
+            Ok(())
+        })?;
         let summary = format!("Changed title from \"{previous_title}\" to \"{next_title}\"");
-        self.sign_and_persist_doc(&mut doc)?;
         self.append_object_history(&doc, &summary)?;
         Ok(doc)
     }
@@ -771,14 +816,10 @@ impl VaultManager {
         object_id: &str,
         new_type: ObjectType,
     ) -> Result<ObjectDoc, VaultError> {
-        let mut doc = self
-            .indexer
-            .get_object(object_id)?
-            .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?;
-        doc.object_type = new_type;
-        doc.updated_at = chrono::Utc::now().timestamp_millis();
-        self.sign_and_persist_doc(&mut doc)?;
-        Ok(doc)
+        self.apply_local(object_id, |managed| {
+            managed.set_object_type(new_type.clone())?;
+            Ok(())
+        })
     }
 
     /// Sets or changes a typed property on an object (CRDT + SQLite projection).
@@ -797,7 +838,7 @@ impl VaultManager {
             return Err(VaultError::StampReadOnly);
         }
 
-        let mut doc = self
+        let doc = self
             .indexer
             .get_object(object_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?;
@@ -810,17 +851,10 @@ impl VaultManager {
         let typed_val = parse_property_value(prop_type, value_str);
         let summary =
             crate::sprint20::readable_property_change(prop_key, previous.as_ref(), &typed_val);
-        if is_public {
-            doc.private_properties.remove(prop_key);
-            doc.public_properties
-                .insert(prop_key.to_string(), typed_val);
-        } else {
-            doc.public_properties.remove(prop_key);
-            doc.private_properties
-                .insert(prop_key.to_string(), typed_val);
-        }
-        doc.updated_at = chrono::Utc::now().timestamp_millis();
-        self.sign_and_persist_doc(&mut doc)?;
+        let doc = self.apply_local(object_id, |managed| {
+            managed.set_property(!is_public, prop_key.to_string(), typed_val.clone())?;
+            Ok(())
+        })?;
         self.append_object_history(&doc, &summary)?;
         Ok(doc)
     }
@@ -833,20 +867,10 @@ impl VaultManager {
         value: PropertyValue,
         is_public: bool,
     ) -> Result<ObjectDoc, VaultError> {
-        let mut doc = self
-            .indexer
-            .get_object(object_id)?
-            .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?;
-        if is_public {
-            doc.private_properties.remove(key);
-            doc.public_properties.insert(key.to_string(), value);
-        } else {
-            doc.public_properties.remove(key);
-            doc.private_properties.insert(key.to_string(), value);
-        }
-        doc.updated_at = chrono::Utc::now().timestamp_millis();
-        self.sign_and_persist_doc(&mut doc)?;
-        Ok(doc)
+        self.apply_local(object_id, |managed| {
+            managed.set_property(!is_public, key.to_string(), value.clone())?;
+            Ok(())
+        })
     }
 
     /// Toggles a property between `public_properties` (🌐 Shareable) and `private_properties` (🔒 Local Vault Only).
@@ -855,19 +879,14 @@ impl VaultManager {
         object_id: &str,
         prop_key: &str,
     ) -> Result<ObjectDoc, VaultError> {
-        let mut doc = self
-            .indexer
-            .get_object(object_id)?
-            .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?;
-
-        if let Some(val) = doc.public_properties.remove(prop_key) {
-            doc.private_properties.insert(prop_key.to_string(), val);
-        } else if let Some(val) = doc.private_properties.remove(prop_key) {
-            doc.public_properties.insert(prop_key.to_string(), val);
-        }
-        doc.updated_at = chrono::Utc::now().timestamp_millis();
-        self.sign_and_persist_doc(&mut doc)?;
-        Ok(doc)
+        self.apply_local(object_id, |managed| {
+            if let Some(val) = managed.doc.public_properties.get(prop_key).cloned() {
+                managed.set_property(true, prop_key.to_string(), val)?;
+            } else if let Some(val) = managed.doc.private_properties.get(prop_key).cloned() {
+                managed.set_property(false, prop_key.to_string(), val)?;
+            }
+            Ok(())
+        })
     }
 
     pub fn add_property_to_object(
@@ -879,7 +898,7 @@ impl VaultManager {
         is_public: bool,
         save_to_type_schema: bool,
     ) -> Result<ObjectDoc, VaultError> {
-        let mut doc = self
+        let doc = self
             .indexer
             .get_object(object_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?;
@@ -933,14 +952,10 @@ impl VaultManager {
         }
 
         let val = parse_property_value(prop_type, initial_value);
-        if is_public {
-            doc.public_properties.insert(prop_key, val);
-        } else {
-            doc.private_properties.insert(prop_key, val);
-        }
-        doc.updated_at = chrono::Utc::now().timestamp_millis();
-        self.sign_and_persist_doc(&mut doc)?;
-        Ok(doc)
+        self.apply_local(object_id, |managed| {
+            managed.set_property(!is_public, prop_key.clone(), val.clone())?;
+            Ok(())
+        })
     }
 
     pub fn save_object_automerge_bytes(
@@ -948,13 +963,29 @@ impl VaultManager {
         object_id: &str,
         automerge_bytes: Vec<u8>,
     ) -> Result<ObjectDoc, VaultError> {
+        // Keep the projection row's typed properties (e.g. title from apply_template)
+        // and only replace the body bytes. Template drafts may store opaque block
+        // payloads that are not yet a full Automerge document.
         let mut doc = self
             .indexer
             .get_object(object_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?;
-        doc.automerge_bytes = automerge_bytes;
+        let conn = self.indexer.connection();
+        doc.automerge_bytes = automerge_bytes.clone();
         doc.updated_at = chrono::Utc::now().timestamp_millis();
-        self.sign_and_persist_doc(&mut doc)?;
+        self.sign_doc_fields(&mut doc)?;
+        if let Ok(mut am) = automerge::AutoCommit::load(&automerge_bytes) {
+            let heads: Vec<[u8; 32]> = am
+                .get_heads()
+                .into_iter()
+                .map(crate::store::changes::hash_to_bytes)
+                .collect();
+            let doc_bytes = am.save();
+            doc.automerge_bytes = doc_bytes.clone();
+            crate::store::changes::upsert_snapshot(conn, object_id, &heads, &doc_bytes)?;
+            crate::store::changes::replace_object_heads(conn, object_id, &heads)?;
+        }
+        self.indexer.upsert_object(&doc)?;
         Ok(doc)
     }
 
@@ -1037,53 +1068,12 @@ impl VaultManager {
         property_filters: &[FilterPredicate],
         capability: Option<&QueryCapability>,
     ) -> Result<Vec<ObjectDoc>, VaultError> {
-        let Some(capability) = capability else {
-            return Ok(Vec::new());
-        };
-        if !capability.allows_space(space_id) {
-            return Ok(Vec::new());
-        }
-
-        let mut docs = self.indexer.list_objects_in_space(space_id, object_type)?;
-        docs.retain(|doc| capability.allows_object(&doc.id));
-        // Templates are objects of the target type filed in the hidden template
-        // collection. Ordinary queries leave that collection and its members out.
-        let hidden_collection = crate::library::hidden_template_collection_id(space_id);
-        let hidden_members: std::collections::HashSet<String> = self
-            .indexer
-            .list_member_ids(&hidden_collection)?
-            .into_iter()
-            .collect();
-        docs.retain(|doc| {
-            doc.id != hidden_collection
-                && !hidden_members.contains(&doc.id)
-                && doc
-                    .public_properties
-                    .get(crate::library::SYSTEM_ROLE_KEY)
-                    .and_then(PropertyValue::as_text)
-                    != Some(crate::library::TEMPLATE_COLLECTION_ROLE)
-                && doc
-                    .public_properties
-                    .get(crate::library::SYSTEM_ROLE_KEY)
-                    .and_then(PropertyValue::as_text)
-                    != Some(sprint23::SPACE_CONVERSATION_ROLE)
-        });
-
-        if !capability.allow_private_fields() {
-            for doc in &mut docs {
-                doc.private_properties.clear();
-            }
-        }
-
-        if !property_filters.is_empty() {
-            docs.retain(|doc| {
-                property_filters
-                    .iter()
-                    .all(|pred| evaluate_predicate(doc, pred))
-            });
-        }
-        crate::sprint24::project_scoped_properties(self, capability, &mut docs)?;
-        Ok(docs)
+        let query = crate::store::vault_api::object_query_from_legacy(
+            space_id,
+            object_type,
+            property_filters,
+        );
+        Ok(self.query_page(&query, capability)?.rows)
     }
 
     /// View-shaped query (sorts / group_by) built on the same SQLite projection as
@@ -1363,7 +1353,7 @@ impl VaultManager {
         value: PropertyValue,
         is_public: bool,
     ) -> Result<ObjectDoc, VaultError> {
-        let mut doc = self
+        let doc = self
             .indexer
             .get_object(object_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?;
@@ -1374,33 +1364,59 @@ impl VaultManager {
             .or_else(|| doc.private_properties.get(prop_key).cloned());
         let summary =
             crate::sprint20::readable_property_change(prop_key, previous.as_ref(), &value);
-        if is_public {
-            doc.private_properties.remove(prop_key);
-            doc.public_properties.insert(prop_key.to_string(), value);
-        } else {
-            doc.public_properties.remove(prop_key);
-            doc.private_properties.insert(prop_key.to_string(), value);
-        }
-        doc.updated_at = chrono::Utc::now().timestamp_millis();
-        self.sign_and_persist_doc(&mut doc)?;
+        let doc = self.apply_local(object_id, |managed| {
+            managed.set_property(!is_public, prop_key.to_string(), value.clone())?;
+            Ok(())
+        })?;
         self.append_object_history(&doc, &summary)?;
         Ok(doc)
     }
 
+    /// Persist an `ObjectDoc` through the change store (no lone SQLite writes).
     pub(crate) fn sign_and_persist_doc(&self, doc: &mut ObjectDoc) -> Result<(), VaultError> {
-        doc.author_pubkey = self.public_key_hex.clone();
-        let digest = Blake3Hash::from_bytes(&serde_json::to_vec(&doc.public_properties)?);
-        let sig: Signature = self.signing_key.sign(digest.as_str().as_bytes());
-        doc.signature = hex::encode(sig.to_bytes());
-
-        let am_path = self
-            .data_dir
-            .join("automerge")
-            .join(format!("{}.am", doc.id));
-        fs::write(&am_path, &doc.automerge_bytes)?;
-        self.indexer.upsert_object(doc)?;
+        let object_id = doc.id.clone();
+        let desired = doc.clone();
+        let updated = if self.indexer.get_object(&object_id)?.is_some()
+            || crate::store::changes::load_snapshot(self.indexer.connection(), &object_id)?
+                .is_some()
+        {
+            self.apply_local(&object_id, |managed| {
+                Self::sync_doc_into_managed(managed, &desired)
+            })?
+        } else {
+            let mut managed = ManagedDoc::new(
+                desired.id.clone(),
+                desired.space_id.clone(),
+                desired.object_type.clone(),
+                desired.visibility.clone(),
+            )?;
+            Self::sync_doc_into_managed(&mut managed, &desired)?;
+            if !desired.automerge_bytes.is_empty() {
+                // Prefer caller-supplied bytes when creating from a stamped template payload.
+                managed.doc.automerge_bytes = desired.automerge_bytes.clone();
+            }
+            self.commit_new_managed(managed)?
+        };
+        *doc = updated;
         Ok(())
     }
+}
+
+fn load_or_create_automerge_actor(data_dir: &Path) -> Result<[u8; 16], VaultError> {
+    let path = data_dir.join("automerge_actor.json");
+    if path.exists() {
+        let raw = fs::read_to_string(&path)?;
+        let hex_str: String = serde_json::from_str(&raw).unwrap_or(raw);
+        let bytes = hex::decode(hex_str.trim().trim_matches('"'))?;
+        let arr: [u8; 16] = bytes.try_into().map_err(|_| {
+            VaultError::InvalidInput("automerge_actor.json must hold 16 bytes".into())
+        })?;
+        return Ok(arr);
+    }
+    let mut bytes = [0u8; 16];
+    OsRng.fill_bytes(&mut bytes);
+    fs::write(&path, serde_json::to_string(&hex::encode(bytes))?)?;
+    Ok(bytes)
 }
 
 pub(crate) fn slug_property_key(name: &str) -> String {

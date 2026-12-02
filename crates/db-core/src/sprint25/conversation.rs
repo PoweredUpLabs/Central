@@ -796,8 +796,9 @@ impl Sprint25Session {
     }
 
     fn reread_notice(&self) -> Result<(String, String), VaultError> {
-        let vault = crate::vault::VaultManager::init_or_load(self.vault.data_dir())?;
-        let docs = vault.query_objects(
+        // Query through the already-open vault — a second init_or_load on the
+        // same directory is refused by the exclusive central.lock.
+        let docs = self.vault.query_objects(
             PERSONAL,
             Some(&ty("notice_choice")),
             &[],

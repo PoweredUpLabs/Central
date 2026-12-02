@@ -30,7 +30,7 @@ pub fn cvs_blk_220_201_inline_query_or_collection_block() {
         )
         .expect("query");
     let collection = vault
-        .create_collection_object(SPACE, "Pinned", &[berry.id.clone()])
+        .create_collection_object(SPACE, "Pinned", std::slice::from_ref(&berry.id))
         .expect("collection");
     // Apple is created first; pin Berry before Apple.
     let apple_id = vault
