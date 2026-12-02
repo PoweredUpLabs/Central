@@ -1,10 +1,13 @@
 //! Sprint 32 sync — local-only peer mode and file fetch policy.
 //!
 //! Dewey: `ENG.SYN.210.403.COR`, `ENG.SYN.220.201.COR`.
+//! Sprint 49 rebind: [`FileFetchPolicy`] maps onto [`storage_cas::FetchPolicy`].
 
 use crate::{FoundOwnerDevice, OwnerAnnouncement, SyncError};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
 use std::net::IpAddr;
+use storage_cas::{FetchPolicy, DEFAULT_AUTO_DOWNLOAD_UNDER_BYTES};
 
 /// Dewey: `ENG.SYN.210.403.COR`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -25,7 +28,7 @@ impl SyncReach {
     }
 }
 
-/// Dewey: `ENG.SYN.220.201.COR`.
+/// Dewey: `ENG.SYN.220.201.COR` (re-backed by sprint 49 [`FetchPolicy`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum FileFetchPolicy {
@@ -43,6 +46,29 @@ impl FileFetchPolicy {
             Self::Manual => false,
             Self::SizeCap { max_auto_bytes } => byte_len <= *max_auto_bytes,
             Self::Unlimited => true,
+        }
+    }
+
+    /// Map onto the sprint-49 offline-access policy (default auto cap is 5 MiB).
+    ///
+    /// `Manual` uses `auto_download_under_bytes = 0` and relies on pins only;
+    /// callers must not treat size-0 as an automatic download under Manual.
+    pub fn to_fetch_policy(&self, pin_ids: BTreeSet<String>) -> FetchPolicy {
+        let auto_download_under_bytes = match self {
+            Self::Manual => 0,
+            Self::SizeCap { max_auto_bytes } => *max_auto_bytes,
+            Self::Unlimited => u64::MAX,
+        };
+        FetchPolicy {
+            auto_download_under_bytes,
+            pin_ids,
+        }
+    }
+
+    /// Default size-cap policy matching sprint 49 (`5 MiB`).
+    pub fn default_size_cap() -> Self {
+        Self::SizeCap {
+            max_auto_bytes: DEFAULT_AUTO_DOWNLOAD_UNDER_BYTES,
         }
     }
 }

@@ -18,9 +18,12 @@ tracing.workspace = true
 hex.workspace = true
 async-trait.workspace = true
 db-core.workspace = true
+vault-keys.workspace = true
+rusqlite.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
 tokio.workspace = true
 async-trait.workspace = true
 image.workspace = true
+vault-keys.workspace = true

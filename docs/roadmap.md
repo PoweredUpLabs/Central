@@ -310,10 +310,19 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.SYN.260.201.COR` Replication runs over one Iroh stream with a versioned protocol name, on the local network without a relay <!-- tests: eng_syn_260_201_* in crates/db-sync; not promoted pending Joshua review -->
 - [ ] `ENG.SYN.260.202.COR` A local change is pushed to connected peers, and a new connection starts a full comparison <!-- tests: eng_syn_260_202_* in crates/db-sync; not promoted pending Joshua review -->
 - [ ] `ENG.SYN.260.101.COR` Sync status per space and per object is computed from the transport <!-- tests: eng_syn_260_101_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.270.201.COR` Blob transfer resumes after an interrupted stream without corrupting the cid <!-- tests: eng_syn_270_201_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.270.202.COR` A node or peer that lacks the read key can still store and serve sealed chunks <!-- tests: eng_syn_270_202_* in crates/db-sync; node path deferred until sprint 46; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.270.101.COR` Opening a remote file object blocks until enough chunks arrive or fails with a clear error <!-- tests: eng_syn_270_101_* in crates/db-sync; not promoted pending Joshua review -->
 
 #### `ENG.CAS`
 
 - [ ] `ENG.CAS.210.201.COR` `crates/storage-cas` BLAKE3, thumbnailer, lazy fetch <!-- tests: eng_cas_210_201_* in crates/storage-cas; not promoted pending Joshua review -->
+- [ ] `ENG.CAS.220.301.COR` File bytes on disk are sealed chunks; a reader without the space read key cannot open them <!-- tests: eng_cas_220_301_* in crates/storage-cas; not promoted pending Joshua review -->
+- [ ] `ENG.CAS.220.302.COR` Identical plaintext still produces one cid, and a second put does not duplicate chunks <!-- tests: eng_cas_220_302_* in crates/storage-cas; not promoted pending Joshua review -->
+- [ ] `ENG.CAS.220.303.COR` A byte range of a sealed file opens without loading the whole object <!-- tests: eng_cas_220_303_* in crates/storage-cas; not promoted pending Joshua review -->
+- [ ] `ENG.CAS.230.201.COR` Missing file bytes are fetched from a peer or the sync node over `central/blob/1` <!-- tests: eng_cas_230_201_* in crates/storage-cas; not promoted pending Joshua review -->
+- [ ] `ENG.CAS.230.202.COR` An offline-access limit controls automatic download; pinned files always download <!-- tests: eng_cas_230_202_* in crates/storage-cas; not promoted pending Joshua review -->
+- [ ] `ENG.CAS.230.203.COR` Storage use per space counts sealed bytes and updates when a purged file's chunks are removed <!-- tests: eng_cas_230_203_* in crates/storage-cas; not promoted pending Joshua review -->
 
 #### `ENG.VEC`
 

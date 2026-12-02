@@ -23,12 +23,16 @@ impl PeerBlobFetcher for HoldingPeer {
 
 #[tokio::test]
 async fn eng_cas_220_202_backup_receipt_and_peer_fetch() {
+    let phrase = vault_keys::Phrase::generate();
+    let keys =
+        vault_keys::derive_space_keys(&vault_keys::derive_account(&phrase), "space-personal-vault");
     let holder_dir = tempfile::tempdir().expect("holder");
-    let holder = DeviceFileCache::open(holder_dir.path())
-        .await
-        .expect("holder");
+    let holder =
+        DeviceFileCache::open_sealed(holder_dir.path(), keys.clone(), "space-personal-vault")
+            .await
+            .expect("holder");
     let reader_dir = tempfile::tempdir().expect("reader");
-    let reader = DeviceFileCache::open(reader_dir.path())
+    let reader = DeviceFileCache::open_sealed(reader_dir.path(), keys, "space-personal-vault")
         .await
         .expect("reader");
 

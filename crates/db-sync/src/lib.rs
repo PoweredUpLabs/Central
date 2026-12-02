@@ -16,13 +16,16 @@ mod replicate;
 mod sprint32;
 pub use ciphertext_relay::{ensure_ciphertext, point_space_at_relay, CiphertextRelay};
 pub use replicate::{
-    framed_read, framed_write, ObjectSyncState, Replicator, SpaceSyncStatus, StatusMap,
-    SyncMessage, SyncSummary, MAX_FRAME_BYTES, SPACE_SYNC_ALPN,
+    fetch_blob_from_peer, framed_read, framed_write, handle_inbound_blob_stream, resume_blob_fetch,
+    store_opaque_sealed_chunk, BlobServeBinding, BlobStream, ObjectSyncState, Replicator,
+    SpaceSyncStatus, StatusMap, SyncMessage, SyncSummary, MAX_BLOB_FRAME_BYTES, MAX_FRAME_BYTES,
+    SPACE_SYNC_ALPN,
 };
 pub use sprint32::{
     assert_peer_allowed, is_local_network_addr, peers_for_sync_reach, should_fetch_file,
     FileFetchPolicy, SyncReach,
 };
+pub use storage_cas::{BlobMessage, FetchPolicy, BLOB_ALPN};
 
 pub const CENTRAL_SYNC_ALPN: &[u8] = b"central/p2p-sync/v1";
 
@@ -599,6 +602,7 @@ pub struct IrohP2pNode {
     pub endpoint: Endpoint,
     pub manager: Arc<RwLock<SharedDataManager>>,
     space_sync: Arc<RwLock<Option<SpaceSyncBinding>>>,
+    blob_serve: Arc<RwLock<Option<replicate::BlobServeBinding>>>,
     relay_disabled: bool,
     accept_task: tokio::task::JoinHandle<()>,
 }
@@ -681,21 +685,29 @@ impl IrohP2pNode {
         let endpoint = Endpoint::builder()
             .relay_mode(relay_mode)
             .discovery_local_network()
-            .alpns(vec![SPACE_SYNC_ALPN.to_vec(), CENTRAL_SYNC_ALPN.to_vec()])
+            .alpns(vec![
+                SPACE_SYNC_ALPN.to_vec(),
+                CENTRAL_SYNC_ALPN.to_vec(),
+                storage_cas::BLOB_ALPN.to_vec(),
+            ])
             .bind()
             .await
             .map_err(|e| SyncError::IrohTransport(e.to_string()))?;
 
         let manager = Arc::new(RwLock::new(SharedDataManager::new()));
         let space_sync: Arc<RwLock<Option<SpaceSyncBinding>>> = Arc::new(RwLock::new(None));
+        let blob_serve: Arc<RwLock<Option<replicate::BlobServeBinding>>> =
+            Arc::new(RwLock::new(None));
         let ep_clone = endpoint.clone();
         let mgr_clone = Arc::clone(&manager);
         let sync_clone = Arc::clone(&space_sync);
+        let blob_clone = Arc::clone(&blob_serve);
 
         let accept_task = tokio::spawn(async move {
             while let Some(incoming) = ep_clone.accept().await {
                 let mgr = Arc::clone(&mgr_clone);
                 let sync = Arc::clone(&sync_clone);
+                let blob = Arc::clone(&blob_clone);
                 tokio::spawn(async move {
                     if let Ok(conn) = incoming.await {
                         let alpn = conn.alpn().unwrap_or_default();
@@ -709,6 +721,21 @@ impl IrohP2pNode {
                                         &binding.interrupt_after,
                                         &mut send,
                                         &mut recv,
+                                    )
+                                    .await;
+                                    let _ = send.finish();
+                                }
+                            }
+                            conn.closed().await;
+                            return;
+                        }
+                        if alpn.as_slice() == storage_cas::BLOB_ALPN {
+                            if let Ok((mut send, mut recv)) = conn.accept_bi().await {
+                                let binding = blob.read().await.clone();
+                                if let Some(binding) = binding {
+                                    let cas = binding.cas.lock().await;
+                                    let _ = replicate::handle_inbound_blob_stream(
+                                        &cas, &mut send, &mut recv,
                                     )
                                     .await;
                                     let _ = send.finish();
@@ -740,6 +767,7 @@ impl IrohP2pNode {
             endpoint,
             manager,
             space_sync,
+            blob_serve,
             relay_disabled,
             accept_task,
         })
@@ -748,6 +776,11 @@ impl IrohP2pNode {
     /// Register vault hooks used by inbound `central/sync/1` sessions.
     pub async fn bind_space_sync(&self, binding: SpaceSyncBinding) {
         *self.space_sync.write().await = Some(binding);
+    }
+
+    /// Register CAS hooks used by inbound `central/blob/1` sessions.
+    pub async fn bind_blob_serve(&self, binding: replicate::BlobServeBinding) {
+        *self.blob_serve.write().await = Some(binding);
     }
 
     /// `spawn` binds with [`RelayMode::Disabled`], so the relay is unreachable.
