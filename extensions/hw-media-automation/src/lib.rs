@@ -4,9 +4,16 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "daemon_cmd", rename_all = "snake_case")]
 pub enum MediaDaemonCommand {
-    ObsSwitchScene { scene_name: String },
-    ObsToggleRecording { active: bool },
-    DaVinciRenderTimeline { project_name: String, preset: String },
+    ObsSwitchScene {
+        scene_name: String,
+    },
+    ObsToggleRecording {
+        active: bool,
+    },
+    DaVinciRenderTimeline {
+        project_name: String,
+        preset: String,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

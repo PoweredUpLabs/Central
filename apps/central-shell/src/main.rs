@@ -18,7 +18,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let data_dir = resolve_vault_data_dir();
     if args.iter().any(|arg| arg == "--installed") {
-        info!("Opening Central packs, plugins, and custom hubs against {:?}", data_dir);
+        info!(
+            "Opening Central packs, plugins, and custom hubs against {:?}",
+            data_dir
+        );
         return central_shell::run_installed_surface(&data_dir);
     }
     let mut vault = VaultManager::init_or_load(&data_dir)?;

@@ -237,7 +237,13 @@ impl VaultManager {
                 "Tasks",
                 "check_box",
                 LayoutType::Action,
-                &["status", "priority", "due_date", "start_minute_24h", "duration_minutes"],
+                &[
+                    "status",
+                    "priority",
+                    "due_date",
+                    "start_minute_24h",
+                    "duration_minutes",
+                ],
             ),
             (
                 ObjectType::Person,
@@ -402,18 +408,18 @@ impl VaultManager {
         Ok(self.indexer.list_spaces()?)
     }
 
-    pub fn create_space(
-        &self,
-        name: &str,
-        is_private: bool,
-    ) -> Result<SpaceConfig, VaultError> {
+    pub fn create_space(&self, name: &str, is_private: bool) -> Result<SpaceConfig, VaultError> {
         let slug: String = name
             .trim()
             .to_lowercase()
             .chars()
             .map(|c| if c.is_ascii_alphanumeric() { c } else { '-' })
             .collect();
-        let space_id = format!("space-{}-{}", slug.trim_matches('-'), &Uuid::new_v4().to_string()[..6]);
+        let space_id = format!(
+            "space-{}-{}",
+            slug.trim_matches('-'),
+            &Uuid::new_v4().to_string()[..6]
+        );
         let visibility = if is_private {
             Visibility::Private
         } else {
@@ -494,16 +500,17 @@ impl VaultManager {
                 .chars()
                 .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
                 .collect();
-            self.indexer.upsert_registered_property(&RegisteredProperty {
-                property_id: format!("{space_id}-prop-{p_key}"),
-                space_id: space_id.to_string(),
-                key: p_key.clone(),
-                name: p_trimmed.to_string(),
-                format: PropertyFormat::Text,
-                icon_token: "settings".to_string(),
-                options: Vec::new(),
-                is_system: false,
-            })?;
+            self.indexer
+                .upsert_registered_property(&RegisteredProperty {
+                    property_id: format!("{space_id}-prop-{p_key}"),
+                    space_id: space_id.to_string(),
+                    key: p_key.clone(),
+                    name: p_trimmed.to_string(),
+                    format: PropertyFormat::Text,
+                    icon_token: "settings".to_string(),
+                    options: Vec::new(),
+                    is_system: false,
+                })?;
             panel_props.push(p_key);
         }
 
@@ -565,16 +572,17 @@ impl VaultManager {
                     .chars()
                     .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
                     .collect();
-                self.indexer.upsert_registered_property(&RegisteredProperty {
-                    property_id: format!("{space_id}-prop-{p_key}"),
-                    space_id: space_id.to_string(),
-                    key: p_key.clone(),
-                    name: p_trimmed.to_string(),
-                    format: PropertyFormat::Text,
-                    icon_token: "settings".to_string(),
-                    options: Vec::new(),
-                    is_system: false,
-                })?;
+                self.indexer
+                    .upsert_registered_property(&RegisteredProperty {
+                        property_id: format!("{space_id}-prop-{p_key}"),
+                        space_id: space_id.to_string(),
+                        key: p_key.clone(),
+                        name: p_trimmed.to_string(),
+                        format: PropertyFormat::Text,
+                        icon_token: "settings".to_string(),
+                        options: Vec::new(),
+                        is_system: false,
+                    })?;
                 panel_props.push(p_key);
             }
             layout.panel_properties = panel_props;
@@ -646,12 +654,12 @@ impl VaultManager {
             )));
         }
         let obj_id = object_id.to_string();
-        let visibility = if space_id == "space-personal-vault" || space_id.starts_with("space-owner-")
-        {
-            Visibility::Private
-        } else {
-            Visibility::SharedSpace
-        };
+        let visibility =
+            if space_id == "space-personal-vault" || space_id.starts_with("space-owner-") {
+                Visibility::Private
+            } else {
+                Visibility::SharedSpace
+            };
 
         let mut managed = ManagedDoc::new(&obj_id, space_id, object_type.clone(), visibility)?;
         let clean_title = if title.trim().is_empty() {
@@ -900,16 +908,17 @@ impl VaultManager {
             _ => PropertyFormat::Text,
         };
 
-        self.indexer.upsert_registered_property(&RegisteredProperty {
-            property_id: format!("{}-prop-{}", doc.space_id, prop_key),
-            space_id: doc.space_id.clone(),
-            key: prop_key.clone(),
-            name: prop_name.trim().to_string(),
-            format,
-            icon_token: "settings".to_string(),
-            options: Vec::new(),
-            is_system: false,
-        })?;
+        self.indexer
+            .upsert_registered_property(&RegisteredProperty {
+                property_id: format!("{}-prop-{}", doc.space_id, prop_key),
+                space_id: doc.space_id.clone(),
+                key: prop_key.clone(),
+                name: prop_name.trim().to_string(),
+                format,
+                icon_token: "settings".to_string(),
+                options: Vec::new(),
+                is_system: false,
+            })?;
 
         if save_to_type_schema {
             if let Ok(Some(mut layout)) = self
@@ -1250,17 +1259,22 @@ impl VaultManager {
             return Ok(layout);
         }
         let key = slug_property_key(name);
-        self.indexer.upsert_registered_property(&RegisteredProperty {
-            property_id: format!("{space_id}-prop-{key}"),
-            space_id: space_id.to_string(),
-            key: key.clone(),
-            name: name.to_string(),
-            format: property_format_from_token(property_format),
-            icon_token: "settings".to_string(),
-            options: Vec::new(),
-            is_system: false,
-        })?;
-        if !layout.panel_properties.iter().any(|existing| existing == &key) {
+        self.indexer
+            .upsert_registered_property(&RegisteredProperty {
+                property_id: format!("{space_id}-prop-{key}"),
+                space_id: space_id.to_string(),
+                key: key.clone(),
+                name: name.to_string(),
+                format: property_format_from_token(property_format),
+                icon_token: "settings".to_string(),
+                options: Vec::new(),
+                is_system: false,
+            })?;
+        if !layout
+            .panel_properties
+            .iter()
+            .any(|existing| existing == &key)
+        {
             layout.panel_properties.push(key);
         }
         self.indexer.upsert_type_layout(space_id, &layout)?;
@@ -1427,9 +1441,8 @@ mod sprint23;
 
 pub use sprint23::{
     format_deep_link, BinBulkAction, DeepLinkKind, JournalOpen, NoticeKind, ResolvedLink,
-    SearchHit, SearchHitKind, SpaceHome, SpaceNotice, SpaceProfile, SpaceSyncDetail,
-    Sprint23Entry, SyncPhase, TypeSurface, TypeSurfaceKind, WikiKind, WikiNode, WorkKind,
-    SPACE_CONVERSATION_ROLE,
+    SearchHit, SearchHitKind, SpaceHome, SpaceNotice, SpaceProfile, SpaceSyncDetail, Sprint23Entry,
+    SyncPhase, TypeSurface, TypeSurfaceKind, WikiKind, WikiNode, WorkKind, SPACE_CONVERSATION_ROLE,
 };
 
 pub fn parse_property_value(prop_type: &str, value_str: &str) -> PropertyValue {

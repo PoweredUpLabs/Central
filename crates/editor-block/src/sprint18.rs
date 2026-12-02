@@ -200,10 +200,7 @@ fn join_section(blocks: &[ProjectedBlock], include: impl Fn(&ProjectedBlock) -> 
 
 fn section_line(block: &ProjectedBlock) -> String {
     let state = if block.checked { "open" } else { "closed" };
-    format!(
-        "{}|{state}|{}|{}",
-        block.block_type, block.text, block.meta
-    )
+    format!("{}|{state}|{}|{}", block.block_type, block.text, block.meta)
 }
 
 fn is_prose(block_type: &str) -> bool {
@@ -278,7 +275,9 @@ fn project_one(
         BlockKind::Heading { level: 1, text } => ("h1", text.clone(), false, "H1".to_string()),
         BlockKind::Heading { text, .. } => ("h2", text.clone(), false, "H2".to_string()),
         BlockKind::Paragraph { text } => ("paragraph", text.clone(), false, "Text".to_string()),
-        BlockKind::TaskItem { text, checked } => ("todo", text.clone(), *checked, "[] Todo".to_string()),
+        BlockKind::TaskItem { text, checked } => {
+            ("todo", text.clone(), *checked, "[] Todo".to_string())
+        }
         BlockKind::Code { language, code } => ("code", code.clone(), false, language.clone()),
         BlockKind::ObjectEmbed {
             target_object_id,
@@ -300,9 +299,11 @@ fn project_one(
             ordinal.unwrap_or(1).to_string(),
         ),
         BlockKind::Quote { text } => ("quote", text.clone(), false, String::new()),
-        BlockKind::Toggle { summary, body, open } => {
-            ("toggle", summary.clone(), *open, body.clone())
-        }
+        BlockKind::Toggle {
+            summary,
+            body,
+            open,
+        } => ("toggle", summary.clone(), *open, body.clone()),
         BlockKind::Callout { text, tone } => ("callout", text.clone(), false, tone.clone()),
         BlockKind::Divider { rule } => ("divider", String::new(), false, rule.clone()),
         BlockKind::Table { headers, rows } => {
@@ -610,7 +611,12 @@ pub fn template_line(kind: &BlockKind) -> String {
 impl BlockTreeStateMachine {
     pub fn toggle_disclosure(&mut self, block_id: &str) -> Result<BlockNode, BlockEditorError> {
         let (index, node) = self.locate(block_id)?;
-        let BlockKind::Toggle { summary, body, open } = node.kind else {
+        let BlockKind::Toggle {
+            summary,
+            body,
+            open,
+        } = node.kind
+        else {
             return Err(BlockEditorError::WrongKind {
                 id: block_id.to_string(),
                 expected: "toggle",
@@ -666,7 +672,11 @@ impl BlockTreeStateMachine {
         text: &str,
     ) -> Result<BlockNode, BlockEditorError> {
         let (index, node) = self.locate(block_id)?;
-        let BlockKind::Table { mut headers, mut rows } = node.kind else {
+        let BlockKind::Table {
+            mut headers,
+            mut rows,
+        } = node.kind
+        else {
             return Err(BlockEditorError::WrongKind {
                 id: block_id.to_string(),
                 expected: "table",
@@ -728,20 +738,18 @@ pub fn apply_sprint18_action(
             editor.toggle_disclosure(block_id)?;
         }
         "link-style" => {
-            let style = LinkCardStyle::parse(arg).ok_or_else(|| {
-                BlockEditorError::UnsupportedAction {
+            let style =
+                LinkCardStyle::parse(arg).ok_or_else(|| BlockEditorError::UnsupportedAction {
                     action: format!("link-style:{arg}"),
-                }
-            })?;
+                })?;
             editor.set_link_style(block_id, style)?;
             editor.refresh_from_directory(directory)?;
         }
         "table-cell" => {
-            let (row, col, text) = parse_cell_arg(arg).ok_or_else(|| {
-                BlockEditorError::UnsupportedAction {
+            let (row, col, text) =
+                parse_cell_arg(arg).ok_or_else(|| BlockEditorError::UnsupportedAction {
                     action: format!("table-cell:{arg}"),
-                }
-            })?;
+                })?;
             editor.set_table_cell(block_id, row, col, text)?;
         }
         "refresh-mentions" => {
@@ -808,7 +816,10 @@ fn refresh_kind(kind: BlockKind, directory: &ObjectDirectory) -> BlockKind {
                 }
             }
         }
-        BlockKind::MentionText { mut text, mut mentions } => {
+        BlockKind::MentionText {
+            mut text,
+            mut mentions,
+        } => {
             let mut order: Vec<usize> = (0..mentions.len()).collect();
             order.sort_by_key(|&index| std::cmp::Reverse(mentions[index].start));
             for index in order {

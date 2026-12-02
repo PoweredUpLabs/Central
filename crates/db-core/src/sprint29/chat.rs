@@ -11,7 +11,10 @@ impl Sprint29Session {
             PERSONAL,
             ty("conversation"),
             "Space chat",
-            &[("kind", text("space")), ("role", text(SPACE_CONVERSATION_ROLE))],
+            &[
+                ("kind", text("space")),
+                ("role", text(SPACE_CONVERSATION_ROLE)),
+            ],
         )?;
         self.put(
             "msg-chat-1",

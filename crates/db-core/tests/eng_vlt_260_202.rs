@@ -18,7 +18,9 @@ fn eng_vlt_260_202_export_space_folder_and_import() {
         .unwrap();
 
     let folder = source_dir.path().join("space-folder");
-    source.export_space_folder(&space.space_id, &folder).unwrap();
+    source
+        .export_space_folder(&space.space_id, &folder)
+        .unwrap();
     let manifest = std::fs::read_to_string(folder.join("manifest.json")).unwrap();
     assert!(manifest.contains(CENTRAL_SPACE_FOLDER_FORMAT));
     let lowered = manifest.to_ascii_lowercase();
@@ -26,7 +28,10 @@ fn eng_vlt_260_202_export_space_folder_and_import() {
     assert!(!lowered.contains("notion"));
     assert!(!lowered.contains("subterra"));
     assert!(!lowered.contains("axiom"));
-    assert!(folder.join("objects").join(format!("{}.json", page.id)).is_file());
+    assert!(folder
+        .join("objects")
+        .join(format!("{}.json", page.id))
+        .is_file());
 
     let dest = VaultManager::init_or_load(dest_dir.path()).unwrap();
     let imported = dest.import_space_folder(&folder).unwrap();
@@ -42,7 +47,10 @@ fn eng_vlt_260_202_export_space_folder_and_import() {
         .unwrap();
     assert_eq!(pages.len(), 1);
     assert_eq!(
-        pages[0].public_properties.get("name").and_then(PropertyValue::as_text),
+        pages[0]
+            .public_properties
+            .get("name")
+            .and_then(PropertyValue::as_text),
         Some("Coast")
     );
     let tag = dest

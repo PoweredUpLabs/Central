@@ -314,8 +314,7 @@ impl VaultManager {
                 document.format
             )));
         }
-        let mut created =
-            self.create_object(space_id, ObjectType::Page, &document.title, None)?;
+        let mut created = self.create_object(space_id, ObjectType::Page, &document.title, None)?;
         created.public_properties.insert(
             "body_markdown".to_string(),
             PropertyValue::Text(document.body.clone()),
@@ -328,10 +327,9 @@ impl VaultManager {
             if name == "body_markdown" {
                 continue;
             }
-            created.public_properties.insert(
-                name.clone(),
-                PropertyValue::Text(String::new()),
-            );
+            created
+                .public_properties
+                .insert(name.clone(), PropertyValue::Text(String::new()));
         }
         if !document.tables.is_empty() {
             created.public_properties.insert(
@@ -444,12 +442,7 @@ impl VaultManager {
         )?;
         self.set_calendar_day(&created.id, CALENDAR_DAY_KEY, day)?;
         let week = day.iso_week_id()?;
-        self.set_typed_property(
-            &created.id,
-            WEEK_OF_KEY,
-            PropertyValue::Text(week),
-            true,
-        )?;
+        self.set_typed_property(&created.id, WEEK_OF_KEY, PropertyValue::Text(week), true)?;
         self.get_object(&created.id)?
             .ok_or_else(|| VaultError::ObjectNotFound(created.id))
     }
@@ -460,7 +453,8 @@ impl VaultManager {
         week_id: &str,
         capability: &QueryCapability,
     ) -> Result<Vec<ObjectDoc>, VaultError> {
-        let docs = self.query_objects(space_id, None, &[] as &[FilterPredicate], Some(capability))?;
+        let docs =
+            self.query_objects(space_id, None, &[] as &[FilterPredicate], Some(capability))?;
         Ok(docs
             .into_iter()
             .filter(|doc| {
@@ -498,12 +492,7 @@ impl VaultManager {
         let encoded = serde_json::to_string(reminder)?;
         // Reminder body is device-local ciphertext from the server's point of view:
         // keep it in private properties so relays never see the body.
-        self.set_property_value(
-            object_id,
-            REMINDER_KEY,
-            PropertyValue::Text(encoded),
-            false,
-        )
+        self.set_property_value(object_id, REMINDER_KEY, PropertyValue::Text(encoded), false)
     }
 
     pub fn reminder_data(&self, object_id: &str) -> Result<Option<ReminderData>, VaultError> {
@@ -627,7 +616,8 @@ impl VaultManager {
         } else {
             rule.title_template.clone()
         };
-        let mut next = self.create_object(&source.space_id, source.object_type.clone(), &title, None)?;
+        let mut next =
+            self.create_object(&source.space_id, source.object_type.clone(), &title, None)?;
         // Carry non-rule public properties; never put the rule on a shared surface.
         for (key, value) in &source.public_properties {
             if key == "title" {
@@ -811,10 +801,7 @@ impl VaultManager {
         Ok(path)
     }
 
-    pub fn restore_space_backup(
-        &self,
-        backup_path: &Path,
-    ) -> Result<String, VaultError> {
+    pub fn restore_space_backup(&self, backup_path: &Path) -> Result<String, VaultError> {
         let raw = fs::read(backup_path)?;
         let archive: SpaceBackupArchive = serde_json::from_slice(&raw)?;
         if archive.format != BACKUP_FORMAT {
@@ -953,12 +940,8 @@ impl VaultManager {
         let parent = self
             .get_object(parent_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(parent_id.to_string()))?;
-        let children = self.query_objects(
-            &parent.space_id,
-            None,
-            &[],
-            Some(&QueryCapability::owner()),
-        )?;
+        let children =
+            self.query_objects(&parent.space_id, None, &[], Some(&QueryCapability::owner()))?;
         let dependents: Vec<_> = children
             .into_iter()
             .filter(|doc| {
@@ -1112,7 +1095,9 @@ fn rewrite_internal_links(
                     *target = mapped.clone();
                 }
             }
-            PropertyValue::MultiSelect(values) if values.iter().any(|v| selection.contains(v.as_str())) => {
+            PropertyValue::MultiSelect(values)
+                if values.iter().any(|v| selection.contains(v.as_str())) =>
+            {
                 for item in values.iter_mut() {
                     if let Some(mapped) = id_map.get(item) {
                         *item = mapped.clone();
@@ -1141,4 +1126,3 @@ fn resolve_type_key(type_key: &str) -> ObjectType {
         other => ObjectType::Custom(other.to_string()),
     }
 }
-

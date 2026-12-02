@@ -1,8 +1,8 @@
 //! Empty sections, per-member favorites, cleanup, widgets, all-objects, recently, three-pane.
 
 use super::{
-    flag, join_ids, number, ptext, text, ty, RecentScope, Sprint29Session, MEMBER_OTHER, MEMBER_SELF,
-    PERSONAL,
+    flag, join_ids, number, ptext, text, ty, RecentScope, Sprint29Session, MEMBER_OTHER,
+    MEMBER_SELF, PERSONAL,
 };
 use crate::surfaces::{FavoriteNode, SidebarWidgetKind};
 use crate::types::ObjectType;
@@ -101,18 +101,10 @@ impl Sprint29Session {
             "obj-alpha",
             1,
         )?;
-        self.vault().set_property_value(
-            "widget-tree",
-            "hide_icons",
-            flag(false),
-            true,
-        )?;
-        self.vault().set_property_value(
-            "widget-tree",
-            "widget_layout",
-            text("tree"),
-            true,
-        )?;
+        self.vault()
+            .set_property_value("widget-tree", "hide_icons", flag(false), true)?;
+        self.vault()
+            .set_property_value("widget-tree", "widget_layout", text("tree"), true)?;
 
         // Recently edited markers (space-wide vs member).
         self.put(
@@ -369,14 +361,12 @@ impl Sprint29Session {
     }
 
     pub(crate) fn all_objects_label(&self) -> Result<String, VaultError> {
-        let pages = self
-            .vault()
-            .query_objects(
-                PERSONAL,
-                Some(&ObjectType::Page),
-                &[],
-                Some(&QueryCapability::owner()),
-            )?;
+        let pages = self.vault().query_objects(
+            PERSONAL,
+            Some(&ObjectType::Page),
+            &[],
+            Some(&QueryCapability::owner()),
+        )?;
         let unlinked: Vec<String> = pages
             .iter()
             .filter(|doc| super::pbool(doc, "unlinked"))
@@ -393,14 +383,12 @@ impl Sprint29Session {
 
     pub(crate) fn recently_label(&self) -> Result<String, VaultError> {
         let device = self.load_recently_opened_raw();
-        let edited = self
-            .vault()
-            .query_objects(
-                PERSONAL,
-                Some(&ObjectType::Note),
-                &[],
-                Some(&QueryCapability::owner()),
-            )?;
+        let edited = self.vault().query_objects(
+            PERSONAL,
+            Some(&ObjectType::Note),
+            &[],
+            Some(&QueryCapability::owner()),
+        )?;
         let space_edited: Vec<String> = edited.iter().map(|doc| doc.id.clone()).collect();
         let member_edited: Vec<String> = edited
             .iter()

@@ -244,8 +244,7 @@ impl Sprint30Session {
         self.alpha_name = alpha.name;
         self.beta_id = beta.space_id;
         self.beta_name = beta.name;
-        self.storage_used
-            .insert(self.alpha_id.clone(), 42);
+        self.storage_used.insert(self.alpha_id.clone(), 42);
         self.storage_used.insert(self.beta_id.clone(), 18);
         self.vault.create_object_with_id(
             PROFILE_ID,
@@ -264,10 +263,7 @@ impl Sprint30Session {
         Ok(())
     }
 
-    fn named_space(
-        &self,
-        name: &str,
-    ) -> Result<crate::types::SpaceConfig, VaultError> {
+    fn named_space(&self, name: &str) -> Result<crate::types::SpaceConfig, VaultError> {
         if let Some(existing) = self
             .vault
             .list_spaces()?
@@ -374,12 +370,7 @@ impl Sprint30Session {
         for space in self.vault.list_spaces()? {
             total += self
                 .vault
-                .query_objects(
-                    &space.space_id,
-                    None,
-                    &[],
-                    Some(&QueryCapability::owner()),
-                )?
+                .query_objects(&space.space_id, None, &[], Some(&QueryCapability::owner()))?
                 .len();
         }
         Ok(total)
@@ -475,9 +466,7 @@ impl Sprint30Session {
                     action: "focus-editor".into(),
                     keys: "Ctrl+K".into(),
                 }];
-                self.shortcut_conflict = SYSTEM_SHORTCUTS
-                    .iter()
-                    .any(|(_, keys)| *keys == "Ctrl+K");
+                self.shortcut_conflict = SYSTEM_SHORTCUTS.iter().any(|(_, keys)| *keys == "Ctrl+K");
             }
             _ => {
                 self.custom_shortcuts.clear();
@@ -494,14 +483,12 @@ impl Sprint30Session {
             .map(|row| format!("{}={}", row.action, row.keys))
             .collect::<Vec<_>>()
             .join(",");
-        let system_fixed = SYSTEM_SHORTCUTS
-            .iter()
-            .all(|(action, keys)| {
-                !self
-                    .custom_shortcuts
-                    .iter()
-                    .any(|row| row.action == *action && row.keys != *keys)
-            });
+        let system_fixed = SYSTEM_SHORTCUTS.iter().all(|(action, keys)| {
+            !self
+                .custom_shortcuts
+                .iter()
+                .any(|row| row.action == *action && row.keys != *keys)
+        });
         format!(
             "custom:{custom}|conflict:{}|system-fixed:{}",
             u8::from(self.shortcut_conflict),
@@ -572,7 +559,8 @@ impl Sprint30Session {
             return "query:|hits:0|partial:0|non-latin:0|collapsed:0|type:|property:|settings:0"
                 .into();
         }
-        let partial = u8::from(self.search.text.chars().count() < 5 && !self.search.text.is_empty());
+        let partial =
+            u8::from(self.search.text.chars().count() < 5 && !self.search.text.is_empty());
         let non_latin = u8::from(self.search.text.chars().any(|c| !c.is_ascii()));
         let collapsed = u8::from(
             self.search_hits
@@ -580,10 +568,7 @@ impl Sprint30Session {
                 .any(|hit| hit.source == "collapsed-toggle"),
         );
         let type_f = self.search.type_filter.clone().unwrap_or_default();
-        let prop = match (
-            &self.search.property_key,
-            &self.search.property_value,
-        ) {
+        let prop = match (&self.search.property_key, &self.search.property_value) {
             (Some(k), Some(v)) => format!("{k}={v}"),
             _ => String::new(),
         };
@@ -604,10 +589,9 @@ impl Sprint30Session {
     fn act_local_key(&mut self, n: u8) -> Result<(), VaultError> {
         match n % 3 {
             1 => {
-                let key = self.vault.create_local_api_key(
-                    &[self.alpha_id.clone()],
-                    LocalApiKeyAccess::ReadWrite,
-                )?;
+                let key = self
+                    .vault
+                    .create_local_api_key(&[self.alpha_id.clone()], LocalApiKeyAccess::ReadWrite)?;
                 self.last_key_actions = self.probe_key_actions(&key)?;
                 self.api_key = Some(key);
             }
@@ -627,36 +611,13 @@ impl Sprint30Session {
     }
 
     fn probe_key_actions(&self, key: &LocalApiKey) -> Result<String, VaultError> {
-        let object = perform_shell_action(
-            &self.vault,
-            key,
-            &self.alpha_id,
-            ShellActionKind::Object,
-        )?;
-        let view = perform_shell_action(
-            &self.vault,
-            key,
-            &self.alpha_id,
-            ShellActionKind::View,
-        )?;
-        let chat = perform_shell_action(
-            &self.vault,
-            key,
-            &self.alpha_id,
-            ShellActionKind::Chat,
-        )?;
-        let widget = perform_shell_action(
-            &self.vault,
-            key,
-            &self.alpha_id,
-            ShellActionKind::Widget,
-        )?;
-        let other = perform_shell_action(
-            &self.vault,
-            key,
-            &self.beta_id,
-            ShellActionKind::Object,
-        )?;
+        let object =
+            perform_shell_action(&self.vault, key, &self.alpha_id, ShellActionKind::Object)?;
+        let view = perform_shell_action(&self.vault, key, &self.alpha_id, ShellActionKind::View)?;
+        let chat = perform_shell_action(&self.vault, key, &self.alpha_id, ShellActionKind::Chat)?;
+        let widget =
+            perform_shell_action(&self.vault, key, &self.alpha_id, ShellActionKind::Widget)?;
+        let other = perform_shell_action(&self.vault, key, &self.beta_id, ShellActionKind::Object)?;
         Ok(format!(
             "object:{object}|view:{view}|chat:{chat}|widget:{widget}|other:{other}|spaces:{}",
             self.alpha_name

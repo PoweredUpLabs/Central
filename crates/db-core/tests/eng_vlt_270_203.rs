@@ -12,9 +12,7 @@ fn eng_vlt_270_203_date_keeps_calendar_day_across_time_zones() {
         .unwrap();
 
     let day = CalendarDay::parse("2026-03-08").unwrap();
-    vault
-        .set_calendar_day(&event.id, "due", &day)
-        .unwrap();
+    vault.set_calendar_day(&event.id, "due", &day).unwrap();
 
     // Civil day survives regardless of how a client would interpret local midnight.
     let stored = vault.calendar_day_of(&event.id, "due").unwrap().unwrap();

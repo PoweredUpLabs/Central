@@ -49,7 +49,10 @@ fn eng_vlt_230_203_one_type_many_collection_values() {
         .find(|filing| filing.collection_id == archive.id)
         .expect("archive filing");
     assert_eq!(
-        sprint_value.values.get("lane").and_then(PropertyValue::as_text),
+        sprint_value
+            .values
+            .get("lane")
+            .and_then(PropertyValue::as_text),
         Some("Now")
     );
     assert_eq!(

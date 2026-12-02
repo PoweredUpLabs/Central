@@ -71,7 +71,9 @@ impl DeviceFileCache {
     pub async fn put_bytes(&self, bytes: &[u8]) -> Result<Blake3Hash, CasError> {
         let (cid, _) = self.store.put_bytes(bytes).await?;
         let mut index = self.index.lock().await;
-        index.lengths.insert(cid.as_str().to_string(), bytes.len() as u64);
+        index
+            .lengths
+            .insert(cid.as_str().to_string(), bytes.len() as u64);
         self.persist(&index).await?;
         Ok(cid)
     }

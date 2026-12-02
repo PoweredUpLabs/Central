@@ -1,8 +1,8 @@
 //! Dewey: `ENG.VLT.230.205.COR` — a property's scope is fixed when it is created.
 
 use db_core::{
-    LibraryPropertyDraft, ObjectType, PropertyFormat, PropertyScope, PropertyValue, QueryCapability,
-    VaultError, VaultManager,
+    LibraryPropertyDraft, ObjectType, PropertyFormat, PropertyScope, PropertyValue,
+    QueryCapability, VaultError, VaultManager,
 };
 
 fn draft(name: &str) -> LibraryPropertyDraft {
@@ -56,7 +56,8 @@ fn eng_vlt_230_205_property_scope_fixed_at_creation() {
     assert_eq!(owner_prop.scope, PropertyScope::OwnerDevices);
     assert_eq!(device_prop.scope, PropertyScope::ThisDevice);
 
-    let changed = vault.define_scoped_library_property(space, draft("Passport"), PropertyScope::Space);
+    let changed =
+        vault.define_scoped_library_property(space, draft("Passport"), PropertyScope::Space);
     match changed.expect_err("scope change") {
         VaultError::ScopeFixed { key } => assert_eq!(key, "passport"),
         other => panic!("expected a fixed scope, got {other}"),
@@ -74,10 +75,18 @@ fn eng_vlt_230_205_property_scope_fixed_at_creation() {
         .assign_scoped_property_value(&note.id, "desk", PropertyValue::Text("oak".into()))
         .expect("desk");
     vault
-        .assign_scoped_property_value(&note.id, "passport", PropertyValue::Text("hidden-number".into()))
+        .assign_scoped_property_value(
+            &note.id,
+            "passport",
+            PropertyValue::Text("hidden-number".into()),
+        )
         .expect("passport");
     vault
-        .assign_scoped_property_value(&note.id, "scratch", PropertyValue::Text("local-only".into()))
+        .assign_scoped_property_value(
+            &note.id,
+            "scratch",
+            PropertyValue::Text("local-only".into()),
+        )
         .expect("scratch");
 
     let stored = vault.get_object(&note.id).expect("stored").expect("doc");

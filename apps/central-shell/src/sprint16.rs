@@ -5,7 +5,8 @@ use std::sync::{Arc, Mutex};
 
 use db_core::{
     library::render_display_value, DisplayFormat, LibraryPropertyDraft, ObjectDoc, ObjectType,
-    PropertyFormat, PropertyLibraryRecord, PropertyValue, QueryCapability, VaultError, VaultManager,
+    PropertyFormat, PropertyLibraryRecord, PropertyValue, QueryCapability, VaultError,
+    VaultManager,
 };
 use slint::{ComponentHandle, SharedString};
 
@@ -18,20 +19,25 @@ pub fn wire_sprint16(window: &CentralWin11Shell, vault: Arc<Mutex<VaultManager>>
         set_failure(window, &err);
     }
 
-    bind_callback(window, &vault, |window, vault| {
-        let owner = QueryCapability::owner();
-        let templates = vault.list_type_templates(SPACE, "task", &owner)?;
-        let default_id = vault.default_template_id(SPACE, "task")?;
-        let offered = templates
-            .iter()
-            .find(|doc| Some(doc.id.as_str()) == default_id.as_deref())
-            .map(|doc| doc.title().to_string())
-            .unwrap_or_default();
-        window
-            .global::<crate::Sprint16Bridge>()
-            .set_offered_title(SharedString::from(offered));
-        project(window, vault)
-    }, CallbackKind::Picker);
+    bind_callback(
+        window,
+        &vault,
+        |window, vault| {
+            let owner = QueryCapability::owner();
+            let templates = vault.list_type_templates(SPACE, "task", &owner)?;
+            let default_id = vault.default_template_id(SPACE, "task")?;
+            let offered = templates
+                .iter()
+                .find(|doc| Some(doc.id.as_str()) == default_id.as_deref())
+                .map(|doc| doc.title().to_string())
+                .unwrap_or_default();
+            window
+                .global::<crate::Sprint16Bridge>()
+                .set_offered_title(SharedString::from(offered));
+            project(window, vault)
+        },
+        CallbackKind::Picker,
+    );
 
     bind_callback(
         window,
@@ -104,8 +110,12 @@ enum CallbackKind {
     Types,
 }
 
-fn bind_callback<F>(window: &CentralWin11Shell, vault: &Arc<Mutex<VaultManager>>, action: F, kind: CallbackKind)
-where
+fn bind_callback<F>(
+    window: &CentralWin11Shell,
+    vault: &Arc<Mutex<VaultManager>>,
+    action: F,
+    kind: CallbackKind,
+) where
     F: Fn(&CentralWin11Shell, &VaultManager) -> Result<(), VaultError> + Send + 'static,
 {
     let vault = vault.clone();
@@ -193,7 +203,9 @@ fn picker_summary(vault: &VaultManager, offered: &str) -> Result<String, VaultEr
         .find(|doc| Some(doc.id.as_str()) == default_id.as_deref())
         .map(|doc| doc.title())
         .unwrap_or("");
-    Ok(format!("titles:{titles}|default:{default_title}|offered:{offered}"))
+    Ok(format!(
+        "titles:{titles}|default:{default_title}|offered:{offered}"
+    ))
 }
 
 fn stamped_doc(vault: &VaultManager) -> Result<Option<ObjectDoc>, VaultError> {
@@ -360,7 +372,13 @@ fn apply_property_formats(vault: &VaultManager) -> Result<String, VaultError> {
     define_format(vault, "Attachments", PropertyFormat::FilesMedia, false, &[])?;
     define_format(vault, "Due on", PropertyFormat::Date, false, &[])?;
     define_format(vault, "Starts at", PropertyFormat::Date, true, &[])?;
-    define_format(vault, "Related task", PropertyFormat::Objects, false, &["task"])?;
+    define_format(
+        vault,
+        "Related task",
+        PropertyFormat::Objects,
+        false,
+        &["task"],
+    )?;
 
     vault.assign_library_value(&sample.id, "website", "https://central.local")?;
     vault.assign_library_value(&sample.id, "contact_email", "ada@central.local")?;
@@ -395,12 +413,7 @@ fn apply_display_formats(vault: &VaultManager) -> Result<(), VaultError> {
             DisplayFormat::Percent,
             "0.25",
         ),
-        (
-            "Rating",
-            PropertyFormat::Number,
-            DisplayFormat::Rating,
-            "4",
-        ),
+        ("Rating", PropertyFormat::Number, DisplayFormat::Rating, "4"),
         (
             "Duration",
             PropertyFormat::Number,
@@ -493,7 +506,11 @@ fn text_of(doc: &ObjectDoc, key: &str) -> String {
 }
 
 fn bool_of(doc: &ObjectDoc, key: &str) -> &'static str {
-    match doc.public_properties.get(key).and_then(PropertyValue::as_bool) {
+    match doc
+        .public_properties
+        .get(key)
+        .and_then(PropertyValue::as_bool)
+    {
         Some(true) => "true",
         Some(false) => "false",
         None => "missing",

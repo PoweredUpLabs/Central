@@ -314,8 +314,8 @@ impl Sprint29Session {
             return Ok(());
         }
         let raw = fs::read_to_string(&path)?;
-        let file: DeviceSessionFile = serde_json::from_str(&raw)
-            .map_err(|err| VaultError::InvalidInput(err.to_string()))?;
+        let file: DeviceSessionFile =
+            serde_json::from_str(&raw).map_err(|err| VaultError::InvalidInput(err.to_string()))?;
         self.last_space = file.last_space;
         self.scroll_y = file.scroll_y;
         self.restore_home_last = file.home_opens_last;
@@ -440,10 +440,16 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let mut session = Sprint29Session::open(dir.path()).expect("open");
         for id in ALL {
-            let before = session.label(id).unwrap_or_else(|err| panic!("{id}: {err}"));
+            let before = session
+                .label(id)
+                .unwrap_or_else(|err| panic!("{id}: {err}"));
             assert!(!before.starts_with("error:"), "{id} => {before}");
-            session.act(id).unwrap_or_else(|err| panic!("act {id}: {err}"));
-            let after = session.label(id).unwrap_or_else(|err| panic!("{id}: {err}"));
+            session
+                .act(id)
+                .unwrap_or_else(|err| panic!("act {id}: {err}"));
+            let after = session
+                .label(id)
+                .unwrap_or_else(|err| panic!("{id}: {err}"));
             assert!(!after.starts_with("error:"), "{id} after => {after}");
         }
     }

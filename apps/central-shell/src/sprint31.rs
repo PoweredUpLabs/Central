@@ -40,7 +40,9 @@ fn named_space(vault: &VaultManager, name: &str) -> Result<db_core::SpaceConfig,
     {
         return Ok(existing);
     }
-    vault.create_space(name, true).map_err(|err| err.to_string())
+    vault
+        .create_space(name, true)
+        .map_err(|err| err.to_string())
 }
 
 fn open_session(
@@ -91,28 +93,25 @@ where
 
     let session_remove = session;
     let weak_remove = window.as_weak();
-    window
-        .global::<Sprint31Bridge>()
-        .on_remove_member(move || {
-            let Some(window) = weak_remove.upgrade() else {
-                return;
-            };
-            let bridge = window.global::<Sprint31Bridge>();
-            let mut session = session_remove.borrow_mut();
-            match remove_member(&mut session) {
-                Ok(summary) => {
-                    bridge.set_remove_value(summary.into());
-                    bridge.set_remove_body(
-                        "Export offered, then UCAN access dropped while the Space was open."
-                            .into(),
-                    );
-                    bridge.set_remove_action("Access dropped".into());
-                }
-                Err(err) => {
-                    bridge.set_remove_value(format!("error:{err}").into());
-                }
+    window.global::<Sprint31Bridge>().on_remove_member(move || {
+        let Some(window) = weak_remove.upgrade() else {
+            return;
+        };
+        let bridge = window.global::<Sprint31Bridge>();
+        let mut session = session_remove.borrow_mut();
+        match remove_member(&mut session) {
+            Ok(summary) => {
+                bridge.set_remove_value(summary.into());
+                bridge.set_remove_body(
+                    "Export offered, then UCAN access dropped while the Space was open.".into(),
+                );
+                bridge.set_remove_action("Access dropped".into());
             }
-        });
+            Err(err) => {
+                bridge.set_remove_value(format!("error:{err}").into());
+            }
+        }
+    });
 }
 
 fn refresh<W>(window: &W, session: &Sprint31Session)

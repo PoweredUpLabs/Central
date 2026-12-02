@@ -33,10 +33,7 @@ fn eng_vlt_230_209_number_zero_is_a_real_value() {
         number_cell_display(Some(&PropertyValue::Number(0.0)), NumberCellFocus::Idle),
         "0"
     );
-    assert_eq!(
-        number_cell_display(None, NumberCellFocus::Idle),
-        ""
-    );
+    assert_eq!(number_cell_display(None, NumberCellFocus::Idle), "");
 
     let focused = vault
         .number_cell_text(&note.id, "qty", NumberCellFocus::Focused)

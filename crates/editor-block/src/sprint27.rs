@@ -146,7 +146,10 @@ impl PdfDocument {
             return Err(MediaToolError::PdfClosed);
         }
         if page == 0 || page > self.page_count {
-            return Err(MediaToolError::BadPage { page, pages: self.page_count });
+            return Err(MediaToolError::BadPage {
+                page,
+                pages: self.page_count,
+            });
         }
         let note = note.into().trim().to_string();
         if note.is_empty() {
@@ -219,10 +222,7 @@ impl LinkedFile {
     }
 
     /// Opens in another app conceptually and writes the saved bytes back.
-    pub fn open_external_and_write_back(
-        &mut self,
-        edited: Vec<u8>,
-    ) -> Result<(), MediaToolError> {
+    pub fn open_external_and_write_back(&mut self, edited: Vec<u8>) -> Result<(), MediaToolError> {
         if edited.is_empty() {
             return Err(MediaToolError::EmptyBytes);
         }
@@ -260,7 +260,10 @@ pub struct BookmarkDraft {
 }
 
 impl BookmarkDraft {
-    pub fn fetch_preview(url: &str, article_text: impl Into<String>) -> Result<Self, BookmarkError> {
+    pub fn fetch_preview(
+        url: &str,
+        article_text: impl Into<String>,
+    ) -> Result<Self, BookmarkError> {
         let preview = fetch_bookmark_preview(url)?;
         Ok(Self {
             preview,
@@ -315,10 +318,7 @@ impl BookmarkDraft {
     pub fn summary(&self) -> String {
         let article = if self.keep_article { "keep" } else { "skip" };
         let image = if self.clip_image {
-            self.image_file_id
-                .as_deref()
-                .unwrap_or("asked")
-                .to_string()
+            self.image_file_id.as_deref().unwrap_or("asked").to_string()
         } else {
             "none".to_string()
         };
@@ -375,13 +375,7 @@ impl FreeformCanvas {
         }
     }
 
-    pub fn place_node(
-        &mut self,
-        id: impl Into<String>,
-        label: impl Into<String>,
-        x: f32,
-        y: f32,
-    ) {
+    pub fn place_node(&mut self, id: impl Into<String>, label: impl Into<String>, x: f32, y: f32) {
         let id = id.into();
         if let Some(existing) = self.nodes.iter_mut().find(|node| node.id == id) {
             existing.label = label.into();
@@ -397,7 +391,11 @@ impl FreeformCanvas {
         });
     }
 
-    pub fn link(&mut self, from: impl Into<String>, to: impl Into<String>) -> Result<(), MediaToolError> {
+    pub fn link(
+        &mut self,
+        from: impl Into<String>,
+        to: impl Into<String>,
+    ) -> Result<(), MediaToolError> {
         let from = from.into();
         let to = to.into();
         if !self.nodes.iter().any(|node| node.id == from)
@@ -405,7 +403,11 @@ impl FreeformCanvas {
         {
             return Err(MediaToolError::MissingCanvasNode);
         }
-        if !self.edges.iter().any(|edge| edge.from == from && edge.to == to) {
+        if !self
+            .edges
+            .iter()
+            .any(|edge| edge.from == from && edge.to == to)
+        {
             self.edges.push(CanvasEdge { from, to });
         }
         Ok(())
@@ -485,7 +487,11 @@ impl PageInk {
 
     pub fn summary(&self) -> String {
         let total_points: usize = self.strokes.iter().map(|stroke| stroke.points.len()).sum();
-        let ids: Vec<&str> = self.strokes.iter().map(|stroke| stroke.id.as_str()).collect();
+        let ids: Vec<&str> = self
+            .strokes
+            .iter()
+            .map(|stroke| stroke.id.as_str())
+            .collect();
         format!(
             "strokes:{}|points:{}|{}",
             self.strokes.len(),

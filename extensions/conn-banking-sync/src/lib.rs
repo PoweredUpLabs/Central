@@ -22,8 +22,10 @@ pub fn ingest_feed_item_to_transaction(
         ObjectType::Transaction,
         Visibility::Private,
     );
-    doc.public_properties
-        .insert("description".to_string(), PropertyValue::Text(item.payee.clone()));
+    doc.public_properties.insert(
+        "description".to_string(),
+        PropertyValue::Text(item.payee.clone()),
+    );
     doc.public_properties.insert(
         "amount_cents".to_string(),
         PropertyValue::Number(item.amount_cents.abs() as f64),

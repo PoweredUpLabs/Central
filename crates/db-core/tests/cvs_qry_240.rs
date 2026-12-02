@@ -1,8 +1,9 @@
 //! Dewey: `CVS.QRY.240.201.DSK` gallery layout migration and `CVS.QRY.240.102.DSK` thumbnail binding.
 
 use db_core::{
-    schema::system::view_schema, GALLERY_LAYOUT_MIGRATION, GALLERY_THUMBNAIL_MAX_BYTES, ObjectType,
-    PropertyKind, QueryCapability, SortOrder, SortRule, ViewLayoutMode, ViewProperties, VaultManager,
+    schema::system::view_schema, ObjectType, PropertyKind, QueryCapability, SortOrder, SortRule,
+    VaultManager, ViewLayoutMode, ViewProperties, GALLERY_LAYOUT_MIGRATION,
+    GALLERY_THUMBNAIL_MAX_BYTES,
 };
 use tempfile::tempdir;
 

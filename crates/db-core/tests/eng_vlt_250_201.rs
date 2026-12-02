@@ -38,7 +38,10 @@ fn eng_vlt_250_201_journal_lowest_id_page() {
     assert_eq!(shown.object_type, ObjectType::Page);
 
     let membership = device_a.journal_membership(space).expect("membership");
-    assert_eq!(membership.get(day).map(String::as_str), Some(low.id.as_str()));
+    assert_eq!(
+        membership.get(day).map(String::as_str),
+        Some(low.id.as_str())
+    );
 
     let other = device_a
         .create_journal_page(space, "2026-10-25", "journal-2026-10-25-a")

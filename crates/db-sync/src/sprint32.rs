@@ -56,7 +56,9 @@ pub fn is_local_network_addr(addr: IpAddr) -> bool {
                 || v4.is_link_local()
                 || v4.octets()[0] == 169 && v4.octets()[1] == 254
         }
-        IpAddr::V6(v6) => v6.is_loopback() || v6.is_unique_local() || (v6.segments()[0] & 0xffc0) == 0xfe80,
+        IpAddr::V6(v6) => {
+            v6.is_loopback() || v6.is_unique_local() || (v6.segments()[0] & 0xffc0) == 0xfe80
+        }
     }
 }
 
@@ -118,10 +120,7 @@ pub fn should_fetch_file(policy: FileFetchPolicy, byte_len: u64) -> bool {
 }
 
 /// Rejects a remote peer when local-only mode is on and the peer is off-LAN.
-pub fn assert_peer_allowed(
-    reach: SyncReach,
-    peer_ip: IpAddr,
-) -> Result<(), SyncError> {
+pub fn assert_peer_allowed(reach: SyncReach, peer_ip: IpAddr) -> Result<(), SyncError> {
     match reach {
         SyncReach::Open => Ok(()),
         SyncReach::LocalOnly if is_local_network_addr(peer_ip) => Ok(()),

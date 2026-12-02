@@ -262,18 +262,22 @@ impl VaultManager {
         }
 
         let system_props = central_system_properties();
-        let panel_keys: Vec<String> = system_props.iter().map(|prop| prop.key.to_string()).collect();
+        let panel_keys: Vec<String> = system_props
+            .iter()
+            .map(|prop| prop.key.to_string())
+            .collect();
         for prop in &system_props {
-            self.indexer.upsert_registered_property(&RegisteredProperty {
-                property_id: format!("{space_id}-prop-{}", prop.key),
-                space_id: space_id.to_string(),
-                key: prop.key.to_string(),
-                name: prop.name.to_string(),
-                format: prop.format.clone(),
-                icon_token: "settings".to_string(),
-                options: Vec::new(),
-                is_system: true,
-            })?;
+            self.indexer
+                .upsert_registered_property(&RegisteredProperty {
+                    property_id: format!("{space_id}-prop-{}", prop.key),
+                    space_id: space_id.to_string(),
+                    key: prop.key.to_string(),
+                    name: prop.name.to_string(),
+                    format: prop.format.clone(),
+                    icon_token: "settings".to_string(),
+                    options: Vec::new(),
+                    is_system: true,
+                })?;
         }
 
         for spec in specs {
@@ -352,10 +356,7 @@ impl VaultManager {
     }
 
     /// Moves one revision forward without rewriting the stored history.
-    pub fn restore_object_history_forward(
-        &self,
-        object_id: &str,
-    ) -> Result<ObjectDoc, VaultError> {
+    pub fn restore_object_history_forward(&self, object_id: &str) -> Result<ObjectDoc, VaultError> {
         let cursor = self
             .indexer
             .object_history_cursor(object_id)?
@@ -386,17 +387,18 @@ impl VaultManager {
     }
 
     /// Dewey: `ENG.VLT.260.202.COR`.
-    pub fn export_space_folder(
-        &self,
-        space_id: &str,
-        dest: &Path,
-    ) -> Result<(), VaultError> {
+    pub fn export_space_folder(&self, space_id: &str, dest: &Path) -> Result<(), VaultError> {
         let space = self
             .list_spaces()?
             .into_iter()
             .find(|candidate| candidate.space_id == space_id)
             .ok_or_else(|| VaultError::SpaceNotFound(space_id.to_string()))?;
-        let docs = self.query_objects(space_id, None, &[] as &[FilterPredicate], Some(&QueryCapability::owner()))?;
+        let docs = self.query_objects(
+            space_id,
+            None,
+            &[] as &[FilterPredicate],
+            Some(&QueryCapability::owner()),
+        )?;
         let types = self.list_types_with_counts(space_id)?;
         let properties = self.list_registered_properties(space_id)?;
 
@@ -412,7 +414,10 @@ impl VaultManager {
             serde_json::to_vec_pretty(&manifest)?,
         )?;
         let layouts: Vec<_> = types.into_iter().map(|(layout, _count)| layout).collect();
-        fs::write(dest.join("types.json"), serde_json::to_vec_pretty(&layouts)?)?;
+        fs::write(
+            dest.join("types.json"),
+            serde_json::to_vec_pretty(&layouts)?,
+        )?;
         fs::write(
             dest.join("properties.json"),
             serde_json::to_vec_pretty(&properties)?,
