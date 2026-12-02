@@ -36,6 +36,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
 
     let window = CentralWin11Shell::new()?;
+    central_shell::apply_xdg_app_id();
     let _ = central_shell::publish_sprint17(&window, &vault);
     let (ui_handle, backend_handle) = create_ui_bridge_channels(128);
     let initial_snapshot = spawn_backend_bridge_actor(vault, backend_handle);
@@ -69,7 +70,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     bridge.set_icon_count(catalog.icon_count as i32);
 
     info!(
-        "Central Windows 11 4-Zone M3 Slint Shell initialized against live vault at {:?}",
+        "Central 4-Zone M3 Slint Shell initialized against live vault at {:?}",
         data_dir
     );
     window.run()?;

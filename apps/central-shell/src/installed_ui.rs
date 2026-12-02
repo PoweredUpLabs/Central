@@ -190,6 +190,7 @@ pub fn run_installed_surface(data_dir: &Path) -> Result<(), Box<dyn std::error::
     let vault = Rc::new(VaultManager::init_or_load(data_dir)?);
     let runtime = Rc::new(tokio::runtime::Runtime::new()?);
     let window = Sprint14Host::new()?;
+    crate::apply_xdg_app_id();
     wire_installed_actions(&window, vault, runtime);
     window.run()?;
     Ok(())
