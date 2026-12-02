@@ -41,6 +41,8 @@ mod cvs_shr_220_202;
 mod cvs_shr_230_202;
 #[path = "suite/shl_io_010.rs"]
 mod shl_io_010;
+#[path = "suite/shl_set_230_301.rs"]
+mod shl_set_230_301;
 
 use std::process::{Command, ExitCode};
 
@@ -183,6 +185,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_io_010", "shl_io_010_202_export_scope_ui") => {
             shl_io_010::shl_io_010_202_export_scope_ui()
         }
+        ("shl_set_230_301", "shl_set_230_301_keys_ui") => {
+            shl_set_230_301::shl_set_230_301_keys_ui()
+        }
         other => panic!("unhandled test {other:?}"),
     }
 }
@@ -237,4 +242,5 @@ const TESTS: &[(&str, &str)] = &[
     ),
     ("shl_io_010", "shl_io_010_201_import_summary_ui"),
     ("shl_io_010", "shl_io_010_202_export_scope_ui"),
+    ("shl_set_230_301", "shl_set_230_301_keys_ui"),
 ];

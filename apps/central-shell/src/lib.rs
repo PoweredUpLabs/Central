@@ -72,6 +72,9 @@ pub use io_ui::{
     wire_import_export, wire_import_export_host, ImportExportBridge, ImportExportHost,
 };
 
+pub mod local_api_host;
+pub use local_api_host::{maybe_start_on_login, wire_settings_api_host};
+
 mod sprint20;
 pub use sprint20::{wire_sprint20_host, wire_sprint20_shell};
 
