@@ -3,6 +3,10 @@
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { UiObjectCard, UiObjectType, UiProperty, UiBlock } from "models.slint";
+import { CentralUiBridge } from "shell-bridge.slint";
+import { SlashMenu, SlashMenuRow } from "editor/slash-menu.slint";
+import { MarksToolbar } from "editor/marks-toolbar.slint";
+import { BlockMenu } from "editor/block-menu.slint";
 
 export component ObjectPageEditor inherits Flickable {
     horizontal-stretch: 1;
@@ -39,6 +43,24 @@ export component ObjectPageEditor inherits Flickable {
     in-out property <string> object-icon: "star";
     in-out property <bool> icon-picker-open: false;
 
+    // Sprint 45 editor chrome
+    in-out property <string> description-text: "";
+    in-out property <bool> slash-open: false;
+    in-out property <string> slash-query: "";
+    in-out property <[SlashMenuRow]> slash-rows: [];
+    in-out property <bool> marks-open: false;
+    in-out property <string> marks-block-id: "";
+    in-out property <int> marks-sel-start: 0;
+    in-out property <int> marks-sel-end: 0;
+    in-out property <bool> block-menu-open: false;
+    in-out property <string> block-menu-id: "";
+    in-out property <bool> find-open: false;
+    in-out property <string> find-text: "";
+    in-out property <string> replace-text: "";
+    in-out property <string> find-hits: "";
+    in-out property <string> focused-block-id: "";
+    in-out property <string> drop-indicator: "";
+
     callback update-title(/* obj-id */ string, /* title */ string);
     callback change-type(/* obj-id */ string, /* type-key */ string);
     callback update-property(/* obj-id */ string, /* key */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool);
@@ -55,6 +77,14 @@ export component ObjectPageEditor inherits Flickable {
     callback reorder-block(/* from-index */ int, /* to-index */ int);
     callback share-object(/* obj-id */ string, /* target-space */ string);
     callback delete-object(/* obj-id */ string);
+    // Sprint 45 — prefer CentralUiBridge.editor_intent so shell.slint stays untouched.
+    callback editor-intent(/* action */ string, /* arg1 */ string, /* arg2 */ string, /* arg3 */ string);
+    callback update-description(/* obj-id */ string, /* text */ string);
+
+    function emit-editor(action: string, arg1: string, arg2: string, arg3: string) {
+        CentralUiBridge.editor_intent(action, arg1, arg2, arg3);
+        root.editor-intent(action, arg1, arg2, arg3);
+    }
 
     function icon-source(token: string) -> image {
         if token == "home" {
@@ -373,6 +403,118 @@ export component ObjectPageEditor inherits Flickable {
                     accessible-value: title-draft;
                     edited => {
                         root.update-title(root.active-object.id, self.text);
+                    }
+                }
+            }
+        }
+
+        description-slot := Rectangle {
+            height: 32px;
+            background: CentralTokens.color-bg-surface-card;
+            border-radius: CentralTokens.radius-sm;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-subtle;
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-md;
+                padding-right: CentralTokens.spacing-md;
+                description-input := TextInput {
+                    horizontal-stretch: 1;
+                    text <=> CentralUiBridge.editor_description;
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-body-sm;
+                    vertical-alignment: center;
+                    accessible-role: text;
+                    accessible-label: "CVS.BLK.110.205.DSK";
+                    accessible-value: "slots:1;text:" + CentralUiBridge.editor_description;
+                    edited => {
+                        root.description-text = self.text;
+                        root.update-description(root.active-object.id, self.text);
+                        root.emit-editor("description", root.active-object.id, self.text, "");
+                    }
+                }
+            }
+        }
+
+        MarksToolbar {
+            open <=> CentralUiBridge.marks_toolbar_open;
+            block-id <=> root.marks-block-id;
+            sel-start <=> root.marks-sel-start;
+            sel-end <=> root.marks-sel-end;
+            apply-mark(name, value) => {
+                root.emit-editor(
+                    "mark",
+                    root.marks-block-id,
+                    name,
+                    value + "|" + root.marks-sel-start + "|" + root.marks-sel-end
+                );
+            }
+        }
+
+        if root.find-open : Rectangle {
+            height: 36px;
+            background: CentralTokens.color-bg-surface-elevated;
+            border-radius: CentralTokens.radius-sm;
+            border-width: 1px;
+            border-color: CentralTokens.color-accent-secondary;
+            accessible-role: text;
+            accessible-label: "CVS.BLK.170.101.DSK";
+            accessible-value: root.find-hits;
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                padding-right: CentralTokens.spacing-sm;
+                spacing: CentralTokens.spacing-xs;
+                TextInput {
+                    width: 140px;
+                    text <=> root.find-text;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                }
+                TextInput {
+                    width: 140px;
+                    text <=> root.replace-text;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                }
+                Rectangle {
+                    width: 56px;
+                    height: 24px;
+                    y: (parent.height - self.height) / 2;
+                    border-radius: CentralTokens.radius-xs;
+                    background: CentralTokens.color-accent-primary;
+                    Text {
+                        text: "Find";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 11px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => {
+                            root.emit-editor("find", root.find-text, "", "");
+                        }
+                    }
+                }
+                Rectangle {
+                    width: 72px;
+                    height: 24px;
+                    y: (parent.height - self.height) / 2;
+                    border-radius: CentralTokens.radius-xs;
+                    background: CentralTokens.color-bg-surface-card;
+                    Text {
+                        text: "Replace";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 11px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => {
+                            root.emit-editor("replace", root.find-text, root.replace-text, "");
+                        }
                     }
                 }
             }
@@ -810,40 +952,116 @@ export component ObjectPageEditor inherits Flickable {
                 height: 22px;
                 alignment: space-between;
                 Text {
-                    text: "Blocks — /h1, /todo, /code, /embed, Enter to split";
+                    text: "Blocks — / for slash menu, Markdown shortcuts, Tab to indent";
                     color: CentralTokens.color-text-muted;
                     font-size: CentralTokens.font-caption;
                     vertical-alignment: center;
                 }
 
-                Rectangle {
-                    width: 104px;
-                    height: 22px;
-                    border-radius: CentralTokens.radius-xs;
-                    background: CentralTokens.color-bg-surface-elevated;
-                    Text {
-                        text: "+ Insert Block";
-                        color: CentralTokens.color-accent-primary;
-                        font-size: CentralTokens.font-caption;
-                        font-weight: 600;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
+                HorizontalLayout {
+                    spacing: CentralTokens.spacing-xs;
+                    Rectangle {
+                        width: 56px;
+                        height: 22px;
+                        border-radius: CentralTokens.radius-xs;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        Text {
+                            text: "Find";
+                            color: CentralTokens.color-text-secondary;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 600;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            clicked => { root.find-open = !root.find-open; }
+                        }
                     }
-                    TouchArea {
-                        clicked => {
-                            root.split-or-insert("");
+                    Rectangle {
+                        width: 28px;
+                        height: 22px;
+                        border-radius: CentralTokens.radius-xs;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        accessible-role: button;
+                        accessible-label: "CVS.BLK.210.311.DSK";
+                        accessible-value: "undo";
+                        Text {
+                            text: "↩";
+                            color: CentralTokens.color-text-secondary;
+                            font-size: 12px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            clicked => { root.emit-editor("undo", "", "", ""); }
+                        }
+                    }
+                    Rectangle {
+                        width: 104px;
+                        height: 22px;
+                        border-radius: CentralTokens.radius-xs;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        Text {
+                            text: "+ Insert Block";
+                            color: CentralTokens.color-accent-primary;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 600;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            accessible-role: button;
+                            accessible-label: "slash-plus";
+                            clicked => {
+                                root.slash-open = true;
+                                root.slash-query = "";
+                                root.emit-editor("slash-filter", "", "", "");
+                            }
                         }
                     }
                 }
             }
 
+            if root.slash-open : SlashMenu {
+                open <=> root.slash-open;
+                query <=> root.slash-query;
+                rows: root.slash-rows;
+                insert-kind(kind) => {
+                    root.emit-editor("slash-insert", root.focused-block-id, kind, root.slash-query);
+                }
+            }
+
+            if root.block-menu-open : BlockMenu {
+                open <=> root.block-menu-open;
+                block-id <=> root.block-menu-id;
+                turn-into(kind) => { root.emit-editor("turn-into", root.block-menu-id, kind, ""); }
+                set-color(token) => { root.emit-editor("set-prop", root.block-menu-id, "color", token); }
+                set-background(token) => { root.emit-editor("set-prop", root.block-menu-id, "background", token); }
+                duplicate() => { root.emit-editor("duplicate", root.block-menu-id, "", ""); }
+                delete-block() => { root.delete-block(root.block-menu-id); }
+                copy-markdown() => { root.emit-editor("copy-md", root.block-menu-id, "", ""); }
+                move-to-object(oid) => { root.emit-editor("move-to", root.block-menu-id, oid, ""); }
+            }
+
+            if root.drop-indicator != "" : Rectangle {
+                height: 2px;
+                background: CentralTokens.color-accent-primary;
+                accessible-role: text;
+                accessible-label: "CVS.BLK.210.314.DSK";
+                accessible-value: root.drop-indicator;
+            }
+
             for block in root.blocks : block-row := Rectangle {
                 property <string> block-id: block.id;
                 property <string> text-draft: block.text;
+                property <int> nest: block.depth > 0 ? block.depth : 1;
                 changed block-id => {
                     text-draft = block.text;
                 }
-                height: block.block-type == "h1" ? 40px : 32px;
+                height: block.block-type == "h1" ? 40px
+                    : block.block-type == "h3" ? 34px
+                    : block.block-type == "code" ? 56px
+                    : 32px;
                 background: block.block-type == "code"
                     ? CentralTokens.color-bg-canvas
                     : CentralTokens.color-bg-surface-card;
@@ -854,9 +1072,34 @@ export component ObjectPageEditor inherits Flickable {
                     : CentralTokens.color-border-subtle;
 
                 HorizontalLayout {
-                    padding-left: CentralTokens.spacing-sm;
+                    padding-left: CentralTokens.spacing-sm + (root.nest-pad(nest));
                     padding-right: CentralTokens.spacing-sm;
                     spacing: CentralTokens.spacing-sm;
+
+                    // Drag handle + block menu
+                    Rectangle {
+                        width: 18px;
+                        height: 22px;
+                        y: (parent.height - self.height) / 2;
+                        border-radius: CentralTokens.radius-xs;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        Text {
+                            text: "⠿";
+                            color: CentralTokens.color-text-muted;
+                            font-size: 12px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            accessible-role: button;
+                            accessible-label: block.index == 0 ? "CVS.BLK.180.203.DSK" : "block-handle";
+                            accessible-value: block.id;
+                            clicked => {
+                                root.block-menu-id = block.id;
+                                root.block-menu-open = true;
+                            }
+                        }
+                    }
 
                     Rectangle {
                         width: 58px;
@@ -867,8 +1110,13 @@ export component ObjectPageEditor inherits Flickable {
                         Text {
                             text: block.block-type == "h1" ? "H1"
                                 : block.block-type == "h2" ? "H2"
+                                : block.block-type == "h3" ? "H3"
                                 : block.block-type == "todo" ? "Todo"
+                                : block.block-type == "checkbox" ? "Todo"
+                                : block.block-type == "bulleted" ? "•"
+                                : block.block-type == "numbered" ? "1."
                                 : block.block-type == "code" ? "Code"
+                                : block.block-type == "quote" ? "Quote"
                                 : block.block-type == "embed" ? "Embed"
                                 : "Text";
                             color: CentralTokens.color-accent-primary;
@@ -883,7 +1131,8 @@ export component ObjectPageEditor inherits Flickable {
                                     block.id,
                                     block.block-type == "paragraph" ? "h1"
                                         : block.block-type == "h1" ? "h2"
-                                        : block.block-type == "h2" ? "todo"
+                                        : block.block-type == "h2" ? "h3"
+                                        : block.block-type == "h3" ? "todo"
                                         : block.block-type == "todo" ? "code"
                                         : "paragraph"
                                 );
@@ -891,7 +1140,7 @@ export component ObjectPageEditor inherits Flickable {
                         }
                     }
 
-                    if block.block-type == "todo" : Rectangle {
+                    if block.block-type == "todo" || block.block-type == "checkbox" : Rectangle {
                         width: 22px;
                         height: 22px;
                         y: (parent.height - self.height) / 2;
@@ -914,6 +1163,30 @@ export component ObjectPageEditor inherits Flickable {
                         }
                     }
 
+                    if block.block-type == "code" : Rectangle {
+                        width: 64px;
+                        height: 22px;
+                        y: (parent.height - self.height) / 2;
+                        border-radius: CentralTokens.radius-xs;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        accessible-role: button;
+                        accessible-label: "CVS.BLK.210.317.DSK";
+                        accessible-value: block.meta;
+                        Text {
+                            text: "Lang";
+                            color: CentralTokens.color-text-secondary;
+                            font-size: 10px;
+                            font-weight: 600;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            clicked => {
+                                root.emit-editor("set-prop", block.id, "language", "rust");
+                            }
+                        }
+                    }
+
                     block-text-input := TextInput {
                         horizontal-stretch: 1;
                         text <=> text-draft;
@@ -922,21 +1195,76 @@ export component ObjectPageEditor inherits Flickable {
                             : CentralTokens.color-text-primary;
                         font-size: block.block-type == "h1" ? CentralTokens.font-h1
                             : block.block-type == "h2" ? CentralTokens.font-h2
+                            : block.block-type == "h3" ? CentralTokens.font-body-md
                             : CentralTokens.font-body-md;
-                        font-weight: (block.block-type == "h1" || block.block-type == "h2") ? 700 : 400;
+                        font-weight: (block.block-type == "h1" || block.block-type == "h2" || block.block-type == "h3") ? 700 : 400;
                         vertical-alignment: center;
                         accessible-role: text;
-                        accessible-label: block.index == 0 ? "CVS.BLK.210.301.DSK" : "";
+                        accessible-label: block.index == 0 ? "CVS.BLK.210.301.DSK" : "CVS.BLK.180.301.DSK";
                         accessible-value: text-draft;
                         edited => {
+                            root.focused-block-id = block.id;
                             root.update-block-text(root.active-object.id, block.id, self.text);
+                            if self.text == "/" || self.text == "/h1" || self.text == "/h2" || self.text == "/h3" || self.text == "/todo" || self.text == "/code" {
+                                root.slash-open = true;
+                                root.slash-query = self.text;
+                                CentralUiBridge.slash_menu_open = true;
+                                CentralUiBridge.slash_query = self.text;
+                                root.emit-editor("slash-filter", self.text, "", "");
+                            } else if self.text == "# " || self.text == "## " || self.text == "### " || self.text == "> " || self.text == "* " || self.text == "- " || self.text == "1. " || self.text == "[] " || self.text == "``` " || self.text == "--- " || self.text == "#> " || self.text == "##> " || self.text == "###> " {
+                                root.emit-editor("md-shortcut", block.id, "", "");
+                            }
                         }
                         accepted => {
-                            root.split-or-insert(block.id);
+                            if root.slash-open {
+                                root.emit-editor("slash-insert", block.id, "", root.slash-query);
+                                root.slash-open = false;
+                                CentralUiBridge.slash_menu_open = false;
+                            } else {
+                                root.emit-editor("enter", block.id, "\{self.cursor-position-byte-offset}", "");
+                                // Legacy CVS.BLK.210.301 path — keep split callback live for shell harnesses.
+                                root.split-or-insert(block.id);
+                            }
                         }
                         key-pressed(event) => {
-                            if event.text == Key.Backspace && self.cursor-position-byte-offset == 0 && block.index > 0 {
+                            root.focused-block-id = block.id;
+                            if event.text == Key.Backspace && self.cursor-position-byte-offset == 0 {
+                                root.emit-editor("backspace-start", block.id, "", "");
+                                // Legacy CVS.BLK.210.302 path — keep merge callback live for shell harnesses.
                                 root.merge-previous(block.index);
+                                return accept;
+                            }
+                            if event.text == Key.Tab && event.modifiers.shift {
+                                root.emit-editor("outdent", block.id, "", "");
+                                return accept;
+                            }
+                            if event.text == Key.Tab {
+                                root.emit-editor("indent", block.id, "", "");
+                                return accept;
+                            }
+                            // Omarchy binds the host Super key — use Control only for editor chords.
+                            if event.modifiers.control && event.modifiers.shift && (event.text == "z" || event.text == "Z") {
+                                root.emit-editor("redo", "", "", "");
+                                return accept;
+                            }
+                            if event.modifiers.control && (event.text == "z" || event.text == "Z") {
+                                root.emit-editor("undo", "", "", "");
+                                return accept;
+                            }
+                            if event.modifiers.control && (event.text == "b" || event.text == "B") {
+                                CentralUiBridge.marks_toolbar_open = true;
+                                root.marks-block-id = block.id;
+                                root.marks-sel-start = 0;
+                                root.marks-sel-end = self.text.character-count;
+                                root.emit-editor("mark", block.id, "bold", "true|0|\{self.text.character-count}");
+                                return accept;
+                            }
+                            if event.modifiers.control && (event.text == "i" || event.text == "I") {
+                                root.emit-editor("mark", block.id, "italic", "true|0|\{self.text.character-count}");
+                                return accept;
+                            }
+                            if event.modifiers.control && (event.text == "u" || event.text == "U") {
+                                root.emit-editor("mark", block.id, "underline", "true|0|\{self.text.character-count}");
                                 return accept;
                             }
                             reject
@@ -945,6 +1273,29 @@ export component ObjectPageEditor inherits Flickable {
 
                     HorizontalLayout {
                         spacing: CentralTokens.spacing-xs;
+
+                        Rectangle {
+                            width: 28px;
+                            height: 22px;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: CentralTokens.radius-xs;
+                            background: CentralTokens.color-bg-surface-elevated;
+                            accessible-role: button;
+                            accessible-label: "CVS.BLK.210.312.DSK";
+                            accessible-value: block.meta;
+                            Text {
+                                text: "⇥";
+                                color: CentralTokens.color-text-muted;
+                                font-size: 10px;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                clicked => {
+                                    root.emit-editor("indent", block.id, "", "");
+                                }
+                            }
+                        }
 
                         Rectangle {
                             width: 28px;
@@ -1019,5 +1370,21 @@ export component ObjectPageEditor inherits Flickable {
                 }
             }
         }
+    }
+
+    pure function nest-pad(depth: int) -> length {
+        if depth <= 1 {
+            return 0px;
+        }
+        if depth == 2 {
+            return 16px;
+        }
+        if depth == 3 {
+            return 32px;
+        }
+        if depth == 4 {
+            return 48px;
+        }
+        return 64px;
     }
 }

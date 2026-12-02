@@ -1,0 +1,79 @@
+// Sprint 45 — slash menu for inserting block kinds (CVS.BLK.180.201).
+
+import { CentralTokens } from "../design-tokens.slint";
+
+export struct SlashMenuRow {
+    kind: string,
+    label: string,
+    group: string,
+}
+
+export component SlashMenu inherits Rectangle {
+    in-out property <bool> open: false;
+    in-out property <string> query: "";
+    in property <[SlashMenuRow]> rows: [];
+    callback insert-kind(/* kind */ string);
+
+    width: 280px;
+    height: open ? min(320px, 40px + rows.length * 28px) : 0px;
+    visible: open;
+    background: CentralTokens.color-bg-surface-elevated;
+    border-radius: CentralTokens.radius-md;
+    border-width: 1px;
+    border-color: CentralTokens.color-accent-primary;
+    accessible-role: list;
+    accessible-label: "CVS.BLK.180.201.DSK";
+    accessible-value: open ? "open:" + query : "closed";
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-xs;
+        spacing: 2px;
+
+        Text {
+            text: query == "" ? "Insert block" : "Filter: /" + query;
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            font-weight: 600;
+        }
+
+        for row[index] in root.rows : Rectangle {
+            height: 26px;
+            border-radius: CentralTokens.radius-xs;
+            background: index == 0
+                ? CentralTokens.color-bg-surface-active
+                : transparent;
+
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                padding-right: CentralTokens.spacing-sm;
+                spacing: CentralTokens.spacing-sm;
+                Text {
+                    width: 72px;
+                    text: row.group;
+                    color: CentralTokens.color-text-muted;
+                    font-size: 10px;
+                    vertical-alignment: center;
+                }
+                Text {
+                    horizontal-stretch: 1;
+                    text: row.label;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+            }
+
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "slash-item:" + row.kind;
+                accessible-value: row.label;
+                clicked => {
+                    root.insert-kind(row.kind);
+                    root.open = false;
+                    root.query = "";
+                }
+            }
+        }
+    }
+}
