@@ -82,6 +82,11 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.ONB.010.201.DSK` First launch offers create or restore; create shows a new 12-word phrase once before entering the vault <!-- tests: shl_onb_010_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.ONB.010.202.DSK` Restore accepts a valid BIP-39 phrase and opens the same account on this device <!-- tests: shl_onb_010_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
 
+#### `SHL.IO`
+
+- [ ] `SHL.IO.010.201.DSK` Import dialog reports created, skipped and failed paths <!-- tests: shl_io_010_201_* in apps/central-shell/tests; sprint 55; not promoted pending Joshua review -->
+- [ ] `SHL.IO.010.202.DSK` Export dialog chooses object, view or space scope and Markdown or bundle format <!-- tests: shl_io_010_202_* in apps/central-shell/tests; sprint 55; not promoted pending Joshua review -->
+
 #### `SHL.SET`
 
 - [ ] `SHL.SET.210.201.DSK` Appearance / M3 accent theme preferences <!-- tests: shl_set_210_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
@@ -335,6 +340,11 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.VLT.360.204.COR` Restoring a backup into an empty directory yields the same query results as the source <!-- tests: eng_vlt_360_204_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.370.201.COR` A persistent full-text index covers object titles and block body text <!-- sprint 54; tests: eng_vlt_370_201_*; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.370.202.COR` Search matches partial words and non-Latin text in titles and bodies <!-- sprint 54; tests: eng_vlt_370_202_*; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.380.201.COR` Import Markdown, HTML, TXT or CSV from a file or folder into a space <!-- tests: eng_vlt_380_201_* in crates/db-core; sprint 55; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.380.202.COR` Export selected objects as Markdown with links preserved as `central://` where possible <!-- tests: eng_vlt_380_202_* in crates/db-core; sprint 55; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.380.203.COR` A portable JSON bundle exports and re-imports a space including file bytes <!-- tests: eng_vlt_380_203_* in crates/db-core; sprint 55; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.380.204.COR` Export of a view exports the current result set only <!-- tests: eng_vlt_380_204_* in crates/db-core; sprint 55; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.380.101.COR` Bundle import refuses an unsupported manifest version with a clear error <!-- tests: eng_vlt_380_101_* in crates/db-core; sprint 55; not promoted pending Joshua review -->
 
 #### `ENG.SYN`
 

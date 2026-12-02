@@ -67,6 +67,11 @@ pub use onboarding::{needs_onboarding, wire_onboarding};
 mod settings_ui;
 pub use settings_ui::wire_settings_ui;
 
+mod io_ui;
+pub use io_ui::{
+    wire_import_export, wire_import_export_host, ImportExportBridge, ImportExportHost,
+};
+
 pub mod local_api_host;
 pub use local_api_host::{maybe_start_on_login, wire_settings_api_host};
 

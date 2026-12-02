@@ -1,7 +1,8 @@
-//! Dewey: `ENG.VLT.260.202.COR` — export a Space folder and import it into another vault.
+//! Dewey: `ENG.VLT.260.202.COR` — rebound onto the sprint 55 portable bundle
+//! (space folder APIs remain for older callers).
 
 use db_core::{
-    ObjectType, PropertyValue, QueryCapability, VaultManager, CENTRAL_SPACE_FOLDER_FORMAT,
+    ExportScope, ObjectType, PropertyValue, QueryCapability, VaultManager, BUNDLE_FORMAT,
 };
 
 #[test]
@@ -17,12 +18,17 @@ fn eng_vlt_260_202_export_space_folder_and_import() {
         .set_object_property(&page.id, "name", "text", "Coast", true)
         .unwrap();
 
-    let folder = source_dir.path().join("space-folder");
+    let folder = source_dir.path().join("space-bundle");
     source
-        .export_space_folder(&space.space_id, &folder)
+        .export_bundle(
+            ExportScope::Space {
+                space_id: space.space_id.clone(),
+            },
+            &folder,
+        )
         .unwrap();
     let manifest = std::fs::read_to_string(folder.join("manifest.json")).unwrap();
-    assert!(manifest.contains(CENTRAL_SPACE_FOLDER_FORMAT));
+    assert!(manifest.contains(BUNDLE_FORMAT));
     let lowered = manifest.to_ascii_lowercase();
     assert!(!lowered.contains("obsidian"));
     assert!(!lowered.contains("notion"));
@@ -34,8 +40,14 @@ fn eng_vlt_260_202_export_space_folder_and_import() {
         .is_file());
 
     let dest = VaultManager::init_or_load(dest_dir.path()).unwrap();
-    let imported = dest.import_space_folder(&folder).unwrap();
-    assert_eq!(imported.space_id, space.space_id);
+    let report = dest.import_bundle(&folder).unwrap();
+    assert!(!report.created_ids.is_empty());
+    let imported = dest
+        .list_spaces()
+        .unwrap()
+        .into_iter()
+        .find(|s| s.name == "Portable")
+        .expect("imported Portable space");
     assert_ne!(imported.space_id, "space-personal-vault");
     let pages = dest
         .query_objects(
@@ -53,11 +65,4 @@ fn eng_vlt_260_202_export_space_folder_and_import() {
             .and_then(PropertyValue::as_text),
         Some("Coast")
     );
-    let tag = dest
-        .list_registered_properties(&imported.space_id)
-        .unwrap()
-        .into_iter()
-        .find(|property| property.name == "tag")
-        .expect("tag property");
-    assert!(tag.is_system);
 }

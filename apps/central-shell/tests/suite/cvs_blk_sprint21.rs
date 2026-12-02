@@ -474,16 +474,32 @@ pub fn cvs_blk_410_207_copy_link_to_block() {
     });
 }
 
-/// Dewey: `CVS.BLK.410.208.DSK`
+/// Dewey: `CVS.BLK.410.208.DSK` — rebound onto vault Markdown export (sprint 55).
 pub fn cvs_blk_410_208_export_object_as_markdown() {
-    drive(|window| async move {
-        let value = click(&window, "CVS.BLK.410.208.DSK").await?;
-        need(&value, "# Ship marks")?;
-        need(&value, "Marks notes")?;
-        need(&value, "- item")?;
-        need(&value, "Alpha meets Helo Central")?;
-        Ok(())
-    });
+    let dir = tempfile::tempdir().expect("temp");
+    let vault = VaultManager::init_or_load(dir.path()).expect("vault");
+    let note = vault
+        .create_object("space-personal-vault", ObjectType::Note, "Ship marks", None)
+        .expect("note");
+    vault
+        .set_property_value(
+            &note.id,
+            "body",
+            db_core::PropertyValue::Text(
+                "Marks notes\n\n- item\n\nAlpha meets Helo Central".into(),
+            ),
+            true,
+        )
+        .expect("body");
+    let out = dir.path().join("ship.md");
+    vault
+        .export_objects_markdown(&[note.id.clone()], &out)
+        .expect("export");
+    let value = std::fs::read_to_string(&out).expect("read");
+    assert!(value.contains("# Ship marks"), "{value}");
+    assert!(value.contains("Marks notes"), "{value}");
+    assert!(value.contains("- item"), "{value}");
+    assert!(value.contains("Alpha meets Helo Central"), "{value}");
 }
 
 /// Dewey: `CVS.BLK.400.202.DSK`
