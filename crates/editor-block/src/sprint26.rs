@@ -570,6 +570,7 @@ impl BlockTreeStateMachine {
         let mut state = self.writing_state()?;
         let mut hits = Vec::new();
         let mut open_top = Vec::new();
+        let mut uncollapse = Vec::new();
         for (index, block) in blocks.iter().enumerate() {
             let nested_hit = state
                 .nested
@@ -583,10 +584,12 @@ impl BlockTreeStateMachine {
             if let BlockKind::Toggle { .. } = &block.kind {
                 open_top.push(index);
             }
-            state.collapsed.remove(&block.id);
+            if state.collapsed.remove(&block.id) {
+                uncollapse.push(block.id.clone());
+            }
             if let Some(children) = state.nested.get(&block.id).cloned() {
                 let mut children = children;
-                open_nested(&mut children, &mut state, query, &mut hits);
+                open_nested(&mut children, &mut state, query, &mut hits, &mut uncollapse);
                 state.nested.insert(block.id.clone(), children);
             }
             if self_hit {
@@ -613,6 +616,9 @@ impl BlockTreeStateMachine {
             }
         }
         self.save_writing(&state)?;
+        for id in uncollapse {
+            self.sync_collapsed_prop(&id, false)?;
+        }
         Ok(hits)
     }
 
@@ -946,8 +952,11 @@ impl BlockTreeStateMachine {
             });
         };
         let mut state = state;
+        let mut uncollapse = Vec::new();
         for id in &path {
-            state.collapsed.remove(id);
+            if state.collapsed.remove(id) {
+                uncollapse.push(id.clone());
+            }
             if let Some(index) = blocks.iter().position(|block| block.id == *id) {
                 if let BlockKind::Toggle { summary, body, .. } = &blocks[index].kind {
                     self.update_block(
@@ -966,6 +975,9 @@ impl BlockTreeStateMachine {
             open_nested_toggle(&mut state, id);
         }
         self.save_writing(&state)?;
+        for id in uncollapse {
+            self.sync_collapsed_prop(&id, false)?;
+        }
         Ok(TocRailEntry {
             block_id: block_id.to_string(),
             level,
@@ -1473,6 +1485,7 @@ fn open_nested(
     state: &mut WritingState,
     query: &str,
     hits: &mut Vec<PageMatch>,
+    uncollapse: &mut Vec<String>,
 ) {
     for child in children.iter_mut() {
         let self_hit = kind_blob(&child.kind).contains(query);
@@ -1485,7 +1498,9 @@ fn open_nested(
             if let BlockKind::Toggle { open, .. } = &mut child.kind {
                 *open = true;
             }
-            state.collapsed.remove(&child.id);
+            if state.collapsed.remove(&child.id) {
+                uncollapse.push(child.id.clone());
+            }
         }
         if self_hit {
             hits.push(PageMatch {
@@ -1494,7 +1509,7 @@ fn open_nested(
             });
         }
         if let Some(mut grand) = state.nested.get(&child.id).cloned() {
-            open_nested(&mut grand, state, query, hits);
+            open_nested(&mut grand, state, query, hits, uncollapse);
             state.nested.insert(child.id.clone(), grand);
         }
     }

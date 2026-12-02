@@ -792,9 +792,8 @@ fn legacy_props(kind: &BlockKind) -> std::collections::BTreeMap<String, serde_js
         BlockKind::TaskItem { checked, .. } => {
             props.insert("checked".into(), serde_json::json!(checked));
         }
-        BlockKind::Toggle { open, .. } => {
-            props.insert("collapsed".into(), serde_json::json!(!open));
-        }
+        // Do not map Toggle.open → props.collapsed. Collapse is writing-state /
+        // set_block_collapsed; open is the toggle's own expand flag (CVS.BLK.170.102).
         BlockKind::Callout { tone, .. } => {
             props.insert("style".into(), serde_json::json!(tone));
         }
