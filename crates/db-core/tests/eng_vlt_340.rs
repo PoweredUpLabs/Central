@@ -156,10 +156,32 @@ fn eng_vlt_340_204_file_bytes_not_in_sqlite() {
             _ => None,
         })
         .expect("cid");
-    let loaded = db_core::model::file_object::get_cas_bytes(vault.data_dir(), &cid)
-        .unwrap()
-        .expect("cas bytes");
+    let keys = vault.space_keys_for(space()).expect("space keys");
+    let loaded =
+        db_core::model::file_object::get_cas_bytes_open(vault.data_dir(), space(), &keys, &cid)
+            .unwrap()
+            .expect("cas bytes");
     assert_eq!(loaded, bytes);
+    // Sealed on disk: marker must not appear in raw chunk files.
+    let sealed_dir = vault
+        .data_dir()
+        .join("cas")
+        .join("blobs")
+        .join(cid.as_str());
+    assert!(sealed_dir.join("sealed.flag").exists());
+    for entry in std::fs::read_dir(&sealed_dir).unwrap() {
+        let entry = entry.unwrap();
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+        if name == "meta.json" || name == "sealed.flag" {
+            continue;
+        }
+        let raw = std::fs::read(entry.path()).unwrap();
+        assert!(
+            !raw.windows(bytes.len()).any(|w| w == bytes),
+            "plaintext must not appear in sealed chunks"
+        );
+    }
     assert_eq!(doc.object_type, ObjectType::Image);
 
     let db_path = dir.path().join("vault.sqlite");

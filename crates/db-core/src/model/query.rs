@@ -254,7 +254,7 @@ impl VaultManager {
         Ok(doc)
     }
 
-    /// Write bytes into CAS and create a file object for them.
+    /// Write bytes into CAS (sealed with the space read key) and create a file object.
     pub fn create_file_object_from_bytes(
         &self,
         space_id: &str,
@@ -262,7 +262,10 @@ impl VaultManager {
         mime: &str,
         bytes: &[u8],
     ) -> Result<ObjectDoc, VaultError> {
-        let cid = file_object::put_cas_bytes(self.data_dir(), bytes)?;
+        let keys = self
+            .space_keys_for(space_id)
+            .ok_or_else(|| VaultError::InvalidInput(format!("no space keys for {space_id}")))?;
+        let cid = file_object::put_cas_bytes_sealed(self.data_dir(), space_id, &keys, bytes)?;
         self.create_file_object(space_id, name, mime, cid.as_str(), bytes.len() as u64)
     }
 

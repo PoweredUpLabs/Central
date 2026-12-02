@@ -19,6 +19,11 @@ impl VaultManager {
         self.crypto.as_ref()
     }
 
+    /// Space read/routing keys for sealing file bytes and change payloads.
+    pub fn space_keys_for(&self, space_id: &str) -> Option<vault_keys::SpaceKeys> {
+        self.crypto().and_then(|c| c.space_keys_for(space_id))
+    }
+
     /// Account verifying key bytes (32).
     pub fn account_public_bytes(&self) -> Result<[u8; 32], VaultError> {
         self.crypto()
