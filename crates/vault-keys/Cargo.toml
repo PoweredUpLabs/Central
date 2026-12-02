@@ -14,11 +14,14 @@ chacha20poly1305.workspace = true
 ed25519-dalek.workspace = true
 hkdf.workspace = true
 rand.workspace = true
-secret-service.workspace = true
 sha2.workspace = true
 thiserror.workspace = true
-tokio.workspace = true
 zeroize.workspace = true
+
+# Secret Service is a Linux FreeDesktop API (zbus). Other hosts use SealedFileStore.
+[target.'cfg(target_os = "linux")'.dependencies]
+secret-service.workspace = true
+tokio.workspace = true
 
 [dev-dependencies]
 bip39.workspace = true

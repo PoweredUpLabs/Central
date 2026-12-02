@@ -1,11 +1,12 @@
 //! Acceptance tests for `ENG.SYN.240.*.COR` (secret storage and wipe).
 
-use std::os::unix::fs::PermissionsExt;
-
 use vault_keys::{
     derive_account, new_device, new_space_keys, pin_verifier, reveal_account_phrase,
-    store_account_phrase, MemoryStore, Phrase, SealedFileStore, SecretServiceStore, SecretStore,
+    store_account_phrase, MemoryStore, Phrase, SealedFileStore, SecretStore,
 };
+
+#[cfg(target_os = "linux")]
+use vault_keys::SecretServiceStore;
 
 #[test]
 fn eng_syn_240_201_secret_store_round_trip() {
@@ -25,6 +26,7 @@ fn eng_syn_240_201_secret_store_round_trip() {
 /// cargo test -p vault-keys eng_syn_240_201_secret_service_round_trip -- --ignored
 /// ```
 #[test]
+#[cfg(target_os = "linux")]
 #[ignore = "needs a running OS Secret Service / keyring on the desktop"]
 fn eng_syn_240_201_secret_service_round_trip() {
     let store = SecretServiceStore::new();
@@ -50,8 +52,12 @@ fn eng_syn_240_202_sealed_file_store_needs_passphrase_and_is_0600() {
         store.put("wrap", b"account-wrap").unwrap();
     }
 
-    let meta = std::fs::metadata(&path).unwrap();
-    assert_eq!(meta.permissions().mode() & 0o777, 0o600);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let meta = std::fs::metadata(&path).unwrap();
+        assert_eq!(meta.permissions().mode() & 0o777, 0o600);
+    }
 
     assert!(SealedFileStore::open(&path, "wrong passphrase").is_err());
 
