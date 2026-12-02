@@ -57,6 +57,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 hex = "0.4"
 base64 = "0.22"
 uuid = { version = "1.10", features = ["v4", "serde"] }
+pulldown-cmark = "0.13"
 chrono = { version = "0.4", features = ["serde"] }
 async-trait = "0.1"
 tempfile = "3.12"

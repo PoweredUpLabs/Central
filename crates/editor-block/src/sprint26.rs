@@ -463,11 +463,48 @@ impl BlockTreeStateMachine {
         } else {
             state.collapsed.remove(block_id);
         }
-        self.save_writing(&state)
+        self.save_writing(&state)?;
+        // Sprint 40: also store collapsed on the body block prop when present.
+        self.sync_collapsed_prop(block_id, collapsed)?;
+        Ok(())
     }
 
     pub fn block_is_collapsed(&self, block_id: &str) -> Result<bool, BlockEditorError> {
+        if let Some(value) = self.body_collapsed_prop(block_id)? {
+            return Ok(value);
+        }
         Ok(self.writing_state()?.collapsed.contains(block_id))
+    }
+
+    fn body_collapsed_prop(&self, block_id: &str) -> Result<Option<bool>, BlockEditorError> {
+        let body = match self.doc.get(automerge::ROOT, crate::tree::BODY_KEY)? {
+            Some((Value::Object(automerge::ObjType::Map), id)) => id,
+            _ => return Ok(None),
+        };
+        let blocks = match self.doc.get(&body, "blocks")? {
+            Some((Value::Object(automerge::ObjType::Map), id)) => id,
+            _ => return Ok(None),
+        };
+        let map = match self.doc.get(&blocks, block_id)? {
+            Some((Value::Object(automerge::ObjType::Map), id)) => id,
+            _ => return Ok(None),
+        };
+        let props = match self.doc.get(&map, "props")? {
+            Some((Value::Object(automerge::ObjType::Map), id)) => id,
+            _ => return Ok(None),
+        };
+        Ok(match self.doc.get(&props, "collapsed")? {
+            Some((Value::Scalar(s), _)) => match s.as_ref() {
+                ScalarValue::Str(smol) => {
+                    let parsed: serde_json::Value =
+                        serde_json::from_str(smol.as_str()).unwrap_or(serde_json::Value::Null);
+                    parsed.as_bool()
+                }
+                ScalarValue::Boolean(b) => Some(*b),
+                _ => None,
+            },
+            _ => None,
+        })
     }
 
     /// `CVS.BLK.210.320` — code is shown as typed.
