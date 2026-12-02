@@ -20,6 +20,7 @@ pub mod model;
 pub mod query_collection;
 pub mod schema;
 pub mod schema_objects;
+pub mod search;
 pub mod sprint20;
 pub mod sprint22;
 pub mod sprint24;
@@ -57,6 +58,7 @@ pub use schema::{
     },
     builtin_schemas, SchemaRegistry, SchemaValidationError,
 };
+pub use search::{SearchHit as FtsSearchHit, SearchOpts};
 pub use sprint20::{
     CENTRAL_SEED_NAMES, CENTRAL_SPACE_FOLDER_FORMAT, CENTRAL_SYSTEM_PROPERTY_NAMES,
 };

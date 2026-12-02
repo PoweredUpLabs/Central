@@ -131,6 +131,8 @@ impl VaultManager {
             changes::upsert_snapshot(&tx, &object_id, &heads, &doc_bytes)?;
             upsert_object_on_conn(&tx, &managed.doc)?;
             crate::model::links::refill_links_for_object(&tx, &managed.doc)?;
+            let search_payload = crate::search::IndexPayload::from_doc(&managed.doc);
+            crate::search::index::upsert_search_row(&tx, &search_payload)?;
             tx.commit()
                 .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
         }
@@ -351,6 +353,8 @@ impl VaultManager {
         changes::upsert_snapshot(&tx, &managed.doc.id, &heads, &doc_bytes)?;
         upsert_object_on_conn(&tx, &managed.doc)?;
         crate::model::links::refill_links_for_object(&tx, &managed.doc)?;
+        let search_payload = crate::search::IndexPayload::from_doc(&managed.doc);
+        crate::search::index::upsert_search_row(&tx, &search_payload)?;
         tx.commit()
             .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
         Ok(())
