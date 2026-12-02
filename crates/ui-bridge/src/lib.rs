@@ -2,6 +2,7 @@ pub mod contracts;
 pub mod editor;
 pub mod schema;
 pub mod settings;
+pub mod sidebar;
 pub mod views;
 
 pub use schema::{
@@ -11,6 +12,9 @@ pub use schema::{
 pub use settings::{
     advance_idle_for_test, apply_settings_intent, refresh_from_vault, refuses_non_local_dials,
     vault_exists, DeviceRow, NetworkMode, SettingsError, SettingsIntent, SettingsState,
+};
+pub use sidebar::{
+    apply_sidebar_intent, SidebarIntent, SidebarSession, SpaceHome as SidebarSpaceHome, WidgetKind,
 };
 pub use views::{BatchMode, CardSize, CoverFit, ListStyle, ViewsIntent, ViewsSession};
 
@@ -411,6 +415,8 @@ pub enum UiIntent {
     },
     /// Sprint 50 — onboarding and vault settings.
     Settings(settings::SettingsIntent),
+    /// Sprint 51 — space sidebar navigation, widgets, bin, and home.
+    Sidebar(sidebar::SidebarIntent),
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -542,6 +548,8 @@ pub struct UiViewportSnapshot {
     #[serde(skip)]
     #[serde(default = "default_settings_state")]
     pub settings_state: settings::SettingsState,
+    /// Sprint 51 space sidebar session (home, create, pins, widgets, bin).
+    pub sidebar_session: sidebar::SidebarSession,
 }
 
 fn default_settings_state() -> settings::SettingsState {
@@ -691,11 +699,14 @@ impl UiViewportSnapshot {
             object_chrome: ChromeView::default(),
             views_session: views::ViewsSession::default(),
             settings_state: settings::SettingsState::new(vault.data_dir()),
+            sidebar_session: sidebar::SidebarSession::default(),
         };
         let _ = settings::refresh_from_vault(vault, &mut snap.settings_state);
         // Opening an existing vault with a PIN starts locked; fresh sync leaves that flag.
         snap.sync_with_vault(vault);
         snap.object_chrome = vault.object_chrome_view(active_space_id);
+        snap.sidebar_session
+            .refresh(vault, &snap.sidebar.active_space_id);
         snap
     }
 
@@ -779,11 +790,19 @@ impl UiViewportSnapshot {
             });
         }
 
+        let show_empty = self.sidebar_session.show_empty_types;
         let mut ui_object_types = Vec::with_capacity(types_with_counts.len());
         let mut types_tree = Vec::with_capacity(types_with_counts.len());
+        let mut type_count_parts = Vec::with_capacity(types_with_counts.len());
         for (layout, count) in &types_with_counts {
             let key = layout.object_type.canonical_name().to_string();
+            type_count_parts.push(format!("{key}:{count}"));
             let is_selected = key == self.selected_type_key;
+            // Keep the selected type visible even when empty so "New Type" can
+            // land on a zero-count row; otherwise honour show-empty.
+            if *count == 0 && !show_empty && !is_selected {
+                continue;
+            }
             if is_selected {
                 self.selected_type_name = layout.singular_name.clone();
                 self.selected_type_plural = layout.plural_name.clone();
@@ -804,6 +823,8 @@ impl UiViewportSnapshot {
                 object_count: *count,
             });
         }
+        type_count_parts.sort();
+        self.space_type_counts = type_count_parts.join(",");
 
         self.ui_spaces = ui_spaces;
         self.ui_object_types = ui_object_types;
@@ -1529,18 +1550,26 @@ impl UiViewportSnapshot {
                 let _ = vault.purge_object_from_bin(object_id);
             }
             UiIntent::ToggleFavorite { object_id } => {
-                let pinned = vault
-                    .get_object(object_id)
-                    .ok()
-                    .flatten()
-                    .is_some_and(|doc| {
-                        matches!(
-                            doc.public_properties.get("favorite"),
-                            Some(PropertyValue::Boolean(true))
-                        )
-                    });
-                let next = if pinned { "false" } else { "true" };
-                let _ = vault.set_object_property(object_id, "favorite", "checkbox", next, true);
+                let _ = apply_sidebar_intent(
+                    vault,
+                    &mut self.sidebar_session,
+                    &SidebarIntent::ToggleFavorite {
+                        object_id: object_id.clone(),
+                    },
+                    None,
+                );
+                let favorited = vault
+                    .list_favorite_ids(&self.sidebar.active_space_id)
+                    .unwrap_or_default()
+                    .iter()
+                    .any(|id| id == object_id);
+                let _ = vault.set_object_property(
+                    object_id,
+                    "favorite",
+                    "checkbox",
+                    if favorited { "true" } else { "false" },
+                    true,
+                );
             }
             UiIntent::OpenAgentChat { agent_id } => {
                 if let Ok(Some(doc)) = vault.get_object(agent_id) {
@@ -1892,11 +1921,54 @@ impl UiViewportSnapshot {
                     }
                 }
             }
+            UiIntent::Sidebar(sidebar_intent) => {
+                let active_id = self.active_object_card.as_ref().map(|card| card.id.clone());
+                if self.sidebar_session.space_id.is_empty() {
+                    self.sidebar_session.space_id = self.sidebar.active_space_id.clone();
+                }
+                if let Err(err) = apply_sidebar_intent(
+                    vault,
+                    &mut self.sidebar_session,
+                    sidebar_intent,
+                    active_id.as_deref(),
+                ) {
+                    self.sidebar_session.last_error = err.to_string();
+                }
+                // Keep legacy create / favorite / bin intents aligned when sidebar mutates them.
+                if let SidebarIntent::CreateObject { .. } = sidebar_intent {
+                    if !self.sidebar_session.create_result_id.is_empty() {
+                        if let Ok(Some(doc)) =
+                            vault.get_object(&self.sidebar_session.create_result_id)
+                        {
+                            self.selected_type_key = doc.object_type.canonical_name().to_string();
+                            self.active_object_card = Some(doc_to_ui_card(&doc));
+                            self.active_view_mode_str = "object_editor".to_string();
+                        }
+                    }
+                }
+                if let SidebarIntent::SetSidebarMode { mode } = sidebar_intent {
+                    self.sprint19_mode = mode.clone();
+                }
+                if matches!(
+                    sidebar_intent,
+                    SidebarIntent::OpenWidget { .. }
+                        | SidebarIntent::WidgetFromOpenObject
+                        | SidebarIntent::WidgetFromDrop { .. }
+                        | SidebarIntent::CycleWidgetLayout { .. }
+                ) {
+                    self.sprint19_opened = self.sidebar_session.opened_widget.clone();
+                }
+                if let SidebarIntent::DropBlocks { .. } = sidebar_intent {
+                    self.editor_drop_target = self.sidebar_session.drop_digest.clone();
+                }
+            }
             _ => {}
         }
 
         self.sync_with_vault(vault);
         self.object_chrome = vault.object_chrome_view(&self.sidebar.active_space_id);
+        self.sidebar_session
+            .refresh(vault, &self.sidebar.active_space_id);
     }
 
     fn sync_space_rail(
@@ -1940,20 +2012,36 @@ impl UiViewportSnapshot {
             })
             .collect();
 
-        let favorites: Vec<UiNavLink> = all_space_objs
+        let favorite_ids = vault.list_favorite_ids(active_space_id).unwrap_or_default();
+        let mut favorites: Vec<UiNavLink> = favorite_ids
             .iter()
-            .filter(|doc| {
-                matches!(
-                    doc.public_properties.get("favorite"),
-                    Some(PropertyValue::Boolean(true))
-                )
-            })
-            .map(|doc| UiNavLink {
-                id: doc.id.clone(),
-                title: doc.title().to_string(),
-                detail: doc.object_type.display_name().to_string(),
+            .filter_map(|id| {
+                all_space_objs
+                    .iter()
+                    .find(|doc| &doc.id == id)
+                    .map(|doc| UiNavLink {
+                        id: doc.id.clone(),
+                        title: doc.title().to_string(),
+                        detail: doc.object_type.display_name().to_string(),
+                    })
             })
             .collect();
+        if favorites.is_empty() {
+            favorites = all_space_objs
+                .iter()
+                .filter(|doc| {
+                    matches!(
+                        doc.public_properties.get("favorite"),
+                        Some(PropertyValue::Boolean(true))
+                    )
+                })
+                .map(|doc| UiNavLink {
+                    id: doc.id.clone(),
+                    title: doc.title().to_string(),
+                    detail: doc.object_type.display_name().to_string(),
+                })
+                .collect();
+        }
         self.sidebar.favorites = favorites
             .iter()
             .map(|link| {
@@ -2039,19 +2127,11 @@ impl UiViewportSnapshot {
             .collect();
         self.sidebar.bin_item_count = bin.len() as u32;
 
-        let mut type_parts: Vec<String> = self
-            .ui_object_types
-            .iter()
-            .map(|kind| format!("{}:{}", kind.key, kind.object_count))
-            .collect();
-        type_parts.sort();
-
         self.space_agents_summary = nav_summary(&agents);
         self.space_favorites_summary = nav_summary(&favorites);
         self.space_saved_views_summary = nav_summary(&saved_views);
         self.space_tools_summary = nav_summary(&tools);
         self.space_bin_summary = nav_summary(&bin);
-        self.space_type_counts = type_parts.join(",");
         self.ui_space_agents = agents;
         self.ui_space_favorites = favorites;
         self.ui_space_saved_views = saved_views;
@@ -2920,10 +3000,25 @@ mod tests {
         assert_eq!(snapshot.ui_spaces[0].name, "Personal Vault");
         assert!(snapshot.ui_spaces[0].is_private);
 
-        assert_eq!(snapshot.ui_object_types.len(), 7);
-        for t in &snapshot.ui_object_types {
-            assert_eq!(t.object_count, 0);
-        }
+        // Empty types are hidden by default (sprint 51). The auto-selected type
+        // stays visible so the rail has a landing row; the count digest lists all seven.
+        assert!(
+            !snapshot.sidebar_session.show_empty_types,
+            "show_empty defaults off"
+        );
+        assert_eq!(
+            snapshot.ui_object_types.len(),
+            1,
+            "only the selected empty type remains visible"
+        );
+        assert_eq!(snapshot.ui_object_types[0].object_count, 0);
+        assert_eq!(snapshot.ui_object_types[0].key, snapshot.selected_type_key);
+        let count_keys = snapshot
+            .space_type_counts
+            .split(',')
+            .filter(|s| !s.is_empty())
+            .count();
+        assert_eq!(count_keys, 7, "{}", snapshot.space_type_counts);
         assert!(snapshot.ui_query_objects.is_empty());
     }
 

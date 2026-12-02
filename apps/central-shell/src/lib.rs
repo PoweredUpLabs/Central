@@ -13,6 +13,7 @@ pub mod dashboard;
 slint::include_modules!();
 
 mod editor_ui;
+mod sidebar_ui;
 mod sprint15;
 mod sprint17;
 mod sprint21;
@@ -25,6 +26,7 @@ mod views_ui;
 pub use views_ui::{apply_and_publish, publish_views_session, wire_views_ui};
 
 pub use editor_ui::{editor_intent_from_ui, install_editor_defaults, slash_row_count};
+pub use sidebar_ui::{publish_sidebar_session, wire_sidebar_ui};
 pub use sprint15::{bind_chrome_view, chrome_payload};
 pub use sprint17::{
     publish_calendar, publish_graph, publish_inline, publish_links, publish_list, publish_saved,
@@ -665,6 +667,7 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
     bridge.set_s24_attach(SharedString::from(snapshot.sprint24_attach.as_str()));
     bridge.set_s24_graph(SharedString::from(snapshot.sprint24_graph.as_str()));
     views_ui::publish_views_session(window, &snapshot.views_session);
+    sidebar_ui::publish_sidebar_session(window, snapshot);
 }
 
 /// Spawns the live SQLite WAL + Automerge `VaultManager` actor and returns the initial clean `UiViewportSnapshot`.
@@ -1295,6 +1298,7 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
     });
     sprint15::wire_sprint15_callbacks(window, ui_handle.intent_tx.clone());
     views_ui::wire_views_ui(window, ui_handle.intent_tx.clone());
+    sidebar_ui::wire_sidebar_ui(window, ui_handle.intent_tx.clone());
 
     // Pump updated snapshots from the VaultManager actor back into the Slint UI event loop
     let mut snapshot_rx = ui_handle.snapshot_rx;

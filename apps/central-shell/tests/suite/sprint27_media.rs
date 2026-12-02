@@ -330,8 +330,8 @@ pub fn cvs_qry_300_101() {
     });
 }
 
-/// Dewey: `SHL.TOP.130.202.DSK`
-pub fn shl_top_130_202() {
+/// Legacy sprint-27 proof for quick capture (Dewey rebound to sidebar create in sprint 51).
+pub fn sprint27_legacy_quick_capture_demo() {
     drive(|window| async move {
         let (_hold, vault, space_id) = temp_vault()?;
         let current = vault
@@ -361,7 +361,7 @@ pub fn shl_top_130_202() {
         let value = menu.summary();
         bridge(&window).set_shl_top_130_202(value.clone().into());
         click_label(&window, "Sprint 27 quick capture").await?;
-        let shown = accessible_value(&window, "SHL.TOP.130.202.DSK")?;
+        let shown = accessible_value(&window, "sprint27-quick-capture")?;
         if !shown.starts_with("pinned:note,task,bookmark|default:task|target:current|last:") {
             return Err(format!("quick capture label was {shown}"));
         }

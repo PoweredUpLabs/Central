@@ -1,0 +1,90 @@
+// Sprint 51 — SidebarUiBridge global. Wired from `sidebar_ui.rs`.
+
+export struct UiSidebarTypeRow {
+    key: string,
+    name: string,
+    count: int,
+    empty: bool,
+}
+
+export struct UiSidebarLinkRow {
+    id: string,
+    title: string,
+    detail: string,
+    selected: bool,
+}
+
+export struct UiSidebarWidgetRow {
+    id: string,
+    title: string,
+    kind: string,
+    target_id: string,
+}
+
+export global SidebarUiBridge {
+    in-out property <string> space_id: "";
+    in-out property <string> home_label: "home:last_opened";
+    in-out property <bool> show_empty_types: false;
+    in-out property <bool> create_menu_open: false;
+    in-out property <string> create_search: "";
+    in-out property <string> create_type_key: "";
+    in-out property <string> create_template_id: "";
+    in-out property <string> create_result_id: "";
+    in-out property <bool> create_used_template: false;
+    in-out property <string> create_digest: "";
+    in-out property <bool> bin_open: false;
+    in-out property <string> bin_selected_csv: "";
+    in-out property <string> bin_digest: "count:0|titles:|selected:";
+    in-out property <string> types_digest: "show-empty:0|shown:|empty:";
+    in-out property <string> pins_csv: "";
+    in-out property <string> favorites_csv: "";
+    in-out property <string> recent_csv: "";
+    in-out property <string> widgets_digest: "";
+    in-out property <string> widget_kinds_digest: "ready:";
+    in-out property <string> opened_widget: "";
+    in-out property <string> sidebar_mode: "widgets";
+    in-out property <bool> delete_confirm_open: false;
+    in-out property <string> delete_typed_name: "";
+    in-out property <string> delete_space_result: "";
+    in-out property <string> drop_digest: "";
+    in-out property <string> drop_target_id: "";
+    in-out property <string> drop_block_ids: "";
+    in-out property <string> default_type_key: "page";
+    in-out property <string> last_error: "";
+
+    in-out property <[UiSidebarTypeRow]> create_types: [];
+    in-out property <[UiSidebarLinkRow]> pins: [];
+    in-out property <[UiSidebarLinkRow]> favorites: [];
+    in-out property <[UiSidebarLinkRow]> recent: [];
+    in-out property <[UiSidebarLinkRow]> bin_rows: [];
+    in-out property <[UiSidebarWidgetRow]> widgets: [];
+    in-out property <[UiSidebarTypeRow]> visible_types: [];
+
+    callback open-create-menu();
+    callback close-create-menu();
+    callback set-create-search(/* query */ string);
+    callback create-object(/* type_key */ string, /* template_id */ string);
+    callback set-home(/* kind */ string, /* object_id */ string);
+    callback cycle-home();
+    callback toggle-show-empty-types();
+    callback toggle-pin(/* object_id */ string);
+    callback toggle-favorite(/* object_id */ string);
+    callback open-bin();
+    callback select-all-bin();
+    callback toggle-bin-row(/* object_id */ string);
+    callback restore-selected-bin();
+    callback purge-selected-bin();
+    callback restore-bin-one(/* object_id */ string);
+    callback purge-bin-one(/* object_id */ string);
+    callback set-sidebar-mode(/* mode */ string);
+    callback open-widget(/* widget_id */ string);
+    callback widget-from-open();
+    callback widget-from-drop(/* object_id */ string);
+    callback cycle-widget-layout(/* widget_id */ string);
+    callback remove-widget(/* widget_id */ string);
+    callback request-delete-space();
+    callback confirm-delete-space(/* typed_name */ string);
+    callback drop-blocks(/* target_object_id */ string, /* block_ids_csv */ string);
+    callback open-object(/* object_id */ string);
+    callback select-type(/* type_key */ string);
+}

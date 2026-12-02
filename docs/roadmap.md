@@ -44,6 +44,9 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 - [ ] `SHL.SPC.010.001.DSK` Space sidebar container & active Space title header <!-- prior evidence unverified (✅): n/a -->
 - [ ] `SHL.SPC.110.201.DSK` Space Pin 1: Space Overview Dashboard button
+- [ ] `SHL.SPC.110.301.DSK` Create menu searches types and applies the default template when one is set <!-- sprint 51; not promoted pending Joshua review -->
+- [ ] `SHL.SPC.110.302.DSK` The types section hides empty types until the user shows them <!-- sprint 51; not promoted pending Joshua review -->
+- [ ] `SHL.SPC.110.303.DSK` Deleting a space asks for confirmation and removes it from the account space list <!-- sprint 51; not promoted pending Joshua review -->
 - [ ] `SHL.SPC.210.101.DSK` Space Agents section listing `system/agent` objects
 - [ ] `SHL.SPC.210.201.DSK` Click Space Agent → open Agent Chat (`AGT.OBJ`)
 - [ ] `SHL.SPC.210.202.DSK` + New Agent button in Space Agents section
@@ -56,6 +59,9 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.SPC.240.201.DSK` Trash / Bin soft-delete list
 - [ ] `SHL.SPC.240.202.DSK` Restore from Bin
 - [ ] `SHL.SPC.240.203.DSK` Permanent purge from Bin
+- [ ] `SHL.SPC.240.301.DSK` Bin supports select-all, bulk restore and bulk permanent delete <!-- sprint 51; not promoted pending Joshua review -->
+- [ ] `SHL.SPC.250.301.DSK` A widget is created from the open object or from a drop onto the sidebar <!-- sprint 51; not promoted pending Joshua review -->
+- [ ] `SHL.SPC.250.302.DSK` Widgets support link, tree, list, compact list and type-default view <!-- sprint 51; not promoted pending Joshua review -->
 
 #### `SHL.TOP`
 

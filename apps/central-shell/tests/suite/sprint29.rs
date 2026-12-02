@@ -284,15 +284,15 @@ pub fn shl_chn_410_203() {
     });
 }
 
-pub fn shl_spc_220_203() {
+pub fn sprint29_legacy_empty_sections_demo() {
     run(|window| async move {
-        let initial = value(&window, "SHL.SPC.220.203.DSK")?;
+        let initial = value(&window, "sprint29-empty-sections")?;
         if !has_field(&initial, "show-empty", "0")
             || !field(&initial, "empty-types").contains("emptykind")
         {
             return Err(format!("empty sections were {initial}"));
         }
-        let shown = click(&window, "SHL.SPC.220.203.DSK").await?;
+        let shown = click(&window, "sprint29-empty-sections").await?;
         if !has_field(&shown, "show-empty", "1") || !has_field(&shown, "bin", "0") {
             return Err(format!("show empty was {shown}"));
         }
@@ -332,17 +332,17 @@ pub fn shl_spc_240_205() {
     });
 }
 
-pub fn shl_spc_250_204() {
+pub fn sprint29_legacy_widget_from_object_demo() {
     run(|window| async move {
-        let initial = value(&window, "SHL.SPC.250.204.DSK")?;
+        let initial = value(&window, "sprint29-widget-from-object")?;
         if !field(&initial, "from-object").is_empty() {
             return Err(format!("widget seed was {initial}"));
         }
-        let from_object = click(&window, "SHL.SPC.250.204.DSK").await?;
+        let from_object = click(&window, "sprint29-widget-from-object").await?;
         if field(&from_object, "from-object") != "widget-from-alpha" {
             return Err(format!("from object was {from_object}"));
         }
-        let from_drop = click(&window, "SHL.SPC.250.204.DSK").await?;
+        let from_drop = click(&window, "sprint29-widget-from-object").await?;
         if field(&from_drop, "from-drop") != "widget-drop-beta" {
             return Err(format!("from drop was {from_drop}"));
         }
@@ -350,20 +350,20 @@ pub fn shl_spc_250_204() {
     });
 }
 
-pub fn shl_spc_250_205() {
+pub fn sprint29_legacy_widget_layout_demo() {
     run(|window| async move {
-        let initial = value(&window, "SHL.SPC.250.205.DSK")?;
+        let initial = value(&window, "sprint29-widget-layout")?;
         if !has_field(&initial, "layout", "calendar")
             || !field(&initial, "choices").contains("board")
             || !field(&initial, "choices").contains("gallery")
         {
             return Err(format!("widget layout was {initial}"));
         }
-        let board = click(&window, "SHL.SPC.250.205.DSK").await?;
+        let board = click(&window, "sprint29-widget-layout").await?;
         if !has_field(&board, "stored", "calendar") || !has_field(&board, "layout", "board") {
             return Err(format!("calendar stored was {board}"));
         }
-        let gallery = click(&window, "SHL.SPC.250.205.DSK").await?;
+        let gallery = click(&window, "sprint29-widget-layout").await?;
         if !has_field(&gallery, "stored", "board") || !has_field(&gallery, "layout", "gallery") {
             return Err(format!("board stored was {gallery}"));
         }

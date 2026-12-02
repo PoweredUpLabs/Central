@@ -225,7 +225,9 @@ fn dispatch(module: &str, test: &str) {
         ("sprint27_media", "cvs_blk_280_201") => sprint27_media::cvs_blk_280_201(),
         ("sprint27_media", "cvs_blk_280_202") => sprint27_media::cvs_blk_280_202(),
         ("sprint27_media", "cvs_qry_300_101") => sprint27_media::cvs_qry_300_101(),
-        ("sprint27_media", "shl_top_130_202") => sprint27_media::shl_top_130_202(),
+        ("sprint27_media", "sprint27_legacy_quick_capture_demo") => {
+            sprint27_media::sprint27_legacy_quick_capture_demo()
+        }
         ("sprint27_media", "shl_top_160_201") => sprint27_media::shl_top_160_201(),
         ("sprint27_media", "shl_hst_050_201") => sprint27_media::shl_hst_050_201(),
         ("sprint27_media", "shl_hst_050_202_and") => sprint27_media::shl_hst_050_202_and(),
@@ -238,11 +240,17 @@ fn dispatch(module: &str, test: &str) {
         ("sprint29", "shl_chn_240_101") => sprint29::shl_chn_240_101(),
         ("sprint29", "shl_chn_250_101") => sprint29::shl_chn_250_101(),
         ("sprint29", "shl_chn_410_203") => sprint29::shl_chn_410_203(),
-        ("sprint29", "shl_spc_220_203") => sprint29::shl_spc_220_203(),
+        ("sprint29", "sprint29_legacy_empty_sections_demo") => {
+            sprint29::sprint29_legacy_empty_sections_demo()
+        }
         ("sprint29", "shl_spc_230_104") => sprint29::shl_spc_230_104(),
         ("sprint29", "shl_spc_240_205") => sprint29::shl_spc_240_205(),
-        ("sprint29", "shl_spc_250_204") => sprint29::shl_spc_250_204(),
-        ("sprint29", "shl_spc_250_205") => sprint29::shl_spc_250_205(),
+        ("sprint29", "sprint29_legacy_widget_from_object_demo") => {
+            sprint29::sprint29_legacy_widget_from_object_demo()
+        }
+        ("sprint29", "sprint29_legacy_widget_layout_demo") => {
+            sprint29::sprint29_legacy_widget_layout_demo()
+        }
         ("sprint29", "shl_spc_250_206") => sprint29::shl_spc_250_206(),
         ("sprint29", "shl_spc_260_101") => sprint29::shl_spc_260_101(),
         ("sprint29", "shl_spc_260_202") => sprint29::shl_spc_260_202(),
@@ -378,7 +386,7 @@ const TESTS: &[(&str, &str)] = &[
     ("sprint27_media", "cvs_blk_280_201"),
     ("sprint27_media", "cvs_blk_280_202"),
     ("sprint27_media", "cvs_qry_300_101"),
-    ("sprint27_media", "shl_top_130_202"),
+    ("sprint27_media", "sprint27_legacy_quick_capture_demo"),
     ("sprint27_media", "shl_top_160_201"),
     ("sprint27_media", "shl_hst_050_201"),
     ("sprint27_media", "shl_hst_050_202_and"),
@@ -391,11 +399,11 @@ const TESTS: &[(&str, &str)] = &[
     ("sprint29", "shl_chn_240_101"),
     ("sprint29", "shl_chn_250_101"),
     ("sprint29", "shl_chn_410_203"),
-    ("sprint29", "shl_spc_220_203"),
+    ("sprint29", "sprint29_legacy_empty_sections_demo"),
     ("sprint29", "shl_spc_230_104"),
     ("sprint29", "shl_spc_240_205"),
-    ("sprint29", "shl_spc_250_204"),
-    ("sprint29", "shl_spc_250_205"),
+    ("sprint29", "sprint29_legacy_widget_from_object_demo"),
+    ("sprint29", "sprint29_legacy_widget_layout_demo"),
     ("sprint29", "shl_spc_250_206"),
     ("sprint29", "shl_spc_260_101"),
     ("sprint29", "shl_spc_260_202"),

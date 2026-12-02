@@ -1,0 +1,170 @@
+// Sprint 51 — bin list with select-all, restore, and permanent delete.
+
+import { CentralTokens } from "../design-tokens.slint";
+import { SidebarUiBridge } from "sidebar-bridge.slint";
+
+export component BinPanel inherits VerticalLayout {
+    spacing: CentralTokens.spacing-xs;
+
+    HorizontalLayout {
+        height: 24px;
+        alignment: space-between;
+        Text {
+            text: "Bin";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            font-weight: 600;
+            accessible-role: text;
+            accessible-label: "SHL.SPC.240.201.DSK";
+            accessible-value: SidebarUiBridge.bin_digest;
+            vertical-alignment: center;
+        }
+        Rectangle {
+            width: 72px;
+            height: 20px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-surface-elevated;
+            Text {
+                text: "Select all";
+                color: CentralTokens.color-accent-secondary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 600;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "SHL.SPC.240.301.DSK";
+                accessible-value: SidebarUiBridge.bin_digest;
+                clicked => { SidebarUiBridge.select-all-bin(); }
+            }
+        }
+    }
+
+    if SidebarUiBridge.bin_rows.length == 0 : Text {
+        text: "Bin is empty";
+        color: CentralTokens.color-text-muted;
+        font-size: CentralTokens.font-caption;
+    }
+
+    for entry in SidebarUiBridge.bin_rows : VerticalLayout {
+        spacing: CentralTokens.spacing-xs;
+        Rectangle {
+            height: 26px;
+            border-radius: CentralTokens.radius-xs;
+            background: entry.selected
+                ? CentralTokens.color-bg-surface-active
+                : CentralTokens.color-bg-surface-card;
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                padding-right: CentralTokens.spacing-sm;
+                Text {
+                    text: entry.title;
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+            }
+            TouchArea {
+                accessible-role: checkbox;
+                accessible-label: "Bin row";
+                accessible-value: entry.id;
+                clicked => { SidebarUiBridge.toggle-bin-row(entry.id); }
+            }
+        }
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-xs;
+            Rectangle {
+                height: 26px;
+                horizontal-stretch: 1;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-bg-surface-card;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-subtle;
+                Text {
+                    text: "Restore";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "SHL.SPC.240.202.DSK";
+                    accessible-value: entry.id;
+                    clicked => { SidebarUiBridge.restore-bin-one(entry.id); }
+                }
+            }
+            Rectangle {
+                height: 26px;
+                horizontal-stretch: 1;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-bg-surface-card;
+                border-width: 1px;
+                border-color: CentralTokens.color-status-danger-revoke;
+                Text {
+                    text: "Purge";
+                    color: CentralTokens.color-status-danger-revoke;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "SHL.SPC.240.203.DSK";
+                    accessible-value: entry.id;
+                    clicked => { SidebarUiBridge.purge-bin-one(entry.id); }
+                }
+            }
+        }
+    }
+
+    HorizontalLayout {
+        spacing: CentralTokens.spacing-xs;
+        Rectangle {
+            height: 28px;
+            horizontal-stretch: 1;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-accent-secondary;
+            Text {
+                text: "Restore selected";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "Bulk restore bin";
+                accessible-value: SidebarUiBridge.bin_selected_csv;
+                clicked => { SidebarUiBridge.restore-selected-bin(); }
+            }
+        }
+        Rectangle {
+            height: 28px;
+            horizontal-stretch: 1;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-surface-card;
+            border-width: 1px;
+            border-color: CentralTokens.color-status-danger-revoke;
+            Text {
+                text: "Delete forever";
+                color: CentralTokens.color-status-danger-revoke;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "Bulk purge bin";
+                accessible-value: SidebarUiBridge.bin_selected_csv;
+                clicked => { SidebarUiBridge.purge-selected-bin(); }
+            }
+        }
+    }
+}
