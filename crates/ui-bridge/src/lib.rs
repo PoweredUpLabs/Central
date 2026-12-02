@@ -2472,6 +2472,9 @@ fn format_prop_value(val: &PropertyValue) -> String {
         PropertyValue::DateTime(ts) => ts.to_string(),
         PropertyValue::MultiSelect(v) => v.join(", "),
         PropertyValue::CidAttachment(cid) => cid.to_string(),
+        PropertyValue::Objects(ids) => ids.join(", "),
+        PropertyValue::Url(s) | PropertyValue::Email(s) | PropertyValue::Phone(s) => s.clone(),
+        PropertyValue::Files(ids) => ids.join(", "),
         PropertyValue::MultiValueConflict(branches) => {
             format!("Conflict ({} branches)", branches.len())
         }

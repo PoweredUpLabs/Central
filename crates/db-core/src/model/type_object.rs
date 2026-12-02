@@ -1,0 +1,52 @@
+//! Type objects (`system/type`).
+
+use crate::model::values::{
+    layout_type_from_slug, layout_type_slug, read_bool_prop, read_id_list_prop, read_string_prop,
+};
+use crate::types::{LayoutType, ObjectDoc, ObjectId, ObjectType, PropertyValue};
+
+pub const TYPE_KIND: ObjectType = ObjectType::TypeObject;
+
+pub fn type_key_of(doc: &ObjectDoc) -> Option<String> {
+    read_string_prop(doc, "key")
+}
+
+pub fn type_name(doc: &ObjectDoc) -> String {
+    read_string_prop(doc, "name")
+        .or_else(|| read_string_prop(doc, "title"))
+        .unwrap_or_else(|| "Untitled".to_string())
+}
+
+pub fn type_plural_name(doc: &ObjectDoc) -> String {
+    read_string_prop(doc, "plural_name").unwrap_or_else(|| format!("{}s", type_name(doc)))
+}
+
+pub fn type_icon(doc: &ObjectDoc) -> String {
+    read_string_prop(doc, "icon").unwrap_or_else(|| "extension".to_string())
+}
+
+pub fn type_layout_of(doc: &ObjectDoc) -> LayoutType {
+    read_string_prop(doc, "layout")
+        .map(|slug| layout_type_from_slug(&slug))
+        .unwrap_or(LayoutType::Basic)
+}
+
+pub fn type_featured_properties(doc: &ObjectDoc) -> Vec<ObjectId> {
+    read_id_list_prop(doc, "featured_properties")
+}
+
+pub fn type_panel_properties(doc: &ObjectDoc) -> Vec<ObjectId> {
+    read_id_list_prop(doc, "panel_properties")
+}
+
+pub fn type_full_width(doc: &ObjectDoc) -> bool {
+    read_bool_prop(doc, "full_width")
+}
+
+pub fn type_is_system(doc: &ObjectDoc) -> bool {
+    read_bool_prop(doc, "is_system")
+}
+
+pub fn layout_value(layout: &LayoutType) -> PropertyValue {
+    PropertyValue::Text(layout_type_slug(layout).to_string())
+}

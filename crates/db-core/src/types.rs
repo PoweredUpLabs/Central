@@ -158,6 +158,14 @@ pub enum ObjectType {
     Connector,
     Pack,
     ShareGrant,
+    /// Schema type object (`system/type`). Dewey: `ENG.VLT.330.201.COR`.
+    TypeObject,
+    /// Schema property object (`system/property`). Dewey: `ENG.VLT.330.202.COR`.
+    PropertyObject,
+    /// Select option object (`system/option`). Dewey: `ENG.VLT.330.203.COR`.
+    OptionObject,
+    /// Space member object (`system/member`). Dewey: `ENG.VLT.330.206.COR`.
+    MemberObject,
     // Pack-injected or user-defined custom type
     Custom(String),
 }
@@ -203,6 +211,10 @@ impl ObjectType {
             Self::Connector => "system/connector",
             Self::Pack => "system/pack",
             Self::ShareGrant => "system/share_grant",
+            Self::TypeObject => "system/type",
+            Self::PropertyObject => "system/property",
+            Self::OptionObject => "system/option",
+            Self::MemberObject => "system/member",
             Self::Custom(name) => name.as_str(),
         }
     }
@@ -247,6 +259,10 @@ impl ObjectType {
             Self::Connector => "Connector",
             Self::Pack => "Pack",
             Self::ShareGrant => "ShareGrant",
+            Self::TypeObject => "Type",
+            Self::PropertyObject => "Property",
+            Self::OptionObject => "Option",
+            Self::MemberObject => "Member",
             Self::Custom(name) => name.as_str(),
         }
     }
@@ -260,6 +276,55 @@ impl ObjectType {
             Self::Person => "People".to_string(),
             other => format!("{}s", other.display_name()),
         }
+    }
+
+    /// Inverse of [`Self::canonical_name`] for built-in kinds (not `custom/…` wire keys).
+    pub fn from_canonical_name(key: &str) -> Option<Self> {
+        Some(match key {
+            "person" => Self::Person,
+            "task" => Self::Task,
+            "note" => Self::Note,
+            "project" => Self::Project,
+            "time_block" => Self::TimeBlock,
+            "media_file" => Self::MediaFile,
+            "book" => Self::Book,
+            "company" => Self::Company,
+            "document" => Self::Document,
+            "efforts" => Self::Efforts,
+            "errand" => Self::Errand,
+            "expense" => Self::Expense,
+            "goal" => Self::Goal,
+            "human" => Self::Human,
+            "items" => Self::Items,
+            "movie" => Self::Movie,
+            "recipe" => Self::Recipe,
+            "audio" => Self::Audio,
+            "bookmark" => Self::Bookmark,
+            "collection" => Self::Collection,
+            "file" => Self::File,
+            "image" => Self::Image,
+            "page" => Self::Page,
+            "query" => Self::Query,
+            "video" => Self::Video,
+            "transaction" => Self::Transaction,
+            "invoice" => Self::Invoice,
+            "receipt" => Self::Receipt,
+            "user" => Self::User,
+            "event_ticket" => Self::EventTicket,
+            "show_log" => Self::ShowLog,
+            "voting_topic" => Self::VotingTopic,
+            "system/agent" | "agent" => Self::Agent,
+            "system/view" | "view" => Self::View,
+            "system/template" | "template" => Self::Template,
+            "system/connector" | "connector" => Self::Connector,
+            "system/pack" | "pack" => Self::Pack,
+            "system/share_grant" | "share_grant" => Self::ShareGrant,
+            "system/type" => Self::TypeObject,
+            "system/property" => Self::PropertyObject,
+            "system/option" => Self::OptionObject,
+            "system/member" => Self::MemberObject,
+            _ => return None,
+        })
     }
 
     pub fn category(&self) -> ObjectTypeCategory {
@@ -277,7 +342,11 @@ impl ObjectType {
             | Self::Template
             | Self::Connector
             | Self::Pack
-            | Self::ShareGrant => ObjectTypeCategory::SystemType,
+            | Self::ShareGrant
+            | Self::TypeObject
+            | Self::PropertyObject
+            | Self::OptionObject
+            | Self::MemberObject => ObjectTypeCategory::SystemType,
             _ => ObjectTypeCategory::MyType,
         }
     }
@@ -295,12 +364,24 @@ pub enum PropertyValue {
     Relation(ObjectId),
     CidAttachment(Blake3Hash),
     MultiValueConflict(Vec<PropertyValue>),
+    /// Ordered object ids (replaces single [`Self::Relation`] for object-format values).
+    Objects(Vec<ObjectId>),
+    Url(String),
+    Email(String),
+    Phone(String),
+    /// Ordered file object ids.
+    Files(Vec<ObjectId>),
 }
 
 impl PropertyValue {
     pub fn as_text(&self) -> Option<&str> {
         match self {
-            Self::Text(v) | Self::Select(v) => Some(v.as_str()),
+            Self::Text(v)
+            | Self::Select(v)
+            | Self::Url(v)
+            | Self::Email(v)
+            | Self::Phone(v)
+            | Self::Relation(v) => Some(v.as_str()),
             _ => None,
         }
     }
@@ -326,9 +407,34 @@ impl PropertyValue {
         }
     }
 
+    pub fn as_object_ids(&self) -> Option<&[ObjectId]> {
+        match self {
+            Self::Objects(ids) | Self::Files(ids) => Some(ids.as_slice()),
+            Self::Relation(_) => None,
+            _ => None,
+        }
+    }
+
+    /// Read compatibility: a lone [`Self::Relation`] is an objects list of one.
+    pub fn as_objects_list(&self) -> Vec<ObjectId> {
+        match self {
+            Self::Objects(ids) | Self::Files(ids) => ids.clone(),
+            Self::Relation(id) => vec![id.clone()],
+            Self::MultiSelect(ids) => ids.clone(),
+            _ => Vec::new(),
+        }
+    }
+
     pub fn is_conflict(&self) -> bool {
         matches!(self, Self::MultiValueConflict(_))
     }
+}
+
+/// Aggregate usage for a property object (`ENG.VLT.330.202.COR`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub struct PropertyUsage {
+    pub type_ids: Vec<ObjectId>,
+    pub object_count: usize,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

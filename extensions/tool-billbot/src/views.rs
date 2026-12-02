@@ -19,6 +19,11 @@ pub fn invoice_total_cents(doc: &ObjectDoc) -> Option<i64> {
             | PropertyValue::MultiSelect(_)
             | PropertyValue::Relation(_)
             | PropertyValue::CidAttachment(_)
+            | PropertyValue::Objects(_)
+            | PropertyValue::Url(_)
+            | PropertyValue::Email(_)
+            | PropertyValue::Phone(_)
+            | PropertyValue::Files(_)
             | PropertyValue::MultiValueConflict(_),
         )
         | None => None,
@@ -155,6 +160,11 @@ fn invoice_rows(invoices: &[ObjectDoc]) -> Vec<InvoiceBoardRow> {
                     | PropertyValue::MultiSelect(_)
                     | PropertyValue::Relation(_)
                     | PropertyValue::CidAttachment(_)
+                    | PropertyValue::Objects(_)
+                    | PropertyValue::Url(_)
+                    | PropertyValue::Email(_)
+                    | PropertyValue::Phone(_)
+                    | PropertyValue::Files(_)
                     | PropertyValue::MultiValueConflict(_),
                 )
                 | None => String::new(),
@@ -183,6 +193,11 @@ fn text_or_relation(doc: &ObjectDoc, key: &str) -> String {
             | PropertyValue::DateTime(_)
             | PropertyValue::MultiSelect(_)
             | PropertyValue::CidAttachment(_)
+            | PropertyValue::Objects(_)
+            | PropertyValue::Url(_)
+            | PropertyValue::Email(_)
+            | PropertyValue::Phone(_)
+            | PropertyValue::Files(_)
             | PropertyValue::MultiValueConflict(_),
         )
         | None => String::new(),

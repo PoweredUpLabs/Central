@@ -1052,19 +1052,27 @@ impl VaultManager {
             .iter()
             .map(|(key, _format)| (*key).to_string())
             .collect();
-        self.indexer().upsert_type_layout(space_id, &layout)?;
         for (key, format) in ty.properties {
-            self.indexer()
-                .upsert_registered_property(&RegisteredProperty {
-                    property_id: format!("{space_id}-prop-{key}"),
-                    space_id: space_id.to_string(),
-                    key: (*key).to_string(),
-                    name: (*key).to_string(),
-                    format: property_format(format),
-                    icon_token: "settings".to_string(),
-                    options: Vec::new(),
-                    is_system: false,
-                })?;
+            if self.property_object_by_key(space_id, key)?.is_none() {
+                let _ = self.create_property_object(space_id, key, key, property_format(format))?;
+            }
+            if self.indexer().schema_table_exists("space_properties")? {
+                self.indexer()
+                    .upsert_registered_property(&RegisteredProperty {
+                        property_id: format!("{space_id}-prop-{key}"),
+                        space_id: space_id.to_string(),
+                        key: (*key).to_string(),
+                        name: (*key).to_string(),
+                        format: property_format(format),
+                        icon_token: "settings".to_string(),
+                        options: Vec::new(),
+                        is_system: false,
+                    })?;
+            }
+        }
+        self.seed_type_object_for_layout(space_id, &layout)?;
+        if self.indexer().schema_table_exists("type_layouts")? {
+            self.indexer().upsert_type_layout(space_id, &layout)?;
         }
         Ok(())
     }

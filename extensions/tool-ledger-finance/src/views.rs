@@ -205,6 +205,11 @@ pub fn mount_receipt_inspector(
             | PropertyValue::Select(_)
             | PropertyValue::MultiSelect(_)
             | PropertyValue::Relation(_)
+            | PropertyValue::Objects(_)
+            | PropertyValue::Url(_)
+            | PropertyValue::Email(_)
+            | PropertyValue::Phone(_)
+            | PropertyValue::Files(_)
             | PropertyValue::MultiValueConflict(_),
         )
         | Some(PropertyValue::CidAttachment(_))
@@ -243,6 +248,11 @@ fn required_text(doc: &ObjectDoc, key: &'static str) -> Result<String, LedgerErr
             | PropertyValue::MultiSelect(_)
             | PropertyValue::Relation(_)
             | PropertyValue::CidAttachment(_)
+            | PropertyValue::Objects(_)
+            | PropertyValue::Url(_)
+            | PropertyValue::Email(_)
+            | PropertyValue::Phone(_)
+            | PropertyValue::Files(_)
             | PropertyValue::MultiValueConflict(_),
         )
         | None => Err(LedgerError::MissingReceiptField { field: key }),
@@ -260,6 +270,11 @@ fn required_cents(doc: &ObjectDoc, key: &'static str) -> Result<i64, LedgerError
             | PropertyValue::MultiSelect(_)
             | PropertyValue::Relation(_)
             | PropertyValue::CidAttachment(_)
+            | PropertyValue::Objects(_)
+            | PropertyValue::Url(_)
+            | PropertyValue::Email(_)
+            | PropertyValue::Phone(_)
+            | PropertyValue::Files(_)
             | PropertyValue::MultiValueConflict(_),
         )
         | None => Err(LedgerError::MissingReceiptField { field: key }),

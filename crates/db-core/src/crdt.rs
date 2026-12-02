@@ -424,6 +424,11 @@ fn property_kind_slug(value: &PropertyValue) -> &'static str {
         PropertyValue::Relation(_) => "relation",
         PropertyValue::CidAttachment(_) => "cid",
         PropertyValue::MultiValueConflict(_) => "conflict",
+        PropertyValue::Objects(_) => "objects",
+        PropertyValue::Url(_) => "url",
+        PropertyValue::Email(_) => "email",
+        PropertyValue::Phone(_) => "phone",
+        PropertyValue::Files(_) => "files",
     }
 }
 
@@ -435,6 +440,13 @@ fn apply_kind(kind: Option<&str>, value: PropertyValue) -> PropertyValue {
             PropertyValue::CidAttachment(Blake3Hash::from_hex(s))
         }
         (Some("multi_select"), PropertyValue::Text(s)) => PropertyValue::MultiSelect(vec![s]),
+        (Some("objects"), PropertyValue::Text(s)) => PropertyValue::Objects(vec![s]),
+        (Some("objects"), PropertyValue::MultiSelect(items)) => PropertyValue::Objects(items),
+        (Some("url"), PropertyValue::Text(s)) => PropertyValue::Url(s),
+        (Some("email"), PropertyValue::Text(s)) => PropertyValue::Email(s),
+        (Some("phone"), PropertyValue::Text(s)) => PropertyValue::Phone(s),
+        (Some("files"), PropertyValue::Text(s)) => PropertyValue::Files(vec![s]),
+        (Some("files"), PropertyValue::MultiSelect(items)) => PropertyValue::Files(items),
         (_, other) => other,
     }
 }
@@ -512,6 +524,10 @@ fn object_type_from_key(key: &str) -> ObjectType {
         "connector" | "system/connector" => ObjectType::Connector,
         "pack" | "system/pack" => ObjectType::Pack,
         "share_grant" | "system/share_grant" => ObjectType::ShareGrant,
+        "system/type" | "type_object" => ObjectType::TypeObject,
+        "system/property" | "property_object" => ObjectType::PropertyObject,
+        "system/option" | "option_object" => ObjectType::OptionObject,
+        "system/member" | "member_object" => ObjectType::MemberObject,
         other => ObjectType::Custom(other.to_string()),
     }
 }
@@ -533,7 +549,12 @@ fn put_native_property(
     value: &PropertyValue,
 ) -> Result<(), CrdtError> {
     match value {
-        PropertyValue::Text(s) | PropertyValue::Select(s) | PropertyValue::Relation(s) => {
+        PropertyValue::Text(s)
+        | PropertyValue::Select(s)
+        | PropertyValue::Relation(s)
+        | PropertyValue::Url(s)
+        | PropertyValue::Email(s)
+        | PropertyValue::Phone(s) => {
             automerge.put(map_id, key, s.as_str())?;
         }
         PropertyValue::CidAttachment(h) => {
@@ -548,7 +569,9 @@ fn put_native_property(
         PropertyValue::DateTime(ts) => {
             automerge.put(map_id, key, ScalarValue::Timestamp(*ts))?;
         }
-        PropertyValue::MultiSelect(items) => {
+        PropertyValue::MultiSelect(items)
+        | PropertyValue::Objects(items)
+        | PropertyValue::Files(items) => {
             let list_id = automerge.put_object(map_id, key, ObjType::List)?;
             for (i, item) in items.iter().enumerate() {
                 automerge.insert(&list_id, i, item.as_str())?;

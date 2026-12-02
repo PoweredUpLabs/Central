@@ -317,11 +317,13 @@ impl VaultManager {
         property_key: &str,
         excluded: bool,
     ) -> Result<(), VaultError> {
-        let mut record = self
-            .library_property(space_id, property_key)?
+        let doc = self
+            .property_object_by_key(space_id, property_key)?
             .ok_or_else(|| VaultError::ObjectNotFound(property_key.to_string()))?;
-        record.search_excluded = excluded;
-        self.indexer.upsert_property_library(&record)?;
+        self.apply_local(&doc.id, |managed| {
+            managed.set_property(false, "search_excluded", PropertyValue::Boolean(excluded))?;
+            Ok(())
+        })?;
         Ok(())
     }
 
@@ -1278,6 +1280,9 @@ fn property_search_text(value: &PropertyValue) -> String {
         PropertyValue::MultiSelect(values) => values.join(" "),
         PropertyValue::Relation(object_id) => object_id.clone(),
         PropertyValue::CidAttachment(hash) => hash.as_str().to_string(),
+        PropertyValue::Objects(ids) => ids.join(", "),
+        PropertyValue::Url(s) | PropertyValue::Email(s) | PropertyValue::Phone(s) => s.clone(),
+        PropertyValue::Files(ids) => ids.join(", "),
         PropertyValue::MultiValueConflict(values) => values
             .iter()
             .map(property_search_text)
