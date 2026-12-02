@@ -4,7 +4,9 @@ pub fn agent_schema() -> TypeSchema {
     TypeSchema {
         object_type: ObjectType::Agent,
         display_name: "Agent".to_string(),
-        description: "First-class AI agent object (system/agent) with routing, tools, and memory scopes".to_string(),
+        description:
+            "First-class AI agent object (system/agent) with routing, tools, and memory scopes"
+                .to_string(),
         properties: vec![
             PropertyDefinition {
                 key: "name".to_string(),
@@ -111,14 +113,16 @@ pub fn connector_schema() -> TypeSchema {
                 kind: PropertyKind::Text,
                 required: true,
                 default_private: false,
-                description: "External service name (SimpleFIN, Teller, Plaid, Gmail, GCal)".to_string(),
+                description: "External service name (SimpleFIN, Teller, Plaid, Gmail, GCal)"
+                    .to_string(),
             },
             PropertyDefinition {
                 key: "encrypted_oauth_token".to_string(),
                 kind: PropertyKind::Text,
                 required: false,
                 default_private: true,
-                description: "Locally encrypted API token (never leaves personal vault)".to_string(),
+                description: "Locally encrypted API token (never leaves personal vault)"
+                    .to_string(),
             },
         ],
     }

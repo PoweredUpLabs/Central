@@ -4,8 +4,8 @@
 use std::collections::BTreeMap;
 
 use db_core::{
-    library::hidden_template_collection_id, ObjectType, PropertyValue, QueryCapability, VaultManager,
-    SYSTEM_ROLE_KEY, TEMPLATE_COLLECTION_ROLE,
+    library::hidden_template_collection_id, ObjectType, PropertyValue, QueryCapability,
+    VaultManager, SYSTEM_ROLE_KEY, TEMPLATE_COLLECTION_ROLE,
 };
 
 fn notes(value: &str) -> BTreeMap<String, PropertyValue> {
@@ -53,7 +53,10 @@ fn eng_vlt_230_201_template_is_target_type_hidden_from_ordinary_queries() {
     assert_eq!(filings.len(), 1);
     assert_eq!(filings[0].collection_id, collection_id);
     assert_eq!(
-        filings[0].values.get("role").and_then(PropertyValue::as_text),
+        filings[0]
+            .values
+            .get("role")
+            .and_then(PropertyValue::as_text),
         Some("template")
     );
 

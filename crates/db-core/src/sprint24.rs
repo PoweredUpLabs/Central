@@ -197,11 +197,7 @@ pub fn project_scoped_properties(
         let scopes = libraries.entry(doc.space_id.clone()).or_insert_with(|| {
             vault
                 .list_library_properties(&doc.space_id, true)
-                .map(|rows| {
-                    rows.into_iter()
-                        .map(|row| (row.key, row.scope))
-                        .collect()
-                })
+                .map(|rows| rows.into_iter().map(|row| (row.key, row.scope)).collect())
                 .unwrap_or_default()
         });
         let restricted: Vec<String> = doc
@@ -221,8 +217,18 @@ pub fn project_scoped_properties(
             doc.private_properties.remove(&key);
         }
         if owner {
-            merge_sidecar(vault, &doc.id, OWNER_DEVICE_FILE, &mut doc.private_properties);
-            merge_sidecar(vault, &doc.id, THIS_DEVICE_FILE, &mut doc.private_properties);
+            merge_sidecar(
+                vault,
+                &doc.id,
+                OWNER_DEVICE_FILE,
+                &mut doc.private_properties,
+            );
+            merge_sidecar(
+                vault,
+                &doc.id,
+                THIS_DEVICE_FILE,
+                &mut doc.private_properties,
+            );
         }
     }
     Ok(())
@@ -337,7 +343,11 @@ impl VaultManager {
         let docs = self.query_objects(space_id, None, &[], Some(capability))?;
         Ok(docs
             .into_iter()
-            .filter(|doc| search_haystack(doc, &omitted).to_lowercase().contains(&needle))
+            .filter(|doc| {
+                search_haystack(doc, &omitted)
+                    .to_lowercase()
+                    .contains(&needle)
+            })
             .collect())
     }
 
@@ -355,7 +365,9 @@ impl VaultManager {
         let doc = self
             .get_object(object_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?;
-        let layout = self.indexer.get_type_layout(&doc.space_id, &doc.object_type)?;
+        let layout = self
+            .indexer
+            .get_type_layout(&doc.space_id, &doc.object_type)?;
         let mut allowed = BTreeSet::new();
         allowed.insert("title".to_string());
         if let Some(layout) = layout {
@@ -691,7 +703,11 @@ impl VaultManager {
             .into_iter()
             .filter(|file| file.object_id == object_id)
             .collect();
-        files.sort_by(|left, right| left.name.cmp(&right.name).then(left.file_id.cmp(&right.file_id)));
+        files.sort_by(|left, right| {
+            left.name
+                .cmp(&right.name)
+                .then(left.file_id.cmp(&right.file_id))
+        });
         Ok(files)
     }
 
@@ -731,7 +747,11 @@ impl VaultManager {
         }
     }
 
-    fn clear_replicated_property(&self, object_id: &str, property_key: &str) -> Result<(), VaultError> {
+    fn clear_replicated_property(
+        &self,
+        object_id: &str,
+        property_key: &str,
+    ) -> Result<(), VaultError> {
         let mut doc = self
             .get_object(object_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?;
@@ -1038,7 +1058,9 @@ fn import_csv(
         });
         return Ok(());
     };
-    let body_at = header.iter().position(|column| column.trim().eq_ignore_ascii_case("body"));
+    let body_at = header
+        .iter()
+        .position(|column| column.trim().eq_ignore_ascii_case("body"));
     for (index, line) in lines {
         let row_number = index as u32 + 1;
         if line.trim().is_empty() {

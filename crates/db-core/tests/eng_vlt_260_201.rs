@@ -49,7 +49,9 @@ fn eng_vlt_260_201_readable_history_restores_forward() {
         .unwrap();
     assert_eq!(object_name(&vault, &space.space_id, &note.id), "Alpha");
     let kept = vault.list_object_history(&note.id).unwrap();
-    assert!(kept.iter().any(|revision| revision.revision_id == beta.revision_id));
+    assert!(kept
+        .iter()
+        .any(|revision| revision.revision_id == beta.revision_id));
 
     vault.restore_object_history_forward(&note.id).unwrap();
     assert_eq!(object_name(&vault, &space.space_id, &note.id), "Beta");

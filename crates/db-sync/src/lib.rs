@@ -96,8 +96,8 @@ pub fn verify_bytes_signature(
     let pub_arr: [u8; 32] = pub_bytes
         .try_into()
         .map_err(|_| SyncError::SignatureError("public key must be 32 bytes".to_string()))?;
-    let verifying_key = VerifyingKey::from_bytes(&pub_arr)
-        .map_err(|e| SyncError::SignatureError(e.to_string()))?;
+    let verifying_key =
+        VerifyingKey::from_bytes(&pub_arr).map_err(|e| SyncError::SignatureError(e.to_string()))?;
 
     let sig_bytes = hex::decode(signature_hex)?;
     let sig_arr: [u8; 64] = sig_bytes
@@ -112,7 +112,11 @@ pub fn verify_bytes_signature(
 
 pub fn verify_object_signature(doc: &ObjectDoc) -> Result<(), SyncError> {
     let digest = canonical_object_digest(doc)?;
-    verify_bytes_signature(&doc.author_pubkey, digest.as_str().as_bytes(), &doc.signature)
+    verify_bytes_signature(
+        &doc.author_pubkey,
+        digest.as_str().as_bytes(),
+        &doc.signature,
+    )
 }
 
 fn canonical_object_digest(doc: &ObjectDoc) -> Result<Blake3Hash, SyncError> {
@@ -259,7 +263,11 @@ impl UcanToken {
     }
 
     pub fn authorizes_shared_read(&self, target_space: &str, object_id: &str) -> bool {
-        if !self.abilities.iter().any(|a| a == "object/read" || a == "*") {
+        if !self
+            .abilities
+            .iter()
+            .any(|a| a == "object/read" || a == "*")
+        {
             return false;
         }
         match &self.scope {
@@ -378,11 +386,7 @@ impl SharedDataManager {
         self.local_objects.get(object_id)
     }
 
-    pub fn get_shared_projection(
-        &self,
-        target_space: &str,
-        object_id: &str,
-    ) -> Option<&ObjectDoc> {
+    pub fn get_shared_projection(&self, target_space: &str, object_id: &str) -> Option<&ObjectDoc> {
         self.shared_projections
             .get(&(target_space.to_string(), object_id.to_string()))
     }
@@ -519,7 +523,8 @@ impl SharedDataManager {
 
         for grant in self.grants.values() {
             if grant.revoked || self.revocations.is_revoked(&grant.ucan_token_cid) {
-                if grant.source_space == perspective_space || grant.target_space == perspective_space
+                if grant.source_space == perspective_space
+                    || grant.target_space == perspective_space
                 {
                     revoked_history.push(grant.clone());
                 }
@@ -774,10 +779,7 @@ impl IrohP2pNode {
         }
     }
 
-    async fn handle_request(
-        mgr: &Arc<RwLock<SharedDataManager>>,
-        raw: &[u8],
-    ) -> P2pWireResponse {
+    async fn handle_request(mgr: &Arc<RwLock<SharedDataManager>>, raw: &[u8]) -> P2pWireResponse {
         let Ok(req) = serde_json::from_slice::<P2pWireRequest>(raw) else {
             return P2pWireResponse::Denied {
                 reason: "malformed wire request".to_string(),

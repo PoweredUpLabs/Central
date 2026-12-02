@@ -3,11 +3,11 @@ use conn_anytype_mcp::{
     AnytypeConnectorError, AnytypeImportSummary, AnytypeLocalClient, AnytypeMcpToolCall,
     AnytypeMcpToolOutcome, AnytypeObjectDto, AnytypePropertyDto, AnytypeSpaceDto, AnytypeTypeDto,
 };
+use db_core::types::{AgentProperties, InferenceRoutePreference};
 use db_core::{
     ConflictNotification, ObjectDoc, ObjectId, ObjectType, PropertyValue, SpaceId, SqliteIndexer,
     Visibility,
 };
-use db_core::types::{AgentProperties, InferenceRoutePreference};
 use memory_vector::{QuantizedVectorStore, VectorSearchMatch};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -488,7 +488,12 @@ impl ProceduralMemory {
         }
 
         let note_id = format!("proc-note-{}", Uuid::new_v4());
-        let mut note = ObjectDoc::new(&note_id, space_id.clone(), ObjectType::Note, Visibility::Private);
+        let mut note = ObjectDoc::new(
+            &note_id,
+            space_id.clone(),
+            ObjectType::Note,
+            Visibility::Private,
+        );
         note.public_properties.insert(
             "title".to_string(),
             PropertyValue::Text(workflow_title.to_string()),
@@ -807,9 +812,13 @@ impl McpToolRegistry {
             }
         };
 
-        let outcome = anytype_client.execute_mcp_tool(&bridge_call, indexer).await?;
+        let outcome = anytype_client
+            .execute_mcp_tool(&bridge_call, indexer)
+            .await?;
         Ok(match outcome {
-            AnytypeMcpToolOutcome::SpacesList { spaces } => McpToolOutcome::AnytypeSpaces { spaces },
+            AnytypeMcpToolOutcome::SpacesList { spaces } => {
+                McpToolOutcome::AnytypeSpaces { spaces }
+            }
             AnytypeMcpToolOutcome::TypesList { types } => McpToolOutcome::AnytypeTypes { types },
             AnytypeMcpToolOutcome::PropertiesList { properties } => {
                 McpToolOutcome::AnytypeProperties { properties }
@@ -928,7 +937,10 @@ mod tests {
             touches_private_properties: false,
         };
         let pub_resp = router.route(&agent, &public_req).await.unwrap();
-        assert!(matches!(pub_resp.routed_to, InferenceTarget::CloudApi { .. }));
+        assert!(matches!(
+            pub_resp.routed_to,
+            InferenceTarget::CloudApi { .. }
+        ));
 
         let private_req = InferenceRequest {
             system_prompt: agent.properties.system_prompt.clone(),
@@ -937,7 +949,10 @@ mod tests {
             touches_private_properties: true,
         };
         let priv_resp = router.route(&agent, &private_req).await.unwrap();
-        assert!(matches!(priv_resp.routed_to, InferenceTarget::LocalGguf { .. }));
+        assert!(matches!(
+            priv_resp.routed_to,
+            InferenceTarget::LocalGguf { .. }
+        ));
 
         // 3. Verify Procedural Memory storing and recalling workflow Note objects via i8 vector store
         let mut proc_mem = ProceduralMemory::new();
@@ -994,8 +1009,8 @@ mod tests {
         let base_url = spawn_mock_anytype_server(MockAnytypeServerState::powerline_fixture())
             .await
             .unwrap();
-        let client = AnytypeLocalClient::new(base_url)
-            .with_api_key("anytype-local-bearer-key-powerline");
+        let client =
+            AnytypeLocalClient::new(base_url).with_api_key("anytype-local-bearer-key-powerline");
         let indexer = SqliteIndexer::open_in_memory().unwrap();
         let import_call = McpToolCall::AnytypeImportSpaceToCentral {
             space_id: "space-powerline".to_string(),

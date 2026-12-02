@@ -16,7 +16,9 @@ pub use media_object::{
     toggle_media_presentation, MediaObjectKind, MediaObjectView, MediaPresentation,
 };
 
-use automerge::{transaction::Transactable, AutoCommit, ObjId, ObjType, ReadDoc, ScalarValue, Value};
+use automerge::{
+    transaction::Transactable, AutoCommit, ObjId, ObjType, ReadDoc, ScalarValue, Value,
+};
 use db_core::types::{Blake3Hash, ObjectId};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -594,7 +596,8 @@ impl BlockTreeStateMachine {
         self.doc.put(map_id, "id", block.id.as_str())?;
         let serialized_kind =
             serde_json::to_string(&block.kind).expect("BlockKind serialization is infallible");
-        self.doc.put(map_id, "kind_json", serialized_kind.as_str())?;
+        self.doc
+            .put(map_id, "kind_json", serialized_kind.as_str())?;
         Ok(())
     }
 

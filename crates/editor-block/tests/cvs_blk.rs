@@ -162,7 +162,10 @@ fn cvs_blk_210_304_reorder_up_and_down() {
         .into_iter()
         .map(|block| block.id)
         .collect();
-    assert_eq!(down, vec!["b".to_string(), "a".to_string(), "c".to_string()]);
+    assert_eq!(
+        down,
+        vec!["b".to_string(), "a".to_string(), "c".to_string()]
+    );
 
     editor.reorder_block(1, 0).unwrap();
     let up: Vec<_> = editor

@@ -187,10 +187,7 @@ async fn post_relay_envelope(
 ) -> (StatusCode, Json<BlindRelayEnvelope>) {
     envelope.space_id = space_id.clone();
     let mut guard = state.blind_relay_queues.write().await;
-    guard
-        .entry(space_id)
-        .or_default()
-        .push(envelope.clone());
+    guard.entry(space_id).or_default().push(envelope.clone());
     (StatusCode::CREATED, Json(envelope))
 }
 
@@ -424,10 +421,8 @@ async fn post_public_intake(
         ObjectType::Task,
         Visibility::SharedSpace,
     );
-    doc.public_properties.insert(
-        "title".to_string(),
-        PropertyValue::Text(submission.title),
-    );
+    doc.public_properties
+        .insert("title".to_string(), PropertyValue::Text(submission.title));
     doc.public_properties.insert(
         "status".to_string(),
         PropertyValue::Select("Backlog".to_string()),
@@ -465,23 +460,20 @@ async fn verify_ntag424_handler(
                 ObjectType::ShowLog,
                 Visibility::SharedSpace,
             );
-            show_log.public_properties.insert(
-                "venue".to_string(),
-                PropertyValue::Text(req.venue),
-            );
-            show_log.public_properties.insert(
-                "attended_at".to_string(),
-                PropertyValue::DateTime(now),
-            );
+            show_log
+                .public_properties
+                .insert("venue".to_string(), PropertyValue::Text(req.venue));
+            show_log
+                .public_properties
+                .insert("attended_at".to_string(), PropertyValue::DateTime(now));
             show_log.public_properties.insert(
                 "user_id".to_string(),
                 PropertyValue::Relation(req.attestation.user_id.clone()),
             );
             if let Some(code) = req.easter_egg_code {
-                show_log.public_properties.insert(
-                    "easter_egg_code".to_string(),
-                    PropertyValue::Text(code),
-                );
+                show_log
+                    .public_properties
+                    .insert("easter_egg_code".to_string(), PropertyValue::Text(code));
             }
 
             state.show_logs.write().await.push(show_log.clone());
@@ -574,7 +566,12 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(list_env_resp.status(), StatusCode::OK);
-        let list_bytes = list_env_resp.into_body().collect().await.unwrap().to_bytes();
+        let list_bytes = list_env_resp
+            .into_body()
+            .collect()
+            .await
+            .unwrap()
+            .to_bytes();
         let envelopes: Vec<BlindRelayEnvelope> = serde_json::from_slice(&list_bytes).unwrap();
         assert_eq!(envelopes.len(), 1);
         assert_eq!(envelopes[0].envelope_id, "env-001");
@@ -696,8 +693,7 @@ mod tests {
         let state = ServerNodeState::new(cas_store);
         let app = build_router(state);
         let cipher_bytes = [0xC3_u8, 0x28, 0xFF, 0x01, 0xFE];
-        let ciphertext_base64 =
-            base64::engine::general_purpose::STANDARD.encode(cipher_bytes);
+        let ciphertext_base64 = base64::engine::general_purpose::STANDARD.encode(cipher_bytes);
 
         let disabled = app
             .clone()
@@ -751,7 +747,8 @@ mod tests {
             .unwrap();
         assert_eq!(plaintext.status(), StatusCode::BAD_REQUEST);
 
-        let utf8_payload = base64::engine::general_purpose::STANDARD.encode(b"hello from the conversation");
+        let utf8_payload =
+            base64::engine::general_purpose::STANDARD.encode(b"hello from the conversation");
         let utf8_notice = app
             .clone()
             .oneshot(

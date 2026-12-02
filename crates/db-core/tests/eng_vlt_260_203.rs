@@ -31,8 +31,11 @@ fn eng_vlt_260_203_import_notes_with_failure_report() {
     .expect("csv");
     fs::write(folder.path().join("photo.png"), "not a note").expect("png");
     fs::create_dir(folder.path().join("nested")).expect("nested");
-    fs::write(folder.path().join("nested").join("later.txt"), "Later\npack the seeds\n")
-        .expect("nested txt");
+    fs::write(
+        folder.path().join("nested").join("later.txt"),
+        "Later\npack the seeds\n",
+    )
+    .expect("nested txt");
 
     let report = vault
         .import_notes(space, &ImportSource::Folder(folder.path().to_path_buf()))
@@ -50,7 +53,10 @@ fn eng_vlt_260_203_import_notes_with_failure_report() {
     }
     assert_eq!(report.created_ids.len(), 5);
 
-    let garden = docs.iter().find(|doc| doc.title() == "Garden").expect("garden");
+    let garden = docs
+        .iter()
+        .find(|doc| doc.title() == "Garden")
+        .expect("garden");
     let body = garden
         .public_properties
         .get("body")
@@ -58,9 +64,15 @@ fn eng_vlt_260_203_import_notes_with_failure_report() {
         .unwrap_or("");
     assert!(body.contains("Tomatoes & basil"), "html body was {body}");
 
-    let market = docs.iter().find(|doc| doc.title() == "Market").expect("market");
+    let market = docs
+        .iter()
+        .find(|doc| doc.title() == "Market")
+        .expect("market");
     assert_eq!(
-        market.public_properties.get("place").and_then(PropertyValue::as_text),
+        market
+            .public_properties
+            .get("place")
+            .and_then(PropertyValue::as_text),
         Some("town")
     );
 
@@ -71,7 +83,10 @@ fn eng_vlt_260_203_import_notes_with_failure_report() {
             format!(
                 "{}:{}:{}",
                 failure.source,
-                failure.row.map(|row| row.to_string()).unwrap_or_else(|| "-".into()),
+                failure
+                    .row
+                    .map(|row| row.to_string())
+                    .unwrap_or_else(|| "-".into()),
                 failure.reason
             )
         })
@@ -81,7 +96,9 @@ fn eng_vlt_260_203_import_notes_with_failure_report() {
         "{reasons:?}"
     );
     assert!(
-        reasons.iter().any(|row| row == "photo.png:-:unsupported note file"),
+        reasons
+            .iter()
+            .any(|row| row == "photo.png:-:unsupported note file"),
         "{reasons:?}"
     );
     assert!(
@@ -89,7 +106,9 @@ fn eng_vlt_260_203_import_notes_with_failure_report() {
         "{reasons:?}"
     );
     assert!(
-        reasons.iter().any(|row| row == "rows.csv:4:wrong column count"),
+        reasons
+            .iter()
+            .any(|row| row == "rows.csv:4:wrong column count"),
         "{reasons:?}"
     );
 }

@@ -16,7 +16,12 @@ fn eng_vlt_230_204_uninstall_hides_type_and_property_keeps_values() {
         .create_custom_type(space, "Vendor", Vec::new())
         .expect("vendor type");
     let vendor = vault
-        .create_object(space, ObjectType::Custom("vendor".to_string()), "Northwind", None)
+        .create_object(
+            space,
+            ObjectType::Custom("vendor".to_string()),
+            "Northwind",
+            None,
+        )
         .expect("vendor object");
     vault
         .define_library_property(
@@ -37,9 +42,13 @@ fn eng_vlt_230_204_uninstall_hides_type_and_property_keeps_values() {
         .expect("set region");
 
     vault.uninstall_type(space, "vendor").expect("hide type");
-    vault.uninstall_property(space, "region").expect("hide property");
+    vault
+        .uninstall_property(space, "region")
+        .expect("hide property");
 
-    let installed_types = vault.list_type_library(space, false).expect("installed types");
+    let installed_types = vault
+        .list_type_library(space, false)
+        .expect("installed types");
     assert!(installed_types.iter().all(|row| row.type_key != "vendor"));
     let hidden_types = vault.list_type_library(space, true).expect("all types");
     assert!(hidden_types
@@ -78,7 +87,9 @@ fn eng_vlt_230_204_uninstall_hides_type_and_property_keeps_values() {
         .all(|entry| entry.object_id != vendor.id));
 
     vault.restore_type(space, "vendor").expect("restore type");
-    vault.restore_property(space, "region").expect("restore property");
+    vault
+        .restore_property(space, "region")
+        .expect("restore property");
     assert!(vault
         .list_type_library(space, false)
         .expect("restored types")

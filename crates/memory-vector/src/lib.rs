@@ -166,9 +166,7 @@ impl QuantizedVectorStore {
 
 /// Quantizes an `f32` vector into `i8` (`[-127, 127]`), returning `(quantized_vec, scale, i8_l2_norm)`.
 pub fn quantize_f32_slice(input: &[f32]) -> (Vec<i8>, f32, f32) {
-    let max_abs = input
-        .iter()
-        .fold(0.0_f32, |acc, &v| acc.max(v.abs()));
+    let max_abs = input.iter().fold(0.0_f32, |acc, &v| acc.max(v.abs()));
 
     if max_abs <= f32::EPSILON {
         return (vec![0i8; input.len()], 1.0, 0.0);

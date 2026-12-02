@@ -192,14 +192,21 @@ pub fn copy_public_properties(
 }
 
 pub fn public_text<'a>(doc: &'a ObjectDoc, key: &str) -> Option<&'a str> {
-    doc.public_properties.get(key).and_then(PropertyValue::as_text)
+    doc.public_properties
+        .get(key)
+        .and_then(PropertyValue::as_text)
 }
 
 pub fn private_text<'a>(doc: &'a ObjectDoc, key: &str) -> Option<&'a str> {
-    doc.private_properties.get(key).and_then(PropertyValue::as_text)
+    doc.private_properties
+        .get(key)
+        .and_then(PropertyValue::as_text)
 }
 
-pub fn load_object(vault: &VaultManager, object_id: &str) -> Result<ObjectDoc, InstalledSurfaceError> {
+pub fn load_object(
+    vault: &VaultManager,
+    object_id: &str,
+) -> Result<ObjectDoc, InstalledSurfaceError> {
     vault
         .get_object(object_id)?
         .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()).into())
@@ -209,7 +216,14 @@ fn property_binding(value: &PropertyValue) -> (&'static str, String) {
     match value {
         PropertyValue::Text(text) => ("text", text.clone()),
         PropertyValue::Number(number) => ("number", number.to_string()),
-        PropertyValue::Boolean(flag) => ("checkbox", if *flag { "true".to_string() } else { "false".to_string() }),
+        PropertyValue::Boolean(flag) => (
+            "checkbox",
+            if *flag {
+                "true".to_string()
+            } else {
+                "false".to_string()
+            },
+        ),
         PropertyValue::DateTime(timestamp) => ("date", timestamp.to_string()),
         PropertyValue::Select(selected) => ("select", selected.clone()),
         PropertyValue::MultiSelect(items) => ("text", items.join(",")),

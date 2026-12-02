@@ -195,14 +195,8 @@ impl Sprint29Session {
         contacts.extend(self.docs_any(&self.user_space)?);
         contacts.retain(|doc| matches!(doc.object_type, ObjectType::Person));
         contacts.sort_by(|a, b| a.title().cmp(b.title()));
-        let names: Vec<String> = contacts
-            .iter()
-            .map(|doc| doc.title().to_string())
-            .collect();
-        let spaces: Vec<String> = contacts
-            .iter()
-            .map(|doc| ptext(doc, "spaces"))
-            .collect();
+        let names: Vec<String> = contacts.iter().map(|doc| doc.title().to_string()).collect();
+        let spaces: Vec<String> = contacts.iter().map(|doc| ptext(doc, "spaces")).collect();
         let reachable = contacts
             .iter()
             .filter(|doc| super::pbool(doc, "reachable"))

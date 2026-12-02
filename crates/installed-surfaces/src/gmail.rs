@@ -159,6 +159,9 @@ mod tests {
         let sealed = crate::seal::SealedSecret::unpack(packed).unwrap();
         let opened = open_connector_secret(vault.public_key_hex(), PURPOSE, &sealed).unwrap();
         assert_eq!(opened, format!("central-refresh:{AUTH_CODE}"));
-        assert_eq!(public_text(&connector, "wasm_cid"), Some(report.wasm_cid.as_str()));
+        assert_eq!(
+            public_text(&connector, "wasm_cid"),
+            Some(report.wasm_cid.as_str())
+        );
     }
 }

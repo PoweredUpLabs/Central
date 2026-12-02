@@ -10,7 +10,10 @@ pub struct SealedSecret {
 
 impl SealedSecret {
     pub fn pack(&self) -> String {
-        format!("{}.{}.{}", self.nonce_hex, self.ciphertext_hex, self.mac_hex)
+        format!(
+            "{}.{}.{}",
+            self.nonce_hex, self.ciphertext_hex, self.mac_hex
+        )
     }
 
     pub fn unpack(packed: &str) -> Result<Self, InstalledSurfaceError> {

@@ -39,7 +39,6 @@ export { Sprint15Chrome } from "sprint-15-object-chrome.slint";
 import { CvsDashboard, CvsDashboardOpener } from "cvs-dsh.slint";
 export { CvsDsh } from "cvs-dsh.slint";
 import { TolTimTimerPill } from "tol-tim.slint";
-import { TolToolsDock } from "tol-tools-dock.slint";
 export { TolTimState } from "tol-tim.slint";
 export { TolVotState } from "tol-vot.slint";
 export { TolCalState } from "tol-cal.slint";
@@ -63,7 +62,6 @@ import { Sprint30Surface } from "sprint-30.slint";
 export { Sprint30Host, Sprint30Bridge } from "sprint-30.slint";
 import { Sprint22Bridge, Sprint22Views } from "sprint-22-views.slint";
 export { Sprint22Bridge } from "sprint-22-views.slint";
-import { Sprint24Files } from "sprint-24.slint";
 import { Sprint26Writing, Sprint26Bridge } from "sprint-26-writing.slint";
 export { Sprint26Bridge } from "sprint-26-writing.slint";
 import { Sprint27Media, Sprint27Bridge } from "sprint-27-media.slint";
@@ -605,7 +603,7 @@ export component CentralWin11Shell inherits Window {
 
                 if CentralUiBridge.copilot_drawer_open && Sprint33Bridge.ai-enabled : copilot-drawer := CopilotDrawer { }
             }
-            TolToolsDock {}
+            // TolToolsDock deferred: plugin/tool toolbar lands in a later phase.
         }
     }
 
@@ -1350,7 +1348,7 @@ export component CentralWin11Shell inherits Window {
 
     Sprint16Library {}
 
-    Sprint24Files {}
+    // Sprint24Files (offline attach / export link graph) deferred with the tool dock.
 
     if !Sprint21Session.surface-open : Sprint21MarksLauncher {
         x: parent.width - self.width - 8px;

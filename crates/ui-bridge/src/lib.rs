@@ -1,16 +1,16 @@
 pub mod contracts;
 
 use contracts::{
-    BlockEditorCanvasContract, BreadcrumbSegment, ChannelPreferencesContract,
-    ChannelSpaceRailItem, ChannelUserProfileFooter, ChannelsRailContract,
-    DoubleEntryLedgerContract, ExtensionLibraryContract, HeaderPosition, HomeDashboardContract,
-    KanbanBoardContract, KanbanCardContract, KanbanColumnContract, LayoutType, ObjectId,
-    ObjectType, ObjectTypeEditorContract, PropertiesViewMode, PropertyFormat,
-    PropertyRegistryContract, PropertyValue, RadialClockPickerContract, SelectOptionPill,
-    ShareDirection, SharedDataDashboardContract, SharedGrantRowContract, SidebarAgentItem,
-    SidebarContract, SidebarObjectLinkItem, SidebarSpaceItem, SidebarTypeTreeNode,
-    SidebarViewItem, SidebarViewMode, SortOrder, SortRule, SpaceId, SyncHealthState,
-    TopBarContract, ViewLayoutMode, ViewProperties, Visibility,
+    BlockEditorCanvasContract, BreadcrumbSegment, ChannelPreferencesContract, ChannelSpaceRailItem,
+    ChannelUserProfileFooter, ChannelsRailContract, DoubleEntryLedgerContract,
+    ExtensionLibraryContract, HeaderPosition, HomeDashboardContract, KanbanBoardContract,
+    KanbanCardContract, KanbanColumnContract, LayoutType, ObjectId, ObjectType,
+    ObjectTypeEditorContract, PropertiesViewMode, PropertyFormat, PropertyRegistryContract,
+    PropertyValue, RadialClockPickerContract, SelectOptionPill, ShareDirection,
+    SharedDataDashboardContract, SharedGrantRowContract, SidebarAgentItem, SidebarContract,
+    SidebarObjectLinkItem, SidebarSpaceItem, SidebarTypeTreeNode, SidebarViewItem, SidebarViewMode,
+    SortOrder, SortRule, SpaceId, SyncHealthState, TopBarContract, ViewLayoutMode, ViewProperties,
+    Visibility,
 };
 use db_core::{ChromeView, FilterOperator, FilterPredicate, QueryCapability, VaultManager};
 pub use editor_block::{
@@ -614,7 +614,10 @@ impl UiViewportSnapshot {
     /// `kanban`, `active_object_*`, `ui_share_grants`) directly from SQLite WAL + Automerge.
     pub fn sync_with_vault(&mut self, vault: &VaultManager) {
         let spaces = vault.list_spaces().unwrap_or_default();
-        if !spaces.iter().any(|s| s.space_id == self.sidebar.active_space_id) {
+        if !spaces
+            .iter()
+            .any(|s| s.space_id == self.sidebar.active_space_id)
+        {
             if let Some(first) = spaces.first() {
                 self.sidebar.active_space_id = first.space_id.clone();
             }
@@ -827,7 +830,9 @@ impl UiViewportSnapshot {
         ));
 
         // ShareGrant rows, UCAN direction tables, and generic Space groups.
-        let grants = vault.list_share_grants(&active_space_id).unwrap_or_default();
+        let grants = vault
+            .list_share_grants(&active_space_id)
+            .unwrap_or_default();
         self.sidebar.shared_data_badge_count = grants.iter().filter(|g| !g.revoked).count() as u32;
         let share = project_share_dashboard(
             vault,
@@ -864,8 +869,9 @@ impl UiViewportSnapshot {
             let obj_id = current_card.id.clone();
             if let Ok(Some(mut doc)) = vault.get_object(&obj_id) {
                 // Ensure Automerge block list has at least 1 block
-                let mut block_sm = BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes)
-                    .unwrap_or_else(|_| BlockTreeStateMachine::new());
+                let mut block_sm =
+                    BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes)
+                        .unwrap_or_else(|_| BlockTreeStateMachine::new());
                 if block_sm.is_empty() {
                     let _ = block_sm.append_block(BlockNode::new(BlockKind::Paragraph {
                         text: String::new(),
@@ -1058,7 +1064,8 @@ impl UiViewportSnapshot {
                 value,
                 is_public,
             } => {
-                let _ = vault.set_object_property(object_id, prop_key, prop_type, value, *is_public);
+                let _ =
+                    vault.set_object_property(object_id, prop_key, prop_type, value, *is_public);
             }
             UiIntent::TogglePropertyVisibility {
                 object_id,
@@ -1218,8 +1225,8 @@ impl UiViewportSnapshot {
                         BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes)
                     {
                         if sm.merge_with_previous(*block_index).is_ok() {
-                            let _ = vault
-                                .save_object_automerge_bytes(note_id, sm.to_automerge_bytes());
+                            let _ =
+                                vault.save_object_automerge_bytes(note_id, sm.to_automerge_bytes());
                         }
                     }
                 }
@@ -1375,8 +1382,7 @@ impl UiViewportSnapshot {
                         .unwrap_or_default();
                 }
                 if !id.trim().is_empty() {
-                    if let Ok(doc) =
-                        vault.apply_template(&self.sidebar.active_space_id, &id, None)
+                    if let Ok(doc) = vault.apply_template(&self.sidebar.active_space_id, &id, None)
                     {
                         self.selected_type_key = doc.object_type.canonical_name().to_string();
                         self.active_object_card = Some(doc_to_ui_card(&doc));
@@ -1503,13 +1509,8 @@ impl UiViewportSnapshot {
                             Some(&QueryCapability::owner()),
                         )
                         .unwrap_or_default();
-                        let _ = apply_sprint18_action(
-                            &mut editor,
-                            block_id,
-                            action,
-                            arg,
-                            &directory,
-                        );
+                        let _ =
+                            apply_sprint18_action(&mut editor, block_id, action, arg, &directory);
                         let _ = vault
                             .save_object_automerge_bytes(object_id, editor.to_automerge_bytes());
                     }
@@ -1562,11 +1563,9 @@ impl UiViewportSnapshot {
                 self.sprint24_graph_exported = true;
             }
             UiIntent::ObjectChrome { action, payload } => {
-                if let Ok(view) = vault.apply_object_chrome(
-                    &self.sidebar.active_space_id,
-                    action,
-                    payload,
-                ) {
+                if let Ok(view) =
+                    vault.apply_object_chrome(&self.sidebar.active_space_id, action, payload)
+                {
                     if view.editor_focused {
                         let capability = QueryCapability::owner();
                         if let Ok(docs) = vault.query_objects(
@@ -1764,8 +1763,8 @@ impl UiViewportSnapshot {
             .sidebar_view_mode(&space_id)
             .map(|mode| mode.as_token().to_string())
             .unwrap_or_else(|_| "widgets".to_string());
-        self.sidebar.sidebar_view_mode = SidebarViewMode::from_token(&self.sprint19_mode)
-            .unwrap_or(SidebarViewMode::Widgets);
+        self.sidebar.sidebar_view_mode =
+            SidebarViewMode::from_token(&self.sprint19_mode).unwrap_or(SidebarViewMode::Widgets);
 
         let widgets = vault.list_sidebar_widgets(&space_id).unwrap_or_default();
         self.sprint19_widgets = widgets
@@ -1828,13 +1827,12 @@ impl UiViewportSnapshot {
             .unwrap_or_else(|_| "unread:0".to_string());
         self.sprint19_unread = vault.conversation_unread_count(&space_id).unwrap_or(0);
 
-        self.sprint19_bundle_value = vault
-            .bundle_status_label(&space_id)
-            .unwrap_or_default();
+        self.sprint19_bundle_value = vault.bundle_status_label(&space_id).unwrap_or_default();
         self.sprint19_bundle_installed = self.sprint19_bundle_value.contains("installed:");
         if let Ok(adopted) = vault.peer_bundle_summary(&space_id) {
             if !adopted.is_empty() {
-                self.sprint19_bundle_value = format!("{}|adopted:{adopted}", self.sprint19_bundle_value);
+                self.sprint19_bundle_value =
+                    format!("{}|adopted:{adopted}", self.sprint19_bundle_value);
             }
         }
 
@@ -1862,9 +1860,9 @@ impl UiViewportSnapshot {
         self.sprint24_file_list = vault
             .focused_file_list_label()
             .unwrap_or_else(|_| "count:0".to_string());
-        self.sprint24_attach = vault.focused_attach_label().unwrap_or_else(|_| {
-            "offline|stored:0|sending:0|limited:0|retry:waiting".to_string()
-        });
+        self.sprint24_attach = vault
+            .focused_attach_label()
+            .unwrap_or_else(|_| "offline|stored:0|sending:0|limited:0|retry:waiting".to_string());
         let graph = vault
             .export_link_graph_label(&space_id, Some(&owner))
             .unwrap_or_else(|_| "nodes:0|edges:0".to_string());
@@ -1945,7 +1943,8 @@ fn project_share_dashboard(
             .map(|object| object.object_type.clone())
             .unwrap_or(ObjectType::Note);
         let outbound = grant.source_space == active_space_id;
-        let inbound = grant.target_space == active_space_id && grant.source_space != active_space_id;
+        let inbound =
+            grant.target_space == active_space_id && grant.source_space != active_space_id;
         let direction = if outbound {
             ShareDirection::OutboundFromVault
         } else {
@@ -2057,7 +2056,11 @@ fn generic_space_label(space_id: &str, spaces: &[db_core::SpaceConfig]) -> Strin
     }
 }
 
-fn share_direction_summary(rows: &[UiShareGrantRow], active_space_id: &str, outbound: bool) -> String {
+fn share_direction_summary(
+    rows: &[UiShareGrantRow],
+    active_space_id: &str,
+    outbound: bool,
+) -> String {
     let titles: Vec<String> = rows
         .iter()
         .filter(|row| {
@@ -2076,7 +2079,11 @@ fn share_direction_summary(rows: &[UiShareGrantRow], active_space_id: &str, outb
     }
 }
 
-fn revoke_target_id(rows: &[UiShareGrantRow], active_space_id: &str, selected_grant_id: &str) -> String {
+fn revoke_target_id(
+    rows: &[UiShareGrantRow],
+    active_space_id: &str,
+    selected_grant_id: &str,
+) -> String {
     if let Some(row) = rows
         .iter()
         .find(|row| row.grant_id == selected_grant_id && !row.revoked)
@@ -2146,9 +2153,10 @@ fn property_format_token(format: &PropertyFormat) -> &'static str {
         PropertyFormat::Number => "number",
         PropertyFormat::Select | PropertyFormat::MultiSelect => "select",
         PropertyFormat::Date => "date",
-        PropertyFormat::FilesMedia | PropertyFormat::Url | PropertyFormat::Email | PropertyFormat::Phone => {
-            "text"
-        }
+        PropertyFormat::FilesMedia
+        | PropertyFormat::Url
+        | PropertyFormat::Email
+        | PropertyFormat::Phone => "text",
         PropertyFormat::Checkbox => "checkbox",
         PropertyFormat::Objects => "relation",
         PropertyFormat::ShortText => "short_text",
@@ -2503,7 +2511,11 @@ impl UiViewportSnapshot {
         self.sprint18_links = surface.links;
         self.sprint18_structure = surface.structure;
         self.sprint18_mentions = surface.mentions;
-        self.active_object_blocks = surface.blocks.into_iter().map(projected_to_ui_block).collect();
+        self.active_object_blocks = surface
+            .blocks
+            .into_iter()
+            .map(projected_to_ui_block)
+            .collect();
     }
 }
 
@@ -2829,10 +2841,7 @@ mod tests {
             },
         );
         snapshot.apply_intent_with_vault(&mut vault, &UiIntent::CreateSavedView);
-        assert_eq!(
-            snapshot.top_bar.active_view_mode,
-            ViewLayoutMode::Gallery
-        );
+        assert_eq!(snapshot.top_bar.active_view_mode, ViewLayoutMode::Gallery);
         assert!(snapshot.saved_view_count >= 1);
         let owner = QueryCapability::owner();
         let views = vault
@@ -2943,8 +2952,12 @@ mod tests {
             },
         );
         assert_eq!(snapshot.ui_templates.len(), 1);
-        assert!(snapshot.ui_templates[0].block_preview.contains("/h1 Agenda"));
-        assert!(snapshot.ui_templates[0].block_preview.contains("/todo Bring notes"));
+        assert!(snapshot.ui_templates[0]
+            .block_preview
+            .contains("/h1 Agenda"));
+        assert!(snapshot.ui_templates[0]
+            .block_preview
+            .contains("/todo Bring notes"));
         let template_id = snapshot.selected_template_id.clone();
         assert_eq!(template_id, snapshot.ui_templates[0].id);
 

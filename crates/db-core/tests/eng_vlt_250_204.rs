@@ -29,10 +29,7 @@ fn eng_vlt_250_204_space_conversation_stays_for_the_life_of_the_space() {
     let field_conversation = vault
         .space_conversation(&field.space_id, &owner)
         .expect("field conversation");
-    assert_eq!(
-        field_conversation.id,
-        format!("conv-{}", field.space_id)
-    );
+    assert_eq!(field_conversation.id, format!("conv-{}", field.space_id));
     assert_ne!(field_conversation.id, personal.id);
     assert_eq!(vault.conversation_count(&field.space_id).expect("count"), 1);
 

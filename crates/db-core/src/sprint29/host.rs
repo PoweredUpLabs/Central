@@ -169,8 +169,12 @@ impl Sprint29Session {
             2 => {
                 let mut pinned: Vec<TabState> =
                     self.tabs.iter().filter(|tab| tab.pinned).cloned().collect();
-                let mut rest: Vec<TabState> =
-                    self.tabs.iter().filter(|tab| !tab.pinned).cloned().collect();
+                let mut rest: Vec<TabState> = self
+                    .tabs
+                    .iter()
+                    .filter(|tab| !tab.pinned)
+                    .cloned()
+                    .collect();
                 if let Some(pos) = rest.iter().position(|tab| tab.id == "obj-beta") {
                     let beta = rest.remove(pos);
                     rest.insert(0, beta);

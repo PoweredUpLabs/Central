@@ -76,15 +76,16 @@ mod tests {
     fn hub_cus_010_401_custom_hub_join_host() {
         let dir = tempfile::tempdir().unwrap();
         let vault = VaultManager::init_or_load(dir.path()).unwrap();
-        assert!(host_and_join_custom_hub(&vault, "  ", "https://relay.central.local/custom").is_err());
-        let flow = host_and_join_custom_hub(
-            &vault,
-            "Custom Hub",
-            "https://relay.central.local/custom",
-        )
-        .unwrap();
+        assert!(
+            host_and_join_custom_hub(&vault, "  ", "https://relay.central.local/custom").is_err()
+        );
+        let flow =
+            host_and_join_custom_hub(&vault, "Custom Hub", "https://relay.central.local/custom")
+                .unwrap();
         assert!(flow.status_label.starts_with("hosted:space-"));
-        assert!(flow.status_label.contains(&format!(";joined:{}", flow.member_space_id)));
+        assert!(flow
+            .status_label
+            .contains(&format!(";joined:{}", flow.member_space_id)));
         assert!(flow.hub_id.starts_with("hub:space-"));
 
         let spaces = vault.list_spaces().unwrap();

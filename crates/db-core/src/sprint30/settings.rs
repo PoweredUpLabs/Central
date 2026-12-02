@@ -146,7 +146,11 @@ impl AccessibilityPrefs {
             "motion:{}|text-scale:{}|contrast:{}",
             if self.reduce_motion { "reduce" } else { "full" },
             self.text_scale,
-            if self.high_contrast { "high" } else { "standard" }
+            if self.high_contrast {
+                "high"
+            } else {
+                "standard"
+            }
         )
     }
 
