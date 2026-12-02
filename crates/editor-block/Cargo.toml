@@ -14,6 +14,7 @@ automerge.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
 uuid.workspace = true
+pulldown-cmark.workspace = true
 db-core.workspace = true
 
 [dev-dependencies]
