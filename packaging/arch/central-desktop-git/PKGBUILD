@@ -6,7 +6,7 @@
 #   cd packaging/arch/central-desktop-git && makepkg -si
 
 pkgname=central-desktop-git
-pkgver=26.12.02b2.r0.g0000000
+pkgver=26.12.02b3.r0.g0000000
 pkgrel=1
 pkgdesc="Local-first object database (Central desktop shell, staging)"
 arch=('x86_64')
