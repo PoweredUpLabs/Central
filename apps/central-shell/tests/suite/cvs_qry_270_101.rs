@@ -54,6 +54,15 @@ pub fn cvs_qry_270_101_graph_of_links_including_space_home() {
         );
     });
 
+    let vault = match Rc::try_unwrap(vault) {
+        Ok(cell) => cell.into_inner(),
+        Err(still_held) => {
+            panic!(
+                "graph-home UI still holds the vault (strong={})",
+                Rc::strong_count(&still_held)
+            );
+        }
+    };
     drop(vault);
     let reloaded = VaultManager::init_or_load(&path).expect("reload");
     assert_eq!(

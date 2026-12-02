@@ -56,7 +56,11 @@ impl ManagedDoc {
         let mut automerge = AutoCommit::new();
         automerge.put(automerge::ROOT, "id", id.as_str())?;
         automerge.put(automerge::ROOT, "space_id", space_id.as_str())?;
-        automerge.put(automerge::ROOT, "object_type", object_type.canonical_name())?;
+        automerge.put(
+            automerge::ROOT,
+            "object_type",
+            object_type_wire_key(&object_type),
+        )?;
         automerge.put(automerge::ROOT, "visibility", visibility_slug(&visibility))?;
         let public_map_id = automerge.put_object(automerge::ROOT, "public_props", ObjType::Map)?;
         let private_map_id =
@@ -185,8 +189,11 @@ impl ManagedDoc {
     }
 
     pub fn set_object_type(&mut self, object_type: ObjectType) -> Result<(), CrdtError> {
-        self.automerge
-            .put(automerge::ROOT, "object_type", object_type.canonical_name())?;
+        self.automerge.put(
+            automerge::ROOT,
+            "object_type",
+            object_type_wire_key(&object_type),
+        )?;
         self.automerge.commit();
         self.doc.object_type = object_type;
         self.doc.updated_at = chrono::Utc::now().timestamp_millis();
@@ -452,7 +459,20 @@ fn visibility_slug(v: &Visibility) -> &'static str {
     }
 }
 
+/// Wire form of an object type for the Automerge root `object_type` field.
+/// Custom types are prefixed so they never collide with built-in canonical names
+/// (e.g. a user type named "Recipe" vs `ObjectType::Recipe`).
+fn object_type_wire_key(object_type: &ObjectType) -> String {
+    match object_type {
+        ObjectType::Custom(name) => format!("custom/{name}"),
+        other => other.canonical_name().to_string(),
+    }
+}
+
 fn object_type_from_key(key: &str) -> ObjectType {
+    if let Some(name) = key.strip_prefix("custom/") {
+        return ObjectType::Custom(name.to_string());
+    }
     match key {
         "note" => ObjectType::Note,
         "page" => ObjectType::Page,
@@ -461,6 +481,7 @@ fn object_type_from_key(key: &str) -> ObjectType {
         "project" => ObjectType::Project,
         "invoice" => ObjectType::Invoice,
         "transaction" => ObjectType::Transaction,
+        "receipt" => ObjectType::Receipt,
         "agent" | "system/agent" => ObjectType::Agent,
         "view" | "system/view" => ObjectType::View,
         "template" | "system/template" => ObjectType::Template,
@@ -471,11 +492,23 @@ fn object_type_from_key(key: &str) -> ObjectType {
         "book" => ObjectType::Book,
         "company" => ObjectType::Company,
         "document" => ObjectType::Document,
+        "efforts" => ObjectType::Efforts,
+        "errand" => ObjectType::Errand,
+        "expense" => ObjectType::Expense,
+        "goal" => ObjectType::Goal,
+        "human" => ObjectType::Human,
+        "items" => ObjectType::Items,
+        "movie" => ObjectType::Movie,
+        "recipe" => ObjectType::Recipe,
         "bookmark" => ObjectType::Bookmark,
         "file" => ObjectType::File,
         "image" => ObjectType::Image,
         "audio" => ObjectType::Audio,
         "video" => ObjectType::Video,
+        "user" => ObjectType::User,
+        "event_ticket" => ObjectType::EventTicket,
+        "show_log" => ObjectType::ShowLog,
+        "voting_topic" => ObjectType::VotingTopic,
         "connector" | "system/connector" => ObjectType::Connector,
         "pack" | "system/pack" => ObjectType::Pack,
         "share_grant" | "system/share_grant" => ObjectType::ShareGrant,

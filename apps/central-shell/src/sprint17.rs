@@ -175,10 +175,14 @@ pub fn wire_inline_toggle(
     collection_id: String,
 ) {
     let weak = window.as_weak();
+    let vault = Rc::downgrade(&vault);
     window
         .global::<Sprint17Bridge>()
         .on_toggle_inline_block(move || {
             let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let Some(vault) = Weak::upgrade(&vault) else {
                 return;
             };
             let page_title = window
@@ -259,9 +263,13 @@ pub fn wire_graph_home(
     space_id: String,
 ) {
     let weak = window.as_weak();
+    let vault = Rc::downgrade(&vault);
     window
         .global::<Sprint17Bridge>()
         .on_use_graph_as_home(move || {
+            let Some(vault) = Weak::upgrade(&vault) else {
+                return;
+            };
             let _ = vault.borrow_mut().set_space_home_graph(&space_id);
             let Some(window) = weak.upgrade() else {
                 return;
