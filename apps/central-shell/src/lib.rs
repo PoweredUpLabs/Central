@@ -1292,6 +1292,20 @@ mod tests {
         );
     }
 
+    #[cfg(windows)]
+    #[test]
+    fn vault_data_dir_uses_appdata_on_windows() {
+        let dir = data_dir_for(&[
+            ("APPDATA", r"C:\Users\joshua\AppData\Roaming"),
+            ("XDG_DATA_HOME", "/xdg/data"),
+            ("HOME", r"C:\Users\joshua"),
+        ]);
+        assert_eq!(
+            dir,
+            PathBuf::from(r"C:\Users\joshua\AppData\Roaming\Central")
+        );
+    }
+
     #[tokio::test]
     async fn test_backend_bridge_actor_persists_live_vault_mutations_and_reset() {
         let dir = tempdir().unwrap();
