@@ -1,12 +1,10 @@
 [Desktop Entry]
 Type=Application
 Name=Central
-GenericName=Object Workspace
-Comment=Local-first vault for notes, tasks, and everything else
-Exec=central
+Comment=Local-first object database
+Exec=central %u
 Icon=central
 Terminal=false
-Categories=Office;ProjectManagement;
-Keywords=notes;tasks;pkm;vault;spaces;
-StartupNotify=true
+Categories=Office;
 StartupWMClass=central
+MimeType=x-scheme-handler/central;

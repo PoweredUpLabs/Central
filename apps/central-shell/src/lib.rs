@@ -2,7 +2,7 @@
 
 use db_core::VaultManager;
 use slint::{Color, ComponentHandle, Model, ModelRc, SharedString, VecModel};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use ui_bridge::{
     contracts::SyncHealthState, BackendBridgeHandle, UiBridgeHandle, UiIntent, UiViewportSnapshot,
@@ -78,6 +78,9 @@ pub use host_linux::{
     save_file_via_portal, AppDirs, Backend, APP_ID,
 };
 
+pub mod host_cli;
+pub use host_cli::{format_print_paths, HostCli};
+
 #[cfg(unix)]
 pub use host_linux::{
     claim_single_instance, recv_forwarded_link, spawn_instance_forwarder, InstanceRole,
@@ -143,16 +146,28 @@ pub fn apply_xdg_app_id() {
 }
 
 /// Resolves the platform-appropriate persistent local vault directory:
+/// - explicit `--data-dir` / `override_dir` when provided
 /// - `CENTRAL_DATA_DIR` environment variable if set
 /// - `%APPDATA%\Central` on Windows
 /// - `$XDG_DATA_HOME/central/vault` (default `~/.local/share/central/vault`) on Linux/Unix
 ///
 /// Legacy `~/.local/share/central-vault` is migrated once by [`migrate_legacy_data_dir`].
 pub fn resolve_vault_data_dir() -> PathBuf {
-    vault_data_dir_from_env(|key| std::env::var(key).ok())
+    vault_data_dir_from_env(None, |key| std::env::var(key).ok())
 }
 
-fn vault_data_dir_from_env(env: impl Fn(&str) -> Option<String>) -> PathBuf {
+/// Same as [`resolve_vault_data_dir`], with an optional CLI `--data-dir` override.
+pub fn resolve_vault_data_dir_with_override(override_dir: Option<&Path>) -> PathBuf {
+    vault_data_dir_from_env(override_dir, |key| std::env::var(key).ok())
+}
+
+fn vault_data_dir_from_env(
+    override_dir: Option<&Path>,
+    env: impl Fn(&str) -> Option<String>,
+) -> PathBuf {
+    if let Some(path) = override_dir {
+        return path.to_path_buf();
+    }
     let var = |key: &str| env(key).filter(|value| !value.trim().is_empty());
     if let Some(custom) = var("CENTRAL_DATA_DIR") {
         return PathBuf::from(custom);
@@ -1231,7 +1246,7 @@ mod tests {
     }
 
     fn data_dir_for(vars: &[(&str, &str)]) -> PathBuf {
-        vault_data_dir_from_env(|key| {
+        vault_data_dir_from_env(None, |key| {
             vars.iter()
                 .find(|(name, _)| *name == key)
                 .map(|(_, value)| value.to_string())

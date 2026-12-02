@@ -1,8 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use central_shell::{
-    bind_snapshot_to_slint, resolve_vault_data_dir, spawn_backend_bridge_actor,
-    wire_ui_callbacks_to_bridge, CentralWin11Shell,
+    bind_snapshot_to_slint, format_print_paths, resolve_vault_data_dir_with_override,
+    spawn_backend_bridge_actor, wire_ui_callbacks_to_bridge, CentralWin11Shell, HostCli,
 };
 use db_core::{QueryCapability, VaultManager};
 use slint::ComponentHandle;
@@ -13,13 +13,22 @@ use ui_bridge::create_ui_bridge_channels;
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tracing_subscriber::fmt::init();
 
-    let args: Vec<String> = std::env::args().collect();
-    let should_reset_vault = args.iter().any(|a| a == "--reset-vault");
-    let forward_link = args
-        .iter()
-        .skip(1)
-        .find(|arg| arg.starts_with("central://"))
-        .cloned();
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let cli = HostCli::parse(&args);
+
+    if cli.print_version {
+        println!("central {}", env!("CARGO_PKG_VERSION"));
+        return Ok(());
+    }
+
+    if cli.print_paths {
+        let dirs = central_shell::app_dirs(&|key| std::env::var(key).ok());
+        let vault = resolve_vault_data_dir_with_override(cli.data_dir.as_deref());
+        print!("{}", format_print_paths(&dirs, &vault));
+        return Ok(());
+    }
+
+    let forward_link = cli.forward_link.clone();
 
     #[cfg(unix)]
     let linux_dirs = {
@@ -53,8 +62,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         central_shell::apply_xdg_app_id();
     }
 
-    let data_dir = resolve_vault_data_dir();
-    if args.iter().any(|arg| arg == "--installed") {
+    let data_dir = resolve_vault_data_dir_with_override(cli.data_dir.as_deref());
+    if cli.installed {
         info!(
             "Opening Central packs, plugins, and custom hubs against {:?}",
             data_dir
@@ -62,7 +71,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         return central_shell::run_installed_surface(&data_dir);
     }
     let mut vault = VaultManager::init_or_load(&data_dir)?;
-    if should_reset_vault {
+    if cli.reset_vault {
         info!(
             "--reset-vault flag detected; wiping and re-seeding clean local vault at {:?}",
             data_dir
