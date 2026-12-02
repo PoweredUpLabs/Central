@@ -39,6 +39,8 @@ mod shl_hst_070_003;
 mod shl_hst_070_005;
 #[path = "suite/shl_hst_095.rs"]
 mod shl_hst_095;
+#[path = "suite/shl_hst_097.rs"]
+mod shl_hst_097;
 #[path = "suite/shl_hst_410_201.rs"]
 mod shl_hst_410_201;
 #[path = "suite/shl_hst_lnx.rs"]
@@ -319,6 +321,12 @@ fn dispatch(module: &str, test: &str) {
         }
         ("shl_hst_lnx", "shl_hst_900_201_panic_report_has_no_object_content") => {
             shl_hst_lnx::shl_hst_900_201_panic_report_has_no_object_content()
+        }
+        ("shl_hst_097", "shl_hst_097_201_shell_type_renamed") => {
+            shl_hst_097::shl_hst_097_201_shell_type_renamed()
+        }
+        ("shl_hst_097", "shl_hst_097_202_acceptance_doc_exists_and_is_linked") => {
+            shl_hst_097::shl_hst_097_202_acceptance_doc_exists_and_is_linked()
         }
         ("shl_hst_095", "shl_hst_095_001_desktop_entry_matches_app_id") => {
             shl_hst_095::shl_hst_095_001_desktop_entry_matches_app_id()
@@ -616,6 +624,11 @@ const TESTS: &[(&str, &str)] = &[
     (
         "shl_hst_lnx",
         "shl_hst_900_201_panic_report_has_no_object_content",
+    ),
+    ("shl_hst_097", "shl_hst_097_201_shell_type_renamed"),
+    (
+        "shl_hst_097",
+        "shl_hst_097_202_acceptance_doc_exists_and_is_linked",
     ),
     (
         "shl_hst_095",

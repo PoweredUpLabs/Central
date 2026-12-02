@@ -1,7 +1,7 @@
 //! Sprint 15 object chrome bindings. The Slint file owns the widgets.
 //! Vault reads stay on `VaultManager::query_objects`.
 
-use crate::{CentralWin11Shell, Sprint15Chrome};
+use crate::{CentralShell, Sprint15Chrome};
 use db_core::ChromeView;
 use slint::{ComponentHandle, SharedString};
 use ui_bridge::UiIntent;
@@ -70,7 +70,7 @@ pub fn chrome_payload(action: &str, chrome: &Sprint15Chrome) -> String {
 }
 
 pub fn wire_sprint15_callbacks(
-    window: &CentralWin11Shell,
+    window: &CentralShell,
     intent_tx: tokio::sync::mpsc::Sender<UiIntent>,
 ) {
     let chrome = window.global::<Sprint15Chrome>();
@@ -117,7 +117,7 @@ pub fn wire_sprint15_callbacks(
 
 fn bind_named(
     chrome: &Sprint15Chrome,
-    window: &CentralWin11Shell,
+    window: &CentralShell,
     intent_tx: &tokio::sync::mpsc::Sender<UiIntent>,
     slot: &str,
     action: &'static str,

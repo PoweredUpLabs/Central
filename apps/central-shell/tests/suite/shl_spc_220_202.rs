@@ -55,7 +55,7 @@ pub fn shl_spc_220_202_new_type_popover_creates_custom_type() {
         bridge.set_new_type_name("Vendor".into());
         bridge.set_new_type_props_csv("Status, Notes".into());
 
-        let save = common::by_id(&window, "CentralWin11Shell::save-custom-type");
+        let save = common::by_id(&window, "CentralShell::save-custom-type");
         assert_eq!(save.len(), 1);
         save[0].single_click(PointerEventButton::Left).await;
 

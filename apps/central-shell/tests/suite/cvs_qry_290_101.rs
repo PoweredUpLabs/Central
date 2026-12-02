@@ -1,11 +1,12 @@
 //! Dewey: `CVS.QRY.290.101.DSK` — a range timeline that spans more than one day.
 
-#[path = "support/sprint28.rs"]
-mod support;
-
-use central_shell::Sprint28Surface;
 use db_core::{ObjectType, VaultManager};
-use support::{drive, owner, show, SPACE};
+
+const SPACE: &str = "space-personal-vault";
+
+fn owner() -> db_core::QueryCapability {
+    db_core::QueryCapability::owner()
+}
 
 pub fn cvs_qry_290_101_range_timeline_spans_more_than_one_day() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
@@ -39,17 +40,4 @@ pub fn cvs_qry_290_101_range_timeline_spans_more_than_one_day() {
     assert_eq!(spans[0].end_day, "2026-06-04");
     assert_eq!(spans[0].span_days, 4);
     assert!(spans[0].span_days > 1);
-    let summary = "Trip:2026-06-01..2026-06-04:4".to_string();
-    let expected = summary.clone();
-    drive(move |window| async move {
-        show(
-            &window,
-            Sprint28Surface {
-                timeline: summary,
-                ..Sprint28Surface::default()
-            },
-            "CVS.QRY.290.101.DSK",
-            &expected,
-        )
-    });
 }

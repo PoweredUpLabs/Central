@@ -1,13 +1,7 @@
 //! Dewey: `CVS.QRY.260.102.DSK` — open a calendar day and list the objects dated that day.
 
-#[path = "support/sprint22.rs"]
-mod support;
-
-use central_shell::Sprint22Surface;
 use db_core::sprint22::joined_titles;
 use db_core::{ObjectType, PropertyValue, QueryCapability, QuerySource, VaultManager};
-use support::{drive, show, SPACE};
-
 fn task_due(vault: &VaultManager, title: &str, day: u32) -> db_core::ObjectDoc {
     let doc = vault
         .create_object(SPACE, ObjectType::Task, title, Some("Todo"))
@@ -20,6 +14,12 @@ fn task_due(vault: &VaultManager, title: &str, day: u32) -> db_core::ObjectDoc {
             true,
         )
         .expect("due")
+}
+
+const SPACE: &str = "space-personal-vault";
+
+fn owner() -> db_core::QueryCapability {
+    db_core::QueryCapability::owner()
 }
 
 pub fn cvs_qry_260_102_open_calendar_day() {
@@ -44,17 +44,4 @@ pub fn cvs_qry_260_102_open_calendar_day() {
         .open_calendar_day(&query.id, "due", "2026-10-24", Some(&owner))
         .expect("day");
     assert_eq!(joined_titles(&day), "Apple,Mango");
-    let summary = format!("2026-10-24:{}", joined_titles(&day));
-    let expected = summary.clone();
-    drive(move |window| async move {
-        show(
-            &window,
-            Sprint22Surface {
-                calendar_day: summary,
-                ..Sprint22Surface::default()
-            },
-            "CVS.QRY.260.102.DSK",
-            &expected,
-        )
-    });
 }

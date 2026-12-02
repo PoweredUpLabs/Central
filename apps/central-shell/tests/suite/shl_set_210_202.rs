@@ -12,11 +12,10 @@ pub fn shl_set_210_202_rail_collapse_preferences() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         window.show().unwrap();
         let opener: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralWin11Shell::open-settings")
-                .collect();
+            ElementHandle::find_by_element_id(&window, "CentralShell::open-settings").collect();
         opener[0].single_click(PointerEventButton::Left).await;
 
         let rails: Vec<_> =
@@ -33,8 +32,7 @@ pub fn shl_set_210_202_rail_collapse_preferences() {
             Some("channels:collapsed,space:open")
         );
         let channels: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralWin11Shell::zone-channels")
-                .collect();
+            ElementHandle::find_by_element_id(&window, "CentralShell::zone-channels").collect();
         assert!(
             near(channels[0].size().width, 56.0),
             "collapsed channels width {}",
@@ -47,7 +45,7 @@ pub fn shl_set_210_202_rail_collapse_preferences() {
             Some("channels:collapsed,space:collapsed")
         );
         let space: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralWin11Shell::zone-space").collect();
+            ElementHandle::find_by_element_id(&window, "CentralShell::zone-space").collect();
         assert!(
             near(space[0].size().width, 0.0),
             "collapsed space width {}",

@@ -10,14 +10,14 @@ use ui_bridge::{
     apply_settings_intent, refresh_from_vault, NetworkMode, SettingsIntent, SettingsState,
 };
 
-use crate::{CentralWin11Shell, SettingsUiBridge, UiDeviceRow};
+use crate::{CentralShell, SettingsUiBridge, UiDeviceRow};
 
 struct SettingsSlot {
     state: SettingsState,
     vault: Arc<Mutex<VaultManager>>,
 }
 
-pub fn wire_settings_ui(window: &CentralWin11Shell, vault: Arc<Mutex<VaultManager>>) {
+pub fn wire_settings_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
     let data_dir = vault.lock().expect("vault").data_dir().to_path_buf();
     let mut state = SettingsState::new(data_dir);
     if let Ok(v) = vault.lock() {
@@ -239,7 +239,7 @@ pub fn wire_settings_ui(window: &CentralWin11Shell, vault: Arc<Mutex<VaultManage
     std::mem::forget(timer);
 }
 
-fn wire_unit<F, G>(window: &CentralWin11Shell, slot: &Rc<RefCell<SettingsSlot>>, bind: F, intent: G)
+fn wire_unit<F, G>(window: &CentralShell, slot: &Rc<RefCell<SettingsSlot>>, bind: F, intent: G)
 where
     F: FnOnce(&SettingsUiBridge<'_>, Box<dyn Fn() + 'static>),
     G: Fn(&SettingsSlot) -> SettingsIntent + 'static,
@@ -262,7 +262,7 @@ where
 }
 
 fn apply_and_publish(
-    window: &CentralWin11Shell,
+    window: &CentralShell,
     slot: &Rc<RefCell<SettingsSlot>>,
     intent: SettingsIntent,
 ) {
@@ -306,7 +306,7 @@ fn apply_and_publish(
     publish(window, &slot.state);
 }
 
-fn publish(window: &CentralWin11Shell, state: &SettingsState) {
+fn publish(window: &CentralShell, state: &SettingsState) {
     let bridge = window.global::<SettingsUiBridge>();
     bridge.set_account_pub_truncated(SharedString::from(state.account_pub_truncated.clone()));
     bridge.set_phrase_revealed(SharedString::from(

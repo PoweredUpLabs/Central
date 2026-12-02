@@ -7,7 +7,7 @@ pub fn shl_top_110_101_breadcrumb_trail_display() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         window.show().unwrap();
         let bridge = window.global::<central_shell::CentralUiBridge>();
         bridge.set_breadcrumb_trail("Personal Vault / Tasks / Write spec".into());

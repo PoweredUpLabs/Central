@@ -319,17 +319,25 @@ pub fn shl_set_250_304_autolock_fires() {
     assert!(state.pin_locked);
 }
 
-/// Source check: sprint25/sprint30 shell wires no longer append separate vault dirs.
+/// Source check: shell sources no longer open vaults under sprintNN dirs (sprint 59).
 pub fn shl_set_sprint50_no_separate_sprint_vault_dirs() {
-    let sprint25 = include_str!("../../src/sprint25.rs");
-    let sprint30 = include_str!("../../src/sprint30.rs");
+    use std::fs;
+    use std::path::PathBuf;
+    let src = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut hits = Vec::new();
+    for entry in fs::read_dir(&src).expect("src") {
+        let path = entry.expect("entry").path();
+        if path.extension().and_then(|e| e.to_str()) != Some("rs") {
+            continue;
+        }
+        let text = fs::read_to_string(&path).unwrap_or_default();
+        if text.contains("join(\"sprint") {
+            hits.push(path.display().to_string());
+        }
+    }
     assert!(
-        !sprint25.contains("join(\"sprint25\")"),
-        "sprint25 still opens a separate vault dir"
-    );
-    assert!(
-        !sprint30.contains("join(\"sprint30\")"),
-        "sprint30 still opens a separate vault dir"
+        hits.is_empty(),
+        "shell still opens sprintNN vault dirs in {hits:?}"
     );
     let _ = Phrase::generate();
 }

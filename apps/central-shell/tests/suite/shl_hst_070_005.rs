@@ -7,7 +7,7 @@ pub fn shl_hst_070_005_scale_factor_change_keeps_layout() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         window.show().unwrap();
         // Wide enough that channels + space rails are visible (>= 760px).
         window
@@ -15,7 +15,7 @@ pub fn shl_hst_070_005_scale_factor_change_keeps_layout() {
             .set_size(slint::LogicalSize::new(1600.0, 900.0));
         slint::platform::update_timers_and_animations();
 
-        let measure = |window: &central_shell::CentralWin11Shell| {
+        let measure = |window: &central_shell::CentralShell| {
             [
                 "SHL.CHN.010.001.DSK",
                 "SHL.SPC.010.001.DSK",

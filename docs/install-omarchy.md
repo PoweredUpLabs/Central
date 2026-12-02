@@ -66,3 +66,10 @@ windowrulev2 = opacity 1.0 override, class:^(central)$
 ```
 
 Confirm with `hyprctl clients` after launch: `class: central` and `xwayland: 0`.
+
+## Parity acceptance
+
+After install, walk the Omarchy smoke checklist in
+[`docs/testing/parity-acceptance.md`](testing/parity-acceptance.md) (create
+vault, space, type, page, query layouts, sync, restore, local API, search,
+import/export, crash reopen).

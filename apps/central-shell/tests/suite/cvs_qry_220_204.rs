@@ -1,12 +1,13 @@
 //! Dewey: `CVS.QRY.220.204.DSK` — kanban cards can show the object cover.
 
-#[path = "support/sprint28.rs"]
-mod support;
-
-use central_shell::Sprint28Surface;
 use db_core::sprint28::KanbanCover;
 use db_core::{ObjectType, PropertyValue, VaultManager};
-use support::{drive, owner, show, SPACE};
+
+const SPACE: &str = "space-personal-vault";
+
+fn owner() -> db_core::QueryCapability {
+    db_core::QueryCapability::owner()
+}
 
 pub fn cvs_qry_220_204_kanban_cards_show_object_cover() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
@@ -55,17 +56,4 @@ pub fn cvs_qry_220_204_kanban_cards_show_object_cover() {
         .kanban_cards(&view.view_id, Some(&cap))
         .expect("hidden");
     assert_eq!(hidden[0].cover, "");
-    let summary = format!("show:{}|hide:empty", shown[0].cover);
-    let expected = summary.clone();
-    drive(move |window| async move {
-        show(
-            &window,
-            Sprint28Surface {
-                kanban_cover: summary,
-                ..Sprint28Surface::default()
-            },
-            "CVS.QRY.220.204.DSK",
-            &expected,
-        )
-    });
 }

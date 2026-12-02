@@ -8,7 +8,7 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use central_shell::{wire_templates_vault, CentralWin11Shell, Sprint15Chrome, TemplatesUiBridge};
+use central_shell::{wire_templates_vault, CentralShell, Sprint15Chrome, TemplatesUiBridge};
 use db_core::{Cover, VaultManager};
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
@@ -19,14 +19,14 @@ pub const SPACE: &str = "space-personal-vault";
 
 pub fn drive_templates_ui<F, Fut>(vault: Arc<Mutex<VaultManager>>, body: F)
 where
-    F: FnOnce(CentralWin11Shell) -> Fut + 'static,
+    F: FnOnce(CentralShell) -> Fut + 'static,
     Fut: Future<Output = Result<(), String>> + 'static,
 {
     let failure = Rc::new(RefCell::new(String::new()));
     let failure_slot = failure.clone();
     slint::spawn_local(async move {
         let outcome: Result<(), String> = async {
-            let window = CentralWin11Shell::new().map_err(|err| err.to_string())?;
+            let window = CentralShell::new().map_err(|err| err.to_string())?;
             wire_templates_vault(&window, vault.clone());
             wire_header_chrome(&window, vault);
             window.global::<Sprint15Chrome>().set_open(true);
@@ -54,7 +54,7 @@ where
     }
 }
 
-fn wire_header_chrome(window: &CentralWin11Shell, vault: Arc<Mutex<VaultManager>>) {
+fn wire_header_chrome(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
     let weak = window.as_weak();
     window
         .global::<Sprint15Chrome>()
@@ -124,7 +124,7 @@ fn wire_header_chrome(window: &CentralWin11Shell, vault: Arc<Mutex<VaultManager>
         });
 }
 
-pub fn find_label(window: &CentralWin11Shell, label: &str) -> Result<ElementHandle, String> {
+pub fn find_label(window: &CentralShell, label: &str) -> Result<ElementHandle, String> {
     let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
     if found.len() != 1 {
         return Err(format!("expected one {label}, found {}", found.len()));
@@ -135,14 +135,14 @@ pub fn find_label(window: &CentralWin11Shell, label: &str) -> Result<ElementHand
         .ok_or_else(|| format!("missing {label}"))
 }
 
-pub async fn click_label(window: &CentralWin11Shell, label: &str) -> Result<(), String> {
+pub async fn click_label(window: &CentralShell, label: &str) -> Result<(), String> {
     find_label(window, label)?
         .single_click(PointerEventButton::Left)
         .await;
     Ok(())
 }
 
-pub fn accessible_value(window: &CentralWin11Shell, label: &str) -> Result<String, String> {
+pub fn accessible_value(window: &CentralShell, label: &str) -> Result<String, String> {
     Ok(find_label(window, label)?
         .accessible_value()
         .unwrap_or_default()
@@ -180,11 +180,11 @@ pub async fn wait_ms(duration: Duration) {
     .await;
 }
 
-pub fn templates(window: &CentralWin11Shell) -> TemplatesUiBridge<'_> {
+pub fn templates(window: &CentralShell) -> TemplatesUiBridge<'_> {
     window.global::<TemplatesUiBridge>()
 }
 
-pub fn set_shared(window: &CentralWin11Shell, type_key: &str) {
+pub fn set_shared(window: &CentralShell, type_key: &str) {
     let bridge = templates(window);
     bridge.set_space_id(SharedString::from(SPACE));
     bridge.set_type_key(SharedString::from(type_key));

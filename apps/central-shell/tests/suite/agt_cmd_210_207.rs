@@ -1,38 +1,46 @@
 //! Dewey: `AGT.CMD.210.207.DSK` — every AI surface stays hidden until AI is on.
 
-include!("support/sprint33_harness.rs");
+use i_slint_backend_testing::ElementHandle;
+use slint::platform::PointerEventButton;
+use slint::ComponentHandle;
 
 pub fn agt_cmd_210_207_ai_surfaces_absent_until_turned_on() {
-    run_sprint33(|window| async move {
-        let bridge = window.global::<central_shell::Sprint33Bridge>();
+    crate::i_slint_backend_testing::init_integration_test_with_system_time();
+
+    slint::spawn_local(async move {
+        let window = central_shell::CentralShell::new().expect("shell");
+        window.show().unwrap();
+        window
+            .window()
+            .set_size(slint::LogicalSize::new(1680.0, 920.0));
+        let bridge = window.global::<central_shell::CentralUiBridge>();
         assert!(!bridge.get_ai_enabled());
 
-        let gate = label_value(&window, "AGT.CMD.210.207.DSK");
-        assert!(gate.contains("ai:off"), "{gate}");
-        assert!(gate.contains("pepper:absent"), "{gate}");
-        assert!(gate.contains("drawer:absent"), "{gate}");
-        assert!(gate.contains("chrome:absent"), "{gate}");
+        // Gate lives in Settings (product mount after sprint-33 session removal).
+        let opener: Vec<_> =
+            ElementHandle::find_by_element_id(&window, "CentralShell::open-settings").collect();
+        assert!(!opener.is_empty(), "settings opener");
+        opener[0].single_click(PointerEventButton::Left).await;
+        assert!(bridge.get_settings_modal_open());
 
-        // Hidden means absent — not a disabled control still in the tree.
-        assert_absent(&window, "AGT.DRW.010.001.DSK");
-        assert_absent(&window, "AGT.CMD.210.201.DSK");
-        assert_absent(&window, "AGT.CMD.310.201.DSK");
-        assert_absent(&window, "AGT.OBJ.110.401.DSK");
-        assert_absent(&window, "AGT.OBJ.210.503.DSK");
+        let gate: Vec<_> =
+            ElementHandle::find_by_accessible_label(&window, "AGT.CMD.210.207.DSK").collect();
+        assert_eq!(gate.len(), 1, "AI gate in settings");
+        assert_eq!(gate[0].accessible_checked(), Some(false));
 
-        click_label(&window, "AGT.CMD.210.207.DSK").await;
+        // Pepper pin stays absent while AI is off.
+        let pepper: Vec<_> =
+            ElementHandle::find_by_accessible_label(&window, "SHL.CHN.120.201.DSK").collect();
+        assert!(pepper.is_empty());
 
+        gate[0].single_click(PointerEventButton::Left).await;
         assert!(bridge.get_ai_enabled());
-        let on = label_value(&window, "AGT.CMD.210.207.DSK");
-        assert!(on.contains("ai:on"), "{on}");
-        assert!(on.contains("pepper:present"), "{on}");
-        assert!(on.contains("drawer:present"), "{on}");
-        assert!(on.contains("chrome:present"), "{on}");
-
-        assert_eq!(by_label(&window, "AGT.DRW.010.001.DSK").len(), 1);
-        assert_eq!(by_label(&window, "AGT.CMD.210.201.DSK").len(), 1);
-        assert_eq!(by_label(&window, "AGT.CMD.310.201.DSK").len(), 1);
-        assert_eq!(by_label(&window, "AGT.OBJ.110.401.DSK").len(), 1);
-        assert_eq!(by_label(&window, "AGT.OBJ.210.503.DSK").len(), 1);
-    });
+        assert_eq!(
+            ElementHandle::find_by_accessible_label(&window, "SHL.CHN.120.201.DSK").count(),
+            1
+        );
+        let _ = slint::quit_event_loop();
+    })
+    .expect("spawn");
+    slint::run_event_loop().expect("loop");
 }

@@ -11,7 +11,7 @@ pub fn shl_hst_010_001_four_zone_window_frame() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         window.show().unwrap();
 
         let frame: Vec<_> =
@@ -25,14 +25,13 @@ pub fn shl_hst_010_001_four_zone_window_frame() {
         );
 
         let channels: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralWin11Shell::zone-channels")
-                .collect();
+            ElementHandle::find_by_element_id(&window, "CentralShell::zone-channels").collect();
         let space: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralWin11Shell::zone-space").collect();
+            ElementHandle::find_by_element_id(&window, "CentralShell::zone-space").collect();
         let topbar: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralWin11Shell::zone-topbar").collect();
+            ElementHandle::find_by_element_id(&window, "CentralShell::zone-topbar").collect();
         let canvas: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralWin11Shell::zone-canvas").collect();
+            ElementHandle::find_by_element_id(&window, "CentralShell::zone-canvas").collect();
         assert_eq!(channels.len(), 1);
         assert_eq!(space.len(), 1);
         assert_eq!(topbar.len(), 1);

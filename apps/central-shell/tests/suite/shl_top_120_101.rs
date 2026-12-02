@@ -2,13 +2,13 @@
 
 use std::rc::Rc;
 
-use central_shell::{CentralWin11Shell, TopbarQuery};
+use central_shell::{CentralShell, TopbarQuery};
 use db_core::{ObjectType, VaultManager};
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, SharedString};
 
-fn press(window: &CentralWin11Shell, text: &str) {
+fn press(window: &CentralShell, text: &str) {
     let text = SharedString::from(text);
     window
         .window()
@@ -18,7 +18,7 @@ fn press(window: &CentralWin11Shell, text: &str) {
         .dispatch_event(WindowEvent::KeyReleased { text });
 }
 
-fn press_key(window: &CentralWin11Shell, key: SharedString) {
+fn press_key(window: &CentralShell, key: SharedString) {
     window
         .window()
         .dispatch_event(WindowEvent::KeyPressed { text: key.clone() });
@@ -51,7 +51,7 @@ pub fn shl_top_120_101_command_and_i8_search() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = CentralWin11Shell::new().expect("shell window");
+        let window = CentralShell::new().expect("shell window");
         central_shell::install_topbar_with_vault(&window, None, Some(Rc::clone(&vault)));
         window.show().unwrap();
         window

@@ -1,11 +1,12 @@
 //! Dewey: `CVS.QRY.240.104.DSK` — play audio or video from a gallery card without opening it.
 
-#[path = "support/sprint28.rs"]
-mod support;
-
-use central_shell::Sprint28Surface;
 use db_core::{ObjectType, VaultManager};
-use support::{drive, show, SPACE};
+
+const SPACE: &str = "space-personal-vault";
+
+fn owner() -> db_core::QueryCapability {
+    db_core::QueryCapability::owner()
+}
 
 pub fn cvs_qry_240_104_play_audio_or_video_from_gallery_card() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
@@ -32,17 +33,4 @@ pub fn cvs_qry_240_104_play_audio_or_video_from_gallery_card() {
     assert_eq!(played_video.kind, "video");
     assert_eq!(played_audio.object_id, audio.id);
     assert_eq!(played_video.object_id, video.id);
-    let summary = "audio:playing|opened:no|video:playing|opened:no".to_string();
-    let expected = summary.clone();
-    drive(move |window| async move {
-        show(
-            &window,
-            Sprint28Surface {
-                gallery_play: summary,
-                ..Sprint28Surface::default()
-            },
-            "CVS.QRY.240.104.DSK",
-            &expected,
-        )
-    });
 }

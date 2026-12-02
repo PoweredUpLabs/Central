@@ -1,11 +1,12 @@
 //! Dewey: `CVS.SCM.260.203.DSK` — one collection is the object's primary face in search and in the graph.
 
-#[path = "support/sprint28.rs"]
-mod support;
-
-use central_shell::Sprint28Surface;
 use db_core::{ObjectType, VaultManager};
-use support::{drive, owner, show, SPACE};
+
+const SPACE: &str = "space-personal-vault";
+
+fn owner() -> db_core::QueryCapability {
+    db_core::QueryCapability::owner()
+}
 
 pub fn cvs_scm_260_203_one_collection_is_the_primary_face() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
@@ -40,17 +41,4 @@ pub fn cvs_scm_260_203_one_collection_is_the_primary_face() {
     assert_eq!(face.collection_id, cats.id);
     assert_eq!(face.collection_title, search[0].collection_title);
     assert_ne!(face.collection_title, "Dogs");
-    let summary = "search:Cats|graph:Cats|other:Dogs".to_string();
-    let expected = summary.clone();
-    drive(move |window| async move {
-        show(
-            &window,
-            Sprint28Surface {
-                primary_face: summary,
-                ..Sprint28Surface::default()
-            },
-            "CVS.SCM.260.203.DSK",
-            &expected,
-        )
-    });
 }

@@ -25,7 +25,7 @@ fn lock_slint() -> std::sync::MutexGuard<'static, ()> {
 struct Session {
     _dir: tempfile::TempDir,
     vault: Rc<RefCell<db_core::VaultManager>>,
-    window: central_shell::CentralWin11Shell,
+    window: central_shell::CentralShell,
 }
 
 #[allow(dead_code)]
@@ -33,7 +33,7 @@ fn session() -> Session {
     let dir = tempfile::tempdir().expect("tempdir");
     let vault = db_core::VaultManager::init_or_load(dir.path()).expect("vault");
     let vault = Rc::new(RefCell::new(vault));
-    let window = central_shell::CentralWin11Shell::new().expect("shell");
+    let window = central_shell::CentralShell::new().expect("shell");
     window
         .window()
         .set_size(slint::LogicalSize::new(1280.0, 900.0));
@@ -49,7 +49,7 @@ fn session() -> Session {
 }
 
 #[allow(dead_code)]
-fn wire(window: &central_shell::CentralWin11Shell, vault: &Rc<RefCell<db_core::VaultManager>>) {
+fn wire(window: &central_shell::CentralShell, vault: &Rc<RefCell<db_core::VaultManager>>) {
     bind_click(window, vault, "refresh", |chrome| {
         central_shell::chrome_payload("refresh", chrome)
     });
@@ -107,7 +107,7 @@ fn wire(window: &central_shell::CentralWin11Shell, vault: &Rc<RefCell<db_core::V
 
 #[allow(dead_code)]
 fn bind_click<F>(
-    window: &central_shell::CentralWin11Shell,
+    window: &central_shell::CentralShell,
     vault: &Rc<RefCell<db_core::VaultManager>>,
     action: &'static str,
     payload: F,
@@ -163,12 +163,12 @@ fn show(session: &Session) {
 }
 
 #[allow(dead_code)]
-fn by_label(window: &central_shell::CentralWin11Shell, label: &str) -> Vec<ElementHandle> {
+fn by_label(window: &central_shell::CentralShell, label: &str) -> Vec<ElementHandle> {
     ElementHandle::find_by_accessible_label(window, label).collect()
 }
 
 #[allow(dead_code)]
-async fn click(window: &central_shell::CentralWin11Shell, label: &str) -> Result<String, String> {
+async fn click(window: &central_shell::CentralShell, label: &str) -> Result<String, String> {
     let found = by_label(window, label);
     if found.len() != 1 {
         return Err(format!("{label} count {}", found.len()));
@@ -185,7 +185,7 @@ async fn click(window: &central_shell::CentralWin11Shell, label: &str) -> Result
 }
 
 #[allow(dead_code)]
-fn value(window: &central_shell::CentralWin11Shell, label: &str) -> Result<String, String> {
+fn value(window: &central_shell::CentralShell, label: &str) -> Result<String, String> {
     let found = by_label(window, label);
     if found.len() != 1 {
         return Err(format!("{label} count {}", found.len()));

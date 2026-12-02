@@ -30,7 +30,7 @@ where
     assert!(failure.borrow().is_empty(), "{}", failure.borrow());
 }
 
-fn label(window: &central_shell::CentralWin11Shell, id: &str) -> Result<ElementHandle, String> {
+fn label(window: &central_shell::CentralShell, id: &str) -> Result<ElementHandle, String> {
     let found: Vec<_> = ElementHandle::find_by_accessible_label(window, id).collect();
     if found.len() != 1 {
         return Err(format!("{id} matches {}", found.len()));
@@ -42,7 +42,7 @@ fn label(window: &central_shell::CentralWin11Shell, id: &str) -> Result<ElementH
 }
 
 pub fn expect_value(
-    window: &central_shell::CentralWin11Shell,
+    window: &central_shell::CentralShell,
     id: &str,
     expected: &str,
 ) -> Result<(), String> {
@@ -57,7 +57,7 @@ pub fn expect_value(
     }
 }
 
-pub async fn click_id(window: &central_shell::CentralWin11Shell, id: &str) -> Result<(), String> {
+pub async fn click_id(window: &central_shell::CentralShell, id: &str) -> Result<(), String> {
     let found: Vec<_> = ElementHandle::find_by_element_id(window, id).collect();
     if found.len() != 1 {
         return Err(format!("{id} matches {}", found.len()));
@@ -66,8 +66,8 @@ pub async fn click_id(window: &central_shell::CentralWin11Shell, id: &str) -> Re
     Ok(())
 }
 
-fn open_shell() -> Result<central_shell::CentralWin11Shell, String> {
-    let window = central_shell::CentralWin11Shell::new().map_err(|err| err.to_string())?;
+fn open_shell() -> Result<central_shell::CentralShell, String> {
+    let window = central_shell::CentralShell::new().map_err(|err| err.to_string())?;
     window.show().map_err(|err| err.to_string())?;
     window
         .window()

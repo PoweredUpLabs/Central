@@ -4,7 +4,7 @@ use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 
-fn click(window: &central_shell::CentralWin11Shell, label: &str) -> ElementHandle {
+fn click(window: &central_shell::CentralShell, label: &str) -> ElementHandle {
     let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
     assert_eq!(found.len(), 1, "expected one {label}");
     found.into_iter().next().expect(label)
@@ -14,7 +14,7 @@ pub fn shl_top_110_102_back_forward_navigation_stack() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         central_shell::install_topbar(&window, None);
         window.show().unwrap();
         let bridge = window.global::<central_shell::CentralUiBridge>();

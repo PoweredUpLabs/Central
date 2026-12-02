@@ -17,7 +17,7 @@ use crate::tol_cal::{
     estimate_compound_and_1099, format_dollars, ESTIMATE_NET_1099_CENTS, ESTIMATE_PRINCIPAL_CENTS,
     ESTIMATE_RATE_BPS, ESTIMATE_YEARS,
 };
-use crate::{CentralWin11Shell, TolCalState, TolTimState, TolVotState};
+use crate::{CentralShell, TolCalState, TolTimState, TolVotState};
 
 fn now_ms() -> i64 {
     SystemTime::now()
@@ -30,20 +30,20 @@ fn clock_label(minute: u16) -> String {
     format!("{:02}:{:02}", minute / 60, minute % 60)
 }
 
-fn publish_timer(window: &CentralWin11Shell, timer: &BillableTimer) {
+fn publish_timer(window: &CentralShell, timer: &BillableTimer) {
     let state = window.global::<TolTimState>();
     state.set_timer_running(timer.is_running());
     state.set_timer_label(timer.pill_label(now_ms()).into());
 }
 
 /// Binds Sprint 13 time, voting, and tax controls to the Rust tools.
-pub fn wire_tol_tools(window: &CentralWin11Shell) {
+pub fn wire_tol_tools(window: &CentralShell) {
     wire_tim(window);
     wire_vot(window);
     wire_cal(window);
 }
 
-fn wire_tim(window: &CentralWin11Shell) {
+fn wire_tim(window: &CentralShell) {
     let timer = Rc::new(RefCell::new(BillableTimer::new()));
     publish_timer(window, &timer.borrow());
 
@@ -143,7 +143,7 @@ fn wire_tim(window: &CentralWin11Shell) {
     });
 }
 
-fn wire_vot(window: &CentralWin11Shell) {
+fn wire_vot(window: &CentralShell) {
     let topics = sample_topics();
     let board = mount_roadmap(&topics);
     let state = window.global::<TolVotState>();
@@ -224,7 +224,7 @@ fn wire_vot(window: &CentralWin11Shell) {
     });
 }
 
-fn wire_cal(window: &CentralWin11Shell) {
+fn wire_cal(window: &CentralShell) {
     let state = window.global::<TolCalState>();
     state.set_principal_cents(i32::try_from(ESTIMATE_PRINCIPAL_CENTS).unwrap_or(0));
     state.set_annual_rate_bps(ESTIMATE_RATE_BPS);

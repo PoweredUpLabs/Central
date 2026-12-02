@@ -19,7 +19,7 @@ use ui_bridge::{
 };
 
 use crate::{
-    CentralWin11Shell, SchemaUiBridge, UiContentModelRow, UiSchemaOption, UiTemplateCard,
+    CentralShell, SchemaUiBridge, UiContentModelRow, UiSchemaOption, UiTemplateCard,
     UiTypePropertyRow,
 };
 
@@ -43,7 +43,7 @@ macro_rules! on_unit {
     ($window:expr, $vault:expr, $method:ident, $body:expr) => {{
         let vault = $vault.clone();
         let weak = $window.as_weak();
-        let body: fn(&CentralWin11Shell, &VaultManager) -> Result<(), VaultError> = $body;
+        let body: fn(&CentralShell, &VaultManager) -> Result<(), VaultError> = $body;
         $window.global::<SchemaUiBridge>().$method(move || {
             let Some(window) = weak.upgrade() else {
                 return;
@@ -56,7 +56,7 @@ macro_rules! on_unit {
     }};
 }
 
-pub fn wire_schema_ui(window: &CentralWin11Shell, vault: Arc<Mutex<VaultManager>>) {
+pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
     window.global::<SchemaUiBridge>().set_harness_probes(true);
     if let Err(err) = project(window, &vault.lock().expect("schema vault")) {
         tracing::warn!("schema ui project failed: {err}");
@@ -671,10 +671,7 @@ pub fn wire_schema_ui(window: &CentralWin11Shell, vault: Arc<Mutex<VaultManager>
     );
 }
 
-fn save_property_dialog(
-    window: &CentralWin11Shell,
-    vault: &VaultManager,
-) -> Result<(), VaultError> {
+fn save_property_dialog(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError> {
     let bridge = window.global::<SchemaUiBridge>();
     let name = bridge.get_property_dialog_name().to_string();
     let format = parse_format_token(&bridge.get_property_dialog_format());
@@ -733,7 +730,7 @@ fn save_property_dialog(
     project(window, vault)
 }
 
-fn apply_formats_probe(window: &CentralWin11Shell, vault: &VaultManager) -> Result<(), VaultError> {
+fn apply_formats_probe(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError> {
     for format in [
         PropertyFormat::Url,
         PropertyFormat::Email,
@@ -781,7 +778,7 @@ fn apply_formats_probe(window: &CentralWin11Shell, vault: &VaultManager) -> Resu
 }
 
 fn open_type_editor(
-    window: &CentralWin11Shell,
+    window: &CentralShell,
     vault: &VaultManager,
     type_id: &str,
 ) -> Result<(), VaultError> {
@@ -802,7 +799,7 @@ fn open_type_editor(
 }
 
 fn open_property_editor(
-    window: &CentralWin11Shell,
+    window: &CentralShell,
     vault: &VaultManager,
     property_id: &str,
 ) -> Result<(), VaultError> {
@@ -825,7 +822,7 @@ fn open_property_editor(
 }
 
 fn open_option_editor(
-    window: &CentralWin11Shell,
+    window: &CentralShell,
     vault: &VaultManager,
     property_id: &str,
 ) -> Result<(), VaultError> {
@@ -857,7 +854,7 @@ fn open_option_editor(
     Ok(())
 }
 
-fn project(window: &CentralWin11Shell, vault: &VaultManager) -> Result<(), VaultError> {
+fn project(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError> {
     let bridge = window.global::<SchemaUiBridge>();
     let type_rows = content_model_type_rows(vault, SPACE)?;
     let prop_rows = content_model_property_rows(vault, SPACE)?;

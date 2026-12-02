@@ -1,12 +1,6 @@
 //! Dewey: `CVS.QRY.310.101.DSK` — a matrix view that crosses two properties.
 
-#[path = "support/sprint28.rs"]
-mod support;
-
-use central_shell::Sprint28Surface;
 use db_core::{ObjectType, PropertyValue, VaultManager};
-use support::{drive, owner, show, SPACE};
-
 fn set_pair(vault: &VaultManager, id: &str, status: &str, priority: &str) {
     vault
         .set_typed_property(
@@ -24,6 +18,12 @@ fn set_pair(vault: &VaultManager, id: &str, status: &str, priority: &str) {
             true,
         )
         .expect("priority");
+}
+
+const SPACE: &str = "space-personal-vault";
+
+fn owner() -> db_core::QueryCapability {
+    db_core::QueryCapability::owner()
 }
 
 pub fn cvs_qry_310_101_matrix_view_crosses_two_properties() {
@@ -65,17 +65,4 @@ pub fn cvs_qry_310_101_matrix_view_crosses_two_properties() {
     assert_eq!(cell("Open", "High"), vec!["Draft".to_string()]);
     assert_eq!(cell("Open", "Low"), vec!["File".to_string()]);
     assert_eq!(cell("Done", "High"), vec!["Ship".to_string()]);
-    let summary = "Open×High:Draft|Open×Low:File|Done×High:Ship".to_string();
-    let expected = summary.clone();
-    drive(move |window| async move {
-        show(
-            &window,
-            Sprint28Surface {
-                matrix: summary,
-                ..Sprint28Surface::default()
-            },
-            "CVS.QRY.310.101.DSK",
-            &expected,
-        )
-    });
 }

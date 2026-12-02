@@ -82,8 +82,8 @@ fn object_type(key: &str, name: &str) -> central_shell::UiObjectType {
 fn open_editor(
     properties: Vec<central_shell::UiProperty>,
     blocks: Vec<central_shell::UiBlock>,
-) -> central_shell::CentralWin11Shell {
-    let window = central_shell::CentralWin11Shell::new().expect("shell window");
+) -> central_shell::CentralShell {
+    let window = central_shell::CentralShell::new().expect("shell window");
     let bridge = window.global::<central_shell::CentralUiBridge>();
     bridge.set_active_view_mode(SharedString::from("object_editor"));
     bridge.set_active_object(card());
@@ -101,7 +101,7 @@ fn open_editor(
 }
 
 #[allow(dead_code)]
-fn by_label(window: &central_shell::CentralWin11Shell, label: &str) -> Vec<ElementHandle> {
+fn by_label(window: &central_shell::CentralShell, label: &str) -> Vec<ElementHandle> {
     ElementHandle::find_by_accessible_label(window, label).collect()
 }
 

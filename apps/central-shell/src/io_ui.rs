@@ -1,35 +1,14 @@
-//! Sprint 55 — import/export host that loads `import-export.slint` directly.
+//! Sprint 55 / 59 — import/export host and shell wiring.
 
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
 use db_core::VaultManager;
-use slint::{ComponentHandle, SharedString};
+use slint::{ComponentHandle, Global, SharedString};
 use ui_bridge::{apply_io_intent, IoIntent, IoState};
 
-slint::slint! {
-    import { CentralTokens } from "../ui/design-tokens.slint";
-    import { ImportExportSurface, ImportExportBridge } from "../ui/import-export.slint";
-
-    export { ImportExportBridge }
-
-    export component ImportExportHost inherits Window {
-        title: "Central — Import and export";
-        preferred-width: 480px;
-        preferred-height: 640px;
-        min-width: 360px;
-        min-height: 480px;
-        background: CentralTokens.color-bg-canvas;
-        default-font-family: "sans-serif";
-        default-font-size: CentralTokens.font-body-md;
-
-        surface := ImportExportSurface {
-            width: 100%;
-            height: 100%;
-        }
-    }
-}
+use crate::{CentralShell, ImportExportBridge, ImportExportHost};
 
 struct IoSlot {
     state: IoState,
@@ -47,12 +26,17 @@ pub fn wire_import_export_host(window: &ImportExportHost) -> Result<(), String> 
     Ok(())
 }
 
+/// Wire import/export onto the live shell window (user vault).
+pub fn wire_import_export_shell(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
+    wire_import_export(window, vault, IoState::new());
+}
+
 /// Wire with an existing vault (shell or test harness).
-pub fn wire_import_export(
-    window: &ImportExportHost,
-    vault: Arc<Mutex<VaultManager>>,
-    state: IoState,
-) {
+pub fn wire_import_export<W>(window: &W, vault: Arc<Mutex<VaultManager>>, state: IoState)
+where
+    W: ComponentHandle + 'static,
+    for<'a> ImportExportBridge<'a>: Global<'a, W>,
+{
     let slot = Rc::new(RefCell::new(IoSlot { state, vault }));
     publish(window, &slot.borrow().state);
 
@@ -264,7 +248,11 @@ pub fn wire_import_export(
     }
 }
 
-fn apply(window: &ImportExportHost, slot: &Rc<RefCell<IoSlot>>, intent: IoIntent) {
+fn apply<W>(window: &W, slot: &Rc<RefCell<IoSlot>>, intent: IoIntent)
+where
+    W: ComponentHandle,
+    for<'a> ImportExportBridge<'a>: Global<'a, W>,
+{
     let mut borrowed = slot.borrow_mut();
     let vault = Arc::clone(&borrowed.vault);
     {
@@ -274,7 +262,11 @@ fn apply(window: &ImportExportHost, slot: &Rc<RefCell<IoSlot>>, intent: IoIntent
     publish(window, &borrowed.state);
 }
 
-fn publish(window: &ImportExportHost, state: &IoState) {
+fn publish<W>(window: &W, state: &IoState)
+where
+    W: ComponentHandle,
+    for<'a> ImportExportBridge<'a>: Global<'a, W>,
+{
     let bridge = window.global::<ImportExportBridge>();
     bridge.set_source_path(SharedString::from(state.source_path.as_str()));
     bridge.set_conflict_policy(SharedString::from(state.conflict.as_str()));

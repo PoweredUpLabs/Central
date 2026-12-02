@@ -7,7 +7,7 @@ pub fn shl_hst_070_003_layout_holds_at_tile_sizes() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         window.show().unwrap();
 
         for (width, height) in [(360.0, 480.0), (700.0, 1400.0), (2560.0, 700.0)] {

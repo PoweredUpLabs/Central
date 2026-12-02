@@ -17,7 +17,6 @@ mod object_chrome_ui;
 mod sidebar_ui;
 mod sprint15;
 mod sprint17;
-mod sprint21;
 mod sprint23;
 mod templates_ui;
 mod tol_cal;
@@ -27,6 +26,7 @@ mod views_ui;
 
 pub use views_ui::{apply_and_publish, publish_views_session, wire_views_ui};
 
+pub use editor_block::collection_titles;
 pub use editor_ui::{editor_intent_from_ui, install_editor_defaults, slash_row_count};
 pub use object_chrome_ui::{
     bind_chrome_and_templates, bind_object_chrome_view, wire_object_chrome_ui,
@@ -37,7 +37,6 @@ pub use sprint17::{
     publish_calendar, publish_graph, publish_inline, publish_links, publish_list, publish_saved,
     publish_sprint17, wire_graph_home, wire_inline_toggle, wire_saved_view,
 };
-pub use sprint21::{collection_titles, install_sprint21};
 pub use sprint23::{publish_sprint23, wire_sprint23};
 pub use templates_ui::{
     publish_picker_rows, publish_templates_session, wire_templates_ui, wire_templates_vault,
@@ -68,42 +67,10 @@ mod settings_ui;
 pub use settings_ui::wire_settings_ui;
 
 mod io_ui;
-pub use io_ui::{
-    wire_import_export, wire_import_export_host, ImportExportBridge, ImportExportHost,
-};
+pub use io_ui::{wire_import_export, wire_import_export_host, wire_import_export_shell};
 
 pub mod local_api_host;
-pub use local_api_host::{maybe_start_on_login, wire_settings_api_host};
-
-mod sprint20;
-pub use sprint20::{wire_sprint20_host, wire_sprint20_shell};
-
-mod sprint25;
-pub use sprint25::{wire_sprint25_host, wire_sprint25_shell};
-
-mod sprint29;
-pub use sprint29::{wire_sprint29_host, wire_sprint29_shell};
-
-mod sprint30;
-pub use sprint30::{wire_sprint30_host, wire_sprint30_shell};
-
-mod sprint31;
-pub use sprint31::{wire_sprint31_host, wire_sprint31_shell};
-
-mod sprint22;
-pub use sprint22::publish_sprint22;
-pub use sprint22::Sprint22Surface;
-
-mod sprint28;
-pub use sprint28::publish_sprint28;
-pub use sprint28::Sprint28Surface;
-
-mod sprint32;
-pub use sprint32::publish_sprint32;
-pub use sprint32::Sprint32Surface;
-
-mod sprint33;
-pub use sprint33::{wire_sprint33_host, wire_sprint33_shell};
+pub use local_api_host::{maybe_start_on_login, wire_settings_api_host, wire_settings_api_shell};
 
 pub mod host_linux;
 pub use host_linux::{
@@ -268,7 +235,7 @@ fn sync_rows<T: Clone + 'static>(
 }
 
 /// Applies a live `UiViewportSnapshot` onto the Slint `CentralUiBridge` global.
-pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportSnapshot) {
+pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapshot) {
     let bridge = window.global::<CentralUiBridge>();
 
     // 1. Spaces (`[UiSpace]`) & Active Space metadata
@@ -719,7 +686,7 @@ pub fn spawn_backend_bridge_actor(
     initial_snapshot
 }
 
-pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBridgeHandle) {
+pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHandle) {
     install_topbar(window, Some(ui_handle.intent_tx.clone()));
     let bridge = window.global::<CentralUiBridge>();
 

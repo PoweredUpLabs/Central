@@ -8,7 +8,7 @@ pub fn shl_set_220_101_ed25519_vault_key_inspector() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         window.show().unwrap();
         let bridge = window.global::<central_shell::CentralUiBridge>();
         let public_key = "ab".repeat(32);
@@ -17,8 +17,7 @@ pub fn shl_set_220_101_ed25519_vault_key_inspector() {
         bridge.set_vault_public_key(public_key.clone().into());
 
         let opener: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralWin11Shell::open-settings")
-                .collect();
+            ElementHandle::find_by_element_id(&window, "CentralShell::open-settings").collect();
         opener[0].single_click(PointerEventButton::Left).await;
 
         let identity: Vec<_> =

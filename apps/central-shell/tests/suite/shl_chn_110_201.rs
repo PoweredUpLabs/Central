@@ -8,7 +8,7 @@ pub fn shl_chn_110_201_command_center_pin() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         window.show().unwrap();
         let bridge = window.global::<central_shell::CentralUiBridge>();
         let space_before = bridge.get_active_space_id().to_string();
@@ -33,7 +33,7 @@ pub fn shl_chn_110_201_command_center_pin() {
         assert!(pepper_hidden.is_empty());
 
         window
-            .global::<central_shell::Sprint33Bridge>()
+            .global::<central_shell::CentralUiBridge>()
             .set_ai_enabled(true);
         let pepper: Vec<_> =
             ElementHandle::find_by_accessible_label(&window, "SHL.CHN.120.201.DSK").collect();

@@ -29,6 +29,8 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.HST.010.003.DSK` Typography & icon font loader <!-- tests: shl_hst_010_003_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.HST.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar <!-- tests: shl_hst_020_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.HST.030.001.WIN` Windows 11 native `.exe` build without WebView2 <!-- tests: shl_hst_030_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.HST.097.201.LNX` The root shell type and window title are Central with no Windows product naming <!-- sprint 59; tests: shl_hst_097_201_*; not promoted pending Joshua review -->
+- [ ] `SHL.HST.097.202.LNX` The parity acceptance document lists the Omarchy smoke path and is linked from install-omarchy.md <!-- sprint 59; tests: shl_hst_097_202_*; not promoted pending Joshua review -->
 
 #### `SHL.CHN`
 
@@ -408,6 +410,9 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.QAH.020.201.BLD` Shell UI tests link into at most eight binaries <!-- tests: eng_qah_020_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `ENG.QAH.020.202.BLD` Engine tests run without building the shell <!-- tests: eng_qah_020_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `ENG.QAH.020.101.BLD` Proof-surface report lists IDs on proof, session, or demo controls <!-- tests: eng_qah_020_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `ENG.QAH.030.201.BLD` The proof-surface report lists zero product IDs still hosted only on proof, session or demo surfaces <!-- sprint 59; tests: eng_qah_030_201_*; not promoted pending Joshua review -->
+- [ ] `ENG.QAH.030.202.BLD` No shell code opens a vault under a sprintNN subdirectory <!-- sprint 59; tests: eng_qah_030_202_*; not promoted pending Joshua review -->
+- [ ] `ENG.QAH.030.101.BLD` Every MVP roadmap ID has exactly one passing test whose name contains the ID <!-- sprint 59; tests: eng_qah_030_101_*; not promoted pending Joshua review -->
 
 #### `ENG.OPS`
 

@@ -9,7 +9,7 @@ pub fn cvs_dsh_310_101_quick_capture_card() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         let dash = window.global::<central_shell::CvsDsh>();
         dash.set_open(true);
         dash.set_capture_draft("Ship the brief".into());

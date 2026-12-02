@@ -1,17 +1,18 @@
 //! Dewey: `CVS.SCM.260.202.DSK` — reuse a property, template, or view in another space the owner belongs to.
 
-#[path = "support/sprint28.rs"]
-mod support;
-
 use std::collections::BTreeMap;
 
-use central_shell::Sprint28Surface;
 use db_core::sprint28::LibraryReuse;
 use db_core::{
     FilterOperator, FilterPredicate, LibraryPropertyDraft, ObjectType, PropertyFormat,
     PropertyValue, SortOrder, SortRule, VaultManager,
 };
-use support::{drive, owner, show, SPACE};
+
+const SPACE: &str = "space-personal-vault";
+
+fn owner() -> db_core::QueryCapability {
+    db_core::QueryCapability::owner()
+}
 
 pub fn cvs_scm_260_202_reuse_property_template_or_view_in_owner_space() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
@@ -123,18 +124,4 @@ pub fn cvs_scm_260_202_reuse_property_template_or_view_in_owner_space() {
     assert_eq!(dest_view.sorts, sorts);
     assert_eq!(dest_view.columns, vec!["title".to_string()]);
     assert_ne!(dest_view.view_id, view.view_id);
-    let summary =
-        "property:Sprint Label|template:weekly|view:Open tasks|foreign:refused".to_string();
-    let expected = summary.clone();
-    drive(move |window| async move {
-        show(
-            &window,
-            Sprint28Surface {
-                reuse: summary,
-                ..Sprint28Surface::default()
-            },
-            "CVS.SCM.260.202.DSK",
-            &expected,
-        )
-    });
 }

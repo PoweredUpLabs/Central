@@ -9,7 +9,7 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use central_shell::{wire_sprint16, CentralWin11Shell};
+use central_shell::{wire_sprint16, CentralShell};
 use db_core::VaultManager;
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
@@ -17,14 +17,14 @@ use slint::ComponentHandle;
 
 pub fn drive_sprint16<F, Fut>(vault: Arc<Mutex<VaultManager>>, body: F)
 where
-    F: FnOnce(CentralWin11Shell) -> Fut + 'static,
+    F: FnOnce(CentralShell) -> Fut + 'static,
     Fut: Future<Output = Result<(), String>> + 'static,
 {
     let failure = Rc::new(RefCell::new(String::new()));
     let failure_slot = failure.clone();
     slint::spawn_local(async move {
         let outcome: Result<(), String> = async {
-            let window = CentralWin11Shell::new().map_err(|err| err.to_string())?;
+            let window = CentralShell::new().map_err(|err| err.to_string())?;
             window
                 .global::<central_shell::Sprint16Bridge>()
                 .set_open(true);
@@ -51,7 +51,7 @@ where
     }
 }
 
-pub fn find_label(window: &CentralWin11Shell, label: &str) -> Result<ElementHandle, String> {
+pub fn find_label(window: &CentralShell, label: &str) -> Result<ElementHandle, String> {
     let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
     if found.len() != 1 {
         return Err(format!("expected one {label}, found {}", found.len()));
@@ -62,7 +62,7 @@ pub fn find_label(window: &CentralWin11Shell, label: &str) -> Result<ElementHand
         .ok_or_else(|| format!("missing {label}"))
 }
 
-pub async fn click_label(window: &CentralWin11Shell, label: &str) -> Result<(), String> {
+pub async fn click_label(window: &CentralShell, label: &str) -> Result<(), String> {
     let handle = find_label(window, label)?;
     let size = handle.size();
     if size.width < 8.0 || size.height < 8.0 {
@@ -75,7 +75,7 @@ pub async fn click_label(window: &CentralWin11Shell, label: &str) -> Result<(), 
     Ok(())
 }
 
-pub fn accessible_value(window: &CentralWin11Shell, label: &str) -> Result<String, String> {
+pub fn accessible_value(window: &CentralShell, label: &str) -> Result<String, String> {
     Ok(find_label(window, label)?
         .accessible_value()
         .unwrap_or_default()

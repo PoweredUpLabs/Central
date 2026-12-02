@@ -34,14 +34,9 @@ pub fn shl_hst_070_004_no_second_top_level_window() {
     // inside the root window; settings-api.slint is the sprint 56 test host only.
     const BASELINE: &[&str] = &[
         "agt/workspace.slint",
+        "import-export.slint",
         "settings-api.slint",
         "shell.slint",
-        "sprint-20.slint",
-        "sprint-25.slint",
-        "sprint-29.slint",
-        "sprint-30.slint",
-        "sprint-31.slint",
-        "sprint-33.slint",
         "tol-bil.slint",
         "tol-ldg.slint",
     ];

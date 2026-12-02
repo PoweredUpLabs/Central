@@ -8,7 +8,7 @@ pub fn shl_hst_020_001_mobile_bottom_navigation() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         window.show().unwrap();
 
         let hidden: Vec<_> =
@@ -40,8 +40,7 @@ pub fn shl_hst_020_001_mobile_bottom_navigation() {
         );
 
         let channels: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralWin11Shell::zone-channels")
-                .collect();
+            ElementHandle::find_by_element_id(&window, "CentralShell::zone-channels").collect();
         assert!(
             channels[0].size().width < 2.0,
             "desktop rails hide on the mobile width, got {}",
@@ -49,7 +48,7 @@ pub fn shl_hst_020_001_mobile_bottom_navigation() {
         );
 
         let settings: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralWin11Shell::mobile-nav-settings")
+            ElementHandle::find_by_element_id(&window, "CentralShell::mobile-nav-settings")
                 .collect();
         assert_eq!(settings.len(), 1);
         settings[0].single_click(PointerEventButton::Left).await;

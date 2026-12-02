@@ -8,7 +8,7 @@ pub fn shl_chn_120_201_pepper_hq_pin() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         window.show().unwrap();
         let bridge = window.global::<central_shell::CentralUiBridge>();
         bridge.set_channels_active_pin("command_center".into());
@@ -21,7 +21,7 @@ pub fn shl_chn_120_201_pepper_hq_pin() {
                 .is_none()
         );
         window
-            .global::<central_shell::Sprint33Bridge>()
+            .global::<central_shell::CentralUiBridge>()
             .set_ai_enabled(true);
 
         let pin: Vec<_> =

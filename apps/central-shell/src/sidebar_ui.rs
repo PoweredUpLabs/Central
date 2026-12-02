@@ -1,13 +1,13 @@
 //! Sprint 51 — wire `SidebarUiBridge` ↔ `UiIntent::Sidebar`.
 
 use crate::{
-    CentralUiBridge, CentralWin11Shell, SidebarUiBridge, UiSidebarLinkRow, UiSidebarTypeRow,
+    CentralShell, CentralUiBridge, SidebarUiBridge, UiSidebarLinkRow, UiSidebarTypeRow,
     UiSidebarWidgetRow,
 };
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use ui_bridge::{sidebar::SpaceHome, SidebarIntent, SidebarSession, UiIntent, UiViewportSnapshot};
 
-pub fn publish_sidebar_session(window: &CentralWin11Shell, snapshot: &UiViewportSnapshot) {
+pub fn publish_sidebar_session(window: &CentralShell, snapshot: &UiViewportSnapshot) {
     let session = &snapshot.sidebar_session;
     let bridge = window.global::<SidebarUiBridge>();
     bridge.set_space_id(SharedString::from(session.space_id.as_str()));
@@ -169,7 +169,7 @@ fn pin_rows(snapshot: &UiViewportSnapshot) -> Vec<UiSidebarLinkRow> {
         .collect()
 }
 
-pub fn wire_sidebar_ui(window: &CentralWin11Shell, intent_tx: tokio::sync::mpsc::Sender<UiIntent>) {
+pub fn wire_sidebar_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Sender<UiIntent>) {
     let bridge = window.global::<SidebarUiBridge>();
 
     {

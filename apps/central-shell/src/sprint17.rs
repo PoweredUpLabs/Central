@@ -10,7 +10,7 @@ use db_core::{
 };
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 
-use crate::{CentralWin11Shell, Sprint17Bridge, Sprint17Edge, Sprint17Group, Sprint17Row};
+use crate::{CentralShell, Sprint17Bridge, Sprint17Edge, Sprint17Group, Sprint17Row};
 
 const SPACE: &str = "space-personal-vault";
 
@@ -25,7 +25,7 @@ fn model<T: Clone + 'static>(rows: Vec<T>) -> ModelRc<T> {
     ModelRc::from(Rc::new(VecModel::from(rows)))
 }
 
-pub fn publish_list(window: &CentralWin11Shell, docs: &[ObjectDoc]) {
+pub fn publish_list(window: &CentralShell, docs: &[ObjectDoc]) {
     let rows: Vec<Sprint17Row> = docs
         .iter()
         .map(|doc| row(doc.title(), doc.object_type.display_name()))
@@ -40,11 +40,7 @@ pub fn publish_list(window: &CentralWin11Shell, docs: &[ObjectDoc]) {
     bridge.set_list_summary(summary.into());
 }
 
-pub fn publish_calendar(
-    window: &CentralWin11Shell,
-    date_property: &str,
-    groups: &[CalendarDayGroup],
-) {
+pub fn publish_calendar(window: &CentralShell, date_property: &str, groups: &[CalendarDayGroup]) {
     let days: Vec<Sprint17Group> = groups
         .iter()
         .map(|group| {
@@ -82,7 +78,7 @@ pub fn publish_calendar(
     bridge.set_calendar_summary(summary.into());
 }
 
-pub fn publish_graph(window: &CentralWin11Shell, is_home: bool, edges: &[LinkEdge]) {
+pub fn publish_graph(window: &CentralShell, is_home: bool, edges: &[LinkEdge]) {
     let edge_rows: Vec<Sprint17Edge> = edges
         .iter()
         .map(|edge| Sprint17Edge {
@@ -102,7 +98,7 @@ pub fn publish_graph(window: &CentralWin11Shell, is_home: bool, edges: &[LinkEdg
     bridge.set_graph_summary(graph_summary(is_home, &edges_summary).into());
 }
 
-pub fn publish_inline(window: &CentralWin11Shell, page_title: &str, block: &InlineBlockRows) {
+pub fn publish_inline(window: &CentralShell, page_title: &str, block: &InlineBlockRows) {
     let mut docs = block.rows.clone();
     if block.kind == InlineBlockKind::Query {
         docs.sort_by(|left, right| left.title().cmp(right.title()).then(left.id.cmp(&right.id)));
@@ -125,7 +121,7 @@ pub fn publish_inline(window: &CentralWin11Shell, page_title: &str, block: &Inli
     bridge.set_inline_summary(summary.into());
 }
 
-pub fn publish_saved(window: &CentralWin11Shell, record: &SavedViewRecord, device: &DeviceDisplay) {
+pub fn publish_saved(window: &CentralShell, record: &SavedViewRecord, device: &DeviceDisplay) {
     let bridge = window.global::<Sprint17Bridge>();
     bridge.set_saved_view_id(record.view_id.clone().into());
     bridge.set_saved_filters(filters_label(&record.filters).into());
@@ -136,7 +132,7 @@ pub fn publish_saved(window: &CentralWin11Shell, record: &SavedViewRecord, devic
     refresh_saved_summary(window);
 }
 
-pub fn publish_links(window: &CentralWin11Shell, object_title: &str, panel: &ObjectLinkPanel) {
+pub fn publish_links(window: &CentralShell, object_title: &str, panel: &ObjectLinkPanel) {
     let links: Vec<Sprint17Row> = panel
         .links
         .iter()
@@ -168,7 +164,7 @@ pub fn publish_links(window: &CentralWin11Shell, object_title: &str, panel: &Obj
 }
 
 pub fn wire_inline_toggle(
-    window: &CentralWin11Shell,
+    window: &CentralShell,
     vault: Rc<RefCell<VaultManager>>,
     page_id: String,
     query_id: String,
@@ -215,7 +211,7 @@ pub fn wire_inline_toggle(
         });
 }
 
-pub fn wire_saved_view(window: &CentralWin11Shell, vault: Rc<RefCell<VaultManager>>) {
+pub fn wire_saved_view(window: &CentralShell, vault: Rc<RefCell<VaultManager>>) {
     let weak = window.as_weak();
     // Hold the vault weakly so exclusive vault locks release when owners drop,
     // even if Slint keeps the callback alive across event-loop teardown.
@@ -257,11 +253,7 @@ pub fn wire_saved_view(window: &CentralWin11Shell, vault: Rc<RefCell<VaultManage
         });
 }
 
-pub fn wire_graph_home(
-    window: &CentralWin11Shell,
-    vault: Rc<RefCell<VaultManager>>,
-    space_id: String,
-) {
+pub fn wire_graph_home(window: &CentralShell, vault: Rc<RefCell<VaultManager>>, space_id: String) {
     let weak = window.as_weak();
     let vault = Rc::downgrade(&vault);
     window
@@ -285,10 +277,7 @@ pub fn wire_graph_home(
 }
 
 /// Fills the sprint 17 surface from the open vault. Empty spaces leave the labels in place.
-pub fn publish_sprint17(
-    window: &CentralWin11Shell,
-    vault: &VaultManager,
-) -> Result<(), VaultError> {
+pub fn publish_sprint17(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError> {
     let owner = QueryCapability::owner();
     let queries = vault.query_objects(SPACE, Some(&ObjectType::Query), &[], Some(&owner))?;
     if let Some(query) = queries.first() {
@@ -318,7 +307,7 @@ pub fn publish_sprint17(
     Ok(())
 }
 
-fn refresh_saved_summary(window: &CentralWin11Shell) {
+fn refresh_saved_summary(window: &CentralShell) {
     let bridge = window.global::<Sprint17Bridge>();
     let icons = if bridge.get_device_icons() { "1" } else { "0" };
     let summary = format!(

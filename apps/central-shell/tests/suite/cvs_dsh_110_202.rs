@@ -5,7 +5,7 @@ use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 
-fn click(window: &central_shell::CentralWin11Shell, label: &str) -> ElementHandle {
+fn click(window: &central_shell::CentralShell, label: &str) -> ElementHandle {
     let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
     assert_eq!(found.len(), 1, "{label}");
     found.into_iter().next().unwrap()
@@ -15,7 +15,7 @@ pub fn cvs_dsh_110_202_customize_dashboard_layout() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralWin11Shell::new().expect("shell window");
+        let window = central_shell::CentralShell::new().expect("shell window");
         let dash = window.global::<central_shell::CvsDsh>();
         dash.set_open(true);
         window
