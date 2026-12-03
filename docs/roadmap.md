@@ -522,9 +522,9 @@ Status: **planned**. A staged feature is designed in Figma first and ships on it
 
 ### Graph view
 
-Design only for now: the graph view is drawn in the Central Team Library in Figma (Graph page: graph view, node, and controls). It is not coded into the app yet.
+The graph view is drawn in the Central Team Library in Figma (Graph page: graph view, node, and controls), and the staging screens show it in the Query · Graph frames. It is being built into the staging release for testing.
 
-Objects are nodes and property links are lines. The graph settles with a live, moving layout as objects are added, and it opens where Anytype opens its graph: as a view and as a Space home. It ships as soon as the design is approved and these rows pass:
+Objects are nodes and property links are lines. The graph settles with a live, moving layout as objects are added, and it opens where Anytype opens its graph: as a view and as a Space home. It ships to production once it has been tested on staging and these rows pass:
 
 - `CVS.QRY.270.101.DSK` Graph of links between objects, including as a Space home (listed under sprint 17)
 - `CVS.QRY.270.201.DSK` Graph search and type filter (listed under sprint 24)
