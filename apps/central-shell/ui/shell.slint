@@ -36,7 +36,7 @@ import { ShareGrantDashboard } from "cvs-shr.slint";
 import { CopilotDrawer, ZoneTopbar } from "topbar.slint";
 import { Sprint15ObjectChrome, Sprint15Chrome } from "sprint-15-object-chrome.slint";
 export { Sprint15Chrome } from "sprint-15-object-chrome.slint";
-import { CvsDashboard, CvsDashboardOpener } from "cvs-dsh.slint";
+import { CvsDashboard, CvsDsh } from "cvs-dsh.slint";
 export { CvsDsh } from "cvs-dsh.slint";
 import { TolTimTimerPill } from "tol-tim.slint";
 export { TolTimState } from "tol-tim.slint";
@@ -69,6 +69,7 @@ export { SettingsUiBridge, UiDeviceRow } from "settings/vault.slint";
 import { SearchPalette, UiSearchHit } from "topbar/search-palette.slint";
 import { NewObjectDialog } from "templates/new-object.slint";
 import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
+import { BinPage } from "sidebar/bin-page.slint";
 export { UiSearchHit } from "topbar/search-palette.slint";
 
 export component CentralShell inherits Window {
@@ -77,6 +78,34 @@ export component CentralShell inherits Window {
     property <string> settings-watch-object: CentralUiBridge.active_object.id;
     changed settings-watch-view => { CentralUiBridge.settings_modal_open = false; }
     changed settings-watch-object => { CentralUiBridge.settings_modal_open = false; }
+    // The dashboards open from the Command Center pin and the Overview row; going to
+    // an object, a type or another space closes them, and closing clears the pin.
+    property <string> dash-watch-place: CentralUiBridge.active_view_mode + "|" + CentralUiBridge.active_object.id
+        + "|" + CentralUiBridge.selected_type_key + "|" + CentralUiBridge.active_space_id
+        + "|" + CentralUiBridge.active_saved_view_id;
+    changed dash-watch-place => {
+        if CentralUiBridge.active_view_mode != "space_overview" || CvsDsh.scope != "space_overview" {
+            CvsDsh.open = false;
+        }
+        root.close-bin();
+    }
+    property <bool> dash-watch-open: CvsDsh.open;
+    changed dash-watch-open => {
+        if !CvsDsh.open && CentralUiBridge.channels_active_pin == "command_center" {
+            CentralUiBridge.channels_active_pin = "";
+        }
+        if CvsDsh.open {
+            root.close-bin();
+        }
+    }
+
+    // The Bin page (SHL.SPC.240.201) closes when you go anywhere else.
+    function close-bin() {
+        if SidebarUiBridge.bin_open {
+            SidebarUiBridge.bin_open = false;
+            SidebarUiBridge.close-bin();
+        }
+    }
 
     title: "Central";
     preferred-width: 1680px;
@@ -595,15 +624,6 @@ export component CentralShell inherits Window {
                         }
                     }
 
-                    // Kept clear of the view bar at the top; the Types button sits below it.
-                    CvsDashboardOpener {
-                        x: parent.width - self.width - 16px;
-                        y: parent.height - self.height - 64px;
-                        z: 3;
-                        width: 176px;
-                        height: 68px;
-                    }
-
                     CvsDashboard {
                         x: 0px;
                         y: 0px;
@@ -619,6 +639,12 @@ export component CentralShell inherits Window {
                         space-count: CentralUiBridge.spaces.length;
                         schedule-objects: CentralUiBridge.query_objects;
                         pinned-objects: CentralUiBridge.recent_objects;
+                    }
+                    // Bin (SHL.SPC.240.201): a page over the canvas while it is open.
+                    if SidebarUiBridge.bin_open : BinPage {
+                        z: 3;
+                        width: 100%;
+                        height: 100%;
                     }
                     // Settings window (SHL.SET.070.*): fills the canvas while it is open.
                     if CentralUiBridge.settings_modal_open : SettingsWindow {
@@ -1028,7 +1054,6 @@ export component CentralShell inherits Window {
 
     SchemaWorkspace {
         open <=> CentralUiBridge.schema_panel_open;
-        hide-fab: CentralUiBridge.settings_modal_open;
         selected_type_key: CentralUiBridge.selected_type_key;
         selected_type_name: CentralUiBridge.selected_type_name;
         type_name <=> CentralUiBridge.new_type_name;

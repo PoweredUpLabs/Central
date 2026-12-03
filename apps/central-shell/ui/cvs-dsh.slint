@@ -519,35 +519,6 @@ component RoutedSlot inherits Rectangle {
     }
 }
 
-export component CvsDashboardOpener inherits Rectangle {
-    visible: !CvsDsh.open;
-    background: transparent;
-
-    VerticalLayout {
-        spacing: CentralTokens.spacing-xs;
-        ToolButton {
-            label: "Command Center";
-            access-name: "CVS.DSH.210.101.DSK";
-            status: "open";
-            button-fill: CentralTokens.color-accent-primary;
-            pressed => {
-                CvsDsh.scope = "command_center";
-                CvsDsh.open = true;
-            }
-        }
-        ToolButton {
-            label: "Space Overview";
-            access-name: "CVS.DSH.220.101.DSK";
-            status: "open";
-            button-fill: CentralTokens.color-bg-surface-elevated;
-            pressed => {
-                CvsDsh.scope = "space_overview";
-                CvsDsh.open = true;
-            }
-        }
-    }
-}
-
 export component CvsDashboard inherits Rectangle {
     visible: CvsDsh.open;
     background: CentralTokens.color-bg-canvas;

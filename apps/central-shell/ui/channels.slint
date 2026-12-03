@@ -7,6 +7,7 @@
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { UiSpace, UiCommunityHub } from "models.slint";
+import { CvsDsh } from "cvs-dsh.slint";
 
 component ChannelPin inherits Rectangle {
     in property <string> caption;
@@ -223,7 +224,12 @@ export component ChannelSidebar inherits Rectangle {
                 icon: CentralIcons.home;
                 accent: CentralTokens.color-accent-primary;
                 selected: root.active-pin == "command_center";
-                activate => { root.active-pin = "command_center"; }
+                // SHL.CHN.110.201 opens the Command Center dashboard (CVS.DSH.210.101).
+                activate => {
+                    root.active-pin = "command_center";
+                    CvsDsh.scope = "command_center";
+                    CvsDsh.open = true;
+                }
             }
 
             if root.ai-enabled : ChannelPin {

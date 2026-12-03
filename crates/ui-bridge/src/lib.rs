@@ -534,6 +534,8 @@ pub struct UiViewportSnapshot {
     pub ui_space_saved_views: Vec<UiNavLink>,
     pub ui_space_tools: Vec<UiNavLink>,
     pub ui_space_bin: Vec<UiNavLink>,
+    /// When each `ui_space_bin` row was deleted, in the same order ("Dec 1").
+    pub ui_space_bin_deleted: Vec<String>,
     pub space_agents_summary: String,
     pub space_favorites_summary: String,
     pub space_saved_views_summary: String,
@@ -692,6 +694,7 @@ impl UiViewportSnapshot {
             ui_space_saved_views: Vec::new(),
             ui_space_tools: Vec::new(),
             ui_space_bin: Vec::new(),
+            ui_space_bin_deleted: Vec::new(),
             space_agents_summary: "0".to_string(),
             space_favorites_summary: "0".to_string(),
             space_saved_views_summary: "0".to_string(),
@@ -2180,9 +2183,12 @@ impl UiViewportSnapshot {
             })
             .unwrap_or_default();
 
-        let bin: Vec<UiNavLink> = vault
-            .list_bin_items(active_space_id)
-            .unwrap_or_default()
+        let bin_items = vault.list_bin_items(active_space_id).unwrap_or_default();
+        let bin_deleted: Vec<String> = bin_items
+            .iter()
+            .map(|entry| bin_deleted_label(entry.deleted_at))
+            .collect();
+        let bin: Vec<UiNavLink> = bin_items
             .into_iter()
             .map(|entry| UiNavLink {
                 id: entry.object_id,
@@ -2202,6 +2208,17 @@ impl UiViewportSnapshot {
         self.ui_space_saved_views = saved_views;
         self.ui_space_tools = tools;
         self.ui_space_bin = bin;
+        self.ui_space_bin_deleted = bin_deleted;
+    }
+}
+
+/// The Bin's "Deleted" column: "Dec 1" this year, "Dec 1, 2025" before it.
+fn bin_deleted_label(deleted_at_ms: i64) -> String {
+    use chrono::{Datelike, Local, TimeZone};
+    match Local.timestamp_millis_opt(deleted_at_ms).single() {
+        Some(when) if when.year() == Local::now().year() => when.format("%b %-d").to_string(),
+        Some(when) => when.format("%b %-d, %Y").to_string(),
+        None => String::new(),
     }
 }
 

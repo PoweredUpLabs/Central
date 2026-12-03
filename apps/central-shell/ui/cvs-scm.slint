@@ -105,7 +105,6 @@ export global SchemaUiBridge {
 export component SchemaWorkspace inherits Rectangle {
     in-out property <bool> open: false;
     // Hides the floating Types button while a full-canvas surface (Settings) is open.
-    in property <bool> hide-fab;
     in property <string> selected_type_key;
     in property <string> selected_type_name;
     in-out property <string> type_name;
@@ -128,35 +127,6 @@ export component SchemaWorkspace inherits Rectangle {
     width: 100%;
     height: 100%;
     background: transparent;
-
-    if !root.open && !root.hide-fab && !SchemaUiBridge.content_model_open : Rectangle {
-        x: parent.width - self.width - 16px;
-        y: parent.height - self.height - 16px;
-        width: 88px;
-        height: 36px;
-        border-radius: CentralTokens.radius-sm;
-        background: CentralTokens.color-accent-primary;
-
-        Text {
-            text: "Types";
-            color: CentralTokens.color-text-primary;
-            font-size: CentralTokens.font-body-sm;
-            font-weight: 700;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-        }
-
-        TouchArea {
-            width: parent.width;
-            height: parent.height;
-            accessible-role: button;
-            accessible-label: "CVS.SCM.010.001.DSK";
-            accessible-value: "open";
-            clicked => {
-                SchemaUiBridge.open-content-model();
-            }
-        }
-    }
 
     // Legacy create-type / template panel (kept for shell.slint wiring).
     if root.open : Rectangle {
