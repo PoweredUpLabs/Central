@@ -34,7 +34,8 @@ async fn wait_ms(duration: Duration) {
     .await;
 }
 
-pub fn shl_onb_010_201_first_launch_wires_shell_without_restart() {
+/// Dewey: `SHL.ONB.010.201` (regression) — first launch works without a restart.
+pub fn regression_first_launch_wires_shell_without_restart() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
     let dir = tempfile::tempdir().expect("temp data dir");
     assert!(needs_onboarding(dir.path()));

@@ -1391,7 +1391,7 @@ mod tests {
     /// Dewey: `CVS.BLK.210.301` — one Enter adds exactly one block, and text typed
     /// into the new block is saved and survives reopening the vault.
     #[test]
-    fn cvs_blk_210_301_one_enter_one_block_text_survives_reload() {
+    fn regression_one_enter_one_block_text_survives_reload() {
         use ui_bridge::{UiIntent, UiViewportSnapshot};
         let dir = tempdir().unwrap();
         let object_id;
@@ -1456,7 +1456,7 @@ mod tests {
     /// Dewey: `CVS.BLK.130.101` — the object chrome panel closes when the view leaves
     /// the object editor and stays closed once the user closes it.
     #[test]
-    fn cvs_blk_130_101_object_chrome_panel_can_close() {
+    fn regression_object_chrome_panel_can_close() {
         // Opening an object from another view opens the panel.
         assert!(object_chrome_open_after(
             false,
