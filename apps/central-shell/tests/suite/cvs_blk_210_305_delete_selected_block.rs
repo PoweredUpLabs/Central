@@ -14,13 +14,24 @@ pub fn cvs_blk_210_305_delete_selected_block() {
         bridge.on_delete_block(move |block_id| {
             *deleted_cb.borrow_mut() = block_id.to_string();
         });
-        let found = by_label(&window, "CVS.BLK.210.305.DSK");
-        if found.len() != 1 {
-            *slot.borrow_mut() = format!("expected 1 delete control, found {}", found.len());
+        if !by_label(&window, "CVS.BLK.210.305.DSK").is_empty() {
+            *slot.borrow_mut() = "delete shows on the row before the block menu opens".to_string();
+        }
+        // Anytype layout: per-block actions live in the block menu, opened from the
+        // drag handle in the gutter (CVS.BLK.180.203.DSK), not as buttons on the row.
+        let handle = by_label(&window, "CVS.BLK.180.203.DSK#button");
+        if handle.len() != 1 {
+            *slot.borrow_mut() = format!("expected 1 block handle, found {}", handle.len());
         } else {
-            found[0].single_click(PointerEventButton::Left).await;
-            if deleted.borrow().as_str() != "b0" {
-                *slot.borrow_mut() = format!("delete callback {:?}", deleted.borrow());
+            handle[0].single_click(PointerEventButton::Left).await;
+            let found = by_label(&window, "CVS.BLK.210.305.DSK@b0");
+            if found.len() != 1 {
+                *slot.borrow_mut() = format!("expected 1 Delete, found {}", found.len());
+            } else {
+                found[0].single_click(PointerEventButton::Left).await;
+                if deleted.borrow().as_str() != "b0" {
+                    *slot.borrow_mut() = format!("delete callback {:?}", deleted.borrow());
+                }
             }
         }
         let _ = slint::quit_event_loop();

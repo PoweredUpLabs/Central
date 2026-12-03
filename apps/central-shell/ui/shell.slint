@@ -52,6 +52,7 @@ export { Sprint17Bridge, Sprint17Edge, Sprint17Group, Sprint17Row } from "sprint
 import { Sprint23Chrome, Sprint23Bridge } from "sprint-23.slint";
 export { Sprint23Bridge, Sprint23Row } from "sprint-23.slint";
 import { Sprint18EditorBlocks } from "sprint-18-blocks.slint";
+import { ObjectInspector } from "inspector.slint";
 import { ImportExportSurface, ImportExportBridge } from "import-export.slint";
 export { ImportExportHost, ImportExportBridge } from "import-export.slint";
 import { SettingsApiSurface, SettingsApiBridge, SettingsApiKeyRow } from "settings-api.slint";
@@ -425,9 +426,14 @@ export component CentralShell inherits Window {
                             refresh-mentions() => { CentralUiBridge.sprint18_refresh_mentions(); }
                         }
 
+                        HorizontalLayout {
+                        vertical-stretch: 1;
+                        spacing: 0px;
+
                         ObjectPageEditor {
                         horizontal-stretch: 1;
                         vertical-stretch: 1;
+                        properties-open <=> CentralUiBridge.object_properties_open;
                         active-object <=> CentralUiBridge.active_object;
                         object-types: root.object_types;
                         properties <=> CentralUiBridge.active_object_properties;
@@ -489,6 +495,37 @@ export component CentralShell inherits Window {
                         }
                         delete-object(obj-id) => {
                             CentralUiBridge.delete_object(obj-id);
+                        }
+                        }
+
+                        // Properties panel beside the page, as in Anytype.
+                        if CentralUiBridge.object_properties_open : ObjectInspector {
+                            active-object: CentralUiBridge.active_object;
+                            properties <=> CentralUiBridge.active_object_properties;
+                            space-name: CentralUiBridge.active_space_name;
+                            backlinks: [];
+                            show-locks: true;
+                            show-more: false;
+                            visibility-editable: false;
+                            tab <=> CentralUiBridge.object_inspector_tab;
+                            add-property-open <=> CentralUiBridge.add_property_popover_open;
+                            new-prop-name <=> CentralUiBridge.new_prop_name;
+                            new-prop-type <=> CentralUiBridge.new_prop_type;
+                            update-property(obj-id, key, prop-type, value, is-public) => {
+                                CentralUiBridge.update_object_property(obj-id, key, prop-type, value, is-public);
+                            }
+                            add-property(obj-id, name, prop-type, value, is-public, save-schema) => {
+                                CentralUiBridge.add_property_to_object(obj-id, name, prop-type, value, is-public, save-schema);
+                            }
+                            link-property(obj-id, key, is-public) => {
+                                CentralUiBridge.link_property_target(obj-id, key, is-public);
+                            }
+                            open-object(obj-id) => {
+                                CentralUiBridge.open_object(obj-id);
+                            }
+                            toggle-visibility(obj-id, key) => {
+                                CentralUiBridge.toggle_property_visibility(obj-id, key);
+                            }
                         }
                         }
                     }

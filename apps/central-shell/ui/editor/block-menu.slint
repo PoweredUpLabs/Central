@@ -1,34 +1,16 @@
-// Sprint 45 — block handle / context menu (CVS.BLK.180.203).
+// Sprint 45 — block handle / context menu (CVS.BLK.180.203), shown as an Anytype
+// block menu: a floating card opened from the block's drag handle. It holds the
+// actions that used to sit on every row (indent, move up/down, delete).
 
-import { CentralTokens } from "../design-tokens.slint";
-
-component BlockMenuRow inherits Rectangle {
-    in property <string> action-id;
-    in property <string> caption;
-    callback activate(/* id */ string);
-
-    height: 24px;
-    border-radius: CentralTokens.radius-xs;
-    background: CentralTokens.color-bg-surface-card;
-    Text {
-        text: root.caption;
-        color: CentralTokens.color-text-primary;
-        font-size: CentralTokens.font-caption;
-        vertical-alignment: center;
-        x: CentralTokens.spacing-sm;
-    }
-    TouchArea {
-        accessible-role: button;
-        accessible-label: "block-menu:" + root.action-id;
-        clicked => {
-            root.activate(root.action-id);
-        }
-    }
-}
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { MenuCard, MenuHeading, MenuItem, MenuDivider } from "../views/view-menu.slint";
 
 export component BlockMenu inherits Rectangle {
     in-out property <bool> open: false;
     in-out property <string> block-id: "";
+    in property <string> block-meta: "";
+    in property <bool> can-move-up: true;
+    in property <bool> can-move-down: true;
     callback turn-into(/* kind */ string);
     callback set-color(/* token */ string);
     callback set-background(/* token */ string);
@@ -36,14 +18,13 @@ export component BlockMenu inherits Rectangle {
     callback delete-block();
     callback copy-markdown();
     callback move-to-object(/* object-id */ string);
+    callback move-up();
+    callback move-down();
+    callback indent();
 
-    width: 220px;
-    height: open ? 260px : 0px;
+    width: 240px;
+    height: open ? card.height : 0px;
     visible: open;
-    background: CentralTokens.color-bg-surface-elevated;
-    border-radius: CentralTokens.radius-md;
-    border-width: 1px;
-    border-color: CentralTokens.color-border-strong;
     accessible-role: none;
     accessible-label: "CVS.BLK.180.203.DSK";
     accessible-value: open ? "open:" + block-id : "closed";
@@ -63,65 +44,98 @@ export component BlockMenu inherits Rectangle {
             root.copy-markdown();
         } else if id == "move" {
             root.move-to-object("");
+        } else if id == "up" {
+            root.move-up();
+        } else if id == "down" {
+            root.move-down();
+        } else if id == "indent" {
+            root.indent();
         }
         root.open = false;
     }
 
-    VerticalLayout {
-        padding: CentralTokens.spacing-xs;
-        spacing: 2px;
+    card := MenuCard {
+        width: parent.width;
 
-        Text {
-            text: "Block";
-            color: CentralTokens.color-text-muted;
-            font-size: 10px;
-            font-weight: 700;
+        MenuHeading {
+            text: "Turn into";
+        }
+        MenuItem {
+            label: "Heading 1";
+            dewey: "block-menu:heading1";
+            clicked => { root.dispatch("heading1"); }
+        }
+        MenuItem {
+            label: "Bulleted list";
+            dewey: "block-menu:bulleted";
+            clicked => { root.dispatch("bulleted"); }
+        }
+        MenuItem {
+            label: "Quote";
+            dewey: "block-menu:quote";
+            clicked => { root.dispatch("quote"); }
         }
 
-        BlockMenuRow {
-            action-id: "quote";
-            caption: "Turn into quote";
-            activate(id) => { root.dispatch(id); }
+        MenuDivider { }
+
+        MenuItem {
+            label: "Color";
+            dewey: "block-menu:color";
+            clicked => { root.dispatch("color"); }
         }
-        BlockMenuRow {
-            action-id: "heading1";
-            caption: "Turn into heading 1";
-            activate(id) => { root.dispatch(id); }
+        MenuItem {
+            label: "Background";
+            dewey: "block-menu:background";
+            clicked => { root.dispatch("background"); }
         }
-        BlockMenuRow {
-            action-id: "bulleted";
-            caption: "Turn into bullet";
-            activate(id) => { root.dispatch(id); }
+
+        MenuDivider { }
+
+        MenuItem {
+            label: "Duplicate";
+            dewey: "block-menu:duplicate";
+            clicked => { root.dispatch("duplicate"); }
         }
-        BlockMenuRow {
-            action-id: "color";
-            caption: "Colour";
-            activate(id) => { root.dispatch(id); }
+        MenuItem {
+            label: "Copy as Markdown";
+            dewey: "block-menu:markdown";
+            clicked => { root.dispatch("markdown"); }
         }
-        BlockMenuRow {
-            action-id: "background";
-            caption: "Background";
-            activate(id) => { root.dispatch(id); }
+        MenuItem {
+            label: "Move to object…";
+            dewey: "block-menu:move";
+            clicked => { root.dispatch("move"); }
         }
-        BlockMenuRow {
-            action-id: "duplicate";
-            caption: "Duplicate";
-            activate(id) => { root.dispatch(id); }
+        MenuItem {
+            label: "Indent";
+            meta: "Tab";
+            dewey: "CVS.BLK.210.312.DSK";
+            value: root.block-meta;
+            clicked => { root.dispatch("indent"); }
         }
-        BlockMenuRow {
-            action-id: "delete";
-            caption: "Delete";
-            activate(id) => { root.dispatch(id); }
+        if root.can-move-up : MenuItem {
+            label: "Move up";
+            dewey: "block-menu:up";
+            value: "up";
+            clicked => { root.dispatch("up"); }
         }
-        BlockMenuRow {
-            action-id: "markdown";
-            caption: "Copy as Markdown";
-            activate(id) => { root.dispatch(id); }
+        if root.can-move-down : MenuItem {
+            label: "Move down";
+            dewey: "CVS.BLK.210.304.DSK";
+            value: "down";
+            clicked => { root.dispatch("down"); }
         }
-        BlockMenuRow {
-            action-id: "move";
-            caption: "Move to object…";
-            activate(id) => { root.dispatch(id); }
+
+        MenuDivider { }
+
+        MenuItem {
+            label: "Delete";
+            icon: CentralIcons.delete;
+            has-icon: true;
+            danger: true;
+            dewey: "CVS.BLK.210.305.DSK";
+            value: root.block-id;
+            clicked => { root.dispatch("delete"); }
         }
     }
 }
