@@ -41,7 +41,10 @@ pub fn shl_spc_210_202_new_agent_creates_system_agent() {
         );
         button[0].single_click(PointerEventButton::Left).await;
         let button = common::labeled(&window, "SHL.SPC.210.202.DSK@open");
-        assert_eq!(common::accessible_text(button[0].accessible_value()), "open");
+        assert_eq!(
+            common::accessible_text(button[0].accessible_value()),
+            "open"
+        );
 
         window
             .global::<central_shell::CentralUiBridge>()

@@ -60,7 +60,10 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
         assert_eq!(widgets.len(), 1, "one widgets sidebar toggle");
         let corner = |handle: &ElementHandle| {
             let pos = handle.absolute_position();
-            assert!(pos.x < 64.0 && pos.y < 44.0, "toggle off the top-left corner: {pos:?}");
+            assert!(
+                pos.x < 64.0 && pos.y < 44.0,
+                "toggle off the top-left corner: {pos:?}"
+            );
         };
         corner(&toggle[0]);
         corner(&widgets[0]);
@@ -86,14 +89,22 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
         // Spaces stay reachable as avatars in the slim rail.
         let rows: Vec<_> = dewey_select(&window, "SHL.CHN.210.201.DSK");
         for row in &rows {
-            assert!(row.size().width <= 64.0, "slim space row {}", row.size().width);
+            assert!(
+                row.size().width <= 64.0,
+                "slim space row {}",
+                row.size().width
+            );
         }
 
         // Click 2: slim -> hidden.
         toggle[0].single_click(PointerEventButton::Left).await;
         assert!(bridge.get_channels_rail_hidden());
         assert_eq!(rail[0].accessible_value().as_deref(), Some("hidden"));
-        assert!(near(rail[0].size().width, 0.0), "hidden width {}", rail[0].size().width);
+        assert!(
+            near(rail[0].size().width, 0.0),
+            "hidden width {}",
+            rail[0].size().width
+        );
         assert_eq!(toggle[0].accessible_value().as_deref(), Some("expand"));
         corner(&toggle[0]);
 
@@ -101,7 +112,11 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
         // stay on it, with the topbar moved clear of them.
         widgets[0].single_click(PointerEventButton::Left).await;
         assert!(bridge.get_space_sidebar_collapsed());
-        assert!(near(space[0].size().width, 0.0), "hidden widgets width {}", space[0].size().width);
+        assert!(
+            near(space[0].size().width, 0.0),
+            "hidden widgets width {}",
+            space[0].size().width
+        );
         assert_eq!(widgets[0].accessible_value().as_deref(), Some("show"));
         corner(&toggle[0]);
         corner(&widgets[0]);

@@ -8,9 +8,7 @@ use ui_bridge::UiViewportSnapshot;
 fn hub_names(window: &CentralShell) -> Vec<String> {
     ["North Relay", "South Relay"]
         .into_iter()
-        .filter(|name| {
-            !dewey_select(window, &format!("SHL.CHN.220.101.DSK@{name}")).is_empty()
-        })
+        .filter(|name| !dewey_select(window, &format!("SHL.CHN.220.101.DSK@{name}")).is_empty())
         .map(str::to_string)
         .collect()
 }
@@ -31,8 +29,7 @@ pub fn shl_chn_220_101_joined_community_hubs_list() {
         bind_snapshot_to_slint(&window, &snapshot);
         window.show().unwrap();
 
-        let list: Vec<_> =
-            dewey_select(&window, "SHL.CHN.220.101.DSK#list");
+        let list: Vec<_> = dewey_select(&window, "SHL.CHN.220.101.DSK#list");
         assert_eq!(list.len(), 1);
         assert_eq!(
             list[0].accessible_label().as_deref(),
@@ -67,9 +64,11 @@ pub fn shl_chn_220_101_joined_community_hubs_list() {
             hub_names(&window),
             vec!["North Relay".to_string(), "South Relay".to_string()]
         );
-        let north: Vec<_> =
-            dewey_select(&window, "SHL.CHN.220.101.DSK@North Relay");
-        assert_eq!(north[0].accessible_description().as_deref(), Some("hub-north"));
+        let north: Vec<_> = dewey_select(&window, "SHL.CHN.220.101.DSK@North Relay");
+        assert_eq!(
+            north[0].accessible_description().as_deref(),
+            Some("hub-north")
+        );
 
         slint::quit_event_loop().unwrap();
     })

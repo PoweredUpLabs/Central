@@ -1,0 +1,227 @@
+name: Omarchy (Arch Linux) checks and release
+
+# Dewey: ENG.OPS.020.204.BLD
+#
+# Central's main target is Arch Linux / Omarchy, so this workflow checks and packages it
+# inside an archlinux container, with Arch's own libraries and makepkg. It does not wait
+# on the Windows 11 job (win11-shell.yml) or on Ubuntu's libraries, so a Linux result
+# is a Linux result.
+#
+# Checks: every push to staging, main and batch branches, and every PR into staging or
+# main. Tests listed in .github/omarchy-known-failures.txt may fail; any other failure
+# fails the check (scripts/ci/cargo-test-known-failures.sh).
+#
+# Release, only after the checks pass, in either of two ways:
+#   - Actions → "Omarchy (Arch Linux) checks and release" → Run workflow, with a stamp
+#     like v26.12.03b1 (tick "force" to replace the files on an existing draft), or
+#   - push a stamp tag: git tag v26.12.03b1 && git push origin v26.12.03b1
+# It builds the tarball, the smoke-test binary and the pacman package with
+# scripts/release.sh and puts them in a DRAFT prerelease. It never publishes. A tag that
+# belongs to an already published release (GitHub makes one when you press Publish) is
+# skipped, because a published stamp is never rebuilt (docs/versioning/versioning.md).
+# The Windows exe still comes from linux-release.yml.
+
+on:
+  push:
+    branches:
+      - staging
+      - main
+      - "v*"
+      - "cursor/**"
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - staging
+      - main
+  workflow_dispatch:
+    inputs:
+      stamp:
+        description: "Release stamp to draft, e.g. v26.12.03b1. Leave empty to run the checks only."
+        required: false
+        default: ""
+      force:
+        description: "Replace the files on an existing draft with this build"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: omarchy-${{ github.event_name }}-${{ inputs.stamp || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  # Same Arch packages for the checks and the release build. The runtime ones match
+  # depends= in packaging/arch/central-desktop/PKGBUILD.
+  ARCH_PACKAGES: >-
+    base-devel git rustup pkgconf clang
+    fontconfig freetype2 libxkbcommon libxkbcommon-x11 wayland libglvnd mesa
+    libx11 libxcursor libxrandr libxi libxcb pango openssl systemd-libs
+
+jobs:
+  plan:
+    name: Plan (checks only, or checks and release)
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.plan.outputs.release }}
+      stamp: ${{ steps.plan.outputs.stamp }}
+    steps:
+      - id: plan
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_STAMP: ${{ inputs.stamp }}
+        run: |
+          stamp=""
+          if [[ "$EVENT" == "workflow_dispatch" && -n "$INPUT_STAMP" ]]; then
+            stamp="$INPUT_STAMP"
+          elif [[ "$EVENT" == "push" && "$REF_TYPE" == "tag" ]]; then
+            stamp="$REF_NAME"
+          fi
+
+          release=false
+          if [[ -n "$stamp" ]]; then
+            # Same stamp rule as scripts/release.sh (versioning.md §1).
+            if [[ ! "$stamp" =~ ^v[0-9]{2}\.(0[1-9]|1[0-2])\.(0[1-9]|[12][0-9]|3[01])(b[1-9][0-9]*)?$ ]]; then
+              echo "::error::'$stamp' is not a release stamp like v26.12.03 or v26.12.03b1"
+              exit 1
+            fi
+            state="$(gh release view "$stamp" --json isDraft --jq 'if .isDraft then "draft" else "published" end' 2>/dev/null || echo none)"
+            if [[ "$state" == "published" && "$EVENT" == "push" ]]; then
+              echo "::notice::$stamp is already published, so its tag is not rebuilt. Cut the next batch instead."
+            else
+              # A dispatch for a published stamp still goes ahead and fails in
+              # release.sh with its own message, so the person who asked sees why.
+              release=true
+            fi
+          fi
+
+          echo "stamp=$stamp" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "Omarchy: checks, release=$release ${stamp:+(stamp $stamp)}"
+
+  check:
+    name: Arch check (${{ matrix.part }})
+    needs: plan
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Split like cargo-test.yml so neither half runs out of runner disk.
+        include:
+          - part: engines
+            args: --workspace --exclude central-shell --all-targets
+          - part: central-shell
+            args: -p central-shell --all-targets
+    steps:
+      - name: Install Arch build dependencies (pacman)
+        run: |
+          # shellcheck disable=SC2086 # ARCH_PACKAGES is a space-separated list on purpose
+          pacman -Syu --noconfirm --needed $ARCH_PACKAGES
+
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain from rust-toolchain.toml
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          channel="$(sed -n -E 's/^channel *= *"([^"]+)".*/\1/p' rust-toolchain.toml)"
+          rustup toolchain install "$channel" --profile minimal --component rustfmt,clippy
+          rustup default "$channel"
+          cargo --version
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: arch-${{ matrix.part }}
+
+      - name: cargo test (${{ matrix.part }}), known failures allowed
+        env:
+          SLINT_EMIT_DEBUG_INFO: "1"
+        run: scripts/ci/cargo-test-known-failures.sh .github/omarchy-known-failures.txt -- ${{ matrix.args }}
+
+  package:
+    name: Arch release build and pacman package
+    needs: [plan, check]
+    if: needs.plan.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    env:
+      STAMP: ${{ needs.plan.outputs.stamp }}
+    steps:
+      - name: Install Arch build dependencies (pacman)
+        run: |
+          # shellcheck disable=SC2086 # ARCH_PACKAGES is a space-separated list on purpose
+          pacman -Syu --noconfirm --needed $ARCH_PACKAGES
+
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain from rust-toolchain.toml
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          channel="$(sed -n -E 's/^channel *= *"([^"]+)".*/\1/p' rust-toolchain.toml)"
+          rustup toolchain install "$channel" --profile minimal
+          rustup default "$channel"
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: arch-release
+
+      - name: Build the release tarball and binary (cargo build --release --locked)
+        run: scripts/release.sh build "$STAMP"
+
+      - name: Package with makepkg (as a normal user)
+        run: |
+          id builder >/dev/null 2>&1 || useradd -m builder
+          chown -R builder: "$GITHUB_WORKSPACE"
+          su builder -c "cd '$GITHUB_WORKSPACE' && scripts/release.sh package '$STAMP'"
+
+      - name: List the release files
+        run: find "releases/$STAMP" -type f -printf '%P  %s bytes\n' | sort
+
+      # The whole releases/<stamp>/ folder, so the files keep whichever layout
+      # scripts/release.sh writes (flat today, releases/<stamp>/arch/ after PR 80).
+      - uses: actions/upload-artifact@v4
+        with:
+          name: omarchy-${{ needs.plan.outputs.stamp }}
+          path: releases/${{ needs.plan.outputs.stamp }}/
+          if-no-files-found: error
+
+  draft:
+    name: Draft GitHub release (Arch files)
+    needs: [plan, package]
+    if: needs.plan.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    # Same group as linux-release.yml, so the two never write one draft at once.
+    concurrency:
+      group: release-${{ needs.plan.outputs.stamp }}
+      cancel-in-progress: false
+    env:
+      STAMP: ${{ needs.plan.outputs.stamp }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: omarchy-${{ needs.plan.outputs.stamp }}
+          path: releases/${{ needs.plan.outputs.stamp }}/
+
+      - name: Create or update the draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          FORCE: ${{ inputs.force && '--force' || '' }}
+        run: |
+          # shellcheck disable=SC2086 # FORCE is empty or --force
+          scripts/release.sh draft "$STAMP" $FORCE

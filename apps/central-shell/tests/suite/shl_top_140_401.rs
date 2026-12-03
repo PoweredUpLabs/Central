@@ -27,8 +27,7 @@ pub fn shl_top_140_401_share_ucan_trigger() {
         bridge.set_active_object(card);
         bridge.set_share_target_space("space-studio".into());
 
-        let share: Vec<_> =
-            dewey_select(&window, "SHL.TOP.140.401.DSK@!grant");
+        let share: Vec<_> = dewey_select(&window, "SHL.TOP.140.401.DSK@!grant");
         assert_eq!(share.len(), 1);
         assert_eq!(share[0].accessible_value().as_deref(), Some("closed"));
         assert_eq!(
@@ -40,8 +39,7 @@ pub fn shl_top_140_401_share_ucan_trigger() {
         assert!(bridge.get_share_context_open());
         assert_eq!(share[0].accessible_value().as_deref(), Some("open"));
 
-        let grant: Vec<_> =
-            dewey_select(&window, "SHL.TOP.140.401.DSK@grant");
+        let grant: Vec<_> = dewey_select(&window, "SHL.TOP.140.401.DSK@grant");
         assert_eq!(grant.len(), 1);
         grant[0].single_click(PointerEventButton::Left).await;
         assert_eq!(
