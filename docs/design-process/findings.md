@@ -55,9 +55,13 @@
 
 ## Open questions
 
-1. **Settings has no frame or entry code.** There is no `SHL.SET` 000 / 010
-   row, so the rail's Settings row and both Settings screens are named
-   `UNCODED`. The controls inside them are coded.
+1. **Settings has no frame or entry code.** Answered 2026-12-03: Powerline
+   left the code to Claude. Vault screens use `SHL.SET.010`–`060`, the
+   Settings window is `SHL.SET.070` with one `FFF` per page, and the lock
+   dialogs are `SHL.SET.410` (see `dewey-draft.md` and section 11 of
+   `screen-inventory.md`). Still open: the password lock has no feature row,
+   and the vault key length (16 words asked for, 12 in the backend; BIP-39
+   allows 12, 15, 18, 21 or 24).
 2. **Empty states have no IDs.** The v4 SSS 900 band has no rows yet, so empty
    states (for example "No joined hubs" in the rail) are uncoded.
 3. **Mobile beyond the bottom bar.** Only `SHL.HST.020.001.MOB` exists. The
