@@ -509,6 +509,7 @@ pub fn wire_views_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Sender
             if sorts != "[]" && !sorts.is_empty() && sorts != "null" {
                 bridge.set_sort_clear_prompt(true);
                 bridge.set_selected_ids_csv(SharedString::from(ordered_csv.to_string()));
+                bridge.set_pending_manual_csv(SharedString::from(ordered_csv.to_string()));
             } else {
                 let owner = bridge.get_owner_id().to_string();
                 let view_id = bridge.get_active_view_id().to_string();
@@ -533,6 +534,7 @@ pub fn wire_views_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Sender
             let Some(win) = weak.upgrade() else { return };
             let bridge = win.global::<ViewsUiBridge>();
             bridge.set_sort_clear_prompt(false);
+            bridge.set_pending_manual_csv(SharedString::default());
             let owner = bridge.get_owner_id().to_string();
             let view_id = bridge.get_active_view_id().to_string();
             let ordered = ordered_csv
