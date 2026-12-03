@@ -9,9 +9,7 @@ use db_core::{
     Condition, FilterTree, FilterValue, ObjectType, PropertyValue, QueryCapability, ViewContext,
     ViewLayout,
 };
-use support::{
-    boot_views, drive_views, seed_tasks_47, settle, views_bridge, SPACE, VIEW_ID,
-};
+use support::{boot_views, drive_views, seed_tasks_47, settle, views_bridge, SPACE, VIEW_ID};
 use ui_bridge::views::{apply_views_intent, ViewsIntent};
 
 pub fn cvs_qry_280_301_drop_onto_filtered_view() {

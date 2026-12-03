@@ -18,8 +18,7 @@ pub fn cvs_qry_270_202_graph_search() {
         |window, vault, owner_id, view_id, session, intent_rx| async move {
             show_graph(&vault, &session, &window, &owner_id, &view_id)?;
             settle(&window, &vault, &session, &intent_rx).await;
-            let canvas =
-                exactly(&window, "CVS.QRY.270.101.DSK", "nodes:41|edges:3|selected:")?;
+            let canvas = exactly(&window, "CVS.QRY.270.101.DSK", "nodes:41|edges:3|selected:")?;
 
             // An empty box at the top left of the card.
             let search = exactly(&window, "CVS.QRY.270.202.DSK", "")?;
@@ -45,7 +44,10 @@ pub fn cvs_qry_270_202_graph_search() {
             search.set_accessible_value("Task 01");
             settle(&window, &vault, &session, &intent_rx).await;
             if session.borrow().graph_search != "Task 01" {
-                return Err(format!("search not saved: {:?}", session.borrow().graph_search));
+                return Err(format!(
+                    "search not saved: {:?}",
+                    session.borrow().graph_search
+                ));
             }
             let dimmed = graph_nodes(&window)
                 .iter()
