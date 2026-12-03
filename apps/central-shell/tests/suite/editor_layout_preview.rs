@@ -64,8 +64,11 @@ pub fn editor_layout_preview_inspector_and_blocks() {
                 return Err(format!("inspector width {}", inspector.size().width));
             }
 
-            // Select cycles In Progress -> Done.
+            // A select opens its options under the row (Anytype), then a pick sets it.
             with_prefix(&window, "CVS.BLK.120.201.DSK", "status=")?
+                .single_click(PointerEventButton::Left)
+                .await;
+            with_value(&window, "CVS.BLK.120.201.DSK", "status:option=Done")?
                 .single_click(PointerEventButton::Left)
                 .await;
             // Checkbox toggles false -> true.

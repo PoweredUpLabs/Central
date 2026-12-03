@@ -219,6 +219,10 @@ export global CentralUiBridge {
 
     // "+ Add Property" Popover State
     in-out property <bool> add_property_popover_open: false;
+    // Anytype object page: the properties panel beside the page (CVS.BLK.130.101.DSK).
+    in-out property <bool> object_properties_open: true;
+    // Properties panel tab: 0 = Properties, 1 = History (CVS.BLK.160.101.DSK).
+    in-out property <int> object_inspector_tab: 0;
     in-out property <string> new_prop_name: "";
     in-out property <string> new_prop_type: "text";
     in-out property <string> new_prop_value: "";

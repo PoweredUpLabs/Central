@@ -257,10 +257,11 @@ fn sync_rows<T: Clone + 'static>(
     ModelRc::from(Rc::new(VecModel::from(rows)))
 }
 
-/// CVS.BLK.130.101 — whether the 360px object chrome panel should be open after a
-/// snapshot. It opens when an object is opened (or a different object is opened),
-/// stays as the user left it while the same object stays open, and closes as soon
-/// as the view leaves the object editor, so it no longer covers other views.
+/// CVS.BLK.130.101 — whether the older 360px object chrome overlay should be open
+/// after a snapshot. The object page now docks Anytype's 320px properties panel
+/// beside the text, so the overlay no longer opens by itself when an object opens:
+/// it stays as it was left while the same object is open, closes when another
+/// object opens, and closes as soon as the view leaves the object editor.
 pub fn object_chrome_open_after(
     was_open: bool,
     prev_view_mode: &str,
@@ -272,7 +273,7 @@ pub fn object_chrome_open_after(
         return false;
     }
     let entered = prev_view_mode != "object_editor" || prev_object_id != next_object_id;
-    entered || was_open
+    was_open && !entered
 }
 
 /// Applies a live `UiViewportSnapshot` onto the Slint `CentralUiBridge` global.
@@ -1461,19 +1462,20 @@ mod tests {
         assert_eq!(texts, vec!["Hello".to_string(), "world".to_string()]);
     }
 
-    /// Dewey: `CVS.BLK.130.101` — the object chrome panel closes when the view leaves
-    /// the object editor and stays closed once the user closes it.
+    /// Dewey: `CVS.BLK.130.101` — the old object chrome overlay never opens by itself
+    /// over the docked properties panel, and closes when the view or object changes.
     #[test]
     fn regression_object_chrome_panel_can_close() {
-        // Opening an object from another view opens the panel.
-        assert!(object_chrome_open_after(
+        // Opening an object no longer opens the old overlay: the docked
+        // properties panel is the object's panel now.
+        assert!(!object_chrome_open_after(
             false,
             "query",
             "",
             "object_editor",
             "a"
         ));
-        // Same object, later snapshot, user closed it: stays closed.
+        // Same object, user closed it: stays closed.
         assert!(!object_chrome_open_after(
             false,
             "object_editor",
@@ -1481,7 +1483,7 @@ mod tests {
             "object_editor",
             "a"
         ));
-        // Same object, still open: stays open.
+        // Same object, opened on purpose: stays open.
         assert!(object_chrome_open_after(
             true,
             "object_editor",
@@ -1489,9 +1491,9 @@ mod tests {
             "object_editor",
             "a"
         ));
-        // A different object opens it again.
-        assert!(object_chrome_open_after(
-            false,
+        // A different object closes it.
+        assert!(!object_chrome_open_after(
+            true,
             "object_editor",
             "a",
             "object_editor",

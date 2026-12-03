@@ -17,13 +17,27 @@ pub fn cvs_blk_210_304_reorder_block_down() {
         bridge.on_reorder_block(move |from_index, to_index| {
             *moved_cb.borrow_mut() = (from_index, to_index);
         });
-        let found = by_label(&window, "CVS.BLK.210.304.DSK");
-        if found.len() != 1 {
-            *slot.borrow_mut() = format!("expected 1 reorder control, found {}", found.len());
+        if !by_label(&window, "CVS.BLK.210.304.DSK").is_empty() {
+            *slot.borrow_mut() =
+                "move down shows on the row before the block menu opens".to_string();
+        }
+        // Anytype layout: per-block actions live in the block menu, opened from the
+        // drag handle in the gutter (CVS.BLK.180.203.DSK), not as buttons on the row.
+        let handle = by_label(&window, "CVS.BLK.180.203.DSK#button");
+        if handle.len() != 1 {
+            *slot.borrow_mut() = format!("expected 1 block handle, found {}", handle.len());
         } else {
-            found[0].single_click(PointerEventButton::Left).await;
-            if *moved.borrow() != (0, 1) {
-                *slot.borrow_mut() = format!("reorder callback {:?}", moved.borrow());
+            handle[0].single_click(PointerEventButton::Left).await;
+            let found = by_label(&window, "CVS.BLK.210.304.DSK@down");
+            if found.len() != 1 {
+                *slot.borrow_mut() = format!("expected 1 Move down, found {}", found.len());
+            } else {
+                found[0].single_click(PointerEventButton::Left).await;
+                if *moved.borrow() != (0, 1) {
+                    *slot.borrow_mut() = format!("reorder callback {:?}", moved.borrow());
+                } else if !by_label(&window, "CVS.BLK.210.304.DSK").is_empty() {
+                    *slot.borrow_mut() = "block menu stayed open".to_string();
+                }
             }
         }
         let _ = slint::quit_event_loop();

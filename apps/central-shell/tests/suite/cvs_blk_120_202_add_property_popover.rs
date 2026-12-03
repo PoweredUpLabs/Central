@@ -17,26 +17,40 @@ pub fn cvs_blk_120_202_add_property_popover() {
                     format!("{name}|{prop_type}|{value}|{is_public}|{save_schema}");
             },
         );
-        let found = by_label(&window, "CVS.BLK.120.202.DSK");
+        // Anytype layout: a ghost "Add property" row at the end of the panel opens a
+        // name field and a format list; Add creates it, public and saved to the type.
+        let found = by_label(&window, "CVS.BLK.120.202.DSK@closed");
         if found.len() != 1 {
-            *slot.borrow_mut() = format!("expected 1 add-property control, found {}", found.len());
+            *slot.borrow_mut() = format!("expected 1 add-property row, found {}", found.len());
         } else {
             found[0].single_click(PointerEventButton::Left).await;
             if !bridge.get_add_property_popover_open() {
-                *slot.borrow_mut() = "add property popover stayed closed".to_string();
+                *slot.borrow_mut() = "add property row stayed closed".to_string();
             } else {
                 bridge.set_new_prop_name(SharedString::from("Site"));
-                bridge.set_new_prop_type(SharedString::from("text"));
-                bridge.set_new_prop_value(SharedString::from("central.app"));
-                let attach = by_label(&window, "CVS.BLK.120.202.DSK@attach");
-                if attach.len() != 1 {
-                    *slot.borrow_mut() = format!("expected attach action, found {}", attach.len());
+                let chip = by_label(&window, "CVS.BLK.120.202.DSK@type:text");
+                if chip.len() != 1 {
+                    *slot.borrow_mut() = format!("expected format chip, found {}", chip.len());
                 } else {
-                    attach[0].single_click(PointerEventButton::Left).await;
-                    if added.borrow().as_str() != "Site|text|central.app|true|true" {
-                        *slot.borrow_mut() = format!("add property callback {:?}", added.borrow());
-                    } else if bridge.get_add_property_popover_open() {
-                        *slot.borrow_mut() = "popover stayed open after attach".to_string();
+                    chip[0].single_click(PointerEventButton::Left).await;
+                    let number = by_label(&window, "CVS.BLK.120.202.DSK@type=number");
+                    if number.len() != 1 {
+                        *slot.borrow_mut() =
+                            format!("expected Number in the format list, found {}", number.len());
+                    } else {
+                        number[0].single_click(PointerEventButton::Left).await;
+                        let add = by_label(&window, "CVS.BLK.120.202.DSK@add");
+                        if add.len() != 1 {
+                            *slot.borrow_mut() = format!("expected Add, found {}", add.len());
+                        } else {
+                            add[0].single_click(PointerEventButton::Left).await;
+                            if added.borrow().as_str() != "Site|number||true|true" {
+                                *slot.borrow_mut() =
+                                    format!("add property callback {:?}", added.borrow());
+                            } else if bridge.get_add_property_popover_open() {
+                                *slot.borrow_mut() = "add row stayed open after Add".to_string();
+                            }
+                        }
                     }
                 }
             }
