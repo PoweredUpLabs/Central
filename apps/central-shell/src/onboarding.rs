@@ -261,7 +261,7 @@ pub fn phrase_words(phrase: &str) -> ModelRc<SharedString> {
     ModelRc::new(VecModel::from(words))
 }
 
-/// Words in a vault key. Matches the backend's BIP-39 phrase (`vault_keys::Phrase`).
+/// Words in a vault key: 12 (Powerline, 2026-12-03), the same length `vault_keys::Phrase` checks.
 pub const VAULT_KEY_WORDS: usize = 12;
 
 /// Boxes for the open-with-key grid (SHL.SET.050.001.DSK), filled from `words`.

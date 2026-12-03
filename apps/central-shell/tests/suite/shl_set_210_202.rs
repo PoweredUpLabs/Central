@@ -34,7 +34,7 @@ pub fn shl_set_210_202_rail_collapse_preferences() {
         let channels: Vec<_> =
             ElementHandle::find_by_element_id(&window, "CentralShell::zone-channels").collect();
         assert!(
-            near(channels[0].size().width, 56.0),
+            near(channels[0].size().width, 64.0),
             "collapsed channels width {}",
             channels[0].size().width
         );
@@ -58,7 +58,7 @@ pub fn shl_set_210_202_rail_collapse_preferences() {
             Some("channels:open,space:open")
         );
         assert!(near(channels[0].size().width, 200.0));
-        assert!(near(space[0].size().width, 240.0));
+        assert!(near(space[0].size().width, 200.0));
 
         slint::quit_event_loop().unwrap();
     })

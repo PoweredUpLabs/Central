@@ -1,69 +1,17 @@
-// Sprint 51 — choose page, collection, or last opened as space home.
+// Sprint 51 — space home page: last opened, a page or a collection.
+// Shown as one row in the sidebar's Space section; clicking it cycles the choice.
 
-import { CentralTokens } from "../design-tokens.slint";
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { SidebarUiBridge } from "sidebar-bridge.slint";
+import { NavRow } from "rows.slint";
 
-export component SpaceHomePanel inherits VerticalLayout {
-    spacing: CentralTokens.spacing-xs;
-
-    Text {
-        text: "Space home";
-        color: CentralTokens.color-text-muted;
-        font-size: CentralTokens.font-caption;
-        font-weight: 600;
-    }
-
-    Rectangle {
-        height: 32px;
-        border-radius: CentralTokens.radius-sm;
-        background: CentralTokens.color-bg-surface-card;
-        border-width: 1px;
-        border-color: CentralTokens.color-border-subtle;
-        HorizontalLayout {
-            padding-left: CentralTokens.spacing-sm;
-            padding-right: CentralTokens.spacing-sm;
-            alignment: space-between;
-            Text {
-                text: SidebarUiBridge.home_label;
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-body-sm;
-                font-weight: 600;
-                vertical-alignment: center;
-                overflow: elide;
-            }
-            Text {
-                text: "Cycle";
-                color: CentralTokens.color-accent-primary;
-                font-size: CentralTokens.font-caption;
-                font-weight: 600;
-                vertical-alignment: center;
-            }
-        }
-        TouchArea {
-            accessible-role: button;
-            accessible-label: "SHL.SPC.110.202.DSK";
-            accessible-value: SidebarUiBridge.home_label;
-            clicked => { SidebarUiBridge.cycle-home(); }
-        }
-    }
-
-    HorizontalLayout {
-        spacing: CentralTokens.spacing-xs;
-        Rectangle {
-            height: 24px;
-            horizontal-stretch: 1;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: "Last opened";
-                color: CentralTokens.color-text-secondary;
-                font-size: CentralTokens.font-caption;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                clicked => { SidebarUiBridge.set-home("last_opened", ""); }
-            }
-        }
+export component SpaceHomePanel inherits NavRow {
+    icon: CentralIcons.home;
+    label: "Home page";
+    meta: SidebarUiBridge.home_label == "home:last_opened" ? "Last opened" : SidebarUiBridge.home_label;
+    dewey: "SHL.SPC.110.202.DSK";
+    value: SidebarUiBridge.home_label;
+    clicked => {
+        SidebarUiBridge.cycle-home();
     }
 }
