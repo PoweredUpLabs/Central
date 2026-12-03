@@ -50,7 +50,7 @@ where
 }
 
 pub fn find_label(window: &CentralWin11Shell, label: &str) -> Result<ElementHandle, String> {
-    let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
+    let found: Vec<_> = dewey_select(window, label).into_iter().collect();
     if found.len() != 1 {
         return Err(format!("expected one {label}, found {}", found.len()));
     }
@@ -117,3 +117,5 @@ async fn wait_ms(duration: Duration) {
     })
     .await;
 }
+
+include!("dewey_select.rs");

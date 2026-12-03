@@ -105,7 +105,8 @@ export component ChannelsRail inherits Rectangle {
 
                 channels-rail-collapse := TouchArea {
                     accessible-role: button;
-                    accessible-label: root.collapsed ? "Expand channels" : "Collapse channels";
+                    accessible-label: "SHL.CHN.010.001.DSK";
+                    accessible-value: root.collapsed ? "expand" : "collapse";
                     clicked => { root.collapsed = !root.collapsed; }
                     accessible-action-default => { root.collapsed = !root.collapsed; }
                 }
@@ -346,7 +347,8 @@ export component ChannelsRail inherits Rectangle {
 
                         TouchArea {
                             accessible-role: list-item;
-                            accessible-label: hub.display_name;
+                            accessible-label: "SHL.CHN.220.101.DSK";
+                            accessible-value: hub.display_name;
                             accessible-description: hub.hub_id;
                         }
                     }

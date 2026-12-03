@@ -47,7 +47,7 @@ fn cvs_blk_230_203() {
             .unwrap();
         let editor = persisted(&mut editor);
         let window = show(&editor);
-        let digest = match label_value(&window, "CVS.BLK.230.203.DSK") {
+        let digest = match label_value(&window, "CVS.BLK.230.203.DSK#list") {
             Ok(value) => value,
             Err(err) => {
                 *slot.borrow_mut() = err;
@@ -64,8 +64,8 @@ fn cvs_blk_230_203() {
             let _ = slint::quit_event_loop();
             return;
         }
-        let left = by_label(&window, "Column left");
-        let right = by_label(&window, "Column right");
+        let left = by_label(&window, "CVS.BLK.230.203.DSK@left:*");
+        let right = by_label(&window, "CVS.BLK.230.203.DSK@right:*");
         if left.len() != 1 || right.len() != 1 {
             *slot.borrow_mut() = format!("columns left {} right {}", left.len(), right.len());
             let _ = slint::quit_event_loop();
@@ -73,8 +73,8 @@ fn cvs_blk_230_203() {
         }
         let left_pos = left[0].absolute_position();
         let right_pos = right[0].absolute_position();
-        if left[0].accessible_value().as_deref() != Some("Left page")
-            || right[0].accessible_value().as_deref() != Some("Right page")
+        if left[0].accessible_value().as_deref() != Some("left:Left page")
+            || right[0].accessible_value().as_deref() != Some("right:Right page")
             || left_pos.x >= right_pos.x
             || (left_pos.y - right_pos.y).abs() > 4.0
         {
@@ -86,12 +86,12 @@ fn cvs_blk_230_203() {
             return;
         }
 
-        let toc = by_label(&window, "Toc h-intro");
+        let toc = by_label(&window, "CVS.BLK.230.203.DSK@toc:h-intro");
         if toc.len() != 1 {
             *slot.borrow_mut() = format!("expected one toc entry, found {}", toc.len());
         } else {
             toc[0].single_click(PointerEventButton::Left).await;
-            let digest = label_value(&window, "CVS.BLK.230.203.DSK").unwrap_or_default();
+            let digest = label_value(&window, "CVS.BLK.230.203.DSK#list").unwrap_or_default();
             if !digest.contains("focus:h-intro") {
                 *slot.borrow_mut() = format!("toc focus digest {digest}");
             }

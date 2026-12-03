@@ -35,7 +35,8 @@ export global Sprint27Bridge {
 }
 
 component RowAction inherits Rectangle {
-    in property <string> label;
+    in property <string> dewey;
+    in property <string> action;
     in property <string> caption;
     callback act();
 
@@ -58,7 +59,8 @@ component RowAction inherits Rectangle {
         width: parent.width;
         height: parent.height;
         accessible-role: button;
-        accessible-label: root.label;
+        accessible-label: root.dewey;
+        accessible-value: root.action;
         clicked => {
             root.act();
         }
@@ -133,7 +135,8 @@ export component Sprint27Media inherits Rectangle {
                 title: "Image caption and crop";
                 value: Sprint27Bridge.cvs_blk_240_205;
                 RowAction {
-                    label: "Sprint 27 crop image";
+                    dewey: "CVS.BLK.240.205.DSK";
+                    action: "crop-image";
                     caption: "Crop";
                     act => {
                         Sprint27Bridge.crop_image();
@@ -145,7 +148,8 @@ export component Sprint27Media inherits Rectangle {
                 title: "PDF annotate";
                 value: Sprint27Bridge.cvs_blk_240_206;
                 RowAction {
-                    label: "Sprint 27 annotate pdf";
+                    dewey: "CVS.BLK.240.206.DSK";
+                    action: "annotate-pdf";
                     caption: "Annotate";
                     act => {
                         Sprint27Bridge.annotate_pdf();
@@ -157,7 +161,8 @@ export component Sprint27Media inherits Rectangle {
                 title: "Link file in place";
                 value: Sprint27Bridge.cvs_blk_240_207;
                 RowAction {
-                    label: "Sprint 27 link file";
+                    dewey: "CVS.BLK.240.207.DSK";
+                    action: "link-file";
                     caption: "Link";
                     act => {
                         Sprint27Bridge.link_file();
@@ -169,7 +174,8 @@ export component Sprint27Media inherits Rectangle {
                 title: "Folder drop collection";
                 value: Sprint27Bridge.cvs_blk_240_208;
                 RowAction {
-                    label: "Sprint 27 drop folder";
+                    dewey: "CVS.BLK.240.208.DSK";
+                    action: "drop-folder";
                     caption: "Drop";
                     act => {
                         Sprint27Bridge.drop_folder();
@@ -181,7 +187,8 @@ export component Sprint27Media inherits Rectangle {
                 title: "Insert existing file";
                 value: Sprint27Bridge.cvs_blk_240_209;
                 RowAction {
-                    label: "Sprint 27 insert existing";
+                    dewey: "CVS.BLK.240.209.DSK";
+                    action: "insert-existing";
                     caption: "Insert";
                     act => {
                         Sprint27Bridge.insert_existing();
@@ -193,7 +200,8 @@ export component Sprint27Media inherits Rectangle {
                 title: "Bookmark preview";
                 value: Sprint27Bridge.cvs_blk_240_210;
                 RowAction {
-                    label: "Sprint 27 save bookmark";
+                    dewey: "CVS.BLK.240.210.DSK";
+                    action: "save-bookmark";
                     caption: "Save";
                     act => {
                         Sprint27Bridge.save_bookmark();
@@ -205,7 +213,8 @@ export component Sprint27Media inherits Rectangle {
                 title: "Freeform canvas";
                 value: Sprint27Bridge.cvs_blk_280_201;
                 RowAction {
-                    label: "Sprint 27 place canvas";
+                    dewey: "CVS.BLK.280.201.DSK";
+                    action: "place-canvas";
                     caption: "Place";
                     act => {
                         Sprint27Bridge.place_canvas();
@@ -217,7 +226,8 @@ export component Sprint27Media inherits Rectangle {
                 title: "Ink handwriting";
                 value: Sprint27Bridge.cvs_blk_280_202;
                 RowAction {
-                    label: "Sprint 27 stroke ink";
+                    dewey: "CVS.BLK.280.202.DSK";
+                    action: "stroke-ink";
                     caption: "Ink";
                     act => {
                         Sprint27Bridge.stroke_ink();
@@ -229,7 +239,8 @@ export component Sprint27Media inherits Rectangle {
                 title: "Mind map";
                 value: Sprint27Bridge.cvs_qry_300_101;
                 RowAction {
-                    label: "Sprint 27 layout mind";
+                    dewey: "CVS.QRY.300.101.DSK";
+                    action: "layout-mind";
                     caption: "Layout";
                     act => {
                         Sprint27Bridge.layout_mind();
@@ -241,7 +252,8 @@ export component Sprint27Media inherits Rectangle {
                 title: "Quick capture";
                 value: Sprint27Bridge.shl_top_130_202;
                 RowAction {
-                    label: "Sprint 27 quick capture";
+                    dewey: "SHL.TOP.130.202.DSK";
+                    action: "quick-capture";
                     caption: "Capture";
                     act => {
                         Sprint27Bridge.quick_capture();
@@ -253,7 +265,8 @@ export component Sprint27Media inherits Rectangle {
                 title: "Share sheet capture";
                 value: Sprint27Bridge.shl_top_160_201;
                 RowAction {
-                    label: "Sprint 27 share capture";
+                    dewey: "SHL.TOP.160.201.DSK";
+                    action: "share-capture";
                     caption: "Share";
                     act => {
                         Sprint27Bridge.share_capture();
@@ -265,7 +278,8 @@ export component Sprint27Media inherits Rectangle {
                 title: "Vault folder mount";
                 value: Sprint27Bridge.shl_hst_050_201;
                 RowAction {
-                    label: "Sprint 27 mount vault";
+                    dewey: "SHL.HST.050.201.DSK";
+                    action: "mount-vault";
                     caption: "Mount";
                     act => {
                         Sprint27Bridge.mount_vault();
@@ -277,7 +291,8 @@ export component Sprint27Media inherits Rectangle {
                 title: "Android document picker";
                 value: Sprint27Bridge.shl_hst_050_202_and;
                 RowAction {
-                    label: "Sprint 27 android pick";
+                    dewey: "SHL.HST.050.201.DSK";
+                    action: "android-pick";
                     caption: "Pick";
                     act => {
                         Sprint27Bridge.android_pick();

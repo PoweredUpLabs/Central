@@ -50,7 +50,7 @@ fn cvs_blk_240_205() {
         }
         let value = image.summary();
         bridge(&window).set_cvs_blk_240_205(value.clone().into());
-        click_label(&window, "Sprint 27 crop image").await?;
+        click_label(&window, "CVS.BLK.240.205.DSK@crop-image").await?;
         let shown = accessible_value(&window, "CVS.BLK.240.205.DSK")?;
         if shown
             != "caption:Harbor at dusk|crop:320x180@8,12|clipboard:yes|download:yes|bytes:17"
@@ -72,7 +72,7 @@ fn cvs_blk_240_206() {
             .map_err(|err| err.to_string())?;
         let value = pdf.summary();
         bridge(&window).set_cvs_blk_240_206(value.clone().into());
-        click_label(&window, "Sprint 27 annotate pdf").await?;
+        click_label(&window, "CVS.BLK.240.206.DSK@annotate-pdf").await?;
         let shown = accessible_value(&window, "CVS.BLK.240.206.DSK")?;
         if shown != "open:yes|pages:3|notes:2|p1:Check the title block,p2:Margin note" {
             return Err(format!("pdf label was {shown}"));
@@ -103,7 +103,7 @@ fn cvs_blk_240_207() {
         }
         let value = linked.summary();
         bridge(&window).set_cvs_blk_240_207(value.clone().into());
-        click_label(&window, "Sprint 27 link file").await?;
+        click_label(&window, "CVS.BLK.240.207.DSK@link-file").await?;
         let shown = accessible_value(&window, "CVS.BLK.240.207.DSK")?;
         if shown != "mode:external|path:field-notes.txt|copied:no|bytes:19" {
             return Err(format!("linked file label was {shown}"));
@@ -161,7 +161,7 @@ fn cvs_blk_240_208() {
         }
         let value = dropped.summary();
         bridge(&window).set_cvs_blk_240_208(value.clone().into());
-        click_label(&window, "Sprint 27 drop folder").await?;
+        click_label(&window, "CVS.BLK.240.208.DSK@drop-folder").await?;
         let shown = accessible_value(&window, "CVS.BLK.240.208.DSK")?;
         if shown
             != "collection:Packet|files:3|shape:docs/spec.pdf,photos/cover.png,readme.txt"
@@ -220,7 +220,7 @@ fn cvs_blk_240_209() {
         }
         let value = inserted.summary();
         bridge(&window).set_cvs_blk_240_209(value.clone().into());
-        click_label(&window, "Sprint 27 insert existing").await?;
+        click_label(&window, "CVS.BLK.240.209.DSK@insert-existing").await?;
         let shown = accessible_value(&window, "CVS.BLK.240.209.DSK")?;
         let expected = format!(
             "host:{}|file:{}|duplicated:no",
@@ -250,7 +250,7 @@ fn cvs_blk_240_210() {
         }
         let value = draft.summary();
         bridge(&window).set_cvs_blk_240_210(value.clone().into());
-        click_label(&window, "Sprint 27 save bookmark").await?;
+        click_label(&window, "CVS.BLK.240.210.DSK@save-bookmark").await?;
         let shown = accessible_value(&window, "CVS.BLK.240.210.DSK")?;
         if shown != "preview:Central Field Notes|article:skip|image:img-clip-1|saved:yes" {
             return Err(format!("bookmark draft label was {shown}"));
@@ -271,7 +271,7 @@ fn cvs_blk_280_201() {
             .map_err(|err| err.to_string())?;
         let value = canvas.summary();
         bridge(&window).set_cvs_blk_280_201(value.clone().into());
-        click_label(&window, "Sprint 27 place canvas").await?;
+        click_label(&window, "CVS.BLK.280.201.DSK@place-canvas").await?;
         let shown = accessible_value(&window, "CVS.BLK.280.201.DSK")?;
         if shown != "nodes:2|edges:1|Inbox@40,20,Review@220,80|n1->n2" {
             return Err(format!("canvas label was {shown}"));
@@ -301,7 +301,7 @@ fn cvs_blk_280_202() {
         .map_err(|err| err.to_string())?;
         let value = ink.summary();
         bridge(&window).set_cvs_blk_280_202(value.clone().into());
-        click_label(&window, "Sprint 27 stroke ink").await?;
+        click_label(&window, "CVS.BLK.280.202.DSK@stroke-ink").await?;
         let shown = accessible_value(&window, "CVS.BLK.280.202.DSK")?;
         if shown != "strokes:2|points:5|stroke-a,stroke-b" {
             return Err(format!("ink label was {shown}"));
@@ -341,7 +341,7 @@ fn cvs_qry_300_101() {
         }
         let value = layout.summary();
         bridge(&window).set_cvs_qry_300_101(value.clone().into());
-        click_label(&window, "Sprint 27 layout mind").await?;
+        click_label(&window, "CVS.QRY.300.101.DSK@layout-mind").await?;
         let shown = accessible_value(&window, "CVS.QRY.300.101.DSK")?;
         if !shown.contains("Central:d0@0,0")
             || !shown.contains("Alpha:d1@")
@@ -384,7 +384,7 @@ fn shl_top_130_202() {
             .map_err(|err| err.to_string())?;
         let value = menu.summary();
         bridge(&window).set_shl_top_130_202(value.clone().into());
-        click_label(&window, "Sprint 27 quick capture").await?;
+        click_label(&window, "SHL.TOP.130.202.DSK@quick-capture").await?;
         let shown = accessible_value(&window, "SHL.TOP.130.202.DSK")?;
         if !shown.starts_with("pinned:note,task,bookmark|default:task|target:current|last:") {
             return Err(format!("quick capture label was {shown}"));
@@ -416,7 +416,7 @@ fn shl_top_160_201() {
             .map_err(|err| err.to_string())?;
         let value = format!("{}|{}", page.summary(), selection.summary());
         bridge(&window).set_shl_top_160_201(value.clone().into());
-        click_label(&window, "Sprint 27 share capture").await?;
+        click_label(&window, "SHL.TOP.160.201.DSK@share-capture").await?;
         let shown = accessible_value(&window, "SHL.TOP.160.201.DSK")?;
         if !shown.contains("kind:page|source:https://central.local/notes")
             || !shown.contains("kind:selection|source:https://central.local/notes")
@@ -460,7 +460,7 @@ fn shl_hst_050_201() {
         }
         let value = mounted.summary();
         bridge(&window).set_shl_hst_050_201(value.clone().into());
-        click_label(&window, "Sprint 27 mount vault").await?;
+        click_label(&window, "SHL.HST.050.201.DSK@mount-vault").await?;
         let shown = accessible_value(&window, "SHL.HST.050.201.DSK")?;
         if !shown.starts_with(&format!("mounted:yes|objects:{}|", mounted.object_count))
             || !shown.contains("Alpha")
@@ -492,7 +492,7 @@ fn shl_hst_050_202_and() {
         }
         let value = format!("{}|{}", photo.summary(), video.summary());
         bridge(&window).set_shl_hst_050_202_and(value.clone().into());
-        click_label(&window, "Sprint 27 android pick").await?;
+        click_label(&window, "SHL.HST.050.201.DSK@android-pick").await?;
         let shown = accessible_value(&window, "SHL.HST.050.202.AND")?;
         if !shown.contains("exposed:yes|kind:photo|name:trip.jpg")
             || !shown.contains("kind:video|name:clip.mp4")

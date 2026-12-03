@@ -2,7 +2,6 @@
 
 use central_shell::{bind_snapshot_to_slint, CentralWin11Shell};
 use db_core::{JoinedCommunityHub, VaultManager};
-use i_slint_backend_testing::ElementHandle;
 use slint::ComponentHandle;
 use ui_bridge::UiViewportSnapshot;
 
@@ -10,9 +9,7 @@ fn hub_names(window: &CentralWin11Shell) -> Vec<String> {
     ["North Relay", "South Relay"]
         .into_iter()
         .filter(|name| {
-            ElementHandle::find_by_accessible_label(window, name)
-                .next()
-                .is_some()
+            !dewey_select(window, &format!("SHL.CHN.220.101.DSK@{name}")).is_empty()
         })
         .map(str::to_string)
         .collect()
@@ -36,7 +33,7 @@ fn shl_chn_220_101_joined_community_hubs_list() {
         window.show().unwrap();
 
         let list: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.CHN.220.101.DSK").collect();
+            dewey_select(&window, "SHL.CHN.220.101.DSK#list");
         assert_eq!(list.len(), 1);
         assert_eq!(list[0].accessible_label().as_deref(), Some("SHL.CHN.220.101.DSK"));
         assert_eq!(list[0].accessible_item_count(), Some(0));
@@ -66,7 +63,7 @@ fn shl_chn_220_101_joined_community_hubs_list() {
             vec!["North Relay".to_string(), "South Relay".to_string()]
         );
         let north: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "North Relay").collect();
+            dewey_select(&window, "SHL.CHN.220.101.DSK@North Relay");
         assert_eq!(north[0].accessible_description().as_deref(), Some("hub-north"));
 
         slint::quit_event_loop().unwrap();
@@ -75,3 +72,5 @@ fn shl_chn_220_101_joined_community_hubs_list() {
 
     slint::run_event_loop().unwrap();
 }
+
+include!("support/dewey_select.rs");

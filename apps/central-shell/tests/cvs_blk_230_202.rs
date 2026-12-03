@@ -57,7 +57,7 @@ fn cvs_blk_230_202() {
             .unwrap();
         let editor = Rc::new(RefCell::new(persisted(&mut editor)));
         let window = show(&editor.borrow());
-        let digest = match label_value(&window, "CVS.BLK.230.202.DSK") {
+        let digest = match label_value(&window, "CVS.BLK.230.202.DSK#list") {
             Ok(value) => value,
             Err(err) => {
                 *slot.borrow_mut() = err;
@@ -65,10 +65,10 @@ fn cvs_blk_230_202() {
                 return;
             }
         };
-        let property = label_value(&window, "Inline property").unwrap_or_default();
+        let property = label_value(&window, "CVS.BLK.230.202.DSK@property:*").unwrap_or_default();
         if !digest.contains(&format!("link_card|closed|Atlas|{}", entry.id))
             || !digest.contains(&format!("inline_property|closed|{status}|status\tstatus"))
-            || property != format!("status\tstatus={status}")
+            || property != format!("property:status\tstatus={status}")
         {
             *slot.borrow_mut() = format!("links digest {digest} property {property}");
             let _ = slint::quit_event_loop();
@@ -91,18 +91,18 @@ fn cvs_blk_230_202() {
                 }
             });
 
-        let text_style = by_label(&window, "Link style text");
+        let text_style = by_label(&window, "CVS.BLK.230.202.DSK@style:text");
         if text_style.len() != 1 {
             *slot.borrow_mut() = format!("style buttons text {}", text_style.len());
         } else {
             text_style[0].single_click(PointerEventButton::Left).await;
-            let as_text = label_value(&window, "CVS.BLK.230.202.DSK").unwrap_or_default();
-            let inline_style = by_label(&window, "Link style inline");
+            let as_text = label_value(&window, "CVS.BLK.230.202.DSK#list").unwrap_or_default();
+            let inline_style = by_label(&window, "CVS.BLK.230.202.DSK@style:inline");
             if inline_style.len() != 1 {
                 *slot.borrow_mut() = format!("style buttons inline {}", inline_style.len());
             } else {
                 inline_style[0].single_click(PointerEventButton::Left).await;
-                let as_inline = label_value(&window, "CVS.BLK.230.202.DSK").unwrap_or_default();
+                let as_inline = label_value(&window, "CVS.BLK.230.202.DSK#list").unwrap_or_default();
                 if !as_text.contains("link_text|closed|Atlas|")
                     || !as_inline.contains("link_inline|closed|Atlas|")
                     || !as_inline.contains(&format!("inline_property|closed|{status}|"))

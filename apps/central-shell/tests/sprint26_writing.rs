@@ -203,7 +203,7 @@ fn cvs_blk_210_307() {
                     .set_cvs_blk_210_307(text.into());
             }
         });
-        click_label(&window, "Sprint 26 move blocks").await?;
+        click_label(&window, "CVS.BLK.210.307.DSK@move-blocks").await?;
         let shown = accessible_value(&window, "CVS.BLK.210.307.DSK")?;
         if shown != "source:a,c|target:t,b|text:Moving|collapsed:true|reloaded:true" {
             return Err(format!("label was {shown}"));
@@ -430,7 +430,7 @@ fn cvs_blk_210_319() {
         if shown != "collapsed:h,p,code,divider" {
             return Err(format!("before click {shown}"));
         }
-        click_label(&window, "Sprint 26 collapse").await?;
+        click_label(&window, "CVS.BLK.210.319.DSK@collapse").await?;
         let shown = accessible_value(&window, "CVS.BLK.210.319.DSK")?;
         if shown != "collapsed:h,p,code,divider,extra" {
             return Err(format!("after click {shown}"));
@@ -587,7 +587,7 @@ fn cvs_blk_170_102() {
             }
         });
         bridge(&window).set_cvs_blk_170_102("a:closed|b:closed|c:closed".into());
-        click_label(&window, "Sprint 26 find").await?;
+        click_label(&window, "CVS.BLK.170.102.DSK@find").await?;
         let shown = accessible_value(&window, "CVS.BLK.170.102.DSK")?;
         if shown != "a:open:shown|b:closed:shown|c:open:shown|hit:buried" {
             return Err(format!("label was {shown}"));
@@ -829,7 +829,7 @@ fn cvs_blk_230_206() {
                     .set_cvs_blk_230_206(value.into());
             }
         });
-        click_label(&window, "Sprint 26 paste again").await?;
+        click_label(&window, "CVS.BLK.230.206.DSK@paste-again").await?;
         let shown = accessible_value(&window, "CVS.BLK.230.206.DSK")?;
         if shown != "offers:mention|bookmark|url|text|mention:@Ada|plain:text:https://docs.example.com/a|again:bookmark:bookmark:https://docs.example.com/b"
         {
@@ -988,7 +988,7 @@ fn cvs_blk_230_208() {
                     .set_cvs_blk_230_208(value.into());
             }
         });
-        click_label(&window, "Sprint 26 move cell").await?;
+        click_label(&window, "CVS.BLK.230.208.DSK@move-cell").await?;
         let shown = accessible_value(&window, "CVS.BLK.230.208.DSK")?;
         if shown != "copy:Name\\tStatus\\nAda|color:amber|cleared:|kept:Open|bea:Bea|focus:1,1" {
             return Err(format!("label was {shown}"));
@@ -1179,12 +1179,12 @@ fn cvs_blk_230_401() {
             }
         });
         bridge(&window).set_cvs_blk_230_401(matrix.into());
-        click_label(&window, "Sprint 26 open address").await?;
+        click_label(&window, "CVS.BLK.230.401.DSK@open-address").await?;
         let warned = accessible_value(&window, "CVS.BLK.230.401.DSK")?;
         if !warned.ends_with("|click:scheme:closed") {
             return Err(format!("open did not warn: {warned}"));
         }
-        click_label(&window, "Sprint 26 confirm address").await?;
+        click_label(&window, "CVS.BLK.230.401.DSK@confirm-address").await?;
         let shown = accessible_value(&window, "CVS.BLK.230.401.DSK")?;
         if shown != "safe:open|javascript:scheme:closed|http:unencrypted:closed|credentials:credentials:closed|ip:address:closed|puny:punycode:closed|click:scheme:opened"
         {
@@ -1287,7 +1287,7 @@ fn cvs_blk_010_101() {
                     .set_cvs_blk_010_101(value.into());
             }
         });
-        click_label(&window, "Sprint 26 jump").await?;
+        click_label(&window, "CVS.BLK.010.101.DSK@jump").await?;
         let shown = accessible_value(&window, "CVS.BLK.010.101.DSK")?;
         if shown != "visible:Visible:open|buried:Buried:collapsed|jump:buried:open:opened" {
             return Err(format!("label was {shown}"));
@@ -1658,7 +1658,7 @@ fn cvs_scm_400_102() {
                     .set_cvs_scm_400_102(text.into());
             }
         });
-        click_label(&window, "Sprint 26 blank start").await?;
+        click_label(&window, "CVS.SCM.400.102.DSK@blank-start").await?;
         let shown = accessible_value(&window, "CVS.SCM.400.102.DSK")?;
         if shown != "first:blank:Blank:editable=false|edit:rejected|created:|stamp:none|templates:1"
         {

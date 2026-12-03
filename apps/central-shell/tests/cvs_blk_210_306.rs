@@ -74,7 +74,7 @@ fn cvs_blk_210_306() {
         }
         let editor = Rc::new(RefCell::new(persisted(&mut editor)));
         let window = show(&editor.borrow());
-        let prose = match label_value(&window, "CVS.BLK.210.306.DSK") {
+        let prose = match label_value(&window, "CVS.BLK.210.306.DSK#list") {
             Ok(value) => value,
             Err(err) => {
                 *slot.borrow_mut() = err;
@@ -112,16 +112,16 @@ fn cvs_blk_210_306() {
                 }
             });
 
-        let button = by_label(&window, "Toggle disclosure");
+        let button = by_label(&window, "CVS.BLK.210.306.DSK#button");
         if button.len() != 1 {
             *slot.borrow_mut() = format!("expected one toggle, found {}", button.len());
-        } else if button[0].accessible_value().as_deref() != Some("open") {
+        } else if button[0].accessible_value().as_deref() != Some("toggle:open") {
             *slot.borrow_mut() = format!("toggle started {:?}", button[0].accessible_value());
         } else {
             button[0].single_click(PointerEventButton::Left).await;
-            let closed = label_value(&window, "Toggle disclosure").unwrap_or_default();
-            let prose = label_value(&window, "CVS.BLK.210.306.DSK").unwrap_or_default();
-            if closed != "closed" || !prose.contains("toggle|closed|Details|Hidden") {
+            let closed = label_value(&window, "CVS.BLK.210.306.DSK#button").unwrap_or_default();
+            let prose = label_value(&window, "CVS.BLK.210.306.DSK#list").unwrap_or_default();
+            if closed != "toggle:closed" || !prose.contains("toggle|closed|Details|Hidden") {
                 *slot.borrow_mut() = format!("after toggle button {closed} digest {prose}");
             }
         }

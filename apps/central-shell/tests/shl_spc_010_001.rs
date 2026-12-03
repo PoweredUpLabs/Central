@@ -21,7 +21,7 @@ fn shl_spc_010_001_space_sidebar_shows_active_space_title() {
         assert_eq!(active.name, "Studio");
         common::bind(&window, &snapshot);
 
-        let header = common::labeled(&window, "SHL.SPC.010.001.DSK");
+        let header = common::labeled(&window, "SHL.SPC.010.001.DSK#text");
         assert_eq!(header.len(), 1, "one space sidebar container");
         assert_eq!(
             common::accessible_text(header[0].accessible_value()),

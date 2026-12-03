@@ -94,7 +94,7 @@ fn open_editor(
 }
 
 fn by_label(window: &central_shell::CentralWin11Shell, label: &str) -> Vec<ElementHandle> {
-    ElementHandle::find_by_accessible_label(window, label).collect()
+    dewey_select(window, label).into_iter().collect()
 }
 
 fn finish(failure: Rc<RefCell<String>>) {
@@ -104,3 +104,5 @@ fn finish(failure: Rc<RefCell<String>>) {
         failure.borrow()
     );
 }
+
+include!("dewey_select.rs");

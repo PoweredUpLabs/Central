@@ -9,21 +9,21 @@ fn agt_obj_210_503_create_and_bulk_edit_in_invited_space() {
         click_label(&window, "AGT.CMD.210.207.DSK").await;
         assert!(window.global::<central_shell::Sprint33Bridge>().get_ai_enabled());
 
-        let idle = label_value(&window, "AGT.OBJ.210.503.DSK");
+        let idle = label_value(&window, "AGT.OBJ.210.503.DSK@!choose:*");
         assert!(idle.contains("idle"), "{idle}");
         assert!(idle.contains("model:local"), "{idle}");
         assert!(idle.contains("invited:0"), "{idle}");
 
-        click_label(&window, "Sprint33::cycle-model").await;
-        let remote = label_value(&window, "AGT.OBJ.210.503.DSK");
+        click_label(&window, "AGT.OBJ.210.503.DSK@choose:model:*").await;
+        let remote = label_value(&window, "AGT.OBJ.210.503.DSK@!choose:*");
         assert!(remote.contains("model:remote"), "{remote}");
 
-        click_label(&window, "Sprint33::invite-space").await;
-        let invited = label_value(&window, "AGT.OBJ.210.503.DSK");
+        click_label(&window, "AGT.OBJ.210.503.DSK@choose:space:*").await;
+        let invited = label_value(&window, "AGT.OBJ.210.503.DSK@!choose:*");
         assert!(invited.contains("invited:1"), "{invited}");
 
-        click_label(&window, "AGT.OBJ.210.503.DSK").await;
-        let done = label_value(&window, "AGT.OBJ.210.503.DSK");
+        click_label(&window, "AGT.OBJ.210.503.DSK@!choose:*").await;
+        let done = label_value(&window, "AGT.OBJ.210.503.DSK@!choose:*");
         assert!(done.contains("created:1"), "{done}");
         assert!(done.contains("bulk:2"), "{done}");
         assert!(done.contains("model:remote"), "{done}");

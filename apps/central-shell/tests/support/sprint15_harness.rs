@@ -138,7 +138,7 @@ fn show(session: &Session) {
 }
 
 fn by_label(window: &central_shell::CentralWin11Shell, label: &str) -> Vec<ElementHandle> {
-    ElementHandle::find_by_accessible_label(window, label).collect()
+    dewey_select(window, label).into_iter().collect()
 }
 
 async fn click(window: &central_shell::CentralWin11Shell, label: &str) -> Result<String, String> {
@@ -217,3 +217,5 @@ where
     let message = failure.borrow().clone();
     assert!(message.is_empty(), "{message}");
 }
+
+include!("dewey_select.rs");

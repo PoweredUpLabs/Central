@@ -18,7 +18,7 @@ fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
         let bridge = window.global::<central_shell::CentralUiBridge>();
 
         let rail: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.CHN.010.001.DSK").collect();
+            dewey_select(&window, "SHL.CHN.010.001.DSK#navigation");
         assert_eq!(rail.len(), 1, "channels rail surface");
         assert_eq!(rail[0].accessible_label().as_deref(), Some("SHL.CHN.010.001.DSK"));
         assert_eq!(rail[0].accessible_value().as_deref(), Some("open"));
@@ -78,3 +78,5 @@ fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
 
     slint::run_event_loop().unwrap();
 }
+
+include!("support/dewey_select.rs");

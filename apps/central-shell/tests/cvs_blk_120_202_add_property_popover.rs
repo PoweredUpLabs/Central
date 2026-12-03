@@ -26,7 +26,7 @@ fn cvs_blk_120_202_add_property_popover() {
                 bridge.set_new_prop_name(SharedString::from("Site"));
                 bridge.set_new_prop_type(SharedString::from("text"));
                 bridge.set_new_prop_value(SharedString::from("central.app"));
-                let attach = by_label(&window, "attach-property");
+                let attach = by_label(&window, "CVS.BLK.120.202.DSK@attach");
                 if attach.len() != 1 {
                     *slot.borrow_mut() = format!("expected attach action, found {}", attach.len());
                 } else {

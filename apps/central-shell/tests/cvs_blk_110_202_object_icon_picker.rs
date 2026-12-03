@@ -25,7 +25,7 @@ fn cvs_blk_110_202_object_icon_picker() {
             if found[0].accessible_value().as_deref() != Some("open:star") {
                 *slot.borrow_mut() = format!("picker did not open: {:?}", found[0].accessible_value());
             } else {
-                let choice = by_label(&window, "icon-option:home");
+                let choice = by_label(&window, "CVS.BLK.110.202.DSK@option:home");
                 if choice.len() != 1 {
                     *slot.borrow_mut() = format!("expected home icon, found {}", choice.len());
                 } else {

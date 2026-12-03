@@ -89,11 +89,11 @@ pub async fn wait_until(mut check: impl FnMut() -> bool) -> bool {
 }
 
 pub fn label_count(window: &CentralWin11Shell, label: &str) -> usize {
-    ElementHandle::find_by_accessible_label(window, label).count()
+    dewey_select(window, label).len()
 }
 
 pub fn find_label(window: &CentralWin11Shell, label: &str) -> Result<ElementHandle, String> {
-    let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
+    let found = dewey_select(window, label);
     if found.len() != 1 {
         return Err(format!("expected one {label}, found {}", found.len()));
     }
@@ -164,3 +164,5 @@ where
         panic!("{message}");
     }
 }
+
+include!("dewey_select.rs");

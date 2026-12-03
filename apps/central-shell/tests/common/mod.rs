@@ -43,7 +43,7 @@ where
 }
 
 pub fn label(window: &CentralWin11Shell, id: &str) -> Vec<ElementHandle> {
-    ElementHandle::find_by_accessible_label(window, id).collect()
+    dewey_select(window, id).into_iter().collect()
 }
 
 pub fn inside(outer: &ElementHandle, inner: &ElementHandle) -> bool {
@@ -99,7 +99,7 @@ pub fn bind(window: &CentralWin11Shell, snapshot: &ui_bridge::UiViewportSnapshot
 }
 
 pub fn labeled(window: &CentralWin11Shell, label: &str) -> Vec<ElementHandle> {
-    ElementHandle::find_by_accessible_label(window, label).collect()
+    dewey_select(window, label).into_iter().collect()
 }
 
 pub fn by_id(window: &CentralWin11Shell, id: &str) -> Vec<ElementHandle> {
@@ -132,11 +132,11 @@ pub fn press(window: &CentralWin11Shell, text: &str) {
 }
 
 pub fn label_count(window: &CentralWin11Shell, label: &str) -> usize {
-    ElementHandle::find_by_accessible_label(window, label).count()
+    dewey_select(window, label).into_iter().count()
 }
 
 pub fn label_value(window: &CentralWin11Shell, label: &str) -> String {
-    let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
+    let found: Vec<_> = dewey_select(window, label).into_iter().collect();
     assert_eq!(found.len(), 1, "accessible-label {label}");
     found[0]
         .accessible_value()
@@ -145,7 +145,7 @@ pub fn label_value(window: &CentralWin11Shell, label: &str) -> String {
 }
 
 pub fn label_size(window: &CentralWin11Shell, label: &str) -> slint::LogicalSize {
-    let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
+    let found: Vec<_> = dewey_select(window, label).into_iter().collect();
     assert_eq!(found.len(), 1, "accessible-label {label}");
     found[0].size()
 }
@@ -162,7 +162,9 @@ pub fn show_sprint17(window: &CentralWin11Shell) {
 pub mod sprint23;
 
 pub async fn click_label(window: &CentralWin11Shell, label: &str) {
-    let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
+    let found: Vec<_> = dewey_select(window, label).into_iter().collect();
     assert_eq!(found.len(), 1, "accessible-label {label}");
     found[0].single_click(PointerEventButton::Left).await;
 }
+
+include!("../support/dewey_select.rs");

@@ -3,7 +3,6 @@
 use std::rc::Rc;
 
 use central_shell::dashboard::format_pinned;
-use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::{ComponentHandle, ModelRc, VecModel};
 
@@ -45,7 +44,7 @@ fn cvs_dsh_310_103_pinned_objects_card() {
         window.show().unwrap();
 
         let card: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "CVS.DSH.310.103.DSK").collect();
+            dewey_select(&window, "CVS.DSH.310.103.DSK#text");
         assert_eq!(card.len(), 1);
         assert_eq!(
             card[0].accessible_value().as_deref(),
@@ -53,7 +52,7 @@ fn cvs_dsh_310_103_pinned_objects_card() {
         );
 
         let unpin: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "unpin:pin-a").collect();
+            dewey_select(&window, "CVS.DSH.310.103.DSK@unpin:pin-a");
         assert_eq!(unpin.len(), 1);
         unpin[0].single_click(PointerEventButton::Left).await;
 
@@ -63,7 +62,7 @@ fn cvs_dsh_310_103_pinned_objects_card() {
             Some(format_pinned(2, "pin-a").as_str())
         );
         let hidden: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "unpin:pin-a").collect();
+            dewey_select(&window, "CVS.DSH.310.103.DSK@unpin:pin-a");
         assert!(hidden.is_empty(), "unpinned row should leave the card");
 
         slint::quit_event_loop().unwrap();
@@ -72,3 +71,5 @@ fn cvs_dsh_310_103_pinned_objects_card() {
 
     slint::run_event_loop().unwrap();
 }
+
+include!("support/dewey_select.rs");

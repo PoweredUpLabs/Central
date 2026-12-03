@@ -37,7 +37,7 @@ component FileRow inherits Rectangle {
 
 component ActionButton inherits Rectangle {
     in property <string> label;
-    in property <string> access-name;
+    in property <string> action;
     callback pressed();
     height: 26px;
     border-radius: CentralTokens.radius-md;
@@ -56,7 +56,8 @@ component ActionButton inherits Rectangle {
         width: 100%;
         height: 100%;
         accessible-role: button;
-        accessible-label: access-name;
+        accessible-label: "CVS.BLK.240.204.DSK";
+        accessible-value: action;
         clicked => {
             root.pressed();
         }
@@ -137,7 +138,7 @@ export component Sprint24Files inherits Rectangle {
                 ActionButton {
                     horizontal-stretch: 1;
                     label: "Paste";
-                    access-name: "sprint24-paste";
+                    action: "paste";
                     pressed => {
                         CentralUiBridge.sprint24_paste();
                     }
@@ -146,7 +147,7 @@ export component Sprint24Files inherits Rectangle {
                 ActionButton {
                     horizontal-stretch: 1;
                     label: "Drop";
-                    access-name: "sprint24-drop";
+                    action: "drop";
                     pressed => {
                         CentralUiBridge.sprint24_drop();
                     }
@@ -155,7 +156,7 @@ export component Sprint24Files inherits Rectangle {
                 ActionButton {
                     horizontal-stretch: 1;
                     label: "Budget";
-                    access-name: "sprint24-raise-budget";
+                    action: "raise-budget";
                     pressed => {
                         CentralUiBridge.sprint24_raise_budget();
                     }
@@ -164,7 +165,7 @@ export component Sprint24Files inherits Rectangle {
                 ActionButton {
                     horizontal-stretch: 1;
                     label: "Retry";
-                    access-name: "sprint24-retry";
+                    action: "retry";
                     pressed => {
                         CentralUiBridge.sprint24_retry_limited();
                     }

@@ -34,11 +34,11 @@ fn shl_spc_210_202_new_agent_creates_system_agent() {
                 }
             });
 
-        let button = common::labeled(&window, "SHL.SPC.210.202.DSK");
+        let button = common::labeled(&window, "SHL.SPC.210.202.DSK@closed");
         assert_eq!(button.len(), 1);
         assert_eq!(common::accessible_text(button[0].accessible_value()), "closed");
         button[0].single_click(PointerEventButton::Left).await;
-        let button = common::labeled(&window, "SHL.SPC.210.202.DSK");
+        let button = common::labeled(&window, "SHL.SPC.210.202.DSK@open");
         assert_eq!(common::accessible_text(button[0].accessible_value()), "open");
 
         window

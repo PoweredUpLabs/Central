@@ -93,7 +93,8 @@ export component ToolTab inherits Rectangle {
                         }
                         TouchArea {
                             accessible-role: button;
-                            accessible-label: "Install " + tool.listing-id;
+                            accessible-label: "MKT.TTL.210.201.DSK";
+                            accessible-value: "install:" + tool.listing-id;
                             clicked => {
                                 MarketplaceState.tools[index].installed = true;
                             }
@@ -115,7 +116,8 @@ export component ToolTab inherits Rectangle {
                         }
                         TouchArea {
                             accessible-role: button;
-                            accessible-label: "Uninstall " + tool.listing-id;
+                            accessible-label: "MKT.TTL.210.201.DSK";
+                            accessible-value: "uninstall:" + tool.listing-id;
                             clicked => {
                                 MarketplaceState.tools[index].installed = false;
                             }

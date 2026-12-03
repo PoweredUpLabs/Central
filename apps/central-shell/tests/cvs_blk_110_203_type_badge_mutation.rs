@@ -23,7 +23,7 @@ fn cvs_blk_110_203_type_badge_mutation() {
             if !bridge.get_type_picker_open() {
                 *slot.borrow_mut() = "type picker stayed closed".to_string();
             } else {
-                let note = by_label(&window, "type-option:note");
+                let note = by_label(&window, "CVS.BLK.110.203.DSK@option:note");
                 if note.len() != 1 {
                     *slot.borrow_mut() = format!("expected note type, found {}", note.len());
                 } else {

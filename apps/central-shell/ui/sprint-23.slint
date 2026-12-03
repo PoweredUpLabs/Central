@@ -112,7 +112,7 @@ component ActionCard inherits Rectangle {
 
 component DragHit inherits Rectangle {
     in property <int> row-index;
-    in property <string> row-label;
+    in property <string> dewey;
     in property <string> title;
     callback commit(int, int);
 
@@ -135,9 +135,9 @@ component DragHit inherits Rectangle {
     TouchArea {
         width: 100%;
         height: 100%;
-        accessible-role: button;
-        accessible-label: root.row-label;
-        accessible-value: root.title;
+        accessible-role: list-item;
+        accessible-label: root.dewey;
+        accessible-value: "row:" + root.title;
         clicked => {
             if (Sprint23Bridge.drag-armed >= 0 && Sprint23Bridge.drag-armed != root.row-index) {
                 root.commit(Sprint23Bridge.drag-armed, root.row-index);
@@ -172,9 +172,9 @@ component BinHit inherits Rectangle {
     TouchArea {
         width: 100%;
         height: 100%;
-        accessible-role: button;
-        accessible-label: "sprint23-bin-row";
-        accessible-value: root.title;
+        accessible-role: list-item;
+        accessible-label: "SHL.SPC.240.204.DSK";
+        accessible-value: "row:" + root.title;
         clicked => {
             Sprint23Bridge.toggle-bin(root.row-index);
         }
@@ -183,7 +183,7 @@ component BinHit inherits Rectangle {
 
 component ProfileField inherits Rectangle {
     in property <string> caption;
-    in property <string> access;
+    in property <string> field;
     in-out property <string> value;
 
     height: 64px;
@@ -206,8 +206,8 @@ component ProfileField inherits Rectangle {
             font-size: CentralTokens.font-body-sm;
             vertical-alignment: center;
             accessible-role: text;
-            accessible-label: root.access;
-            accessible-value: root.value;
+            accessible-label: "SHL.SPC.010.201.DSK";
+            accessible-value: root.field + "=" + root.value;
         }
     }
 }
@@ -311,19 +311,19 @@ export component Sprint23Chrome inherits Rectangle {
 
                 ProfileField {
                     caption: "Name";
-                    access: "sprint23-profile-name";
+                    field: "name";
                     value <=> Sprint23Bridge.profile-name;
                 }
 
                 ProfileField {
                     caption: "Icon";
-                    access: "sprint23-profile-icon";
+                    field: "icon";
                     value <=> Sprint23Bridge.profile-icon;
                 }
 
                 ProfileField {
                     caption: "Description";
-                    access: "sprint23-profile-description";
+                    field: "description";
                     value <=> Sprint23Bridge.profile-description;
                 }
 
@@ -367,7 +367,7 @@ export component Sprint23Chrome inherits Rectangle {
 
                 for row[index] in Sprint23Bridge.sidebar-rows : DragHit {
                     row-index: index;
-                    row-label: "sprint23-sidebar-row";
+                    dewey: "SHL.SPC.250.203.DSK";
                     title: row.title;
                     commit(source, target) => {
                         Sprint23Bridge.commit-sidebar(source, target);
@@ -396,7 +396,7 @@ export component Sprint23Chrome inherits Rectangle {
 
                 for row[index] in Sprint23Bridge.wiki-rows : DragHit {
                     row-index: index;
-                    row-label: "sprint23-wiki-row";
+                    dewey: "SHL.SPC.260.301.DSK";
                     title: row.title;
                     commit(source, target) => {
                         Sprint23Bridge.commit-wiki(source, target);
@@ -422,7 +422,7 @@ export component Sprint23Chrome inherits Rectangle {
                 }
 
                 ActionCard {
-                    dewey: "sprint23-bin-purge";
+                    dewey: "SHL.SPC.240.204.DSK";
                     caption: "Purge";
                     summary: "purge";
                     activate => {

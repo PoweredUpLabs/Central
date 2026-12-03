@@ -8,7 +8,7 @@ fn mkt_thb_210_201_browse_join_community_hubs() {
 
     slint::spawn_local(async move {
         let window = common::open_marketplace();
-        let before = common::label_value(&window, "MKT.THB.210.201.DSK");
+        let before = common::label_value(&window, "MKT.THB.210.201.DSK#text");
         assert!(
             before.contains("visible:Custom user-hosted hub|"),
             "{before}"
@@ -18,9 +18,9 @@ fn mkt_thb_210_201_browse_join_community_hubs() {
         assert!(!before.contains("hub-custom|"), "{before}");
         assert!(!before.contains("SubTerra") && !before.contains("Axiom"), "{before}");
 
-        common::click_label(&window, "Join hub-custom").await;
+        common::click_label(&window, "MKT.THB.210.201.DSK@join:hub-custom").await;
 
-        let after = common::label_value(&window, "MKT.THB.210.201.DSK");
+        let after = common::label_value(&window, "MKT.THB.210.201.DSK#text");
         assert!(after.contains("joined:hub-custom|"), "{after}");
         assert!(after.contains("relay:relay.central.local|"), "{after}");
 

@@ -81,7 +81,7 @@ pub fn find_label(
     window: &central_shell::CentralWin11Shell,
     label: &str,
 ) -> Result<ElementHandle, String> {
-    let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
+    let found: Vec<_> = dewey_select(window, label).into_iter().collect();
     if found.len() != 1 {
         return Err(format!("expected one {label}, found {}", found.len()));
     }
@@ -111,10 +111,12 @@ pub fn accessible_value(
     window: &central_shell::CentralWin11Shell,
     label: &str,
 ) -> Result<String, String> {
-    Ok(find_label(window, label)?
-        .accessible_value()
-        .unwrap_or_default()
-        .to_string())
+    // A row and its action button share the row's code; a bare code reads the row.
+    let handle = match find_label(window, label) {
+        Err(_) if !label.contains(['@', '#']) => find_label(window, &format!("{label}#text"))?,
+        found => found?,
+    };
+    Ok(handle.accessible_value().unwrap_or_default().to_string())
 }
 
 async fn wait_ms(duration: Duration) {
@@ -147,3 +149,5 @@ async fn wait_ms(duration: Duration) {
     })
     .await;
 }
+
+include!("dewey_select.rs");

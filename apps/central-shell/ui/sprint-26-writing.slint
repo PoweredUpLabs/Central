@@ -37,7 +37,8 @@ export global Sprint26Bridge {
 }
 
 component RowAction inherits Rectangle {
-    in property <string> label;
+    in property <string> dewey;
+    in property <string> action;
     in property <string> caption;
     callback act();
 
@@ -60,7 +61,8 @@ component RowAction inherits Rectangle {
         width: parent.width;
         height: parent.height;
         accessible-role: button;
-        accessible-label: root.label;
+        accessible-label: root.dewey;
+        accessible-value: root.action;
         clicked => {
             root.act();
         }
@@ -140,7 +142,8 @@ export component Sprint26Writing inherits Rectangle {
                 title: "Move blocks";
                 value: Sprint26Bridge.cvs_blk_210_307;
                 RowAction {
-                    label: "Sprint 26 move blocks";
+                    dewey: "CVS.BLK.210.307.DSK";
+                    action: "move-blocks";
                     caption: "Move";
                     act => {
                         Sprint26Bridge.move_blocks();
@@ -162,7 +165,8 @@ export component Sprint26Writing inherits Rectangle {
                 title: "Collapse";
                 value: Sprint26Bridge.cvs_blk_210_319;
                 RowAction {
-                    label: "Sprint 26 collapse";
+                    dewey: "CVS.BLK.210.319.DSK";
+                    action: "collapse";
                     caption: "Collapse";
                     act => {
                         Sprint26Bridge.collapse_block();
@@ -179,7 +183,8 @@ export component Sprint26Writing inherits Rectangle {
                 title: "Find in toggles";
                 value: Sprint26Bridge.cvs_blk_170_102;
                 RowAction {
-                    label: "Sprint 26 find";
+                    dewey: "CVS.BLK.170.102.DSK";
+                    action: "find";
                     caption: "Find";
                     act => {
                         Sprint26Bridge.find_on_page();
@@ -196,7 +201,8 @@ export component Sprint26Writing inherits Rectangle {
                 title: "Paste a link";
                 value: Sprint26Bridge.cvs_blk_230_206;
                 RowAction {
-                    label: "Sprint 26 paste again";
+                    dewey: "CVS.BLK.230.206.DSK";
+                    action: "paste-again";
                     caption: "Again";
                     act => {
                         Sprint26Bridge.paste_again();
@@ -213,7 +219,8 @@ export component Sprint26Writing inherits Rectangle {
                 title: "Table cells";
                 value: Sprint26Bridge.cvs_blk_230_208;
                 RowAction {
-                    label: "Sprint 26 move cell";
+                    dewey: "CVS.BLK.230.208.DSK";
+                    action: "move-cell";
                     caption: "Cell";
                     act => {
                         Sprint26Bridge.move_cell();
@@ -235,14 +242,16 @@ export component Sprint26Writing inherits Rectangle {
                 title: "Web address";
                 value: Sprint26Bridge.cvs_blk_230_401;
                 RowAction {
-                    label: "Sprint 26 open address";
+                    dewey: "CVS.BLK.230.401.DSK";
+                    action: "open-address";
                     caption: "Open";
                     act => {
                         Sprint26Bridge.open_address();
                     }
                 }
                 RowAction {
-                    label: "Sprint 26 confirm address";
+                    dewey: "CVS.BLK.230.401.DSK";
+                    action: "confirm-address";
                     caption: "Confirm";
                     act => {
                         Sprint26Bridge.confirm_address();
@@ -254,7 +263,8 @@ export component Sprint26Writing inherits Rectangle {
                 title: "Contents rail";
                 value: Sprint26Bridge.cvs_blk_010_101;
                 RowAction {
-                    label: "Sprint 26 jump";
+                    dewey: "CVS.BLK.010.101.DSK";
+                    action: "jump";
                     caption: "Jump";
                     act => {
                         Sprint26Bridge.jump_toc();
@@ -276,7 +286,8 @@ export component Sprint26Writing inherits Rectangle {
                 title: "Blank start";
                 value: Sprint26Bridge.cvs_scm_400_102;
                 RowAction {
-                    label: "Sprint 26 blank start";
+                    dewey: "CVS.SCM.400.102.DSK";
+                    action: "blank-start";
                     caption: "Blank";
                     act => {
                         Sprint26Bridge.use_blank();

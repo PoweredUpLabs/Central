@@ -136,8 +136,8 @@ component Sprint33AssistantCard inherits Rectangle {
 
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "Sprint33::cycle-model";
-                    accessible-value: Sprint33Bridge.model-choice;
+                    accessible-label: "AGT.OBJ.210.503.DSK";
+                    accessible-value: "choose:model:" + Sprint33Bridge.model-choice;
                     clicked => {
                         Sprint33Bridge.cycle-model();
                     }
@@ -162,8 +162,8 @@ component Sprint33AssistantCard inherits Rectangle {
 
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "Sprint33::invite-space";
-                    accessible-value: Sprint33Bridge.space-invited ? "invited" : "not-invited";
+                    accessible-label: "AGT.OBJ.210.503.DSK";
+                    accessible-value: "choose:space:" + (Sprint33Bridge.space-invited ? "invited" : "not-invited");
                     clicked => {
                         Sprint33Bridge.invite-space();
                     }

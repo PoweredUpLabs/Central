@@ -23,7 +23,7 @@ fn cvs_blk_230_201() {
             .unwrap();
         let editor = Rc::new(RefCell::new(persisted(&mut editor)));
         let window = show(&editor.borrow());
-        let digest = match label_value(&window, "CVS.BLK.230.201.DSK") {
+        let digest = match label_value(&window, "CVS.BLK.230.201.DSK#list") {
             Ok(value) => value,
             Err(err) => {
                 *slot.borrow_mut() = err;
@@ -31,9 +31,9 @@ fn cvs_blk_230_201() {
                 return;
             }
         };
-        let header = label_value(&window, "Table header").unwrap_or_default();
-        let body = label_value(&window, "Table body").unwrap_or_default();
-        if header != "Name\tRole" || body != "Ada\tOwner" || !digest.contains("table|closed|Ada\tOwner|Name\tRole")
+        let header = label_value(&window, "CVS.BLK.230.201.DSK@header:*").unwrap_or_default();
+        let body = label_value(&window, "CVS.BLK.230.201.DSK@body:*").unwrap_or_default();
+        if header != "header:Name\tRole" || body != "body:Ada\tOwner" || !digest.contains("table|closed|Ada\tOwner|Name\tRole")
         {
             *slot.borrow_mut() = format!("table header {header} body {body} digest {digest}");
             let _ = slint::quit_event_loop();
@@ -60,15 +60,15 @@ fn cvs_blk_230_201() {
                 }
             });
 
-        let button = by_label(&window, "Edit table cell");
+        let button = by_label(&window, "CVS.BLK.230.201.DSK@edit");
         if button.len() != 1 {
             *slot.borrow_mut() = format!("expected one cell edit, found {}", button.len());
         } else {
             button[0].single_click(PointerEventButton::Left).await;
-            let body = label_value(&window, "Table body").unwrap_or_default();
-            let header = label_value(&window, "Table header").unwrap_or_default();
-            let digest = label_value(&window, "CVS.BLK.230.201.DSK").unwrap_or_default();
-            if header != "Name\tRole" || body != "Ada\tBuilder" || !digest.contains("Ada\tBuilder") {
+            let body = label_value(&window, "CVS.BLK.230.201.DSK@body:*").unwrap_or_default();
+            let header = label_value(&window, "CVS.BLK.230.201.DSK@header:*").unwrap_or_default();
+            let digest = label_value(&window, "CVS.BLK.230.201.DSK#list").unwrap_or_default();
+            if header != "header:Name\tRole" || body != "body:Ada\tBuilder" || !digest.contains("Ada\tBuilder") {
                 *slot.borrow_mut() = format!("edited header {header} body {body} digest {digest}");
             }
         }

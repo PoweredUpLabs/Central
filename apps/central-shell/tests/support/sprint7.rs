@@ -138,7 +138,7 @@ pub async fn wait_until(mut check: impl FnMut() -> bool) -> bool {
 }
 
 pub fn find_label(window: &CentralWin11Shell, label: &str) -> Result<ElementHandle, String> {
-    let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
+    let found: Vec<_> = dewey_select(window, label).into_iter().collect();
     if found.len() != 1 {
         return Err(format!("expected one {label}, found {}", found.len()));
     }
@@ -225,3 +225,5 @@ pub fn show_share_dashboard(window: &CentralWin11Shell) {
         .global::<central_shell::CentralUiBridge>()
         .set_active_view_tab("shared_data".into());
 }
+
+include!("dewey_select.rs");

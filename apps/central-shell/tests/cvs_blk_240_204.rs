@@ -29,19 +29,19 @@ fn cvs_blk_240_204_offline_drag_paste_and_retry() {
     });
     drive_shell(boot, |window| async move {
         let bridge = window.global::<central_shell::CentralUiBridge>();
-        click_label(&window, "sprint24-paste").await?;
+        click_label(&window, "CVS.BLK.240.204.DSK@paste").await?;
         let pasted = wait_until(|| bridge.get_s24_attach().contains("readme.txt:stored:paste")).await;
         if !pasted {
             return Err(format!("paste did not store: {}", bridge.get_s24_attach()));
         }
 
-        click_label(&window, "sprint24-drop").await?;
+        click_label(&window, "CVS.BLK.240.204.DSK@drop").await?;
         let dropped = wait_until(|| bridge.get_s24_attach().contains("clip.bin:sending:drag")).await;
         if !dropped {
             return Err(format!("drop did not queue: {}", bridge.get_s24_attach()));
         }
 
-        click_label(&window, "sprint24-paste").await?;
+        click_label(&window, "CVS.BLK.240.204.DSK@paste").await?;
         let limited = wait_until(|| {
             let value = bridge.get_s24_attach();
             value.contains("stored:1|sending:1|limited:1")
@@ -52,13 +52,13 @@ fn cvs_blk_240_204_offline_drag_paste_and_retry() {
             return Err(format!("limited file missing: {}", bridge.get_s24_attach()));
         }
 
-        let shown = accessible_value(&window, "CVS.BLK.240.204.DSK")?;
+        let shown = accessible_value(&window, "CVS.BLK.240.204.DSK#text")?;
         if !shown.starts_with("offline|stored:1|sending:1|limited:1") {
             return Err(format!("attach status was {shown}"));
         }
 
-        click_label(&window, "sprint24-raise-budget").await?;
-        click_label(&window, "sprint24-retry").await?;
+        click_label(&window, "CVS.BLK.240.204.DSK@raise-budget").await?;
+        click_label(&window, "CVS.BLK.240.204.DSK@retry").await?;
         let retried = wait_until(|| {
             let value = bridge.get_s24_attach();
             value.contains("stored:1|sending:2|limited:0|retry:sending")
@@ -68,7 +68,7 @@ fn cvs_blk_240_204_offline_drag_paste_and_retry() {
         if !retried {
             return Err(format!("retry did not clear the limit: {}", bridge.get_s24_attach()));
         }
-        let after = accessible_value(&window, "CVS.BLK.240.204.DSK")?;
+        let after = accessible_value(&window, "CVS.BLK.240.204.DSK#text")?;
         if !after.contains("limited:0") || !after.starts_with("offline|") {
             return Err(format!("retried status was {after}"));
         }

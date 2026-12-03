@@ -61,7 +61,7 @@ fn open_marks(collections: &[String]) -> central_shell::CentralWin11Shell {
 }
 
 fn by_label(window: &central_shell::CentralWin11Shell, label: &str) -> Vec<ElementHandle> {
-    ElementHandle::find_by_accessible_label(window, label).collect()
+    dewey_select(window, label)
 }
 
 fn run_loop(
@@ -146,7 +146,7 @@ where
 #[test]
 fn cvs_blk_210_311_undo_and_redo() {
     drive(|window| async move {
-        let typed = type_char(&window, "sprint21-block-text", "!").await?;
+        let typed = type_char(&window, "CVS.BLK.210.301.DSK@text:*", "!").await?;
         need(&typed, "!")?;
         let undone = click(&window, "CVS.BLK.210.311.DSK").await?;
         need(&undone, "undo:restored")?;
@@ -351,7 +351,7 @@ fn cvs_blk_140_002_completed_task_strikes_title() {
         need(&value, "done:true")?;
         need(&value, "decoration:strike")?;
         need(&value, "title:Ship marks")?;
-        let title = by_label(&window, "sprint21-title");
+        let title = by_label(&window, "CVS.BLK.110.201.DSK@title:*");
         if title.len() != 1 {
             return Err(format!("title label count {}", title.len()));
         }
@@ -367,8 +367,8 @@ fn cvs_blk_140_003_note_leads_with_body() {
         need(&value, "layout:note")?;
         need(&value, "lead:body")?;
         need(&value, "title-weight:light")?;
-        let body = by_label(&window, "sprint21-body");
-        let title = by_label(&window, "sprint21-title");
+        let body = by_label(&window, "CVS.BLK.210.301.DSK@body:*");
+        let title = by_label(&window, "CVS.BLK.110.201.DSK@title:*");
         if body.len() != 1 || title.len() != 1 {
             return Err(format!("body {} title {}", body.len(), title.len()));
         }
@@ -387,12 +387,12 @@ fn cvs_blk_140_003_note_leads_with_body() {
 #[test]
 fn cvs_blk_140_004_profile_contact_card() {
     drive(|window| async move {
-        let value = click(&window, "CVS.BLK.140.004.DSK").await?;
+        let value = click(&window, "CVS.BLK.140.004.DSK#button").await?;
         need(&value, "layout:profile")?;
         need(&value, "name:Ada")?;
         need(&value, "image:ada.webp")?;
         need(&value, "featured:role=Builder")?;
-        let card = by_label(&window, "sprint21-profile-card");
+        let card = by_label(&window, "CVS.BLK.140.004.DSK@card:*");
         if card.len() != 1 {
             return Err(format!("profile card count {}", card.len()));
         }
@@ -553,3 +553,5 @@ fn cvs_blk_130_201_file_and_unfile_without_changing_type() {
     });
     assert!(message.is_empty(), "{message}");
 }
+
+include!("support/dewey_select.rs");

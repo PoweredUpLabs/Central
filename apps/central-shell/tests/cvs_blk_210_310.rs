@@ -79,7 +79,7 @@ fn cvs_blk_210_310() {
             .unwrap();
         let editor = Rc::new(RefCell::new(persisted(&mut editor)));
         let window = show(&editor.borrow());
-        let digest = match label_value(&window, "CVS.BLK.210.310.DSK") {
+        let digest = match label_value(&window, "CVS.BLK.210.310.DSK#list") {
             Ok(value) => value,
             Err(err) => {
                 *slot.borrow_mut() = err;
@@ -124,12 +124,12 @@ fn cvs_blk_210_310() {
                 }
             });
 
-        let refresh = by_label(&window, "Refresh mentions");
+        let refresh = by_label(&window, "CVS.BLK.210.310.DSK@refresh");
         if refresh.len() != 1 {
             *slot.borrow_mut() = format!("expected one refresh, found {}", refresh.len());
         } else {
             refresh[0].single_click(PointerEventButton::Left).await;
-            let digest = label_value(&window, "CVS.BLK.210.310.DSK").unwrap_or_default();
+            let digest = label_value(&window, "CVS.BLK.210.310.DSK#list").unwrap_or_default();
             let renamed = format!("member:{}:Ada Lovelace", person.id);
             if !digest.contains("See @Atlas and @Ada Lovelace") || !digest.contains(&renamed) {
                 let blocks = editor.borrow().blocks().map(|nodes| format!("{nodes:?}"));

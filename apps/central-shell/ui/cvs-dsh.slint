@@ -229,7 +229,8 @@ component QuickCaptureCard inherits WidgetChrome {
             text <=> CvsDsh.capture-draft;
             color: CentralTokens.color-text-primary;
             font-size: CentralTokens.font-body-sm;
-            accessible-label: "Quick capture draft";
+            accessible-label: "CVS.DSH.310.101.DSK";
+            accessible-value: "draft:" + self.text;
         }
     }
 
@@ -254,7 +255,8 @@ component QuickCaptureCard inherits WidgetChrome {
         }
         TouchArea {
             accessible-role: button;
-            accessible-label: "Capture note";
+            accessible-label: "CVS.DSH.310.101.DSK";
+            accessible-value: "capture";
             clicked => {
                 if CvsDsh.capture-draft != "" {
                     CvsDsh.captured-note = CvsDsh.capture-draft;
@@ -291,8 +293,8 @@ component TodayScheduleCard inherits WidgetChrome {
         visible: true;
         height: 28px;
         accessible-role: list-item;
-        accessible-label: card.title;
-        accessible-value: "\{card.start_minute_24h}";
+        accessible-label: "CVS.DSH.310.102.DSK";
+        accessible-value: "\{card.title}|\{card.start_minute_24h}";
         Text {
             text: "\{card.title} · \{card.start_minute_24h}m";
             color: CentralTokens.color-text-primary;
@@ -352,7 +354,8 @@ component PinnedObjectsCard inherits WidgetChrome {
                 }
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "unpin:\{card.id}";
+                    accessible-label: "CVS.DSH.310.103.DSK";
+                    accessible-value: "unpin:\{card.id}";
                     clicked => {
                         CvsDsh.hidden-pin-id = card.id;
                     }
@@ -484,7 +487,7 @@ component AddedSlot inherits Rectangle {
     border-width: 1px;
     border-color: CentralTokens.color-border-strong;
     accessible-role: text;
-    accessible-label: "added-slot-\{n}";
+    accessible-label: "CVS.DSH.110.201.DSK";
     accessible-value: "added-slot-\{n}";
 
     VerticalLayout {
@@ -524,7 +527,8 @@ export component CvsDashboardOpener inherits Rectangle {
         spacing: CentralTokens.spacing-xs;
         ToolButton {
             label: "Command Center";
-            access-name: "Open Command Center";
+            access-name: "CVS.DSH.210.101.DSK";
+            status: "open";
             button-fill: CentralTokens.color-accent-primary;
             pressed => {
                 CvsDsh.scope = "command_center";
@@ -533,7 +537,8 @@ export component CvsDashboardOpener inherits Rectangle {
         }
         ToolButton {
             label: "Space Overview";
-            access-name: "Open Space Overview";
+            access-name: "CVS.DSH.220.101.DSK";
+            status: "open";
             button-fill: CentralTokens.color-bg-surface-elevated;
             pressed => {
                 CvsDsh.scope = "space_overview";
@@ -667,7 +672,8 @@ export component CvsDashboard inherits Rectangle {
             }
             ToolButton {
                 label: "Close";
-                access-name: "Close dashboard";
+                access-name: "CVS.DSH.010.001.DSK";
+                status: "close";
                 pressed => {
                     CvsDsh.open = false;
                 }
@@ -678,28 +684,32 @@ export component CvsDashboard inherits Rectangle {
             spacing: CentralTokens.spacing-sm;
             ToolButton {
                 label: "1 column";
-                access-name: "Use 1 column";
+                access-name: "CVS.DSH.110.202.DSK";
+                status: "set:columns:1";
                 pressed => {
                     CvsDsh.layout-columns = 1;
                 }
             }
             ToolButton {
                 label: "2 columns";
-                access-name: "Use 2 columns";
+                access-name: "CVS.DSH.110.202.DSK";
+                status: "set:columns:2";
                 pressed => {
                     CvsDsh.layout-columns = 2;
                 }
             }
             ToolButton {
                 label: "3 columns";
-                access-name: "Use 3 columns";
+                access-name: "CVS.DSH.110.202.DSK";
+                status: "set:columns:3";
                 pressed => {
                     CvsDsh.layout-columns = 3;
                 }
             }
             ToolButton {
                 label: "Move later";
-                access-name: "Move slot later";
+                access-name: "CVS.DSH.110.202.DSK";
+                status: "set:move-later";
                 pressed => {
                     CvsDsh.rotation = CvsDsh.rotation >= 4 ? 0 : CvsDsh.rotation + 1;
                 }

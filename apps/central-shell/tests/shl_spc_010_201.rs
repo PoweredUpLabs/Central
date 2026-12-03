@@ -19,15 +19,15 @@ fn shl_spc_010_201_edit_space_name_icon_and_description() {
     common::with_shell(move |window| async move {
         prepare(&window, &vault_ui, SPACE, "SHL.SPC.010.201.DSK");
         assert_eq!(
-            label_value(&window, "SHL.SPC.010.201.DSK"),
+            label_value(&window, "SHL.SPC.010.201.DSK#button"),
             "name:Personal Vault|icon:P|description:"
         );
-        replace_text(&window, "sprint23-profile-name", "Field Lab").await;
-        replace_text(&window, "sprint23-profile-icon", "flask").await;
-        replace_text(&window, "sprint23-profile-description", "Lab notes").await;
-        click_label(&window, "SHL.SPC.010.201.DSK").await;
+        replace_text(&window, "SHL.SPC.010.201.DSK@name=*", "Field Lab").await;
+        replace_text(&window, "SHL.SPC.010.201.DSK@icon=*", "flask").await;
+        replace_text(&window, "SHL.SPC.010.201.DSK@description=*", "Lab notes").await;
+        click_label(&window, "SHL.SPC.010.201.DSK#button").await;
         assert_eq!(
-            label_value(&window, "SHL.SPC.010.201.DSK"),
+            label_value(&window, "SHL.SPC.010.201.DSK#button"),
             "name:Field Lab|icon:flask|description:Lab notes"
         );
         let spaces = vault_ui.borrow().list_spaces().expect("spaces");

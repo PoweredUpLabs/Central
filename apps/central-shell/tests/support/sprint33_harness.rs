@@ -25,7 +25,7 @@ where
 }
 
 fn by_label(window: &central_shell::Sprint33Host, label: &str) -> Vec<ElementHandle> {
-    ElementHandle::find_by_accessible_label(window, label).collect()
+    dewey_select(window, label).into_iter().collect()
 }
 
 fn label_value(window: &central_shell::Sprint33Host, label: &str) -> String {
@@ -51,3 +51,5 @@ async fn click_label(window: &central_shell::Sprint33Host, label: &str) {
     assert_eq!(found.len(), 1, "{label} matched {}", found.len());
     found[0].single_click(PointerEventButton::Left).await;
 }
+
+include!("dewey_select.rs");

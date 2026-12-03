@@ -17,21 +17,21 @@ fn mkt_str_010_001_marketplace_overlay_frame() {
             .set_size(slint::LogicalSize::new(1680.0, 960.0));
 
         assert!(!bridge.get_extension_library_open());
-        assert_eq!(common::label_count(&window, "MKT.STR.010.001.DSK"), 0);
+        assert_eq!(common::label_count(&window, "MKT.STR.010.001.DSK#text"), 0);
 
         bridge.set_extension_library_open(true);
-        assert_eq!(common::label_count(&window, "MKT.STR.010.001.DSK"), 1);
-        let size = common::label_size(&window, "MKT.STR.010.001.DSK");
+        assert_eq!(common::label_count(&window, "MKT.STR.010.001.DSK#text"), 1);
+        let size = common::label_size(&window, "MKT.STR.010.001.DSK#text");
         assert!(size.width > 700.0, "frame width {}", size.width);
         assert!(size.height > 500.0, "frame height {}", size.height);
         assert_eq!(
-            common::label_value(&window, "MKT.STR.010.001.DSK"),
+            common::label_value(&window, "MKT.STR.010.001.DSK#text"),
             "Central Marketplace|hubs"
         );
 
-        common::click_label(&window, "Close Extension Library").await;
+        common::click_label(&window, "MKT.STR.010.001.DSK@close").await;
         assert!(!bridge.get_extension_library_open());
-        assert_eq!(common::label_count(&window, "MKT.STR.010.001.DSK"), 0);
+        assert_eq!(common::label_count(&window, "MKT.STR.010.001.DSK#text"), 0);
 
         slint::quit_event_loop().unwrap();
     })

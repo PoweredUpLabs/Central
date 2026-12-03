@@ -96,8 +96,8 @@ component BodyLine inherits Text {
     font-size: CentralTokens.font-body-sm;
     overflow: elide;
     accessible-role: text;
-    accessible-label: "sprint21-body";
-    accessible-value: Sprint21Session.block-text;
+    accessible-label: "CVS.BLK.210.301.DSK";
+    accessible-value: "body:" + Sprint21Session.block-text;
 }
 
 export component Sprint21MarksLauncher inherits Rectangle {
@@ -171,8 +171,8 @@ export component Sprint21EditorChrome inherits Rectangle {
                 vertical-alignment: center;
                 overflow: elide;
                 accessible-role: text;
-                accessible-label: "sprint21-title";
-                accessible-value: Sprint21Session.title-text;
+                accessible-label: "CVS.BLK.110.201.DSK";
+                accessible-value: "title:" + Sprint21Session.title-text;
             }
             if Sprint21Session.title-struck : Rectangle {
                 height: 2px;
@@ -220,9 +220,9 @@ export component Sprint21EditorChrome inherits Rectangle {
                 color: MaterialPalette.foreground;
                 font-size: CentralTokens.font-body-sm;
                 vertical-alignment: center;
-                accessible-role: text;
-                accessible-label: "sprint21-block-text";
-                accessible-value: Sprint21Session.block-text;
+                accessible-role: text-input;
+                accessible-label: "CVS.BLK.210.301.DSK";
+                accessible-value: "text:" + Sprint21Session.block-text;
                 edited => {
                     if (!Sprint21Session.suppress) {
                         Sprint21Session.apply("text:" + self.text);
@@ -238,8 +238,8 @@ export component Sprint21EditorChrome inherits Rectangle {
             border-width: 1px;
             border-color: MaterialPalette.border;
             accessible-role: text;
-            accessible-label: "sprint21-profile-card";
-            accessible-value: Sprint21Session.profile-name + " " + Sprint21Session.profile-image + " " + Sprint21Session.profile-featured;
+            accessible-label: "CVS.BLK.140.004.DSK";
+            accessible-value: "card:" + Sprint21Session.profile-name + " " + Sprint21Session.profile-image + " " + Sprint21Session.profile-featured;
             VerticalLayout {
                 padding-left: 8px;
                 padding-right: 8px;

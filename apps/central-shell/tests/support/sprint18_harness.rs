@@ -74,7 +74,7 @@ fn show(editor: &BlockTreeStateMachine) -> central_shell::CentralWin11Shell {
 }
 
 fn by_label(window: &central_shell::CentralWin11Shell, label: &str) -> Vec<ElementHandle> {
-    ElementHandle::find_by_accessible_label(window, label).collect()
+    dewey_select(window, label).into_iter().collect()
 }
 
 fn label_value(window: &central_shell::CentralWin11Shell, label: &str) -> Result<String, String> {
@@ -96,3 +96,5 @@ fn persisted(editor: &mut BlockTreeStateMachine) -> BlockTreeStateMachine {
     let bytes = editor.to_automerge_bytes();
     BlockTreeStateMachine::from_automerge_bytes(&bytes).expect("reload blocks")
 }
+
+include!("dewey_select.rs");

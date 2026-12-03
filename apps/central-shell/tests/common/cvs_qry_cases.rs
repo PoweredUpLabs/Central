@@ -31,7 +31,7 @@ where
 }
 
 fn label(window: &central_shell::CentralWin11Shell, id: &str) -> Result<ElementHandle, String> {
-    let found: Vec<_> = ElementHandle::find_by_accessible_label(window, id).collect();
+    let found: Vec<_> = dewey_select(window, id).into_iter().collect();
     if found.len() != 1 {
         return Err(format!("{id} matches {}", found.len()));
     }
@@ -259,3 +259,4 @@ pub async fn radial_clock() -> Result<(), String> {
     }
 }
 
+include!("../support/dewey_select.rs");

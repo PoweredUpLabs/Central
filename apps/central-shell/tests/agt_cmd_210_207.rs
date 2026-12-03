@@ -34,6 +34,6 @@ fn agt_cmd_210_207_ai_surfaces_absent_until_turned_on() {
         assert_eq!(by_label(&window, "AGT.CMD.210.201.DSK").len(), 1);
         assert_eq!(by_label(&window, "AGT.CMD.310.201.DSK").len(), 1);
         assert_eq!(by_label(&window, "AGT.OBJ.110.401.DSK").len(), 1);
-        assert_eq!(by_label(&window, "AGT.OBJ.210.503.DSK").len(), 1);
+        assert_eq!(by_label(&window, "AGT.OBJ.210.503.DSK@!choose:*").len(), 1);
     });
 }

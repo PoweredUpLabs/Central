@@ -27,13 +27,13 @@ fn shl_spc_250_203_drag_sidebar_entries_to_reorder_them() {
     common::with_shell(move |window| async move {
         prepare(&window, &vault_ui, SPACE, "SHL.SPC.250.203.DSK");
         assert_eq!(
-            label_value(&window, "SHL.SPC.250.203.DSK"),
+            label_value(&window, "SHL.SPC.250.203.DSK#button"),
             "order:Notes,Projects,Tasks"
         );
-        click_value(&window, "sprint23-sidebar-row", "Tasks").await;
-        click_value(&window, "sprint23-sidebar-row", "Notes").await;
+        click_value(&window, "SHL.SPC.250.203.DSK", "row:Tasks").await;
+        click_value(&window, "SHL.SPC.250.203.DSK", "row:Notes").await;
         assert_eq!(
-            label_value(&window, "SHL.SPC.250.203.DSK"),
+            label_value(&window, "SHL.SPC.250.203.DSK#button"),
             "order:Tasks,Notes,Projects"
         );
     });

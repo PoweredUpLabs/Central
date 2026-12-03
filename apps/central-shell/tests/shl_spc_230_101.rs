@@ -25,7 +25,7 @@ fn shl_spc_230_101_pinned_favorites_list() {
         assert!(snapshot.space_favorites_summary.contains("Pinned page"));
         common::bind(&window, &snapshot);
 
-        let list = common::labeled(&window, "SHL.SPC.230.101.DSK");
+        let list = common::labeled(&window, "SHL.SPC.230.101.DSK#text");
         assert_eq!(list.len(), 1);
         let summary = common::accessible_text(list[0].accessible_value());
         assert_eq!(summary, snapshot.space_favorites_summary);
@@ -33,7 +33,10 @@ fn shl_spc_230_101_pinned_favorites_list() {
 
         let link = common::by_id(&window, "SpaceSidebar::favorite-link");
         assert_eq!(link.len(), 1);
-        assert_eq!(common::accessible_text(link[0].accessible_value()), note.id);
+        assert_eq!(
+            common::accessible_text(link[0].accessible_value()),
+            format!("open:{}", note.id)
+        );
         link[0].single_click(PointerEventButton::Left).await;
         assert_eq!(
             window

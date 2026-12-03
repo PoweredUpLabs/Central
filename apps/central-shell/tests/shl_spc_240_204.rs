@@ -26,23 +26,23 @@ fn shl_spc_240_204_restore_or_purge_several_bin_items() {
     let ids_ui = ids.clone();
     common::with_shell(move |window| async move {
         prepare(&window, &vault_ui, SPACE, "SHL.SPC.240.204.DSK");
-        click_value(&window, "sprint23-bin-row", "Alpha").await;
-        click_value(&window, "sprint23-bin-row", "Bravo").await;
+        click_value(&window, "SHL.SPC.240.204.DSK", "row:Alpha").await;
+        click_value(&window, "SHL.SPC.240.204.DSK", "row:Bravo").await;
         assert_eq!(
-            label_value(&window, "SHL.SPC.240.204.DSK"),
+            label_value(&window, "SHL.SPC.240.204.DSK@action:*"),
             "action:restore|selected:Alpha,Bravo|done:"
         );
-        click_label(&window, "SHL.SPC.240.204.DSK").await;
+        click_label(&window, "SHL.SPC.240.204.DSK@action:*").await;
         assert_eq!(
-            label_value(&window, "SHL.SPC.240.204.DSK"),
+            label_value(&window, "SHL.SPC.240.204.DSK@action:*"),
             "action:restore|selected:|done:Alpha,Bravo"
         );
-        click_label(&window, "sprint23-bin-purge").await;
-        click_value(&window, "sprint23-bin-row", "Charlie").await;
-        click_value(&window, "sprint23-bin-row", "Delta").await;
-        click_label(&window, "SHL.SPC.240.204.DSK").await;
+        click_label(&window, "SHL.SPC.240.204.DSK@purge").await;
+        click_value(&window, "SHL.SPC.240.204.DSK", "row:Charlie").await;
+        click_value(&window, "SHL.SPC.240.204.DSK", "row:Delta").await;
+        click_label(&window, "SHL.SPC.240.204.DSK@action:*").await;
         assert_eq!(
-            label_value(&window, "SHL.SPC.240.204.DSK"),
+            label_value(&window, "SHL.SPC.240.204.DSK@action:*"),
             "action:purge|selected:|done:Charlie,Delta"
         );
         let vault = vault_ui.borrow();

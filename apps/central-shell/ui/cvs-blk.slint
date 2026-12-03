@@ -297,7 +297,8 @@ export component ObjectPageEditor inherits Flickable {
 
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "icon-option:" + token;
+                    accessible-label: "CVS.BLK.110.202.DSK";
+                    accessible-value: "option:" + token;
                     clicked => {
                         root.object-icon = token;
                         root.icon-picker-open = false;
@@ -336,7 +337,8 @@ export component ObjectPageEditor inherits Flickable {
                 }
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "type-option:" + t.key;
+                    accessible-label: "CVS.BLK.110.203.DSK";
+                    accessible-value: "option:" + t.key;
                     clicked => {
                         root.type-picker-open = false;
                         root.change-type(root.active-object.id, t.key);
@@ -541,7 +543,8 @@ export component ObjectPageEditor inherits Flickable {
                             }
                             TouchArea {
                                 accessible-role: button;
-                                accessible-label: "attach-property";
+                                accessible-label: "CVS.BLK.120.202.DSK";
+                                accessible-value: "attach";
                                 clicked => {
                                     root.add-property(
                                         root.active-object.id,

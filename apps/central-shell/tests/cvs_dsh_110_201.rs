@@ -1,7 +1,6 @@
 //! Dewey: `CVS.DSH.110.201.DSK` — Add Widget toolbar.
 
 use central_shell::dashboard::{format_added_widgets, format_dashboard_route};
-use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 
@@ -18,7 +17,7 @@ fn cvs_dsh_110_201_add_widget_toolbar() {
         window.show().unwrap();
 
         let add: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "CVS.DSH.110.201.DSK").collect();
+            dewey_select(&window, "CVS.DSH.110.201.DSK#button");
         assert_eq!(add.len(), 1);
         assert_eq!(
             add[0].accessible_value().as_deref(),
@@ -32,11 +31,11 @@ fn cvs_dsh_110_201_add_widget_toolbar() {
         );
 
         let added: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "added-slot-1").collect();
+            dewey_select(&window, "CVS.DSH.110.201.DSK@added-slot-1");
         assert_eq!(added.len(), 1);
 
         let canvas: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "CVS.DSH.010.001.DSK").collect();
+            dewey_select(&window, "CVS.DSH.010.001.DSK#text");
         let width = canvas[0].size().width;
         assert_eq!(
             canvas[0].accessible_value().unwrap().as_str(),
@@ -49,3 +48,5 @@ fn cvs_dsh_110_201_add_widget_toolbar() {
 
     slint::run_event_loop().unwrap();
 }
+
+include!("support/dewey_select.rs");
