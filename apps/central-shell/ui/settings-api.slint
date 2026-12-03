@@ -2,6 +2,7 @@
 // Wired into the main shell in a later sprint; this host is for tests and host glue.
 
 import { CentralTokens } from "design-tokens.slint";
+import { SettingsCard, SettingsRow, SettingsToggle, SettingsButton, SettingsSection } from "settings/kit.slint";
 
 export struct SettingsApiKeyRow {
     key-id: string,
@@ -24,208 +25,70 @@ export global SettingsApiBridge {
     callback stop-api();
 }
 
-component KeyRow inherits Rectangle {
-    in property <SettingsApiKeyRow> item;
-    callback revoke();
-
-    height: 48px;
-    background: CentralTokens.color-bg-surface-card;
-    border-radius: CentralTokens.radius-sm;
-    border-width: 1px;
-    border-color: CentralTokens.color-border-subtle;
-
-    HorizontalLayout {
-        padding-left: CentralTokens.spacing-sm;
-        padding-right: CentralTokens.spacing-sm;
-        spacing: CentralTokens.spacing-sm;
-        alignment: center;
-
-        VerticalLayout {
-            spacing: 2px;
-            alignment: center;
-            horizontal-stretch: 1;
-            Text {
-                text: "…" + root.item.prefix;
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-body-sm;
-                font-weight: 700;
-                overflow: elide;
-            }
-            Text {
-                text: root.item.access + " · " + root.item.spaces;
-                color: CentralTokens.color-text-secondary;
-                font-size: CentralTokens.font-caption;
-                overflow: elide;
-            }
-        }
-
-        Rectangle {
-            width: 80px;
-            height: 32px;
-            border-radius: CentralTokens.radius-sm;
-            background: CentralTokens.color-accent-primary;
-            Text {
-                text: "Revoke";
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-caption;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "SHL.SET.230.301.DSK";
-                accessible-value: "revoke:" + root.item.key-id;
-                clicked => { root.revoke(); }
-            }
-        }
-    }
-}
-
+// Local API page body (SHL.SET.070.008 · features SHL.SET.230.201, 230.301), in the
+// settings card style.
 export component SettingsApiSurface inherits VerticalLayout {
-    spacing: CentralTokens.spacing-sm;
+    spacing: CentralTokens.spacing-md;
     alignment: start;
 
-    Text {
-        text: "Central";
-        color: CentralTokens.color-text-secondary;
-        font-size: CentralTokens.font-caption;
-        font-weight: 700;
-    }
-
-    Text {
-        text: "Local API";
-        color: CentralTokens.color-text-primary;
-        font-size: CentralTokens.font-h3;
-        font-weight: 700;
-    }
-
-    Text {
-        text: "Loopback HTTP and MCP share the vault query API. Pair with the challenge below.";
-        color: CentralTokens.color-text-secondary;
-        font-size: CentralTokens.font-body-sm;
-        wrap: word-wrap;
-    }
-
-    Rectangle {
-        height: 44px;
-        background: CentralTokens.color-bg-surface-card;
-        border-radius: CentralTokens.radius-sm;
-        border-width: 1px;
-        border-color: CentralTokens.color-border-subtle;
-
-        HorizontalLayout {
-            padding-left: CentralTokens.spacing-sm;
-            padding-right: CentralTokens.spacing-sm;
-            spacing: CentralTokens.spacing-sm;
-            alignment: center;
-
+    SettingsCard {
+        SettingsRow {
+            title: "Local API";
+            description: "Let tools on this device use Central at " + SettingsApiBridge.bind-label + ". Each key works only in the Spaces you give it.";
+            SettingsToggle {
+                on: SettingsApiBridge.api-enabled;
+                code: "SHL.SET.230.301.DSK";
+                value: SettingsApiBridge.api-enabled ? "enabled:1" : "enabled:0";
+                toggled => { SettingsApiBridge.toggle-enabled(); }
+            }
+        }
+        SettingsRow {
+            divider: true;
+            title: "Pairing code";
+            description: "Type this code into the tool you are connecting.";
             Text {
-                text: SettingsApiBridge.api-enabled ? "Enabled" : "Disabled";
+                text: SettingsApiBridge.challenge;
                 color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-body-sm;
+                font-size: CentralTokens.font-h3;
                 font-weight: 700;
+                letter-spacing: 2px;
                 vertical-alignment: center;
+                accessible-role: text;
+                accessible-label: "SHL.SET.230.301.DSK";
+                accessible-value: "challenge:" + SettingsApiBridge.challenge;
             }
-
-            Text {
-                text: SettingsApiBridge.bind-label;
-                color: CentralTokens.color-text-secondary;
-                font-size: CentralTokens.font-caption;
-                horizontal-stretch: 1;
-                vertical-alignment: center;
-            }
-
-            Rectangle {
-                width: 88px;
-                height: 32px;
-                border-radius: CentralTokens.radius-sm;
-                background: CentralTokens.color-accent-primary;
-                Text {
-                    text: SettingsApiBridge.api-enabled ? "Turn off" : "Turn on";
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-caption;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "SHL.SET.230.301.DSK";
-                    accessible-value: SettingsApiBridge.api-enabled ? "enabled:1" : "enabled:0";
-                    clicked => { SettingsApiBridge.toggle-enabled(); }
-                }
+            SettingsButton {
+                label: "New code";
+                code: "SHL.SET.230.301.DSK";
+                value: "refresh-challenge";
+                clicked => { SettingsApiBridge.refresh-challenge(); }
             }
         }
     }
 
-    Rectangle {
-        height: 72px;
-        background: CentralTokens.color-bg-surface-card;
-        border-radius: CentralTokens.radius-sm;
-        border-width: 1px;
-        border-color: CentralTokens.color-border-subtle;
-
-        VerticalLayout {
-            padding: CentralTokens.spacing-sm;
-            spacing: 4px;
-            Text {
-                text: "Pairing challenge";
-                color: CentralTokens.color-text-secondary;
-                font-size: CentralTokens.font-caption;
-            }
-            HorizontalLayout {
-                spacing: CentralTokens.spacing-sm;
-                alignment: center;
-                Text {
-                    text: SettingsApiBridge.challenge;
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-h3;
-                    font-weight: 700;
-                    vertical-alignment: center;
-                    accessible-role: text;
-                    accessible-label: "SHL.SET.230.301.DSK";
-                    accessible-value: "challenge:" + SettingsApiBridge.challenge;
-                }
-                Rectangle {
-                    width: 96px;
-                    height: 32px;
-                    border-radius: CentralTokens.radius-sm;
-                    background: CentralTokens.color-bg-surface-active;
-                    Text {
-                        text: "Refresh";
-                        color: CentralTokens.color-text-primary;
-                        font-size: CentralTokens.font-caption;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                    }
-                    TouchArea {
-                        accessible-role: button;
-                        accessible-label: "SHL.SET.230.301.DSK";
-                        accessible-value: "refresh-challenge";
-                        clicked => { SettingsApiBridge.refresh-challenge(); }
-                    }
-                }
-            }
-        }
-    }
-
-    Text {
-        text: SettingsApiBridge.keys-summary;
-        color: CentralTokens.color-text-secondary;
-        font-size: CentralTokens.font-caption;
+    SettingsSection {
+        text: "KEYS";
         accessible-role: text;
         accessible-label: "SHL.SET.230.301.DSK";
         accessible-value: SettingsApiBridge.keys-summary;
     }
-
-    Text {
-        text: SettingsApiBridge.status-line;
-        color: CentralTokens.color-text-secondary;
-        font-size: CentralTokens.font-caption;
-    }
-
-    for entry[index] in SettingsApiBridge.keys: KeyRow {
-        item: entry;
-        revoke => { SettingsApiBridge.revoke-key(entry.key-id); }
+    SettingsCard {
+        if SettingsApiBridge.keys.length == 0 : SettingsRow {
+            title: "No keys yet";
+            description: SettingsApiBridge.status-line;
+        }
+        for entry[index] in SettingsApiBridge.keys : SettingsRow {
+            divider: index > 0;
+            title: "Key ending " + entry.prefix;
+            description: entry.access + " · " + entry.spaces;
+            SettingsButton {
+                label: "Revoke";
+                danger: true;
+                code: "SHL.SET.230.301.DSK";
+                value: "revoke:" + entry.key-id;
+                clicked => { SettingsApiBridge.revoke-key(entry.key-id); }
+            }
+        }
     }
 }
 

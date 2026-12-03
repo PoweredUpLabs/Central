@@ -104,6 +104,8 @@ export global SchemaUiBridge {
 
 export component SchemaWorkspace inherits Rectangle {
     in-out property <bool> open: false;
+    // Hides the floating Types button while a full-canvas surface (Settings) is open.
+    in property <bool> hide-fab;
     in property <string> selected_type_key;
     in property <string> selected_type_name;
     in-out property <string> type_name;
@@ -127,7 +129,7 @@ export component SchemaWorkspace inherits Rectangle {
     height: 100%;
     background: transparent;
 
-    if !root.open && !SchemaUiBridge.content_model_open : Rectangle {
+    if !root.open && !root.hide-fab && !SchemaUiBridge.content_model_open : Rectangle {
         x: parent.width - self.width - 16px;
         y: parent.height - self.height - 16px;
         width: 88px;

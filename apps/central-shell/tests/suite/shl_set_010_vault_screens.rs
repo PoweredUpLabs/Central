@@ -57,7 +57,11 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
         one(&window, "SHL.SET.020.001.DSK");
         let phrase = bridge.get_pending_phrase().to_string();
         let words = phrase.split_whitespace().count();
-        assert_eq!(words, central_shell::VAULT_KEY_WORDS, "the vault key is 12 words");
+        assert_eq!(
+            words,
+            central_shell::VAULT_KEY_WORDS,
+            "the vault key is 12 words"
+        );
         assert_eq!(slint::Model::row_count(&bridge.get_phrase_words()), words);
 
         // The words stay hidden until Show key.
@@ -164,7 +168,10 @@ pub fn shl_set_050_001_open_with_key_screen() {
         assert_eq!(bridge.get_restore_words(), "river lantern copper meadow");
         let cells = bridge.get_restore_cells();
         assert_eq!(slint::Model::row_data(&cells, 3).unwrap(), "meadow");
-        assert_eq!(slint::Model::row_count(&cells), central_shell::VAULT_KEY_WORDS);
+        assert_eq!(
+            slint::Model::row_count(&cells),
+            central_shell::VAULT_KEY_WORDS
+        );
         // Typing one word changes just that box.
         bridge.invoke_restore_cell_edited(1, "harbor".into());
         assert_eq!(bridge.get_restore_words(), "river harbor copper meadow");

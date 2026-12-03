@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SET.220.201.DSK` — reset / wipe local vault.
+//! Dewey: `SHL.SET.220.201.DSK` — remove (wipe) the local vault from Settings · Identity.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
@@ -23,6 +23,13 @@ pub fn shl_set_220_201_reset_wipe_local_vault() {
         let opener: Vec<_> =
             ElementHandle::find_by_element_id(&window, "CentralShell::open-settings").collect();
         opener[0].single_click(PointerEventButton::Left).await;
+        // Settings opens on Identity (SHL.SET.070.002), where "Remove vault" lives.
+        assert_eq!(
+            window
+                .global::<central_shell::SettingsUiBridge>()
+                .get_settings_tab(),
+            "identity"
+        );
 
         let reset: Vec<_> =
             ElementHandle::find_by_accessible_label(&window, "SHL.SET.220.201.DSK").collect();
@@ -31,9 +38,19 @@ pub fn shl_set_220_201_reset_wipe_local_vault() {
         reset[0].single_click(PointerEventButton::Left).await;
         assert!(!wiped.load(Ordering::SeqCst), "first click arms confirm");
 
+        // The row now asks; Cancel backs out, the same button confirms.
         let confirm: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralShell::confirm-wipe").collect();
+            ElementHandle::find_by_accessible_label(&window, "SHL.SET.220.201.DSK").collect();
         assert_eq!(confirm.len(), 1);
+        assert_eq!(confirm[0].accessible_value().as_deref(), Some("confirm"));
+        ElementHandle::find_by_accessible_label(&window, "SHL.SET.220.201.DSK-cancel")
+            .next()
+            .expect("cancel")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(confirm[0].accessible_value().as_deref(), Some("armed"));
+        assert!(!wiped.load(Ordering::SeqCst), "cancel keeps the vault");
+        confirm[0].single_click(PointerEventButton::Left).await;
         confirm[0].single_click(PointerEventButton::Left).await;
         assert!(wiped.load(Ordering::SeqCst), "confirm invokes reset_vault");
         assert!(!window
