@@ -718,6 +718,12 @@ pub fn wire_live_vault(
     window: &CentralShell,
     vault: std::sync::Arc<std::sync::Mutex<VaultManager>>,
 ) {
+    // The backend actor needs a Tokio runtime. The app always has one (`#[tokio::main]`);
+    // a screen-only harness without one gets the Settings wiring it had before.
+    if tokio::runtime::Handle::try_current().is_err() {
+        wire_settings_ui(window, vault);
+        return;
+    }
     {
         let vault = vault.lock().expect("vault");
         let _ = publish_sprint17(window, &vault);
