@@ -176,6 +176,24 @@ pub fn wire_settings_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) 
             );
         });
     }
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        window
+            .global::<SettingsUiBridge>()
+            .on_set_password(move |password| {
+                let Some(window) = weak.upgrade() else {
+                    return;
+                };
+                apply_and_publish(
+                    &window,
+                    &slot,
+                    SettingsIntent::SetPassword {
+                        password: password.to_string(),
+                    },
+                );
+            });
+    }
     wire_unit(
         window,
         &slot,
@@ -337,6 +355,7 @@ fn publish(window: &CentralShell, state: &SettingsState) {
     bridge.set_node_config_toml(SharedString::from(state.node_config_toml.clone()));
     bridge.set_pin_set(state.pin_set);
     bridge.set_pin_locked(state.pin_locked);
+    bridge.set_lock_kind(SharedString::from(state.lock_kind.clone()));
     bridge.set_auto_lock_secs(state.auto_lock_secs as i32);
     bridge.set_last_error(SharedString::from(state.last_error.clone()));
     bridge.set_probe_vault(SharedString::from(format!(

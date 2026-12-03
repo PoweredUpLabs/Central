@@ -13,6 +13,10 @@ use vault_keys::{pin_verifier, store_account_phrase, Phrase, SealedFileStore, Se
 const ACCOUNT_SETTINGS_ID: &str = "account-settings";
 const PIN_SALT_SECRET: &str = "central.app.pin.salt";
 const PIN_VERIFIER_SECRET: &str = "central.app.pin.verifier";
+/// Which secret unlocks the app lock: `pin` or `password` (SHL.SET.250.202).
+const LOCK_KIND_SECRET: &str = "central.app.lock.kind";
+/// Shortest app-lock password (SHL.SET.250.305).
+pub const MIN_LOCK_PASSWORD_CHARS: usize = 8;
 const LOCAL_SECRETS_PASSPHRASE: &str = "central-local-v1";
 
 /// Network connectivity mode persisted on `system/account-settings`.
@@ -76,6 +80,10 @@ pub enum SettingsIntent {
     SetPin {
         pin: String,
     },
+    /// App lock with a password instead of a PIN (SHL.SET.250.305).
+    SetPassword {
+        password: String,
+    },
     ClearPin,
     Unlock {
         pin: String,
@@ -126,6 +134,8 @@ pub struct SettingsState {
     pub account_pub_truncated: String,
     pub pin_set: bool,
     pub pin_locked: bool,
+    /// `pin` or `password`: what the app lock asks for.
+    pub lock_kind: String,
     pub auto_lock_secs: u64,
     pub idle_ms: u64,
     pub last_error: String,
@@ -158,6 +168,7 @@ impl SettingsState {
             account_pub_truncated: String::new(),
             pin_set: false,
             pin_locked: false,
+            lock_kind: "pin".into(),
             auto_lock_secs: 300,
             idle_ms: 0,
             last_error: String::new(),
@@ -317,6 +328,42 @@ fn load_devices(vault: &VaultManager, state: &mut SettingsState) -> Result<(), S
     Ok(())
 }
 
+/// Store the app-lock verifier (Argon2id, never the secret itself) and its kind.
+fn store_lock_secret(
+    state: &mut SettingsState,
+    secret: &str,
+    kind: &str,
+) -> Result<(), SettingsError> {
+    let store = open_store(&state.data_dir)?;
+    let mut salt = [0u8; 16];
+    rand::rngs::OsRng.fill_bytes(&mut salt);
+    let verifier = pin_verifier(secret, &salt);
+    store
+        .put(PIN_SALT_SECRET, &salt)
+        .map_err(|e| SettingsError::Message(e.to_string()))?;
+    store
+        .put(PIN_VERIFIER_SECRET, &verifier)
+        .map_err(|e| SettingsError::Message(e.to_string()))?;
+    store
+        .put(LOCK_KIND_SECRET, kind.as_bytes())
+        .map_err(|e| SettingsError::Message(e.to_string()))?;
+    state.pin_set = true;
+    state.pin_locked = false;
+    state.lock_kind = kind.into();
+    state.idle_ms = 0;
+    Ok(())
+}
+
+fn read_lock_kind(store: &SealedFileStore) -> Result<String, SettingsError> {
+    let kind = store
+        .get(LOCK_KIND_SECRET)
+        .map_err(|e| SettingsError::Message(e.to_string()))?;
+    Ok(match kind.as_deref() {
+        Some(b"password") => "password".into(),
+        _ => "pin".into(),
+    })
+}
+
 fn refresh_pin_flags(data_dir: &Path, state: &mut SettingsState) -> Result<(), SettingsError> {
     if !secrets_path(data_dir).exists() {
         state.pin_set = false;
@@ -327,6 +374,7 @@ fn refresh_pin_flags(data_dir: &Path, state: &mut SettingsState) -> Result<(), S
         .get(PIN_VERIFIER_SECRET)
         .map_err(|e| SettingsError::Message(e.to_string()))?
         .is_some();
+    state.lock_kind = read_lock_kind(&store)?;
     Ok(())
 }
 
@@ -559,27 +607,26 @@ pub fn apply_settings_intent(
                     "PIN must be at least 4 digits".into(),
                 ));
             }
-            let store = open_store(&state.data_dir)?;
-            let mut salt = [0u8; 16];
-            rand::rngs::OsRng.fill_bytes(&mut salt);
-            let verifier = pin_verifier(pin, &salt);
-            store
-                .put(PIN_SALT_SECRET, &salt)
-                .map_err(|e| SettingsError::Message(e.to_string()))?;
-            store
-                .put(PIN_VERIFIER_SECRET, &verifier)
-                .map_err(|e| SettingsError::Message(e.to_string()))?;
-            state.pin_set = true;
-            state.pin_locked = false;
-            state.idle_ms = 0;
+            store_lock_secret(state, pin, "pin")?;
+            Ok(None)
+        }
+        SettingsIntent::SetPassword { password } => {
+            if password.chars().count() < MIN_LOCK_PASSWORD_CHARS {
+                return Err(SettingsError::Message(format!(
+                    "Password must be at least {MIN_LOCK_PASSWORD_CHARS} characters"
+                )));
+            }
+            store_lock_secret(state, password, "password")?;
             Ok(None)
         }
         SettingsIntent::ClearPin => {
             let store = open_store(&state.data_dir)?;
             let _ = store.delete(PIN_SALT_SECRET);
             let _ = store.delete(PIN_VERIFIER_SECRET);
+            let _ = store.delete(LOCK_KIND_SECRET);
             state.pin_set = false;
             state.pin_locked = false;
+            state.lock_kind = "pin".into();
             Ok(None)
         }
         SettingsIntent::Unlock { pin } => {
@@ -598,7 +645,11 @@ pub fn apply_settings_intent(
                 .map_err(|_| SettingsError::Message("bad PIN salt".into()))?;
             let got = pin_verifier(pin, &salt_arr);
             if got.as_slice() != expected.as_slice() {
-                return Err(SettingsError::Message("incorrect PIN".into()));
+                return Err(SettingsError::Message(if state.lock_kind == "password" {
+                    "incorrect password".into()
+                } else {
+                    "incorrect PIN".into()
+                }));
             }
             // Never keep the PIN itself — verifier comparison only.
             state.pin_locked = false;
