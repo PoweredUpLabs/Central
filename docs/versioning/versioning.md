@@ -47,6 +47,8 @@ The Arch Linux / Omarchy packages live under [`packaging/arch/`](../../packaging
 
 Dewey IDs are not version strings and do not appear in artifact names or release labels.
 
+Every build for testing goes into a **draft GitHub Release** named by its stamp (tag `vYY.MM.DDbX`, created when the draft is published). Build and upload with `scripts/release.sh` or the *Central release (draft)* workflow; see [`../releases.md`](../releases.md).
+
 ### Branches (Central)
 
 | Branch | Role |
