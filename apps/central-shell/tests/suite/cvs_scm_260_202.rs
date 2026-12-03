@@ -32,7 +32,7 @@ pub fn cvs_scm_260_202_reuse_property_template_or_view_in_owner_space() {
                     color_token: "green".to_string(),
                 }],
                 date_includes_time: false,
-                relation_type_keys: Vec::new(),
+                allowed_type_keys: Vec::new(),
                 display_format: None,
                 type_keys: vec!["task".to_string()],
             },

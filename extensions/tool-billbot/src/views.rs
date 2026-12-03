@@ -17,7 +17,7 @@ pub fn invoice_total_cents(doc: &ObjectDoc) -> Option<i64> {
             | PropertyValue::DateTime(_)
             | PropertyValue::Select(_)
             | PropertyValue::MultiSelect(_)
-            | PropertyValue::Relation(_)
+            | PropertyValue::Object(_)
             | PropertyValue::CidAttachment(_)
             | PropertyValue::Objects(_)
             | PropertyValue::Url(_)
@@ -46,7 +46,7 @@ pub fn invoice_object(
     );
     doc.public_properties.insert(
         "client_id".to_string(),
-        PropertyValue::Relation(client_id.to_string()),
+        PropertyValue::Object(client_id.to_string()),
     );
     doc.public_properties.insert(
         "total_cents".to_string(),
@@ -158,7 +158,7 @@ fn invoice_rows(invoices: &[ObjectDoc]) -> Vec<InvoiceBoardRow> {
                     | PropertyValue::Boolean(_)
                     | PropertyValue::DateTime(_)
                     | PropertyValue::MultiSelect(_)
-                    | PropertyValue::Relation(_)
+                    | PropertyValue::Object(_)
                     | PropertyValue::CidAttachment(_)
                     | PropertyValue::Objects(_)
                     | PropertyValue::Url(_)
@@ -172,8 +172,8 @@ fn invoice_rows(invoices: &[ObjectDoc]) -> Vec<InvoiceBoardRow> {
             let total_cents = invoice_total_cents(doc).unwrap_or(0);
             InvoiceBoardRow {
                 invoice_id: doc.id.clone(),
-                invoice_number: text_or_relation(doc, "invoice_number"),
-                client_id: text_or_relation(doc, "client_id"),
+                invoice_number: text_or_object(doc, "invoice_number"),
+                client_id: text_or_object(doc, "client_id"),
                 total_cents,
                 total_label: format_cents(total_cents),
                 unpaid: !status.eq_ignore_ascii_case("paid"),
@@ -183,10 +183,10 @@ fn invoice_rows(invoices: &[ObjectDoc]) -> Vec<InvoiceBoardRow> {
         .collect()
 }
 
-fn text_or_relation(doc: &ObjectDoc, key: &str) -> String {
+fn text_or_object(doc: &ObjectDoc, key: &str) -> String {
     match doc.public_properties.get(key) {
         Some(PropertyValue::Text(value) | PropertyValue::Select(value)) => value.clone(),
-        Some(PropertyValue::Relation(value)) => value.clone(),
+        Some(PropertyValue::Object(value)) => value.clone(),
         Some(
             PropertyValue::Number(_)
             | PropertyValue::Boolean(_)

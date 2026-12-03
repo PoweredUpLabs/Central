@@ -33,7 +33,7 @@ pub fn cvs_scm_230_101_property_library_screen() {
                     },
                 ],
                 date_includes_time: false,
-                relation_type_keys: Vec::new(),
+                allowed_type_keys: Vec::new(),
                 display_format: None,
                 type_keys: vec!["task".to_string(), "note".to_string()],
             },

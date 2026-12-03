@@ -442,8 +442,8 @@ export component CentralShell inherits Window {
                         add-property(obj-id, name, prop-type, value, is-public, save-schema) => {
                             CentralUiBridge.add_property_to_object(obj-id, name, prop-type, value, is-public, save-schema);
                         }
-                        link-relation(obj-id, key, is-public) => {
-                            CentralUiBridge.link_relation_target(obj-id, key, is-public);
+                        link-property(obj-id, key, is-public) => {
+                            CentralUiBridge.link_property_target(obj-id, key, is-public);
                         }
                         open-object(obj-id) => {
                             CentralUiBridge.open_object(obj-id);

@@ -421,7 +421,7 @@ fn property_kind_slug(value: &PropertyValue) -> &'static str {
         PropertyValue::DateTime(_) => "datetime",
         PropertyValue::Select(_) => "select",
         PropertyValue::MultiSelect(_) => "multi_select",
-        PropertyValue::Relation(_) => "relation",
+        PropertyValue::Object(_) => "object",
         PropertyValue::CidAttachment(_) => "cid",
         PropertyValue::MultiValueConflict(_) => "conflict",
         PropertyValue::Objects(_) => "objects",
@@ -435,7 +435,8 @@ fn property_kind_slug(value: &PropertyValue) -> &'static str {
 fn apply_kind(kind: Option<&str>, value: PropertyValue) -> PropertyValue {
     match (kind, value) {
         (Some("select"), PropertyValue::Text(s)) => PropertyValue::Select(s),
-        (Some("relation"), PropertyValue::Text(s)) => PropertyValue::Relation(s),
+        // "relation" is the kind tag written before the rename to properties.
+        (Some("object" | "relation"), PropertyValue::Text(s)) => PropertyValue::Object(s),
         (Some("cid"), PropertyValue::Text(s)) => {
             PropertyValue::CidAttachment(Blake3Hash::from_hex(s))
         }
@@ -551,7 +552,7 @@ fn put_native_property(
     match value {
         PropertyValue::Text(s)
         | PropertyValue::Select(s)
-        | PropertyValue::Relation(s)
+        | PropertyValue::Object(s)
         | PropertyValue::Url(s)
         | PropertyValue::Email(s)
         | PropertyValue::Phone(s) => {

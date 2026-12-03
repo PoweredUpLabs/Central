@@ -50,7 +50,7 @@ pub fn read_string_prop(doc: &ObjectDoc, key: &str) -> Option<String> {
             | PropertyValue::Url(s)
             | PropertyValue::Email(s)
             | PropertyValue::Phone(s) => Some(s.clone()),
-            PropertyValue::Relation(id) => Some(id.clone()),
+            PropertyValue::Object(id) => Some(id.clone()),
             _ => PropertyValue::as_text(value).map(str::to_string),
         })
 }
@@ -71,7 +71,7 @@ pub fn read_id_list_prop(doc: &ObjectDoc, key: &str) -> Vec<ObjectId> {
     {
         Some(PropertyValue::Objects(ids)) | Some(PropertyValue::Files(ids)) => ids.clone(),
         Some(PropertyValue::MultiSelect(ids)) => ids.clone(),
-        Some(PropertyValue::Relation(id)) => vec![id.clone()],
+        Some(PropertyValue::Object(id)) => vec![id.clone()],
         Some(PropertyValue::Text(text)) if !text.is_empty() => vec![text.clone()],
         _ => Vec::new(),
     }
@@ -111,6 +111,7 @@ pub fn property_format_token(token: &str) -> PropertyFormat {
         "url" => PropertyFormat::Url,
         "email" => PropertyFormat::Email,
         "phone" => PropertyFormat::Phone,
+        // "relation" is the pre-rename token, still read from older vaults.
         "objects" | "object" | "relation" => PropertyFormat::Objects,
         "short_text" | "short" => PropertyFormat::ShortText,
         "long_text" | "long" => PropertyFormat::LongText,
@@ -143,13 +144,13 @@ pub fn layout_type_from_slug(slug: &str) -> LayoutType {
     }
 }
 
-/// Read compatibility: `Relation(id)` → `Objects([id])`; option name → option id when resolved.
+/// Read compatibility: a single `Object(id)` → `Objects([id])`; option name → option id when resolved.
 pub fn coerce_legacy_property_value(
     value: &PropertyValue,
     resolve_option_name: &dyn Fn(&str) -> Option<String>,
 ) -> PropertyValue {
     match value {
-        PropertyValue::Relation(id) => PropertyValue::Objects(vec![id.clone()]),
+        PropertyValue::Object(id) => PropertyValue::Objects(vec![id.clone()]),
         PropertyValue::Select(name) => {
             if let Some(id) = resolve_option_name(name) {
                 PropertyValue::Select(id)

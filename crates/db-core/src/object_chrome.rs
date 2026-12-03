@@ -1524,7 +1524,7 @@ fn prop_text(value: &PropertyValue) -> String {
         PropertyValue::Boolean(flag) => flag.to_string(),
         PropertyValue::DateTime(stamp) => stamp.to_string(),
         PropertyValue::MultiSelect(items) => items.join("|"),
-        PropertyValue::Relation(id) => id.clone(),
+        PropertyValue::Object(id) => id.clone(),
         PropertyValue::CidAttachment(cid) => cid.to_string(),
         PropertyValue::Objects(ids) => ids.join(", "),
         PropertyValue::Url(s) | PropertyValue::Email(s) | PropertyValue::Phone(s) => s.clone(),

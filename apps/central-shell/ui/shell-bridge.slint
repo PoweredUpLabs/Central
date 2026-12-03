@@ -281,7 +281,7 @@ export global CentralUiBridge {
     callback update_object_property(/* obj_id */ string, /* prop_key */ string, /* prop_type */ string, /* value */ string, /* is_public */ bool);
     callback toggle_property_visibility(/* obj_id */ string, /* prop_key */ string);
     callback add_property_to_object(/* obj_id */ string, /* prop_name */ string, /* prop_type */ string, /* value */ string, /* is_public */ bool, /* save_to_schema */ bool);
-    callback link_relation_target(/* obj_id */ string, /* prop_key */ string, /* is_public */ bool);
+    callback link_property_target(/* obj_id */ string, /* prop_key */ string, /* is_public */ bool);
 
     callback update_block_text(/* obj_id */ string, /* block_id */ string, /* new_text */ string);
     callback split_or_insert_block(/* after_block_id */ string);

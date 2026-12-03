@@ -201,3 +201,72 @@ fn eng_vlt_320_204_second_open_is_refused() {
         ),
     }
 }
+
+/// Supports Dewey `ENG.VLT.320.202.COR` (one test per roadmap ID carries the code).
+/// Relations are properties now: a vault from before migration 5901 keeps its
+/// object-property links after the `relations` index becomes `property_links`.
+#[test]
+fn migration_5901_relations_index_becomes_property_links() {
+    let dir = tempdir().unwrap();
+    let vault = VaultManager::init_or_load(dir.path()).unwrap();
+    drop(vault);
+
+    // Put the vault back to how a pre-rename build left it.
+    let conn = Connection::open(dir.path().join("vault.sqlite")).unwrap();
+    conn.execute_batch(
+        "
+        DROP INDEX IF EXISTS idx_property_links_target;
+        ALTER TABLE property_links RENAME TO relations;
+        CREATE INDEX IF NOT EXISTS idx_relations_target ON relations(target_id, space_id);
+        INSERT INTO relations (source_id, property_key, target_id, space_id)
+            VALUES ('task-old', 'project', 'project-old', 'space-personal-vault');
+        PRAGMA user_version = 5401;
+        ",
+    )
+    .unwrap();
+    drop(conn);
+
+    let vault = VaultManager::init_or_load(dir.path()).unwrap();
+    drop(vault);
+    let conn = Connection::open(dir.path().join("vault.sqlite")).unwrap();
+    let old_table: i64 = conn
+        .query_row(
+            "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'relations'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(old_table, 0, "relations table should be renamed");
+    let target: String = conn
+        .query_row(
+            "SELECT target_id FROM property_links WHERE source_id = 'task-old'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(target, "project-old");
+    let index: i64 = conn
+        .query_row(
+            "SELECT count(*) FROM sqlite_master WHERE type = 'index' AND name = 'idx_property_links_target'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(index, 1);
+}
+
+/// Supports Dewey `ENG.VLT.320.202.COR`. Values and definitions saved as
+/// `"relation"` before the rename still load, as object properties.
+#[test]
+fn migration_5901_relation_values_load_as_object_properties() {
+    let value: PropertyValue =
+        serde_json::from_str(r#"{"kind":"relation","value":"project-old"}"#).unwrap();
+    assert_eq!(value, PropertyValue::Object("project-old".into()));
+    assert_eq!(
+        serde_json::to_string(&value).unwrap(),
+        r#"{"kind":"object","value":"project-old"}"#
+    );
+
+    let kind: db_core::PropertyKind = serde_json::from_str(r#"{"relation":"project"}"#).unwrap();
+    assert_eq!(kind, db_core::PropertyKind::Object(ObjectType::Project));
+}

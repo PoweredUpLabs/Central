@@ -460,7 +460,7 @@ fn eng_vlt_340_101_dynamic_values_resolve() {
         .set_typed_property(
             &a.id,
             "related",
-            PropertyValue::Relation(b.id.clone()),
+            PropertyValue::Object(b.id.clone()),
             true,
         )
         .unwrap();
@@ -468,7 +468,7 @@ fn eng_vlt_340_101_dynamic_values_resolve() {
         .set_typed_property(
             &b.id,
             "related",
-            PropertyValue::Relation(a.id.clone()),
+            PropertyValue::Object(a.id.clone()),
             true,
         )
         .unwrap();

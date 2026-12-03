@@ -586,7 +586,7 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
             .global::<SchemaUiBridge>()
             .set_link_picker_probe(SharedString::from(format!(
                 "format:objects|types:{}",
-                record.relation_type_keys.join(",")
+                record.allowed_type_keys.join(",")
             )));
         project(window, vault)
     });

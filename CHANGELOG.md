@@ -20,8 +20,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 - **Properties panel, block views and editor primitives in Slint, with Dewey
   codes** ([#72](https://github.com/PoweredUpLabs/Central/pull/72), branch
   `claude/slint-properties-panel-9fxf84`, opened against `main`). Adds
-  `ui/inspector.slint` (ObjectInspector, 320px, Properties / Relations /
-  History tabs), `ui/blocks.slint` (BlockView: paragraph, heading, to-do, code,
+  `ui/inspector.slint` (ObjectInspector, 320px, Properties /
+  History tabs; the Relations tab was folded into Properties later), `ui/blocks.slint` (BlockView: paragraph, heading, to-do, code,
   callout, hover gutter), `ui/primitives.slint` and `ui/editor-layout.slint`
   (EditorLayoutPreview), exported from `central.slint` but not yet mounted in
   the shell. New tokens `layout-inspector-width`,
@@ -70,6 +70,14 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Changed
 
+- **Properties supersede relations.** Code, UI text, Dewey titles, docs and the
+  agent rules now say "property" only. `PropertyValue::Relation` /
+  `PropertyKind::Relation` become `Object`, the UI type "relation" becomes
+  "object", the inspector's Relations tab is folded into Properties, and the
+  `relations` index table becomes `property_links` (migration 5901; older
+  builds will refuse an upgraded vault). Older vaults still load: serde
+  aliases and legacy tokens read the old names
+  (branch `claude/project-thread-zebedj`).
 - The Linux release workflow no longer runs on pushed tags and no longer
   publishes on its own; publishing a draft creates its tag
   ([#74](https://github.com/PoweredUpLabs/Central/pull/74), merged).

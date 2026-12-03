@@ -236,7 +236,7 @@ fn prop_text(doc: &ObjectDoc, key: &str) -> Option<String> {
         .get(key)
         .or_else(|| doc.private_properties.get(key))
         .and_then(|v| match v {
-            PropertyValue::Text(s) | PropertyValue::Select(s) | PropertyValue::Relation(s) => {
+            PropertyValue::Text(s) | PropertyValue::Select(s) | PropertyValue::Object(s) => {
                 Some(s.clone())
             }
             PropertyValue::CidAttachment(h) => Some(h.as_str().to_string()),

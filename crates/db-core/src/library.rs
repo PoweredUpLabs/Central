@@ -30,7 +30,7 @@ fn property_value_is_assigned(value: &PropertyValue) -> bool {
         PropertyValue::MultiSelect(values)
         | PropertyValue::Objects(values)
         | PropertyValue::Files(values) => !values.is_empty(),
-        PropertyValue::Relation(object_id) => !object_id.is_empty(),
+        PropertyValue::Object(object_id) => !object_id.is_empty(),
         PropertyValue::CidAttachment(hash) => !hash.0.is_empty(),
         PropertyValue::Boolean(_) | PropertyValue::Number(_) | PropertyValue::DateTime(_) => true,
         PropertyValue::MultiValueConflict(values) => values.iter().any(property_value_is_assigned),
@@ -362,7 +362,7 @@ impl VaultManager {
         }
         let key = slug_property_key(name);
         let used_by_types = normalize_type_keys(self, space_id, &draft.type_keys);
-        let relation_type_keys = normalize_type_keys(self, space_id, &draft.relation_type_keys);
+        let allowed_type_keys = normalize_type_keys(self, space_id, &draft.allowed_type_keys);
 
         if let Some(existing_doc) = self.property_object_by_key(space_id, &key)? {
             let existing = self.library_record_from_property_object(&existing_doc)?;
@@ -400,7 +400,7 @@ impl VaultManager {
         }
 
         let created = self.create_property_object(space_id, &key, name, draft.format.clone())?;
-        let allowed: Vec<String> = relation_type_keys
+        let allowed: Vec<String> = allowed_type_keys
             .iter()
             .map(|type_key| format!("{space_id}-type-{type_key}"))
             .collect();
@@ -839,7 +839,7 @@ impl VaultManager {
                 let type_name = target.object_type.canonical_name();
                 if target.space_id != space_id
                     || !record
-                        .relation_type_keys
+                        .allowed_type_keys
                         .iter()
                         .any(|allowed| allowed == type_name)
                 {

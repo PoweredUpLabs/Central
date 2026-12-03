@@ -132,7 +132,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `CVS.BLK.110.302.DSK` Cover focal point and full-width are stored on the object and survive reopen <!-- sprint 57; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.400.301.DSK` A locked template cannot be edited until unlocked <!-- sprint 57; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.400.302.DSK` Switching template is refused after the first user edit on the object <!-- sprint 57; not promoted pending Joshua review -->
-- [ ] `CVS.BLK.120.101.DSK` Dynamic properties & relations header <!-- tests: cvs_blk_120_101_properties_relations_header in apps/central-shell/tests/cvs_blk_120_101_properties_relations_header.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.120.101.DSK` Dynamic properties header <!-- tests: cvs_blk_120_101_properties_header in apps/central-shell/tests/suite/cvs_blk_120_101_properties_header.rs; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.120.201.DSK` Inline property value editing <!-- tests: cvs_blk_120_201_inline_property_value in apps/central-shell/tests/cvs_blk_120_201_inline_property_value.rs; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.120.202.DSK` + Add Property schema popover <!-- tests: cvs_blk_120_202_add_property_popover in apps/central-shell/tests/cvs_blk_120_202_add_property_popover.rs; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.120.401.DSK` Per-property privacy lock toggle <!-- tests: cvs_blk_120_401_property_privacy_lock in apps/central-shell/tests/cvs_blk_120_401_property_privacy_lock.rs; not promoted pending Joshua review -->

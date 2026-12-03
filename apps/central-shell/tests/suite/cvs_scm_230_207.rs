@@ -44,5 +44,5 @@ pub fn cvs_scm_230_207_link_picker_types_and_condition() {
     let record = vault
         .library_record_from_property_object(&prop)
         .expect("record");
-    assert_eq!(record.relation_type_keys, vec!["task".to_string()]);
+    assert_eq!(record.allowed_type_keys, vec!["task".to_string()]);
 }

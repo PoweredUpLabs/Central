@@ -116,9 +116,11 @@ fn extract_property_link_targets(doc: &ObjectDoc) -> Vec<String> {
         let objects_prop = key_l == "links"
             || key_l == "objects"
             || key_l.ends_with("_objects")
+            // Property keys in older or imported vaults may still be named
+            // "relation…"; treat them as object properties.
             || key_l.contains("relation");
         match value {
-            PropertyValue::Relation(id) => {
+            PropertyValue::Object(id) => {
                 if !id.trim().is_empty() {
                     targets.push(id.clone());
                 }
