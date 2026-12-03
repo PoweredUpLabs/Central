@@ -15,6 +15,7 @@ This tree ingests governance patterns from
 | [`rules/`](rules/) | Agent mandate and design-language notes for this repo |
 | [`taxonomy/`](taxonomy/) | Dewey address scheme, APP / platform / area codes, pack catalog |
 | [`taxonomy/dewey-draft.md`](taxonomy/dewey-draft.md) | **LOCKED v4** Dewey 3-letter system (statuses 📋 until tested) |
+| [`taxonomy/work-item-ids.md`](taxonomy/work-item-ids.md) | Board IDs for work items (`CEN-F` / `CEN-B` / `CEN-T`), Dewey field, regression suffix |
 | [`taxonomy/v4-*.yaml`](taxonomy/) | **v4** machine registries (platforms, layers, modules, SSS, FFF, remap) |
 | [`versioning/`](versioning/) | Batch stamps + UI kit semver (Dewey IDs stay unversioned) |
 | [`releases.md`](releases.md) | Where builds live (GitHub Releases) and how to cut, install and test one |
