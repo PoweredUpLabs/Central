@@ -6,7 +6,7 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
 use db_core::VaultManager;
-use slint::{ComponentHandle, SharedString};
+use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use ui_bridge::{apply_settings_intent, vault_exists, SettingsIntent, SettingsState};
 
 use crate::{CentralShell, OnboardingUiBridge};
@@ -49,9 +49,10 @@ pub fn wire_onboarding(
     bridge.set_onboarding_open(onboarding_open);
     if state.generated_phrase_notice.is_some() {
         bridge.set_step(SharedString::from("notice"));
-        bridge.set_notice_phrase(SharedString::from(
-            state.generated_phrase_notice.clone().unwrap_or_default(),
-        ));
+        let notice = state.generated_phrase_notice.clone().unwrap_or_default();
+        bridge.set_phrase_words(phrase_words(&notice));
+        bridge.set_key_copied(false);
+        bridge.set_notice_phrase(SharedString::from(notice));
     } else if !state.vault_ready {
         bridge.set_step(SharedString::from("welcome"));
     } else {
@@ -80,8 +81,11 @@ pub fn wire_onboarding(
                 Ok(_) => {
                     let phrase = slot.state.pending_phrase.clone().unwrap_or_default();
                     let bridge = window.global::<OnboardingUiBridge>();
+                    bridge.set_phrase_words(phrase_words(&phrase));
                     bridge.set_pending_phrase(SharedString::from(phrase));
                     bridge.set_phrase_ack(false);
+                    bridge.set_key_copied(false);
+                    bridge.set_key_shown(false);
                     bridge.set_step(SharedString::from("phrase"));
                     bridge.set_last_error(SharedString::from(""));
                 }
@@ -119,6 +123,7 @@ pub fn wire_onboarding(
                     bridge.set_account_pub(SharedString::from(truncate(&pub_key)));
                     bridge.set_onboarding_open(false);
                     bridge.set_last_error(SharedString::from(""));
+                    clear_shown_key(&bridge);
                 }
                 Ok(None) => {
                     window
@@ -139,6 +144,8 @@ pub fn wire_onboarding(
         bridge.on_show_restore(move || {
             if let Some(window) = weak.upgrade() {
                 let bridge = window.global::<OnboardingUiBridge>();
+                bridge.set_restore_cells(restore_cells(&[]));
+                bridge.set_restore_words(SharedString::from(""));
                 bridge.set_step(SharedString::from("restore"));
                 bridge.set_last_error(SharedString::from(""));
             }
@@ -173,6 +180,8 @@ pub fn wire_onboarding(
                     bridge.set_account_pub(SharedString::from(truncate(&pub_key)));
                     bridge.set_onboarding_open(false);
                     bridge.set_last_error(SharedString::from(""));
+                    bridge.set_restore_words(SharedString::from(""));
+                    bridge.set_restore_cells(restore_cells(&[]));
                 }
                 Ok(None) => {}
                 Err(err) => {
@@ -181,6 +190,41 @@ pub fn wire_onboarding(
                         .set_last_error(SharedString::from(err.to_string()));
                 }
             }
+        });
+    }
+
+    {
+        let weak = window.as_weak();
+        bridge.on_restore_cell_edited(move |index, text| {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let bridge = window.global::<OnboardingUiBridge>();
+            let cells = bridge.get_restore_cells();
+            let mut words: Vec<String> = (0..cells.row_count())
+                .map(|row| cells.row_data(row).unwrap_or_default().to_string())
+                .collect();
+            let typed: Vec<&str> = text.split_whitespace().collect();
+            let start = usize::try_from(index).unwrap_or(0);
+            if typed.len() > 1 {
+                // A pasted key: fill the boxes from here and redraw them.
+                for (offset, word) in typed.iter().enumerate() {
+                    if let Some(slot) = words.get_mut(start + offset) {
+                        *slot = (*word).to_string();
+                    }
+                }
+                bridge.set_restore_cells(restore_cells(&words));
+            } else if let Some(slot) = words.get_mut(start) {
+                *slot = text.trim().to_string();
+                cells.set_row_data(start, SharedString::from(slot.as_str()));
+            }
+            let joined = words
+                .iter()
+                .filter(|w| !w.is_empty())
+                .cloned()
+                .collect::<Vec<_>>()
+                .join(" ");
+            bridge.set_restore_words(SharedString::from(joined));
         });
     }
 
@@ -200,11 +244,38 @@ pub fn wire_onboarding(
             let bridge = window.global::<OnboardingUiBridge>();
             bridge.set_onboarding_open(false);
             bridge.set_notice_phrase(SharedString::from(""));
+            clear_shown_key(&bridge);
         });
     }
 
     let _keep_alive = slot;
     std::mem::forget(_keep_alive);
+}
+
+/// Splits a vault key into its words for the numbered grid (SHL.SET.020.001.DSK).
+pub fn phrase_words(phrase: &str) -> ModelRc<SharedString> {
+    let words: Vec<SharedString> = phrase.split_whitespace().map(SharedString::from).collect();
+    ModelRc::new(VecModel::from(words))
+}
+
+/// Words in a vault key. Matches the backend's BIP-39 phrase (`vault_keys::Phrase`).
+pub const VAULT_KEY_WORDS: usize = 12;
+
+/// Boxes for the open-with-key grid (SHL.SET.050.001.DSK), filled from `words`.
+pub fn restore_cells(words: &[String]) -> ModelRc<SharedString> {
+    let cells: Vec<SharedString> = (0..VAULT_KEY_WORDS.max(words.len()))
+        .map(|i| SharedString::from(words.get(i).map(String::as_str).unwrap_or("")))
+        .collect();
+    ModelRc::new(VecModel::from(cells))
+}
+
+/// The key is shown once: drop it from the UI as soon as the vault is open.
+fn clear_shown_key(bridge: &OnboardingUiBridge<'_>) {
+    bridge.set_pending_phrase(SharedString::from(""));
+    bridge.set_phrase_words(ModelRc::new(VecModel::<SharedString>::default()));
+    bridge.set_phrase_ack(false);
+    bridge.set_key_copied(false);
+    bridge.set_key_shown(false);
 }
 
 fn truncate(hex_key: &str) -> String {

@@ -167,6 +167,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                     let bridge = window.global::<central_shell::OnboardingUiBridge>();
                     bridge.set_onboarding_open(true);
                     bridge.set_step("notice".into());
+                    bridge.set_phrase_words(central_shell::phrase_words(&words));
+                    bridge.set_key_copied(false);
                     bridge.set_notice_phrase(words.into());
                 }
             }
