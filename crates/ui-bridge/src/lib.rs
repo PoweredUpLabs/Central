@@ -23,6 +23,7 @@ pub use settings::{
 };
 pub use sidebar::{
     apply_sidebar_intent, SidebarIntent, SidebarSession, SpaceHome as SidebarSpaceHome, WidgetKind,
+    BLANK_TEMPLATE_ID,
 };
 pub use templates::{
     apply_template_intent, chrome_digest, refresh_editor, refresh_picker, view_defaults_digest,
@@ -82,6 +83,9 @@ pub struct UiObjectType {
     pub object_count: i32,
     pub is_system: bool,
     pub is_selected: bool,
+    /// The type's default template, filled only in `ui_create_types`
+    /// (CVS.SCM.400.101 marks it "Default" and preselects it).
+    pub default_template_id: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -451,6 +455,8 @@ pub struct UiViewportSnapshot {
     // Reactive live-vault slices
     pub ui_spaces: Vec<UiSpace>,
     pub ui_object_types: Vec<UiObjectType>,
+    /// Every type the New object dialog offers (CVS.BLK.400.201), with its default template.
+    pub ui_create_types: Vec<UiObjectType>,
     pub ui_query_objects: Vec<UiObjectCard>,
     pub ui_share_grants: Vec<UiShareGrantRow>,
     pub ui_share_groups: Vec<UiShareSpaceGroup>,
@@ -636,6 +642,7 @@ impl UiViewportSnapshot {
             }),
             ui_spaces: Vec::new(),
             ui_object_types: Vec::new(),
+            ui_create_types: Vec::new(),
             ui_query_objects: Vec::new(),
             ui_share_grants: Vec::new(),
             ui_share_groups: Vec::new(),
@@ -812,12 +819,31 @@ impl UiViewportSnapshot {
 
         let show_empty = self.sidebar_session.show_empty_types;
         let mut ui_object_types = Vec::with_capacity(types_with_counts.len());
+        let mut ui_create_types = Vec::with_capacity(types_with_counts.len());
         let mut types_tree = Vec::with_capacity(types_with_counts.len());
         let mut type_count_parts = Vec::with_capacity(types_with_counts.len());
         for (layout, count) in &types_with_counts {
             let key = layout.object_type.canonical_name().to_string();
             type_count_parts.push(format!("{key}:{count}"));
             let is_selected = key == self.selected_type_key;
+            // CVS.BLK.400.201 — the New object dialog offers every type a person makes
+            // objects of, empty or not; schema, sharing and file types stay out.
+            if is_creatable_type(&layout.object_type) {
+                ui_create_types.push(UiObjectType {
+                    key: key.clone(),
+                    name: layout.singular_name.clone(),
+                    plural_name: layout.plural_name.clone(),
+                    icon: layout.icon_token.clone(),
+                    object_count: *count as i32,
+                    is_system: layout.category == db_core::ObjectTypeCategory::SystemType,
+                    is_selected,
+                    default_template_id: vault
+                        .default_template_id(&active_space_id, &key)
+                        .ok()
+                        .flatten()
+                        .unwrap_or_default(),
+                });
+            }
             // Keep the selected type visible even when empty so "New Type" can
             // land on a zero-count row; otherwise honour show-empty.
             if *count == 0 && !show_empty && !is_selected {
@@ -835,6 +861,7 @@ impl UiViewportSnapshot {
                 object_count: *count as i32,
                 is_system: layout.category == db_core::ObjectTypeCategory::SystemType,
                 is_selected,
+                default_template_id: String::new(),
             });
             types_tree.push(SidebarTypeTreeNode {
                 object_type: layout.object_type.clone(),
@@ -848,6 +875,7 @@ impl UiViewportSnapshot {
 
         self.ui_spaces = ui_spaces;
         self.ui_object_types = ui_object_types;
+        self.ui_create_types = ui_create_types;
         self.sidebar.spaces = sidebar_spaces;
         self.sidebar.types_tree = types_tree;
         if let Some(rail) = &mut self.channels_rail {
@@ -2580,6 +2608,28 @@ fn property_format_token(format: &PropertyFormat) -> &'static str {
         PropertyFormat::LongText => "long_text",
         PropertyFormat::Markdown => "markdown",
     }
+}
+
+/// Types a person creates objects of from the New object dialog (CVS.BLK.400.201).
+fn is_creatable_type(object_type: &ObjectType) -> bool {
+    !matches!(
+        object_type,
+        ObjectType::Template
+            | ObjectType::TypeObject
+            | ObjectType::PropertyObject
+            | ObjectType::OptionObject
+            | ObjectType::MemberObject
+            | ObjectType::ShareGrant
+            | ObjectType::View
+            | ObjectType::Connector
+            | ObjectType::Pack
+            | ObjectType::Agent
+            | ObjectType::MediaFile
+            | ObjectType::File
+            | ObjectType::Image
+            | ObjectType::Audio
+            | ObjectType::Video
+    )
 }
 
 fn project_templates(vault: &VaultManager, space_id: &str) -> Vec<UiTemplateCard> {

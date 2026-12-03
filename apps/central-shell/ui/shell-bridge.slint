@@ -118,6 +118,8 @@ export global CentralUiBridge {
     }
 
     in-out property <[UiObjectType]> object_types: [];
+    // CVS.BLK.400.201 — every type the New object dialog offers, with its default template.
+    in-out property <[UiObjectType]> create_types: [];
     in-out property <string> selected_type_key: "task";
     in-out property <string> selected_type_name: "Task";
     in-out property <string> selected_type_plural: "Tasks";

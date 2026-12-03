@@ -67,6 +67,8 @@ import { SettingsWindow } from "settings/window.slint";
 import { LockDialog } from "settings/lock-dialog.slint";
 export { SettingsUiBridge, UiDeviceRow } from "settings/vault.slint";
 import { SearchPalette, UiSearchHit } from "topbar/search-palette.slint";
+import { NewObjectDialog } from "templates/new-object.slint";
+import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
 export { UiSearchHit } from "topbar/search-palette.slint";
 
 export component CentralShell inherits Window {
@@ -341,57 +343,6 @@ export component CentralShell inherits Window {
                     width: 64px;
                     x: parent.width - self.width - 12px;
                     y: (CentralTokens.layout-topbar-height - self.height) / 2;
-                }
-            }
-
-            // Quick Type Picker Bar (when "+ New Object ▾" is clicked in TopBar)
-            if CentralUiBridge.quick_new_object_open : Rectangle {
-                height: 38px;
-                background: CentralTokens.color-bg-surface-elevated;
-                border-width: 1px;
-                border-color: CentralTokens.color-accent-primary;
-
-                HorizontalLayout {
-                    padding-left: CentralTokens.spacing-md;
-                    padding-right: CentralTokens.spacing-md;
-                    spacing: 8px;
-                    alignment: start;
-
-                    Text {
-                        text: "Create new object of type:";
-                        color: CentralTokens.color-text-secondary;
-                        font-size: CentralTokens.font-caption;
-                        font-weight: 600;
-                        vertical-alignment: center;
-                    }
-
-                    for t in root.object_types : Rectangle {
-                        height: 26px;
-                        y: (parent.height - self.height) / 2;
-                        border-radius: 4px;
-                        background: CentralTokens.color-bg-surface-card;
-                        border-width: 1px;
-                        border-color: CentralTokens.color-border-subtle;
-
-                        HorizontalLayout {
-                            padding-left: 8px;
-                            padding-right: 8px;
-                            Text {
-                                text: "+ \{t.name}";
-                                color: CentralTokens.color-text-primary;
-                                font-size: CentralTokens.font-caption;
-                                font-weight: 600;
-                                vertical-alignment: center;
-                            }
-                        }
-
-                        TouchArea {
-                            clicked => {
-                                CentralUiBridge.quick_new_object_open = false;
-                                CentralUiBridge.create_object(t.key, "Untitled " + t.name, "");
-                            }
-                        }
-                    }
                 }
             }
 
@@ -1149,6 +1100,21 @@ export component CentralShell inherits Window {
         create-requested(title) => {
             CentralUiBridge.search_palette_open = false;
             CentralUiBridge.palette_create_note(title);
+        }
+    }
+
+    // CVS.BLK.400.201 — New object: choose a type, then a template, as in Anytype.
+    if CentralUiBridge.quick_new_object_open : NewObjectDialog {
+        width: 100%;
+        height: 100%;
+        z: 70;
+        open <=> CentralUiBridge.quick_new_object_open;
+        types: CentralUiBridge.create_types;
+        templates: CentralUiBridge.templates;
+        default-type-key: SidebarUiBridge.default_type_key;
+        init => { self.begin(); }
+        create(type-key, template-id) => {
+            SidebarUiBridge.create-object(type-key, template-id);
         }
     }
 

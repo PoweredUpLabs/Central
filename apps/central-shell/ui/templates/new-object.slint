@@ -1,0 +1,346 @@
+// CVS.BLK.400.201 — New object dialog, laid out like Anytype's "type, then template"
+// step (Figma page 6, frame 55:9715): a 560px card over a dimmed window with the title
+// "Choose a type", one tab per type, then the template picker (CVS.SCM.400.101) with
+// the Blank start row (CVS.SCM.400.102) and that type's templates, and Cancel / Create.
+// The type's default template is preselected and marked "Default"; Enter creates, Esc
+// closes. Create sends the chosen type and template ("blank" for an empty object).
+
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { UiObjectType, UiTemplateCard } from "../models.slint";
+
+component TypeTab inherits Rectangle {
+    in property <string> label;
+    in property <string> key;
+    in property <bool> active;
+    in property <string> default-template;
+    callback clicked();
+    // Tells the dialog this tab's type is chosen, with its default template.
+    callback chosen(string);
+
+    init => {
+        if root.active {
+            root.chosen(root.default-template);
+        }
+    }
+    changed active => {
+        if root.active {
+            root.chosen(root.default-template);
+        }
+    }
+
+    height: 33px;
+    width: tab-text.preferred-width + 16px;
+
+    tab-text := Text {
+        x: 8px;
+        text: root.label;
+        font-size: CentralTokens.font-body-sm;
+        font-weight: root.active ? 600 : 400;
+        color: root.active || touch.has-hover ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+        vertical-alignment: center;
+        height: parent.height - 2px;
+    }
+
+    if root.active : Rectangle {
+        y: parent.height - 2px;
+        height: 2px;
+        x: 8px;
+        width: parent.width - 16px;
+        border-radius: 1px;
+        background: CentralTokens.color-text-primary;
+    }
+
+    touch := TouchArea {
+        accessible-role: tab;
+        accessible-label: "CVS.BLK.400.201.DSK";
+        accessible-value: "type:" + root.key;
+        accessible-description: root.active ? "selected" : "";
+        accessible-action-default => { root.clicked(); }
+        clicked => { root.clicked(); }
+    }
+}
+
+component PickerRow inherits Rectangle {
+    in property <image> icon;
+    in property <string> label;
+    in property <string> meta;
+    in property <bool> selected;
+    in property <string> dewey;
+    in property <string> value;
+    callback clicked();
+    callback activated();
+
+    height: 28px;
+    border-radius: CentralTokens.radius-sm;
+    background: root.selected ? CentralTokens.color-bg-surface-active
+        : touch.has-hover ? CentralTokens.color-bg-surface-elevated
+        : transparent;
+
+    Image {
+        x: 8px;
+        y: 4px;
+        width: 20px;
+        height: 20px;
+        source: root.icon;
+        colorize: root.selected ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+    }
+
+    Text {
+        x: 36px;
+        width: parent.width - 36px - meta-text.preferred-width - 16px;
+        height: parent.height;
+        text: root.label;
+        font-size: CentralTokens.font-body-sm;
+        color: CentralTokens.color-text-primary;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    meta-text := Text {
+        x: parent.width - self.width - 8px;
+        width: self.preferred-width;
+        height: parent.height;
+        text: root.meta;
+        font-size: CentralTokens.font-caption;
+        color: CentralTokens.color-text-muted;
+        vertical-alignment: center;
+    }
+
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.value;
+        accessible-description: root.selected ? "selected" : "";
+        accessible-action-default => { root.clicked(); }
+        clicked => { root.clicked(); }
+        double-clicked => { root.activated(); }
+    }
+}
+
+component DialogButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> primary;
+    in property <string> value;
+    callback clicked();
+
+    height: 31px;
+    width: button-text.preferred-width + 28px;
+    border-radius: CentralTokens.radius-sm;
+    background: root.primary
+        ? (touch.pressed ? CentralTokens.color-text-secondary : CentralTokens.color-text-primary)
+        : (touch.pressed ? CentralTokens.color-bg-surface-active
+            : touch.has-hover ? CentralTokens.color-bg-surface-elevated
+            : transparent);
+    border-width: root.primary ? 0px : 1px;
+    border-color: CentralTokens.color-border-strong;
+
+    button-text := Text {
+        text: root.label;
+        font-size: CentralTokens.font-body-sm;
+        font-weight: 600;
+        color: root.primary ? CentralTokens.color-bg-canvas : CentralTokens.color-text-primary;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: "CVS.BLK.400.201.DSK";
+        accessible-value: root.value;
+        accessible-action-default => { root.clicked(); }
+        clicked => { root.clicked(); }
+    }
+}
+
+export component NewObjectDialog inherits Rectangle {
+    in-out property <bool> open: false;
+    in property <[UiObjectType]> types: [];
+    in property <[UiTemplateCard]> templates: [];
+    in property <string> default-type-key: "page";
+    // Chosen type and template. An empty template means the type's default template,
+    // or a blank object when the type has none; "blank" always means a blank object.
+    in-out property <string> type-key: "";
+    in-out property <string> template-id: "";
+
+    callback create(/* type_key */ string, /* template_id */ string);
+    callback closed();
+
+    // The chosen type's default template, reported by its tab.
+    property <string> type-default: "";
+    // The template that Create applies: the one picked, else the type's default.
+    property <string> effective-template: root.template-id != "" ? root.template-id
+        : root.type-default != "" ? root.type-default
+        : "blank";
+
+    visible: root.open;
+    background: #00000080;
+
+    public function begin() {
+        root.type-key = root.default-type-key != "" ? root.default-type-key
+            : root.types.length > 0 ? root.types[0].key : "";
+        root.template-id = "";
+        focus.focus();
+    }
+
+    function close() {
+        root.open = false;
+        root.closed();
+    }
+
+    function confirm() {
+        if root.type-key != "" {
+            root.open = false;
+            root.create(root.type-key, root.effective-template);
+        }
+    }
+
+    focus := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.close();
+                return accept;
+            }
+            if event.text == Key.Return {
+                root.confirm();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    // A click outside the card closes it, as in Anytype.
+    TouchArea {
+        clicked => { root.close(); }
+    }
+
+    card := Rectangle {
+        width: min(560px, parent.width - 32px);
+        x: (parent.width - self.width) / 2;
+        y: min(160px, max(16px, (parent.height - self.height) / 2));
+        height: card-layout.preferred-height;
+        background: CentralTokens.color-bg-surface-card;
+        border-radius: CentralTokens.radius-lg;
+        border-width: 1px;
+        border-color: CentralTokens.color-border-subtle;
+        drop-shadow-blur: 24px;
+        drop-shadow-color: #00000066;
+        drop-shadow-offset-y: 8px;
+        accessible-role: groupbox;
+        accessible-label: "CVS.BLK.400.201.DSK";
+        accessible-value: root.open ? ("open|" + root.type-key + "|" + root.effective-template) : "closed";
+
+        // Swallow clicks on the card so they don't close it.
+        TouchArea { }
+
+        card-layout := VerticalLayout {
+            padding: 17px;
+            spacing: 12px;
+
+            Text {
+                text: "Choose a type";
+                font-size: CentralTokens.font-h3;
+                font-weight: 600;
+                color: CentralTokens.color-text-primary;
+            }
+
+            Rectangle {
+                height: 33px;
+                Rectangle {
+                    y: parent.height - 1px;
+                    height: 1px;
+                    background: CentralTokens.color-border-subtle;
+                }
+                Flickable {
+                    viewport-width: max(self.width, tabs.preferred-width);
+                    viewport-height: self.height;
+                    interactive: true;
+                    tabs := HorizontalLayout {
+                        spacing: 4px;
+                        alignment: start;
+                        for t in root.types : TypeTab {
+                            label: t.name;
+                            key: t.key;
+                            active: t.key == root.type-key;
+                            default-template: t.default_template_id;
+                            chosen(template) => { root.type-default = template; }
+                            clicked => {
+                                root.type-key = t.key;
+                                root.template-id = "";
+                            }
+                        }
+                    }
+                }
+            }
+
+            // CVS.SCM.400.101 — the chosen type's templates, with a blank start first.
+            picker := Rectangle {
+                accessible-role: list;
+                accessible-label: "CVS.SCM.400.101.DSK";
+                accessible-value: root.type-key;
+                height: picker-layout.preferred-height;
+
+                picker-layout := VerticalLayout {
+                    spacing: 0px;
+
+                    Text {
+                        text: "Template";
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 600;
+                        color: CentralTokens.color-text-secondary;
+                        height: 21px;
+                        vertical-alignment: center;
+                    }
+
+                    PickerRow {
+                        icon: CentralIcons.line-plus;
+                        label: "Blank";
+                        meta: "Always available";
+                        selected: root.effective-template == "blank";
+                        dewey: "CVS.SCM.400.102.DSK";
+                        value: "blank";
+                        clicked => { root.template-id = "blank"; }
+                        activated => {
+                            root.template-id = "blank";
+                            root.confirm();
+                        }
+                    }
+
+                    for tpl in root.templates : Rectangle {
+                        height: tpl.target_type == root.type-key ? 30px : 0px;
+                        if tpl.target_type == root.type-key : PickerRow {
+                            y: 2px;
+                            height: 28px;
+                            icon: CentralIcons.line-page;
+                            label: tpl.name;
+                            meta: tpl.id == root.type-default ? "Default" : "";
+                            selected: root.effective-template == tpl.id;
+                            dewey: "CVS.SCM.400.101.DSK";
+                            value: tpl.id;
+                            clicked => { root.template-id = tpl.id; }
+                            activated => {
+                                root.template-id = tpl.id;
+                                root.confirm();
+                            }
+                        }
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                alignment: end;
+                spacing: 8px;
+                DialogButton {
+                    label: "Cancel";
+                    value: "cancel";
+                    clicked => { root.close(); }
+                }
+                DialogButton {
+                    label: "Create";
+                    value: "create";
+                    primary: true;
+                    clicked => { root.confirm(); }
+                }
+            }
+        }
+    }
+}
