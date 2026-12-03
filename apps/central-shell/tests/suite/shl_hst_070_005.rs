@@ -17,14 +17,14 @@ pub fn shl_hst_070_005_scale_factor_change_keeps_layout() {
 
         let measure = |window: &central_shell::CentralShell| {
             [
-                "SHL.CHN.010.001.DSK",
-                "SHL.SPC.010.001.DSK",
+                "SHL.CHN.010.001.DSK#navigation",
+                "SHL.SPC.010.001.DSK#text",
                 "SHL.TOP.010.001.DSK",
             ]
             .into_iter()
             .map(|label| {
                 let frames: Vec<_> =
-                    ElementHandle::find_by_accessible_label(window, label).collect();
+                    dewey_select(window, label);
                 assert_eq!(frames.len(), 1, "missing {label}");
                 let size = frames[0].size();
                 (size.width, size.height)
@@ -53,3 +53,5 @@ pub fn shl_hst_070_005_scale_factor_change_keeps_layout() {
 
     slint::run_event_loop().unwrap();
 }
+
+include!("support/dewey_select.rs");

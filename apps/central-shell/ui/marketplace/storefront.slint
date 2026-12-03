@@ -80,7 +80,8 @@ export component MarketplaceOverlay inherits Rectangle {
                     }
                     TouchArea {
                         accessible-role: button;
-                        accessible-label: "Close Extension Library";
+                        accessible-label: "MKT.STR.010.001.DSK";
+                        accessible-value: "close";
                         clicked => {
                             root.request-close();
                         }
@@ -162,7 +163,8 @@ export component MarketplaceOverlay inherits Rectangle {
                     }
                     TouchArea {
                         accessible-role: tab;
-                        accessible-label: "Show Community Hubs";
+                        accessible-label: "MKT.THB.210.201.DSK";
+                        accessible-value: "tab";
                         clicked => {
                             MarketplaceState.active-tab = 0;
                         }
@@ -187,7 +189,8 @@ export component MarketplaceOverlay inherits Rectangle {
                     }
                     TouchArea {
                         accessible-role: tab;
-                        accessible-label: "Show Packs";
+                        accessible-label: "MKT.TPK.210.201.DSK";
+                        accessible-value: "tab";
                         clicked => {
                             MarketplaceState.active-tab = 1;
                         }
@@ -212,7 +215,8 @@ export component MarketplaceOverlay inherits Rectangle {
                     }
                     TouchArea {
                         accessible-role: tab;
-                        accessible-label: "Show Tools";
+                        accessible-label: "MKT.TTL.210.201.DSK";
+                        accessible-value: "tab";
                         clicked => {
                             MarketplaceState.active-tab = 2;
                         }
@@ -237,7 +241,8 @@ export component MarketplaceOverlay inherits Rectangle {
                     }
                     TouchArea {
                         accessible-role: tab;
-                        accessible-label: "Show Plugins";
+                        accessible-label: "MKT.TPL.210.201.DSK";
+                        accessible-value: "tab";
                         clicked => {
                             MarketplaceState.active-tab = 3;
                         }

@@ -88,7 +88,8 @@ export component HubTab inherits Rectangle {
                         }
                         TouchArea {
                             accessible-role: button;
-                            accessible-label: "Join " + hub.hub-id;
+                            accessible-label: "MKT.THB.210.201.DSK";
+                            accessible-value: "join:" + hub.hub-id;
                             clicked => {
                                 MarketplaceState.hubs[index].joined = true;
                             }

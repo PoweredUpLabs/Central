@@ -65,7 +65,7 @@ pub fn shl_chn_230_201_account_favorites_tree_synced_apart_from_space_pins() {
         if value.contains("Pinned page") {
             return Err("device A space pin was synced into account favorites".into());
         }
-        let pins = accessible_value(&window, "SHL.SPC.230.101.DSK")?;
+        let pins = accessible_value(&window, "SHL.SPC.230.101.DSK#text")?;
         if pins != "1:Local pin" {
             return Err(format!("space pin list was {pins}"));
         }

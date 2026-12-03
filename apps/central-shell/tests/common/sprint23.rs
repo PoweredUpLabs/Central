@@ -7,7 +7,6 @@ use std::rc::Rc;
 
 use central_shell::CentralShell;
 use db_core::VaultManager;
-use i_slint_backend_testing::ElementHandle;
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, SharedString};
 
@@ -50,9 +49,11 @@ pub async fn replace_text(window: &CentralShell, label: &str, text: &str) {
 }
 
 pub async fn click_value(window: &CentralShell, label: &str, value: &str) {
-    let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label)
+    let found: Vec<_> = dewey_select(window, label).into_iter()
         .filter(|element| element.accessible_value().as_deref() == Some(value))
         .collect();
     assert_eq!(found.len(), 1, "accessible-label {label} value {value}");
     found[0].single_click(PointerEventButton::Left).await;
 }
+
+include!("../support/dewey_select.rs");

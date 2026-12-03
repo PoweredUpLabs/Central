@@ -181,7 +181,8 @@ export component SpaceSidebar inherits Rectangle {
 
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "Switch space";
+                    accessible-label: "SHL.SPC.010.001.DSK";
+                    accessible-value: "switch";
                     clicked => {
                         CentralUiBridge.space_switcher_open = !CentralUiBridge.space_switcher_open;
                     }
@@ -270,7 +271,8 @@ export component SpaceSidebar inherits Rectangle {
                 }
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "New object";
+                    accessible-label: "SHL.SPC.220.204.DSK";
+                    accessible-value: "create";
                     clicked => {
                         SidebarUiBridge.open-create-menu();
                     }
@@ -373,7 +375,8 @@ export component SpaceSidebar inherits Rectangle {
                         }
                         create-space-agent := TouchArea {
                             accessible-role: button;
-                            accessible-label: "Create agent";
+                            accessible-label: "SHL.SPC.210.202.DSK";
+                            accessible-value: "create";
                             clicked => {
                                 if CentralUiBridge.new_agent_name != "" {
                                     CentralUiBridge.create_agent(CentralUiBridge.new_agent_name);
@@ -531,8 +534,8 @@ export component SpaceSidebar inherits Rectangle {
                     }
                     favorite-link := TouchArea {
                         accessible-role: button;
-                        accessible-label: "Open favorite";
-                        accessible-value: fav.id;
+                        accessible-label: "SHL.SPC.230.101.DSK";
+                        accessible-value: "open:" + fav.id;
                         clicked => {
                             CentralUiBridge.active_view_mode = "object_editor";
                             CentralUiBridge.open_object(fav.id);
@@ -637,8 +640,8 @@ export component SpaceSidebar inherits Rectangle {
                             }
                             TouchArea {
                                 accessible-role: button;
-                                accessible-label: "Open recent";
-                                accessible-value: item.id;
+                                accessible-label: "SHL.SPC.260.202.DSK";
+                                accessible-value: "open:" + item.id;
                                 clicked => {
                                     CentralUiBridge.open_object(item.id);
                                 }
@@ -659,8 +662,8 @@ export component SpaceSidebar inherits Rectangle {
                             }
                             TouchArea {
                                 accessible-role: button;
-                                accessible-label: "Pin favorite";
-                                accessible-value: item.id;
+                                accessible-label: "SHL.SPC.230.101.DSK";
+                                accessible-value: "pin:" + item.id;
                                 clicked => {
                                     SidebarUiBridge.toggle-pin(item.id);
                                     CentralUiBridge.toggle_favorite(item.id);
@@ -779,7 +782,8 @@ export component SpaceSidebar inherits Rectangle {
                 }
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "Shared data";
+                    accessible-label: "SHL.SPC.230.105.DSK";
+                    accessible-value: "open";
                     clicked => {
                         CentralUiBridge.set_view_tab("shared_data");
                     }

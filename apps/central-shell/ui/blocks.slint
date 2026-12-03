@@ -1,0 +1,409 @@
+// Central block views for the object page editor (Zone 4 document column).
+// Source: Figma "Powered Up Labs – Editor App UI", node "Zone 4 · ObjectEditor".
+// BlockView switches on UiBlock.block_type:
+//   "paragraph" -> TextBlock, "h1" / "h2" -> HeadingBlock, "todo" -> TodoBlock,
+//   "code" -> CodeBlock (meta = language), "callout" -> CalloutBlock.
+// Unknown kinds fall back to TextBlock. A BlockGutter (+ and drag handle) shows on hover.
+// BlockView is gutter + content wide: give it
+// CentralTokens.layout-editor-content-width + BlockView.gutter-width.
+
+import { CentralTokens, CentralIcons } from "design-tokens.slint";
+import { UiBlock } from "models.slint";
+
+// Shared editable text for blocks. Enter splits (unless multi-line code),
+// Backspace at the start merges into the previous block.
+component BlockText inherits TextInput {
+    in property <bool> newline-on-enter: false;
+    callback split-requested();
+    callback merge-requested();
+
+    single-line: false;
+    wrap: word-wrap;
+    horizontal-stretch: 1;
+    color: CentralTokens.color-text-primary;
+    font-size: CentralTokens.font-body-md;
+    accessible-role: text-input;
+
+    key-pressed(event) => {
+        if event.text == Key.Return && !event.modifiers.shift && !root.newline-on-enter {
+            root.split-requested();
+            return accept;
+        }
+        if event.text == Key.Backspace && self.cursor-position-byte-offset == 0 && self.anchor-position-byte-offset == 0 {
+            root.merge-requested();
+            return accept;
+        }
+        reject
+    }
+}
+
+// Placeholder shown on an empty, unfocused paragraph.
+component Placeholder inherits Text {
+    text: "Type '/' for commands";
+    color: CentralTokens.color-text-muted;
+    font-size: CentralTokens.font-body-md;
+}
+
+export component TextBlock inherits VerticalLayout {
+    in-out property <string> text;
+    in property <bool> show-placeholder: false;
+    callback edited(string);
+    callback split-requested();
+    callback merge-requested();
+
+    padding-top: 3px;
+    padding-bottom: 3px;
+
+    Rectangle {
+        min-height: input.preferred-height;
+
+        input := BlockText {
+            width: parent.width;
+            height: parent.height;
+            text <=> root.text;
+            accessible-label: "CVS.BLK.210.301.DSK";
+            edited => { root.edited(self.text); }
+            split-requested => { root.split-requested(); }
+            merge-requested => { root.merge-requested(); }
+        }
+
+        if root.show-placeholder && root.text == "" && !input.has-focus : Placeholder {
+            x: 0;
+            y: 0;
+        }
+    }
+}
+
+export component HeadingBlock inherits VerticalLayout {
+    in-out property <string> text;
+    // 1 = H1 (22px), 2 = H2 (18px)
+    in property <int> level: 1;
+    callback edited(string);
+    callback split-requested();
+    callback merge-requested();
+
+    padding-top: 14px;
+    padding-bottom: 3px;
+
+    BlockText {
+        text <=> root.text;
+        font-size: root.level == 1 ? CentralTokens.font-h1 : CentralTokens.font-h2;
+        font-weight: 600;
+        letter-spacing: root.level == 1 ? -0.2px : -0.1px;
+        accessible-label: "CVS.BLK.210.301.DSK";
+        edited => { root.edited(self.text); }
+        split-requested => { root.split-requested(); }
+        merge-requested => { root.merge-requested(); }
+    }
+}
+
+export component TodoBlock inherits HorizontalLayout {
+    in-out property <bool> checked;
+    in-out property <string> text;
+    callback toggled();
+    callback edited(string);
+    callback split-requested();
+    callback merge-requested();
+
+    padding-top: 3px;
+    padding-bottom: 3px;
+    spacing: 10px;
+
+    Rectangle {
+        width: 18px;
+        height: 22px;
+
+        Image {
+            y: 2px;
+            width: 18px;
+            height: 18px;
+            source: root.checked ? CentralIcons.check-box : CentralIcons.check-box-blank;
+            colorize: root.checked ? CentralTokens.color-accent-primary : CentralTokens.color-text-secondary;
+        }
+
+        TouchArea {
+            accessible-role: checkbox;
+            accessible-label: "CVS.BLK.210.201.DSK";
+            accessible-checked: root.checked;
+            mouse-cursor: pointer;
+            clicked => { root.toggled(); }
+        }
+    }
+
+    BlockText {
+        text <=> root.text;
+        color: root.checked ? CentralTokens.color-text-muted : CentralTokens.color-text-primary;
+        accessible-label: "CVS.BLK.210.301.DSK";
+        edited => { root.edited(self.text); }
+        split-requested => { root.split-requested(); }
+        merge-requested => { root.merge-requested(); }
+    }
+}
+
+export component CodeBlock inherits VerticalLayout {
+    in-out property <string> text;
+    in property <string> language;
+    in property <string> caption;
+    callback edited(string);
+    callback merge-requested();
+
+    padding-top: CentralTokens.spacing-xs;
+    padding-bottom: CentralTokens.spacing-xs;
+
+    Rectangle {
+        background: CentralTokens.color-bg-surface-card;
+        border-radius: CentralTokens.radius-md;
+        border-width: 1px;
+        border-color: CentralTokens.color-border-subtle;
+        clip: true;
+
+        VerticalLayout {
+            padding: 1px;
+
+            Rectangle {
+                height: 26px;
+                background: CentralTokens.color-bg-surface-elevated;
+
+                HorizontalLayout {
+                    padding-left: CentralTokens.spacing-md;
+                    padding-right: CentralTokens.spacing-sm;
+                    spacing: CentralTokens.spacing-sm;
+
+                    Image {
+                        width: 14px;
+                        height: 14px;
+                        y: (parent.height - self.height) / 2;
+                        source: CentralIcons.code;
+                        colorize: CentralTokens.color-text-secondary;
+                    }
+
+                    Text {
+                        horizontal-stretch: 1;
+                        text: root.caption;
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 500;
+                        letter-spacing: 0.5px;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+
+                    Text {
+                        text: root.language;
+                        color: CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 500;
+                        letter-spacing: 0.5px;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                padding-left: 14px;
+                padding-right: 14px;
+                padding-top: CentralTokens.spacing-md;
+                padding-bottom: CentralTokens.spacing-md;
+
+                BlockText {
+                    newline-on-enter: true;
+                    wrap: no-wrap;
+                    text <=> root.text;
+                    font-family: "JetBrains Mono";
+                    font-size: CentralTokens.font-mono;
+                    accessible-label: "CVS.BLK.210.320.DSK";
+                    edited => { root.edited(self.text); }
+                    merge-requested => { root.merge-requested(); }
+                }
+            }
+        }
+    }
+}
+
+export component CalloutBlock inherits VerticalLayout {
+    in-out property <string> text;
+    callback edited(string);
+    callback split-requested();
+    callback merge-requested();
+
+    padding-top: 6px;
+    padding-bottom: 3px;
+
+    Rectangle {
+        background: CentralTokens.color-accent-primary-soft;
+        border-radius: CentralTokens.radius-md;
+
+        HorizontalLayout {
+            padding-left: 14px;
+            padding-right: 14px;
+            padding-top: CentralTokens.spacing-md;
+            padding-bottom: CentralTokens.spacing-md;
+            spacing: CentralTokens.spacing-md;
+            alignment: stretch;
+
+            VerticalLayout {
+                alignment: start;
+                Image {
+                    width: 18px;
+                    height: 18px;
+                    source: CentralIcons.lightbulb;
+                    colorize: CentralTokens.color-accent-primary;
+                }
+            }
+
+            BlockText {
+                text <=> root.text;
+                accessible-label: "CVS.BLK.210.301.DSK";
+                edited => { root.edited(self.text); }
+                split-requested => { root.split-requested(); }
+                merge-requested => { root.merge-requested(); }
+            }
+        }
+    }
+}
+
+// Hover gutter: insert (+) and drag handle, 18px glyphs.
+export component BlockGutter inherits HorizontalLayout {
+    callback insert-clicked();
+    callback drag-started();
+
+    width: 36px;
+    height: 18px;
+
+    Rectangle {
+        width: 18px;
+        Image {
+            width: 18px;
+            height: 18px;
+            source: CentralIcons.add;
+            colorize: add-touch.has-hover ? CentralTokens.color-text-secondary : CentralTokens.color-text-muted;
+        }
+        add-touch := TouchArea {
+            accessible-role: button;
+            accessible-label: "CVS.BLK.210.301.DSK";
+            accessible-value: "insert";
+            mouse-cursor: pointer;
+            clicked => { root.insert-clicked(); }
+        }
+    }
+
+    Rectangle {
+        width: 18px;
+        Image {
+            width: 18px;
+            height: 18px;
+            source: CentralIcons.drag;
+            colorize: drag-touch.has-hover ? CentralTokens.color-text-secondary : CentralTokens.color-text-muted;
+        }
+        drag-touch := TouchArea {
+            accessible-role: button;
+            accessible-label: "CVS.BLK.210.314.DSK";
+            accessible-value: "drag";
+            mouse-cursor: grab;
+            pointer-event(event) => {
+                if event.kind == PointerEventKind.down && event.button == PointerEventButton.left {
+                    root.drag-started();
+                }
+            }
+        }
+    }
+}
+
+export component BlockView inherits TouchArea {
+    in property <UiBlock> block;
+    // Show the empty-paragraph placeholder (usually only on the last block).
+    in property <bool> placeholder: false;
+    out property <bool> hovered: root.has-hover;
+    out property <length> gutter-width: 46px;
+
+    callback edited(/* text */ string);
+    callback toggled();
+    callback split-requested();
+    callback merge-requested();
+    callback insert-clicked();
+    callback drag-started();
+
+    // Local draft so typing is not overwritten mid-edit; reset when the block changes.
+    property <string> block-id: root.block.id;
+    property <string> draft: root.block.text;
+    changed block-id => {
+        root.draft = root.block.text;
+    }
+
+    accessible-role: list-item;
+    // Block kind: CVS.BLK.210.306.DSK for callout, else CVS.BLK.210.303.DSK (slash kinds).
+    accessible-label: root.block.block-type == "callout" ? "CVS.BLK.210.306.DSK" : "CVS.BLK.210.303.DSK";
+    accessible-value: "\{root.block.block-type}:\{root.block.index}";
+
+    HorizontalLayout {
+            VerticalLayout {
+                width: root.gutter-width;
+                alignment: start;
+                padding-top: 5px + (root.block.block-type == "h1" || root.block.block-type == "h2" ? 14px : 0px);
+
+                HorizontalLayout {
+                    alignment: start;
+                    BlockGutter {
+                        opacity: root.has-hover ? 1 : 0;
+                        insert-clicked => { root.insert-clicked(); }
+                        drag-started => { root.drag-started(); }
+                    }
+                }
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+
+                // Hover wash sits 8px outside the text so the text never shifts.
+                if root.has-hover && (root.block.block-type == "paragraph" || root.block.block-type == "todo") : Rectangle {
+                    x: -8px;
+                    width: parent.width + 16px;
+                    height: parent.height;
+                    border-radius: CentralTokens.radius-sm;
+                    background: CentralTokens.color-bg-rail-inner;
+                }
+
+                VerticalLayout {
+                    if root.block.block-type == "h1" || root.block.block-type == "h2" : HeadingBlock {
+                        level: root.block.block-type == "h1" ? 1 : 2;
+                        text <=> root.draft;
+                        edited(t) => { root.edited(t); }
+                        split-requested => { root.split-requested(); }
+                        merge-requested => { root.merge-requested(); }
+                    }
+
+                    if root.block.block-type == "todo" : TodoBlock {
+                        checked: root.block.checked;
+                        text <=> root.draft;
+                        toggled => { root.toggled(); }
+                        edited(t) => { root.edited(t); }
+                        split-requested => { root.split-requested(); }
+                        merge-requested => { root.merge-requested(); }
+                    }
+
+                    if root.block.block-type == "code" : CodeBlock {
+                        language: root.block.meta;
+                        caption: "Code";
+                        text <=> root.draft;
+                        edited(t) => { root.edited(t); }
+                        merge-requested => { root.merge-requested(); }
+                    }
+
+                    if root.block.block-type == "callout" : CalloutBlock {
+                        text <=> root.draft;
+                        edited(t) => { root.edited(t); }
+                        split-requested => { root.split-requested(); }
+                        merge-requested => { root.merge-requested(); }
+                    }
+
+                    if root.block.block-type != "h1" && root.block.block-type != "h2" && root.block.block-type != "todo" && root.block.block-type != "code" && root.block.block-type != "callout" : TextBlock {
+                        show-placeholder: root.placeholder;
+                        text <=> root.draft;
+                        edited(t) => { root.edited(t); }
+                        split-requested => { root.split-requested(); }
+                        merge-requested => { root.merge-requested(); }
+                    }
+                }
+            }
+    }
+}

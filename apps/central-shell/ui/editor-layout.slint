@@ -1,0 +1,124 @@
+// Preview host for the new editor-layout parts (Figma "Powered Up Labs – Editor App UI").
+// Shows the Zone 4 document column (BlockView) beside the Zone 5 ObjectInspector,
+// with sample data from the Figma main window. Not mounted in CentralShell yet.
+
+import { CentralTokens } from "design-tokens.slint";
+import { UiObjectCard, UiProperty, UiBlock } from "models.slint";
+import { TagPill } from "primitives.slint";
+import { BlockView } from "blocks.slint";
+import { ObjectInspector } from "inspector.slint";
+
+export { ObjectInspector } from "inspector.slint";
+export { BlockView } from "blocks.slint";
+export { IconButton, TagPill, Avatar, NavItem, PropertyRow, ObjectRow } from "primitives.slint";
+
+export component EditorLayoutPreview inherits Window {
+    title: "Central – editor layout preview";
+    preferred-width: 1136px;
+    preferred-height: 856px;
+    background: CentralTokens.color-bg-canvas;
+    default-font-size: CentralTokens.font-body-md;
+
+    in-out property <UiObjectCard> active-object: {
+        id: "obj-roadmap",
+        space_id: "space-pul",
+        title: "Central roadmap",
+        type_key: "page",
+        type_name: "Page",
+        status: "In Progress",
+        priority: "Medium",
+        updated_at_label: "2 min ago",
+        summary_props: "",
+        is_private: true,
+        start_minute_24h: 0,
+        duration_minutes: 0,
+    };
+    in-out property <[UiProperty]> properties: [
+        { key: "status", name: "Status", prop_type: "select", value: "In Progress", is_public: true },
+        { key: "due", name: "Due date", prop_type: "date", value: "Dec 19, 2026", is_public: true },
+        { key: "reviewed", name: "Reviewed", prop_type: "checkbox", value: "false", is_public: true },
+        { key: "spec", name: "Spec", prop_type: "relation", value: "", is_public: true, relation_target_id: "obj-kit", relation_target_title: "Slint UI kit" },
+    ];
+    in-out property <[UiObjectCard]> backlinks: [
+        { id: "obj-kit", title: "Slint UI kit", type_key: "code", type_name: "Note" },
+        { id: "obj-stream", title: "Stream schedule", type_key: "event", type_name: "Event" },
+    ];
+    in-out property <[UiBlock]> blocks: [
+        { id: "b0", index: 0, block_type: "paragraph", text: "Our own object-based workspace, built in Rust with Slint." },
+        { id: "b1", index: 1, block_type: "h1", text: "Q1 goals" },
+        { id: "b2", index: 2, block_type: "todo", text: "Ship the block editor with drag-to-reorder", checked: true },
+        { id: "b3", index: 3, block_type: "todo", text: "Inspector panel with inline property editing" },
+        { id: "b4", index: 4, block_type: "h2", text: "Block model" },
+        { id: "b5", index: 5, block_type: "code", text: "pub enum BlockKind {\n    Text,\n    Heading(u8),\n}", meta: "Rust" },
+        { id: "b6", index: 6, block_type: "callout", text: "Type / to insert any block, or drag the handle to reorder." },
+        { id: "b7", index: 7, block_type: "paragraph", text: "" },
+    ];
+    in property <string> space-name: "Powered Up Labs";
+    in-out property <int> inspector-tab <=> inspector.tab;
+
+    callback update-property(string, string, string, string, bool);
+    callback add-property(string, string, string, string, bool, bool);
+    callback link-relation(string, string, bool);
+    callback toggle-object-visibility(string);
+    callback open-object(string);
+    callback update-block-text(string, string, string);
+    callback split-or-insert(string);
+    callback merge-previous(int);
+    callback toggle-todo(string);
+    callback drag-block(int);
+
+    HorizontalLayout {
+        Flickable {
+            horizontal-stretch: 1;
+            accessible-role: list;
+            accessible-label: "CVS.BLK.010.001.DSK";
+            accessible-value: "scroll";
+
+            HorizontalLayout {
+                alignment: center;
+                padding-top: 36px;
+                padding-bottom: 36px;
+
+                VerticalLayout {
+                    width: CentralTokens.layout-editor-content-width + 46px;
+                    alignment: start;
+                    spacing: 6px;
+
+                    HorizontalLayout {
+                        padding-left: 46px;
+                        Text {
+                            text: root.active-object.title;
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-hero-title;
+                            font-weight: 700;
+                            letter-spacing: -0.4px;
+                        }
+                    }
+
+                    for block[i] in root.blocks : BlockView {
+                        block: block;
+                        placeholder: i == root.blocks.length - 1;
+                        edited(t) => { root.update-block-text(root.active-object.id, block.id, t); }
+                        toggled => { root.toggle-todo(block.id); }
+                        split-requested => { root.split-or-insert(block.id); }
+                        merge-requested => { root.merge-previous(block.index); }
+                        insert-clicked => { root.split-or-insert(block.id); }
+                        drag-started => { root.drag-block(block.index); }
+                    }
+                }
+            }
+        }
+
+        inspector := ObjectInspector {
+            active-object: root.active-object;
+            properties <=> root.properties;
+            backlinks: root.backlinks;
+            space-name: root.space-name;
+            update-property(a, b, c, d, e) => { root.update-property(a, b, c, d, e); }
+            add-property(a, b, c, d, e, f) => { root.add-property(a, b, c, d, e, f); }
+            link-relation(a, b, c) => { root.link-relation(a, b, c); }
+            toggle-object-visibility(a) => { root.toggle-object-visibility(a); }
+            open-object(a) => { root.open-object(a); }
+        }
+    }
+}

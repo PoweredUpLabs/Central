@@ -7,31 +7,22 @@ pub fn mkt_tpk_210_201_preview_inject_pack_templates() {
 
     slint::spawn_local(async move {
         let window = common::open_marketplace();
-        common::click_label(&window, "Show Packs").await;
+        common::click_label(&window, "MKT.TPK.210.201.DSK@tab").await;
 
-        let before = common::label_value(&window, "MKT.TPK.210.201.DSK");
-        assert!(
-            before.contains("visible:Sovereign CRM|Second-Brain Journal|"),
-            "{before}"
-        );
+        let before = common::label_value(&window, "MKT.TPK.210.201.DSK#text");
+        assert!(before.contains("visible:Sovereign CRM|Second-Brain Journal|"), "{before}");
         assert!(before.contains("preview:;"), "{before}");
         assert!(!before.contains("Freelance"), "{before}");
 
-        common::click_label(&window, "Preview pack-second-brain-journal").await;
-        let preview = common::label_value(&window, "MKT.TPK.210.201.DSK");
-        assert!(
-            preview.contains("preview:pack-second-brain-journal;"),
-            "{preview}"
-        );
-        assert!(
-            preview.contains("types:Journal entry, Source note;"),
-            "{preview}"
-        );
+        common::click_label(&window, "MKT.TPK.210.201.DSK@preview:pack-second-brain-journal").await;
+        let preview = common::label_value(&window, "MKT.TPK.210.201.DSK#text");
+        assert!(preview.contains("preview:pack-second-brain-journal;"), "{preview}");
+        assert!(preview.contains("types:Journal entry, Source note;"), "{preview}");
         assert!(preview.contains("views:Daily journal;"), "{preview}");
         assert!(preview.contains("templates:Morning page;"), "{preview}");
 
-        common::click_label(&window, "Inject pack-second-brain-journal").await;
-        let injected = common::label_value(&window, "MKT.TPK.210.201.DSK");
+        common::click_label(&window, "MKT.TPK.210.201.DSK@inject:pack-second-brain-journal").await;
+        let injected = common::label_value(&window, "MKT.TPK.210.201.DSK#text");
         assert!(
             injected.contains("injected:pack-second-brain-journal|"),
             "{injected}"

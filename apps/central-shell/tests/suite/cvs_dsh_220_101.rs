@@ -1,7 +1,6 @@
 //! Dewey: `CVS.DSH.220.101.DSK` — Space Overview dashboard view.
 
 use central_shell::dashboard::format_space_overview;
-use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 
@@ -21,7 +20,7 @@ pub fn cvs_dsh_220_101_space_overview_dashboard_view() {
         window.show().unwrap();
 
         let overview: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "CVS.DSH.220.101.DSK").collect();
+            dewey_select(&window, "CVS.DSH.220.101.DSK@!open");
         assert_eq!(overview.len(), 1);
         assert_eq!(
             overview[0].accessible_value().as_deref(),
@@ -41,3 +40,5 @@ pub fn cvs_dsh_220_101_space_overview_dashboard_view() {
 
     slint::run_event_loop().unwrap();
 }
+
+include!("support/dewey_select.rs");

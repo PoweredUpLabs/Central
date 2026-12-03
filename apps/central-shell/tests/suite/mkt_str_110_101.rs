@@ -7,9 +7,9 @@ pub fn mkt_str_110_101_marketplace_search_field() {
 
     slint::spawn_local(async move {
         let window = common::open_marketplace();
-        common::click_label(&window, "Show Tools").await;
+        common::click_label(&window, "MKT.TTL.210.201.DSK@tab").await;
         assert_eq!(
-            common::label_value(&window, "MKT.STR.010.001.DSK"),
+            common::label_value(&window, "MKT.STR.010.001.DSK#text"),
             "Central Marketplace|tools"
         );
 
@@ -20,8 +20,11 @@ pub fn mkt_str_110_101_marketplace_search_field() {
             common::press(&window, character);
         }
 
-        assert_eq!(common::label_value(&window, "MKT.STR.110.101.DSK"), "bill");
-        let tools = common::label_value(&window, "MKT.TTL.210.201.DSK");
+        assert_eq!(
+            common::label_value(&window, "MKT.STR.110.101.DSK"),
+            "bill"
+        );
+        let tools = common::label_value(&window, "MKT.TTL.210.201.DSK#text");
         assert!(
             tools.contains("visible:Billbot|"),
             "filtered tools were {tools}"

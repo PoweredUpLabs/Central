@@ -150,7 +150,8 @@ export component ZoneTopbar inherits FocusScope {
                                 height: 100%;
                                 enabled: root.can-back;
                                 accessible-role: button;
-                                accessible-label: "Go back";
+                                accessible-label: "SHL.TOP.110.102.DSK";
+                                accessible-value: "back";
                                 clicked => { root.go-back(); }
                             }
                         }
@@ -175,7 +176,8 @@ export component ZoneTopbar inherits FocusScope {
                                 height: 100%;
                                 enabled: root.can-forward;
                                 accessible-role: button;
-                                accessible-label: "Go forward";
+                                accessible-label: "SHL.TOP.110.102.DSK";
+                                accessible-value: "forward";
                                 clicked => { root.go-forward(); }
                             }
                         }
@@ -566,7 +568,8 @@ export component ZoneTopbar inherits FocusScope {
                         height: 100%;
                         enabled: root.active-object-id != "";
                         accessible-role: button;
-                        accessible-label: "Create share grant";
+                        accessible-label: "SHL.TOP.140.401.DSK";
+                        accessible-value: "grant";
                         clicked => {
                             root.share-trigger = "ucan:" + root.active-object-id + "->" + root.share-target;
                             root.share-requested(root.active-object-id, root.share-target);

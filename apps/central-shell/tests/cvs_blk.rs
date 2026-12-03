@@ -5,6 +5,8 @@
 #[path = "suite/_slint_backend_shim.rs"]
 mod i_slint_backend_testing;
 
+#[path = "suite/editor_layout_preview.rs"]
+mod editor_layout_preview;
 #[path = "suite/cvs_blk_010_001_object_editor_scroll_container.rs"]
 mod cvs_blk_010_001_object_editor_scroll_container;
 #[path = "suite/cvs_blk_110_201_editable_object_title.rs"]
@@ -255,11 +257,18 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_blk_410_208", "cvs_blk_410_208_export_object_as_markdown") => {
             cvs_blk_410_208::cvs_blk_410_208_export_object_as_markdown()
         }
+        ("editor_layout_preview", "editor_layout_preview_inspector_and_blocks") => {
+            editor_layout_preview::editor_layout_preview_inspector_and_blocks()
+        }
         other => panic!("unhandled test {other:?}"),
     }
 }
 
 const TESTS: &[(&str, &str)] = &[
+    (
+        "editor_layout_preview",
+        "editor_layout_preview_inspector_and_blocks",
+    ),
     (
         "cvs_blk_010_001_object_editor_scroll_container",
         "cvs_blk_010_001_object_editor_scroll_container",

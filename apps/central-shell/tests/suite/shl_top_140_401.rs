@@ -3,7 +3,6 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 
@@ -29,7 +28,7 @@ pub fn shl_top_140_401_share_ucan_trigger() {
         bridge.set_share_target_space("space-studio".into());
 
         let share: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.TOP.140.401.DSK").collect();
+            dewey_select(&window, "SHL.TOP.140.401.DSK@!grant");
         assert_eq!(share.len(), 1);
         assert_eq!(share[0].accessible_value().as_deref(), Some("closed"));
         assert_eq!(
@@ -42,7 +41,7 @@ pub fn shl_top_140_401_share_ucan_trigger() {
         assert_eq!(share[0].accessible_value().as_deref(), Some("open"));
 
         let grant: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "Create share grant").collect();
+            dewey_select(&window, "SHL.TOP.140.401.DSK@grant");
         assert_eq!(grant.len(), 1);
         grant[0].single_click(PointerEventButton::Left).await;
         assert_eq!(
@@ -57,3 +56,5 @@ pub fn shl_top_140_401_share_ucan_trigger() {
 
     slint::run_event_loop().unwrap();
 }
+
+include!("support/dewey_select.rs");

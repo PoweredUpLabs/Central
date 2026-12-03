@@ -111,7 +111,8 @@ export component PackTab inherits Rectangle {
                         }
                         TouchArea {
                             accessible-role: button;
-                            accessible-label: "Preview " + pack.pack-id;
+                            accessible-label: "MKT.TPK.210.201.DSK";
+                            accessible-value: "preview:" + pack.pack-id;
                             clicked => {
                                 MarketplaceState.pack-preview-id = pack.pack-id;
                                 MarketplaceState.pack-preview-types = pack.types;
@@ -140,7 +141,8 @@ export component PackTab inherits Rectangle {
                         }
                         TouchArea {
                             accessible-role: button;
-                            accessible-label: "Inject " + pack.pack-id;
+                            accessible-label: "MKT.TPK.210.201.DSK";
+                            accessible-value: "inject:" + pack.pack-id;
                             clicked => {
                                 MarketplaceState.packs[index].injected = true;
                             }

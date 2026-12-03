@@ -5,7 +5,7 @@ use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 
 fn click(window: &central_shell::CentralShell, label: &str) -> ElementHandle {
-    let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
+    let found: Vec<_> = dewey_select(window, label);
     assert_eq!(found.len(), 1, "expected one {label}");
     found.into_iter().next().expect(label)
 }
@@ -19,7 +19,7 @@ pub fn shl_top_110_102_back_forward_navigation_stack() {
         window.show().unwrap();
         let bridge = window.global::<central_shell::CentralUiBridge>();
 
-        let stack = click(&window, "SHL.TOP.110.102.DSK");
+        let stack = click(&window, "SHL.TOP.110.102.DSK#text");
         assert_eq!(
             stack.accessible_value().as_deref(),
             Some("noback|noforward")
@@ -33,7 +33,7 @@ pub fn shl_top_110_102_back_forward_navigation_stack() {
         central_shell::record_topbar_navigation(&window);
         assert_eq!(stack.accessible_value().as_deref(), Some("back|noforward"));
 
-        click(&window, "Go back")
+        click(&window, "SHL.TOP.110.102.DSK@back")
             .single_click(PointerEventButton::Left)
             .await;
         assert_eq!(bridge.get_active_view_mode().as_str(), "query_view");
@@ -44,7 +44,7 @@ pub fn shl_top_110_102_back_forward_navigation_stack() {
         assert_eq!(bridge.get_active_object().id.as_str(), "");
         assert_eq!(stack.accessible_value().as_deref(), Some("noback|forward"));
 
-        click(&window, "Go forward")
+        click(&window, "SHL.TOP.110.102.DSK@forward")
             .single_click(PointerEventButton::Left)
             .await;
         assert_eq!(bridge.get_active_view_mode().as_str(), "object_editor");
@@ -61,3 +61,5 @@ pub fn shl_top_110_102_back_forward_navigation_stack() {
 
     slint::run_event_loop().unwrap();
 }
+
+include!("support/dewey_select.rs");

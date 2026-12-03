@@ -95,7 +95,8 @@ export component PluginTab inherits Rectangle {
                         }
                         TouchArea {
                             accessible-role: button;
-                            accessible-label: "Install " + plugin.listing-id;
+                            accessible-label: "MKT.TPL.210.201.DSK";
+                            accessible-value: "install:" + plugin.listing-id;
                             clicked => {
                                 MarketplaceState.plugins[index].installed = true;
                             }
@@ -117,7 +118,8 @@ export component PluginTab inherits Rectangle {
                         }
                         TouchArea {
                             accessible-role: button;
-                            accessible-label: "Uninstall " + plugin.listing-id;
+                            accessible-label: "MKT.TPL.210.201.DSK";
+                            accessible-value: "uninstall:" + plugin.listing-id;
                             clicked => {
                                 MarketplaceState.plugins[index].installed = false;
                             }

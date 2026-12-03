@@ -1,0 +1,481 @@
+// Central shared UI primitives for the editor layout.
+// Source: Figma "Powered Up Labs – Editor App UI" (Components frame + Slint component map).
+// Small parts used by the spaces rail, sidebar, topbar, editor and inspector.
+// Material 3 tokens only; no hard-coded colours.
+
+import { CentralTokens, CentralIcons } from "design-tokens.slint";
+import { UiObjectCard, UiProperty } from "models.slint";
+
+// Glyph for an object type key (ObjectRow tiles, type badges).
+export global CentralGlyphs {
+    public pure function for-type(type-key: string) -> image {
+        if type-key == "task" {
+            return CentralIcons.check-box;
+        }
+        if type-key == "event" || type-key == "time_block" || type-key == "timeblock" {
+            return CentralIcons.event;
+        }
+        if type-key == "person" || type-key == "contact" || type-key == "user" {
+            return CentralIcons.person;
+        }
+        if type-key == "project" || type-key == "space" {
+            return CentralIcons.hub;
+        }
+        if type-key == "agent" {
+            return CentralIcons.stars-filled;
+        }
+        if type-key == "tool" || type-key == "extension" {
+            return CentralIcons.extension;
+        }
+        if type-key == "code" || type-key == "snippet" {
+            return CentralIcons.code;
+        }
+        return CentralIcons.page;
+    }
+
+    // Left-column glyph for an inspector property row.
+    public pure function for-property(key: string, prop-type: string) -> image {
+        if key == "status" || key == "priority" {
+            return CentralIcons.circle;
+        }
+        if key == "tags" || key == "labels" {
+            return CentralIcons.label;
+        }
+        if key == "owner" || key == "assignee" || key == "author" {
+            return CentralIcons.person;
+        }
+        if key == "space" {
+            return CentralIcons.hub;
+        }
+        if key == "created" || key == "created_at" || key == "updated" || key == "updated_at" {
+            return CentralIcons.schedule;
+        }
+        if prop-type == "date" {
+            return CentralIcons.event;
+        }
+        if prop-type == "checkbox" {
+            return CentralIcons.check-box;
+        }
+        if prop-type == "select" {
+            return CentralIcons.circle;
+        }
+        if prop-type == "relation" {
+            return CentralIcons.hub;
+        }
+        return CentralIcons.label;
+    }
+
+    // Tag colours for well-known select values; anything else gets a neutral pill.
+    public pure function tag-bg(value: string) -> color {
+        if value == "Done" || value == "Complete" || value == "Low" {
+            return CentralTokens.color-tag-green-bg;
+        }
+        if value == "In Progress" || value == "In progress" || value == "Review" || value == "Medium" {
+            return CentralTokens.color-tag-amber-bg;
+        }
+        if value == "Todo" || value == "To do" {
+            return CentralTokens.color-tag-blue-bg;
+        }
+        if value == "High" || value == "Blocked" {
+            return CentralTokens.color-tag-red-bg;
+        }
+        return CentralTokens.color-bg-surface-elevated;
+    }
+
+    public pure function tag-fg(value: string) -> color {
+        if value == "Done" || value == "Complete" || value == "Low" {
+            return CentralTokens.color-tag-green-fg;
+        }
+        if value == "In Progress" || value == "In progress" || value == "Review" || value == "Medium" {
+            return CentralTokens.color-tag-amber-fg;
+        }
+        if value == "Todo" || value == "To do" {
+            return CentralTokens.color-tag-blue-fg;
+        }
+        if value == "High" || value == "Blocked" {
+            return CentralTokens.color-tag-red-fg;
+        }
+        return CentralTokens.color-text-secondary;
+    }
+}
+
+// 28px ghost button with a 16px glyph. Hover: color-bg-surface-elevated.
+export component IconButton inherits Rectangle {
+    in property <image> icon;
+    in property <string> tooltip;
+    in property <bool> active: false;
+    // Dewey v4 ID of the control this button is (docs/testing/test-tags.md). Empty = tooltip.
+    in property <string> dewey;
+    callback clicked();
+
+    width: 28px;
+    height: 28px;
+    border-radius: CentralTokens.radius-sm;
+    background: touch.pressed ? CentralTokens.color-bg-surface-active
+        : (touch.has-hover || root.active) ? CentralTokens.color-bg-surface-elevated
+        : transparent;
+
+    Image {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: 16px;
+        height: 16px;
+        source: root.icon;
+        colorize: root.active ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+    }
+
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: root.dewey != "" ? root.dewey : root.tooltip;
+        accessible-value: root.tooltip;
+        mouse-cursor: pointer;
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+// Label pill. Pair colours from CentralTokens.color-tag-*-bg / -fg.
+export component TagPill inherits Rectangle {
+    in property <string> text;
+    in property <color> bg: CentralTokens.color-bg-surface-elevated;
+    in property <color> fg: CentralTokens.color-text-secondary;
+
+    height: 22px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    border-radius: CentralTokens.radius-xs;
+    background: root.bg;
+    accessible-role: AccessibleRole.text;
+    accessible-value: root.text;
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+
+        Text {
+            text: root.text;
+            color: root.fg;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 500;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// 22px round avatar with initials.
+export component Avatar inherits Rectangle {
+    in property <string> initials;
+    in property <color> tint: CentralTokens.color-accent-secondary;
+    in property <length> size: 22px;
+
+    width: root.size;
+    height: root.size;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    border-radius: root.size / 2;
+    background: root.tint;
+
+    Text {
+        text: root.initials;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-caption;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+// Sidebar row: 16px glyph, label, count. Active: color-bg-surface-active.
+export component NavItem inherits Rectangle {
+    in property <image> icon;
+    in property <string> label;
+    in property <string> count;
+    in property <bool> active: false;
+    // Dewey v4 ID of the nav target (SHL.SPC / SHL.CHN rows). Empty = label.
+    in property <string> dewey;
+    callback clicked();
+
+    height: 30px;
+    border-radius: CentralTokens.radius-sm;
+    background: root.active ? CentralTokens.color-bg-surface-active
+        : touch.has-hover ? CentralTokens.color-bg-surface-card
+        : transparent;
+
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: root.dewey != "" ? root.dewey : root.label;
+        accessible-value: root.active ? "\{root.label}:active" : root.label;
+        mouse-cursor: pointer;
+        clicked => {
+            root.clicked();
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-sm;
+
+        Image {
+            width: 16px;
+            height: 16px;
+            y: (parent.height - self.height) / 2;
+            source: root.icon;
+            colorize: root.active ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+        }
+
+        Text {
+            horizontal-stretch: 1;
+            text: root.label;
+            color: root.active ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: root.active ? 500 : 400;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+
+        if root.count != "" : Text {
+            text: root.count;
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// Left column of an inspector property row: 16px glyph + label, 112px wide.
+export component PropertyLabel inherits HorizontalLayout {
+    in property <image> icon;
+    in property <string> label;
+
+    width: 112px;
+    height: 28px;
+    spacing: CentralTokens.spacing-sm;
+
+    Image {
+        width: 16px;
+        height: 16px;
+        y: (parent.height - self.height) / 2;
+        source: root.icon;
+        colorize: CentralTokens.color-text-muted;
+    }
+
+    Text {
+        horizontal-stretch: 1;
+        text: root.label;
+        color: CentralTokens.color-text-secondary;
+        font-size: CentralTokens.font-body-sm;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+}
+
+// One inspector property: label on the left, an editable value on the right.
+// Text / number / date edit inline; checkbox toggles; select cycles its options;
+// relation opens its target (or asks to link one when empty).
+export component PropertyRow inherits HorizontalLayout {
+    in property <UiProperty> property;
+    in property <bool> read-only: false;
+    callback update-value(/* key */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool);
+    callback open-relation(/* obj-id */ string);
+    callback link-relation(/* key */ string, /* is-public */ bool);
+
+    property <string> prop-key: root.property.key;
+    property <string> value-draft: root.property.value;
+    changed prop-key => {
+        root.value-draft = root.property.value;
+    }
+
+    pure function next-option(key: string, current: string) -> string {
+        if key == "priority" {
+            return current == "Low" ? "Medium" : current == "Medium" ? "High" : "Low";
+        }
+        return current == "Backlog" ? "Todo"
+            : current == "Todo" ? "In Progress"
+            : current == "In Progress" ? "Done"
+            : "Backlog";
+    }
+
+    spacing: CentralTokens.spacing-sm;
+    padding-top: CentralTokens.spacing-2xs;
+    padding-bottom: CentralTokens.spacing-2xs;
+
+    PropertyLabel {
+        icon: CentralGlyphs.for-property(root.property.key, root.property.prop-type);
+        label: root.property.name;
+    }
+
+    value-box := Rectangle {
+        horizontal-stretch: 1;
+        min-height: 26px;
+        border-radius: CentralTokens.radius-sm;
+        background: (value-touch.has-hover && !root.read-only) || value-input.has-focus
+            ? CentralTokens.color-bg-rail-inner
+            : transparent;
+
+        value-touch := TouchArea {
+            enabled: !root.read-only;
+            mouse-cursor: root.property.prop-type == "text" || root.property.prop-type == "number" || root.property.prop-type == "date"
+                ? text
+                : pointer;
+            accessible-role: button;
+            // CVS.BLK.120.201.DSK Inline property value editing. Value: "key=value".
+            accessible-label: "CVS.BLK.120.201.DSK";
+            accessible-value: "\{root.property.key}=\{root.value-draft}";
+            clicked => {
+                if root.property.prop-type == "checkbox" {
+                    root.update-value(root.property.key, "checkbox", root.property.value == "true" ? "false" : "true", root.property.is-public);
+                } else if root.property.prop-type == "select" {
+                    root.update-value(root.property.key, "select", root.next-option(root.property.key, root.property.value), root.property.is-public);
+                } else if root.property.prop-type == "relation" {
+                    if root.property.relation-target-id != "" {
+                        root.open-relation(root.property.relation-target-id);
+                    } else {
+                        root.link-relation(root.property.key, root.property.is-public);
+                    }
+                } else {
+                    value-input.focus();
+                }
+            }
+
+            HorizontalLayout {
+                padding-left: 6px;
+                padding-right: 6px;
+                padding-top: CentralTokens.spacing-xs;
+                padding-bottom: CentralTokens.spacing-xs;
+                spacing: 6px;
+
+                if root.property.prop-type == "select" : TagPill {
+                    text: root.property.value == "" ? "Empty" : root.property.value;
+                    bg: CentralGlyphs.tag-bg(root.property.value);
+                    fg: CentralGlyphs.tag-fg(root.property.value);
+                }
+
+                if root.property.prop-type == "checkbox" : VerticalLayout {
+                    alignment: center;
+
+                    Image {
+                        width: 16px;
+                        height: 16px;
+                        source: root.property.value == "true" ? CentralIcons.check-box : CentralIcons.check-box-blank;
+                        colorize: root.property.value == "true"
+                            ? CentralTokens.color-accent-primary
+                            : CentralTokens.color-text-secondary;
+                    }
+                }
+
+                if root.property.prop-type == "relation" : Text {
+                    text: root.property.relation-target-title != "" ? root.property.relation-target-title : "Link object";
+                    color: root.property.relation-target-title != ""
+                        ? CentralTokens.color-text-primary
+                        : CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-body-sm;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+
+                value-input := TextInput {
+                    visible: root.property.prop-type != "select" && root.property.prop-type != "checkbox" && root.property.prop-type != "relation";
+                    max-width: self.visible ? 10000px : 0px;
+                    horizontal-stretch: self.visible ? 1 : 0;
+                    enabled: !root.read-only && self.visible;
+                    read-only: root.read-only;
+                    single-line: true;
+                    text <=> root.value-draft;
+                    color: root.read-only ? CentralTokens.color-text-muted : CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    vertical-alignment: center;
+                    accessible-role: text-input;
+                    accessible-label: "CVS.BLK.120.201.DSK";
+                    edited => {
+                        root.update-value(root.property.key, root.property.prop-type, self.text, root.property.is-public);
+                    }
+                }
+
+                if root.property.prop-type == "checkbox" || root.property.prop-type == "select" : Rectangle {
+                    horizontal-stretch: 1;
+                }
+            }
+
+            if root.value-draft == "" && !value-input.has-focus && value-input.visible : Text {
+                x: 6px;
+                height: parent.height;
+                text: "Empty";
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-body-sm;
+                vertical-alignment: center;
+            }
+        }
+    }
+}
+
+// Linked object row (backlinks, search hits): type tile, title, type name.
+export component ObjectRow inherits Rectangle {
+    in property <UiObjectCard> object;
+    // Dewey v4 ID of the list this row sits in (e.g. CVS.BLK.150.101.DSK backlinks).
+    in property <string> dewey;
+    callback open(/* obj-id */ string);
+
+    height: 40px;
+    border-radius: CentralTokens.radius-md;
+    background: touch.has-hover ? CentralTokens.color-bg-surface-card : transparent;
+
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: root.dewey != "" ? root.dewey : "object-row";
+        accessible-value: root.object.title;
+        mouse-cursor: pointer;
+        clicked => {
+            root.open(root.object.id);
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-md;
+
+        Rectangle {
+            width: 26px;
+            height: 26px;
+            y: (parent.height - self.height) / 2;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-bg-surface-elevated;
+
+            Image {
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                width: 16px;
+                height: 16px;
+                source: CentralGlyphs.for-type(root.object.type-key);
+                colorize: CentralTokens.color-text-secondary;
+            }
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+
+            Text {
+                text: root.object.title;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                font-weight: 500;
+                overflow: elide;
+            }
+
+            Text {
+                text: root.object.type-name;
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                font-weight: 500;
+                letter-spacing: 0.5px;
+                overflow: elide;
+            }
+        }
+    }
+}

@@ -3,7 +3,6 @@
 use std::rc::Rc;
 
 use central_shell::dashboard::format_command_center;
-use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::{ComponentHandle, ModelRc, VecModel};
 
@@ -41,7 +40,7 @@ pub fn cvs_dsh_210_101_global_command_center_view() {
         window.show().unwrap();
 
         let command: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "CVS.DSH.210.101.DSK").collect();
+            dewey_select(&window, "CVS.DSH.210.101.DSK@!open");
         assert_eq!(command.len(), 1);
         assert_eq!(
             command[0].accessible_value().as_deref(),
@@ -67,3 +66,5 @@ pub fn cvs_dsh_210_101_global_command_center_view() {
 
     slint::run_event_loop().unwrap();
 }
+
+include!("support/dewey_select.rs");

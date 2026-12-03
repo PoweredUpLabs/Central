@@ -22,12 +22,12 @@ pub fn shl_spc_260_301_drag_a_wiki_page_to_a_new_parent_or_position() {
     let vault_ui = vault.clone();
     common::with_shell(move |window| async move {
         prepare(&window, &vault_ui, SPACE, "SHL.SPC.260.301.DSK");
-        click_value(&window, "sprint23-wiki-row", "Beta").await;
-        click_value(&window, "sprint23-wiki-row", "Archive").await;
-        click_value(&window, "sprint23-wiki-row", "Gamma").await;
-        click_value(&window, "sprint23-wiki-row", "Alpha").await;
+        click_value(&window, "SHL.SPC.260.301.DSK", "row:Beta").await;
+        click_value(&window, "SHL.SPC.260.301.DSK", "row:Archive").await;
+        click_value(&window, "SHL.SPC.260.301.DSK", "row:Gamma").await;
+        click_value(&window, "SHL.SPC.260.301.DSK", "row:Alpha").await;
         assert_eq!(
-            label_value(&window, "SHL.SPC.260.301.DSK"),
+            label_value(&window, "SHL.SPC.260.301.DSK#button"),
             "Alpha>root#1,Archive>root#2,Beta>Archive#0,Gamma>root#0"
         );
         let nodes = vault_ui.borrow().wiki_nodes(SPACE).expect("wiki");

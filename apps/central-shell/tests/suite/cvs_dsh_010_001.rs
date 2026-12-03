@@ -1,12 +1,11 @@
 //! Dewey: `CVS.DSH.010.001.DSK` — responsive bento canvas and widget slot router.
 
 use central_shell::dashboard::format_dashboard_route;
-use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 
 fn value(window: &central_shell::CentralShell, label: &str) -> String {
-    let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
+    let found: Vec<_> = dewey_select(window, label);
     assert_eq!(found.len(), 1, "{label}");
     found[0].accessible_value().unwrap_or_default().to_string()
 }
@@ -23,9 +22,9 @@ pub fn cvs_dsh_010_001_bento_canvas_routes_widget_slots() {
             .set_size(slint::LogicalSize::new(1680.0, 920.0));
         window.show().unwrap();
 
-        let wide = value(&window, "CVS.DSH.010.001.DSK");
+        let wide = value(&window, "CVS.DSH.010.001.DSK#text");
         let canvas: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "CVS.DSH.010.001.DSK").collect();
+            dewey_select(&window, "CVS.DSH.010.001.DSK#text");
         let wide_width = canvas[0].size().width;
         assert!(wide_width >= 1000.0, "wide canvas {wide_width}");
         assert_eq!(wide, format_dashboard_route(wide_width, false, 0, 0, 0));
@@ -37,7 +36,7 @@ pub fn cvs_dsh_010_001_bento_canvas_routes_widget_slots() {
             "CVS.DSH.310.104.DSK",
             "CVS.DSH.310.105.DSK",
         ] {
-            let found: Vec<_> = ElementHandle::find_by_accessible_label(&window, widget).collect();
+            let found: Vec<_> = dewey_select(&window, &format!("{widget}#text"));
             assert_eq!(found.len(), 1, "{widget} missing from the slot router");
         }
 
@@ -45,11 +44,11 @@ pub fn cvs_dsh_010_001_bento_canvas_routes_widget_slots() {
             .window()
             .set_size(slint::LogicalSize::new(400.0, 1600.0));
         let command: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "CVS.DSH.210.101.DSK").collect();
+            dewey_select(&window, "CVS.DSH.210.101.DSK@!open");
         command[0].single_click(PointerEventButton::Left).await;
 
         let canvas: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "CVS.DSH.010.001.DSK").collect();
+            dewey_select(&window, "CVS.DSH.010.001.DSK#text");
         let width = canvas[0].size().width;
         let window_size = window.window().size();
         assert!(
@@ -69,3 +68,5 @@ pub fn cvs_dsh_010_001_bento_canvas_routes_widget_slots() {
 
     slint::run_event_loop().unwrap();
 }
+
+include!("support/dewey_select.rs");

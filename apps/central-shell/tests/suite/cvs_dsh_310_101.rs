@@ -1,7 +1,6 @@
 //! Dewey: `CVS.DSH.310.101.DSK` — QuickCaptureCard.
 
 use central_shell::dashboard::format_quick_capture;
-use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 
@@ -19,7 +18,7 @@ pub fn cvs_dsh_310_101_quick_capture_card() {
         window.show().unwrap();
 
         let card: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "CVS.DSH.310.101.DSK").collect();
+            dewey_select(&window, "CVS.DSH.310.101.DSK#text");
         assert_eq!(card.len(), 1);
         assert_eq!(
             card[0].accessible_value().as_deref(),
@@ -27,7 +26,7 @@ pub fn cvs_dsh_310_101_quick_capture_card() {
         );
 
         let capture: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "Capture note").collect();
+            dewey_select(&window, "CVS.DSH.310.101.DSK@capture");
         assert_eq!(capture.len(), 1);
         capture[0].single_click(PointerEventButton::Left).await;
 
@@ -44,3 +43,5 @@ pub fn cvs_dsh_310_101_quick_capture_card() {
 
     slint::run_event_loop().unwrap();
 }
+
+include!("support/dewey_select.rs");

@@ -164,7 +164,7 @@ fn show(session: &Session) {
 
 #[allow(dead_code)]
 fn by_label(window: &central_shell::CentralShell, label: &str) -> Vec<ElementHandle> {
-    ElementHandle::find_by_accessible_label(window, label).collect()
+    dewey_select(window, label).into_iter().collect()
 }
 
 #[allow(dead_code)]
@@ -247,3 +247,5 @@ where
     let message = failure.borrow().clone();
     assert!(message.is_empty(), "{message}");
 }
+
+include!("dewey_select.rs");

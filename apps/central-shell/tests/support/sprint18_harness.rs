@@ -81,7 +81,7 @@ fn show(editor: &BlockTreeStateMachine) -> central_shell::CentralShell {
 
 #[allow(dead_code)]
 fn by_label(window: &central_shell::CentralShell, label: &str) -> Vec<ElementHandle> {
-    ElementHandle::find_by_accessible_label(window, label).collect()
+    dewey_select(window, label).into_iter().collect()
 }
 
 #[allow(dead_code)]
@@ -106,3 +106,5 @@ fn persisted(editor: &mut BlockTreeStateMachine) -> BlockTreeStateMachine {
     let bytes = editor.to_automerge_bytes();
     BlockTreeStateMachine::from_automerge_bytes(&bytes).expect("reload blocks")
 }
+
+include!("dewey_select.rs");

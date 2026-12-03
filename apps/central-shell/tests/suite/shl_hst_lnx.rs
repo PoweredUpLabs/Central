@@ -31,9 +31,11 @@ pub fn shl_hst_070_004_no_second_top_level_window() {
     let mut offenders = Vec::new();
     visit_slint(&ui_root, &ui_root, &mut offenders);
     // Baseline: shell root plus harness/tool Window hosts. Product dialogs stay
-    // inside the root window; settings-api.slint is the sprint 56 test host only.
+    // inside the root window; settings-api.slint is the sprint 56 test host only;
+    // editor-layout.slint is the unmounted editor layout preview host.
     const BASELINE: &[&str] = &[
         "agt/workspace.slint",
+        "editor-layout.slint",
         "import-export.slint",
         "settings-api.slint",
         "shell.slint",

@@ -114,8 +114,8 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
 
                         TouchArea {
                             accessible-role: button;
-                            accessible-label: "Toggle disclosure";
-                            accessible-value: block.checked ? "open" : "closed";
+                            accessible-label: "CVS.BLK.210.306.DSK";
+                            accessible-value: block.checked ? "toggle:open" : "toggle:closed";
                             clicked => {
                                 root.toggle-disclosure(block.id);
                             }
@@ -172,8 +172,8 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
                         border-radius: CentralTokens.radius-xs;
                         background: CentralTokens.color-bg-surface-elevated;
                         accessible-role: text;
-                        accessible-label: "Table header";
-                        accessible-value: block.meta;
+                        accessible-label: "CVS.BLK.230.201.DSK";
+                        accessible-value: "header:" + block.meta;
 
                         Text {
                             text: block.meta;
@@ -188,8 +188,8 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
                     Rectangle {
                         height: 28px;
                         accessible-role: text;
-                        accessible-label: "Table body";
-                        accessible-value: block.text;
+                        accessible-label: "CVS.BLK.230.201.DSK";
+                        accessible-value: "body:" + block.text;
 
                         Text {
                             text: block.text;
@@ -217,7 +217,8 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
 
                         TouchArea {
                             accessible-role: button;
-                            accessible-label: "Edit table cell";
+                            accessible-label: "CVS.BLK.230.201.DSK";
+                            accessible-value: "edit";
                             clicked => {
                                 root.edit-cell(block.id, 1, 1, root.cell-value);
                             }
@@ -281,7 +282,8 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
                             width: parent.width;
                             height: parent.height;
                             accessible-role: button;
-                            accessible-label: "Link style text";
+                            accessible-label: "CVS.BLK.230.202.DSK";
+                            accessible-value: "style:text";
                             clicked => { root.link-style(block.id, "text"); }
                         }
                     }
@@ -302,7 +304,8 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
                             width: parent.width;
                             height: parent.height;
                             accessible-role: button;
-                            accessible-label: "Link style card";
+                            accessible-label: "CVS.BLK.230.202.DSK";
+                            accessible-value: "style:card";
                             clicked => { root.link-style(block.id, "card"); }
                         }
                     }
@@ -323,7 +326,8 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
                             width: parent.width;
                             height: parent.height;
                             accessible-role: button;
-                            accessible-label: "Link style inline";
+                            accessible-label: "CVS.BLK.230.202.DSK";
+                            accessible-value: "style:inline";
                             clicked => { root.link-style(block.id, "inline"); }
                         }
                     }
@@ -344,8 +348,8 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
                 border-radius: CentralTokens.radius-full;
                 background: CentralTokens.color-tag-cyan-bg;
                 accessible-role: text;
-                accessible-label: "Inline property";
-                accessible-value: block.meta + "=" + block.text;
+                accessible-label: "CVS.BLK.230.202.DSK";
+                accessible-value: "property:" + block.meta + "=" + block.text;
 
                 HorizontalLayout {
                     padding-left: CentralTokens.spacing-md;
@@ -417,8 +421,8 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
 
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "Toc " + block.id;
-                    accessible-value: block.text;
+                    accessible-label: "CVS.BLK.230.203.DSK";
+                    accessible-value: "toc:" + block.id;
                     clicked => {
                         root.focused-block-id = block.id;
                     }
@@ -436,8 +440,8 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
                     border-width: 1px;
                     border-color: CentralTokens.color-border-subtle;
                     accessible-role: text;
-                    accessible-label: "Column left";
-                    accessible-value: block.text;
+                    accessible-label: "CVS.BLK.230.203.DSK";
+                    accessible-value: "left:" + block.text;
 
                     Text {
                         text: block.text;
@@ -455,8 +459,8 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
                     border-width: 1px;
                     border-color: CentralTokens.color-border-subtle;
                     accessible-role: text;
-                    accessible-label: "Column right";
-                    accessible-value: block.meta;
+                    accessible-label: "CVS.BLK.230.203.DSK";
+                    accessible-value: "right:" + block.meta;
 
                     Text {
                         text: block.meta;
@@ -505,7 +509,8 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
                         width: parent.width;
                         height: parent.height;
                         accessible-role: button;
-                        accessible-label: "Refresh mentions";
+                        accessible-label: "CVS.BLK.210.310.DSK";
+                        accessible-value: "refresh";
                         clicked => { root.refresh-mentions(); }
                     }
                 }

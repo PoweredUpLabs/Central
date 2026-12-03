@@ -213,7 +213,8 @@ export component CentralShell inherits Window {
 
                                 open-settings := TouchArea {
                                     accessible-role: button;
-                                    accessible-label: "Open settings";
+                                    accessible-label: "SHL.CHN.130.201.DSK";
+                                    accessible-value: "open";
                                     clicked => {
                                         CentralUiBridge.settings_modal_open = true;
                                     }
@@ -799,7 +800,8 @@ export component CentralShell inherits Window {
 
                         create-space-confirm := TouchArea {
                             accessible-role: button;
-                            accessible-label: "Create Space";
+                            accessible-label: "SHL.CHN.410.201.DSK";
+                            accessible-value: "create";
                             clicked => {
                                 CentralUiBridge.create_space(
                                     CentralUiBridge.new_space_name,
@@ -1249,7 +1251,8 @@ export component CentralShell inherits Window {
                         }
                         confirm-wipe := TouchArea {
                             accessible-role: button;
-                            accessible-label: "Confirm wipe local vault";
+                            accessible-label: "SHL.SET.220.201.DSK";
+                            accessible-value: "confirm";
                             clicked => {
                                 CentralUiBridge.confirm_wipe_open = false;
                                 CentralUiBridge.settings_modal_open = false;

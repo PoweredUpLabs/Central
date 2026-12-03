@@ -3,7 +3,6 @@
 use std::rc::Rc;
 
 use central_shell::dashboard::format_schedule_items;
-use i_slint_backend_testing::ElementHandle;
 use slint::{ComponentHandle, ModelRc, VecModel};
 
 fn entry(title: &str, minute: i32) -> central_shell::UiObjectCard {
@@ -42,19 +41,15 @@ pub fn cvs_dsh_310_102_today_schedule_card() {
         window.show().unwrap();
 
         let card: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "CVS.DSH.310.102.DSK").collect();
+            dewey_select(&window, "CVS.DSH.310.102.DSK#text");
         assert_eq!(card.len(), 1);
         assert_eq!(
             card[0].accessible_value().as_deref(),
             Some(format_schedule_items(2).as_str())
         );
 
-        let standup: Vec<_> = ElementHandle::find_by_accessible_label(&window, "Standup")
-            .filter(|item| item.accessible_value().as_deref() == Some("540"))
-            .collect();
-        let deep: Vec<_> = ElementHandle::find_by_accessible_label(&window, "Deep work")
-            .filter(|item| item.accessible_value().as_deref() == Some("780"))
-            .collect();
+        let standup = dewey_select(&window, "CVS.DSH.310.102.DSK@Standup|540");
+        let deep = dewey_select(&window, "CVS.DSH.310.102.DSK@Deep work|780");
         assert_eq!(standup.len(), 1);
         assert_eq!(deep.len(), 1);
 
@@ -64,3 +59,5 @@ pub fn cvs_dsh_310_102_today_schedule_card() {
 
     slint::run_event_loop().unwrap();
 }
+
+include!("support/dewey_select.rs");
