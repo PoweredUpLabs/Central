@@ -324,7 +324,7 @@ fn formats_summary(vault: &VaultManager, rejection: &str) -> Result<String, Vaul
         time_flag(due.date_includes_time),
         datetime_of(&sample, "starts_at"),
         time_flag(starts.date_includes_time),
-        related.relation_type_keys.join(",")
+        related.allowed_type_keys.join(",")
     ))
 }
 
@@ -457,7 +457,7 @@ fn apply_display_formats(vault: &VaultManager) -> Result<(), VaultError> {
                 format,
                 options: Vec::new(),
                 date_includes_time: false,
-                relation_type_keys: Vec::new(),
+                allowed_type_keys: Vec::new(),
                 display_format: Some(display),
                 type_keys: vec!["note".to_string()],
             },
@@ -472,7 +472,7 @@ fn define_format(
     name: &str,
     format: PropertyFormat,
     date_includes_time: bool,
-    relation_type_keys: &[&str],
+    allowed_type_keys: &[&str],
 ) -> Result<PropertyLibraryRecord, VaultError> {
     vault.define_library_property(
         SPACE,
@@ -481,7 +481,7 @@ fn define_format(
             format,
             options: Vec::new(),
             date_includes_time,
-            relation_type_keys: relation_type_keys
+            allowed_type_keys: allowed_type_keys
                 .iter()
                 .map(|key| (*key).to_string())
                 .collect(),
@@ -505,7 +505,7 @@ fn linked_type(vault: &VaultManager, sample: &ObjectDoc) -> Result<String, Vault
         return Ok("missing".to_string());
     };
     let target_id = match value {
-        PropertyValue::Relation(id) => id.clone(),
+        PropertyValue::Object(id) => id.clone(),
         PropertyValue::Objects(ids) => ids.first().cloned().unwrap_or_default(),
         _ => return Ok("missing".to_string()),
     };

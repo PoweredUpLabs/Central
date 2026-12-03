@@ -106,8 +106,8 @@ fn matches_kind(value: &PropertyValue, kind: &PropertyKind) -> bool {
             }
             _ => false,
         },
-        PropertyValue::Relation(_) | PropertyValue::Objects(_) => {
-            matches!(kind, PropertyKind::Relation(_))
+        PropertyValue::Object(_) | PropertyValue::Objects(_) => {
+            matches!(kind, PropertyKind::Object(_))
         }
         PropertyValue::CidAttachment(_) | PropertyValue::Files(_) => {
             matches!(kind, PropertyKind::CidAttachment)

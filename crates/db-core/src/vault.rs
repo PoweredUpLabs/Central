@@ -1099,7 +1099,8 @@ impl VaultManager {
             "select" => PropertyFormat::Select,
             "date" => PropertyFormat::Date,
             "checkbox" => PropertyFormat::Checkbox,
-            "relation" => PropertyFormat::Objects,
+            // "relation" is the pre-rename name, still accepted from older callers.
+            "object" | "relation" => PropertyFormat::Objects,
             "short_text" | "short" => PropertyFormat::ShortText,
             "long_text" | "long" => PropertyFormat::LongText,
             "markdown" | "md" => PropertyFormat::Markdown,
@@ -1648,7 +1649,8 @@ fn property_format_from_token(token: &str) -> PropertyFormat {
         "select" | "multi_select" | "multiselect" => PropertyFormat::Select,
         "date" | "datetime" => PropertyFormat::Date,
         "checkbox" | "boolean" => PropertyFormat::Checkbox,
-        "relation" | "objects" | "object" => PropertyFormat::Objects,
+        // "relation" is the pre-rename token, still read from older vaults.
+        "objects" | "object" | "relation" => PropertyFormat::Objects,
         "short_text" | "short" => PropertyFormat::ShortText,
         "long_text" | "long" => PropertyFormat::LongText,
         "markdown" | "md" => PropertyFormat::Markdown,
@@ -1688,7 +1690,8 @@ pub fn parse_property_value(prop_type: &str, value_str: &str) -> PropertyValue {
             );
             PropertyValue::Boolean(b)
         }
-        "relation" => PropertyValue::Relation(value_str.trim().to_string()),
+        // "relation" is the pre-rename name, still accepted from older callers.
+        "object" | "relation" => PropertyValue::Object(value_str.trim().to_string()),
         "cid" => PropertyValue::CidAttachment(Blake3Hash::from_hex(value_str.trim())),
         _ => PropertyValue::Text(value_str.to_string()),
     }

@@ -458,7 +458,7 @@ fn property_to_json(value: &PropertyValue) -> Value {
         | PropertyValue::Url(t)
         | PropertyValue::Email(t)
         | PropertyValue::Phone(t)
-        | PropertyValue::Relation(t) => json!(t),
+        | PropertyValue::Object(t) => json!(t),
         PropertyValue::Number(n) => json!(n),
         PropertyValue::Boolean(b) => json!(b),
         PropertyValue::DateTime(d) => json!(d),

@@ -17,8 +17,8 @@ mod cvs_blk_110_203_type_badge_mutation;
 mod cvs_blk_110_301;
 #[path = "suite/cvs_blk_110_302.rs"]
 mod cvs_blk_110_302;
-#[path = "suite/cvs_blk_120_101_properties_relations_header.rs"]
-mod cvs_blk_120_101_properties_relations_header;
+#[path = "suite/cvs_blk_120_101_properties_header.rs"]
+mod cvs_blk_120_101_properties_header;
 #[path = "suite/cvs_blk_120_201_inline_property_value.rs"]
 mod cvs_blk_120_201_inline_property_value;
 #[path = "suite/cvs_blk_120_202_add_property_popover.rs"]
@@ -170,7 +170,7 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_blk_110_201_editable_object_title", "cvs_blk_110_201_editable_object_title") => cvs_blk_110_201_editable_object_title::cvs_blk_110_201_editable_object_title(),
         ("cvs_blk_110_202_object_icon_picker", "cvs_blk_110_202_object_icon_picker") => cvs_blk_110_202_object_icon_picker::cvs_blk_110_202_object_icon_picker(),
         ("cvs_blk_110_203_type_badge_mutation", "cvs_blk_110_203_type_badge_mutation") => cvs_blk_110_203_type_badge_mutation::cvs_blk_110_203_type_badge_mutation(),
-        ("cvs_blk_120_101_properties_relations_header", "cvs_blk_120_101_properties_relations_header") => cvs_blk_120_101_properties_relations_header::cvs_blk_120_101_properties_relations_header(),
+        ("cvs_blk_120_101_properties_header", "cvs_blk_120_101_properties_header") => cvs_blk_120_101_properties_header::cvs_blk_120_101_properties_header(),
         ("cvs_blk_120_201_inline_property_value", "cvs_blk_120_201_inline_property_value") => cvs_blk_120_201_inline_property_value::cvs_blk_120_201_inline_property_value(),
         ("cvs_blk_120_202_add_property_popover", "cvs_blk_120_202_add_property_popover") => cvs_blk_120_202_add_property_popover::cvs_blk_120_202_add_property_popover(),
         ("cvs_blk_120_401_property_privacy_lock", "cvs_blk_120_401_property_privacy_lock") => cvs_blk_120_401_property_privacy_lock::cvs_blk_120_401_property_privacy_lock(),
@@ -299,8 +299,8 @@ const TESTS: &[(&str, &str)] = &[
         "cvs_blk_400_302_switch_refused_after_edit",
     ),
     (
-        "cvs_blk_120_101_properties_relations_header",
-        "cvs_blk_120_101_properties_relations_header",
+        "cvs_blk_120_101_properties_header",
+        "cvs_blk_120_101_properties_header",
     ),
     (
         "cvs_blk_120_201_inline_property_value",

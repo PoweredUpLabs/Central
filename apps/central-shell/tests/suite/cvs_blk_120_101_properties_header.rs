@@ -2,7 +2,7 @@
 include!("support/cvs_blk_harness.rs");
 
 /// Dewey: `CVS.BLK.120.101.DSK`
-pub fn cvs_blk_120_101_properties_relations_header() {
+pub fn cvs_blk_120_101_properties_header() {
     let _guard = lock_slint();
     let failure = Rc::new(RefCell::new(String::new()));
     let slot = failure.clone();

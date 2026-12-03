@@ -261,9 +261,9 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 
 - `SHL.SET.010.001.DSK` Vault · Welcome: create a vault or open an existing one (📋) — features: `SHL.ONB.010.201`, `SHL.ONB.010.202`
 - `SHL.SET.020.001.DSK` Vault · Your vault key: shown once, copy or save to notes (📋) — feature: `SHL.ONB.010.201`
-- `SHL.SET.030.001.DSK` Vault · Key saved: confirm before the vault opens (📋) — feature: `SHL.ONB.010.201`
-- `SHL.SET.040.001.DSK` Vault · Open with your key on a new device or reinstall (📋) — feature: `SHL.ONB.010.202`
-- `SHL.SET.050.001.DSK` Vault · Opening (key check, then load) (📋)
+- `SHL.SET.030.001.DSK` Vault · Make it yours: name, picture, vault folder, local-network sync (📋) — needs features `SHL.SET.220.204`, `SHL.SET.240.202`, `SHL.SET.240.203`; skipped in the build until they exist
+- `SHL.SET.040.001.DSK` Vault · Setting up your vault: progress while the vault is made, then the dashboard opens (📋) — feature: `SHL.ONB.010.201`
+- `SHL.SET.050.001.DSK` Vault · Open your vault with its key, on a new device, new install or full reinstall (📋) — feature: `SHL.ONB.010.202`
 - `SHL.SET.060.001.DSK` Vault · Unlock with PIN, only when the app lock is a PIN (📋) — features: `SHL.SET.250.202`, `SHL.SET.250.303`
 - `SHL.SET.060.002.DSK` Vault · Unlock with password, only when the app lock is a password (📋) — needs a feature row (password lock)
 - `SHL.SET.070.001.DSK` Settings window · Security (📋) — features: `SHL.SET.250.202`, `250.301`, `250.303`, `250.304`
@@ -301,7 +301,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `CVS.BLK.110.201.DSK` Editable object title (📋) — prior evidence (unverified, was ✅): `update_object_title`
 - `CVS.BLK.110.202.DSK` Object icon picker (📋)
 - `CVS.BLK.110.203.DSK` Clickable Type badge mutation (📋) — prior evidence (unverified, was ✅): `change_object_type`
-- `CVS.BLK.120.101.DSK` Dynamic properties & relations header (📋) — prior evidence (unverified, was ✅): (no path noted)
+- `CVS.BLK.120.101.DSK` Dynamic properties header (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `CVS.BLK.120.201.DSK` Inline property value editing (📋) — prior evidence (unverified, was ✅): `update_object_property`
 - `CVS.BLK.120.202.DSK` + Add Property schema popover (📋) — prior evidence (unverified, was ✅): `add_property_to_object`
 - `CVS.BLK.120.401.DSK` Per-property privacy lock toggle (📋) — prior evidence (unverified, was ✅): `toggle_property_visibility`

@@ -164,7 +164,7 @@ fn tol_ldg_110_201_inject_transaction_budget_receipt_schemas() {
         | PropertyKind::Boolean
         | PropertyKind::DateTime
         | PropertyKind::MultiSelect(_)
-        | PropertyKind::Relation(_)
+        | PropertyKind::Object(_)
         | PropertyKind::CidAttachment => panic!("account_kind must be a select"),
     }
 }

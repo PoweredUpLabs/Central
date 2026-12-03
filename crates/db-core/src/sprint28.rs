@@ -140,7 +140,7 @@ pub struct GraphControls {
     pub type_name: String,
     pub cluster: bool,
     pub neighborhood_id: String,
-    pub relation_only: bool,
+    pub property_only: bool,
     pub drag: Option<DragRect>,
     pub fit_to_window: bool,
 }
@@ -565,7 +565,7 @@ impl VaultManager {
         Ok(doc)
     }
 
-    /// Graph controls: type filter, cluster, neighborhood, relation edges, drag-select, fit,
+    /// Graph controls: type filter, cluster, neighborhood, property edges, drag-select, fit,
     /// and unlinked objects.
     pub fn graph_scene(
         &self,
@@ -586,8 +586,8 @@ impl VaultManager {
         edges.retain(|edge| {
             node_ids.contains(&edge.source_id) && node_ids.contains(&edge.target_id)
         });
-        if controls.relation_only {
-            edges.retain(|edge| edge.kind == "relation");
+        if controls.property_only {
+            edges.retain(|edge| edge.kind == "property");
         }
         if !controls.neighborhood_id.is_empty() {
             let keep = neighborhood(&controls.neighborhood_id, &edges);
@@ -1192,7 +1192,7 @@ impl VaultManager {
                         format: record.format,
                         options: record.options,
                         date_includes_time: record.date_includes_time,
-                        relation_type_keys: record.relation_type_keys,
+                        allowed_type_keys: record.allowed_type_keys,
                         display_format: record.display_format,
                         type_keys: record.used_by_types,
                     },
@@ -1514,7 +1514,7 @@ pub fn property_day(doc: &ObjectDoc, key: &str) -> Option<String> {
         | PropertyValue::Boolean(_)
         | PropertyValue::Select(_)
         | PropertyValue::MultiSelect(_)
-        | PropertyValue::Relation(_)
+        | PropertyValue::Object(_)
         | PropertyValue::CidAttachment(_)
         | PropertyValue::Objects(_)
         | PropertyValue::Url(_)
@@ -1599,8 +1599,8 @@ fn graph_edges(docs: &[ObjectDoc]) -> Vec<GraphEdgeFace> {
             if key == LINKS {
                 continue;
             }
-            if let PropertyValue::Relation(target_id) = value {
-                push_edge(&mut edges, &mut seen, &ids, &doc.id, target_id, "relation");
+            if let PropertyValue::Object(target_id) = value {
+                push_edge(&mut edges, &mut seen, &ids, &doc.id, target_id, "property");
             }
         }
     }
@@ -1661,7 +1661,7 @@ fn point_in_rect(rect: DragRect, x: f32, y: f32) -> bool {
 fn matches_anchor(doc: &ObjectDoc, property: &str, resolved: &str) -> bool {
     match prop(doc, property) {
         Some(PropertyValue::Text(text) | PropertyValue::Select(text)) => text == resolved,
-        Some(PropertyValue::Relation(id)) => id == resolved,
+        Some(PropertyValue::Object(id)) => id == resolved,
         Some(PropertyValue::MultiSelect(values)) => values.iter().any(|value| value == resolved),
         Some(
             PropertyValue::Number(_)
@@ -1835,7 +1835,7 @@ fn is_empty_value(value: &PropertyValue) -> bool {
         PropertyValue::MultiSelect(values)
         | PropertyValue::Objects(values)
         | PropertyValue::Files(values) => values.is_empty(),
-        PropertyValue::Relation(id) => id.trim().is_empty(),
+        PropertyValue::Object(id) => id.trim().is_empty(),
         PropertyValue::CidAttachment(hash) => hash.as_str().is_empty(),
         PropertyValue::Number(_) | PropertyValue::Boolean(_) | PropertyValue::DateTime(_) => false,
         PropertyValue::MultiValueConflict(values) => values.iter().all(is_empty_value),
@@ -1855,7 +1855,7 @@ fn display_value(value: &PropertyValue) -> String {
         PropertyValue::Boolean(flag) => flag.to_string(),
         PropertyValue::DateTime(millis) => millis.to_string(),
         PropertyValue::MultiSelect(values) => values.join("|"),
-        PropertyValue::Relation(id) => id.clone(),
+        PropertyValue::Object(id) => id.clone(),
         PropertyValue::CidAttachment(hash) => hash.to_string(),
         PropertyValue::Objects(ids) => ids.join(", "),
         PropertyValue::Url(s) | PropertyValue::Email(s) | PropertyValue::Phone(s) => s.clone(),

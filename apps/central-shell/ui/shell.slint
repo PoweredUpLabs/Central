@@ -57,8 +57,9 @@ export { ImportExportHost, ImportExportBridge } from "import-export.slint";
 import { SettingsApiSurface, SettingsApiBridge, SettingsApiKeyRow } from "settings-api.slint";
 export { SettingsApiHost, SettingsApiBridge, SettingsApiKeyRow } from "settings-api.slint";
 import { OnboardingWelcome } from "onboarding/welcome.slint";
-import { OnboardingPhrase, OnboardingUiBridge } from "onboarding/phrase.slint";
+import { OnboardingPhrase, OnboardingSetup, OnboardingNotice, OnboardingUiBridge } from "onboarding/phrase.slint";
 import { OnboardingRestore } from "onboarding/restore.slint";
+import { VaultUnlock } from "onboarding/unlock.slint";
 export { OnboardingUiBridge } from "onboarding/phrase.slint";
 import { SettingsVaultPanel, SettingsUiBridge, UiDeviceRow } from "settings/vault.slint";
 import { SettingsDevicesPanel } from "settings/devices.slint";
@@ -442,8 +443,8 @@ export component CentralShell inherits Window {
                         add-property(obj-id, name, prop-type, value, is-public, save-schema) => {
                             CentralUiBridge.add_property_to_object(obj-id, name, prop-type, value, is-public, save-schema);
                         }
-                        link-relation(obj-id, key, is-public) => {
-                            CentralUiBridge.link_relation_target(obj-id, key, is-public);
+                        link-property(obj-id, key, is-public) => {
+                            CentralUiBridge.link_property_target(obj-id, key, is-public);
                         }
                         open-object(obj-id) => {
                             CentralUiBridge.open_object(obj-id);
@@ -1392,112 +1393,15 @@ export component CentralShell inherits Window {
         if OnboardingUiBridge.step == "welcome" : OnboardingWelcome { }
         if OnboardingUiBridge.step == "phrase" : OnboardingPhrase { }
         if OnboardingUiBridge.step == "restore" : OnboardingRestore { }
-        if OnboardingUiBridge.step == "notice" : Rectangle {
-            width: 100%;
-            height: 100%;
-            VerticalLayout {
-                padding: CentralTokens.spacing-xl;
-                spacing: CentralTokens.spacing-md;
-                alignment: center;
-                Text {
-                    text: "Recovery phrase generated";
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-h2;
-                    font-weight: 700;
-                    horizontal-alignment: center;
-                }
-                Text {
-                    text: "This vault did not have a recovery phrase. Central created one. Write it down before continuing.";
-                    color: CentralTokens.color-text-secondary;
-                    font-size: CentralTokens.font-body-sm;
-                    wrap: word-wrap;
-                    horizontal-alignment: center;
-                }
-                Text {
-                    text: OnboardingUiBridge.notice_phrase;
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-mono;
-                    wrap: word-wrap;
-                    horizontal-alignment: center;
-                }
-                Rectangle {
-                    height: 44px;
-                    border-radius: CentralTokens.radius-sm;
-                    background: CentralTokens.color-accent-primary;
-                    Text {
-                        text: "I have saved this phrase";
-                        color: CentralTokens.color-text-primary;
-                        font-weight: 700;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                    }
-                    TouchArea {
-                        accessible-role: button;
-                        accessible-label: "SHL.ONB.010.201.DSK-notice-ack";
-                        clicked => { OnboardingUiBridge.acknowledge-notice(); }
-                    }
-                }
-            }
-        }
+        if OnboardingUiBridge.step == "setup" : OnboardingSetup { }
+        if OnboardingUiBridge.step == "notice" : OnboardingNotice { }
     }
 
-    // Sprint 50 — PIN screen lock overlay
-    if SettingsUiBridge.pin_locked : Rectangle {
+    // SHL.SET.060.001.DSK — unlock with PIN when the optional app lock is on
+    if SettingsUiBridge.pin_locked : VaultUnlock {
         width: 100%;
         height: 100%;
-        background: #000000D0;
         z: 90;
-        // SHL.SET.250.304 — swallow clicks so nothing behind the lock screen reacts.
-        TouchArea {
-            width: 100%;
-            height: 100%;
-        }
-        VerticalLayout {
-            alignment: center;
-            spacing: CentralTokens.spacing-md;
-            padding: CentralTokens.spacing-xl;
-            Text {
-                text: "Central is locked";
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-h2;
-                font-weight: 700;
-                horizontal-alignment: center;
-            }
-            Rectangle {
-                height: 40px;
-                border-radius: CentralTokens.radius-sm;
-                background: CentralTokens.color-bg-surface-card;
-                TextInput {
-                    width: parent.width - 16px;
-                    height: parent.height - 8px;
-                    x: 8px; y: 4px;
-                    text <=> SettingsUiBridge.pin_draft;
-                    input-type: password;
-                    color: CentralTokens.color-text-primary;
-                    accessible-label: "SHL.SET.250.303.DSK-lock-input";
-                    // Take keyboard focus so typing can't reach the editor behind the lock.
-                    init => { self.focus(); }
-                    accepted => { SettingsUiBridge.unlock(SettingsUiBridge.pin_draft); }
-                }
-            }
-            Rectangle {
-                height: 40px;
-                border-radius: CentralTokens.radius-sm;
-                background: CentralTokens.color-accent-primary;
-                Text {
-                    text: "Unlock";
-                    color: CentralTokens.color-text-primary;
-                    font-weight: 700;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "SHL.SET.250.303.DSK-lock-unlock";
-                    clicked => { SettingsUiBridge.unlock(SettingsUiBridge.pin_draft); }
-                }
-            }
-        }
     }
 }
 

@@ -140,4 +140,4 @@ Sorted by name.
 
 ## Sources
 
-Anytype equivalents were read on 2026-12-03 from the public `anyproto/anytype-heart` bundle definitions (`pkg/lib/bundle/relations.json`, `internalRelations`, `systemRelations`). Only property keys are cited; names and descriptions above are Central's own wording.
+Anytype equivalents were read on 2026-12-03 from the public `anyproto/anytype-heart` bundle definitions (`pkg/lib/bundle/relations.json`, `internalRelations`, `systemRelations`). Only property keys are cited; names and descriptions above are Central's own wording. Anytype's own keys still say "relation"; Central calls the same thing a property everywhere, so those keys appear only in the Anytype equivalent column.

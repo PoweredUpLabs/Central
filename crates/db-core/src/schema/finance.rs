@@ -50,7 +50,7 @@ pub fn transaction_schema() -> TypeSchema {
             },
             PropertyDefinition {
                 key: "receipt_id".to_string(),
-                kind: PropertyKind::Relation(ObjectType::Receipt),
+                kind: PropertyKind::Object(ObjectType::Receipt),
                 required: false,
                 default_private: false,
                 description: "Linked Receipt object".to_string(),
@@ -74,7 +74,7 @@ pub fn invoice_schema() -> TypeSchema {
             },
             PropertyDefinition {
                 key: "client_id".to_string(),
-                kind: PropertyKind::Relation(ObjectType::Person),
+                kind: PropertyKind::Object(ObjectType::Person),
                 required: true,
                 default_private: false,
                 description: "Billed client or organization".to_string(),

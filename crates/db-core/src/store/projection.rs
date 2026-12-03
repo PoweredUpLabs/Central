@@ -287,7 +287,7 @@ fn json_prop_path(key: &str) -> String {
 
 fn property_sql_literal(value: &PropertyValue) -> String {
     match value {
-        PropertyValue::Text(s) | PropertyValue::Select(s) | PropertyValue::Relation(s) => s.clone(),
+        PropertyValue::Text(s) | PropertyValue::Select(s) | PropertyValue::Object(s) => s.clone(),
         PropertyValue::CidAttachment(h) => h.as_str().to_string(),
         PropertyValue::Number(n) => n.to_string(),
         PropertyValue::Boolean(b) => if *b { "1" } else { "0" }.to_string(),

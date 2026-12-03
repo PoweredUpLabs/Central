@@ -581,7 +581,7 @@ fn calendar_day(value: &PropertyValue) -> Option<String> {
         PropertyValue::Select(_)
         | PropertyValue::Boolean(_)
         | PropertyValue::MultiSelect(_)
-        | PropertyValue::Relation(_)
+        | PropertyValue::Object(_)
         | PropertyValue::CidAttachment(_)
         | PropertyValue::Objects(_)
         | PropertyValue::Url(_)
@@ -656,7 +656,7 @@ fn outgoing_ids(doc: &ObjectDoc) -> Vec<String> {
         if key == LINKS {
             continue;
         }
-        if let Some(PropertyValue::Relation(target)) = property(doc, key) {
+        if let Some(PropertyValue::Object(target)) = property(doc, key) {
             if !target.is_empty() {
                 ids.push(target.clone());
             }

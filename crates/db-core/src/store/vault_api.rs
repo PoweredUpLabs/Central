@@ -529,9 +529,9 @@ fn upsert_object_on_conn(conn: &rusqlite::Connection, doc: &ObjectDoc) -> Result
     )
     .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
 
-    // Refresh relations similar to indexer.upsert_object.
+    // Refresh property links similar to indexer.upsert_object.
     conn.execute(
-        "DELETE FROM relations WHERE source_id = ?1",
+        "DELETE FROM property_links WHERE source_id = ?1",
         rusqlite::params![doc.id],
     )
     .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
@@ -540,9 +540,9 @@ fn upsert_object_on_conn(conn: &rusqlite::Connection, doc: &ObjectDoc) -> Result
         .iter()
         .chain(doc.private_properties.iter())
     {
-        if let PropertyValue::Relation(target) = value {
+        if let PropertyValue::Object(target) = value {
             conn.execute(
-                "INSERT OR IGNORE INTO relations (source_id, property_key, target_id, space_id)
+                "INSERT OR IGNORE INTO property_links (source_id, property_key, target_id, space_id)
                  VALUES (?1, ?2, ?3, ?4)",
                 rusqlite::params![doc.id, key, target, doc.space_id],
             )

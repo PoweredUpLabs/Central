@@ -95,7 +95,7 @@ export component ObjectPageEditor inherits Flickable {
     callback update-property(/* obj-id */ string, /* key */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool);
     callback toggle-visibility(/* obj-id */ string, /* key */ string);
     callback add-property(/* obj-id */ string, /* name */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool, /* save-schema */ bool);
-    callback link-relation(/* obj-id */ string, /* key */ string, /* is-public */ bool);
+    callback link-property(/* obj-id */ string, /* key */ string, /* is-public */ bool);
     callback open-object(/* obj-id */ string);
     callback update-block-text(/* obj-id */ string, /* block-id */ string, /* text */ string);
     callback split-or-insert(/* after-block-id */ string);
@@ -569,7 +569,7 @@ export component ObjectPageEditor inherits Flickable {
                     alignment: space-between;
 
                     Text {
-                        text: "Properties & relations";
+                        text: "Properties";
                         color: CentralTokens.color-text-secondary;
                         font-size: CentralTokens.font-caption;
                         font-weight: 600;
@@ -632,7 +632,7 @@ export component ObjectPageEditor inherits Flickable {
                             }
                         }
 
-                        for pt in ["text", "number", "select", "date", "checkbox", "relation"] : Rectangle {
+                        for pt in ["text", "number", "select", "date", "checkbox", "object"] : Rectangle {
                             height: 24px;
                             y: (parent.height - self.height) / 2;
                             border-radius: CentralTokens.radius-xs;
@@ -869,12 +869,12 @@ export component ObjectPageEditor inherits Flickable {
                             }
                         }
 
-                        if prop.prop-type == "relation" : HorizontalLayout {
+                        if prop.prop-type == "object" : HorizontalLayout {
                             spacing: CentralTokens.spacing-xs;
                             horizontal-stretch: 1;
                             accessible-role: button;
                             accessible-label: index == 0 ? "CVS.BLK.120.201.DSK" : "";
-                            accessible-value: prop.relation-target-title;
+                            accessible-value: prop.target-object-title;
 
                             Rectangle {
                                 height: 22px;
@@ -887,7 +887,7 @@ export component ObjectPageEditor inherits Flickable {
                                     padding-left: CentralTokens.spacing-sm;
                                     padding-right: CentralTokens.spacing-sm;
                                     Text {
-                                        text: prop.relation-target-title;
+                                        text: prop.target-object-title;
                                         color: CentralTokens.color-accent-secondary;
                                         font-size: CentralTokens.font-caption;
                                         font-weight: 600;
@@ -896,10 +896,10 @@ export component ObjectPageEditor inherits Flickable {
                                 }
                                 TouchArea {
                                     clicked => {
-                                        if prop.relation-target-id != "" {
-                                            root.open-object(prop.relation-target-id);
+                                        if prop.target-object-id != "" {
+                                            root.open-object(prop.target-object-id);
                                         } else {
-                                            root.link-relation(root.active-object.id, prop.key, prop.is-public);
+                                            root.link-property(root.active-object.id, prop.key, prop.is-public);
                                         }
                                     }
                                 }
@@ -922,13 +922,13 @@ export component ObjectPageEditor inherits Flickable {
                                 }
                                 TouchArea {
                                     clicked => {
-                                        root.link-relation(root.active-object.id, prop.key, prop.is-public);
+                                        root.link-property(root.active-object.id, prop.key, prop.is-public);
                                     }
                                 }
                             }
                         }
 
-                        if prop.prop-type != "checkbox" && prop.prop-type != "select" && prop.prop-type != "relation" : property-value-field := Rectangle {
+                        if prop.prop-type != "checkbox" && prop.prop-type != "select" && prop.prop-type != "object" : property-value-field := Rectangle {
                             property <string> prop-key: prop.key;
                             property <string> value-draft: prop.value;
                             changed prop-key => {

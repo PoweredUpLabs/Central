@@ -361,10 +361,13 @@ pub enum PropertyValue {
     DateTime(i64),
     Select(String),
     MultiSelect(Vec<String>),
-    Relation(ObjectId),
+    /// One linked object (an object property). Stored as `"object"`; vaults
+    /// written before relations were renamed to properties stored `"relation"`.
+    #[serde(alias = "relation")]
+    Object(ObjectId),
     CidAttachment(Blake3Hash),
     MultiValueConflict(Vec<PropertyValue>),
-    /// Ordered object ids (replaces single [`Self::Relation`] for object-format values).
+    /// Ordered object ids (replaces single [`Self::Object`] for object-format values).
     Objects(Vec<ObjectId>),
     Url(String),
     Email(String),
@@ -381,7 +384,7 @@ impl PropertyValue {
             | Self::Url(v)
             | Self::Email(v)
             | Self::Phone(v)
-            | Self::Relation(v) => Some(v.as_str()),
+            | Self::Object(v) => Some(v.as_str()),
             _ => None,
         }
     }
@@ -410,16 +413,16 @@ impl PropertyValue {
     pub fn as_object_ids(&self) -> Option<&[ObjectId]> {
         match self {
             Self::Objects(ids) | Self::Files(ids) => Some(ids.as_slice()),
-            Self::Relation(_) => None,
+            Self::Object(_) => None,
             _ => None,
         }
     }
 
-    /// Read compatibility: a lone [`Self::Relation`] is an objects list of one.
+    /// Read compatibility: a lone [`Self::Object`] is an objects list of one.
     pub fn as_objects_list(&self) -> Vec<ObjectId> {
         match self {
             Self::Objects(ids) | Self::Files(ids) => ids.clone(),
-            Self::Relation(id) => vec![id.clone()],
+            Self::Object(id) => vec![id.clone()],
             Self::MultiSelect(ids) => ids.clone(),
             _ => Vec::new(),
         }
@@ -684,7 +687,9 @@ pub enum PropertyKind {
     DateTime,
     Select(Vec<String>),
     MultiSelect(Vec<String>),
-    Relation(ObjectType),
+    /// Links to objects of one type. Older saved definitions say `"relation"`.
+    #[serde(alias = "relation")]
+    Object(ObjectType),
     CidAttachment,
 }
 
@@ -1205,7 +1210,9 @@ pub struct PropertyLibraryRecord {
     pub icon_token: String,
     pub options: Vec<SelectOptionPill>,
     pub date_includes_time: bool,
-    pub relation_type_keys: Vec<String>,
+    /// Types an object property may link to. Older records say `relation_type_keys`.
+    #[serde(alias = "relation_type_keys")]
+    pub allowed_type_keys: Vec<String>,
     pub display_format: Option<DisplayFormat>,
     pub used_by_types: Vec<String>,
     pub hidden: bool,
@@ -1224,7 +1231,7 @@ pub struct LibraryPropertyDraft {
     pub format: PropertyFormat,
     pub options: Vec<SelectOptionPill>,
     pub date_includes_time: bool,
-    pub relation_type_keys: Vec<String>,
+    pub allowed_type_keys: Vec<String>,
     pub display_format: Option<DisplayFormat>,
     pub type_keys: Vec<String>,
 }

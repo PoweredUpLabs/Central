@@ -85,7 +85,7 @@ pub fn export_object_markdown(vault: &VaultManager, object_id: &str) -> Result<S
             continue;
         };
         match value {
-            PropertyValue::Relation(target) => {
+            PropertyValue::Object(target) => {
                 out.push_str(&format!(
                     "- **{key}**: [central://object/{target}](central://object/{target})\n"
                 ));

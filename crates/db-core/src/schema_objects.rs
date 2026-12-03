@@ -252,11 +252,11 @@ impl VaultManager {
                         || SYSTEM_PROPERTY_SPECS
                             .iter()
                             .any(|(sys_key, _, _)| *sys_key == key);
-                    let relation_keys = lib
+                    let allowed_keys = lib
                         .as_ref()
-                        .map(|row| row.relation_type_keys.clone())
+                        .map(|row| row.allowed_type_keys.clone())
                         .unwrap_or_default();
-                    let allowed: Vec<String> = relation_keys
+                    let allowed: Vec<String> = allowed_keys
                         .iter()
                         .map(|k| type_object_id(space_id, k))
                         .collect();
@@ -850,7 +850,7 @@ impl VaultManager {
                 Ok(())
             }
             (PropertyFormat::Objects, PropertyValue::Objects(_))
-            | (PropertyFormat::Objects, PropertyValue::Relation(_)) => {
+            | (PropertyFormat::Objects, PropertyValue::Object(_)) => {
                 let ids = value.as_objects_list();
                 if let Some(max) = max_values {
                     if ids.len() > max {
@@ -1028,7 +1028,7 @@ impl VaultManager {
             })
             .collect();
         let allowed = read_id_list_prop(doc, "allowed_type_ids");
-        let relation_type_keys = self.property_keys_from_ids(&doc.space_id, &allowed)?;
+        let allowed_type_keys = self.property_keys_from_ids(&doc.space_id, &allowed)?;
         // used_by_types from type objects that list this property
         let mut used_by_types = Vec::new();
         for type_doc in self.type_objects(&doc.space_id)? {
@@ -1071,7 +1071,7 @@ impl VaultManager {
             date_includes_time: read_string_prop(doc, "date_includes_time")
                 .map(|v| v == "true")
                 .unwrap_or(false),
-            relation_type_keys,
+            allowed_type_keys,
             display_format,
             used_by_types,
             hidden,
