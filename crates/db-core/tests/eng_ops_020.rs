@@ -172,26 +172,52 @@ fn eng_ops_020_201_toolchain_file_is_pinned_and_used_by_workflows() {
 }
 
 /// Dewey: `ENG.OPS.020.202.BLD`
+///
+/// GitHub Actions is off for now (no minutes left), so checks run locally on Deandra
+/// (docs/testing/local-checks.md) and no workflow may start on its own.
 #[test]
-fn eng_ops_020_202_workflow_triggers_cover_staging() {
+fn eng_ops_020_202_workflows_start_only_by_hand() {
     let root = workspace_root();
-    let body = read(&root, ".github/workflows/cargo-test.yml");
+    let dir = root.join(".github/workflows");
+    let mut seen = 0;
+    for entry in fs::read_dir(&dir).expect("read .github/workflows") {
+        let path = entry.expect("dir entry").path();
+        if path.extension().and_then(|e| e.to_str()) != Some("yml") {
+            continue;
+        }
+        seen += 1;
+        let rel = format!(
+            ".github/workflows/{}",
+            path.file_name().unwrap().to_string_lossy()
+        );
+        let body = read(&root, &rel);
+        // The `on:` block runs from its line to the next top-level key.
+        let mut in_on = false;
+        let mut triggers = Vec::new();
+        for line in body.lines() {
+            if line.trim_start().starts_with('#') || line.trim().is_empty() {
+                continue;
+            }
+            let top_level = !line.starts_with(' ');
+            if top_level {
+                in_on = line.trim_end() == "on:";
+                continue;
+            }
+            if in_on && line.starts_with("  ") && !line.starts_with("   ") {
+                triggers.push(line.trim().trim_end_matches(':').to_string());
+            }
+        }
+        assert_eq!(
+            triggers,
+            vec!["workflow_dispatch".to_string()],
+            "{rel} must start only by hand (workflow_dispatch) while Actions is off"
+        );
+    }
+    assert!(seen > 0, "no workflows found");
+    let local = read(&root, "docs/testing/local-checks.md");
     assert!(
-        body.contains("staging"),
-        "cargo-test.yml must mention staging"
-    );
-    // Push branches include staging and v*
-    let push_idx = body.find("push:").expect("push trigger");
-    let pr_idx = body.find("pull_request:").expect("pull_request trigger");
-    let push_block = &body[push_idx..pr_idx];
-    assert!(
-        push_block.contains("staging") && push_block.contains("\"v*\""),
-        "push branches must include staging and v*"
-    );
-    let pr_block = &body[pr_idx..];
-    assert!(
-        pr_block.contains("staging"),
-        "pull_request branches must include staging"
+        local.contains("Deandra") && local.contains("cargo fmt --all --check"),
+        "docs/testing/local-checks.md must say how to run the checks on Deandra"
     );
 }
 
@@ -242,11 +268,6 @@ fn eng_ops_020_204_omarchy_workflow_runs_in_arch_container() {
     assert!(
         body.contains("rust-toolchain.toml"),
         "omarchy.yml must install the toolchain pinned in rust-toolchain.toml"
-    );
-    let pr_idx = body.find("pull_request:").expect("pull_request trigger");
-    assert!(
-        body[pr_idx..].contains("staging"),
-        "omarchy.yml must check PRs into staging"
     );
     assert!(
         body.contains("cargo-test-known-failures.sh"),
