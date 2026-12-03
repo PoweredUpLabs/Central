@@ -23,8 +23,7 @@ pub fn cvs_qry_270_201_graph_settings_panel() {
         |window, vault, owner_id, view_id, session, intent_rx| async move {
             show_graph(&vault, &session, &window, &owner_id, &view_id)?;
             settle(&window, &vault, &session, &intent_rx).await;
-            let canvas =
-                exactly(&window, "CVS.QRY.270.101.DSK", "nodes:41|edges:3|selected:")?;
+            let canvas = exactly(&window, "CVS.QRY.270.101.DSK", "nodes:41|edges:3|selected:")?;
             let right = canvas.absolute_position().x + canvas.size().width;
             let top = canvas.absolute_position().y;
 
@@ -63,12 +62,18 @@ pub fn cvs_qry_270_201_graph_settings_panel() {
                 "Repel",
                 "Centre pull",
             ] {
-                if ElementHandle::find_by_accessible_label(&window, text).next().is_none() {
+                if ElementHandle::find_by_accessible_label(&window, text)
+                    .next()
+                    .is_none()
+                {
                     return Err(format!("panel misses {text}"));
                 }
             }
             // No Export row until export works.
-            if ElementHandle::find_by_accessible_label(&window, "Export graph").next().is_some() {
+            if ElementHandle::find_by_accessible_label(&window, "Export graph")
+                .next()
+                .is_some()
+            {
                 return Err("Export graph shown but not wired".into());
             }
 
@@ -108,7 +113,11 @@ pub fn cvs_qry_270_201_graph_settings_panel() {
                 .single_click(PointerEventButton::Left)
                 .await;
             settle(&window, &vault, &session, &intent_rx).await;
-            if session.borrow().graph_nodes_json.contains("\"show_label\":true") {
+            if session
+                .borrow()
+                .graph_nodes_json
+                .contains("\"show_label\":true")
+            {
                 return Err("labels still shown after switching them off".into());
             }
 
@@ -120,7 +129,10 @@ pub fn cvs_qry_270_201_graph_settings_panel() {
             tasks.single_click(PointerEventButton::Left).await;
             settle(&window, &vault, &session, &intent_rx).await;
             if !graph_nodes(&window).is_empty() {
-                return Err(format!("{} nodes left with Tasks off", graph_nodes(&window).len()));
+                return Err(format!(
+                    "{} nodes left with Tasks off",
+                    graph_nodes(&window).len()
+                ));
             }
             if exactly(&window, CODE, "type:task")?.accessible_checked() != Some(false) {
                 return Err("Tasks switch still on".into());

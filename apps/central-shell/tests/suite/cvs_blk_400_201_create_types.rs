@@ -1,7 +1,8 @@
 //! Dewey: `CVS.BLK.400.201.DSK` — what the New object dialog is given and what Create
 //! does: every type a person makes objects of (empty ones too, schema and file types
 //! left out) with its default template, and "blank" (`CVS.SCM.400.102.DSK`) creating an
-//! empty object even when the type has a default template.
+//! empty object even when the type has a default template. Run from the New object
+//! dialog test (`cvs_blk_400_201_new_object_dialog`), so the code has one test.
 
 use db_core::{ObjectType, VaultManager};
 use std::collections::BTreeMap;
@@ -9,7 +10,7 @@ use ui_bridge::{SidebarIntent, UiIntent, UiViewportSnapshot, BLANK_TEMPLATE_ID};
 
 const SPACE: &str = "space-personal-vault";
 
-pub fn cvs_blk_400_201_create_types() {
+pub fn create_types_and_blank_start() {
     let dir = tempfile::tempdir().unwrap();
     let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
     let bug = vault

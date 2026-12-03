@@ -28,7 +28,11 @@ pub fn seed_graph(vault: &mut VaultManager) {
             .map(|d| d.id)
             .expect(title)
     };
-    for (from, to) in [("Task 00", "Task 01"), ("Task 00", "Task 02"), ("Task 03", "Task 04")] {
+    for (from, to) in [
+        ("Task 00", "Task 01"),
+        ("Task 00", "Task 02"),
+        ("Task 03", "Task 04"),
+    ] {
         let (a, b) = (id(vault, from), id(vault, to));
         vault
             .link_without_block(
@@ -66,11 +70,7 @@ pub fn show_graph(
 /// Elements with `label` whose accessible value starts with `prefix`.
 pub fn with_value(window: &CentralShell, label: &str, prefix: &str) -> Vec<ElementHandle> {
     ElementHandle::find_by_accessible_label(window, label)
-        .filter(|h| {
-            h.accessible_value()
-                .unwrap_or_default()
-                .starts_with(prefix)
-        })
+        .filter(|h| h.accessible_value().unwrap_or_default().starts_with(prefix))
         .collect()
 }
 
@@ -114,5 +114,8 @@ pub fn graph_node(window: &CentralShell, title: &str) -> Result<ElementHandle, S
 }
 
 pub fn description(handle: &ElementHandle) -> String {
-    handle.accessible_description().unwrap_or_default().to_string()
+    handle
+        .accessible_description()
+        .unwrap_or_default()
+        .to_string()
 }

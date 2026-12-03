@@ -48,6 +48,8 @@ fn texts(window: &central_shell::CentralShell, text: &str) -> Vec<ElementHandle>
 }
 
 pub fn cvs_blk_400_201_new_object_dialog() {
+    // What the dialog is given and what Create does, checked on the bridge first.
+    crate::cvs_blk_400_201_create_types::create_types_and_blank_start();
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
     slint::spawn_local(async move {
         let window = central_shell::CentralShell::new().expect("shell window");

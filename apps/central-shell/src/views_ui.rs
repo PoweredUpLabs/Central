@@ -1,8 +1,8 @@
 //! Sprint 43/47 — wire `ViewsUiBridge` ↔ `UiIntent::Views`.
 
 use crate::{
-    CentralShell, UiCalendarDayCell, UiGraphEdge, UiGraphNode, UiGraphType, UiViewCard, UiViewsKanbanColumn,
-    ViewsUiBridge,
+    CentralShell, UiCalendarDayCell, UiGraphEdge, UiGraphNode, UiGraphType, UiViewCard,
+    UiViewsKanbanColumn, ViewsUiBridge,
 };
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::BTreeMap;

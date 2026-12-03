@@ -92,17 +92,21 @@ pub fn layout_graph(
             step = (step * 0.985).max(0.002);
         }
         // Fit into the canvas, leaving room for labels and the row of loose objects.
-        let (min_x, max_x) = pos
-            .iter()
-            .fold((f64::MAX, f64::MIN), |(lo, hi), p| (lo.min(p.0), hi.max(p.0)));
-        let (min_y, max_y) = pos
-            .iter()
-            .fold((f64::MAX, f64::MIN), |(lo, hi), p| (lo.min(p.1), hi.max(p.1)));
+        let (min_x, max_x) = pos.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| {
+            (lo.min(p.0), hi.max(p.0))
+        });
+        let (min_y, max_y) = pos.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| {
+            (lo.min(p.1), hi.max(p.1))
+        });
         let bottom = if loose.is_empty() { 900.0 } else { 760.0 };
         let span_x = (max_x - min_x).max(1e-6);
         let span_y = (max_y - min_y).max(1e-6);
         for (k, i) in linked.iter().enumerate() {
-            let x = if n == 1 { 500.0 } else { 80.0 + (pos[k].0 - min_x) / span_x * 840.0 };
+            let x = if n == 1 {
+                500.0
+            } else {
+                80.0 + (pos[k].0 - min_x) / span_x * 840.0
+            };
             let y = if n == 1 {
                 (120.0 + bottom) / 2.0
             } else {
@@ -140,9 +144,15 @@ mod tests {
         assert!(d(0, 1) < d(0, 4), "{pos:?}");
         assert_eq!(pos[5].1, 880);
         for p in &pos[..5] {
-            assert!((80..=920).contains(&p.0) && (120..=760).contains(&p.1), "{pos:?}");
+            assert!(
+                (80..=920).contains(&p.0) && (120..=760).contains(&p.1),
+                "{pos:?}"
+            );
         }
         // Same graph, same picture.
-        assert_eq!(pos, layout_graph(6, &edges, &unlinked, GraphForces::default()));
+        assert_eq!(
+            pos,
+            layout_graph(6, &edges, &unlinked, GraphForces::default())
+        );
     }
 }
