@@ -1429,7 +1429,7 @@ impl VaultManager {
         self.set_typed_property(
             &record.id,
             "record_parent",
-            PropertyValue::Relation(parent.id.clone()),
+            PropertyValue::Object(parent.id.clone()),
             true,
         )?;
         let record = self.set_typed_property(
@@ -1594,7 +1594,7 @@ fn text_match(actual: &PropertyValue, mode: TextMatchMode, needle: &str) -> bool
         PropertyValue::Number(_)
         | PropertyValue::Boolean(_)
         | PropertyValue::DateTime(_)
-        | PropertyValue::Relation(_)
+        | PropertyValue::Object(_)
         | PropertyValue::CidAttachment(_)
         | PropertyValue::Objects(_)
         | PropertyValue::Url(_)
@@ -1653,7 +1653,7 @@ fn is_empty_value(value: Option<&PropertyValue>) -> bool {
             | PropertyValue::Objects(values)
             | PropertyValue::Files(values),
         ) => values.is_empty(),
-        Some(PropertyValue::Relation(object_id)) => object_id.trim().is_empty(),
+        Some(PropertyValue::Object(object_id)) => object_id.trim().is_empty(),
         Some(PropertyValue::CidAttachment(hash)) => hash.as_str().is_empty(),
         Some(PropertyValue::MultiValueConflict(values)) => values.is_empty(),
         Some(PropertyValue::Number(_) | PropertyValue::Boolean(_) | PropertyValue::DateTime(_)) => {
@@ -1677,7 +1677,7 @@ fn property_date(value: &PropertyValue) -> Option<NaiveDate> {
         PropertyValue::Select(_)
         | PropertyValue::Boolean(_)
         | PropertyValue::MultiSelect(_)
-        | PropertyValue::Relation(_)
+        | PropertyValue::Object(_)
         | PropertyValue::CidAttachment(_)
         | PropertyValue::Objects(_)
         | PropertyValue::Url(_)
@@ -1699,7 +1699,7 @@ fn value_label(value: &PropertyValue) -> String {
         PropertyValue::Boolean(flag) => flag.to_string(),
         PropertyValue::DateTime(millis) => millis.to_string(),
         PropertyValue::MultiSelect(values) => values.join(","),
-        PropertyValue::Relation(object_id) => object_id.clone(),
+        PropertyValue::Object(object_id) => object_id.clone(),
         PropertyValue::CidAttachment(hash) => hash.to_string(),
         PropertyValue::Objects(ids) => ids.join(", "),
         PropertyValue::Url(s) | PropertyValue::Email(s) | PropertyValue::Phone(s) => s.clone(),

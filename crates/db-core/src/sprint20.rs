@@ -218,7 +218,7 @@ fn property_text(value: &PropertyValue) -> String {
         PropertyValue::Boolean(flag) => flag.to_string(),
         PropertyValue::DateTime(timestamp) => timestamp.to_string(),
         PropertyValue::MultiSelect(items) => items.join(", "),
-        PropertyValue::Relation(object_id) => object_id.clone(),
+        PropertyValue::Object(object_id) => object_id.clone(),
         PropertyValue::CidAttachment(cid) => cid.to_string(),
         PropertyValue::Objects(ids) => ids.join(", "),
         PropertyValue::Url(s) | PropertyValue::Email(s) | PropertyValue::Phone(s) => s.clone(),

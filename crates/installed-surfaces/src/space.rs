@@ -286,9 +286,9 @@ fn property_binding(value: &PropertyValue) -> (&'static str, String) {
         PropertyValue::DateTime(timestamp) => ("date", timestamp.to_string()),
         PropertyValue::Select(selected) => ("select", selected.clone()),
         PropertyValue::MultiSelect(items) => ("text", items.join(",")),
-        PropertyValue::Relation(object_id) => ("relation", object_id.clone()),
+        PropertyValue::Object(object_id) => ("object", object_id.clone()),
         PropertyValue::CidAttachment(cid) => ("text", cid.as_str().to_string()),
-        PropertyValue::Objects(ids) => ("relation", ids.join(",")),
+        PropertyValue::Objects(ids) => ("object", ids.join(",")),
         PropertyValue::Url(s) | PropertyValue::Email(s) | PropertyValue::Phone(s) => {
             ("text", s.clone())
         }

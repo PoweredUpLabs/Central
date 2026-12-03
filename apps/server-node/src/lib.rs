@@ -609,7 +609,7 @@ async fn verify_ntag424_handler(
                 .insert("attended_at".to_string(), PropertyValue::DateTime(now));
             show_log.public_properties.insert(
                 "user_id".to_string(),
-                PropertyValue::Relation(req.attestation.user_id.clone()),
+                PropertyValue::Object(req.attestation.user_id.clone()),
             );
             if let Some(code) = req.easter_egg_code {
                 show_log

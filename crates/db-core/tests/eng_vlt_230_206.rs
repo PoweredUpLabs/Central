@@ -10,7 +10,7 @@ fn draft(name: &str, type_key: &str) -> LibraryPropertyDraft {
         format: PropertyFormat::Text,
         options: Vec::new(),
         date_includes_time: false,
-        relation_type_keys: Vec::new(),
+        allowed_type_keys: Vec::new(),
         display_format: None,
         type_keys: vec![type_key.to_string()],
     }

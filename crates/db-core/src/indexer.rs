@@ -395,7 +395,7 @@ impl SqliteIndexer {
         )?;
 
         self.conn.execute(
-            "DELETE FROM relations WHERE source_id = ?1",
+            "DELETE FROM property_links WHERE source_id = ?1",
             params![doc.id],
         )?;
 
@@ -404,9 +404,9 @@ impl SqliteIndexer {
             .iter()
             .chain(doc.private_properties.iter())
         {
-            if let PropertyValue::Relation(target_id) = val {
+            if let PropertyValue::Object(target_id) = val {
                 self.conn.execute(
-                    "INSERT OR IGNORE INTO relations (source_id, property_key, target_id, space_id)
+                    "INSERT OR IGNORE INTO property_links (source_id, property_key, target_id, space_id)
                      VALUES (?1, ?2, ?3, ?4)",
                     params![doc.id, key, target_id, doc.space_id],
                 )?;
@@ -429,12 +429,12 @@ impl SqliteIndexer {
         Ok(row_opt)
     }
 
-    pub fn list_relations_from(
+    pub fn list_property_links_from(
         &self,
         source_id: &str,
     ) -> Result<Vec<(String, ObjectId)>, IndexerError> {
         let mut stmt = self.conn.prepare(
-            "SELECT property_key, target_id FROM relations WHERE source_id = ?1 ORDER BY property_key",
+            "SELECT property_key, target_id FROM property_links WHERE source_id = ?1 ORDER BY property_key",
         )?;
         let rows = stmt.query_map(params![source_id], |row| {
             Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
@@ -1058,7 +1058,7 @@ impl SqliteIndexer {
             );
         }
         self.conn.execute(
-            "DELETE FROM relations WHERE source_id = ?1 OR target_id = ?1",
+            "DELETE FROM property_links WHERE source_id = ?1 OR target_id = ?1",
             params![object_id],
         )?;
         if self.table_exists("object_links")? {

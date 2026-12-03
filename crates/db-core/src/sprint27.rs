@@ -287,7 +287,7 @@ impl VaultManager {
                     self.set_typed_property(
                         &doc.id,
                         FOLDER_PARENT_KEY,
-                        PropertyValue::Relation(parent_id.clone()),
+                        PropertyValue::Object(parent_id.clone()),
                         true,
                     )?;
                 }
@@ -350,7 +350,7 @@ impl VaultManager {
         self.set_typed_property(
             host_object_id,
             LINKED_FILE_KEY,
-            PropertyValue::Relation(file.id.clone()),
+            PropertyValue::Object(file.id.clone()),
             true,
         )?;
         Ok(ExistingFileInsert {
@@ -377,7 +377,7 @@ impl VaultManager {
 
         let mut children: BTreeMap<String, Vec<ObjectDoc>> = BTreeMap::new();
         for doc in &docs {
-            if let Some(PropertyValue::Relation(parent)) = doc
+            if let Some(PropertyValue::Object(parent)) = doc
                 .public_properties
                 .get(MIND_PARENT_KEY)
                 .or_else(|| doc.private_properties.get(MIND_PARENT_KEY))
@@ -422,7 +422,7 @@ impl VaultManager {
         self.set_typed_property(
             child_id,
             MIND_PARENT_KEY,
-            PropertyValue::Relation(parent_id.to_string()),
+            PropertyValue::Object(parent_id.to_string()),
             true,
         )
     }

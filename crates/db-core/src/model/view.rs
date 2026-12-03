@@ -325,7 +325,7 @@ fn property_to_filter_value(value: &PropertyValue) -> FilterValue {
     match value {
         PropertyValue::Text(s) => FilterValue::Text(s.clone()),
         PropertyValue::Select(s) => FilterValue::Select(s.clone()),
-        PropertyValue::Relation(s)
+        PropertyValue::Object(s)
         | PropertyValue::Url(s)
         | PropertyValue::Email(s)
         | PropertyValue::Phone(s) => FilterValue::Text(s.clone()),

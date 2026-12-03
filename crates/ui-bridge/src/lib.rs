@@ -87,12 +87,12 @@ pub struct UiObjectType {
 pub struct UiProperty {
     pub key: String,
     pub name: String,
-    /// `"text"` | `"number"` | `"select"` | `"date"` | `"checkbox"` | `"relation"`
+    /// `"text"` | `"number"` | `"select"` | `"date"` | `"checkbox"` | `"object"`
     pub prop_type: String,
     pub value: String,
     pub is_public: bool,
-    pub relation_target_id: String,
-    pub relation_target_title: String,
+    pub target_object_id: String,
+    pub target_object_title: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -2574,7 +2574,7 @@ fn property_format_token(format: &PropertyFormat) -> &'static str {
         | PropertyFormat::Email
         | PropertyFormat::Phone => "text",
         PropertyFormat::Checkbox => "checkbox",
-        PropertyFormat::Objects => "relation",
+        PropertyFormat::Objects => "object",
         PropertyFormat::ShortText => "short_text",
         PropertyFormat::LongText => "long_text",
         PropertyFormat::Markdown => "markdown",
@@ -2833,7 +2833,7 @@ fn make_ui_property(
         PropertyValue::MultiSelect(items) => {
             ("select", items.join(", "), String::new(), String::new())
         }
-        PropertyValue::Relation(target_id) => {
+        PropertyValue::Object(target_id) => {
             let target_title = vault
                 .get_object(target_id)
                 .ok()
@@ -2847,7 +2847,7 @@ fn make_ui_property(
                     }
                 });
             (
-                "relation",
+                "object",
                 target_id.clone(),
                 target_id.clone(),
                 target_title,
@@ -2879,14 +2879,14 @@ fn make_ui_property(
         prop_type: prop_type.to_string(),
         value: value_str,
         is_public,
-        relation_target_id: rel_id,
-        relation_target_title: rel_title,
+        target_object_id: rel_id,
+        target_object_title: rel_title,
     }
 }
 
 fn format_prop_value(val: &PropertyValue) -> String {
     match val {
-        PropertyValue::Text(s) | PropertyValue::Select(s) | PropertyValue::Relation(s) => s.clone(),
+        PropertyValue::Text(s) | PropertyValue::Select(s) | PropertyValue::Object(s) => s.clone(),
         PropertyValue::Number(n) => format!("{n}"),
         PropertyValue::Boolean(b) => if *b { "true" } else { "false" }.to_string(),
         PropertyValue::DateTime(ts) => ts.to_string(),

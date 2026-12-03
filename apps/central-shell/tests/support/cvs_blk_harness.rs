@@ -47,8 +47,8 @@ fn text_prop(value: &str, public: bool) -> central_shell::UiProperty {
         prop_type: "text".into(),
         value: value.into(),
         is_public: public,
-        relation_target_id: String::new().into(),
-        relation_target_title: String::new().into(),
+        target_object_id: String::new().into(),
+        target_object_title: String::new().into(),
     }
 }
 

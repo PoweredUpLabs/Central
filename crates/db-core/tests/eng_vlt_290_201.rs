@@ -18,7 +18,7 @@ fn eng_vlt_290_201_deleting_type_or_parent_can_move_dependents_to_bin() {
         .set_typed_property(
             &child.id,
             "parent",
-            PropertyValue::Relation(parent.id.clone()),
+            PropertyValue::Object(parent.id.clone()),
             true,
         )
         .unwrap();
@@ -55,7 +55,7 @@ fn eng_vlt_290_201_deleting_type_or_parent_can_move_dependents_to_bin() {
         .set_typed_property(
             &child2.id,
             "parent",
-            PropertyValue::Relation(parent2.id.clone()),
+            PropertyValue::Object(parent2.id.clone()),
             true,
         )
         .unwrap();

@@ -72,16 +72,14 @@ pub fn editor_layout_preview_inspector_and_blocks() {
             with_prefix(&window, "CVS.BLK.120.201.DSK", "reviewed=")?
                 .single_click(PointerEventButton::Left)
                 .await;
-            // Relation opens its target.
+            // An object property opens its target.
             with_prefix(&window, "CVS.BLK.120.201.DSK", "spec=")?
                 .single_click(PointerEventButton::Left)
                 .await;
 
             // Backlinks render as ObjectRows and open their object.
             let rows: Vec<_> =
-                ElementHandle::find_by_accessible_label(&window, "CVS.BLK.150.101.DSK")
-                    .filter(|e| e.accessible_value().as_deref() != Some("Relations"))
-                    .collect();
+                ElementHandle::find_by_accessible_label(&window, "CVS.BLK.150.101.DSK").collect();
             if rows.len() != 2 {
                 return Err(format!("expected 2 backlink rows, found {}", rows.len()));
             }
@@ -135,7 +133,7 @@ pub fn editor_layout_preview_inspector_and_blocks() {
             with_value(&window, "CVS.BLK.160.101.DSK", "History")?
                 .single_click(PointerEventButton::Left)
                 .await;
-            if window.get_inspector_tab() != 2 {
+            if window.get_inspector_tab() != 1 {
                 return Err(format!("tab {}", window.get_inspector_tab()));
             }
 

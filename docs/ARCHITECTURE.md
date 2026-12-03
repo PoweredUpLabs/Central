@@ -23,7 +23,7 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
 ### 1. Core Taxonomy
 
 * **`Object`:** The atomic CRDT document (backed by `automerge`) signed by the author's Ed25519 private key.
-* **`Type`:** Schema definition defining required/optional properties and relation boundaries.
+* **`Type`:** Schema definition defining required/optional properties and which types its object properties may link to.
 * **`View`:** A saved visual query object (`system/view`) specifying layout mode (`Kanban`, `Table`, `Timeline24h`, `DoubleEntryLedger`, `ReceiptInspector`, `InvoicePreview`, `RoadmapVoting`), filter AST predicates, sorting, and grouping rules.
 * **`Space`:** A cryptographically isolated vault partition governed by UCAN capability tokens. Fresh vaults seed a private **Personal Vault** Space; users create additional Spaces/channels as needed.
 * **`Agent`:** A first-class object (`system/agent`) holding system prompts, model routing preferences (local vs. cloud), temperature, MCP tool grants, scoped memory Space IDs, and links to active conversation thread objects. Opening an Agent object opens a chat with its context; objects and other agents can query it directly. **Pepper** is the built-in agent runtime.
@@ -46,7 +46,7 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
 * **Granular Property Buckets:** Every `ObjectDoc` separates properties into:
   * `private_properties`: Local-vault-only; never leave the device unless the owner moves them.
   * `public_properties`: Exportable fields projected into other Spaces or public shares when authorized.
-* **Typed Property Values:** `Text`, `Number`, `Boolean`, `DateTime`, `Select`, `MultiSelect`, `Relation(ObjectId)`, `CidAttachment(Blake3Hash)`, `MultiValueConflict(Vec<PropertyValue>)`.
+* **Typed Property Values:** `Text`, `Number`, `Boolean`, `DateTime`, `Select`, `MultiSelect`, `Object(ObjectId)` (one linked object), `Objects(Vec<ObjectId>)`, `CidAttachment(Blake3Hash)`, `MultiValueConflict(Vec<PropertyValue>)`.
 * **Visibility:** Space and object visibility use `Private` | `SharedSpace` | `Public` (not legacy `admin`/`member` audience strings).
 * **Object-level sharing:** Cross-space and public sharing is driven by property visibility plus `ShareGrant` records (object_id, source_space, target_space, shared_properties, ucan_token_cid) with 1-click revocation. **No fixed pack or Type allowlist** — any object may be shared when the owner grants it (N4 = A).
 * **CRDT Conflict Preservation:** Never use destructive Last-Write-Wins on concurrent scalar edits. Preserve both branches in `MultiValueConflict` and notify **Pepper** so the user can merge or pick a winner.
