@@ -10,6 +10,8 @@ Decision D9: pacman package `central-desktop`, installed binary and Wayland app 
 
 Do not publish these to the AUR until Joshua supplies an AUR account (decision D9). Until then install locally with `makepkg -si`.
 
+Built releases (pacman package, tarball, smoke-test binary) go into draft GitHub Releases via `scripts/release.sh`: see [`docs/releases.md`](../../docs/releases.md).
+
 Release-candidate notes for the Omarchy cut: [`RELEASE_CANDIDATE.md`](RELEASE_CANDIDATE.md).
 
 See [`docs/install-omarchy.md`](../../docs/install-omarchy.md).

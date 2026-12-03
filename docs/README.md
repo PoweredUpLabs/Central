@@ -17,6 +17,7 @@ This tree ingests governance patterns from
 | [`taxonomy/dewey-draft.md`](taxonomy/dewey-draft.md) | **LOCKED v4** Dewey 3-letter system (statuses 📋 until tested) |
 | [`taxonomy/v4-*.yaml`](taxonomy/) | **v4** machine registries (platforms, layers, modules, SSS, FFF, remap) |
 | [`versioning/`](versioning/) | Batch stamps + UI kit semver (Dewey IDs stay unversioned) |
+| [`releases.md`](releases.md) | Where builds live (GitHub Releases) and how to cut, install and test one |
 | [`templates/`](templates/) | Feature registry, incidents, roadmap *template*, `/NF` skill stub |
 | [`testing/`](testing/) | Rust-native QA, Slint tags, workspace vs crate ownership |
 | [`design-process/`](design-process/) | Round 1 / Round 2 design gates |
