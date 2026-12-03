@@ -65,7 +65,7 @@ import { SettingsUiBridge, UiDeviceRow } from "settings/vault.slint";
 import { SettingsWindow } from "settings/window.slint";
 import { LockDialog } from "settings/lock-dialog.slint";
 export { SettingsUiBridge, UiDeviceRow } from "settings/vault.slint";
-import { UiSearchHit } from "topbar/search-palette.slint";
+import { SearchPalette, UiSearchHit } from "topbar/search-palette.slint";
 export { UiSearchHit } from "topbar/search-palette.slint";
 
 export component CentralShell inherits Window {
@@ -303,6 +303,15 @@ export component CentralShell inherits Window {
                         open-network-settings => { SettingsUiBridge.settings_tab = "vault"; }
                         search-submitted(query) => {
                             CentralUiBridge.submit_search(query);
+                        }
+                        palette-query-changed(query) => {
+                            CentralUiBridge.palette_query_changed(query);
+                        }
+                        palette-type-filter-changed(type-key) => {
+                            CentralUiBridge.palette_type_filter_changed(type-key);
+                        }
+                        palette-space-filter-changed(space-id) => {
+                            CentralUiBridge.palette_space_filter_changed(space-id);
                         }
                         go-back => {
                             CentralUiBridge.navigate_back();
@@ -593,9 +602,10 @@ export component CentralShell inherits Window {
                         }
                     }
 
+                    // Kept clear of the view bar at the top; the Types button sits below it.
                     CvsDashboardOpener {
-                        x: parent.width - self.width - 8px;
-                        y: 8px;
+                        x: parent.width - self.width - 16px;
+                        y: parent.height - self.height - 64px;
                         z: 3;
                         width: 176px;
                         height: 68px;
@@ -1070,6 +1080,39 @@ export component CentralShell inherits Window {
     }
 
     Sprint16Library {}
+
+    // SHL.TOP.120.301 — Ctrl+K search window over the whole shell, as in Anytype.
+    if CentralUiBridge.search_palette_open : SearchPalette {
+        width: 100%;
+        height: 100%;
+        z: 70;
+        open <=> CentralUiBridge.search_palette_open;
+        query <=> CentralUiBridge.search_palette_query;
+        hits: CentralUiBridge.search_hits;
+        section-label: CentralUiBridge.search_palette_section;
+        // Ctrl+K with nothing typed lists recently opened objects.
+        init => {
+            if self.query == "" {
+                CentralUiBridge.palette_query_changed("");
+            }
+        }
+        selected-index <=> CentralUiBridge.search_palette_selected;
+        query-changed(q) => {
+            CentralUiBridge.search_query = q;
+            CentralUiBridge.palette_query_changed(q);
+        }
+        open-selected(beside) => {
+            if self.open-object-id != "" {
+                CentralUiBridge.open_object(self.open-object-id);
+            }
+            self.open-object-id = "";
+            CentralUiBridge.search_palette_open = false;
+        }
+        create-requested(title) => {
+            CentralUiBridge.search_palette_open = false;
+            CentralUiBridge.palette_create_note(title);
+        }
+    }
 
     // Sprint 50 — first-run / upgrade phrase notice
     if OnboardingUiBridge.onboarding_open : Rectangle {

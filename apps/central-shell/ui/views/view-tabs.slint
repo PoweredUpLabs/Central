@@ -1,213 +1,123 @@
-// Sprint 43 — view tab strip with +, per-tab menu, layout chooser.
-import { CentralTokens } from "../design-tokens.slint";
+// Sprint 43 views in the Anytype view bar: text tabs and "+" on the left, and the
+// view settings menu (name, layout, duplicate, reorder, delete) behind "⋯".
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { ViewsUiBridge, UiViewTab } from "views-bridge.slint";
+import { MenuHeading, MenuItem, MenuDivider, BarIconButton, ViewTabText } from "view-menu.slint";
 
-export component ViewTabs inherits VerticalLayout {
-    spacing: CentralTokens.spacing-xs;
+export component ViewTabs inherits HorizontalLayout {
+    spacing: 2px;
+    alignment: start;
 
-    HorizontalLayout {
-        height: 32px;
-        spacing: CentralTokens.spacing-xs;
-        alignment: start;
-
-        for view_tab[index] in ViewsUiBridge.tabs : Rectangle {
-            height: 28px;
-            y: (parent.height - self.height) / 2;
-            border-radius: CentralTokens.radius-xs;
-            background: view_tab.active ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-elevated;
-            border-width: view_tab.active ? 1px : 0px;
-            border-color: CentralTokens.color-accent-primary;
-            accessible-role: tab;
-            accessible-label: "CVS.QRY.120.202.DSK";
-            accessible-value: view_tab.name + "|" + view_tab.id;
-
-            HorizontalLayout {
-                padding-left: 8px;
-                padding-right: 4px;
-                spacing: 4px;
-                Text {
-                    text: view_tab.name;
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-caption;
-                    font-weight: view_tab.active ? 700 : 500;
-                    vertical-alignment: center;
-                }
-                Rectangle {
-                    width: 18px;
-                    height: 18px;
-                    y: (parent.height - self.height) / 2;
-                    background: CentralTokens.color-bg-rail-outer;
-                    border-radius: 2px;
-                    Text {
-                        text: "⋮";
-                        color: CentralTokens.color-text-secondary;
-                        font-size: 10px;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                    }
-                    TouchArea {
-                        clicked => {
-                            ViewsUiBridge.rename_draft = view_tab.name;
-                            ViewsUiBridge.select_view(view_tab.id);
-                        }
-                    }
-                }
-            }
-            TouchArea {
-                clicked => { ViewsUiBridge.select_view(view_tab.id); }
-            }
-        }
-
-        Rectangle {
-            width: 28px;
-            height: 28px;
-            y: (parent.height - self.height) / 2;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-accent-primary;
-            Text {
-                text: "+";
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-body-sm;
-                font-weight: 700;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.QRY.010.203.DSK";
-                accessible-value: ViewsUiBridge.active_view_id;
-                clicked => {
-                    ViewsUiBridge.add_view(ViewsUiBridge.layout, ViewsUiBridge.active_view_id);
-                }
-            }
-        }
+    for view_tab[index] in ViewsUiBridge.tabs : ViewTabText {
+        label: view_tab.name;
+        active: view_tab.active;
+        dewey: "CVS.QRY.120.202.DSK";
+        value: view_tab.name + "|" + view_tab.id;
+        clicked => { ViewsUiBridge.select_view(view_tab.id); }
     }
 
-    // Per-tab actions for the active view (rename / duplicate / delete / reorder)
-    HorizontalLayout {
-        height: 28px;
-        spacing: CentralTokens.spacing-xs;
-        alignment: start;
+    BarIconButton {
+        icon: CentralIcons.add;
+        dewey: "CVS.QRY.010.203.DSK";
+        value: ViewsUiBridge.active_view_id;
+        clicked => {
+            ViewsUiBridge.add_view(ViewsUiBridge.layout, ViewsUiBridge.active_view_id);
+        }
+    }
+}
 
-        Rectangle {
-            width: 72px;
-            height: 24px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: "Rename";
+export component ViewSettingsMenu inherits VerticalLayout {
+    spacing: 0px;
+
+    MenuHeading {
+        text: "View";
+    }
+
+    // View name: type a new name and press Enter, or use Rename.
+    Rectangle {
+        height: 30px;
+        border-radius: CentralTokens.radius-sm;
+        background: CentralTokens.color-bg-surface-elevated;
+        border-width: 1px;
+        border-color: name-input.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-border-subtle;
+        HorizontalLayout {
+            padding-left: 8px;
+            padding-right: 8px;
+            name-input := TextInput {
+                text <=> ViewsUiBridge.rename_draft;
                 color: CentralTokens.color-text-primary;
-                font-size: 10px;
-                horizontal-alignment: center;
+                font-size: CentralTokens.font-caption;
                 vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.QRY.120.202.DSK";
-                accessible-value: "rename";
-                clicked => {
-                    if (ViewsUiBridge.rename_draft == "") {
-                        ViewsUiBridge.rename_draft = "Renamed";
-                    }
+                single-line: true;
+                accepted => {
                     ViewsUiBridge.rename_view(ViewsUiBridge.active_view_id, ViewsUiBridge.rename_draft);
                 }
             }
         }
-        Rectangle {
-            width: 72px;
-            height: 24px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: "Duplicate";
-                color: CentralTokens.color-text-primary;
-                font-size: 10px;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.QRY.120.202.DSK";
-                accessible-value: "duplicate";
-                clicked => { ViewsUiBridge.duplicate_view(ViewsUiBridge.active_view_id); }
-            }
-        }
-        Rectangle {
-            width: 64px;
-            height: 24px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: "Delete";
-                color: CentralTokens.color-text-primary;
-                font-size: 10px;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.QRY.120.202.DSK";
-                accessible-value: "delete|" + ViewsUiBridge.last_error;
-                clicked => { ViewsUiBridge.delete_view(ViewsUiBridge.active_view_id); }
-            }
-        }
-        Rectangle {
-            width: 72px;
-            height: 24px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: "Reorder";
-                color: CentralTokens.color-text-primary;
-                font-size: 10px;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.QRY.120.202.DSK";
-                accessible-value: "reorder";
-                clicked => {
-                    // Reverse current tab order as a deterministic drag stand-in.
-                    ViewsUiBridge.reorder_views("reverse");
-                }
-            }
+        if ViewsUiBridge.rename_draft == "" : Text {
+            x: 8px;
+            text: "View name";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            vertical-alignment: center;
         }
     }
 
-    // Layout chooser — six layouts (sprint 47 fills non-grid bodies).
-    Rectangle {
-        height: 28px;
-        background: CentralTokens.color-bg-rail-outer;
-        border-radius: CentralTokens.radius-sm;
-        accessible-role: list;
-        accessible-label: "CVS.QRY.120.203.DSK";
-        accessible-value: ViewsUiBridge.layout;
-
-        HorizontalLayout {
-            padding-left: CentralTokens.spacing-xs;
-            padding-right: CentralTokens.spacing-xs;
-            spacing: CentralTokens.spacing-xs;
-            for lay in ["grid", "list", "gallery", "kanban", "calendar", "graph"] : Rectangle {
-                height: 22px;
-                y: (parent.height - self.height) / 2;
-                border-radius: CentralTokens.radius-xs;
-                background: ViewsUiBridge.layout == lay ? CentralTokens.color-accent-primary : transparent;
-                HorizontalLayout {
-                    padding-left: 6px;
-                    padding-right: 6px;
-                    Text {
-                        text: lay;
-                        color: CentralTokens.color-text-primary;
-                        font-size: 10px;
-                        font-weight: ViewsUiBridge.layout == lay ? 700 : 400;
-                        vertical-alignment: center;
-                    }
-                }
-                TouchArea {
-                    clicked => { ViewsUiBridge.set_layout(lay); }
-                }
+    MenuItem {
+        label: "Rename view";
+        dewey: "CVS.QRY.120.202.DSK";
+        value: "rename";
+        clicked => {
+            if (ViewsUiBridge.rename_draft == "") {
+                ViewsUiBridge.rename_draft = "Renamed";
             }
+            ViewsUiBridge.rename_view(ViewsUiBridge.active_view_id, ViewsUiBridge.rename_draft);
         }
+    }
+
+    MenuDivider { }
+
+    MenuHeading {
+        text: "Layout";
+        dewey: "CVS.QRY.120.203.DSK";
+        value: ViewsUiBridge.layout;
+    }
+    for lay in [
+        { id: "grid", label: "Grid" },
+        { id: "list", label: "List" },
+        { id: "gallery", label: "Gallery" },
+        { id: "kanban", label: "Kanban" },
+        { id: "calendar", label: "Calendar" },
+        { id: "graph", label: "Graph" },
+    ] : MenuItem {
+        label: lay.label;
+        selected: ViewsUiBridge.layout == lay.id;
+        dewey: "CVS.QRY.120.203.DSK";
+        value: "layout:" + lay.id;
+        clicked => { ViewsUiBridge.set_layout(lay.id); }
+    }
+
+    MenuDivider { }
+
+    MenuItem {
+        label: "Duplicate view";
+        dewey: "CVS.QRY.120.202.DSK";
+        value: "duplicate";
+        clicked => { ViewsUiBridge.duplicate_view(ViewsUiBridge.active_view_id); }
+    }
+    MenuItem {
+        label: "Reverse view order";
+        dewey: "CVS.QRY.120.202.DSK";
+        value: "reorder";
+        clicked => { ViewsUiBridge.reorder_views("reverse"); }
+    }
+    MenuItem {
+        label: "Delete view";
+        icon: CentralIcons.delete;
+        has-icon: true;
+        danger: true;
+        dewey: "CVS.QRY.120.202.DSK";
+        value: "delete|" + ViewsUiBridge.last_error;
+        clicked => { ViewsUiBridge.delete_view(ViewsUiBridge.active_view_id); }
     }
 }

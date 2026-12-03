@@ -172,6 +172,9 @@ export global CentralUiBridge {
     in-out property <[UiSearchHit]> search_hits: [];
     in-out property <bool> search_palette_open: false;
     in-out property <string> search_palette_query: "";
+    // SHL.TOP.120.301 — "Recent" for an empty query, "Objects" for results; row the arrows are on.
+    in-out property <string> search_palette_section: "";
+    in-out property <int> search_palette_selected: 0;
     in-out property <bool> ai_enabled: false;
     in-out property <bool> copilot_drawer_open: false;
     in-out property <bool> share_context_open: false;
@@ -334,6 +337,12 @@ export global CentralUiBridge {
     callback revoke_share_grant(/* grant_id */ string);
     callback reset_vault();
     callback submit_search(/* query */ string);
+    // SHL.TOP.120.201 — Ctrl+K palette: re-run full-text search as the query or filters change.
+    callback palette_query_changed(/* query */ string);
+    callback palette_type_filter_changed(/* type_key */ string);
+    callback palette_space_filter_changed(/* space_id */ string);
+    // SHL.TOP.120.401 — the search window's last row: create a note named after the query.
+    callback palette_create_note(/* title */ string);
     callback navigate_back();
     callback navigate_forward();
     callback record_navigation();
