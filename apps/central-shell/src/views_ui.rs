@@ -1,7 +1,7 @@
 //! Sprint 43/47 — wire `ViewsUiBridge` ↔ `UiIntent::Views`.
 
 use crate::{
-    CentralShell, UiCalendarDayCell, UiGraphEdge, UiGraphNode, UiViewCard, UiViewsKanbanColumn,
+    CentralShell, UiCalendarDayCell, UiGraphEdge, UiGraphNode, UiGraphType, UiViewCard, UiViewsKanbanColumn,
     ViewsUiBridge,
 };
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
@@ -80,11 +80,27 @@ pub fn publish_views_session(window: &CentralShell, session: &ViewsSession) {
     bridge.set_gallery_has_any_cover(has_cover);
     bridge.set_cards(ModelRc::new(VecModel::from(cards)));
 
-    let nodes = parse_graph_nodes(&session.graph_nodes_json);
-    bridge.set_graph_nodes(ModelRc::new(VecModel::from(nodes)));
-
     let edges = parse_graph_edges(&session.graph_edges_json);
+    let mut nodes = parse_graph_nodes(&session.graph_nodes_json);
+    // Let go of a picked object that is no longer on the graph.
+    let picked = bridge.get_graph_selected_id().to_string();
+    let picked = if nodes.iter().any(|n| n.id.as_str() == picked) {
+        picked
+    } else {
+        String::new()
+    };
+    bridge.set_graph_selected_id(SharedString::from(picked.as_str()));
+    mark_graph_near(&mut nodes, &edges, &picked);
+    bridge.set_graph_nodes(ModelRc::new(VecModel::from(nodes)));
     bridge.set_graph_edges(ModelRc::new(VecModel::from(edges)));
+
+    let types = parse_graph_types(&session.graph_types_json, &session.graph_type_filter_csv);
+    bridge.set_graph_types(ModelRc::new(VecModel::from(types)));
+    if session.graph_forces_custom {
+        bridge.set_graph_link_distance(session.graph_link_distance);
+        bridge.set_graph_repel(session.graph_repel);
+        bridge.set_graph_centre_pull(session.graph_centre_pull);
+    }
 
     let days = parse_calendar_days(session);
     bridge.set_calendar_days(ModelRc::new(VecModel::from(days)));
@@ -761,6 +777,55 @@ pub fn wire_views_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Sender
 
     bind(window, &intent_tx, |b, tx, win| {
         let weak = win.as_weak();
+        let weak_types = win.as_weak();
+        let tx_types = tx.clone();
+        b.on_toggle_graph_type(move |key| {
+            let Some(win) = weak_types.upgrade() else {
+                return;
+            };
+            let bridge = win.global::<ViewsUiBridge>();
+            let all: Vec<String> = bridge
+                .get_graph_types()
+                .iter()
+                .map(|t| t.key.to_string())
+                .collect();
+            let type_filter =
+                toggled_graph_filter(&bridge.get_graph_type_filter_csv(), &all, key.as_str());
+            let _ = tx_types.try_send(UiIntent::Views(ViewsIntent::SetGraphOpts {
+                owner_id: owner_of(&weak_types),
+                view_id: active_of(&weak_types),
+                show_labels: bridge.get_graph_show_labels(),
+                type_filter,
+                search: bridge.get_graph_search().to_string(),
+            }));
+        });
+        let weak_pick = win.as_weak();
+        b.on_select_graph_node(move |id| {
+            let Some(win) = weak_pick.upgrade() else {
+                return;
+            };
+            let bridge = win.global::<ViewsUiBridge>();
+            bridge.set_graph_selected_id(id.clone());
+            let edges: Vec<UiGraphEdge> = bridge.get_graph_edges().iter().collect();
+            let model = bridge.get_graph_nodes();
+            let mut nodes: Vec<UiGraphNode> = model.iter().collect();
+            mark_graph_near(&mut nodes, &edges, id.as_str());
+            // Update rows in place, so a double-click's second press still lands on
+            // the same dot.
+            for (row, node) in nodes.into_iter().enumerate() {
+                if model.row_data(row).is_some_and(|old| old.near != node.near) {
+                    model.set_row_data(row, node);
+                }
+            }
+        });
+        let tx_forces = tx.clone();
+        b.on_set_graph_forces(move |link_distance, repel, centre_pull| {
+            let _ = tx_forces.try_send(UiIntent::Views(ViewsIntent::SetGraphForces {
+                link_distance,
+                repel,
+                centre_pull,
+            }));
+        });
         b.on_set_graph_opts(move |show_labels, type_filter_csv, search| {
             let owner = owner_of(&weak);
             let view_id = active_of(&weak);
@@ -1147,6 +1212,20 @@ fn parse_cards(cards_json: &str) -> Vec<UiViewCard> {
         .collect()
 }
 
+/// Marks the picked object and every object linked to it, so the graph can fade
+/// the rest, as Anytype does. Nothing is marked when nothing is picked.
+pub fn mark_graph_near(nodes: &mut [UiGraphNode], edges: &[UiGraphEdge], picked: &str) {
+    for n in nodes.iter_mut() {
+        let id = n.id.as_str();
+        n.near = !picked.is_empty()
+            && (id == picked
+                || edges.iter().any(|e| {
+                    (e.source.as_str() == picked && e.target.as_str() == id)
+                        || (e.target.as_str() == picked && e.source.as_str() == id)
+                }));
+    }
+}
+
 fn parse_graph_nodes(nodes_json: &str) -> Vec<UiGraphNode> {
     let Ok(values) = serde_json::from_str::<Vec<serde_json::Value>>(nodes_json) else {
         return Vec::new();
@@ -1168,6 +1247,7 @@ fn parse_graph_nodes(nodes_json: &str) -> Vec<UiGraphNode> {
                     .unwrap_or(true),
                 x: v.get("x").and_then(|t| t.as_i64()).unwrap_or(0) as i32,
                 y: v.get("y").and_then(|t| t.as_i64()).unwrap_or(0) as i32,
+                near: false,
             })
         })
         .collect()
@@ -1180,13 +1260,69 @@ fn parse_graph_edges(edges_json: &str) -> Vec<UiGraphEdge> {
     values
         .into_iter()
         .filter_map(|v| {
+            let at = |key: &str| v.get(key).and_then(|t| t.as_i64()).unwrap_or(0) as i32;
             Some(UiGraphEdge {
                 source: SharedString::from(v.get("source")?.as_str()?),
                 target: SharedString::from(v.get("target")?.as_str()?),
+                x1: at("x1"),
+                y1: at("y1"),
+                x2: at("x2"),
+                y2: at("y2"),
             })
         })
         .collect()
 }
+
+fn parse_graph_types(types_json: &str, filter_csv: &str) -> Vec<UiGraphType> {
+    let filter: Vec<&str> = filter_csv
+        .split(',')
+        .map(str::trim)
+        .filter(|k| !k.is_empty())
+        .collect();
+    let Ok(values) = serde_json::from_str::<Vec<serde_json::Value>>(types_json) else {
+        return Vec::new();
+    };
+    values
+        .into_iter()
+        .filter_map(|v| {
+            let key = v.get("key")?.as_str()?;
+            Some(UiGraphType {
+                on: filter.is_empty() || filter.contains(&key),
+                key: SharedString::from(key),
+                label: SharedString::from(v.get("label").and_then(|t| t.as_str()).unwrap_or("")),
+            })
+        })
+        .collect()
+}
+
+/// The type filter after switching `key` on or off. An empty filter shows every
+/// type, so switching one off lists all the others, and turning the last one back
+/// on clears the filter again.
+pub fn toggled_graph_filter(current_csv: &str, all_types: &[String], key: &str) -> Vec<String> {
+    let mut on: Vec<String> = if current_csv.trim().is_empty() {
+        all_types.to_vec()
+    } else {
+        csv_list(current_csv)
+    };
+    if let Some(at) = on.iter().position(|k| k == key) {
+        on.remove(at);
+    } else {
+        on.push(key.to_string());
+    }
+    if all_types.iter().all(|k| on.contains(k)) {
+        Vec::new()
+    } else if on.is_empty() {
+        // Every type switched off: an empty filter would mean all, so keep one that
+        // matches no type and the graph shows nothing, as in Anytype.
+        vec![GRAPH_FILTER_NONE.to_string()]
+    } else {
+        on.retain(|k| k != GRAPH_FILTER_NONE);
+        on
+    }
+}
+
+/// The type filter value that matches no type.
+const GRAPH_FILTER_NONE: &str = "none";
 
 fn parse_calendar_days(session: &ViewsSession) -> Vec<UiCalendarDayCell> {
     // Build a compact month strip from groups_json calendar keys + draft day.

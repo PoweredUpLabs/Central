@@ -303,6 +303,12 @@ pub enum ViewsIntent {
         source_id: String,
         target_id: String,
     },
+    /// CVS.QRY.270.201 — the settings panel's Forces sliders, each 0–100.
+    SetGraphForces {
+        link_distance: i32,
+        repel: i32,
+        centre_pull: i32,
+    },
 }
 
 pub const VIEWS_PAGE_SIZE: usize = 100;
@@ -351,6 +357,18 @@ pub struct ViewsSession {
     pub cards_json: String,
     pub graph_nodes_json: String,
     pub graph_edges_json: String,
+    /// The types on the graph, for its legend and type filter: `[{key, label}]`.
+    #[serde(default)]
+    pub graph_types_json: String,
+    /// Set once the Forces sliders move; until then the layout uses its defaults.
+    #[serde(default)]
+    pub graph_forces_custom: bool,
+    #[serde(default)]
+    pub graph_link_distance: i32,
+    #[serde(default)]
+    pub graph_repel: i32,
+    #[serde(default)]
+    pub graph_centre_pull: i32,
 }
 
 impl ViewsSession {
@@ -854,6 +872,17 @@ pub fn apply_views_intent(
             session.active_view_id = view_id.clone();
             refresh_session(vault, session)?;
         }
+        ViewsIntent::SetGraphForces {
+            link_distance,
+            repel,
+            centre_pull,
+        } => {
+            session.graph_forces_custom = true;
+            session.graph_link_distance = (*link_distance).clamp(0, 100);
+            session.graph_repel = (*repel).clamp(0, 100);
+            session.graph_centre_pull = (*centre_pull).clamp(0, 100);
+            refresh_session(vault, session)?;
+        }
         ViewsIntent::DropOntoView {
             object_id,
             owner_id,
@@ -986,9 +1015,10 @@ pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Resu
     session.empty = filtered.total == 0;
     session.groups_json = publish_groups(&filtered, active, &opts);
     session.cards_json = publish_cards(&filtered.rows, active, &opts);
-    let (nodes, edges) = publish_graph(vault, &filtered.rows, session, &opts);
+    let (nodes, edges, types) = publish_graph(vault, &filtered.rows, session, &opts);
     session.graph_nodes_json = nodes;
     session.graph_edges_json = edges;
+    session.graph_types_json = types;
     if !session.calendar_open_day.is_empty() {
         if let Ok(day) = CalendarDay::parse(&session.calendar_open_day) {
             let _ = publish_day_list(vault, session, &day);
@@ -1346,9 +1376,14 @@ fn publish_graph(
     rows: &[ObjectDoc],
     session: &ViewsSession,
     opts: &ViewUiOpts,
-) -> (String, String) {
-    let type_filter: std::collections::BTreeSet<String> = {
-        let from_session: std::collections::BTreeSet<String> = session
+) -> (String, String, String) {
+    use crate::graph_layout::{layout_graph, GraphForces};
+    use std::collections::{BTreeMap, BTreeSet};
+
+    // The type filter keeps only the types listed (all when empty); filtered-out
+    // objects leave the graph. Search only dims the objects that don't match.
+    let type_filter: BTreeSet<String> = {
+        let from_session: BTreeSet<String> = session
             .graph_type_filter_csv
             .split(',')
             .map(str::trim)
@@ -1361,49 +1396,104 @@ fn publish_graph(
             from_session
         }
     };
-    let needle = if !session.graph_search.trim().is_empty() {
-        session.graph_search.trim().to_ascii_lowercase()
-    } else {
-        String::new()
-    };
-    let mut nodes = Vec::new();
-    let mut edges = Vec::new();
-    let mut edge_seen = std::collections::BTreeSet::new();
-    let row_ids: std::collections::BTreeSet<String> = rows.iter().map(|r| r.id.clone()).collect();
-    for (index, doc) in rows.iter().enumerate() {
-        let type_name = doc.object_type.canonical_name().to_string();
-        let type_ok = type_filter.is_empty() || type_filter.contains(&type_name);
-        let search_ok = needle.is_empty() || doc.title().to_ascii_lowercase().contains(&needle);
-        let dimmed = !(type_ok && search_ok);
-        let links = vault.links_of(&doc.id).unwrap_or_default();
-        let backlinks = vault.backlinks_of(&doc.id).unwrap_or_default();
-        let linked = !links.is_empty() || !backlinks.is_empty();
-        nodes.push(serde_json::json!({
-            "id": doc.id,
-            "title": doc.title(),
-            "type_name": type_name,
-            "dimmed": dimmed,
-            "unlinked": !linked,
-            "show_label": opts.graph_show_labels,
-            "x": (index % 8) as i32,
-            "y": (index / 8) as i32,
-        }));
-        for target in links {
-            if !row_ids.contains(&target) {
-                continue;
-            }
-            let key = format!("{}->{}", doc.id, target);
-            if edge_seen.insert(key) {
-                edges.push(serde_json::json!({
-                    "source": doc.id,
-                    "target": target,
-                }));
+    let needle = session.graph_search.trim().to_ascii_lowercase();
+
+    // Plural type names for the legend ("Tasks"), from the space's types.
+    let mut plural: BTreeMap<String, String> = BTreeMap::new();
+    if let Some(space_id) = rows.first().map(|r| r.space_id.clone()) {
+        for (layout, _) in vault.list_types_with_counts(&space_id).unwrap_or_default() {
+            plural.insert(
+                layout.object_type.canonical_name().to_string(),
+                layout.plural_name.clone(),
+            );
+        }
+    }
+
+    let shown: Vec<&ObjectDoc> = rows
+        .iter()
+        .filter(|doc| {
+            type_filter.is_empty() || type_filter.contains(doc.object_type.canonical_name())
+        })
+        .collect();
+    let slot: BTreeMap<&str, usize> = shown
+        .iter()
+        .enumerate()
+        .map(|(i, doc)| (doc.id.as_str(), i))
+        .collect();
+    let mut edge_pairs: Vec<(usize, usize)> = Vec::new();
+    let mut edge_seen = BTreeSet::new();
+    for (i, doc) in shown.iter().enumerate() {
+        for target in vault.links_of(&doc.id).unwrap_or_default() {
+            if let Some(&j) = slot.get(target.as_str()) {
+                if i != j && edge_seen.insert((i, j)) {
+                    edge_pairs.push((i, j));
+                }
             }
         }
     }
+    let mut unlinked = vec![true; shown.len()];
+    for (a, b) in &edge_pairs {
+        unlinked[*a] = false;
+        unlinked[*b] = false;
+    }
+    let forces = if session.graph_forces_custom {
+        GraphForces {
+            link_distance: session.graph_link_distance,
+            repel: session.graph_repel,
+            centre_pull: session.graph_centre_pull,
+        }
+    } else {
+        GraphForces::default()
+    };
+    let pos = layout_graph(shown.len(), &edge_pairs, &unlinked, forces);
+
+    let mut types: Vec<(String, String)> = Vec::new();
+    let mut nodes = Vec::new();
+    for doc in rows {
+        let key = doc.object_type.canonical_name().to_string();
+        if !types.iter().any(|(k, _)| k == &key) {
+            let label = plural.get(&key).cloned().unwrap_or_else(|| {
+                let name = doc.object_type.display_name();
+                format!("{name}s")
+            });
+            types.push((key.clone(), label));
+        }
+        let Some(&i) = slot.get(doc.id.as_str()) else {
+            continue;
+        };
+        let search_ok = needle.is_empty() || doc.title().to_ascii_lowercase().contains(&needle);
+        nodes.push(serde_json::json!({
+            "id": doc.id,
+            "title": doc.title(),
+            "type_name": key,
+            "dimmed": !search_ok,
+            "unlinked": unlinked[i],
+            "show_label": opts.graph_show_labels,
+            "x": pos[i].0,
+            "y": pos[i].1,
+        }));
+    }
+    let edges: Vec<serde_json::Value> = edge_pairs
+        .iter()
+        .map(|(a, b)| {
+            serde_json::json!({
+                "source": shown[*a].id,
+                "target": shown[*b].id,
+                "x1": pos[*a].0,
+                "y1": pos[*a].1,
+                "x2": pos[*b].0,
+                "y2": pos[*b].1,
+            })
+        })
+        .collect();
+    let types: Vec<serde_json::Value> = types
+        .into_iter()
+        .map(|(key, label)| serde_json::json!({ "key": key, "label": label }))
+        .collect();
     (
         serde_json::to_string(&nodes).unwrap_or_else(|_| "[]".into()),
         serde_json::to_string(&edges).unwrap_or_else(|_| "[]".into()),
+        serde_json::to_string(&types).unwrap_or_else(|_| "[]".into()),
     )
 }
 

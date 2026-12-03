@@ -253,9 +253,9 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_qry_260_202", "cvs_qry_260_202_drag_calendar_card_changes_date") => cvs_qry_260_202::cvs_qry_260_202_drag_calendar_card_changes_date(),
         ("cvs_qry_260_203", "cvs_qry_260_203_create_object_on_chosen_calendar_day") => cvs_qry_260_203::cvs_qry_260_203_create_object_on_chosen_calendar_day(),
         ("cvs_qry_260_301", "cvs_qry_260_301_day_list_opens_date_object") => cvs_qry_260_301::cvs_qry_260_301_day_list_opens_date_object(),
-        ("cvs_qry_270_101", "cvs_qry_270_101_graph_of_links_including_space_home") => cvs_qry_270_101::cvs_qry_270_101_graph_of_links_including_space_home(),
-        ("cvs_qry_270_201", "cvs_qry_270_201_graph_filter_and_search") => cvs_qry_270_201::cvs_qry_270_201_graph_filter_and_search(),
-        ("cvs_qry_270_202", "cvs_qry_270_202_unlinked_node_is_not_drawn_as_linked") => cvs_qry_270_202::cvs_qry_270_202_unlinked_node_is_not_drawn_as_linked(),
+        ("cvs_qry_270_101", "cvs_qry_270_101_graph_canvas") => cvs_qry_270_101::cvs_qry_270_101_graph_canvas(),
+        ("cvs_qry_270_201", "cvs_qry_270_201_graph_settings_panel") => cvs_qry_270_201::cvs_qry_270_201_graph_settings_panel(),
+        ("cvs_qry_270_202", "cvs_qry_270_202_graph_search") => cvs_qry_270_202::cvs_qry_270_202_graph_search(),
         ("cvs_qry_280_101", "cvs_qry_280_101_filter_can_use_current_user_or_this_object") => cvs_qry_280_101::cvs_qry_280_101_filter_can_use_current_user_or_this_object(),
         ("cvs_qry_280_201", "cvs_qry_280_201_manual_order_clears_conflicting_sort_and_empty_sorts_last") => cvs_qry_280_201::cvs_qry_280_201_manual_order_clears_conflicting_sort_and_empty_sorts_last(),
         ("cvs_qry_280_202", "cvs_qry_280_202_drop_onto_view_writes_filtered_properties") => cvs_qry_280_202::cvs_qry_280_202_drop_onto_view_writes_filtered_properties(),
@@ -385,12 +385,12 @@ const TESTS: &[(&str, &str)] = &[
     ),
     (
         "cvs_qry_270_101",
-        "cvs_qry_270_101_graph_of_links_including_space_home",
+        "cvs_qry_270_101_graph_canvas",
     ),
-    ("cvs_qry_270_201", "cvs_qry_270_201_graph_filter_and_search"),
+    ("cvs_qry_270_201", "cvs_qry_270_201_graph_settings_panel"),
     (
         "cvs_qry_270_202",
-        "cvs_qry_270_202_unlinked_node_is_not_drawn_as_linked",
+        "cvs_qry_270_202_graph_search",
     ),
     (
         "cvs_qry_280_101",

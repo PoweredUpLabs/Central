@@ -1,5 +1,6 @@
 pub mod contracts;
 pub mod editor;
+pub mod graph_layout;
 pub mod io;
 pub mod schema;
 pub mod search;
