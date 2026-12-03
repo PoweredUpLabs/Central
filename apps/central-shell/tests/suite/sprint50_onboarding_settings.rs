@@ -286,6 +286,103 @@ pub fn shl_set_250_303_pin_round_trip() {
     assert!(!state.pin_locked);
 }
 
+/// Dewey: `SHL.SET.250.305.DSK` — app lock with a password instead of a PIN.
+pub fn shl_set_250_305_password_round_trip() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut state = SettingsState::new(dir.path());
+    apply_settings_intent(
+        None,
+        &mut state,
+        &SettingsIntent::CreateVault { phrase_ack: false },
+    )
+    .unwrap();
+    let vault = apply_settings_intent(
+        None,
+        &mut state,
+        &SettingsIntent::CreateVault { phrase_ack: true },
+    )
+    .unwrap()
+    .unwrap();
+    // Too short is refused and nothing is stored.
+    assert!(apply_settings_intent(
+        Some(&vault),
+        &mut state,
+        &SettingsIntent::SetPassword {
+            password: "short7!".into(),
+        },
+    )
+    .is_err());
+    assert!(!state.pin_set);
+
+    apply_settings_intent(
+        Some(&vault),
+        &mut state,
+        &SettingsIntent::SetPassword {
+            password: "maple canyon".into(),
+        },
+    )
+    .unwrap();
+    assert!(state.pin_set);
+    assert_eq!(state.lock_kind, "password");
+    let store = SealedFileStore::open(secrets_path(dir.path()), "central-local-v1").unwrap();
+    let verifier = store.get("central.app.pin.verifier").unwrap().unwrap();
+    assert_ne!(verifier.as_slice(), b"maple canyon");
+
+    apply_settings_intent(Some(&vault), &mut state, &SettingsIntent::Lock).unwrap();
+    let Err(err) = apply_settings_intent(
+        Some(&vault),
+        &mut state,
+        &SettingsIntent::Unlock {
+            pin: "maple canyoN".into(),
+        },
+    ) else {
+        panic!("a wrong password must not unlock");
+    };
+    assert_eq!(err.to_string(), "incorrect password");
+    apply_settings_intent(
+        Some(&vault),
+        &mut state,
+        &SettingsIntent::Unlock {
+            pin: "maple canyon".into(),
+        },
+    )
+    .unwrap();
+    assert!(!state.pin_locked);
+
+    // The kind survives a restart: a fresh state reads it back and asks for the password.
+    let mut fresh = SettingsState::new(dir.path());
+    refresh_from_vault(&vault, &mut fresh).unwrap();
+    assert!(fresh.pin_set && fresh.pin_locked);
+    assert_eq!(fresh.lock_kind, "password");
+
+    // Switching back to a PIN replaces the password.
+    apply_settings_intent(
+        Some(&vault),
+        &mut state,
+        &SettingsIntent::SetPin {
+            pin: "424242".into(),
+        },
+    )
+    .unwrap();
+    assert_eq!(state.lock_kind, "pin");
+    apply_settings_intent(Some(&vault), &mut state, &SettingsIntent::Lock).unwrap();
+    assert!(apply_settings_intent(
+        Some(&vault),
+        &mut state,
+        &SettingsIntent::Unlock {
+            pin: "maple canyon".into(),
+        },
+    )
+    .is_err());
+
+    // Turning the lock off forgets the kind too.
+    apply_settings_intent(Some(&vault), &mut state, &SettingsIntent::ClearPin).unwrap();
+    assert!(!state.pin_set);
+    assert_eq!(state.lock_kind, "pin");
+    let store = SealedFileStore::open(secrets_path(dir.path()), "central-local-v1").unwrap();
+    assert!(store.get("central.app.lock.kind").unwrap().is_none());
+}
+
 /// Dewey: `SHL.SET.250.304.DSK`
 pub fn shl_set_250_304_autolock_fires() {
     let dir = tempfile::tempdir().unwrap();

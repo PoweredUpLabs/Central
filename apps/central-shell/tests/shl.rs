@@ -27,6 +27,8 @@ mod shl_chn_410_201;
 mod shl_chn_410_202;
 #[path = "suite/shl_hst_010_001.rs"]
 mod shl_hst_010_001;
+#[path = "suite/shl_hst_010_002.rs"]
+mod shl_hst_010_002;
 #[path = "suite/shl_hst_010_003.rs"]
 mod shl_hst_010_003;
 #[path = "suite/shl_hst_020_001.rs"]
@@ -283,6 +285,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_hst_010_001", "shl_hst_010_001_four_zone_window_frame") => {
             shl_hst_010_001::shl_hst_010_001_four_zone_window_frame()
         }
+        ("shl_hst_010_002", "shl_hst_010_002_surface_tokens") => {
+            shl_hst_010_002::shl_hst_010_002_surface_tokens()
+        }
         ("shl_hst_010_003", "shl_hst_010_003_typography_and_icon_loader") => {
             shl_hst_010_003::shl_hst_010_003_typography_and_icon_loader()
         }
@@ -409,6 +414,12 @@ fn dispatch(module: &str, test: &str) {
         }
         ("sprint50_onboarding_settings", "shl_set_250_303_pin_round_trip") => {
             sprint50_onboarding_settings::shl_set_250_303_pin_round_trip()
+        }
+        ("sprint50_onboarding_settings", "shl_set_250_305_password_round_trip") => {
+            sprint50_onboarding_settings::shl_set_250_305_password_round_trip()
+        }
+        ("shl_set_070_settings_window", "shl_set_410_002_password_dialog") => {
+            shl_set_070_settings_window::shl_set_410_002_password_dialog()
         }
         ("sprint50_onboarding_settings", "shl_set_250_304_autolock_fires") => {
             sprint50_onboarding_settings::shl_set_250_304_autolock_fires()
@@ -633,6 +644,7 @@ const TESTS: &[(&str, &str)] = &[
         "shl_chn_410_202_delete_a_space_after_typing_its_name",
     ),
     ("shl_hst_010_001", "shl_hst_010_001_four_zone_window_frame"),
+    ("shl_hst_010_002", "shl_hst_010_002_surface_tokens"),
     (
         "shl_hst_010_003",
         "shl_hst_010_003_typography_and_icon_loader",
@@ -753,6 +765,14 @@ const TESTS: &[(&str, &str)] = &[
     (
         "sprint50_onboarding_settings",
         "shl_set_250_303_pin_round_trip",
+    ),
+    (
+        "sprint50_onboarding_settings",
+        "shl_set_250_305_password_round_trip",
+    ),
+    (
+        "shl_set_070_settings_window",
+        "shl_set_410_002_password_dialog",
     ),
     (
         "sprint50_onboarding_settings",

@@ -1165,7 +1165,7 @@ export component CentralShell inherits Window {
         if OnboardingUiBridge.step == "notice" : OnboardingNotice { }
     }
 
-    // SHL.SET.060.001.DSK — unlock with PIN when the optional app lock is on
+    // SHL.SET.060.001/002.DSK — unlock with PIN or password when the optional app lock is on
     if SettingsUiBridge.pin_locked : VaultUnlock {
         width: 100%;
         height: 100%;
