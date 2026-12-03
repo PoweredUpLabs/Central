@@ -150,6 +150,19 @@ pub fn wire_settings_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) 
     {
         let slot = slot.clone();
         let weak = window.as_weak();
+        window.global::<SettingsUiBridge>().on_hide_phrase(move || {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let mut slot = slot.borrow_mut();
+            slot.state.phrase_revealed = None;
+            slot.state.phrase_copied = false;
+            publish(&window, &slot.state);
+        });
+    }
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
         window.global::<SettingsUiBridge>().on_set_pin(move |pin| {
             let Some(window) = weak.upgrade() else {
                 return;
@@ -218,25 +231,59 @@ pub fn wire_settings_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) 
             });
     }
 
-    // Idle ticker for auto-lock (1s ticks when a short auto-lock is configured in tests).
+    // SHL.SET.250.304 — user activity resets the auto-lock idle clock.
+    {
+        let slot = slot.clone();
+        window
+            .global::<SettingsUiBridge>()
+            .on_note_activity(move || {
+                note_idle_intent(&slot, &SettingsIntent::NoteActivity);
+            });
+    }
+
+    // Idle ticker for auto-lock. Idle ticks never touch the vault lock and only
+    // republish when the lock state actually changes.
     let slot_tick = slot.clone();
     let weak = window.as_weak();
     let timer = slint::Timer::default();
     timer.start(
         slint::TimerMode::Repeated,
-        std::time::Duration::from_millis(200),
+        std::time::Duration::from_millis(IDLE_TICK_MS),
         move || {
             let Some(window) = weak.upgrade() else {
                 return;
             };
-            apply_and_publish(
-                &window,
+            if note_idle_intent(
                 &slot_tick,
-                SettingsIntent::TickIdle { elapsed_ms: 200 },
-            );
+                &SettingsIntent::TickIdle {
+                    elapsed_ms: IDLE_TICK_MS,
+                },
+            ) {
+                publish(&window, &slot_tick.borrow().state);
+            }
         },
     );
     std::mem::forget(timer);
+}
+
+const IDLE_TICK_MS: u64 = 1000;
+
+/// Applies an idle-clock intent (tick or activity) without locking the vault.
+/// Returns true when the PIN lock state changed and the UI needs republishing.
+fn note_idle_intent(slot: &Rc<RefCell<SettingsSlot>>, intent: &SettingsIntent) -> bool {
+    let Ok(mut slot) = slot.try_borrow_mut() else {
+        // A settings callback is mid-flight on this thread; skip this tick.
+        return false;
+    };
+    let was_locked = slot.state.pin_locked;
+    let _ = apply_settings_intent(None, &mut slot.state, intent);
+    slot.state.pin_locked != was_locked
+}
+
+/// SHL.SET.250.304 — tell the auto-lock clock the user did something. Safe to call
+/// from any UI callback; does nothing before settings are wired.
+pub fn note_user_activity(window: &CentralShell) {
+    window.global::<SettingsUiBridge>().invoke_note_activity();
 }
 
 fn wire_unit<F, G>(window: &CentralShell, slot: &Rc<RefCell<SettingsSlot>>, bind: F, intent: G)
@@ -267,6 +314,9 @@ fn apply_and_publish(
     intent: SettingsIntent,
 ) {
     let mut slot = slot.borrow_mut();
+    if !matches!(intent, SettingsIntent::TickIdle { .. }) {
+        slot.state.idle_ms = 0;
+    }
     let vault_arc = slot.vault.clone();
     let result = {
         let vault = vault_arc.lock().expect("vault");
@@ -274,7 +324,12 @@ fn apply_and_publish(
     };
     if let Err(err) = result {
         slot.state.last_error = err.to_string();
-    } else if matches!(
+        publish(window, &slot.state);
+        return;
+    }
+    // A step that worked clears the last error, so dialogs can tell success from failure.
+    slot.state.last_error.clear();
+    if matches!(
         intent,
         SettingsIntent::ListDevices
             | SettingsIntent::RevokeDevice { .. }

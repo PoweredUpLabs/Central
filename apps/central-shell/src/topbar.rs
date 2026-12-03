@@ -2,6 +2,7 @@
 
 use std::cell::RefCell;
 use std::rc::Rc;
+use std::sync::{Arc, Mutex};
 
 use db_core::{QueryCapability, VaultManager};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
@@ -38,6 +39,37 @@ struct NavPlace {
     object_id: String,
     type_key: String,
     breadcrumb: String,
+}
+
+thread_local! {
+    /// SHL.TOP.120.101 — the live vault that the top bar search and the Ctrl+K palette
+    /// query. Set once by [`wire_topbar_search`] when the shell opens a vault.
+    static LIVE_SEARCH_VAULT: RefCell<Option<Arc<Mutex<VaultManager>>>> = const { RefCell::new(None) };
+}
+
+/// SHL.TOP.120.101 / SHL.TOP.120.201 — point the top bar search and the Ctrl+K palette
+/// at the live vault, so both run full-text search over notes, tasks and block text.
+/// Call on the Slint UI thread once the vault is open; it works before or after
+/// [`install_topbar`].
+pub fn wire_topbar_search(vault: Arc<Mutex<VaultManager>>) {
+    LIVE_SEARCH_VAULT.with(|slot| *slot.borrow_mut() = Some(vault));
+}
+
+/// Runs `f` against the vault search should use: the one handed to
+/// [`install_topbar_with_vault`] (tests), else the live vault, else nothing.
+fn with_search_vault<R>(
+    pinned: Option<&VaultManager>,
+    f: impl FnOnce(&VaultManager) -> R,
+) -> Option<R> {
+    if let Some(vault) = pinned {
+        return Some(f(vault));
+    }
+    let live = LIVE_SEARCH_VAULT.with(|slot| slot.borrow().clone())?;
+    let guard = match live.lock() {
+        Ok(guard) => guard,
+        Err(poisoned) => poisoned.into_inner(),
+    };
+    Some(f(&guard))
 }
 
 /// Command words run the top bar action. Anything else opens / ranks the palette.
@@ -106,10 +138,42 @@ fn push_model(docs: &mut Vec<TopbarDocument>, model: ModelRc<UiObjectCard>) {
     }
 }
 
-fn publish_palette(window: &CentralShell, state: &SearchPaletteState) {
+/// Type name for each hit ("Task", "Note", …), shown on its row as Anytype does.
+fn hit_type_names(vault: &VaultManager, state: &SearchPaletteState) -> Vec<String> {
+    let mut cache: Vec<(String, String)> = Vec::new();
+    state
+        .hits
+        .iter()
+        .map(|hit| {
+            let Ok(Some(doc)) = vault.get_object(&hit.object_id) else {
+                return String::new();
+            };
+            let key = format!("{}\t{}", hit.space_id, doc.object_type.canonical_name());
+            if let Some((_, name)) = cache.iter().find(|(k, _)| *k == key) {
+                return name.clone();
+            }
+            let name = vault
+                .get_type_layout_config(&hit.space_id, &doc.object_type)
+                .ok()
+                .flatten()
+                .map(|layout| layout.singular_name)
+                .unwrap_or_default();
+            cache.push((key, name.clone()));
+            name
+        })
+        .collect()
+}
+
+fn publish_palette(window: &CentralShell, state: &SearchPaletteState, type_names: &[String]) {
     let bridge = window.global::<CentralUiBridge>();
     bridge.set_search_palette_open(state.open);
     bridge.set_search_palette_query(SharedString::from(state.query.as_str()));
+    bridge.set_search_palette_section(SharedString::from(if state.query.trim().is_empty() {
+        "Recent"
+    } else {
+        "Objects"
+    }));
+    bridge.set_search_palette_selected(state.selected as i32);
     let rows: Vec<UiSearchHit> = state
         .hits
         .iter()
@@ -120,10 +184,14 @@ fn publish_palette(window: &CentralShell, state: &SearchPaletteState) {
             snippet: SharedString::from(hit.snippet.as_str()),
             block_id: SharedString::from(hit.block_id.as_deref().unwrap_or("")),
             space_id: SharedString::from(hit.space_id.as_str()),
+            type_name: SharedString::from(type_names.get(idx).map(String::as_str).unwrap_or("")),
             selected: idx == state.selected,
         })
         .collect();
     bridge.set_search_hits(ModelRc::new(VecModel::from(rows)));
+    if state.query.trim().is_empty() {
+        return;
+    }
     if let Some(hit) = state
         .hits
         .get(state.selected)
@@ -136,15 +204,43 @@ fn publish_palette(window: &CentralShell, state: &SearchPaletteState) {
             format!("{} — {}", hit.title, hit.snippet)
         };
         bridge.set_search_results_label(SharedString::from(label.as_str()));
-    } else if !state.query.trim().is_empty() {
+    } else {
         bridge.set_search_hit_id(SharedString::from(""));
         bridge.set_search_results_label(SharedString::from("No matches"));
     }
-    bridge.set_sync_tone(SharedString::from(state.sync_status.as_tone()));
-    bridge.set_sync_status_label(SharedString::from(state.sync_status.as_label()));
     if state.network_settings_open {
         bridge.set_settings_modal_open(true);
     }
+}
+
+/// Recently opened objects for the empty search window (Anytype lists these first).
+fn recent_hits(bridge: &CentralUiBridge) -> (Vec<ui_bridge::PaletteHit>, Vec<String>) {
+    let model = bridge.get_recent_objects();
+    let mut hits = Vec::new();
+    let mut names = Vec::new();
+    for index in 0..model.row_count().min(12) {
+        let Some(row) = model.row_data(index) else {
+            continue;
+        };
+        if row.id.is_empty()
+            || hits
+                .iter()
+                .any(|h: &ui_bridge::PaletteHit| h.object_id == row.id.as_str())
+        {
+            continue;
+        }
+        hits.push(ui_bridge::PaletteHit {
+            object_id: row.id.to_string(),
+            title: row.title.to_string(),
+            snippet: String::new(),
+            block_id: None,
+            space_id: row.space_id.to_string(),
+            score: 0.0,
+            is_title_hit: true,
+        });
+        names.push(row.type_name.to_string());
+    }
+    (hits, names)
 }
 
 fn apply_topbar_query(
@@ -190,7 +286,7 @@ fn apply_topbar_query(
             object_id,
             block_id: _,
         } => {
-            if let Some(vault) = vault {
+            let searched = with_search_vault(vault, |vault| {
                 let mut state = palette.borrow_mut();
                 state.open = true;
                 let _ = apply_search_intent(
@@ -199,53 +295,98 @@ fn apply_topbar_query(
                     SearchIntent::SetQuery(query.to_string()),
                     &QueryCapability::owner(),
                 );
-                if let Some(hit) = state.hits.first() {
-                    bridge.set_search_hit_id(SharedString::from(hit.object_id.as_str()));
-                    let label = if hit.is_title_hit {
-                        hit.title.clone()
-                    } else {
-                        format!("{} — {}", hit.title, hit.snippet)
-                    };
-                    bridge.set_search_results_label(SharedString::from(label.as_str()));
-                } else {
+                hit_type_names(vault, &state)
+            });
+            if let Some(names) = searched {
+                let state = palette.borrow();
+                publish_palette(window, &state, &names);
+                if state.hits.is_empty() {
+                    // FTS found nothing; keep the title match from the current list.
                     bridge.set_search_hit_id(SharedString::from(object_id.as_str()));
                     bridge.set_search_results_label(SharedString::from(title.as_str()));
                 }
-                publish_palette(window, &state);
             } else {
                 bridge.set_search_hit_id(SharedString::from(object_id.as_str()));
                 bridge.set_search_results_label(SharedString::from(title.as_str()));
             }
         }
         TopbarQuery::Empty => {
-            if let Some(vault) = vault {
+            let searched = with_search_vault(vault, |vault| {
                 let mut state = palette.borrow_mut();
-                state.open = true;
+                state.open = !query.trim().is_empty();
                 let _ = apply_search_intent(
                     vault,
                     &mut state,
                     SearchIntent::SetQuery(query.to_string()),
                     &QueryCapability::owner(),
                 );
-                if let Some(hit) = state.hits.first() {
-                    bridge.set_search_hit_id(SharedString::from(hit.object_id.as_str()));
-                    let label = if hit.is_title_hit {
-                        hit.title.clone()
-                    } else {
-                        format!("{} — {}", hit.title, hit.snippet)
-                    };
-                    bridge.set_search_results_label(SharedString::from(label.as_str()));
-                } else {
-                    bridge.set_search_hit_id(SharedString::from(""));
-                    bridge.set_search_results_label(SharedString::from("No matches"));
-                }
-                publish_palette(window, &state);
+                hit_type_names(vault, &state)
+            });
+            if let Some(names) = searched {
+                publish_palette(window, &palette.borrow(), &names);
             } else {
                 bridge.set_search_hit_id(SharedString::from(""));
-                bridge.set_search_results_label(SharedString::from("No matches"));
+                bridge.set_search_results_label(SharedString::from(if query.trim().is_empty() {
+                    ""
+                } else {
+                    "No matches"
+                }));
             }
         }
     }
+}
+
+/// SHL.TOP.120.301 — re-run the search window as the query or a filter changes.
+/// Unlike Enter in the top bar, typing never runs command words like "new".
+/// An empty query lists recently opened objects.
+fn refresh_palette(
+    window: &CentralShell,
+    vault: Option<&VaultManager>,
+    palette: &Rc<RefCell<SearchPaletteState>>,
+    intent: SearchIntent,
+) {
+    let bridge = window.global::<CentralUiBridge>();
+    let searched = with_search_vault(vault, |vault| {
+        let mut state = palette.borrow_mut();
+        state.open = true;
+        let _ = apply_search_intent(vault, &mut state, intent.clone(), &QueryCapability::owner());
+        hit_type_names(vault, &state)
+    });
+    let mut state = palette.borrow_mut();
+    let names = match searched {
+        Some(names) => names,
+        None => {
+            // No vault (unit tests): rank titles in the lists already on screen.
+            if let SearchIntent::SetQuery(query) = &intent {
+                state.query = query.clone();
+            }
+            state.open = true;
+            state.selected = 0;
+            let needle = state.query.trim().to_lowercase();
+            state.hits = collect_docs(&bridge)
+                .into_iter()
+                .filter(|doc| !needle.is_empty() && doc.title.to_lowercase().contains(&needle))
+                .map(|doc| ui_bridge::PaletteHit {
+                    object_id: doc.object_id,
+                    snippet: doc.title.clone(),
+                    title: doc.title,
+                    block_id: None,
+                    space_id: doc.space_id,
+                    score: 0.0,
+                    is_title_hit: true,
+                })
+                .collect();
+            Vec::new()
+        }
+    };
+    if state.query.trim().is_empty() {
+        let (hits, recent_names) = recent_hits(&bridge);
+        state.hits = hits;
+        state.selected = 0;
+        publish_palette(window, &state, &recent_names);
+        return;
+    }
+    publish_palette(window, &state, &names);
 }
 
 fn encode(place: &NavPlace) -> String {
@@ -437,6 +578,67 @@ pub fn install_topbar_with_vault(
     });
 
     let weak = window.as_weak();
+    let vault_palette = vault.clone();
+    let palette_query = Rc::clone(&palette);
+    bridge.on_palette_query_changed(move |query| {
+        let Some(win) = weak.upgrade() else {
+            return;
+        };
+        refresh_palette(
+            &win,
+            vault_palette.as_deref(),
+            &palette_query,
+            SearchIntent::SetQuery(query.to_string()),
+        );
+    });
+
+    let weak = window.as_weak();
+    let vault_palette = vault.clone();
+    let palette_type = Rc::clone(&palette);
+    bridge.on_palette_type_filter_changed(move |type_key| {
+        let Some(win) = weak.upgrade() else {
+            return;
+        };
+        refresh_palette(
+            &win,
+            vault_palette.as_deref(),
+            &palette_type,
+            SearchIntent::SetTypeFilter(type_key.trim().to_string()),
+        );
+    });
+
+    let weak = window.as_weak();
+    let vault_palette = vault.clone();
+    let palette_space = Rc::clone(&palette);
+    bridge.on_palette_space_filter_changed(move |space_id| {
+        let Some(win) = weak.upgrade() else {
+            return;
+        };
+        refresh_palette(
+            &win,
+            vault_palette.as_deref(),
+            &palette_space,
+            SearchIntent::SetSpaceFilter(space_id.trim().to_string()),
+        );
+    });
+
+    // SHL.TOP.120.401 — "Create note" row: make a note with the typed name and open it.
+    let tx = intents.clone();
+    bridge.on_palette_create_note(move |title| {
+        let title = title.trim();
+        if title.is_empty() {
+            return;
+        }
+        if let Some(tx) = tx.as_ref() {
+            let _ = tx.try_send(UiIntent::CreateObject {
+                type_key: "note".to_string(),
+                title: title.to_string(),
+                initial_status: None,
+            });
+        }
+    });
+
+    let weak = window.as_weak();
     let tx = intents.clone();
     bridge.on_navigate_back(move || {
         let Some(win) = weak.upgrade() else {
@@ -463,7 +665,6 @@ pub fn install_topbar_with_vault(
     });
 
     record_topbar_navigation(window);
-    let _ = palette;
 }
 
 /// Drive the sync pill from a host-provided status (tests / replicator subscription).

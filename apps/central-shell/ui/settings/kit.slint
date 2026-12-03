@@ -1,0 +1,233 @@
+// Settings building blocks in Anytype's settings style: a page title, cards of rows
+// (title, muted description, a control on the right), toggles, segmented pickers and
+// quiet buttons. Used by `window.slint` (SHL.SET.070.*) and the lock dialogs (SHL.SET.410.*).
+import { CentralTokens } from "../design-tokens.slint";
+
+export component SettingsPageTitle inherits Text {
+    color: CentralTokens.color-text-primary;
+    font-size: CentralTokens.font-h1;
+    font-weight: 700;
+}
+
+// Small caps section label above a card ("ACCESSIBILITY", "YOUR DEVICES").
+export component SettingsSection inherits Text {
+    color: CentralTokens.color-text-muted;
+    font-size: CentralTokens.font-caption;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+}
+
+// A rounded card that stacks rows. Rows draw their own divider.
+export component SettingsCard inherits Rectangle {
+    in property <bool> danger;
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-md;
+    border-width: root.danger ? 1px : 0px;
+    border-color: CentralTokens.color-accent-warning.with-alpha(0.6);
+    VerticalLayout {
+        @children
+    }
+}
+
+// One row: title and description on the left, controls on the right.
+export component SettingsRow inherits Rectangle {
+    in property <string> title;
+    in property <string> description;
+    in property <bool> divider;
+    in property <bool> mono-description;
+    in property <length> indent;
+    min-height: 48px;
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-md + root.indent;
+        padding-right: CentralTokens.spacing-md;
+        padding-top: 10px;
+        padding-bottom: 10px;
+        spacing: CentralTokens.spacing-md;
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 3px;
+            Text {
+                text: root.title;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                wrap: word-wrap;
+            }
+            if root.description != "" : Text {
+                text: root.description;
+                color: CentralTokens.color-text-secondary;
+                font-size: root.mono-description ? CentralTokens.font-mono : CentralTokens.font-caption;
+                wrap: word-wrap;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            HorizontalLayout {
+                alignment: end;
+                spacing: CentralTokens.spacing-sm;
+                @children
+            }
+        }
+    }
+    if root.divider : Rectangle {
+        x: CentralTokens.spacing-md;
+        y: 0;
+        width: parent.width - 2 * CentralTokens.spacing-md;
+        height: 1px;
+        background: CentralTokens.color-border-subtle;
+    }
+}
+
+// Anytype-style switch.
+export component SettingsToggle inherits Rectangle {
+    in property <bool> on;
+    in property <bool> enabled: true;
+    in property <string> code;
+    in property <string> value;
+    callback toggled();
+
+    width: 30px;
+    height: 18px;
+    border-radius: 9px;
+    opacity: root.enabled ? 1.0 : 0.45;
+    background: root.on ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-active;
+    animate background { duration: 120ms; }
+
+    Rectangle {
+        width: 14px;
+        height: 14px;
+        y: 2px;
+        x: root.on ? parent.width - self.width - 2px : 2px;
+        border-radius: 7px;
+        background: root.on ? #FFFFFF : CentralTokens.color-text-secondary;
+        animate x { duration: 120ms; }
+    }
+    TouchArea {
+        accessible-role: checkbox;
+        accessible-label: root.code;
+        accessible-value: root.value;
+        accessible-checked: root.on;
+        accessible-enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => {
+            if root.enabled {
+                root.toggled();
+            }
+        }
+    }
+}
+
+// Quiet button that hugs its label ("Show key", "Change PIN", "Rename").
+export component SettingsButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> primary;
+    in property <bool> danger;
+    in property <bool> enabled: true;
+    in property <string> code;
+    in property <string> value;
+    callback clicked();
+
+    height: 30px;
+    border-radius: CentralTokens.radius-sm;
+    opacity: root.enabled ? 1.0 : 0.45;
+    background: root.primary
+        ? (touch.has-hover && root.enabled ? CentralTokens.color-accent-primary.brighter(10%) : CentralTokens.color-accent-primary)
+        : (touch.has-hover && root.enabled ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-elevated);
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-md;
+        padding-right: CentralTokens.spacing-md;
+        Text {
+            text: root.label;
+            color: root.danger ? CentralTokens.color-accent-warning : CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: root.primary ? 600 : 400;
+            vertical-alignment: center;
+        }
+    }
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: root.code;
+        accessible-value: root.value;
+        accessible-enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            if root.enabled {
+                root.clicked();
+            }
+        }
+    }
+}
+
+// Two or three choices in one pill ("PIN | Password", "Light | Dark | System").
+// Each choice is a button labelled `code` with the choice's text as its value.
+export component SettingsSegmented inherits Rectangle {
+    in property <[string]> options;
+    in property <int> selected;
+    in property <string> code;
+    callback picked(int);
+
+    height: 28px;
+    border-radius: CentralTokens.radius-sm;
+    background: CentralTokens.color-bg-canvas;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+
+    HorizontalLayout {
+        padding: 2px;
+        spacing: 2px;
+        for option[i] in root.options : Rectangle {
+            border-radius: CentralTokens.radius-xs;
+            background: i == root.selected ? CentralTokens.color-bg-surface-active : transparent;
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                padding-right: CentralTokens.spacing-sm;
+                Text {
+                    text: option;
+                    color: i == root.selected ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-body-sm;
+                    vertical-alignment: center;
+                }
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: root.code;
+                accessible-value: option;
+                accessible-checked: i == root.selected;
+                mouse-cursor: pointer;
+                clicked => { root.picked(i); }
+            }
+        }
+    }
+}
+
+// A read-only value on the right of a row ("English (US)", "Ctrl K").
+export component SettingsValue inherits Text {
+    color: CentralTokens.color-text-secondary;
+    font-size: CentralTokens.font-body-sm;
+    vertical-alignment: center;
+}
+
+// A key cap for shortcuts.
+export component SettingsKey inherits Rectangle {
+    in property <string> key;
+    height: 22px;
+    min-width: 22px;
+    border-radius: CentralTokens.radius-xs;
+    background: CentralTokens.color-bg-surface-elevated;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-strong;
+    HorizontalLayout {
+        padding-left: 6px;
+        padding-right: 6px;
+        Text {
+            text: root.key;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}
