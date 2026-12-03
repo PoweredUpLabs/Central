@@ -10,7 +10,7 @@
 
 | Proposed code | Control (where) | What it covers | Why this slot |
 |---|---|---|---|
-| `SHL.SET.010.001.DSK` | Open settings (`shell.slint`, gear button) | Settings modal frame and the button that opens it | `SET` module; `010` region frame; `001` wireframe. `SHL.SET` has no frame code yet. |
+| `SHL.CHN.130.201.DSK` | Open settings (`shell.slint`, gear button in the Channels rail) | Settings button in the Channels rail that opens Settings | The button sits in Zone 1; `1xx` holds rail pins and buttons (`110`, `120` are the two global pins), so `130` is the next slot. Kept out of `SHL.SET.010`–`070` and `410`, which the Figma work uses for the vault and settings screens. |
 | `SHL.SPC.220.204.DSK` | New object (`space-sidebar.slint`, "+ New ‹type›") | Create an object of the type selected in the Object Types section | `220` is the Object Types section (`220.202` is "+ New Type"); `2xx` write. Kept apart from the topbar's `SHL.TOP.130.201.DSK`. |
 | `SHL.SPC.230.105.DSK` | Shared data (`space-sidebar.slint`) | Sidebar link to the Shared Data ledger (`CVS.SHR`), with its badge count | `230` holds the sidebar nav links (`230.101`–`230.104`); next free slot. |
 | `CVS.SCM.010.001.DSK` | Open types (`cvs-scm.slint`, "Types" button) | Schema & types panel frame and the button that opens it | `SCM` module; `010` region frame. `CVS.SCM` has no frame code yet. |
@@ -25,7 +25,7 @@
 Sub-actions keep the existing convention: they share the code and are told apart by
 `accessible-value`.
 
-- Open settings: `SHL.SET.010.001.DSK`, value `open`
+- Open settings: `SHL.CHN.130.201.DSK`, value `open`
 - New object: `SHL.SPC.220.204.DSK`, value `create`
 - Shared data: `SHL.SPC.230.105.DSK`, value `open`
 - Open types: `CVS.SCM.010.001.DSK`, value `open`
