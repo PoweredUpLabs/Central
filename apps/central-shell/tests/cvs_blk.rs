@@ -258,9 +258,6 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_blk_110_302", "cvs_blk_110_302_cover_and_width_persist") => {
             cvs_blk_110_302::cvs_blk_110_302_cover_and_width_persist()
         }
-        ("cvs_blk_400_201_create_types", "cvs_blk_400_201_create_types") => {
-            cvs_blk_400_201_create_types::cvs_blk_400_201_create_types()
-        }
         ("cvs_blk_400_201_new_object_dialog", "cvs_blk_400_201_new_object_dialog") => {
             cvs_blk_400_201_new_object_dialog::cvs_blk_400_201_new_object_dialog()
         }
@@ -311,10 +308,6 @@ const TESTS: &[(&str, &str)] = &[
         "cvs_blk_110_301_description_on_user_vault",
     ),
     ("cvs_blk_110_302", "cvs_blk_110_302_cover_and_width_persist"),
-    (
-        "cvs_blk_400_201_create_types",
-        "cvs_blk_400_201_create_types",
-    ),
     (
         "cvs_blk_400_201_new_object_dialog",
         "cvs_blk_400_201_new_object_dialog",

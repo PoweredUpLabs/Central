@@ -1,9 +1,11 @@
-//! Dewey: `SHL.SPC.010.001.DSK` — space sidebar container and active space title.
+//! Dewey: `SHL.SPC.010.001.DSK` — the widgets sidebar in Anytype's layout, with the
+//! active space's name in its header.
 
 mod common;
 
-pub fn shl_spc_010_001_space_sidebar_shows_active_space_title() {
-    common::run_shell(|window| async move {
+/// The sidebar header shows the active space's name.
+fn active_space_title(window: &central_shell::CentralShell) {
+    {
         let (_dir, mut vault) = common::personal_vault();
         let snapshot = common::apply(
             &mut vault,
@@ -18,9 +20,9 @@ pub fn shl_spc_010_001_space_sidebar_shows_active_space_title() {
             .find(|space| space.is_active)
             .expect("active space");
         assert_eq!(active.name, "Studio");
-        common::bind(&window, &snapshot);
+        common::bind(window, &snapshot);
 
-        let header = common::labeled(&window, "SHL.SPC.010.001.DSK#text");
+        let header = common::labeled(window, "SHL.SPC.010.001.DSK#text");
         assert_eq!(header.len(), 1, "one space sidebar container");
         assert_eq!(
             common::accessible_text(header[0].accessible_value()),
@@ -31,7 +33,7 @@ pub fn shl_spc_010_001_space_sidebar_shows_active_space_title() {
             "sidebar container width {}",
             header[0].size().width
         );
-    });
+    }
 }
 
 fn one(window: &central_shell::CentralShell, key: &str) -> i_slint_backend_testing::ElementHandle {
@@ -159,5 +161,6 @@ pub fn shl_spc_010_001_widgets_sidebar_anytype_layout() {
                 "header + buttons are 22x22"
             );
         }
+        active_space_title(&window);
     });
 }

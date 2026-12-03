@@ -41,19 +41,11 @@ pub fn cvs_blk_130_201_file_and_unfile_without_changing_type() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn cvs_blk_140_002_completed_task_strikes_title() {
-    // Proof/session surface removed in sprint 59.
-}
-
 pub fn cvs_blk_140_003_note_leads_with_body() {
     // Proof/session surface removed in sprint 59.
 }
 
 pub fn cvs_blk_140_004_profile_contact_card() {
-    // Proof/session surface removed in sprint 59.
-}
-
-pub fn cvs_blk_140_005_task_bucket_planned_day_and_deadline() {
     // Proof/session surface removed in sprint 59.
 }
 

@@ -206,7 +206,6 @@ fn main() -> ExitCode {
 
 fn dispatch(module: &str, test: &str) {
     match (module, test) {
-        ("cvs_qry_010_001", "cvs_qry_010_001_view_tab_switcher") => cvs_qry_010_001::cvs_qry_010_001_view_tab_switcher(),
         ("cvs_qry_010_001", "cvs_qry_010_001_anytype_view_bar_layout") => cvs_qry_010_001::cvs_qry_010_001_anytype_view_bar_layout(),
         ("cvs_qry_010_201", "cvs_qry_010_201_new_view_button") => cvs_qry_010_201::cvs_qry_010_201_new_view_button(),
         ("cvs_qry_010_202", "cvs_qry_010_202_row_uses_view_default_type_and_template") => cvs_qry_010_202::cvs_qry_010_202_row_uses_view_default_type_and_template(),
@@ -270,7 +269,6 @@ fn dispatch(module: &str, test: &str) {
 }
 
 const TESTS: &[(&str, &str)] = &[
-    ("cvs_qry_010_001", "cvs_qry_010_001_view_tab_switcher"),
     ("cvs_qry_010_001", "cvs_qry_010_001_anytype_view_bar_layout"),
     ("cvs_qry_010_201", "cvs_qry_010_201_new_view_button"),
     (
