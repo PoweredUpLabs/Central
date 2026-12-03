@@ -8,21 +8,49 @@ use crate::types::{
 pub fn anytype_builtin_schemas() -> Vec<TypeSchema> {
     let types = [
         // My Types (Screenshot 03)
-        (ObjectType::Book, "Book", "Published book, monograph, or audiobook"),
-        (ObjectType::Company, "Company", "Organization, vendor, or client entity"),
-        (ObjectType::Document, "Document", "Structured long-form document"),
-        (ObjectType::Efforts, "Efforts", "Ongoing initiative or effort bucket"),
-        (ObjectType::Errand, "Errand", "Physical or local action item"),
+        (
+            ObjectType::Book,
+            "Book",
+            "Published book, monograph, or audiobook",
+        ),
+        (
+            ObjectType::Company,
+            "Company",
+            "Organization, vendor, or client entity",
+        ),
+        (
+            ObjectType::Document,
+            "Document",
+            "Structured long-form document",
+        ),
+        (
+            ObjectType::Efforts,
+            "Efforts",
+            "Ongoing initiative or effort bucket",
+        ),
+        (
+            ObjectType::Errand,
+            "Errand",
+            "Physical or local action item",
+        ),
         (ObjectType::Expense, "Expense", "Outflow or purchase item"),
         (ObjectType::Goal, "Goal", "Strategic objective or milestone"),
         (ObjectType::Human, "Human", "Person or contact profile"),
-        (ObjectType::Items, "Items", "Physical inventory or gear item"),
+        (
+            ObjectType::Items,
+            "Items",
+            "Physical inventory or gear item",
+        ),
         (ObjectType::Movie, "Movie", "Film or documentary reference"),
         (ObjectType::Recipe, "Recipe", "Culinary or technical recipe"),
         // System Types (Screenshot 03)
         (ObjectType::Audio, "Audio", "Audio clip, stem, or recording"),
         (ObjectType::Bookmark, "Bookmark", "Saved web URI bookmark"),
-        (ObjectType::Collection, "Collection", "Ordered collection of objects"),
+        (
+            ObjectType::Collection,
+            "Collection",
+            "Ordered collection of objects",
+        ),
         (ObjectType::File, "File", "Arbitrary binary file attachment"),
         (ObjectType::Image, "Image", "Image asset"),
         (ObjectType::Page, "Page", "Bento dashboard or wiki page"),
@@ -99,7 +127,9 @@ pub fn default_book_layout_config() -> ObjectTypeLayoutConfig {
 
 /// Returns the default space-wide Anytype Property Registry (Screenshot 04),
 /// headed by the `Access` Multi-select property (`Errand` green, `Computer` purple, `Home` blue, `Phone` red).
-pub fn default_powerline_property_registry(space_id: impl Into<SpaceId>) -> Vec<RegisteredProperty> {
+pub fn default_powerline_property_registry(
+    space_id: impl Into<SpaceId>,
+) -> Vec<RegisteredProperty> {
     let space_id = space_id.into();
     let mut list = vec![RegisteredProperty {
         property_id: "prop-access".to_string(),
@@ -138,7 +168,12 @@ pub fn default_powerline_property_registry(space_id: impl Into<SpaceId>) -> Vec<
         ("album", "Album", PropertyFormat::Text, false),
         ("artist", "Artist", PropertyFormat::Text, false),
         ("assignee", "Assignee", PropertyFormat::Objects, false),
-        ("attachments", "Attachments", PropertyFormat::FilesMedia, false),
+        (
+            "attachments",
+            "Attachments",
+            PropertyFormat::FilesMedia,
+            false,
+        ),
         ("audio_genre", "Audio genre", PropertyFormat::Select, false),
         ("author", "Author", PropertyFormat::Text, false),
         ("birthday", "Birthday", PropertyFormat::Date, false),
@@ -152,10 +187,20 @@ pub fn default_powerline_property_registry(space_id: impl Into<SpaceId>) -> Vec<
         ("due_date", "Due date", PropertyFormat::Date, false),
         ("email", "Email", PropertyFormat::Email, false),
         ("facebook", "Facebook", PropertyFormat::Url, false),
-        ("ingredients", "Ingredients", PropertyFormat::MultiSelect, false),
+        (
+            "ingredients",
+            "Ingredients",
+            PropertyFormat::MultiSelect,
+            false,
+        ),
         ("instagram", "Instagram", PropertyFormat::Url, false),
         ("library", "Library", PropertyFormat::Select, false),
-        ("number_of_employees", "Number of employees", PropertyFormat::Number, false),
+        (
+            "number_of_employees",
+            "Number of employees",
+            PropertyFormat::Number,
+            false,
+        ),
         ("occupation", "Occupation", PropertyFormat::Text, false),
         ("status", "Status", PropertyFormat::Select, false),
         ("tag", "Tag", PropertyFormat::MultiSelect, true),

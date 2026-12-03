@@ -4,7 +4,8 @@ pub fn person_schema() -> TypeSchema {
     TypeSchema {
         object_type: ObjectType::Person,
         display_name: "Person".to_string(),
-        description: "Contact and collaborator record with private and public attributes".to_string(),
+        description: "Contact and collaborator record with private and public attributes"
+            .to_string(),
         properties: vec![
             PropertyDefinition {
                 key: "full_name".to_string(),

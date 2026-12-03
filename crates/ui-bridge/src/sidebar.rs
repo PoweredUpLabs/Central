@@ -1,0 +1,789 @@
+//! Sprint 51 — space sidebar intents (`SHL.SPC.*.DSK`).
+//!
+//! Vault access stays on `VaultManager` query / mutation APIs (no direct SQLite).
+
+use db_core::{PropertyValue, QueryCapability, SidebarWidgetKind, VaultError, VaultManager};
+use editor_block::BlockTreeStateMachine;
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
+
+const HOME_PROP: &str = "space_home";
+const SHOW_EMPTY_PROP: &str = "show_empty_types";
+const PINNED_PROP: &str = "pinned";
+const WIDGET_LAYOUT_PROP: &str = "widget_layout";
+const FAVORITE_IDS_KEY: &str = "favorite_ids";
+
+/// Space home landing (`SHL.SPC.110.202` / `110.303` path).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SpaceHome {
+    Page(String),
+    Collection(String),
+    LastOpened,
+}
+
+impl SpaceHome {
+    pub fn as_token(&self) -> String {
+        match self {
+            Self::Page(id) => format!("page:{id}"),
+            Self::Collection(id) => format!("collection:{id}"),
+            Self::LastOpened => "last_opened".to_string(),
+        }
+    }
+
+    pub fn parse(raw: &str) -> Self {
+        let raw = raw.trim();
+        if let Some(id) = raw.strip_prefix("page:") {
+            return Self::Page(id.to_string());
+        }
+        if let Some(id) = raw.strip_prefix("collection:") {
+            return Self::Collection(id.to_string());
+        }
+        if raw == "last_opened" || raw.is_empty() {
+            return Self::LastOpened;
+        }
+        // Legacy sprint-23 tokens map into page/last-opened for rebinds.
+        if let Some(id) = raw.strip_prefix("object:") {
+            return Self::Page(id.to_string());
+        }
+        Self::LastOpened
+    }
+
+    pub fn label(&self, vault: &VaultManager) -> String {
+        match self {
+            Self::Page(id) => {
+                let title = vault
+                    .get_object(id)
+                    .ok()
+                    .flatten()
+                    .map(|d| d.title().to_string())
+                    .unwrap_or_else(|| id.clone());
+                format!("home:page:{title}")
+            }
+            Self::Collection(id) => {
+                let title = vault
+                    .get_object(id)
+                    .ok()
+                    .flatten()
+                    .map(|d| d.title().to_string())
+                    .unwrap_or_else(|| id.clone());
+                format!("home:collection:{title}")
+            }
+            Self::LastOpened => "home:last_opened".to_string(),
+        }
+    }
+}
+
+/// Widget kind for the sidebar board (`SHL.SPC.250.*`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WidgetKind {
+    Link,
+    Tree,
+    List,
+    CompactList,
+    TypeDefault,
+    Calendar,
+    Board,
+    Gallery,
+}
+
+impl WidgetKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Link => "link",
+            Self::Tree => "tree",
+            Self::List => "list",
+            Self::CompactList => "compact_list",
+            Self::TypeDefault => "type_default",
+            Self::Calendar => "calendar",
+            Self::Board => "board",
+            Self::Gallery => "gallery",
+        }
+    }
+
+    pub fn parse(raw: &str) -> Option<Self> {
+        match raw.trim() {
+            "link" | "single_link" => Some(Self::Link),
+            "tree" => Some(Self::Tree),
+            "list" | "short_list" => Some(Self::List),
+            "compact_list" => Some(Self::CompactList),
+            "type_default" => Some(Self::TypeDefault),
+            "calendar" => Some(Self::Calendar),
+            "board" | "kanban" => Some(Self::Board),
+            "gallery" => Some(Self::Gallery),
+            _ => None,
+        }
+    }
+
+    fn storage_kind(self) -> SidebarWidgetKind {
+        match self {
+            Self::Link | Self::Calendar | Self::Board | Self::Gallery => {
+                SidebarWidgetKind::SingleLink
+            }
+            Self::Tree => SidebarWidgetKind::Tree,
+            Self::List => SidebarWidgetKind::ShortList,
+            Self::CompactList => SidebarWidgetKind::CompactList,
+            Self::TypeDefault => SidebarWidgetKind::TypeDefault,
+        }
+    }
+
+    fn layout_token(self) -> Option<&'static str> {
+        match self {
+            Self::Calendar => Some("calendar"),
+            Self::Board => Some("board"),
+            Self::Gallery => Some("gallery"),
+            _ => None,
+        }
+    }
+}
+
+/// Shell → vault sidebar commands.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "sidebar_intent", rename_all = "snake_case")]
+pub enum SidebarIntent {
+    SetHome {
+        space_id: String,
+        home: SpaceHome,
+    },
+    CreateObject {
+        type_id: String,
+        template_id: Option<String>,
+    },
+    TogglePin {
+        object_id: String,
+    },
+    ToggleFavorite {
+        object_id: String,
+    },
+    SetWidget {
+        id: String,
+        kind: WidgetKind,
+        target_id: String,
+    },
+    ReorderWidgets {
+        ordered: Vec<String>,
+    },
+    RemoveWidget {
+        id: String,
+    },
+    OpenBin,
+    RestoreFromBin {
+        ids: Vec<String>,
+    },
+    PurgeFromBin {
+        ids: Vec<String>,
+    },
+    SelectAllBin,
+    ToggleBinSelection {
+        object_id: String,
+    },
+    SetShowEmptyTypes {
+        show: bool,
+    },
+    DeleteSpace {
+        space_id: String,
+        confirm: bool,
+    },
+    /// Confirm token is the typed space name when `confirm` is true.
+    DeleteSpaceNamed {
+        space_id: String,
+        typed_name: String,
+    },
+    DropBlocks {
+        target_object_id: String,
+        block_ids: Vec<String>,
+    },
+    SetCreateSearch {
+        query: String,
+    },
+    SetSidebarMode {
+        mode: String,
+    },
+    OpenWidget {
+        widget_id: String,
+    },
+    WidgetFromOpenObject,
+    WidgetFromDrop {
+        object_id: String,
+    },
+    CycleWidgetLayout {
+        widget_id: String,
+    },
+}
+
+/// Reactive sidebar session projected into `SidebarUiBridge`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct SidebarSession {
+    pub space_id: String,
+    pub home_label: String,
+    pub show_empty_types: bool,
+    pub create_menu_open: bool,
+    pub create_search: String,
+    pub create_type_key: String,
+    pub create_template_id: String,
+    pub create_result_id: String,
+    pub create_used_template: bool,
+    pub bin_open: bool,
+    pub bin_selected_csv: String,
+    pub bin_digest: String,
+    pub types_digest: String,
+    pub pins_csv: String,
+    pub favorites_csv: String,
+    pub recent_csv: String,
+    pub widgets_digest: String,
+    pub widget_kinds_digest: String,
+    pub opened_widget: String,
+    pub sidebar_mode: String,
+    pub delete_confirm_open: bool,
+    pub delete_space_result: String,
+    pub drop_digest: String,
+    pub last_error: String,
+    pub default_type_key: String,
+}
+
+impl SidebarSession {
+    pub fn refresh(&mut self, vault: &VaultManager, space_id: &str) {
+        self.space_id = space_id.to_string();
+        self.home_label = read_home(vault, space_id).label(vault);
+        self.show_empty_types = read_show_empty(vault, space_id);
+        self.default_type_key = vault
+            .space_default_type(space_id)
+            .map(|t| t.canonical_name().to_string())
+            .unwrap_or_else(|_| "page".to_string());
+        self.sidebar_mode = vault
+            .sidebar_view_mode(space_id)
+            .map(|m| m.as_token().to_string())
+            .unwrap_or_else(|_| "widgets".to_string());
+
+        let capability = QueryCapability::owner();
+        let docs = vault
+            .query_objects(space_id, None, &[], Some(&capability))
+            .unwrap_or_default();
+
+        let mut pins = Vec::new();
+        let mut recent = Vec::new();
+        for doc in &docs {
+            if matches!(
+                doc.public_properties.get(PINNED_PROP),
+                Some(PropertyValue::Boolean(true))
+            ) {
+                pins.push(doc.title().to_string());
+            }
+            recent.push((doc.updated_at, doc.title().to_string(), doc.id.clone()));
+        }
+        pins.sort();
+        self.pins_csv = pins.join(",");
+        recent.sort_by(|a, b| b.0.cmp(&a.0).then(a.2.cmp(&b.2)));
+        self.recent_csv = recent
+            .into_iter()
+            .take(12)
+            .map(|(_, title, _)| title)
+            .collect::<Vec<_>>()
+            .join(",");
+
+        let fav_ids = vault.list_favorite_ids(space_id).unwrap_or_default();
+        let mut fav_titles = Vec::new();
+        for id in &fav_ids {
+            if let Ok(Some(doc)) = vault.get_object(id) {
+                fav_titles.push(doc.title().to_string());
+            }
+        }
+        self.favorites_csv = fav_titles.join(",");
+
+        self.types_digest = types_digest(vault, space_id, self.show_empty_types);
+        self.bin_digest = bin_digest(vault, space_id, &self.bin_selected_csv);
+        refresh_widgets(self, vault, space_id);
+    }
+}
+
+fn types_digest(vault: &VaultManager, space_id: &str, show_empty: bool) -> String {
+    let types = vault.list_types_with_counts(space_id).unwrap_or_default();
+    let mut shown = Vec::new();
+    let mut empty = Vec::new();
+    for (layout, count) in types {
+        let key = layout.object_type.canonical_name().to_string();
+        if count == 0 {
+            empty.push(key.clone());
+            if show_empty {
+                shown.push(format!("{key}:0"));
+            }
+        } else {
+            shown.push(format!("{key}:{count}"));
+        }
+    }
+    shown.sort();
+    empty.sort();
+    format!(
+        "show-empty:{}|shown:{}|empty:{}",
+        if show_empty { 1 } else { 0 },
+        shown.join(","),
+        empty.join(",")
+    )
+}
+
+fn bin_digest(vault: &VaultManager, space_id: &str, selected_csv: &str) -> String {
+    let items = vault.list_bin_items(space_id).unwrap_or_default();
+    let titles = items
+        .iter()
+        .map(|e| e.object_title.clone())
+        .collect::<Vec<_>>()
+        .join(",");
+    let selected = selected_csv
+        .split(',')
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(",");
+    format!(
+        "count:{}|titles:{}|selected:{}",
+        items.len(),
+        titles,
+        selected
+    )
+}
+
+fn refresh_widgets(session: &mut SidebarSession, vault: &VaultManager, space_id: &str) {
+    let widgets = vault.list_sidebar_widgets(space_id).unwrap_or_default();
+    let mut kinds = Vec::new();
+    let mut rows = Vec::new();
+    for w in &widgets {
+        let layout = widget_layout(vault, &w.id);
+        let kind = layout
+            .as_deref()
+            .and_then(WidgetKind::parse)
+            .unwrap_or(match w.kind {
+                SidebarWidgetKind::SingleLink => WidgetKind::Link,
+                SidebarWidgetKind::Tree => WidgetKind::Tree,
+                SidebarWidgetKind::ShortList => WidgetKind::List,
+                SidebarWidgetKind::CompactList => WidgetKind::CompactList,
+                SidebarWidgetKind::TypeDefault => WidgetKind::TypeDefault,
+            });
+        kinds.push(kind.as_str().to_string());
+        rows.push(format!("{}:{}:{}", w.id, kind.as_str(), w.target));
+    }
+    session.widget_kinds_digest = format!("ready:{}", kinds.join(","));
+    session.widgets_digest = rows.join("|");
+}
+
+fn widget_layout(vault: &VaultManager, widget_id: &str) -> Option<String> {
+    let doc = vault.get_object(widget_id).ok().flatten()?;
+    match doc.public_properties.get(WIDGET_LAYOUT_PROP) {
+        Some(PropertyValue::Text(s)) if !s.is_empty() => Some(s.clone()),
+        _ => None,
+    }
+}
+
+fn ensure_space_meta(vault: &VaultManager, space_id: &str) -> Result<String, VaultError> {
+    let fav = vault.ensure_favorites_object(space_id)?;
+    Ok(fav.id)
+}
+
+fn read_home(vault: &VaultManager, space_id: &str) -> SpaceHome {
+    let Ok(id) = ensure_space_meta(vault, space_id) else {
+        return SpaceHome::LastOpened;
+    };
+    let Ok(Some(doc)) = vault.get_object(&id) else {
+        return SpaceHome::LastOpened;
+    };
+    match doc.public_properties.get(HOME_PROP) {
+        Some(PropertyValue::Text(s)) => SpaceHome::parse(s),
+        _ => SpaceHome::LastOpened,
+    }
+}
+
+fn write_home(vault: &VaultManager, space_id: &str, home: &SpaceHome) -> Result<(), VaultError> {
+    let id = ensure_space_meta(vault, space_id)?;
+    vault.set_typed_property(&id, HOME_PROP, PropertyValue::Text(home.as_token()), true)?;
+    Ok(())
+}
+
+fn read_show_empty(vault: &VaultManager, space_id: &str) -> bool {
+    let Ok(id) = ensure_space_meta(vault, space_id) else {
+        return false;
+    };
+    let Ok(Some(doc)) = vault.get_object(&id) else {
+        return false;
+    };
+    matches!(
+        doc.public_properties.get(SHOW_EMPTY_PROP),
+        Some(PropertyValue::Boolean(true))
+    )
+}
+
+fn write_show_empty(vault: &VaultManager, space_id: &str, show: bool) -> Result<(), VaultError> {
+    let id = ensure_space_meta(vault, space_id)?;
+    vault.set_typed_property(&id, SHOW_EMPTY_PROP, PropertyValue::Boolean(show), true)?;
+    Ok(())
+}
+
+fn remove_favorite(
+    vault: &VaultManager,
+    space_id: &str,
+    object_id: &str,
+) -> Result<(), VaultError> {
+    let fav_id = ensure_space_meta(vault, space_id)?;
+    let mut ids = vault.list_favorite_ids(space_id)?;
+    ids.retain(|id| id != object_id);
+    vault.set_typed_property(
+        &fav_id,
+        FAVORITE_IDS_KEY,
+        PropertyValue::MultiSelect(ids),
+        true,
+    )?;
+    Ok(())
+}
+
+fn is_favorite(vault: &VaultManager, space_id: &str, object_id: &str) -> bool {
+    vault
+        .list_favorite_ids(space_id)
+        .unwrap_or_default()
+        .iter()
+        .any(|id| id == object_id)
+}
+
+fn is_pinned(vault: &VaultManager, object_id: &str) -> bool {
+    vault
+        .get_object(object_id)
+        .ok()
+        .flatten()
+        .is_some_and(|doc| {
+            matches!(
+                doc.public_properties.get(PINNED_PROP),
+                Some(PropertyValue::Boolean(true))
+            )
+        })
+}
+
+fn selected_set(csv: &str) -> BTreeSet<String> {
+    csv.split(',')
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+        .collect()
+}
+
+fn selected_csv(set: &BTreeSet<String>) -> String {
+    set.iter().cloned().collect::<Vec<_>>().join(",")
+}
+
+/// Apply one sidebar intent; updates `session` projection fields.
+pub fn apply_sidebar_intent(
+    vault: &mut VaultManager,
+    session: &mut SidebarSession,
+    intent: &SidebarIntent,
+    active_object_id: Option<&str>,
+) -> Result<(), VaultError> {
+    let space_id = if session.space_id.is_empty() {
+        "space-personal-vault".to_string()
+    } else {
+        session.space_id.clone()
+    };
+
+    match intent {
+        SidebarIntent::SetHome { space_id, home } => {
+            write_home(vault, space_id, home)?;
+            session.home_label = home.label(vault);
+        }
+        SidebarIntent::CreateObject {
+            type_id,
+            template_id,
+        } => {
+            let type_key = type_id.trim();
+            let type_key = if type_key.is_empty() {
+                session.default_type_key.as_str()
+            } else {
+                type_key
+            };
+            let template = template_id
+                .as_ref()
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+                .or_else(|| {
+                    vault
+                        .default_template_id(&space_id, type_key)
+                        .ok()
+                        .flatten()
+                })
+                .or_else(|| {
+                    // Fall back to the type object's `default_template_id` property
+                    // when the install row is empty (sprint 38/44 schema path).
+                    let type_doc = vault
+                        .type_object_by_key(&space_id, type_key)
+                        .ok()
+                        .flatten()?;
+                    match type_doc.public_properties.get("default_template_id") {
+                        Some(PropertyValue::Text(s)) if !s.is_empty() => Some(s.clone()),
+                        _ => None,
+                    }
+                });
+            let doc = if let Some(template_id) = template.as_deref() {
+                session.create_used_template = true;
+                session.create_template_id = template_id.to_string();
+                vault.create_object_from_type_template(
+                    &space_id,
+                    template_id,
+                    Some(&format!("Untitled {type_key}")),
+                )?
+            } else {
+                session.create_used_template = false;
+                session.create_template_id.clear();
+                let obj_type = vault.resolve_type_from_key(&space_id, type_key);
+                vault.create_object(&space_id, obj_type, &format!("Untitled {type_key}"), None)?
+            };
+            session.create_result_id = doc.id.clone();
+            session.create_type_key = type_key.to_string();
+            session.create_menu_open = false;
+        }
+        SidebarIntent::TogglePin { object_id } => {
+            let next = !is_pinned(vault, object_id);
+            vault.set_object_property(
+                object_id,
+                PINNED_PROP,
+                "checkbox",
+                if next { "true" } else { "false" },
+                true,
+            )?;
+        }
+        SidebarIntent::ToggleFavorite { object_id } => {
+            if is_favorite(vault, &space_id, object_id) {
+                remove_favorite(vault, &space_id, object_id)?;
+            } else {
+                vault.add_favorite(&space_id, object_id)?;
+            }
+        }
+        SidebarIntent::SetWidget {
+            id,
+            kind,
+            target_id,
+        } => {
+            let title = vault
+                .get_object(target_id)
+                .ok()
+                .flatten()
+                .map(|d| d.title().to_string())
+                .unwrap_or_else(|| kind.as_str().to_string());
+            let order = vault.list_sidebar_widgets(&space_id)?.len() as i64;
+            vault.upsert_sidebar_widget(
+                &space_id,
+                id,
+                &title,
+                kind.storage_kind(),
+                target_id,
+                order,
+            )?;
+            if let Some(layout) = kind.layout_token() {
+                let _ = vault.set_typed_property(
+                    id,
+                    WIDGET_LAYOUT_PROP,
+                    PropertyValue::Text(layout.to_string()),
+                    true,
+                );
+            }
+        }
+        SidebarIntent::ReorderWidgets { ordered } => {
+            let existing = vault.list_sidebar_widgets(&space_id)?;
+            for (index, id) in ordered.iter().enumerate() {
+                if let Some(w) = existing.iter().find(|w| &w.id == id) {
+                    vault.upsert_sidebar_widget(
+                        &space_id,
+                        &w.id,
+                        &w.title,
+                        w.kind,
+                        &w.target,
+                        index as i64,
+                    )?;
+                }
+            }
+        }
+        SidebarIntent::RemoveWidget { id } => {
+            let _ = vault.move_object_to_bin(id);
+            let _ = vault.purge_object_from_bin(id);
+        }
+        SidebarIntent::OpenBin => {
+            session.bin_open = true;
+        }
+        SidebarIntent::RestoreFromBin { ids } => {
+            for id in ids {
+                let _ = vault.restore_object_from_bin(id);
+            }
+            let mut selected = selected_set(&session.bin_selected_csv);
+            for id in ids {
+                selected.remove(id);
+            }
+            session.bin_selected_csv = selected_csv(&selected);
+        }
+        SidebarIntent::PurgeFromBin { ids } => {
+            for id in ids {
+                let _ = vault.purge_object_from_bin(id);
+            }
+            let mut selected = selected_set(&session.bin_selected_csv);
+            for id in ids {
+                selected.remove(id);
+            }
+            session.bin_selected_csv = selected_csv(&selected);
+        }
+        SidebarIntent::SelectAllBin => {
+            let items = vault.list_bin_items(&space_id)?;
+            session.bin_selected_csv = items
+                .into_iter()
+                .map(|e| e.object_id)
+                .collect::<Vec<_>>()
+                .join(",");
+            session.bin_open = true;
+        }
+        SidebarIntent::ToggleBinSelection { object_id } => {
+            let mut selected = selected_set(&session.bin_selected_csv);
+            if !selected.remove(object_id) {
+                selected.insert(object_id.clone());
+            }
+            session.bin_selected_csv = selected_csv(&selected);
+        }
+        SidebarIntent::SetShowEmptyTypes { show } => {
+            write_show_empty(vault, &space_id, *show)?;
+            session.show_empty_types = *show;
+        }
+        SidebarIntent::DeleteSpace { space_id, confirm } => {
+            if !*confirm {
+                session.delete_confirm_open = true;
+                session.delete_space_result = "confirm_required".to_string();
+            } else {
+                // Prefer typed-name path when confirm is true without a name —
+                // treat as confirmed only when the space still exists and we
+                // can read its profile name.
+                let name = vault
+                    .space_profile(space_id)
+                    .map(|p| p.name)
+                    .unwrap_or_default();
+                let deleted = vault.try_delete_space(space_id, &name)?;
+                session.delete_confirm_open = false;
+                session.delete_space_result = if deleted {
+                    "deleted".to_string()
+                } else {
+                    "refused".to_string()
+                };
+            }
+        }
+        SidebarIntent::DeleteSpaceNamed {
+            space_id,
+            typed_name,
+        } => {
+            let deleted = vault.try_delete_space(space_id, typed_name)?;
+            session.delete_confirm_open = false;
+            session.delete_space_result = if deleted {
+                "deleted".to_string()
+            } else {
+                "refused".to_string()
+            };
+        }
+        SidebarIntent::DropBlocks {
+            target_object_id,
+            block_ids,
+        } => {
+            let Some(source_id) = active_object_id
+                .map(str::to_string)
+                .filter(|s| !s.is_empty())
+            else {
+                session.drop_digest = "missing_source".to_string();
+                session.refresh(vault, &space_id);
+                return Ok(());
+            };
+            let source_doc = vault
+                .get_object(&source_id)?
+                .ok_or_else(|| VaultError::ObjectNotFound(source_id.clone()))?;
+            let target_doc = vault
+                .get_object(target_object_id)?
+                .ok_or_else(|| VaultError::ObjectNotFound(target_object_id.clone()))?;
+            let mut source_sm =
+                BlockTreeStateMachine::from_automerge_bytes(&source_doc.automerge_bytes)
+                    .unwrap_or_else(|_| BlockTreeStateMachine::new());
+            let mut target_sm =
+                BlockTreeStateMachine::from_automerge_bytes(&target_doc.automerge_bytes)
+                    .unwrap_or_else(|_| BlockTreeStateMachine::new());
+            let refs: Vec<&str> = block_ids.iter().map(String::as_str).collect();
+            let _ = source_sm.move_blocks_to(&refs, &mut target_sm);
+            let _ = vault.save_object_automerge_bytes(&source_id, source_sm.to_automerge_bytes());
+            let _ =
+                vault.save_object_automerge_bytes(target_object_id, target_sm.to_automerge_bytes());
+            session.drop_digest = format!(
+                "dropped:{}->{}|blocks:{}",
+                source_id,
+                target_object_id,
+                block_ids.join(",")
+            );
+        }
+        SidebarIntent::SetCreateSearch { query } => {
+            session.create_search = query.clone();
+            session.create_menu_open = true;
+        }
+        SidebarIntent::SetSidebarMode { mode } => {
+            if let Some(parsed) = db_core::SidebarViewMode::from_token(mode) {
+                session.sidebar_mode = parsed.as_token().to_string();
+                vault.set_sidebar_view_mode(&space_id, parsed)?;
+            }
+        }
+        SidebarIntent::OpenWidget { widget_id } => {
+            if widget_id.is_empty() {
+                let widgets = vault.list_sidebar_widgets(&space_id)?;
+                if let Some(first) = widgets.first() {
+                    session.opened_widget = vault.open_sidebar_widget(&space_id, &first.id)?;
+                }
+            } else {
+                session.opened_widget = vault.open_sidebar_widget(&space_id, widget_id)?;
+            }
+        }
+        SidebarIntent::WidgetFromOpenObject => {
+            let Some(object_id) = active_object_id
+                .map(str::to_string)
+                .filter(|s| !s.is_empty())
+            else {
+                session.refresh(vault, &space_id);
+                return Ok(());
+            };
+            let widget_id = format!("widget-from-{object_id}");
+            apply_sidebar_intent(
+                vault,
+                session,
+                &SidebarIntent::SetWidget {
+                    id: widget_id.clone(),
+                    kind: WidgetKind::Link,
+                    target_id: object_id,
+                },
+                None,
+            )?;
+            session.opened_widget = format!("from-object:{widget_id}");
+        }
+        SidebarIntent::WidgetFromDrop { object_id } => {
+            let widget_id = format!("widget-drop-{object_id}");
+            apply_sidebar_intent(
+                vault,
+                session,
+                &SidebarIntent::SetWidget {
+                    id: widget_id.clone(),
+                    kind: WidgetKind::Link,
+                    target_id: object_id.clone(),
+                },
+                None,
+            )?;
+            session.opened_widget = format!("from-drop:{widget_id}");
+        }
+        SidebarIntent::CycleWidgetLayout { widget_id } => {
+            let current = widget_layout(vault, widget_id).unwrap_or_else(|| "calendar".into());
+            let next = match current.as_str() {
+                "calendar" => "board",
+                "board" => "gallery",
+                _ => "calendar",
+            };
+            let _ = vault.set_typed_property(
+                widget_id,
+                WIDGET_LAYOUT_PROP,
+                PropertyValue::Text(next.to_string()),
+                true,
+            );
+            session.opened_widget = format!("layout:{next}|stored:{current}");
+        }
+    }
+
+    session.refresh(vault, &space_id);
+    Ok(())
+}

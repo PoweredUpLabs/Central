@@ -1,0 +1,396 @@
+// Sprint 43 — grid column manager, selection, summaries, empty state.
+import { CentralTokens } from "../design-tokens.slint";
+import { ViewsUiBridge } from "views-bridge.slint";
+
+export component GridColumns inherits VerticalLayout {
+    spacing: CentralTokens.spacing-xs;
+    vertical-stretch: 1;
+
+    // Column header controls
+    Rectangle {
+        height: 30px;
+        background: CentralTokens.color-bg-rail-outer;
+        border-radius: CentralTokens.radius-sm;
+        accessible-role: list;
+        accessible-label: "CVS.QRY.210.203.DSK";
+        accessible-value: ViewsUiBridge.columns_json;
+
+        HorizontalLayout {
+            padding-left: CentralTokens.spacing-xs;
+            padding-right: CentralTokens.spacing-xs;
+            spacing: CentralTokens.spacing-xs;
+            Text {
+                text: "Columns";
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                vertical-alignment: center;
+            }
+            for col in ViewsUiBridge.columns : Rectangle {
+                height: 22px;
+                y: (parent.height - self.height) / 2;
+                border-radius: CentralTokens.radius-xs;
+                background: col.visible ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-elevated;
+                HorizontalLayout {
+                    padding-left: 6px;
+                    padding-right: 6px;
+                    spacing: 4px;
+                    Text {
+                        text: col.property_key;
+                        color: CentralTokens.color-text-primary;
+                        font-size: 10px;
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        text: col.wrap ? "wrap" : "clip";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: 9px;
+                        vertical-alignment: center;
+                    }
+                }
+                TouchArea {
+                    clicked => { ViewsUiBridge.toggle_column_visible(col.property_key); }
+                }
+            }
+        }
+    }
+
+    HorizontalLayout {
+        height: 26px;
+        spacing: CentralTokens.spacing-xs;
+        alignment: start;
+        Rectangle {
+            width: 70px;
+            height: 22px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-surface-elevated;
+            Text {
+                text: "Resize";
+                color: CentralTokens.color-text-primary;
+                font-size: 10px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.210.203.DSK";
+                accessible-value: "resize";
+                clicked => {
+                    ViewsUiBridge.resize_column(ViewsUiBridge.draft_summary_property, 160);
+                }
+            }
+        }
+        Rectangle {
+            width: 70px;
+            height: 22px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-surface-elevated;
+            Text {
+                text: "Wrap";
+                color: CentralTokens.color-text-primary;
+                font-size: 10px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                clicked => { ViewsUiBridge.toggle_column_wrap(ViewsUiBridge.draft_summary_property); }
+            }
+        }
+        Rectangle {
+            width: 90px;
+            height: 22px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-surface-elevated;
+            Text {
+                text: "Date fmt";
+                color: CentralTokens.color-text-primary;
+                font-size: 10px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                clicked => {
+                    ViewsUiBridge.set_column_date_format(ViewsUiBridge.draft_summary_property, "relative");
+                }
+            }
+        }
+    }
+
+    // Footer summaries
+    Rectangle {
+        height: 28px;
+        background: CentralTokens.color-bg-surface-card;
+        border-radius: CentralTokens.radius-sm;
+        border-width: 1px;
+        border-color: CentralTokens.color-border-subtle;
+        accessible-role: list;
+        accessible-label: "CVS.QRY.210.105.DSK";
+        accessible-value: ViewsUiBridge.summaries_json;
+
+        HorizontalLayout {
+            padding-left: CentralTokens.spacing-xs;
+            padding-right: CentralTokens.spacing-xs;
+            spacing: CentralTokens.spacing-xs;
+            Text {
+                text: "Summaries";
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                vertical-alignment: center;
+            }
+            for col in ViewsUiBridge.columns : Text {
+                text: col.property_key + ":" + col.summary_text;
+                color: CentralTokens.color-text-primary;
+                font-size: 10px;
+                vertical-alignment: center;
+            }
+        }
+    }
+
+    HorizontalLayout {
+        height: 26px;
+        spacing: CentralTokens.spacing-xs;
+        alignment: start;
+        accessible-role: list;
+        accessible-label: "CVS.QRY.210.106.DSK";
+        accessible-value: ViewsUiBridge.draft_summary_kind;
+        for kind in ["count_unique", "percent_empty", "percent_not_empty", "range", "count", "sum"] : Rectangle {
+            height: 22px;
+            border-radius: CentralTokens.radius-xs;
+            background: ViewsUiBridge.draft_summary_kind == kind ? CentralTokens.color-accent-primary : CentralTokens.color-bg-rail-outer;
+            HorizontalLayout {
+                padding-left: 6px;
+                padding-right: 6px;
+                Text {
+                    text: kind;
+                    color: CentralTokens.color-text-primary;
+                    font-size: 10px;
+                    vertical-alignment: center;
+                }
+            }
+            TouchArea {
+                clicked => {
+                    ViewsUiBridge.draft_summary_kind = kind;
+                    ViewsUiBridge.set_summary(ViewsUiBridge.draft_summary_property, kind);
+                }
+            }
+        }
+    }
+
+    // Row selection + batch set
+    HorizontalLayout {
+        height: 28px;
+        spacing: CentralTokens.spacing-xs;
+        alignment: start;
+        Rectangle {
+            width: 70px;
+            height: 24px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-surface-elevated;
+            Text {
+                text: "Select all";
+                color: CentralTokens.color-text-primary;
+                font-size: 10px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.210.204.DSK";
+                accessible-value: "select-all";
+                clicked => {
+                    ViewsUiBridge.select_rows("all");
+                }
+            }
+        }
+        Rectangle {
+            width: 100px;
+            height: 24px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-accent-primary;
+            Text {
+                text: "Set property";
+                color: CentralTokens.color-text-primary;
+                font-size: 10px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.210.204.DSK";
+                accessible-value: ViewsUiBridge.draft_batch_property + "=" + ViewsUiBridge.draft_batch_value;
+                clicked => { ViewsUiBridge.set_on_selected(); }
+            }
+        }
+        Rectangle {
+            width: 70px;
+            height: 24px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-surface-elevated;
+            Text {
+                text: "Add value";
+                color: CentralTokens.color-text-primary;
+                font-size: 10px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.210.205.DSK";
+                accessible-value: "add";
+                clicked => {
+                    ViewsUiBridge.draft_batch_mode = "add";
+                    ViewsUiBridge.set_on_selected();
+                }
+            }
+        }
+        Rectangle {
+            width: 90px;
+            height: 24px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-surface-elevated;
+            Text {
+                text: "Remove value";
+                color: CentralTokens.color-text-primary;
+                font-size: 10px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.210.205.DSK";
+                accessible-value: "remove";
+                clicked => {
+                    ViewsUiBridge.draft_batch_mode = "remove";
+                    ViewsUiBridge.set_on_selected();
+                }
+            }
+        }
+    }
+
+    // Grid body / empty state
+    if ViewsUiBridge.empty : Rectangle {
+        vertical-stretch: 1;
+        min-height: 120px;
+        background: CentralTokens.color-bg-surface-card;
+        border-radius: CentralTokens.radius-md;
+        border-width: 1px;
+        border-color: CentralTokens.color-border-subtle;
+        accessible-role: text;
+        accessible-label: "CVS.QRY.910.001.DSK";
+        accessible-value: "empty";
+
+        VerticalLayout {
+            alignment: center;
+            spacing: CentralTokens.spacing-sm;
+            Text {
+                text: "No objects in this view yet.";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-body-sm;
+                horizontal-alignment: center;
+            }
+            Rectangle {
+                width: 120px;
+                height: 32px;
+                x: (parent.width - self.width) / 2;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-accent-primary;
+                Text {
+                    text: "Create";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.QRY.910.001.DSK";
+                    accessible-value: "create";
+                    clicked => { ViewsUiBridge.create_row(); }
+                }
+            }
+        }
+    }
+
+    if !ViewsUiBridge.empty : VerticalLayout {
+        vertical-stretch: 1;
+        spacing: 2px;
+        for row[index] in ViewsUiBridge.rows : Rectangle {
+            height: 28px;
+            background: row.selected ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-card;
+            border-radius: CentralTokens.radius-xs;
+            accessible-role: list-item;
+            accessible-label: "CVS.QRY.210.201.DSK";
+            accessible-value: row.title;
+
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-xs;
+                spacing: CentralTokens.spacing-xs;
+                Rectangle {
+                    width: 16px;
+                    height: 16px;
+                    y: (parent.height - self.height) / 2;
+                    border-radius: 2px;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-strong;
+                    background: row.selected ? CentralTokens.color-accent-primary : transparent;
+                    TouchArea {
+                        clicked => {
+                            ViewsUiBridge.select_rows(row.id);
+                        }
+                    }
+                }
+                Text {
+                    text: row.title;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+            }
+            TouchArea {
+                clicked => {
+                    ViewsUiBridge.open_beside(row.id);
+                }
+            }
+        }
+        Rectangle {
+            width: 90px;
+            height: 24px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-rail-outer;
+            Text {
+                text: "Load more";
+                color: CentralTokens.color-text-primary;
+                font-size: 10px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                clicked => { ViewsUiBridge.load_more(); }
+            }
+        }
+    }
+
+    // Create row using view defaults
+    Rectangle {
+        width: 150px;
+        height: 28px;
+        border-radius: CentralTokens.radius-sm;
+        background: CentralTokens.color-accent-primary;
+        Text {
+            text: "New row";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        TouchArea {
+            accessible-role: button;
+            accessible-label: "CVS.QRY.010.202.DSK";
+            accessible-value: "new-row";
+            clicked => { ViewsUiBridge.create_row(); }
+        }
+    }
+}

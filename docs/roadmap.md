@@ -29,6 +29,11 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.HST.010.003.DSK` Typography & icon font loader <!-- tests: shl_hst_010_003_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.HST.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar <!-- tests: shl_hst_020_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.HST.030.001.WIN` Windows 11 native `.exe` build without WebView2 <!-- tests: shl_hst_030_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.HST.096.201.LNX` Optional Omarchy theme following maps the current theme into Material tokens and can be turned off <!-- sprint 58; tests: shl_hst_096_201_*; not promoted pending Joshua review -->
+- [ ] `SHL.HST.096.202.LNX` An update notice tells the user a newer package exists without writing files into the vault <!-- sprint 58; tests: shl_hst_096_202_*; not promoted pending Joshua review -->
+- [ ] `SHL.HST.096.101.LNX` No shortcut binding uses the Super key <!-- sprint 58; tests: shl_hst_096_101_*; not promoted pending Joshua review -->
+- [ ] `SHL.HST.097.201.LNX` The root shell type and window title are Central with no Windows product naming <!-- sprint 59; tests: shl_hst_097_201_*; not promoted pending Joshua review -->
+- [ ] `SHL.HST.097.202.LNX` The parity acceptance document lists the Omarchy smoke path and is linked from install-omarchy.md <!-- sprint 59; tests: shl_hst_097_202_*; not promoted pending Joshua review -->
 
 #### `SHL.CHN`
 
@@ -44,6 +49,9 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 - [ ] `SHL.SPC.010.001.DSK` Space sidebar container & active Space title header <!-- prior evidence unverified (✅): n/a -->
 - [ ] `SHL.SPC.110.201.DSK` Space Pin 1: Space Overview Dashboard button
+- [ ] `SHL.SPC.110.301.DSK` Create menu searches types and applies the default template when one is set <!-- sprint 51; not promoted pending Joshua review -->
+- [ ] `SHL.SPC.110.302.DSK` The types section hides empty types until the user shows them <!-- sprint 51; not promoted pending Joshua review -->
+- [ ] `SHL.SPC.110.303.DSK` Deleting a space asks for confirmation and removes it from the account space list <!-- sprint 51; not promoted pending Joshua review -->
 - [ ] `SHL.SPC.210.101.DSK` Space Agents section listing `system/agent` objects
 - [ ] `SHL.SPC.210.201.DSK` Click Space Agent → open Agent Chat (`AGT.OBJ`)
 - [ ] `SHL.SPC.210.202.DSK` + New Agent button in Space Agents section
@@ -56,6 +64,9 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.SPC.240.201.DSK` Trash / Bin soft-delete list
 - [ ] `SHL.SPC.240.202.DSK` Restore from Bin
 - [ ] `SHL.SPC.240.203.DSK` Permanent purge from Bin
+- [ ] `SHL.SPC.240.301.DSK` Bin supports select-all, bulk restore and bulk permanent delete <!-- sprint 51; not promoted pending Joshua review -->
+- [ ] `SHL.SPC.250.301.DSK` A widget is created from the open object or from a drop onto the sidebar <!-- sprint 51; not promoted pending Joshua review -->
+- [ ] `SHL.SPC.250.302.DSK` Widgets support link, tree, list, compact list and type-default view <!-- sprint 51; not promoted pending Joshua review -->
 
 #### `SHL.TOP`
 
@@ -63,17 +74,38 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.TOP.110.101.DSK` Breadcrumb trail display <!-- tests: shl_top_110_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.TOP.110.102.DSK` Back / forward navigation stack <!-- tests: shl_top_110_102_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.TOP.120.101.DSK` Global command & i8 semantic vector search bar <!-- tests: shl_top_120_101_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.TOP.120.301.DSK` The search palette is opened with Ctrl+K and does not use the Super key <!-- sprint 54; tests: shl_top_120_301_*; not promoted pending Joshua review -->
+- [ ] `SHL.TOP.120.302.DSK` Choosing a body hit opens the object at the matching block <!-- sprint 54; tests: shl_top_120_302_*; not promoted pending Joshua review -->
 - [ ] `SHL.TOP.130.201.DSK` Primary + New Object button <!-- tests: shl_top_130_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.TOP.140.101.DSK` Iroh P2P sync status pill <!-- tests: shl_top_140_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.TOP.140.301.DSK` The sync pill reflects live transport status for the current space <!-- sprint 54; tests: shl_top_140_301_*; not promoted pending Joshua review -->
 - [ ] `SHL.TOP.140.401.DSK` Share Object UCAN context trigger <!-- tests: shl_top_140_401_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.TOP.150.201.DSK` [🤖 Ask Pepper] Co-Pilot Drawer toggle (Cmd+J) <!-- tests: shl_top_150_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+
+#### `SHL.ONB`
+
+- [ ] `SHL.ONB.010.201.DSK` First launch offers create or restore; create shows a new 12-word phrase once before entering the vault <!-- tests: shl_onb_010_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.ONB.010.202.DSK` Restore accepts a valid BIP-39 phrase and opens the same account on this device <!-- tests: shl_onb_010_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
+
+#### `SHL.IO`
+
+- [ ] `SHL.IO.010.201.DSK` Import dialog reports created, skipped and failed paths <!-- tests: shl_io_010_201_* in apps/central-shell/tests; sprint 55; not promoted pending Joshua review -->
+- [ ] `SHL.IO.010.202.DSK` Export dialog chooses object, view or space scope and Markdown or bundle format <!-- tests: shl_io_010_202_* in apps/central-shell/tests; sprint 55; not promoted pending Joshua review -->
 
 #### `SHL.SET`
 
 - [ ] `SHL.SET.210.201.DSK` Appearance / M3 accent theme preferences <!-- tests: shl_set_210_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.SET.210.202.DSK` Rail collapse preferences <!-- tests: shl_set_210_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.SET.210.301.DSK` Appearance settings include the Omarchy theme-follow toggle <!-- sprint 58; tests: shl_set_210_301_*; not promoted pending Joshua review -->
 - [ ] `SHL.SET.220.101.DSK` Ed25519 identity / profile display <!-- tests: shl_set_220_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.SET.220.201.DSK` Reset / Wipe Local Vault button <!-- tests: shl_set_220_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.SET.250.301.DSK` Settings can reveal and copy the recovery phrase from the secret store <!-- tests: shl_set_250_301_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.SET.250.302.DSK` Device list shows every certified device; revoke removes it from the account space <!-- tests: shl_set_250_302_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.SET.250.303.DSK` PIN lock and unlock work on the user vault; the PIN is never written in plain text <!-- tests: shl_set_250_303_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.SET.250.304.DSK` Auto-lock returns to the lock screen after the configured idle time <!-- tests: shl_set_250_304_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.SET.260.201.DSK` Network mode switches among default, self-hosted (import config) and local-only <!-- tests: shl_set_260_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.SET.260.202.DSK` Local-only mode asks for confirmation and then refuses non-local dials <!-- tests: shl_set_260_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.SET.230.301.DSK` Settings lists keys, creates one through pairing, and revokes one <!-- sprint 56; tests: shl_set_230_301_* in apps/central-shell/tests; not promoted pending Joshua review -->
 
 ### CVS — Core Workspace Canvas (Zone 4 modes)
 
@@ -95,6 +127,10 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `CVS.BLK.110.201.DSK` Editable object title <!-- tests: cvs_blk_110_201_editable_object_title in apps/central-shell/tests/cvs_blk_110_201_editable_object_title.rs; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.110.202.DSK` Object icon picker <!-- tests: cvs_blk_110_202_object_icon_picker in apps/central-shell/tests/cvs_blk_110_202_object_icon_picker.rs; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.110.203.DSK` Clickable Type badge mutation <!-- tests: cvs_blk_110_203_type_badge_mutation in apps/central-shell/tests/cvs_blk_110_203_type_badge_mutation.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.110.301.DSK` Description in the object header writes the description property on the user vault <!-- sprint 57; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.110.302.DSK` Cover focal point and full-width are stored on the object and survive reopen <!-- sprint 57; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.400.301.DSK` A locked template cannot be edited until unlocked <!-- sprint 57; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.400.302.DSK` Switching template is refused after the first user edit on the object <!-- sprint 57; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.120.101.DSK` Dynamic properties & relations header <!-- tests: cvs_blk_120_101_properties_relations_header in apps/central-shell/tests/cvs_blk_120_101_properties_relations_header.rs; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.120.201.DSK` Inline property value editing <!-- tests: cvs_blk_120_201_inline_property_value in apps/central-shell/tests/cvs_blk_120_201_inline_property_value.rs; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.120.202.DSK` + Add Property schema popover <!-- tests: cvs_blk_120_202_add_property_popover in apps/central-shell/tests/cvs_blk_120_202_add_property_popover.rs; not promoted pending Joshua review -->
@@ -116,10 +152,15 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `CVS.QRY.210.202.DSK` Table inline cell / title editing <!-- prior evidence unverified (✅): n/a -->
 - [ ] `CVS.QRY.220.201.DSK` KanbanView status columns <!-- prior evidence unverified (✅): n/a -->
 - [ ] `CVS.QRY.220.202.DSK` Kanban card move → status callback <!-- prior evidence unverified (✅): `MoveCardStatus` -->
+- [ ] `CVS.QRY.220.301.DSK` Kanban column menu: hide a group, colour a group, and restore hidden groups <!-- sprint 47; not promoted pending Joshua review -->
 - [ ] `CVS.QRY.230.201.DSK` TimelineView 24-hour schedule grid <!-- prior evidence unverified (✅): n/a -->
 - [ ] `CVS.QRY.240.101.DSK` GalleryView visual card grid UI <!-- prior evidence unverified (🧪): gallery tab in `shell.slint` -->
 - [ ] `CVS.QRY.240.201.DSK` **Prerequisite:** add `ViewLayoutMode::Gallery` to `db-core` + indexer/migration <!-- prior evidence unverified (📋): **strict gate before Gallery → ✅**; no code in this PR -->
 - [ ] `CVS.QRY.240.102.DSK` Gallery CAS thumbnail binding (<20KB) <!-- prior evidence unverified (📋): depends on `.240.201` -->
+- [ ] `CVS.QRY.240.301.DSK` Gallery cards honour size, cover property, fit or fill, and icon visibility <!-- sprint 47; not promoted pending Joshua review -->
+- [ ] `CVS.QRY.250.301.DSK` List view switches between compact and regular row styles <!-- sprint 47; not promoted pending Joshua review -->
+- [ ] `CVS.QRY.260.301.DSK` Calendar opens a day list built from the date object <!-- sprint 47; not promoted pending Joshua review -->
+- [ ] `CVS.QRY.280.301.DSK` Dropping an object onto a view writes the properties that view filters on <!-- sprint 47; not promoted pending Joshua review -->
 - [ ] `CVS.QRY.420.001.DSK` RadialClockPicker analog dial <!-- prior evidence unverified (🧪): hour/duration quick controls only; not full analog component -->
 
 #### `CVS.SHR`
@@ -135,6 +176,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `CVS.SCM.210.202.DSK` Property schema designer / type inspector <!-- tests: cvs_scm_210_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `CVS.SCM.220.201.DSK` Reusable Template (`system/template`) block-tree editor <!-- tests: cvs_scm_220_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `CVS.SCM.220.202.DSK` Apply template to new object <!-- tests: cvs_scm_220_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `CVS.SCM.220.301.DSK` A view can set a default template and whether the name is pre-filled or left empty <!-- sprint 57; not promoted pending Joshua review -->
 
 ### AGT — Pepper AI & Agent Spaces
 
@@ -153,6 +195,12 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `AGT.OBJ.110.404.DSK` MCP tool grant checkboxes
 - [ ] `AGT.OBJ.210.501.DSK` Persistent conversation thread UI
 - [ ] `AGT.OBJ.210.502.DSK` Agent-to-agent query hooks
+
+#### `AGT.MCP`
+
+- [ ] `AGT.MCP.010.201.COR` MCP list and search tools return the same rows as the HTTP API <!-- sprint 56; tests: agt_mcp_010_201_* in crates/local-api; not promoted pending Joshua review -->
+- [ ] `AGT.MCP.010.202.COR` MCP create and update tools write through the vault and appear in the shell after refresh <!-- sprint 56; tests: agt_mcp_010_202_* in crates/local-api; not promoted pending Joshua review -->
+- [ ] `AGT.MCP.010.101.COR` MCP is served from the same process as the local API configuration <!-- sprint 56; tests: agt_mcp_010_101_* in crates/local-api; not promoted pending Joshua review -->
 
 #### `AGT.DRW`
 
@@ -277,14 +325,60 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.VLT.220.202.COR` Create an object of a type in a Space (typed object DB write) <!-- tests: eng_vlt_220_202_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.220.203.COR` Set and change a typed property on an object (typed object DB write) <!-- tests: eng_vlt_220_203_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.220.101.COR` Query objects by Space, type, and property filter from the SQLite projection (only query path for UI / HTTP / MCP; `QueryCapability` owner vs UCAN scope; `None` → empty; no caller SQL) <!-- tests: eng_vlt_220_101_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.310.201.COR` Every write to an object is recorded as a change on that object's document; no write edits the SQLite row alone <!-- tests: eng_vlt_310_201_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.310.202.COR` An append-only log keeps each change with its hash, parents, author and signature, and an object's heads can be read without loading it <!-- tests: eng_vlt_310_202_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.310.203.COR` Property values are stored in the document with their own type, not as JSON text <!-- tests: eng_vlt_310_203_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.310.204.COR` Two replicas that edit one object converge after exchanging changes; a clash on one property shows as a multi-value conflict <!-- tests: eng_vlt_310_204_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.310.205.COR` Saving keeps history, so a replica holding older history still merges <!-- tests: eng_vlt_310_205_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.310.206.COR` A malformed identity key file is an error, never a fallback key <!-- tests: eng_vlt_310_206_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.310.101.COR` The query function filters, sorts and pages in SQL and returns a total count <!-- tests: eng_vlt_310_101_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.320.101.COR` The SQLite projection can be dropped and rebuilt from the change log with the same query results <!-- tests: eng_vlt_320_101_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.320.102.COR` An integrity check at open quarantines a corrupt row or a change with a bad signature and names the objects affected <!-- tests: eng_vlt_320_102_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.320.201.COR` A change and its projection rows commit in one transaction <!-- tests: eng_vlt_320_201_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.320.202.COR` Schema migrations are numbered, run once in order, and a vault from a newer build refuses to open with a clear message <!-- tests: eng_vlt_320_202_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.320.203.COR` The vault is copied to a dated backup before the first migration of a launch <!-- tests: eng_vlt_320_203_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.320.204.COR` Only one process can open a vault directory at a time <!-- tests: eng_vlt_320_204_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.320.401.COR` Change payloads are sealed at rest with the space read key; the projection is the only readable copy on disk <!-- tests: eng_vlt_320_401_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.320.402.COR` The vault's identity comes from the 12-word phrase, and no secret key is written to the vault folder <!-- tests: eng_vlt_320_402_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.360.201.COR` After a hard kill, every change that committed is present and integrity check passes <!-- tests: eng_vlt_360_201_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.360.202.COR` A disk-full write fails cleanly and leaves the previous state readable <!-- tests: eng_vlt_360_202_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.360.203.COR` A scheduled backup is a consistent copy with a manifest <!-- tests: eng_vlt_360_203_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.360.204.COR` Restoring a backup into an empty directory yields the same query results as the source <!-- tests: eng_vlt_360_204_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.370.201.COR` A persistent full-text index covers object titles and block body text <!-- sprint 54; tests: eng_vlt_370_201_*; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.370.202.COR` Search matches partial words and non-Latin text in titles and bodies <!-- sprint 54; tests: eng_vlt_370_202_*; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.380.201.COR` Import Markdown, HTML, TXT or CSV from a file or folder into a space <!-- tests: eng_vlt_380_201_* in crates/db-core; sprint 55; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.380.202.COR` Export selected objects as Markdown with links preserved as `central://` where possible <!-- tests: eng_vlt_380_202_* in crates/db-core; sprint 55; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.380.203.COR` A portable JSON bundle exports and re-imports a space including file bytes <!-- tests: eng_vlt_380_203_* in crates/db-core; sprint 55; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.380.204.COR` Export of a view exports the current result set only <!-- tests: eng_vlt_380_204_* in crates/db-core; sprint 55; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.380.101.COR` Bundle import refuses an unsupported manifest version with a clear error <!-- tests: eng_vlt_380_101_* in crates/db-core; sprint 55; not promoted pending Joshua review -->
 
 #### `ENG.SYN`
 
 - [ ] `ENG.SYN.210.401.COR` `crates/db-sync` Ed25519, UCAN, Iroh QUIC P2P <!-- tests: eng_syn_210_401_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.250.201.COR` A change travels as an envelope whose routing part is readable with the routing key and whose content needs the read key <!-- tests: eng_syn_250_201_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.250.202.COR` Two devices compare a digest per object and exchange only the changes the other lacks <!-- tests: eng_syn_250_202_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.250.203.COR` Received changes are applied in dependency order, and an envelope with a bad signature or an unknown device is rejected <!-- tests: eng_syn_250_203_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.250.204.COR` An interrupted sync resumes without loss or duplication <!-- tests: eng_syn_250_204_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.250.205.COR` The list of spaces and their wrapped keys syncs between the account's devices <!-- tests: eng_syn_250_205_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.250.401.COR` Only devices certified by the account are accepted as replicas <!-- tests: eng_syn_250_401_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.260.201.COR` Replication runs over one Iroh stream with a versioned protocol name, on the local network without a relay <!-- tests: eng_syn_260_201_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.260.202.COR` A local change is pushed to connected peers, and a new connection starts a full comparison <!-- tests: eng_syn_260_202_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.260.101.COR` Sync status per space and per object is computed from the transport <!-- tests: eng_syn_260_101_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.270.201.COR` Blob transfer resumes after an interrupted stream without corrupting the cid <!-- tests: eng_syn_270_201_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.270.202.COR` A node or peer that lacks the read key can still store and serve sealed chunks <!-- tests: eng_syn_270_202_* in crates/db-sync; node path deferred until sprint 46; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.270.101.COR` Opening a remote file object blocks until enough chunks arrive or fails with a clear error <!-- tests: eng_syn_270_101_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.280.201.COR` A new empty device with the phrase and node config restores all spaces and file bytes <!-- tests: eng_syn_280_201_* in crates/db-sync; not promoted pending Joshua review -->
+- [ ] `ENG.SYN.280.202.COR` Restore is resumable if the process dies halfway through the first sync <!-- tests: eng_syn_280_202_* in crates/db-sync; not promoted pending Joshua review -->
 
 #### `ENG.CAS`
 
 - [ ] `ENG.CAS.210.201.COR` `crates/storage-cas` BLAKE3, thumbnailer, lazy fetch <!-- tests: eng_cas_210_201_* in crates/storage-cas; not promoted pending Joshua review -->
+- [ ] `ENG.CAS.220.301.COR` File bytes on disk are sealed chunks; a reader without the space read key cannot open them <!-- tests: eng_cas_220_301_* in crates/storage-cas; not promoted pending Joshua review -->
+- [ ] `ENG.CAS.220.302.COR` Identical plaintext still produces one cid, and a second put does not duplicate chunks <!-- tests: eng_cas_220_302_* in crates/storage-cas; not promoted pending Joshua review -->
+- [ ] `ENG.CAS.220.303.COR` A byte range of a sealed file opens without loading the whole object <!-- tests: eng_cas_220_303_* in crates/storage-cas; not promoted pending Joshua review -->
+- [ ] `ENG.CAS.230.201.COR` Missing file bytes are fetched from a peer or the sync node over `central/blob/1` <!-- tests: eng_cas_230_201_* in crates/storage-cas; not promoted pending Joshua review -->
+- [ ] `ENG.CAS.230.202.COR` An offline-access limit controls automatic download; pinned files always download <!-- tests: eng_cas_230_202_* in crates/storage-cas; not promoted pending Joshua review -->
+- [ ] `ENG.CAS.230.203.COR` Storage use per space counts sealed bytes and updates when a purged file's chunks are removed <!-- tests: eng_cas_230_203_* in crates/storage-cas; not promoted pending Joshua review -->
 
 #### `ENG.VEC`
 
@@ -297,14 +391,47 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 #### `ENG.SRV`
 
 - [ ] `ENG.SRV.010.201.SVR` Headless Docker / NAS Server Node — Axum relay, CAS, intake, NTAG424 verify <!-- tests: eng_srv_010_201_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.030.201.SVR` The node keeps envelopes and heads on disk and serves the same data after a restart <!-- tests: eng_srv_030_201_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.030.202.SVR` The node answers the replication protocol as a peer without holding a read key <!-- tests: eng_srv_030_202_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.030.203.SVR` The node stores sealed file chunks and serves a byte range of one <!-- tests: eng_srv_030_203_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.030.401.SVR` Only a device certified by an enrolled account can push or pull, proven by a signed challenge <!-- tests: eng_srv_030_401_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.030.402.SVR` Nothing the node stores contains readable object content <!-- tests: eng_srv_030_402_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.040.201.SVR` The node is configured by one file with environment overrides and keeps everything in one data directory <!-- tests: eng_srv_040_201_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.040.202.SVR` Each account has a storage quota, and a write over the quota is refused with a clear error <!-- tests: eng_srv_040_202_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.040.203.SVR` The node can export a consistent copy of its data for backup and start from that copy <!-- tests: eng_srv_040_203_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.040.204.SVR` A compose file runs the node as one service with one volume and no external database <!-- tests: eng_srv_040_204_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.040.205.SVR` The node prints a client config file with its address and public key <!-- tests: eng_srv_040_205_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.040.101.SVR` A health route reports the version, uptime and store size <!-- tests: eng_srv_040_101_* in apps/server-node; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.050.201.SVR` The local API listens on loopback only and refuses non-loopback binds <!-- sprint 56; tests: eng_srv_050_201_* in crates/local-api; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.050.202.SVR` Pairing with a 4-digit challenge issues a scoped API key <!-- sprint 56; tests: eng_srv_050_202_* in crates/local-api; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.050.203.SVR` Every route uses the vault query API with the key's capability <!-- sprint 56; tests: eng_srv_050_203_* in crates/local-api; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.050.204.SVR` A key limited to one space cannot read another <!-- sprint 56; tests: eng_srv_050_204_* in crates/local-api; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.050.101.SVR` Raw API key material is not stored; only a hash and a display prefix <!-- sprint 56; tests: eng_srv_050_101_* in crates/local-api; not promoted pending Joshua review -->
 
 #### `ENG.QAH`
 
 - [ ] `ENG.QAH.010.101.BLD` Slint UI smoke harness & `@N-####` runner <!-- tests: eng_qah_010_101_* in apps/central-shell/tests/shell_ui_smoke.rs; not promoted pending Joshua review -->
+- [ ] `ENG.QAH.020.201.BLD` Shell UI tests link into at most eight binaries <!-- tests: eng_qah_020_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `ENG.QAH.020.202.BLD` Engine tests run without building the shell <!-- tests: eng_qah_020_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `ENG.QAH.020.101.BLD` Proof-surface report lists IDs on proof, session, or demo controls <!-- tests: eng_qah_020_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `ENG.QAH.030.201.BLD` The proof-surface report lists zero product IDs still hosted only on proof, session or demo surfaces <!-- sprint 59; tests: eng_qah_030_201_*; not promoted pending Joshua review -->
+- [ ] `ENG.QAH.030.202.BLD` No shell code opens a vault under a sprintNN subdirectory <!-- sprint 59; tests: eng_qah_030_202_*; not promoted pending Joshua review -->
+- [ ] `ENG.QAH.030.101.BLD` Every MVP roadmap ID has exactly one passing test whose name contains the ID <!-- sprint 59; tests: eng_qah_030_101_*; not promoted pending Joshua review -->
 
 #### `ENG.OPS`
 
 - [ ] `ENG.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate <!-- tests: eng_ops_010_101_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.020.201.BLD` Pinned toolchain file selects the Rust release and CI uses it <!-- tests: eng_ops_020_201_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.020.202.BLD` Workspace tests run on pushes to staging and batch branches and on PRs into staging <!-- tests: eng_ops_020_202_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.020.203.BLD` Release job builds a stripped x86_64 Linux binary with a checksum <!-- tests: eng_ops_020_203_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.020.101.BLD` Licence audit fails the build on a dependency licence outside the allow list <!-- tests: eng_ops_020_101_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.020.102.BLD` Every roadmap ID has exactly one test whose name contains the ID in snake case <!-- tests: eng_ops_020_102_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.040.201.BLD` Crash and disk-full scenarios are automated tests in CI <!-- tests: eng_ops_040_201_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.040.101.BLD` Backup and restore round-trip is automated and prints object counts <!-- tests: eng_ops_040_101_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.050.201.BLD` A vault fixture from the previous tagged release opens in this build <!-- sprint 58; tests: eng_ops_050_201_*; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.050.202.BLD` Performance budgets for 10k objects, 10k-row paging and 2k-block typing are measured as tests <!-- sprint 58; tests: eng_ops_050_202_*; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.050.101.BLD` The install doc names Omarchy, pacman/yay, XDG paths and the cloud-sync warning <!-- sprint 58; tests: eng_ops_050_101_*; not promoted pending Joshua review -->
+
 
 ## Future sprints — harvested behavior
 
@@ -479,7 +606,7 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `ENG.VLT.230.208.COR` A property can be left out of search
 - [ ] `ENG.VLT.260.203.COR` Import Markdown, HTML, plain text, CSV, or a folder of notes, and keep a report of the rows that failed
 - [ ] `ENG.VLT.260.404.COR` A private read frontier for the account, shared across the owner’s devices and kept off other members’ views; the owner’s own edits start read, and work an agent writes on the owner’s behalf starts unread
-- [ ] `CVS.QRY.270.201.DSK` Export the link graph
+- [ ] `CVS.QRY.270.201.DSK` Graph search and type filter dim non-matching nodes without removing edges among matches <!-- sprint 47 rebind of prior export-graph row; not promoted pending Joshua review -->
 
 ### Suggested sprint 25 — Account, devices, conversation, and agents
 
@@ -531,15 +658,20 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 - [ ] `CVS.BLK.210.319.DSK` Any block can be collapsed
 - [ ] `CVS.BLK.210.320.DSK` Code blocks and inline code show the characters as typed, including markdown punctuation
 - [ ] `CVS.BLK.170.102.DSK` Find on the page matches text inside collapsed toggles and opens those toggles
-- [ ] `CVS.BLK.230.205.DSK` A callout or toggle can hold several nested blocks, including headings
-- [ ] `CVS.BLK.230.206.DSK` Pasting a link offers mention, bookmark, or plain URL, plus paste as plain text; the last choice is remembered
-- [ ] `CVS.BLK.230.207.DSK` A synced block is the same block shown in more than one object
+- [ ] `CVS.BLK.230.205.DSK` Columns wrap and unwrap two sibling blocks without losing their children
+- [ ] `CVS.BLK.230.206.DSK` Pasting a link offers mention, bookmark, plain URL or plain text; the last choice is remembered
+- [ ] `CVS.BLK.230.207.DSK` A date mention inserts a mark that opens the date object
 - [ ] `CVS.BLK.230.208.DSK` Select several table cells to copy, clear, or color them; move between cells with the keyboard
 - [ ] `CVS.BLK.230.209.DSK` A link card can show the description, the type, or a short content preview
 - [ ] `CVS.BLK.230.101.DSK` Inline math also renders inside the table of contents and inside link titles
 - [ ] `CVS.BLK.230.401.DSK` Opening a web address warns when the address looks unsafe
 - [ ] `CVS.BLK.010.101.DSK` A table-of-contents rail beside the page, including jumps into collapsed sections
+- [ ] `CVS.BLK.220.301.DSK` Table of contents rail jumps into collapsed sections
 - [ ] `CVS.BLK.220.203.DSK` An inline query keeps the source name and rules in sync, while its views are a local copy
+- [ ] `CVS.BLK.240.301.DSK` Inserting a local file creates a file object and an embed or link block on the page
+- [ ] `CVS.BLK.240.302.DSK` A file already in the space can be inserted without duplicating bytes
+- [ ] `CVS.BLK.240.303.DSK` Bookmark preview can be kept or skipped before the block is saved
+- [ ] `CVS.BLK.240.304.DSK` Failed media or bookmark previews retry without losing the block
 - [ ] `CVS.SCM.220.205.DSK` A template has its own label, separate from the name new objects inherit or leave blank
 - [ ] `CVS.SCM.400.102.DSK` The template picker always offers a blank start that is not an editable template
 
@@ -569,7 +701,7 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 - [ ] `CVS.QRY.250.206.DSK` List rows show chosen properties beside or before the name, and those properties edit in place
 - [ ] `CVS.QRY.260.202.DSK` Drag a card on the calendar to change its date property
 - [ ] `CVS.QRY.260.203.DSK` Create an object on a chosen calendar day
-- [ ] `CVS.QRY.270.202.DSK` Graph controls: filter by type, cluster, local neighborhood, relation-only edges, drag-select, fit to the window, link or delete the selection, and draw an object with no links as unlinked
+- [ ] `CVS.QRY.270.202.DSK` An object with no links draws as an unlinked node <!-- sprint 47; not promoted pending Joshua review -->
 - [ ] `CVS.QRY.280.101.DSK` A filter can use Current user or This object
 - [ ] `CVS.QRY.280.201.DSK` Manual order is stored on the view; empty values sort last; confirming a manual order clears a conflicting sort; with no sort, new rows use creation time
 - [ ] `CVS.QRY.280.202.DSK` Dropping an object onto another view writes the properties that view filters on

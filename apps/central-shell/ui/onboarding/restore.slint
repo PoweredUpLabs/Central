@@ -1,0 +1,76 @@
+// Sprint 50 — restore vault from a BIP-39 phrase.
+import { CentralTokens } from "../design-tokens.slint";
+import { OnboardingUiBridge } from "phrase.slint";
+
+export component OnboardingRestore inherits Rectangle {
+    width: 100%;
+    height: 100%;
+    background: CentralTokens.color-bg-canvas;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-xl;
+        spacing: CentralTokens.spacing-md;
+        alignment: center;
+
+        Text {
+            text: "Restore vault";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-h2;
+            font-weight: 700;
+            horizontal-alignment: center;
+        }
+        Text {
+            text: "Enter your twelve recovery words, separated by spaces.";
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-body-sm;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+
+        Rectangle {
+            height: 96px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-bg-surface-card;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-strong;
+            TextInput {
+                width: parent.width - 16px;
+                height: parent.height - 16px;
+                x: 8px;
+                y: 8px;
+                text <=> OnboardingUiBridge.restore_words;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                font-family: "monospace";
+                accessible-label: "SHL.ONB.010.202.DSK-input";
+            }
+        }
+
+        Rectangle {
+            height: 44px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-accent-primary;
+            Text {
+                text: "Restore";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-md;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "SHL.ONB.010.202.DSK-restore";
+                accessible-value: OnboardingUiBridge.account_pub;
+                clicked => { OnboardingUiBridge.restore-vault(); }
+            }
+        }
+
+        if OnboardingUiBridge.last_error != "" : Text {
+            text: OnboardingUiBridge.last_error;
+            color: CentralTokens.color-status-danger-revoke;
+            font-size: CentralTokens.font-caption;
+            horizontal-alignment: center;
+        }
+    }
+}

@@ -1,0 +1,36 @@
+pkgbase = central-desktop-git
+	pkgdesc = Local-first object database (Central desktop shell, staging)
+	pkgver = 26.12.02b3.r0.g0000000
+	pkgrel = 1
+	url = https://github.com/PoweredUpLabs/Central
+	arch = x86_64
+	license = MIT
+	makedepends = git
+	makedepends = rust
+	makedepends = cargo
+	makedepends = pkgconf
+	depends = fontconfig
+	depends = freetype2
+	depends = libxkbcommon
+	depends = wayland
+	depends = libglvnd
+	depends = gcc-libs
+	depends = glibc
+	depends = hicolor-icon-theme
+	depends = xdg-desktop-portal
+	optdepends = ttf-font: UI text rendering
+	optdepends = libx11: run under X11 or XWayland
+	optdepends = libxcursor: cursor themes under X11 or XWayland
+	optdepends = libxkbcommon-x11: keyboard input under X11 or XWayland
+	optdepends = xdg-desktop-portal-hyprland: native file dialogs under Hyprland/Omarchy
+	optdepends = xdg-desktop-portal-gtk: fallback portal implementation
+	provides = central-desktop
+	provides = central
+	conflicts = central-desktop
+	conflicts = central
+	options = !lto
+	options = !debug
+	source = git+https://github.com/PoweredUpLabs/Central.git#branch=staging
+	sha256sums = SKIP
+
+pkgname = central-desktop-git

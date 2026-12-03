@@ -4,7 +4,8 @@ pub fn user_schema() -> TypeSchema {
     TypeSchema {
         object_type: ObjectType::User,
         display_name: "User".to_string(),
-        description: "Community profile with cryptographically signed NTAG424 NFC tag UUID".to_string(),
+        description: "Community profile with cryptographically signed NTAG424 NFC tag UUID"
+            .to_string(),
         properties: vec![
             PropertyDefinition {
                 key: "handle".to_string(),

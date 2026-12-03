@@ -35,7 +35,19 @@ App binaries and release labels use the release/batch stamp (`vYY.MM.DD` / `vYY.
 
 Windows release files are named `central-win11-vYY.MM.DDbX.exe` (for example `central-win11-v26.10.24b1.exe`). Do not put `-shell` in release filenames.
 
+Linux release files:
+
+| Artifact | Name |
+| --- | --- |
+| Release tarball (CI / AUR `-bin`) | `central-YY.MM.DDbX-x86_64-linux.tar.gz` (contains `central`, `central.desktop`, `icons/central.svg`, `icons/central-256.png`, `LICENSE`) |
+| Plain binary (legacy / tooling) | `central-x86_64-linux` and smoke-test copies `central-linux-vYY.MM.DDbX` |
+| Pacman package (published copy) | `central-vYY.MM.DDbX-x86_64.pkg.tar.zst` |
+
+The Arch Linux / Omarchy packages live under [`packaging/arch/`](../../packaging/arch/) (`central-desktop`, `central-desktop-bin`, `central-desktop-git`). Decision D9: pacman package `central-desktop`, binary and Wayland app id `central`. Inside a pacman build the version is `YY.MM.DDbX-1`.
+
 Dewey IDs are not version strings and do not appear in artifact names or release labels.
+
+Every build for testing goes into a **draft GitHub Release** named by its stamp (tag `vYY.MM.DDbX`, created when the draft is published). Build and upload with `scripts/release.sh` or the *Central release (draft)* workflow; see [`../releases.md`](../releases.md).
 
 ### Branches (Central)
 

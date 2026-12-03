@@ -6,7 +6,7 @@ use std::cell::Cell;
 use std::future::Future;
 use std::rc::Rc;
 
-use central_shell::CentralWin11Shell;
+use central_shell::CentralShell;
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::{PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, SharedString};
@@ -23,15 +23,15 @@ impl Drop for QuitGuard {
 
 pub fn with_shell<F, Fut>(check: F)
 where
-    F: FnOnce(CentralWin11Shell) -> Fut + 'static,
+    F: FnOnce(CentralShell) -> Fut + 'static,
     Fut: Future<Output = ()> + 'static,
 {
-    i_slint_backend_testing::init_integration_test_with_system_time();
+    crate::i_slint_backend_testing::init_integration_test_with_system_time();
     let finished = Rc::new(Cell::new(false));
     let flag = finished.clone();
     slint::spawn_local(async move {
         let _quit = QuitGuard;
-        let window = CentralWin11Shell::new().expect("shell window");
+        let window = CentralShell::new().expect("shell window");
         window.show().expect("show shell");
         central_shell::wire_tol_tools(&window);
         check(window).await;
@@ -42,7 +42,7 @@ where
     assert!(finished.get(), "shell test panicked before it finished");
 }
 
-pub fn label(window: &CentralWin11Shell, id: &str) -> Vec<ElementHandle> {
+pub fn label(window: &CentralShell, id: &str) -> Vec<ElementHandle> {
     dewey_select(window, id).into_iter().collect()
 }
 
@@ -57,14 +57,14 @@ pub fn inside(outer: &ElementHandle, inner: &ElementHandle) -> bool {
         && inner_pos.y + inner_size.height <= outer_pos.y + outer_size.height + 1.0
 }
 
-pub fn run_shell<Fut>(f: impl FnOnce(CentralWin11Shell) -> Fut + 'static)
+pub fn run_shell<Fut>(f: impl FnOnce(CentralShell) -> Fut + 'static)
 where
     Fut: Future<Output = ()> + 'static,
 {
-    i_slint_backend_testing::init_integration_test_with_system_time();
+    crate::i_slint_backend_testing::init_integration_test_with_system_time();
     slint::spawn_local(async move {
         let _quit = QuitGuard;
-        let window = CentralWin11Shell::new().expect("shell window");
+        let window = CentralShell::new().expect("shell window");
         window
             .window()
             .set_size(slint::LogicalSize::new(1680.0, 2200.0));
@@ -94,15 +94,15 @@ pub fn apply(
     snapshot
 }
 
-pub fn bind(window: &CentralWin11Shell, snapshot: &ui_bridge::UiViewportSnapshot) {
+pub fn bind(window: &CentralShell, snapshot: &ui_bridge::UiViewportSnapshot) {
     central_shell::bind_snapshot_to_slint(window, snapshot);
 }
 
-pub fn labeled(window: &CentralWin11Shell, label: &str) -> Vec<ElementHandle> {
+pub fn labeled(window: &CentralShell, label: &str) -> Vec<ElementHandle> {
     dewey_select(window, label).into_iter().collect()
 }
 
-pub fn by_id(window: &CentralWin11Shell, id: &str) -> Vec<ElementHandle> {
+pub fn by_id(window: &CentralShell, id: &str) -> Vec<ElementHandle> {
     ElementHandle::find_by_element_id(window, id).collect()
 }
 
@@ -110,8 +110,8 @@ pub fn accessible_text(value: Option<SharedString>) -> String {
     value.map(|text| text.to_string()).unwrap_or_default()
 }
 
-pub fn open_marketplace() -> CentralWin11Shell {
-    let window = CentralWin11Shell::new().expect("shell window");
+pub fn open_marketplace() -> CentralShell {
+    let window = CentralShell::new().expect("shell window");
     let bridge = window.global::<central_shell::CentralUiBridge>();
     bridge.set_extension_library_open(true);
     window.show().expect("show shell");
@@ -121,7 +121,7 @@ pub fn open_marketplace() -> CentralWin11Shell {
     window
 }
 
-pub fn press(window: &CentralWin11Shell, text: &str) {
+pub fn press(window: &CentralShell, text: &str) {
     let text = SharedString::from(text);
     window
         .window()
@@ -131,11 +131,11 @@ pub fn press(window: &CentralWin11Shell, text: &str) {
         .dispatch_event(WindowEvent::KeyReleased { text });
 }
 
-pub fn label_count(window: &CentralWin11Shell, label: &str) -> usize {
+pub fn label_count(window: &CentralShell, label: &str) -> usize {
     dewey_select(window, label).into_iter().count()
 }
 
-pub fn label_value(window: &CentralWin11Shell, label: &str) -> String {
+pub fn label_value(window: &CentralShell, label: &str) -> String {
     let found: Vec<_> = dewey_select(window, label).into_iter().collect();
     assert_eq!(found.len(), 1, "accessible-label {label}");
     found[0]
@@ -144,13 +144,13 @@ pub fn label_value(window: &CentralWin11Shell, label: &str) -> String {
         .unwrap_or_default()
 }
 
-pub fn label_size(window: &CentralWin11Shell, label: &str) -> slint::LogicalSize {
+pub fn label_size(window: &CentralShell, label: &str) -> slint::LogicalSize {
     let found: Vec<_> = dewey_select(window, label).into_iter().collect();
     assert_eq!(found.len(), 1, "accessible-label {label}");
     found[0].size()
 }
 
-pub fn show_sprint17(window: &CentralWin11Shell) {
+pub fn show_sprint17(window: &CentralShell) {
     window
         .window()
         .set_size(slint::LogicalSize::new(1800.0, 1800.0));
@@ -161,7 +161,7 @@ pub fn show_sprint17(window: &CentralWin11Shell) {
 
 pub mod sprint23;
 
-pub async fn click_label(window: &CentralWin11Shell, label: &str) {
+pub async fn click_label(window: &CentralShell, label: &str) {
     let found: Vec<_> = dewey_select(window, label).into_iter().collect();
     assert_eq!(found.len(), 1, "accessible-label {label}");
     found[0].single_click(PointerEventButton::Left).await;

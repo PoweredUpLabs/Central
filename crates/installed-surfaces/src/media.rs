@@ -49,7 +49,9 @@ mod tests {
         let vault = VaultManager::init_or_load(dir.path()).unwrap();
         let report = run_media_sample(&vault, PERSONAL_SPACE).unwrap();
         assert_eq!(report.status_label, MEDIA_STATUS_LABEL);
-        assert!(report.ipc_detail.contains("OBS scene switched to 'Program'"));
+        assert!(report
+            .ipc_detail
+            .contains("OBS scene switched to 'Program'"));
         assert!(report
             .ipc_detail
             .contains("DaVinci Resolve queued 'Central Cut' with preset 'Master'"));
@@ -66,6 +68,9 @@ mod tests {
             .iter()
             .find(|doc| public_text(doc, "surface_key") == Some("plg.med.ipc"))
             .unwrap();
-        assert_eq!(public_text(media, "ipc_detail"), Some(report.ipc_detail.as_str()));
+        assert_eq!(
+            public_text(media, "ipc_detail"),
+            Some(report.ipc_detail.as_str())
+        );
     }
 }

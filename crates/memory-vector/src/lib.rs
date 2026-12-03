@@ -166,9 +166,7 @@ impl QuantizedVectorStore {
 
 /// Quantizes an `f32` vector into `i8` (`[-127, 127]`), returning `(quantized_vec, scale, i8_l2_norm)`.
 pub fn quantize_f32_slice(input: &[f32]) -> (Vec<i8>, f32, f32) {
-    let max_abs = input
-        .iter()
-        .fold(0.0_f32, |acc, &v| acc.max(v.abs()));
+    let max_abs = input.iter().fold(0.0_f32, |acc, &v| acc.max(v.abs()));
 
     if max_abs <= f32::EPSILON {
         return (vec![0i8; input.len()], 1.0, 0.0);
@@ -193,13 +191,11 @@ pub fn quantize_f32_slice(input: &[f32]) -> (Vec<i8>, f32, f32) {
 #[inline]
 pub fn simd_dot_product_i8(a: &[i8], b: &[i8]) -> i32 {
     assert_eq!(a.len(), b.len());
-    let chunks_a = a.chunks_exact(16);
-    let chunks_b = b.chunks_exact(16);
-    let rem_a = chunks_a.remainder();
-    let rem_b = chunks_b.remainder();
+    let (chunks_a, rem_a) = a.as_chunks::<16>();
+    let (chunks_b, rem_b) = b.as_chunks::<16>();
 
     let mut acc = [0i32; 16];
-    for (ca, cb) in chunks_a.zip(chunks_b) {
+    for (ca, cb) in chunks_a.iter().zip(chunks_b.iter()) {
         for lane in 0..16 {
             acc[lane] += i32::from(ca[lane]) * i32::from(cb[lane]);
         }

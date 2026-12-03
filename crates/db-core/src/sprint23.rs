@@ -1716,21 +1716,55 @@ impl VaultManager {
 
     fn remove_space(&self, space_id: &str) -> Result<(), VaultError> {
         let ids = self.object_ids(space_id)?;
-        for statement in [
-            "DELETE FROM sprint23_blocks WHERE space_id = ?1",
-            "DELETE FROM sprint23_messages WHERE space_id = ?1",
-            "DELETE FROM sprint23_jobs WHERE space_id = ?1",
-            "DELETE FROM sprint23_widgets WHERE space_id = ?1",
-            "DELETE FROM sprint23_wiki WHERE space_id = ?1",
-            "DELETE FROM sprint23_surfaces WHERE space_id = ?1",
-            "DELETE FROM space_chrome_state WHERE space_id = ?1",
-            "DELETE FROM bin_items WHERE space_id = ?1",
-            "DELETE FROM type_layouts WHERE space_id = ?1",
-            "DELETE FROM space_properties WHERE space_id = ?1",
-            "DELETE FROM channel_preferences WHERE space_id = ?1",
-            "DELETE FROM objects WHERE space_id = ?1",
-            "DELETE FROM spaces WHERE space_id = ?1",
+        // Side tables may already be dropped (sprint 38 schema objects / sprint 39 views).
+        for (table, statement) in [
+            (
+                "sprint23_blocks",
+                "DELETE FROM sprint23_blocks WHERE space_id = ?1",
+            ),
+            (
+                "sprint23_messages",
+                "DELETE FROM sprint23_messages WHERE space_id = ?1",
+            ),
+            (
+                "sprint23_jobs",
+                "DELETE FROM sprint23_jobs WHERE space_id = ?1",
+            ),
+            (
+                "sprint23_widgets",
+                "DELETE FROM sprint23_widgets WHERE space_id = ?1",
+            ),
+            (
+                "sprint23_wiki",
+                "DELETE FROM sprint23_wiki WHERE space_id = ?1",
+            ),
+            (
+                "sprint23_surfaces",
+                "DELETE FROM sprint23_surfaces WHERE space_id = ?1",
+            ),
+            (
+                "space_chrome_state",
+                "DELETE FROM space_chrome_state WHERE space_id = ?1",
+            ),
+            ("bin_items", "DELETE FROM bin_items WHERE space_id = ?1"),
+            (
+                "type_layouts",
+                "DELETE FROM type_layouts WHERE space_id = ?1",
+            ),
+            (
+                "space_properties",
+                "DELETE FROM space_properties WHERE space_id = ?1",
+            ),
+            (
+                "channel_preferences",
+                "DELETE FROM channel_preferences WHERE space_id = ?1",
+            ),
+            ("objects", "DELETE FROM objects WHERE space_id = ?1"),
+            ("spaces", "DELETE FROM spaces WHERE space_id = ?1"),
         ] {
+            if !self.indexer.schema_table_exists(table)? {
+                continue;
+            }
             sql(self.conn().execute(statement, params![space_id]))?;
         }
         for id in ids {
@@ -1912,6 +1946,17 @@ impl VaultManager {
 
     fn first_home_object(&self, space_id: &str) -> Result<Option<String>, VaultError> {
         let mut docs = self.query_objects(space_id, None, &[], Some(&QueryCapability::owner()))?;
+        docs.retain(|doc| {
+            !matches!(
+                doc.object_type,
+                ObjectType::TypeObject
+                    | ObjectType::PropertyObject
+                    | ObjectType::OptionObject
+                    | ObjectType::MemberObject
+                    | ObjectType::View
+                    | ObjectType::Template
+            )
+        });
         docs.sort_by(|left, right| left.title().cmp(right.title()).then(left.id.cmp(&right.id)));
         Ok(docs.into_iter().next().map(|doc| doc.id))
     }

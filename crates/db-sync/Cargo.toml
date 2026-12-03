@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+
+[lints]
+workspace = true
 [dependencies]
 tokio.workspace = true
 serde.workspace = true
@@ -20,6 +23,11 @@ uuid.workspace = true
 chrono.workspace = true
 db-core.workspace = true
 storage-cas.workspace = true
+vault-keys.workspace = true
+async-trait.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
+vault-keys.workspace = true
+rusqlite.workspace = true
+storage-cas.workspace = true

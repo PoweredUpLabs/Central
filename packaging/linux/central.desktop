@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Central
+Comment=Local-first object database
+Exec=central %u
+Icon=central
+Terminal=false
+Categories=Office;
+StartupWMClass=central
+MimeType=x-scheme-handler/central;

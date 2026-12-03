@@ -40,10 +40,12 @@ pub struct ImportFailure {
     pub reason: String,
 }
 
-/// Dewey: `ENG.VLT.260.203.COR`.
+/// Dewey: `ENG.VLT.260.203.COR` / `ENG.VLT.380.201.COR`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ImportReport {
     pub created_ids: Vec<String>,
+    /// Paths or sources skipped by conflict policy (`ConflictPolicy::Skip`).
+    pub skipped: Vec<String>,
     pub failures: Vec<ImportFailure>,
 }
 
@@ -197,11 +199,7 @@ pub fn project_scoped_properties(
         let scopes = libraries.entry(doc.space_id.clone()).or_insert_with(|| {
             vault
                 .list_library_properties(&doc.space_id, true)
-                .map(|rows| {
-                    rows.into_iter()
-                        .map(|row| (row.key, row.scope))
-                        .collect()
-                })
+                .map(|rows| rows.into_iter().map(|row| (row.key, row.scope)).collect())
                 .unwrap_or_default()
         });
         let restricted: Vec<String> = doc
@@ -221,8 +219,18 @@ pub fn project_scoped_properties(
             doc.private_properties.remove(&key);
         }
         if owner {
-            merge_sidecar(vault, &doc.id, OWNER_DEVICE_FILE, &mut doc.private_properties);
-            merge_sidecar(vault, &doc.id, THIS_DEVICE_FILE, &mut doc.private_properties);
+            merge_sidecar(
+                vault,
+                &doc.id,
+                OWNER_DEVICE_FILE,
+                &mut doc.private_properties,
+            );
+            merge_sidecar(
+                vault,
+                &doc.id,
+                THIS_DEVICE_FILE,
+                &mut doc.private_properties,
+            );
         }
     }
     Ok(())
@@ -289,6 +297,9 @@ impl VaultManager {
         if identity.exists() {
             fs::copy(&identity, dest.join("master_identity.json"))?;
         }
+        // Sibling sealed secret store holds the phrase / device keys needed to open
+        // sealed change payloads on another owner device.
+        crate::store::account::copy_vault_secrets(self.data_dir(), dest)?;
         copy_if_exists(
             &self.data_dir().join(OWNER_DEVICE_FILE),
             &dest.join(OWNER_DEVICE_FILE),
@@ -311,11 +322,13 @@ impl VaultManager {
         property_key: &str,
         excluded: bool,
     ) -> Result<(), VaultError> {
-        let mut record = self
-            .library_property(space_id, property_key)?
+        let doc = self
+            .property_object_by_key(space_id, property_key)?
             .ok_or_else(|| VaultError::ObjectNotFound(property_key.to_string()))?;
-        record.search_excluded = excluded;
-        self.indexer.upsert_property_library(&record)?;
+        self.apply_local(&doc.id, |managed| {
+            managed.set_property(false, "search_excluded", PropertyValue::Boolean(excluded))?;
+            Ok(())
+        })?;
         Ok(())
     }
 
@@ -337,7 +350,11 @@ impl VaultManager {
         let docs = self.query_objects(space_id, None, &[], Some(capability))?;
         Ok(docs
             .into_iter()
-            .filter(|doc| search_haystack(doc, &omitted).to_lowercase().contains(&needle))
+            .filter(|doc| {
+                search_haystack(doc, &omitted)
+                    .to_lowercase()
+                    .contains(&needle)
+            })
             .collect())
     }
 
@@ -355,7 +372,9 @@ impl VaultManager {
         let doc = self
             .get_object(object_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?;
-        let layout = self.indexer.get_type_layout(&doc.space_id, &doc.object_type)?;
+        let layout = self
+            .indexer
+            .get_type_layout(&doc.space_id, &doc.object_type)?;
         let mut allowed = BTreeSet::new();
         allowed.insert("title".to_string());
         if let Some(layout) = layout {
@@ -422,25 +441,13 @@ impl VaultManager {
         Ok(())
     }
 
-    /// Dewey: `ENG.VLT.260.203.COR`.
+    /// Dewey: `ENG.VLT.260.203.COR` — re-backed on [`Self::import_path`] (sprint 55).
     pub fn import_notes(
         &self,
         space_id: &str,
         source: &ImportSource,
     ) -> Result<ImportReport, VaultError> {
-        let mut created_ids = Vec::new();
-        let mut failures = Vec::new();
-        import_source(self, space_id, source, &mut created_ids, &mut failures)?;
-        failures.sort_by(|left, right| {
-            left.source
-                .cmp(&right.source)
-                .then(left.row.cmp(&right.row))
-                .then(left.reason.cmp(&right.reason))
-        });
-        Ok(ImportReport {
-            created_ids,
-            failures,
-        })
+        crate::io::import_source_via_path(self, space_id, source)
     }
 
     /// Dewey: `ENG.VLT.260.404.COR`. The owner's own edit starts read.
@@ -691,7 +698,11 @@ impl VaultManager {
             .into_iter()
             .filter(|file| file.object_id == object_id)
             .collect();
-        files.sort_by(|left, right| left.name.cmp(&right.name).then(left.file_id.cmp(&right.file_id)));
+        files.sort_by(|left, right| {
+            left.name
+                .cmp(&right.name)
+                .then(left.file_id.cmp(&right.file_id))
+        });
         Ok(files)
     }
 
@@ -731,7 +742,11 @@ impl VaultManager {
         }
     }
 
-    fn clear_replicated_property(&self, object_id: &str, property_key: &str) -> Result<(), VaultError> {
+    fn clear_replicated_property(
+        &self,
+        object_id: &str,
+        property_key: &str,
+    ) -> Result<(), VaultError> {
         let mut doc = self
             .get_object(object_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?;
@@ -847,391 +862,6 @@ fn binned_ids(vault: &VaultManager, space_id: &str) -> Result<BTreeSet<String>, 
         .collect())
 }
 
-fn import_source(
-    vault: &VaultManager,
-    space_id: &str,
-    source: &ImportSource,
-    created_ids: &mut Vec<String>,
-    failures: &mut Vec<ImportFailure>,
-) -> Result<(), VaultError> {
-    match source {
-        ImportSource::Markdown { filename, text } => {
-            import_markdown(vault, space_id, filename, text, created_ids, failures)?;
-        }
-        ImportSource::Html { filename, text } => {
-            import_html(vault, space_id, filename, text, created_ids, failures)?;
-        }
-        ImportSource::PlainText { filename, text } => {
-            import_plain(vault, space_id, filename, text, created_ids, failures)?;
-        }
-        ImportSource::Csv { filename, text } => {
-            import_csv(vault, space_id, filename, text, created_ids, failures)?;
-        }
-        ImportSource::Folder(path) => {
-            import_folder(vault, space_id, path, created_ids, failures)?;
-        }
-    }
-    Ok(())
-}
-
-fn import_folder(
-    vault: &VaultManager,
-    space_id: &str,
-    path: &Path,
-    created_ids: &mut Vec<String>,
-    failures: &mut Vec<ImportFailure>,
-) -> Result<(), VaultError> {
-    if !path.is_dir() {
-        failures.push(ImportFailure {
-            source: path.display().to_string(),
-            row: None,
-            reason: "folder is missing".to_string(),
-        });
-        return Ok(());
-    }
-    let mut entries: Vec<_> = fs::read_dir(path)?.collect::<Result<Vec<_>, _>>()?;
-    entries.sort_by_key(|entry| entry.file_name());
-    for entry in entries {
-        let file_type = entry.file_type()?;
-        if file_type.is_symlink() {
-            continue;
-        }
-        if file_type.is_dir() {
-            import_folder(vault, space_id, &entry.path(), created_ids, failures)?;
-            continue;
-        }
-        let filename = entry.file_name().to_string_lossy().to_string();
-        let text = fs::read_to_string(entry.path()).unwrap_or_default();
-        let source = match extension_kind(&filename) {
-            Some(kind) => kind(filename, text),
-            None => {
-                failures.push(ImportFailure {
-                    source: filename,
-                    row: None,
-                    reason: "unsupported note file".to_string(),
-                });
-                continue;
-            }
-        };
-        import_source(vault, space_id, &source, created_ids, failures)?;
-    }
-    Ok(())
-}
-
-fn extension_kind(filename: &str) -> Option<fn(String, String) -> ImportSource> {
-    let lower = filename.to_ascii_lowercase();
-    if lower.ends_with(".md") || lower.ends_with(".markdown") {
-        Some(|filename, text| ImportSource::Markdown { filename, text })
-    } else if lower.ends_with(".html") || lower.ends_with(".htm") {
-        Some(|filename, text| ImportSource::Html { filename, text })
-    } else if lower.ends_with(".txt") {
-        Some(|filename, text| ImportSource::PlainText { filename, text })
-    } else if lower.ends_with(".csv") {
-        Some(|filename, text| ImportSource::Csv { filename, text })
-    } else {
-        None
-    }
-}
-
-fn import_markdown(
-    vault: &VaultManager,
-    space_id: &str,
-    filename: &str,
-    text: &str,
-    created_ids: &mut Vec<String>,
-    failures: &mut Vec<ImportFailure>,
-) -> Result<(), VaultError> {
-    if text.trim().is_empty() {
-        failures.push(ImportFailure {
-            source: filename.to_string(),
-            row: None,
-            reason: "empty note".to_string(),
-        });
-        return Ok(());
-    }
-    let title = markdown_title(text).unwrap_or_else(|| file_stem(filename));
-    create_note(vault, space_id, &title, text.trim(), &[], created_ids)
-}
-
-fn import_html(
-    vault: &VaultManager,
-    space_id: &str,
-    filename: &str,
-    text: &str,
-    created_ids: &mut Vec<String>,
-    failures: &mut Vec<ImportFailure>,
-) -> Result<(), VaultError> {
-    let title = html_title(text).unwrap_or_else(|| file_stem(filename));
-    let body = html_to_text(text);
-    if body.trim().is_empty() {
-        failures.push(ImportFailure {
-            source: filename.to_string(),
-            row: None,
-            reason: "empty note".to_string(),
-        });
-        return Ok(());
-    }
-    create_note(vault, space_id, &title, body.trim(), &[], created_ids)
-}
-
-fn import_plain(
-    vault: &VaultManager,
-    space_id: &str,
-    filename: &str,
-    text: &str,
-    created_ids: &mut Vec<String>,
-    failures: &mut Vec<ImportFailure>,
-) -> Result<(), VaultError> {
-    if text.trim().is_empty() {
-        failures.push(ImportFailure {
-            source: filename.to_string(),
-            row: None,
-            reason: "empty note".to_string(),
-        });
-        return Ok(());
-    }
-    let title = text
-        .lines()
-        .find(|line| !line.trim().is_empty())
-        .map(|line| line.trim().to_string())
-        .unwrap_or_else(|| file_stem(filename));
-    create_note(vault, space_id, &title, text.trim(), &[], created_ids)
-}
-
-fn import_csv(
-    vault: &VaultManager,
-    space_id: &str,
-    filename: &str,
-    text: &str,
-    created_ids: &mut Vec<String>,
-    failures: &mut Vec<ImportFailure>,
-) -> Result<(), VaultError> {
-    let mut lines = text.lines().enumerate();
-    let Some((header_index, header_line)) = lines.next() else {
-        failures.push(ImportFailure {
-            source: filename.to_string(),
-            row: None,
-            reason: "missing header".to_string(),
-        });
-        return Ok(());
-    };
-    let header = match parse_csv_line(header_line) {
-        Ok(columns) => columns,
-        Err(()) => {
-            failures.push(ImportFailure {
-                source: filename.to_string(),
-                row: Some(header_index as u32 + 1),
-                reason: "broken header".to_string(),
-            });
-            return Ok(());
-        }
-    };
-    let title_at = header.iter().position(|column| {
-        let name = column.trim().to_ascii_lowercase();
-        name == "title" || name == "name"
-    });
-    let Some(title_at) = title_at else {
-        failures.push(ImportFailure {
-            source: filename.to_string(),
-            row: Some(1),
-            reason: "missing title column".to_string(),
-        });
-        return Ok(());
-    };
-    let body_at = header.iter().position(|column| column.trim().eq_ignore_ascii_case("body"));
-    for (index, line) in lines {
-        let row_number = index as u32 + 1;
-        if line.trim().is_empty() {
-            failures.push(ImportFailure {
-                source: filename.to_string(),
-                row: Some(row_number),
-                reason: "empty row".to_string(),
-            });
-            continue;
-        }
-        let columns = match parse_csv_line(line) {
-            Ok(columns) => columns,
-            Err(()) => {
-                failures.push(ImportFailure {
-                    source: filename.to_string(),
-                    row: Some(row_number),
-                    reason: "broken row".to_string(),
-                });
-                continue;
-            }
-        };
-        if columns.len() != header.len() {
-            failures.push(ImportFailure {
-                source: filename.to_string(),
-                row: Some(row_number),
-                reason: "wrong column count".to_string(),
-            });
-            continue;
-        }
-        let title = columns[title_at].trim();
-        if title.is_empty() {
-            failures.push(ImportFailure {
-                source: filename.to_string(),
-                row: Some(row_number),
-                reason: "missing title".to_string(),
-            });
-            continue;
-        }
-        let body = body_at
-            .and_then(|slot| columns.get(slot))
-            .map(|value| value.trim())
-            .unwrap_or("");
-        let mut extras = Vec::new();
-        for (slot, column) in header.iter().enumerate() {
-            if slot == title_at || Some(slot) == body_at {
-                continue;
-            }
-            let key = crate::vault::slug_property_key(column);
-            if key.is_empty() {
-                continue;
-            }
-            extras.push((key, columns[slot].trim().to_string()));
-        }
-        create_note(vault, space_id, title, body, &extras, created_ids)?;
-    }
-    Ok(())
-}
-
-fn create_note(
-    vault: &VaultManager,
-    space_id: &str,
-    title: &str,
-    body: &str,
-    extras: &[(String, String)],
-    created_ids: &mut Vec<String>,
-) -> Result<(), VaultError> {
-    let doc = vault.create_object(space_id, ObjectType::Note, title, None)?;
-    vault.set_property_value(&doc.id, "body", PropertyValue::Text(body.to_string()), true)?;
-    for (key, value) in extras {
-        vault.set_property_value(&doc.id, key, PropertyValue::Text(value.clone()), true)?;
-    }
-    created_ids.push(doc.id);
-    Ok(())
-}
-
-fn markdown_title(text: &str) -> Option<String> {
-    text.lines().find_map(|line| {
-        let trimmed = line.trim();
-        trimmed
-            .strip_prefix("# ")
-            .map(str::trim)
-            .filter(|title| !title.is_empty())
-            .map(str::to_string)
-    })
-}
-
-fn html_title(text: &str) -> Option<String> {
-    let lower = text.to_ascii_lowercase();
-    let start = lower.find("<title>")?;
-    let end = lower[start + 7..].find("</title>")? + start + 7;
-    let raw = &text[start + 7..end];
-    let title = decode_entities(&strip_tags(raw));
-    let title = title.trim();
-    if title.is_empty() {
-        None
-    } else {
-        Some(title.to_string())
-    }
-}
-
-fn html_to_text(text: &str) -> String {
-    let without_blocks = strip_block(text, "script");
-    let without_blocks = strip_block(&without_blocks, "style");
-    let stripped = strip_tags(&without_blocks);
-    decode_entities(&stripped)
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-}
-
-fn strip_block(text: &str, tag: &str) -> String {
-    let lower = text.to_ascii_lowercase();
-    let open = format!("<{tag}");
-    let close = format!("</{tag}>");
-    let mut out = String::new();
-    let mut cursor = 0;
-    while let Some(rel) = lower[cursor..].find(&open) {
-        let start = cursor + rel;
-        out.push_str(&text[cursor..start]);
-        if let Some(end_rel) = lower[start..].find(&close) {
-            cursor = start + end_rel + close.len();
-        } else {
-            cursor = text.len();
-        }
-    }
-    out.push_str(&text[cursor..]);
-    out
-}
-
-fn strip_tags(text: &str) -> String {
-    let mut out = String::new();
-    let mut inside = false;
-    for ch in text.chars() {
-        if ch == '<' {
-            inside = true;
-            out.push(' ');
-        } else if ch == '>' {
-            inside = false;
-        } else if !inside {
-            out.push(ch);
-        }
-    }
-    out
-}
-
-fn decode_entities(text: &str) -> String {
-    text.replace("&amp;", "&")
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&quot;", "\"")
-        .replace("&nbsp;", " ")
-}
-
-fn file_stem(filename: &str) -> String {
-    Path::new(filename)
-        .file_stem()
-        .map(|stem| stem.to_string_lossy().to_string())
-        .filter(|stem| !stem.is_empty())
-        .unwrap_or_else(|| "Untitled".to_string())
-}
-
-fn parse_csv_line(line: &str) -> Result<Vec<String>, ()> {
-    let mut columns = Vec::new();
-    let mut current = String::new();
-    let mut chars = line.chars().peekable();
-    let mut quoted = false;
-    while let Some(ch) = chars.next() {
-        if quoted {
-            if ch == '"' {
-                if chars.peek() == Some(&'"') {
-                    chars.next();
-                    current.push('"');
-                } else {
-                    quoted = false;
-                }
-            } else {
-                current.push(ch);
-            }
-        } else if ch == '"' && current.is_empty() {
-            quoted = true;
-        } else if ch == ',' {
-            columns.push(std::mem::take(&mut current));
-        } else {
-            current.push(ch);
-        }
-    }
-    if quoted {
-        return Err(());
-    }
-    columns.push(current);
-    Ok(columns)
-}
-
 fn search_haystack(doc: &ObjectDoc, omitted: &BTreeSet<String>) -> String {
     let mut parts = vec![doc.title().to_string()];
     for (key, value) in doc
@@ -1256,6 +886,9 @@ fn property_search_text(value: &PropertyValue) -> String {
         PropertyValue::MultiSelect(values) => values.join(" "),
         PropertyValue::Relation(object_id) => object_id.clone(),
         PropertyValue::CidAttachment(hash) => hash.as_str().to_string(),
+        PropertyValue::Objects(ids) => ids.join(", "),
+        PropertyValue::Url(s) | PropertyValue::Email(s) | PropertyValue::Phone(s) => s.clone(),
+        PropertyValue::Files(ids) => ids.join(", "),
         PropertyValue::MultiValueConflict(values) => values
             .iter()
             .map(property_search_text)

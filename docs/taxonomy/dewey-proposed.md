@@ -30,7 +30,7 @@ Sub-actions keep the existing convention: they share the code and are told apart
 - Shared data: `SHL.SPC.230.105.DSK`, value `open`
 - Open types: `CVS.SCM.010.001.DSK`, value `open`
 - Close library: `CVS.SCM.010.002.DSK`, value `close`
-- Open editor marks: `CVS.BLK.010.002.DSK`, value `open`
+- Open editor marks: `CVS.BLK.010.002.DSK`, value `open`. The Sprint 21 editor surface that held this button was removed on `staging` (Sprint 59), so no control carries the code now; it stays reserved for the editor tools surface.
 - Featured properties: `CVS.BLK.120.102.DSK`, value is the featured line, as today
 - Object visibility: `CVS.BLK.110.401.DSK`, value `private` or `shared`, as today
 - To-do checkbox: `CVS.BLK.210.201.DSK`, checked state as today

@@ -47,330 +47,40 @@ pub struct SqliteIndexer {
 
 impl SqliteIndexer {
     pub fn open(path: impl AsRef<Path>) -> Result<Self, IndexerError> {
+        let path = path.as_ref();
         let conn = Connection::open(path)?;
         let indexer = Self { conn };
-        indexer.initialize_schema()?;
+        indexer.initialize_connection()?;
+        let vault_dir = path.parent();
+        indexer.run_numbered_migrations(vault_dir)?;
         Ok(indexer)
     }
 
     pub fn open_in_memory() -> Result<Self, IndexerError> {
         let conn = Connection::open_in_memory()?;
         let indexer = Self { conn };
-        indexer.initialize_schema()?;
+        indexer.initialize_connection()?;
+        indexer.run_numbered_migrations(None)?;
         Ok(indexer)
     }
 
-    fn initialize_schema(&self) -> Result<(), IndexerError> {
+    fn initialize_connection(&self) -> Result<(), IndexerError> {
         self.conn.execute_batch(
             "
             PRAGMA journal_mode = WAL;
             PRAGMA synchronous = NORMAL;
             PRAGMA foreign_keys = ON;
-
-            CREATE TABLE IF NOT EXISTS spaces (
-                space_id TEXT PRIMARY KEY,
-                name TEXT NOT NULL,
-                visibility TEXT NOT NULL,
-                owner_pubkey TEXT NOT NULL,
-                ucan_root_cid TEXT NOT NULL,
-                relay_url TEXT,
-                installed_packs_json TEXT NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS objects (
-                id TEXT PRIMARY KEY,
-                space_id TEXT NOT NULL,
-                object_type TEXT NOT NULL,
-                visibility TEXT NOT NULL,
-                public_props_json TEXT NOT NULL,
-                private_props_json TEXT NOT NULL,
-                author_pubkey TEXT NOT NULL,
-                signature TEXT NOT NULL,
-                created_at INTEGER NOT NULL,
-                updated_at INTEGER NOT NULL,
-                automerge_bytes BLOB NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS relations (
-                source_id TEXT NOT NULL,
-                property_key TEXT NOT NULL,
-                target_id TEXT NOT NULL,
-                space_id TEXT NOT NULL,
-                PRIMARY KEY (source_id, property_key, target_id)
-            );
-
-            CREATE TABLE IF NOT EXISTS share_grants (
-                grant_id TEXT PRIMARY KEY,
-                object_id TEXT NOT NULL,
-                source_space TEXT NOT NULL,
-                target_space TEXT NOT NULL,
-                shared_properties_json TEXT NOT NULL,
-                ucan_token_cid TEXT NOT NULL,
-                revoked INTEGER NOT NULL DEFAULT 0,
-                created_at INTEGER NOT NULL,
-                revoked_at INTEGER
-            );
-
-            CREATE TABLE IF NOT EXISTS space_properties (
-                space_id TEXT NOT NULL,
-                property_key TEXT NOT NULL,
-                property_json TEXT NOT NULL,
-                PRIMARY KEY (space_id, property_key)
-            );
-
-            CREATE TABLE IF NOT EXISTS type_layouts (
-                space_id TEXT NOT NULL,
-                type_key TEXT NOT NULL,
-                layout_json TEXT NOT NULL,
-                PRIMARY KEY (space_id, type_key)
-            );
-
-            CREATE TABLE IF NOT EXISTS channel_preferences (
-                space_id TEXT PRIMARY KEY,
-                preferences_json TEXT NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS bin_items (
-                object_id TEXT PRIMARY KEY,
-                space_id TEXT NOT NULL,
-                object_title TEXT NOT NULL,
-                object_type TEXT NOT NULL,
-                deleted_at INTEGER NOT NULL,
-                deleted_by TEXT NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS removal_history (
-                removal_id TEXT PRIMARY KEY,
-                object_id TEXT NOT NULL,
-                space_id TEXT NOT NULL,
-                object_title TEXT NOT NULL,
-                object_type TEXT NOT NULL,
-                removed_at INTEGER NOT NULL,
-                removed_by TEXT NOT NULL,
-                permanent INTEGER NOT NULL DEFAULT 0
-            );
-
-            CREATE INDEX IF NOT EXISTS idx_objects_space_type
-                ON objects(space_id, object_type);
-
-            CREATE INDEX IF NOT EXISTS idx_objects_status_json
-                ON objects(space_id, json_extract(public_props_json, '$.status.value'));
-
-            CREATE INDEX IF NOT EXISTS idx_objects_title_json
-                ON objects(space_id, json_extract(public_props_json, '$.title.value'));
-
-            CREATE INDEX IF NOT EXISTS idx_objects_access_json
-                ON objects(space_id, json_extract(public_props_json, '$.access.value'));
-
-            CREATE INDEX IF NOT EXISTS idx_relations_target
-                ON relations(target_id, space_id);
-
-            CREATE INDEX IF NOT EXISTS idx_share_grants_space
-                ON share_grants(source_space, target_space, revoked);
-
-            CREATE INDEX IF NOT EXISTS idx_bin_items_space
-                ON bin_items(space_id, deleted_at DESC);
-
-            CREATE INDEX IF NOT EXISTS idx_removal_history_space
-                ON removal_history(space_id, removed_at DESC);
-
-            CREATE TABLE IF NOT EXISTS community_hubs (
-                hub_id TEXT PRIMARY KEY,
-                display_name TEXT NOT NULL,
-                relay_url TEXT NOT NULL,
-                joined_at INTEGER NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS object_change_history (
-                revision_id TEXT PRIMARY KEY,
-                object_id TEXT NOT NULL,
-                space_id TEXT NOT NULL,
-                revision_index INTEGER NOT NULL,
-                summary TEXT NOT NULL,
-                snapshot_json TEXT NOT NULL,
-                created_at INTEGER NOT NULL
-            );
-            CREATE INDEX IF NOT EXISTS idx_object_change_history_object
-                ON object_change_history(object_id, revision_index ASC);
-
-            CREATE TABLE IF NOT EXISTS object_history_cursor (
-                object_id TEXT PRIMARY KEY,
-                revision_index INTEGER NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS space_members (
-                member_id TEXT PRIMARY KEY,
-                space_id TEXT NOT NULL,
-                display_name TEXT NOT NULL,
-                audience_pubkey TEXT NOT NULL,
-                capability TEXT NOT NULL,
-                ucan_cid TEXT NOT NULL,
-                ucan_token_json TEXT NOT NULL,
-                left_at INTEGER
-            );
-
-            CREATE TABLE IF NOT EXISTS local_api_keys (
-                key_id TEXT PRIMARY KEY,
-                token TEXT NOT NULL,
-                space_ids_json TEXT NOT NULL,
-                access TEXT NOT NULL,
-                created_at INTEGER NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS space_chrome_state (
-                space_id TEXT NOT NULL,
-                state_key TEXT NOT NULL,
-                state_value TEXT NOT NULL,
-                PRIMARY KEY (space_id, state_key)
-            );
-
-            CREATE TABLE IF NOT EXISTS type_chrome_settings (
-                space_id TEXT NOT NULL,
-                type_key TEXT NOT NULL,
-                settings_json TEXT NOT NULL,
-                PRIMARY KEY (space_id, type_key)
-            );
-
-            CREATE TABLE IF NOT EXISTS object_layout_overrides (
-                object_id TEXT PRIMARY KEY,
-                layout TEXT NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS object_chrome_meta (
-                object_id TEXT NOT NULL,
-                meta_key TEXT NOT NULL,
-                meta_value TEXT NOT NULL,
-                PRIMARY KEY (object_id, meta_key)
-            );
-
-            CREATE TABLE IF NOT EXISTS object_revisions (
-                revision_id TEXT PRIMARY KEY,
-                object_id TEXT NOT NULL,
-                seq INTEGER NOT NULL,
-                created_at INTEGER NOT NULL,
-                title TEXT NOT NULL,
-                properties_json TEXT NOT NULL,
-                body_bytes BLOB NOT NULL
-            );
-
-            CREATE INDEX IF NOT EXISTS idx_object_revisions_object
-                ON object_revisions(object_id, seq ASC);
-
-            CREATE TABLE IF NOT EXISTS object_snapshot_events (
-                event_id TEXT PRIMARY KEY,
-                object_id TEXT NOT NULL,
-                snapshot_id TEXT NOT NULL,
-                space_id TEXT NOT NULL,
-                ucan_cid TEXT NOT NULL,
-                kind TEXT NOT NULL,
-                payload_json TEXT NOT NULL,
-                created_at INTEGER NOT NULL
-            );
-
-            CREATE INDEX IF NOT EXISTS idx_object_snapshot_events
-                ON object_snapshot_events(object_id, created_at ASC);
-
-            CREATE TABLE IF NOT EXISTS object_covers (
-                object_id TEXT PRIMARY KEY,
-                source TEXT NOT NULL,
-                focal_x REAL NOT NULL,
-                focal_y REAL NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS object_filings (
-                object_id TEXT NOT NULL,
-                collection_id TEXT NOT NULL,
-                PRIMARY KEY (object_id, collection_id)
-            );
-
-            CREATE TABLE IF NOT EXISTS object_collection_props (
-                object_id TEXT NOT NULL,
-                collection_id TEXT NOT NULL,
-                prop_key TEXT NOT NULL,
-                prop_value TEXT NOT NULL,
-                PRIMARY KEY (object_id, collection_id, prop_key)
-            );
-
-            CREATE TABLE IF NOT EXISTS object_file_blobs (
-                object_id TEXT NOT NULL,
-                blob_key TEXT NOT NULL,
-                bytes BLOB NOT NULL,
-                PRIMARY KEY (object_id, blob_key)
-            );
-
-            CREATE TABLE IF NOT EXISTS object_saved_views (
-                object_id TEXT NOT NULL,
-                view_id TEXT NOT NULL,
-                PRIMARY KEY (object_id, view_id)
-            );
-
-            CREATE TABLE IF NOT EXISTS object_create_gates (
-                object_id TEXT PRIMARY KEY,
-                space_id TEXT NOT NULL,
-                step TEXT NOT NULL,
-                editor_focused INTEGER NOT NULL,
-                type_key TEXT NOT NULL,
-                template_id TEXT NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS collection_filings (
-                space_id TEXT NOT NULL,
-                collection_id TEXT NOT NULL,
-                object_id TEXT NOT NULL,
-                values_json TEXT NOT NULL,
-                PRIMARY KEY (collection_id, object_id)
-            );
-
-            CREATE INDEX IF NOT EXISTS idx_collection_filings_object
-                ON collection_filings(object_id);
-
-            CREATE TABLE IF NOT EXISTS property_library (
-                space_id TEXT NOT NULL,
-                property_key TEXT NOT NULL,
-                meta_json TEXT NOT NULL,
-                PRIMARY KEY (space_id, property_key)
-            );
-
-            CREATE TABLE IF NOT EXISTS type_installs (
-                space_id TEXT NOT NULL,
-                type_key TEXT NOT NULL,
-                hidden INTEGER NOT NULL DEFAULT 0,
-                default_template_id TEXT,
-                PRIMARY KEY (space_id, type_key)
-            );
             ",
         )?;
-        self.migrate_gallery_layout()?;
         Ok(())
     }
 
-    /// Adds the saved-view index and records the gallery layout migration.
-    ///
-    /// Idempotent: existing vaults gain `saved_views.layout_mode` (plain TEXT, so
-    /// `gallery` round-trips) without rewriting object rows.
-    fn migrate_gallery_layout(&self) -> Result<(), IndexerError> {
-        self.conn.execute_batch(
-            "
-            CREATE TABLE IF NOT EXISTS schema_migrations (
-                id TEXT PRIMARY KEY,
-                applied_at INTEGER NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS saved_views (
-                view_id TEXT PRIMARY KEY,
-                space_id TEXT NOT NULL,
-                name TEXT NOT NULL,
-                layout_mode TEXT NOT NULL,
-                target_type TEXT,
-                filters_json TEXT NOT NULL DEFAULT '[]',
-                sorts_json TEXT NOT NULL DEFAULT '[]',
-                group_by TEXT,
-                source_object_id TEXT
-            );
-
-            CREATE INDEX IF NOT EXISTS idx_saved_views_space
-                ON saved_views(space_id, layout_mode);
-            ",
-        )?;
+    fn run_numbered_migrations(&self, vault_dir: Option<&Path>) -> Result<(), IndexerError> {
+        crate::store::migrate::run_migrations(&self.conn, vault_dir).map_err(|e| {
+            IndexerError::Sqlite(rusqlite::Error::ToSqlConversionFailure(Box::new(
+                std::io::Error::other(e.to_string()),
+            )))
+        })?;
         let applied_at = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|duration| duration.as_millis() as i64)
@@ -391,7 +101,21 @@ impl SqliteIndexer {
         Ok(count > 0)
     }
 
+    pub fn schema_table_exists(&self, table: &str) -> Result<bool, IndexerError> {
+        let count: i64 = self.conn.query_row(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?1",
+            params![table],
+            |row| row.get(0),
+        )?;
+        Ok(count > 0)
+    }
+
     pub fn upsert_saved_view(&self, view: &ViewProperties) -> Result<(), IndexerError> {
+        // Sprint 39: views live on owner objects. Keep a best-effort side-table write
+        // only while the legacy table still exists (pre-3903).
+        if !self.table_exists("saved_views")? {
+            return Ok(());
+        }
         let layout = view.layout_mode.as_slug();
         let target = view
             .target_type
@@ -428,6 +152,28 @@ impl SqliteIndexer {
     }
 
     pub fn saved_view_layout(&self, view_id: &str) -> Result<Option<ViewLayoutMode>, IndexerError> {
+        if let Some(doc) = self.get_object(view_id)? {
+            if let Some(PropertyValue::Select(slug) | PropertyValue::Text(slug)) =
+                doc.public_properties.get("layout_mode")
+            {
+                return Ok(ViewLayoutMode::from_slug(slug));
+            }
+            let views = crate::model::query::read_views_from_doc(&doc);
+            if let Some(view) = views.first() {
+                let slug = match view.layout {
+                    crate::model::view::ViewLayout::Kanban => "kanban",
+                    crate::model::view::ViewLayout::Gallery => "gallery",
+                    crate::model::view::ViewLayout::List => "table",
+                    crate::model::view::ViewLayout::Calendar => "timeline24h",
+                    crate::model::view::ViewLayout::Graph => "table",
+                    crate::model::view::ViewLayout::Grid => "table",
+                };
+                return Ok(ViewLayoutMode::from_slug(slug));
+            }
+        }
+        if !self.table_exists("saved_views")? {
+            return Ok(None);
+        }
         let slug: Option<String> = self
             .conn
             .query_row(
@@ -437,6 +183,15 @@ impl SqliteIndexer {
             )
             .optional()?;
         Ok(slug.as_deref().and_then(ViewLayoutMode::from_slug))
+    }
+
+    fn table_exists(&self, name: &str) -> Result<bool, IndexerError> {
+        let count: i64 = self.conn.query_row(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?1",
+            params![name],
+            |row| row.get(0),
+        )?;
+        Ok(count > 0)
     }
 
     pub fn journal_mode(&self) -> Result<String, IndexerError> {
@@ -483,8 +238,7 @@ impl SqliteIndexer {
             let packs_str: String = row.get(6)?;
             let visibility: Visibility =
                 serde_json::from_str(&vis_str).unwrap_or(Visibility::Private);
-            let installed_packs: Vec<String> =
-                serde_json::from_str(&packs_str).unwrap_or_default();
+            let installed_packs: Vec<String> = serde_json::from_str(&packs_str).unwrap_or_default();
             Ok(SpaceConfig {
                 space_id: row.get(0)?,
                 name: row.get(1)?,
@@ -533,8 +287,7 @@ impl SqliteIndexer {
     pub fn count_objects_in_space(&self, space_id: &str) -> Result<u32, IndexerError> {
         let count: i64 = self.conn.query_row(
             "SELECT COUNT(*) FROM objects o
-             LEFT JOIN bin_items b ON b.object_id = o.id
-             WHERE o.space_id = ?1 AND b.object_id IS NULL",
+             WHERE o.space_id = ?1 AND COALESCE(json_extract(o.public_props_json, '$.archived.value'), 0) != 1",
             params![space_id],
             |row| row.get(0),
         )?;
@@ -549,8 +302,7 @@ impl SqliteIndexer {
         let type_json = serde_json::to_string(object_type)?;
         let count: i64 = self.conn.query_row(
             "SELECT COUNT(*) FROM objects o
-             LEFT JOIN bin_items b ON b.object_id = o.id
-             WHERE o.space_id = ?1 AND o.object_type = ?2 AND b.object_id IS NULL",
+             WHERE o.space_id = ?1 AND o.object_type = ?2 AND COALESCE(json_extract(o.public_props_json, '$.archived.value'), 0) != 1",
             params![space_id, type_json],
             |row| row.get(0),
         )?;
@@ -568,8 +320,7 @@ impl SqliteIndexer {
                 "SELECT o.id, o.space_id, o.object_type, o.visibility, o.public_props_json, o.private_props_json,
                         o.author_pubkey, o.signature, o.created_at, o.updated_at, o.automerge_bytes
                  FROM objects o
-                 LEFT JOIN bin_items b ON b.object_id = o.id
-                 WHERE o.space_id = ?1 AND o.object_type = ?2 AND b.object_id IS NULL
+                 WHERE o.space_id = ?1 AND o.object_type = ?2 AND COALESCE(json_extract(o.public_props_json, '$.archived.value'), 0) != 1
                  ORDER BY o.updated_at DESC, o.created_at DESC",
             )?;
             let rows = stmt.query_map(params![space_id, type_json], Self::row_to_object_doc)?;
@@ -579,13 +330,31 @@ impl SqliteIndexer {
                 "SELECT o.id, o.space_id, o.object_type, o.visibility, o.public_props_json, o.private_props_json,
                         o.author_pubkey, o.signature, o.created_at, o.updated_at, o.automerge_bytes
                  FROM objects o
-                 LEFT JOIN bin_items b ON b.object_id = o.id
-                 WHERE o.space_id = ?1 AND b.object_id IS NULL
+                 WHERE o.space_id = ?1 AND COALESCE(json_extract(o.public_props_json, '$.archived.value'), 0) != 1
                  ORDER BY o.updated_at DESC, o.created_at DESC",
             )?;
             let rows = stmt.query_map(params![space_id], Self::row_to_object_doc)?;
             Ok(rows.collect::<Result<Vec<_>, _>>()?)
         }
+    }
+
+    /// Every projected object (including archived) for FTS rebuild.
+    pub fn list_all_objects(&self) -> Result<Vec<ObjectDoc>, IndexerError> {
+        let mut stmt = self.conn.prepare_cached(
+            "SELECT o.id, o.space_id, o.object_type, o.visibility, o.public_props_json, o.private_props_json,
+                    o.author_pubkey, o.signature, o.created_at, o.updated_at, o.automerge_bytes
+             FROM objects o
+             ORDER BY o.updated_at DESC, o.created_at DESC",
+        )?;
+        let rows = stmt.query_map([], Self::row_to_object_doc)?;
+        Ok(rows.collect::<Result<Vec<_>, _>>()?)
+    }
+
+    pub fn count_all_objects(&self) -> Result<usize, IndexerError> {
+        let count: i64 = self
+            .conn
+            .query_row("SELECT COUNT(*) FROM objects", [], |row| row.get(0))?;
+        Ok(count as usize)
     }
 
     pub fn upsert_object(&self, doc: &ObjectDoc) -> Result<(), IndexerError> {
@@ -754,6 +523,10 @@ impl SqliteIndexer {
         &self,
         prop: &RegisteredProperty,
     ) -> Result<(), IndexerError> {
+        if !self.schema_table_exists("space_properties")? {
+            // Sprint 38: properties live as objects; VaultManager writes them.
+            return Ok(());
+        }
         let prop_json = serde_json::to_string(prop)?;
         self.conn.execute(
             "INSERT INTO space_properties (space_id, property_key, property_json)
@@ -770,31 +543,134 @@ impl SqliteIndexer {
         space_id: &str,
         property_key: &str,
     ) -> Result<Option<RegisteredProperty>, IndexerError> {
-        let mut stmt = self.conn.prepare(
-            "SELECT property_json FROM space_properties WHERE space_id = ?1 AND property_key = ?2",
-        )?;
-        let raw_opt: Option<String> = stmt
-            .query_row(params![space_id, property_key], |r| r.get(0))
-            .optional()?;
-        match raw_opt {
-            Some(json) => Ok(Some(serde_json::from_str(&json)?)),
-            None => Ok(None),
+        if self.schema_table_exists("space_properties")? {
+            let mut stmt = self.conn.prepare(
+                "SELECT property_json FROM space_properties WHERE space_id = ?1 AND property_key = ?2",
+            )?;
+            let raw_opt: Option<String> = stmt
+                .query_row(params![space_id, property_key], |r| r.get(0))
+                .optional()?;
+            return match raw_opt {
+                Some(json) => Ok(Some(serde_json::from_str(&json)?)),
+                None => Ok(None),
+            };
         }
+        Ok(self
+            .registered_properties_from_objects(space_id)?
+            .into_iter()
+            .find(|prop| prop.key == property_key))
     }
 
     pub fn list_registered_properties(
         &self,
         space_id: &str,
     ) -> Result<Vec<RegisteredProperty>, IndexerError> {
-        let mut stmt = self.conn.prepare(
-            "SELECT property_json FROM space_properties WHERE space_id = ?1 ORDER BY property_key ASC",
-        )?;
-        let rows = stmt.query_map(params![space_id], |r| r.get::<_, String>(0))?;
-        let mut out = Vec::new();
-        for row in rows {
-            let json = row?;
-            out.push(serde_json::from_str(&json)?);
+        if self.schema_table_exists("space_properties")? {
+            let mut stmt = self.conn.prepare(
+                "SELECT property_json FROM space_properties WHERE space_id = ?1 ORDER BY property_key ASC",
+            )?;
+            let rows = stmt.query_map(params![space_id], |r| r.get::<_, String>(0))?;
+            let mut out = Vec::new();
+            for row in rows {
+                let json = row?;
+                out.push(serde_json::from_str(&json)?);
+            }
+            return Ok(out);
         }
+        self.registered_properties_from_objects(space_id)
+    }
+
+    fn registered_properties_from_objects(
+        &self,
+        space_id: &str,
+    ) -> Result<Vec<RegisteredProperty>, IndexerError> {
+        let docs = self.list_objects_in_space(space_id, Some(&ObjectType::PropertyObject))?;
+        // Load options once; grouping by property beats N full-table scans.
+        let mut options_by_property: BTreeMap<String, Vec<ObjectDoc>> = BTreeMap::new();
+        for opt in self.list_objects_in_space(space_id, Some(&ObjectType::OptionObject))? {
+            if let Some(property_id) = opt
+                .public_properties
+                .get("property_id")
+                .and_then(PropertyValue::as_text)
+            {
+                options_by_property
+                    .entry(property_id.to_string())
+                    .or_default()
+                    .push(opt);
+            }
+        }
+        let mut out = Vec::new();
+        for doc in docs {
+            let key = doc
+                .public_properties
+                .get("key")
+                .and_then(PropertyValue::as_text)
+                .unwrap_or("")
+                .to_string();
+            if key.is_empty() {
+                continue;
+            }
+            let name = doc
+                .public_properties
+                .get("name")
+                .and_then(PropertyValue::as_text)
+                .unwrap_or(key.as_str())
+                .to_string();
+            let format_token = doc
+                .public_properties
+                .get("format")
+                .and_then(PropertyValue::as_text)
+                .unwrap_or("text");
+            let format = crate::model::values::property_format_token(format_token);
+            let is_system = doc
+                .public_properties
+                .get("is_system")
+                .and_then(PropertyValue::as_bool)
+                .unwrap_or(false);
+            let mut option_docs = options_by_property.remove(&doc.id).unwrap_or_default();
+            option_docs.sort_by(|a, b| {
+                let order_a = a
+                    .public_properties
+                    .get("order")
+                    .and_then(PropertyValue::as_text)
+                    .unwrap_or("a0");
+                let order_b = b
+                    .public_properties
+                    .get("order")
+                    .and_then(PropertyValue::as_text)
+                    .unwrap_or("a0");
+                order_a.cmp(order_b).then_with(|| a.id.cmp(&b.id))
+            });
+            let options = option_docs
+                .into_iter()
+                .map(|opt| SelectOptionPill {
+                    option_id: opt.id.clone(),
+                    name: opt
+                        .public_properties
+                        .get("name")
+                        .and_then(PropertyValue::as_text)
+                        .unwrap_or("Untitled")
+                        .to_string(),
+                    color_token: opt
+                        .public_properties
+                        .get("color")
+                        .and_then(PropertyValue::as_text)
+                        .unwrap_or("gray")
+                        .to_string(),
+                })
+                .collect();
+            out.push(RegisteredProperty {
+                property_id: doc.id,
+                space_id: space_id.to_string(),
+                key,
+                name,
+                format,
+                icon_token: "settings".to_string(),
+                options,
+                is_system,
+            });
+        }
+        out.sort_by(|a, b| a.key.cmp(&b.key));
         Ok(out)
     }
 
@@ -820,8 +696,7 @@ impl SqliteIndexer {
             "SELECT o.id, o.space_id, o.object_type, o.visibility, o.public_props_json, o.private_props_json,
                     o.author_pubkey, o.signature, o.created_at, o.updated_at, o.automerge_bytes
              FROM objects o
-             LEFT JOIN bin_items b ON b.object_id = o.id
-             WHERE o.space_id = ?1 AND b.object_id IS NULL
+             WHERE o.space_id = ?1 AND COALESCE(json_extract(o.public_props_json, '$.archived.value'), 0) != 1
              ORDER BY o.created_at DESC, o.id ASC",
         )?;
         let docs = stmt
@@ -863,7 +738,9 @@ impl SqliteIndexer {
                 .unwrap_or_else(|| {
                     lookup_property(&doc, "status")
                         .and_then(PropertyValue::as_text)
-                        .map(|s| s.eq_ignore_ascii_case("done") || s.eq_ignore_ascii_case("completed"))
+                        .map(|s| {
+                            s.eq_ignore_ascii_case("done") || s.eq_ignore_ascii_case("completed")
+                        })
                         .unwrap_or(false)
                 });
 
@@ -886,6 +763,9 @@ impl SqliteIndexer {
         space_id: &str,
         layout: &ObjectTypeLayoutConfig,
     ) -> Result<(), IndexerError> {
+        if !self.schema_table_exists("type_layouts")? {
+            return Ok(());
+        }
         let json = serde_json::to_string(layout)?;
         self.conn.execute(
             "INSERT INTO type_layouts (space_id, type_key, layout_json)
@@ -902,30 +782,146 @@ impl SqliteIndexer {
         space_id: &str,
         object_type: &ObjectType,
     ) -> Result<Option<ObjectTypeLayoutConfig>, IndexerError> {
-        let mut stmt = self.conn.prepare(
-            "SELECT layout_json FROM type_layouts WHERE space_id = ?1 AND type_key = ?2",
-        )?;
-        let raw_opt: Option<String> = stmt
-            .query_row(params![space_id, object_type.canonical_name()], |r| r.get(0))
-            .optional()?;
-        match raw_opt {
-            Some(json) => Ok(Some(serde_json::from_str(&json)?)),
-            None => Ok(None),
+        if self.schema_table_exists("type_layouts")? {
+            let mut stmt = self.conn.prepare(
+                "SELECT layout_json FROM type_layouts WHERE space_id = ?1 AND type_key = ?2",
+            )?;
+            let raw_opt: Option<String> = stmt
+                .query_row(params![space_id, object_type.canonical_name()], |r| {
+                    r.get(0)
+                })
+                .optional()?;
+            return match raw_opt {
+                Some(json) => Ok(Some(serde_json::from_str(&json)?)),
+                None => Ok(None),
+            };
         }
+        Ok(self
+            .type_layouts_from_objects(space_id)?
+            .into_iter()
+            .find(|layout| layout.object_type.canonical_name() == object_type.canonical_name()))
     }
 
     pub fn list_type_layouts(
         &self,
         space_id: &str,
     ) -> Result<Vec<ObjectTypeLayoutConfig>, IndexerError> {
-        let mut stmt = self.conn.prepare(
-            "SELECT layout_json FROM type_layouts WHERE space_id = ?1 ORDER BY rowid ASC",
-        )?;
-        let rows = stmt.query_map(params![space_id], |r| r.get::<_, String>(0))?;
+        if self.schema_table_exists("type_layouts")? {
+            let mut stmt = self.conn.prepare(
+                "SELECT layout_json FROM type_layouts WHERE space_id = ?1 ORDER BY rowid ASC",
+            )?;
+            let rows = stmt.query_map(params![space_id], |r| r.get::<_, String>(0))?;
+            let mut out = Vec::new();
+            for r in rows {
+                let json = r?;
+                out.push(serde_json::from_str(&json)?);
+            }
+            return Ok(out);
+        }
+        self.type_layouts_from_objects(space_id)
+    }
+
+    fn type_layouts_from_objects(
+        &self,
+        space_id: &str,
+    ) -> Result<Vec<ObjectTypeLayoutConfig>, IndexerError> {
+        let docs = self.list_objects_in_space(space_id, Some(&ObjectType::TypeObject))?;
         let mut out = Vec::new();
-        for r in rows {
-            let json = r?;
-            out.push(serde_json::from_str(&json)?);
+        for doc in docs {
+            let key = doc
+                .public_properties
+                .get("key")
+                .and_then(PropertyValue::as_text)
+                .unwrap_or("")
+                .to_string();
+            if key.is_empty() {
+                continue;
+            }
+            let is_system = doc
+                .public_properties
+                .get("is_system")
+                .and_then(PropertyValue::as_bool)
+                .unwrap_or(false);
+            let object_type = if is_system {
+                ObjectType::from_canonical_name(&key).unwrap_or(ObjectType::Custom(key))
+            } else {
+                ObjectType::Custom(key)
+            };
+            let panel = match doc.public_properties.get("panel_properties") {
+                Some(PropertyValue::Objects(ids)) => ids
+                    .iter()
+                    .map(|id| {
+                        id.strip_prefix(&format!("{space_id}-prop-"))
+                            .unwrap_or(id)
+                            .to_string()
+                    })
+                    .collect(),
+                _ => Vec::new(),
+            };
+            let featured = match doc.public_properties.get("featured_properties") {
+                Some(PropertyValue::Objects(ids)) => ids
+                    .iter()
+                    .map(|id| {
+                        id.strip_prefix(&format!("{space_id}-prop-"))
+                            .unwrap_or(id)
+                            .to_string()
+                    })
+                    .collect(),
+                _ => Vec::new(),
+            };
+            let hidden = match doc.public_properties.get("hidden_properties") {
+                Some(PropertyValue::Objects(ids)) => ids
+                    .iter()
+                    .map(|id| {
+                        id.strip_prefix(&format!("{space_id}-prop-"))
+                            .unwrap_or(id)
+                            .to_string()
+                    })
+                    .collect(),
+                _ => Vec::new(),
+            };
+            let layout_slug = doc
+                .public_properties
+                .get("layout")
+                .and_then(PropertyValue::as_text)
+                .unwrap_or("basic");
+            let mut layout = ObjectTypeLayoutConfig::default_for(object_type);
+            layout.singular_name = doc
+                .public_properties
+                .get("name")
+                .and_then(PropertyValue::as_text)
+                .unwrap_or(layout.singular_name.as_str())
+                .to_string();
+            layout.plural_name = doc
+                .public_properties
+                .get("plural_name")
+                .and_then(PropertyValue::as_text)
+                .unwrap_or(layout.plural_name.as_str())
+                .to_string();
+            layout.icon_token = doc
+                .public_properties
+                .get("icon")
+                .and_then(PropertyValue::as_text)
+                .unwrap_or("extension")
+                .to_string();
+            layout.layout_type = crate::model::values::layout_type_from_slug(layout_slug);
+            layout.full_width = doc
+                .public_properties
+                .get("full_width")
+                .and_then(PropertyValue::as_bool)
+                .unwrap_or(false);
+            layout.panel_properties = panel;
+            layout.header_properties = featured;
+            layout.hidden_properties = hidden;
+            if let Some(PropertyValue::Text(template_id)) =
+                doc.public_properties.get("default_template_id")
+            {
+                layout.template_ids = vec![template_id.clone()];
+            }
+            if let Some(PropertyValue::Objects(ids)) = doc.public_properties.get("template_ids") {
+                layout.template_ids = ids.clone();
+            }
+            out.push(layout);
         }
         Ok(out)
     }
@@ -949,12 +945,10 @@ impl SqliteIndexer {
         &self,
         space_id: &str,
     ) -> Result<Option<ChannelPreferences>, IndexerError> {
-        let mut stmt = self.conn.prepare(
-            "SELECT preferences_json FROM channel_preferences WHERE space_id = ?1",
-        )?;
-        let raw_opt: Option<String> = stmt
-            .query_row(params![space_id], |r| r.get(0))
-            .optional()?;
+        let mut stmt = self
+            .conn
+            .prepare("SELECT preferences_json FROM channel_preferences WHERE space_id = ?1")?;
+        let raw_opt: Option<String> = stmt.query_row(params![space_id], |r| r.get(0)).optional()?;
         match raw_opt {
             Some(json) => Ok(Some(serde_json::from_str(&json)?)),
             None => Ok(None),
@@ -962,12 +956,9 @@ impl SqliteIndexer {
     }
 
     /// Soft-deletes an object into the Anytype Space `Bin` and logs a non-permanent entry in `Removal History`.
-    pub fn move_to_bin(
-        &self,
-        object_id: &str,
-        deleted_by: &str,
-    ) -> Result<BinEntry, IndexerError> {
-        let doc = self
+    /// Sprint 39: bin state is `archived` on the object; the side table is optional.
+    pub fn move_to_bin(&self, object_id: &str, deleted_by: &str) -> Result<BinEntry, IndexerError> {
+        let mut doc = self
             .get_object(object_id)?
             .ok_or_else(|| IndexerError::ObjectNotFound(object_id.to_string()))?;
         let now = chrono::Utc::now().timestamp_millis();
@@ -981,21 +972,30 @@ impl SqliteIndexer {
         };
         let type_json = serde_json::to_string(&entry.object_type)?;
 
-        self.conn.execute(
-            "INSERT INTO bin_items (object_id, space_id, object_title, object_type, deleted_at, deleted_by)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6)
-             ON CONFLICT(object_id) DO UPDATE SET
-                deleted_at = excluded.deleted_at,
-                deleted_by = excluded.deleted_by",
-            params![
-                entry.object_id,
-                entry.space_id,
-                entry.object_title,
-                type_json,
-                entry.deleted_at,
-                entry.deleted_by,
-            ],
-        )?;
+        doc.public_properties.insert(
+            crate::model::query::ARCHIVED_KEY.to_string(),
+            PropertyValue::Boolean(true),
+        );
+        doc.updated_at = now;
+        self.upsert_object(&doc)?;
+
+        if self.table_exists("bin_items")? {
+            let _ = self.conn.execute(
+                "INSERT INTO bin_items (object_id, space_id, object_title, object_type, deleted_at, deleted_by)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+                 ON CONFLICT(object_id) DO UPDATE SET
+                    deleted_at = excluded.deleted_at,
+                    deleted_by = excluded.deleted_by",
+                params![
+                    entry.object_id,
+                    entry.space_id,
+                    entry.object_title,
+                    type_json,
+                    entry.deleted_at,
+                    entry.deleted_by,
+                ],
+            );
+        }
 
         self.conn.execute(
             "INSERT INTO removal_history (removal_id, object_id, space_id, object_title, object_type, removed_at, removed_by, permanent)
@@ -1015,36 +1015,60 @@ impl SqliteIndexer {
     }
 
     pub fn restore_from_bin(&self, object_id: &str) -> Result<bool, IndexerError> {
-        let deleted = self.conn.execute(
-            "DELETE FROM bin_items WHERE object_id = ?1",
-            params![object_id],
-        )?;
-        Ok(deleted > 0)
+        let Some(mut doc) = self.get_object(object_id)? else {
+            return Ok(false);
+        };
+        let was = crate::model::query::is_archived(&doc)
+            || (self.table_exists("bin_items")?
+                && self
+                    .conn
+                    .query_row(
+                        "SELECT COUNT(*) FROM bin_items WHERE object_id = ?1",
+                        params![object_id],
+                        |row| row.get::<_, i64>(0),
+                    )
+                    .unwrap_or(0)
+                    > 0);
+        doc.public_properties.insert(
+            crate::model::query::ARCHIVED_KEY.to_string(),
+            PropertyValue::Boolean(false),
+        );
+        doc.updated_at = chrono::Utc::now().timestamp_millis();
+        self.upsert_object(&doc)?;
+        if self.table_exists("bin_items")? {
+            let _ = self.conn.execute(
+                "DELETE FROM bin_items WHERE object_id = ?1",
+                params![object_id],
+            );
+        }
+        Ok(was)
     }
 
-    pub fn purge_from_bin(
-        &self,
-        object_id: &str,
-        removed_by: &str,
-    ) -> Result<bool, IndexerError> {
+    pub fn purge_from_bin(&self, object_id: &str, removed_by: &str) -> Result<bool, IndexerError> {
         let Some(doc) = self.get_object(object_id)? else {
             return Ok(false);
         };
         let now = chrono::Utc::now().timestamp_millis();
         let type_json = serde_json::to_string(&doc.object_type)?;
 
-        self.conn.execute(
-            "DELETE FROM bin_items WHERE object_id = ?1",
-            params![object_id],
-        )?;
+        if self.table_exists("bin_items")? {
+            let _ = self.conn.execute(
+                "DELETE FROM bin_items WHERE object_id = ?1",
+                params![object_id],
+            );
+        }
         self.conn.execute(
             "DELETE FROM relations WHERE source_id = ?1 OR target_id = ?1",
             params![object_id],
         )?;
-        self.conn.execute(
-            "DELETE FROM objects WHERE id = ?1",
-            params![object_id],
-        )?;
+        if self.table_exists("object_links")? {
+            let _ = self.conn.execute(
+                "DELETE FROM object_links WHERE source_id = ?1 OR target_id = ?1",
+                params![object_id],
+            );
+        }
+        self.conn
+            .execute("DELETE FROM objects WHERE id = ?1", params![object_id])?;
         self.conn.execute(
             "INSERT INTO removal_history (removal_id, object_id, space_id, object_title, object_type, removed_at, removed_by, permanent)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 1)",
@@ -1061,22 +1085,73 @@ impl SqliteIndexer {
         Ok(true)
     }
 
-    pub fn list_bin_items(&self, space_id: &str) -> Result<Vec<BinEntry>, IndexerError> {
+    pub fn get_bin_entry(&self, object_id: &str) -> Result<Option<BinEntry>, IndexerError> {
+        // Sprint 39: bin is `archived` on the object; `bin_items` may be gone.
+        if let Some(doc) = self.get_object(object_id)? {
+            if crate::model::query::is_archived(&doc) {
+                return Ok(Some(BinEntry {
+                    object_id: doc.id.clone(),
+                    space_id: doc.space_id.clone(),
+                    object_title: doc.title().to_string(),
+                    object_type: doc.object_type.clone(),
+                    deleted_at: doc.updated_at,
+                    deleted_by: "local-user".to_string(),
+                }));
+            }
+            return Ok(None);
+        }
+        if !self.table_exists("bin_items")? {
+            return Ok(None);
+        }
         let mut stmt = self.conn.prepare(
             "SELECT object_id, space_id, object_title, object_type, deleted_at, deleted_by
-             FROM bin_items WHERE space_id = ?1 ORDER BY deleted_at DESC",
+             FROM bin_items WHERE object_id = ?1",
+        )?;
+        let row = stmt
+            .query_row(params![object_id], |r| {
+                let type_json: String = r.get(3)?;
+                let object_type: ObjectType =
+                    serde_json::from_str(&type_json).unwrap_or(ObjectType::Note);
+                Ok(BinEntry {
+                    object_id: r.get(0)?,
+                    space_id: r.get(1)?,
+                    object_title: r.get(2)?,
+                    object_type,
+                    deleted_at: r.get(4)?,
+                    deleted_by: r.get(5)?,
+                })
+            })
+            .optional()?;
+        Ok(row)
+    }
+
+    pub fn list_bin_items(&self, space_id: &str) -> Result<Vec<BinEntry>, IndexerError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT id, space_id, object_type, public_props_json, updated_at
+             FROM objects
+             WHERE space_id = ?1
+               AND json_extract(public_props_json, '$.archived.value') = 1
+             ORDER BY updated_at DESC",
         )?;
         let rows = stmt.query_map(params![space_id], |row| {
-            let type_str: String = row.get(3)?;
+            let type_str: String = row.get(2)?;
             let object_type: ObjectType =
                 serde_json::from_str(&type_str).unwrap_or(ObjectType::Note);
+            let props_json: String = row.get(3)?;
+            let props: BTreeMap<String, PropertyValue> =
+                serde_json::from_str(&props_json).unwrap_or_default();
+            let title = props
+                .get("title")
+                .and_then(PropertyValue::as_text)
+                .unwrap_or("")
+                .to_string();
             Ok(BinEntry {
                 object_id: row.get(0)?,
                 space_id: row.get(1)?,
-                object_title: row.get(2)?,
+                object_title: title,
                 object_type,
                 deleted_at: row.get(4)?,
-                deleted_by: row.get(5)?,
+                deleted_by: "local-user".to_string(),
             })
         })?;
         rows.collect::<Result<Vec<_>, _>>().map_err(Into::into)
@@ -1122,18 +1197,17 @@ impl SqliteIndexer {
                 "SELECT o.id, o.space_id, o.object_type, o.visibility, o.public_props_json, o.private_props_json,
                         o.author_pubkey, o.signature, o.created_at, o.updated_at, o.automerge_bytes
                  FROM objects o
-                 LEFT JOIN bin_items b ON b.object_id = o.id
-                 WHERE o.space_id = ?1 AND o.object_type = ?2 AND b.object_id IS NULL",
+                 WHERE o.space_id = ?1 AND o.object_type = ?2 AND COALESCE(json_extract(o.public_props_json, '$.archived.value'), 0) != 1",
             )?;
-            let rows = stmt.query_map(params![view.space_id, type_json], Self::row_to_object_doc)?;
+            let rows =
+                stmt.query_map(params![view.space_id, type_json], Self::row_to_object_doc)?;
             rows.collect::<Result<Vec<_>, _>>()?
         } else {
             let mut stmt = self.conn.prepare_cached(
                 "SELECT o.id, o.space_id, o.object_type, o.visibility, o.public_props_json, o.private_props_json,
                         o.author_pubkey, o.signature, o.created_at, o.updated_at, o.automerge_bytes
                  FROM objects o
-                 LEFT JOIN bin_items b ON b.object_id = o.id
-                 WHERE o.space_id = ?1 AND b.object_id IS NULL",
+                 WHERE o.space_id = ?1 AND COALESCE(json_extract(o.public_props_json, '$.archived.value'), 0) != 1",
             )?;
             let rows = stmt.query_map(params![view.space_id], Self::row_to_object_doc)?;
             rows.collect::<Result<Vec<_>, _>>()?
@@ -1200,6 +1274,36 @@ impl SqliteIndexer {
     }
 
     pub fn upsert_collection_filing(&self, filing: &CollectionFiling) -> Result<(), IndexerError> {
+        // Prefer members + filing values on objects (sprint 39).
+        if let Some(mut doc) = self.get_object(&filing.collection_id)? {
+            let mut members = match doc.public_properties.get(crate::model::query::MEMBERS_KEY) {
+                Some(PropertyValue::MultiSelect(ids)) => ids.clone(),
+                _ => Vec::new(),
+            };
+            if !members.iter().any(|id| id == &filing.object_id) {
+                members.push(filing.object_id.clone());
+            }
+            doc.public_properties.insert(
+                crate::model::query::MEMBERS_KEY.to_string(),
+                PropertyValue::MultiSelect(members),
+            );
+            self.upsert_object(&doc)?;
+        }
+        if let Some(mut member) = self.get_object(&filing.object_id)? {
+            let values_json = serde_json::to_string(&filing.values)?;
+            member.public_properties.insert(
+                format!("filing_values__{}", filing.collection_id),
+                PropertyValue::Text(values_json),
+            );
+            member.public_properties.insert(
+                format!("filed_in__{}", filing.collection_id),
+                PropertyValue::Text(filing.collection_id.clone()),
+            );
+            self.upsert_object(&member)?;
+        }
+        if !self.table_exists("collection_filings")? {
+            return Ok(());
+        }
         let values_json = serde_json::to_string(&filing.values)?;
         self.conn.execute(
             "INSERT INTO collection_filings (space_id, collection_id, object_id, values_json)
@@ -1221,26 +1325,90 @@ impl SqliteIndexer {
         &self,
         object_id: &str,
     ) -> Result<Vec<CollectionFiling>, IndexerError> {
+        let mut out = Vec::new();
+        if let Some(doc) = self.get_object(object_id)? {
+            for (key, value) in &doc.public_properties {
+                let Some(collection_id) = key.strip_prefix("filing_values__") else {
+                    continue;
+                };
+                let values = match value {
+                    PropertyValue::Text(json) => serde_json::from_str(json).unwrap_or_default(),
+                    _ => BTreeMap::new(),
+                };
+                out.push(CollectionFiling {
+                    space_id: doc.space_id.clone(),
+                    collection_id: collection_id.to_string(),
+                    object_id: object_id.to_string(),
+                    values,
+                });
+            }
+        }
+        if !out.is_empty() {
+            out.sort_by(|a, b| a.collection_id.cmp(&b.collection_id));
+            return Ok(out);
+        }
+        // Scan collection objects that list this member.
         let mut stmt = self.conn.prepare(
-            "SELECT space_id, collection_id, object_id, values_json
-             FROM collection_filings
-             WHERE object_id = ?1
-             ORDER BY collection_id ASC",
+            "SELECT id, space_id, public_props_json FROM objects
+             WHERE object_type LIKE '%ollection%'",
         )?;
-        let rows = stmt.query_map(params![object_id], |row| {
-            let values_json: String = row.get(3)?;
-            let values = serde_json::from_str(&values_json).unwrap_or_default();
-            Ok(CollectionFiling {
-                space_id: row.get(0)?,
-                collection_id: row.get(1)?,
-                object_id: row.get(2)?,
-                values,
-            })
+        let rows = stmt.query_map([], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+            ))
         })?;
-        rows.collect::<Result<Vec<_>, _>>().map_err(Into::into)
+        for row in rows {
+            let (collection_id, space_id, props_json) = row?;
+            let props: BTreeMap<String, PropertyValue> =
+                serde_json::from_str(&props_json).unwrap_or_default();
+            if let Some(PropertyValue::MultiSelect(ids)) =
+                props.get(crate::model::query::MEMBERS_KEY)
+            {
+                if ids.iter().any(|id| id == object_id) {
+                    out.push(CollectionFiling {
+                        space_id,
+                        collection_id,
+                        object_id: object_id.to_string(),
+                        values: BTreeMap::new(),
+                    });
+                }
+            }
+        }
+        if out.is_empty() && self.table_exists("collection_filings")? {
+            let mut stmt = self.conn.prepare(
+                "SELECT space_id, collection_id, object_id, values_json
+                 FROM collection_filings
+                 WHERE object_id = ?1
+                 ORDER BY collection_id ASC",
+            )?;
+            let rows = stmt.query_map(params![object_id], |row| {
+                let values_json: String = row.get(3)?;
+                let values = serde_json::from_str(&values_json).unwrap_or_default();
+                Ok(CollectionFiling {
+                    space_id: row.get(0)?,
+                    collection_id: row.get(1)?,
+                    object_id: row.get(2)?,
+                    values,
+                })
+            })?;
+            out = rows.collect::<Result<Vec<_>, _>>()?;
+        }
+        Ok(out)
     }
 
     pub fn list_member_ids(&self, collection_id: &str) -> Result<Vec<String>, IndexerError> {
+        if let Some(doc) = self.get_object(collection_id)? {
+            if let Some(PropertyValue::MultiSelect(ids)) =
+                doc.public_properties.get(crate::model::query::MEMBERS_KEY)
+            {
+                return Ok(ids.clone());
+            }
+        }
+        if !self.table_exists("collection_filings")? {
+            return Ok(Vec::new());
+        }
         let mut stmt = self.conn.prepare(
             "SELECT object_id FROM collection_filings
              WHERE collection_id = ?1
@@ -1254,6 +1422,9 @@ impl SqliteIndexer {
         &self,
         record: &PropertyLibraryRecord,
     ) -> Result<(), IndexerError> {
+        if !self.schema_table_exists("property_library")? {
+            return Ok(());
+        }
         let json = serde_json::to_string(record)?;
         self.conn.execute(
             "INSERT INTO property_library (space_id, property_key, meta_json)
@@ -1270,6 +1441,9 @@ impl SqliteIndexer {
         space_id: &str,
         property_key: &str,
     ) -> Result<Option<PropertyLibraryRecord>, IndexerError> {
+        if !self.schema_table_exists("property_library")? {
+            return Ok(None);
+        }
         let mut stmt = self.conn.prepare(
             "SELECT meta_json FROM property_library WHERE space_id = ?1 AND property_key = ?2",
         )?;
@@ -1286,6 +1460,9 @@ impl SqliteIndexer {
         &self,
         space_id: &str,
     ) -> Result<Vec<PropertyLibraryRecord>, IndexerError> {
+        if !self.schema_table_exists("property_library")? {
+            return Ok(Vec::new());
+        }
         let mut stmt = self.conn.prepare(
             "SELECT meta_json FROM property_library WHERE space_id = ?1 ORDER BY property_key ASC",
         )?;
@@ -1304,6 +1481,9 @@ impl SqliteIndexer {
         hidden: bool,
         default_template_id: Option<&str>,
     ) -> Result<(), IndexerError> {
+        if !self.schema_table_exists("type_installs")? {
+            return Ok(());
+        }
         self.conn.execute(
             "INSERT INTO type_installs (space_id, type_key, hidden, default_template_id)
              VALUES (?1, ?2, ?3, ?4)
@@ -1320,6 +1500,21 @@ impl SqliteIndexer {
         space_id: &str,
         type_key: &str,
     ) -> Result<Option<(bool, Option<String>)>, IndexerError> {
+        if !self.schema_table_exists("type_installs")? {
+            // Derive from type object + bin after sprint 38.
+            let type_id = format!("{space_id}-type-{type_key}");
+            let hidden = self.get_bin_entry(&type_id)?.is_some();
+            let template_id = self.get_object(&type_id)?.and_then(|doc| {
+                doc.public_properties
+                    .get("default_template_id")
+                    .and_then(PropertyValue::as_text)
+                    .map(str::to_string)
+            });
+            if self.get_object(&type_id)?.is_none() && !hidden {
+                return Ok(None);
+            }
+            return Ok(Some((hidden, template_id)));
+        }
         let mut stmt = self.conn.prepare(
             "SELECT hidden, default_template_id FROM type_installs
              WHERE space_id = ?1 AND type_key = ?2",
@@ -1334,16 +1529,14 @@ impl SqliteIndexer {
         Ok(row)
     }
 
-    fn row_to_object_doc(row: &rusqlite::Row<'_>) -> Result<ObjectDoc, rusqlite::Error> {
+    pub(crate) fn row_to_object_doc(row: &rusqlite::Row<'_>) -> Result<ObjectDoc, rusqlite::Error> {
         let type_str: String = row.get(2)?;
         let vis_str: String = row.get(3)?;
         let public_str: String = row.get(4)?;
         let private_str: String = row.get(5)?;
 
-        let object_type: ObjectType =
-            serde_json::from_str(&type_str).unwrap_or(ObjectType::Note);
-        let visibility: Visibility =
-            serde_json::from_str(&vis_str).unwrap_or(Visibility::Private);
+        let object_type: ObjectType = serde_json::from_str(&type_str).unwrap_or(ObjectType::Note);
+        let visibility: Visibility = serde_json::from_str(&vis_str).unwrap_or(Visibility::Private);
         let public_properties: BTreeMap<String, PropertyValue> =
             serde_json::from_str(&public_str).unwrap_or_default();
         let private_properties: BTreeMap<String, PropertyValue> =
@@ -1498,6 +1691,9 @@ impl SqliteIndexer {
     }
 
     pub fn upsert_space_member(&self, member: &SpaceMember) -> Result<(), IndexerError> {
+        if !self.schema_table_exists("space_members")? {
+            return Ok(());
+        }
         self.conn.execute(
             "INSERT INTO space_members (
                 member_id, space_id, display_name, audience_pubkey, capability, ucan_cid, ucan_token_json, left_at
@@ -1523,6 +1719,9 @@ impl SqliteIndexer {
     }
 
     pub fn get_space_member(&self, member_id: &str) -> Result<Option<SpaceMember>, IndexerError> {
+        if !self.schema_table_exists("space_members")? {
+            return Ok(None);
+        }
         let mut stmt = self.conn.prepare(
             "SELECT member_id, space_id, display_name, audience_pubkey, capability, ucan_cid, ucan_token_json, left_at
              FROM space_members WHERE member_id = ?1",
@@ -1534,6 +1733,64 @@ impl SqliteIndexer {
     }
 
     pub fn list_space_members(&self, space_id: &str) -> Result<Vec<SpaceMember>, IndexerError> {
+        if !self.schema_table_exists("space_members")? {
+            let docs = self.list_objects_in_space(space_id, Some(&ObjectType::MemberObject))?;
+            let mut out = Vec::new();
+            for doc in docs {
+                let member_id = doc
+                    .public_properties
+                    .get("member_id")
+                    .and_then(PropertyValue::as_text)
+                    .unwrap_or(doc.id.as_str())
+                    .to_string();
+                let public_key = doc
+                    .public_properties
+                    .get("public_key")
+                    .and_then(PropertyValue::as_text)
+                    .unwrap_or("")
+                    .to_string();
+                let name = doc
+                    .public_properties
+                    .get("name")
+                    .and_then(PropertyValue::as_text)
+                    .unwrap_or("")
+                    .to_string();
+                let role = doc
+                    .public_properties
+                    .get("role")
+                    .and_then(PropertyValue::as_text)
+                    .unwrap_or("read");
+                let capability =
+                    UcanMemberCapability::parse(role).unwrap_or(UcanMemberCapability::Read);
+                let ucan_cid = doc
+                    .public_properties
+                    .get("ucan_cid")
+                    .and_then(PropertyValue::as_text)
+                    .unwrap_or("")
+                    .to_string();
+                let ucan_token_json = doc
+                    .public_properties
+                    .get("ucan_token_json")
+                    .and_then(PropertyValue::as_text)
+                    .unwrap_or("{}")
+                    .to_string();
+                let left_at = doc
+                    .public_properties
+                    .get("left_at")
+                    .and_then(PropertyValue::as_datetime);
+                out.push(SpaceMember {
+                    member_id,
+                    space_id: space_id.to_string(),
+                    display_name: name,
+                    audience_pubkey: public_key,
+                    capability,
+                    ucan_cid,
+                    ucan_token_json,
+                    left_at,
+                });
+            }
+            return Ok(out);
+        }
         let mut stmt = self.conn.prepare(
             "SELECT member_id, space_id, display_name, audience_pubkey, capability, ucan_cid, ucan_token_json, left_at
              FROM space_members WHERE space_id = ?1 ORDER BY rowid ASC",
@@ -1579,7 +1836,13 @@ impl SqliteIndexer {
                 token = excluded.token,
                 space_ids_json = excluded.space_ids_json,
                 access = excluded.access",
-            params![key.key_id, key.token, spaces, key.access.as_str(), key.created_at],
+            params![
+                key.key_id,
+                key.token,
+                spaces,
+                key.access.as_str(),
+                key.created_at
+            ],
         )?;
         Ok(())
     }
@@ -1604,22 +1867,73 @@ impl SqliteIndexer {
         let Some((key_id, token, spaces_json, access_raw, created_at)) = row else {
             return Ok(None);
         };
-        let space_ids = serde_json::from_str(&spaces_json)?;
-        let access = LocalApiKeyAccess::parse(&access_raw).ok_or_else(|| {
-            IndexerError::ObjectNotFound(format!("unknown api key access {access_raw}"))
-        })?;
-        Ok(Some(LocalApiKey {
+        Ok(Some(decode_local_api_key(
             key_id,
             token,
-            space_ids,
-            access,
+            spaces_json,
+            access_raw,
             created_at,
-        }))
+        )?))
+    }
+
+    pub fn list_local_api_keys(&self) -> Result<Vec<LocalApiKey>, IndexerError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT key_id, token, space_ids_json, access, created_at FROM local_api_keys ORDER BY created_at ASC",
+        )?;
+        let rows = stmt.query_map([], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+                row.get::<_, String>(3)?,
+                row.get::<_, i64>(4)?,
+            ))
+        })?;
+        let mut out = Vec::new();
+        for row in rows {
+            let (key_id, token, spaces_json, access_raw, created_at) = row?;
+            out.push(decode_local_api_key(
+                key_id,
+                token,
+                spaces_json,
+                access_raw,
+                created_at,
+            )?);
+        }
+        Ok(out)
+    }
+
+    pub fn delete_local_api_key(&self, key_id: &str) -> Result<bool, IndexerError> {
+        let changed = self.conn.execute(
+            "DELETE FROM local_api_keys WHERE key_id = ?1",
+            params![key_id],
+        )?;
+        Ok(changed > 0)
     }
 
     pub(crate) fn connection(&self) -> &Connection {
         &self.conn
     }
+}
+
+fn decode_local_api_key(
+    key_id: String,
+    token: String,
+    spaces_json: String,
+    access_raw: String,
+    created_at: i64,
+) -> Result<LocalApiKey, IndexerError> {
+    let space_ids = serde_json::from_str(&spaces_json)?;
+    let access = LocalApiKeyAccess::parse(&access_raw).ok_or_else(|| {
+        IndexerError::ObjectNotFound(format!("unknown api key access {access_raw}"))
+    })?;
+    Ok(LocalApiKey {
+        key_id,
+        token,
+        space_ids,
+        access,
+        created_at,
+    })
 }
 
 fn lookup_property<'a>(doc: &'a ObjectDoc, key: &str) -> Option<&'a PropertyValue> {
@@ -1648,8 +1962,10 @@ pub(crate) fn evaluate_predicate(doc: &ObjectDoc, predicate: &FilterPredicate) -
             }
             _ => false,
         },
-        FilterOperator::Gt => compare_property_values(Some(actual), Some(&predicate.value))
-            == std::cmp::Ordering::Greater,
+        FilterOperator::Gt => {
+            compare_property_values(Some(actual), Some(&predicate.value))
+                == std::cmp::Ordering::Greater
+        }
         FilterOperator::Lt => {
             compare_property_values(Some(actual), Some(&predicate.value))
                 == std::cmp::Ordering::Less

@@ -1,0 +1,309 @@
+// Sprint 57 — template editor: body, lock, use-as-template, label.
+
+import { CentralTokens } from "../design-tokens.slint";
+import { TemplatesUiBridge } from "picker.slint";
+
+export component TemplateEditor inherits Rectangle {
+    width: 100%;
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-sm;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+
+        Text {
+            text: "Template editor";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 700;
+        }
+
+        Text {
+            text: TemplatesUiBridge.editor_locked ? "locked" : "unlocked";
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            accessible-role: text;
+            accessible-label: "Template lock state";
+            accessible-value: TemplatesUiBridge.editor_locked ? "locked:true" : "locked:false";
+        }
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-canvas;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-subtle;
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                padding-right: CentralTokens.spacing-sm;
+                TextInput {
+                    horizontal-stretch: 1;
+                    text <=> TemplatesUiBridge.editor_label;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                    read-only: TemplatesUiBridge.editor_locked;
+                }
+            }
+        }
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-canvas;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-subtle;
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                padding-right: CentralTokens.spacing-sm;
+                TextInput {
+                    horizontal-stretch: 1;
+                    text <=> TemplatesUiBridge.inherited_name;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                    read-only: TemplatesUiBridge.editor_locked;
+                }
+            }
+        }
+
+        Rectangle {
+            height: 72px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-canvas;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-subtle;
+            HorizontalLayout {
+                padding: CentralTokens.spacing-sm;
+                TextInput {
+                    horizontal-stretch: 1;
+                    text <=> TemplatesUiBridge.editor_body;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    wrap: word-wrap;
+                    read-only: TemplatesUiBridge.editor_locked;
+                    accessible-role: text;
+                    accessible-label: "CVS.SCM.220.201.DSK";
+                    accessible-value: TemplatesUiBridge.editor_body;
+                }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-xs;
+
+            Rectangle {
+                height: 28px;
+                horizontal-stretch: 1;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-accent-primary;
+                Text {
+                    text: "Save body";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "Save template body";
+                    accessible-value: TemplatesUiBridge.editor_body;
+                    clicked => { TemplatesUiBridge.save-editor-body(); }
+                }
+            }
+
+            Rectangle {
+                height: 28px;
+                horizontal-stretch: 1;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-bg-rail-inner;
+                Text {
+                    text: "Save label";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "Save template label";
+                    accessible-value: TemplatesUiBridge.editor_label;
+                    clicked => { TemplatesUiBridge.save-editor-label(); }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-xs;
+
+            Rectangle {
+                height: 28px;
+                horizontal-stretch: 1;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-bg-rail-inner;
+                Text {
+                    text: TemplatesUiBridge.editor_locked ? "Unlock" : "Lock";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.BLK.400.301.DSK";
+                    accessible-value: TemplatesUiBridge.editor_locked ? "locked:true" : "locked:false";
+                    clicked => {
+                        TemplatesUiBridge.lock-template(!TemplatesUiBridge.editor_locked);
+                    }
+                }
+            }
+
+            Rectangle {
+                height: 28px;
+                horizontal-stretch: 1;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-bg-rail-inner;
+                Text {
+                    text: "Duplicate";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "Duplicate template";
+                    accessible-value: TemplatesUiBridge.selected_template_id;
+                    clicked => { TemplatesUiBridge.duplicate-template(); }
+                }
+            }
+        }
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-surface-elevated;
+            Text {
+                text: "Use as template";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.BLK.410.205.DSK";
+                accessible-value: TemplatesUiBridge.last_result;
+                clicked => {
+                    TemplatesUiBridge.use-as-template(
+                        TemplatesUiBridge.chrome_object_id,
+                        TemplatesUiBridge.editor_label
+                    );
+                }
+            }
+        }
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-rail-inner;
+            Text {
+                text: "Switch until edit";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.BLK.400.302.DSK";
+                accessible-value: TemplatesUiBridge.last_result;
+                clicked => {
+                    TemplatesUiBridge.switch-until-edit(TemplatesUiBridge.selected_template_id);
+                }
+            }
+        }
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-rail-inner;
+            Text {
+                text: "Mark user edit";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "Mark object user edit";
+                accessible-value: TemplatesUiBridge.chrome_object_id;
+                clicked => { TemplatesUiBridge.mark-user-edit(); }
+            }
+        }
+
+        Text {
+            text: "View default template";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+        }
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-canvas;
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                TextInput {
+                    horizontal-stretch: 1;
+                    text <=> TemplatesUiBridge.view_template_id;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-bg-canvas;
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                TextInput {
+                    horizontal-stretch: 1;
+                    text <=> TemplatesUiBridge.view_prefill;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-xs;
+            background: CentralTokens.color-accent-primary;
+            Text {
+                text: "Set view template";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.SCM.220.301.DSK";
+                accessible-value: TemplatesUiBridge.view_template_digest;
+                clicked => { TemplatesUiBridge.set-view-template(); }
+            }
+        }
+    }
+}

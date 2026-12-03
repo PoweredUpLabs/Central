@@ -1,7 +1,9 @@
 //! Device file cache for pin, playback, and backup receipts.
 //!
 //! Dewey: `ENG.CAS.220.201.COR`, `ENG.CAS.220.101.COR`, `ENG.CAS.220.202.COR`.
+//! Sprint 49 rebind: when a [`SealContext`] is set, bytes on disk are sealed chunks.
 
+use crate::seal::Cas;
 use crate::{generate_thumbnail, BlobStore, CasError, PeerBlobFetcher};
 use async_trait::async_trait;
 use db_core::types::Blake3Hash;
@@ -10,9 +12,17 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use tokio::fs;
 use tokio::sync::Mutex;
+use vault_keys::SpaceKeys;
 
 /// A backup receipt is for a file at least this large.
 pub const LARGE_FILE_MIN_BYTES: u64 = 4096;
+
+/// When present, [`DeviceFileCache`] stores sealed chunks instead of plaintext.
+#[derive(Clone)]
+pub struct SealContext {
+    pub keys: SpaceKeys,
+    pub space_id: String,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MediaRequest {
@@ -40,14 +50,40 @@ struct CacheIndex {
 /// Local bytes, pins, and backup receipts for one device.
 pub struct DeviceFileCache {
     store: BlobStore,
+    cas: Cas,
+    seal: Option<SealContext>,
     index_path: PathBuf,
     index: Mutex<CacheIndex>,
 }
 
 impl DeviceFileCache {
     pub async fn open(dir: impl Into<PathBuf>) -> Result<Self, CasError> {
+        Self::open_with_seal(dir, None).await
+    }
+
+    /// Open with sealed-on-disk storage (sprint 49 rebind of plaintext cache tests).
+    pub async fn open_sealed(
+        dir: impl Into<PathBuf>,
+        keys: SpaceKeys,
+        space_id: impl Into<String>,
+    ) -> Result<Self, CasError> {
+        Self::open_with_seal(
+            dir,
+            Some(SealContext {
+                keys,
+                space_id: space_id.into(),
+            }),
+        )
+        .await
+    }
+
+    async fn open_with_seal(
+        dir: impl Into<PathBuf>,
+        seal: Option<SealContext>,
+    ) -> Result<Self, CasError> {
         let dir = dir.into();
         let store = BlobStore::new(dir.join("blobs")).await?;
+        let cas = Cas::open(dir.join("cas"))?;
         let index_path = dir.join("cache-index.json");
         let index = if fs::try_exists(&index_path).await? {
             let raw = fs::read_to_string(&index_path).await?;
@@ -63,15 +99,28 @@ impl DeviceFileCache {
         };
         Ok(Self {
             store,
+            cas,
+            seal,
             index_path,
             index: Mutex::new(index),
         })
     }
 
+    pub fn cas(&self) -> &Cas {
+        &self.cas
+    }
+
     pub async fn put_bytes(&self, bytes: &[u8]) -> Result<Blake3Hash, CasError> {
-        let (cid, _) = self.store.put_bytes(bytes).await?;
+        let cid = if let Some(seal) = &self.seal {
+            self.cas.put_sealed(&seal.keys, &seal.space_id, bytes)?
+        } else {
+            let (cid, _) = self.store.put_bytes(bytes).await?;
+            cid
+        };
         let mut index = self.index.lock().await;
-        index.lengths.insert(cid.as_str().to_string(), bytes.len() as u64);
+        index
+            .lengths
+            .insert(cid.as_str().to_string(), bytes.len() as u64);
         self.persist(&index).await?;
         Ok(cid)
     }
@@ -117,10 +166,20 @@ impl DeviceFileCache {
     }
 
     pub async fn has_local_bytes(&self, cid: &Blake3Hash) -> bool {
-        self.store.has_blob(cid).await
+        if self.seal.is_some() {
+            self.cas.has_sealed(cid)
+        } else {
+            self.store.has_blob(cid).await
+        }
     }
 
     pub async fn local_bytes(&self, cid: &Blake3Hash) -> Result<Option<Vec<u8>>, CasError> {
+        if let Some(seal) = &self.seal {
+            if !self.cas.has_sealed(cid) {
+                return Ok(None);
+            }
+            return Ok(Some(self.cas.get_open(&seal.keys, &seal.space_id, cid)?));
+        }
         self.store.get_bytes(cid).await
     }
 
@@ -149,7 +208,7 @@ impl DeviceFileCache {
         drop(index);
         let mut dropped = Vec::new();
         for cid in candidates {
-            if self.store.has_blob(&cid).await {
+            if self.has_local_bytes(&cid).await {
                 self.remove_local_blob(&cid).await?;
                 dropped.push(cid);
             }
@@ -254,7 +313,7 @@ impl DeviceFileCache {
         cid: &Blake3Hash,
         peers: &dyn MediaPeers,
     ) -> Result<ServedBytes, CasError> {
-        let bytes = if let Some(local) = self.store.get_bytes(cid).await? {
+        let bytes = if let Some(local) = self.local_bytes(cid).await? {
             local
         } else {
             let fetched = peers.fetch_full(cid).await?;
@@ -287,7 +346,19 @@ impl DeviceFileCache {
             return Err(CasError::InvalidRange { start, end });
         }
         let span = end - start;
-        if let Some(local) = self.store.get_bytes(cid).await? {
+        if let Some(seal) = &self.seal {
+            if self.cas.has_sealed(cid) {
+                let bytes = self
+                    .cas
+                    .get_range_open(&seal.keys, &seal.space_id, cid, start..end)?;
+                return Ok(ServedBytes {
+                    bytes,
+                    start,
+                    end,
+                    thumbnail: false,
+                });
+            }
+        } else if let Some(local) = self.store.get_bytes(cid).await? {
             let len = local.len() as u64;
             if end > len {
                 return Err(CasError::InvalidRange { start, end });
@@ -316,7 +387,34 @@ impl DeviceFileCache {
     }
 
     /// Dewey: `ENG.CAS.210.202.COR` — total bytes currently held in the device cache.
+    ///
+    /// When sealed, counts sealed ciphertext bytes for indexed cids.
     pub async fn storage_total_bytes(&self) -> u64 {
+        if self.seal.is_some() {
+            let index = self.index.lock().await;
+            let mut total = 0u64;
+            for cid_hex in index.lengths.keys() {
+                let cid = Blake3Hash::from_hex(cid_hex);
+                if let Ok(Some(_)) = self.cas.plaintext_len(&cid) {
+                    if let Ok(dir) =
+                        std::fs::read_dir(self.cas.root_dir().join("blobs").join(cid_hex))
+                    {
+                        for entry in dir.flatten() {
+                            if !entry.file_type().map(|t| t.is_file()).unwrap_or(false) {
+                                continue;
+                            }
+                            let name = entry.file_name();
+                            let name = name.to_string_lossy();
+                            if name == "meta.json" || name == "sealed.flag" {
+                                continue;
+                            }
+                            total += entry.metadata().map(|m| m.len()).unwrap_or(0);
+                        }
+                    }
+                }
+            }
+            return total;
+        }
         let index = self.index.lock().await;
         index.lengths.values().copied().sum()
     }
@@ -357,6 +455,10 @@ impl DeviceFileCache {
     }
 
     async fn remove_local_blob(&self, cid: &Blake3Hash) -> Result<(), CasError> {
+        if self.seal.is_some() {
+            let _ = self.cas.purge_cid(cid)?;
+            return Ok(());
+        }
         let path = self.store.blob_path(cid);
         match fs::remove_file(&path).await {
             Ok(()) => Ok(()),

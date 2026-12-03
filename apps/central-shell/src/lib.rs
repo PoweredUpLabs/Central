@@ -2,7 +2,7 @@
 
 use db_core::VaultManager;
 use slint::{Color, ComponentHandle, Model, ModelRc, SharedString, VecModel};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use ui_bridge::{
     contracts::SyncHealthState, BackendBridgeHandle, UiBridgeHandle, UiIntent, UiViewportSnapshot,
@@ -12,28 +12,43 @@ pub mod dashboard;
 
 slint::include_modules!();
 
+mod editor_ui;
+mod object_chrome_ui;
+mod sidebar_ui;
 mod sprint15;
 mod sprint17;
-mod sprint21;
 mod sprint23;
+mod templates_ui;
 mod tol_cal;
 mod tol_tools;
 mod topbar;
+mod views_ui;
 
+pub use views_ui::{apply_and_publish, publish_views_session, wire_views_ui};
+
+pub use editor_block::collection_titles;
+pub use editor_ui::{editor_intent_from_ui, install_editor_defaults, slash_row_count};
+pub use object_chrome_ui::{
+    bind_chrome_and_templates, bind_object_chrome_view, wire_object_chrome_ui,
+};
+pub use sidebar_ui::{publish_sidebar_session, wire_sidebar_ui};
 pub use sprint15::{bind_chrome_view, chrome_payload};
 pub use sprint17::{
     publish_calendar, publish_graph, publish_inline, publish_links, publish_list, publish_saved,
     publish_sprint17, wire_graph_home, wire_inline_toggle, wire_saved_view,
 };
-pub use sprint21::{collection_titles, install_sprint21};
 pub use sprint23::{publish_sprint23, wire_sprint23};
+pub use templates_ui::{
+    publish_picker_rows, publish_templates_session, wire_templates_ui, wire_templates_vault,
+};
 pub use tol_cal::{
     estimate_compound_and_1099, format_dollars, TaxEstimate, ESTIMATE_NET_1099_CENTS,
     ESTIMATE_PRINCIPAL_CENTS, ESTIMATE_RATE_BPS, ESTIMATE_YEARS,
 };
 pub use tol_tools::wire_tol_tools;
 pub use topbar::{
-    install_topbar, record_topbar_navigation, run_topbar_query, TopbarDocument, TopbarQuery,
+    install_topbar, install_topbar_with_vault, record_topbar_navigation, run_topbar_query,
+    set_topbar_sync_status, TopbarDocument, TopbarQuery,
 };
 
 pub mod installed_ui;
@@ -42,35 +57,38 @@ pub use installed_ui::{run_installed_surface, wire_installed_actions, Sprint14Ho
 mod sprint16;
 pub use sprint16::wire_sprint16;
 
-mod sprint20;
-pub use sprint20::{wire_sprint20_host, wire_sprint20_shell};
+mod schema_ui;
+pub use schema_ui::wire_schema_ui;
 
-mod sprint25;
-pub use sprint25::{wire_sprint25_host, wire_sprint25_shell};
+mod onboarding;
+pub use onboarding::{needs_onboarding, wire_onboarding};
 
-mod sprint29;
-pub use sprint29::{wire_sprint29_host, wire_sprint29_shell};
+mod settings_ui;
+pub use settings_ui::wire_settings_ui;
 
-mod sprint30;
-pub use sprint30::{wire_sprint30_host, wire_sprint30_shell};
+mod io_ui;
+pub use io_ui::{wire_import_export, wire_import_export_host, wire_import_export_shell};
 
-mod sprint31;
-pub use sprint31::{wire_sprint31_host, wire_sprint31_shell};
+pub mod local_api_host;
+pub use local_api_host::{maybe_start_on_login, wire_settings_api_host, wire_settings_api_shell};
 
-mod sprint22;
-pub use sprint22::publish_sprint22;
-pub use sprint22::Sprint22Surface;
+pub mod host_linux;
+pub use host_linux::{
+    app_dirs, check_update_notice, install_panic_report, load_appearance_prefs, load_omarchy_theme,
+    map_omarchy_colors_toml, migrate_legacy_data_dir, omarchy_theme_path, pick_backend,
+    pick_file_via_portal, resolve_startup_theme, save_appearance_prefs, save_file_via_portal,
+    set_omarchy_theme_follow, version_is_newer, write_update_notice_state, AppDirs,
+    AppearancePrefs, Backend, MappedTheme, UpdateNotice, APP_ID, MATERIAL_DARK_ACCENT,
+    MATERIAL_DARK_BG, MATERIAL_DARK_FG,
+};
 
-mod sprint28;
-pub use sprint28::publish_sprint28;
-pub use sprint28::Sprint28Surface;
+pub mod host_cli;
+pub use host_cli::{format_print_paths, HostCli};
 
-mod sprint32;
-pub use sprint32::publish_sprint32;
-pub use sprint32::Sprint32Surface;
-
-mod sprint33;
-pub use sprint33::{wire_sprint33_host, wire_sprint33_shell};
+#[cfg(unix)]
+pub use host_linux::{
+    claim_single_instance, recv_forwarded_link, spawn_instance_forwarder, InstanceRole,
+};
 
 /// Embedded icon SVGs plus the UI font family the shell applies.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -122,30 +140,68 @@ pub fn parse_hex_color(hex_str: &str) -> Color {
     }
 }
 
+/// Apply a mapped Omarchy / material-dark theme onto the existing runtime accent setters.
+///
+/// `CentralTokens` exposes in-out hooks (`omarchy-theme-follow`, canvas/text/accent colours)
+/// owned by sprint 58. Startup applies the accent through [`CentralUiBridge`] (the existing
+/// runtime setter). Appearance prefs (D12, default off) live under the Central config directory.
+pub fn apply_mapped_theme(window: &CentralShell, theme: &MappedTheme, follow_enabled: bool) {
+    let bridge = window.global::<CentralUiBridge>();
+    // Validate mapped hexes so invalid colours never reach the bridge.
+    let _bg = parse_hex_color(&theme.background);
+    let _fg = parse_hex_color(&theme.foreground);
+    let _accent = parse_hex_color(&theme.accent);
+    if theme.used_fallback || !follow_enabled {
+        bridge.invoke_apply_accent("blue".into());
+    } else {
+        bridge.set_accent_theme("omarchy".into());
+        bridge.set_accent_hex(theme.accent.clone().into());
+    }
+}
+
+/// Alias for [`APP_ID`] (kept for callers introduced by the Linux packaging groundwork).
+pub const XDG_APP_ID: &str = APP_ID;
+
+/// Tags every shell window with [`APP_ID`]. Prefer calling before the first window
+/// is created. Has no effect off Wayland / X11.
+pub fn apply_xdg_app_id() {
+    host_linux::apply_xdg_app_id();
+}
+
 /// Resolves the platform-appropriate persistent local vault directory:
+/// - explicit `--data-dir` / `override_dir` when provided
 /// - `CENTRAL_DATA_DIR` environment variable if set
 /// - `%APPDATA%\Central` on Windows
-/// - `$HOME/.local/share/central-vault` on Linux/macOS
+/// - `$XDG_DATA_HOME/central/vault` (default `~/.local/share/central/vault`) on Linux/Unix
+///
+/// Legacy `~/.local/share/central-vault` is migrated once by [`migrate_legacy_data_dir`].
 pub fn resolve_vault_data_dir() -> PathBuf {
-    if let Ok(custom) = std::env::var("CENTRAL_DATA_DIR") {
-        if !custom.trim().is_empty() {
-            return PathBuf::from(custom);
-        }
+    vault_data_dir_from_env(None, |key| std::env::var(key).ok())
+}
+
+/// Same as [`resolve_vault_data_dir`], with an optional CLI `--data-dir` override.
+pub fn resolve_vault_data_dir_with_override(override_dir: Option<&Path>) -> PathBuf {
+    vault_data_dir_from_env(override_dir, |key| std::env::var(key).ok())
+}
+
+fn vault_data_dir_from_env(
+    override_dir: Option<&Path>,
+    env: impl Fn(&str) -> Option<String>,
+) -> PathBuf {
+    if let Some(path) = override_dir {
+        return path.to_path_buf();
     }
-    if let Ok(appdata) = std::env::var("APPDATA") {
-        if !appdata.trim().is_empty() {
+    let var = |key: &str| env(key).filter(|value| !value.trim().is_empty());
+    if let Some(custom) = var("CENTRAL_DATA_DIR") {
+        return PathBuf::from(custom);
+    }
+    if cfg!(windows) {
+        if let Some(appdata) = var("APPDATA") {
             return PathBuf::from(appdata).join("Central");
         }
+        return PathBuf::from("./central-vault-data");
     }
-    if let Ok(home) = std::env::var("HOME") {
-        if !home.trim().is_empty() {
-            return PathBuf::from(home)
-                .join(".local")
-                .join("share")
-                .join("central-vault");
-        }
-    }
-    PathBuf::from("./central-vault-data")
+    host_linux::app_dirs(&|key| env(key)).data.join("vault")
 }
 
 fn to_slint_link(link: &ui_bridge::UiNavLink) -> UiNavLink {
@@ -202,7 +258,7 @@ fn sync_rows<T: Clone + 'static>(
 }
 
 /// Applies a live `UiViewportSnapshot` onto the Slint `CentralUiBridge` global.
-pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportSnapshot) {
+pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapshot) {
     let bridge = window.global::<CentralUiBridge>();
 
     // 1. Spaces (`[UiSpace]`) & Active Space metadata
@@ -245,7 +301,9 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
 
     if let Some(rail) = &snapshot.channels_rail {
         bridge.set_profile_username(SharedString::from(rail.user_profile.username.as_str()));
-        bridge.set_vault_public_key(SharedString::from(rail.user_profile.public_key_hex.as_str()));
+        bridge.set_vault_public_key(SharedString::from(
+            rail.user_profile.public_key_hex.as_str(),
+        ));
         let slint_hubs: Vec<UiCommunityHub> = rail
             .community_hubs
             .iter()
@@ -491,8 +549,19 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
             text: SharedString::from(b.text.as_str()),
             checked: b.checked,
             meta: SharedString::from(b.meta.as_str()),
+            depth: b.depth,
         })
         .collect();
+    bridge.set_editor_description(SharedString::from(
+        snapshot
+            .active_object_properties
+            .iter()
+            .find(|p| p.key == "description")
+            .map(|p| p.value.as_str())
+            .unwrap_or(""),
+    ));
+    bridge.set_editor_find_hits(SharedString::from(snapshot.editor_find_hits.as_str()));
+    bridge.set_editor_clipboard(SharedString::from(snapshot.editor_clipboard.as_str()));
     bridge.set_active_object_blocks(sync_rows(
         bridge.get_active_object_blocks(),
         slint_blocks,
@@ -512,7 +581,6 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
         .unwrap_or("star");
     bridge.set_active_object_icon(SharedString::from(object_icon));
     let chrome = window.global::<Sprint15Chrome>();
-    bind_chrome_view(&chrome, &snapshot.object_chrome);
     if snapshot.active_view_mode_str == "object_editor" {
         chrome.set_open(true);
     }
@@ -557,7 +625,11 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
     bridge.set_s19_sidebar_mode(SharedString::from(snapshot.sprint19_mode.as_str()));
     bridge.set_s19_widgets(sync_rows(
         bridge.get_s19_widgets(),
-        snapshot.sprint19_widgets.iter().map(to_slint_link).collect(),
+        snapshot
+            .sprint19_widgets
+            .iter()
+            .map(to_slint_link)
+            .collect(),
         |left, right| left.id == right.id,
     ));
     bridge.set_s19_opened(SharedString::from(snapshot.sprint19_opened.as_str()));
@@ -570,17 +642,25 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
             .collect(),
         |left, right| left.id == right.id,
     ));
-    bridge.set_s19_favorites_value(SharedString::from(snapshot.sprint19_favorites_value.as_str()));
+    bridge.set_s19_favorites_value(SharedString::from(
+        snapshot.sprint19_favorites_value.as_str(),
+    ));
     bridge.set_s19_conversation_id(SharedString::from(
         snapshot.sprint19_conversation_id.as_str(),
     ));
     bridge.set_s19_conversation_open(snapshot.sprint19_conversation_open);
     bridge.set_s19_messages(sync_rows(
         bridge.get_s19_messages(),
-        snapshot.sprint19_messages.iter().map(to_slint_link).collect(),
+        snapshot
+            .sprint19_messages
+            .iter()
+            .map(to_slint_link)
+            .collect(),
         |left, right| left.id == right.id,
     ));
-    bridge.set_s19_messages_value(SharedString::from(snapshot.sprint19_messages_value.as_str()));
+    bridge.set_s19_messages_value(SharedString::from(
+        snapshot.sprint19_messages_value.as_str(),
+    ));
     bridge.set_s19_unread(snapshot.sprint19_unread);
     bridge.set_s19_bundle_value(SharedString::from(snapshot.sprint19_bundle_value.as_str()));
     bridge.set_s19_bundle_installed(snapshot.sprint19_bundle_installed);
@@ -592,19 +672,29 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
     ));
     bridge.set_s24_attach(SharedString::from(snapshot.sprint24_attach.as_str()));
     bridge.set_s24_graph(SharedString::from(snapshot.sprint24_graph.as_str()));
+    views_ui::publish_views_session(window, &snapshot.views_session);
+    sidebar_ui::publish_sidebar_session(window, snapshot);
+    templates_ui::publish_templates_session(window, snapshot);
+    object_chrome_ui::bind_chrome_and_templates(window, &snapshot.object_chrome);
 }
 
 /// Spawns the live SQLite WAL + Automerge `VaultManager` actor and returns the initial clean `UiViewportSnapshot`.
 pub fn spawn_backend_bridge_actor(
-    mut vault: VaultManager,
+    vault: std::sync::Arc<std::sync::Mutex<VaultManager>>,
     mut backend_handle: BackendBridgeHandle,
 ) -> UiViewportSnapshot {
-    let initial_snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
+    let initial_snapshot = {
+        let vault = vault.lock().expect("vault");
+        UiViewportSnapshot::from_vault(&vault, "space-personal-vault")
+    };
     let mut active_snapshot = initial_snapshot.clone();
 
     tokio::spawn(async move {
         while let Some(intent) = backend_handle.intent_rx.recv().await {
-            active_snapshot.apply_intent_with_vault(&mut vault, &intent);
+            {
+                let mut vault = vault.lock().expect("vault");
+                active_snapshot.apply_intent_with_vault(&mut vault, &intent);
+            }
             if backend_handle
                 .snapshot_tx
                 .send(active_snapshot.clone())
@@ -619,7 +709,7 @@ pub fn spawn_backend_bridge_actor(
     initial_snapshot
 }
 
-pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBridgeHandle) {
+pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHandle) {
     install_topbar(window, Some(ui_handle.intent_tx.clone()));
     let bridge = window.global::<CentralUiBridge>();
 
@@ -776,6 +866,53 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
         });
     });
 
+    let weak_for_editor = window.as_weak();
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_editor_intent(move |action, arg1, arg2, arg3| {
+        let Some(win) = weak_for_editor.upgrade() else {
+            return;
+        };
+        let bridge = win.global::<CentralUiBridge>();
+        let obj_id = bridge.get_active_object().id.to_string();
+        if action == "slash-filter" {
+            bridge.set_slash_menu_open(true);
+            bridge.set_slash_query(arg1.clone());
+            return;
+        }
+        if action == "description" {
+            let _ = tx.try_send(UiIntent::UpdateObjectProperty {
+                object_id: if arg1.is_empty() {
+                    obj_id
+                } else {
+                    arg1.to_string()
+                },
+                prop_key: "description".to_string(),
+                prop_type: "text".to_string(),
+                value: arg2.to_string(),
+                is_public: true,
+            });
+            return;
+        }
+        // Sprint 52 — empty media path opens the desktop portal picker.
+        let mut arg2 = arg2.to_string();
+        if action.as_str() == "insert-media" && arg2.is_empty() {
+            if let Some(path) = pick_file_via_portal() {
+                arg2 = path.display().to_string();
+            } else {
+                return;
+            }
+        }
+        if let Some(intent) = editor_ui::editor_intent_from_ui(
+            &obj_id,
+            action.as_str(),
+            arg1.as_str(),
+            arg2.as_str(),
+            arg3.as_str(),
+        ) {
+            let _ = tx.try_send(intent);
+        }
+    });
+
     let weak_for_split = window.as_weak();
     let tx = ui_handle.intent_tx.clone();
     bridge.on_split_or_insert_block(move |after_block_id| {
@@ -864,7 +1001,11 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
     let tx = ui_handle.intent_tx.clone();
     bridge.on_sprint18_toggle(move |block_id| {
         if let Some(win) = weak_for_s18_toggle.upgrade() {
-            let obj_id = win.global::<CentralUiBridge>().get_active_object().id.to_string();
+            let obj_id = win
+                .global::<CentralUiBridge>()
+                .get_active_object()
+                .id
+                .to_string();
             let _ = tx.try_send(UiIntent::Sprint18Edit {
                 object_id: obj_id,
                 block_id: block_id.to_string(),
@@ -878,7 +1019,11 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
     let tx = ui_handle.intent_tx.clone();
     bridge.on_sprint18_link_style(move |block_id, style| {
         if let Some(win) = weak_for_s18_link.upgrade() {
-            let obj_id = win.global::<CentralUiBridge>().get_active_object().id.to_string();
+            let obj_id = win
+                .global::<CentralUiBridge>()
+                .get_active_object()
+                .id
+                .to_string();
             let _ = tx.try_send(UiIntent::Sprint18Edit {
                 object_id: obj_id,
                 block_id: block_id.to_string(),
@@ -892,7 +1037,11 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
     let tx = ui_handle.intent_tx.clone();
     bridge.on_sprint18_edit_cell(move |block_id, row, col, text| {
         if let Some(win) = weak_for_s18_cell.upgrade() {
-            let obj_id = win.global::<CentralUiBridge>().get_active_object().id.to_string();
+            let obj_id = win
+                .global::<CentralUiBridge>()
+                .get_active_object()
+                .id
+                .to_string();
             let _ = tx.try_send(UiIntent::Sprint18Edit {
                 object_id: obj_id,
                 block_id: block_id.to_string(),
@@ -906,7 +1055,11 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
     let tx = ui_handle.intent_tx.clone();
     bridge.on_sprint18_refresh_mentions(move || {
         if let Some(win) = weak_for_s18_mentions.upgrade() {
-            let obj_id = win.global::<CentralUiBridge>().get_active_object().id.to_string();
+            let obj_id = win
+                .global::<CentralUiBridge>()
+                .get_active_object()
+                .id
+                .to_string();
             let _ = tx.try_send(UiIntent::Sprint18Edit {
                 object_id: obj_id,
                 block_id: String::new(),
@@ -1151,7 +1304,10 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
     bridge.on_reset_vault(move || {
         let _ = tx.try_send(UiIntent::ResetVault);
     });
-    sprint15::wire_sprint15_callbacks(window, ui_handle.intent_tx);
+    object_chrome_ui::wire_object_chrome_ui(window, ui_handle.intent_tx.clone());
+    templates_ui::wire_templates_ui(window, ui_handle.intent_tx.clone());
+    views_ui::wire_views_ui(window, ui_handle.intent_tx.clone());
+    sidebar_ui::wire_sidebar_ui(window, ui_handle.intent_tx.clone());
 
     // Pump updated snapshots from the VaultManager actor back into the Slint UI event loop
     let mut snapshot_rx = ui_handle.snapshot_rx;
@@ -1182,10 +1338,73 @@ mod tests {
         assert_eq!(catalog.icon_count, 17);
     }
 
+    fn data_dir_for(vars: &[(&str, &str)]) -> PathBuf {
+        vault_data_dir_from_env(None, |key| {
+            vars.iter()
+                .find(|(name, _)| *name == key)
+                .map(|(_, value)| value.to_string())
+        })
+    }
+
+    #[test]
+    fn vault_data_dir_prefers_explicit_override() {
+        let dir = data_dir_for(&[
+            ("CENTRAL_DATA_DIR", "/srv/central"),
+            ("XDG_DATA_HOME", "/xdg/data"),
+            ("HOME", "/home/joshua"),
+        ]);
+        assert_eq!(dir, PathBuf::from("/srv/central"));
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn vault_data_dir_follows_xdg_data_home() {
+        let dir = data_dir_for(&[("XDG_DATA_HOME", "/xdg/data"), ("HOME", "/home/joshua")]);
+        assert_eq!(dir, PathBuf::from("/xdg/data/central/vault"));
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn vault_data_dir_ignores_relative_or_blank_xdg_data_home() {
+        for invalid in ["relative/data", "  "] {
+            let dir = data_dir_for(&[("XDG_DATA_HOME", invalid), ("HOME", "/home/joshua")]);
+            assert_eq!(
+                dir,
+                PathBuf::from("/home/joshua/.local/share/central/vault")
+            );
+        }
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn vault_data_dir_ignores_appdata_off_windows() {
+        let dir = data_dir_for(&[("APPDATA", "/stray/appdata"), ("HOME", "/home/joshua")]);
+        assert_eq!(
+            dir,
+            PathBuf::from("/home/joshua/.local/share/central/vault")
+        );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn vault_data_dir_uses_appdata_on_windows() {
+        let dir = data_dir_for(&[
+            ("APPDATA", r"C:\Users\joshua\AppData\Roaming"),
+            ("XDG_DATA_HOME", "/xdg/data"),
+            ("HOME", r"C:\Users\joshua"),
+        ]);
+        assert_eq!(
+            dir,
+            PathBuf::from(r"C:\Users\joshua\AppData\Roaming\Central")
+        );
+    }
+
     #[tokio::test]
     async fn test_backend_bridge_actor_persists_live_vault_mutations_and_reset() {
         let dir = tempdir().unwrap();
-        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let vault = std::sync::Arc::new(std::sync::Mutex::new(
+            VaultManager::init_or_load(dir.path()).unwrap(),
+        ));
         let (mut ui_handle, backend_handle) = create_ui_bridge_channels(32);
         let initial = spawn_backend_bridge_actor(vault, backend_handle);
 

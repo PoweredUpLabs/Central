@@ -127,7 +127,7 @@ pub fn mount_double_entry_ledger(
             posted_at_ms: posting.posted_at_ms,
         });
     }
-    rows.sort_by(|left, right| right.posted_at_ms.cmp(&left.posted_at_ms));
+    rows.sort_by_key(|left| std::cmp::Reverse(left.posted_at_ms));
     Ok(MountedDoubleEntryLedger {
         view: mounted_view(
             format!("tol-ldg-ledger:{space_id}"),
@@ -205,6 +205,11 @@ pub fn mount_receipt_inspector(
             | PropertyValue::Select(_)
             | PropertyValue::MultiSelect(_)
             | PropertyValue::Relation(_)
+            | PropertyValue::Objects(_)
+            | PropertyValue::Url(_)
+            | PropertyValue::Email(_)
+            | PropertyValue::Phone(_)
+            | PropertyValue::Files(_)
             | PropertyValue::MultiValueConflict(_),
         )
         | Some(PropertyValue::CidAttachment(_))
@@ -243,6 +248,11 @@ fn required_text(doc: &ObjectDoc, key: &'static str) -> Result<String, LedgerErr
             | PropertyValue::MultiSelect(_)
             | PropertyValue::Relation(_)
             | PropertyValue::CidAttachment(_)
+            | PropertyValue::Objects(_)
+            | PropertyValue::Url(_)
+            | PropertyValue::Email(_)
+            | PropertyValue::Phone(_)
+            | PropertyValue::Files(_)
             | PropertyValue::MultiValueConflict(_),
         )
         | None => Err(LedgerError::MissingReceiptField { field: key }),
@@ -260,6 +270,11 @@ fn required_cents(doc: &ObjectDoc, key: &'static str) -> Result<i64, LedgerError
             | PropertyValue::MultiSelect(_)
             | PropertyValue::Relation(_)
             | PropertyValue::CidAttachment(_)
+            | PropertyValue::Objects(_)
+            | PropertyValue::Url(_)
+            | PropertyValue::Email(_)
+            | PropertyValue::Phone(_)
+            | PropertyValue::Files(_)
             | PropertyValue::MultiValueConflict(_),
         )
         | None => Err(LedgerError::MissingReceiptField { field: key }),

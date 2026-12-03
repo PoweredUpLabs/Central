@@ -7,16 +7,25 @@ use std::collections::{HashMap, HashSet};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::sync::Arc;
 use thiserror::Error;
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::sync::RwLock;
 use uuid::Uuid;
 
 mod ciphertext_relay;
+mod replicate;
 mod sprint32;
 pub use ciphertext_relay::{ensure_ciphertext, point_space_at_relay, CiphertextRelay};
+pub use replicate::{
+    fetch_blob_from_peer, framed_read, framed_write, handle_inbound_blob_stream,
+    restore_account_from_node, resume_blob_fetch, store_opaque_sealed_chunk, BlobServeBinding,
+    BlobStream, ObjectSyncState, Replicator, SpaceSyncStatus, StatusMap, SyncMessage, SyncSummary,
+    MAX_BLOB_FRAME_BYTES, MAX_FRAME_BYTES, SPACE_SYNC_ALPN,
+};
 pub use sprint32::{
     assert_peer_allowed, is_local_network_addr, peers_for_sync_reach, should_fetch_file,
     FileFetchPolicy, SyncReach,
 };
+pub use storage_cas::{BlobMessage, FetchPolicy, BLOB_ALPN};
 
 pub const CENTRAL_SYNC_ALPN: &[u8] = b"central/p2p-sync/v1";
 
@@ -96,8 +105,8 @@ pub fn verify_bytes_signature(
     let pub_arr: [u8; 32] = pub_bytes
         .try_into()
         .map_err(|_| SyncError::SignatureError("public key must be 32 bytes".to_string()))?;
-    let verifying_key = VerifyingKey::from_bytes(&pub_arr)
-        .map_err(|e| SyncError::SignatureError(e.to_string()))?;
+    let verifying_key =
+        VerifyingKey::from_bytes(&pub_arr).map_err(|e| SyncError::SignatureError(e.to_string()))?;
 
     let sig_bytes = hex::decode(signature_hex)?;
     let sig_arr: [u8; 64] = sig_bytes
@@ -112,7 +121,11 @@ pub fn verify_bytes_signature(
 
 pub fn verify_object_signature(doc: &ObjectDoc) -> Result<(), SyncError> {
     let digest = canonical_object_digest(doc)?;
-    verify_bytes_signature(&doc.author_pubkey, digest.as_str().as_bytes(), &doc.signature)
+    verify_bytes_signature(
+        &doc.author_pubkey,
+        digest.as_str().as_bytes(),
+        &doc.signature,
+    )
 }
 
 fn canonical_object_digest(doc: &ObjectDoc) -> Result<Blake3Hash, SyncError> {
@@ -259,7 +272,11 @@ impl UcanToken {
     }
 
     pub fn authorizes_shared_read(&self, target_space: &str, object_id: &str) -> bool {
-        if !self.abilities.iter().any(|a| a == "object/read" || a == "*") {
+        if !self
+            .abilities
+            .iter()
+            .any(|a| a == "object/read" || a == "*")
+        {
             return false;
         }
         match &self.scope {
@@ -378,11 +395,7 @@ impl SharedDataManager {
         self.local_objects.get(object_id)
     }
 
-    pub fn get_shared_projection(
-        &self,
-        target_space: &str,
-        object_id: &str,
-    ) -> Option<&ObjectDoc> {
+    pub fn get_shared_projection(&self, target_space: &str, object_id: &str) -> Option<&ObjectDoc> {
         self.shared_projections
             .get(&(target_space.to_string(), object_id.to_string()))
     }
@@ -519,7 +532,8 @@ impl SharedDataManager {
 
         for grant in self.grants.values() {
             if grant.revoked || self.revocations.is_revoked(&grant.ucan_token_cid) {
-                if grant.source_space == perspective_space || grant.target_space == perspective_space
+                if grant.source_space == perspective_space
+                    || grant.target_space == perspective_space
                 {
                     revoked_history.push(grant.clone());
                 }
@@ -544,6 +558,7 @@ impl SharedDataManager {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
+#[allow(clippy::large_enum_variant)]
 pub enum P2pWireRequest {
     FetchSharedObject {
         target_space: SpaceId,
@@ -574,10 +589,20 @@ pub enum P2pWireResponse {
     Denied { reason: String },
 }
 
+/// Callbacks the accept loop uses for `central/sync/1` sessions.
+#[derive(Clone)]
+pub struct SpaceSyncBinding {
+    pub vault: Arc<tokio::sync::Mutex<db_core::VaultManager>>,
+    pub status: Arc<StatusMap>,
+    pub interrupt_after: Arc<tokio::sync::Mutex<Option<usize>>>,
+}
+
 pub struct IrohP2pNode {
     pub identity: IdentityKeypair,
     pub endpoint: Endpoint,
     pub manager: Arc<RwLock<SharedDataManager>>,
+    space_sync: Arc<RwLock<Option<SpaceSyncBinding>>>,
+    blob_serve: Arc<RwLock<Option<replicate::BlobServeBinding>>>,
     relay_disabled: bool,
     accept_task: tokio::task::JoinHandle<()>,
 }
@@ -640,28 +665,94 @@ pub fn find_owner_devices_while_relay_down(
 
 impl IrohP2pNode {
     pub async fn spawn(identity: IdentityKeypair) -> Result<Self, SyncError> {
+        Self::spawn_with_relay(identity, None).await
+    }
+
+    /// Spawn with optional relay URL. Relays stay off unless configured.
+    pub async fn spawn_with_relay(
+        identity: IdentityKeypair,
+        relay_url: Option<&str>,
+    ) -> Result<Self, SyncError> {
+        let relay_mode = if relay_url.is_some() {
+            // Custom relay map would go here; for MVP keep disabled unless URL set,
+            // and still prefer local discovery.
+            RelayMode::Default
+        } else {
+            RelayMode::Disabled
+        };
+        let relay_disabled = relay_url.is_none();
+
         let endpoint = Endpoint::builder()
-            .relay_mode(RelayMode::Disabled)
-            .alpns(vec![CENTRAL_SYNC_ALPN.to_vec()])
+            .relay_mode(relay_mode)
+            .discovery_local_network()
+            .alpns(vec![
+                SPACE_SYNC_ALPN.to_vec(),
+                CENTRAL_SYNC_ALPN.to_vec(),
+                storage_cas::BLOB_ALPN.to_vec(),
+            ])
             .bind()
             .await
             .map_err(|e| SyncError::IrohTransport(e.to_string()))?;
 
         let manager = Arc::new(RwLock::new(SharedDataManager::new()));
+        let space_sync: Arc<RwLock<Option<SpaceSyncBinding>>> = Arc::new(RwLock::new(None));
+        let blob_serve: Arc<RwLock<Option<replicate::BlobServeBinding>>> =
+            Arc::new(RwLock::new(None));
         let ep_clone = endpoint.clone();
         let mgr_clone = Arc::clone(&manager);
+        let sync_clone = Arc::clone(&space_sync);
+        let blob_clone = Arc::clone(&blob_serve);
 
         let accept_task = tokio::spawn(async move {
             while let Some(incoming) = ep_clone.accept().await {
                 let mgr = Arc::clone(&mgr_clone);
+                let sync = Arc::clone(&sync_clone);
+                let blob = Arc::clone(&blob_clone);
                 tokio::spawn(async move {
                     if let Ok(conn) = incoming.await {
-                        if let Ok((mut send, mut recv)) = conn.accept_bi().await {
-                            if let Ok(bytes) = recv.read_to_end(4 * 1024 * 1024).await {
-                                let resp = Self::handle_request(&mgr, &bytes).await;
-                                if let Ok(resp_bytes) = serde_json::to_vec(&resp) {
-                                    let _ = send.write_all(&resp_bytes).await;
+                        let alpn = conn.alpn().unwrap_or_default();
+                        if alpn.as_slice() == SPACE_SYNC_ALPN {
+                            if let Ok((mut send, mut recv)) = conn.accept_bi().await {
+                                let binding = sync.read().await.clone();
+                                if let Some(binding) = binding {
+                                    let _ = replicate::handle_inbound_stream(
+                                        &binding.vault,
+                                        &binding.status,
+                                        &binding.interrupt_after,
+                                        &mut send,
+                                        &mut recv,
+                                    )
+                                    .await;
                                     let _ = send.finish();
+                                }
+                            }
+                            conn.closed().await;
+                            return;
+                        }
+                        if alpn.as_slice() == storage_cas::BLOB_ALPN {
+                            if let Ok((mut send, mut recv)) = conn.accept_bi().await {
+                                let binding = blob.read().await.clone();
+                                if let Some(binding) = binding {
+                                    let cas = binding.cas.lock().await;
+                                    let _ = replicate::handle_inbound_blob_stream(
+                                        &cas, &mut send, &mut recv,
+                                    )
+                                    .await;
+                                    let _ = send.finish();
+                                }
+                            }
+                            conn.closed().await;
+                            return;
+                        }
+                        if let Ok((mut send, mut recv)) = conn.accept_bi().await {
+                            // Share-grant protocol: single JSON blob then close.
+                            if let Ok(bytes) = recv.read_to_end(4 * 1024 * 1024).await {
+                                if let Ok(req) = serde_json::from_slice::<P2pWireRequest>(&bytes) {
+                                    let resp = Self::handle_parsed(&mgr, req).await;
+                                    if let Ok(resp_bytes) = serde_json::to_vec(&resp) {
+                                        let _ = send.write_all(&resp_bytes).await;
+                                        let _ = send.finish();
+                                    }
                                 }
                             }
                             conn.closed().await;
@@ -675,9 +766,27 @@ impl IrohP2pNode {
             identity,
             endpoint,
             manager,
-            relay_disabled: true,
+            space_sync,
+            blob_serve,
+            relay_disabled,
             accept_task,
         })
+    }
+
+    /// Register vault hooks used by inbound `central/sync/1` sessions.
+    pub async fn bind_space_sync(&self, binding: SpaceSyncBinding) {
+        *self.space_sync.write().await = Some(binding);
+    }
+
+    /// Register CAS hooks used by inbound `central/blob/1` sessions.
+    pub async fn bind_blob_serve(&self, binding: replicate::BlobServeBinding) {
+        *self.blob_serve.write().await = Some(binding);
+    }
+
+    /// Drop inbound vault / CAS bindings so a restore can reclaim the vault lock.
+    pub async fn clear_serve_bindings(&self) {
+        *self.space_sync.write().await = None;
+        *self.blob_serve.write().await = None;
     }
 
     /// `spawn` binds with [`RelayMode::Disabled`], so the relay is unreachable.
@@ -774,16 +883,19 @@ impl IrohP2pNode {
         }
     }
 
-    async fn handle_request(
-        mgr: &Arc<RwLock<SharedDataManager>>,
-        raw: &[u8],
-    ) -> P2pWireResponse {
+    async fn handle_request(mgr: &Arc<RwLock<SharedDataManager>>, raw: &[u8]) -> P2pWireResponse {
         let Ok(req) = serde_json::from_slice::<P2pWireRequest>(raw) else {
             return P2pWireResponse::Denied {
                 reason: "malformed wire request".to_string(),
             };
         };
+        Self::handle_parsed(mgr, req).await
+    }
 
+    async fn handle_parsed(
+        mgr: &Arc<RwLock<SharedDataManager>>,
+        req: P2pWireRequest,
+    ) -> P2pWireResponse {
         match req {
             P2pWireRequest::FetchSharedObject {
                 target_space,

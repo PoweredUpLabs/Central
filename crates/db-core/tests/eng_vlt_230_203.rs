@@ -35,8 +35,8 @@ fn eng_vlt_230_203_one_type_many_collection_values() {
 
     let loaded = vault.get_object(&task.id).expect("read").expect("task");
     assert_eq!(loaded.object_type, ObjectType::Task);
-    assert!(loaded.public_properties.get("lane").is_none());
-    assert!(loaded.private_properties.get("lane").is_none());
+    assert!(!loaded.public_properties.contains_key("lane"));
+    assert!(!loaded.private_properties.contains_key("lane"));
 
     let filings = vault.filings_for_object(&task.id).expect("filings");
     assert_eq!(filings.len(), 2);
@@ -49,7 +49,10 @@ fn eng_vlt_230_203_one_type_many_collection_values() {
         .find(|filing| filing.collection_id == archive.id)
         .expect("archive filing");
     assert_eq!(
-        sprint_value.values.get("lane").and_then(PropertyValue::as_text),
+        sprint_value
+            .values
+            .get("lane")
+            .and_then(PropertyValue::as_text),
         Some("Now")
     );
     assert_eq!(

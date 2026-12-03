@@ -190,6 +190,9 @@ pub enum ListRowStyle {
 pub struct ViewCreateDefaults {
     pub object_type: ObjectType,
     pub template_id: String,
+    /// Sprint 57 — pre-fill the new object name, or leave it empty.
+    #[serde(default)]
+    pub prefill_name: crate::templates_ops::Prefill,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -757,11 +760,33 @@ impl VaultManager {
 
     pub fn save_view_filter(&self, view_id: &str, filter: &FilterGroup) -> Result<(), VaultError> {
         let _doc = require_view(self, view_id)?;
+        // Sprint 39: also store as FilterTree on the view object.
+        let mut views = self.views_of(view_id).unwrap_or_default();
+        if let Some(existing) = views.iter_mut().find(|v| v.id == view_id) {
+            existing.filter = crate::model::view::filter_group_to_tree(filter);
+            let _ = self.save_view(view_id, existing);
+        } else {
+            let mut def = crate::model::view::ViewDef::new(
+                view_id,
+                view_id,
+                crate::model::view::ViewLayout::Grid,
+            );
+            def.filter = crate::model::view::filter_group_to_tree(filter);
+            let _ = self.save_view(view_id, &def);
+        }
         save_json(self, view_id, FILTER_KEY, filter)?;
         Ok(())
     }
 
     pub fn load_view_filter(&self, view_id: &str) -> Result<FilterGroup, VaultError> {
+        if let Ok(views) = self.views_of(view_id) {
+            if let Some(view) = views.into_iter().find(|v| v.id == view_id) {
+                return Ok(crate::model::view::filter_tree_to_group(&view.filter));
+            }
+            if let Some(view) = self.views_of(view_id)?.into_iter().next() {
+                return Ok(crate::model::view::filter_tree_to_group(&view.filter));
+            }
+        }
         let doc = require_view(self, view_id)?;
         load_json(&doc, FILTER_KEY)?.ok_or_else(|| VaultError::ObjectNotFound(view_id.to_string()))
     }
@@ -899,20 +924,43 @@ impl VaultManager {
     ) -> Result<ObjectDoc, VaultError> {
         let view = require_view(self, view_id)?;
         let defaults = self.view_defaults(view_id)?;
+        let title_for_create = match defaults.prefill_name {
+            crate::templates_ops::Prefill::Empty => "",
+            crate::templates_ops::Prefill::Prefill => title,
+        };
         let created = if defaults.template_id.trim().is_empty() {
-            self.create_object(&view.space_id, defaults.object_type.clone(), title, None)?
+            if title_for_create.is_empty() {
+                let created =
+                    self.create_object(&view.space_id, defaults.object_type.clone(), "New", None)?;
+                self.update_object_title(&created.id, "")?
+            } else {
+                self.create_object(
+                    &view.space_id,
+                    defaults.object_type.clone(),
+                    title_for_create,
+                    None,
+                )?
+            }
         } else {
             let created = self.create_object_from_type_template(
                 &view.space_id,
                 &defaults.template_id,
-                Some(title),
+                if title_for_create.is_empty() {
+                    None
+                } else {
+                    Some(title_for_create)
+                },
             )?;
             if created.object_type != defaults.object_type {
                 return Err(VaultError::ObjectNotFound(
                     "view default type does not match the template".into(),
                 ));
             }
-            created
+            if matches!(defaults.prefill_name, crate::templates_ops::Prefill::Empty) {
+                self.update_object_title(&created.id, "")?
+            } else {
+                created
+            }
         };
         let visible =
             self.query_objects(&view.space_id, Some(&created.object_type), &[], capability)?;
@@ -1548,6 +1596,11 @@ fn text_match(actual: &PropertyValue, mode: TextMatchMode, needle: &str) -> bool
         | PropertyValue::DateTime(_)
         | PropertyValue::Relation(_)
         | PropertyValue::CidAttachment(_)
+        | PropertyValue::Objects(_)
+        | PropertyValue::Url(_)
+        | PropertyValue::Email(_)
+        | PropertyValue::Phone(_)
+        | PropertyValue::Files(_)
         | PropertyValue::MultiValueConflict(_) => {}
     }
     values.iter().any(|text| match mode {
@@ -1588,8 +1641,18 @@ fn shift_days(date: NaiveDate, days: i64) -> NaiveDate {
 fn is_empty_value(value: Option<&PropertyValue>) -> bool {
     match value {
         None => true,
-        Some(PropertyValue::Text(text) | PropertyValue::Select(text)) => text.trim().is_empty(),
-        Some(PropertyValue::MultiSelect(values)) => values.is_empty(),
+        Some(
+            PropertyValue::Text(text)
+            | PropertyValue::Select(text)
+            | PropertyValue::Url(text)
+            | PropertyValue::Email(text)
+            | PropertyValue::Phone(text),
+        ) => text.trim().is_empty(),
+        Some(
+            PropertyValue::MultiSelect(values)
+            | PropertyValue::Objects(values)
+            | PropertyValue::Files(values),
+        ) => values.is_empty(),
         Some(PropertyValue::Relation(object_id)) => object_id.trim().is_empty(),
         Some(PropertyValue::CidAttachment(hash)) => hash.as_str().is_empty(),
         Some(PropertyValue::MultiValueConflict(values)) => values.is_empty(),
@@ -1616,6 +1679,11 @@ fn property_date(value: &PropertyValue) -> Option<NaiveDate> {
         | PropertyValue::MultiSelect(_)
         | PropertyValue::Relation(_)
         | PropertyValue::CidAttachment(_)
+        | PropertyValue::Objects(_)
+        | PropertyValue::Url(_)
+        | PropertyValue::Email(_)
+        | PropertyValue::Phone(_)
+        | PropertyValue::Files(_)
         | PropertyValue::MultiValueConflict(_) => None,
     }
 }
@@ -1633,6 +1701,9 @@ fn value_label(value: &PropertyValue) -> String {
         PropertyValue::MultiSelect(values) => values.join(","),
         PropertyValue::Relation(object_id) => object_id.clone(),
         PropertyValue::CidAttachment(hash) => hash.to_string(),
+        PropertyValue::Objects(ids) => ids.join(", "),
+        PropertyValue::Url(s) | PropertyValue::Email(s) | PropertyValue::Phone(s) => s.clone(),
+        PropertyValue::Files(ids) => ids.join(", "),
         PropertyValue::MultiValueConflict(_) => "conflict".to_string(),
     }
 }

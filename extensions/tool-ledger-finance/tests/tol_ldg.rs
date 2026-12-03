@@ -327,7 +327,7 @@ fn tol_ldg_510_501_register_categorize_transactions() {
     assert!(registry.registered_tool_names().is_empty());
     assert_eq!(
         registry
-            .categorize_transactions(&[cloud.clone()])
+            .categorize_transactions(std::slice::from_ref(&cloud))
             .unwrap_err(),
         LedgerError::ToolNotRegistered {
             tool: CATEGORIZE_TRANSACTIONS,

@@ -1,22 +1,42 @@
 mod bookmark;
 mod chrome;
+mod markdown;
 mod media_object;
+mod migrate;
+mod ops;
 mod sprint18;
 mod sprint26;
 mod sprint27;
+mod text;
+mod tree;
+mod undo;
 
 pub use bookmark::{
-    fetch_bookmark_preview, parse_bookmark_html, BookmarkError, BookmarkPreview,
-    CENTRAL_BOOKMARK_DESCRIPTION, CENTRAL_BOOKMARK_FIXTURE_URL, CENTRAL_BOOKMARK_IMAGE,
+    clear_bookmark_mocks, fetch_bookmark_preview, keep_bookmark_preview, mock_bookmark_body,
+    mock_bookmark_fail_times, parse_bookmark_html, preview_bookmark, skip_bookmark_image,
+    BookmarkBlockProps, BookmarkError, BookmarkPreview, CENTRAL_BOOKMARK_DESCRIPTION,
+    CENTRAL_BOOKMARK_FAIL_URL, CENTRAL_BOOKMARK_FIXTURE_URL, CENTRAL_BOOKMARK_IMAGE,
     CENTRAL_BOOKMARK_TITLE,
 };
 pub use chrome::{collection_titles, ChromeReadout, ChromeWorkspace};
+pub use markdown::normalize_markdown;
 pub use media_object::{
-    central_media_objects, media_action_label, media_body, presentation_summary,
-    toggle_media_presentation, MediaObjectKind, MediaObjectView, MediaPresentation,
+    central_media_objects, insert_existing_file, insert_media_from_path, list_space_file_objects,
+    media_action_label, media_body, mime_from_path, presentation_summary, props_from_file_doc,
+    toggle_media_presentation, MediaBlockProps, MediaCropRect, MediaObjectError, MediaObjectKind,
+    MediaObjectView, MediaPresentation, PreviewState,
 };
+pub use migrate::migrate_flat_blocks;
+pub use ops::{BlockOp, BlockSnapshot};
+pub use text::minimal_splice;
+pub use tree::{
+    BlockDoc, BlockError, BlockId, BlockKindV2, BlockView, MarkSpan, BODY_KEY, ROOT_BLOCK_ID,
+};
+pub use undo::UndoStack;
 
-use automerge::{transaction::Transactable, AutoCommit, ObjId, ObjType, ReadDoc, ScalarValue, Value};
+use automerge::{
+    transaction::Transactable, AutoCommit, ObjId, ObjType, ReadDoc, ScalarValue, Value,
+};
 use db_core::types::{Blake3Hash, ObjectId};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -328,6 +348,11 @@ impl BlockTreeStateMachine {
         let blocks_list_id = doc
             .put_object(automerge::ROOT, "blocks", ObjType::List)
             .expect("failed to initialize blocks list in Automerge root");
+        // Sprint 40: also seed the tree body so shell paths can use BlockDoc.
+        {
+            let mut body = BlockDoc::new(&mut doc);
+            let _ = body.ensure_body();
+        }
         Self {
             doc,
             blocks_list_id,
@@ -341,11 +366,18 @@ impl BlockTreeStateMachine {
             Some((Value::Object(ObjType::List), id)) => id,
             _ => doc.put_object(automerge::ROOT, "blocks", ObjType::List)?,
         };
+        // Migrate legacy flat list → body tree when needed; leave `blocks` in place.
+        let _ = migrate_flat_blocks(&mut doc);
         Ok(Self {
             doc,
             blocks_list_id,
             mutation_count: 0,
         })
+    }
+
+    /// Borrow the Automerge document as a [`BlockDoc`] tree API.
+    pub fn block_doc(&mut self) -> BlockDoc<'_> {
+        BlockDoc::new(&mut self.doc)
     }
 
     pub fn to_automerge_bytes(&mut self) -> Vec<u8> {
@@ -379,6 +411,7 @@ impl BlockTreeStateMachine {
             .doc
             .insert_object(&self.blocks_list_id, index, ObjType::Map)?;
         self.write_block_to_map(&map_id, &block)?;
+        self.mirror_insert_to_body(index, &block);
         self.mutation_count += 1;
         Ok(())
     }
@@ -390,6 +423,7 @@ impl BlockTreeStateMachine {
         }
         let map_id = self.get_block_obj_id(index)?;
         self.write_block_to_map(&map_id, &block)?;
+        self.mirror_update_to_body(&block);
         self.mutation_count += 1;
         Ok(())
     }
@@ -483,8 +517,10 @@ impl BlockTreeStateMachine {
             .ok_or(BlockEditorError::NonTextBlock { index: index - 1 })?;
 
         let merged_node = BlockNode::with_id(prev.id, merged_kind);
+        let removed_id = curr.id.clone();
         self.update_block(index - 1, merged_node.clone())?;
         self.doc.delete(&self.blocks_list_id, index)?;
+        self.mirror_delete_to_body(&removed_id);
         self.mutation_count += 1;
 
         Ok((merged_node, join_offset))
@@ -515,10 +551,12 @@ impl BlockTreeStateMachine {
 
         let node = self.get_block(from_index)?;
         self.doc.delete(&self.blocks_list_id, from_index)?;
+        self.mirror_delete_to_body(&node.id);
         let map_id = self
             .doc
             .insert_object(&self.blocks_list_id, to_index, ObjType::Map)?;
         self.write_block_to_map(&map_id, &node)?;
+        self.mirror_insert_to_body(to_index, &node);
         self.mutation_count += 1;
         Ok(())
     }
@@ -552,6 +590,7 @@ impl BlockTreeStateMachine {
         let current_blocks = self.blocks()?;
         if let Some(idx) = current_blocks.iter().position(|b| b.id == block_id) {
             self.doc.delete(&self.blocks_list_id, idx)?;
+            self.mirror_delete_to_body(block_id);
             self.mutation_count += 1;
             return Ok(true);
         }
@@ -560,6 +599,9 @@ impl BlockTreeStateMachine {
 
     /// Updates a block's text and converts its `BlockKind` if the text begins with a slash command
     /// (`/h1`, `/h2`, `/todo`, `/code`, `/embed`, `/text`, plus the sprint 18 kinds).
+    ///
+    /// Text updates use a minimal common-prefix/suffix splice on the body tree when present,
+    /// and always keep the flat `blocks` list in sync for the shell.
     pub fn update_block_text_or_slash(
         &mut self,
         block_id: &str,
@@ -573,7 +615,107 @@ impl BlockTreeStateMachine {
         let new_kind = apply_editor_text(&existing.kind, raw_text);
         let updated = BlockNode::with_id(existing.id.clone(), new_kind);
         self.update_block(idx, updated.clone())?;
+
+        // Delegate character-level text to BlockDoc when the body tree exists.
+        if let Ok(true) = BlockDoc::new(&mut self.doc).has_body() {
+            let id = BlockId(block_id.to_string());
+            let mut body = BlockDoc::new(&mut self.doc);
+            if body.ensure_body().is_ok() {
+                // Mirror kind + text for the matching body block when present.
+                if let Ok(views) = body.outline() {
+                    if views.iter().any(|v| v.id.as_str() == block_id) {
+                        let text = updated.kind.text_content().unwrap_or("");
+                        let _ = body.replace_text_minimal(&id, text);
+                        if let Some(v2) = legacy_kind_to_v2(&updated.kind) {
+                            let _ = body.turn_into(&id, v2);
+                        }
+                    }
+                }
+            }
+        }
         Ok(Some(updated))
+    }
+
+    /// Sync collapsed writing-state onto the body block `collapsed` prop when present.
+    pub fn sync_collapsed_prop(
+        &mut self,
+        block_id: &str,
+        collapsed: bool,
+    ) -> Result<(), BlockEditorError> {
+        if let Ok(true) = BlockDoc::new(&mut self.doc).has_body() {
+            let mut body = BlockDoc::new(&mut self.doc);
+            let id = BlockId(block_id.to_string());
+            if body
+                .outline()
+                .ok()
+                .is_some_and(|views| views.iter().any(|v| v.id.as_str() == block_id))
+            {
+                let _ = body.set_prop(&id, "collapsed", serde_json::json!(collapsed));
+            }
+        }
+        Ok(())
+    }
+
+    fn mirror_insert_to_body(&mut self, index: usize, block: &BlockNode) {
+        let Ok(true) = BlockDoc::new(&mut self.doc).has_body() else {
+            return;
+        };
+        let Some(kind) = legacy_kind_to_v2(&block.kind) else {
+            return;
+        };
+        let text = block.kind.text_content().unwrap_or("").to_string();
+        let mut body = BlockDoc::new(&mut self.doc);
+        let root = BlockId::root();
+        let id = BlockId(block.id.clone());
+        // Prefer preserving the flat-list id via restore snapshot.
+        let _ = body.restore_snapshot(
+            &root,
+            index,
+            BlockSnapshot {
+                id,
+                kind,
+                text,
+                props: legacy_props(&block.kind),
+                children: Vec::new(),
+            },
+        );
+    }
+
+    fn mirror_update_to_body(&mut self, block: &BlockNode) {
+        let Ok(true) = BlockDoc::new(&mut self.doc).has_body() else {
+            return;
+        };
+        let id = BlockId(block.id.clone());
+        let mut body = BlockDoc::new(&mut self.doc);
+        let Ok(views) = body.outline() else {
+            return;
+        };
+        if !views.iter().any(|v| v.id == id) {
+            return;
+        }
+        if let Some(kind) = legacy_kind_to_v2(&block.kind) {
+            let _ = body.turn_into(&id, kind);
+        }
+        let text = block.kind.text_content().unwrap_or("");
+        let _ = body.replace_text_minimal(&id, text);
+        for (key, value) in legacy_props(&block.kind) {
+            let _ = body.set_prop(&id, &key, value);
+        }
+    }
+
+    fn mirror_delete_to_body(&mut self, block_id: &str) {
+        let Ok(true) = BlockDoc::new(&mut self.doc).has_body() else {
+            return;
+        };
+        let mut body = BlockDoc::new(&mut self.doc);
+        let id = BlockId(block_id.to_string());
+        if body
+            .outline()
+            .ok()
+            .is_some_and(|views| views.iter().any(|v| v.id == id))
+        {
+            let _ = body.delete(&id);
+        }
     }
 
     fn get_block_obj_id(&self, index: usize) -> Result<ObjId, BlockEditorError> {
@@ -594,7 +736,8 @@ impl BlockTreeStateMachine {
         self.doc.put(map_id, "id", block.id.as_str())?;
         let serialized_kind =
             serde_json::to_string(&block.kind).expect("BlockKind serialization is infallible");
-        self.doc.put(map_id, "kind_json", serialized_kind.as_str())?;
+        self.doc
+            .put(map_id, "kind_json", serialized_kind.as_str())?;
         Ok(())
     }
 
@@ -618,6 +761,49 @@ impl BlockTreeStateMachine {
         });
         Ok(BlockNode { id, kind })
     }
+}
+
+fn legacy_kind_to_v2(kind: &BlockKind) -> Option<BlockKindV2> {
+    Some(match kind {
+        BlockKind::Heading { level: 1, .. } => BlockKindV2::Heading1,
+        BlockKind::Heading { level: 2, .. } => BlockKindV2::Heading2,
+        BlockKind::Heading { .. } => BlockKindV2::Heading3,
+        BlockKind::Paragraph { .. } | BlockKind::MentionText { .. } => BlockKindV2::Paragraph,
+        BlockKind::Code { .. } => BlockKindV2::Code,
+        BlockKind::TaskItem { .. } => BlockKindV2::Checkbox,
+        BlockKind::BulletedItem { .. } => BlockKindV2::Bulleted,
+        BlockKind::NumberedItem { .. } => BlockKindV2::Numbered,
+        BlockKind::Quote { .. } => BlockKindV2::Quote,
+        BlockKind::Callout { .. } => BlockKindV2::Callout,
+        BlockKind::Toggle { .. } => BlockKindV2::Toggle,
+        BlockKind::Divider { .. } => BlockKindV2::Divider,
+        BlockKind::Table { .. } => BlockKindV2::Table,
+        BlockKind::Columns { .. } => BlockKindV2::Columns,
+        BlockKind::LinkCard { .. } => BlockKindV2::Link,
+        BlockKind::InlineProperty { .. } => BlockKindV2::Property,
+        BlockKind::TableOfContents { .. } => BlockKindV2::Toc,
+        BlockKind::ObjectEmbed { .. } => BlockKindV2::Embed,
+        BlockKind::MediaAttachment { .. } => BlockKindV2::Media,
+    })
+}
+
+fn legacy_props(kind: &BlockKind) -> std::collections::BTreeMap<String, serde_json::Value> {
+    let mut props = std::collections::BTreeMap::new();
+    match kind {
+        BlockKind::Code { language, .. } => {
+            props.insert("language".into(), serde_json::json!(language));
+        }
+        BlockKind::TaskItem { checked, .. } => {
+            props.insert("checked".into(), serde_json::json!(checked));
+        }
+        // Do not map Toggle.open → props.collapsed. Collapse is writing-state /
+        // set_block_collapsed; open is the toggle's own expand flag (CVS.BLK.170.102).
+        BlockKind::Callout { tone, .. } => {
+            props.insert("style".into(), serde_json::json!(tone));
+        }
+        _ => {}
+    }
+    props
 }
 
 #[cfg(test)]

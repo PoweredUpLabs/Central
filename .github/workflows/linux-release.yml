@@ -1,0 +1,135 @@
+name: Central release (draft)
+
+# Builds every release asset named in docs/versioning/versioning.md and puts them in a
+# DRAFT prerelease. Start it from the Actions tab ("Run workflow") with a stamp like
+# v26.12.03b1. Nothing is published and no tag is pushed: GitHub creates the tag when
+# someone presses Publish on the draft. Same steps as scripts/release.sh (docs/releases.md).
+#
+# There is deliberately no `push: tags` trigger: publishing a draft creates its tag, and
+# rebuilding a published stamp is not allowed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      stamp:
+        description: "Release / batch stamp, e.g. v26.12.03b1"
+        required: true
+      force:
+        description: "Replace the files on an existing draft with this build"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.stamp }}
+  cancel-in-progress: false
+
+env:
+  STAMP: ${{ inputs.stamp }}
+
+jobs:
+  linux:
+    name: Linux tarball and binary
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Slint / graphics native deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
+            libxkbcommon-dev libssl-dev libpango1.0-dev \
+            libx11-dev libxcursor-dev libxrandr-dev libxi-dev \
+            libgl1-mesa-dev libfontconfig1-dev pkg-config \
+            librsvg2-bin
+
+      - name: Install Rust toolchain from rust-toolchain.toml
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.1"
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build and stage
+        run: scripts/release.sh build "$STAMP"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: releases/${{ inputs.stamp }}/
+          if-no-files-found: error
+
+  pacman:
+    name: Arch pacman package
+    needs: linux
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux
+          path: releases/${{ inputs.stamp }}/
+
+      - name: Package with makepkg (as a normal user)
+        run: |
+          useradd -m builder
+          chown -R builder: "$GITHUB_WORKSPACE"
+          su builder -c "cd '$GITHUB_WORKSPACE' && scripts/release.sh package '$STAMP'"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pacman
+          path: releases/${{ inputs.stamp }}/central-${{ inputs.stamp }}-x86_64.pkg.tar.zst
+          if-no-files-found: error
+
+  windows:
+    name: Windows 11 exe
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain from rust-toolchain.toml
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.1"
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build release central-shell.exe
+        run: cargo build --release --locked -p central-shell
+
+      - name: Stage as central-win11-<stamp>.exe
+        shell: bash
+        run: |
+          mkdir -p out
+          cp target/release/central-shell.exe "out/central-win11-${STAMP}.exe"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: out/central-win11-${{ inputs.stamp }}.exe
+          if-no-files-found: error
+
+  draft:
+    name: Draft GitHub release
+    needs: [linux, pacman, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: releases/${{ inputs.stamp }}/
+          merge-multiple: true
+
+      - name: Create or update the draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          FORCE: ${{ inputs.force && '--force' || '' }}
+        run: scripts/release.sh draft "$STAMP" $FORCE

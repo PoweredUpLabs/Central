@@ -5,33 +5,39 @@ use std::sync::{Arc, Mutex};
 
 use db_core::{
     library::render_display_value, DisplayFormat, LibraryPropertyDraft, ObjectDoc, ObjectType,
-    PropertyFormat, PropertyLibraryRecord, PropertyValue, QueryCapability, VaultError, VaultManager,
+    PropertyFormat, PropertyLibraryRecord, PropertyValue, QueryCapability, VaultError,
+    VaultManager,
 };
 use slint::{ComponentHandle, SharedString};
 
-use crate::CentralWin11Shell;
+use crate::CentralShell;
 
 const SPACE: &str = "space-personal-vault";
 
-pub fn wire_sprint16(window: &CentralWin11Shell, vault: Arc<Mutex<VaultManager>>) {
+pub fn wire_sprint16(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
     if let Err(err) = project(window, &vault.lock().expect("sprint 16 vault")) {
         set_failure(window, &err);
     }
 
-    bind_callback(window, &vault, |window, vault| {
-        let owner = QueryCapability::owner();
-        let templates = vault.list_type_templates(SPACE, "task", &owner)?;
-        let default_id = vault.default_template_id(SPACE, "task")?;
-        let offered = templates
-            .iter()
-            .find(|doc| Some(doc.id.as_str()) == default_id.as_deref())
-            .map(|doc| doc.title().to_string())
-            .unwrap_or_default();
-        window
-            .global::<crate::Sprint16Bridge>()
-            .set_offered_title(SharedString::from(offered));
-        project(window, vault)
-    }, CallbackKind::Picker);
+    bind_callback(
+        window,
+        &vault,
+        |window, vault| {
+            let owner = QueryCapability::owner();
+            let templates = vault.list_type_templates(SPACE, "task", &owner)?;
+            let default_id = vault.default_template_id(SPACE, "task")?;
+            let offered = templates
+                .iter()
+                .find(|doc| Some(doc.id.as_str()) == default_id.as_deref())
+                .map(|doc| doc.title().to_string())
+                .unwrap_or_default();
+            window
+                .global::<crate::Sprint16Bridge>()
+                .set_offered_title(SharedString::from(offered));
+            project(window, vault)
+        },
+        CallbackKind::Picker,
+    );
 
     bind_callback(
         window,
@@ -104,9 +110,13 @@ enum CallbackKind {
     Types,
 }
 
-fn bind_callback<F>(window: &CentralWin11Shell, vault: &Arc<Mutex<VaultManager>>, action: F, kind: CallbackKind)
-where
-    F: Fn(&CentralWin11Shell, &VaultManager) -> Result<(), VaultError> + Send + 'static,
+fn bind_callback<F>(
+    window: &CentralShell,
+    vault: &Arc<Mutex<VaultManager>>,
+    action: F,
+    kind: CallbackKind,
+) where
+    F: Fn(&CentralShell, &VaultManager) -> Result<(), VaultError> + Send + 'static,
 {
     let vault = vault.clone();
     let weak = window.as_weak();
@@ -140,7 +150,7 @@ where
     }
 }
 
-fn set_failure(window: &CentralWin11Shell, err: &VaultError) {
+fn set_failure(window: &CentralShell, err: &VaultError) {
     let message = SharedString::from(format!("error:{err}"));
     let bridge = window.global::<crate::Sprint16Bridge>();
     bridge.set_picker_summary(message.clone());
@@ -151,7 +161,7 @@ fn set_failure(window: &CentralWin11Shell, err: &VaultError) {
     bridge.set_types_summary(message);
 }
 
-fn project(window: &CentralWin11Shell, vault: &VaultManager) -> Result<(), VaultError> {
+fn project(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError> {
     let bridge = window.global::<crate::Sprint16Bridge>();
     let offered = bridge.get_offered_title().to_string();
     let refreshed = bridge.get_library_refreshed();
@@ -193,7 +203,9 @@ fn picker_summary(vault: &VaultManager, offered: &str) -> Result<String, VaultEr
         .find(|doc| Some(doc.id.as_str()) == default_id.as_deref())
         .map(|doc| doc.title())
         .unwrap_or("");
-    Ok(format!("titles:{titles}|default:{default_title}|offered:{offered}"))
+    Ok(format!(
+        "titles:{titles}|default:{default_title}|offered:{offered}"
+    ))
 }
 
 fn stamped_doc(vault: &VaultManager) -> Result<Option<ObjectDoc>, VaultError> {
@@ -230,7 +242,23 @@ fn library_summary(
     refreshed: bool,
 ) -> Result<(String, [(String, String); 2]), VaultError> {
     let mut rows = vault.list_library_properties(SPACE, false)?;
-    rows.retain(|row| !row.options.is_empty());
+    rows.retain(|row| {
+        if row.options.is_empty() {
+            return false;
+        }
+        // Seeded status/priority stay in the registry; the library screen shows user props.
+        vault
+            .property_object_by_key(SPACE, &row.key)
+            .ok()
+            .flatten()
+            .map(|doc| {
+                !doc.public_properties
+                    .get("is_system")
+                    .and_then(db_core::PropertyValue::as_bool)
+                    .unwrap_or(false)
+            })
+            .unwrap_or(true)
+    });
     rows.sort_by(|left, right| left.key.cmp(&right.key));
     let Some(record) = rows.first() else {
         return Ok(("empty".to_string(), blank_swatches()));
@@ -360,7 +388,13 @@ fn apply_property_formats(vault: &VaultManager) -> Result<String, VaultError> {
     define_format(vault, "Attachments", PropertyFormat::FilesMedia, false, &[])?;
     define_format(vault, "Due on", PropertyFormat::Date, false, &[])?;
     define_format(vault, "Starts at", PropertyFormat::Date, true, &[])?;
-    define_format(vault, "Related task", PropertyFormat::Objects, false, &["task"])?;
+    define_format(
+        vault,
+        "Related task",
+        PropertyFormat::Objects,
+        false,
+        &["task"],
+    )?;
 
     vault.assign_library_value(&sample.id, "website", "https://central.local")?;
     vault.assign_library_value(&sample.id, "contact_email", "ada@central.local")?;
@@ -395,12 +429,7 @@ fn apply_display_formats(vault: &VaultManager) -> Result<(), VaultError> {
             DisplayFormat::Percent,
             "0.25",
         ),
-        (
-            "Rating",
-            PropertyFormat::Number,
-            DisplayFormat::Rating,
-            "4",
-        ),
+        ("Rating", PropertyFormat::Number, DisplayFormat::Rating, "4"),
         (
             "Duration",
             PropertyFormat::Number,
@@ -472,28 +501,45 @@ fn find_titled(
 }
 
 fn linked_type(vault: &VaultManager, sample: &ObjectDoc) -> Result<String, VaultError> {
-    let Some(PropertyValue::Relation(target_id)) = sample.public_properties.get("related_task")
-    else {
+    let Some(value) = sample.public_properties.get("related_task") else {
         return Ok("missing".to_string());
     };
+    let target_id = match value {
+        PropertyValue::Relation(id) => id.clone(),
+        PropertyValue::Objects(ids) => ids.first().cloned().unwrap_or_default(),
+        _ => return Ok("missing".to_string()),
+    };
+    if target_id.is_empty() {
+        return Ok("missing".to_string());
+    }
     let docs = vault.query_objects(SPACE, None, &[], Some(&owner()))?;
     Ok(docs
         .iter()
-        .find(|doc| &doc.id == target_id)
+        .find(|doc| doc.id == target_id)
         .map(|doc| doc.object_type.canonical_name().to_string())
         .unwrap_or_else(|| "missing".to_string()))
 }
 
 fn text_of(doc: &ObjectDoc, key: &str) -> String {
-    doc.public_properties
-        .get(key)
-        .and_then(PropertyValue::as_text)
-        .unwrap_or("missing")
-        .to_string()
+    match doc.public_properties.get(key) {
+        Some(PropertyValue::Files(ids) | PropertyValue::Objects(ids)) => {
+            if ids.is_empty() {
+                "missing".to_string()
+            } else {
+                ids.join(", ")
+            }
+        }
+        Some(value) => value.as_text().unwrap_or("missing").to_string(),
+        None => "missing".to_string(),
+    }
 }
 
 fn bool_of(doc: &ObjectDoc, key: &str) -> &'static str {
-    match doc.public_properties.get(key).and_then(PropertyValue::as_bool) {
+    match doc
+        .public_properties
+        .get(key)
+        .and_then(PropertyValue::as_bool)
+    {
         Some(true) => "true",
         Some(false) => "false",
         None => "missing",

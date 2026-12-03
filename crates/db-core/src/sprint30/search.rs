@@ -1,8 +1,6 @@
 //! Fuller search (`SHL.TOP.120.105`) and local-key shell actions (`SHL.SET.230.202`).
 
-use crate::types::{
-    LocalApiKey, ObjectDoc, ObjectType, PropertyValue, QueryCapability,
-};
+use crate::types::{LocalApiKey, ObjectDoc, ObjectType, PropertyValue, QueryCapability};
 use crate::vault::{VaultError, VaultManager};
 
 /// Actions the shell can take that a granted local key may also perform.
@@ -103,13 +101,7 @@ pub fn seed_search_corpus(vault: &VaultManager, space_id: &str) -> Result<(), Va
         true,
     )?;
 
-    vault.create_object_with_id(
-        NOTE_TAGGED,
-        space_id,
-        ObjectType::Note,
-        "Garden plan",
-        None,
-    )?;
+    vault.create_object_with_id(NOTE_TAGGED, space_id, ObjectType::Note, "Garden plan", None)?;
     vault.set_property_value(
         NOTE_TAGGED,
         "body",

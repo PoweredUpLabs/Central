@@ -1,0 +1,368 @@
+//! Sprint 50 — settings panels wiring (vault, devices, network, PIN).
+
+use std::cell::RefCell;
+use std::rc::Rc;
+use std::sync::{Arc, Mutex};
+
+use db_core::VaultManager;
+use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
+use ui_bridge::{
+    apply_settings_intent, refresh_from_vault, NetworkMode, SettingsIntent, SettingsState,
+};
+
+use crate::{CentralShell, SettingsUiBridge, UiDeviceRow};
+
+struct SettingsSlot {
+    state: SettingsState,
+    vault: Arc<Mutex<VaultManager>>,
+}
+
+pub fn wire_settings_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
+    let data_dir = vault.lock().expect("vault").data_dir().to_path_buf();
+    let mut state = SettingsState::new(data_dir);
+    if let Ok(v) = vault.lock() {
+        let _ = refresh_from_vault(&v, &mut state);
+        // Don't force lock on every settings wire in the live shell unless PIN is set
+        // and we are simulating reboot; leave unlocked until idle / explicit lock.
+        if state.pin_set {
+            state.pin_locked = false;
+        }
+    }
+    let slot = Rc::new(RefCell::new(SettingsSlot { state, vault }));
+    publish(window, &slot.borrow().state);
+
+    wire_unit(
+        window,
+        &slot,
+        |bridge, cb| bridge.on_reveal_phrase(cb),
+        |s| SettingsIntent::RevealPhrase,
+    );
+    wire_unit(
+        window,
+        &slot,
+        |bridge, cb| bridge.on_copy_phrase(cb),
+        |_| SettingsIntent::CopyPhrase,
+    );
+    wire_unit(
+        window,
+        &slot,
+        |bridge, cb| bridge.on_set_network_default(cb),
+        |_| SettingsIntent::SetNetworkMode {
+            mode: NetworkMode::DefaultRelay,
+        },
+    );
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        window
+            .global::<SettingsUiBridge>()
+            .on_set_network_self_hosted(move || {
+                let Some(window) = weak.upgrade() else {
+                    return;
+                };
+                // File picker for client config when available; tests import via callback arg.
+                let toml = match crate::pick_file_via_portal() {
+                    Some(path) => std::fs::read_to_string(&path).unwrap_or_default(),
+                    None => window
+                        .global::<SettingsUiBridge>()
+                        .get_node_config_toml()
+                        .to_string(),
+                };
+                if toml.trim().is_empty() {
+                    return;
+                }
+                apply_and_publish(&window, &slot, SettingsIntent::ImportNodeConfig { toml });
+            });
+    }
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        window
+            .global::<SettingsUiBridge>()
+            .on_import_node_config(move |toml| {
+                let Some(window) = weak.upgrade() else {
+                    return;
+                };
+                apply_and_publish(
+                    &window,
+                    &slot,
+                    SettingsIntent::ImportNodeConfig {
+                        toml: toml.to_string(),
+                    },
+                );
+            });
+    }
+    wire_unit(
+        window,
+        &slot,
+        |bridge, cb| bridge.on_request_local_only(cb),
+        |_| SettingsIntent::SetLocalOnly { confirmed: false },
+    );
+    wire_unit(
+        window,
+        &slot,
+        |bridge, cb| bridge.on_confirm_local_only(cb),
+        |_| SettingsIntent::SetLocalOnly { confirmed: true },
+    );
+    wire_unit(
+        window,
+        &slot,
+        |bridge, cb| bridge.on_refresh_devices(cb),
+        |_| SettingsIntent::ListDevices,
+    );
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        window
+            .global::<SettingsUiBridge>()
+            .on_revoke_device(move |device_pub| {
+                let Some(window) = weak.upgrade() else {
+                    return;
+                };
+                apply_and_publish(
+                    &window,
+                    &slot,
+                    SettingsIntent::RevokeDevice {
+                        device_pub: device_pub.to_string(),
+                    },
+                );
+            });
+    }
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        window
+            .global::<SettingsUiBridge>()
+            .on_rename_device(move |device_pub, name| {
+                let Some(window) = weak.upgrade() else {
+                    return;
+                };
+                apply_and_publish(
+                    &window,
+                    &slot,
+                    SettingsIntent::RenameDevice {
+                        device_pub: device_pub.to_string(),
+                        name: name.to_string(),
+                    },
+                );
+            });
+    }
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        window.global::<SettingsUiBridge>().on_set_pin(move |pin| {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            apply_and_publish(
+                &window,
+                &slot,
+                SettingsIntent::SetPin {
+                    pin: pin.to_string(),
+                },
+            );
+        });
+    }
+    wire_unit(
+        window,
+        &slot,
+        |bridge, cb| bridge.on_clear_pin(cb),
+        |_| SettingsIntent::ClearPin,
+    );
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        window.global::<SettingsUiBridge>().on_unlock(move |pin| {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            apply_and_publish(
+                &window,
+                &slot,
+                SettingsIntent::Unlock {
+                    pin: pin.to_string(),
+                },
+            );
+        });
+    }
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        window
+            .global::<SettingsUiBridge>()
+            .on_set_auto_lock(move |secs| {
+                let Some(window) = weak.upgrade() else {
+                    return;
+                };
+                apply_and_publish(
+                    &window,
+                    &slot,
+                    SettingsIntent::SetAutoLockSecs {
+                        secs: secs.max(0) as u64,
+                    },
+                );
+            });
+    }
+    {
+        let weak = window.as_weak();
+        window
+            .global::<SettingsUiBridge>()
+            .on_open_local_api(move || {
+                if let Some(window) = weak.upgrade() {
+                    window
+                        .global::<SettingsUiBridge>()
+                        .set_local_api_link(SharedString::from(
+                            "Local API keys open in sprint 56 settings",
+                        ));
+                }
+            });
+    }
+
+    // Idle ticker for auto-lock (1s ticks when a short auto-lock is configured in tests).
+    let slot_tick = slot.clone();
+    let weak = window.as_weak();
+    let timer = slint::Timer::default();
+    timer.start(
+        slint::TimerMode::Repeated,
+        std::time::Duration::from_millis(200),
+        move || {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            apply_and_publish(
+                &window,
+                &slot_tick,
+                SettingsIntent::TickIdle { elapsed_ms: 200 },
+            );
+        },
+    );
+    std::mem::forget(timer);
+}
+
+fn wire_unit<F, G>(window: &CentralShell, slot: &Rc<RefCell<SettingsSlot>>, bind: F, intent: G)
+where
+    F: FnOnce(&SettingsUiBridge<'_>, Box<dyn Fn() + 'static>),
+    G: Fn(&SettingsSlot) -> SettingsIntent + 'static,
+{
+    let slot = slot.clone();
+    let weak = window.as_weak();
+    bind(
+        &window.global::<SettingsUiBridge>(),
+        Box::new(move || {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let intent = {
+                let slot_ref = slot.borrow();
+                intent(&slot_ref)
+            };
+            apply_and_publish(&window, &slot, intent);
+        }),
+    );
+}
+
+fn apply_and_publish(
+    window: &CentralShell,
+    slot: &Rc<RefCell<SettingsSlot>>,
+    intent: SettingsIntent,
+) {
+    let mut slot = slot.borrow_mut();
+    let vault_arc = slot.vault.clone();
+    let result = {
+        let vault = vault_arc.lock().expect("vault");
+        apply_settings_intent(Some(&vault), &mut slot.state, &intent)
+    };
+    if let Err(err) = result {
+        slot.state.last_error = err.to_string();
+    } else if matches!(
+        intent,
+        SettingsIntent::ListDevices
+            | SettingsIntent::RevokeDevice { .. }
+            | SettingsIntent::RenameDevice { .. }
+            | SettingsIntent::RevealPhrase
+            | SettingsIntent::SetNetworkMode { .. }
+            | SettingsIntent::ImportNodeConfig { .. }
+            | SettingsIntent::SetLocalOnly { .. }
+            | SettingsIntent::SetAutoLockSecs { .. }
+    ) {
+        let pin_locked = slot.state.pin_locked;
+        let pin_set = slot.state.pin_set;
+        let network_mode = slot.state.network_mode;
+        let local_only_confirm_pending = slot.state.local_only_confirm_pending;
+        let phrase_revealed = slot.state.phrase_revealed.clone();
+        let phrase_copied = slot.state.phrase_copied;
+        {
+            let vault = vault_arc.lock().expect("vault");
+            let _ = refresh_from_vault(&vault, &mut slot.state);
+        }
+        // Preserve session UI state that refresh would stomp.
+        slot.state.pin_locked = pin_locked;
+        slot.state.pin_set = pin_set;
+        slot.state.network_mode = network_mode;
+        slot.state.local_only_confirm_pending = local_only_confirm_pending;
+        slot.state.phrase_revealed = phrase_revealed;
+        slot.state.phrase_copied = phrase_copied;
+    }
+    publish(window, &slot.state);
+}
+
+fn publish(window: &CentralShell, state: &SettingsState) {
+    let bridge = window.global::<SettingsUiBridge>();
+    bridge.set_account_pub_truncated(SharedString::from(state.account_pub_truncated.clone()));
+    bridge.set_phrase_revealed(SharedString::from(
+        state.phrase_revealed.clone().unwrap_or_default(),
+    ));
+    bridge.set_phrase_copied(state.phrase_copied);
+    bridge.set_install_warning(SharedString::from(state.install_warning.clone()));
+    bridge.set_network_mode(SharedString::from(state.network_mode.as_str()));
+    bridge.set_local_only_confirm_pending(state.local_only_confirm_pending);
+    bridge.set_node_config_toml(SharedString::from(state.node_config_toml.clone()));
+    bridge.set_pin_set(state.pin_set);
+    bridge.set_pin_locked(state.pin_locked);
+    bridge.set_auto_lock_secs(state.auto_lock_secs as i32);
+    bridge.set_last_error(SharedString::from(state.last_error.clone()));
+    bridge.set_probe_vault(SharedString::from(format!(
+        "pub:{}|phrase:{}",
+        state.account_pub_truncated,
+        state.phrase_revealed.is_some()
+    )));
+    bridge.set_probe_devices(SharedString::from(format!(
+        "count:{}|{}",
+        state.devices.len(),
+        state
+            .devices
+            .iter()
+            .map(|d| format!(
+                "{}:{}{}",
+                d.name,
+                &d.device_pub[..d.device_pub.len().min(8)],
+                if d.revoked { ":revoked" } else { "" }
+            ))
+            .collect::<Vec<_>>()
+            .join(",")
+    )));
+    bridge.set_probe_network(SharedString::from(format!(
+        "mode:{}|confirm:{}|node:{}",
+        state.network_mode.as_str(),
+        u8::from(state.local_only_confirm_pending),
+        !state.node_config_toml.is_empty()
+    )));
+    bridge.set_probe_pin(SharedString::from(format!(
+        "set:{}|locked:{}|auto:{}",
+        u8::from(state.pin_set),
+        u8::from(state.pin_locked),
+        state.auto_lock_secs
+    )));
+
+    let rows: Vec<UiDeviceRow> = state
+        .devices
+        .iter()
+        .map(|d| UiDeviceRow {
+            device_pub: SharedString::from(d.device_pub.clone()),
+            name: SharedString::from(d.name.clone()),
+            revoked: d.revoked,
+            is_this_device: d.is_this_device,
+        })
+        .collect();
+    bridge.set_devices(ModelRc::new(VecModel::from(rows)));
+}

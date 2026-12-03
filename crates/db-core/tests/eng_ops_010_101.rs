@@ -104,8 +104,14 @@ fn eng_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
     );
 
     let layers = read_doc(&root, "docs/taxonomy/v4-layers.yaml");
-    for code in ["SHL", "CVS", "AGT", "MKT", "TOL", "PCK", "PLG", "HUB", "ENG"] {
-        assert_contains(&layers, &format!("code: {code}"), "docs/taxonomy/v4-layers.yaml");
+    for code in [
+        "SHL", "CVS", "AGT", "MKT", "TOL", "PCK", "PLG", "HUB", "ENG",
+    ] {
+        assert_contains(
+            &layers,
+            &format!("code: {code}"),
+            "docs/taxonomy/v4-layers.yaml",
+        );
     }
 
     let modules = read_doc(&root, "docs/taxonomy/v4-modules.yaml");
@@ -125,7 +131,8 @@ fn eng_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
     for id in &feature_ids {
         // Only treat Features rows that look promoted (contain the ID near ✅).
         let promoted = features.lines().any(|line| {
-            line.contains(id.as_str()) && (line.contains("✅") || line.contains("[x]") || line.contains("[X]"))
+            line.contains(id.as_str())
+                && (line.contains("✅") || line.contains("[x]") || line.contains("[X]"))
         });
         if !promoted {
             continue;

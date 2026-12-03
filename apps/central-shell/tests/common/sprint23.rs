@@ -1,21 +1,18 @@
 //! Sprint 23 shell harness. Dewey controls are addressed by their full accessible label.
 
+#![allow(dead_code)]
+
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use central_shell::CentralWin11Shell;
+use central_shell::CentralShell;
 use db_core::VaultManager;
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, SharedString};
 
 use super::{click_label, press};
 
-pub fn prepare(
-    window: &CentralWin11Shell,
-    vault: &Rc<RefCell<VaultManager>>,
-    space: &str,
-    panel: &str,
-) {
+pub fn prepare(window: &CentralShell, vault: &Rc<RefCell<VaultManager>>, space: &str, panel: &str) {
     window
         .window()
         .set_size(slint::LogicalSize::new(1280.0, 900.0));
@@ -26,7 +23,7 @@ pub fn prepare(
     central_shell::publish_sprint23(window, &vault.borrow(), space);
 }
 
-pub fn select_all(window: &CentralWin11Shell) {
+pub fn select_all(window: &CentralShell) {
     let control: SharedString = Key::Control.into();
     window.window().dispatch_event(WindowEvent::KeyPressed {
         text: control.clone(),
@@ -43,7 +40,7 @@ pub fn select_all(window: &CentralWin11Shell) {
         .dispatch_event(WindowEvent::KeyReleased { text: control });
 }
 
-pub async fn replace_text(window: &CentralWin11Shell, label: &str, text: &str) {
+pub async fn replace_text(window: &CentralShell, label: &str, text: &str) {
     click_label(window, label).await;
     select_all(window);
     for ch in text.chars() {
@@ -51,7 +48,7 @@ pub async fn replace_text(window: &CentralWin11Shell, label: &str, text: &str) {
     }
 }
 
-pub async fn click_value(window: &CentralWin11Shell, label: &str, value: &str) {
+pub async fn click_value(window: &CentralShell, label: &str, value: &str) {
     let found: Vec<_> = dewey_select(window, label).into_iter()
         .filter(|element| element.accessible_value().as_deref() == Some(value))
         .collect();

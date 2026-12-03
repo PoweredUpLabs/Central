@@ -5,11 +5,14 @@ use std::collections::{HashSet, VecDeque};
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
+use thiserror::Error;
 use tokio::fs;
 use tokio::sync::Mutex;
-use thiserror::Error;
 
 pub const MAX_THUMBNAIL_BYTES: usize = 20 * 1024;
+
+/// Content id: BLAKE3 of plaintext (hex). Same as [`Blake3Hash`].
+pub type Cid = Blake3Hash;
 
 static TEMP_COUNTER: AtomicU64 = AtomicU64::new(1);
 
@@ -43,9 +46,24 @@ pub enum CasError {
 }
 
 pub mod device_cache;
+pub mod fetch;
+pub mod policy;
+pub mod seal;
 
 pub use device_cache::{
-    DeviceFileCache, MediaPeers, MediaRequest, ServedBytes, LARGE_FILE_MIN_BYTES,
+    DeviceFileCache, MediaPeers, MediaRequest, SealContext, ServedBytes, LARGE_FILE_MIN_BYTES,
+};
+pub use fetch::{
+    fetch_and_open, fetch_range_into, open_remote_file, serve_one_want, transfer_sealed_between,
+    BlobMessage, BlobTransport, PairedBlobEndpoint, BLOB_ALPN,
+};
+pub use policy::{
+    apply_fetch_policy, fetch_policy_from_legacy, space_storage_usage, FetchPolicy, FetchReport,
+    Usage, DEFAULT_AUTO_DOWNLOAD_UNDER_BYTES,
+};
+pub use seal::{
+    chunk_aad, chunk_count, cid_from_raw, cid_raw_bytes, get_range_open, put_sealed, Cas,
+    CHUNK_PLAINTEXT_MAX, SEAL_MIGRATION,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -75,9 +93,7 @@ impl BlobStore {
 
     /// Shards blobs by the first 2 hex characters of the BLAKE3 hash (`/ab/abcdef...`).
     pub fn blob_path(&self, cid: &Blake3Hash) -> PathBuf {
-        self.root_dir
-            .join(cid.shard_prefix())
-            .join(cid.as_str())
+        self.root_dir.join(cid.shard_prefix()).join(cid.as_str())
     }
 
     pub async fn has_blob(&self, cid: &Blake3Hash) -> bool {
@@ -327,10 +343,7 @@ mod tests {
         assert_eq!(cid1, cid2);
         assert!(dedup2);
 
-        let expected_path = dir
-            .path()
-            .join(&cid1.as_str()[0..2])
-            .join(cid1.as_str());
+        let expected_path = dir.path().join(&cid1.as_str()[0..2]).join(cid1.as_str());
         assert!(expected_path.exists());
 
         let loaded = store.get_bytes(&cid1).await.unwrap().unwrap();
@@ -359,7 +372,9 @@ mod tests {
         assert!(raw_png.len() > MAX_THUMBNAIL_BYTES);
 
         let ingested = store.ingest_media(&raw_png, true).await.unwrap();
-        let thumb_bytes = ingested.thumbnail_bytes.expect("thumbnail should be generated");
+        let thumb_bytes = ingested
+            .thumbnail_bytes
+            .expect("thumbnail should be generated");
         assert!(
             thumb_bytes.len() < MAX_THUMBNAIL_BYTES,
             "thumbnail was {} bytes, expected < {}",

@@ -7,29 +7,33 @@ use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::{ComponentHandle, SharedString};
 
+#[allow(dead_code)]
 const SPACE: &str = "space-personal-vault";
 
+#[allow(dead_code)]
 fn lock_slint() -> std::sync::MutexGuard<'static, ()> {
     static LOCK: Mutex<()> = Mutex::new(());
     static INIT: Once = Once::new();
     let guard = LOCK.lock().unwrap_or_else(|poison| poison.into_inner());
     INIT.call_once(|| {
-        i_slint_backend_testing::init_integration_test_with_system_time();
+        crate::i_slint_backend_testing::init_integration_test_with_system_time();
     });
     guard
 }
 
+#[allow(dead_code)]
 struct Session {
     _dir: tempfile::TempDir,
     vault: Rc<RefCell<db_core::VaultManager>>,
-    window: central_shell::CentralWin11Shell,
+    window: central_shell::CentralShell,
 }
 
+#[allow(dead_code)]
 fn session() -> Session {
     let dir = tempfile::tempdir().expect("tempdir");
     let vault = db_core::VaultManager::init_or_load(dir.path()).expect("vault");
     let vault = Rc::new(RefCell::new(vault));
-    let window = central_shell::CentralWin11Shell::new().expect("shell");
+    let window = central_shell::CentralShell::new().expect("shell");
     window
         .window()
         .set_size(slint::LogicalSize::new(1280.0, 900.0));
@@ -44,7 +48,8 @@ fn session() -> Session {
     }
 }
 
-fn wire(window: &central_shell::CentralWin11Shell, vault: &Rc<RefCell<db_core::VaultManager>>) {
+#[allow(dead_code)]
+fn wire(window: &central_shell::CentralShell, vault: &Rc<RefCell<db_core::VaultManager>>) {
     bind_click(window, vault, "refresh", |chrome| {
         central_shell::chrome_payload("refresh", chrome)
     });
@@ -81,10 +86,28 @@ fn wire(window: &central_shell::CentralWin11Shell, vault: &Rc<RefCell<db_core::V
     bind_click(window, vault, "set-cover", |chrome| {
         central_shell::chrome_payload("set-cover", chrome)
     });
+    // Sprint 57 — "Use as template" Dewey control in ui/templates/editor.slint.
+    let weak = window.as_weak();
+    let vault = vault.clone();
+    window
+        .global::<central_shell::TemplatesUiBridge>()
+        .on_use_as_template(move |object_id, label| {
+            let Some(win) = weak.upgrade() else { return };
+            let created = vault
+                .borrow()
+                .create_template_from_object(&object_id, &label)
+                .expect("use as template");
+            let proof = format!("template:{}", created.id);
+            win.global::<central_shell::TemplatesUiBridge>()
+                .set_last_result(SharedString::from(proof.as_str()));
+            win.global::<central_shell::TemplatesUiBridge>()
+                .set_selected_template_id(SharedString::from(created.id.as_str()));
+        });
 }
 
+#[allow(dead_code)]
 fn bind_click<F>(
-    window: &central_shell::CentralWin11Shell,
+    window: &central_shell::CentralShell,
     vault: &Rc<RefCell<db_core::VaultManager>>,
     action: &'static str,
     payload: F,
@@ -125,6 +148,7 @@ fn bind_click<F>(
     }
 }
 
+#[allow(dead_code)]
 fn paint(session: &Session) {
     let view = session.vault.borrow().object_chrome_view(SPACE);
     central_shell::bind_chrome_view(
@@ -133,15 +157,18 @@ fn paint(session: &Session) {
     );
 }
 
+#[allow(dead_code)]
 fn show(session: &Session) {
     session.window.show().expect("show shell");
 }
 
-fn by_label(window: &central_shell::CentralWin11Shell, label: &str) -> Vec<ElementHandle> {
+#[allow(dead_code)]
+fn by_label(window: &central_shell::CentralShell, label: &str) -> Vec<ElementHandle> {
     dewey_select(window, label).into_iter().collect()
 }
 
-async fn click(window: &central_shell::CentralWin11Shell, label: &str) -> Result<String, String> {
+#[allow(dead_code)]
+async fn click(window: &central_shell::CentralShell, label: &str) -> Result<String, String> {
     let found = by_label(window, label);
     if found.len() != 1 {
         return Err(format!("{label} count {}", found.len()));
@@ -157,7 +184,8 @@ async fn click(window: &central_shell::CentralWin11Shell, label: &str) -> Result
         .to_string())
 }
 
-fn value(window: &central_shell::CentralWin11Shell, label: &str) -> Result<String, String> {
+#[allow(dead_code)]
+fn value(window: &central_shell::CentralShell, label: &str) -> Result<String, String> {
     let found = by_label(window, label);
     if found.len() != 1 {
         return Err(format!("{label} count {}", found.len()));
@@ -168,10 +196,12 @@ fn value(window: &central_shell::CentralWin11Shell, label: &str) -> Result<Strin
         .to_string())
 }
 
+#[allow(dead_code)]
 fn chrome(session: &Session) -> central_shell::Sprint15Chrome<'_> {
     session.window.global::<central_shell::Sprint15Chrome>()
 }
 
+#[allow(dead_code)]
 fn run_test<Fut>(test: impl FnOnce(Session) -> Fut + 'static)
 where
     Fut: Future<Output = Result<(), String>> + 'static,

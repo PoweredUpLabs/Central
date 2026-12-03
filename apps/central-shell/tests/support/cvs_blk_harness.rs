@@ -8,16 +8,18 @@ use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 
+#[allow(dead_code)]
 fn lock_slint() -> std::sync::MutexGuard<'static, ()> {
     static LOCK: Mutex<()> = Mutex::new(());
     static INIT: Once = Once::new();
     let guard = LOCK.lock().unwrap_or_else(|poison| poison.into_inner());
     INIT.call_once(|| {
-        i_slint_backend_testing::init_integration_test_with_system_time();
+        crate::i_slint_backend_testing::init_integration_test_with_system_time();
     });
     guard
 }
 
+#[allow(dead_code)]
 fn card() -> central_shell::UiObjectCard {
     central_shell::UiObjectCard {
         id: "obj-1".into(),
@@ -37,6 +39,7 @@ fn card() -> central_shell::UiObjectCard {
     }
 }
 
+#[allow(dead_code)]
 fn text_prop(value: &str, public: bool) -> central_shell::UiProperty {
     central_shell::UiProperty {
         key: "notes".into(),
@@ -49,6 +52,7 @@ fn text_prop(value: &str, public: bool) -> central_shell::UiProperty {
     }
 }
 
+#[allow(dead_code)]
 fn block(id: &str, index: i32, text: &str) -> central_shell::UiBlock {
     central_shell::UiBlock {
         id: id.into(),
@@ -57,9 +61,11 @@ fn block(id: &str, index: i32, text: &str) -> central_shell::UiBlock {
         text: text.into(),
         checked: false,
         meta: "Text".into(),
+        depth: 1,
     }
 }
 
+#[allow(dead_code)]
 fn object_type(key: &str, name: &str) -> central_shell::UiObjectType {
     central_shell::UiObjectType {
         key: key.into(),
@@ -72,11 +78,12 @@ fn object_type(key: &str, name: &str) -> central_shell::UiObjectType {
     }
 }
 
+#[allow(dead_code)]
 fn open_editor(
     properties: Vec<central_shell::UiProperty>,
     blocks: Vec<central_shell::UiBlock>,
-) -> central_shell::CentralWin11Shell {
-    let window = central_shell::CentralWin11Shell::new().expect("shell window");
+) -> central_shell::CentralShell {
+    let window = central_shell::CentralShell::new().expect("shell window");
     let bridge = window.global::<central_shell::CentralUiBridge>();
     bridge.set_active_view_mode(SharedString::from("object_editor"));
     bridge.set_active_object(card());
@@ -93,10 +100,12 @@ fn open_editor(
     window
 }
 
-fn by_label(window: &central_shell::CentralWin11Shell, label: &str) -> Vec<ElementHandle> {
+#[allow(dead_code)]
+fn by_label(window: &central_shell::CentralShell, label: &str) -> Vec<ElementHandle> {
     dewey_select(window, label).into_iter().collect()
 }
 
+#[allow(dead_code)]
 fn finish(failure: Rc<RefCell<String>>) {
     assert!(
         failure.borrow().is_empty(),

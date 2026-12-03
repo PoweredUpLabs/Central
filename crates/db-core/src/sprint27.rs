@@ -80,14 +80,14 @@ impl MindMapLayout {
         let parts: Vec<String> = self
             .nodes
             .iter()
-            .map(|node| {
-                format!(
-                    "{}:d{}@{:.0},{:.0}",
-                    node.title, node.depth, node.x, node.y
-                )
-            })
+            .map(|node| format!("{}:d{}@{:.0},{:.0}", node.title, node.depth, node.x, node.y))
             .collect();
-        format!("root:{}|nodes:{}|{}", self.root_id, self.nodes.len(), parts.join(","))
+        format!(
+            "root:{}|nodes:{}|{}",
+            self.root_id,
+            self.nodes.len(),
+            parts.join(",")
+        )
     }
 }
 
@@ -329,19 +329,18 @@ impl VaultManager {
         let host = self
             .get_object(host_object_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(host_object_id.to_string()))?;
-        let files = self.query_objects(
-            &host.space_id,
-            None,
-            &[],
-            Some(capability),
-        )?;
+        let files = self.query_objects(&host.space_id, None, &[], Some(capability))?;
         let file = files
             .into_iter()
             .find(|doc| doc.id == file_object_id)
             .ok_or_else(|| VaultError::ObjectNotFound(file_object_id.to_string()))?;
         if !matches!(
             file.object_type,
-            ObjectType::File | ObjectType::Image | ObjectType::Audio | ObjectType::Video | ObjectType::MediaFile
+            ObjectType::File
+                | ObjectType::Image
+                | ObjectType::Audio
+                | ObjectType::Video
+                | ObjectType::MediaFile
         ) {
             return Err(VaultError::InvalidInput(format!(
                 "{file_object_id} is not a file object"
@@ -390,19 +389,13 @@ impl VaultManager {
             }
         }
         for list in children.values_mut() {
-            list.sort_by(|left, right| left.title().cmp(right.title()).then(left.id.cmp(&right.id)));
+            list.sort_by(|left, right| {
+                left.title().cmp(right.title()).then(left.id.cmp(&right.id))
+            });
         }
 
         let mut nodes = Vec::new();
-        layout_mind(
-            &root,
-            None,
-            0,
-            0.0,
-            0.0,
-            &children,
-            &mut nodes,
-        );
+        layout_mind(&root, None, 0, 0.0, 0.0, &children, &mut nodes);
         Ok(MindMapLayout {
             root_id: root.id,
             nodes,

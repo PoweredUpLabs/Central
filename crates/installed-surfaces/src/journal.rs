@@ -128,9 +128,37 @@ pub fn inject_journal_pack(
     }
     layout.template_ids = template_object_ids.clone();
     vault
-        .indexer()
-        .upsert_type_layout(space_id, &layout)
+        .seed_type_object_for_layout(space_id, &layout)
         .map_err(VaultError::from)?;
+    if let Some(type_doc) = vault
+        .type_object_by_key(space_id, "journal_entry")
+        .map_err(VaultError::from)?
+    {
+        let ids = template_object_ids.clone();
+        vault
+            .apply_local(&type_doc.id, |managed| {
+                managed.set_property(false, "template_ids", PropertyValue::Objects(ids.clone()))?;
+                if let Some(first) = ids.first() {
+                    managed.set_property(
+                        false,
+                        "default_template_id",
+                        PropertyValue::Text(first.clone()),
+                    )?;
+                }
+                Ok(())
+            })
+            .map_err(VaultError::from)?;
+    }
+    if vault
+        .indexer()
+        .schema_table_exists("type_layouts")
+        .map_err(VaultError::from)?
+    {
+        vault
+            .indexer()
+            .upsert_type_layout(space_id, &layout)
+            .map_err(VaultError::from)?;
+    }
     record_installed_pack(vault, space_id, JOURNAL_PACK_ID)?;
     Ok(JournalInjection {
         template_object_ids,
@@ -222,7 +250,9 @@ mod tests {
 
         let daily = load_object(&vault, &first.template_object_ids[0]).unwrap();
         assert_eq!(public_text(&daily, "template_key"), Some("daily-log"));
-        assert!(public_text(&daily, "entry_body").unwrap().contains("# Daily log"));
+        assert!(public_text(&daily, "entry_body")
+            .unwrap()
+            .contains("# Daily log"));
 
         let templates = vault
             .query_objects(

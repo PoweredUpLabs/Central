@@ -5,12 +5,12 @@ use std::fs;
 use ed25519_dalek::SigningKey;
 use rand::rngs::OsRng;
 
-use super::words::{phrase_for_secret, secret_for_phrase, word_count};
+use super::words::word_count;
 use super::{
     flag, pbool, ptext, text, ty, Sprint25Session, APP_VERSION, DEVICE_PHONE, DEVICE_SELF, PERSONAL,
 };
 use crate::types::{ObjectDoc, ObjectType};
-use crate::vault::{StoredMasterIdentity, VaultError, VaultManager};
+use crate::vault::{VaultError, VaultManager};
 
 const HELP_SHORTCUTS: &str = "Ctrl+K Search,Ctrl+N New object,Ctrl+/ Help";
 const HELP_COMMANDS: &str = "search,new-object,jump-unread";
@@ -84,14 +84,13 @@ impl Sprint25Session {
     }
 
     pub(crate) fn recovery_label(&self) -> Result<String, VaultError> {
-        let secret = Self::load_secret(&self.primary_dir)?;
-        let phrase = phrase_for_secret(&secret);
+        let phrase = self.vault.recovery_phrase_words().unwrap_or_default();
         let words = if self.phrase_shown {
             word_count(&phrase)
         } else {
             0
         };
-        let shown_phrase = if self.phrase_shown {
+        let shown_phrase = if self.phrase_shown && !phrase.is_empty() {
             format!("|phrase:{phrase}")
         } else {
             String::new()
@@ -110,9 +109,10 @@ impl Sprint25Session {
             self.phrase_shown = true;
             return Ok(());
         }
-        let secret = Self::load_secret(&self.primary_dir)?;
-        let phrase = phrase_for_secret(&secret);
-        if secret_for_phrase(&phrase)? != secret {
+        let phrase = self.vault.recovery_phrase_words()?;
+        let parsed = vault_keys::Phrase::parse(&phrase)
+            .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
+        if parsed.words() != phrase {
             return Err(VaultError::InvalidInput(
                 "recovery phrase does not round-trip".into(),
             ));
@@ -141,13 +141,28 @@ impl Sprint25Session {
     }
 
     fn restored_dir_matches(&self) -> Result<bool, VaultError> {
-        let identity = self.root.join("restored").join("master_identity.json");
-        if !identity.exists() {
+        let restored_dir = self.root.join("restored");
+        if !restored_dir.join("vault.sqlite").exists() {
             return Ok(false);
         }
-        let raw = fs::read_to_string(identity)?;
-        let stored: StoredMasterIdentity = serde_json::from_str(&raw)?;
-        Ok(stored.public_key_hex == self.primary_pubkey)
+        let store = vault_keys::MemoryStore::new();
+        // Compare account public keys via opening with the same phrase.
+        let phrase = self.vault.recovery_phrase_words()?;
+        let parsed = vault_keys::Phrase::parse(&phrase)
+            .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
+        // Use the existing restored vault's sibling secrets if present.
+        let secrets = crate::store::account::default_secrets_path(&restored_dir);
+        if secrets.exists() {
+            let sealed = vault_keys::SealedFileStore::open(
+                &secrets,
+                crate::store::account::LOCAL_SECRETS_PASSPHRASE,
+            )
+            .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
+            let opened = VaultManager::init_with_phrase(&restored_dir, &parsed, &sealed)?;
+            return Ok(opened.public_key_hex() == self.primary_pubkey);
+        }
+        let _ = store;
+        Ok(false)
     }
 
     pub(crate) fn account_label(&self) -> String {
@@ -422,23 +437,18 @@ pub(crate) fn restore_vault_from_phrase(
     dir: &std::path::Path,
     phrase: &str,
 ) -> Result<VaultManager, VaultError> {
-    let secret = secret_for_phrase(phrase)?;
     if dir.join("vault.sqlite").exists() {
         return Err(VaultError::InvalidInput(
             "restore target already has a vault".into(),
         ));
     }
-    fs::create_dir_all(dir)?;
-    let signing = SigningKey::from_bytes(&secret);
-    let public_key_hex = hex::encode(signing.verifying_key().to_bytes());
-    let stored = StoredMasterIdentity {
-        secret_key_hex: hex::encode(secret),
-        public_key_hex,
-        created_at: 1_714_521_600_000,
-    };
-    fs::write(
-        dir.join("master_identity.json"),
-        serde_json::to_string_pretty(&stored)?,
-    )?;
-    VaultManager::init_or_load(dir)
+    let parsed =
+        vault_keys::Phrase::parse(phrase).map_err(|e| VaultError::InvalidInput(e.to_string()))?;
+    let secrets = crate::store::account::default_secrets_path(dir);
+    let store = vault_keys::SealedFileStore::open(
+        &secrets,
+        crate::store::account::LOCAL_SECRETS_PASSPHRASE,
+    )
+    .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
+    VaultManager::init_with_phrase(dir, &parsed, &store)
 }

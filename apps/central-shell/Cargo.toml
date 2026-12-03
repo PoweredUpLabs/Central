@@ -5,6 +5,9 @@ edition.workspace = true
 license.workspace = true
 build = "build.rs"
 
+
+[lints]
+workspace = true
 [lib]
 name = "central_shell"
 path = "src/lib.rs"
@@ -21,12 +24,23 @@ slint.workspace = true
 ui-bridge.workspace = true
 db-core.workspace = true
 editor-block.workspace = true
+vault-keys.workspace = true
 tempfile.workspace = true
+serde.workspace = true
 serde_json.workspace = true
+toml.workspace = true
+ureq.workspace = true
 installed-surfaces.workspace = true
-memory-vector.workspace = true
 tool-time-engine.workspace = true
 tool-community-engine.workspace = true
+local-api.workspace = true
+
+# Linux: portal file dialogs (sprint 37). Other hosts keep rfd's native backend.
+[target.'cfg(target_os = "linux")'.dependencies]
+rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "tokio"] }
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+rfd = { version = "0.15" }
 
 [dev-dependencies]
 tempfile.workspace = true
@@ -34,8 +48,43 @@ i-slint-backend-testing.workspace = true
 tokio.workspace = true
 db-core.workspace = true
 ui-bridge.workspace = true
+vault-keys.workspace = true
 tool-ledger-finance.workspace = true
 tool-billbot.workspace = true
+arboard = { version = "3.4", default-features = false, features = ["wayland-data-control"] }
 
 [build-dependencies]
 slint-build.workspace = true
+
+[[test]]
+name = "shl"
+harness = false
+
+[[test]]
+name = "cvs_blk"
+harness = false
+
+[[test]]
+name = "cvs_qry"
+harness = false
+
+[[test]]
+name = "cvs_scm"
+harness = false
+
+[[test]]
+name = "cvs_other"
+harness = false
+
+[[test]]
+name = "agt_mkt_tol"
+harness = false
+
+[[test]]
+name = "sprints"
+harness = false
+
+[[test]]
+name = "smoke"
+harness = false
+

@@ -10,7 +10,7 @@ where
     F: FnOnce(central_shell::AgtWorkspaceHost) -> Fut + 'static,
     Fut: Future<Output = ()> + 'static,
 {
-    i_slint_backend_testing::init_integration_test_with_system_time();
+    crate::i_slint_backend_testing::init_integration_test_with_system_time();
     slint::spawn_local(async move {
         let window = central_shell::AgtWorkspaceHost::new().expect("pepper workspace");
         window

@@ -470,7 +470,10 @@ impl VaultManager {
         Ok(count)
     }
 
-    pub fn account_favorites_label(&self, space_pin_titles: &[String]) -> Result<String, VaultError> {
+    pub fn account_favorites_label(
+        &self,
+        space_pin_titles: &[String],
+    ) -> Result<String, VaultError> {
         let nodes = self.list_account_favorites()?;
         let titles = nodes
             .iter()
@@ -521,12 +524,8 @@ impl VaultManager {
     ) -> Result<ConversationMessage, VaultError> {
         let conversation = self.ensure_space_conversation(space_id)?;
         let posted_at = self.list_conversation_messages(space_id)?.len() as i64 + 1;
-        let message = self.create_object(
-            space_id,
-            custom_type(CONVERSATION_MESSAGE_TYPE),
-            body,
-            None,
-        )?;
+        let message =
+            self.create_object(space_id, custom_type(CONVERSATION_MESSAGE_TYPE), body, None)?;
         self.set_property_value(
             &message.id,
             "conversation_id",
@@ -593,7 +592,11 @@ impl VaultManager {
     pub fn mark_conversation_read(&self, space_id: &str) -> Result<(), VaultError> {
         let conversation = self.ensure_space_conversation(space_id)?;
         let messages = self.list_conversation_messages(space_id)?;
-        let cursor = messages.iter().map(|message| message.posted_at).max().unwrap_or(0);
+        let cursor = messages
+            .iter()
+            .map(|message| message.posted_at)
+            .max()
+            .unwrap_or(0);
         self.set_property_value(
             &conversation.id,
             "last_read_posted_at",
@@ -696,10 +699,16 @@ impl VaultManager {
         space_id: &str,
         day: &str,
     ) -> Result<Option<ObjectDoc>, VaultError> {
-        Ok(self.journal_pages_for_day(space_id, day)?.into_iter().next())
+        Ok(self
+            .journal_pages_for_day(space_id, day)?
+            .into_iter()
+            .next())
     }
 
-    pub fn journal_membership(&self, space_id: &str) -> Result<BTreeMap<String, String>, VaultError> {
+    pub fn journal_membership(
+        &self,
+        space_id: &str,
+    ) -> Result<BTreeMap<String, String>, VaultError> {
         let pages = self.query_objects(
             space_id,
             Some(&ObjectType::Page),
@@ -965,7 +974,10 @@ impl VaultManager {
                 .cmp(right.title())
                 .then_with(|| left.id.cmp(&right.id))
         });
-        Ok(docs.into_iter().map(|doc| doc.title().to_string()).collect())
+        Ok(docs
+            .into_iter()
+            .map(|doc| doc.title().to_string())
+            .collect())
     }
 
     fn wiki_branch_label(&self, space_id: &str, root_id: &str) -> Result<String, VaultError> {
@@ -1040,18 +1052,27 @@ impl VaultManager {
             .iter()
             .map(|(key, _format)| (*key).to_string())
             .collect();
-        self.indexer().upsert_type_layout(space_id, &layout)?;
         for (key, format) in ty.properties {
-            self.indexer().upsert_registered_property(&RegisteredProperty {
-                property_id: format!("{space_id}-prop-{key}"),
-                space_id: space_id.to_string(),
-                key: (*key).to_string(),
-                name: (*key).to_string(),
-                format: property_format(format),
-                icon_token: "settings".to_string(),
-                options: Vec::new(),
-                is_system: false,
-            })?;
+            if self.property_object_by_key(space_id, key)?.is_none() {
+                let _ = self.create_property_object(space_id, key, key, property_format(format))?;
+            }
+            if self.indexer().schema_table_exists("space_properties")? {
+                self.indexer()
+                    .upsert_registered_property(&RegisteredProperty {
+                        property_id: format!("{space_id}-prop-{key}"),
+                        space_id: space_id.to_string(),
+                        key: (*key).to_string(),
+                        name: (*key).to_string(),
+                        format: property_format(format),
+                        icon_token: "settings".to_string(),
+                        options: Vec::new(),
+                        is_system: false,
+                    })?;
+            }
+        }
+        self.seed_type_object_for_layout(space_id, &layout)?;
+        if self.indexer().schema_table_exists("type_layouts")? {
+            self.indexer().upsert_type_layout(space_id, &layout)?;
         }
         Ok(())
     }

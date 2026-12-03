@@ -1,6 +1,7 @@
 //! Shared harness for Sprint 7 CVS.SCM and CVS.SHR shell tests.
 //! Each Dewey ID lives in its own integration-test binary so the Slint
 //! testing backend is initialized once per process.
+
 #![allow(dead_code, unused_imports)]
 
 use std::cell::RefCell;
@@ -9,8 +10,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use central_shell::{
-    bind_snapshot_to_slint, spawn_backend_bridge_actor, wire_ui_callbacks_to_bridge,
-    CentralWin11Shell,
+    bind_snapshot_to_slint, spawn_backend_bridge_actor, wire_ui_callbacks_to_bridge, CentralShell,
 };
 use db_core::{ObjectType, VaultManager};
 use i_slint_backend_testing::ElementHandle;
@@ -36,7 +36,10 @@ pub fn boot_vault(prepare: impl FnOnce(&mut VaultManager)) -> ShellBoot {
         .expect("tokio");
     let (snapshot, ui_handle) = runtime.block_on(async {
         let (ui_handle, backend_handle) = create_ui_bridge_channels(32);
-        let snapshot = spawn_backend_bridge_actor(vault, backend_handle);
+        let snapshot = spawn_backend_bridge_actor(
+            std::sync::Arc::new(std::sync::Mutex::new(vault)),
+            backend_handle,
+        );
         (snapshot, ui_handle)
     });
     ShellBoot {
@@ -137,7 +140,7 @@ pub async fn wait_until(mut check: impl FnMut() -> bool) -> bool {
     false
 }
 
-pub fn find_label(window: &CentralWin11Shell, label: &str) -> Result<ElementHandle, String> {
+pub fn find_label(window: &CentralShell, label: &str) -> Result<ElementHandle, String> {
     let found: Vec<_> = dewey_select(window, label).into_iter().collect();
     if found.len() != 1 {
         return Err(format!("expected one {label}, found {}", found.len()));
@@ -148,7 +151,7 @@ pub fn find_label(window: &CentralWin11Shell, label: &str) -> Result<ElementHand
         .ok_or_else(|| format!("missing {label}"))
 }
 
-pub async fn click_label(window: &CentralWin11Shell, label: &str) -> Result<(), String> {
+pub async fn click_label(window: &CentralShell, label: &str) -> Result<(), String> {
     let handle = find_label(window, label)?;
     let size = handle.size();
     if size.width < 8.0 || size.height < 8.0 {
@@ -161,19 +164,16 @@ pub async fn click_label(window: &CentralWin11Shell, label: &str) -> Result<(), 
     Ok(())
 }
 
-pub fn accessible_value(window: &CentralWin11Shell, label: &str) -> Result<String, String> {
+pub fn accessible_value(window: &CentralShell, label: &str) -> Result<String, String> {
     Ok(find_label(window, label)?
         .accessible_value()
         .unwrap_or_default()
         .to_string())
 }
 
-pub fn drive_shell<F, Fut>(
-    boot: ShellBoot,
-    prepare: impl FnOnce(&CentralWin11Shell) + 'static,
-    body: F,
-) where
-    F: FnOnce(CentralWin11Shell) -> Fut + 'static,
+pub fn drive_shell<F, Fut>(boot: ShellBoot, prepare: impl FnOnce(&CentralShell) + 'static, body: F)
+where
+    F: FnOnce(CentralShell) -> Fut + 'static,
     Fut: Future<Output = Result<(), String>> + 'static,
 {
     let failure = Rc::new(RefCell::new(String::new()));
@@ -188,7 +188,7 @@ pub fn drive_shell<F, Fut>(
 
     slint::spawn_local(async move {
         let outcome: Result<(), String> = async {
-            let window = CentralWin11Shell::new().map_err(|err| err.to_string())?;
+            let window = CentralShell::new().map_err(|err| err.to_string())?;
             bind_snapshot_to_slint(&window, &snapshot);
             wire_ui_callbacks_to_bridge(&window, ui_handle);
             prepare(&window);
@@ -214,13 +214,13 @@ pub fn drive_shell<F, Fut>(
     }
 }
 
-pub fn open_schema(window: &CentralWin11Shell) {
+pub fn open_schema(window: &CentralShell) {
     window
         .global::<central_shell::CentralUiBridge>()
         .set_schema_panel_open(true);
 }
 
-pub fn show_share_dashboard(window: &CentralWin11Shell) {
+pub fn show_share_dashboard(window: &CentralShell) {
     window
         .global::<central_shell::CentralUiBridge>()
         .set_active_view_tab("shared_data".into());

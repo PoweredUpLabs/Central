@@ -6,7 +6,7 @@ use std::rc::Rc;
 use db_core::{Sprint23Entry, VaultError, VaultManager};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 
-use crate::{CentralWin11Shell, Sprint23Bridge, Sprint23Row};
+use crate::{CentralShell, Sprint23Bridge, Sprint23Row};
 
 fn must<T>(result: Result<T, VaultError>, what: &str) -> T {
     result.unwrap_or_else(|err| panic!("{what}: {err}"))
@@ -25,7 +25,7 @@ fn row_model(entries: Vec<Sprint23Entry>) -> ModelRc<Sprint23Row> {
     ModelRc::from(Rc::new(VecModel::from(rows)))
 }
 
-pub fn publish_sprint23(window: &CentralWin11Shell, vault: &VaultManager, space_id: &str) {
+pub fn publish_sprint23(window: &CentralShell, vault: &VaultManager, space_id: &str) {
     let bridge = window.global::<Sprint23Bridge>();
     bridge.set_drag_armed(-1);
     bridge.set_search_summary(must(vault.search_results_line(space_id), "search").into());
@@ -58,18 +58,14 @@ pub fn publish_sprint23(window: &CentralWin11Shell, vault: &VaultManager, space_
     bridge.set_surface_summary(must(vault.surface_line(space_id), "surfaces").into());
 }
 
-fn refresh(window_path: &slint::Weak<CentralWin11Shell>, vault: &VaultManager, space_id: &str) {
+fn refresh(window_path: &slint::Weak<CentralShell>, vault: &VaultManager, space_id: &str) {
     let Some(window) = window_path.upgrade() else {
         return;
     };
     publish_sprint23(&window, vault, space_id);
 }
 
-pub fn wire_sprint23(
-    window: &CentralWin11Shell,
-    vault: Rc<RefCell<VaultManager>>,
-    space_id: String,
-) {
+pub fn wire_sprint23(window: &CentralShell, vault: Rc<RefCell<VaultManager>>, space_id: String) {
     let bridge = window.global::<Sprint23Bridge>();
     bridge.set_space_id(space_id.clone().into());
 

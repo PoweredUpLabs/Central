@@ -1,0 +1,74 @@
+// Sprint 50 — first-launch welcome (create or restore).
+import { CentralTokens } from "../design-tokens.slint";
+import { OnboardingUiBridge } from "phrase.slint";
+
+export { OnboardingUiBridge } from "phrase.slint";
+
+export component OnboardingWelcome inherits Rectangle {
+    width: 100%;
+    height: 100%;
+    background: CentralTokens.color-bg-canvas;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-xl;
+        spacing: CentralTokens.spacing-lg;
+        alignment: center;
+
+        Text {
+            text: "Central";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-h1;
+            font-weight: 700;
+            horizontal-alignment: center;
+        }
+        Text {
+            text: "Create a vault or restore from your 12-word recovery phrase.";
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-body-md;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+
+        Rectangle {
+            height: 44px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-accent-primary;
+            Text {
+                text: "Create vault";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-md;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "SHL.ONB.010.201.DSK";
+                accessible-value: OnboardingUiBridge.pending_phrase;
+                clicked => { OnboardingUiBridge.create-vault(); }
+            }
+        }
+
+        Rectangle {
+            height: 44px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-bg-surface-elevated;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-strong;
+            Text {
+                text: "Restore vault";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-md;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "SHL.ONB.010.202.DSK";
+                accessible-value: OnboardingUiBridge.restore_words;
+                clicked => { OnboardingUiBridge.show-restore(); }
+            }
+        }
+    }
+}

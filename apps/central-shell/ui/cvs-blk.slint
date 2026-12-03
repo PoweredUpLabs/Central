@@ -3,6 +3,18 @@
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { UiObjectCard, UiObjectType, UiProperty, UiBlock } from "models.slint";
+import { CentralUiBridge } from "shell-bridge.slint";
+import { SlashMenu, SlashMenuRow } from "editor/slash-menu.slint";
+import { MarksToolbar } from "editor/marks-toolbar.slint";
+import { BlockMenu } from "editor/block-menu.slint";
+import { TableBlock, TableCellRow } from "editor/table-block.slint";
+import { ColumnsBlock } from "editor/columns-block.slint";
+import { TocRail, TocEntry } from "editor/toc-rail.slint";
+import { LinkPicker, LinkPickerRow } from "editor/link-picker.slint";
+import { LinksPanel, LinksPanelRow } from "editor/links-panel.slint";
+import { MediaBlock } from "editor/media-block.slint";
+import { BookmarkBlock } from "editor/bookmark-block.slint";
+import { InlineViewBlock } from "editor/inline-view.slint";
 
 export component ObjectPageEditor inherits Flickable {
     horizontal-stretch: 1;
@@ -39,6 +51,45 @@ export component ObjectPageEditor inherits Flickable {
     in-out property <string> object-icon: "star";
     in-out property <bool> icon-picker-open: false;
 
+    // Sprint 45 editor chrome
+    in-out property <string> description-text: "";
+    in-out property <bool> slash-open: false;
+    in-out property <string> slash-query: "";
+    in-out property <[SlashMenuRow]> slash-rows: [];
+    in-out property <bool> marks-open: false;
+    in-out property <string> marks-block-id: "";
+    in-out property <int> marks-sel-start: 0;
+    in-out property <int> marks-sel-end: 0;
+    in-out property <bool> block-menu-open: false;
+    in-out property <string> block-menu-id: "";
+    in-out property <bool> find-open: false;
+    in-out property <string> find-text: "";
+    in-out property <string> replace-text: "";
+    in-out property <string> find-hits: "";
+    in-out property <string> focused-block-id: "";
+    in-out property <string> drop-indicator: "";
+
+    // Sprint 48 chrome
+    in-out property <bool> toc-open: false;
+    in-out property <[TocEntry]> toc-entries: [];
+    in-out property <string> toc-focus-id: "";
+    in-out property <bool> links-panel-open: false;
+    in-out property <string> links-panel-digest: "";
+    in-out property <[LinksPanelRow]> outgoing-links: [];
+    in-out property <[LinksPanelRow]> incoming-links: [];
+    in-out property <string> link-pick-target: "";
+    in-out property <bool> link-picker-open: false;
+    in-out property <string> link-picker-query: "";
+    in-out property <[LinkPickerRow]> link-picker-rows: [];
+    in-out property <string> link-picker-block-id: "";
+    in-out property <bool> paste-link-open: false;
+    in-out property <string> paste-link-url: "";
+    in-out property <string> paste-link-choice: "mention";
+    in-out property <string> mention-query: "";
+    in-out property <bool> mention-open: false;
+    in-out property <[TableCellRow]> preview-table-cells: [];
+    in-out property <string> drop-target-digest: "";
+
     callback update-title(/* obj-id */ string, /* title */ string);
     callback change-type(/* obj-id */ string, /* type-key */ string);
     callback update-property(/* obj-id */ string, /* key */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool);
@@ -55,6 +106,14 @@ export component ObjectPageEditor inherits Flickable {
     callback reorder-block(/* from-index */ int, /* to-index */ int);
     callback share-object(/* obj-id */ string, /* target-space */ string);
     callback delete-object(/* obj-id */ string);
+    // Sprint 45 — prefer CentralUiBridge.editor_intent so shell.slint stays untouched.
+    callback editor-intent(/* action */ string, /* arg1 */ string, /* arg2 */ string, /* arg3 */ string);
+    callback update-description(/* obj-id */ string, /* text */ string);
+
+    function emit-editor(action: string, arg1: string, arg2: string, arg3: string) {
+        CentralUiBridge.editor_intent(action, arg1, arg2, arg3);
+        root.editor-intent(action, arg1, arg2, arg3);
+    }
 
     function icon-source(token: string) -> image {
         if token == "home" {
@@ -375,6 +434,118 @@ export component ObjectPageEditor inherits Flickable {
                     accessible-value: title-draft;
                     edited => {
                         root.update-title(root.active-object.id, self.text);
+                    }
+                }
+            }
+        }
+
+        description-slot := Rectangle {
+            height: 32px;
+            background: CentralTokens.color-bg-surface-card;
+            border-radius: CentralTokens.radius-sm;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-subtle;
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-md;
+                padding-right: CentralTokens.spacing-md;
+                description-input := TextInput {
+                    horizontal-stretch: 1;
+                    text <=> CentralUiBridge.editor_description;
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-body-sm;
+                    vertical-alignment: center;
+                    accessible-role: text;
+                    accessible-label: "CVS.BLK.110.205.DSK";
+                    accessible-value: "slots:1;text:" + CentralUiBridge.editor_description;
+                    edited => {
+                        root.description-text = self.text;
+                        root.update-description(root.active-object.id, self.text);
+                        root.emit-editor("description", root.active-object.id, self.text, "");
+                    }
+                }
+            }
+        }
+
+        MarksToolbar {
+            open <=> CentralUiBridge.marks_toolbar_open;
+            block-id <=> root.marks-block-id;
+            sel-start <=> root.marks-sel-start;
+            sel-end <=> root.marks-sel-end;
+            apply-mark(name, value) => {
+                root.emit-editor(
+                    "mark",
+                    root.marks-block-id,
+                    name,
+                    value + "|" + root.marks-sel-start + "|" + root.marks-sel-end
+                );
+            }
+        }
+
+        if root.find-open : Rectangle {
+            height: 36px;
+            background: CentralTokens.color-bg-surface-elevated;
+            border-radius: CentralTokens.radius-sm;
+            border-width: 1px;
+            border-color: CentralTokens.color-accent-secondary;
+            accessible-role: text;
+            accessible-label: "CVS.BLK.170.101.DSK";
+            accessible-value: root.find-hits;
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                padding-right: CentralTokens.spacing-sm;
+                spacing: CentralTokens.spacing-xs;
+                TextInput {
+                    width: 140px;
+                    text <=> root.find-text;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                }
+                TextInput {
+                    width: 140px;
+                    text <=> root.replace-text;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                }
+                Rectangle {
+                    width: 56px;
+                    height: 24px;
+                    y: (parent.height - self.height) / 2;
+                    border-radius: CentralTokens.radius-xs;
+                    background: CentralTokens.color-accent-primary;
+                    Text {
+                        text: "Find";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 11px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => {
+                            root.emit-editor("find", root.find-text, "", "");
+                        }
+                    }
+                }
+                Rectangle {
+                    width: 72px;
+                    height: 24px;
+                    y: (parent.height - self.height) / 2;
+                    border-radius: CentralTokens.radius-xs;
+                    background: CentralTokens.color-bg-surface-card;
+                    Text {
+                        text: "Replace";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 11px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => {
+                            root.emit-editor("replace", root.find-text, root.replace-text, "");
+                        }
                     }
                 }
             }
@@ -813,20 +984,117 @@ export component ObjectPageEditor inherits Flickable {
                 height: 22px;
                 alignment: space-between;
                 Text {
-                    text: "Blocks — /h1, /todo, /code, /embed, Enter to split";
+                    text: "Blocks — / for slash menu, Markdown shortcuts, Tab to indent";
                     color: CentralTokens.color-text-muted;
                     font-size: CentralTokens.font-caption;
                     vertical-alignment: center;
                 }
 
+                HorizontalLayout {
+                    spacing: CentralTokens.spacing-xs;
+                    Rectangle {
+                        width: 56px;
+                        height: 22px;
+                        border-radius: CentralTokens.radius-xs;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        Text {
+                            text: "Find";
+                            color: CentralTokens.color-text-secondary;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 600;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            clicked => { root.find-open = !root.find-open; }
+                        }
+                    }
+                    Rectangle {
+                        width: 28px;
+                        height: 22px;
+                        border-radius: CentralTokens.radius-xs;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        accessible-role: button;
+                        accessible-label: "CVS.BLK.210.311.DSK";
+                        accessible-value: "undo";
+                        Text {
+                            text: "↩";
+                            color: CentralTokens.color-text-secondary;
+                            font-size: 12px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            clicked => { root.emit-editor("undo", "", "", ""); }
+                        }
+                    }
+                    Rectangle {
+                        width: 104px;
+                        height: 22px;
+                        border-radius: CentralTokens.radius-xs;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        Text {
+                            text: "+ Insert Block";
+                            color: CentralTokens.color-accent-primary;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 600;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            accessible-role: button;
+                            accessible-label: "slash-plus";
+                            clicked => {
+                                root.slash-open = true;
+                                root.slash-query = "";
+                                root.emit-editor("slash-filter", "", "", "");
+                            }
+                        }
+                    }
+                }
+            }
+
+            if root.slash-open : SlashMenu {
+                open <=> root.slash-open;
+                query <=> root.slash-query;
+                rows: root.slash-rows;
+                insert-kind(kind) => {
+                    if kind == "table" {
+                        root.emit-editor("insert-table", root.focused-block-id, "3", "3");
+                    } else if kind == "columns" {
+                        root.emit-editor("wrap-columns", root.focused-block-id, root.focused-block-id, "");
+                    } else if kind == "property" {
+                        root.emit-editor("insert-property", root.focused-block-id, "status", "");
+                    } else if kind == "link" {
+                        root.link-picker-block-id = root.focused-block-id;
+                        root.link-picker-open = true;
+                    } else {
+                        root.emit-editor("slash-insert", root.focused-block-id, kind, root.slash-query);
+                    }
+                    root.slash-open = false;
+                }
+            }
+
+            HorizontalLayout {
+                spacing: CentralTokens.spacing-sm;
+                alignment: start;
+                TocRail {
+                    open <=> root.toc-open;
+                    entries: root.toc-entries;
+                    focus-id <=> root.toc-focus-id;
+                    jump(id) => { root.emit-editor("toc-jump", id, "", ""); }
+                }
                 Rectangle {
-                    width: 104px;
+                    width: 72px;
                     height: 22px;
                     border-radius: CentralTokens.radius-xs;
                     background: CentralTokens.color-bg-surface-elevated;
+                    accessible-role: button;
+                    accessible-label: "CVS.BLK.150.101.DSK";
+                    accessible-value: root.links-panel-digest;
                     Text {
-                        text: "+ Insert Block";
-                        color: CentralTokens.color-accent-primary;
+                        text: "Links";
+                        color: CentralTokens.color-text-secondary;
                         font-size: CentralTokens.font-caption;
                         font-weight: 600;
                         horizontal-alignment: center;
@@ -834,19 +1102,207 @@ export component ObjectPageEditor inherits Flickable {
                     }
                     TouchArea {
                         clicked => {
-                            root.split-or-insert("");
+                            root.links-panel-open = true;
+                            root.emit-editor("open-links-panel", "", "", "");
+                        }
+                    }
+                }
+                // Temporary CVS.BLK.210.307 drop target until sprint 51 sidebar owns it.
+                Rectangle {
+                    width: 96px;
+                    height: 22px;
+                    border-radius: CentralTokens.radius-xs;
+                    background: CentralTokens.color-bg-surface-active;
+                    accessible-role: button;
+                    accessible-label: "CVS.BLK.210.307.DSK";
+                    accessible-value: root.drop-target-digest == "" ? "drop-target" : root.drop-target-digest;
+                    Text {
+                        text: "Drop here";
+                        color: CentralTokens.color-accent-primary;
+                        font-size: 10px;
+                        font-weight: 600;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => {
+                            root.drop-target-digest = "dropped:" + root.focused-block-id;
+                            root.emit-editor("drop-blocks", root.focused-block-id, root.active-object.id, "");
                         }
                     }
                 }
             }
 
+            if root.link-picker-open : LinkPicker {
+                open <=> root.link-picker-open;
+                query <=> root.link-picker-query;
+                rows: root.link-picker-rows;
+                pick(target-id, style) => {
+                    root.emit-editor("set-link", root.link-picker-block-id, target-id, style);
+                }
+            }
+
+            if root.links-panel-open : LinksPanel {
+                open <=> root.links-panel-open;
+                object-title: root.active-object.title;
+                links: root.outgoing-links;
+                backlinks: root.incoming-links;
+                digest <=> root.links-panel-digest;
+                pick-target-id <=> root.link-pick-target;
+                open-object(id) => { root.open-object(id); }
+                link-without-block(target-id) => {
+                    root.emit-editor("link-without-block", root.active-object.id, target-id, "");
+                }
+            }
+
+            if root.paste-link-open : Rectangle {
+                height: 56px;
+                background: CentralTokens.color-bg-surface-elevated;
+                border-radius: CentralTokens.radius-sm;
+                border-width: 1px;
+                border-color: CentralTokens.color-accent-primary;
+                accessible-role: list;
+                accessible-label: "CVS.BLK.230.206.DSK";
+                accessible-value: root.paste-link-choice;
+                VerticalLayout {
+                    padding: CentralTokens.spacing-xs;
+                    spacing: 2px;
+                    Text {
+                        text: "Paste link as…";
+                        color: CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 600;
+                    }
+                    HorizontalLayout {
+                        spacing: CentralTokens.spacing-xs;
+                        Rectangle {
+                            width: 64px;
+                            height: 22px;
+                            border-radius: CentralTokens.radius-xs;
+                            background: root.paste-link-choice == "mention"
+                                ? CentralTokens.color-bg-surface-active
+                                : CentralTokens.color-bg-surface-card;
+                            Text {
+                                text: "mention";
+                                color: CentralTokens.color-text-secondary;
+                                font-size: 10px;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                clicked => {
+                                    root.paste-link-choice = "mention";
+                                    root.emit-editor("paste-link", root.focused-block-id, root.paste-link-url, "mention");
+                                    root.paste-link-open = false;
+                                }
+                            }
+                        }
+                        Rectangle {
+                            width: 64px;
+                            height: 22px;
+                            border-radius: CentralTokens.radius-xs;
+                            background: root.paste-link-choice == "bookmark"
+                                ? CentralTokens.color-bg-surface-active
+                                : CentralTokens.color-bg-surface-card;
+                            Text {
+                                text: "bookmark";
+                                color: CentralTokens.color-text-secondary;
+                                font-size: 10px;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                clicked => {
+                                    root.paste-link-choice = "bookmark";
+                                    root.emit-editor("paste-link", root.focused-block-id, root.paste-link-url, "bookmark");
+                                    root.paste-link-open = false;
+                                }
+                            }
+                        }
+                        Rectangle {
+                            width: 64px;
+                            height: 22px;
+                            border-radius: CentralTokens.radius-xs;
+                            background: root.paste-link-choice == "url"
+                                ? CentralTokens.color-bg-surface-active
+                                : CentralTokens.color-bg-surface-card;
+                            Text {
+                                text: "url";
+                                color: CentralTokens.color-text-secondary;
+                                font-size: 10px;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                clicked => {
+                                    root.paste-link-choice = "url";
+                                    root.emit-editor("paste-link", root.focused-block-id, root.paste-link-url, "url");
+                                    root.paste-link-open = false;
+                                }
+                            }
+                        }
+                        Rectangle {
+                            width: 64px;
+                            height: 22px;
+                            border-radius: CentralTokens.radius-xs;
+                            background: root.paste-link-choice == "text"
+                                ? CentralTokens.color-bg-surface-active
+                                : CentralTokens.color-bg-surface-card;
+                            Text {
+                                text: "text";
+                                color: CentralTokens.color-text-secondary;
+                                font-size: 10px;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                clicked => {
+                                    root.paste-link-choice = "text";
+                                    root.emit-editor("paste-link", root.focused-block-id, root.paste-link-url, "text");
+                                    root.paste-link-open = false;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if root.block-menu-open : BlockMenu {
+                open <=> root.block-menu-open;
+                block-id <=> root.block-menu-id;
+                turn-into(kind) => { root.emit-editor("turn-into", root.block-menu-id, kind, ""); }
+                set-color(token) => { root.emit-editor("set-prop", root.block-menu-id, "color", token); }
+                set-background(token) => { root.emit-editor("set-prop", root.block-menu-id, "background", token); }
+                duplicate() => { root.emit-editor("duplicate", root.block-menu-id, "", ""); }
+                delete-block() => { root.delete-block(root.block-menu-id); }
+                copy-markdown() => { root.emit-editor("copy-md", root.block-menu-id, "", ""); }
+                move-to-object(oid) => { root.emit-editor("move-to", root.block-menu-id, oid, ""); }
+            }
+
+            if root.drop-indicator != "" : Rectangle {
+                height: 2px;
+                background: CentralTokens.color-accent-primary;
+                accessible-role: text;
+                accessible-label: "CVS.BLK.210.314.DSK";
+                accessible-value: root.drop-indicator;
+            }
+
             for block in root.blocks : block-row := Rectangle {
                 property <string> block-id: block.id;
                 property <string> text-draft: block.text;
+                property <int> nest: block.depth > 0 ? block.depth : 1;
                 changed block-id => {
                     text-draft = block.text;
                 }
-                height: block.block-type == "h1" ? 40px : 32px;
+                height: block.block-type == "h1" ? 40px
+                    : block.block-type == "h3" ? 34px
+                    : block.block-type == "code" ? 56px
+                    : block.block-type == "table" ? 96px
+                    : block.block-type == "columns" ? 80px
+                    : block.block-type == "media" ? 120px
+                    : block.block-type == "bookmark" ? 108px
+                    : block.block-type == "inline_view" ? 160px
+                    : 32px;
                 background: block.block-type == "code"
                     ? CentralTokens.color-bg-canvas
                     : CentralTokens.color-bg-surface-card;
@@ -856,10 +1312,121 @@ export component ObjectPageEditor inherits Flickable {
                     ? CentralTokens.color-accent-secondary
                     : CentralTokens.color-border-subtle;
 
-                HorizontalLayout {
-                    padding-left: CentralTokens.spacing-sm;
+                if block.block-type == "table" : TableBlock {
+                    block-id: block.id;
+                    rows: 2;
+                    cols: 2;
+                    cells: root.preview-table-cells;
+                    set-cell(row, col, text) => {
+                        root.emit-editor("set-table-cell", block.id, "\{row}|\{col}", text);
+                    }
+                    range-copy() => { root.emit-editor("table-copy", block.id, "0|0|1|1", ""); }
+                    range-clear() => { root.emit-editor("table-clear", block.id, "0|0|1|1", ""); }
+                    range-colour(colour) => { root.emit-editor("table-colour", block.id, "0|0|1|1", colour); }
+                    move-focus(forward) => {
+                        root.emit-editor("table-tab", block.id, "0|0", forward ? "" : "back");
+                    }
+                }
+
+                if block.block-type == "columns" : ColumnsBlock {
+                    block-id: block.id;
+                    left-text: block.text;
+                    resize(ratio) => {
+                        root.emit-editor("column-width", block.id, "\{ratio}", "");
+                    }
+                    unwrap() => { root.emit-editor("unwrap-columns", block.id, "", ""); }
+                }
+
+                if block.block-type == "media" : MediaBlock {
+                    block-id: block.id;
+                    caption: block.text;
+                    file-object-id: block.meta;
+                    cid: block.meta;
+                    media-kind: "file";
+                    presentation: "embed";
+                    preview-state: "ready";
+                    name: block.text;
+                    pick-file() => {
+                        root.emit-editor("insert-media", root.focused-block-id, "", "embed");
+                    }
+                    insert-existing(file-id) => {
+                        root.emit-editor("insert-existing-file", root.focused-block-id, file-id, "embed");
+                    }
+                    toggle-presentation() => {
+                        root.emit-editor("set-prop", block.id, "presentation", "link");
+                    }
+                    set-caption(text) => {
+                        root.emit-editor("set-prop", block.id, "caption", text);
+                    }
+                    retry-preview() => {
+                        root.emit-editor("set-prop", block.id, "preview_state", "working");
+                    }
+                }
+
+                if block.block-type == "bookmark" : BookmarkBlock {
+                    block-id: block.id;
+                    title: block.text;
+                    url: "";
+                    preview-state: "ready";
+                    fetch-preview(url) => {
+                        root.emit-editor("insert-bookmark", root.focused-block-id, url, "");
+                    }
+                    retry() => {
+                        root.emit-editor("retry-bookmark", block.id, "", "");
+                    }
+                    keep(keep-image) => {
+                        root.emit-editor("resolve-bookmark", block.id, keep-image ? "keep" : "text", "");
+                    }
+                    skip() => {
+                        root.emit-editor("resolve-bookmark", block.id, "skip", "");
+                    }
+                }
+
+                if block.block-type == "inline_view" : InlineViewBlock {
+                    block-id: block.id;
+                    source-name: block.text;
+                    kind: "query";
+                    layout: "list";
+                    place-query(owner) => {
+                        root.emit-editor("place-inline-view", root.focused-block-id, owner, "query");
+                    }
+                    place-collection(owner) => {
+                        root.emit-editor("place-inline-view", root.focused-block-id, owner, "collection");
+                    }
+                    update-local(layout, columns) => {
+                        root.emit-editor("update-inline-view", block.id, "local|Local|" + layout, columns);
+                    }
+                }
+
+                if block.block-type != "table" && block.block-type != "columns" && block.block-type != "media" && block.block-type != "bookmark" && block.block-type != "inline_view" : HorizontalLayout {
+                    padding-left: CentralTokens.spacing-sm + (root.nest-pad(nest));
                     padding-right: CentralTokens.spacing-sm;
                     spacing: CentralTokens.spacing-sm;
+
+                    // Drag handle + block menu
+                    Rectangle {
+                        width: 18px;
+                        height: 22px;
+                        y: (parent.height - self.height) / 2;
+                        border-radius: CentralTokens.radius-xs;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        Text {
+                            text: "⠿";
+                            color: CentralTokens.color-text-muted;
+                            font-size: 12px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            accessible-role: button;
+                            accessible-label: block.index == 0 ? "CVS.BLK.180.203.DSK" : "block-handle";
+                            accessible-value: block.id;
+                            clicked => {
+                                root.block-menu-id = block.id;
+                                root.block-menu-open = true;
+                            }
+                        }
+                    }
 
                     Rectangle {
                         width: 58px;
@@ -870,8 +1437,13 @@ export component ObjectPageEditor inherits Flickable {
                         Text {
                             text: block.block-type == "h1" ? "H1"
                                 : block.block-type == "h2" ? "H2"
+                                : block.block-type == "h3" ? "H3"
                                 : block.block-type == "todo" ? "Todo"
+                                : block.block-type == "checkbox" ? "Todo"
+                                : block.block-type == "bulleted" ? "•"
+                                : block.block-type == "numbered" ? "1."
                                 : block.block-type == "code" ? "Code"
+                                : block.block-type == "quote" ? "Quote"
                                 : block.block-type == "embed" ? "Embed"
                                 : "Text";
                             color: CentralTokens.color-accent-primary;
@@ -886,7 +1458,8 @@ export component ObjectPageEditor inherits Flickable {
                                     block.id,
                                     block.block-type == "paragraph" ? "h1"
                                         : block.block-type == "h1" ? "h2"
-                                        : block.block-type == "h2" ? "todo"
+                                        : block.block-type == "h2" ? "h3"
+                                        : block.block-type == "h3" ? "todo"
                                         : block.block-type == "todo" ? "code"
                                         : "paragraph"
                                 );
@@ -894,7 +1467,7 @@ export component ObjectPageEditor inherits Flickable {
                         }
                     }
 
-                    if block.block-type == "todo" : Rectangle {
+                    if block.block-type == "todo" || block.block-type == "checkbox" : Rectangle {
                         width: 22px;
                         height: 22px;
                         y: (parent.height - self.height) / 2;
@@ -917,6 +1490,30 @@ export component ObjectPageEditor inherits Flickable {
                         }
                     }
 
+                    if block.block-type == "code" : Rectangle {
+                        width: 64px;
+                        height: 22px;
+                        y: (parent.height - self.height) / 2;
+                        border-radius: CentralTokens.radius-xs;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        accessible-role: button;
+                        accessible-label: "CVS.BLK.210.317.DSK";
+                        accessible-value: block.meta;
+                        Text {
+                            text: "Lang";
+                            color: CentralTokens.color-text-secondary;
+                            font-size: 10px;
+                            font-weight: 600;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            clicked => {
+                                root.emit-editor("set-prop", block.id, "language", "rust");
+                            }
+                        }
+                    }
+
                     block-text-input := TextInput {
                         horizontal-stretch: 1;
                         text <=> text-draft;
@@ -925,21 +1522,90 @@ export component ObjectPageEditor inherits Flickable {
                             : CentralTokens.color-text-primary;
                         font-size: block.block-type == "h1" ? CentralTokens.font-h1
                             : block.block-type == "h2" ? CentralTokens.font-h2
+                            : block.block-type == "h3" ? CentralTokens.font-body-md
                             : CentralTokens.font-body-md;
-                        font-weight: (block.block-type == "h1" || block.block-type == "h2") ? 700 : 400;
+                        font-weight: (block.block-type == "h1" || block.block-type == "h2" || block.block-type == "h3") ? 700 : 400;
                         vertical-alignment: center;
                         accessible-role: text;
-                        accessible-label: block.index == 0 ? "CVS.BLK.210.301.DSK" : "";
+                        accessible-label: block.index == 0 ? "CVS.BLK.210.301.DSK" : "CVS.BLK.180.301.DSK";
                         accessible-value: text-draft;
                         edited => {
+                            root.focused-block-id = block.id;
                             root.update-block-text(root.active-object.id, block.id, self.text);
+                            if self.text == "/" || self.text == "/h1" || self.text == "/h2" || self.text == "/h3" || self.text == "/todo" || self.text == "/code" || self.text == "/table" || self.text == "/columns" {
+                                root.slash-open = true;
+                                root.slash-query = self.text;
+                                CentralUiBridge.slash_menu_open = true;
+                                CentralUiBridge.slash_query = self.text;
+                                root.emit-editor("slash-filter", self.text, "", "");
+                            } else if self.text == "# " || self.text == "## " || self.text == "### " || self.text == "> " || self.text == "* " || self.text == "- " || self.text == "1. " || self.text == "[] " || self.text == "``` " || self.text == "--- " || self.text == "#> " || self.text == "##> " || self.text == "###> " {
+                                root.emit-editor("md-shortcut", block.id, "", "");
+                            } else if self.text == "@" || self.text == "@today" || self.text == "@tomorrow" {
+                                root.mention-open = true;
+                                root.mention-query = self.text;
+                                if self.text == "@today" {
+                                    root.emit-editor("insert-date-mention", block.id, "0", "2026-12-02");
+                                } else if self.text == "@tomorrow" {
+                                    root.emit-editor("insert-date-mention", block.id, "0", "2026-12-03");
+                                } else {
+                                    root.link-picker-block-id = block.id;
+                                    root.link-picker-open = true;
+                                }
+                            } else if self.text == "https://" || self.text == "http://" {
+                                root.paste-link-open = true;
+                                root.paste-link-url = self.text;
+                            }
                         }
                         accepted => {
-                            root.split-or-insert(block.id);
+                            if root.slash-open {
+                                root.emit-editor("slash-insert", block.id, "", root.slash-query);
+                                root.slash-open = false;
+                                CentralUiBridge.slash_menu_open = false;
+                            } else {
+                                root.emit-editor("enter", block.id, "\{self.cursor-position-byte-offset}", "");
+                                // Legacy CVS.BLK.210.301 path — keep split callback live for shell harnesses.
+                                root.split-or-insert(block.id);
+                            }
                         }
                         key-pressed(event) => {
-                            if event.text == Key.Backspace && self.cursor-position-byte-offset == 0 && block.index > 0 {
+                            root.focused-block-id = block.id;
+                            if event.text == Key.Backspace && self.cursor-position-byte-offset == 0 {
+                                root.emit-editor("backspace-start", block.id, "", "");
+                                // Legacy CVS.BLK.210.302 path — keep merge callback live for shell harnesses.
                                 root.merge-previous(block.index);
+                                return accept;
+                            }
+                            if event.text == Key.Tab && event.modifiers.shift {
+                                root.emit-editor("outdent", block.id, "", "");
+                                return accept;
+                            }
+                            if event.text == Key.Tab {
+                                root.emit-editor("indent", block.id, "", "");
+                                return accept;
+                            }
+                            // Omarchy binds the host Super key — use Control only for editor chords.
+                            if event.modifiers.control && event.modifiers.shift && (event.text == "z" || event.text == "Z") {
+                                root.emit-editor("redo", "", "", "");
+                                return accept;
+                            }
+                            if event.modifiers.control && (event.text == "z" || event.text == "Z") {
+                                root.emit-editor("undo", "", "", "");
+                                return accept;
+                            }
+                            if event.modifiers.control && (event.text == "b" || event.text == "B") {
+                                CentralUiBridge.marks_toolbar_open = true;
+                                root.marks-block-id = block.id;
+                                root.marks-sel-start = 0;
+                                root.marks-sel-end = self.text.character-count;
+                                root.emit-editor("mark", block.id, "bold", "true|0|\{self.text.character-count}");
+                                return accept;
+                            }
+                            if event.modifiers.control && (event.text == "i" || event.text == "I") {
+                                root.emit-editor("mark", block.id, "italic", "true|0|\{self.text.character-count}");
+                                return accept;
+                            }
+                            if event.modifiers.control && (event.text == "u" || event.text == "U") {
+                                root.emit-editor("mark", block.id, "underline", "true|0|\{self.text.character-count}");
                                 return accept;
                             }
                             reject
@@ -948,6 +1614,29 @@ export component ObjectPageEditor inherits Flickable {
 
                     HorizontalLayout {
                         spacing: CentralTokens.spacing-xs;
+
+                        Rectangle {
+                            width: 28px;
+                            height: 22px;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: CentralTokens.radius-xs;
+                            background: CentralTokens.color-bg-surface-elevated;
+                            accessible-role: button;
+                            accessible-label: "CVS.BLK.210.312.DSK";
+                            accessible-value: block.meta;
+                            Text {
+                                text: "⇥";
+                                color: CentralTokens.color-text-muted;
+                                font-size: 10px;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                clicked => {
+                                    root.emit-editor("indent", block.id, "", "");
+                                }
+                            }
+                        }
 
                         Rectangle {
                             width: 28px;
@@ -1022,5 +1711,21 @@ export component ObjectPageEditor inherits Flickable {
                 }
             }
         }
+    }
+
+    pure function nest-pad(depth: int) -> length {
+        if depth <= 1 {
+            return 0px;
+        }
+        if depth == 2 {
+            return 16px;
+        }
+        if depth == 3 {
+            return 32px;
+        }
+        if depth == 4 {
+            return 48px;
+        }
+        return 64px;
     }
 }

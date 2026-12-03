@@ -1,0 +1,28 @@
+[package]
+name = "vault-keys"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Vault recovery phrase, account/device/space keys, sealing, and secret stores"
+publish = false
+
+[dependencies]
+argon2.workspace = true
+bip39.workspace = true
+blake3.workspace = true
+chacha20poly1305.workspace = true
+ed25519-dalek.workspace = true
+hkdf.workspace = true
+rand.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+
+# Secret Service is a Linux FreeDesktop API (zbus). Other hosts use SealedFileStore.
+[target.'cfg(target_os = "linux")'.dependencies]
+secret-service.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+bip39.workspace = true
+tempfile.workspace = true

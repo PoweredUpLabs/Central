@@ -4,9 +4,7 @@
 
 use async_trait::async_trait;
 use std::sync::Mutex;
-use storage_cas::{
-    Blake3Hash, CasError, DeviceFileCache, PeerBlobFetcher, LARGE_FILE_MIN_BYTES,
-};
+use storage_cas::{Blake3Hash, CasError, DeviceFileCache, PeerBlobFetcher, LARGE_FILE_MIN_BYTES};
 
 struct HoldingPeer {
     cache: DeviceFileCache,
@@ -25,10 +23,18 @@ impl PeerBlobFetcher for HoldingPeer {
 
 #[tokio::test]
 async fn eng_cas_220_202_backup_receipt_and_peer_fetch() {
+    let phrase = vault_keys::Phrase::generate();
+    let keys =
+        vault_keys::derive_space_keys(&vault_keys::derive_account(&phrase), "space-personal-vault");
     let holder_dir = tempfile::tempdir().expect("holder");
-    let holder = DeviceFileCache::open(holder_dir.path()).await.expect("holder");
+    let holder =
+        DeviceFileCache::open_sealed(holder_dir.path(), keys.clone(), "space-personal-vault")
+            .await
+            .expect("holder");
     let reader_dir = tempfile::tempdir().expect("reader");
-    let reader = DeviceFileCache::open(reader_dir.path()).await.expect("reader");
+    let reader = DeviceFileCache::open_sealed(reader_dir.path(), keys, "space-personal-vault")
+        .await
+        .expect("reader");
 
     let payload = vec![9u8; LARGE_FILE_MIN_BYTES as usize + 32];
     let cid = holder.put_bytes(&payload).await.expect("put");
@@ -65,8 +71,14 @@ async fn eng_cas_220_202_backup_receipt_and_peer_fetch() {
         .expect("holder still has the bytes");
     assert_eq!(while_held, payload);
 
-    peer.cache.drop_local_bytes(&cid).await.expect("drop after receipt");
+    peer.cache
+        .drop_local_bytes(&cid)
+        .await
+        .expect("drop after receipt");
     let missing = reader.fetch_from_holder(&cid, &peer).await;
-    assert!(missing.is_err(), "a peer that dropped the bytes cannot serve them");
+    assert!(
+        missing.is_err(),
+        "a peer that dropped the bytes cannot serve them"
+    );
     assert!(*peer.fetches.lock().expect("fetches") >= 3);
 }

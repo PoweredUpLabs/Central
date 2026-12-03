@@ -1,13 +1,14 @@
-//! Zone 3 top bar: navigation stack and i8 command search.
+//! Zone 3 top bar: navigation stack and vault-backed search palette (sprint 54).
 
-use memory_vector::QuantizedVectorStore;
-use slint::{ComponentHandle, Model, ModelRc, SharedString};
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use db_core::{QueryCapability, VaultManager};
+use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use tokio::sync::mpsc;
-use ui_bridge::UiIntent;
+use ui_bridge::{apply_search_intent, SearchIntent, SearchPaletteState, SyncPillStatus, UiIntent};
 
-use crate::{CentralUiBridge, CentralWin11Shell, UiObjectCard};
-
-const EMBED_DIM: usize = 64;
+use crate::{CentralShell, CentralUiBridge, UiObjectCard, UiSearchHit};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TopbarDocument {
@@ -23,7 +24,11 @@ pub enum TopbarQuery {
     Pepper,
     Back,
     Forward,
-    Hit { title: String, object_id: String },
+    Hit {
+        title: String,
+        object_id: String,
+        block_id: Option<String>,
+    },
     Empty,
 }
 
@@ -35,90 +40,7 @@ struct NavPlace {
     breadcrumb: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct RankedHit {
-    object_id: String,
-    title: String,
-}
-
-/// Bag-of-characters plus word hashes. Same text always maps to the same vector.
-fn embed_text(text: &str) -> Vec<f32> {
-    let mut vector = vec![0.0f32; EMBED_DIM];
-    let folded = text.to_lowercase();
-    let chars: Vec<char> = folded.chars().filter(|ch| !ch.is_whitespace()).collect();
-    if chars.is_empty() {
-        vector[0] = 1.0;
-        return vector;
-    }
-    for (index, ch) in chars.iter().enumerate() {
-        let bucket = (*ch as usize) % EMBED_DIM;
-        vector[bucket] += 1.0;
-        if index + 1 < chars.len() {
-            let next = chars[index + 1] as usize;
-            let pair = ((*ch as usize).wrapping_mul(33).wrapping_add(next)) % EMBED_DIM;
-            vector[pair] += 1.5;
-        }
-    }
-    for word in folded.split_whitespace() {
-        let mut hash = 2_166_136_261u32;
-        for byte in word.bytes() {
-            hash ^= u32::from(byte);
-            hash = hash.wrapping_mul(16_777_619);
-        }
-        vector[(hash as usize) % EMBED_DIM] += 3.0;
-    }
-    let norm = vector.iter().map(|value| value * value).sum::<f32>().sqrt();
-    if norm > f32::EPSILON {
-        for value in &mut vector {
-            *value /= norm;
-        }
-    }
-    vector
-}
-
-fn unique_spaces(docs: &[TopbarDocument]) -> Vec<String> {
-    let mut spaces = Vec::new();
-    for doc in docs {
-        if !spaces.contains(&doc.space_id) {
-            spaces.push(doc.space_id.clone());
-        }
-    }
-    spaces
-}
-
-fn rank_hits(query: &str, docs: &[TopbarDocument]) -> Vec<RankedHit> {
-    if query.trim().is_empty() || docs.is_empty() {
-        return Vec::new();
-    }
-    let mut store = QuantizedVectorStore::new(EMBED_DIM);
-    for doc in docs {
-        if store
-            .upsert_embedding(
-                doc.object_id.as_str(),
-                doc.space_id.as_str(),
-                &embed_text(&doc.title),
-                doc.title.as_str(),
-            )
-            .is_err()
-        {
-            return Vec::new();
-        }
-    }
-    let spaces = unique_spaces(docs);
-    let query_vector = embed_text(query);
-    match store.search_scoped(&spaces, &query_vector, 5) {
-        Ok(matches) => matches
-            .into_iter()
-            .map(|hit| RankedHit {
-                object_id: hit.object_id,
-                title: hit.summary_text,
-            })
-            .collect(),
-        Err(_) => Vec::new(),
-    }
-}
-
-/// Command words run the top bar action. Anything else is an i8 title search.
+/// Command words run the top bar action. Anything else opens / ranks the palette.
 pub fn run_topbar_query(query: &str, docs: &[TopbarDocument]) -> TopbarQuery {
     let trimmed = query.trim();
     if trimmed.is_empty() {
@@ -132,10 +54,21 @@ pub fn run_topbar_query(query: &str, docs: &[TopbarDocument]) -> TopbarQuery {
         "forward" | "/forward" => return TopbarQuery::Forward,
         _ => {}
     }
-    match rank_hits(trimmed, docs).into_iter().next() {
+    // Fallback title contains match when no vault handle is wired (unit tests).
+    let needle = trimmed.to_lowercase();
+    let mut ranked: Vec<_> = docs
+        .iter()
+        .filter(|doc| doc.title.to_lowercase().contains(&needle))
+        .collect();
+    ranked.sort_by_key(|doc| {
+        let lower = doc.title.to_lowercase();
+        (if lower.starts_with(&needle) { 0 } else { 1 }, lower)
+    });
+    match ranked.into_iter().next() {
         Some(hit) => TopbarQuery::Hit {
-            title: hit.title,
-            object_id: hit.object_id,
+            title: hit.title.clone(),
+            object_id: hit.object_id.clone(),
+            block_id: None,
         },
         None => TopbarQuery::Empty,
     }
@@ -173,10 +106,53 @@ fn push_model(docs: &mut Vec<TopbarDocument>, model: ModelRc<UiObjectCard>) {
     }
 }
 
+fn publish_palette(window: &CentralShell, state: &SearchPaletteState) {
+    let bridge = window.global::<CentralUiBridge>();
+    bridge.set_search_palette_open(state.open);
+    bridge.set_search_palette_query(SharedString::from(state.query.as_str()));
+    let rows: Vec<UiSearchHit> = state
+        .hits
+        .iter()
+        .enumerate()
+        .map(|(idx, hit)| UiSearchHit {
+            object_id: SharedString::from(hit.object_id.as_str()),
+            title: SharedString::from(hit.title.as_str()),
+            snippet: SharedString::from(hit.snippet.as_str()),
+            block_id: SharedString::from(hit.block_id.as_deref().unwrap_or("")),
+            space_id: SharedString::from(hit.space_id.as_str()),
+            selected: idx == state.selected,
+        })
+        .collect();
+    bridge.set_search_hits(ModelRc::new(VecModel::from(rows)));
+    if let Some(hit) = state
+        .hits
+        .get(state.selected)
+        .or_else(|| state.hits.first())
+    {
+        bridge.set_search_hit_id(SharedString::from(hit.object_id.as_str()));
+        let label = if hit.snippet.is_empty() || hit.snippet == hit.title {
+            hit.title.clone()
+        } else {
+            format!("{} — {}", hit.title, hit.snippet)
+        };
+        bridge.set_search_results_label(SharedString::from(label.as_str()));
+    } else if !state.query.trim().is_empty() {
+        bridge.set_search_hit_id(SharedString::from(""));
+        bridge.set_search_results_label(SharedString::from("No matches"));
+    }
+    bridge.set_sync_tone(SharedString::from(state.sync_status.as_tone()));
+    bridge.set_sync_status_label(SharedString::from(state.sync_status.as_label()));
+    if state.network_settings_open {
+        bridge.set_settings_modal_open(true);
+    }
+}
+
 fn apply_topbar_query(
-    window: &CentralWin11Shell,
+    window: &CentralShell,
     query: &str,
     intents: Option<&mpsc::Sender<UiIntent>>,
+    vault: Option<&VaultManager>,
+    palette: &Rc<RefCell<SearchPaletteState>>,
 ) {
     let bridge = window.global::<CentralUiBridge>();
     let docs = collect_docs(&bridge);
@@ -209,13 +185,65 @@ fn apply_topbar_query(
                 .global::<CentralUiBridge>()
                 .set_search_results_label(SharedString::from("Forward"));
         }
-        TopbarQuery::Hit { title, object_id } => {
-            bridge.set_search_hit_id(SharedString::from(object_id.as_str()));
-            bridge.set_search_results_label(SharedString::from(title.as_str()));
+        TopbarQuery::Hit {
+            title,
+            object_id,
+            block_id: _,
+        } => {
+            if let Some(vault) = vault {
+                let mut state = palette.borrow_mut();
+                state.open = true;
+                let _ = apply_search_intent(
+                    vault,
+                    &mut state,
+                    SearchIntent::SetQuery(query.to_string()),
+                    &QueryCapability::owner(),
+                );
+                if let Some(hit) = state.hits.first() {
+                    bridge.set_search_hit_id(SharedString::from(hit.object_id.as_str()));
+                    let label = if hit.is_title_hit {
+                        hit.title.clone()
+                    } else {
+                        format!("{} — {}", hit.title, hit.snippet)
+                    };
+                    bridge.set_search_results_label(SharedString::from(label.as_str()));
+                } else {
+                    bridge.set_search_hit_id(SharedString::from(object_id.as_str()));
+                    bridge.set_search_results_label(SharedString::from(title.as_str()));
+                }
+                publish_palette(window, &state);
+            } else {
+                bridge.set_search_hit_id(SharedString::from(object_id.as_str()));
+                bridge.set_search_results_label(SharedString::from(title.as_str()));
+            }
         }
         TopbarQuery::Empty => {
-            bridge.set_search_hit_id(SharedString::from(""));
-            bridge.set_search_results_label(SharedString::from("No matches"));
+            if let Some(vault) = vault {
+                let mut state = palette.borrow_mut();
+                state.open = true;
+                let _ = apply_search_intent(
+                    vault,
+                    &mut state,
+                    SearchIntent::SetQuery(query.to_string()),
+                    &QueryCapability::owner(),
+                );
+                if let Some(hit) = state.hits.first() {
+                    bridge.set_search_hit_id(SharedString::from(hit.object_id.as_str()));
+                    let label = if hit.is_title_hit {
+                        hit.title.clone()
+                    } else {
+                        format!("{} — {}", hit.title, hit.snippet)
+                    };
+                    bridge.set_search_results_label(SharedString::from(label.as_str()));
+                } else {
+                    bridge.set_search_hit_id(SharedString::from(""));
+                    bridge.set_search_results_label(SharedString::from("No matches"));
+                }
+                publish_palette(window, &state);
+            } else {
+                bridge.set_search_hit_id(SharedString::from(""));
+                bridge.set_search_results_label(SharedString::from("No matches"));
+            }
         }
     }
 }
@@ -286,7 +314,7 @@ fn write_nav(
     bridge.set_nav_can_forward(!forward.is_empty());
 }
 
-fn apply_place(window: &CentralWin11Shell, place: &NavPlace) {
+fn apply_place(window: &CentralShell, place: &NavPlace) {
     let bridge = window.global::<CentralUiBridge>();
     bridge.set_nav_suppress(true);
     bridge.set_active_view_mode(SharedString::from(place.view_mode.as_str()));
@@ -315,7 +343,7 @@ fn dispatch(intents: Option<&mpsc::Sender<UiIntent>>, place: &NavPlace) {
 }
 
 /// Remember the current view when it changes, so Back can return to it.
-pub fn record_topbar_navigation(window: &CentralWin11Shell) {
+pub fn record_topbar_navigation(window: &CentralShell) {
     let bridge = window.global::<CentralUiBridge>();
     if bridge.get_nav_suppress() {
         return;
@@ -340,11 +368,7 @@ pub fn record_topbar_navigation(window: &CentralWin11Shell) {
     write_nav(&bridge, &back, &[], &next);
 }
 
-fn travel(
-    window: &CentralWin11Shell,
-    intents: Option<&mpsc::Sender<UiIntent>>,
-    backward: bool,
-) -> bool {
+fn travel(window: &CentralShell, intents: Option<&mpsc::Sender<UiIntent>>, backward: bool) -> bool {
     let bridge = window.global::<CentralUiBridge>();
     let mut back = lines(&bridge.get_nav_back());
     let mut forward = lines(&bridge.get_nav_forward());
@@ -370,25 +394,46 @@ fn travel(
     true
 }
 
-fn go_back(window: &CentralWin11Shell, intents: Option<&mpsc::Sender<UiIntent>>) -> bool {
+fn go_back(window: &CentralShell, intents: Option<&mpsc::Sender<UiIntent>>) -> bool {
     travel(window, intents, true)
 }
 
-fn go_forward(window: &CentralWin11Shell, intents: Option<&mpsc::Sender<UiIntent>>) -> bool {
+fn go_forward(window: &CentralShell, intents: Option<&mpsc::Sender<UiIntent>>) -> bool {
     travel(window, intents, false)
 }
 
 /// Wires search, back, and forward. Pass the vault intent sender when the shell is live.
-pub fn install_topbar(window: &CentralWin11Shell, intents: Option<mpsc::Sender<UiIntent>>) {
+pub fn install_topbar(window: &CentralShell, intents: Option<mpsc::Sender<UiIntent>>) {
+    install_topbar_with_vault(window, intents, None);
+}
+
+/// Same as [`install_topbar`] with an optional vault for FTS palette queries.
+pub fn install_topbar_with_vault(
+    window: &CentralShell,
+    intents: Option<mpsc::Sender<UiIntent>>,
+    vault: Option<Rc<VaultManager>>,
+) {
     let bridge = window.global::<CentralUiBridge>();
+    let palette = Rc::new(RefCell::new(SearchPaletteState {
+        sync_status: SyncPillStatus::Synced,
+        ..SearchPaletteState::default()
+    }));
 
     let weak = window.as_weak();
     let tx = intents.clone();
+    let vault_search = vault.clone();
+    let palette_submit = Rc::clone(&palette);
     bridge.on_submit_search(move |query| {
         let Some(win) = weak.upgrade() else {
             return;
         };
-        apply_topbar_query(&win, query.as_str(), tx.as_ref());
+        apply_topbar_query(
+            &win,
+            query.as_str(),
+            tx.as_ref(),
+            vault_search.as_deref(),
+            &palette_submit,
+        );
     });
 
     let weak = window.as_weak();
@@ -418,6 +463,14 @@ pub fn install_topbar(window: &CentralWin11Shell, intents: Option<mpsc::Sender<U
     });
 
     record_topbar_navigation(window);
+    let _ = palette;
+}
+
+/// Drive the sync pill from a host-provided status (tests / replicator subscription).
+pub fn set_topbar_sync_status(window: &CentralShell, status: SyncPillStatus) {
+    let bridge = window.global::<CentralUiBridge>();
+    bridge.set_sync_tone(SharedString::from(status.as_tone()));
+    bridge.set_sync_status_label(SharedString::from(status.as_label()));
 }
 
 #[cfg(test)]
@@ -432,19 +485,13 @@ mod tests {
         }
     }
 
-    /// Dewey: `SHL.TOP.120.101.DSK`
+    /// Command words + title fallback used when no vault is wired.
     #[test]
-    fn shl_top_120_101_i8_ranks_closer_title() {
+    fn topbar_query_commands_and_title_fallback() {
         let docs = vec![
             doc("obj-milk", "Buy milk"),
             doc("obj-spec", "Write the vault spec"),
         ];
-        let ranked = rank_hits("vault", &docs);
-        assert_eq!(ranked.len(), 2);
-        assert_eq!(ranked[0].title, "Write the vault spec");
-        assert_eq!(ranked[0].object_id, "obj-spec");
-        assert_eq!(ranked[1].title, "Buy milk");
-
         assert_eq!(run_topbar_query("new", &docs), TopbarQuery::NewObject);
         assert_eq!(run_topbar_query("share", &docs), TopbarQuery::Share);
         assert_eq!(run_topbar_query("pepper", &docs), TopbarQuery::Pepper);
@@ -453,6 +500,7 @@ mod tests {
             TopbarQuery::Hit {
                 title: "Write the vault spec".to_string(),
                 object_id: "obj-spec".to_string(),
+                block_id: None,
             }
         );
         assert_eq!(run_topbar_query("   ", &docs), TopbarQuery::Empty);

@@ -1,7 +1,7 @@
 //! Sprint 15 object chrome bindings. The Slint file owns the widgets.
 //! Vault reads stay on `VaultManager::query_objects`.
 
-use crate::{CentralWin11Shell, Sprint15Chrome};
+use crate::{CentralShell, Sprint15Chrome};
 use db_core::ChromeView;
 use slint::{ComponentHandle, SharedString};
 use ui_bridge::UiIntent;
@@ -70,7 +70,7 @@ pub fn chrome_payload(action: &str, chrome: &Sprint15Chrome) -> String {
 }
 
 pub fn wire_sprint15_callbacks(
-    window: &CentralWin11Shell,
+    window: &CentralShell,
     intent_tx: tokio::sync::mpsc::Sender<UiIntent>,
 ) {
     let chrome = window.global::<Sprint15Chrome>();
@@ -85,13 +85,31 @@ pub fn wire_sprint15_callbacks(
         });
     });
     bind_named(&chrome, window, &intent_tx, "commit_create", "create");
-    bind_named(&chrome, window, &intent_tx, "save_settings", "save-settings");
+    bind_named(
+        &chrome,
+        window,
+        &intent_tx,
+        "save_settings",
+        "save-settings",
+    );
     bind_named(&chrome, window, &intent_tx, "assign_zones", "assign-zones");
     bind_named(&chrome, window, &intent_tx, "set_defaults", "set-defaults");
-    bind_named(&chrome, window, &intent_tx, "choose_layout", "choose-layout");
+    bind_named(
+        &chrome,
+        window,
+        &intent_tx,
+        "choose_layout",
+        "choose-layout",
+    );
     bind_named(&chrome, window, &intent_tx, "duplicate", "duplicate");
     bind_named(&chrome, window, &intent_tx, "copy_link", "copy-link");
-    bind_named(&chrome, window, &intent_tx, "save_template", "save-template");
+    bind_named(
+        &chrome,
+        window,
+        &intent_tx,
+        "save_template",
+        "save-template",
+    );
     bind_named(&chrome, window, &intent_tx, "publish", "publish");
     bind_named(&chrome, window, &intent_tx, "restore", "restore");
     bind_named(&chrome, window, &intent_tx, "set_cover", "set-cover");
@@ -99,7 +117,7 @@ pub fn wire_sprint15_callbacks(
 
 fn bind_named(
     chrome: &Sprint15Chrome,
-    window: &CentralWin11Shell,
+    window: &CentralShell,
     intent_tx: &tokio::sync::mpsc::Sender<UiIntent>,
     slot: &str,
     action: &'static str,
@@ -129,4 +147,3 @@ fn bind_named(
         _ => {}
     }
 }
-

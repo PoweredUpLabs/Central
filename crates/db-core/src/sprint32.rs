@@ -314,8 +314,7 @@ impl VaultManager {
                 document.format
             )));
         }
-        let mut created =
-            self.create_object(space_id, ObjectType::Page, &document.title, None)?;
+        let mut created = self.create_object(space_id, ObjectType::Page, &document.title, None)?;
         created.public_properties.insert(
             "body_markdown".to_string(),
             PropertyValue::Text(document.body.clone()),
@@ -328,10 +327,9 @@ impl VaultManager {
             if name == "body_markdown" {
                 continue;
             }
-            created.public_properties.insert(
-                name.clone(),
-                PropertyValue::Text(String::new()),
-            );
+            created
+                .public_properties
+                .insert(name.clone(), PropertyValue::Text(String::new()));
         }
         if !document.tables.is_empty() {
             created.public_properties.insert(
@@ -432,10 +430,11 @@ impl VaultManager {
         space_id: &str,
         day: &CalendarDay,
     ) -> Result<ObjectDoc, VaultError> {
+        // Sprint 39: journal days are addressable date objects.
         if let Some(existing) = self.find_journal_by_day(space_id, day.as_str())? {
             return Ok(existing);
         }
-        let created = self.create_object(space_id, ObjectType::Page, day.as_str(), None)?;
+        let created = self.ensure_date_object(space_id, day)?;
         self.set_typed_property(
             &created.id,
             JOURNAL_DAY_KEY,
@@ -444,12 +443,7 @@ impl VaultManager {
         )?;
         self.set_calendar_day(&created.id, CALENDAR_DAY_KEY, day)?;
         let week = day.iso_week_id()?;
-        self.set_typed_property(
-            &created.id,
-            WEEK_OF_KEY,
-            PropertyValue::Text(week),
-            true,
-        )?;
+        self.set_typed_property(&created.id, WEEK_OF_KEY, PropertyValue::Text(week), true)?;
         self.get_object(&created.id)?
             .ok_or_else(|| VaultError::ObjectNotFound(created.id))
     }
@@ -460,7 +454,8 @@ impl VaultManager {
         week_id: &str,
         capability: &QueryCapability,
     ) -> Result<Vec<ObjectDoc>, VaultError> {
-        let docs = self.query_objects(space_id, None, &[] as &[FilterPredicate], Some(capability))?;
+        let docs =
+            self.query_objects(space_id, None, &[] as &[FilterPredicate], Some(capability))?;
         Ok(docs
             .into_iter()
             .filter(|doc| {
@@ -476,16 +471,21 @@ impl VaultManager {
         space_id: &str,
         day: &str,
     ) -> Result<Option<ObjectDoc>, VaultError> {
-        let docs = self.query_objects(
-            space_id,
-            Some(&ObjectType::Page),
-            &[],
-            Some(&QueryCapability::owner()),
-        )?;
+        let key = format!("date/{day}");
+        if let Some(doc) = self.get_object(&key)? {
+            if doc.space_id == space_id {
+                return Ok(Some(doc));
+            }
+        }
+        let docs = self.query_objects(space_id, None, &[], Some(&QueryCapability::owner()))?;
         Ok(docs.into_iter().find(|doc| {
-            prop_text(doc, JOURNAL_DAY_KEY)
-                .map(|value| value == day)
-                .unwrap_or(false)
+            doc.id == key
+                || prop_text(doc, JOURNAL_DAY_KEY)
+                    .map(|value| value == day)
+                    .unwrap_or(false)
+                || prop_text(doc, crate::model::dates::DATE_KEY_PROP)
+                    .map(|value| value == day || value == key)
+                    .unwrap_or(false)
         }))
     }
 
@@ -498,12 +498,7 @@ impl VaultManager {
         let encoded = serde_json::to_string(reminder)?;
         // Reminder body is device-local ciphertext from the server's point of view:
         // keep it in private properties so relays never see the body.
-        self.set_property_value(
-            object_id,
-            REMINDER_KEY,
-            PropertyValue::Text(encoded),
-            false,
-        )
+        self.set_property_value(object_id, REMINDER_KEY, PropertyValue::Text(encoded), false)
     }
 
     pub fn reminder_data(&self, object_id: &str) -> Result<Option<ReminderData>, VaultError> {
@@ -627,7 +622,8 @@ impl VaultManager {
         } else {
             rule.title_template.clone()
         };
-        let mut next = self.create_object(&source.space_id, source.object_type.clone(), &title, None)?;
+        let mut next =
+            self.create_object(&source.space_id, source.object_type.clone(), &title, None)?;
         // Carry non-rule public properties; never put the rule on a shared surface.
         for (key, value) in &source.public_properties {
             if key == "title" {
@@ -798,6 +794,8 @@ impl VaultManager {
             Some(&QueryCapability::owner()),
         )?;
         fs::create_dir_all(backup_root)?;
+        // Sprint 53 rebind: also write a consistent whole-vault backup with manifest.
+        let _ = crate::store::backup::write_dated_vault_backup(self, backup_root, now_ms)?;
         let file_name = format!("backup-{space_id}-{now_ms}.json");
         let path = backup_root.join(file_name);
         let archive = SpaceBackupArchive {
@@ -811,10 +809,7 @@ impl VaultManager {
         Ok(path)
     }
 
-    pub fn restore_space_backup(
-        &self,
-        backup_path: &Path,
-    ) -> Result<String, VaultError> {
+    pub fn restore_space_backup(&self, backup_path: &Path) -> Result<String, VaultError> {
         let raw = fs::read(backup_path)?;
         let archive: SpaceBackupArchive = serde_json::from_slice(&raw)?;
         if archive.format != BACKUP_FORMAT {
@@ -953,12 +948,8 @@ impl VaultManager {
         let parent = self
             .get_object(parent_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(parent_id.to_string()))?;
-        let children = self.query_objects(
-            &parent.space_id,
-            None,
-            &[],
-            Some(&QueryCapability::owner()),
-        )?;
+        let children =
+            self.query_objects(&parent.space_id, None, &[], Some(&QueryCapability::owner()))?;
         let dependents: Vec<_> = children
             .into_iter()
             .filter(|doc| {
@@ -1070,6 +1061,9 @@ fn display_value(value: &PropertyValue) -> String {
         PropertyValue::MultiSelect(values) => values.join(", "),
         PropertyValue::Relation(id) => id.clone(),
         PropertyValue::CidAttachment(hash) => hash.to_string(),
+        PropertyValue::Objects(ids) => ids.join(", "),
+        PropertyValue::Url(s) | PropertyValue::Email(s) | PropertyValue::Phone(s) => s.clone(),
+        PropertyValue::Files(ids) => ids.join(", "),
         PropertyValue::MultiValueConflict(_) => "conflict".to_string(),
     }
 }
@@ -1112,7 +1106,9 @@ fn rewrite_internal_links(
                     *target = mapped.clone();
                 }
             }
-            PropertyValue::MultiSelect(values) if values.iter().any(|v| selection.contains(v.as_str())) => {
+            PropertyValue::MultiSelect(values)
+                if values.iter().any(|v| selection.contains(v.as_str())) =>
+            {
                 for item in values.iter_mut() {
                     if let Some(mapped) = id_map.get(item) {
                         *item = mapped.clone();
@@ -1141,4 +1137,3 @@ fn resolve_type_key(type_key: &str) -> ObjectType {
         other => ObjectType::Custom(other.to_string()),
     }
 }
-

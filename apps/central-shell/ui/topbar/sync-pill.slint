@@ -1,0 +1,58 @@
+// Sprint 54 — live sync status pill for the current space.
+
+import { CentralTokens } from "../design-tokens.slint";
+
+export component SyncPill inherits Rectangle {
+    in property <string> sync-label: "Offline";
+    in property <string> sync-tone: "offline";
+
+    callback open-network-settings();
+
+    property <color> sync-color: root.sync-tone == "offline" ? CentralTokens.color-text-muted
+        : root.sync-tone == "syncing" ? CentralTokens.color-accent-warning
+        : root.sync-tone == "error" ? CentralTokens.color-status-danger-revoke
+        : root.sync-tone == "conflict" ? CentralTokens.color-status-conflict-amber
+        : CentralTokens.color-status-balanced-green;
+
+    height: 32px;
+    border-radius: CentralTokens.radius-full;
+    background: CentralTokens.color-bg-surface-card;
+    border-width: 1px;
+    border-color: root.sync-color;
+    accessible-role: button;
+    accessible-label: "SHL.TOP.140.301.DSK";
+    accessible-value: root.sync-tone + "|" + root.sync-label;
+    // Rebound label stays discoverable for older tests.
+    accessible-description: "SHL.TOP.140.101.DSK";
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+
+        Rectangle {
+            width: 8px;
+            height: 8px;
+            border-radius: CentralTokens.spacing-xs;
+            background: root.sync-color;
+            y: (parent.height - self.height) / 2;
+        }
+
+        Text {
+            text: root.sync-label;
+            color: root.sync-color;
+            font-size: CentralTokens.font-caption;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        accessible-role: button;
+        accessible-label: "SHL.TOP.140.101.DSK";
+        accessible-value: root.sync-tone + "|" + root.sync-label;
+        clicked => { root.open-network-settings(); }
+    }
+}

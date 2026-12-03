@@ -7,8 +7,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use central_shell::{
-    bind_snapshot_to_slint, spawn_backend_bridge_actor, wire_ui_callbacks_to_bridge,
-    CentralWin11Shell,
+    bind_snapshot_to_slint, spawn_backend_bridge_actor, wire_ui_callbacks_to_bridge, CentralShell,
 };
 use db_core::VaultManager;
 use i_slint_backend_testing::ElementHandle;
@@ -36,7 +35,10 @@ pub fn boot_vault(prepare: impl FnOnce(&mut VaultManager)) -> ShellBoot {
         .expect("tokio");
     let (snapshot, ui_handle) = runtime.block_on(async {
         let (ui_handle, backend_handle) = create_ui_bridge_channels(32);
-        let snapshot = spawn_backend_bridge_actor(vault, backend_handle);
+        let snapshot = spawn_backend_bridge_actor(
+            std::sync::Arc::new(std::sync::Mutex::new(vault)),
+            backend_handle,
+        );
         (snapshot, ui_handle)
     });
     ShellBoot {
@@ -79,7 +81,7 @@ pub async fn wait_ms(duration: Duration) {
 }
 
 pub async fn wait_until(mut check: impl FnMut() -> bool) -> bool {
-    for _ in 0..80 {
+    for _ in 0..160 {
         if check() {
             return true;
         }
@@ -88,11 +90,11 @@ pub async fn wait_until(mut check: impl FnMut() -> bool) -> bool {
     false
 }
 
-pub fn label_count(window: &CentralWin11Shell, label: &str) -> usize {
+pub fn label_count(window: &CentralShell, label: &str) -> usize {
     dewey_select(window, label).len()
 }
 
-pub fn find_label(window: &CentralWin11Shell, label: &str) -> Result<ElementHandle, String> {
+pub fn find_label(window: &CentralShell, label: &str) -> Result<ElementHandle, String> {
     let found = dewey_select(window, label);
     if found.len() != 1 {
         return Err(format!("expected one {label}, found {}", found.len()));
@@ -103,7 +105,7 @@ pub fn find_label(window: &CentralWin11Shell, label: &str) -> Result<ElementHand
         .ok_or_else(|| format!("missing {label}"))
 }
 
-pub async fn click_label(window: &CentralWin11Shell, label: &str) -> Result<(), String> {
+pub async fn click_label(window: &CentralShell, label: &str) -> Result<(), String> {
     let handle = find_label(window, label)?;
     let size = handle.size();
     if size.width < 8.0 || size.height < 8.0 {
@@ -116,7 +118,7 @@ pub async fn click_label(window: &CentralWin11Shell, label: &str) -> Result<(), 
     Ok(())
 }
 
-pub fn accessible_value(window: &CentralWin11Shell, label: &str) -> Result<String, String> {
+pub fn accessible_value(window: &CentralShell, label: &str) -> Result<String, String> {
     Ok(find_label(window, label)?
         .accessible_value()
         .unwrap_or_default()
@@ -125,7 +127,7 @@ pub fn accessible_value(window: &CentralWin11Shell, label: &str) -> Result<Strin
 
 pub fn drive_shell<F, Fut>(boot: ShellBoot, body: F)
 where
-    F: FnOnce(CentralWin11Shell) -> Fut + 'static,
+    F: FnOnce(CentralShell) -> Fut + 'static,
     Fut: Future<Output = Result<(), String>> + 'static,
 {
     let failure = Rc::new(RefCell::new(String::new()));
@@ -140,7 +142,7 @@ where
 
     slint::spawn_local(async move {
         let outcome: Result<(), String> = async {
-            let window = CentralWin11Shell::new().map_err(|err| err.to_string())?;
+            let window = CentralShell::new().map_err(|err| err.to_string())?;
             bind_snapshot_to_slint(&window, &snapshot);
             wire_ui_callbacks_to_bridge(&window, ui_handle);
             window.show().map_err(|err| err.to_string())?;

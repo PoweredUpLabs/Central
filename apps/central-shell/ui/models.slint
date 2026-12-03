@@ -42,11 +42,13 @@ export struct UiProperty {
 export struct UiBlock {
     id: string,
     index: int,
-    // "h1" | "h2" | "paragraph" | "todo" | "code" | "embed"
+    // "h1" | "h2" | "paragraph" | "todo" | "code" | "embed" | v2 kinds
     block_type: string,
     text: string,
     checked: bool,
     meta: string,
+    // Nesting depth from BlockDoc::outline (1 = top-level).
+    depth: int,
 }
 
 export struct UiObjectCard {

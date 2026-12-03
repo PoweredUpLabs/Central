@@ -22,8 +22,14 @@ const DAY_MS: i64 = 86_400_000;
 
 fn property_value_is_assigned(value: &PropertyValue) -> bool {
     match value {
-        PropertyValue::Text(text) | PropertyValue::Select(text) => !text.trim().is_empty(),
-        PropertyValue::MultiSelect(values) => !values.is_empty(),
+        PropertyValue::Text(text)
+        | PropertyValue::Select(text)
+        | PropertyValue::Url(text)
+        | PropertyValue::Email(text)
+        | PropertyValue::Phone(text) => !text.trim().is_empty(),
+        PropertyValue::MultiSelect(values)
+        | PropertyValue::Objects(values)
+        | PropertyValue::Files(values) => !values.is_empty(),
         PropertyValue::Relation(object_id) => !object_id.is_empty(),
         PropertyValue::CidAttachment(hash) => !hash.0.is_empty(),
         PropertyValue::Boolean(_) | PropertyValue::Number(_) | PropertyValue::DateTime(_) => true,
@@ -33,6 +39,17 @@ fn property_value_is_assigned(value: &PropertyValue) -> bool {
 
 pub fn hidden_template_collection_id(space_id: &str) -> String {
     format!("collection-templates-{space_id}")
+}
+
+fn display_format_slug(format: &DisplayFormat) -> &'static str {
+    match format {
+        DisplayFormat::Currency => "currency",
+        DisplayFormat::Percent => "percent",
+        DisplayFormat::Rating => "rating",
+        DisplayFormat::Duration => "duration",
+        DisplayFormat::DateRange => "date_range",
+        DisplayFormat::MapPoint => "map_point",
+    }
 }
 
 pub fn render_display_value(format: DisplayFormat, value: &PropertyValue) -> String {
@@ -90,7 +107,10 @@ fn version_of(doc: &ObjectDoc, key: &str) -> u64 {
 fn is_template_meta_key(key: &str) -> bool {
     matches!(
         key,
-        TEMPLATE_VERSION_KEY | SOURCE_TEMPLATE_ID_KEY | SOURCE_TEMPLATE_VERSION_KEY | SYSTEM_ROLE_KEY
+        TEMPLATE_VERSION_KEY
+            | SOURCE_TEMPLATE_ID_KEY
+            | SOURCE_TEMPLATE_VERSION_KEY
+            | SYSTEM_ROLE_KEY
     )
 }
 
@@ -158,10 +178,8 @@ impl VaultManager {
             }
             doc.public_properties.insert(key, value);
         }
-        doc.public_properties.insert(
-            TEMPLATE_VERSION_KEY.to_string(),
-            PropertyValue::Number(1.0),
-        );
+        doc.public_properties
+            .insert(TEMPLATE_VERSION_KEY.to_string(), PropertyValue::Number(1.0));
         persist(self, &mut doc)?;
 
         let collection = self.ensure_template_collection(space_id)?;
@@ -237,12 +255,8 @@ impl VaultManager {
             .filter(|value| !value.is_empty())
             .unwrap_or_else(|| template.title())
             .to_string();
-        let mut created = self.create_object(
-            space_id,
-            template.object_type.clone(),
-            &object_title,
-            None,
-        )?;
+        let mut created =
+            self.create_object(space_id, template.object_type.clone(), &object_title, None)?;
         copy_template_body(&template, &mut created);
         let stamped = version_of(&template, TEMPLATE_VERSION_KEY).max(1);
         created.public_properties.insert(
@@ -252,6 +266,10 @@ impl VaultManager {
         created.public_properties.insert(
             SOURCE_TEMPLATE_VERSION_KEY.to_string(),
             PropertyValue::Number(stamped as f64),
+        );
+        created.public_properties.insert(
+            crate::templates_ops::TEMPLATE_SWITCH_OPEN_KEY.to_string(),
+            PropertyValue::Boolean(true),
         );
         persist(self, &mut created)?;
         Ok(created)
@@ -281,6 +299,7 @@ impl VaultManager {
         template_id: &str,
         updates: BTreeMap<String, PropertyValue>,
     ) -> Result<ObjectDoc, VaultError> {
+        self.ensure_template_unlocked(template_id)?;
         let mut doc = self.template_object(template_id)?;
         for (key, value) in updates {
             if key == "title" || is_template_meta_key(&key) {
@@ -345,7 +364,8 @@ impl VaultManager {
         let used_by_types = normalize_type_keys(self, space_id, &draft.type_keys);
         let relation_type_keys = normalize_type_keys(self, space_id, &draft.relation_type_keys);
 
-        if let Some(mut existing) = self.indexer.get_property_library(space_id, &key)? {
+        if let Some(existing_doc) = self.property_object_by_key(space_id, &key)? {
+            let existing = self.library_record_from_property_object(&existing_doc)?;
             if existing.scope != scope {
                 return Err(VaultError::ScopeFixed { key: existing.key });
             }
@@ -353,54 +373,86 @@ impl VaultManager {
                 return Err(VaultError::FormatFixed { key: existing.key });
             }
             for type_key in &used_by_types {
-                if !existing.used_by_types.iter().any(|saved| saved == type_key) {
-                    existing.used_by_types.push(type_key.clone());
-                    self.attach_key_to_type_layout(space_id, type_key, &key)?;
+                self.attach_key_to_type_layout(space_id, type_key, &key)?;
+            }
+            for opt in &draft.options {
+                let has = self.option_objects(&existing_doc.id)?.iter().any(|doc| {
+                    doc.id == opt.option_id || crate::model::option_name(doc) == opt.name
+                });
+                if !has {
+                    let id = if opt.option_id.is_empty() {
+                        format!("{}-opt-{}", existing_doc.id, slug_property_key(&opt.name))
+                    } else {
+                        opt.option_id.clone()
+                    };
+                    let _ = self.create_option_object_with_id(
+                        &id,
+                        &existing_doc.id,
+                        &opt.name,
+                        &opt.color_token,
+                        "a0",
+                    )?;
                 }
             }
-            existing.used_by_types.sort();
-            self.indexer.upsert_property_library(&existing)?;
-            return Ok(existing);
+            return self
+                .library_property(space_id, &key)?
+                .ok_or_else(|| VaultError::ObjectNotFound(key));
         }
 
-        if let Some(registered) = self.indexer.get_registered_property(space_id, &key)? {
-            if registered.format != draft.format {
-                return Err(VaultError::FormatFixed { key });
+        let created = self.create_property_object(space_id, &key, name, draft.format.clone())?;
+        let allowed: Vec<String> = relation_type_keys
+            .iter()
+            .map(|type_key| format!("{space_id}-type-{type_key}"))
+            .collect();
+        let display_format = draft.display_format.clone();
+        self.apply_local(&created.id, |managed| {
+            managed.set_property(
+                false,
+                "scope",
+                PropertyValue::Text(scope.as_str().to_string()),
+            )?;
+            if draft.date_includes_time {
+                managed.set_property(
+                    false,
+                    "date_includes_time",
+                    PropertyValue::Text("true".into()),
+                )?;
             }
-        }
-
-        let options = draft.options;
-        let record = PropertyLibraryRecord {
-            property_id: format!("{space_id}-prop-{key}"),
-            space_id: space_id.to_string(),
-            key: key.clone(),
-            name: name.to_string(),
-            format: draft.format.clone(),
-            icon_token: "settings".to_string(),
-            options: options.clone(),
-            date_includes_time: draft.date_includes_time,
-            relation_type_keys,
-            display_format: draft.display_format,
-            used_by_types: used_by_types.clone(),
-            hidden: false,
-            scope,
-            search_excluded: false,
-        };
-        self.indexer.upsert_registered_property(&RegisteredProperty {
-            property_id: record.property_id.clone(),
-            space_id: record.space_id.clone(),
-            key: record.key.clone(),
-            name: record.name.clone(),
-            format: record.format.clone(),
-            icon_token: record.icon_token.clone(),
-            options,
-            is_system: false,
+            if !allowed.is_empty() {
+                managed.set_property(
+                    false,
+                    "allowed_type_ids",
+                    PropertyValue::Objects(allowed.clone()),
+                )?;
+            }
+            if let Some(display) = &display_format {
+                managed.set_property(
+                    false,
+                    "display_format",
+                    PropertyValue::Text(display_format_slug(display).to_string()),
+                )?;
+            }
+            Ok(())
         })?;
-        self.indexer.upsert_property_library(&record)?;
+        for opt in &draft.options {
+            let id = if opt.option_id.is_empty() {
+                format!("{}-opt-{}", created.id, slug_property_key(&opt.name))
+            } else {
+                opt.option_id.clone()
+            };
+            let _ = self.create_option_object_with_id(
+                &id,
+                &created.id,
+                &opt.name,
+                &opt.color_token,
+                "a0",
+            )?;
+        }
         for type_key in &used_by_types {
             self.attach_key_to_type_layout(space_id, type_key, &key)?;
         }
-        Ok(record)
+        self.library_property(space_id, &key)?
+            .ok_or_else(|| VaultError::ObjectNotFound(key))
     }
 
     pub fn attach_library_property(
@@ -409,21 +461,16 @@ impl VaultManager {
         property_key: &str,
         type_key: &str,
     ) -> Result<PropertyLibraryRecord, VaultError> {
-        let mut record = self
-            .indexer
-            .get_property_library(space_id, property_key)?
+        let record = self
+            .library_property(space_id, property_key)?
             .ok_or_else(|| VaultError::ObjectNotFound(property_key.to_string()))?;
         let canonical = self
             .resolve_type_from_key(space_id, type_key)
             .canonical_name()
             .to_string();
-        if !record.used_by_types.iter().any(|saved| saved == &canonical) {
-            record.used_by_types.push(canonical.clone());
-            record.used_by_types.sort();
-            self.attach_key_to_type_layout(space_id, &canonical, property_key)?;
-            self.indexer.upsert_property_library(&record)?;
-        }
-        Ok(record)
+        self.attach_key_to_type_layout(space_id, &canonical, property_key)?;
+        self.library_property(space_id, property_key)?
+            .ok_or_else(|| VaultError::ObjectNotFound(record.key))
     }
 
     pub fn library_property(
@@ -431,7 +478,13 @@ impl VaultManager {
         space_id: &str,
         property_key: &str,
     ) -> Result<Option<PropertyLibraryRecord>, VaultError> {
-        Ok(self.indexer.get_property_library(space_id, property_key)?)
+        if let Some(doc) = self.property_object_by_key(space_id, property_key)? {
+            return Ok(Some(self.library_record_from_property_object(&doc)?));
+        }
+        if self.indexer.schema_table_exists("property_library")? {
+            return Ok(self.indexer.get_property_library(space_id, property_key)?);
+        }
+        Ok(None)
     }
 
     pub fn list_library_properties(
@@ -439,7 +492,34 @@ impl VaultManager {
         space_id: &str,
         include_hidden: bool,
     ) -> Result<Vec<PropertyLibraryRecord>, VaultError> {
-        let mut rows = self.indexer.list_property_library(space_id)?;
+        let mut rows = Vec::new();
+        // Include binned property objects so uninstall/restore stays visible.
+        let kind_json = serde_json::to_string(&crate::model::property_object::PROPERTY_KIND)
+            .map_err(|e| VaultError::Indexer(e.into()))?;
+        let mut stmt = self
+            .indexer
+            .connection()
+            .prepare(
+                "SELECT o.id, o.space_id, o.object_type, o.visibility, o.public_props_json, o.private_props_json,
+                        o.author_pubkey, o.signature, o.created_at, o.updated_at, o.automerge_bytes
+                 FROM objects o
+                 WHERE o.space_id = ?1 AND o.object_type = ?2
+                 ORDER BY o.updated_at DESC",
+            )
+            .map_err(|e| VaultError::Indexer(e.into()))?;
+        let docs = stmt
+            .query_map(rusqlite::params![space_id, kind_json], |row| {
+                crate::indexer::SqliteIndexer::row_to_object_doc(row)
+            })
+            .map_err(|e| VaultError::Indexer(e.into()))?
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|e| VaultError::Indexer(e.into()))?;
+        for doc in docs {
+            rows.push(self.library_record_from_property_object(&doc)?);
+        }
+        if rows.is_empty() && self.indexer.schema_table_exists("property_library")? {
+            rows = self.indexer.list_property_library(space_id)?;
+        }
         if !include_hidden {
             rows.retain(|row| !row.hidden);
         }
@@ -480,7 +560,8 @@ impl VaultManager {
             .library_property(&doc.space_id, property_key)?
             .ok_or_else(|| VaultError::ObjectNotFound(property_key.to_string()))?;
         let value = self.coerce_library_value(&doc.space_id, &record, raw)?;
-        doc.public_properties.insert(property_key.to_string(), value);
+        doc.public_properties
+            .insert(property_key.to_string(), value);
         persist(self, &mut doc)?;
         Ok(doc)
     }
@@ -489,7 +570,9 @@ impl VaultManager {
     pub fn create_collection(&self, space_id: &str, title: &str) -> Result<ObjectDoc, VaultError> {
         let title = title.trim();
         if title.is_empty() {
-            return Err(VaultError::ObjectNotFound("collection title is empty".into()));
+            return Err(VaultError::ObjectNotFound(
+                "collection title is empty".into(),
+            ));
         }
         self.create_object(space_id, ObjectType::Collection, title, None)
     }
@@ -534,24 +617,7 @@ impl VaultManager {
         space_id: &str,
         include_hidden: bool,
     ) -> Result<Vec<TypeLibraryRecord>, VaultError> {
-        let mut rows = Vec::new();
-        for layout in self.indexer.list_type_layouts(space_id)? {
-            let type_key = layout.object_type.canonical_name().to_string();
-            let install = self.indexer.get_type_install(space_id, &type_key)?;
-            let hidden = install.as_ref().map(|(flag, _)| *flag).unwrap_or(false);
-            if hidden && !include_hidden {
-                continue;
-            }
-            rows.push(TypeLibraryRecord {
-                space_id: space_id.to_string(),
-                type_key,
-                singular_name: layout.singular_name,
-                hidden,
-                default_template_id: install.and_then(|(_, template_id)| template_id),
-            });
-        }
-        rows.sort_by(|left, right| left.singular_name.cmp(&right.singular_name));
-        Ok(rows)
+        self.type_library_from_objects(space_id, include_hidden)
     }
 
     pub fn uninstall_type(&self, space_id: &str, type_key: &str) -> Result<(), VaultError> {
@@ -570,25 +636,25 @@ impl VaultManager {
         self.set_property_hidden(space_id, property_key, false)
     }
 
-    fn set_type_hidden(&self, space_id: &str, type_key: &str, hidden: bool) -> Result<(), VaultError> {
+    fn set_type_hidden(
+        &self,
+        space_id: &str,
+        type_key: &str,
+        hidden: bool,
+    ) -> Result<(), VaultError> {
         let resolved = self.resolve_type_from_key(space_id, type_key);
         let canonical = resolved.canonical_name().to_string();
-        if self.indexer.get_type_layout(space_id, &resolved)?.is_none() {
-            return Err(VaultError::TypeNotFound {
+        let type_doc = self
+            .type_object_by_key(space_id, &canonical)?
+            .ok_or_else(|| VaultError::TypeNotFound {
                 space_id: space_id.to_string(),
                 type_key: type_key.to_string(),
-            });
+            })?;
+        if hidden {
+            let _ = self.indexer.move_to_bin(&type_doc.id, "library")?;
+        } else {
+            let _ = self.indexer.restore_from_bin(&type_doc.id)?;
         }
-        let default_template_id = self
-            .indexer
-            .get_type_install(space_id, &canonical)?
-            .and_then(|(_, template_id)| template_id);
-        self.indexer.upsert_type_install(
-            space_id,
-            &canonical,
-            hidden,
-            default_template_id.as_deref(),
-        )?;
         Ok(())
     }
 
@@ -598,12 +664,14 @@ impl VaultManager {
         property_key: &str,
         hidden: bool,
     ) -> Result<(), VaultError> {
-        let mut record = self
-            .indexer
-            .get_property_library(space_id, property_key)?
+        let doc = self
+            .property_object_by_key(space_id, property_key)?
             .ok_or_else(|| VaultError::ObjectNotFound(property_key.to_string()))?;
-        record.hidden = hidden;
-        self.indexer.upsert_property_library(&record)?;
+        if hidden {
+            let _ = self.indexer.move_to_bin(&doc.id, "library")?;
+        } else {
+            let _ = self.indexer.restore_from_bin(&doc.id)?;
+        }
         Ok(())
     }
 
@@ -613,13 +681,20 @@ impl VaultManager {
         type_key: &str,
         template_id: &str,
     ) -> Result<(), VaultError> {
-        let hidden = self
-            .indexer
-            .get_type_install(space_id, type_key)?
-            .map(|(flag, _)| flag)
-            .unwrap_or(false);
-        self.indexer
-            .upsert_type_install(space_id, type_key, hidden, Some(template_id))?;
+        let type_doc = self
+            .type_object_by_key(space_id, type_key)?
+            .ok_or_else(|| VaultError::TypeNotFound {
+                space_id: space_id.to_string(),
+                type_key: type_key.to_string(),
+            })?;
+        self.apply_local(&type_doc.id, |managed| {
+            managed.set_property(
+                false,
+                "default_template_id",
+                PropertyValue::Text(template_id.to_string()),
+            )?;
+            Ok(())
+        })?;
         Ok(())
     }
 
@@ -628,24 +703,23 @@ impl VaultManager {
         if let Some(existing) = self.get_object(&id)? {
             return Ok(existing);
         }
-        let mut managed = ManagedDoc::new(&id, space_id, ObjectType::Collection, visibility_for(space_id))?;
-        managed.set_property(
-            false,
-            "title",
-            PropertyValue::Text("Templates".to_string()),
+        let mut managed = ManagedDoc::new(
+            &id,
+            space_id,
+            ObjectType::Collection,
+            visibility_for(space_id),
         )?;
+        managed.set_property(false, "title", PropertyValue::Text("Templates".to_string()))?;
         managed.set_property(
             false,
             SYSTEM_ROLE_KEY,
             PropertyValue::Text(TEMPLATE_COLLECTION_ROLE.to_string()),
         )?;
         managed.set_property(false, "hidden", PropertyValue::Boolean(true))?;
-        let mut doc = managed.doc;
-        self.sign_and_persist_doc(&mut doc)?;
-        Ok(doc)
+        self.commit_new_managed(managed)
     }
 
-    fn template_object(&self, template_id: &str) -> Result<ObjectDoc, VaultError> {
+    pub(crate) fn template_object(&self, template_id: &str) -> Result<ObjectDoc, VaultError> {
         let doc = self
             .get_object(template_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(template_id.to_string()))?;
@@ -667,17 +741,24 @@ impl VaultManager {
         type_key: &str,
         property_key: &str,
     ) -> Result<(), VaultError> {
-        let object_type = self.resolve_type_from_key(space_id, type_key);
-        let Some(mut layout) = self.indexer.get_type_layout(space_id, &object_type)? else {
-            return Ok(());
+        let property_id = if let Some(doc) = self.property_object_by_key(space_id, property_key)? {
+            doc.id
+        } else {
+            format!("{space_id}-prop-{property_key}")
         };
-        if !layout
-            .panel_properties
-            .iter()
-            .any(|existing| existing == property_key)
-        {
-            layout.panel_properties.push(property_key.to_string());
-            self.indexer.upsert_type_layout(space_id, &layout)?;
+        self.attach_property_to_type_object(space_id, type_key, &property_id)?;
+        if self.indexer.schema_table_exists("type_layouts")? {
+            let object_type = self.resolve_type_from_key(space_id, type_key);
+            if let Some(mut layout) = self.indexer.get_type_layout(space_id, &object_type)? {
+                if !layout
+                    .panel_properties
+                    .iter()
+                    .any(|existing| existing == property_key)
+                {
+                    layout.panel_properties.push(property_key.to_string());
+                    self.indexer.upsert_type_layout(space_id, &layout)?;
+                }
+            }
         }
         Ok(())
     }
@@ -696,7 +777,7 @@ impl VaultManager {
                         format: "url".to_string(),
                     });
                 }
-                Ok(PropertyValue::Text(raw.to_string()))
+                Ok(PropertyValue::Url(raw.to_string()))
             }
             PropertyFormat::Email => {
                 let Some((local, host)) = raw.split_once('@') else {
@@ -709,7 +790,7 @@ impl VaultManager {
                         format: "email".to_string(),
                     });
                 }
-                Ok(PropertyValue::Text(raw.to_string()))
+                Ok(PropertyValue::Email(raw.to_string()))
             }
             PropertyFormat::Phone => {
                 let digits = raw.chars().filter(|ch| ch.is_ascii_digit()).count();
@@ -718,7 +799,7 @@ impl VaultManager {
                         format: "phone".to_string(),
                     });
                 }
-                Ok(PropertyValue::Text(raw.to_string()))
+                Ok(PropertyValue::Phone(raw.to_string()))
             }
             PropertyFormat::Checkbox => {
                 let value = match raw {
@@ -738,7 +819,7 @@ impl VaultManager {
                         format: "files".to_string(),
                     });
                 }
-                Ok(PropertyValue::Text(raw.to_string()))
+                Ok(PropertyValue::Files(vec![raw.to_string()]))
             }
             PropertyFormat::Date => {
                 let millis: i64 = raw.parse().map_err(|_| VaultError::InvalidPropertyValue {
@@ -766,7 +847,7 @@ impl VaultManager {
                         target_id: target.id,
                     });
                 }
-                Ok(PropertyValue::Relation(target.id))
+                Ok(PropertyValue::Objects(vec![target.id]))
             }
             PropertyFormat::Number => {
                 let number: f64 = raw.parse().map_err(|_| VaultError::InvalidPropertyValue {
@@ -779,9 +860,7 @@ impl VaultManager {
             | PropertyFormat::LongText
             | PropertyFormat::Markdown => Ok(PropertyValue::Text(raw.to_string())),
             PropertyFormat::Select => Ok(PropertyValue::Select(raw.to_string())),
-            PropertyFormat::MultiSelect => {
-                Ok(PropertyValue::MultiSelect(vec![raw.to_string()]))
-            }
+            PropertyFormat::MultiSelect => Ok(PropertyValue::MultiSelect(vec![raw.to_string()])),
         }
     }
 }

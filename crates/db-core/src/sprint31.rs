@@ -54,10 +54,7 @@ impl VaultManager {
     }
 
     fn store_open_spaces(&self, open: &OpenMemberSpaces) -> Result<(), VaultError> {
-        fs::write(
-            self.open_spaces_path(),
-            serde_json::to_string_pretty(open)?,
-        )?;
+        fs::write(self.open_spaces_path(), serde_json::to_string_pretty(open)?)?;
         Ok(())
     }
 
@@ -65,8 +62,7 @@ impl VaultManager {
     /// access even while that Space is open.
     pub fn open_space_for_member(&self, member_id: &str) -> Result<SpaceMember, VaultError> {
         let member = self
-            .indexer
-            .get_space_member(member_id)?
+            .get_space_member_record(member_id)?
             .ok_or_else(|| VaultError::MemberNotFound(member_id.to_string()))?;
         if !member.is_active() {
             return Err(VaultError::InvalidInput(format!(
@@ -91,7 +87,7 @@ impl VaultManager {
         &self,
         member_id: &str,
     ) -> Result<Option<QueryCapability>, VaultError> {
-        let Some(member) = self.indexer.get_space_member(member_id)? else {
+        let Some(member) = self.get_space_member_record(member_id)? else {
             return Ok(None);
         };
         if !member.is_active() {
@@ -161,8 +157,7 @@ impl VaultManager {
             return Err(VaultError::NotSpaceRootHolder);
         }
         let mut member = self
-            .indexer
-            .get_space_member(member_id)?
+            .get_space_member_record(member_id)?
             .ok_or_else(|| VaultError::MemberNotFound(member_id.to_string()))?;
         if member.space_id != space_id {
             return Err(VaultError::InvalidInput(format!(
@@ -231,7 +226,8 @@ impl VaultManager {
         member.ucan_cid = cid;
         member.ucan_token_json = serde_json::to_string(&token)?;
         member.left_at = None;
-        self.indexer.upsert_space_member(&member)?;
+        let _ = self.indexer.upsert_space_member(&member);
+        self.persist_space_member(&member)?;
 
         Ok(HandedSpaceRoot {
             member,
@@ -250,8 +246,7 @@ impl VaultManager {
         export_dest: &Path,
     ) -> Result<MemberRemovalOffer, VaultError> {
         let member = self
-            .indexer
-            .get_space_member(member_id)?
+            .get_space_member_record(member_id)?
             .ok_or_else(|| VaultError::MemberNotFound(member_id.to_string()))?;
         if !member.is_active() {
             return Err(VaultError::InvalidInput(format!(
@@ -357,7 +352,10 @@ mod tests {
         assert_eq!(handed.member.capability.ability(), "space/admin");
         assert!(handed.member.ucan_token_json.contains("\"typ\":\"ucan\""));
         assert!(handed.member.ucan_token_json.contains("space/admin"));
-        assert!(handed.member.ucan_token_json.contains(&handed.parent_root_cid));
+        assert!(handed
+            .member
+            .ucan_token_json
+            .contains(&handed.parent_root_cid));
         assert!(!handed
             .member
             .ucan_token_json

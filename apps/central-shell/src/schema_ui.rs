@@ -1,0 +1,1054 @@
+//! Sprint 44 — type and property UI wiring (`SchemaUiBridge` + vault).
+
+use std::collections::BTreeMap;
+use std::rc::Rc;
+use std::sync::{Arc, Mutex};
+
+use db_core::{
+    model::{
+        option_color, option_name, property_format_of, property_name_of, read_id_list_prop,
+        type_featured_properties, type_key_of, type_name, type_panel_properties,
+    },
+    LayoutType, PropertyFormat, PropertySection, PropertyValue, QueryCapability, VaultError,
+    VaultManager, BLANK_TEMPLATE_START, TEMPLATE_LABEL_KEY,
+};
+use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
+use ui_bridge::{
+    apply_schema_intent, content_model_property_rows, content_model_type_rows, format_token,
+    parse_format_token, SchemaIntent,
+};
+
+use crate::{
+    CentralShell, SchemaUiBridge, UiContentModelRow, UiSchemaOption, UiTemplateCard,
+    UiTypePropertyRow,
+};
+
+const SPACE: &str = "space-personal-vault";
+
+const FORMAT_CYCLE: &[&str] = &[
+    "text",
+    "number",
+    "select",
+    "multi_select",
+    "date",
+    "files_media",
+    "checkbox",
+    "url",
+    "email",
+    "phone",
+    "objects",
+];
+
+macro_rules! on_unit {
+    ($window:expr, $vault:expr, $method:ident, $body:expr) => {{
+        let vault = $vault.clone();
+        let weak = $window.as_weak();
+        let body: fn(&CentralShell, &VaultManager) -> Result<(), VaultError> = $body;
+        $window.global::<SchemaUiBridge>().$method(move || {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let vault = vault.lock().expect("schema vault");
+            if let Err(err) = body(&window, &vault) {
+                tracing::warn!("schema ui: {err}");
+            }
+        });
+    }};
+}
+
+pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
+    window.global::<SchemaUiBridge>().set_harness_probes(true);
+    if let Err(err) = project(window, &vault.lock().expect("schema vault")) {
+        tracing::warn!("schema ui project failed: {err}");
+    }
+
+    on_unit!(window, vault, on_open_content_model, |window, vault| {
+        window
+            .global::<SchemaUiBridge>()
+            .set_content_model_open(true);
+        project(window, vault)
+    });
+    on_unit!(window, vault, on_refresh_content_model, project);
+
+    on_unit!(window, vault, on_new_type, |window, vault| {
+        let draft = window
+            .global::<SchemaUiBridge>()
+            .get_property_dialog_name()
+            .to_string();
+        let name = if draft.trim().is_empty() {
+            "Untitled type".to_string()
+        } else {
+            draft
+        };
+        let key = slug(&name);
+        let created =
+            vault.create_type_object(SPACE, &key, &name, &format!("{name}s"), LayoutType::Basic)?;
+        let bridge = window.global::<SchemaUiBridge>();
+        bridge.set_selected_type_id(SharedString::from(created.id));
+        bridge.set_selected_type_key(SharedString::from(key));
+        bridge.set_selected_type_name(SharedString::from(name));
+        bridge.set_content_model_open(false);
+        window
+            .global::<crate::CentralUiBridge>()
+            .set_schema_panel_open(true);
+        project(window, vault)
+    });
+
+    on_unit!(window, vault, on_new_property, |window, _vault| {
+        let bridge = window.global::<SchemaUiBridge>();
+        bridge.set_editing_property(false);
+        bridge.set_selected_property_id(SharedString::from(""));
+        bridge.set_property_dialog_name(SharedString::from(""));
+        bridge.set_property_dialog_format(SharedString::from("text"));
+        bridge.set_property_allowed_types(SharedString::from(""));
+        bridge.set_property_dialog_open(true);
+        Ok(())
+    });
+
+    {
+        let vault = vault.clone();
+        let weak = window.as_weak();
+        window.global::<SchemaUiBridge>().on_edit_type(move |id| {
+            if let Some(window) = weak.upgrade() {
+                let vault = vault.lock().expect("schema vault");
+                if let Err(err) = open_type_editor(&window, &vault, &id) {
+                    tracing::warn!("edit type: {err}");
+                }
+            }
+        });
+    }
+    {
+        let vault = vault.clone();
+        let weak = window.as_weak();
+        window
+            .global::<SchemaUiBridge>()
+            .on_edit_property(move |id| {
+                if let Some(window) = weak.upgrade() {
+                    let vault = vault.lock().expect("schema vault");
+                    if let Err(err) = open_property_editor(&window, &vault, &id) {
+                        tracing::warn!("edit property: {err}");
+                    }
+                }
+            });
+    }
+    {
+        let vault = vault.clone();
+        let weak = window.as_weak();
+        window.global::<SchemaUiBridge>().on_bin_type(move |id| {
+            if let Some(window) = weak.upgrade() {
+                let bridge = window.global::<SchemaUiBridge>();
+                bridge.set_type_delete_id(id.clone());
+                let name = vault
+                    .lock()
+                    .ok()
+                    .and_then(|v| v.get_object(&id).ok().flatten())
+                    .map(|doc| type_name(&doc))
+                    .unwrap_or_else(|| id.to_string());
+                bridge.set_type_delete_name(SharedString::from(name));
+                bridge.set_type_delete_open(true);
+            }
+        });
+    }
+    {
+        let vault = vault.clone();
+        let weak = window.as_weak();
+        window
+            .global::<SchemaUiBridge>()
+            .on_bin_property(move |id| {
+                if let Some(window) = weak.upgrade() {
+                    let vault = vault.lock().expect("schema vault");
+                    let _ = apply_schema_intent(
+                        &vault,
+                        &SchemaIntent::BinProperty {
+                            property_id: id.into(),
+                        },
+                    );
+                    let _ = project(&window, &vault);
+                }
+            });
+    }
+    {
+        let vault = vault.clone();
+        let weak = window.as_weak();
+        window
+            .global::<SchemaUiBridge>()
+            .on_restore_item(move |id| {
+                if let Some(window) = weak.upgrade() {
+                    let vault = vault.lock().expect("schema vault");
+                    let _ = apply_schema_intent(
+                        &vault,
+                        &SchemaIntent::RestoreSchemaItem { id: id.into() },
+                    );
+                    let _ = project(&window, &vault);
+                }
+            });
+    }
+
+    on_unit!(window, vault, on_cycle_default_type, |window, vault| {
+        let bridge = window.global::<SchemaUiBridge>();
+        let types = content_model_type_rows(vault, SPACE)?;
+        let active: Vec<_> = types.into_iter().filter(|row| !row.binned).collect();
+        if active.is_empty() {
+            return Ok(());
+        }
+        let current = bridge.get_default_type_id().to_string();
+        let idx = active
+            .iter()
+            .position(|row| row.id == current)
+            .map(|i| (i + 1) % active.len())
+            .unwrap_or(0);
+        apply_schema_intent(
+            vault,
+            &SchemaIntent::SetDefaultType {
+                space_id: SPACE.into(),
+                type_id: active[idx].id.clone(),
+            },
+        )?;
+        project(window, vault)
+    });
+
+    on_unit!(window, vault, on_cycle_property_format, |window, _vault| {
+        let bridge = window.global::<SchemaUiBridge>();
+        if bridge.get_editing_property() {
+            return Ok(());
+        }
+        let current = bridge.get_property_dialog_format().to_string();
+        let idx = FORMAT_CYCLE
+            .iter()
+            .position(|token| *token == current)
+            .map(|i| (i + 1) % FORMAT_CYCLE.len())
+            .unwrap_or(0);
+        bridge.set_property_dialog_format(SharedString::from(FORMAT_CYCLE[idx]));
+        Ok(())
+    });
+
+    on_unit!(window, vault, on_save_property_dialog, save_property_dialog);
+    on_unit!(window, vault, on_cancel_property_dialog, |window, _| {
+        window
+            .global::<SchemaUiBridge>()
+            .set_property_dialog_open(false);
+        Ok(())
+    });
+
+    on_unit!(window, vault, on_add_option, |window, vault| {
+        let bridge = window.global::<SchemaUiBridge>();
+        let property_id = bridge.get_option_property_id().to_string();
+        apply_schema_intent(
+            vault,
+            &SchemaIntent::AddOption {
+                property_id: property_id.clone(),
+                name: bridge.get_option_draft_name().into(),
+                color: bridge.get_option_draft_color().into(),
+            },
+        )?;
+        bridge.set_option_draft_name(SharedString::from(""));
+        open_option_editor(window, vault, &property_id)?;
+        project(window, vault)
+    });
+
+    {
+        let vault = vault.clone();
+        let weak = window.as_weak();
+        window
+            .global::<SchemaUiBridge>()
+            .on_rename_option(move |id, name| {
+                if let Some(window) = weak.upgrade() {
+                    let vault = vault.lock().expect("schema vault");
+                    let _ = apply_schema_intent(
+                        &vault,
+                        &SchemaIntent::RenameOption {
+                            option_id: id.into(),
+                            name: name.into(),
+                        },
+                    );
+                    let property_id = window
+                        .global::<SchemaUiBridge>()
+                        .get_option_property_id()
+                        .to_string();
+                    let _ = open_option_editor(&window, &vault, &property_id);
+                }
+            });
+    }
+    {
+        let vault = vault.clone();
+        let weak = window.as_weak();
+        window
+            .global::<SchemaUiBridge>()
+            .on_delete_option(move |id| {
+                if let Some(window) = weak.upgrade() {
+                    let vault = vault.lock().expect("schema vault");
+                    let _ = apply_schema_intent(
+                        &vault,
+                        &SchemaIntent::DeleteOption {
+                            option_id: id.into(),
+                        },
+                    );
+                    let property_id = window
+                        .global::<SchemaUiBridge>()
+                        .get_option_property_id()
+                        .to_string();
+                    let _ = open_option_editor(&window, &vault, &property_id);
+                    let _ = project(&window, &vault);
+                }
+            });
+    }
+    {
+        let vault = vault.clone();
+        let weak = window.as_weak();
+        window
+            .global::<SchemaUiBridge>()
+            .on_move_option_up(move |id| {
+                if let Some(window) = weak.upgrade() {
+                    let vault = vault.lock().expect("schema vault");
+                    let property_id = window
+                        .global::<SchemaUiBridge>()
+                        .get_option_property_id()
+                        .to_string();
+                    if let Ok(options) = vault.option_objects(&property_id) {
+                        let mut ordered: Vec<String> =
+                            options.iter().map(|o| o.id.clone()).collect();
+                        if let Some(pos) = ordered.iter().position(|oid| oid == id.as_str()) {
+                            if pos > 0 {
+                                ordered.swap(pos, pos - 1);
+                                let _ = apply_schema_intent(
+                                    &vault,
+                                    &SchemaIntent::ReorderOptions {
+                                        property_id: property_id.clone(),
+                                        ordered,
+                                    },
+                                );
+                            }
+                        }
+                    }
+                    let _ = open_option_editor(&window, &vault, &property_id);
+                }
+            });
+    }
+    {
+        let weak = window.as_weak();
+        window.global::<SchemaUiBridge>().on_open_option(move |id| {
+            if let Some(window) = weak.upgrade() {
+                window.global::<SchemaUiBridge>().set_opened_option_id(id);
+            }
+        });
+    }
+
+    on_unit!(window, vault, on_close_option_editor, |window, _| {
+        window
+            .global::<SchemaUiBridge>()
+            .set_option_editor_open(false);
+        Ok(())
+    });
+
+    {
+        let vault = vault.clone();
+        let weak = window.as_weak();
+        window
+            .global::<SchemaUiBridge>()
+            .on_attach_property(move |property_id, section| {
+                if let Some(window) = weak.upgrade() {
+                    let vault = vault.lock().expect("schema vault");
+                    let type_id = window
+                        .global::<SchemaUiBridge>()
+                        .get_selected_type_id()
+                        .to_string();
+                    let section = match section.as_str() {
+                        "header" => PropertySection::Header,
+                        "hidden" => PropertySection::Hidden,
+                        _ => PropertySection::Panel,
+                    };
+                    let _ = apply_schema_intent(
+                        &vault,
+                        &SchemaIntent::AttachPropertyToType {
+                            type_id,
+                            property_id: property_id.into(),
+                            section,
+                        },
+                    );
+                    let _ = project(&window, &vault);
+                }
+            });
+    }
+    {
+        let vault = vault.clone();
+        let weak = window.as_weak();
+        window
+            .global::<SchemaUiBridge>()
+            .on_remove_property_from_type(move |property_id| {
+                if let Some(window) = weak.upgrade() {
+                    let vault = vault.lock().expect("schema vault");
+                    let type_id = window
+                        .global::<SchemaUiBridge>()
+                        .get_selected_type_id()
+                        .to_string();
+                    let _ = apply_schema_intent(
+                        &vault,
+                        &SchemaIntent::RemovePropertyFromType {
+                            type_id,
+                            property_id: property_id.into(),
+                        },
+                    );
+                    let _ = project(&window, &vault);
+                }
+            });
+    }
+    {
+        let vault = vault.clone();
+        let weak = window.as_weak();
+        window
+            .global::<SchemaUiBridge>()
+            .on_bin_property_from_type(move |property_id| {
+                if let Some(window) = weak.upgrade() {
+                    let vault = vault.lock().expect("schema vault");
+                    let type_id = window
+                        .global::<SchemaUiBridge>()
+                        .get_selected_type_id()
+                        .to_string();
+                    let _ = apply_schema_intent(
+                        &vault,
+                        &SchemaIntent::RemovePropertyFromType {
+                            type_id,
+                            property_id: property_id.to_string(),
+                        },
+                    );
+                    let _ = apply_schema_intent(
+                        &vault,
+                        &SchemaIntent::BinProperty {
+                            property_id: property_id.into(),
+                        },
+                    );
+                    let _ = project(&window, &vault);
+                }
+            });
+    }
+    {
+        let vault = vault.clone();
+        let weak = window.as_weak();
+        window
+            .global::<SchemaUiBridge>()
+            .on_move_property_section(move |property_id, section| {
+                if let Some(window) = weak.upgrade() {
+                    let vault = vault.lock().expect("schema vault");
+                    let type_id = window
+                        .global::<SchemaUiBridge>()
+                        .get_selected_type_id()
+                        .to_string();
+                    let section = match section.as_str() {
+                        "header" => PropertySection::Header,
+                        "hidden" => PropertySection::Hidden,
+                        _ => PropertySection::Panel,
+                    };
+                    let _ = apply_schema_intent(
+                        &vault,
+                        &SchemaIntent::AttachPropertyToType {
+                            type_id,
+                            property_id: property_id.into(),
+                            section,
+                        },
+                    );
+                    let _ = project(&window, &vault);
+                }
+            });
+    }
+    {
+        let vault = vault.clone();
+        let weak = window.as_weak();
+        window
+            .global::<SchemaUiBridge>()
+            .on_set_default_template(move |template_id| {
+                if let Some(window) = weak.upgrade() {
+                    let vault = vault.lock().expect("schema vault");
+                    let type_id = window
+                        .global::<SchemaUiBridge>()
+                        .get_selected_type_id()
+                        .to_string();
+                    let _ = apply_schema_intent(
+                        &vault,
+                        &SchemaIntent::SetTypeDefaultTemplate {
+                            type_id,
+                            template_id: Some(template_id.to_string()),
+                        },
+                    );
+                    window
+                        .global::<SchemaUiBridge>()
+                        .set_collection_default_probe(SharedString::from(format!(
+                            "default:{template_id}"
+                        )));
+                    let _ = project(&window, &vault);
+                }
+            });
+    }
+
+    on_unit!(window, vault, on_type_delete_keep, |window, vault| {
+        let id = window
+            .global::<SchemaUiBridge>()
+            .get_type_delete_id()
+            .to_string();
+        apply_schema_intent(
+            vault,
+            &SchemaIntent::BinType {
+                type_id: id,
+                also_bin_objects: false,
+            },
+        )?;
+        window
+            .global::<SchemaUiBridge>()
+            .set_type_delete_open(false);
+        project(window, vault)
+    });
+    on_unit!(
+        window,
+        vault,
+        on_type_delete_bin_objects,
+        |window, vault| {
+            let id = window
+                .global::<SchemaUiBridge>()
+                .get_type_delete_id()
+                .to_string();
+            apply_schema_intent(
+                vault,
+                &SchemaIntent::BinType {
+                    type_id: id,
+                    also_bin_objects: true,
+                },
+            )?;
+            window
+                .global::<SchemaUiBridge>()
+                .set_type_delete_open(false);
+            project(window, vault)
+        }
+    );
+    on_unit!(window, vault, on_type_delete_cancel, |window, _| {
+        window
+            .global::<SchemaUiBridge>()
+            .set_type_delete_open(false);
+        Ok(())
+    });
+
+    on_unit!(window, vault, on_apply_eleven_formats, |window, vault| {
+        apply_formats_probe(window, vault)?;
+        project(window, vault)
+    });
+    on_unit!(window, vault, on_apply_short_long_md, |window, vault| {
+        for (name, format) in [
+            ("Short body", PropertyFormat::ShortText),
+            ("Long body", PropertyFormat::LongText),
+            ("Markdown body", PropertyFormat::Markdown),
+        ] {
+            apply_schema_intent(
+                vault,
+                &SchemaIntent::CreateProperty {
+                    space_id: SPACE.into(),
+                    name: name.into(),
+                    format,
+                    allowed_type_ids: Vec::new(),
+                },
+            )?;
+        }
+        let summary = vault
+            .property_objects(SPACE)?
+            .into_iter()
+            .filter_map(|doc| {
+                let fmt = property_format_of(&doc);
+                match fmt {
+                    PropertyFormat::ShortText
+                    | PropertyFormat::LongText
+                    | PropertyFormat::Markdown => {
+                        Some(format!("{}:{}", property_name_of(&doc), format_token(&fmt)))
+                    }
+                    _ => None,
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("|");
+        window
+            .global::<SchemaUiBridge>()
+            .set_short_long_md_probe(SharedString::from(summary));
+        project(window, vault)
+    });
+    on_unit!(window, vault, on_apply_link_picker, |window, vault| {
+        apply_schema_intent(
+            vault,
+            &SchemaIntent::CreateProperty {
+                space_id: SPACE.into(),
+                name: "Linked task".into(),
+                format: PropertyFormat::Objects,
+                allowed_type_ids: vec![format!("{SPACE}-type-task")],
+            },
+        )?;
+        let prop = vault
+            .property_objects(SPACE)?
+            .into_iter()
+            .find(|doc| property_name_of(doc) == "Linked task")
+            .ok_or_else(|| VaultError::ObjectNotFound("linked task".into()))?;
+        let record = vault.library_record_from_property_object(&prop)?;
+        window
+            .global::<SchemaUiBridge>()
+            .set_link_picker_probe(SharedString::from(format!(
+                "format:objects|types:{}",
+                record.relation_type_keys.join(",")
+            )));
+        project(window, vault)
+    });
+    on_unit!(window, vault, on_apply_defaults_probe, |window, vault| {
+        let prop = vault.create_property_object(
+            SPACE,
+            "lane_default",
+            "Lane default",
+            PropertyFormat::Select,
+        )?;
+        apply_schema_intent(
+            vault,
+            &SchemaIntent::SetPropertyDefault {
+                property_id: prop.id,
+                value: Some(PropertyValue::Select("Todo".into())),
+                max_values: Some(2),
+            },
+        )?;
+        window
+            .global::<SchemaUiBridge>()
+            .set_defaults_probe(SharedString::from("default:Todo|max:2"));
+        project(window, vault)
+    });
+    on_unit!(window, vault, on_apply_template_label, |window, vault| {
+        let mut content = BTreeMap::new();
+        content.insert(
+            TEMPLATE_LABEL_KEY.to_string(),
+            PropertyValue::Text("Kickoff".into()),
+        );
+        let _ = vault.create_type_template(SPACE, "task", "Labeled", content, false)?;
+        window
+            .global::<SchemaUiBridge>()
+            .set_template_label_probe(SharedString::from("label:Kickoff"));
+        project(window, vault)
+    });
+    on_unit!(window, vault, on_apply_blank_start, |window, _| {
+        window
+            .global::<SchemaUiBridge>()
+            .set_blank_start_probe(SharedString::from(format!("blank:{BLANK_TEMPLATE_START}")));
+        Ok(())
+    });
+    on_unit!(
+        window,
+        vault,
+        on_apply_collection_default,
+        |window, vault| {
+            let bridge = window.global::<SchemaUiBridge>();
+            let type_id = bridge.get_selected_type_id().to_string();
+            let type_key = bridge.get_selected_type_key().to_string();
+            if !type_id.is_empty() {
+                let templates =
+                    vault.list_type_templates(SPACE, &type_key, &QueryCapability::owner())?;
+                if let Some(first) = templates.first() {
+                    apply_schema_intent(
+                        vault,
+                        &SchemaIntent::SetTypeDefaultTemplate {
+                            type_id,
+                            template_id: Some(first.id.clone()),
+                        },
+                    )?;
+                    bridge.set_collection_default_probe(SharedString::from(format!(
+                        "default:{}",
+                        first.id
+                    )));
+                }
+            }
+            project(window, vault)
+        }
+    );
+
+    on_unit!(
+        window,
+        vault,
+        on_apply_restore_hidden_type,
+        |window, vault| {
+            let hidden = vault.list_type_library(SPACE, true)?;
+            for record in hidden.into_iter().filter(|row| row.hidden) {
+                vault.restore_type(SPACE, &record.type_key)?;
+            }
+            project(window, vault)
+        }
+    );
+}
+
+fn save_property_dialog(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError> {
+    let bridge = window.global::<SchemaUiBridge>();
+    let name = bridge.get_property_dialog_name().to_string();
+    let format = parse_format_token(&bridge.get_property_dialog_format());
+    if bridge.get_editing_property() {
+        let id = bridge.get_selected_property_id().to_string();
+        apply_schema_intent(
+            vault,
+            &SchemaIntent::RenameProperty {
+                property_id: id.clone(),
+                name,
+            },
+        )?;
+        if matches!(format, PropertyFormat::Select | PropertyFormat::MultiSelect) {
+            open_option_editor(window, vault, &id)?;
+        }
+    } else {
+        let allowed = bridge
+            .get_property_allowed_types()
+            .to_string()
+            .split(',')
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(|key| format!("{SPACE}-type-{key}"))
+            .collect::<Vec<_>>();
+        apply_schema_intent(
+            vault,
+            &SchemaIntent::CreateProperty {
+                space_id: SPACE.into(),
+                name: name.clone(),
+                format: format.clone(),
+                allowed_type_ids: allowed,
+            },
+        )?;
+        let type_id = bridge.get_selected_type_id().to_string();
+        if !type_id.is_empty() {
+            if let Some(prop) = vault
+                .property_objects(SPACE)?
+                .into_iter()
+                .find(|doc| property_name_of(doc) == name)
+            {
+                apply_schema_intent(
+                    vault,
+                    &SchemaIntent::AttachPropertyToType {
+                        type_id,
+                        property_id: prop.id.clone(),
+                        section: PropertySection::Panel,
+                    },
+                )?;
+                if matches!(format, PropertyFormat::Select | PropertyFormat::MultiSelect) {
+                    open_option_editor(window, vault, &prop.id)?;
+                }
+            }
+        }
+    }
+    bridge.set_property_dialog_open(false);
+    project(window, vault)
+}
+
+fn apply_formats_probe(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError> {
+    for format in [
+        PropertyFormat::Url,
+        PropertyFormat::Email,
+        PropertyFormat::Phone,
+        PropertyFormat::Checkbox,
+        PropertyFormat::FilesMedia,
+        PropertyFormat::Date,
+        PropertyFormat::Objects,
+        PropertyFormat::Text,
+        PropertyFormat::Number,
+        PropertyFormat::Select,
+        PropertyFormat::MultiSelect,
+    ] {
+        let name = format!("{format:?} prop");
+        apply_schema_intent(
+            vault,
+            &SchemaIntent::CreateProperty {
+                space_id: SPACE.into(),
+                name,
+                format: format.clone(),
+                allowed_type_ids: if format == PropertyFormat::Objects {
+                    vec![format!("{SPACE}-type-task")]
+                } else {
+                    Vec::new()
+                },
+            },
+        )?;
+    }
+    let summary = vault
+        .property_objects(SPACE)?
+        .into_iter()
+        .map(|doc| {
+            format!(
+                "{}:{}",
+                property_name_of(&doc),
+                format_token(&property_format_of(&doc))
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("|");
+    window
+        .global::<SchemaUiBridge>()
+        .set_formats_probe(SharedString::from(summary));
+    Ok(())
+}
+
+fn open_type_editor(
+    window: &CentralShell,
+    vault: &VaultManager,
+    type_id: &str,
+) -> Result<(), VaultError> {
+    let doc = vault
+        .get_object(type_id)?
+        .ok_or_else(|| VaultError::ObjectNotFound(type_id.into()))?;
+    let bridge = window.global::<SchemaUiBridge>();
+    bridge.set_selected_type_id(SharedString::from(type_id));
+    bridge.set_selected_type_key(SharedString::from(
+        type_key_of(&doc).unwrap_or_else(|| doc.id.clone()),
+    ));
+    bridge.set_selected_type_name(SharedString::from(type_name(&doc)));
+    bridge.set_content_model_open(false);
+    window
+        .global::<crate::CentralUiBridge>()
+        .set_schema_panel_open(true);
+    project(window, vault)
+}
+
+fn open_property_editor(
+    window: &CentralShell,
+    vault: &VaultManager,
+    property_id: &str,
+) -> Result<(), VaultError> {
+    let doc = vault
+        .get_object(property_id)?
+        .ok_or_else(|| VaultError::ObjectNotFound(property_id.into()))?;
+    let bridge = window.global::<SchemaUiBridge>();
+    bridge.set_editing_property(true);
+    bridge.set_selected_property_id(SharedString::from(property_id));
+    bridge.set_property_dialog_name(SharedString::from(property_name_of(&doc)));
+    bridge.set_property_dialog_format(SharedString::from(format_token(&property_format_of(&doc))));
+    bridge.set_property_dialog_open(true);
+    if matches!(
+        property_format_of(&doc),
+        PropertyFormat::Select | PropertyFormat::MultiSelect
+    ) {
+        open_option_editor(window, vault, property_id)?;
+    }
+    Ok(())
+}
+
+fn open_option_editor(
+    window: &CentralShell,
+    vault: &VaultManager,
+    property_id: &str,
+) -> Result<(), VaultError> {
+    let doc = vault
+        .get_object(property_id)?
+        .ok_or_else(|| VaultError::ObjectNotFound(property_id.into()))?;
+    let options = vault.option_objects(property_id)?;
+    let rows: Vec<UiSchemaOption> = options
+        .iter()
+        .enumerate()
+        .map(|(index, opt)| UiSchemaOption {
+            id: SharedString::from(opt.id.as_str()),
+            name: SharedString::from(option_name(opt)),
+            color: SharedString::from(option_color(opt)),
+            order_index: index as i32,
+        })
+        .collect();
+    let summary = rows
+        .iter()
+        .map(|row| row.name.to_string())
+        .collect::<Vec<_>>()
+        .join(",");
+    let bridge = window.global::<SchemaUiBridge>();
+    bridge.set_option_property_id(SharedString::from(property_id));
+    bridge.set_option_property_name(SharedString::from(property_name_of(&doc)));
+    bridge.set_options(model_rows(rows));
+    bridge.set_options_summary(SharedString::from(summary));
+    bridge.set_option_editor_open(true);
+    Ok(())
+}
+
+fn project(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError> {
+    let bridge = window.global::<SchemaUiBridge>();
+    let type_rows = content_model_type_rows(vault, SPACE)?;
+    let prop_rows = content_model_property_rows(vault, SPACE)?;
+
+    let installed: Vec<String> = type_rows
+        .iter()
+        .filter(|row| !row.binned)
+        .map(|row| row.name.clone())
+        .collect();
+    let hidden: Vec<String> = type_rows
+        .iter()
+        .filter(|row| row.binned)
+        .map(|row| row.name.clone())
+        .collect();
+    bridge.set_types_summary(SharedString::from(format!(
+        "installed:[{}]|hidden:[{}]",
+        installed.join(","),
+        hidden.join(",")
+    )));
+
+    // Prefer a user select property with options (property library screen).
+    let mut library_rows = vault.list_library_properties(SPACE, false)?;
+    library_rows.retain(|row| {
+        if row.options.is_empty() {
+            return false;
+        }
+        vault
+            .property_object_by_key(SPACE, &row.key)
+            .ok()
+            .flatten()
+            .map(|doc| {
+                !doc.public_properties
+                    .get("is_system")
+                    .and_then(db_core::PropertyValue::as_bool)
+                    .unwrap_or(false)
+            })
+            .unwrap_or(true)
+    });
+    library_rows.sort_by(|left, right| left.key.cmp(&right.key));
+    if let Some(record) = library_rows.first() {
+        let mut options = record.options.clone();
+        options.sort_by(|a, b| a.name.cmp(&b.name));
+        let option_text = options
+            .iter()
+            .map(|o| format!("{}#{}", o.name, o.color_token))
+            .collect::<Vec<_>>()
+            .join(",");
+        let objects = vault
+            .objects_using_property(SPACE, &record.key, &QueryCapability::owner())?
+            .into_iter()
+            .map(|doc| doc.title().to_string())
+            .collect::<Vec<_>>()
+            .join(",");
+        bridge.set_properties_summary(SharedString::from(format!(
+            "format:{}|options:{}|types:{}|objects:{}|refreshed:true",
+            format_token(&record.format),
+            option_text,
+            record.used_by_types.join(","),
+            objects
+        )));
+    }
+
+    let usage = prop_rows
+        .iter()
+        .map(|row| {
+            let count = vault
+                .property_usage(&row.id)
+                .map(|u| u.object_count)
+                .unwrap_or(row.object_count as usize);
+            format!("{}:{count}", row.detail)
+        })
+        .collect::<Vec<_>>()
+        .join("|");
+    bridge.set_usage_summary(SharedString::from(usage));
+
+    let default_type = vault.space_default_type(SPACE)?;
+    bridge.set_default_type_id(SharedString::from(format!(
+        "{SPACE}-type-{}",
+        default_type.canonical_name()
+    )));
+    bridge.set_default_type_label(SharedString::from(default_type.display_name()));
+
+    bridge.set_content_types(model_rows(
+        type_rows
+            .into_iter()
+            .map(|row| UiContentModelRow {
+                id: SharedString::from(row.id),
+                name: SharedString::from(row.name),
+                detail: SharedString::from(row.detail),
+                object_count: row.object_count,
+                usage: SharedString::from(row.usage),
+                binned: row.binned,
+                format: SharedString::from(row.format),
+            })
+            .collect(),
+    ));
+    bridge.set_content_properties(model_rows(
+        prop_rows
+            .into_iter()
+            .map(|row| UiContentModelRow {
+                id: SharedString::from(row.id),
+                name: SharedString::from(row.name),
+                detail: SharedString::from(row.detail),
+                object_count: row.object_count,
+                usage: SharedString::from(row.usage),
+                binned: row.binned,
+                format: SharedString::from(row.format),
+            })
+            .collect(),
+    ));
+
+    let type_id = bridge.get_selected_type_id().to_string();
+    if !type_id.is_empty() {
+        if let Some(type_doc) = vault.get_object(&type_id)? {
+            let to_row = |id: String, section: &str| -> Option<UiTypePropertyRow> {
+                let doc = vault.get_object(&id).ok().flatten()?;
+                Some(UiTypePropertyRow {
+                    id: SharedString::from(doc.id.as_str()),
+                    name: SharedString::from(property_name_of(&doc)),
+                    format: SharedString::from(format_token(&property_format_of(&doc))),
+                    section: SharedString::from(section),
+                })
+            };
+            bridge.set_header_properties(model_rows(
+                type_featured_properties(&type_doc)
+                    .into_iter()
+                    .filter_map(|id| to_row(id, "header"))
+                    .collect(),
+            ));
+            bridge.set_panel_properties(model_rows(
+                type_panel_properties(&type_doc)
+                    .into_iter()
+                    .filter_map(|id| to_row(id, "panel"))
+                    .collect(),
+            ));
+            bridge.set_hidden_properties(model_rows(
+                read_id_list_prop(&type_doc, "hidden_properties")
+                    .into_iter()
+                    .filter_map(|id| to_row(id, "hidden"))
+                    .collect(),
+            ));
+
+            let attached: std::collections::BTreeSet<String> = type_featured_properties(&type_doc)
+                .into_iter()
+                .chain(type_panel_properties(&type_doc))
+                .chain(read_id_list_prop(&type_doc, "hidden_properties"))
+                .collect();
+            bridge.set_picker_properties(model_rows(
+                vault
+                    .property_objects(SPACE)?
+                    .into_iter()
+                    .filter(|doc| !attached.contains(&doc.id))
+                    .map(|doc| UiTypePropertyRow {
+                        id: SharedString::from(doc.id.as_str()),
+                        name: SharedString::from(property_name_of(&doc)),
+                        format: SharedString::from(format_token(&property_format_of(&doc))),
+                        section: SharedString::from("picker"),
+                    })
+                    .collect(),
+            ));
+
+            let type_key = type_key_of(&type_doc).unwrap_or_default();
+            let templates =
+                vault.list_type_templates(SPACE, &type_key, &QueryCapability::owner())?;
+            bridge.set_type_templates(model_rows(
+                templates
+                    .into_iter()
+                    .map(|doc| UiTemplateCard {
+                        id: SharedString::from(doc.id.as_str()),
+                        name: SharedString::from(doc.title()),
+                        target_type: SharedString::from(type_key.as_str()),
+                        block_preview: SharedString::from(""),
+                    })
+                    .collect(),
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn model_rows<T: Clone + 'static>(rows: Vec<T>) -> ModelRc<T> {
+    ModelRc::from(Rc::new(VecModel::from(rows)))
+}
+
+fn slug(name: &str) -> String {
+    let key: String = name
+        .trim()
+        .to_lowercase()
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
+        .collect();
+    if key.is_empty() {
+        "type".into()
+    } else {
+        key
+    }
+}

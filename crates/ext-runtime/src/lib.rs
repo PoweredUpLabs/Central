@@ -272,7 +272,10 @@ impl WasmExtensionSandbox {
                 let space_id = caller.data().space_id.clone();
                 let ext_id = caller.data().manifest.extension_id.clone();
                 let mut doc = ObjectDoc::new(
-                    format!("wasm-emitted-{ext_id}-{}", caller.data().emitted_objects.len() + 1),
+                    format!(
+                        "wasm-emitted-{ext_id}-{}",
+                        caller.data().emitted_objects.len() + 1
+                    ),
                     space_id,
                     emit_type,
                     Visibility::Private,
@@ -457,9 +460,9 @@ mod tests {
         // 1. Verify calculator logic inside Wasmtime
         let (balance, _) = marketplace
             .sandbox
-            .invoke_ledger_calculator("tool-ledger-finance", "space-personal", 250_00, 100_00)
+            .invoke_ledger_calculator("tool-ledger-finance", "space-personal", 25_000, 10_000)
             .unwrap();
-        assert_eq!(balance, 150_00);
+        assert_eq!(balance, 15_000);
 
         // 2. Verify authorized read of ObjectType::Transaction succeeds
         marketplace

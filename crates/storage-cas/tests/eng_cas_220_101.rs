@@ -3,9 +3,9 @@
 
 use async_trait::async_trait;
 use image::{ImageBuffer, ImageFormat, Rgb};
-use storage_cas::Blake3Hash;
 use std::io::Cursor;
 use std::sync::Mutex;
+use storage_cas::Blake3Hash;
 use storage_cas::{CasError, DeviceFileCache, MediaPeers, MediaRequest};
 
 struct SpanPeer {
@@ -56,7 +56,12 @@ fn sample_png() -> Vec<u8> {
 #[tokio::test]
 async fn eng_cas_220_101_thumbnail_full_bytes_and_playback_range() {
     let dir = tempfile::tempdir().expect("cache");
-    let cache = DeviceFileCache::open(dir.path()).await.expect("open");
+    let phrase = vault_keys::Phrase::generate();
+    let keys =
+        vault_keys::derive_space_keys(&vault_keys::derive_account(&phrase), "space-personal-vault");
+    let cache = storage_cas::DeviceFileCache::open_sealed(dir.path(), keys, "space-personal-vault")
+        .await
+        .expect("open");
     let png = sample_png();
     let cid = cache.put_media(&png).await.expect("media");
 
@@ -97,7 +102,9 @@ async fn eng_cas_220_101_thumbnail_full_bytes_and_playback_range() {
     );
 
     let remote_dir = tempfile::tempdir().expect("remote cache");
-    let remote = DeviceFileCache::open(remote_dir.path()).await.expect("remote");
+    let remote = DeviceFileCache::open(remote_dir.path())
+        .await
+        .expect("remote");
     remote
         .remember_remote(&cid, png.len() as u64)
         .await
