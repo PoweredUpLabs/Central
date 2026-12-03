@@ -139,6 +139,8 @@ mod shl_top_120_201;
 mod shl_top_120_301;
 #[path = "suite/shl_top_120_302.rs"]
 mod shl_top_120_302;
+#[path = "suite/shl_top_120_401.rs"]
+mod shl_top_120_401;
 #[path = "suite/shl_top_130_201.rs"]
 mod shl_top_130_201;
 #[path = "suite/shl_top_130_202.rs"]
@@ -542,6 +544,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_top_120_302", "shl_top_120_302_body_hit_opens_block") => {
             shl_top_120_302::shl_top_120_302_body_hit_opens_block()
         }
+        ("shl_top_120_401", "shl_top_120_401_anytype_style_search_window") => {
+            shl_top_120_401::shl_top_120_401_anytype_style_search_window()
+        }
         ("shl_top_130_201", "shl_top_130_201_new_object_button") => {
             shl_top_130_201::shl_top_130_201_new_object_button()
         }
@@ -883,6 +888,10 @@ const TESTS: &[(&str, &str)] = &[
     ),
     ("shl_top_120_301", "shl_top_120_301_ctrl_k_no_super"),
     ("shl_top_120_302", "shl_top_120_302_body_hit_opens_block"),
+    (
+        "shl_top_120_401",
+        "shl_top_120_401_anytype_style_search_window",
+    ),
     ("shl_top_130_201", "shl_top_130_201_new_object_button"),
     (
         "shl_top_130_202",
