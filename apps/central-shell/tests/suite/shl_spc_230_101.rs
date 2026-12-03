@@ -30,7 +30,7 @@ pub fn shl_spc_230_101_pinned_favorites_list() {
         assert_eq!(summary, snapshot.space_favorites_summary);
         assert!(summary.contains("Pinned page"), "{summary}");
 
-        let link = common::by_id(&window, "SpaceSidebar::favorite-link");
+        let link = common::labeled(&window, &format!("SHL.SPC.230.101.DSK@open:{}", note.id));
         assert_eq!(link.len(), 1);
         assert_eq!(
             common::accessible_text(link[0].accessible_value()),

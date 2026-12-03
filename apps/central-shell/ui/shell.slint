@@ -7,7 +7,7 @@ import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { CentralUiBridge } from "shell-bridge.slint";
 export { CentralUiBridge } from "shell-bridge.slint";
 import { SpaceSidebar } from "space-sidebar.slint";
-import { ChannelsRail } from "channels.slint";
+import { ChannelSidebar, SidebarToggles } from "channels.slint";
 import {
     UiSpace,
     UiCommunityHub,
@@ -44,7 +44,7 @@ export { TolVotState } from "tol-vot.slint";
 export { TolCalState } from "tol-cal.slint";
 export { TolLedgerTools, TolLedgerState } from "tol-ldg.slint";
 export { TolBillbotTools, TolBillbotState } from "tol-bil.slint";
-import { Sprint19Sidebar, Sprint19Conversation } from "sprint-19.slint";
+import { Sprint19Conversation } from "sprint-19.slint";
 import { Sprint16Bridge, Sprint16Library } from "sprint-16.slint";
 export { Sprint16Bridge } from "sprint-16.slint";
 import { Sprint17Queries } from "sprint-17-queries.slint";
@@ -108,11 +108,12 @@ export component CentralShell inherits Window {
         vertical-stretch: 1;
 
         // ====================================================================
-        // ZONE 1: Outer `ChannelsRail` (200px — Live Vault Spaces)
+        // ZONE 1: `ChannelSidebar` (200px full, 64px slim icon rail, or hidden)
         // ====================================================================
-        zone-channels := ChannelsRail {
+        zone-channels := ChannelSidebar {
             shell-width: root.width;
             collapsed <=> CentralUiBridge.channels_rail_collapsed;
+            hidden <=> CentralUiBridge.channels_rail_hidden;
             active-pin <=> CentralUiBridge.channels_active_pin;
             ai-enabled: CentralUiBridge.ai_enabled;
             spaces: CentralUiBridge.spaces;
@@ -139,11 +140,12 @@ export component CentralShell inherits Window {
                     border-color: CentralTokens.color-border-subtle;
 
                     HorizontalLayout {
-                        padding-left: CentralTokens.spacing-sm;
-                        padding-right: CentralTokens.spacing-sm;
-                        alignment: space-between;
+                        padding-left: CentralUiBridge.channels_rail_collapsed ? 0px : CentralTokens.spacing-sm;
+                        padding-right: CentralUiBridge.channels_rail_collapsed ? 0px : CentralTokens.spacing-sm;
+                        alignment: CentralUiBridge.channels_rail_collapsed ? LayoutAlignment.center : LayoutAlignment.space-between;
 
-                        HorizontalLayout {
+                        // The slim rail keeps only the settings gear.
+                        if !CentralUiBridge.channels_rail_collapsed : HorizontalLayout {
                             spacing: 6px;
                             Image {
                                 source: CentralIcons.person;
@@ -166,7 +168,7 @@ export component CentralShell inherits Window {
                             alignment: end;
 
                             // ExtensionLibraryBtn
-                            Rectangle {
+                            if !CentralUiBridge.channels_rail_collapsed : Rectangle {
                                 width: 42px;
                                 height: 26px;
                                 y: (parent.height - self.height) / 2;
@@ -227,22 +229,23 @@ export component CentralShell inherits Window {
         }
 
         // ====================================================================
-        // ZONE 2: Inner `SpaceSidebar` (240px fixed — Space Switcher + Types/Sets + "+ New")
+        // ZONE 2: Widgets sidebar, `SpaceSidebar` (200px or hidden — Space Switcher + Types/Sets + widgets)
         // ====================================================================
         zone-space := Rectangle {
+            // With the channel sidebar hidden, this sidebar is leftmost, so its top row
+            // makes room for the top-left toggles.
+            property <length> toggle-inset: CentralUiBridge.channels_rail_hidden ? CentralTokens.layout-topbar-height : 0px;
             width: root.width < 760px ? 0px : (CentralUiBridge.space_sidebar_collapsed ? 0px : CentralTokens.layout-space-sidebar-width);
             clip: true;
             background: CentralTokens.color-bg-rail-inner;
             border-width: 1px;
             border-color: CentralTokens.color-border-subtle;
 
-            SpaceSidebar {}
-
-            Sprint19Sidebar {
-                y: parent.height - self.height;
-                height: 420px;
-                width: 100%;
+            SpaceSidebar {
+                y: parent.toggle-inset;
+                height: parent.height - parent.toggle-inset;
             }
+
         }
 
         // ====================================================================
@@ -254,50 +257,61 @@ export component CentralShell inherits Window {
             spacing: 0px;
 
             // ZONE 3: `TopBar` (44px fixed — breadcrumbs, search, +New, sync, share, Co-Pilot)
-            Rectangle {
+            topbar-host := Rectangle {
                 horizontal-stretch: 1;
+                // With both sidebars hidden, the top-left toggles sit on the canvas here.
+                property <length> toggle-inset: root.width >= 760px && CentralUiBridge.channels_rail_hidden && CentralUiBridge.space_sidebar_collapsed
+                    ? CentralTokens.layout-sidebar-toggle-corner
+                    : 0px;
+                background: CentralTokens.color-bg-rail-outer;
 
-                zone-topbar := ZoneTopbar {
-                    width: 100%;
-                    view-mode <=> CentralUiBridge.active_view_mode;
-                    type-plural: CentralUiBridge.selected_type_plural;
-                    breadcrumb-trail <=> CentralUiBridge.breadcrumb_trail;
-                    search-query <=> CentralUiBridge.search_query;
-                    search-results: CentralUiBridge.search_results_label;
-                    search-hit-id: CentralUiBridge.search_hit_id;
-                    palette-hits: CentralUiBridge.search_hits;
-                    palette-open <=> CentralUiBridge.search_palette_open;
-                    palette-query <=> CentralUiBridge.search_palette_query;
-                    quick-new-open <=> CentralUiBridge.quick_new_object_open;
-                    sync-label: CentralUiBridge.sync_status_label;
-                    sync-tone: CentralUiBridge.sync_tone;
-                    share-open <=> CentralUiBridge.share_context_open;
-                    share-target <=> CentralUiBridge.share_target_space;
-                    share-trigger <=> CentralUiBridge.share_trigger_label;
-                    active-object-id: CentralUiBridge.active_object.id;
-                    copilot-open <=> CentralUiBridge.copilot_drawer_open;
-                    ai-enabled: CentralUiBridge.ai_enabled;
-                    can-back: CentralUiBridge.nav_can_back;
-                    can-forward: CentralUiBridge.nav_can_forward;
-                    settings-open <=> CentralUiBridge.settings_modal_open;
-                    search-submitted(query) => {
-                        CentralUiBridge.submit_search(query);
-                    }
-                    go-back => {
-                        CentralUiBridge.navigate_back();
-                    }
-                    go-forward => {
-                        CentralUiBridge.navigate_forward();
-                    }
-                    navigation-changed => {
-                        CentralUiBridge.record_navigation();
-                    }
-                    share-requested(obj, space) => {
-                        CentralUiBridge.share_object_to_space(obj, space);
-                    }
-                    open-hit(id) => {
-                        if id != "" {
-                            CentralUiBridge.open_object(id);
+                HorizontalLayout {
+                    spacing: 0px;
+                    // Empty corner the toggles sit in when both sidebars are hidden.
+                    Rectangle { width: topbar-host.toggle-inset; }
+
+                    zone-topbar := ZoneTopbar {
+                        horizontal-stretch: 1;
+                        view-mode <=> CentralUiBridge.active_view_mode;
+                        type-plural: CentralUiBridge.selected_type_plural;
+                        breadcrumb-trail <=> CentralUiBridge.breadcrumb_trail;
+                        search-query <=> CentralUiBridge.search_query;
+                        search-results: CentralUiBridge.search_results_label;
+                        search-hit-id: CentralUiBridge.search_hit_id;
+                        palette-hits: CentralUiBridge.search_hits;
+                        palette-open <=> CentralUiBridge.search_palette_open;
+                        palette-query <=> CentralUiBridge.search_palette_query;
+                        quick-new-open <=> CentralUiBridge.quick_new_object_open;
+                        sync-label: CentralUiBridge.sync_status_label;
+                        sync-tone: CentralUiBridge.sync_tone;
+                        share-open <=> CentralUiBridge.share_context_open;
+                        share-target <=> CentralUiBridge.share_target_space;
+                        share-trigger <=> CentralUiBridge.share_trigger_label;
+                        active-object-id: CentralUiBridge.active_object.id;
+                        copilot-open <=> CentralUiBridge.copilot_drawer_open;
+                        ai-enabled: CentralUiBridge.ai_enabled;
+                        can-back: CentralUiBridge.nav_can_back;
+                        can-forward: CentralUiBridge.nav_can_forward;
+                        settings-open <=> CentralUiBridge.settings_modal_open;
+                        search-submitted(query) => {
+                            CentralUiBridge.submit_search(query);
+                        }
+                        go-back => {
+                            CentralUiBridge.navigate_back();
+                        }
+                        go-forward => {
+                            CentralUiBridge.navigate_forward();
+                        }
+                        navigation-changed => {
+                            CentralUiBridge.record_navigation();
+                        }
+                        share-requested(obj, space) => {
+                            CentralUiBridge.share_object_to_space(obj, space);
+                        }
+                        open-hit(id) => {
+                            if id != "" {
+                                CentralUiBridge.open_object(id);
+                            }
                         }
                     }
                 }
@@ -587,6 +601,7 @@ export component CentralShell inherits Window {
                         height: 100%;
                         shell-width: root.width;
                         channels-collapsed: CentralUiBridge.channels_rail_collapsed;
+                        channels-hidden: CentralUiBridge.channels_rail_hidden;
                         space-collapsed: CentralUiBridge.space_sidebar_collapsed;
                         space-name: CentralUiBridge.active_space_name;
                         space-id: CentralUiBridge.active_space_id;
@@ -678,6 +693,21 @@ export component CentralShell inherits Window {
             }
         }
     }
+    }
+
+    // ========================================================================
+    // Top-left sidebar toggles (Anytype style), drawn over the window's corner so they
+    // stay put whatever the sidebars do: channel sidebar 200 -> 64 -> 0, widgets 200 -> 0.
+    // ========================================================================
+    if root.width >= 760px : sidebar-toggles := SidebarToggles {
+        x: CentralTokens.spacing-sm;
+        y: (CentralTokens.layout-topbar-height - CentralTokens.layout-sidebar-toggle-size) / 2;
+        height: CentralTokens.layout-sidebar-toggle-size;
+        channels-collapsed: CentralUiBridge.channels_rail_collapsed;
+        channels-hidden: CentralUiBridge.channels_rail_hidden;
+        widgets-hidden: CentralUiBridge.space_sidebar_collapsed;
+        cycle-channels => { CentralUiBridge.cycle-channel-sidebar(); }
+        toggle-widgets => { CentralUiBridge.toggle-widgets-sidebar(); }
     }
 
     // ========================================================================
@@ -1157,7 +1187,7 @@ export component CentralShell inherits Window {
                         border-radius: CentralTokens.radius-sm;
                         background: CentralTokens.color-bg-surface-elevated;
                         Text {
-                            text: "Channels " + (CentralUiBridge.channels_rail_collapsed ? "collapsed" : "open") + " · Space " + (CentralUiBridge.space_sidebar_collapsed ? "collapsed" : "open");
+                            text: "Channels " + (CentralUiBridge.channels_rail_hidden ? "hidden" : (CentralUiBridge.channels_rail_collapsed ? "collapsed" : "open")) + " · Widgets " + (CentralUiBridge.space_sidebar_collapsed ? "hidden" : "open");
                             color: CentralTokens.color-text-primary;
                             font-size: CentralTokens.font-body-sm;
                             horizontal-alignment: center;

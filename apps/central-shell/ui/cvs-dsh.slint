@@ -560,6 +560,7 @@ export component CvsDashboard inherits Rectangle {
     in property <[UiObjectCard]> pinned-objects;
     in property <length> shell-width: 1680px;
     in property <bool> channels-collapsed: false;
+    in property <bool> channels-hidden: false;
     in property <bool> space-collapsed: false;
 
     VerticalLayout {
@@ -724,9 +725,9 @@ export component CvsDashboard inherits Rectangle {
             // Rails follow the same 760px collapse as the shell. The 56px chrome is
             // the editor padding (spacing-md twice) plus this dashboard's padding
             // (spacing-lg twice), so the track matches the canvas that actually fits.
-            property <length> channels-span: root.shell-width < 760px
+            property <length> channels-span: root.shell-width < 760px || root.channels-hidden
                 ? 0px
-                : (root.channels-collapsed ? 56px : CentralTokens.layout-channels-rail-width);
+                : (root.channels-collapsed ? CentralTokens.layout-channels-rail-slim-width : CentralTokens.layout-channels-rail-width);
             property <length> space-span: root.shell-width < 760px
                 ? 0px
                 : (root.space-collapsed ? 0px : CentralTokens.layout-space-sidebar-width);

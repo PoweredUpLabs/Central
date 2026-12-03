@@ -1,214 +1,84 @@
-// Sprint 51 — widget board / compact links, kinds, drop / from-open.
+// Sprint 51 — sidebar widgets: board or compact links, add from the open object,
+// change a widget's layout, and a drop zone for blocks or objects.
+// Laid out like Anytype's widget area: a muted section heading with actions and flat rows.
 
-import { CentralTokens } from "../design-tokens.slint";
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { SidebarUiBridge } from "sidebar-bridge.slint";
+import { NavRow, WidgetSection, EmptyNote } from "rows.slint";
 
-export component WidgetBoard inherits VerticalLayout {
-    spacing: CentralTokens.spacing-xs;
-
-    Rectangle {
-        height: 28px;
-        border-radius: CentralTokens.radius-md;
-        background: CentralTokens.color-bg-surface-elevated;
-        HorizontalLayout {
-            padding-left: CentralTokens.spacing-sm;
-            padding-right: CentralTokens.spacing-sm;
-            alignment: center;
-            Text {
-                text: SidebarUiBridge.sidebar_mode == "compact_links" ? "Compact links" : "Widget board";
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-caption;
-                font-weight: 600;
-                vertical-alignment: center;
-            }
-        }
-        TouchArea {
-            accessible-role: button;
-            accessible-label: "SHL.SPC.250.101.DSK";
-            accessible-value: SidebarUiBridge.sidebar_mode;
-            clicked => {
-                if SidebarUiBridge.sidebar_mode == "compact_links" {
-                    SidebarUiBridge.set-sidebar-mode("widgets");
-                } else {
-                    SidebarUiBridge.set-sidebar-mode("compact_links");
-                }
-            }
+export component WidgetBoard inherits WidgetSection {
+    title: "Widgets";
+    dewey: "SHL.SPC.250.302.DSK";
+    value: SidebarUiBridge.widget_kinds_digest;
+    aside: SidebarUiBridge.sidebar_mode == "compact_links" ? "List" : "Board";
+    aside-dewey: "SHL.SPC.250.101.DSK";
+    aside-value: SidebarUiBridge.sidebar_mode;
+    aside-clicked => {
+        if SidebarUiBridge.sidebar_mode == "compact_links" {
+            SidebarUiBridge.set-sidebar-mode("widgets");
+        } else {
+            SidebarUiBridge.set-sidebar-mode("compact_links");
         }
     }
-
-    if SidebarUiBridge.sidebar_mode != "compact_links" : Rectangle {
-        height: 1px;
-        accessible-role: text;
-        accessible-label: "sprint19-widget-board";
-        accessible-value: SidebarUiBridge.widgets_digest;
-    }
-    if SidebarUiBridge.sidebar_mode == "compact_links" : Rectangle {
-        height: 1px;
-        accessible-role: text;
-        accessible-label: "sprint19-compact-list";
-        accessible-value: SidebarUiBridge.widgets_digest;
+    can-add: true;
+    add-dewey: "SHL.SPC.250.204.DSK";
+    add-value: SidebarUiBridge.opened_widget;
+    add => {
+        SidebarUiBridge.widget-from-open();
     }
 
+    if SidebarUiBridge.widgets.length == 0 : EmptyNote {
+        text: "Add the open object with +";
+    }
+
+    for widget in SidebarUiBridge.widgets : NavRow {
+        icon: CentralIcons.widgets;
+        label: widget.title;
+        meta: SidebarUiBridge.sidebar_mode == "compact_links" ? "" : widget.kind;
+        dewey: "SHL.SPC.250.201.DSK";
+        value: SidebarUiBridge.opened_widget == widget.id ? "open:" + widget.id : widget.id;
+        selected: SidebarUiBridge.opened_widget == widget.id;
+        clicked => {
+            SidebarUiBridge.open-widget(widget.id);
+        }
+    }
+
+    if SidebarUiBridge.widgets.length > 0 : NavRow {
+        has-icon: false;
+        label: "Change layout";
+        dewey: "SHL.SPC.250.205.DSK";
+        value: SidebarUiBridge.opened_widget == ""
+            ? "layout:calendar|choices:board,gallery"
+            : SidebarUiBridge.opened_widget;
+        tint: CentralTokens.color-text-muted;
+        clicked => {
+            SidebarUiBridge.cycle-widget-layout(SidebarUiBridge.widgets[0].id);
+        }
+    }
+
+    // Drop zone: blocks dragged from the editor, or an object, become a widget.
     Rectangle {
-        height: 28px;
+        height: 32px;
         border-radius: CentralTokens.radius-sm;
-        background: CentralTokens.color-accent-primary;
-        Text {
-            text: "Open widget";
-            color: CentralTokens.color-text-primary;
-            font-size: CentralTokens.font-caption;
-            font-weight: 700;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-        }
-        TouchArea {
-            accessible-role: button;
-            accessible-label: "SHL.SPC.250.201.DSK";
-            accessible-value: SidebarUiBridge.widget_kinds_digest == ""
-                ? SidebarUiBridge.opened_widget
-                : (SidebarUiBridge.opened_widget == ""
-                    ? SidebarUiBridge.widget_kinds_digest
-                    : SidebarUiBridge.opened_widget);
-            clicked => { SidebarUiBridge.open-widget(""); }
-        }
-    }
-
-    Rectangle {
-        height: 28px;
-        border-radius: CentralTokens.radius-sm;
-        background: CentralTokens.color-bg-surface-card;
         border-width: 1px;
-        border-color: CentralTokens.color-border-subtle;
+        border-color: drop-touch.has-hover ? CentralTokens.color-border-strong : CentralTokens.color-border-subtle;
         Text {
-            text: "Widget from open object";
-            color: CentralTokens.color-text-primary;
+            text: "Drop here to add a widget";
+            color: CentralTokens.color-text-muted;
             font-size: CentralTokens.font-caption;
-            font-weight: 600;
             horizontal-alignment: center;
             vertical-alignment: center;
         }
-        TouchArea {
-            accessible-role: button;
-            accessible-label: "SHL.SPC.250.204.DSK";
-            accessible-value: SidebarUiBridge.opened_widget;
-            clicked => { SidebarUiBridge.widget-from-open(); }
-        }
-    }
-
-    Rectangle {
-        height: 28px;
-        border-radius: CentralTokens.radius-sm;
-        background: CentralTokens.color-bg-surface-card;
-        border-width: 1px;
-        border-color: CentralTokens.color-border-subtle;
-        Text {
-            text: "Widget from drop";
-            color: CentralTokens.color-text-primary;
-            font-size: CentralTokens.font-caption;
-            font-weight: 600;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-        }
-        TouchArea {
+        drop-touch := TouchArea {
             accessible-role: button;
             accessible-label: "SHL.SPC.250.301.DSK";
-            accessible-value: SidebarUiBridge.opened_widget;
+            accessible-value: SidebarUiBridge.drop_block_ids != "" ? SidebarUiBridge.drop_digest : SidebarUiBridge.opened_widget;
             clicked => {
-                SidebarUiBridge.widget-from-drop(SidebarUiBridge.drop_target_id);
-            }
-        }
-    }
-
-    Rectangle {
-        height: 28px;
-        border-radius: CentralTokens.radius-sm;
-        background: CentralTokens.color-bg-surface-elevated;
-        Text {
-            text: "Cycle layout";
-            color: CentralTokens.color-text-primary;
-            font-size: CentralTokens.font-caption;
-            font-weight: 600;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-        }
-        TouchArea {
-            accessible-role: button;
-            accessible-label: "SHL.SPC.250.205.DSK";
-            accessible-value: SidebarUiBridge.opened_widget == ""
-                ? "layout:calendar|choices:board,gallery"
-                : SidebarUiBridge.opened_widget;
-            clicked => {
-                if SidebarUiBridge.widgets.length > 0 {
-                    SidebarUiBridge.cycle-widget-layout(SidebarUiBridge.widgets[0].id);
+                if SidebarUiBridge.drop_block_ids != "" {
+                    SidebarUiBridge.drop-blocks(SidebarUiBridge.drop_target_id, SidebarUiBridge.drop_block_ids);
+                } else {
+                    SidebarUiBridge.widget-from-drop(SidebarUiBridge.drop_target_id);
                 }
-            }
-        }
-    }
-
-    Text {
-        text: "Kinds";
-        color: CentralTokens.color-text-muted;
-        font-size: CentralTokens.font-caption;
-        font-weight: 600;
-        accessible-role: text;
-        accessible-label: "SHL.SPC.250.302.DSK";
-        accessible-value: SidebarUiBridge.widget_kinds_digest;
-    }
-
-    for widget in SidebarUiBridge.widgets : Rectangle {
-        height: 24px;
-        border-radius: CentralTokens.radius-lg;
-        background: CentralTokens.color-bg-surface-elevated;
-        HorizontalLayout {
-            padding-left: CentralTokens.spacing-sm;
-            padding-right: CentralTokens.spacing-sm;
-            spacing: CentralTokens.spacing-xs;
-            Text {
-                text: widget.title;
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-caption;
-                font-weight: 600;
-                vertical-alignment: center;
-                horizontal-stretch: 1;
-                overflow: elide;
-            }
-            Text {
-                text: widget.kind;
-                color: CentralTokens.color-accent-primary;
-                font-size: CentralTokens.font-caption;
-                vertical-alignment: center;
-            }
-        }
-        TouchArea {
-            clicked => { SidebarUiBridge.open-widget(widget.id); }
-        }
-    }
-
-    // Drop target for editor blocks via SidebarIntent::DropBlocks.
-    // Dewey CVS.BLK.210.307 stays on the editor/sprint-26 surface until sprint 48 finishes the rebind.
-    Rectangle {
-        height: 36px;
-        border-radius: CentralTokens.radius-sm;
-        background: CentralTokens.color-bg-surface-card;
-        border-width: 1px;
-        border-color: CentralTokens.color-accent-primary;
-        Text {
-            text: "Drop blocks here";
-            color: CentralTokens.color-accent-primary;
-            font-size: CentralTokens.font-caption;
-            font-weight: 600;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-        }
-        TouchArea {
-            accessible-role: button;
-            accessible-label: "Sidebar block drop";
-            accessible-value: SidebarUiBridge.drop_digest;
-            clicked => {
-                SidebarUiBridge.drop-blocks(
-                    SidebarUiBridge.drop_target_id,
-                    SidebarUiBridge.drop_block_ids
-                );
             }
         }
     }

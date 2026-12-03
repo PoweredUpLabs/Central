@@ -27,7 +27,7 @@ Central separates global identity from isolated UCAN-scoped Spaces, so both the 
 
 ```text
 ┌───────────────────┬──────────────────────┬───────────────────────────────────────────┐
-│ ZONE 1: CHANNELS  │ ZONE 2: SPACE RAIL   │ ZONE 3: TOPBAR               [🤖 Co-Pilot]│
+│ ZONE 1: CHANNELS  │ ZONE 2: WIDGETS      │ ZONE 3: TOPBAR               [🤖 Co-Pilot]│
 │ (Global Macro)    │ (Active Space Scope) ├───────────────────────────────────────────┤
 │                   │                      │ ZONE 4: MAIN WORKSPACE CANVAS             │
 │ [🏠 Command Dsh]  │ [📊 Space Dashboard] │                                           │
@@ -121,7 +121,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 
 | Layer | Name | Module / region codes |
 |---|---|---|
-| SHL | Shell Frame (persistent rails) | HST Window Host & Design Tokens · CHN Zone 1 Channels Rail · SPC Zone 2 Space Sidebar · TOP Zone 3 Topbar · SET Settings & Vault Admin |
+| SHL | Shell Frame (persistent rails) | HST Window Host & Design Tokens · CHN Zone 1 Channel Sidebar · SPC Zone 2 Widgets Sidebar · TOP Zone 3 Topbar · SET Settings & Vault Admin |
 | CVS | Core Canvas (Zone 4 modes) | DSH Dashboard Canvas · BLK Block Editor Canvas · QRY Query Views Engine · SHR Shared Data UCAN Ledger · SCM Schema, Types & Templates |
 | AGT | Pepper AI & Agent Spaces | CMD Global Pepper HQ · OBJ Space-Scoped Agent Object View · DRW Co-Pilot Drawer · RTR Dual Model Router · ARB CRDT Conflict Arbiter |
 | MKT | Marketplace Storefront UI | STR Storefront Frame · **THB** Tab 1 Hubs · **TPK** Tab 2 Packs · **TTL** Tab 3 Tools · **TPL** Tab 4 Plugins |
@@ -212,9 +212,9 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.HST.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar (📋)
 - `SHL.HST.030.001.WIN` Windows 11 native `.exe` build without WebView2 (📋) — prior evidence (unverified, was ✅): `.github/workflows/win11-shell.yml`
 
-**SHL.CHN — Zone 1: Channels Rail**
+**SHL.CHN — Zone 1: Channel Sidebar** (one sidebar for spaces and channels; 200px full, 64px slim icon rail, or hidden)
 
-- `SHL.CHN.010.001.DSK` Channels rail surface, subtle right border & collapse toggle (📋) — prior evidence (unverified, was ✅): `shell.slint` ZONE 1
+- `SHL.CHN.010.001.DSK` Channel sidebar surface, subtle right border & top-left toggle (200 → 64 → 0px) (📋) — prior evidence (unverified, was ✅): `shell.slint` ZONE 1
 - `SHL.CHN.110.201.DSK` Global Pin 1: Master Command Center Dashboard button (📋)
 - `SHL.CHN.120.201.DSK` Global Pin 2: Pepper HQ Agent Space button (📋)
 - `SHL.CHN.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` (📋) — prior evidence (unverified, was ✅): `main.rs` bind spaces
@@ -224,7 +224,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 
 **SHL.SPC — Zone 2: Space Sidebar**
 
-- `SHL.SPC.010.001.DSK` Space sidebar container & active Space title header (📋) — prior evidence (unverified, was ✅): (no path noted)
+- `SHL.SPC.010.001.DSK` Widgets sidebar container, active Space title header & top-left show/hide toggle (200 ↔ 0px) (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `SHL.SPC.110.201.DSK` Space Pin 1: Space Overview Dashboard button (📋)
 - `SHL.SPC.210.101.DSK` Space Agents section listing `system/agent` objects (📋)
 - `SHL.SPC.210.201.DSK` Click Space Agent → open Agent Chat (`AGT.OBJ`) (📋)
