@@ -61,7 +61,7 @@ mod schema_ui;
 pub use schema_ui::wire_schema_ui;
 
 mod onboarding;
-pub use onboarding::{needs_onboarding, wire_onboarding};
+pub use onboarding::{needs_onboarding, phrase_words, wire_onboarding, VAULT_KEY_WORDS};
 
 mod settings_ui;
 pub use settings_ui::wire_settings_ui;
@@ -529,8 +529,8 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
             prop_type: SharedString::from(p.prop_type.as_str()),
             value: SharedString::from(p.value.as_str()),
             is_public: p.is_public,
-            relation_target_id: SharedString::from(p.relation_target_id.as_str()),
-            relation_target_title: SharedString::from(p.relation_target_title.as_str()),
+            target_object_id: SharedString::from(p.target_object_id.as_str()),
+            target_object_title: SharedString::from(p.target_object_title.as_str()),
         })
         .collect();
     bridge.set_active_object_properties(sync_rows(
@@ -831,7 +831,7 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
 
     let weak_for_rel = window.as_weak();
     let tx = ui_handle.intent_tx.clone();
-    bridge.on_link_relation_target(move |obj_id, prop_key, is_public| {
+    bridge.on_link_property_target(move |obj_id, prop_key, is_public| {
         let target_id = if let Some(win) = weak_for_rel.upgrade() {
             let b = win.global::<CentralUiBridge>();
             let recents = b.get_recent_objects();
@@ -851,7 +851,7 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
         let _ = tx.try_send(UiIntent::UpdateObjectProperty {
             object_id: obj_id.to_string(),
             prop_key: prop_key.to_string(),
-            prop_type: "relation".to_string(),
+            prop_type: "object".to_string(),
             value: target_id,
             is_public,
         });

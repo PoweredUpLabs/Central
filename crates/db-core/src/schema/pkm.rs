@@ -50,7 +50,7 @@ pub fn task_schema() -> TypeSchema {
     TypeSchema {
         object_type: ObjectType::Task,
         display_name: "Task".to_string(),
-        description: "Actionable work item with status, priority, and project relation".to_string(),
+        description: "Actionable work item with status, priority, and project property".to_string(),
         properties: vec![
             PropertyDefinition {
                 key: "title".to_string(),
@@ -92,10 +92,10 @@ pub fn task_schema() -> TypeSchema {
             },
             PropertyDefinition {
                 key: "project_id".to_string(),
-                kind: PropertyKind::Relation(ObjectType::Project),
+                kind: PropertyKind::Object(ObjectType::Project),
                 required: false,
                 default_private: false,
-                description: "Parent project relation".to_string(),
+                description: "Parent project".to_string(),
             },
         ],
     }
@@ -157,7 +157,7 @@ pub fn project_schema() -> TypeSchema {
             },
             PropertyDefinition {
                 key: "lead_person_id".to_string(),
-                kind: PropertyKind::Relation(ObjectType::Person),
+                kind: PropertyKind::Object(ObjectType::Person),
                 required: false,
                 default_private: false,
                 description: "Lead person".to_string(),
@@ -202,7 +202,7 @@ pub fn time_block_schema() -> TypeSchema {
             },
             PropertyDefinition {
                 key: "task_id".to_string(),
-                kind: PropertyKind::Relation(ObjectType::Task),
+                kind: PropertyKind::Object(ObjectType::Task),
                 required: false,
                 default_private: false,
                 description: "Associated Task".to_string(),

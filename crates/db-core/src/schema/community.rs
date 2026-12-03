@@ -73,7 +73,7 @@ pub fn event_ticket_schema() -> TypeSchema {
             },
             PropertyDefinition {
                 key: "holder_user_id".to_string(),
-                kind: PropertyKind::Relation(ObjectType::User),
+                kind: PropertyKind::Object(ObjectType::User),
                 required: true,
                 default_private: false,
                 description: "Ticket owner User object".to_string(),

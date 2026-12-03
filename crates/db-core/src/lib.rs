@@ -264,7 +264,7 @@ mod tests {
             );
             task.public_properties.insert(
                 "project_id".to_string(),
-                PropertyValue::Relation("project-alpha".to_string()),
+                PropertyValue::Object("project-alpha".to_string()),
             );
             indexer.upsert_object(&task).unwrap();
         }
@@ -296,9 +296,9 @@ mod tests {
             result.execution_micros
         );
 
-        let relations = indexer.list_relations_from("task-010").unwrap();
+        let links = indexer.list_property_links_from("task-010").unwrap();
         assert_eq!(
-            relations,
+            links,
             vec![("project_id".to_string(), "project-alpha".to_string())]
         );
     }

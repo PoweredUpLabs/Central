@@ -69,7 +69,7 @@ fn eng_vlt_330_202_one_property_registry() {
                 format: PropertyFormat::Select,
                 options: Vec::new(),
                 date_includes_time: false,
-                relation_type_keys: Vec::new(),
+                allowed_type_keys: Vec::new(),
                 display_format: None,
                 type_keys: Vec::new(),
             },

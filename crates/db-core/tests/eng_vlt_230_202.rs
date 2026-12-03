@@ -9,7 +9,7 @@ fn draft(format: PropertyFormat, type_keys: &[&str]) -> LibraryPropertyDraft {
         format,
         options: Vec::new(),
         date_includes_time: false,
-        relation_type_keys: Vec::new(),
+        allowed_type_keys: Vec::new(),
         display_format: None,
         type_keys: type_keys.iter().map(|key| (*key).to_string()).collect(),
     }

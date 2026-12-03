@@ -114,6 +114,34 @@ Twelve flow boards in the [Workflows section](https://www.figma.com/design/6VXAV
 | Delete, restore or purge | CVS.BLK.410.001 → SHL.SPC.240.201 → 240.202 / 240.203 |
 | Settings and the vault | Settings (UNCODED) → SHL.SET.210.201 / 210.202 → 220.101 / 220.202 → 230.201 / 240.101 → 220.201 |
 
+## 11 · Vault and settings (Dev / Staging)
+
+Drawn on the Dev / Staging page on 2026-12-03, in three sections: vault setup and unlock, Security and the app lock, and all Settings pages. They replace the two `UNCODED` Settings rows in section 7 once reviewed.
+
+| Screen ID | Screen | Also inside | Figma |
+|---|---|---|---|
+| `SHL.SET.010.001.DSK` | Vault · Welcome | SHL.ONB.010.201, 010.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=22-7959) |
+| `SHL.SET.020.001.DSK` | Vault · Your vault key | SHL.ONB.010.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=22-8015) |
+| `SHL.SET.030.001.DSK` | Vault · Make it yours | SHL.SET.220.204, 240.202, 240.203 (not built) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=23-7994) |
+| `SHL.SET.040.001.DSK` | Vault · Setting up your vault | SHL.ONB.010.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=23-8047) |
+| `SHL.SET.050.001.DSK` | Vault · Open your vault with its key | SHL.ONB.010.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=24-8017) |
+| `SHL.SET.060.001.DSK` | Vault · Unlock with PIN | SHL.SET.250.202, 250.303 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=24-8094) |
+| `SHL.SET.060.002.DSK` | Vault · Unlock with password | password lock (uncoded) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=41-10069) |
+| `SHL.SET.070.001.DSK` | Settings · Security | SHL.SET.250.202, 250.301, 250.303, 250.304 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=29-8255) |
+| `SHL.SET.410.001.DSK` | Lock Central · PIN | SHL.SET.250.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=29-8443) |
+| `SHL.SET.410.002.DSK` | Lock Central · Password | password lock (uncoded) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=41-9851) |
+| `SHL.SET.070.002.DSK` | Settings · Identity | SHL.SET.220.101, 220.201–220.204 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=32-8436) |
+| `SHL.SET.070.003.DSK` | Settings · Appearance | SHL.SET.210.201, 210.202, 210.205, 500.801 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=32-8710) |
+| `SHL.SET.070.004.DSK` | Settings · Editor | SHL.SET.210.203, 210.204 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=32-8980) |
+| `SHL.SET.070.005.DSK` | Settings · Language & region | SHL.SET.800.801, 210.206 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=32-9228) |
+| `SHL.SET.070.006.DSK` | Settings · Vault & storage | SHL.SET.240.102, 240.202, 240.203 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=32-9470) |
+| `SHL.SET.070.007.DSK` | Settings · Devices | SHL.SET.240.101, 240.201, 250.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=33-9182) |
+| `SHL.SET.070.008.DSK` | Settings · API keys | SHL.SET.230.201, 230.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=33-9441) |
+| `SHL.SET.070.009.DSK` | Settings · Shortcuts & help | SHL.SET.800.301, 260.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=33-9696) |
+| `SHL.SET.070.010.DSK` | Settings · Updates | SHL.SET.270.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=33-9991) |
+
+Flows on that page: "Vault · first run" (010 → 020 → 030 → 040), "Vault · new device" (010 → 050), "Vault · returning with PIN login on" (060.001, then the dashboard) and "Settings · all pages" (070.001–010).
+
 ## Not drawn yet
 
 Matrix view, mind-map view and range timeline, PLG setup screens, and mobile screens beyond SHL.HST.020.001. See [`findings.md`](findings.md).

@@ -3,6 +3,4 @@
 # passes (the workflow prints a notice when that happens). Don't add a test here to
 # make a check go green: fix it, or say why in the PR.
 
-# Both read linux-release.yml for build steps that moved into scripts/release.sh (PR #74).
-eng_ops_020_203_release_workflow_builds_and_checksums
-eng_ops_030_204_release_tarball_contents
+# (none right now)

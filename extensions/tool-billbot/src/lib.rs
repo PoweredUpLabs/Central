@@ -38,7 +38,7 @@ pub fn generate_invoice_from_time_blocks(
     );
     doc.public_properties.insert(
         "client_id".to_string(),
-        PropertyValue::Relation(client_id.to_string()),
+        PropertyValue::Object(client_id.to_string()),
     );
     doc.public_properties.insert(
         "total_cents".to_string(),

@@ -159,6 +159,8 @@ mod shl_top_150_201;
 mod shl_top_160_101;
 #[path = "suite/shl_top_170_101.rs"]
 mod shl_top_170_101;
+#[path = "suite/shl_set_010_vault_screens.rs"]
+mod shl_set_010_vault_screens;
 #[path = "suite/sprint50_onboarding_settings.rs"]
 mod sprint50_onboarding_settings;
 
@@ -370,6 +372,15 @@ fn dispatch(module: &str, test: &str) {
         }
         ("shl_set_230_201", "shl_set_230_201_local_api_keys_scoped_to_spaces_and_access") => {
             shl_set_230_201::shl_set_230_201_local_api_keys_scoped_to_spaces_and_access()
+        }
+        ("shl_set_010_vault_screens", "shl_set_010_001_create_vault_through_the_screens") => {
+            shl_set_010_vault_screens::shl_set_010_001_create_vault_through_the_screens()
+        }
+        ("shl_set_010_vault_screens", "shl_set_050_001_open_with_key_screen") => {
+            shl_set_010_vault_screens::shl_set_050_001_open_with_key_screen()
+        }
+        ("shl_set_010_vault_screens", "shl_set_060_001_unlock_screen_follows_the_lock") => {
+            shl_set_010_vault_screens::shl_set_060_001_unlock_screen_follows_the_lock()
         }
         ("sprint50_onboarding_settings", "shl_onb_010_201_create_shows_phrase_once") => {
             sprint50_onboarding_settings::shl_onb_010_201_create_shows_phrase_once()
@@ -678,6 +689,18 @@ const TESTS: &[(&str, &str)] = &[
     (
         "shl_set_230_201",
         "shl_set_230_201_local_api_keys_scoped_to_spaces_and_access",
+    ),
+    (
+        "shl_set_010_vault_screens",
+        "shl_set_010_001_create_vault_through_the_screens",
+    ),
+    (
+        "shl_set_010_vault_screens",
+        "shl_set_050_001_open_with_key_screen",
+    ),
+    (
+        "shl_set_010_vault_screens",
+        "shl_set_060_001_unlock_screen_follows_the_lock",
     ),
     (
         "sprint50_onboarding_settings",

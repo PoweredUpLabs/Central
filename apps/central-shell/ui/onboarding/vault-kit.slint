@@ -1,0 +1,314 @@
+// Vault screens (SHL.SET.010–060) — shared page frame, buttons and fields.
+// Matches the Dec 3 Figma Dev / Staging frames, which follow Anytype's onboarding:
+// no card, one centred column on the dark canvas, Back top left, step count top
+// right, and a quiet "stored on this device" line bottom left.
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+
+// Neutral square badge with an icon, as at the top of each vault screen.
+export component VaultBadge inherits Rectangle {
+    in property <image> icon: CentralIcons.lock;
+    width: 40px;
+    height: 40px;
+    border-radius: CentralTokens.radius-md;
+    background: CentralTokens.color-bg-surface-elevated;
+    Image {
+        width: 18px;
+        height: 18px;
+        source: root.icon;
+        colorize: CentralTokens.color-text-secondary;
+    }
+}
+
+// Full page: optional Back, optional step text, footer, and a centred column.
+// `centered` puts title and body in the middle (welcome, setup, unlock).
+export component VaultPage inherits Rectangle {
+    in property <string> title;
+    in property <string> body;
+    in property <string> step-text;
+    in property <bool> show-back;
+    in property <bool> show-badge: true;
+    // Round person avatar in place of the lock badge (unlock screen).
+    in property <bool> person-badge;
+    in property <bool> centered;
+    in property <string> back-code;
+    in property <length> column-width: 480px;
+    callback back();
+    background: CentralTokens.color-bg-canvas;
+
+    if root.show-back : Rectangle {
+        x: CentralTokens.spacing-xl;
+        y: CentralTokens.spacing-xl;
+        width: back-row.preferred-width;
+        height: 24px;
+        back-row := HorizontalLayout {
+            spacing: CentralTokens.spacing-xs;
+            Image {
+                width: 14px;
+                height: 14px;
+                y: 5px;
+                source: CentralIcons.arrow-back;
+                colorize: back-touch.has-hover ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+            }
+            Text {
+                text: "Back";
+                color: back-touch.has-hover ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-body-sm;
+                vertical-alignment: center;
+            }
+        }
+        back-touch := TouchArea {
+            accessible-role: button;
+            accessible-label: root.back-code;
+            mouse-cursor: pointer;
+            clicked => { root.back(); }
+        }
+    }
+
+    if root.step-text != "" : Text {
+        x: root.width - self.width - CentralTokens.spacing-xl;
+        y: CentralTokens.spacing-xl;
+        height: 24px;
+        text: root.step-text;
+        color: CentralTokens.color-text-muted;
+        font-size: CentralTokens.font-caption;
+        vertical-alignment: center;
+    }
+
+    HorizontalLayout {
+        x: CentralTokens.spacing-xl;
+        y: root.height - CentralTokens.spacing-xl - 16px;
+        height: 16px;
+        spacing: CentralTokens.spacing-xs;
+        Image {
+            width: 12px;
+            height: 12px;
+            y: 2px;
+            source: CentralIcons.lock;
+            colorize: CentralTokens.color-text-muted;
+        }
+        Text {
+            text: "Stored on this device · end-to-end encrypted";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            vertical-alignment: center;
+        }
+    }
+
+    Rectangle {
+        width: min(root.column-width, root.width - 2 * CentralTokens.spacing-xl);
+        height: column.preferred-height;
+        x: (root.width - self.width) / 2;
+        y: max(72px, (root.height - self.height) / 2);
+
+        column := VerticalLayout {
+            spacing: CentralTokens.spacing-md;
+
+            if root.show-badge && !root.person-badge : HorizontalLayout {
+                alignment: root.centered ? center : start;
+                VaultBadge { }
+            }
+            if root.person-badge : HorizontalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 56px;
+                    height: 56px;
+                    border-radius: 28px;
+                    background: CentralTokens.color-accent-pepper-ai;
+                    Image {
+                        width: 26px;
+                        height: 26px;
+                        source: CentralIcons.person;
+                        colorize: CentralTokens.color-text-primary;
+                    }
+                }
+            }
+            Text {
+                text: root.title;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-h1;
+                font-weight: 700;
+                wrap: word-wrap;
+                horizontal-alignment: root.centered ? center : left;
+            }
+            if root.body != "" : Text {
+                text: root.body;
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-body-md;
+                wrap: word-wrap;
+                horizontal-alignment: root.centered ? center : left;
+            }
+            @children
+        }
+    }
+}
+
+// Full-width button. `primary` fills with the accent; `enabled: false` dims it and ignores clicks.
+export component VaultButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> primary: true;
+    in property <bool> enabled: true;
+    in property <string> code;
+    in property <string> value;
+    in property <image> icon;
+    in property <bool> has-icon;
+    callback clicked();
+
+    height: 36px;
+    border-radius: CentralTokens.radius-sm;
+    opacity: root.enabled ? 1.0 : 0.45;
+    background: root.primary
+        ? (touch.has-hover && root.enabled ? CentralTokens.color-accent-primary.brighter(10%) : CentralTokens.color-accent-primary)
+        : (touch.has-hover && root.enabled ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-elevated);
+
+    HorizontalLayout {
+        alignment: center;
+        spacing: CentralTokens.spacing-xs;
+        if root.has-icon : Image {
+            width: 14px;
+            height: 14px;
+            y: 11px;
+            source: root.icon;
+            colorize: CentralTokens.color-text-primary;
+        }
+        Text {
+            text: root.label;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: root.code;
+        accessible-value: root.value;
+        accessible-enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            if root.enabled {
+                root.clicked();
+            }
+        }
+    }
+}
+
+// Quiet text action, optionally with an icon ("Copy to clipboard", "Paste key").
+export component VaultLink inherits Rectangle {
+    in property <string> label;
+    in property <string> code;
+    in property <string> value;
+    in property <image> icon;
+    in property <bool> has-icon;
+    in property <bool> accent;
+    callback clicked();
+    height: 28px;
+    width: link-row.preferred-width + 2 * CentralTokens.spacing-xs;
+    border-radius: CentralTokens.radius-sm;
+    background: touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+    link-row := HorizontalLayout {
+        padding-left: CentralTokens.spacing-xs;
+        padding-right: CentralTokens.spacing-xs;
+        spacing: CentralTokens.spacing-xs;
+        if root.has-icon : Image {
+            width: 14px;
+            height: 14px;
+            y: 7px;
+            source: root.icon;
+            colorize: CentralTokens.color-text-secondary;
+        }
+        Text {
+            text: root.label;
+            color: root.accent ? CentralTokens.color-accent-primary
+                : touch.has-hover ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-body-sm;
+            vertical-alignment: center;
+        }
+    }
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: root.code;
+        accessible-value: root.value;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+// Checkbox with a wrapping label; the whole row toggles.
+export component VaultCheck inherits Rectangle {
+    in-out property <bool> checked;
+    in property <string> label;
+    in property <string> code;
+    height: max(18px, label-text.preferred-height);
+
+    Rectangle {
+        x: 0;
+        y: 1px;
+        width: 16px;
+        height: 16px;
+        border-radius: CentralTokens.radius-xs;
+        background: root.checked ? CentralTokens.color-accent-primary : transparent;
+        border-width: root.checked ? 0px : 1px;
+        border-color: CentralTokens.color-border-strong;
+        if root.checked : Text {
+            text: "✓";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+    label-text := Text {
+        x: 26px;
+        width: root.width - 26px;
+        text: root.label;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-body-sm;
+        wrap: word-wrap;
+    }
+    TouchArea {
+        accessible-role: checkbox;
+        accessible-label: root.code;
+        accessible-checkable: true;
+        accessible-checked: root.checked;
+        mouse-cursor: pointer;
+        clicked => { root.checked = !root.checked; }
+    }
+}
+
+// Amber note with a title, used for the "store your key offline" warning.
+export component VaultNote inherits Rectangle {
+    in property <string> title;
+    in property <string> text;
+    height: note-col.preferred-height;
+    border-radius: CentralTokens.radius-sm;
+    background: CentralTokens.color-tag-amber-bg;
+    border-width: 1px;
+    border-color: CentralTokens.color-accent-warning;
+    Image {
+        x: CentralTokens.spacing-sm;
+        y: CentralTokens.spacing-sm + 1px;
+        width: 14px;
+        height: 14px;
+        source: CentralIcons.help-outline;
+        colorize: CentralTokens.color-tag-amber-fg;
+    }
+    note-col := VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        padding-left: CentralTokens.spacing-sm + 22px;
+        spacing: 2px;
+        Text {
+            text: root.title;
+            color: CentralTokens.color-tag-amber-fg;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 600;
+            wrap: word-wrap;
+        }
+        Text {
+            text: root.text;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            wrap: word-wrap;
+        }
+    }
+}
