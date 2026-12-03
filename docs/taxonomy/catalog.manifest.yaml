@@ -18,7 +18,7 @@ items:
     platforms: [DT, LX]
     visibility: [Private, SharedSpace, Public]
     status: active
-    note: "4-zone Win11 M3 shell over VaultManager. One vault, one shell, many Spaces."
+    note: "4-zone Win11 shell over VaultManager. One vault, one shell, many Spaces."
 
   - id: personal-vault
     appCode: PV

@@ -197,7 +197,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     info!(
-        "Central 4-Zone M3 Slint Shell initialized against live vault at {:?}",
+        "Central 4-Zone Slint Shell initialized against live vault at {:?}",
         data_dir
     );
     window.run()?;

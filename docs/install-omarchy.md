@@ -55,8 +55,8 @@ cloud-sync warning is mandatory for Omarchy installs.
 Theme following is **off by default** (decision D12). Turn it on in **Settings →
 Appearance** (the Omarchy theme-follow toggle). When enabled, Central reads
 `~/.config/omarchy/current/theme/colors.toml` (`mode`, `accent`, `background`,
-`foreground`) and maps those colours onto Material 3 token hooks. An invalid or
-missing file falls back to `material-dark`. Preference is stored under
+`foreground`) and maps those colours onto Central token hooks. An invalid or
+missing file falls back to Central's dark defaults. Preference is stored under
 `~/.config/central/appearance.toml`, never inside the vault.
 
 ## Upgrade

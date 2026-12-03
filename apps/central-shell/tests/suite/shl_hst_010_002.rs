@@ -1,10 +1,10 @@
-//! Dewey: `SHL.HST.010.002.DSK` — Material 3 surface tokens.
+//! Dewey: `SHL.HST.010.002.DSK` — Central surface tokens.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 
-pub fn shl_hst_010_002_material3_surface_tokens() {
+pub fn shl_hst_010_002_surface_tokens() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {

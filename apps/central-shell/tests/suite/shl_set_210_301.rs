@@ -51,13 +51,13 @@ pub fn shl_set_210_301_theme_toggle() {
     slint::spawn_local(async move {
         let window = central_shell::CentralShell::new().expect("shell window");
         window.show().unwrap();
-        let dark = MappedTheme::material_dark();
+        let dark = MappedTheme::central_dark();
         apply_mapped_theme(&window, &dark, false);
         let bridge = window.global::<central_shell::CentralUiBridge>();
         assert_eq!(bridge.get_accent_theme().as_str(), "blue");
         assert_eq!(
             bridge.get_accent_hex().as_str(),
-            central_shell::MATERIAL_DARK_ACCENT
+            central_shell::CENTRAL_DARK_ACCENT
         );
 
         let resolved = resolve_startup_theme(&dirs, &|_| None);

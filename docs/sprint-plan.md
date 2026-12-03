@@ -11,7 +11,7 @@ Dewey IDs are `<LLL>.<MMM>.<SSS>.<FFF>.<PPP>`. One ID belongs to one sprint. Sha
 
 **Harness:** Rust-native. Slint `i-slint-backend-testing` finds a control with `ElementHandle` by `accessible-label` equal to the full Dewey ID. Engines use `cargo test`. **Playwright is deferred** to a later Wasm-only sprint.
 
-**Stack:** pure Rust, Slint, Material 3 (`material-dark` / `MaterialPalette`), Automerge, rusqlite. Brand is Central. Sharing is UCAN (Read, Write, Share). Queries go through `Vault::query_objects` / `VaultManager::query_objects` with `QueryCapability`. UI, HTTP, and MCP do not query storage themselves.
+**Stack:** pure Rust, Slint with Central's own components and icons (designed in Figma, reused for the WebAssembly web app), Automerge, rusqlite. Brand is Central. Sharing is UCAN (Read, Write, Share). Queries go through `Vault::query_objects` / `VaultManager::query_objects` with `QueryCapability`. UI, HTTP, and MCP do not query storage themselves.
 
 ## Roster
 
@@ -141,7 +141,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Batch:** `v26.10.24b2` (used)
 
-**Goal.** Window host, Material 3 tokens, adaptive chrome, and the first settings surfaces.
+**Goal.** Window host, Central design tokens, adaptive chrome, and the first settings surfaces.
 
 **Out of scope.** Only the nine IDs below. Later host, session, and settings IDs in sprints 23–30 are out of scope, including `SHL.HST.040`, `SHL.HST.050`, `SHL.SET.210.203` and after, and `SHL.SET.220.202`.
 
@@ -150,11 +150,11 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 **In scope.**
 
 - `SHL.HST.010.001.DSK` Base 4-zone Slint window frame & splitter geometry <!-- tests: shl_hst_010_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- `SHL.HST.010.002.DSK` Material 3 surface & color tokens (`design-tokens.slint`) <!-- tests: shl_hst_010_002_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- `SHL.HST.010.002.DSK` Central surface & color tokens (`design-tokens.slint`) <!-- tests: shl_hst_010_002_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - `SHL.HST.010.003.DSK` Typography & icon font loader <!-- tests: shl_hst_010_003_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - `SHL.HST.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar <!-- tests: shl_hst_020_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - `SHL.HST.030.001.WIN` Windows 11 native `.exe` build without WebView2 <!-- tests: shl_hst_030_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- `SHL.SET.210.201.DSK` Appearance / M3 accent theme preferences <!-- tests: shl_set_210_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- `SHL.SET.210.201.DSK` Appearance / accent theme preferences <!-- tests: shl_set_210_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - `SHL.SET.210.202.DSK` Rail collapse preferences <!-- tests: shl_set_210_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - `SHL.SET.220.101.DSK` Ed25519 identity / profile display <!-- tests: shl_set_220_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - `SHL.SET.220.201.DSK` Reset / Wipe Local Vault button <!-- tests: shl_set_220_201_* in apps/central-shell/tests; not promoted pending Joshua review -->

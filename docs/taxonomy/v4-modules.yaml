@@ -4,7 +4,7 @@ schemaVersion: 4
 segment: MMM
 modules:
   SHL:
-    - { code: HST, name: Window Host & M3 Tokens }
+    - { code: HST, name: Window Host & Design Tokens }
     - { code: CHN, name: Zone 1 Channels Rail }
     - { code: SPC, name: Zone 2 Space Sidebar }
     - { code: TOP, name: Zone 3 Topbar }

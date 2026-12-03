@@ -121,7 +121,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 
 | Layer | Name | Module / region codes |
 |---|---|---|
-| SHL | Shell Frame (persistent rails) | HST Window Host & M3 Tokens · CHN Zone 1 Channels Rail · SPC Zone 2 Space Sidebar · TOP Zone 3 Topbar · SET Settings & Vault Admin |
+| SHL | Shell Frame (persistent rails) | HST Window Host & Design Tokens · CHN Zone 1 Channels Rail · SPC Zone 2 Space Sidebar · TOP Zone 3 Topbar · SET Settings & Vault Admin |
 | CVS | Core Canvas (Zone 4 modes) | DSH Dashboard Canvas · BLK Block Editor Canvas · QRY Query Views Engine · SHR Shared Data UCAN Ledger · SCM Schema, Types & Templates |
 | AGT | Pepper AI & Agent Spaces | CMD Global Pepper HQ · OBJ Space-Scoped Agent Object View · DRW Co-Pilot Drawer · RTR Dual Model Router · ARB CRDT Conflict Arbiter |
 | MKT | Marketplace Storefront UI | STR Storefront Frame · **THB** Tab 1 Hubs · **TPK** Tab 2 Packs · **TTL** Tab 3 Tools · **TPL** Tab 4 Plugins |
@@ -204,10 +204,10 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 
 ### Layer 1: SHL — Shell Frame & Persistent Rails (Zones 1–3)
 
-**SHL.HST — Window Host, M3 Tokens & Adaptive Shell**
+**SHL.HST — Window Host, Design Tokens & Adaptive Shell**
 
 - `SHL.HST.010.001.DSK` Base 4-zone Slint window frame & splitter geometry (📋) — prior evidence (unverified, was ✅): `apps/central-shell/ui/shell.slint` Zones 1–4
-- `SHL.HST.010.002.DSK` Material 3 surface & color tokens (`design-tokens.slint`) (📋) — prior evidence (unverified, was ✅): `apps/central-shell/ui/design-tokens.slint`
+- `SHL.HST.010.002.DSK` Central surface & color tokens (`design-tokens.slint`) (📋) — prior evidence (unverified, was ✅): `apps/central-shell/ui/design-tokens.slint`
 - `SHL.HST.010.003.DSK` Typography & icon font loader (📋) — prior evidence (unverified, was 📋): N1; no in-app font loader yet
 - `SHL.HST.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar (📋)
 - `SHL.HST.030.001.WIN` Windows 11 native `.exe` build without WebView2 (📋) — prior evidence (unverified, was ✅): `.github/workflows/win11-shell.yml`
@@ -252,7 +252,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 
 **SHL.SET — Settings & Vault Admin**
 
-- `SHL.SET.210.201.DSK` Appearance / M3 accent theme preferences (📋)
+- `SHL.SET.210.201.DSK` Appearance / accent theme preferences (📋)
 - `SHL.SET.210.202.DSK` Rail collapse preferences (📋)
 - `SHL.SET.220.101.DSK` Ed25519 identity / profile display (📋) — prior evidence (unverified, was 🧪): `profile_username` in settings modal; not a full key inspector
 - `SHL.SET.220.201.DSK` Reset / Wipe Local Vault button (📋) — prior evidence (unverified, was ✅): `UiIntent::ResetVault` / `VaultManager::reset_vault`

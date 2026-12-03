@@ -350,10 +350,10 @@ pub fn save_file_via_portal(default_name: &str) -> Option<PathBuf> {
 // Sprint 58 — Omarchy theme following (D12) + update notice
 // ---------------------------------------------------------------------------
 
-/// Material 3 dark brand defaults used when theme following is off or the file is invalid.
-pub const MATERIAL_DARK_BG: &str = "#09090B";
-pub const MATERIAL_DARK_FG: &str = "#F4F4F6";
-pub const MATERIAL_DARK_ACCENT: &str = "#3B82F6";
+/// Central dark brand defaults used when theme following is off or the file is invalid.
+pub const CENTRAL_DARK_BG: &str = "#09090B";
+pub const CENTRAL_DARK_FG: &str = "#F4F4F6";
+pub const CENTRAL_DARK_ACCENT: &str = "#3B82F6";
 
 /// Relative path under `$HOME` / `$XDG_CONFIG_HOME` parent for the active Omarchy theme.
 pub const OMARCHY_THEME_REL: &str = "omarchy/current/theme/colors.toml";
@@ -374,7 +374,7 @@ impl Default for AppearancePrefs {
     }
 }
 
-/// Colours mapped from an Omarchy `colors.toml` onto Material token hooks.
+/// Colours mapped from an Omarchy `colors.toml` onto Central token hooks.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MappedTheme {
     pub mode: String,
@@ -385,12 +385,12 @@ pub struct MappedTheme {
 }
 
 impl MappedTheme {
-    pub fn material_dark() -> Self {
+    pub fn central_dark() -> Self {
         Self {
             mode: "dark".to_string(),
-            accent: MATERIAL_DARK_ACCENT.to_string(),
-            background: MATERIAL_DARK_BG.to_string(),
-            foreground: MATERIAL_DARK_FG.to_string(),
+            accent: CENTRAL_DARK_ACCENT.to_string(),
+            background: CENTRAL_DARK_BG.to_string(),
+            foreground: CENTRAL_DARK_FG.to_string(),
             used_fallback: true,
         }
     }
@@ -422,20 +422,20 @@ pub fn omarchy_theme_path(env: &dyn Fn(&str) -> Option<String>) -> PathBuf {
     home_dir(env).join(".config").join(rel)
 }
 
-/// Parse Omarchy `colors.toml`. Invalid or incomplete files fall back to material-dark.
+/// Parse Omarchy `colors.toml`. Invalid or incomplete files fall back to Central dark.
 pub fn map_omarchy_colors_toml(body: &str) -> MappedTheme {
     let parsed: Result<OmarchyColorsFile, _> = toml::from_str(body);
     let Ok(file) = parsed else {
-        return MappedTheme::material_dark();
+        return MappedTheme::central_dark();
     };
     let Some(accent) = file.accent.as_deref().and_then(normalize_hex) else {
-        return MappedTheme::material_dark();
+        return MappedTheme::central_dark();
     };
     let Some(background) = file.background.as_deref().and_then(normalize_hex) else {
-        return MappedTheme::material_dark();
+        return MappedTheme::central_dark();
     };
     let Some(foreground) = file.foreground.as_deref().and_then(normalize_hex) else {
-        return MappedTheme::material_dark();
+        return MappedTheme::central_dark();
     };
     let mode = file
         .mode
@@ -444,7 +444,7 @@ pub fn map_omarchy_colors_toml(body: &str) -> MappedTheme {
         .trim()
         .to_ascii_lowercase();
     if mode != "dark" && mode != "light" {
-        return MappedTheme::material_dark();
+        return MappedTheme::central_dark();
     }
     MappedTheme {
         mode,
@@ -455,11 +455,11 @@ pub fn map_omarchy_colors_toml(body: &str) -> MappedTheme {
     }
 }
 
-/// Load and map the Omarchy theme file when it exists; otherwise material-dark.
+/// Load and map the Omarchy theme file when it exists; otherwise Central dark.
 pub fn load_omarchy_theme(path: &Path) -> MappedTheme {
     match fs::read_to_string(path) {
         Ok(body) => map_omarchy_colors_toml(&body),
-        Err(_) => MappedTheme::material_dark(),
+        Err(_) => MappedTheme::central_dark(),
     }
 }
 
@@ -494,11 +494,11 @@ pub fn set_omarchy_theme_follow(dirs: &AppDirs, enabled: bool) -> io::Result<boo
 
 /// Resolve the theme that should be applied for this start.
 ///
-/// When following is disabled, always returns material-dark without reading the file.
+/// When following is disabled, always returns Central dark without reading the file.
 pub fn resolve_startup_theme(dirs: &AppDirs, env: &dyn Fn(&str) -> Option<String>) -> MappedTheme {
     let prefs = load_appearance_prefs(dirs);
     if !prefs.omarchy_theme_follow {
-        return MappedTheme::material_dark();
+        return MappedTheme::central_dark();
     }
     load_omarchy_theme(&omarchy_theme_path(env))
 }

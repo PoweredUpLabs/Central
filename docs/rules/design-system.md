@@ -1,0 +1,37 @@
+# Central design system
+
+Central builds its own component library and icon set. It does not use Google
+Material Design (Material 3 / Material You), Material icons or any other
+third-party design kit.
+
+## Where things come from
+
+- **Figma is the design source.** Components, icons and tokens are designed in
+  Central's own Figma design system file.
+- **Slint is the implementation.** Each Figma component becomes a Slint
+  component in `apps/central-shell/ui`, styled only through `CentralTokens`
+  (`apps/central-shell/ui/design-tokens.slint`).
+- **The WebAssembly web app reuses the same Slint components.** Desktop and web
+  share one component library and one token set, so there is no second kit.
+
+## What applies in Central today
+
+- Central-owned Slint chrome uses Central surfaces and roles via
+  `apps/central-shell/ui/design-tokens.slint` (canvas / rail / card / accent tokens).
+- Prefer tokens over hardcoded one-off colors in new Slint.
+- Do not add MUI, shadcn, Material Web, Slint `std-widgets`, or any other
+  parallel component kit beside Central's own components.
+- **Spacing:** 4px grid (`spacing-2xs` … `spacing-2xl`).
+- **Accent:** user-selectable for settings/pages (`color-accent-primary` default).
+- **Basic label palette:** ≥10 colors (`color-label-*` / `color-tag-*-bg/fg`) for
+  property tags, cards, Kanban columns, and views.
+- **Font family:** not locked. Leave to Figma UI MCP import; roadmap includes an
+  in-app font loader / on-the-fly font changer.
+- **Icons:** Central draws its own icons in Figma (`icon/<name>` components).
+  The 17 SVGs in `apps/central-shell/ui/icons` are temporary placeholders until
+  that set is exported.
+
+## Upstream palette (not applied)
+
+Grounded Rules historically locked a four-color seed palette. Central does **not**
+adopt that as product branding. Use `design-tokens.slint` instead.

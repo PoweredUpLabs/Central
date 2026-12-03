@@ -275,8 +275,8 @@ fn dispatch(module: &str, test: &str) {
         ("shl_hst_010_001", "shl_hst_010_001_four_zone_window_frame") => {
             shl_hst_010_001::shl_hst_010_001_four_zone_window_frame()
         }
-        ("shl_hst_010_002", "shl_hst_010_002_material3_surface_tokens") => {
-            shl_hst_010_002::shl_hst_010_002_material3_surface_tokens()
+        ("shl_hst_010_002", "shl_hst_010_002_surface_tokens") => {
+            shl_hst_010_002::shl_hst_010_002_surface_tokens()
         }
         ("shl_hst_010_003", "shl_hst_010_003_typography_and_icon_loader") => {
             shl_hst_010_003::shl_hst_010_003_typography_and_icon_loader()
@@ -599,7 +599,7 @@ const TESTS: &[(&str, &str)] = &[
     ("shl_hst_010_001", "shl_hst_010_001_four_zone_window_frame"),
     (
         "shl_hst_010_002",
-        "shl_hst_010_002_material3_surface_tokens",
+        "shl_hst_010_002_surface_tokens",
     ),
     (
         "shl_hst_010_003",

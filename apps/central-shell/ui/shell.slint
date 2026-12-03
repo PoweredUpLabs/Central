@@ -1082,7 +1082,7 @@ export component CentralShell inherits Window {
                     }
 
                     Text {
-                        text: "Material 3 surfaces";
+                        text: "Central surfaces";
                         color: CentralTokens.color-text-secondary;
                         font-size: CentralTokens.font-caption;
                         font-weight: 700;
@@ -1096,7 +1096,7 @@ export component CentralShell inherits Window {
                         border-color: CentralTokens.color-border-subtle;
                         accessible-role: text;
                         accessible-label: "SHL.HST.010.002.DSK";
-                        accessible-value: CentralUiBridge.m3_token_strip + "|" + CentralUiBridge.accent_hex;
+                        accessible-value: CentralUiBridge.surface_token_strip + "|" + CentralUiBridge.accent_hex;
                         HorizontalLayout {
                             spacing: 8px;
                             padding: 8px;
@@ -1104,7 +1104,7 @@ export component CentralShell inherits Window {
                             Rectangle { width: 28px; height: 28px; border-radius: 4px; background: CentralTokens.color-bg-rail-outer; }
                             Rectangle { width: 28px; height: 28px; border-radius: 4px; background: CentralTokens.color-bg-surface-card; border-width: 1px; border-color: CentralTokens.color-border-subtle; }
                             Text {
-                                text: CentralUiBridge.m3_token_strip;
+                                text: CentralUiBridge.surface_token_strip;
                                 color: CentralTokens.color-text-secondary;
                                 font-size: 10px;
                                 vertical-alignment: center;
