@@ -1,16 +1,13 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use central_shell::{
-    bind_snapshot_to_slint, format_print_paths, needs_onboarding,
-    resolve_vault_data_dir_with_override, spawn_backend_bridge_actor, wire_import_export_shell,
-    wire_onboarding, wire_schema_ui, wire_settings_api_shell, wire_settings_ui,
-    wire_ui_callbacks_to_bridge, CentralShell, HostCli,
+    format_print_paths, needs_onboarding, resolve_vault_data_dir_with_override, wire_live_vault,
+    wire_onboarding, CentralShell, HostCli,
 };
 use db_core::VaultManager;
 use slint::ComponentHandle;
 use std::sync::{Arc, Mutex};
 use tracing::info;
-use ui_bridge::create_ui_bridge_channels;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -120,18 +117,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let vault = Arc::new(Mutex::new(vault));
 
-    {
-        let vault = vault.lock().expect("vault");
-        let _ = central_shell::publish_sprint17(&window, &vault);
-    }
-    let (ui_handle, backend_handle) = create_ui_bridge_channels(128);
-    let initial_snapshot = spawn_backend_bridge_actor(vault.clone(), backend_handle);
-    bind_snapshot_to_slint(&window, &initial_snapshot);
-    wire_ui_callbacks_to_bridge(&window, ui_handle);
-    wire_schema_ui(&window, vault.clone());
-    wire_settings_ui(&window, vault.clone());
-    wire_import_export_shell(&window, vault.clone());
-    wire_settings_api_shell(&window, vault.clone());
+    // Same wiring the first-run path uses once a vault is created (SHL.ONB.010.201).
+    wire_live_vault(&window, vault.clone());
     {
         let enabled = vault
             .lock()
@@ -172,7 +159,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
     }
-    central_shell::wire_tol_tools(&window);
     let catalog = central_shell::load_shell_font_catalog();
     let bridge = window.global::<central_shell::CentralUiBridge>();
     bridge.set_fonts_loaded(true);

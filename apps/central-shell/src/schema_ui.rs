@@ -56,8 +56,24 @@ macro_rules! on_unit {
     }};
 }
 
+/// Environment switch that turns the hidden schema test probes on outside tests.
+pub const HARNESS_PROBES_ENV: &str = "CENTRAL_HARNESS_PROBES";
+
+/// CVS.SCM.230.* / 220.* / 400.102 / 210.203 — the 8x8 schema test probes in the
+/// window's top-left corner change the vault when clicked, so they stay off in
+/// normal runs. Test harnesses turn them on explicitly; developers can set
+/// `CENTRAL_HARNESS_PROBES=1` to get them back for manual checks.
+pub fn harness_probes_enabled(env: &dyn Fn(&str) -> Option<String>) -> bool {
+    matches!(
+        env(HARNESS_PROBES_ENV).as_deref().map(str::trim),
+        Some("1") | Some("true") | Some("yes") | Some("on")
+    )
+}
+
 pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
-    window.global::<SchemaUiBridge>().set_harness_probes(true);
+    window
+        .global::<SchemaUiBridge>()
+        .set_harness_probes(harness_probes_enabled(&|key| std::env::var(key).ok()));
     if let Err(err) = project(window, &vault.lock().expect("schema vault")) {
         tracing::warn!("schema ui project failed: {err}");
     }

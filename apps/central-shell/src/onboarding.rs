@@ -114,7 +114,9 @@ pub fn wire_onboarding(
                         // Keep a mirrored handle for callers that still use Option.
                         *guard = None;
                     }
-                    crate::wire_settings_ui(&window, live);
+                    // SHL.ONB.010.201 — wire the whole window to the new vault, not
+                    // just Settings, so nothing needs a restart after first launch.
+                    crate::wire_live_vault(&window, live);
                     let bridge = window.global::<OnboardingUiBridge>();
                     bridge.set_account_pub(SharedString::from(truncate(&pub_key)));
                     bridge.set_onboarding_open(false);
@@ -168,7 +170,8 @@ pub fn wire_onboarding(
                     if let Ok(mut guard) = slot.vault.lock() {
                         *guard = None;
                     }
-                    crate::wire_settings_ui(&window, live);
+                    // SHL.ONB.010.202 — same full wiring after restoring from words.
+                    crate::wire_live_vault(&window, live);
                     let bridge = window.global::<OnboardingUiBridge>();
                     bridge.set_account_pub(SharedString::from(truncate(&pub_key)));
                     bridge.set_onboarding_open(false);

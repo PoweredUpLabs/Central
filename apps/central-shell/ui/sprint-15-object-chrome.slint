@@ -85,6 +85,32 @@ export component Sprint15ObjectChrome inherits Rectangle {
                 font-size: CentralTokens.font-h3;
                 font-weight: 700;
                 vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+            // CVS.BLK.130.101 — the panel can be closed; it reopens with the next object.
+            Rectangle {
+                width: 28px;
+                height: 28px;
+                border-radius: CentralTokens.radius-sm;
+                background: close-touch.has-hover
+                    ? CentralTokens.color-bg-surface-elevated
+                    : transparent;
+                Text {
+                    text: "✕";
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-body-md;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                close-touch := TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.BLK.130.101.DSK-close";
+                    accessible-description: "Close object panel";
+                    clicked => {
+                        Sprint15Chrome.menu-open = false;
+                        Sprint15Chrome.open = false;
+                    }
+                }
             }
         }
 

@@ -43,6 +43,8 @@ export global SettingsUiBridge {
     callback clear-pin();
     callback unlock(string);
     callback set-auto-lock(int);
+    // SHL.SET.250.304 — the user did something; resets the auto-lock idle clock.
+    callback note-activity();
     callback open-local-api();
 }
 
@@ -240,7 +242,10 @@ export component SettingsVaultPanel inherits Rectangle {
                 border-radius: CentralTokens.radius-sm;
                 background: CentralTokens.color-bg-surface-elevated;
                 Text {
-                    text: "Auto-lock " + SettingsUiBridge.auto_lock_secs + "s";
+                    // SHL.SET.250.304 — one press steps 5 → 15 → 30 min → off → 5 min.
+                    text: SettingsUiBridge.auto_lock_secs == 0
+                        ? "Auto-lock off"
+                        : "Auto-lock " + round(SettingsUiBridge.auto_lock_secs / 60) + " min";
                     color: CentralTokens.color-text-primary;
                     font-size: CentralTokens.font-caption;
                     horizontal-alignment: center;
@@ -249,7 +254,13 @@ export component SettingsVaultPanel inherits Rectangle {
                 TouchArea {
                     accessible-role: button;
                     accessible-label: "SHL.SET.250.304.DSK-set";
-                    clicked => { SettingsUiBridge.set-auto-lock(1); }
+                    clicked => {
+                        SettingsUiBridge.set-auto-lock(
+                            SettingsUiBridge.auto_lock_secs == 0 ? 300
+                            : SettingsUiBridge.auto_lock_secs < 900 ? 900
+                            : SettingsUiBridge.auto_lock_secs < 1800 ? 1800
+                            : 0);
+                    }
                 }
             }
             Rectangle {

@@ -17,8 +17,9 @@ pub use search::{
     apply_search_intent, PaletteHit, SearchError, SearchIntent, SearchPaletteState, SyncPillStatus,
 };
 pub use settings::{
-    advance_idle_for_test, apply_settings_intent, refresh_from_vault, refuses_non_local_dials,
-    vault_exists, DeviceRow, NetworkMode, SettingsError, SettingsIntent, SettingsState,
+    advance_idle_for_test, apply_settings_intent, clamp_auto_lock_secs, refresh_from_vault,
+    refuses_non_local_dials, vault_exists, DeviceRow, NetworkMode, SettingsError, SettingsIntent,
+    SettingsState, MIN_AUTO_LOCK_SECS,
 };
 pub use sidebar::{
     apply_sidebar_intent, SidebarIntent, SidebarSession, SpaceHome as SidebarSpaceHome, WidgetKind,

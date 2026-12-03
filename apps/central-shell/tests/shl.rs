@@ -47,6 +47,8 @@ mod shl_hst_097;
 mod shl_hst_410_201;
 #[path = "suite/shl_hst_lnx.rs"]
 mod shl_hst_lnx;
+#[path = "suite/shl_onb_010_201_first_launch_wires_shell.rs"]
+mod shl_onb_010_201_first_launch_wires_shell;
 #[path = "suite/shl_set_210_201.rs"]
 mod shl_set_210_201;
 #[path = "suite/shl_set_210_202.rs"]
@@ -498,6 +500,10 @@ fn dispatch(module: &str, test: &str) {
         ("shl_spc_320_201", "shl_spc_320_201_space_conversation_entry") => {
             shl_spc_320_201::shl_spc_320_201_space_conversation_entry()
         }
+        (
+            "shl_onb_010_201_first_launch_wires_shell",
+            "shl_onb_010_201_first_launch_wires_shell_without_restart",
+        ) => shl_onb_010_201_first_launch_wires_shell::shl_onb_010_201_first_launch_wires_shell_without_restart(),
         ("shl_text_input_appends", "text_fields_append_past_the_first_character") => {
             shl_text_input_appends::text_fields_append_past_the_first_character()
         }
@@ -831,6 +837,10 @@ const TESTS: &[(&str, &str)] = &[
     (
         "shl_text_input_appends",
         "text_fields_append_past_the_first_character",
+    ),
+    (
+        "shl_onb_010_201_first_launch_wires_shell",
+        "shl_onb_010_201_first_launch_wires_shell_without_restart",
     ),
     ("shl_top_010_001", "shl_top_010_001_sticky_topbar_layout"),
     (
