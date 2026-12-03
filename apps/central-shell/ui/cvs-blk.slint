@@ -15,7 +15,7 @@ import { LinksPanel, LinksPanelRow } from "editor/links-panel.slint";
 import { MediaBlock } from "editor/media-block.slint";
 import { BookmarkBlock } from "editor/bookmark-block.slint";
 import { InlineViewBlock } from "editor/inline-view.slint";
-import { DatePickerCard } from "editor/date-picker.slint";
+import { MenuCard, MenuHeading, MenuItem, MenuDivider, MenuNote, BarIconButton } from "views/view-menu.slint";
 
 export component ObjectPageEditor inherits Flickable {
     horizontal-stretch: 1;
@@ -43,9 +43,6 @@ export component ObjectPageEditor inherits Flickable {
     in-out property <[UiBlock]> blocks: [];
     // CVS.BLK.140.002 — a task's Done checkbox; when ticked the title is struck through.
     in property <bool> task-done: false;
-    // CVS.BLK.140.005 — which date property's calendar is open ("" = none).
-    in-out property <string> date-picker-key: "";
-    in-out property <bool> date-picker-public: true;
     in-out property <bool> type-picker-open: false;
     in-out property <bool> confirm-delete-open: false;
     in-out property <bool> add-property-open: false;
@@ -56,6 +53,9 @@ export component ObjectPageEditor inherits Flickable {
     in-out property <bool> new-prop-save-schema: true;
     in-out property <string> object-icon: "star";
     in-out property <bool> icon-picker-open: false;
+    // Anytype page chrome: the properties panel beside the page and the object menu.
+    in-out property <bool> properties-open: true;
+    in-out property <bool> object-menu-open: false;
 
     // Sprint 45 editor chrome
     in-out property <string> description-text: "";
@@ -97,8 +97,8 @@ export component ObjectPageEditor inherits Flickable {
     in-out property <string> drop-target-digest: "";
 
     callback update-title(/* obj-id */ string, /* title */ string);
-    callback toggle-done(/* obj-id */ string, /* done */ bool);
     callback change-type(/* obj-id */ string, /* type-key */ string);
+    callback toggle-done(/* obj-id */ string, /* done */ bool);
     callback update-property(/* obj-id */ string, /* key */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool);
     callback toggle-visibility(/* obj-id */ string, /* key */ string);
     callback add-property(/* obj-id */ string, /* name */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool, /* save-schema */ bool);
@@ -153,215 +153,1119 @@ export component ObjectPageEditor inherits Flickable {
         return CentralIcons.star;
     }
 
-    VerticalLayout {
-        padding: CentralTokens.spacing-lg;
-        spacing: CentralTokens.spacing-md;
+    // Anytype object page: a header row (properties panel toggle, object menu),
+    // then one centred column with the icon, title, description, featured row and
+    // the blocks. Per-block actions live in the block menu, opened from the
+    // drag handle that shows in the gutter on hover.
+    property <length> block-menu-y: 0px;
+    property <int> block-menu-index: 0;
+    property <string> block-menu-meta: "";
+    // Header row height (padding + bar) and the featured row's bottom edge, for menus.
+    property <length> header-height: 38px;
+
+    content-height: max(root.height, page.preferred-height);
+
+    page := VerticalLayout {
+        width: root.width;
+        alignment: start;
+        padding-top: 10px;
+        padding-bottom: 120px;
+        spacing: 0px;
 
         HorizontalLayout {
-            height: 36px;
-            alignment: space-between;
-            spacing: CentralTokens.spacing-sm;
+            height: 28px;
+            padding-right: 12px;
+            spacing: 2px;
+            alignment: end;
 
-            HorizontalLayout {
-                spacing: CentralTokens.spacing-sm;
-
-                icon-button := Rectangle {
-                    width: 36px;
-                    height: 36px;
-                    border-radius: CentralTokens.radius-md;
-                    background: CentralTokens.color-bg-surface-elevated;
-                    border-width: 1px;
-                    border-color: root.icon-picker-open
-                        ? CentralTokens.color-accent-primary
-                        : CentralTokens.color-border-subtle;
-
-                    Image {
-                        x: (parent.width - self.width) / 2;
-                        y: (parent.height - self.height) / 2;
-                        width: 20px;
-                        height: 20px;
-                        source: root.icon-source(root.object-icon);
-                        colorize: CentralTokens.color-text-primary;
-                    }
-
-                    TouchArea {
-                        accessible-role: button;
-                        accessible-label: "CVS.BLK.110.202.DSK";
-                        accessible-value: root.icon-picker-open ? "open:" + root.object-icon : root.object-icon;
-                        clicked => {
-                            root.icon-picker-open = !root.icon-picker-open;
-                        }
-                    }
-                }
-
-                type-badge := Rectangle {
-                    height: 26px;
-                    y: (parent.height - self.height) / 2;
-                    border-radius: CentralTokens.radius-sm;
-                    background: CentralTokens.color-bg-surface-elevated;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-accent-primary;
-
-                    HorizontalLayout {
-                        padding-left: CentralTokens.spacing-sm;
-                        padding-right: CentralTokens.spacing-sm;
-                        Text {
-                            text: "Type: \{root.active-object.type-name}";
-                            color: CentralTokens.color-accent-primary;
-                            font-size: CentralTokens.font-caption;
-                            font-weight: 700;
-                            vertical-alignment: center;
-                        }
-                    }
-
-                    TouchArea {
-                        accessible-role: button;
-                        accessible-label: "CVS.BLK.110.203.DSK";
-                        accessible-value: root.type-picker-open
-                            ? "open:" + root.active-object.type-name
-                            : root.active-object.type-name;
-                        clicked => {
-                            root.type-picker-open = !root.type-picker-open;
-                        }
-                    }
-                }
-
-                Text {
-                    text: "Updated \{root.active-object.updated-at-label}";
-                    color: CentralTokens.color-text-muted;
-                    font-size: CentralTokens.font-caption;
-                    vertical-alignment: center;
+            BarIconButton {
+                icon: CentralIcons.left-panel;
+                active: root.properties-open;
+                dewey: "CVS.BLK.130.101.DSK";
+                value: root.properties-open ? "panel:open" : "panel:closed";
+                clicked => { root.properties-open = !root.properties-open; }
+            }
+            BarIconButton {
+                icon: CentralIcons.more-horiz;
+                active: root.object-menu-open;
+                dewey: "CVS.BLK.410.001.DSK";
+                value: root.object-menu-open ? "open" : "closed";
+                clicked => {
+                    root.object-menu-open = !root.object-menu-open;
+                    root.confirm-delete-open = false;
                 }
             }
+        }
 
-            HorizontalLayout {
-                spacing: CentralTokens.spacing-sm;
+        HorizontalLayout {
+            alignment: center;
 
-                Rectangle {
-                    height: 26px;
-                    y: (parent.height - self.height) / 2;
-                    border-radius: CentralTokens.radius-sm;
-                    background: CentralTokens.color-bg-surface-card;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-privacy-shared-ucan;
+            column := VerticalLayout {
+                max-width: 728px;
+                horizontal-stretch: 1;
+                padding-top: 40px;
+                spacing: 0px;
 
-                    HorizontalLayout {
-                        padding-left: CentralTokens.spacing-sm;
-                        padding-right: CentralTokens.spacing-sm;
-                        Text {
-                            text: "🌐 Share Public Props → Space";
-                            color: CentralTokens.color-privacy-shared-ucan;
-                            font-size: CentralTokens.font-caption;
-                            font-weight: 600;
-                            vertical-alignment: center;
+                // Icon, title, description and featured row sit 48px in, level with block text.
+                VerticalLayout {
+                    padding-left: 48px;
+                    spacing: 4px;
+
+                    icon-button := Rectangle {
+                        width: 56px;
+                        height: 56px;
+                        border-radius: CentralTokens.radius-md;
+                        background: icon-touch.has-hover || root.icon-picker-open
+                            ? CentralTokens.color-bg-surface-elevated
+                            : transparent;
+
+                        Image {
+                            width: 40px;
+                            height: 40px;
+                            source: root.icon-source(root.object-icon);
+                            colorize: CentralTokens.color-text-secondary;
                         }
-                    }
 
-                    TouchArea {
-                        clicked => {
-                            root.share-object(root.active-object.id, "space-shared");
-                        }
-                    }
-                }
-
-                if !root.confirm-delete-open : Rectangle {
-                    width: 116px;
-                    height: 26px;
-                    y: (parent.height - self.height) / 2;
-                    border-radius: CentralTokens.radius-sm;
-                    background: CentralTokens.color-bg-surface-card;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-status-danger-revoke;
-
-                    Text {
-                        text: "🗑 Delete Object";
-                        color: CentralTokens.color-status-danger-revoke;
-                        font-size: CentralTokens.font-caption;
-                        font-weight: 600;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                    }
-
-                    TouchArea {
-                        clicked => {
-                            root.confirm-delete-open = true;
-                        }
-                    }
-                }
-
-                if root.confirm-delete-open : HorizontalLayout {
-                    spacing: CentralTokens.spacing-xs;
-                    Rectangle {
-                        width: 120px;
-                        height: 26px;
-                        y: (parent.height - self.height) / 2;
-                        border-radius: CentralTokens.radius-sm;
-                        background: CentralTokens.color-status-danger-revoke;
-                        Text {
-                            text: "Confirm Delete?";
-                            color: CentralTokens.color-text-primary;
-                            font-size: CentralTokens.font-caption;
-                            font-weight: 700;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-                        TouchArea {
+                        icon-touch := TouchArea {
+                            accessible-role: button;
+                            accessible-label: "CVS.BLK.110.202.DSK";
+                            accessible-value: root.icon-picker-open ? "open:" + root.object-icon : root.object-icon;
                             clicked => {
-                                root.confirm-delete-open = false;
-                                root.delete-object(root.active-object.id);
+                                root.icon-picker-open = !root.icon-picker-open;
+                                root.type-picker-open = false;
                             }
                         }
                     }
-                    Rectangle {
-                        width: 64px;
-                        height: 26px;
-                        y: (parent.height - self.height) / 2;
-                        border-radius: CentralTokens.radius-sm;
-                        background: CentralTokens.color-bg-surface-elevated;
-                        Text {
-                            text: "Cancel";
+
+                    title-field := Rectangle {
+                        property <string> title-for: root.active-object.id;
+                        property <string> title-draft: root.active-object.title;
+                        // CVS.BLK.140.002 — tasks get Anytype's checkbox before the title. It
+                        // sits in the left margin so the title still lines up with the text.
+                        property <bool> is-task: root.active-object.type-key == "task";
+                        property <length> text-x: 0px;
+                        changed title-for => {
+                            title-draft = root.active-object.title;
+                        }
+                        height: 48px;
+
+                        if title-field.is-task : Rectangle {
+                            x: -36px;
+                            width: 24px;
+                            height: 24px;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: CentralTokens.radius-xs;
+                            border-width: 2px;
+                            border-color: root.task-done ? CentralTokens.color-accent-primary : CentralTokens.color-text-muted;
+                            background: root.task-done ? CentralTokens.color-accent-primary : transparent;
+                            accessible-role: checkbox;
+                            accessible-checkable: true;
+                            accessible-checked: root.task-done;
+                            accessible-label: "CVS.BLK.140.002.DSK";
+                            accessible-value: root.task-done ? "done" : "open";
+                            accessible-action-default => { root.toggle-done(root.active-object.id, !root.task-done); }
+
+                            Text {
+                                text: root.task-done ? "✓" : "";
+                                color: CentralTokens.color-bg-canvas;
+                                font-size: CentralTokens.font-body-md;
+                                font-weight: 800;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+
+                            TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.toggle-done(root.active-object.id, !root.task-done); }
+                            }
+                        }
+
+                        if title-draft == "" : Text {
+                            x: title-field.text-x;
+                            text: "Untitled";
+                            color: CentralTokens.color-text-muted;
+                            font-size: 32px;
+                            font-weight: 700;
+                            vertical-alignment: center;
+                        }
+
+                        // Strike-through for a done task (Slint text has no line-through).
+                        title-measure := Text {
+                            visible: false;
+                            text: title-draft;
+                            font-size: 32px;
+                            font-weight: 700;
+                        }
+                        if title-field.is-task && root.task-done : Rectangle {
+                            x: title-field.text-x;
+                            y: (parent.height - self.height) / 2 + 1px;
+                            width: min(title-measure.preferred-width, parent.width - self.x);
+                            height: 2px;
+                            background: CentralTokens.color-text-muted;
+                            accessible-role: text;
+                            accessible-label: "CVS.BLK.140.002.DSK-strike";
+                        }
+
+                        object-title-input := TextInput {
+                            x: title-field.text-x;
+                            width: parent.width - self.x;
+                            text <=> title-draft;
+                            color: title-field.is-task && root.task-done ? CentralTokens.color-text-muted : CentralTokens.color-text-primary;
+                            font-size: 32px;
+                            font-weight: 700;
+                            vertical-alignment: center;
+                            accessible-role: text;
+                            accessible-label: "CVS.BLK.110.201.DSK";
+                            accessible-value: title-draft;
+                            edited => {
+                                root.update-title(root.active-object.id, self.text);
+                            }
+                        }
+                    }
+
+                    description-slot := Rectangle {
+                        height: 24px;
+
+                        if CentralUiBridge.editor_description == "" : Text {
+                            x: 0;
+                            text: "Add a description";
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-body-md;
+                            vertical-alignment: center;
+                        }
+
+                        description-input := TextInput {
+                            width: parent.width;
+                            text <=> CentralUiBridge.editor_description;
                             color: CentralTokens.color-text-secondary;
+                            font-size: CentralTokens.font-body-md;
+                            vertical-alignment: center;
+                            accessible-role: text;
+                            accessible-label: "CVS.BLK.110.205.DSK";
+                            accessible-value: "slots:1;text:" + CentralUiBridge.editor_description;
+                            edited => {
+                                root.description-text = self.text;
+                                root.update-description(root.active-object.id, self.text);
+                                root.emit-editor("description", root.active-object.id, self.text, "");
+                            }
+                        }
+                    }
+
+                    // Featured row: the type, then when it was last changed.
+                    HorizontalLayout {
+                        height: 28px;
+                        spacing: 6px;
+                        alignment: start;
+
+                        type-badge := Rectangle {
+                            width: type-row.preferred-width + 12px;
+                            height: 24px;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: CentralTokens.radius-sm;
+                            background: type-touch.has-hover || root.type-picker-open
+                                ? CentralTokens.color-bg-surface-elevated
+                                : transparent;
+
+                            type-row := HorizontalLayout {
+                                padding-left: 6px;
+                                padding-right: 6px;
+                                spacing: 6px;
+                                Image {
+                                    width: 14px;
+                                    height: 14px;
+                                    y: (parent.height - self.height) / 2;
+                                    source: CentralIcons.page;
+                                    colorize: CentralTokens.color-text-muted;
+                                }
+                                Text {
+                                    text: root.active-object.type-name;
+                                    color: CentralTokens.color-text-secondary;
+                                    font-size: CentralTokens.font-body-sm;
+                                    vertical-alignment: center;
+                                }
+                            }
+
+                            type-touch := TouchArea {
+                                accessible-role: button;
+                                accessible-label: "CVS.BLK.110.203.DSK";
+                                accessible-value: root.type-picker-open
+                                    ? "open:" + root.active-object.type-name
+                                    : root.active-object.type-name;
+                                clicked => {
+                                    root.type-picker-open = !root.type-picker-open;
+                                    root.icon-picker-open = false;
+                                }
+                            }
+                        }
+
+                        if root.active-object.updated-at-label != "" : Text {
+                            text: "·  Updated \{root.active-object.updated-at-label}";
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-body-sm;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                Rectangle { height: 16px; }
+
+                MarksToolbar {
+                    open <=> CentralUiBridge.marks_toolbar_open;
+                    block-id <=> root.marks-block-id;
+                    sel-start <=> root.marks-sel-start;
+                    sel-end <=> root.marks-sel-end;
+                    apply-mark(name, value) => {
+                        root.emit-editor(
+                            "mark",
+                            root.marks-block-id,
+                            name,
+                            value + "|" + root.marks-sel-start + "|" + root.marks-sel-end
+                        );
+                    }
+                }
+
+                if root.find-open : Rectangle {
+                    height: 36px;
+                    background: CentralTokens.color-bg-surface-elevated;
+                    border-radius: CentralTokens.radius-sm;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-accent-secondary;
+                    accessible-role: text;
+                    accessible-label: "CVS.BLK.170.101.DSK";
+                    accessible-value: root.find-hits;
+                    HorizontalLayout {
+                        padding-left: CentralTokens.spacing-sm;
+                        padding-right: CentralTokens.spacing-sm;
+                        spacing: CentralTokens.spacing-xs;
+                        TextInput {
+                            width: 140px;
+                            text <=> root.find-text;
+                            color: CentralTokens.color-text-primary;
                             font-size: CentralTokens.font-caption;
-                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TextInput {
+                            width: 140px;
+                            text <=> root.replace-text;
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-caption;
+                            vertical-alignment: center;
+                        }
+                        Rectangle {
+                            width: 56px;
+                            height: 24px;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: CentralTokens.radius-xs;
+                            background: CentralTokens.color-accent-primary;
+                            Text {
+                                text: "Find";
+                                color: CentralTokens.color-text-primary;
+                                font-size: 11px;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                clicked => {
+                                    root.emit-editor("find", root.find-text, "", "");
+                                }
+                            }
+                        }
+                        Rectangle {
+                            width: 72px;
+                            height: 24px;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: CentralTokens.radius-xs;
+                            background: CentralTokens.color-bg-surface-card;
+                            Text {
+                                text: "Replace";
+                                color: CentralTokens.color-text-primary;
+                                font-size: 11px;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                clicked => {
+                                    root.emit-editor("replace", root.find-text, root.replace-text, "");
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if root.toc-open : HorizontalLayout {
+                    padding-left: 48px;
+                    padding-bottom: 8px;
+                    alignment: start;
+                    TocRail {
+                        open <=> root.toc-open;
+                        entries: root.toc-entries;
+                        focus-id <=> root.toc-focus-id;
+                        jump(id) => { root.emit-editor("toc-jump", id, "", ""); }
+                    }
+                }
+
+                if root.slash-open : SlashMenu {
+                    open <=> root.slash-open;
+                    query <=> root.slash-query;
+                    rows: root.slash-rows;
+                    insert-kind(kind) => {
+                        if kind == "table" {
+                            root.emit-editor("insert-table", root.focused-block-id, "3", "3");
+                        } else if kind == "columns" {
+                            root.emit-editor("wrap-columns", root.focused-block-id, root.focused-block-id, "");
+                        } else if kind == "property" {
+                            root.emit-editor("insert-property", root.focused-block-id, "status", "");
+                        } else if kind == "link" {
+                            root.link-picker-block-id = root.focused-block-id;
+                            root.link-picker-open = true;
+                        } else {
+                            root.emit-editor("slash-insert", root.focused-block-id, kind, root.slash-query);
+                        }
+                        root.slash-open = false;
+                    }
+                }
+
+                if root.link-picker-open : LinkPicker {
+                    open <=> root.link-picker-open;
+                    query <=> root.link-picker-query;
+                    rows: root.link-picker-rows;
+                    pick(target-id, style) => {
+                        root.emit-editor("set-link", root.link-picker-block-id, target-id, style);
+                    }
+                }
+
+                if root.links-panel-open : LinksPanel {
+                    open <=> root.links-panel-open;
+                    object-title: root.active-object.title;
+                    links: root.outgoing-links;
+                    backlinks: root.incoming-links;
+                    digest <=> root.links-panel-digest;
+                    pick-target-id <=> root.link-pick-target;
+                    open-object(id) => { root.open-object(id); }
+                    link-without-block(target-id) => {
+                        root.emit-editor("link-without-block", root.active-object.id, target-id, "");
+                    }
+                }
+
+                if root.paste-link-open : Rectangle {
+                    height: 56px;
+                    background: CentralTokens.color-bg-surface-elevated;
+                    border-radius: CentralTokens.radius-sm;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-accent-primary;
+                    accessible-role: list;
+                    accessible-label: "CVS.BLK.230.206.DSK";
+                    accessible-value: root.paste-link-choice;
+                    VerticalLayout {
+                        padding: CentralTokens.spacing-xs;
+                        spacing: 2px;
+                        Text {
+                            text: "Paste link as…";
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 600;
+                        }
+                        HorizontalLayout {
+                            spacing: CentralTokens.spacing-xs;
+                            Rectangle {
+                                width: 64px;
+                                height: 22px;
+                                border-radius: CentralTokens.radius-xs;
+                                background: root.paste-link-choice == "mention"
+                                    ? CentralTokens.color-bg-surface-active
+                                    : CentralTokens.color-bg-surface-card;
+                                Text {
+                                    text: "mention";
+                                    color: CentralTokens.color-text-secondary;
+                                    font-size: 10px;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                                TouchArea {
+                                    clicked => {
+                                        root.paste-link-choice = "mention";
+                                        root.emit-editor("paste-link", root.focused-block-id, root.paste-link-url, "mention");
+                                        root.paste-link-open = false;
+                                    }
+                                }
+                            }
+                            Rectangle {
+                                width: 64px;
+                                height: 22px;
+                                border-radius: CentralTokens.radius-xs;
+                                background: root.paste-link-choice == "bookmark"
+                                    ? CentralTokens.color-bg-surface-active
+                                    : CentralTokens.color-bg-surface-card;
+                                Text {
+                                    text: "bookmark";
+                                    color: CentralTokens.color-text-secondary;
+                                    font-size: 10px;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                                TouchArea {
+                                    clicked => {
+                                        root.paste-link-choice = "bookmark";
+                                        root.emit-editor("paste-link", root.focused-block-id, root.paste-link-url, "bookmark");
+                                        root.paste-link-open = false;
+                                    }
+                                }
+                            }
+                            Rectangle {
+                                width: 64px;
+                                height: 22px;
+                                border-radius: CentralTokens.radius-xs;
+                                background: root.paste-link-choice == "url"
+                                    ? CentralTokens.color-bg-surface-active
+                                    : CentralTokens.color-bg-surface-card;
+                                Text {
+                                    text: "url";
+                                    color: CentralTokens.color-text-secondary;
+                                    font-size: 10px;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                                TouchArea {
+                                    clicked => {
+                                        root.paste-link-choice = "url";
+                                        root.emit-editor("paste-link", root.focused-block-id, root.paste-link-url, "url");
+                                        root.paste-link-open = false;
+                                    }
+                                }
+                            }
+                            Rectangle {
+                                width: 64px;
+                                height: 22px;
+                                border-radius: CentralTokens.radius-xs;
+                                background: root.paste-link-choice == "text"
+                                    ? CentralTokens.color-bg-surface-active
+                                    : CentralTokens.color-bg-surface-card;
+                                Text {
+                                    text: "text";
+                                    color: CentralTokens.color-text-secondary;
+                                    font-size: 10px;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                                TouchArea {
+                                    clicked => {
+                                        root.paste-link-choice = "text";
+                                        root.emit-editor("paste-link", root.focused-block-id, root.paste-link-url, "text");
+                                        root.paste-link-open = false;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if root.drop-indicator != "" : Rectangle {
+                    height: 2px;
+                    background: CentralTokens.color-accent-primary;
+                    accessible-role: text;
+                    accessible-label: "CVS.BLK.210.314.DSK";
+                    accessible-value: root.drop-indicator;
+                }
+
+                for block in root.blocks : block-row := Rectangle {
+                    property <string> block-id: block.id;
+                    property <string> text-draft: block.text;
+                    property <int> nest: block.depth > 0 ? block.depth : 1;
+                    property <bool> special: block.block-type == "table" || block.block-type == "columns" || block.block-type == "media" || block.block-type == "bookmark" || block.block-type == "inline_view";
+                    changed block-id => {
+                        text-draft = block.text;
+                    }
+                    height: block.block-type == "h1" ? 44px
+                        : block.block-type == "h2" ? 38px
+                        : block.block-type == "h3" ? 34px
+                        : block.block-type == "code" ? 52px
+                        : block.block-type == "table" ? 96px
+                        : block.block-type == "columns" ? 80px
+                        : block.block-type == "media" ? 120px
+                        : block.block-type == "bookmark" ? 108px
+                        : block.block-type == "inline_view" ? 160px
+                        : 30px;
+
+                    row-hover := TouchArea {
+                        HorizontalLayout {
+                            spacing: 0px;
+
+                            // Gutter: "+" adds a block below, the handle opens the block menu.
+                            HorizontalLayout {
+                                width: 48px;
+                                alignment: end;
+                                padding-right: 4px;
+                                spacing: 0px;
+
+                                Rectangle {
+                                    width: 22px;
+                                    height: 24px;
+                                    y: min(4px, (parent.height - self.height) / 2);
+                                    opacity: row-hover.has-hover ? 1 : 0;
+                                    border-radius: CentralTokens.radius-xs;
+                                    background: plus-touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+                                    Image {
+                                        width: 16px;
+                                        height: 16px;
+                                        source: CentralIcons.add;
+                                        colorize: CentralTokens.color-text-muted;
+                                    }
+                                    plus-touch := TouchArea {
+                                        accessible-role: button;
+                                        accessible-label: block.index == 0 ? "slash-plus" : "";
+                                        accessible-value: block.id;
+                                        clicked => {
+                                            root.focused-block-id = block.id;
+                                            root.slash-open = true;
+                                            root.slash-query = "";
+                                            root.emit-editor("slash-filter", "", "", "");
+                                        }
+                                    }
+                                }
+
+                                Rectangle {
+                                    width: 18px;
+                                    height: 24px;
+                                    y: min(4px, (parent.height - self.height) / 2);
+                                    opacity: row-hover.has-hover || (root.block-menu-open && root.block-menu-id == block.id) ? 1 : 0;
+                                    border-radius: CentralTokens.radius-xs;
+                                    background: handle-touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+                                    Image {
+                                        width: 16px;
+                                        height: 16px;
+                                        source: CentralIcons.drag;
+                                        colorize: CentralTokens.color-text-muted;
+                                    }
+                                    handle-touch := TouchArea {
+                                        accessible-role: button;
+                                        accessible-label: block.index == 0 ? "CVS.BLK.180.203.DSK" : "block-handle";
+                                        accessible-value: block.id;
+                                        clicked => {
+                                            root.focused-block-id = block.id;
+                                            root.block-menu-id = block.id;
+                                            root.block-menu-index = block.index;
+                                            root.block-menu-meta = block.meta;
+                                            root.block-menu-y = block-row.y + block-row.height;
+                                            root.block-menu-open = true;
+                                        }
+                                    }
+                                }
+                            }
+
+                            if block-row.special : Rectangle {
+                                horizontal-stretch: 1;
+
+                                if block.block-type == "table" : TableBlock {
+                                    block-id: block.id;
+                                    rows: 2;
+                                    cols: 2;
+                                    cells: root.preview-table-cells;
+                                    set-cell(row, col, text) => {
+                                        root.emit-editor("set-table-cell", block.id, "\{row}|\{col}", text);
+                                    }
+                                    range-copy() => { root.emit-editor("table-copy", block.id, "0|0|1|1", ""); }
+                                    range-clear() => { root.emit-editor("table-clear", block.id, "0|0|1|1", ""); }
+                                    range-colour(colour) => { root.emit-editor("table-colour", block.id, "0|0|1|1", colour); }
+                                    move-focus(forward) => {
+                                        root.emit-editor("table-tab", block.id, "0|0", forward ? "" : "back");
+                                    }
+                                }
+
+                                if block.block-type == "columns" : ColumnsBlock {
+                                    block-id: block.id;
+                                    left-text: block.text;
+                                    resize(ratio) => {
+                                        root.emit-editor("column-width", block.id, "\{ratio}", "");
+                                    }
+                                    unwrap() => { root.emit-editor("unwrap-columns", block.id, "", ""); }
+                                }
+
+                                if block.block-type == "media" : MediaBlock {
+                                    block-id: block.id;
+                                    caption: block.text;
+                                    file-object-id: block.meta;
+                                    cid: block.meta;
+                                    media-kind: "file";
+                                    presentation: "embed";
+                                    preview-state: "ready";
+                                    name: block.text;
+                                    pick-file() => {
+                                        root.emit-editor("insert-media", root.focused-block-id, "", "embed");
+                                    }
+                                    insert-existing(file-id) => {
+                                        root.emit-editor("insert-existing-file", root.focused-block-id, file-id, "embed");
+                                    }
+                                    toggle-presentation() => {
+                                        root.emit-editor("set-prop", block.id, "presentation", "link");
+                                    }
+                                    set-caption(text) => {
+                                        root.emit-editor("set-prop", block.id, "caption", text);
+                                    }
+                                    retry-preview() => {
+                                        root.emit-editor("set-prop", block.id, "preview_state", "working");
+                                    }
+                                }
+
+                                if block.block-type == "bookmark" : BookmarkBlock {
+                                    block-id: block.id;
+                                    title: block.text;
+                                    url: "";
+                                    preview-state: "ready";
+                                    fetch-preview(url) => {
+                                        root.emit-editor("insert-bookmark", root.focused-block-id, url, "");
+                                    }
+                                    retry() => {
+                                        root.emit-editor("retry-bookmark", block.id, "", "");
+                                    }
+                                    keep(keep-image) => {
+                                        root.emit-editor("resolve-bookmark", block.id, keep-image ? "keep" : "text", "");
+                                    }
+                                    skip() => {
+                                        root.emit-editor("resolve-bookmark", block.id, "skip", "");
+                                    }
+                                }
+
+                                if block.block-type == "inline_view" : InlineViewBlock {
+                                    block-id: block.id;
+                                    source-name: block.text;
+                                    kind: "query";
+                                    layout: "list";
+                                    place-query(owner) => {
+                                        root.emit-editor("place-inline-view", root.focused-block-id, owner, "query");
+                                    }
+                                    place-collection(owner) => {
+                                        root.emit-editor("place-inline-view", root.focused-block-id, owner, "collection");
+                                    }
+                                    update-local(layout, columns) => {
+                                        root.emit-editor("update-inline-view", block.id, "local|Local|" + layout, columns);
+                                    }
+                                }
+                            }
+
+                            if !block-row.special : Rectangle {
+                                horizontal-stretch: 1;
+                                border-radius: CentralTokens.radius-sm;
+                                background: block.block-type == "code" ? CentralTokens.color-bg-surface-elevated : transparent;
+
+                                HorizontalLayout {
+                                    padding-left: (block.block-type == "code" ? 12px : 0px) + root.nest-pad(block-row.nest);
+                                    padding-right: block.block-type == "code" ? 8px : 0px;
+                                    spacing: 8px;
+
+                                    if block.block-type == "quote" : Rectangle {
+                                        width: 2px;
+                                        height: 20px;
+                                        y: (parent.height - self.height) / 2;
+                                        background: CentralTokens.color-text-primary;
+                                    }
+
+                                    if block.block-type == "todo" || block.block-type == "checkbox" : Rectangle {
+                                        width: 20px;
+                                        height: 20px;
+                                        y: (parent.height - self.height) / 2;
+                                        Image {
+                                            width: 18px;
+                                            height: 18px;
+                                            source: block.checked ? CentralIcons.check-box : CentralIcons.check-box-blank;
+                                            colorize: block.checked ? CentralTokens.color-accent-primary : CentralTokens.color-text-secondary;
+                                        }
+                                        TouchArea {
+                                            accessible-role: checkbox;
+                                            accessible-label: "block-todo";
+                                            accessible-value: block.checked ? "checked" : "unchecked";
+                                            clicked => {
+                                                root.toggle-todo(block.id);
+                                            }
+                                        }
+                                    }
+
+                                    if block.block-type == "bulleted" : Text {
+                                        width: 14px;
+                                        text: "•";
+                                        color: CentralTokens.color-text-primary;
+                                        font-size: CentralTokens.font-body-md;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+
+                                    if block.block-type == "numbered" : Text {
+                                        width: 18px;
+                                        text: "1.";
+                                        color: CentralTokens.color-text-primary;
+                                        font-size: CentralTokens.font-body-md;
+                                        vertical-alignment: center;
+                                    }
+
+                                    block-text-input := TextInput {
+                                        horizontal-stretch: 1;
+                                        text <=> text-draft;
+                                        color: block.block-type == "code"
+                                            ? CentralTokens.color-accent-success
+                                            : CentralTokens.color-text-primary;
+                                        font-size: block.block-type == "h1" ? CentralTokens.font-h1
+                                            : block.block-type == "h2" ? CentralTokens.font-h2
+                                            : block.block-type == "h3" ? CentralTokens.font-body-md
+                                            : CentralTokens.font-body-md;
+                                        font-weight: (block.block-type == "h1" || block.block-type == "h2" || block.block-type == "h3") ? 700 : 400;
+                                        vertical-alignment: center;
+                                        accessible-role: text;
+                                        accessible-label: block.index == 0 ? "CVS.BLK.210.301.DSK" : "CVS.BLK.180.301.DSK";
+                                        accessible-value: text-draft;
+                                        edited => {
+                                            root.focused-block-id = block.id;
+                                            root.update-block-text(root.active-object.id, block.id, self.text);
+                                            if self.text == "/" || self.text == "/h1" || self.text == "/h2" || self.text == "/h3" || self.text == "/todo" || self.text == "/code" || self.text == "/table" || self.text == "/columns" {
+                                                root.slash-open = true;
+                                                root.slash-query = self.text;
+                                                CentralUiBridge.slash_menu_open = true;
+                                                CentralUiBridge.slash_query = self.text;
+                                                root.emit-editor("slash-filter", self.text, "", "");
+                                            } else if self.text == "# " || self.text == "## " || self.text == "### " || self.text == "> " || self.text == "* " || self.text == "- " || self.text == "1. " || self.text == "[] " || self.text == "``` " || self.text == "--- " || self.text == "#> " || self.text == "##> " || self.text == "###> " {
+                                                root.emit-editor("md-shortcut", block.id, "", "");
+                                            } else if self.text == "@" || self.text == "@today" || self.text == "@tomorrow" {
+                                                root.mention-open = true;
+                                                root.mention-query = self.text;
+                                                if self.text == "@today" {
+                                                    root.emit-editor("insert-date-mention", block.id, "0", "2026-12-02");
+                                                } else if self.text == "@tomorrow" {
+                                                    root.emit-editor("insert-date-mention", block.id, "0", "2026-12-03");
+                                                } else {
+                                                    root.link-picker-block-id = block.id;
+                                                    root.link-picker-open = true;
+                                                }
+                                            } else if self.text == "https://" || self.text == "http://" {
+                                                root.paste-link-open = true;
+                                                root.paste-link-url = self.text;
+                                            }
+                                        }
+                                        accepted => {
+                                            if root.slash-open {
+                                                root.emit-editor("slash-insert", block.id, "", root.slash-query);
+                                                root.slash-open = false;
+                                                CentralUiBridge.slash_menu_open = false;
+                                            } else {
+                                                // CVS.BLK.210.301 — one Enter, one intent. The legacy
+                                                // split-or-insert callback also fired here and added a
+                                                // second block through another path, so it is gone.
+                                                root.emit-editor("enter", block.id, "\{self.cursor-position-byte-offset}", "");
+                                            }
+                                        }
+                                        key-pressed(event) => {
+                                            root.focused-block-id = block.id;
+                                            if event.text == Key.Backspace && self.cursor-position-byte-offset == 0 {
+                                                // CVS.BLK.210.302 — one Backspace, one merge (the legacy
+                                                // merge-previous callback used to fire as well).
+                                                root.emit-editor("backspace-start", block.id, "", "");
+                                                return accept;
+                                            }
+                                            if event.text == Key.Tab && event.modifiers.shift {
+                                                root.emit-editor("outdent", block.id, "", "");
+                                                return accept;
+                                            }
+                                            if event.text == Key.Tab {
+                                                root.emit-editor("indent", block.id, "", "");
+                                                return accept;
+                                            }
+                                            // Omarchy binds the host Super key — use Control only for editor chords.
+                                            if event.modifiers.control && event.modifiers.shift && (event.text == "z" || event.text == "Z") {
+                                                root.emit-editor("redo", "", "", "");
+                                                return accept;
+                                            }
+                                            if event.modifiers.control && (event.text == "z" || event.text == "Z") {
+                                                root.emit-editor("undo", "", "", "");
+                                                return accept;
+                                            }
+                                            if event.modifiers.control && (event.text == "b" || event.text == "B") {
+                                                CentralUiBridge.marks_toolbar_open = true;
+                                                root.marks-block-id = block.id;
+                                                root.marks-sel-start = 0;
+                                                root.marks-sel-end = self.text.character-count;
+                                                root.emit-editor("mark", block.id, "bold", "true|0|\{self.text.character-count}");
+                                                return accept;
+                                            }
+                                            if event.modifiers.control && (event.text == "i" || event.text == "I") {
+                                                root.emit-editor("mark", block.id, "italic", "true|0|\{self.text.character-count}");
+                                                return accept;
+                                            }
+                                            if event.modifiers.control && (event.text == "u" || event.text == "U") {
+                                                root.emit-editor("mark", block.id, "underline", "true|0|\{self.text.character-count}");
+                                                return accept;
+                                            }
+                                            reject
+                                        }
+                                    }
+
+                                    if block.block-type == "code" : Rectangle {
+                                        width: lang-text.preferred-width + 12px;
+                                        height: 22px;
+                                        y: (parent.height - self.height) / 2;
+                                        border-radius: CentralTokens.radius-xs;
+                                        background: lang-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+                                        lang-text := Text {
+                                            text: block.meta == "" ? "Plain text" : block.meta;
+                                            color: CentralTokens.color-text-muted;
+                                            font-size: CentralTokens.font-caption;
+                                            horizontal-alignment: center;
+                                            vertical-alignment: center;
+                                        }
+                                        lang-touch := TouchArea {
+                                            accessible-role: button;
+                                            accessible-label: "CVS.BLK.210.317.DSK";
+                                            accessible-value: block.meta;
+                                            clicked => {
+                                                root.emit-editor("set-prop", block.id, "language", "rust");
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if root.blocks.length == 0 : HorizontalLayout {
+                    padding-left: 48px;
+                    Rectangle {
+                        height: 30px;
+                        Text {
+                            x: 0;
+                            text: "Type / for commands";
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-body-md;
                             vertical-alignment: center;
                         }
                         TouchArea {
+                            accessible-role: button;
+                            accessible-label: "slash-plus";
+                            accessible-value: "empty";
                             clicked => {
-                                root.confirm-delete-open = false;
+                                root.slash-open = true;
+                                root.slash-query = "";
+                                root.emit-editor("slash-filter", "", "", "");
+                            }
+                        }
+                    }
+                }
+
+                // Drop zone at the end of the page (blocks dragged in from the sidebar land here).
+                HorizontalLayout {
+                    padding-left: 48px;
+                    padding-top: 8px;
+                    drop-zone := Rectangle {
+                        height: 28px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: drop-touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+                        Text {
+                            x: 8px;
+                            text: "Drop blocks here";
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-caption;
+                            vertical-alignment: center;
+                            opacity: drop-touch.has-hover ? 1 : 0;
+                        }
+                        drop-touch := TouchArea {
+                            accessible-role: button;
+                            accessible-label: "CVS.BLK.210.307.DSK";
+                            accessible-value: root.drop-target-digest == "" ? "drop-target" : root.drop-target-digest;
+                            clicked => {
+                                root.drop-target-digest = "dropped:" + root.focused-block-id;
+                                root.emit-editor("drop-blocks", root.focused-block-id, root.active-object.id, "");
                             }
                         }
                     }
                 }
             }
         }
+    }
 
-        if root.icon-picker-open : HorizontalLayout {
-            height: 36px;
-            spacing: CentralTokens.spacing-xs;
-            alignment: start;
+    // Clicking anywhere outside an open menu closes it.
+    if root.object-menu-open || root.type-picker-open || root.icon-picker-open || root.block-menu-open : TouchArea {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: max(root.height, page.preferred-height);
+        clicked => {
+            root.object-menu-open = false;
+            root.type-picker-open = false;
+            root.icon-picker-open = false;
+            root.block-menu-open = false;
+            root.confirm-delete-open = false;
+        }
+    }
 
+    // Object menu (the ⋯ in the header).
+    if root.object-menu-open : MenuCard {
+        x: root.width - self.width - 12px;
+        y: 42px;
+        width: 248px;
+
+        MenuItem {
+            label: "Add to favorites";
+            icon: CentralIcons.star;
+            has-icon: true;
+            dewey: "SHL.SPC.230.101.DSK";
+            value: "favorite:" + root.active-object.id;
+            clicked => {
+                CentralUiBridge.toggle_favorite(root.active-object.id);
+                root.object-menu-open = false;
+            }
+        }
+        MenuItem {
+            label: "Version history";
+            icon: CentralIcons.schedule;
+            has-icon: true;
+            dewey: "CVS.BLK.160.101.DSK";
+            value: "menu";
+            clicked => {
+                CentralUiBridge.object_inspector_tab = 1;
+                root.properties-open = true;
+                root.object-menu-open = false;
+            }
+        }
+
+        MenuDivider { }
+
+        MenuItem {
+            label: "Find in page";
+            meta: "Ctrl+F";
+            icon: CentralIcons.search;
+            has-icon: true;
+            dewey: "CVS.BLK.170.101.DSK";
+            value: root.find-open ? "close" : "open";
+            clicked => {
+                root.find-open = !root.find-open;
+                root.object-menu-open = false;
+            }
+        }
+        MenuItem {
+            label: "Undo";
+            meta: "Ctrl+Z";
+            dewey: "CVS.BLK.210.311.DSK";
+            value: "undo";
+            clicked => {
+                root.emit-editor("undo", "", "", "");
+                root.object-menu-open = false;
+            }
+        }
+        MenuItem {
+            label: "Table of contents";
+            selected: root.toc-open;
+            dewey: "CVS.BLK.220.301.DSK";
+            value: "menu";
+            clicked => {
+                root.toc-open = !root.toc-open;
+                root.object-menu-open = false;
+            }
+        }
+        MenuItem {
+            label: "Links and backlinks";
+            icon: CentralIcons.hub;
+            has-icon: true;
+            dewey: "CVS.BLK.150.101.DSK";
+            value: root.links-panel-digest;
+            clicked => {
+                root.links-panel-open = true;
+                root.emit-editor("open-links-panel", "", "", "");
+                root.object-menu-open = false;
+            }
+        }
+
+        MenuDivider { }
+
+        MenuItem {
+            label: "Share public properties";
+            icon: CentralIcons.share;
+            has-icon: true;
+            dewey: "SHL.TOP.140.401.DSK";
+            value: "object:space-shared";
+            clicked => {
+                root.share-object(root.active-object.id, "space-shared");
+                root.object-menu-open = false;
+            }
+        }
+
+        MenuDivider { }
+
+        if !root.confirm-delete-open : MenuItem {
+            label: "Delete object";
+            icon: CentralIcons.delete;
+            has-icon: true;
+            danger: true;
+            dewey: "object-menu:delete";
+            value: "ask";
+            clicked => { root.confirm-delete-open = true; }
+        }
+        if root.confirm-delete-open : MenuNote {
+            text: "Delete this object for good?";
+        }
+        if root.confirm-delete-open : MenuItem {
+            label: "Delete for good";
+            danger: true;
+            dewey: "object-menu:delete";
+            value: "confirm";
+            clicked => {
+                root.confirm-delete-open = false;
+                root.object-menu-open = false;
+                root.delete-object(root.active-object.id);
+            }
+        }
+        if root.confirm-delete-open : MenuItem {
+            label: "Cancel";
+            dewey: "object-menu:delete";
+            value: "cancel";
+            clicked => { root.confirm-delete-open = false; }
+        }
+    }
+
+    // Type picker, opened from the type in the featured row.
+    if root.type-picker-open : MenuCard {
+        x: column.x + 48px;
+        y: root.header-height + 40px + 56px + 4px + 48px + 4px + 24px + 4px + 28px;
+        width: 220px;
+
+        MenuHeading {
+            text: "Change type";
+        }
+        for t in root.object-types : MenuItem {
+            label: t.name;
+            selected: t.key == root.active-object.type-key;
+            dewey: "CVS.BLK.110.203.DSK";
+            value: "option:" + t.key;
+            clicked => {
+                root.type-picker-open = false;
+                root.change-type(root.active-object.id, t.key);
+            }
+        }
+    }
+
+    // Icon picker, opened from the object icon.
+    if root.icon-picker-open : MenuCard {
+        x: column.x + 48px;
+        y: root.header-height + 40px + 60px;
+        width: 236px;
+
+        MenuHeading {
+            text: "Icon";
+        }
+        HorizontalLayout {
+            padding: 4px;
+            spacing: 2px;
             for token in ["star", "home", "person", "hub", "settings", "search", "notifications", "extension", "check_box"] : Rectangle {
-                width: 32px;
-                height: 32px;
-                border-radius: CentralTokens.radius-sm;
-                background: root.object-icon == token
+                width: 24px;
+                height: 24px;
+                border-radius: CentralTokens.radius-xs;
+                background: root.object-icon == token || pick-touch.has-hover
                     ? CentralTokens.color-bg-surface-active
-                    : CentralTokens.color-bg-surface-card;
-                border-width: 1px;
-                border-color: root.object-icon == token
-                    ? CentralTokens.color-accent-primary
-                    : CentralTokens.color-border-subtle;
-
+                    : transparent;
                 Image {
-                    x: (parent.width - self.width) / 2;
-                    y: (parent.height - self.height) / 2;
                     width: 18px;
                     height: 18px;
                     source: root.icon-source(token);
-                    colorize: CentralTokens.color-text-primary;
+                    colorize: CentralTokens.color-text-secondary;
                 }
-
-                TouchArea {
+                pick-touch := TouchArea {
                     accessible-role: button;
                     accessible-label: "CVS.BLK.110.202.DSK";
                     accessible-value: "option:" + token;
@@ -373,1454 +1277,33 @@ export component ObjectPageEditor inherits Flickable {
                 }
             }
         }
+    }
 
-        if root.type-picker-open : HorizontalLayout {
-            height: 32px;
-            spacing: CentralTokens.spacing-xs;
-            alignment: start;
-
-            Text {
-                text: "Change type";
-                color: CentralTokens.color-text-secondary;
-                font-size: CentralTokens.font-caption;
-                vertical-alignment: center;
-            }
-
-            for t in root.object-types : Rectangle {
-                height: 24px;
-                y: (parent.height - self.height) / 2;
-                border-radius: CentralTokens.radius-xs;
-                background: CentralTokens.color-bg-surface-card;
-                HorizontalLayout {
-                    padding-left: CentralTokens.spacing-sm;
-                    padding-right: CentralTokens.spacing-sm;
-                    Text {
-                        text: t.name;
-                        color: CentralTokens.color-text-primary;
-                        font-size: CentralTokens.font-caption;
-                        vertical-alignment: center;
-                    }
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "CVS.BLK.110.203.DSK";
-                    accessible-value: "option:" + t.key;
-                    clicked => {
-                        root.type-picker-open = false;
-                        root.change-type(root.active-object.id, t.key);
-                    }
-                }
+    // Block menu, opened from a block's handle.
+    if root.block-menu-open : BlockMenu {
+        x: column.x + 24px;
+        y: root.header-height + root.block-menu-y;
+        open <=> root.block-menu-open;
+        block-id <=> root.block-menu-id;
+        block-meta: root.block-menu-meta;
+        can-move-up: root.block-menu-index > 0;
+        can-move-down: root.block-menu-index + 1 < root.blocks.length;
+        turn-into(kind) => { root.emit-editor("turn-into", root.block-menu-id, kind, ""); }
+        set-color(token) => { root.emit-editor("set-prop", root.block-menu-id, "color", token); }
+        set-background(token) => { root.emit-editor("set-prop", root.block-menu-id, "background", token); }
+        duplicate() => { root.emit-editor("duplicate", root.block-menu-id, "", ""); }
+        delete-block() => { root.delete-block(root.block-menu-id); }
+        copy-markdown() => { root.emit-editor("copy-md", root.block-menu-id, "", ""); }
+        move-to-object(oid) => { root.emit-editor("move-to", root.block-menu-id, oid, ""); }
+        indent() => { root.emit-editor("indent", root.block-menu-id, "", ""); }
+        move-up() => {
+            if root.block-menu-index > 0 {
+                root.reorder-block(root.block-menu-index, root.block-menu-index - 1);
             }
         }
-
-        title-field := Rectangle {
-            property <string> title-for: root.active-object.id;
-            property <string> title-draft: root.active-object.title;
-            changed title-for => {
-                title-draft = root.active-object.title;
-            }
-            height: 48px;
-            background: CentralTokens.color-bg-surface-card;
-            border-radius: CentralTokens.radius-md;
-            border-width: 1px;
-            border-color: CentralTokens.color-border-strong;
-
-            property <bool> is-task: root.active-object.type-key == "task";
-
-            HorizontalLayout {
-                padding-left: CentralTokens.spacing-md;
-                padding-right: CentralTokens.spacing-md;
-                spacing: CentralTokens.spacing-sm;
-
-                // CVS.BLK.140.002 — Anytype-style task checkbox before the title.
-                if title-field.is-task : Rectangle {
-                    width: 24px;
-                    height: 24px;
-                    y: (parent.height - self.height) / 2;
-                    border-radius: CentralTokens.radius-xs;
-                    border-width: 2px;
-                    border-color: root.task-done ? CentralTokens.color-accent-primary : CentralTokens.color-text-muted;
-                    background: root.task-done ? CentralTokens.color-accent-primary : transparent;
-                    accessible-role: checkbox;
-                    accessible-checkable: true;
-                    accessible-checked: root.task-done;
-                    accessible-label: "CVS.BLK.140.002.DSK";
-                    accessible-value: root.task-done ? "done" : "open";
-                    accessible-action-default => { root.toggle-done(root.active-object.id, !root.task-done); }
-
-                    Text {
-                        text: root.task-done ? "✓" : "";
-                        color: CentralTokens.color-bg-canvas;
-                        font-size: CentralTokens.font-body-md;
-                        font-weight: 800;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                    }
-
-                    TouchArea {
-                        mouse-cursor: pointer;
-                        clicked => { root.toggle-done(root.active-object.id, !root.task-done); }
-                    }
-                }
-
-                object-title-input := TextInput {
-                    horizontal-stretch: 1;
-                    text <=> title-draft;
-                    color: title-field.is-task && root.task-done ? CentralTokens.color-text-muted : CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-hero-title;
-                    font-weight: 700;
-                    vertical-alignment: center;
-                    accessible-role: text;
-                    accessible-label: "CVS.BLK.110.201.DSK";
-                    accessible-value: title-draft;
-                    edited => {
-                        root.update-title(root.active-object.id, self.text);
-                    }
-                }
-            }
-
-            // Strike-through for a done task (Slint text has no line-through).
-            title-measure := Text {
-                visible: false;
-                text: title-draft;
-                font-size: CentralTokens.font-hero-title;
-                font-weight: 700;
-            }
-            if title-field.is-task && root.task-done : Rectangle {
-                x: CentralTokens.spacing-md + 24px + CentralTokens.spacing-sm;
-                y: (parent.height - self.height) / 2 + 1px;
-                width: min(title-measure.preferred-width, parent.width - self.x - CentralTokens.spacing-md);
-                height: 2px;
-                background: CentralTokens.color-text-muted;
-                accessible-role: text;
-                accessible-label: "CVS.BLK.140.002.DSK-strike";
-            }
-        }
-
-        description-slot := Rectangle {
-            height: 32px;
-            background: CentralTokens.color-bg-surface-card;
-            border-radius: CentralTokens.radius-sm;
-            border-width: 1px;
-            border-color: CentralTokens.color-border-subtle;
-            HorizontalLayout {
-                padding-left: CentralTokens.spacing-md;
-                padding-right: CentralTokens.spacing-md;
-                description-input := TextInput {
-                    horizontal-stretch: 1;
-                    text <=> CentralUiBridge.editor_description;
-                    color: CentralTokens.color-text-secondary;
-                    font-size: CentralTokens.font-body-sm;
-                    vertical-alignment: center;
-                    accessible-role: text;
-                    accessible-label: "CVS.BLK.110.205.DSK";
-                    accessible-value: "slots:1;text:" + CentralUiBridge.editor_description;
-                    edited => {
-                        root.description-text = self.text;
-                        root.update-description(root.active-object.id, self.text);
-                        root.emit-editor("description", root.active-object.id, self.text, "");
-                    }
-                }
-            }
-        }
-
-        MarksToolbar {
-            open <=> CentralUiBridge.marks_toolbar_open;
-            block-id <=> root.marks-block-id;
-            sel-start <=> root.marks-sel-start;
-            sel-end <=> root.marks-sel-end;
-            apply-mark(name, value) => {
-                root.emit-editor(
-                    "mark",
-                    root.marks-block-id,
-                    name,
-                    value + "|" + root.marks-sel-start + "|" + root.marks-sel-end
-                );
-            }
-        }
-
-        if root.find-open : Rectangle {
-            height: 36px;
-            background: CentralTokens.color-bg-surface-elevated;
-            border-radius: CentralTokens.radius-sm;
-            border-width: 1px;
-            border-color: CentralTokens.color-accent-secondary;
-            accessible-role: text;
-            accessible-label: "CVS.BLK.170.101.DSK";
-            accessible-value: root.find-hits;
-            HorizontalLayout {
-                padding-left: CentralTokens.spacing-sm;
-                padding-right: CentralTokens.spacing-sm;
-                spacing: CentralTokens.spacing-xs;
-                TextInput {
-                    width: 140px;
-                    text <=> root.find-text;
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-caption;
-                    vertical-alignment: center;
-                }
-                TextInput {
-                    width: 140px;
-                    text <=> root.replace-text;
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-caption;
-                    vertical-alignment: center;
-                }
-                Rectangle {
-                    width: 56px;
-                    height: 24px;
-                    y: (parent.height - self.height) / 2;
-                    border-radius: CentralTokens.radius-xs;
-                    background: CentralTokens.color-accent-primary;
-                    Text {
-                        text: "Find";
-                        color: CentralTokens.color-text-primary;
-                        font-size: 11px;
-                        font-weight: 700;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                    }
-                    TouchArea {
-                        clicked => {
-                            root.emit-editor("find", root.find-text, "", "");
-                        }
-                    }
-                }
-                Rectangle {
-                    width: 72px;
-                    height: 24px;
-                    y: (parent.height - self.height) / 2;
-                    border-radius: CentralTokens.radius-xs;
-                    background: CentralTokens.color-bg-surface-card;
-                    Text {
-                        text: "Replace";
-                        color: CentralTokens.color-text-primary;
-                        font-size: 11px;
-                        font-weight: 700;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                    }
-                    TouchArea {
-                        clicked => {
-                            root.emit-editor("replace", root.find-text, root.replace-text, "");
-                        }
-                    }
-                }
-            }
-        }
-
-        properties-header := Rectangle {
-            background: CentralTokens.color-bg-rail-outer;
-            border-radius: CentralTokens.radius-md;
-            border-width: 1px;
-            border-color: CentralTokens.color-border-subtle;
-            accessible-role: text;
-            accessible-label: "CVS.BLK.120.101.DSK";
-            accessible-value: "properties:\{root.properties.length}";
-
-            VerticalLayout {
-                padding: CentralTokens.spacing-sm;
-                spacing: CentralTokens.spacing-xs;
-
-                HorizontalLayout {
-                    height: 24px;
-                    alignment: space-between;
-
-                    Text {
-                        text: "Properties";
-                        color: CentralTokens.color-text-secondary;
-                        font-size: CentralTokens.font-caption;
-                        font-weight: 600;
-                        vertical-alignment: center;
-                    }
-
-                    Rectangle {
-                        width: 112px;
-                        height: 22px;
-                        border-radius: CentralTokens.radius-xs;
-                        background: CentralTokens.color-accent-primary;
-
-                        Text {
-                            text: "+ Add Property";
-                            color: CentralTokens.color-text-primary;
-                            font-size: CentralTokens.font-caption;
-                            font-weight: 600;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-
-                        TouchArea {
-                            accessible-role: button;
-                            accessible-label: "CVS.BLK.120.202.DSK";
-                            accessible-value: root.add-property-open ? "open" : "closed";
-                            clicked => {
-                                root.add-property-open = !root.add-property-open;
-                            }
-                        }
-                    }
-                }
-
-                if root.add-property-open : Rectangle {
-                    height: 36px;
-                    background: CentralTokens.color-bg-surface-elevated;
-                    border-radius: CentralTokens.radius-sm;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-accent-primary;
-
-                    HorizontalLayout {
-                        padding-left: CentralTokens.spacing-sm;
-                        padding-right: CentralTokens.spacing-sm;
-                        spacing: CentralTokens.spacing-xs;
-
-                        Rectangle {
-                            width: 130px;
-                            height: 24px;
-                            y: (parent.height - self.height) / 2;
-                            background: CentralTokens.color-bg-canvas;
-                            border-radius: CentralTokens.radius-xs;
-                            HorizontalLayout {
-                                padding-left: CentralTokens.spacing-xs;
-                                new-prop-name-input := TextInput {
-                                    horizontal-stretch: 1;
-                                    text <=> root.new-prop-name;
-                                    color: CentralTokens.color-text-primary;
-                                    font-size: CentralTokens.font-caption;
-                                    vertical-alignment: center;
-                                }
-                            }
-                        }
-
-                        for pt in ["text", "number", "select", "date", "checkbox", "object"] : Rectangle {
-                            height: 24px;
-                            y: (parent.height - self.height) / 2;
-                            border-radius: CentralTokens.radius-xs;
-                            background: root.new-prop-type == pt
-                                ? CentralTokens.color-accent-primary
-                                : CentralTokens.color-bg-surface-card;
-                            HorizontalLayout {
-                                padding-left: CentralTokens.spacing-xs;
-                                padding-right: CentralTokens.spacing-xs;
-                                Text {
-                                    text: pt;
-                                    color: CentralTokens.color-text-primary;
-                                    font-size: 10px;
-                                    font-weight: 600;
-                                    vertical-alignment: center;
-                                }
-                            }
-                            TouchArea {
-                                clicked => {
-                                    root.new-prop-type = pt;
-                                }
-                            }
-                        }
-
-                        Rectangle {
-                            horizontal-stretch: 1;
-                            height: 24px;
-                            y: (parent.height - self.height) / 2;
-                            background: CentralTokens.color-bg-canvas;
-                            border-radius: CentralTokens.radius-xs;
-                            HorizontalLayout {
-                                padding-left: CentralTokens.spacing-xs;
-                                TextInput {
-                                    horizontal-stretch: 1;
-                                    text <=> root.new-prop-value;
-                                    color: CentralTokens.color-text-primary;
-                                    font-size: CentralTokens.font-caption;
-                                    vertical-alignment: center;
-                                }
-                            }
-                        }
-
-                        Rectangle {
-                            width: 72px;
-                            height: 24px;
-                            y: (parent.height - self.height) / 2;
-                            border-radius: CentralTokens.radius-xs;
-                            background: root.new-prop-public
-                                ? CentralTokens.color-privacy-shared-ucan
-                                : CentralTokens.color-privacy-private-vault;
-                            Text {
-                                text: root.new-prop-public ? "Public" : "Private";
-                                color: CentralTokens.color-text-primary;
-                                font-size: 10px;
-                                font-weight: 700;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                            }
-                            TouchArea {
-                                clicked => {
-                                    root.new-prop-public = !root.new-prop-public;
-                                }
-                            }
-                        }
-
-                        Rectangle {
-                            width: 72px;
-                            height: 24px;
-                            y: (parent.height - self.height) / 2;
-                            border-radius: CentralTokens.radius-xs;
-                            background: CentralTokens.color-status-balanced-green;
-                            Text {
-                                text: "Attach";
-                                color: CentralTokens.color-bg-canvas;
-                                font-size: CentralTokens.font-caption;
-                                font-weight: 700;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                            }
-                            TouchArea {
-                                accessible-role: button;
-                                accessible-label: "CVS.BLK.120.202.DSK";
-                                accessible-value: "attach";
-                                clicked => {
-                                    root.add-property(
-                                        root.active-object.id,
-                                        root.new-prop-name,
-                                        root.new-prop-type,
-                                        root.new-prop-value,
-                                        root.new-prop-public,
-                                        root.new-prop-save-schema
-                                    );
-                                    root.new-prop-name = "";
-                                    root.new-prop-value = "";
-                                    root.add-property-open = false;
-                                }
-                            }
-                        }
-                    }
-                }
-
-                for prop[index] in root.properties : Rectangle {
-                    height: prop.key == "icon" ? 0px : 30px;
-                    visible: prop.key != "icon";
-                    background: CentralTokens.color-bg-surface-card;
-                    border-radius: CentralTokens.radius-xs;
-
-                    HorizontalLayout {
-                        padding-left: CentralTokens.spacing-sm;
-                        padding-right: CentralTokens.spacing-sm;
-                        spacing: CentralTokens.spacing-sm;
-
-                        Rectangle {
-                            width: 72px;
-                            height: 22px;
-                            y: (parent.height - self.height) / 2;
-                            border-radius: CentralTokens.radius-xs;
-                            background: prop.is-public
-                                ? CentralTokens.color-tag-cyan-bg
-                                : CentralTokens.color-tag-pink-bg;
-                            border-width: 1px;
-                            border-color: prop.is-public
-                                ? CentralTokens.color-privacy-shared-ucan
-                                : CentralTokens.color-privacy-private-vault;
-
-                            Text {
-                                text: prop.is-public ? "Public" : "Private";
-                                color: prop.is-public
-                                    ? CentralTokens.color-privacy-shared-ucan
-                                    : CentralTokens.color-privacy-private-vault;
-                                font-size: 10px;
-                                font-weight: 700;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                            }
-
-                            TouchArea {
-                                accessible-role: button;
-                                accessible-label: (index == 0 && prop.key != "icon") ? "CVS.BLK.120.401.DSK" : "";
-                                accessible-value: prop.is-public ? "public" : "private";
-                                clicked => {
-                                    root.toggle-visibility(root.active-object.id, prop.key);
-                                }
-                            }
-                        }
-
-                        Text {
-                            width: 130px;
-                            text: "\{prop.name} (\{prop.prop-type})";
-                            color: CentralTokens.color-text-secondary;
-                            font-size: CentralTokens.font-body-sm;
-                            font-weight: 600;
-                            vertical-alignment: center;
-                            overflow: elide;
-                        }
-
-                        if prop.prop-type == "checkbox" : Rectangle {
-                            width: 92px;
-                            height: 22px;
-                            y: (parent.height - self.height) / 2;
-                            border-radius: CentralTokens.radius-xs;
-                            background: prop.value == "true"
-                                ? CentralTokens.color-status-balanced-green
-                                : CentralTokens.color-bg-surface-elevated;
-                            accessible-role: button;
-                            accessible-label: index == 0 ? "CVS.BLK.120.201.DSK" : "";
-                            accessible-value: prop.value;
-
-                            Text {
-                                text: prop.value == "true" ? "Checked" : "Unchecked";
-                                color: prop.value == "true"
-                                    ? CentralTokens.color-bg-canvas
-                                    : CentralTokens.color-text-secondary;
-                                font-size: CentralTokens.font-caption;
-                                font-weight: 600;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                            }
-
-                            TouchArea {
-                                clicked => {
-                                    root.update-property(
-                                        root.active-object.id,
-                                        prop.key,
-                                        "checkbox",
-                                        prop.value == "true" ? "false" : "true",
-                                        prop.is-public
-                                    );
-                                }
-                            }
-                        }
-
-                        if prop.prop-type == "select" : Rectangle {
-                            horizontal-stretch: 1;
-                            height: 22px;
-                            y: (parent.height - self.height) / 2;
-                            accessible-role: text;
-                            accessible-label: index == 0 ? "CVS.BLK.120.201.DSK" : "";
-                            accessible-value: prop.value;
-
-                            HorizontalLayout {
-                                spacing: CentralTokens.spacing-xs;
-                                for opt in (prop.key == "priority"
-                                    ? ["Low", "Medium", "High"]
-                                    : ["Backlog", "Todo", "In Progress", "Done"]) : Rectangle {
-                                    height: 22px;
-                                    border-radius: CentralTokens.radius-xs;
-                                    background: prop.value == opt
-                                        ? CentralTokens.color-accent-primary
-                                        : CentralTokens.color-bg-surface-elevated;
-                                    HorizontalLayout {
-                                        padding-left: CentralTokens.spacing-sm;
-                                        padding-right: CentralTokens.spacing-sm;
-                                        Text {
-                                            text: opt;
-                                            color: CentralTokens.color-text-primary;
-                                            font-size: CentralTokens.font-caption;
-                                            font-weight: prop.value == opt ? 700 : 400;
-                                            vertical-alignment: center;
-                                        }
-                                    }
-                                    TouchArea {
-                                        clicked => {
-                                            root.update-property(
-                                                root.active-object.id,
-                                                prop.key,
-                                                "select",
-                                                opt,
-                                                prop.is-public
-                                            );
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        if prop.prop-type == "object" : HorizontalLayout {
-                            spacing: CentralTokens.spacing-xs;
-                            horizontal-stretch: 1;
-                            accessible-role: button;
-                            accessible-label: index == 0 ? "CVS.BLK.120.201.DSK" : "";
-                            accessible-value: prop.target-object-title;
-
-                            Rectangle {
-                                height: 22px;
-                                y: (parent.height - self.height) / 2;
-                                border-radius: CentralTokens.radius-full;
-                                background: CentralTokens.color-bg-surface-elevated;
-                                border-width: 1px;
-                                border-color: CentralTokens.color-accent-secondary;
-                                HorizontalLayout {
-                                    padding-left: CentralTokens.spacing-sm;
-                                    padding-right: CentralTokens.spacing-sm;
-                                    Text {
-                                        text: prop.target-object-title;
-                                        color: CentralTokens.color-accent-secondary;
-                                        font-size: CentralTokens.font-caption;
-                                        font-weight: 600;
-                                        vertical-alignment: center;
-                                    }
-                                }
-                                TouchArea {
-                                    clicked => {
-                                        if prop.target-object-id != "" {
-                                            root.open-object(prop.target-object-id);
-                                        } else {
-                                            root.link-property(root.active-object.id, prop.key, prop.is-public);
-                                        }
-                                    }
-                                }
-                            }
-
-                            Rectangle {
-                                height: 22px;
-                                y: (parent.height - self.height) / 2;
-                                border-radius: CentralTokens.radius-xs;
-                                background: CentralTokens.color-bg-surface-elevated;
-                                HorizontalLayout {
-                                    padding-left: CentralTokens.spacing-xs;
-                                    padding-right: CentralTokens.spacing-xs;
-                                    Text {
-                                        text: "Cycle link";
-                                        color: CentralTokens.color-text-muted;
-                                        font-size: 10px;
-                                        vertical-alignment: center;
-                                    }
-                                }
-                                TouchArea {
-                                    clicked => {
-                                        root.link-property(root.active-object.id, prop.key, prop.is-public);
-                                    }
-                                }
-                            }
-                        }
-
-                        if prop.prop-type != "checkbox" && prop.prop-type != "select" && prop.prop-type != "object" : property-value-field := Rectangle {
-                            property <string> prop-key: prop.key;
-                            property <string> value-draft: prop.value;
-                            property <string> saved-value: prop.value;
-                            changed prop-key => {
-                                value-draft = prop.value;
-                            }
-                            // Show a value saved elsewhere (calendar pick, "today" read back
-                            // as a date) unless this field is being typed in.
-                            changed saved-value => {
-                                if !property-value-input.has-focus {
-                                    value-draft = self.saved-value;
-                                }
-                            }
-                            horizontal-stretch: 1;
-                            height: 22px;
-                            y: (parent.height - self.height) / 2;
-                            background: CentralTokens.color-bg-canvas;
-                            border-radius: CentralTokens.radius-xs;
-                            border-width: 1px;
-                            border-color: CentralTokens.color-border-subtle;
-
-                            HorizontalLayout {
-                                padding-left: CentralTokens.spacing-xs;
-                                padding-right: CentralTokens.spacing-xs;
-                                property-value-input := TextInput {
-                                    horizontal-stretch: 1;
-                                    text <=> value-draft;
-                                    color: CentralTokens.color-text-primary;
-                                    font-size: CentralTokens.font-body-sm;
-                                    vertical-alignment: center;
-                                    accessible-role: text;
-                                    accessible-label: index == 0 ? "CVS.BLK.120.201.DSK" : "";
-                                    accessible-value: value-draft;
-                                    edited => {
-                                        root.update-property(
-                                            root.active-object.id,
-                                            prop.key,
-                                            prop.prop-type,
-                                            self.text,
-                                            prop.is-public
-                                        );
-                                    }
-                                }
-
-                                // CVS.BLK.140.005 — open the calendar for a date property.
-                                if prop.prop-type == "date" : Rectangle {
-                                    width: 22px;
-                                    border-radius: CentralTokens.radius-xs;
-                                    background: cal-touch.has-hover || root.date-picker-key == prop.key ? CentralTokens.color-bg-surface-active : transparent;
-                                    Text {
-                                        text: "▦";
-                                        color: CentralTokens.color-text-secondary;
-                                        font-size: CentralTokens.font-body-sm;
-                                        horizontal-alignment: center;
-                                        vertical-alignment: center;
-                                    }
-                                    cal-touch := TouchArea {
-                                        accessible-role: button;
-                                        accessible-label: "CVS.BLK.140.005.DSK-open";
-                                        accessible-value: prop.key;
-                                        clicked => {
-                                            if root.date-picker-key == prop.key {
-                                                root.date-picker-key = "";
-                                            } else {
-                                                root.date-picker-key = prop.key;
-                                                root.date-picker-public = prop.is-public;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if root.date-picker-key != "" : HorizontalLayout {
-                    alignment: start;
-                    padding-top: CentralTokens.spacing-xs;
-                    DatePickerCard {
-                        today-year: CentralUiBridge.today_year;
-                        today-month: CentralUiBridge.today_month;
-                        today-day: CentralUiBridge.today_day;
-                        picked(iso) => {
-                            root.update-property(root.active-object.id, root.date-picker-key, "date", iso, root.date-picker-public);
-                            root.date-picker-key = "";
-                        }
-                        cleared => {
-                            root.update-property(root.active-object.id, root.date-picker-key, "date", "", root.date-picker-public);
-                            root.date-picker-key = "";
-                        }
-                    }
-                }
-            }
-        }
-
-        Rectangle {
-            height: 1px;
-            background: CentralTokens.color-border-strong;
-        }
-
-        VerticalLayout {
-            spacing: CentralTokens.spacing-xs;
-            alignment: start;
-
-            HorizontalLayout {
-                height: 22px;
-                alignment: space-between;
-                Text {
-                    text: "Blocks — / for slash menu, Markdown shortcuts, Tab to indent";
-                    color: CentralTokens.color-text-muted;
-                    font-size: CentralTokens.font-caption;
-                    vertical-alignment: center;
-                }
-
-                HorizontalLayout {
-                    spacing: CentralTokens.spacing-xs;
-                    Rectangle {
-                        width: 56px;
-                        height: 22px;
-                        border-radius: CentralTokens.radius-xs;
-                        background: CentralTokens.color-bg-surface-elevated;
-                        Text {
-                            text: "Find";
-                            color: CentralTokens.color-text-secondary;
-                            font-size: CentralTokens.font-caption;
-                            font-weight: 600;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-                        TouchArea {
-                            clicked => { root.find-open = !root.find-open; }
-                        }
-                    }
-                    Rectangle {
-                        width: 28px;
-                        height: 22px;
-                        border-radius: CentralTokens.radius-xs;
-                        background: CentralTokens.color-bg-surface-elevated;
-                        accessible-role: button;
-                        accessible-label: "CVS.BLK.210.311.DSK";
-                        accessible-value: "undo";
-                        Text {
-                            text: "↩";
-                            color: CentralTokens.color-text-secondary;
-                            font-size: 12px;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-                        TouchArea {
-                            clicked => { root.emit-editor("undo", "", "", ""); }
-                        }
-                    }
-                    Rectangle {
-                        width: 104px;
-                        height: 22px;
-                        border-radius: CentralTokens.radius-xs;
-                        background: CentralTokens.color-bg-surface-elevated;
-                        Text {
-                            text: "+ Insert Block";
-                            color: CentralTokens.color-accent-primary;
-                            font-size: CentralTokens.font-caption;
-                            font-weight: 600;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-                        TouchArea {
-                            accessible-role: button;
-                            accessible-label: "slash-plus";
-                            clicked => {
-                                root.slash-open = true;
-                                root.slash-query = "";
-                                root.emit-editor("slash-filter", "", "", "");
-                            }
-                        }
-                    }
-                }
-            }
-
-            if root.slash-open : SlashMenu {
-                open <=> root.slash-open;
-                query <=> root.slash-query;
-                rows: root.slash-rows;
-                insert-kind(kind) => {
-                    if kind == "table" {
-                        root.emit-editor("insert-table", root.focused-block-id, "3", "3");
-                    } else if kind == "columns" {
-                        root.emit-editor("wrap-columns", root.focused-block-id, root.focused-block-id, "");
-                    } else if kind == "property" {
-                        root.emit-editor("insert-property", root.focused-block-id, "status", "");
-                    } else if kind == "link" {
-                        root.link-picker-block-id = root.focused-block-id;
-                        root.link-picker-open = true;
-                    } else {
-                        root.emit-editor("slash-insert", root.focused-block-id, kind, root.slash-query);
-                    }
-                    root.slash-open = false;
-                }
-            }
-
-            HorizontalLayout {
-                spacing: CentralTokens.spacing-sm;
-                alignment: start;
-                TocRail {
-                    open <=> root.toc-open;
-                    entries: root.toc-entries;
-                    focus-id <=> root.toc-focus-id;
-                    jump(id) => { root.emit-editor("toc-jump", id, "", ""); }
-                }
-                Rectangle {
-                    width: 72px;
-                    height: 22px;
-                    border-radius: CentralTokens.radius-xs;
-                    background: CentralTokens.color-bg-surface-elevated;
-                    accessible-role: button;
-                    accessible-label: "CVS.BLK.150.101.DSK";
-                    accessible-value: root.links-panel-digest;
-                    Text {
-                        text: "Links";
-                        color: CentralTokens.color-text-secondary;
-                        font-size: CentralTokens.font-caption;
-                        font-weight: 600;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                    }
-                    TouchArea {
-                        clicked => {
-                            root.links-panel-open = true;
-                            root.emit-editor("open-links-panel", "", "", "");
-                        }
-                    }
-                }
-                // Temporary CVS.BLK.210.307 drop target until sprint 51 sidebar owns it.
-                Rectangle {
-                    width: 96px;
-                    height: 22px;
-                    border-radius: CentralTokens.radius-xs;
-                    background: CentralTokens.color-bg-surface-active;
-                    accessible-role: button;
-                    accessible-label: "CVS.BLK.210.307.DSK";
-                    accessible-value: root.drop-target-digest == "" ? "drop-target" : root.drop-target-digest;
-                    Text {
-                        text: "Drop here";
-                        color: CentralTokens.color-accent-primary;
-                        font-size: 10px;
-                        font-weight: 600;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                    }
-                    TouchArea {
-                        clicked => {
-                            root.drop-target-digest = "dropped:" + root.focused-block-id;
-                            root.emit-editor("drop-blocks", root.focused-block-id, root.active-object.id, "");
-                        }
-                    }
-                }
-            }
-
-            if root.link-picker-open : LinkPicker {
-                open <=> root.link-picker-open;
-                query <=> root.link-picker-query;
-                rows: root.link-picker-rows;
-                pick(target-id, style) => {
-                    root.emit-editor("set-link", root.link-picker-block-id, target-id, style);
-                }
-            }
-
-            if root.links-panel-open : LinksPanel {
-                open <=> root.links-panel-open;
-                object-title: root.active-object.title;
-                links: root.outgoing-links;
-                backlinks: root.incoming-links;
-                digest <=> root.links-panel-digest;
-                pick-target-id <=> root.link-pick-target;
-                open-object(id) => { root.open-object(id); }
-                link-without-block(target-id) => {
-                    root.emit-editor("link-without-block", root.active-object.id, target-id, "");
-                }
-            }
-
-            if root.paste-link-open : Rectangle {
-                height: 56px;
-                background: CentralTokens.color-bg-surface-elevated;
-                border-radius: CentralTokens.radius-sm;
-                border-width: 1px;
-                border-color: CentralTokens.color-accent-primary;
-                accessible-role: list;
-                accessible-label: "CVS.BLK.230.206.DSK";
-                accessible-value: root.paste-link-choice;
-                VerticalLayout {
-                    padding: CentralTokens.spacing-xs;
-                    spacing: 2px;
-                    Text {
-                        text: "Paste link as…";
-                        color: CentralTokens.color-text-muted;
-                        font-size: CentralTokens.font-caption;
-                        font-weight: 600;
-                    }
-                    HorizontalLayout {
-                        spacing: CentralTokens.spacing-xs;
-                        Rectangle {
-                            width: 64px;
-                            height: 22px;
-                            border-radius: CentralTokens.radius-xs;
-                            background: root.paste-link-choice == "mention"
-                                ? CentralTokens.color-bg-surface-active
-                                : CentralTokens.color-bg-surface-card;
-                            Text {
-                                text: "mention";
-                                color: CentralTokens.color-text-secondary;
-                                font-size: 10px;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                            }
-                            TouchArea {
-                                clicked => {
-                                    root.paste-link-choice = "mention";
-                                    root.emit-editor("paste-link", root.focused-block-id, root.paste-link-url, "mention");
-                                    root.paste-link-open = false;
-                                }
-                            }
-                        }
-                        Rectangle {
-                            width: 64px;
-                            height: 22px;
-                            border-radius: CentralTokens.radius-xs;
-                            background: root.paste-link-choice == "bookmark"
-                                ? CentralTokens.color-bg-surface-active
-                                : CentralTokens.color-bg-surface-card;
-                            Text {
-                                text: "bookmark";
-                                color: CentralTokens.color-text-secondary;
-                                font-size: 10px;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                            }
-                            TouchArea {
-                                clicked => {
-                                    root.paste-link-choice = "bookmark";
-                                    root.emit-editor("paste-link", root.focused-block-id, root.paste-link-url, "bookmark");
-                                    root.paste-link-open = false;
-                                }
-                            }
-                        }
-                        Rectangle {
-                            width: 64px;
-                            height: 22px;
-                            border-radius: CentralTokens.radius-xs;
-                            background: root.paste-link-choice == "url"
-                                ? CentralTokens.color-bg-surface-active
-                                : CentralTokens.color-bg-surface-card;
-                            Text {
-                                text: "url";
-                                color: CentralTokens.color-text-secondary;
-                                font-size: 10px;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                            }
-                            TouchArea {
-                                clicked => {
-                                    root.paste-link-choice = "url";
-                                    root.emit-editor("paste-link", root.focused-block-id, root.paste-link-url, "url");
-                                    root.paste-link-open = false;
-                                }
-                            }
-                        }
-                        Rectangle {
-                            width: 64px;
-                            height: 22px;
-                            border-radius: CentralTokens.radius-xs;
-                            background: root.paste-link-choice == "text"
-                                ? CentralTokens.color-bg-surface-active
-                                : CentralTokens.color-bg-surface-card;
-                            Text {
-                                text: "text";
-                                color: CentralTokens.color-text-secondary;
-                                font-size: 10px;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                            }
-                            TouchArea {
-                                clicked => {
-                                    root.paste-link-choice = "text";
-                                    root.emit-editor("paste-link", root.focused-block-id, root.paste-link-url, "text");
-                                    root.paste-link-open = false;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            if root.block-menu-open : BlockMenu {
-                open <=> root.block-menu-open;
-                block-id <=> root.block-menu-id;
-                turn-into(kind) => { root.emit-editor("turn-into", root.block-menu-id, kind, ""); }
-                set-color(token) => { root.emit-editor("set-prop", root.block-menu-id, "color", token); }
-                set-background(token) => { root.emit-editor("set-prop", root.block-menu-id, "background", token); }
-                duplicate() => { root.emit-editor("duplicate", root.block-menu-id, "", ""); }
-                delete-block() => { root.delete-block(root.block-menu-id); }
-                copy-markdown() => { root.emit-editor("copy-md", root.block-menu-id, "", ""); }
-                move-to-object(oid) => { root.emit-editor("move-to", root.block-menu-id, oid, ""); }
-            }
-
-            if root.drop-indicator != "" : Rectangle {
-                height: 2px;
-                background: CentralTokens.color-accent-primary;
-                accessible-role: text;
-                accessible-label: "CVS.BLK.210.314.DSK";
-                accessible-value: root.drop-indicator;
-            }
-
-            for block in root.blocks : block-row := Rectangle {
-                property <string> block-id: block.id;
-                property <string> text-draft: block.text;
-                property <int> nest: block.depth > 0 ? block.depth : 1;
-                changed block-id => {
-                    text-draft = block.text;
-                }
-                height: block.block-type == "h1" ? 40px
-                    : block.block-type == "h3" ? 34px
-                    : block.block-type == "code" ? 56px
-                    : block.block-type == "table" ? 96px
-                    : block.block-type == "columns" ? 80px
-                    : block.block-type == "media" ? 120px
-                    : block.block-type == "bookmark" ? 108px
-                    : block.block-type == "inline_view" ? 160px
-                    : 32px;
-                background: block.block-type == "code"
-                    ? CentralTokens.color-bg-canvas
-                    : CentralTokens.color-bg-surface-card;
-                border-radius: CentralTokens.radius-sm;
-                border-width: 1px;
-                border-color: block.block-type == "code"
-                    ? CentralTokens.color-accent-secondary
-                    : CentralTokens.color-border-subtle;
-
-                if block.block-type == "table" : TableBlock {
-                    block-id: block.id;
-                    rows: 2;
-                    cols: 2;
-                    cells: root.preview-table-cells;
-                    set-cell(row, col, text) => {
-                        root.emit-editor("set-table-cell", block.id, "\{row}|\{col}", text);
-                    }
-                    range-copy() => { root.emit-editor("table-copy", block.id, "0|0|1|1", ""); }
-                    range-clear() => { root.emit-editor("table-clear", block.id, "0|0|1|1", ""); }
-                    range-colour(colour) => { root.emit-editor("table-colour", block.id, "0|0|1|1", colour); }
-                    move-focus(forward) => {
-                        root.emit-editor("table-tab", block.id, "0|0", forward ? "" : "back");
-                    }
-                }
-
-                if block.block-type == "columns" : ColumnsBlock {
-                    block-id: block.id;
-                    left-text: block.text;
-                    resize(ratio) => {
-                        root.emit-editor("column-width", block.id, "\{ratio}", "");
-                    }
-                    unwrap() => { root.emit-editor("unwrap-columns", block.id, "", ""); }
-                }
-
-                if block.block-type == "media" : MediaBlock {
-                    block-id: block.id;
-                    caption: block.text;
-                    file-object-id: block.meta;
-                    cid: block.meta;
-                    media-kind: "file";
-                    presentation: "embed";
-                    preview-state: "ready";
-                    name: block.text;
-                    pick-file() => {
-                        root.emit-editor("insert-media", root.focused-block-id, "", "embed");
-                    }
-                    insert-existing(file-id) => {
-                        root.emit-editor("insert-existing-file", root.focused-block-id, file-id, "embed");
-                    }
-                    toggle-presentation() => {
-                        root.emit-editor("set-prop", block.id, "presentation", "link");
-                    }
-                    set-caption(text) => {
-                        root.emit-editor("set-prop", block.id, "caption", text);
-                    }
-                    retry-preview() => {
-                        root.emit-editor("set-prop", block.id, "preview_state", "working");
-                    }
-                }
-
-                if block.block-type == "bookmark" : BookmarkBlock {
-                    block-id: block.id;
-                    title: block.text;
-                    url: "";
-                    preview-state: "ready";
-                    fetch-preview(url) => {
-                        root.emit-editor("insert-bookmark", root.focused-block-id, url, "");
-                    }
-                    retry() => {
-                        root.emit-editor("retry-bookmark", block.id, "", "");
-                    }
-                    keep(keep-image) => {
-                        root.emit-editor("resolve-bookmark", block.id, keep-image ? "keep" : "text", "");
-                    }
-                    skip() => {
-                        root.emit-editor("resolve-bookmark", block.id, "skip", "");
-                    }
-                }
-
-                if block.block-type == "inline_view" : InlineViewBlock {
-                    block-id: block.id;
-                    source-name: block.text;
-                    kind: "query";
-                    layout: "list";
-                    place-query(owner) => {
-                        root.emit-editor("place-inline-view", root.focused-block-id, owner, "query");
-                    }
-                    place-collection(owner) => {
-                        root.emit-editor("place-inline-view", root.focused-block-id, owner, "collection");
-                    }
-                    update-local(layout, columns) => {
-                        root.emit-editor("update-inline-view", block.id, "local|Local|" + layout, columns);
-                    }
-                }
-
-                if block.block-type != "table" && block.block-type != "columns" && block.block-type != "media" && block.block-type != "bookmark" && block.block-type != "inline_view" : HorizontalLayout {
-                    padding-left: CentralTokens.spacing-sm + (root.nest-pad(nest));
-                    padding-right: CentralTokens.spacing-sm;
-                    spacing: CentralTokens.spacing-sm;
-
-                    // Drag handle + block menu
-                    Rectangle {
-                        width: 18px;
-                        height: 22px;
-                        y: (parent.height - self.height) / 2;
-                        border-radius: CentralTokens.radius-xs;
-                        background: CentralTokens.color-bg-surface-elevated;
-                        Text {
-                            text: "⠿";
-                            color: CentralTokens.color-text-muted;
-                            font-size: 12px;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-                        TouchArea {
-                            accessible-role: button;
-                            accessible-label: block.index == 0 ? "CVS.BLK.180.203.DSK" : "block-handle";
-                            accessible-value: block.id;
-                            clicked => {
-                                root.block-menu-id = block.id;
-                                root.block-menu-open = true;
-                            }
-                        }
-                    }
-
-                    Rectangle {
-                        width: 58px;
-                        height: 22px;
-                        y: (parent.height - self.height) / 2;
-                        border-radius: CentralTokens.radius-xs;
-                        background: CentralTokens.color-bg-surface-elevated;
-                        Text {
-                            text: block.block-type == "h1" ? "H1"
-                                : block.block-type == "h2" ? "H2"
-                                : block.block-type == "h3" ? "H3"
-                                : block.block-type == "todo" ? "Todo"
-                                : block.block-type == "checkbox" ? "Todo"
-                                : block.block-type == "bulleted" ? "•"
-                                : block.block-type == "numbered" ? "1."
-                                : block.block-type == "code" ? "Code"
-                                : block.block-type == "quote" ? "Quote"
-                                : block.block-type == "embed" ? "Embed"
-                                : "Text";
-                            color: CentralTokens.color-accent-primary;
-                            font-size: 10px;
-                            font-weight: 700;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-                        TouchArea {
-                            clicked => {
-                                root.set-block-type(
-                                    block.id,
-                                    block.block-type == "paragraph" ? "h1"
-                                        : block.block-type == "h1" ? "h2"
-                                        : block.block-type == "h2" ? "h3"
-                                        : block.block-type == "h3" ? "todo"
-                                        : block.block-type == "todo" ? "code"
-                                        : "paragraph"
-                                );
-                            }
-                        }
-                    }
-
-                    if block.block-type == "todo" || block.block-type == "checkbox" : Rectangle {
-                        width: 22px;
-                        height: 22px;
-                        y: (parent.height - self.height) / 2;
-                        border-radius: CentralTokens.radius-xs;
-                        background: block.checked
-                            ? CentralTokens.color-status-balanced-green
-                            : CentralTokens.color-bg-surface-elevated;
-                        Text {
-                            text: block.checked ? "✓" : "";
-                            color: CentralTokens.color-bg-canvas;
-                            font-size: CentralTokens.font-body-sm;
-                            font-weight: 700;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-                        TouchArea {
-                            clicked => {
-                                root.toggle-todo(block.id);
-                            }
-                        }
-                    }
-
-                    if block.block-type == "code" : Rectangle {
-                        width: 64px;
-                        height: 22px;
-                        y: (parent.height - self.height) / 2;
-                        border-radius: CentralTokens.radius-xs;
-                        background: CentralTokens.color-bg-surface-elevated;
-                        accessible-role: button;
-                        accessible-label: "CVS.BLK.210.317.DSK";
-                        accessible-value: block.meta;
-                        Text {
-                            text: "Lang";
-                            color: CentralTokens.color-text-secondary;
-                            font-size: 10px;
-                            font-weight: 600;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-                        TouchArea {
-                            clicked => {
-                                root.emit-editor("set-prop", block.id, "language", "rust");
-                            }
-                        }
-                    }
-
-                    block-text-input := TextInput {
-                        horizontal-stretch: 1;
-                        text <=> text-draft;
-                        color: block.block-type == "code"
-                            ? CentralTokens.color-accent-success
-                            : CentralTokens.color-text-primary;
-                        font-size: block.block-type == "h1" ? CentralTokens.font-h1
-                            : block.block-type == "h2" ? CentralTokens.font-h2
-                            : block.block-type == "h3" ? CentralTokens.font-body-md
-                            : CentralTokens.font-body-md;
-                        font-weight: (block.block-type == "h1" || block.block-type == "h2" || block.block-type == "h3") ? 700 : 400;
-                        vertical-alignment: center;
-                        accessible-role: text;
-                        accessible-label: block.index == 0 ? "CVS.BLK.210.301.DSK" : "CVS.BLK.180.301.DSK";
-                        accessible-value: text-draft;
-                        edited => {
-                            root.focused-block-id = block.id;
-                            root.update-block-text(root.active-object.id, block.id, self.text);
-                            if self.text == "/" || self.text == "/h1" || self.text == "/h2" || self.text == "/h3" || self.text == "/todo" || self.text == "/code" || self.text == "/table" || self.text == "/columns" {
-                                root.slash-open = true;
-                                root.slash-query = self.text;
-                                CentralUiBridge.slash_menu_open = true;
-                                CentralUiBridge.slash_query = self.text;
-                                root.emit-editor("slash-filter", self.text, "", "");
-                            } else if self.text == "# " || self.text == "## " || self.text == "### " || self.text == "> " || self.text == "* " || self.text == "- " || self.text == "1. " || self.text == "[] " || self.text == "``` " || self.text == "--- " || self.text == "#> " || self.text == "##> " || self.text == "###> " {
-                                root.emit-editor("md-shortcut", block.id, "", "");
-                            } else if self.text == "@" || self.text == "@today" || self.text == "@tomorrow" {
-                                root.mention-open = true;
-                                root.mention-query = self.text;
-                                if self.text == "@today" {
-                                    root.emit-editor("insert-date-mention", block.id, "0", "2026-12-02");
-                                } else if self.text == "@tomorrow" {
-                                    root.emit-editor("insert-date-mention", block.id, "0", "2026-12-03");
-                                } else {
-                                    root.link-picker-block-id = block.id;
-                                    root.link-picker-open = true;
-                                }
-                            } else if self.text == "https://" || self.text == "http://" {
-                                root.paste-link-open = true;
-                                root.paste-link-url = self.text;
-                            }
-                        }
-                        accepted => {
-                            if root.slash-open {
-                                root.emit-editor("slash-insert", block.id, "", root.slash-query);
-                                root.slash-open = false;
-                                CentralUiBridge.slash_menu_open = false;
-                            } else {
-                                // CVS.BLK.210.301 — one Enter, one intent. The legacy
-                                // split-or-insert callback also fired here and added a
-                                // second block through another path, so it is gone.
-                                root.emit-editor("enter", block.id, "\{self.cursor-position-byte-offset}", "");
-                            }
-                        }
-                        key-pressed(event) => {
-                            root.focused-block-id = block.id;
-                            if event.text == Key.Backspace && self.cursor-position-byte-offset == 0 {
-                                // CVS.BLK.210.302 — one Backspace, one merge (the legacy
-                                // merge-previous callback used to fire as well).
-                                root.emit-editor("backspace-start", block.id, "", "");
-                                return accept;
-                            }
-                            if event.text == Key.Tab && event.modifiers.shift {
-                                root.emit-editor("outdent", block.id, "", "");
-                                return accept;
-                            }
-                            if event.text == Key.Tab {
-                                root.emit-editor("indent", block.id, "", "");
-                                return accept;
-                            }
-                            // Omarchy binds the host Super key — use Control only for editor chords.
-                            if event.modifiers.control && event.modifiers.shift && (event.text == "z" || event.text == "Z") {
-                                root.emit-editor("redo", "", "", "");
-                                return accept;
-                            }
-                            if event.modifiers.control && (event.text == "z" || event.text == "Z") {
-                                root.emit-editor("undo", "", "", "");
-                                return accept;
-                            }
-                            if event.modifiers.control && (event.text == "b" || event.text == "B") {
-                                CentralUiBridge.marks_toolbar_open = true;
-                                root.marks-block-id = block.id;
-                                root.marks-sel-start = 0;
-                                root.marks-sel-end = self.text.character-count;
-                                root.emit-editor("mark", block.id, "bold", "true|0|\{self.text.character-count}");
-                                return accept;
-                            }
-                            if event.modifiers.control && (event.text == "i" || event.text == "I") {
-                                root.emit-editor("mark", block.id, "italic", "true|0|\{self.text.character-count}");
-                                return accept;
-                            }
-                            if event.modifiers.control && (event.text == "u" || event.text == "U") {
-                                root.emit-editor("mark", block.id, "underline", "true|0|\{self.text.character-count}");
-                                return accept;
-                            }
-                            reject
-                        }
-                    }
-
-                    HorizontalLayout {
-                        spacing: CentralTokens.spacing-xs;
-
-                        Rectangle {
-                            width: 28px;
-                            height: 22px;
-                            y: (parent.height - self.height) / 2;
-                            border-radius: CentralTokens.radius-xs;
-                            background: CentralTokens.color-bg-surface-elevated;
-                            accessible-role: button;
-                            accessible-label: "CVS.BLK.210.312.DSK";
-                            accessible-value: block.meta;
-                            Text {
-                                text: "⇥";
-                                color: CentralTokens.color-text-muted;
-                                font-size: 10px;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                            }
-                            TouchArea {
-                                clicked => {
-                                    root.emit-editor("indent", block.id, "", "");
-                                }
-                            }
-                        }
-
-                        Rectangle {
-                            width: 28px;
-                            height: 22px;
-                            y: (parent.height - self.height) / 2;
-                            border-radius: CentralTokens.radius-xs;
-                            background: CentralTokens.color-bg-surface-elevated;
-                            Text {
-                                text: "Up";
-                                color: CentralTokens.color-text-muted;
-                                font-size: 10px;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                            }
-                            TouchArea {
-                                clicked => {
-                                    if block.index > 0 {
-                                        root.reorder-block(block.index, block.index - 1);
-                                    }
-                                }
-                            }
-                        }
-
-                        Rectangle {
-                            width: 36px;
-                            height: 22px;
-                            y: (parent.height - self.height) / 2;
-                            border-radius: CentralTokens.radius-xs;
-                            background: CentralTokens.color-bg-surface-elevated;
-                            Text {
-                                text: "Down";
-                                color: CentralTokens.color-text-muted;
-                                font-size: 10px;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                            }
-                            TouchArea {
-                                accessible-role: button;
-                                accessible-label: block.index == 0 ? "CVS.BLK.210.304.DSK" : "";
-                                accessible-value: "down";
-                                clicked => {
-                                    if block.index + 1 < root.blocks.length {
-                                        root.reorder-block(block.index, block.index + 1);
-                                    }
-                                }
-                            }
-                        }
-
-                        Rectangle {
-                            width: 22px;
-                            height: 22px;
-                            y: (parent.height - self.height) / 2;
-                            border-radius: CentralTokens.radius-xs;
-                            background: CentralTokens.color-bg-surface-elevated;
-                            Text {
-                                text: "✕";
-                                color: CentralTokens.color-status-danger-revoke;
-                                font-size: 10px;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                            }
-                            TouchArea {
-                                accessible-role: button;
-                                accessible-label: block.index == 0 ? "CVS.BLK.210.305.DSK" : "";
-                                accessible-value: block.id;
-                                clicked => {
-                                    root.delete-block(block.id);
-                                }
-                            }
-                        }
-                    }
-                }
+        move-down() => {
+            if root.block-menu-index + 1 < root.blocks.length {
+                root.reorder-block(root.block-menu-index, root.block-menu-index + 1);
             }
         }
     }
@@ -1841,3 +1324,4 @@ export component ObjectPageEditor inherits Flickable {
         return 64px;
     }
 }
+

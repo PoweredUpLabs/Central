@@ -5,6 +5,8 @@
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { UiObjectCard, UiProperty } from "models.slint";
+import { CentralUiBridge } from "shell-bridge.slint";
+import { DatePickerCard } from "editor/date-picker.slint";
 
 // Glyph for an object type key (ObjectRow tiles, type badges).
 export global CentralGlyphs {
@@ -274,71 +276,80 @@ export component PropertyLabel inherits HorizontalLayout {
     }
 }
 
-// One inspector property: label on the left, an editable value on the right.
-// Text / number / date edit inline; checkbox toggles; select cycles its options;
-// an object property opens its target (or asks to link one when empty).
-export component PropertyRow inherits HorizontalLayout {
+// One inspector property, as in Anytype's properties panel: label on the left, the
+// value on the right. Text / number / date edit inline; a checkbox toggles; a select
+// opens its options below the row; an object property opens its target (or asks to
+// link one when empty). With show-lock, a small lock on the right flips the
+// property between private and public (CVS.BLK.120.401.DSK).
+export component PropertyRow inherits VerticalLayout {
     in property <UiProperty> property;
     in property <bool> read-only: false;
+    in property <bool> show-lock: false;
+    in-out property <bool> picking: false;
     callback update-value(/* key */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool);
     callback open-property-target(/* obj-id */ string);
     callback link-property(/* key */ string, /* is-public */ bool);
+    callback toggle-lock(/* key */ string);
 
     property <string> prop-key: root.property.key;
     property <string> value-draft: root.property.value;
+    property <string> saved-value: root.property.value;
     changed prop-key => {
         root.value-draft = root.property.value;
+        root.picking = false;
     }
-
-    pure function next-option(key: string, current: string) -> string {
-        if key == "priority" {
-            return current == "Low" ? "Medium" : current == "Medium" ? "High" : "Low";
+    // Show a value saved elsewhere (a calendar pick, "today" read back as a date)
+    // unless the field is being typed in.
+    changed saved-value => {
+        if !value-input.has-focus {
+            root.value-draft = root.saved-value;
         }
-        return current == "Backlog" ? "Todo"
-            : current == "Todo" ? "In Progress"
-            : current == "In Progress" ? "Done"
-            : "Backlog";
     }
 
-    spacing: CentralTokens.spacing-sm;
-    padding-top: CentralTokens.spacing-2xs;
-    padding-bottom: CentralTokens.spacing-2xs;
+    spacing: 0px;
 
-    PropertyLabel {
-        icon: CentralGlyphs.for-property(root.property.key, root.property.prop-type);
-        label: root.property.name;
-    }
+    HorizontalLayout {
+        spacing: CentralTokens.spacing-sm;
+        padding-top: CentralTokens.spacing-2xs;
+        padding-bottom: CentralTokens.spacing-2xs;
 
-    value-box := Rectangle {
-        horizontal-stretch: 1;
-        min-height: 26px;
-        border-radius: CentralTokens.radius-sm;
-        background: (value-touch.has-hover && !root.read-only) || value-input.has-focus
-            ? CentralTokens.color-bg-rail-inner
-            : transparent;
+        PropertyLabel {
+            icon: CentralGlyphs.for-property(root.property.key, root.property.prop-type);
+            label: root.property.name;
+        }
 
-        value-touch := TouchArea {
-            enabled: !root.read-only;
-            mouse-cursor: root.property.prop-type == "text" || root.property.prop-type == "number" || root.property.prop-type == "date"
-                ? text
-                : pointer;
-            accessible-role: button;
-            // CVS.BLK.120.201.DSK Inline property value editing. Value: "key=value".
-            accessible-label: "CVS.BLK.120.201.DSK";
-            accessible-value: "\{root.property.key}=\{root.value-draft}";
-            clicked => {
-                if root.property.prop-type == "checkbox" {
-                    root.update-value(root.property.key, "checkbox", root.property.value == "true" ? "false" : "true", root.property.is-public);
-                } else if root.property.prop-type == "select" {
-                    root.update-value(root.property.key, "select", root.next-option(root.property.key, root.property.value), root.property.is-public);
-                } else if root.property.prop-type == "object" {
-                    if root.property.target-object-id != "" {
-                        root.open-property-target(root.property.target-object-id);
+        value-box := Rectangle {
+            horizontal-stretch: 1;
+            min-height: 26px;
+            border-radius: CentralTokens.radius-sm;
+            background: (value-touch.has-hover && !root.read-only) || value-input.has-focus || root.picking
+                ? CentralTokens.color-bg-rail-inner
+                : transparent;
+
+            value-touch := TouchArea {
+                enabled: !root.read-only;
+                mouse-cursor: root.property.prop-type == "text" || root.property.prop-type == "number" || root.property.prop-type == "date"
+                    ? text
+                    : pointer;
+                accessible-role: button;
+                // CVS.BLK.120.201.DSK Inline property value editing. Value: "key=value".
+                accessible-label: "CVS.BLK.120.201.DSK";
+                accessible-value: "\{root.property.key}=\{root.value-draft}";
+                clicked => {
+                    if root.property.prop-type == "checkbox" {
+                        root.update-value(root.property.key, "checkbox", root.property.value == "true" ? "false" : "true", root.property.is-public);
+                    } else if root.property.prop-type == "select" || root.property.prop-type == "date" {
+                        // CVS.BLK.140.005 — a date opens Anytype's calendar under the row.
+                        root.picking = !root.picking;
+                    } else if root.property.prop-type == "object" {
+                        if root.property.target-object-id != "" {
+                            root.open-property-target(root.property.target-object-id);
+                        } else {
+                            root.link-property(root.property.key, root.property.is-public);
+                        }
                     } else {
-                        root.link-property(root.property.key, root.property.is-public);
+                        value-input.focus();
                     }
-                } else {
-                    value-input.focus();
                 }
             }
 
@@ -380,9 +391,10 @@ export component PropertyRow inherits HorizontalLayout {
 
                 value-input := TextInput {
                     visible: root.property.prop-type != "select" && root.property.prop-type != "checkbox" && root.property.prop-type != "object";
+                    // A date is picked from the calendar; the field only shows it.
                     max-width: self.visible ? 10000px : 0px;
                     horizontal-stretch: self.visible ? 1 : 0;
-                    enabled: !root.read-only && self.visible;
+                    enabled: !root.read-only && self.visible && root.property.prop-type != "date";
                     read-only: root.read-only;
                     single-line: true;
                     text <=> root.value-draft;
@@ -408,6 +420,108 @@ export component PropertyRow inherits HorizontalLayout {
                 color: CentralTokens.color-text-muted;
                 font-size: CentralTokens.font-body-sm;
                 vertical-alignment: center;
+            }
+        }
+
+        if root.show-lock : Rectangle {
+            width: 24px;
+            height: 24px;
+            y: (parent.height - self.height) / 2;
+            border-radius: CentralTokens.radius-sm;
+            background: lock-touch.has-hover ? CentralTokens.color-bg-rail-inner : transparent;
+
+            Image {
+                width: 14px;
+                height: 14px;
+                source: root.property.is-public ? CentralIcons.hub : CentralIcons.lock;
+                colorize: lock-touch.has-hover
+                    ? (root.property.is-public ? CentralTokens.color-privacy-shared-ucan : CentralTokens.color-privacy-private-vault)
+                    : CentralTokens.color-text-muted;
+            }
+
+            lock-touch := TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.BLK.120.401.DSK";
+                accessible-value: root.property.is-public ? "public" : "private";
+                mouse-cursor: pointer;
+                clicked => {
+                    root.toggle-lock(root.property.key);
+                }
+            }
+        }
+    }
+
+    // CVS.BLK.140.005 — calendar for a date property: pick a day, Today, Tomorrow or Clear.
+    if root.picking && root.property.prop-type == "date" : HorizontalLayout {
+        alignment: start;
+        padding-top: CentralTokens.spacing-xs;
+        DatePickerCard {
+            today-year: CentralUiBridge.today_year;
+            today-month: CentralUiBridge.today_month;
+            today-day: CentralUiBridge.today_day;
+            picked(iso) => {
+                root.picking = false;
+                root.update-value(root.property.key, "date", iso, root.property.is-public);
+            }
+            cleared => {
+                root.picking = false;
+                root.update-value(root.property.key, "date", "", root.property.is-public);
+            }
+        }
+    }
+
+    // A select's options open under the row, Anytype-style, instead of cycling.
+    if root.picking && root.property.prop-type == "select" : Rectangle {
+        border-radius: CentralTokens.radius-md;
+        background: CentralTokens.color-bg-surface-card;
+        border-width: 1px;
+        border-color: CentralTokens.color-border-strong;
+
+        VerticalLayout {
+            padding: 4px;
+            spacing: 0px;
+
+            for opt in (root.property.key == "priority"
+                ? ["Low", "Medium", "High"]
+                : ["Backlog", "Todo", "In Progress", "Done"]) : Rectangle {
+                height: 28px;
+                border-radius: CentralTokens.radius-sm;
+                background: opt-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+
+                HorizontalLayout {
+                    padding-left: 6px;
+                    padding-right: 8px;
+                    spacing: 6px;
+
+                    TagPill {
+                        text: opt;
+                        bg: CentralGlyphs.tag-bg(opt);
+                        fg: CentralGlyphs.tag-fg(opt);
+                    }
+
+                    Rectangle {
+                        horizontal-stretch: 1;
+                    }
+
+                    if root.property.value == opt : Image {
+                        width: 14px;
+                        height: 14px;
+                        y: (parent.height - self.height) / 2;
+                        source: CentralIcons.check;
+                        colorize: CentralTokens.color-accent-primary;
+                    }
+                }
+
+                opt-touch := TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.BLK.120.201.DSK";
+                    accessible-value: "\{root.property.key}:option=\{opt}";
+                    mouse-cursor: pointer;
+                    clicked => {
+                        root.picking = false;
+                        root.update-value(root.property.key, "select", opt, root.property.is-public);
+                    }
+                }
             }
         }
     }

@@ -14,30 +14,22 @@ pub fn cvs_blk_120_201_inline_property_value() {
         bridge.on_update_object_property(move |_id, key, prop_type, value, is_public| {
             *edited_cb.borrow_mut() = format!("{key}|{prop_type}|{value}|{is_public}");
         });
-        let found = by_label(&window, "CVS.BLK.120.201.DSK");
-        if found.len() != 1 {
-            *slot.borrow_mut() = format!("expected 1 property editor, found {}", found.len());
-        } else if found[0].accessible_value().as_deref() != Some("alpha") {
-            *slot.borrow_mut() = format!("property value {:?}", found[0].accessible_value());
+        // Anytype layout: the value sits in the properties panel beside the page,
+        // as a plain cell ("notes=alpha") with a text field inside it.
+        let cell = by_label(&window, "CVS.BLK.120.201.DSK@notes=alpha");
+        let input = by_label(&window, "CVS.BLK.120.201.DSK#textinput");
+        if cell.len() != 1 || input.len() != 1 {
+            *slot.borrow_mut() = format!(
+                "expected 1 value cell and 1 input, found {} and {}",
+                cell.len(),
+                input.len()
+            );
         } else {
-            found[0].single_click(PointerEventButton::Left).await;
-            window
-                .window()
-                .dispatch_event(slint::platform::WindowEvent::KeyPressed {
-                    text: SharedString::from("!"),
-                });
-            window
-                .window()
-                .dispatch_event(slint::platform::WindowEvent::KeyReleased {
-                    text: SharedString::from("!"),
-                });
+            cell[0].single_click(PointerEventButton::Left).await;
+            input[0].set_accessible_value("alpha!");
             let callback = edited.borrow().clone();
-            let value = found[0].accessible_value().unwrap_or_default().to_string();
-            if (!callback.contains("notes|text|") || !callback.contains('!'))
-                && !value.contains('!')
-            {
-                *slot.borrow_mut() =
-                    format!("property edit callback {callback:?}, value {value:?}");
+            if callback != "notes|text|alpha!|true" {
+                *slot.borrow_mut() = format!("property edit callback {callback:?}");
             }
         }
         let _ = slint::quit_event_loop();

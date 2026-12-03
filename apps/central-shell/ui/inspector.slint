@@ -82,11 +82,18 @@ export component ObjectInspector inherits Rectangle {
     in-out property <[UiProperty]> properties: [];
     in property <[UiObjectCard]> backlinks: [];
     in property <string> space-name: "";
+    // Mounted on the main window's object page: show each property's privacy lock,
+    // hide the panel's own "More" (the page header has the object menu), and show
+    // the object's visibility read-only until it has a write path.
+    in property <bool> show-locks: false;
+    in property <bool> show-more: true;
+    in property <bool> visibility-editable: true;
     // 0 = Properties, 1 = History
     in-out property <int> tab: 0;
     in-out property <bool> add-property-open: false;
     in-out property <string> new-prop-name: "";
     in-out property <string> new-prop-type: "text";
+    in-out property <bool> type-picking: false;
 
     callback update-property(/* obj-id */ string, /* key */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool);
     callback add-property(/* obj-id */ string, /* name */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool, /* save-schema */ bool);
@@ -94,15 +101,7 @@ export component ObjectInspector inherits Rectangle {
     callback toggle-object-visibility(/* obj-id */ string);
     callback open-object(/* obj-id */ string);
     callback more-clicked();
-
-    pure function next-type(current: string) -> string {
-        return current == "text" ? "number"
-            : current == "number" ? "select"
-            : current == "select" ? "date"
-            : current == "date" ? "checkbox"
-            : current == "checkbox" ? "object"
-            : "text";
-    }
+    callback toggle-visibility(/* obj-id */ string, /* key */ string);
 
     width: CentralTokens.layout-inspector-width;
     horizontal-stretch: 0;
@@ -150,7 +149,7 @@ export component ObjectInspector inherits Rectangle {
                     horizontal-stretch: 1;
                 }
 
-                IconButton {
+                if root.show-more : IconButton {
                     y: (parent.height - self.height) / 2;
                     icon: CentralIcons.more-vert;
                     tooltip: "More";
@@ -215,10 +214,20 @@ export component ObjectInspector inherits Rectangle {
                     }
 
                     // Object properties. The "icon" key is editor chrome, not a property.
-                    VerticalLayout {
+                    // CVS.BLK.120.101.DSK Dynamic properties header: the list of this object's properties.
+                    Rectangle {
+                        accessible-role: list;
+                        accessible-label: "CVS.BLK.120.101.DSK";
+                        accessible-value: "properties:\{root.properties.length}";
+
+                        VerticalLayout {
                         for prop in root.properties : VerticalLayout {
                             if prop.key != "icon" : PropertyRow {
                                 property: prop;
+                                show-lock: root.show-locks;
+                                toggle-lock(key) => {
+                                    root.toggle-visibility(root.active-object.id, key);
+                                }
                                 update-value(key, prop-type, value, is-public) => {
                                     root.update-property(root.active-object.id, key, prop-type, value, is-public);
                                 }
@@ -229,6 +238,7 @@ export component ObjectInspector inherits Rectangle {
                                     root.link-property(root.active-object.id, key, is-public);
                                 }
                             }
+                        }
                         }
                     }
 
@@ -272,9 +282,10 @@ export component ObjectInspector inherits Rectangle {
                             horizontal-stretch: 1;
                             height: 26px;
                             border-radius: CentralTokens.radius-sm;
-                            background: vis-touch.has-hover ? CentralTokens.color-bg-rail-inner : transparent;
+                            background: vis-touch.has-hover && root.visibility-editable ? CentralTokens.color-bg-rail-inner : transparent;
 
                             vis-touch := TouchArea {
+                                enabled: root.visibility-editable;
                                 accessible-role: button;
                                 accessible-label: "CVS.BLK.110.401.DSK";
                                 accessible-value: root.active-object.is-private ? "private" : "shared";
@@ -401,7 +412,7 @@ export component ObjectInspector inherits Rectangle {
                                     accessible-value: "type:\{root.new-prop-type}";
                                     mouse-cursor: pointer;
                                     clicked => {
-                                        root.new-prop-type = root.next-type(root.new-prop-type);
+                                        root.type-picking = !root.type-picking;
                                     }
                                 }
                             }
@@ -436,6 +447,7 @@ export component ObjectInspector inherits Rectangle {
                                             root.add-property(root.active-object.id, root.new-prop-name, root.new-prop-type, "", true, true);
                                             root.new-prop-name = "";
                                             root.add-property-open = false;
+                                            root.type-picking = false;
                                         }
                                     }
                                 }
@@ -449,6 +461,63 @@ export component ObjectInspector inherits Rectangle {
                                 clicked => {
                                     root.new-prop-name = "";
                                     root.add-property-open = false;
+                                }
+                            }
+                        }
+                    }
+
+                    // The new property's format, picked from a short list (Anytype's format menu).
+                    if root.add-property-open && root.type-picking : Rectangle {
+                        border-radius: CentralTokens.radius-md;
+                        background: CentralTokens.color-bg-surface-card;
+                        border-width: 1px;
+                        border-color: CentralTokens.color-border-strong;
+
+                        VerticalLayout {
+                            padding: 4px;
+                            for fmt in [
+                                { key: "text", label: "Text" },
+                                { key: "number", label: "Number" },
+                                { key: "select", label: "Select" },
+                                { key: "date", label: "Date" },
+                                { key: "checkbox", label: "Checkbox" },
+                                { key: "object", label: "Object" },
+                            ] : Rectangle {
+                                height: 28px;
+                                border-radius: CentralTokens.radius-sm;
+                                background: fmt-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+
+                                HorizontalLayout {
+                                    padding-left: 8px;
+                                    padding-right: 8px;
+                                    spacing: 8px;
+
+                                    Text {
+                                        horizontal-stretch: 1;
+                                        text: fmt.label;
+                                        color: CentralTokens.color-text-primary;
+                                        font-size: CentralTokens.font-body-sm;
+                                        vertical-alignment: center;
+                                    }
+
+                                    if root.new-prop-type == fmt.key : Image {
+                                        width: 14px;
+                                        height: 14px;
+                                        y: (parent.height - self.height) / 2;
+                                        source: CentralIcons.check;
+                                        colorize: CentralTokens.color-accent-primary;
+                                    }
+                                }
+
+                                fmt-touch := TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "CVS.BLK.120.202.DSK";
+                                    accessible-value: "type=" + fmt.key;
+                                    mouse-cursor: pointer;
+                                    clicked => {
+                                        root.new-prop-type = fmt.key;
+                                        root.type-picking = false;
+                                    }
                                 }
                             }
                         }

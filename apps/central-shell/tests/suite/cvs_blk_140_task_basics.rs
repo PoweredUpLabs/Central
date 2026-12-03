@@ -126,12 +126,13 @@ pub fn cvs_blk_140_005_due_date_calendar() {
                 return Err("calendar is open before it is asked for".into());
             }
             let open = |window: &central_shell::CentralShell| {
-                find_value(window, "CVS.BLK.140.005.DSK-open", "due_date")
+                // Clicking a date value opens the calendar under it, as in Anytype.
+                find_value(window, "CVS.BLK.120.201.DSK", "due_date=")
             };
 
             // Pick a day.
             open(&window)
-                .ok_or("no calendar button on the date property")?
+                .ok_or("no date value in the properties panel")?
                 .single_click(PointerEventButton::Left)
                 .await;
             let cal = by_label(&window, "CVS.BLK.140.005.DSK");
@@ -153,7 +154,7 @@ pub fn cvs_blk_140_005_due_date_calendar() {
 
             // Next month, then Tomorrow rolls over the year end.
             open(&window)
-                .ok_or("calendar button gone")?
+                .ok_or("date value gone")?
                 .single_click(PointerEventButton::Left)
                 .await;
             by_label(&window, "CVS.BLK.140.005.DSK-next")
@@ -178,7 +179,7 @@ pub fn cvs_blk_140_005_due_date_calendar() {
 
             // Today.
             open(&window)
-                .ok_or("calendar button gone")?
+                .ok_or("date value gone")?
                 .single_click(PointerEventButton::Left)
                 .await;
             by_label(&window, "CVS.BLK.140.005.DSK-Today")
@@ -193,7 +194,7 @@ pub fn cvs_blk_140_005_due_date_calendar() {
 
             // Clear.
             open(&window)
-                .ok_or("calendar button gone")?
+                .ok_or("date value gone")?
                 .single_click(PointerEventButton::Left)
                 .await;
             by_label(&window, "CVS.BLK.140.005.DSK-Clear")
