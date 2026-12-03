@@ -555,6 +555,17 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
             target_object_title: SharedString::from(p.target_object_title.as_str()),
         })
         .collect();
+    // CVS.BLK.140.005 — the calendar's "today".
+    let (year, month, day) = db_core::local_today_ymd();
+    bridge.set_today_year(year);
+    bridge.set_today_month(month as i32);
+    bridge.set_today_day(day as i32);
+    // CVS.BLK.140.002 — drives the task checkbox and the struck-through title.
+    bridge.set_active_object_done(
+        slint_props
+            .iter()
+            .any(|p| p.key == "done" && p.value == "true"),
+    );
     bridge.set_active_object_properties(sync_rows(
         bridge.get_active_object_properties(),
         slint_props,

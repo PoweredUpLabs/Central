@@ -1672,17 +1672,53 @@ pub use sprint23::{
     SyncPhase, TypeSurface, TypeSurfaceKind, WikiKind, WikiNode, WorkKind, SPACE_CONVERSATION_ROLE,
 };
 
+/// ENG.VLT.220.203 / CVS.BLK.140.005 — reads a typed date: epoch milliseconds,
+/// `2026-12-10`, `Dec 10, 2026` (how dates are shown), `today` or `tomorrow`.
+/// Calendar dates are stored as midnight UTC in epoch milliseconds.
+pub fn parse_date_input(value_str: &str) -> Option<i64> {
+    use chrono::{Duration, Local, NaiveDate};
+    let text = value_str.trim();
+    if text.is_empty() {
+        return None;
+    }
+    if let Ok(ms) = text.parse::<i64>() {
+        return Some(ms);
+    }
+    let day = match text.to_ascii_lowercase().as_str() {
+        "today" => Some(Local::now().date_naive()),
+        "tomorrow" => Some(Local::now().date_naive() + Duration::days(1)),
+        "yesterday" => Some(Local::now().date_naive() - Duration::days(1)),
+        _ => None,
+    }
+    .or_else(|| NaiveDate::parse_from_str(text, "%Y-%m-%d").ok())
+    .or_else(|| NaiveDate::parse_from_str(text, "%b %d, %Y").ok())
+    .or_else(|| NaiveDate::parse_from_str(text, "%B %d, %Y").ok())?;
+    Some(day.and_hms_opt(0, 0, 0)?.and_utc().timestamp_millis())
+}
+
+/// Today's local calendar date as (year, month, day), for date pickers.
+pub fn local_today_ymd() -> (i32, u32, u32) {
+    use chrono::Datelike;
+    let today = chrono::Local::now().date_naive();
+    (today.year(), today.month(), today.day())
+}
+
+/// Shows a stored date the way Anytype does, e.g. `Dec 10, 2026`.
+pub fn format_date_ms(ms: i64) -> String {
+    match chrono::DateTime::from_timestamp_millis(ms) {
+        Some(dt) => dt.format("%b %-d, %Y").to_string(),
+        None => ms.to_string(),
+    }
+}
+
 pub fn parse_property_value(prop_type: &str, value_str: &str) -> PropertyValue {
     match prop_type {
         "number" => PropertyValue::Number(value_str.trim().parse::<f64>().unwrap_or(0.0)),
         "select" => PropertyValue::Select(value_str.trim().to_string()),
-        "date" => {
-            if let Ok(ts) = value_str.trim().parse::<i64>() {
-                PropertyValue::DateTime(ts)
-            } else {
-                PropertyValue::Text(value_str.trim().to_string())
-            }
-        }
+        "date" => match parse_date_input(value_str) {
+            Some(ms) => PropertyValue::DateTime(ms),
+            None => PropertyValue::Text(value_str.trim().to_string()),
+        },
         "checkbox" => {
             let b = matches!(
                 value_str.trim().to_lowercase().as_str(),

@@ -41,6 +41,8 @@ export component ObjectPageEditor inherits Flickable {
     in property <[UiObjectType]> object-types: [];
     in-out property <[UiProperty]> properties: [];
     in-out property <[UiBlock]> blocks: [];
+    // CVS.BLK.140.002 — a task's Done checkbox; when ticked the title is struck through.
+    in property <bool> task-done: false;
     in-out property <bool> type-picker-open: false;
     in-out property <bool> confirm-delete-open: false;
     in-out property <bool> add-property-open: false;
@@ -96,6 +98,7 @@ export component ObjectPageEditor inherits Flickable {
 
     callback update-title(/* obj-id */ string, /* title */ string);
     callback change-type(/* obj-id */ string, /* type-key */ string);
+    callback toggle-done(/* obj-id */ string, /* done */ bool);
     callback update-property(/* obj-id */ string, /* key */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool);
     callback toggle-visibility(/* obj-id */ string, /* key */ string);
     callback add-property(/* obj-id */ string, /* name */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool, /* save-schema */ bool);
@@ -237,13 +240,48 @@ export component ObjectPageEditor inherits Flickable {
                     title-field := Rectangle {
                         property <string> title-for: root.active-object.id;
                         property <string> title-draft: root.active-object.title;
+                        // CVS.BLK.140.002 — tasks get Anytype's checkbox before the title. It
+                        // sits in the left margin so the title still lines up with the text.
+                        property <bool> is-task: root.active-object.type-key == "task";
+                        property <length> text-x: 0px;
                         changed title-for => {
                             title-draft = root.active-object.title;
                         }
                         height: 48px;
 
+                        if title-field.is-task : Rectangle {
+                            x: -36px;
+                            width: 24px;
+                            height: 24px;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: CentralTokens.radius-xs;
+                            border-width: 2px;
+                            border-color: root.task-done ? CentralTokens.color-accent-primary : CentralTokens.color-text-muted;
+                            background: root.task-done ? CentralTokens.color-accent-primary : transparent;
+                            accessible-role: checkbox;
+                            accessible-checkable: true;
+                            accessible-checked: root.task-done;
+                            accessible-label: "CVS.BLK.140.002.DSK";
+                            accessible-value: root.task-done ? "done" : "open";
+                            accessible-action-default => { root.toggle-done(root.active-object.id, !root.task-done); }
+
+                            Text {
+                                text: root.task-done ? "✓" : "";
+                                color: CentralTokens.color-bg-canvas;
+                                font-size: CentralTokens.font-body-md;
+                                font-weight: 800;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+
+                            TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.toggle-done(root.active-object.id, !root.task-done); }
+                            }
+                        }
+
                         if title-draft == "" : Text {
-                            x: 0;
+                            x: title-field.text-x;
                             text: "Untitled";
                             color: CentralTokens.color-text-muted;
                             font-size: 32px;
@@ -251,10 +289,28 @@ export component ObjectPageEditor inherits Flickable {
                             vertical-alignment: center;
                         }
 
+                        // Strike-through for a done task (Slint text has no line-through).
+                        title-measure := Text {
+                            visible: false;
+                            text: title-draft;
+                            font-size: 32px;
+                            font-weight: 700;
+                        }
+                        if title-field.is-task && root.task-done : Rectangle {
+                            x: title-field.text-x;
+                            y: (parent.height - self.height) / 2 + 1px;
+                            width: min(title-measure.preferred-width, parent.width - self.x);
+                            height: 2px;
+                            background: CentralTokens.color-text-muted;
+                            accessible-role: text;
+                            accessible-label: "CVS.BLK.140.002.DSK-strike";
+                        }
+
                         object-title-input := TextInput {
-                            width: parent.width;
+                            x: title-field.text-x;
+                            width: parent.width - self.x;
                             text <=> title-draft;
-                            color: CentralTokens.color-text-primary;
+                            color: title-field.is-task && root.task-done ? CentralTokens.color-text-muted : CentralTokens.color-text-primary;
                             font-size: 32px;
                             font-weight: 700;
                             vertical-alignment: center;

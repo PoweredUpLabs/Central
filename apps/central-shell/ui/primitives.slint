@@ -5,6 +5,8 @@
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { UiObjectCard, UiProperty } from "models.slint";
+import { CentralUiBridge } from "shell-bridge.slint";
+import { DatePickerCard } from "editor/date-picker.slint";
 
 // Glyph for an object type key (ObjectRow tiles, type badges).
 export global CentralGlyphs {
@@ -291,9 +293,17 @@ export component PropertyRow inherits VerticalLayout {
 
     property <string> prop-key: root.property.key;
     property <string> value-draft: root.property.value;
+    property <string> saved-value: root.property.value;
     changed prop-key => {
         root.value-draft = root.property.value;
         root.picking = false;
+    }
+    // Show a value saved elsewhere (a calendar pick, "today" read back as a date)
+    // unless the field is being typed in.
+    changed saved-value => {
+        if !value-input.has-focus {
+            root.value-draft = root.saved-value;
+        }
     }
 
     spacing: 0px;
@@ -328,7 +338,8 @@ export component PropertyRow inherits VerticalLayout {
                 clicked => {
                     if root.property.prop-type == "checkbox" {
                         root.update-value(root.property.key, "checkbox", root.property.value == "true" ? "false" : "true", root.property.is-public);
-                    } else if root.property.prop-type == "select" {
+                    } else if root.property.prop-type == "select" || root.property.prop-type == "date" {
+                        // CVS.BLK.140.005 — a date opens Anytype's calendar under the row.
                         root.picking = !root.picking;
                     } else if root.property.prop-type == "object" {
                         if root.property.target-object-id != "" {
@@ -380,9 +391,10 @@ export component PropertyRow inherits VerticalLayout {
 
                 value-input := TextInput {
                     visible: root.property.prop-type != "select" && root.property.prop-type != "checkbox" && root.property.prop-type != "object";
+                    // A date is picked from the calendar; the field only shows it.
                     max-width: self.visible ? 10000px : 0px;
                     horizontal-stretch: self.visible ? 1 : 0;
-                    enabled: !root.read-only && self.visible;
+                    enabled: !root.read-only && self.visible && root.property.prop-type != "date";
                     read-only: root.read-only;
                     single-line: true;
                     text <=> root.value-draft;
@@ -435,6 +447,25 @@ export component PropertyRow inherits VerticalLayout {
                 clicked => {
                     root.toggle-lock(root.property.key);
                 }
+            }
+        }
+    }
+
+    // CVS.BLK.140.005 — calendar for a date property: pick a day, Today, Tomorrow or Clear.
+    if root.picking && root.property.prop-type == "date" : HorizontalLayout {
+        alignment: start;
+        padding-top: CentralTokens.spacing-xs;
+        DatePickerCard {
+            today-year: CentralUiBridge.today_year;
+            today-month: CentralUiBridge.today_month;
+            today-day: CentralUiBridge.today_day;
+            picked(iso) => {
+                root.picking = false;
+                root.update-value(root.property.key, "date", iso, root.property.is-public);
+            }
+            cleared => {
+                root.picking = false;
+                root.update-value(root.property.key, "date", "", root.property.is-public);
             }
         }
     }
