@@ -94,7 +94,9 @@ pub fn editor_layout_preview_inspector_and_blocks() {
                 .single_click(PointerEventButton::Left)
                 .await;
             ElementHandle::find_by_accessible_label(&window, "CVS.BLK.120.202.DSK")
-                .find(|e| e.accessible_role() == Some(i_slint_backend_testing::AccessibleRole::TextInput))
+                .find(|e| {
+                    e.accessible_role() == Some(i_slint_backend_testing::AccessibleRole::TextInput)
+                })
                 .ok_or("no new-property name input")?
                 .set_accessible_value("Budget");
             with_value(&window, "CVS.BLK.120.202.DSK", "add")?
@@ -110,15 +112,22 @@ pub fn editor_layout_preview_inspector_and_blocks() {
             checks[1].single_click(PointerEventButton::Left).await;
 
             // Every block kind in the sample renders with a non-zero height.
-            let blocks: Vec<_> = ElementHandle::find_by_accessible_label(&window, "CVS.BLK.210.303.DSK")
-                .chain(ElementHandle::find_by_accessible_label(&window, "CVS.BLK.210.306.DSK"))
-                .collect();
+            let blocks: Vec<_> =
+                ElementHandle::find_by_accessible_label(&window, "CVS.BLK.210.303.DSK")
+                    .chain(ElementHandle::find_by_accessible_label(
+                        &window,
+                        "CVS.BLK.210.306.DSK",
+                    ))
+                    .collect();
             if blocks.len() != 8 {
                 return Err(format!("expected 8 blocks, found {}", blocks.len()));
             }
             for block in blocks {
                 if block.size().height < 1.0 {
-                    return Err(format!("block {:?} has no height", block.accessible_value()));
+                    return Err(format!(
+                        "block {:?} has no height",
+                        block.accessible_value()
+                    ));
                 }
             }
 

@@ -32,8 +32,7 @@ pub fn shl_hst_070_003_layout_holds_at_tile_sizes() {
                 "topbar height overflows at {width}x{height}: {top_size:?}"
             );
 
-            let channels: Vec<_> =
-                dewey_select(&window, "SHL.CHN.010.001.DSK#navigation");
+            let channels: Vec<_> = dewey_select(&window, "SHL.CHN.010.001.DSK#navigation");
             assert_eq!(channels.len(), 1, "missing channels at {width}x{height}");
             let ch_size = channels[0].size();
             assert!(ch_size.height > 0.0);
@@ -44,8 +43,7 @@ pub fn shl_hst_070_003_layout_holds_at_tile_sizes() {
                     ch_size.width > 0.0,
                     "channels collapsed at wide tile {width}"
                 );
-                let space: Vec<_> =
-                    dewey_select(&window, "SHL.SPC.010.001.DSK#text");
+                let space: Vec<_> = dewey_select(&window, "SHL.SPC.010.001.DSK#text");
                 assert_eq!(space.len(), 1, "missing space rail at {width}x{height}");
                 let sp_size = space[0].size();
                 assert!(sp_size.width > 0.0 && sp_size.height > 0.0);

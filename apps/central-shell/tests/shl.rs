@@ -603,10 +603,7 @@ const TESTS: &[(&str, &str)] = &[
         "shl_chn_410_202_delete_a_space_after_typing_its_name",
     ),
     ("shl_hst_010_001", "shl_hst_010_001_four_zone_window_frame"),
-    (
-        "shl_hst_010_002",
-        "shl_hst_010_002_surface_tokens",
-    ),
+    ("shl_hst_010_002", "shl_hst_010_002_surface_tokens"),
     (
         "shl_hst_010_003",
         "shl_hst_010_003_typography_and_icon_loader",

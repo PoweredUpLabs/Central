@@ -40,8 +40,7 @@ pub fn cvs_dsh_310_102_today_schedule_card() {
             .set_size(slint::LogicalSize::new(1680.0, 920.0));
         window.show().unwrap();
 
-        let card: Vec<_> =
-            dewey_select(&window, "CVS.DSH.310.102.DSK#text");
+        let card: Vec<_> = dewey_select(&window, "CVS.DSH.310.102.DSK#text");
         assert_eq!(card.len(), 1);
         assert_eq!(
             card[0].accessible_value().as_deref(),

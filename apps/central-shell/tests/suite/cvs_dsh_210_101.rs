@@ -39,8 +39,7 @@ pub fn cvs_dsh_210_101_global_command_center_view() {
             .set_size(slint::LogicalSize::new(1680.0, 920.0));
         window.show().unwrap();
 
-        let command: Vec<_> =
-            dewey_select(&window, "CVS.DSH.210.101.DSK@!open");
+        let command: Vec<_> = dewey_select(&window, "CVS.DSH.210.101.DSK@!open");
         assert_eq!(command.len(), 1);
         assert_eq!(
             command[0].accessible_value().as_deref(),

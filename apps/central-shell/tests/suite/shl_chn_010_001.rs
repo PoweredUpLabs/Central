@@ -16,8 +16,7 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
         window.show().unwrap();
         let bridge = window.global::<central_shell::CentralUiBridge>();
 
-        let rail: Vec<_> =
-            dewey_select(&window, "SHL.CHN.010.001.DSK#navigation");
+        let rail: Vec<_> = dewey_select(&window, "SHL.CHN.010.001.DSK#navigation");
         assert_eq!(rail.len(), 1, "channels rail surface");
         assert_eq!(
             rail[0].accessible_label().as_deref(),

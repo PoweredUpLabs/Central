@@ -19,8 +19,7 @@ pub fn cvs_dsh_220_101_space_overview_dashboard_view() {
             .set_size(slint::LogicalSize::new(1680.0, 920.0));
         window.show().unwrap();
 
-        let overview: Vec<_> =
-            dewey_select(&window, "CVS.DSH.220.101.DSK@!open");
+        let overview: Vec<_> = dewey_select(&window, "CVS.DSH.220.101.DSK@!open");
         assert_eq!(overview.len(), 1);
         assert_eq!(
             overview[0].accessible_value().as_deref(),

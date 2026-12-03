@@ -23,8 +23,7 @@ pub fn shl_hst_070_005_scale_factor_change_keeps_layout() {
             ]
             .into_iter()
             .map(|label| {
-                let frames: Vec<_> =
-                    dewey_select(window, label);
+                let frames: Vec<_> = dewey_select(window, label);
                 assert_eq!(frames.len(), 1, "missing {label}");
                 let size = frames[0].size();
                 (size.width, size.height)
