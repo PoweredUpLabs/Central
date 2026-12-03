@@ -3,7 +3,7 @@
 // Sprint 54 owns this file plus ui/topbar/*.slint.
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
-import { SearchPalette, UiSearchHit } from "topbar/search-palette.slint";
+import { UiSearchHit } from "topbar/search-palette.slint";
 import { SyncPill } from "topbar/sync-pill.slint";
 
 export { UiSearchHit }
@@ -58,11 +58,10 @@ export component ZoneTopbar inherits FocusScope {
     property <bool> shortcut-mod: false;
     property <length> results-space: root.search-results == "" ? 0px : 40px;
     property <length> share-space: root.share-open ? 48px : 0px;
-    property <length> palette-space: root.palette-open ? 320px : 0px;
 
     horizontal-stretch: 1;
     vertical-stretch: 0;
-    height: CentralTokens.layout-topbar-height + root.results-space + root.share-space + root.palette-space;
+    height: CentralTokens.layout-topbar-height + root.results-space + root.share-space;
 
     public function grab-shortcut-focus() {
         self.focus();
@@ -290,7 +289,15 @@ export component ZoneTopbar inherits FocusScope {
                                 accessible-role: text-input;
                                 accessible-label: "SHL.TOP.120.101.DSK-inline";
                                 accessible-description: root.search-results;
-                                accepted => { root.search-submitted(self.text); }
+                                accepted => {
+                                    root.search-submitted(self.text);
+                                    // With the search window showing results, Enter opens the
+                                    // top hit (command words like "new" leave no hit id).
+                                    if root.palette-open && root.search-hit-id != "" {
+                                        root.open-hit(root.search-hit-id);
+                                        root.palette-open = false;
+                                    }
+                                }
                                 edited => {
                                     if self.text != "" {
                                         root.palette-open = true;
@@ -451,33 +458,6 @@ export component ZoneTopbar inherits FocusScope {
                     }
                 }
             }
-        }
-
-        SearchPalette {
-            open <=> root.palette-open;
-            query <=> root.palette-query;
-            filter-type <=> root.palette-filter-type;
-            filter-space <=> root.palette-filter-space;
-            hits: root.palette-hits;
-            open-object-id <=> root.palette-open-object-id;
-            open-block-id <=> root.palette-open-block-id;
-            open-beside <=> root.palette-open-beside;
-            save-collection-id <=> root.palette-save-collection-id;
-            split-available: root.split-available;
-            query-changed(q) => {
-                root.search-query = q;
-                root.palette-query-changed(q);
-            }
-            type-filter-changed(t) => { root.palette-type-filter-changed(t); }
-            space-filter-changed(s) => { root.palette-space-filter-changed(s); }
-            open-selected(beside) => {
-                root.palette-open-selected(beside);
-                if root.palette-open-object-id != "" {
-                    root.open-hit(root.palette-open-object-id);
-                }
-            }
-            save-as-collection => { root.palette-save-as-collection(); }
-            closed => { root.palette-open = false; }
         }
 
         if root.search-results != "" : Rectangle {

@@ -48,7 +48,7 @@ pub use tol_cal::{
 pub use tol_tools::wire_tol_tools;
 pub use topbar::{
     install_topbar, install_topbar_with_vault, record_topbar_navigation, run_topbar_query,
-    set_topbar_sync_status, TopbarDocument, TopbarQuery,
+    set_topbar_sync_status, wire_topbar_search, TopbarDocument, TopbarQuery,
 };
 
 pub mod installed_ui;
@@ -735,7 +735,9 @@ pub fn wire_live_vault(
     wire_schema_ui(window, vault.clone());
     wire_settings_ui(window, vault.clone());
     wire_import_export_shell(window, vault.clone());
-    wire_settings_api_shell(window, vault);
+    wire_settings_api_shell(window, vault.clone());
+    // SHL.TOP.120.101 / 120.201: top bar search and Ctrl+K run full-text search.
+    wire_topbar_search(vault);
     wire_tol_tools(window);
 }
 
