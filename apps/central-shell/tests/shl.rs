@@ -163,6 +163,8 @@ mod shl_top_150_201;
 mod shl_top_160_101;
 #[path = "suite/shl_top_170_101.rs"]
 mod shl_top_170_101;
+#[path = "suite/shl_top_anytype_layout.rs"]
+mod shl_top_anytype_layout;
 #[path = "suite/sprint50_onboarding_settings.rs"]
 mod sprint50_onboarding_settings;
 
@@ -562,6 +564,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_top_130_201", "shl_top_130_201_new_object_button") => {
             shl_top_130_201::shl_top_130_201_new_object_button()
         }
+        ("shl_top_anytype_layout", "shl_top_anytype_layout") => {
+            shl_top_anytype_layout::shl_top_anytype_layout()
+        }
         ("shl_top_130_202", "shl_top_130_202_default_type_used_by_create") => {
             shl_top_130_202::shl_top_130_202_default_type_used_by_create()
         }
@@ -913,6 +918,7 @@ const TESTS: &[(&str, &str)] = &[
         "shl_top_120_401_anytype_style_search_window",
     ),
     ("shl_top_130_201", "shl_top_130_201_new_object_button"),
+    ("shl_top_anytype_layout", "shl_top_anytype_layout"),
     (
         "shl_top_130_202",
         "shl_top_130_202_default_type_used_by_create",
