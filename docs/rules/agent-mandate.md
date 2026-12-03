@@ -20,6 +20,7 @@ When working in this repository, prefer:
 |---------|------|
 | Product architecture | [`ARCHITECTURE.md`](../../ARCHITECTURE.md) |
 | Dewey / catalog | [`docs/taxonomy/`](../taxonomy/) |
+| Built-in types & properties | [`docs/content-model/types.md`](../content-model/types.md), [`docs/content-model/properties.md`](../content-model/properties.md) |
 | Versioning | [`docs/versioning/versioning.md`](../versioning/versioning.md) |
 | Feature / incident templates | [`docs/templates/`](../templates/) |
 | Win11 Slint shell | `apps/central-shell/` |
@@ -34,6 +35,7 @@ When working in this repository, prefer:
 - Application and host code in this monorepo is **Rust** (Cargo workspaces, `resolver = "2"`). Do not introduce Node, Electron, Flutter, or WebView2 product runtimes.
 - Presentation is **Slint** (`apps/central-shell`), Material 3–oriented tokens in `apps/central-shell/ui/design-tokens.slint`. Do not add a second UI kit.
 - **Public Web & Self-Hosted Publishing (Unified Rust SSR):** Public-facing web surfaces (including `PoweredUpLabs/powereduplabs-website` and self-hosted Central web publishing) use **pure-Rust SSR (`Axum` + `Askama`)** backed by shared Rust domain crates (`pul-core`), emitting semantic HTML5, **JSON-LD**, `/sitemap.xml`, and `/llms.txt` for Google SEO and LLM/AI crawlers. Material 3 dark tokens stay unified via a single canonical `tokens.json` (`build.rs` codegen → `design-tokens.slint` + `tokens.css`). Slint Wasm is reserved strictly for optional interactive demo islands, never as a canvas-only replacement for crawlable web content.
+- **Types and properties:** before a feature, issue or pull request adds, changes or depends on an object type or property, check [`docs/content-model/`](../content-model/types.md) and update the matching row in the same change. Each entry is **required** (locked), **default** (ships, deletable and renamable) or **pack** (installable, not in core). New entries default to `pack`; keep the core install light.
 - Everything is an **Object** in a **Space**, typed by **Type**, projected through **Views**, bundled via **Packs**, extended via **Tools** / **Connectors**, mediated by **UCAN** share grants — see root `ARCHITECTURE.md`.
 - Topology: **one vault, one shell, many Spaces/channels**.
 - **Cross-space / public sharing (N4 = A):** **no fixed pack or Type allowlist**. Any object may be shared via object-level `ShareGrant` + property visibility (`private_properties` / `public_properties`). Do not hard-block Types for sharing.
