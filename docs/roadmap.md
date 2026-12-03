@@ -2,6 +2,7 @@
 
 > **Source of unfinished work.** Every ID in this file is **planned**. None are marked done.
 > The locked Dewey draft’s 142 IDs are all listed below, together with the harvested rows. Codes: [`docs/taxonomy/dewey-draft.md`](taxonomy/dewey-draft.md) (LOCKED).
+> Built-in types and properties (required, default, pack): [`docs/content-model/`](content-model/types.md) is the source of truth; its Alpha rows are listed under *Alpha release: built-in types and properties*.
 > Promoted inventory: [`docs/features.md`](features.md). That list stays empty until a Rust-native test passes and Joshua reviews the change.
 
 ## Promotion rule
@@ -433,6 +434,87 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.OPS.050.101.BLD` The install doc names Omarchy, pacman/yay, XDG paths and the cloud-sync warning <!-- sprint 58; tests: eng_ops_050_101_*; not promoted pending Joshua review -->
 
 
+## Alpha release: built-in types and properties
+
+Status: **planned, required for alpha.** The catalog is the source of truth: [`docs/content-model/types.md`](content-model/types.md) and [`docs/content-model/properties.md`](content-model/properties.md). Each row below is one Alpha entry there. *Required* rows are locked (can't be deleted, renamed or have their format changed); *default* rows ship in a new Space and can be deleted, renamed and edited. Entries marked Later or With pack in the catalog are added to this roadmap when they are scheduled.
+
+An entry is done when a Space created by the alpha build has it, with the right lock, and a Rust test proves it. The new Space seed (`ENG.VLT.250.203.COR`) is what installs them; its current list differs from the catalog and should be brought in line.
+
+#### Engine rule
+
+- [ ] `ENG.VLT.300.201.COR` Required types and properties refuse delete, rename and format changes; default ones accept all three; pack ones follow default rules once installed
+
+#### Required types
+
+- [ ] `ENG.VLT.310.205.COR` Collection type
+- [ ] `ENG.VLT.310.213.COR` File type
+- [ ] `ENG.VLT.310.215.COR` Image type
+- [ ] `ENG.VLT.310.221.COR` Page type
+- [ ] `ENG.VLT.310.225.COR` Property type
+- [ ] `ENG.VLT.310.226.COR` Property option type
+- [ ] `ENG.VLT.310.227.COR` Query type
+- [ ] `ENG.VLT.310.232.COR` Space type
+- [ ] `ENG.VLT.310.233.COR` Space member type
+- [ ] `ENG.VLT.310.235.COR` Template type
+- [ ] `ENG.VLT.310.238.COR` Type type (the definition every type is made from)
+- [ ] `ENG.VLT.310.240.COR` View type
+
+#### Default types
+
+- [ ] `ENG.VLT.310.219.COR` Note type
+- [ ] `ENG.VLT.310.224.COR` Project type
+- [ ] `ENG.VLT.310.234.COR` Task type
+
+#### Required properties
+
+- [ ] `ENG.VLT.320.203.COR` Allowed types property
+- [ ] `ENG.VLT.320.208.COR` Backlinks property
+- [ ] `ENG.VLT.320.210.COR` Collection items property
+- [ ] `ENG.VLT.320.214.COR` Created by property
+- [ ] `ENG.VLT.320.215.COR` Created date property
+- [ ] `ENG.VLT.320.216.COR` Default layout property
+- [ ] `ENG.VLT.320.220.COR` Description property
+- [ ] `ENG.VLT.320.221.COR` Done property
+- [ ] `ENG.VLT.320.225.COR` Favorite property
+- [ ] `ENG.VLT.320.226.COR` Featured properties property
+- [ ] `ENG.VLT.320.227.COR` File extension property
+- [ ] `ENG.VLT.320.229.COR` Format property
+- [ ] `ENG.VLT.320.232.COR` Height property
+- [ ] `ENG.VLT.320.233.COR` Hidden property
+- [ ] `ENG.VLT.320.234.COR` Icon property
+- [ ] `ENG.VLT.320.235.COR` In bin property
+- [ ] `ENG.VLT.320.239.COR` Key property
+- [ ] `ENG.VLT.320.240.COR` Last modified by property
+- [ ] `ENG.VLT.320.241.COR` Last modified date property
+- [ ] `ENG.VLT.320.242.COR` Last opened date property
+- [ ] `ENG.VLT.320.244.COR` Layout property
+- [ ] `ENG.VLT.320.246.COR` Links property
+- [ ] `ENG.VLT.320.248.COR` Maximum values property
+- [ ] `ENG.VLT.320.249.COR` Member identity property
+- [ ] `ENG.VLT.320.251.COR` MIME type property
+- [ ] `ENG.VLT.320.254.COR` Name property
+- [ ] `ENG.VLT.320.255.COR` Option color property
+- [ ] `ENG.VLT.320.259.COR` Plural name property
+- [ ] `ENG.VLT.320.262.COR` Query source property
+- [ ] `ENG.VLT.320.265.COR` Size property
+- [ ] `ENG.VLT.320.266.COR` Snippet property
+- [ ] `ENG.VLT.320.268.COR` Space property
+- [ ] `ENG.VLT.320.274.COR` Target type property
+- [ ] `ENG.VLT.320.279.COR` Type property
+- [ ] `ENG.VLT.320.280.COR` Type properties property
+- [ ] `ENG.VLT.320.282.COR` View definition property
+- [ ] `ENG.VLT.320.283.COR` Width property
+
+#### Default properties
+
+- [ ] `ENG.VLT.320.206.COR` Assignee property
+- [ ] `ENG.VLT.320.222.COR` Due date property
+- [ ] `ENG.VLT.320.245.COR` Linked projects property
+- [ ] `ENG.VLT.320.260.COR` Priority property
+- [ ] `ENG.VLT.320.270.COR` Status property
+- [ ] `ENG.VLT.320.273.COR` Tag property
+- [ ] `ENG.VLT.320.275.COR` Tasks property
+
 ## Future sprints — harvested behavior
 
 Status: **planned**. These rows are future sprints. Sprint 1 engine rows above are unchanged. The locked draft still lists the original 142 IDs; this section adds to the roadmap only.
@@ -782,3 +864,10 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 
 - [ ] `AGT.CMD.210.207.DSK` Every AI surface stays hidden until the user turns AI on
 - [ ] `AGT.OBJ.210.503.DSK` In spaces the user invites it to, the assistant can create objects and apply bulk property edits; the user chooses a local model or a remote one
+
+## After alpha: marketplace type and property packs
+
+Status: **planned, after alpha.** The core release stays as light as possible. Anything a person might not need is classed `pack` in [`docs/content-model/types.md`](content-model/types.md) and [`docs/content-model/properties.md`](content-model/properties.md), with a suggested pack, and arrives through the marketplace instead of the default install. This section adds only the install behavior; the marketplace itself stays in the `MKT` rows above.
+
+- [ ] `MKT.TPK.210.202.DSK` Quick-add pack: install a bundle of types and properties for a use case in one step, reusing any the Space already has instead of adding duplicates
+- [ ] `MKT.TPK.210.203.DSK` A tool lists the type and property packs it depends on, and installing the tool offers to install them first
