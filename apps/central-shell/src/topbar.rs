@@ -455,12 +455,29 @@ fn write_nav(
     bridge.set_nav_can_forward(!forward.is_empty());
 }
 
+/// SHL.TOP.110.101 — sets the breadcrumb trail and its display split: everything
+/// before the last " / " is the muted parent part, the last crumb is the current one.
+pub fn set_breadcrumb(bridge: &CentralUiBridge, trail: &str) {
+    let (parent, current) = split_breadcrumb(trail);
+    bridge.set_breadcrumb_trail(SharedString::from(trail));
+    bridge.set_breadcrumb_parent(SharedString::from(parent));
+    bridge.set_breadcrumb_current(SharedString::from(current));
+}
+
+/// Splits "A / B / C" into ("A / B", "C"); a single crumb has no parent.
+pub fn split_breadcrumb(trail: &str) -> (&str, &str) {
+    match trail.rfind(" / ") {
+        Some(at) => (&trail[..at], &trail[at + 3..]),
+        None => ("", trail),
+    }
+}
+
 fn apply_place(window: &CentralShell, place: &NavPlace) {
     let bridge = window.global::<CentralUiBridge>();
     bridge.set_nav_suppress(true);
     bridge.set_active_view_mode(SharedString::from(place.view_mode.as_str()));
     bridge.set_selected_type_key(SharedString::from(place.type_key.as_str()));
-    bridge.set_breadcrumb_trail(SharedString::from(place.breadcrumb.as_str()));
+    set_breadcrumb(&bridge, place.breadcrumb.as_str());
     let mut card = bridge.get_active_object();
     card.id = SharedString::from(place.object_id.as_str());
     bridge.set_active_object(card);

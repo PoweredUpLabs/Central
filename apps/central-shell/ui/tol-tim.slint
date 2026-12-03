@@ -17,13 +17,10 @@ export global TolTimState {
 
 export component TolTimTimerPill inherits Rectangle {
     width: 96px;
-    height: 24px;
+    // Same quiet pill as the top bar's sync state: 23px, no border.
+    height: 23px;
     border-radius: CentralTokens.radius-full;
     background: CentralTokens.color-bg-surface-card;
-    border-width: 1px;
-    border-color: TolTimState.timer-running
-        ? CentralTokens.color-accent-success
-        : CentralTokens.color-border-strong;
 
     HorizontalLayout {
         padding-left: CentralTokens.spacing-sm;
@@ -32,9 +29,9 @@ export component TolTimTimerPill inherits Rectangle {
         alignment: center;
 
         Rectangle {
-            width: 8px;
-            height: 8px;
-            border-radius: 4px;
+            width: 6px;
+            height: 6px;
+            border-radius: 3px;
             y: (parent.height - self.height) / 2;
             background: TolTimState.timer-running
                 ? CentralTokens.color-accent-success
@@ -43,9 +40,8 @@ export component TolTimTimerPill inherits Rectangle {
 
         Text {
             text: TolTimState.timer-label;
-            color: CentralTokens.color-text-primary;
-            font-size: CentralTokens.font-caption;
-            font-weight: 600;
+            color: CentralTokens.color-text-secondary;
+            font-size: 11px;
             vertical-alignment: center;
         }
     }
