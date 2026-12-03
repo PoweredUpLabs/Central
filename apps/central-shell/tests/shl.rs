@@ -5,6 +5,8 @@
 #[path = "suite/_slint_backend_shim.rs"]
 mod i_slint_backend_testing;
 
+#[path = "suite/regression_first_launch_wires_shell.rs"]
+mod regression_first_launch_wires_shell;
 #[path = "suite/shl_chn_010_001.rs"]
 mod shl_chn_010_001;
 #[path = "suite/shl_chn_110_201.rs"]
@@ -517,6 +519,13 @@ fn dispatch(module: &str, test: &str) {
         ("shl_spc_320_201", "shl_spc_320_201_space_conversation_entry") => {
             shl_spc_320_201::shl_spc_320_201_space_conversation_entry()
         }
+        (
+            "regression_first_launch_wires_shell",
+            "regression_first_launch_wires_shell_without_restart",
+        ) => {
+            regression_first_launch_wires_shell::regression_first_launch_wires_shell_without_restart(
+            )
+        }
         ("shl_text_input_appends", "text_fields_append_past_the_first_character") => {
             shl_text_input_appends::text_fields_append_past_the_first_character()
         }
@@ -870,6 +879,10 @@ const TESTS: &[(&str, &str)] = &[
     (
         "shl_text_input_appends",
         "text_fields_append_past_the_first_character",
+    ),
+    (
+        "regression_first_launch_wires_shell",
+        "regression_first_launch_wires_shell_without_restart",
     ),
     ("shl_top_010_001", "shl_top_010_001_sticky_topbar_layout"),
     (

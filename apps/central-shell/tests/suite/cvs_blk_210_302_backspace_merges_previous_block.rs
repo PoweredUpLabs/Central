@@ -12,10 +12,22 @@ pub fn cvs_blk_210_302_backspace_merges_previous_block() {
             vec![block("b0", 0, "Hello"), block("b1", 1, "")],
         );
         let bridge = window.global::<central_shell::CentralUiBridge>();
-        let merged = Rc::new(RefCell::new(-1));
-        let merged_cb = merged.clone();
+        // Every Backspace-driven call: ("backspace-start", block id) from the editor
+        // intent path and ("legacy-merge", index) from the old callback.
+        let calls = Rc::new(RefCell::new(Vec::<(String, String)>::new()));
+        let intent_cb = calls.clone();
+        bridge.on_editor_intent(move |action, arg1, _arg2, _arg3| {
+            if action.as_str() == "backspace-start" {
+                intent_cb
+                    .borrow_mut()
+                    .push(("backspace-start".to_string(), arg1.to_string()));
+            }
+        });
+        let legacy_cb = calls.clone();
         bridge.on_merge_with_previous_block(move |index| {
-            *merged_cb.borrow_mut() = index;
+            legacy_cb
+                .borrow_mut()
+                .push(("legacy-merge".to_string(), index.to_string()));
         });
         let fields: Vec<_> =
             ElementHandle::find_by_element_id(&window, "ObjectPageEditor::block-text-input")
@@ -31,8 +43,11 @@ pub fn cvs_blk_210_302_backspace_merges_previous_block() {
             window
                 .window()
                 .dispatch_event(slint::platform::WindowEvent::KeyReleased { text: key });
-            if *merged.borrow() != 1 {
-                *slot.borrow_mut() = format!("merge index {}", merged.borrow());
+            // Regression: one Backspace used to merge twice.
+            let seen = calls.borrow().clone();
+            if seen != vec![("backspace-start".to_string(), "b1".to_string())] {
+                *slot.borrow_mut() =
+                    format!("expected exactly one backspace-start for b1, saw {seen:?}");
             }
         }
         let _ = slint::quit_event_loop();

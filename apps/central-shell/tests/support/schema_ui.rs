@@ -27,6 +27,11 @@ where
         let outcome: Result<(), String> = async {
             let window = CentralShell::new().map_err(|err| err.to_string())?;
             wire_schema_ui(&window, vault);
+            // The Dewey probes are off in normal runs (CVS.SCM.230.*); the schema
+            // harness drives them directly, so turn them on here.
+            window
+                .global::<central_shell::SchemaUiBridge>()
+                .set_harness_probes(true);
             // Keep content model closed by default so Dewey probe controls on
             // SchemaWorkspace stay clickable (overlays steal hit-testing).
             window

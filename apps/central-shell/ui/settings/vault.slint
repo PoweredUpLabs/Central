@@ -53,5 +53,7 @@ export global SettingsUiBridge {
     callback clear-pin();
     callback unlock(string);
     callback set-auto-lock(int);
+    // SHL.SET.250.304 — the user did something; resets the auto-lock idle clock.
+    callback note-activity();
     callback open-local-api();
 }
