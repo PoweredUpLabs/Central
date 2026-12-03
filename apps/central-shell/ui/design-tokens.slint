@@ -28,6 +28,8 @@ export global CentralTokens {
     // 4. Semantic accents & status (default accent = primary blue; user override later)
     // in-out so Settings appearance can restyle the shell at runtime.
     in-out property <color> color-accent-primary: #3B82F6;    // Default user accent / Schemes/Primary
+    // Accent at 16% opacity (callout blocks, soft highlights). Follows a runtime accent change.
+    out property <color> color-accent-primary-soft: color-accent-primary.with-alpha(0.16);
     out property <color> color-accent-secondary: #A855F7;     // Tertiary / Pepper / extensions
     out property <color> color-accent-success: #10B981;       // Success emerald
     out property <color> color-accent-warning: #F59E0B;       // Warning / review amber
@@ -103,6 +105,9 @@ export global CentralTokens {
     out property <length> layout-space-sidebar-width: 240px;
     out property <length> layout-inspector-drawer-width: 420px;
     out property <length> layout-topbar-height: 44px;
+    // Editor layout (Figma "Powered Up Labs – Editor App UI", main window).
+    out property <length> layout-inspector-width: 320px;        // ObjectInspector (properties panel)
+    out property <length> layout-editor-content-width: 680px;   // ObjectPageEditor document column
 
     // 8. Typography Sizes (family unlocked — Figma import / future in-app font loader)
     out property <length> font-hero-title: 28px;
@@ -133,4 +138,15 @@ export global CentralIcons {
     out property <image> home: @image-url("icons/home.svg");
     out property <image> hub: @image-url("icons/hub.svg");
     out property <image> notifications: @image-url("icons/notifications.svg");
+    // Editor layout glyphs (Material Icons, same style as above).
+    out property <image> page: @image-url("icons/description.svg");
+    out property <image> circle: @image-url("icons/radio_button_unchecked.svg");
+    out property <image> label: @image-url("icons/label.svg");
+    out property <image> event: @image-url("icons/event.svg");
+    out property <image> lock: @image-url("icons/lock.svg");
+    out property <image> schedule: @image-url("icons/schedule.svg");
+    out property <image> code: @image-url("icons/code.svg");
+    out property <image> drag: @image-url("icons/drag_indicator.svg");
+    out property <image> lightbulb: @image-url("icons/lightbulb.svg");
+    out property <image> check-box-blank: @image-url("icons/check_box_outline_blank.svg");
 }

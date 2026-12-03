@@ -1,0 +1,536 @@
+// Central object inspector (Zone 5, the right-hand properties panel).
+// Source: Figma "Powered Up Labs – Editor App UI", node "Zone 5 · Inspector".
+// Tabs: Properties (type, properties, visibility, add property, backlinks),
+// Relations (relation properties and backlinks), History.
+// Callbacks mirror ObjectPageEditor so the shell can wire both to the same handlers.
+
+import { CentralTokens, CentralIcons } from "design-tokens.slint";
+import { UiObjectCard, UiProperty } from "models.slint";
+import { IconButton, PropertyLabel, PropertyRow, ObjectRow, CentralGlyphs } from "primitives.slint";
+
+component InspectorTab inherits Rectangle {
+    in property <string> label;
+    in property <bool> active;
+    callback clicked();
+
+    width: tab-text.preferred-width;
+
+    tab-text := Text {
+        height: parent.height;
+        text: root.label;
+        color: root.active ? CentralTokens.color-text-primary
+            : touch.has-hover ? CentralTokens.color-text-secondary
+            : CentralTokens.color-text-muted;
+        font-size: CentralTokens.font-body-sm;
+        font-weight: 500;
+        vertical-alignment: center;
+    }
+
+    if root.active : Rectangle {
+        y: parent.height - self.height;
+        width: parent.width;
+        height: 2px;
+        background: CentralTokens.color-accent-primary;
+    }
+
+    touch := TouchArea {
+        accessible-role: tab;
+        accessible-label: "inspector-tab";
+        accessible-value: root.label;
+        mouse-cursor: pointer;
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+component SectionHeader inherits HorizontalLayout {
+    in property <string> title;
+    in property <string> count;
+
+    padding-top: CentralTokens.spacing-md;
+    padding-bottom: CentralTokens.spacing-xs;
+    spacing: CentralTokens.spacing-sm;
+
+    Text {
+        horizontal-stretch: 1;
+        text: root.title;
+        color: CentralTokens.color-text-muted;
+        font-size: CentralTokens.font-caption;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+    Text {
+        text: root.count;
+        color: CentralTokens.color-text-muted;
+        font-size: CentralTokens.font-caption;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+}
+
+component EmptyNote inherits Text {
+    color: CentralTokens.color-text-muted;
+    font-size: CentralTokens.font-body-sm;
+    wrap: word-wrap;
+}
+
+export component ObjectInspector inherits Rectangle {
+    in property <UiObjectCard> active-object;
+    in-out property <[UiProperty]> properties: [];
+    in property <[UiObjectCard]> backlinks: [];
+    in property <string> space-name: "";
+    // 0 = Properties, 1 = Relations, 2 = History
+    in-out property <int> tab: 0;
+    in-out property <bool> add-property-open: false;
+    in-out property <string> new-prop-name: "";
+    in-out property <string> new-prop-type: "text";
+
+    callback update-property(/* obj-id */ string, /* key */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool);
+    callback add-property(/* obj-id */ string, /* name */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool, /* save-schema */ bool);
+    callback link-relation(/* obj-id */ string, /* key */ string, /* is-public */ bool);
+    callback toggle-object-visibility(/* obj-id */ string);
+    callback open-object(/* obj-id */ string);
+    callback more-clicked();
+
+    pure function next-type(current: string) -> string {
+        return current == "text" ? "number"
+            : current == "number" ? "select"
+            : current == "select" ? "date"
+            : current == "date" ? "checkbox"
+            : current == "checkbox" ? "relation"
+            : "text";
+    }
+
+    width: CentralTokens.layout-inspector-width;
+    horizontal-stretch: 0;
+    vertical-stretch: 1;
+    background: CentralTokens.color-bg-rail-outer;
+    accessible-role: groupbox;
+    accessible-label: "object-inspector";
+    accessible-value: "properties:\{root.properties.length}";
+
+    // Left hairline (border-subtle), per the design.
+    Rectangle {
+        x: 0;
+        width: 1px;
+        height: parent.height;
+        background: CentralTokens.color-border-subtle;
+    }
+
+    VerticalLayout {
+        padding-left: CentralTokens.spacing-lg;
+        padding-right: CentralTokens.spacing-lg;
+
+        tabs := Rectangle {
+            height: CentralTokens.layout-topbar-height;
+
+            HorizontalLayout {
+                spacing: 18px;
+
+                InspectorTab {
+                    label: "Properties";
+                    active: root.tab == 0;
+                    clicked => { root.tab = 0; }
+                }
+
+                InspectorTab {
+                    label: "Relations";
+                    active: root.tab == 1;
+                    clicked => { root.tab = 1; }
+                }
+
+                InspectorTab {
+                    label: "History";
+                    active: root.tab == 2;
+                    clicked => { root.tab = 2; }
+                }
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                }
+
+                IconButton {
+                    y: (parent.height - self.height) / 2;
+                    icon: CentralIcons.more-vert;
+                    tooltip: "More";
+                    clicked => { root.more-clicked(); }
+                }
+            }
+
+            Rectangle {
+                y: parent.height - 1px;
+                height: 1px;
+                background: CentralTokens.color-border-subtle;
+            }
+        }
+
+        Flickable {
+            vertical-stretch: 1;
+
+            VerticalLayout {
+                alignment: start;
+                padding-top: 12px;
+                padding-bottom: CentralTokens.spacing-lg;
+                spacing: CentralTokens.spacing-xs;
+
+                // ---- Properties tab -------------------------------------------------
+                if root.tab == 0 : VerticalLayout {
+                    spacing: CentralTokens.spacing-xs;
+
+                    // Type (object-level, read from the active object).
+                    HorizontalLayout {
+                        spacing: CentralTokens.spacing-sm;
+                        padding-top: CentralTokens.spacing-2xs;
+                        padding-bottom: CentralTokens.spacing-2xs;
+
+                        PropertyLabel {
+                            icon: CentralIcons.page;
+                            label: "Type";
+                        }
+
+                        HorizontalLayout {
+                            horizontal-stretch: 1;
+                            padding-left: 6px;
+                            spacing: 6px;
+
+                            Image {
+                                width: 14px;
+                                height: 14px;
+                                y: (parent.height - self.height) / 2;
+                                source: CentralGlyphs.for-type(root.active-object.type-key);
+                                colorize: CentralTokens.color-text-secondary;
+                            }
+
+                            Text {
+                                horizontal-stretch: 1;
+                                text: root.active-object.type-name;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-sm;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+                        }
+                    }
+
+                    // Object properties. The "icon" key is editor chrome, not a property.
+                    VerticalLayout {
+                        for prop in root.properties : VerticalLayout {
+                            if prop.key != "icon" : PropertyRow {
+                                property: prop;
+                                update-value(key, prop-type, value, is-public) => {
+                                    root.update-property(root.active-object.id, key, prop-type, value, is-public);
+                                }
+                                open-relation(id) => {
+                                    root.open-object(id);
+                                }
+                                link-relation(key, is-public) => {
+                                    root.link-relation(root.active-object.id, key, is-public);
+                                }
+                            }
+                        }
+                    }
+
+                    // Space (object-level).
+                    if root.space-name != "" : HorizontalLayout {
+                        spacing: CentralTokens.spacing-sm;
+                        padding-top: CentralTokens.spacing-2xs;
+                        padding-bottom: CentralTokens.spacing-2xs;
+
+                        PropertyLabel {
+                            icon: CentralIcons.hub;
+                            label: "Space";
+                        }
+
+                        HorizontalLayout {
+                            horizontal-stretch: 1;
+                            padding-left: 6px;
+
+                            Text {
+                                text: root.space-name;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-sm;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+                        }
+                    }
+
+                    // Visibility (object-level): Private vault or shared over UCAN.
+                    HorizontalLayout {
+                        spacing: CentralTokens.spacing-sm;
+                        padding-top: CentralTokens.spacing-2xs;
+                        padding-bottom: CentralTokens.spacing-2xs;
+
+                        PropertyLabel {
+                            icon: CentralIcons.lock;
+                            label: "Visibility";
+                        }
+
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            height: 26px;
+                            border-radius: CentralTokens.radius-sm;
+                            background: vis-touch.has-hover ? CentralTokens.color-bg-rail-inner : transparent;
+
+                            vis-touch := TouchArea {
+                                accessible-role: button;
+                                accessible-label: "object-visibility";
+                                accessible-value: root.active-object.is-private ? "private" : "shared";
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    root.toggle-object-visibility(root.active-object.id);
+                                }
+                            }
+
+                            HorizontalLayout {
+                                padding-left: 6px;
+                                spacing: 6px;
+                                alignment: start;
+
+                                Image {
+                                    width: 13px;
+                                    height: 13px;
+                                    y: (parent.height - self.height) / 2;
+                                    source: root.active-object.is-private ? CentralIcons.lock : CentralIcons.hub;
+                                    colorize: root.active-object.is-private
+                                        ? CentralTokens.color-privacy-private-vault
+                                        : CentralTokens.color-privacy-shared-ucan;
+                                }
+
+                                Text {
+                                    text: root.active-object.is-private ? "Private" : "Shared";
+                                    color: root.active-object.is-private
+                                        ? CentralTokens.color-privacy-private-vault
+                                        : CentralTokens.color-privacy-shared-ucan;
+                                    font-size: CentralTokens.font-body-sm;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+
+                    // Add property: closed = ghost row, open = name + type + Add.
+                    if !root.add-property-open : Rectangle {
+                        height: 30px;
+
+                        add-touch := TouchArea {
+                            accessible-role: button;
+                            accessible-label: "inspector-add-property";
+                            accessible-value: "closed";
+                            mouse-cursor: pointer;
+                            clicked => {
+                                root.add-property-open = true;
+                            }
+                        }
+
+                        HorizontalLayout {
+                            spacing: CentralTokens.spacing-sm;
+                            alignment: start;
+
+                            Image {
+                                width: 16px;
+                                height: 16px;
+                                y: (parent.height - self.height) / 2;
+                                source: CentralIcons.add;
+                                colorize: add-touch.has-hover ? CentralTokens.color-text-secondary : CentralTokens.color-text-muted;
+                            }
+
+                            Text {
+                                text: "Add property";
+                                color: add-touch.has-hover ? CentralTokens.color-text-secondary : CentralTokens.color-text-muted;
+                                font-size: CentralTokens.font-body-sm;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+
+                    if root.add-property-open : Rectangle {
+                        height: 36px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-bg-surface-card;
+                        border-width: 1px;
+                        border-color: CentralTokens.color-border-focus;
+
+                        HorizontalLayout {
+                            padding-left: CentralTokens.spacing-sm;
+                            padding-right: CentralTokens.spacing-xs;
+                            spacing: CentralTokens.spacing-xs;
+
+                            new-name := TextInput {
+                                horizontal-stretch: 1;
+                                single-line: true;
+                                text <=> root.new-prop-name;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-sm;
+                                vertical-alignment: center;
+                                accessible-role: text-input;
+                                accessible-label: "inspector-new-property-name";
+                                accepted => {
+                                    if root.new-prop-name != "" {
+                                        root.add-property(root.active-object.id, root.new-prop-name, root.new-prop-type, "", true, true);
+                                        root.new-prop-name = "";
+                                        root.add-property-open = false;
+                                    }
+                                }
+                                init => {
+                                    self.focus();
+                                }
+                            }
+
+                            Rectangle {
+                                width: type-text.preferred-width + 2 * CentralTokens.spacing-sm;
+                                height: 24px;
+                                y: (parent.height - self.height) / 2;
+                                border-radius: CentralTokens.radius-xs;
+                                background: CentralTokens.color-bg-surface-elevated;
+
+                                type-text := Text {
+                                    text: root.new-prop-type;
+                                    color: CentralTokens.color-text-secondary;
+                                    font-size: CentralTokens.font-caption;
+                                    font-weight: 500;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+
+                                TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "inspector-new-property-type";
+                                    accessible-value: root.new-prop-type;
+                                    mouse-cursor: pointer;
+                                    clicked => {
+                                        root.new-prop-type = root.next-type(root.new-prop-type);
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                width: 44px;
+                                height: 24px;
+                                y: (parent.height - self.height) / 2;
+                                border-radius: CentralTokens.radius-xs;
+                                background: root.new-prop-name == ""
+                                    ? CentralTokens.color-bg-surface-elevated
+                                    : CentralTokens.color-accent-primary;
+
+                                Text {
+                                    text: "Add";
+                                    color: root.new-prop-name == ""
+                                        ? CentralTokens.color-text-muted
+                                        : CentralTokens.color-text-primary;
+                                    font-size: CentralTokens.font-caption;
+                                    font-weight: 600;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+
+                                TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "inspector-new-property-add";
+                                    mouse-cursor: pointer;
+                                    clicked => {
+                                        if root.new-prop-name != "" {
+                                            root.add-property(root.active-object.id, root.new-prop-name, root.new-prop-type, "", true, true);
+                                            root.new-prop-name = "";
+                                            root.add-property-open = false;
+                                        }
+                                    }
+                                }
+                            }
+
+                            IconButton {
+                                y: (parent.height - self.height) / 2;
+                                icon: CentralIcons.delete;
+                                tooltip: "Cancel";
+                                clicked => {
+                                    root.new-prop-name = "";
+                                    root.add-property-open = false;
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        height: 1px;
+                        background: CentralTokens.color-border-subtle;
+                    }
+
+                    SectionHeader {
+                        title: "BACKLINKS";
+                        count: root.backlinks.length;
+                    }
+
+                    for link in root.backlinks : ObjectRow {
+                        object: link;
+                        open(id) => {
+                            root.open-object(id);
+                        }
+                    }
+
+                    if root.backlinks.length == 0 : EmptyNote {
+                        text: "Nothing links here yet.";
+                    }
+                }
+
+                // ---- Relations tab --------------------------------------------------
+                if root.tab == 1 : VerticalLayout {
+                    spacing: CentralTokens.spacing-xs;
+
+                    SectionHeader {
+                        title: "LINKS FROM THIS OBJECT";
+                        count: "";
+                    }
+
+                    VerticalLayout {
+                        for prop in root.properties : VerticalLayout {
+                            if prop.prop-type == "relation" : PropertyRow {
+                                property: prop;
+                                update-value(key, prop-type, value, is-public) => {
+                                    root.update-property(root.active-object.id, key, prop-type, value, is-public);
+                                }
+                                open-relation(id) => {
+                                    root.open-object(id);
+                                }
+                                link-relation(key, is-public) => {
+                                    root.link-relation(root.active-object.id, key, is-public);
+                                }
+                            }
+                        }
+                    }
+
+                    SectionHeader {
+                        title: "BACKLINKS";
+                        count: root.backlinks.length;
+                    }
+
+                    for link in root.backlinks : ObjectRow {
+                        object: link;
+                        open(id) => {
+                            root.open-object(id);
+                        }
+                    }
+
+                    if root.backlinks.length == 0 : EmptyNote {
+                        text: "Nothing links here yet.";
+                    }
+                }
+
+                // ---- History tab ----------------------------------------------------
+                if root.tab == 2 : VerticalLayout {
+                    SectionHeader {
+                        title: "HISTORY";
+                        count: "";
+                    }
+
+                    EmptyNote {
+                        text: root.active-object.updated-at-label != ""
+                            ? "Last edited \{root.active-object.updated-at-label}."
+                            : "No history yet.";
+                    }
+                }
+            }
+        }
+    }
+}
