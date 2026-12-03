@@ -1,13 +1,11 @@
 name: Windows 11 Slint Shell Build
 
-# Windows runners use private-repo Actions minutes twice as fast as Linux, so this
-# job only runs for release stamp tags (v26.12.03b1, v26.12.03) or when started by
-# hand from the Actions tab. Day-to-day checks on pushes and PRs are the Linux
-# workflows (cargo-test.yml, omarchy.yml).
+# Windows runners use private-repo Actions minutes twice as fast as Linux.
+#
+# GitHub Actions is off for now (no minutes left on the plan): checks and release
+# builds run locally on Deandra (docs/testing/local-checks.md). Only a manual
+# "Run workflow" starts this workflow; nothing runs on push, PR or tag.
 on:
-  push:
-    tags:
-      - "v*"
   workflow_dispatch:
 
 jobs:

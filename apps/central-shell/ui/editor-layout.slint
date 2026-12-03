@@ -37,7 +37,7 @@ export component EditorLayoutPreview inherits Window {
         { key: "status", name: "Status", prop_type: "select", value: "In Progress", is_public: true },
         { key: "due", name: "Due date", prop_type: "date", value: "Dec 19, 2026", is_public: true },
         { key: "reviewed", name: "Reviewed", prop_type: "checkbox", value: "false", is_public: true },
-        { key: "spec", name: "Spec", prop_type: "relation", value: "", is_public: true, relation_target_id: "obj-kit", relation_target_title: "Slint UI kit" },
+        { key: "spec", name: "Spec", prop_type: "object", value: "", is_public: true, target_object_id: "obj-kit", target_object_title: "Slint UI kit" },
     ];
     in-out property <[UiObjectCard]> backlinks: [
         { id: "obj-kit", title: "Slint UI kit", type_key: "code", type_name: "Note" },
@@ -58,7 +58,7 @@ export component EditorLayoutPreview inherits Window {
 
     callback update-property(string, string, string, string, bool);
     callback add-property(string, string, string, string, bool, bool);
-    callback link-relation(string, string, bool);
+    callback link-property(string, string, bool);
     callback toggle-object-visibility(string);
     callback open-object(string);
     callback update-block-text(string, string, string);
@@ -116,7 +116,7 @@ export component EditorLayoutPreview inherits Window {
             space-name: root.space-name;
             update-property(a, b, c, d, e) => { root.update-property(a, b, c, d, e); }
             add-property(a, b, c, d, e, f) => { root.add-property(a, b, c, d, e, f); }
-            link-relation(a, b, c) => { root.link-relation(a, b, c); }
+            link-property(a, b, c) => { root.link-property(a, b, c); }
             toggle-object-visibility(a) => { root.toggle-object-visibility(a); }
             open-object(a) => { root.open-object(a); }
         }

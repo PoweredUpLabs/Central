@@ -59,7 +59,7 @@ export global CentralGlyphs {
         if prop-type == "select" {
             return CentralIcons.circle;
         }
-        if prop-type == "relation" {
+        if prop-type == "object" {
             return CentralIcons.hub;
         }
         return CentralIcons.label;
@@ -276,13 +276,13 @@ export component PropertyLabel inherits HorizontalLayout {
 
 // One inspector property: label on the left, an editable value on the right.
 // Text / number / date edit inline; checkbox toggles; select cycles its options;
-// relation opens its target (or asks to link one when empty).
+// an object property opens its target (or asks to link one when empty).
 export component PropertyRow inherits HorizontalLayout {
     in property <UiProperty> property;
     in property <bool> read-only: false;
     callback update-value(/* key */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool);
-    callback open-relation(/* obj-id */ string);
-    callback link-relation(/* key */ string, /* is-public */ bool);
+    callback open-property-target(/* obj-id */ string);
+    callback link-property(/* key */ string, /* is-public */ bool);
 
     property <string> prop-key: root.property.key;
     property <string> value-draft: root.property.value;
@@ -331,11 +331,11 @@ export component PropertyRow inherits HorizontalLayout {
                     root.update-value(root.property.key, "checkbox", root.property.value == "true" ? "false" : "true", root.property.is-public);
                 } else if root.property.prop-type == "select" {
                     root.update-value(root.property.key, "select", root.next-option(root.property.key, root.property.value), root.property.is-public);
-                } else if root.property.prop-type == "relation" {
-                    if root.property.relation-target-id != "" {
-                        root.open-relation(root.property.relation-target-id);
+                } else if root.property.prop-type == "object" {
+                    if root.property.target-object-id != "" {
+                        root.open-property-target(root.property.target-object-id);
                     } else {
-                        root.link-relation(root.property.key, root.property.is-public);
+                        root.link-property(root.property.key, root.property.is-public);
                     }
                 } else {
                     value-input.focus();
@@ -368,9 +368,9 @@ export component PropertyRow inherits HorizontalLayout {
                     }
                 }
 
-                if root.property.prop-type == "relation" : Text {
-                    text: root.property.relation-target-title != "" ? root.property.relation-target-title : "Link object";
-                    color: root.property.relation-target-title != ""
+                if root.property.prop-type == "object" : Text {
+                    text: root.property.target-object-title != "" ? root.property.target-object-title : "Link object";
+                    color: root.property.target-object-title != ""
                         ? CentralTokens.color-text-primary
                         : CentralTokens.color-text-muted;
                     font-size: CentralTokens.font-body-sm;
@@ -379,7 +379,7 @@ export component PropertyRow inherits HorizontalLayout {
                 }
 
                 value-input := TextInput {
-                    visible: root.property.prop-type != "select" && root.property.prop-type != "checkbox" && root.property.prop-type != "relation";
+                    visible: root.property.prop-type != "select" && root.property.prop-type != "checkbox" && root.property.prop-type != "object";
                     max-width: self.visible ? 10000px : 0px;
                     horizontal-stretch: self.visible ? 1 : 0;
                     enabled: !root.read-only && self.visible;

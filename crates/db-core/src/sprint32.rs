@@ -958,7 +958,7 @@ impl VaultManager {
                     .unwrap_or(false)
                     || matches!(
                         doc.public_properties.get(PARENT_KEY),
-                        Some(PropertyValue::Relation(id)) if id == parent_id
+                        Some(PropertyValue::Object(id)) if id == parent_id
                     )
             })
             .collect();
@@ -1059,7 +1059,7 @@ fn display_value(value: &PropertyValue) -> String {
         PropertyValue::Boolean(flag) => flag.to_string(),
         PropertyValue::DateTime(millis) => millis.to_string(),
         PropertyValue::MultiSelect(values) => values.join(", "),
-        PropertyValue::Relation(id) => id.clone(),
+        PropertyValue::Object(id) => id.clone(),
         PropertyValue::CidAttachment(hash) => hash.to_string(),
         PropertyValue::Objects(ids) => ids.join(", "),
         PropertyValue::Url(s) | PropertyValue::Email(s) | PropertyValue::Phone(s) => s.clone(),
@@ -1101,7 +1101,7 @@ fn rewrite_internal_links(
         .chain(doc.private_properties.values_mut())
     {
         match value {
-            PropertyValue::Relation(target) if selection.contains(target.as_str()) => {
+            PropertyValue::Object(target) if selection.contains(target.as_str()) => {
                 if let Some(mapped) = id_map.get(target) {
                     *target = mapped.clone();
                 }

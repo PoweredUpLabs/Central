@@ -132,7 +132,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `CVS.BLK.110.302.DSK` Cover focal point and full-width are stored on the object and survive reopen <!-- sprint 57; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.400.301.DSK` A locked template cannot be edited until unlocked <!-- sprint 57; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.400.302.DSK` Switching template is refused after the first user edit on the object <!-- sprint 57; not promoted pending Joshua review -->
-- [ ] `CVS.BLK.120.101.DSK` Dynamic properties & relations header <!-- tests: cvs_blk_120_101_properties_relations_header in apps/central-shell/tests/cvs_blk_120_101_properties_relations_header.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.120.101.DSK` Dynamic properties header <!-- tests: cvs_blk_120_101_properties_header in apps/central-shell/tests/suite/cvs_blk_120_101_properties_header.rs; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.120.201.DSK` Inline property value editing <!-- tests: cvs_blk_120_201_inline_property_value in apps/central-shell/tests/cvs_blk_120_201_inline_property_value.rs; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.120.202.DSK` + Add Property schema popover <!-- tests: cvs_blk_120_202_add_property_popover in apps/central-shell/tests/cvs_blk_120_202_add_property_popover.rs; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.120.401.DSK` Per-property privacy lock toggle <!-- tests: cvs_blk_120_401_property_privacy_lock in apps/central-shell/tests/cvs_blk_120_401_property_privacy_lock.rs; not promoted pending Joshua review -->
@@ -423,7 +423,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 - [ ] `ENG.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate <!-- tests: eng_ops_010_101_* in crates/db-core/tests; not promoted pending Joshua review -->
 - [ ] `ENG.OPS.020.201.BLD` Pinned toolchain file selects the Rust release and CI uses it <!-- tests: eng_ops_020_201_* in crates/db-core/tests; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.020.202.BLD` Workspace tests run on pushes to staging and batch branches and on PRs into staging <!-- tests: eng_ops_020_202_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.020.202.BLD` While GitHub Actions is off, every workflow starts only by hand and checks run locally on Deandra <!-- tests: eng_ops_020_202_* in crates/db-core/tests; not promoted pending Joshua review -->
 - [ ] `ENG.OPS.020.203.BLD` Release job builds a stripped x86_64 Linux binary with a checksum <!-- tests: eng_ops_020_203_* in crates/db-core/tests; not promoted pending Joshua review -->
 - [ ] `ENG.OPS.020.204.BLD` Omarchy workflow tests and packages Central in an Arch Linux container, apart from the Windows job, and drafts the Arch release <!-- tests: eng_ops_020_204_* in crates/db-core/tests; not promoted pending Joshua review -->
 - [ ] `ENG.OPS.020.101.BLD` Licence audit fails the build on a dependency licence outside the allow list <!-- tests: eng_ops_020_101_* in crates/db-core/tests; not promoted pending Joshua review -->

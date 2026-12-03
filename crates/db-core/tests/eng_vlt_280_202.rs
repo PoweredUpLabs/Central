@@ -23,7 +23,7 @@ fn eng_vlt_280_202_copy_move_objects_into_another_space() {
         )
         .unwrap();
     vault
-        .set_typed_property(&b.id, "parent", PropertyValue::Relation(a.id.clone()), true)
+        .set_typed_property(&b.id, "parent", PropertyValue::Object(a.id.clone()), true)
         .unwrap();
 
     let (new_space, copied) = vault
@@ -46,7 +46,7 @@ fn eng_vlt_280_202_copy_move_objects_into_another_space() {
     }
     assert_eq!(
         beta.public_properties.get("parent"),
-        Some(&PropertyValue::Relation(alpha.id.clone()))
+        Some(&PropertyValue::Object(alpha.id.clone()))
     );
 
     let pages = vault

@@ -16,6 +16,9 @@ name: Central release (draft)
 # There is deliberately no `push: tags` trigger: publishing a draft creates its tag, and
 # rebuilding a published stamp is not allowed.
 
+# GitHub Actions is off for now (no minutes left on the plan): checks and release
+# builds run locally on Deandra (docs/testing/local-checks.md). Only a manual
+# "Run workflow" starts this workflow; nothing runs on push, PR or tag.
 on:
   workflow_dispatch:
     inputs:

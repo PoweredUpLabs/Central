@@ -31,12 +31,12 @@ export struct UiObjectType {
 export struct UiProperty {
     key: string,
     name: string,
-    // "text" | "number" | "select" | "date" | "checkbox" | "relation"
+    // "text" | "number" | "select" | "date" | "checkbox" | "object"
     prop_type: string,
     value: string,
     is_public: bool,
-    relation_target_id: string,
-    relation_target_title: string,
+    target_object_id: string,
+    target_object_title: string,
 }
 
 export struct UiBlock {

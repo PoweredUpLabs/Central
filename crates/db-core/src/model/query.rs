@@ -673,7 +673,7 @@ fn is_empty(value: Option<&PropertyValue>) -> bool {
         Some(
             PropertyValue::Text(t)
             | PropertyValue::Select(t)
-            | PropertyValue::Relation(t)
+            | PropertyValue::Object(t)
             | PropertyValue::Url(t)
             | PropertyValue::Email(t)
             | PropertyValue::Phone(t),
@@ -705,7 +705,7 @@ fn values_equal(actual: Option<&PropertyValue>, expected: &FilterValue, ctx: &Vi
         ) => {
             actual.as_text() == Some(e.as_str())
                 || match actual {
-                    PropertyValue::Relation(id) => id == e,
+                    PropertyValue::Object(id) => id == e,
                     PropertyValue::Select(s) => s == e,
                     PropertyValue::MultiSelect(ids) => ids.iter().any(|id| id == e),
                     _ => false,
@@ -757,7 +757,7 @@ fn value_in(actual: Option<&PropertyValue>, expected: &FilterValue) -> bool {
         _ => return false,
     };
     match actual {
-        Some(PropertyValue::Text(t) | PropertyValue::Select(t) | PropertyValue::Relation(t)) => {
+        Some(PropertyValue::Text(t) | PropertyValue::Select(t) | PropertyValue::Object(t)) => {
             ids.iter().any(|id| id == t)
         }
         Some(PropertyValue::MultiSelect(items)) => items.iter().any(|i| ids.contains(i)),

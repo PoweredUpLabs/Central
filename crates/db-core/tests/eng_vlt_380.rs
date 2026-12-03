@@ -91,7 +91,7 @@ fn eng_vlt_380_202_markdown_export_round_trip_text() {
         .set_property_value(
             &note.id,
             "see_also",
-            PropertyValue::Relation(related.id.clone()),
+            PropertyValue::Object(related.id.clone()),
             true,
         )
         .unwrap();

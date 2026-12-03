@@ -1094,7 +1094,7 @@ fn property_value_as_edit_text(value: &PropertyValue) -> String {
         PropertyValue::Boolean(b) => b.to_string(),
         PropertyValue::DateTime(ms) => ms.to_string(),
         PropertyValue::MultiSelect(v) => v.first().cloned().unwrap_or_default(),
-        PropertyValue::Relation(id) => id.clone(),
+        PropertyValue::Object(id) => id.clone(),
         PropertyValue::CidAttachment(hash) => hash.0.clone(),
         PropertyValue::Objects(ids) | PropertyValue::Files(ids) => {
             ids.first().cloned().unwrap_or_default()

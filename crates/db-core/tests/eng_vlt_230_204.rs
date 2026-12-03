@@ -31,7 +31,7 @@ fn eng_vlt_230_204_uninstall_hides_type_and_property_keeps_values() {
                 format: PropertyFormat::Text,
                 options: Vec::new(),
                 date_includes_time: false,
-                relation_type_keys: Vec::new(),
+                allowed_type_keys: Vec::new(),
                 display_format: None,
                 type_keys: vec!["vendor".to_string()],
             },

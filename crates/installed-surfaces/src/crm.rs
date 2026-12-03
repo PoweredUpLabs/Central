@@ -172,7 +172,7 @@ fn deal_schema(stages: &[String]) -> TypeSchema {
             },
             PropertyDefinition {
                 key: "account_id".to_string(),
-                kind: PropertyKind::Relation(ObjectType::Custom("crm_account".to_string())),
+                kind: PropertyKind::Object(ObjectType::Custom("crm_account".to_string())),
                 required: false,
                 default_private: false,
                 description: "Related account".to_string(),

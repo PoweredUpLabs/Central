@@ -884,7 +884,7 @@ fn property_search_text(value: &PropertyValue) -> String {
         PropertyValue::Boolean(flag) => flag.to_string(),
         PropertyValue::DateTime(stamp) => stamp.to_string(),
         PropertyValue::MultiSelect(values) => values.join(" "),
-        PropertyValue::Relation(object_id) => object_id.clone(),
+        PropertyValue::Object(object_id) => object_id.clone(),
         PropertyValue::CidAttachment(hash) => hash.as_str().to_string(),
         PropertyValue::Objects(ids) => ids.join(", "),
         PropertyValue::Url(s) | PropertyValue::Email(s) | PropertyValue::Phone(s) => s.clone(),

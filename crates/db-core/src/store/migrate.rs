@@ -2,6 +2,7 @@
 //!
 //! Sprint N uses migration numbers `N01`..=`N99`.
 //! Sprint 35: 3500..=3501. Sprint 38: 3801 (SQL) / 3802 (Rust). Sprint 39: 3901..=3903.
+//! 5901: `relations` index renamed to `property_links`.
 
 use rusqlite::Connection;
 use std::fs;
@@ -11,7 +12,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use crate::vault::VaultError;
 
 /// Highest migration number this build knows how to apply.
-pub const LATEST_MIGRATION: i32 = 5401;
+pub const LATEST_MIGRATION: i32 = 5901;
 /// User-version after sprint 38 side tables are dropped (set by Rust migration; may lag 3903).
 pub const SCHEMA_OBJECTS_USER_VERSION: i32 = 3802;
 
@@ -395,6 +396,33 @@ CREATE VIRTUAL TABLE IF NOT EXISTS search_fts USING fts5(
 );
 "#;
 
+/// Relations are properties now: the object-property link index `relations`
+/// becomes `property_links`. Rows are copied across before the old table goes, so existing links keep
+/// working. Migration 3500 above still says `relations` because it is the
+/// historical first step every vault replays.
+const MIGRATION_5901: &str = r#"
+CREATE TABLE IF NOT EXISTS property_links (
+    source_id TEXT NOT NULL,
+    property_key TEXT NOT NULL,
+    target_id TEXT NOT NULL,
+    space_id TEXT NOT NULL,
+    PRIMARY KEY (source_id, property_key, target_id)
+);
+CREATE TABLE IF NOT EXISTS relations (
+    source_id TEXT NOT NULL,
+    property_key TEXT NOT NULL,
+    target_id TEXT NOT NULL,
+    space_id TEXT NOT NULL,
+    PRIMARY KEY (source_id, property_key, target_id)
+);
+INSERT OR IGNORE INTO property_links (source_id, property_key, target_id, space_id)
+    SELECT source_id, property_key, target_id, space_id FROM relations;
+DROP INDEX IF EXISTS idx_relations_target;
+DROP TABLE relations;
+CREATE INDEX IF NOT EXISTS idx_property_links_target
+    ON property_links(target_id, space_id);
+"#;
+
 /// Ordered `(number, sql)` pairs. Each runs in its own transaction and then
 /// bumps `PRAGMA user_version`.
 pub fn migrations() -> &'static [(i32, &'static str)] {
@@ -407,6 +435,7 @@ pub fn migrations() -> &'static [(i32, &'static str)] {
         (3903, MIGRATION_3903),
         (4201, MIGRATION_4201),
         (5401, MIGRATION_5401),
+        (5901, MIGRATION_5901),
     ]
 }
 

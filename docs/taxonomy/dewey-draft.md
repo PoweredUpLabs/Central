@@ -257,6 +257,30 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.SET.220.101.DSK` Ed25519 identity / profile display (📋) — prior evidence (unverified, was 🧪): `profile_username` in settings modal; not a full key inspector
 - `SHL.SET.220.201.DSK` Reset / Wipe Local Vault button (📋) — prior evidence (unverified, was ✅): `UiIntent::ResetVault` / `VaultManager::reset_vault`
 
+*Vault and settings frames (added 2026-12-03 with the Figma Dev / Staging pass; frame and modal codes only, features above and in `docs/roadmap.md`):*
+
+- `SHL.SET.010.001.DSK` Vault · Welcome: create a vault or open an existing one (📋) — features: `SHL.ONB.010.201`, `SHL.ONB.010.202`
+- `SHL.SET.020.001.DSK` Vault · Your vault key: shown once, copy or save to notes (📋) — feature: `SHL.ONB.010.201`
+- `SHL.SET.030.001.DSK` Vault · Key saved: confirm before the vault opens (📋) — feature: `SHL.ONB.010.201`
+- `SHL.SET.040.001.DSK` Vault · Open with your key on a new device or reinstall (📋) — feature: `SHL.ONB.010.202`
+- `SHL.SET.050.001.DSK` Vault · Opening (key check, then load) (📋)
+- `SHL.SET.060.001.DSK` Vault · Unlock with PIN, only when the app lock is a PIN (📋) — features: `SHL.SET.250.202`, `SHL.SET.250.303`
+- `SHL.SET.060.002.DSK` Vault · Unlock with password, only when the app lock is a password (📋) — needs a feature row (password lock)
+- `SHL.SET.070.001.DSK` Settings window · Security (📋) — features: `SHL.SET.250.202`, `250.301`, `250.303`, `250.304`
+- `SHL.SET.070.002.DSK` Settings window · Identity (📋) — features: `SHL.SET.220.101`, `220.201`–`220.204`
+- `SHL.SET.070.003.DSK` Settings window · Appearance (📋) — features: `SHL.SET.210.201`, `210.202`, `210.205`, `210.301`, `500.801`
+- `SHL.SET.070.004.DSK` Settings window · Editor (📋) — features: `SHL.SET.210.203`, `210.204`
+- `SHL.SET.070.005.DSK` Settings window · Language & region (📋) — features: `SHL.SET.800.801`, `210.206`
+- `SHL.SET.070.006.DSK` Settings window · Vault & storage (📋) — features: `SHL.SET.240.102`, `240.202`, `240.203`
+- `SHL.SET.070.007.DSK` Settings window · Devices (📋) — features: `SHL.SET.240.101`, `240.201`, `250.201`, `250.302`
+- `SHL.SET.070.008.DSK` Settings window · API keys (📋) — features: `SHL.SET.230.201`, `230.202`, `230.301`
+- `SHL.SET.070.009.DSK` Settings window · Shortcuts & help (📋) — features: `SHL.SET.800.301`, `260.101`
+- `SHL.SET.070.010.DSK` Settings window · Updates (📋) — feature: `SHL.SET.270.201`
+- `SHL.SET.410.001.DSK` Lock Central dialog · PIN (📋) — feature: `SHL.SET.250.202`
+- `SHL.SET.410.002.DSK` Lock Central dialog · Password (📋) — needs a feature row (password lock)
+
+Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on a new device, a new build or a full reinstall, never after an update. It is kept offline (notes, a text file or a password manager) and can't be recovered if lost. An optional PIN or password lock, off by default, guards day-to-day opening. Open decision: the key length. Powerline asked for 16 words; the backend and BIP-39 use 12 (BIP-39 allows 12, 15, 18, 21 or 24, not 16).
+
 ### Layer 2: CVS — Core Workspace Canvas (Zone 4 modes)
 
 **CVS.DSH — Dashboard Canvas Engine**
@@ -277,7 +301,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `CVS.BLK.110.201.DSK` Editable object title (📋) — prior evidence (unverified, was ✅): `update_object_title`
 - `CVS.BLK.110.202.DSK` Object icon picker (📋)
 - `CVS.BLK.110.203.DSK` Clickable Type badge mutation (📋) — prior evidence (unverified, was ✅): `change_object_type`
-- `CVS.BLK.120.101.DSK` Dynamic properties & relations header (📋) — prior evidence (unverified, was ✅): (no path noted)
+- `CVS.BLK.120.101.DSK` Dynamic properties header (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `CVS.BLK.120.201.DSK` Inline property value editing (📋) — prior evidence (unverified, was ✅): `update_object_property`
 - `CVS.BLK.120.202.DSK` + Add Property schema popover (📋) — prior evidence (unverified, was ✅): `add_property_to_object`
 - `CVS.BLK.120.401.DSK` Per-property privacy lock toggle (📋) — prior evidence (unverified, was ✅): `toggle_property_visibility`

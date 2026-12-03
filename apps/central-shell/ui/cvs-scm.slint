@@ -375,7 +375,7 @@ export component SchemaWorkspace inherits Rectangle {
                                         else if root.property_format == "number" { root.property_format = "select"; }
                                         else if root.property_format == "select" { root.property_format = "date"; }
                                         else if root.property_format == "date" { root.property_format = "checkbox"; }
-                                        else if root.property_format == "checkbox" { root.property_format = "relation"; }
+                                        else if root.property_format == "checkbox" { root.property_format = "object"; }
                                         else { root.property_format = "text"; }
                                     }
                                 }

@@ -1,7 +1,7 @@
 // Central object inspector (Zone 5, the right-hand properties panel).
 // Source: Figma "Powered Up Labs – Editor App UI", node "Zone 5 · Inspector".
-// Tabs: Properties (type, properties, visibility, add property, backlinks),
-// Relations (relation properties and backlinks), History.
+// Tabs: Properties (type, properties incl. object properties, visibility,
+// add property, backlinks), History.
 // Callbacks mirror ObjectPageEditor so the shell can wire both to the same handlers.
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
@@ -82,7 +82,7 @@ export component ObjectInspector inherits Rectangle {
     in-out property <[UiProperty]> properties: [];
     in property <[UiObjectCard]> backlinks: [];
     in property <string> space-name: "";
-    // 0 = Properties, 1 = Relations, 2 = History
+    // 0 = Properties, 1 = History
     in-out property <int> tab: 0;
     in-out property <bool> add-property-open: false;
     in-out property <string> new-prop-name: "";
@@ -90,7 +90,7 @@ export component ObjectInspector inherits Rectangle {
 
     callback update-property(/* obj-id */ string, /* key */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool);
     callback add-property(/* obj-id */ string, /* name */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool, /* save-schema */ bool);
-    callback link-relation(/* obj-id */ string, /* key */ string, /* is-public */ bool);
+    callback link-property(/* obj-id */ string, /* key */ string, /* is-public */ bool);
     callback toggle-object-visibility(/* obj-id */ string);
     callback open-object(/* obj-id */ string);
     callback more-clicked();
@@ -100,7 +100,7 @@ export component ObjectInspector inherits Rectangle {
             : current == "number" ? "select"
             : current == "select" ? "date"
             : current == "date" ? "checkbox"
-            : current == "checkbox" ? "relation"
+            : current == "checkbox" ? "object"
             : "text";
     }
 
@@ -109,8 +109,8 @@ export component ObjectInspector inherits Rectangle {
     vertical-stretch: 1;
     background: CentralTokens.color-bg-rail-outer;
     accessible-role: groupbox;
-    // CVS.BLK.130.101.DSK Properties sidebar. Tabs: Relations CVS.BLK.150.101.DSK,
-    // History CVS.BLK.160.101.DSK; menu CVS.BLK.410.001.DSK.
+    // CVS.BLK.130.101.DSK Properties sidebar. Backlinks CVS.BLK.150.101.DSK sit
+    // under the properties; tab History CVS.BLK.160.101.DSK; menu CVS.BLK.410.001.DSK.
     accessible-label: "CVS.BLK.130.101.DSK";
     accessible-value: "properties:\{root.properties.length}";
 
@@ -140,17 +140,10 @@ export component ObjectInspector inherits Rectangle {
                 }
 
                 InspectorTab {
-                    label: "Relations";
-                    dewey: "CVS.BLK.150.101.DSK";
-                    active: root.tab == 1;
-                    clicked => { root.tab = 1; }
-                }
-
-                InspectorTab {
                     label: "History";
                     dewey: "CVS.BLK.160.101.DSK";
-                    active: root.tab == 2;
-                    clicked => { root.tab = 2; }
+                    active: root.tab == 1;
+                    clicked => { root.tab = 1; }
                 }
 
                 Rectangle {
@@ -229,11 +222,11 @@ export component ObjectInspector inherits Rectangle {
                                 update-value(key, prop-type, value, is-public) => {
                                     root.update-property(root.active-object.id, key, prop-type, value, is-public);
                                 }
-                                open-relation(id) => {
+                                open-property-target(id) => {
                                     root.open-object(id);
                                 }
-                                link-relation(key, is-public) => {
-                                    root.link-relation(root.active-object.id, key, is-public);
+                                link-property(key, is-public) => {
+                                    root.link-property(root.active-object.id, key, is-public);
                                 }
                             }
                         }
@@ -484,52 +477,8 @@ export component ObjectInspector inherits Rectangle {
                     }
                 }
 
-                // ---- Relations tab --------------------------------------------------
-                if root.tab == 1 : VerticalLayout {
-                    spacing: CentralTokens.spacing-xs;
-
-                    SectionHeader {
-                        title: "LINKS FROM THIS OBJECT";
-                        count: "";
-                    }
-
-                    VerticalLayout {
-                        for prop in root.properties : VerticalLayout {
-                            if prop.prop-type == "relation" : PropertyRow {
-                                property: prop;
-                                update-value(key, prop-type, value, is-public) => {
-                                    root.update-property(root.active-object.id, key, prop-type, value, is-public);
-                                }
-                                open-relation(id) => {
-                                    root.open-object(id);
-                                }
-                                link-relation(key, is-public) => {
-                                    root.link-relation(root.active-object.id, key, is-public);
-                                }
-                            }
-                        }
-                    }
-
-                    SectionHeader {
-                        title: "BACKLINKS";
-                        count: root.backlinks.length;
-                    }
-
-                    for link in root.backlinks : ObjectRow {
-                        object: link;
-                        dewey: "CVS.BLK.150.101.DSK";
-                        open(id) => {
-                            root.open-object(id);
-                        }
-                    }
-
-                    if root.backlinks.length == 0 : EmptyNote {
-                        text: "Nothing links here yet.";
-                    }
-                }
-
                 // ---- History tab ----------------------------------------------------
-                if root.tab == 2 : VerticalLayout {
+                if root.tab == 1 : VerticalLayout {
                     SectionHeader {
                         title: "HISTORY";
                         count: "";

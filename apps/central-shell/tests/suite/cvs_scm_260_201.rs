@@ -7,7 +7,7 @@ fn text_property(name: &str) -> LibraryPropertyDraft {
         format: PropertyFormat::Text,
         options: Vec::new(),
         date_includes_time: false,
-        relation_type_keys: Vec::new(),
+        allowed_type_keys: Vec::new(),
         display_format: None,
         type_keys: vec!["task".to_string()],
     }

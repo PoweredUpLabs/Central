@@ -26,9 +26,12 @@ fn eng_ops_040_201_crash_tests_are_in_ci_workflow() {
                 && body.contains("cargo test")),
         "engines job must run workspace tests that include db-core crash/disk-full cases"
     );
+    // While GitHub Actions is off, the same engines run is the local check on Deandra.
+    let local = fs::read_to_string(root.join("docs/testing/local-checks.md"))
+        .expect("docs/testing/local-checks.md");
     assert!(
-        body.contains("staging"),
-        "CI must cover staging where sprint 53 lands"
+        local.contains("--workspace --exclude central-shell --all-targets"),
+        "local checks must run the engines tests that include crash/disk-full cases"
     );
     // Sanity: acceptance test modules exist in-tree.
     assert!(root.join("crates/db-core/tests/eng_vlt_360.rs").is_file());

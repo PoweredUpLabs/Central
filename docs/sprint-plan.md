@@ -310,7 +310,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `CVS.BLK.110.201.DSK` Editable object title <!-- prior evidence unverified (✅): `update_object_title` -->
 - `CVS.BLK.110.202.DSK` Object icon picker
 - `CVS.BLK.110.203.DSK` Clickable Type badge mutation <!-- prior evidence unverified (✅): `change_object_type` -->
-- `CVS.BLK.120.101.DSK` Dynamic properties & relations header <!-- prior evidence unverified (✅): n/a -->
+- `CVS.BLK.120.101.DSK` Dynamic properties header <!-- prior evidence unverified (✅): n/a -->
 - `CVS.BLK.120.201.DSK` Inline property value editing <!-- prior evidence unverified (✅): `update_object_property` -->
 - `CVS.BLK.120.202.DSK` + Add Property schema popover <!-- prior evidence unverified (✅): `add_property_to_object` -->
 - `CVS.BLK.120.401.DSK` Per-property privacy lock toggle <!-- prior evidence unverified (✅): `toggle_property_visibility` -->
@@ -919,7 +919,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `CVS.QRY.250.206.DSK` List rows show chosen properties beside or before the name, and those properties edit in place
 - `CVS.QRY.260.202.DSK` Drag a card on the calendar to change its date property
 - `CVS.QRY.260.203.DSK` Create an object on a chosen calendar day
-- `CVS.QRY.270.202.DSK` Graph controls: filter by type, cluster, local neighborhood, relation-only edges, drag-select, fit to the window, link or delete the selection, and draw an object with no links as unlinked
+- `CVS.QRY.270.202.DSK` Graph controls: filter by type, cluster, local neighborhood, property-only edges, drag-select, fit to the window, link or delete the selection, and draw an object with no links as unlinked
 - `CVS.QRY.280.101.DSK` A filter can use Current user or This object
 - `CVS.QRY.280.201.DSK` Manual order is stored on the view; empty values sort last; confirming a manual order clears a conflicting sort; with no sort, new rows use creation time
 - `CVS.QRY.280.202.DSK` Dropping an object onto another view writes the properties that view filters on
