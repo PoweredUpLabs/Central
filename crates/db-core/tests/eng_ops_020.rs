@@ -218,6 +218,52 @@ fn eng_ops_020_203_release_workflow_builds_and_checksums() {
     );
 }
 
+/// Dewey: `ENG.OPS.020.204.BLD`
+#[test]
+fn eng_ops_020_204_omarchy_workflow_runs_in_arch_container() {
+    let root = workspace_root();
+    let body = read(&root, ".github/workflows/omarchy.yml");
+    assert!(
+        body.contains("ENG.OPS.020.204.BLD"),
+        "omarchy.yml must carry its Dewey code"
+    );
+    assert!(
+        body.contains("container: archlinux"),
+        "omarchy.yml must build inside an archlinux container"
+    );
+    assert!(
+        body.contains("pacman -Syu"),
+        "omarchy.yml must install its build deps with pacman"
+    );
+    assert!(
+        !body.contains("windows-latest"),
+        "omarchy.yml must not wait on a Windows job"
+    );
+    assert!(
+        body.contains("rust-toolchain.toml"),
+        "omarchy.yml must install the toolchain pinned in rust-toolchain.toml"
+    );
+    let pr_idx = body.find("pull_request:").expect("pull_request trigger");
+    assert!(
+        body[pr_idx..].contains("staging"),
+        "omarchy.yml must check PRs into staging"
+    );
+    assert!(
+        body.contains("cargo-test-known-failures.sh"),
+        "omarchy.yml must run tests through the known-failures gate"
+    );
+    for step in ["release.sh build", "release.sh package", "release.sh draft"] {
+        assert!(body.contains(step), "omarchy.yml must run {step}");
+    }
+    let known = read(&root, ".github/omarchy-known-failures.txt");
+    assert!(
+        !known
+            .lines()
+            .any(|l| l.trim() == "eng_ops_020_204_omarchy_workflow_runs_in_arch_container"),
+        "this test must not be on the known-failures list"
+    );
+}
+
 /// Dewey: `ENG.OPS.020.101.BLD`
 #[test]
 fn eng_ops_020_101_deny_config_lists_allowed_licences() {
