@@ -516,6 +516,20 @@ An entry is done when a Space created by the alpha build has it, with the right 
 - [ ] `ENG.VLT.320.273.COR` Tag property
 - [ ] `ENG.VLT.320.275.COR` Tasks property
 
+## Staged features
+
+Status: **planned**. A staged feature is designed in Figma first and ships on its own, as a small release, once the design is done and its rows pass. It does not wait for a sprint or a phase, and it is not part of the MVP.
+
+### Graph view
+
+Design only for now: the graph view is drawn in the Central Team Library in Figma (Graph page: graph view, node, and controls). It is not coded into the app yet.
+
+Objects are nodes and property links are lines. The graph settles with a live, moving layout as objects are added, and it opens where Anytype opens its graph: as a view and as a Space home. It ships as soon as the design is approved and these rows pass:
+
+- `CVS.QRY.270.101.DSK` Graph of links between objects, including as a Space home (listed under sprint 17)
+- `CVS.QRY.270.201.DSK` Graph search and type filter (listed under sprint 24)
+- `CVS.QRY.270.202.DSK` Unlinked objects (listed under sprint 28)
+
 ## Future sprints — harvested behavior
 
 Status: **planned**. These rows are future sprints. Sprint 1 engine rows above are unchanged. The locked draft still lists the original 142 IDs; this section adds to the roadmap only.
