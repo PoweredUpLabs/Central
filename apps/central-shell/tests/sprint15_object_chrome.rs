@@ -67,7 +67,7 @@ fn cvs_blk_130_101() {
         paint(&session);
         show(&session);
         let sidebar = click(&session.window, "CVS.BLK.130.101.DSK").await?;
-        let featured = value(&session.window, "Featured properties")?;
+        let featured = value(&session.window, "CVS.BLK.120.102.DSK")?;
         if !sidebar.contains("type:Note:author=Ada") || !sidebar.contains("collection:Reading:genre=Essay") {
             return Err(format!("sidebar {sidebar}"));
         }

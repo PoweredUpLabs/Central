@@ -263,7 +263,8 @@ export component SpaceSidebar inherits Rectangle {
                 }
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "New object";
+                    accessible-label: "SHL.SPC.220.204.DSK";
+                    accessible-value: "create";
                     clicked => {
                         CentralUiBridge.create_object(
                             CentralUiBridge.selected_type_key,
@@ -714,7 +715,8 @@ export component SpaceSidebar inherits Rectangle {
                 }
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "Shared data";
+                    accessible-label: "SHL.SPC.230.105.DSK";
+                    accessible-value: "open";
                     clicked => {
                         CentralUiBridge.set_view_tab("shared_data");
                     }

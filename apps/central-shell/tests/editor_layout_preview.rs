@@ -104,7 +104,7 @@ fn editor_layout_preview_inspector_and_blocks() {
 
             // Todo block checkbox.
             let checks: Vec<_> =
-                ElementHandle::find_by_accessible_label(&window, "block-todo-check").collect();
+                ElementHandle::find_by_accessible_label(&window, "CVS.BLK.210.201.DSK").collect();
             if checks.len() != 2 {
                 return Err(format!("expected 2 todo blocks, found {}", checks.len()));
             }

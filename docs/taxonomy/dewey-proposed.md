@@ -1,12 +1,12 @@
-# Proposed Dewey codes — awaiting Powerline's approval
+# Dewey codes for the nine formerly uncoded shell controls
 
-> **Status: proposed (📋), not approved.** These nine controls had no fitting code in
+> **Status: approved by Powerline on 2026-12-03 and applied to the controls (📋 until tested and reviewed, like every v4 ID).** These nine controls had no fitting code in
 > `dewey-draft.md` or `docs/sprint-plan.md`. Each proposal below follows the v4 grammar
 > (`LLL.MMM.SSS.FFF.PPP`) and the `SSS` / `FFF` matrices in `dewey-draft.md` §3.4, and
 > none collides with a code already used in `docs/` or `apps/`.
 >
-> The controls still carry their plain accessible-labels. Once a code is approved it moves
-> into the code tree, and the control's accessible-label becomes the code.
+> Each control's accessible-label is now its code. These IDs still need to move into the
+> code tree in `dewey-draft.md` / `docs/sprint-plan.md`.
 
 | Proposed code | Control (where) | What it covers | Why this slot |
 |---|---|---|---|
@@ -20,7 +20,7 @@
 | `CVS.BLK.110.401.DSK` | Object Private / Shared toggle (`inspector.slint`) | Object-level visibility switch between private and shared | `110` is the object header (title, icon, type); `4xx` privacy. The per-property lock stays `CVS.BLK.120.401.DSK`. |
 | `CVS.BLK.210.201.DSK` | To-do checkbox (`blocks.slint`) | To-do block checkbox marks the block done or not done | `210` is block editing; `2xx` write. `210.2xx` is unused (`210.3xx` is keys and other micro-interactions). |
 
-## How each control would be labelled once approved
+## How each control is labelled
 
 Sub-actions keep the existing convention: they share the code and are told apart by
 `accessible-value`.
