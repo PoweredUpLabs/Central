@@ -44,7 +44,7 @@ export { TolVotState } from "tol-vot.slint";
 export { TolCalState } from "tol-cal.slint";
 export { TolLedgerTools, TolLedgerState } from "tol-ldg.slint";
 export { TolBillbotTools, TolBillbotState } from "tol-bil.slint";
-import { Sprint19Sidebar, Sprint19Conversation } from "sprint-19.slint";
+import { Sprint19Conversation } from "sprint-19.slint";
 import { Sprint16Bridge, Sprint16Library } from "sprint-16.slint";
 export { Sprint16Bridge } from "sprint-16.slint";
 import { Sprint17Queries } from "sprint-17-queries.slint";
@@ -245,11 +245,6 @@ export component CentralShell inherits Window {
                 height: parent.height - parent.toggle-inset;
             }
 
-            Sprint19Sidebar {
-                y: parent.height - self.height;
-                height: 420px;
-                width: 100%;
-            }
         }
 
         // ====================================================================
