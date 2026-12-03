@@ -49,7 +49,8 @@ pub async fn replace_text(window: &CentralShell, label: &str, text: &str) {
 }
 
 pub async fn click_value(window: &CentralShell, label: &str, value: &str) {
-    let found: Vec<_> = dewey_select(window, label).into_iter()
+    let found: Vec<_> = dewey_select(window, label)
+        .into_iter()
         .filter(|element| element.accessible_value().as_deref() == Some(value))
         .collect();
     assert_eq!(found.len(), 1, "accessible-label {label} value {value}");
