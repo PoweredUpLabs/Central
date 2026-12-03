@@ -47,6 +47,8 @@ mod shl_hst_097;
 mod shl_hst_410_201;
 #[path = "suite/shl_hst_lnx.rs"]
 mod shl_hst_lnx;
+#[path = "suite/shl_set_010_vault_screens.rs"]
+mod shl_set_010_vault_screens;
 #[path = "suite/shl_set_210_201.rs"]
 mod shl_set_210_201;
 #[path = "suite/shl_set_210_202.rs"]
@@ -159,8 +161,6 @@ mod shl_top_150_201;
 mod shl_top_160_101;
 #[path = "suite/shl_top_170_101.rs"]
 mod shl_top_170_101;
-#[path = "suite/shl_set_010_vault_screens.rs"]
-mod shl_set_010_vault_screens;
 #[path = "suite/sprint50_onboarding_settings.rs"]
 mod sprint50_onboarding_settings;
 

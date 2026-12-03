@@ -594,9 +594,10 @@ export component CentralShell inherits Window {
                         }
                     }
 
+                    // Kept clear of the view bar at the top; the Types button sits below it.
                     CvsDashboardOpener {
-                        x: parent.width - self.width - 8px;
-                        y: 8px;
+                        x: parent.width - self.width - 16px;
+                        y: parent.height - self.height - 64px;
                         z: 3;
                         width: 176px;
                         height: 68px;

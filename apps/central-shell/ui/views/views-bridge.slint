@@ -109,6 +109,13 @@ export global ViewsUiBridge {
     in-out property <string> draft_summary_property: "score";
     in-out property <string> draft_summary_kind: "count_unique";
     in-out property <string> rename_draft: "";
+    // Anytype view bar: which menu is open ("filter", "sort", "view" or "").
+    in-out property <string> open_menu: "";
+    // Anytype view bar: the inline search field is open.
+    in-out property <bool> search_open: false;
+    // Order waiting on "Clear sort" in the sort menu (kept apart from the
+    // selection, which each publish resets).
+    in-out property <string> pending_manual_csv: "";
 
     // Sprint 47 layout options / drafts
     in-out property <string> list_style: "compact";

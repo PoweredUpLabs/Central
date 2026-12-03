@@ -1,207 +1,148 @@
-// Sprint 43 — multi-rule sort editor with reorder and manual-order prompt.
-import { CentralTokens } from "../design-tokens.slint";
+// Sprint 43 sorts, shown as the Anytype sort menu: current sorts as rows (click
+// to flip the direction), a new sort picked by property and direction, manual order.
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { ViewsUiBridge } from "views-bridge.slint";
+import { MenuHeading, MenuItem, MenuDivider, MenuNote } from "view-menu.slint";
 
 export component SortEditor inherits VerticalLayout {
-    spacing: CentralTokens.spacing-xs;
+    in-out property <bool> picking: false;
 
-    Rectangle {
-        height: 28px;
-        background: CentralTokens.color-bg-surface-card;
-        border-radius: CentralTokens.radius-sm;
-        border-width: 1px;
-        border-color: CentralTokens.color-border-subtle;
-        accessible-role: list;
-        accessible-label: "CVS.QRY.120.201.DSK";
-        accessible-value: ViewsUiBridge.sorts_json;
+    spacing: 0px;
 
-        HorizontalLayout {
-            padding-left: CentralTokens.spacing-xs;
-            padding-right: CentralTokens.spacing-xs;
-            spacing: CentralTokens.spacing-xs;
-            Text {
-                text: "Sorts";
-                color: CentralTokens.color-text-muted;
-                font-size: CentralTokens.font-caption;
-                vertical-alignment: center;
-            }
-            for sort[index] in ViewsUiBridge.sorts : Rectangle {
-                height: 22px;
-                y: (parent.height - self.height) / 2;
-                border-radius: CentralTokens.radius-xs;
-                background: CentralTokens.color-bg-surface-elevated;
-                HorizontalLayout {
-                    padding-left: 6px;
-                    padding-right: 6px;
-                    spacing: 4px;
-                    Text {
-                        text: sort.property_key + (sort.descending ? " ↓" : " ↑");
-                        color: CentralTokens.color-text-primary;
-                        font-size: 10px;
-                        vertical-alignment: center;
-                    }
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "CVS.QRY.120.201.DSK";
-                    accessible-value: sort.property_key + "|" + (sort.descending ? "desc" : "asc");
-                    clicked => { ViewsUiBridge.toggle_sort_direction(index); }
-                }
-            }
-            Rectangle {
-                width: 72px;
-                height: 22px;
-                y: (parent.height - self.height) / 2;
-                border-radius: CentralTokens.radius-xs;
-                background: CentralTokens.color-accent-primary;
-                Text {
-                    text: "Add sort";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 10px;
-                    font-weight: 700;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "CVS.QRY.120.201.DSK";
-                    accessible-value: "add|" + ViewsUiBridge.draft_sort_property + "|" + (ViewsUiBridge.draft_sort_descending ? "desc" : "asc");
-                    clicked => { ViewsUiBridge.add_sort_rule(); }
-                }
+    MenuHeading {
+        text: "Sorts";
+        dewey: "CVS.QRY.120.201.DSK";
+        value: ViewsUiBridge.sorts_json;
+    }
+
+    if ViewsUiBridge.sorts.length == 0 : MenuNote {
+        text: "No sorts yet";
+    }
+
+    for sort[index] in ViewsUiBridge.sorts : MenuItem {
+        label: sort.property_key;
+        meta: sort.descending ? "Descending" : "Ascending";
+        icon: CentralIcons.sort;
+        has-icon: true;
+        dewey: "CVS.QRY.120.201.DSK";
+        value: sort.property_key + "|" + (sort.descending ? "desc" : "asc");
+        clicked => { ViewsUiBridge.toggle_sort_direction(index); }
+    }
+
+    MenuDivider { }
+
+    MenuHeading {
+        text: "New sort";
+    }
+
+    MenuItem {
+        label: "Property";
+        meta: ViewsUiBridge.draft_sort_property;
+        chevron: true;
+        dewey: "CVS.QRY.120.201.DSK";
+        value: "property:" + ViewsUiBridge.draft_sort_property;
+        clicked => { root.picking = !root.picking; }
+    }
+    if root.picking : VerticalLayout {
+        for prop in ["status", "due", "priority", "title", "score"] : MenuItem {
+            label: prop;
+            indent: 16px;
+            selected: ViewsUiBridge.draft_sort_property == prop;
+            dewey: "CVS.QRY.120.201.DSK";
+            value: "property=" + prop;
+            clicked => {
+                ViewsUiBridge.draft_sort_property = prop;
+                root.picking = false;
             }
         }
     }
-
-    HorizontalLayout {
-        height: 26px;
-        spacing: CentralTokens.spacing-xs;
-        alignment: start;
-        for prop in ["status", "due", "priority", "title", "score"] : Rectangle {
-            height: 22px;
-            border-radius: CentralTokens.radius-xs;
-            background: ViewsUiBridge.draft_sort_property == prop ? CentralTokens.color-accent-primary : CentralTokens.color-bg-rail-outer;
-            HorizontalLayout {
-                padding-left: 6px;
-                padding-right: 6px;
-                Text {
-                    text: prop;
-                    color: CentralTokens.color-text-primary;
-                    font-size: 10px;
-                    vertical-alignment: center;
-                }
-            }
-            TouchArea {
-                clicked => { ViewsUiBridge.draft_sort_property = prop; }
-            }
-        }
-        Rectangle {
-            width: 70px;
-            height: 22px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: ViewsUiBridge.draft_sort_descending ? "Desc" : "Asc";
-                color: CentralTokens.color-text-primary;
-                font-size: 10px;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                clicked => {
-                    ViewsUiBridge.draft_sort_descending = !ViewsUiBridge.draft_sort_descending;
-                }
-            }
-        }
-        Rectangle {
-            width: 80px;
-            height: 22px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: "Reorder";
-                color: CentralTokens.color-text-primary;
-                font-size: 10px;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                clicked => { ViewsUiBridge.reorder_sorts("reverse"); }
-            }
-        }
-        Rectangle {
-            width: 70px;
-            height: 22px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: "Remove";
-                color: CentralTokens.color-text-primary;
-                font-size: 10px;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                clicked => { ViewsUiBridge.remove_sort_rule(0); }
-            }
-        }
+    MenuItem {
+        label: "Direction";
+        meta: ViewsUiBridge.draft_sort_descending ? "Descending" : "Ascending";
+        dewey: "CVS.QRY.120.201.DSK";
+        value: "direction:" + (ViewsUiBridge.draft_sort_descending ? "desc" : "asc");
+        clicked => { ViewsUiBridge.draft_sort_descending = !ViewsUiBridge.draft_sort_descending; }
     }
+
+    MenuDivider { }
+
+    MenuItem {
+        label: "Add sort";
+        icon: CentralIcons.add;
+        has-icon: true;
+        dewey: "CVS.QRY.120.201.DSK";
+        value: "add|" + ViewsUiBridge.draft_sort_property + "|" + (ViewsUiBridge.draft_sort_descending ? "desc" : "asc");
+        clicked => { ViewsUiBridge.add_sort_rule(); }
+    }
+    if ViewsUiBridge.sorts.length > 1 : MenuItem {
+        label: "Reverse sort order";
+        dewey: "CVS.QRY.120.201.DSK";
+        value: "reorder";
+        clicked => { ViewsUiBridge.reorder_sorts("reverse"); }
+    }
+    if ViewsUiBridge.sorts.length > 0 : MenuItem {
+        label: "Remove first sort";
+        icon: CentralIcons.delete;
+        has-icon: true;
+        dewey: "CVS.QRY.120.201.DSK";
+        value: "remove";
+        clicked => { ViewsUiBridge.remove_sort_rule(0); }
+    }
+
+    MenuDivider { }
 
     if ViewsUiBridge.sort_clear_prompt : Rectangle {
-        height: 28px;
-        background: CentralTokens.color-bg-surface-elevated;
+        height: 56px;
         border-radius: CentralTokens.radius-sm;
+        background: CentralTokens.color-bg-surface-elevated;
         accessible-role: text;
         accessible-label: "CVS.QRY.280.201.DSK";
         accessible-value: "clear-sort-prompt";
-        HorizontalLayout {
-            padding: CentralTokens.spacing-xs;
-            spacing: CentralTokens.spacing-xs;
+        VerticalLayout {
+            padding: 8px;
+            spacing: 6px;
             Text {
-                text: "Clear sort and keep manual order?";
+                text: "Clear the sort and keep this manual order?";
                 color: CentralTokens.color-text-primary;
-                font-size: 10px;
-                vertical-alignment: center;
+                font-size: CentralTokens.font-caption;
+                wrap: word-wrap;
             }
-            Rectangle {
-                width: 48px;
-                height: 20px;
-                border-radius: CentralTokens.radius-xs;
-                background: CentralTokens.color-accent-primary;
-                Text {
-                    text: "Yes";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 10px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => {
-                        ViewsUiBridge.confirm_clear_sort_for_manual(ViewsUiBridge.selected_ids_csv);
+            HorizontalLayout {
+                alignment: end;
+                Rectangle {
+                    width: 72px;
+                    height: 22px;
+                    border-radius: CentralTokens.radius-xs;
+                    background: CentralTokens.color-accent-primary;
+                    Text {
+                        text: "Clear sort";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 11px;
+                        font-weight: 600;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.280.201.DSK";
+                        accessible-value: "confirm";
+                        clicked => {
+                            ViewsUiBridge.confirm_clear_sort_for_manual(ViewsUiBridge.pending_manual_csv);
+                        }
                     }
                 }
             }
         }
     }
 
-    Rectangle {
-        width: 140px;
-        height: 24px;
-        border-radius: CentralTokens.radius-xs;
-        background: CentralTokens.color-bg-rail-outer;
-        Text {
-            text: "Drag row (manual)";
-            color: CentralTokens.color-text-primary;
-            font-size: 10px;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-        }
-        TouchArea {
-            accessible-role: button;
-            accessible-label: "CVS.QRY.280.201.DSK";
-            accessible-value: "manual";
-            clicked => {
-                ViewsUiBridge.request_manual_order(ViewsUiBridge.selected_ids_csv);
-            }
+    MenuItem {
+        label: "Use manual order";
+        icon: CentralIcons.drag;
+        has-icon: true;
+        dewey: "CVS.QRY.280.201.DSK";
+        value: "manual";
+        clicked => {
+            ViewsUiBridge.request_manual_order(ViewsUiBridge.selected_ids_csv);
         }
     }
 }

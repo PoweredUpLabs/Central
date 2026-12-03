@@ -2,12 +2,13 @@
 // Rows come from the shell bridge, which queries the vault. This file does not
 // open SQLite or Automerge.
 
-import { CentralTokens } from "design-tokens.slint";
+import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { UiObjectCard } from "models.slint";
 import { TolTimSchedulerMount } from "tol-tim.slint";
 import { ViewsUiBridge } from "views/views-bridge.slint";
 export { ViewsUiBridge } from "views/views-bridge.slint";
-import { ViewTabs } from "views/view-tabs.slint";
+import { ViewTabs, ViewSettingsMenu } from "views/view-tabs.slint";
+import { MenuCard, MenuHeading, MenuItem, BarIconButton, ViewTabText } from "views/view-menu.slint";
 import { FilterBuilder } from "views/filter-builder.slint";
 import { SortEditor } from "views/sort-editor.slint";
 import { GridColumns } from "views/grid-columns.slint";
@@ -128,7 +129,7 @@ component QueryLane inherits Rectangle {
     }
 }
 
-export component CvsQueryViews inherits VerticalLayout {
+export component CvsQueryViews inherits Rectangle {
     in-out property <string> active-tab: "table";
     in-out property <string> status-filter: "All";
     in-out property <bool> sort-descending: true;
@@ -157,7 +158,6 @@ export component CvsQueryViews inherits VerticalLayout {
     callback cycle-priority(string, string);
     callback delete-row(string);
 
-    spacing: CentralTokens.spacing-md;
     horizontal-stretch: 1;
 
     property <string> edit-id: root.rows.length > 0 ? root.rows[0].id : "";
@@ -218,73 +218,192 @@ export component CvsQueryViews inherits VerticalLayout {
         }
     }
 
-    HorizontalLayout {
-        height: 36px;
-        alignment: space-between;
-        spacing: CentralTokens.spacing-sm;
+    body := VerticalLayout {
+        spacing: CentralTokens.spacing-md;
 
-        VerticalLayout {
-            spacing: 2px;
-            Text {
-                text: root.active-tab == "shared_data" ? "Shared Data" : root.type-plural;
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-h2;
-                font-weight: 700;
-            }
-            Text {
-                text: "\{root.space-name}  ·  \{root.rows.length} objects";
-                color: CentralTokens.color-text-muted;
-                font-size: CentralTokens.font-caption;
+        HorizontalLayout {
+            height: 36px;
+            alignment: space-between;
+            spacing: CentralTokens.spacing-sm;
+
+            VerticalLayout {
+                spacing: 2px;
+                Text {
+                    text: root.active-tab == "shared_data" ? "Shared Data" : root.type-plural;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-h2;
+                    font-weight: 700;
+                }
+                Text {
+                    text: "\{root.space-name}  ·  \{root.rows.length} objects";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                }
             }
         }
 
-        HorizontalLayout {
-            spacing: CentralTokens.spacing-sm;
-            alignment: end;
+        // Anytype view bar: view tabs and "+" on the left; search, filter, sort,
+        // view settings and New on the right. Filters, sorts and view actions live
+        // in the menus these buttons open, never on the page.
+        view-bar := HorizontalLayout {
+            height: 28px;
+            spacing: 2px;
 
-            Rectangle {
-                width: 118px;
-                height: 32px;
-                border-radius: CentralTokens.radius-sm;
-                background: CentralTokens.color-bg-surface-elevated;
-                border-width: 1px;
-                border-color: CentralTokens.color-border-strong;
-                Text {
-                    text: "+ New View";
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-body-sm;
-                    font-weight: 700;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                qry-new-view := TouchArea {
-                    accessible-role: button;
-                    accessible-label: "CVS.QRY.010.201.DSK";
-                    accessible-value: root.saved-view-name == "" ? "new" : root.saved-view-name;
-                    clicked => {
-                        if (ViewsUiBridge.owner_id != "") {
-                            ViewsUiBridge.add_view(ViewsUiBridge.layout, ViewsUiBridge.active_view_id);
-                        }
-                        root.make-view();
+            if ViewsUiBridge.owner_id != "" : ViewTabs { }
+
+            if ViewsUiBridge.owner_id == "" : Rectangle {
+                accessible-role: tab-list;
+                accessible-label: "CVS.QRY.010.001.DSK";
+                accessible-value: root.active-tab;
+                HorizontalLayout {
+                    spacing: 2px;
+                    qry-tab-table := ViewTabText {
+                        label: "Table";
+                        active: root.active-tab == "table";
+                        dewey: "CVS.QRY.010.001.DSK";
+                        value: "tab:table";
+                        clicked => { root.choose-tab("table"); }
+                    }
+                    qry-tab-kanban := ViewTabText {
+                        label: "Kanban";
+                        active: root.active-tab == "kanban";
+                        dewey: "CVS.QRY.010.001.DSK";
+                        value: "tab:kanban";
+                        clicked => { root.choose-tab("kanban"); }
+                    }
+                    qry-tab-timeline := ViewTabText {
+                        label: "Timeline";
+                        active: root.active-tab == "timeline";
+                        dewey: "CVS.QRY.010.001.DSK";
+                        value: "tab:timeline";
+                        clicked => { root.choose-tab("timeline"); }
+                    }
+                    qry-tab-gallery := ViewTabText {
+                        label: "Gallery";
+                        active: root.active-tab == "gallery";
+                        dewey: "CVS.QRY.010.001.DSK";
+                        value: "tab:gallery";
+                        clicked => { root.choose-tab("gallery"); }
+                    }
+                    qry-tab-shared := ViewTabText {
+                        label: "Shared";
+                        active: root.active-tab == "shared_data";
+                        dewey: "CVS.QRY.010.001.DSK";
+                        value: "tab:shared_data";
+                        clicked => { root.choose-tab("shared_data"); }
+                    }
+                    qry-new-view := BarIconButton {
+                        icon: CentralIcons.add;
+                        dewey: "CVS.QRY.010.201.DSK";
+                        value: root.saved-view-name == "" ? "new" : root.saved-view-name;
+                        clicked => { root.make-view(); }
                     }
                 }
             }
 
             Rectangle {
-                width: 150px;
-                height: 32px;
+                horizontal-stretch: 1;
+            }
+
+            if ViewsUiBridge.owner_id != "" && !ViewsUiBridge.search_open : BarIconButton {
+                icon: CentralIcons.search;
+                dewey: "CVS.QRY.110.206.DSK";
+                value: "";
+                clicked => { ViewsUiBridge.search_open = true; }
+            }
+            if ViewsUiBridge.owner_id != "" && ViewsUiBridge.search_open : Rectangle {
+                width: 200px;
+                height: 28px;
+                y: (parent.height - self.height) / 2;
                 border-radius: CentralTokens.radius-sm;
-                background: CentralTokens.color-accent-primary;
-                Text {
-                    text: "+ New " + root.type-name;
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-body-sm;
-                    font-weight: 700;
+                background: CentralTokens.color-bg-surface-elevated;
+                border-width: 1px;
+                border-color: search-input.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-border-subtle;
+                accessible-role: text-input;
+                accessible-label: "CVS.QRY.110.206.DSK";
+                accessible-value: ViewsUiBridge.search_text;
+                accessible-action-set-value(text) => {
+                    search-input.text = text;
+                    ViewsUiBridge.search_in_view(text);
+                }
+                HorizontalLayout {
+                    padding-left: 6px;
+                    padding-right: 8px;
+                    spacing: 6px;
+                    VerticalLayout {
+                        alignment: center;
+                        Image {
+                            source: CentralIcons.search;
+                            width: 16px;
+                            height: 16px;
+                            colorize: CentralTokens.color-text-secondary;
+                            TouchArea {
+                                clicked => {
+                                    ViewsUiBridge.search_open = false;
+                                    if (ViewsUiBridge.search_text != "") {
+                                        ViewsUiBridge.search_in_view("");
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    search-input := TextInput {
+                        text: ViewsUiBridge.search_text;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-caption;
+                        vertical-alignment: center;
+                        single-line: true;
+                        edited => { ViewsUiBridge.search_in_view(self.text); }
+                    }
+                }
+            }
+
+            BarIconButton {
+                icon: CentralIcons.filter;
+                active: ViewsUiBridge.open_menu == "filter"
+                    || (ViewsUiBridge.owner_id != "" && ViewsUiBridge.filter_chips_label != "")
+                    || (ViewsUiBridge.owner_id == "" && root.status-filter != "All");
+                dewey: "CVS.QRY.110.204.DSK";
+                value: "menu:filter";
+                clicked => { ViewsUiBridge.open_menu = ViewsUiBridge.open_menu == "filter" ? "" : "filter"; }
+            }
+            BarIconButton {
+                icon: CentralIcons.sort;
+                active: ViewsUiBridge.open_menu == "sort";
+                dewey: "CVS.QRY.120.201.DSK";
+                value: "menu:sort";
+                clicked => { ViewsUiBridge.open_menu = ViewsUiBridge.open_menu == "sort" ? "" : "sort"; }
+            }
+            BarIconButton {
+                icon: CentralIcons.more-horiz;
+                active: ViewsUiBridge.open_menu == "view";
+                dewey: "CVS.QRY.120.202.DSK";
+                value: "menu:view";
+                clicked => { ViewsUiBridge.open_menu = ViewsUiBridge.open_menu == "view" ? "" : "view"; }
+            }
+
+            Rectangle {
+                width: 4px;
+            }
+
+            Rectangle {
+                width: new-text.preferred-width + 24px;
+                height: 28px;
+                y: (parent.height - self.height) / 2;
+                border-radius: CentralTokens.radius-sm;
+                background: new-touch.has-hover ? CentralTokens.color-accent-primary.brighter(15%) : CentralTokens.color-accent-primary;
+                new-text := Text {
+                    text: "New";
+                    color: #FFFFFF;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 600;
                     horizontal-alignment: center;
                     vertical-alignment: center;
-                    overflow: elide;
                 }
-                TouchArea {
+                new-touch := TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.QRY.010.202.DSK";
+                    accessible-value: "new";
                     clicked => {
                         if (ViewsUiBridge.owner_id != "") {
                             ViewsUiBridge.create_row();
@@ -299,993 +418,920 @@ export component CvsQueryViews inherits VerticalLayout {
                 }
             }
         }
-    }
 
-    // Sprint 43 — view tabs, filters, sorts, grid column chrome
-    ViewTabs { }
-    FilterBuilder { }
-    SortEditor { }
-    if ViewsUiBridge.layout == "grid" || ViewsUiBridge.layout == "" : GridColumns {
-        vertical-stretch: ViewsUiBridge.owner_id == "" ? 0 : 1;
-        visible: ViewsUiBridge.owner_id != "";
-    }
-    // Sprint 47 — non-grid layout bodies (layout chooser keeps filters/sorts/view id)
-    if ViewsUiBridge.layout == "list" : ListView {
-        vertical-stretch: 1;
-        visible: ViewsUiBridge.owner_id != "";
-    }
-    if ViewsUiBridge.layout == "gallery" : GalleryView {
-        vertical-stretch: 1;
-        visible: ViewsUiBridge.owner_id != "";
-    }
-    if ViewsUiBridge.layout == "kanban" : KanbanView {
-        vertical-stretch: 1;
-        visible: ViewsUiBridge.owner_id != "";
-    }
-    if ViewsUiBridge.layout == "calendar" : CalendarView {
-        vertical-stretch: 1;
-        visible: ViewsUiBridge.owner_id != "";
-    }
-    if ViewsUiBridge.layout == "graph" : GraphView {
-        vertical-stretch: 1;
-        visible: ViewsUiBridge.owner_id != "";
-    }
-
-    Rectangle {
-        height: 36px;
-        background: CentralTokens.color-bg-rail-outer;
-        border-radius: CentralTokens.radius-sm;
-        border-width: 1px;
-        border-color: CentralTokens.color-border-subtle;
-        accessible-role: tab;
-        accessible-label: "CVS.QRY.010.001.DSK";
-        accessible-value: root.active-tab;
-
-        HorizontalLayout {
-            padding-left: CentralTokens.spacing-sm;
-            padding-right: CentralTokens.spacing-sm;
-            spacing: CentralTokens.spacing-xs;
-            alignment: start;
-
-            for tab in [
-                { id: "table", label: "Table" },
-                { id: "kanban", label: "Kanban" },
-                { id: "timeline", label: "Timeline" },
-                { id: "gallery", label: "Gallery" },
-                { id: "shared_data", label: "Shared" },
-            ] : Rectangle {
-                height: 26px;
-                y: (parent.height - self.height) / 2;
-                border-radius: CentralTokens.radius-xs;
-                background: root.active-tab == tab.id ? CentralTokens.color-bg-surface-active : transparent;
-                border-width: root.active-tab == tab.id ? 1px : 0px;
-                border-color: CentralTokens.color-accent-primary;
-                HorizontalLayout {
-                    padding-left: 10px;
-                    padding-right: 10px;
-                    Text {
-                        text: tab.label;
-                        color: root.active-tab == tab.id ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
-                        font-size: CentralTokens.font-caption;
-                        font-weight: root.active-tab == tab.id ? 700 : 500;
-                        vertical-alignment: center;
-                    }
-                }
-                if tab.id == "table" : qry-tab-table := TouchArea { clicked => { root.choose-tab(tab.id); } }
-                if tab.id == "kanban" : qry-tab-kanban := TouchArea { clicked => { root.choose-tab(tab.id); } }
-                if tab.id == "timeline" : qry-tab-timeline := TouchArea { clicked => { root.choose-tab(tab.id); } }
-                if tab.id == "gallery" : qry-tab-gallery := TouchArea { clicked => { root.choose-tab(tab.id); } }
-                if tab.id == "shared_data" : qry-tab-shared := TouchArea { clicked => { root.choose-tab(tab.id); } }
-            }
-        }
-    }
-
-    HorizontalLayout {
-        height: 32px;
-        spacing: CentralTokens.spacing-sm;
-        alignment: start;
-
-        Rectangle {
-            height: 28px;
-            background: CentralTokens.color-bg-surface-card;
-            border-radius: CentralTokens.radius-sm;
-            border-width: 1px;
-            border-color: CentralTokens.color-border-subtle;
-            accessible-role: list;
-            accessible-label: "CVS.QRY.110.201.DSK";
-            accessible-value: root.status-filter;
-
-            HorizontalLayout {
-                padding-left: CentralTokens.spacing-xs;
-                padding-right: CentralTokens.spacing-xs;
-                spacing: CentralTokens.spacing-xs;
-                Text {
-                    text: "Status";
-                    color: CentralTokens.color-text-muted;
-                    font-size: CentralTokens.font-caption;
-                    vertical-alignment: center;
-                }
-                for st in ["All", "Backlog", "Todo", "In Progress", "Done"] : Rectangle {
-                    height: 22px;
-                    y: (parent.height - self.height) / 2;
-                    border-radius: CentralTokens.radius-xs;
-                    background: root.status-filter == st ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                    HorizontalLayout {
-                        padding-left: 6px;
-                        padding-right: 6px;
-                        Text {
-                            text: st;
-                            color: CentralTokens.color-text-primary;
-                            font-size: 10px;
-                            font-weight: root.status-filter == st ? 700 : 400;
-                            vertical-alignment: center;
-                        }
-                    }
-                    if st == "All" : qry-filter-all := TouchArea { clicked => { root.choose-filter(st); } }
-                    if st == "Backlog" : TouchArea { clicked => { root.choose-filter(st); } }
-                    if st == "Todo" : TouchArea { clicked => { root.choose-filter(st); } }
-                    if st == "In Progress" : TouchArea { clicked => { root.choose-filter(st); } }
-                    if st == "Done" : qry-filter-done := TouchArea { clicked => { root.choose-filter(st); } }
-                }
-            }
-        }
-
-        Rectangle {
-            width: 92px;
-            height: 28px;
-            border-radius: CentralTokens.radius-sm;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: root.sort-descending ? "Newest" : "Oldest";
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-caption;
-                font-weight: 600;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            qry-sort-toggle := TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.QRY.110.202.DSK";
-                accessible-value: root.sort-descending ? "desc" : "asc";
-                clicked => {
-                    root.sort-descending = !root.sort-descending;
-                    root.apply-filter(root.status-filter, root.sort-descending);
-                }
-            }
-        }
-
-        Rectangle {
-            width: 132px;
-            height: 28px;
-            border-radius: CentralTokens.radius-sm;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: "Group: " + root.group-by;
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-caption;
-                font-weight: 600;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            qry-group-by := TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.QRY.110.203.DSK";
-                accessible-value: root.group-by;
-                clicked => {
-                    root.group-by = root.next-group(root.group-by);
-                    root.apply-group(root.group-by);
-                }
-            }
-        }
-    }
-
-    if root.active-tab != "shared_data" : VerticalLayout {
-        vertical-stretch: 1;
-        spacing: CentralTokens.spacing-sm;
-
-        if root.active-tab == "table" : VerticalLayout {
+        if ViewsUiBridge.owner_id != "" && (ViewsUiBridge.layout == "grid" || ViewsUiBridge.layout == "") : GridColumns {
             vertical-stretch: 1;
-            spacing: CentralTokens.spacing-xs;
-
-            Rectangle {
-                height: 28px;
-                background: CentralTokens.color-bg-rail-outer;
-                border-radius: CentralTokens.radius-xs;
-                accessible-role: list;
-                accessible-label: "CVS.QRY.210.201.DSK";
-                accessible-value: "columns:title,status,priority,updated";
-                HorizontalLayout {
-                    padding-left: 10px;
-                    padding-right: 10px;
-                    spacing: CentralTokens.spacing-sm;
-                    Text { horizontal-stretch: 2; text: "Title"; color: CentralTokens.color-text-muted; font-size: 11px; font-weight: 600; vertical-alignment: center; }
-                    Text { width: 220px; text: "Status"; color: CentralTokens.color-text-muted; font-size: 11px; font-weight: 600; vertical-alignment: center; }
-                    Text { width: 80px; text: "Priority"; color: CentralTokens.color-text-muted; font-size: 11px; font-weight: 600; vertical-alignment: center; }
-                    Text { width: 120px; text: "Updated"; color: CentralTokens.color-text-muted; font-size: 11px; font-weight: 600; vertical-alignment: center; }
-                }
-            }
-
-            Rectangle {
-                height: 36px;
-                background: CentralTokens.color-bg-surface-card;
-                border-radius: CentralTokens.radius-xs;
-                border-width: 1px;
-                border-color: CentralTokens.color-border-subtle;
-                HorizontalLayout {
-                    padding-left: 10px;
-                    padding-right: 10px;
-                    spacing: CentralTokens.spacing-sm;
-                    query-title-input := TextInput {
-                        horizontal-stretch: 2;
-                        text <=> title-draft;
-                        color: CentralTokens.color-text-primary;
-                        font-size: CentralTokens.font-body-sm;
-                        font-weight: 600;
-                        vertical-alignment: center;
-                        accessible-role: text;
-                        accessible-label: "CVS.QRY.210.202.DSK";
-                        accessible-value: root.title-draft;
-                        edited => {
-                            if (root.rows.length > 0) {
-                                root.commit-title(root.rows[0].id, self.text);
-                            }
-                        }
-                    }
-                    Text {
-                        width: 220px;
-                        text: root.rows.length > 0 ? root.rows[0].status : "—";
-                        color: CentralTokens.color-text-secondary;
-                        font-size: CentralTokens.font-caption;
-                        vertical-alignment: center;
-                    }
-                    Text {
-                        width: 80px;
-                        text: root.rows.length > 0 ? root.rows[0].priority : "—";
-                        color: CentralTokens.color-accent-warning;
-                        font-size: CentralTokens.font-caption;
-                        vertical-alignment: center;
-                    }
-                    Text {
-                        width: 120px;
-                        text: root.rows.length > 0 ? root.rows[0].updated_at_label : "";
-                        color: CentralTokens.color-text-muted;
-                        font-size: 10px;
-                        vertical-alignment: center;
-                    }
-                }
-            }
-
-            if root.rows.length == 0 : Text {
-                text: "No objects in this view yet.";
-                color: CentralTokens.color-text-secondary;
-                font-size: CentralTokens.font-body-sm;
-            }
-
-            for row[idx] in root.rows : Rectangle {
-                visible: idx > 0;
-                height: idx > 0 ? 32px : 0px;
-                background: CentralTokens.color-bg-surface-card;
-                border-radius: CentralTokens.radius-xs;
-                HorizontalLayout {
-                    padding-left: 10px;
-                    padding-right: 10px;
-                    spacing: CentralTokens.spacing-sm;
-                    Text {
-                        horizontal-stretch: 2;
-                        text: row.title;
-                        color: CentralTokens.color-text-primary;
-                        font-size: CentralTokens.font-body-sm;
-                        vertical-alignment: center;
-                        overflow: elide;
-                    }
-                    Text { width: 220px; text: row.status; color: CentralTokens.color-text-secondary; font-size: CentralTokens.font-caption; vertical-alignment: center; }
-                    Rectangle {
-                        width: 80px;
-                        height: 22px;
-                        y: (parent.height - self.height) / 2;
-                        border-radius: CentralTokens.radius-xs;
-                        background: CentralTokens.color-bg-surface-elevated;
-                        Text {
-                            text: row.priority;
-                            color: CentralTokens.color-accent-warning;
-                            font-size: 10px;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-                        TouchArea {
-                            clicked => { root.cycle-priority(row.id, root.next-priority(row.priority)); }
-                        }
-                    }
-                    Text { width: 120px; text: row.updated_at_label; color: CentralTokens.color-text-muted; font-size: 10px; vertical-alignment: center; }
-                }
-            }
+        }
+        // Sprint 47 — non-grid layout bodies (layout chooser keeps filters/sorts/view id)
+        if ViewsUiBridge.owner_id != "" && ViewsUiBridge.layout == "list" : ListView {
+            vertical-stretch: 1;
+        }
+        if ViewsUiBridge.owner_id != "" && ViewsUiBridge.layout == "gallery" : GalleryView {
+            vertical-stretch: 1;
+        }
+        if ViewsUiBridge.owner_id != "" && ViewsUiBridge.layout == "kanban" : KanbanView {
+            vertical-stretch: 1;
+        }
+        if ViewsUiBridge.owner_id != "" && ViewsUiBridge.layout == "calendar" : CalendarView {
+            vertical-stretch: 1;
+        }
+        if ViewsUiBridge.owner_id != "" && ViewsUiBridge.layout == "graph" : GraphView {
+            vertical-stretch: 1;
         }
 
-        if root.active-tab == "kanban" : VerticalLayout {
+
+        if root.active-tab != "shared_data" : VerticalLayout {
             vertical-stretch: 1;
             spacing: CentralTokens.spacing-sm;
 
-            Rectangle {
+            if root.active-tab == "table" : VerticalLayout {
                 vertical-stretch: 1;
-                accessible-role: list;
-                accessible-label: "CVS.QRY.220.201.DSK";
-                accessible-value: root.group-by == "priority" ? "Low|Medium|High" : root.group-by == "none" ? "All" : "Backlog|Todo|In Progress|Done";
+                spacing: CentralTokens.spacing-xs;
 
-                VerticalLayout {
-                    spacing: CentralTokens.spacing-sm;
+                Rectangle {
+                    height: 28px;
+                    background: CentralTokens.color-bg-rail-outer;
+                    border-radius: CentralTokens.radius-xs;
+                    accessible-role: list;
+                    accessible-label: "CVS.QRY.210.201.DSK";
+                    accessible-value: "columns:title,status,priority,updated";
                     HorizontalLayout {
-                        height: 28px;
-                        alignment: start;
-                        Rectangle {
-                            width: 128px;
-                            height: 28px;
-                            border-radius: CentralTokens.radius-sm;
-                            background: CentralTokens.color-accent-primary;
-                            Text {
-                                text: "Move card";
-                                color: CentralTokens.color-text-primary;
-                                font-size: CentralTokens.font-caption;
-                                font-weight: 700;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                            }
-                            qry-move-card := TouchArea {
-                                accessible-role: button;
-                                accessible-label: "CVS.QRY.220.202.DSK";
-                                accessible-value: root.last-move;
-                                clicked => { root.move-first-card(); }
-                            }
-                        }
-                    }
-
-                    if root.group-by == "priority" : HorizontalLayout {
-                        vertical-stretch: 1;
+                        padding-left: 10px;
+                        padding-right: 10px;
                         spacing: CentralTokens.spacing-sm;
-                        for lane in ["Low", "Medium", "High"] : QueryLane {
-                            lane: lane;
-                            group-by: root.group-by;
-                            rows: root.rows;
-                            move-status(id, status) => { root.move-status(id, status); }
-                            open-row(id) => { root.open-row(id); }
-                        }
+                        Text { horizontal-stretch: 2; text: "Title"; color: CentralTokens.color-text-muted; font-size: 11px; font-weight: 600; vertical-alignment: center; }
+                        Text { width: 220px; text: "Status"; color: CentralTokens.color-text-muted; font-size: 11px; font-weight: 600; vertical-alignment: center; }
+                        Text { width: 80px; text: "Priority"; color: CentralTokens.color-text-muted; font-size: 11px; font-weight: 600; vertical-alignment: center; }
+                        Text { width: 120px; text: "Updated"; color: CentralTokens.color-text-muted; font-size: 11px; font-weight: 600; vertical-alignment: center; }
                     }
-                    if root.group-by == "none" : HorizontalLayout {
-                        vertical-stretch: 1;
-                        spacing: CentralTokens.spacing-sm;
-                        for lane in ["All"] : QueryLane {
-                            lane: lane;
-                            group-by: root.group-by;
-                            rows: root.rows;
-                            move-status(id, status) => { root.move-status(id, status); }
-                            open-row(id) => { root.open-row(id); }
-                        }
-                    }
-                    if root.group-by != "priority" && root.group-by != "none" : HorizontalLayout {
-                        vertical-stretch: 1;
-                        spacing: CentralTokens.spacing-sm;
-                        for lane in ["Backlog", "Todo", "In Progress", "Done"] : QueryLane {
-                            lane: lane;
-                            group-by: root.group-by;
-                            rows: root.rows;
-                            move-status(id, status) => { root.move-status(id, status); }
-                            open-row(id) => { root.open-row(id); }
-                        }
-                    }
-                }
-            }
-        }
-
-        if root.active-tab == "timeline" : VerticalLayout {
-            vertical-stretch: 1;
-            spacing: CentralTokens.spacing-md;
-            alignment: start;
-
-            TolTimSchedulerMount {}
-
-            Rectangle {
-                height: 148px;
-                background: CentralTokens.color-bg-surface-card;
-                border-radius: CentralTokens.radius-md;
-                border-width: 1px;
-                border-color: CentralTokens.color-border-subtle;
-                accessible-role: list;
-                accessible-label: "CVS.QRY.230.201.DSK";
-                accessible-value: "hours:24";
-
-                VerticalLayout {
-                    padding: CentralTokens.spacing-sm;
-                    spacing: CentralTokens.spacing-xs;
-                    HorizontalLayout {
-                        spacing: 0px;
-                        for hour in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23] : Text {
-                            horizontal-stretch: 1;
-                            text: "\{hour}";
-                            color: CentralTokens.color-text-muted;
-                            font-size: 9px;
-                            horizontal-alignment: center;
-                        }
-                    }
-                    Rectangle {
-                        height: 72px;
-                        background: CentralTokens.color-bg-rail-outer;
-                        border-radius: CentralTokens.radius-xs;
-                        for item in root.rows : Rectangle {
-                            x: (parent.width * item.start_minute_24h) / 1440;
-                            y: 24px;
-                            width: (parent.width * item.duration_minutes) / 1440 + 8px;
-                            height: 22px;
-                            border-radius: CentralTokens.radius-xs;
-                            background: CentralTokens.color-accent-primary;
-                            Text {
-                                text: item.title;
-                                color: CentralTokens.color-text-primary;
-                                font-size: 10px;
-                                overflow: elide;
-                                vertical-alignment: center;
-                            }
-                        }
-                    }
-                }
-            }
-
-            Rectangle {
-                width: 220px;
-                height: 220px;
-                background: CentralTokens.color-bg-surface-card;
-                border-radius: 110px;
-                border-width: 1px;
-                border-color: CentralTokens.color-border-strong;
-                accessible-role: slider;
-                accessible-label: "CVS.QRY.420.001.DSK";
-                accessible-value: "\{root.clock-minute}";
-
-                Text {
-                    width: 16px;
-                    height: 78px;
-                    x: (parent.width - self.width) / 2;
-                    y: (parent.height / 2) - self.height;
-                    text: "|";
-                    font-size: 72px;
-                    color: CentralTokens.color-accent-primary;
-                    horizontal-alignment: center;
-                    transform-origin: { x: self.width / 2, y: self.height };
-                    transform-rotation: (root.clock-minute * 360deg) / 1440;
                 }
 
                 Rectangle {
-                    width: 8px;
-                    height: 8px;
-                    x: (parent.width - self.width) / 2;
-                    y: (parent.height - self.height) / 2;
-                    border-radius: 4px;
-                    background: CentralTokens.color-text-primary;
-                }
-
-                Text {
-                    y: parent.height - 36px;
-                    width: 100%;
-                    text: "\{root.clock-minute / 60}h";
-                    color: CentralTokens.color-text-secondary;
-                    font-size: CentralTokens.font-caption;
-                    horizontal-alignment: center;
-                }
-
-            Rectangle {
-                x: 100px;
-                y: 16px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 0 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "0";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => { root.pick-hour(0); }
-                }
-            }
-            Rectangle {
-                x: 122px;
-                y: 19px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 60 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => { root.pick-hour(1); }
-                }
-            }
-            Rectangle {
-                x: 142px;
-                y: 27px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 120 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => { root.pick-hour(2); }
-                }
-            }
-            Rectangle {
-                x: 159px;
-                y: 41px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 180 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => { root.pick-hour(3); }
-                }
-            }
-            Rectangle {
-                x: 173px;
-                y: 58px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 240 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => { root.pick-hour(4); }
-                }
-            }
-            Rectangle {
-                x: 181px;
-                y: 78px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 300 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => { root.pick-hour(5); }
-                }
-            }
-            Rectangle {
-                x: 184px;
-                y: 100px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 360 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "6";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                qry-clock-hour-6 := TouchArea {
-                    clicked => { root.pick-hour(6); }
-                }
-            }
-            Rectangle {
-                x: 181px;
-                y: 122px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 420 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => { root.pick-hour(7); }
-                }
-            }
-            Rectangle {
-                x: 173px;
-                y: 142px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 480 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => { root.pick-hour(8); }
-                }
-            }
-            Rectangle {
-                x: 159px;
-                y: 159px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 540 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => { root.pick-hour(9); }
-                }
-            }
-            Rectangle {
-                x: 142px;
-                y: 173px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 600 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => { root.pick-hour(10); }
-                }
-            }
-            Rectangle {
-                x: 122px;
-                y: 181px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 660 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => { root.pick-hour(11); }
-                }
-            }
-            Rectangle {
-                x: 100px;
-                y: 184px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 720 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "12";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => { root.pick-hour(12); }
-                }
-            }
-            Rectangle {
-                x: 78px;
-                y: 181px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 780 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => { root.pick-hour(13); }
-                }
-            }
-            Rectangle {
-                x: 58px;
-                y: 173px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 840 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => { root.pick-hour(14); }
-                }
-            }
-            Rectangle {
-                x: 41px;
-                y: 159px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 900 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => { root.pick-hour(15); }
-                }
-            }
-            Rectangle {
-                x: 27px;
-                y: 142px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 960 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => { root.pick-hour(16); }
-                }
-            }
-            Rectangle {
-                x: 19px;
-                y: 122px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 1020 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => { root.pick-hour(17); }
-                }
-            }
-            Rectangle {
-                x: 16px;
-                y: 100px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 1080 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "18";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => { root.pick-hour(18); }
-                }
-            }
-            Rectangle {
-                x: 19px;
-                y: 78px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 1140 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => { root.pick-hour(19); }
-                }
-            }
-            Rectangle {
-                x: 27px;
-                y: 58px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 1200 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => { root.pick-hour(20); }
-                }
-            }
-            Rectangle {
-                x: 41px;
-                y: 41px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 1260 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => { root.pick-hour(21); }
-                }
-            }
-            Rectangle {
-                x: 58px;
-                y: 27px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 1320 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => { root.pick-hour(22); }
-                }
-            }
-            Rectangle {
-                x: 78px;
-                y: 19px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                background: root.clock-minute == 1380 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 9px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => { root.pick-hour(23); }
-                }
-            }
-            }
-        }
-
-        if root.active-tab == "gallery" : VerticalLayout {
-            vertical-stretch: 1;
-            spacing: CentralTokens.spacing-sm;
-
-            Rectangle {
-                height: 28px;
-                accessible-role: list;
-                accessible-label: "CVS.QRY.240.101.DSK";
-                accessible-value: "cards:\{root.rows.length}";
-                Text {
-                    text: "Gallery";
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-body-sm;
-                    font-weight: 700;
-                    vertical-alignment: center;
-                }
-            }
-
-            Rectangle {
-                height: 36px;
-                background: CentralTokens.color-bg-surface-elevated;
-                border-radius: CentralTokens.radius-sm;
-                accessible-role: text;
-                accessible-label: "CVS.QRY.240.102.DSK";
-                accessible-value: "\{root.gallery-thumb-cid}|\{root.gallery-thumb-bytes}";
-                Text {
-                    text: root.gallery-thumb-bytes > 0 ? "Thumbnail  " + root.gallery-thumb-cid : "Thumbnail slot";
-                    color: CentralTokens.color-text-secondary;
-                    font-size: CentralTokens.font-caption;
-                    vertical-alignment: center;
-                    overflow: elide;
-                }
-            }
-
-            Flickable {
-                vertical-stretch: 1;
-                VerticalLayout {
-                    spacing: CentralTokens.spacing-sm;
+                    height: 36px;
+                    background: CentralTokens.color-bg-surface-card;
+                    border-radius: CentralTokens.radius-xs;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-subtle;
                     HorizontalLayout {
+                        padding-left: 10px;
+                        padding-right: 10px;
                         spacing: CentralTokens.spacing-sm;
-                        alignment: start;
-                        for card in root.rows : Rectangle {
-                            width: 180px;
-                            height: 168px;
-                            background: CentralTokens.color-bg-surface-card;
-                            border-radius: CentralTokens.radius-md;
-                            border-width: 1px;
-                            border-color: CentralTokens.color-border-subtle;
-                            VerticalLayout {
-                                padding: CentralTokens.spacing-sm;
-                                spacing: CentralTokens.spacing-xs;
-                                Rectangle {
-                                    height: 88px;
-                                    border-radius: CentralTokens.radius-sm;
-                                    background: card.thumbnail_bytes > 0 ? CentralTokens.color-label-blue : CentralTokens.color-bg-surface-elevated;
-                                    Text {
-                                        text: card.thumbnail_bytes > 0 ? "\{card.thumbnail_bytes} B" : card.type_name;
-                                        color: CentralTokens.color-text-primary;
-                                        font-size: CentralTokens.font-caption;
-                                        horizontal-alignment: center;
-                                        vertical-alignment: center;
-                                    }
-                                }
-                                Text {
-                                    text: card.title;
-                                    color: CentralTokens.color-text-primary;
-                                    font-size: CentralTokens.font-body-sm;
-                                    font-weight: 700;
-                                    overflow: elide;
-                                }
-                                Text {
-                                    text: card.status;
-                                    color: CentralTokens.color-text-secondary;
-                                    font-size: CentralTokens.font-caption;
+                        query-title-input := TextInput {
+                            horizontal-stretch: 2;
+                            text <=> title-draft;
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-body-sm;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                            accessible-role: text;
+                            accessible-label: "CVS.QRY.210.202.DSK";
+                            accessible-value: root.title-draft;
+                            edited => {
+                                if (root.rows.length > 0) {
+                                    root.commit-title(root.rows[0].id, self.text);
                                 }
                             }
+                        }
+                        Text {
+                            width: 220px;
+                            text: root.rows.length > 0 ? root.rows[0].status : "—";
+                            color: CentralTokens.color-text-secondary;
+                            font-size: CentralTokens.font-caption;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            width: 80px;
+                            text: root.rows.length > 0 ? root.rows[0].priority : "—";
+                            color: CentralTokens.color-accent-warning;
+                            font-size: CentralTokens.font-caption;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            width: 120px;
+                            text: root.rows.length > 0 ? root.rows[0].updated_at_label : "";
+                            color: CentralTokens.color-text-muted;
+                            font-size: 10px;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                if root.rows.length == 0 : Text {
+                    text: "No objects in this view yet.";
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-body-sm;
+                }
+
+                for row[idx] in root.rows : Rectangle {
+                    visible: idx > 0;
+                    height: idx > 0 ? 32px : 0px;
+                    background: CentralTokens.color-bg-surface-card;
+                    border-radius: CentralTokens.radius-xs;
+                    HorizontalLayout {
+                        padding-left: 10px;
+                        padding-right: 10px;
+                        spacing: CentralTokens.spacing-sm;
+                        Text {
+                            horizontal-stretch: 2;
+                            text: row.title;
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-body-sm;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                        Text { width: 220px; text: row.status; color: CentralTokens.color-text-secondary; font-size: CentralTokens.font-caption; vertical-alignment: center; }
+                        Rectangle {
+                            width: 80px;
+                            height: 22px;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: CentralTokens.radius-xs;
+                            background: CentralTokens.color-bg-surface-elevated;
+                            Text {
+                                text: row.priority;
+                                color: CentralTokens.color-accent-warning;
+                                font-size: 10px;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
                             TouchArea {
-                                clicked => { root.open-row(card.id); }
+                                clicked => { root.cycle-priority(row.id, root.next-priority(row.priority)); }
+                            }
+                        }
+                        Text { width: 120px; text: row.updated_at_label; color: CentralTokens.color-text-muted; font-size: 10px; vertical-alignment: center; }
+                    }
+                }
+            }
+
+            if root.active-tab == "kanban" : VerticalLayout {
+                vertical-stretch: 1;
+                spacing: CentralTokens.spacing-sm;
+
+                Rectangle {
+                    vertical-stretch: 1;
+                    accessible-role: list;
+                    accessible-label: "CVS.QRY.220.201.DSK";
+                    accessible-value: root.group-by == "priority" ? "Low|Medium|High" : root.group-by == "none" ? "All" : "Backlog|Todo|In Progress|Done";
+
+                    VerticalLayout {
+                        spacing: CentralTokens.spacing-sm;
+                        HorizontalLayout {
+                            height: 28px;
+                            alignment: start;
+                            Rectangle {
+                                width: 128px;
+                                height: 28px;
+                                border-radius: CentralTokens.radius-sm;
+                                background: CentralTokens.color-accent-primary;
+                                Text {
+                                    text: "Move card";
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: CentralTokens.font-caption;
+                                    font-weight: 700;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                                qry-move-card := TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "CVS.QRY.220.202.DSK";
+                                    accessible-value: root.last-move;
+                                    clicked => { root.move-first-card(); }
+                                }
+                            }
+                        }
+
+                        if root.group-by == "priority" : HorizontalLayout {
+                            vertical-stretch: 1;
+                            spacing: CentralTokens.spacing-sm;
+                            for lane in ["Low", "Medium", "High"] : QueryLane {
+                                lane: lane;
+                                group-by: root.group-by;
+                                rows: root.rows;
+                                move-status(id, status) => { root.move-status(id, status); }
+                                open-row(id) => { root.open-row(id); }
+                            }
+                        }
+                        if root.group-by == "none" : HorizontalLayout {
+                            vertical-stretch: 1;
+                            spacing: CentralTokens.spacing-sm;
+                            for lane in ["All"] : QueryLane {
+                                lane: lane;
+                                group-by: root.group-by;
+                                rows: root.rows;
+                                move-status(id, status) => { root.move-status(id, status); }
+                                open-row(id) => { root.open-row(id); }
+                            }
+                        }
+                        if root.group-by != "priority" && root.group-by != "none" : HorizontalLayout {
+                            vertical-stretch: 1;
+                            spacing: CentralTokens.spacing-sm;
+                            for lane in ["Backlog", "Todo", "In Progress", "Done"] : QueryLane {
+                                lane: lane;
+                                group-by: root.group-by;
+                                rows: root.rows;
+                                move-status(id, status) => { root.move-status(id, status); }
+                                open-row(id) => { root.open-row(id); }
                             }
                         }
                     }
+                }
+            }
+
+            if root.active-tab == "timeline" : VerticalLayout {
+                vertical-stretch: 1;
+                spacing: CentralTokens.spacing-md;
+                alignment: start;
+
+                TolTimSchedulerMount {}
+
+                Rectangle {
+                    height: 148px;
+                    background: CentralTokens.color-bg-surface-card;
+                    border-radius: CentralTokens.radius-md;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-subtle;
+                    accessible-role: list;
+                    accessible-label: "CVS.QRY.230.201.DSK";
+                    accessible-value: "hours:24";
+
+                    VerticalLayout {
+                        padding: CentralTokens.spacing-sm;
+                        spacing: CentralTokens.spacing-xs;
+                        HorizontalLayout {
+                            spacing: 0px;
+                            for hour in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23] : Text {
+                                horizontal-stretch: 1;
+                                text: "\{hour}";
+                                color: CentralTokens.color-text-muted;
+                                font-size: 9px;
+                                horizontal-alignment: center;
+                            }
+                        }
+                        Rectangle {
+                            height: 72px;
+                            background: CentralTokens.color-bg-rail-outer;
+                            border-radius: CentralTokens.radius-xs;
+                            for item in root.rows : Rectangle {
+                                x: (parent.width * item.start_minute_24h) / 1440;
+                                y: 24px;
+                                width: (parent.width * item.duration_minutes) / 1440 + 8px;
+                                height: 22px;
+                                border-radius: CentralTokens.radius-xs;
+                                background: CentralTokens.color-accent-primary;
+                                Text {
+                                    text: item.title;
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: 10px;
+                                    overflow: elide;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    width: 220px;
+                    height: 220px;
+                    background: CentralTokens.color-bg-surface-card;
+                    border-radius: 110px;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-strong;
+                    accessible-role: slider;
+                    accessible-label: "CVS.QRY.420.001.DSK";
+                    accessible-value: "\{root.clock-minute}";
+
+                    Text {
+                        width: 16px;
+                        height: 78px;
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height / 2) - self.height;
+                        text: "|";
+                        font-size: 72px;
+                        color: CentralTokens.color-accent-primary;
+                        horizontal-alignment: center;
+                        transform-origin: { x: self.width / 2, y: self.height };
+                        transform-rotation: (root.clock-minute * 360deg) / 1440;
+                    }
+
+                    Rectangle {
+                        width: 8px;
+                        height: 8px;
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        border-radius: 4px;
+                        background: CentralTokens.color-text-primary;
+                    }
+
+                    Text {
+                        y: parent.height - 36px;
+                        width: 100%;
+                        text: "\{root.clock-minute / 60}h";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-caption;
+                        horizontal-alignment: center;
+                    }
+
+                Rectangle {
+                    x: 100px;
+                    y: 16px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 0 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "0";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => { root.pick-hour(0); }
+                    }
+                }
+                Rectangle {
+                    x: 122px;
+                    y: 19px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 60 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => { root.pick-hour(1); }
+                    }
+                }
+                Rectangle {
+                    x: 142px;
+                    y: 27px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 120 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => { root.pick-hour(2); }
+                    }
+                }
+                Rectangle {
+                    x: 159px;
+                    y: 41px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 180 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => { root.pick-hour(3); }
+                    }
+                }
+                Rectangle {
+                    x: 173px;
+                    y: 58px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 240 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => { root.pick-hour(4); }
+                    }
+                }
+                Rectangle {
+                    x: 181px;
+                    y: 78px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 300 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => { root.pick-hour(5); }
+                    }
+                }
+                Rectangle {
+                    x: 184px;
+                    y: 100px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 360 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "6";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    qry-clock-hour-6 := TouchArea {
+                        clicked => { root.pick-hour(6); }
+                    }
+                }
+                Rectangle {
+                    x: 181px;
+                    y: 122px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 420 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => { root.pick-hour(7); }
+                    }
+                }
+                Rectangle {
+                    x: 173px;
+                    y: 142px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 480 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => { root.pick-hour(8); }
+                    }
+                }
+                Rectangle {
+                    x: 159px;
+                    y: 159px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 540 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => { root.pick-hour(9); }
+                    }
+                }
+                Rectangle {
+                    x: 142px;
+                    y: 173px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 600 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => { root.pick-hour(10); }
+                    }
+                }
+                Rectangle {
+                    x: 122px;
+                    y: 181px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 660 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => { root.pick-hour(11); }
+                    }
+                }
+                Rectangle {
+                    x: 100px;
+                    y: 184px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 720 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "12";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => { root.pick-hour(12); }
+                    }
+                }
+                Rectangle {
+                    x: 78px;
+                    y: 181px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 780 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => { root.pick-hour(13); }
+                    }
+                }
+                Rectangle {
+                    x: 58px;
+                    y: 173px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 840 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => { root.pick-hour(14); }
+                    }
+                }
+                Rectangle {
+                    x: 41px;
+                    y: 159px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 900 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => { root.pick-hour(15); }
+                    }
+                }
+                Rectangle {
+                    x: 27px;
+                    y: 142px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 960 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => { root.pick-hour(16); }
+                    }
+                }
+                Rectangle {
+                    x: 19px;
+                    y: 122px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 1020 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => { root.pick-hour(17); }
+                    }
+                }
+                Rectangle {
+                    x: 16px;
+                    y: 100px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 1080 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "18";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => { root.pick-hour(18); }
+                    }
+                }
+                Rectangle {
+                    x: 19px;
+                    y: 78px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 1140 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => { root.pick-hour(19); }
+                    }
+                }
+                Rectangle {
+                    x: 27px;
+                    y: 58px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 1200 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => { root.pick-hour(20); }
+                    }
+                }
+                Rectangle {
+                    x: 41px;
+                    y: 41px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 1260 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => { root.pick-hour(21); }
+                    }
+                }
+                Rectangle {
+                    x: 58px;
+                    y: 27px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 1320 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => { root.pick-hour(22); }
+                    }
+                }
+                Rectangle {
+                    x: 78px;
+                    y: 19px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    background: root.clock-minute == 1380 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: "";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => { root.pick-hour(23); }
+                    }
+                }
+                }
+            }
+
+            if root.active-tab == "gallery" : VerticalLayout {
+                vertical-stretch: 1;
+                spacing: CentralTokens.spacing-sm;
+
+                Rectangle {
+                    height: 28px;
+                    accessible-role: list;
+                    accessible-label: "CVS.QRY.240.101.DSK";
+                    accessible-value: "cards:\{root.rows.length}";
+                    Text {
+                        text: "Gallery";
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-sm;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+                }
+
+                Rectangle {
+                    height: 36px;
+                    background: CentralTokens.color-bg-surface-elevated;
+                    border-radius: CentralTokens.radius-sm;
+                    accessible-role: text;
+                    accessible-label: "CVS.QRY.240.102.DSK";
+                    accessible-value: "\{root.gallery-thumb-cid}|\{root.gallery-thumb-bytes}";
+                    Text {
+                        text: root.gallery-thumb-bytes > 0 ? "Thumbnail  " + root.gallery-thumb-cid : "Thumbnail slot";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-caption;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                }
+
+                Flickable {
+                    vertical-stretch: 1;
+                    VerticalLayout {
+                        spacing: CentralTokens.spacing-sm;
+                        HorizontalLayout {
+                            spacing: CentralTokens.spacing-sm;
+                            alignment: start;
+                            for card in root.rows : Rectangle {
+                                width: 180px;
+                                height: 168px;
+                                background: CentralTokens.color-bg-surface-card;
+                                border-radius: CentralTokens.radius-md;
+                                border-width: 1px;
+                                border-color: CentralTokens.color-border-subtle;
+                                VerticalLayout {
+                                    padding: CentralTokens.spacing-sm;
+                                    spacing: CentralTokens.spacing-xs;
+                                    Rectangle {
+                                        height: 88px;
+                                        border-radius: CentralTokens.radius-sm;
+                                        background: card.thumbnail_bytes > 0 ? CentralTokens.color-label-blue : CentralTokens.color-bg-surface-elevated;
+                                        Text {
+                                            text: card.thumbnail_bytes > 0 ? "\{card.thumbnail_bytes} B" : card.type_name;
+                                            color: CentralTokens.color-text-primary;
+                                            font-size: CentralTokens.font-caption;
+                                            horizontal-alignment: center;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                    Text {
+                                        text: card.title;
+                                        color: CentralTokens.color-text-primary;
+                                        font-size: CentralTokens.font-body-sm;
+                                        font-weight: 700;
+                                        overflow: elide;
+                                    }
+                                    Text {
+                                        text: card.status;
+                                        color: CentralTokens.color-text-secondary;
+                                        font-size: CentralTokens.font-caption;
+                                    }
+                                }
+                                TouchArea {
+                                    clicked => { root.open-row(card.id); }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Click anywhere below the bar, outside the open menu, to close it. The bar
+    // itself stays live so its buttons switch straight to another menu.
+    if ViewsUiBridge.open_menu != "" : TouchArea {
+        x: 0px;
+        y: view-bar.y + view-bar.height;
+        width: root.width;
+        height: max(0px, root.height - self.y);
+        clicked => { ViewsUiBridge.open_menu = ""; }
+    }
+
+    // The open view-bar menu, floating under the bar's right end.
+    if ViewsUiBridge.open_menu != "" : MenuCard {
+        width: 280px;
+        x: max(0px, view-bar.x + view-bar.width - self.width);
+        y: view-bar.y + view-bar.height + 4px;
+
+        if ViewsUiBridge.open_menu == "filter" && ViewsUiBridge.owner_id != "" : FilterBuilder { }
+        if ViewsUiBridge.open_menu == "sort" && ViewsUiBridge.owner_id != "" : SortEditor { }
+        if ViewsUiBridge.open_menu == "view" && ViewsUiBridge.owner_id != "" : ViewSettingsMenu { }
+
+        if ViewsUiBridge.open_menu == "filter" && ViewsUiBridge.owner_id == "" : VerticalLayout {
+            MenuHeading {
+                text: "Status";
+                dewey: "CVS.QRY.110.201.DSK";
+                value: root.status-filter;
+            }
+            for st in ["All", "Backlog", "Todo", "In Progress", "Done"] : MenuItem {
+                label: st == "All" ? "Any status" : st;
+                selected: root.status-filter == st;
+                dewey: "CVS.QRY.110.201.DSK";
+                value: "status:" + st;
+                clicked => { root.choose-filter(st); }
+            }
+        }
+        if ViewsUiBridge.open_menu == "sort" && ViewsUiBridge.owner_id == "" : VerticalLayout {
+            MenuHeading {
+                text: "Sort by last edited";
+                dewey: "CVS.QRY.110.202.DSK";
+                value: root.sort-descending ? "desc" : "asc";
+            }
+            MenuItem {
+                label: "Newest first";
+                selected: root.sort-descending;
+                dewey: "CVS.QRY.110.202.DSK";
+                value: "sort:desc";
+                clicked => {
+                    root.sort-descending = true;
+                    root.apply-filter(root.status-filter, true);
+                }
+            }
+            MenuItem {
+                label: "Oldest first";
+                selected: !root.sort-descending;
+                dewey: "CVS.QRY.110.202.DSK";
+                value: "sort:asc";
+                clicked => {
+                    root.sort-descending = false;
+                    root.apply-filter(root.status-filter, false);
+                }
+            }
+        }
+        if ViewsUiBridge.open_menu == "view" && ViewsUiBridge.owner_id == "" : VerticalLayout {
+            MenuHeading {
+                text: "Group by";
+                dewey: "CVS.QRY.110.203.DSK";
+                value: root.group-by;
+            }
+            for g in [
+                { id: "status", label: "Status" },
+                { id: "priority", label: "Priority" },
+                { id: "none", label: "No grouping" },
+            ] : MenuItem {
+                label: g.label;
+                selected: root.group-by == g.id;
+                dewey: "CVS.QRY.110.203.DSK";
+                value: "group:" + g.id;
+                clicked => {
+                    root.group-by = g.id;
+                    root.apply-group(g.id);
                 }
             }
         }

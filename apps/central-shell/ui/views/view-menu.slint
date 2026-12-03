@@ -1,0 +1,220 @@
+// Anytype-style view bar and its menus: a floating card, muted headings,
+// 28px menu rows with an optional check mark, and small icon buttons.
+
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+
+// The floating card that holds a menu.
+export component MenuCard inherits Rectangle {
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-md;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-strong;
+    drop-shadow-blur: 16px;
+    drop-shadow-offset-y: 4px;
+    drop-shadow-color: #00000080;
+    height: body.preferred-height;
+
+    body := VerticalLayout {
+        padding: 6px;
+        spacing: 0px;
+        @children
+    }
+}
+
+// A muted heading inside a menu, with an optional action on the right.
+export component MenuHeading inherits HorizontalLayout {
+    in property <string> text;
+    in property <string> dewey;
+    in property <string> value;
+    in property <string> action;
+    in property <string> action-dewey;
+    in property <string> action-value;
+    callback action-clicked();
+
+    height: 26px;
+    padding-left: 8px;
+    padding-right: 4px;
+    spacing: 4px;
+
+    Text {
+        text: root.text;
+        color: CentralTokens.color-text-muted;
+        font-size: 11px;
+        font-weight: 600;
+        vertical-alignment: center;
+        horizontal-stretch: 1;
+        accessible-role: AccessibleRole.text;
+        accessible-label: root.dewey;
+        accessible-value: root.value;
+    }
+    if root.action != "" : Rectangle {
+        width: action-text.preferred-width + 12px;
+        height: 22px;
+        y: (parent.height - self.height) / 2;
+        border-radius: CentralTokens.radius-xs;
+        background: action-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+        action-text := Text {
+            text: root.action;
+            color: CentralTokens.color-text-secondary;
+            font-size: 11px;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+        }
+        action-touch := TouchArea {
+            accessible-role: button;
+            accessible-label: root.action-dewey;
+            accessible-value: root.action-value;
+            clicked => { root.action-clicked(); }
+        }
+    }
+}
+
+// A 28px menu row: optional icon, label, meta text on the right, check mark when selected.
+export component MenuItem inherits Rectangle {
+    in property <string> label;
+    in property <string> meta;
+    in property <image> icon;
+    in property <bool> has-icon: false;
+    in property <bool> selected: false;
+    in property <bool> danger: false;
+    in property <bool> chevron: false;
+    in property <string> dewey;
+    in property <string> value;
+    in property <length> indent: 0px;
+    callback clicked();
+
+    height: 28px;
+    border-radius: CentralTokens.radius-sm;
+    background: touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+
+    HorizontalLayout {
+        padding-left: 8px + root.indent;
+        padding-right: 8px;
+        spacing: 8px;
+        if root.has-icon : VerticalLayout {
+            alignment: center;
+            Image {
+                source: root.icon;
+                width: 16px;
+                height: 16px;
+                colorize: root.danger ? CentralTokens.color-status-danger-revoke : CentralTokens.color-text-secondary;
+            }
+        }
+        Text {
+            text: root.label;
+            color: root.danger ? CentralTokens.color-status-danger-revoke : CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-caption;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+        if root.meta != "" : Text {
+            text: root.meta;
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            vertical-alignment: center;
+        }
+        if root.chevron : VerticalLayout {
+            alignment: center;
+            Image {
+                source: CentralIcons.chevron-right;
+                width: 14px;
+                height: 14px;
+                colorize: CentralTokens.color-text-muted;
+            }
+        }
+        if root.selected : VerticalLayout {
+            alignment: center;
+            Image {
+                source: CentralIcons.check;
+                width: 14px;
+                height: 14px;
+                colorize: CentralTokens.color-accent-primary;
+            }
+        }
+    }
+
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.value;
+        clicked => { root.clicked(); }
+    }
+}
+
+// A thin line between groups of menu rows.
+export component MenuDivider inherits Rectangle {
+    height: 9px;
+    Rectangle {
+        y: 4px;
+        height: 1px;
+        background: CentralTokens.color-border-subtle;
+    }
+}
+
+// A muted note inside a menu ("No filters yet").
+export component MenuNote inherits Text {
+    height: 26px;
+    x: 8px;
+    color: CentralTokens.color-text-muted;
+    font-size: CentralTokens.font-caption;
+    vertical-alignment: center;
+}
+
+// A 28px icon button in the view bar (filter, sort, view settings, search).
+export component BarIconButton inherits Rectangle {
+    in property <image> icon;
+    in property <bool> active: false;
+    in property <string> dewey;
+    in property <string> value;
+    callback clicked();
+
+    width: 28px;
+    height: 28px;
+    border-radius: CentralTokens.radius-sm;
+    background: root.active ? CentralTokens.color-bg-surface-active : touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+
+    Image {
+        source: root.icon;
+        width: 18px;
+        height: 18px;
+        colorize: root.active ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+    }
+
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.value;
+        clicked => { root.clicked(); }
+    }
+}
+
+// A view tab: plain text, bold and bright when active (no box), as in Anytype.
+export component ViewTabText inherits Rectangle {
+    in property <string> label;
+    in property <bool> active: false;
+    in property <string> dewey;
+    in property <string> value;
+    callback clicked();
+
+    height: 28px;
+    width: tab-text.preferred-width + 12px;
+    border-radius: CentralTokens.radius-sm;
+    background: touch.has-hover && !root.active ? CentralTokens.color-bg-surface-elevated : transparent;
+    accessible-role: tab;
+    accessible-label: root.dewey;
+    accessible-value: root.value;
+
+    tab-text := Text {
+        text: root.label;
+        color: root.active ? CentralTokens.color-text-primary : CentralTokens.color-text-muted;
+        font-size: CentralTokens.font-body-sm;
+        font-weight: root.active ? 700 : 500;
+        vertical-alignment: center;
+        horizontal-alignment: center;
+    }
+
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}

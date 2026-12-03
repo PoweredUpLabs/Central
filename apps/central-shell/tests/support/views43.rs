@@ -166,8 +166,96 @@ pub async fn wait_ms(duration: Duration) {
     .await;
 }
 
+/// The Anytype view bar keeps filters, sorts and view actions in menus. Which
+/// menu (if any) holds a control with this Dewey label and value.
+pub fn menu_for(label: &str, value: Option<&str>) -> Option<&'static str> {
+    match label.trim_end_matches(".DSK") {
+        "CVS.QRY.110.204" | "CVS.QRY.110.205" | "CVS.QRY.130.101" | "CVS.QRY.280.101" => {
+            Some("filter")
+        }
+        "CVS.QRY.120.201" | "CVS.QRY.280.201" => Some("sort"),
+        "CVS.QRY.120.203" => Some("view"),
+        "CVS.QRY.120.202" => match value {
+            Some(v)
+                if ["rename", "duplicate", "delete", "reorder"]
+                    .iter()
+                    .any(|action| v.starts_with(action)) =>
+            {
+                Some("view")
+            }
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+/// The view-bar button that opens a menu: (Dewey label, value).
+pub fn menu_button(menu: &str) -> (&'static str, &'static str) {
+    match menu {
+        "filter" => ("CVS.QRY.110.204.DSK", "menu:filter"),
+        "sort" => ("CVS.QRY.120.201.DSK", "menu:sort"),
+        _ => ("CVS.QRY.120.202.DSK", "menu:view"),
+    }
+}
+
+fn bar_button(window: &CentralShell, menu: &str) -> Result<ElementHandle, String> {
+    let (label, value) = menu_button(menu);
+    ElementHandle::find_by_accessible_label(window, label)
+        .find(|h| h.accessible_value().unwrap_or_default() == value)
+        .ok_or_else(|| format!("missing view-bar button {label}@{value}"))
+}
+
+/// Open `want` (or close every menu for `None`) by clicking the view-bar buttons,
+/// the way a person would.
+pub async fn ensure_menu(window: &CentralShell, want: Option<&str>) -> Result<(), String> {
+    let open = window.global::<ViewsUiBridge>().get_open_menu().to_string();
+    match want {
+        Some(menu) if open != menu => {
+            bar_button(window, menu)?
+                .single_click(PointerEventButton::Left)
+                .await;
+        }
+        None if !open.is_empty() => {
+            bar_button(window, &open)?
+                .single_click(PointerEventButton::Left)
+                .await;
+        }
+        _ => return Ok(()),
+    }
+    wait_ms(Duration::from_millis(30)).await;
+    let now = window.global::<ViewsUiBridge>().get_open_menu().to_string();
+    if now != want.unwrap_or("") {
+        return Err(format!("menu {now:?} open, wanted {want:?}"));
+    }
+    Ok(())
+}
+
+/// Reads only: make the menu holding `label` the open one without a click.
+fn show_menu_for_read(window: &CentralShell, label: &str) {
+    if let Some(menu) = menu_for(label, None) {
+        window
+            .global::<ViewsUiBridge>()
+            .set_open_menu(SharedString::from(menu));
+    }
+}
+
+fn is_bar_button(handle: &ElementHandle) -> bool {
+    handle
+        .accessible_value()
+        .unwrap_or_default()
+        .starts_with("menu:")
+}
+
 pub fn find_label(window: &CentralShell, label: &str) -> Result<ElementHandle, String> {
-    let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
+    let mut found: Vec<_> = ElementHandle::find_by_accessible_label(window, label)
+        .filter(|h| !is_bar_button(h))
+        .collect();
+    if found.is_empty() {
+        show_menu_for_read(window, label);
+        found = ElementHandle::find_by_accessible_label(window, label)
+            .filter(|h| !is_bar_button(h))
+            .collect();
+    }
     if found.is_empty() {
         return Err(format!("missing {label}"));
     }
@@ -199,12 +287,21 @@ pub fn find_by_value(
 }
 
 pub async fn click_label(window: &CentralShell, label: &str) -> Result<(), String> {
+    ensure_menu(window, menu_for(label, None)).await?;
     let handle = find_label(window, label)?;
     handle.single_click(PointerEventButton::Left).await;
     Ok(())
 }
 
 pub async fn click_value(window: &CentralShell, label: &str, value: &str) -> Result<(), String> {
+    ensure_menu(window, menu_for(label, Some(value))).await?;
+    // Filter values sit in a picker that unfolds from the "Value" row.
+    if label.starts_with("CVS.QRY.110.205") && find_by_value(window, label, value).is_err() {
+        find_by_value(window, label, "pick")?
+            .single_click(PointerEventButton::Left)
+            .await;
+        wait_ms(Duration::from_millis(30)).await;
+    }
     let handle = find_by_value(window, label, value)?;
     handle.single_click(PointerEventButton::Left).await;
     Ok(())
