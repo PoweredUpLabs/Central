@@ -845,8 +845,11 @@ impl UiViewportSnapshot {
                 });
             }
             // Keep the selected type visible even when empty so "New Type" can
-            // land on a zero-count row; otherwise honour show-empty.
-            if *count == 0 && !show_empty && !is_selected {
+            // land on a zero-count row; otherwise honour show-empty. Note and Task
+            // are always offered, as in Anytype, so a fresh vault can create both
+            // (SHL.SPC.110.302 / SHL.TOP.130.201).
+            let always_offered = key == "note" || key == "task";
+            if *count == 0 && !show_empty && !is_selected && !always_offered {
                 continue;
             }
             if is_selected {
@@ -2879,7 +2882,12 @@ fn make_ui_property(
             String::new(),
             String::new(),
         ),
-        PropertyValue::DateTime(ts) => ("date", ts.to_string(), String::new(), String::new()),
+        PropertyValue::DateTime(ts) => (
+            "date",
+            db_core::format_date_ms(*ts),
+            String::new(),
+            String::new(),
+        ),
         PropertyValue::Select(s) => ("select", s.clone(), String::new(), String::new()),
         PropertyValue::MultiSelect(items) => {
             ("select", items.join(", "), String::new(), String::new())
@@ -2935,7 +2943,7 @@ fn format_prop_value(val: &PropertyValue) -> String {
         PropertyValue::Text(s) | PropertyValue::Select(s) | PropertyValue::Object(s) => s.clone(),
         PropertyValue::Number(n) => format!("{n}"),
         PropertyValue::Boolean(b) => if *b { "true" } else { "false" }.to_string(),
-        PropertyValue::DateTime(ts) => ts.to_string(),
+        PropertyValue::DateTime(ts) => db_core::format_date_ms(*ts),
         PropertyValue::MultiSelect(v) => v.join(", "),
         PropertyValue::CidAttachment(cid) => cid.to_string(),
         PropertyValue::Objects(ids) => ids.join(", "),
@@ -3085,13 +3093,18 @@ mod tests {
             !snapshot.sidebar_session.show_empty_types,
             "show_empty defaults off"
         );
-        assert_eq!(
-            snapshot.ui_object_types.len(),
-            1,
-            "only the selected empty type remains visible"
-        );
-        assert_eq!(snapshot.ui_object_types[0].object_count, 0);
-        assert_eq!(snapshot.ui_object_types[0].key, snapshot.selected_type_key);
+        // Note and Task are always offered for creation, even when empty.
+        let mut visible: Vec<&str> = snapshot
+            .ui_object_types
+            .iter()
+            .map(|t| t.key.as_str())
+            .collect();
+        visible.sort();
+        let mut expected = vec!["note", "task", snapshot.selected_type_key.as_str()];
+        expected.sort();
+        expected.dedup();
+        assert_eq!(visible, expected, "selected type plus Note and Task");
+        assert!(snapshot.ui_object_types.iter().all(|t| t.object_count == 0));
         let count_keys = snapshot
             .space_type_counts
             .split(',')
@@ -3257,6 +3270,49 @@ mod tests {
             .map(|card| card.title.as_str())
             .collect();
         assert_eq!(titles, ["Bravo", "Alpha"]);
+    }
+
+    /// CVS.BLK.140.002 / CVS.BLK.140.005 — a picked due date is stored as a real
+    /// date and shown like Anytype ("Dec 10, 2026"); ticking Done reads back true.
+    #[tokio::test]
+    async fn cvs_blk_140_task_due_date_and_done_round_trip() {
+        let (_dir, mut vault, mut snapshot) = seed_two_tasks();
+        let id = snapshot.ui_query_objects[0].id.clone();
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::OpenObject {
+                object_id: id.clone(),
+            },
+        );
+        for (key, prop_type, value, public) in [
+            ("due_date", "date", "2026-12-10", true),
+            ("done", "checkbox", "true", false),
+        ] {
+            snapshot.apply_intent_with_vault(
+                &mut vault,
+                &UiIntent::UpdateObjectProperty {
+                    object_id: id.clone(),
+                    prop_key: key.to_string(),
+                    prop_type: prop_type.to_string(),
+                    value: value.to_string(),
+                    is_public: public,
+                },
+            );
+        }
+        let prop = |key: &str| {
+            snapshot
+                .active_object_properties
+                .iter()
+                .find(|p| p.key == key)
+                .unwrap_or_else(|| panic!("no {key} property"))
+                .clone()
+        };
+        let due = prop("due_date");
+        assert_eq!(due.prop_type, "date");
+        assert_eq!(due.value, "Dec 10, 2026");
+        let done = prop("done");
+        assert_eq!(done.prop_type, "checkbox");
+        assert_eq!(done.value, "true");
     }
 
     #[tokio::test]
