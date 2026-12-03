@@ -7,8 +7,12 @@ This tree ingests governance patterns from
 [`PoweredUpLabs/Central`](https://github.com/PoweredUpLabs/Central)
 (forge path; product name is Central only).
 
+> **Agents and new contributors: start with [`status/current-focus.md`](status/current-focus.md)**
+> (what's in flight and what not to overwrite) and the root [`CHANGELOG.md`](../CHANGELOG.md).
+
 | Folder / file | Purpose |
 |---------------|---------|
+| [`status/current-focus.md`](status/current-focus.md) | **Handoff:** current goal, open PRs, Figma files and decisions to build on |
 | [`roadmap.md`](roadmap.md) | **Living product roadmap** (all Dewey v4 IDs start 📋) |
 | [`features.md`](features.md) | Implemented inventory (empty until **passing Rust test + review**) |
 | [`sprint-plan.md`](sprint-plan.md) | Sprint 0 harness → feature sprints by dependency |
