@@ -23,7 +23,7 @@ This tree ingests governance patterns from
 | [`design-process/`](design-process/) | Round 1 / Round 2 design gates |
 | [`source/`](source/) | Attribution and ingest provenance |
 
-**Product architecture** remains at the repo root: [`ARCHITECTURE.md`](../ARCHITECTURE.md).
+**Product architecture** lives at [`docs/ARCHITECTURE.md`](ARCHITECTURE.md).
 **Product roadmap** for planned UI/surfaces: [`roadmap.md`](roadmap.md)
 (`docs/templates/roadmap.md` is only a release-batch template, not the product list).
 Do not treat this `docs/` tree as a second architecture source of truth.

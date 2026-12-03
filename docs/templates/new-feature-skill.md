@@ -13,7 +13,7 @@ and [`docs/taxonomy/dewey.md`](../taxonomy/dewey.md).
 3. Stamp the batch in [`roadmap.md`](roadmap.md) (`vYY.MM.DDbX`).
 4. Implement in the owning crate / Slint surface; verify with `cargo test` for that crate
    (and workspace contracts when cross-crate).
-5. Do not invent product policy that root [`ARCHITECTURE.md`](../../ARCHITECTURE.md)
+5. Do not invent product policy that [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md)
    does not already state.
 
 Adapted from Grounded Rules `templates/product-repo/.cursor/skills/new-feature/SKILL.md`.

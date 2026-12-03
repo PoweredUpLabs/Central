@@ -6,14 +6,14 @@
 
 ## Differences between GitHub and Figma (or inside GitHub)
 
-1. **`tokens.json` does not exist.** `ARCHITECTURE.md` (Public web section)
+1. **`tokens.json` does not exist.** `docs/ARCHITECTURE.md` (Public web section)
    says the canonical tokens live in `tokens.json` (W3C DTCG) and a `build.rs`
    step emits `design-tokens.slint` and `tokens.css`. Neither the file nor the
    codegen step is in the repo. Figma copies `design-tokens.slint` for now
    ([`token-mapping.md`](token-mapping.md)).
 2. **`design-tokens.slint` names a Figma file as its source of truth.** Its
    header points to `TM96mhCuhdP5nIbdWvMNKg` (the Anytype / Sovereign OS design
-   system). That contradicts `ARCHITECTURE.md`, and Powerline has said that
+   system). That contradicts `docs/ARCHITECTURE.md`, and Powerline has said that
    file is a reference for architecture only, not for the look. The header
    should point to `tokens.json` once it exists.
 3. **The old wireframe file uses a short code form.** Frames in
@@ -50,7 +50,7 @@
 10. **The purple tag reads as pink.** `color-tag-purple-fg` is `#E22EA6`
     (magenta), next to `color-tag-pink-fg`. Worth a look when the label
     palette is reviewed.
-11. **Font family is a stand-in.** `ARCHITECTURE.md` says the font is not
+11. **Font family is a stand-in.** `docs/ARCHITECTURE.md` says the font is not
     locked. Figma uses Inter and Roboto Mono until it is.
 
 ## Open questions
