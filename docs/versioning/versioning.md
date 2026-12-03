@@ -4,11 +4,12 @@
 > Dewey immutability and the shared Slint / Figma UI kit.
 > Related: [`ui-kit-changelog.md`](ui-kit-changelog.md) · [`../taxonomy/dewey-draft.md`](../taxonomy/dewey-draft.md).
 
-Central uses **three orthogonal tracks**. Do not mix them.
+Central uses **four orthogonal tracks**. Do not mix them.
 
 | Track | What it versions | Format |
 |-------|------------------|--------|
-| **Release / batch** | Implementation sessions, `/NF` work | `vYY.MM.DD` / `vYY.MM.DDbX` |
+| **Release / batch** | Implementation sessions, `/NF` work; every quick test build | `vYY.MM.DD` / `vYY.MM.DDbX` |
+| **Public release** | Main releases of the app that people install and keep | SemVer `MAJOR.MINOR.PATCH` (pre-release tag for quick builds, §1b) |
 | **UI kit** | Shared Figma page 3 components ↔ Slint kit parts | Semver (`MAJOR.MINOR.PATCH`) |
 | **Dewey feature ID** | Product address only — **not versioned** | Immutable `LLL.MMM.SSS.FFF.PPP[-III]` |
 
@@ -31,7 +32,7 @@ Rules:
 
 ### Build artifacts and release labels
 
-App binaries and release labels use the release/batch stamp (`vYY.MM.DD` / `vYY.MM.DDbX`). The UI kit semver stays on its own track.
+App binaries and draft test releases use the release/batch stamp (`vYY.MM.DD` / `vYY.MM.DDbX`). Public releases use the app SemVer (§1b). The UI kit semver stays on its own track.
 
 Windows release files are named `central-win11-vYY.MM.DDbX.exe` (for example `central-win11-v26.10.24b1.exe`). Do not put `-shell` in release filenames.
 
@@ -61,6 +62,85 @@ Every build for testing goes into a **draft GitHub Release** named by its stamp 
 
 Default branch is **`main`**. Upstream grounded-rules historically used `master`;
 that lock is **not** applied here.
+
+---
+
+## 1b. Public releases — app SemVer
+
+Batch stamps say **when** a build was made. Public releases say **what changed
+for the person installing it**. Both stay; a public release is a batch build
+that was tested and promoted.
+
+### Format
+
+| Kind | Format | Example |
+|------|--------|---------|
+| Public (main) release | `MAJOR.MINOR.PATCH` | `0.2.0` |
+| Quick build (every batch) | `MAJOR.MINOR.PATCH-nightly.YYYYMMDD.X` | `0.2.0-nightly.20261203.1` |
+| Release candidate | `MAJOR.MINOR.PATCH-rc.N` | `0.2.0-rc.1` |
+| Git tag / GitHub Release | `v` + the version | `v0.2.0` |
+
+The numbers are always the **next public release** the build is heading for, so
+a quick build reads as "on the way to 0.2.0" and is clearly not a main release.
+
+### Bump rules
+
+| Bump | When |
+|------|------|
+| **major** | Breaking change: vault or data format that needs a migration, a removed feature, or an extension API break |
+| **minor** | New features, backward compatible |
+| **patch** | Fixes only |
+
+- The line starts at **`0.1.0`**, which the Cargo workspace (`Cargo.toml`,
+  `version.workspace`) and `central --version` already report.
+- While on `0.x`, SemVer treats the API as unstable: a breaking change may bump
+  **minor** instead of major. `1.0.0` is a deliberate call, not a side effect.
+- After a public release, bump the workspace `version` to the next planned
+  version so quick builds carry it (for example `0.2.0` once `0.1.0` ships;
+  `0.1.1` if only fixes are planned).
+- A public version is never reused or rebuilt, same as a batch stamp.
+
+### How a batch stamp maps to a pre-release tag
+
+Every batch stamp has exactly one pre-release version: take the next public
+version and add `-nightly.` + the full date + `.` + the batch number.
+
+| Batch stamp | Next public version | Pre-release version |
+|-------------|---------------------|---------------------|
+| `v26.12.03b1` | `0.1.0` | `0.1.0-nightly.20261203.1` |
+| `v26.12.03b2` | `0.1.0` | `0.1.0-nightly.20261203.2` |
+| `v26.12.04b1` | `0.1.0` | `0.1.0-nightly.20261204.1` |
+| `v26.12.04` (no batch) | `0.1.0` | `0.1.0-nightly.20261204.0` |
+
+SemVer compares the date and batch numerically, so quick builds sort by date
+and then batch, and every one sorts **below** the public release it leads to:
+
+`0.1.0-nightly.20261203.1` < `0.1.0-nightly.20261203.2` < `0.1.0-rc.1` < `0.1.0`
+
+`rc` is used for candidates instead of `beta` because SemVer compares
+pre-release labels alphabetically, and `beta` would sort before `nightly`.
+
+### Promoting a batch to a public release
+
+1. Pick a tested batch draft (for example `v26.12.03b2`).
+2. Optional: cut `-rc.N` builds from it while it is checked on Deandra.
+3. Tag the same commit `vMAJOR.MINOR.PATCH`, publish the GitHub Release as a
+   normal (not pre-) release, and name the batch stamp it came from in the
+   release notes.
+4. Bump the workspace `version` to the next planned version.
+
+Batch stamps stay the names of draft test builds and their files (§1); the
+public version is the name people see once a build is promoted.
+
+### Not wired yet (follow-ups)
+
+- `scripts/release.sh` only accepts batch stamps; it does not cut `vX.Y.Z` yet.
+- The update notice (`version_is_newer` in `apps/central-shell/src/host_linux.rs`)
+  compares digits only, so it would read `0.1.0-nightly.20261203.1` as newer
+  than `0.1.0`. It needs SemVer pre-release ordering before tagged quick builds
+  ship.
+- pacman sorts `26.12.02b3` above `0.1.0`. The first SemVer package needs
+  `epoch=1` in the PKGBUILDs so installed batch packages upgrade to it.
 
 ---
 
