@@ -61,7 +61,7 @@ export component TextBlock inherits VerticalLayout {
             width: parent.width;
             height: parent.height;
             text <=> root.text;
-            accessible-label: "block-text";
+            accessible-label: "CVS.BLK.210.301.DSK";
             edited => { root.edited(self.text); }
             split-requested => { root.split-requested(); }
             merge-requested => { root.merge-requested(); }
@@ -90,7 +90,7 @@ export component HeadingBlock inherits VerticalLayout {
         font-size: root.level == 1 ? CentralTokens.font-h1 : CentralTokens.font-h2;
         font-weight: 600;
         letter-spacing: root.level == 1 ? -0.2px : -0.1px;
-        accessible-label: "block-heading";
+        accessible-label: "CVS.BLK.210.301.DSK";
         edited => { root.edited(self.text); }
         split-requested => { root.split-requested(); }
         merge-requested => { root.merge-requested(); }
@@ -133,7 +133,7 @@ export component TodoBlock inherits HorizontalLayout {
     BlockText {
         text <=> root.text;
         color: root.checked ? CentralTokens.color-text-muted : CentralTokens.color-text-primary;
-        accessible-label: "block-todo";
+        accessible-label: "CVS.BLK.210.301.DSK";
         edited => { root.edited(self.text); }
         split-requested => { root.split-requested(); }
         merge-requested => { root.merge-requested(); }
@@ -211,7 +211,7 @@ export component CodeBlock inherits VerticalLayout {
                     text <=> root.text;
                     font-family: "JetBrains Mono";
                     font-size: CentralTokens.font-mono;
-                    accessible-label: "block-code";
+                    accessible-label: "CVS.BLK.210.320.DSK";
                     edited => { root.edited(self.text); }
                     merge-requested => { root.merge-requested(); }
                 }
@@ -253,7 +253,7 @@ export component CalloutBlock inherits VerticalLayout {
 
             BlockText {
                 text <=> root.text;
-                accessible-label: "block-callout";
+                accessible-label: "CVS.BLK.210.301.DSK";
                 edited => { root.edited(self.text); }
                 split-requested => { root.split-requested(); }
                 merge-requested => { root.merge-requested(); }
@@ -280,7 +280,8 @@ export component BlockGutter inherits HorizontalLayout {
         }
         add-touch := TouchArea {
             accessible-role: button;
-            accessible-label: "block-insert";
+            accessible-label: "CVS.BLK.210.301.DSK";
+            accessible-value: "insert";
             mouse-cursor: pointer;
             clicked => { root.insert-clicked(); }
         }
@@ -296,7 +297,8 @@ export component BlockGutter inherits HorizontalLayout {
         }
         drag-touch := TouchArea {
             accessible-role: button;
-            accessible-label: "block-drag";
+            accessible-label: "CVS.BLK.210.314.DSK";
+            accessible-value: "drag";
             mouse-cursor: grab;
             pointer-event(event) => {
                 if event.kind == PointerEventKind.down && event.button == PointerEventButton.left {
@@ -329,7 +331,8 @@ export component BlockView inherits TouchArea {
     }
 
     accessible-role: list-item;
-    accessible-label: "block";
+    // Block kind: CVS.BLK.210.306.DSK for callout, else CVS.BLK.210.303.DSK (slash kinds).
+    accessible-label: root.block.block-type == "callout" ? "CVS.BLK.210.306.DSK" : "CVS.BLK.210.303.DSK";
     accessible-value: "\{root.block.block-type}:\{root.block.index}";
 
     HorizontalLayout {

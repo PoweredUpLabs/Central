@@ -104,6 +104,8 @@ export component IconButton inherits Rectangle {
     in property <image> icon;
     in property <string> tooltip;
     in property <bool> active: false;
+    // Dewey v4 ID of the control this button is (docs/testing/test-tags.md). Empty = tooltip.
+    in property <string> dewey;
     callback clicked();
 
     width: 28px;
@@ -124,7 +126,8 @@ export component IconButton inherits Rectangle {
 
     touch := TouchArea {
         accessible-role: button;
-        accessible-label: root.tooltip;
+        accessible-label: root.dewey != "" ? root.dewey : root.tooltip;
+        accessible-value: root.tooltip;
         mouse-cursor: pointer;
         clicked => {
             root.clicked();
@@ -190,6 +193,8 @@ export component NavItem inherits Rectangle {
     in property <string> label;
     in property <string> count;
     in property <bool> active: false;
+    // Dewey v4 ID of the nav target (SHL.SPC / SHL.CHN rows). Empty = label.
+    in property <string> dewey;
     callback clicked();
 
     height: 30px;
@@ -200,8 +205,8 @@ export component NavItem inherits Rectangle {
 
     touch := TouchArea {
         accessible-role: button;
-        accessible-label: root.label;
-        accessible-value: root.active ? "active" : "";
+        accessible-label: root.dewey != "" ? root.dewey : root.label;
+        accessible-value: root.active ? "\{root.label}:active" : root.label;
         mouse-cursor: pointer;
         clicked => {
             root.clicked();
@@ -318,8 +323,9 @@ export component PropertyRow inherits HorizontalLayout {
                 ? text
                 : pointer;
             accessible-role: button;
-            accessible-label: "property-value:\{root.property.key}";
-            accessible-value: root.value-draft;
+            // CVS.BLK.120.201.DSK Inline property value editing. Value: "key=value".
+            accessible-label: "CVS.BLK.120.201.DSK";
+            accessible-value: "\{root.property.key}=\{root.value-draft}";
             clicked => {
                 if root.property.prop-type == "checkbox" {
                     root.update-value(root.property.key, "checkbox", root.property.value == "true" ? "false" : "true", root.property.is-public);
@@ -384,7 +390,7 @@ export component PropertyRow inherits HorizontalLayout {
                     font-size: CentralTokens.font-body-sm;
                     vertical-alignment: center;
                     accessible-role: text-input;
-                    accessible-label: "property-input:\{root.property.key}";
+                    accessible-label: "CVS.BLK.120.201.DSK";
                     edited => {
                         root.update-value(root.property.key, root.property.prop-type, self.text, root.property.is-public);
                     }
@@ -410,6 +416,8 @@ export component PropertyRow inherits HorizontalLayout {
 // Linked object row (backlinks, search hits): type tile, title, type name.
 export component ObjectRow inherits Rectangle {
     in property <UiObjectCard> object;
+    // Dewey v4 ID of the list this row sits in (e.g. CVS.BLK.150.101.DSK backlinks).
+    in property <string> dewey;
     callback open(/* obj-id */ string);
 
     height: 40px;
@@ -418,7 +426,7 @@ export component ObjectRow inherits Rectangle {
 
     touch := TouchArea {
         accessible-role: button;
-        accessible-label: "object-row";
+        accessible-label: root.dewey != "" ? root.dewey : "object-row";
         accessible-value: root.object.title;
         mouse-cursor: pointer;
         clicked => {

@@ -11,6 +11,7 @@ import { IconButton, PropertyLabel, PropertyRow, ObjectRow, CentralGlyphs } from
 component InspectorTab inherits Rectangle {
     in property <string> label;
     in property <bool> active;
+    in property <string> dewey;
     callback clicked();
 
     width: tab-text.preferred-width;
@@ -35,7 +36,7 @@ component InspectorTab inherits Rectangle {
 
     touch := TouchArea {
         accessible-role: tab;
-        accessible-label: "inspector-tab";
+        accessible-label: root.dewey;
         accessible-value: root.label;
         mouse-cursor: pointer;
         clicked => {
@@ -108,7 +109,9 @@ export component ObjectInspector inherits Rectangle {
     vertical-stretch: 1;
     background: CentralTokens.color-bg-rail-outer;
     accessible-role: groupbox;
-    accessible-label: "object-inspector";
+    // CVS.BLK.130.101.DSK Properties sidebar. Tabs: Relations CVS.BLK.150.101.DSK,
+    // History CVS.BLK.160.101.DSK; menu CVS.BLK.410.001.DSK.
+    accessible-label: "CVS.BLK.130.101.DSK";
     accessible-value: "properties:\{root.properties.length}";
 
     // Left hairline (border-subtle), per the design.
@@ -131,18 +134,21 @@ export component ObjectInspector inherits Rectangle {
 
                 InspectorTab {
                     label: "Properties";
+                    dewey: "CVS.BLK.130.101.DSK";
                     active: root.tab == 0;
                     clicked => { root.tab = 0; }
                 }
 
                 InspectorTab {
                     label: "Relations";
+                    dewey: "CVS.BLK.150.101.DSK";
                     active: root.tab == 1;
                     clicked => { root.tab = 1; }
                 }
 
                 InspectorTab {
                     label: "History";
+                    dewey: "CVS.BLK.160.101.DSK";
                     active: root.tab == 2;
                     clicked => { root.tab = 2; }
                 }
@@ -155,6 +161,7 @@ export component ObjectInspector inherits Rectangle {
                     y: (parent.height - self.height) / 2;
                     icon: CentralIcons.more-vert;
                     tooltip: "More";
+                    dewey: "CVS.BLK.410.001.DSK";
                     clicked => { root.more-clicked(); }
                 }
             }
@@ -317,7 +324,7 @@ export component ObjectInspector inherits Rectangle {
 
                         add-touch := TouchArea {
                             accessible-role: button;
-                            accessible-label: "inspector-add-property";
+                            accessible-label: "CVS.BLK.120.202.DSK";
                             accessible-value: "closed";
                             mouse-cursor: pointer;
                             clicked => {
@@ -366,7 +373,7 @@ export component ObjectInspector inherits Rectangle {
                                 font-size: CentralTokens.font-body-sm;
                                 vertical-alignment: center;
                                 accessible-role: text-input;
-                                accessible-label: "inspector-new-property-name";
+                                accessible-label: "CVS.BLK.120.202.DSK";
                                 accepted => {
                                     if root.new-prop-name != "" {
                                         root.add-property(root.active-object.id, root.new-prop-name, root.new-prop-type, "", true, true);
@@ -397,8 +404,8 @@ export component ObjectInspector inherits Rectangle {
 
                                 TouchArea {
                                     accessible-role: button;
-                                    accessible-label: "inspector-new-property-type";
-                                    accessible-value: root.new-prop-type;
+                                    accessible-label: "CVS.BLK.120.202.DSK";
+                                    accessible-value: "type:\{root.new-prop-type}";
                                     mouse-cursor: pointer;
                                     clicked => {
                                         root.new-prop-type = root.next-type(root.new-prop-type);
@@ -428,7 +435,8 @@ export component ObjectInspector inherits Rectangle {
 
                                 TouchArea {
                                     accessible-role: button;
-                                    accessible-label: "inspector-new-property-add";
+                                    accessible-label: "CVS.BLK.120.202.DSK";
+                                    accessible-value: "add";
                                     mouse-cursor: pointer;
                                     clicked => {
                                         if root.new-prop-name != "" {
@@ -444,6 +452,7 @@ export component ObjectInspector inherits Rectangle {
                                 y: (parent.height - self.height) / 2;
                                 icon: CentralIcons.delete;
                                 tooltip: "Cancel";
+                                dewey: "CVS.BLK.120.202.DSK";
                                 clicked => {
                                     root.new-prop-name = "";
                                     root.add-property-open = false;
@@ -464,6 +473,7 @@ export component ObjectInspector inherits Rectangle {
 
                     for link in root.backlinks : ObjectRow {
                         object: link;
+                        dewey: "CVS.BLK.150.101.DSK";
                         open(id) => {
                             root.open-object(id);
                         }
@@ -507,6 +517,7 @@ export component ObjectInspector inherits Rectangle {
 
                     for link in root.backlinks : ObjectRow {
                         object: link;
+                        dewey: "CVS.BLK.150.101.DSK";
                         open(id) => {
                             root.open-object(id);
                         }
