@@ -1,0 +1,715 @@
+// SHL.SET.070.* — Settings window, shown in the content area in Anytype's settings style:
+// a page list on the left and one page of cards on the right. Page codes:
+//   070.001 Security · 070.002 Identity · 070.003 Appearance · 070.004 Editor ·
+//   070.005 Language & region · 070.006 Vault & storage · 070.007 Devices ·
+//   070.008 API keys · 070.009 Shortcuts & help · 070.010 Updates.
+// The lock dialogs (SHL.SET.410.*) live in `lock-dialog.slint`.
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { CentralUiBridge } from "../shell-bridge.slint";
+import { SettingsUiBridge } from "vault.slint";
+import {
+    SettingsPageTitle, SettingsSection, SettingsCard, SettingsRow, SettingsToggle,
+    SettingsButton, SettingsSegmented, SettingsValue, SettingsKey,
+} from "kit.slint";
+import { SettingsApiSurface } from "../settings-api.slint";
+import { ImportExportSurface } from "../import-export.slint";
+
+component NavItem inherits Rectangle {
+    in property <string> page;
+    in property <string> label;
+    in property <string> code;
+    in property <image> icon;
+    property <bool> selected: SettingsUiBridge.settings_tab == root.page;
+
+    height: 30px;
+    border-radius: CentralTokens.radius-sm;
+    background: root.selected
+        ? CentralTokens.color-bg-surface-elevated
+        : (touch.has-hover ? CentralTokens.color-bg-surface-card : transparent);
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            Image {
+                width: 16px;
+                height: 16px;
+                source: root.icon;
+                colorize: root.selected ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+            }
+        }
+        Text {
+            text: root.label;
+            color: root.selected ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-body-sm;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+    touch := TouchArea {
+        accessible-role: tab;
+        accessible-label: root.code + "-nav";
+        accessible-value: root.page;
+        accessible-checked: root.selected;
+        mouse-cursor: pointer;
+        clicked => {
+            SettingsUiBridge.settings_tab = root.page;
+            SettingsUiBridge.last_error = "";
+            CentralUiBridge.confirm_wipe_open = false;
+        }
+    }
+}
+
+// A page: title plus its cards, labelled with the page's Dewey code.
+component SettingsPage inherits VerticalLayout {
+    in property <string> title;
+    in property <string> code;
+    alignment: start;
+    spacing: CentralTokens.spacing-md;
+    accessible-role: groupbox;
+    accessible-label: root.code;
+    accessible-value: root.title;
+    SettingsPageTitle { text: root.title; }
+    @children
+}
+
+component Swatch inherits Rectangle {
+    in property <string> theme;
+    in property <color> swatch;
+    property <bool> selected: CentralUiBridge.accent_theme == root.theme;
+    width: 22px;
+    height: 22px;
+    border-radius: 11px;
+    background: transparent;
+    border-width: root.selected ? 2px : 0px;
+    border-color: CentralTokens.color-text-primary;
+    Rectangle {
+        width: 16px;
+        height: 16px;
+        border-radius: 8px;
+        background: root.swatch;
+    }
+    TouchArea {
+        accessible-role: button;
+        accessible-label: "SHL.SET.210.201.DSK-swatch";
+        accessible-value: root.theme;
+        accessible-checked: root.selected;
+        mouse-cursor: pointer;
+        clicked => { CentralUiBridge.apply-accent(root.theme); }
+    }
+}
+
+export component SettingsWindow inherits Rectangle {
+    background: CentralTokens.color-bg-canvas;
+    clip: true;
+    property <bool> io-open;
+    property <string> renaming;
+    property <string> rename-draft;
+    property <string> revoke-armed;
+
+    // Nothing behind the window takes clicks.
+    TouchArea { }
+
+    keys := FocusScope {
+        width: 100%;
+        height: 100%;
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                CentralUiBridge.settings_modal_open = false;
+                CentralUiBridge.confirm_wipe_open = false;
+                return accept;
+            }
+            return reject;
+        }
+
+    HorizontalLayout {
+        width: 100%;
+        height: 100%;
+        // Page list.
+        Rectangle {
+            width: 200px;
+            background: CentralTokens.color-bg-rail-outer;
+            VerticalLayout {
+                padding: CentralTokens.spacing-sm;
+                padding-top: CentralTokens.spacing-md;
+                spacing: 2px;
+                alignment: start;
+                NavItem { page: "identity"; label: "Identity"; code: "SHL.SET.070.002.DSK"; icon: CentralIcons.person; }
+                NavItem { page: "appearance"; label: "Appearance"; code: "SHL.SET.070.003.DSK"; icon: CentralIcons.tune; }
+                NavItem { page: "editor"; label: "Editor"; code: "SHL.SET.070.004.DSK"; icon: CentralIcons.page; }
+                NavItem { page: "language"; label: "Language & region"; code: "SHL.SET.070.005.DSK"; icon: CentralIcons.language; }
+                NavItem { page: "security"; label: "Security"; code: "SHL.SET.070.001.DSK"; icon: CentralIcons.lock; }
+                NavItem { page: "vault"; label: "Vault & storage"; code: "SHL.SET.070.006.DSK"; icon: CentralIcons.folder; }
+                NavItem { page: "devices"; label: "Devices"; code: "SHL.SET.070.007.DSK"; icon: CentralIcons.hub; }
+                NavItem { page: "api"; label: "API keys"; code: "SHL.SET.070.008.DSK"; icon: CentralIcons.link; }
+                NavItem { page: "shortcuts"; label: "Shortcuts & help"; code: "SHL.SET.070.009.DSK"; icon: CentralIcons.help-outline; }
+                NavItem { page: "updates"; label: "Updates"; code: "SHL.SET.070.010.DSK"; icon: CentralIcons.sync; }
+            }
+            Rectangle {
+                x: parent.width - 1px;
+                width: 1px;
+                background: CentralTokens.color-border-subtle;
+            }
+        }
+
+        // One page.
+        pages := Flickable {
+            horizontal-stretch: 1;
+            content-width: pages.width;
+            content-height: max(pages.height, page-column.preferred-height);
+
+            page-column := VerticalLayout {
+                width: min(pages.width, 900px);
+                padding: CentralTokens.spacing-xl;
+                padding-top: CentralTokens.spacing-lg + 4px;
+                alignment: start;
+
+                // ---------------------------------------------------- Identity
+                if SettingsUiBridge.settings_tab == "identity" : SettingsPage {
+                    title: "Identity";
+                    code: "SHL.SET.070.002.DSK";
+
+                    SettingsCard {
+                        HorizontalLayout {
+                            padding: CentralTokens.spacing-md;
+                            spacing: CentralTokens.spacing-md;
+                            Rectangle {
+                                width: 40px;
+                                height: 40px;
+                                border-radius: 20px;
+                                background: CentralTokens.color-accent-secondary;
+                                Image {
+                                    width: 22px;
+                                    height: 22px;
+                                    source: CentralIcons.person;
+                                    colorize: #FFFFFF;
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                spacing: 3px;
+                                Text {
+                                    text: CentralUiBridge.profile_username;
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: CentralTokens.font-body-md;
+                                    font-weight: 600;
+                                }
+                                Text {
+                                    text: "Your name and picture show on your profile object and in shared Spaces.";
+                                    color: CentralTokens.color-text-secondary;
+                                    font-size: CentralTokens.font-caption;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Identity key";
+                            description: CentralUiBridge.vault_public_key == ""
+                                ? "No key loaded yet. It appears once your vault is open."
+                                : CentralUiBridge.vault_public_key;
+                            mono-description: CentralUiBridge.vault_public_key != "";
+                            accessible-role: text;
+                            accessible-label: "SHL.SET.220.101.DSK";
+                            accessible-value: CentralUiBridge.vault_public_key == "" ? CentralUiBridge.profile_username : CentralUiBridge.vault_public_key;
+                        }
+                    }
+
+                    SettingsCard {
+                        SettingsRow {
+                            title: "Vault key";
+                            description: SettingsUiBridge.phrase_revealed == ""
+                                ? "Show your 12-word key to check your offline copy. Anyone with these words can open your vault."
+                                : "Check these words against your offline copy, then hide them.";
+                            SettingsButton {
+                                label: SettingsUiBridge.phrase_revealed == "" ? "Show key" : "Hide key";
+                                code: "SHL.SET.250.301.DSK";
+                                value: SettingsUiBridge.phrase_revealed;
+                                clicked => {
+                                    if SettingsUiBridge.phrase_revealed == "" {
+                                        SettingsUiBridge.reveal-phrase();
+                                    } else {
+                                        SettingsUiBridge.hide-phrase();
+                                        SettingsUiBridge.phrase_revealed = "";
+                                        SettingsUiBridge.phrase_copied = false;
+                                    }
+                                }
+                            }
+                        }
+                        if SettingsUiBridge.phrase_revealed != "" : HorizontalLayout {
+                            padding-left: CentralTokens.spacing-md;
+                            padding-right: CentralTokens.spacing-md;
+                            padding-bottom: CentralTokens.spacing-md;
+                            spacing: CentralTokens.spacing-sm;
+                            Rectangle {
+                                horizontal-stretch: 1;
+                                border-radius: CentralTokens.radius-sm;
+                                background: CentralTokens.color-bg-canvas;
+                                VerticalLayout {
+                                    padding: CentralTokens.spacing-sm;
+                                    Text {
+                                        text: SettingsUiBridge.phrase_revealed;
+                                        color: CentralTokens.color-text-primary;
+                                        font-size: CentralTokens.font-body-sm;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                SettingsButton {
+                                    label: SettingsUiBridge.phrase_copied ? "Copied" : "Copy";
+                                    code: "SHL.SET.250.301.DSK-copy";
+                                    value: SettingsUiBridge.phrase_copied ? "copied" : "ready";
+                                    clicked => { SettingsUiBridge.copy-phrase(); }
+                                }
+                            }
+                        }
+                        if SettingsUiBridge.install_warning != "" : SettingsRow {
+                            divider: true;
+                            title: "Check your key";
+                            description: SettingsUiBridge.install_warning;
+                        }
+                    }
+
+                    SettingsCard {
+                        danger: true;
+                        SettingsRow {
+                            title: CentralUiBridge.confirm_wipe_open ? "Remove this vault from this device?" : "Remove vault from this device";
+                            description: CentralUiBridge.confirm_wipe_open
+                                ? "This can't be undone here. Central starts a new, empty Personal Vault. Your old vault only comes back with its 12-word key."
+                                : "Erases the copy on this device. It can only come back with your vault key.";
+                            if CentralUiBridge.confirm_wipe_open : SettingsButton {
+                                label: "Cancel";
+                                code: "SHL.SET.220.201.DSK-cancel";
+                                clicked => { CentralUiBridge.confirm_wipe_open = false; }
+                            }
+                            SettingsButton {
+                                label: "Remove vault";
+                                danger: true;
+                                code: "SHL.SET.220.201.DSK";
+                                value: CentralUiBridge.confirm_wipe_open ? "confirm" : "armed";
+                                clicked => {
+                                    if CentralUiBridge.confirm_wipe_open {
+                                        CentralUiBridge.confirm_wipe_open = false;
+                                        CentralUiBridge.settings_modal_open = false;
+                                        CentralUiBridge.reset_vault();
+                                    } else {
+                                        CentralUiBridge.confirm_wipe_open = true;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // -------------------------------------------------- Appearance
+                if SettingsUiBridge.settings_tab == "appearance" : SettingsPage {
+                    title: "Appearance";
+                    code: "SHL.SET.070.003.DSK";
+
+                    SettingsCard {
+                        SettingsRow {
+                            title: "Accent colour";
+                            description: "Used for buttons, links and the selected item.";
+                            accessible-role: text;
+                            accessible-label: "SHL.SET.210.201.DSK";
+                            accessible-value: CentralUiBridge.accent_theme + "|" + CentralUiBridge.accent_hex;
+                            Swatch { theme: "blue"; swatch: #3B82F6; }
+                            Swatch { theme: "violet"; swatch: #8B5CF6; }
+                            Swatch { theme: "teal"; swatch: #14B8A6; }
+                            Swatch { theme: "rose"; swatch: #F43F5E; }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Collapse the channels rail";
+                            description: "Show the rail as icons only.";
+                            SettingsToggle {
+                                on: CentralUiBridge.channels_rail_collapsed && !CentralUiBridge.channels_rail_hidden;
+                                code: "SHL.SET.210.202.DSK";
+                                value: (CentralUiBridge.channels_rail_collapsed ? "channels:collapsed" : "channels:open") + "," + (CentralUiBridge.space_sidebar_collapsed ? "space:collapsed" : "space:open");
+                                toggled => {
+                                    CentralUiBridge.channels_rail_collapsed = !self.on;
+                                    CentralUiBridge.channels_rail_hidden = false;
+                                }
+                            }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Show the widgets sidebar";
+                            description: "Types, sets and widgets next to the channels rail.";
+                            SettingsToggle {
+                                on: !CentralUiBridge.space_sidebar_collapsed;
+                                code: "SHL.SET.210.202.DSK-widgets";
+                                toggled => { CentralUiBridge.space_sidebar_collapsed = self.on; }
+                            }
+                        }
+                    }
+                }
+
+                // ------------------------------------------------------ Editor
+                if SettingsUiBridge.settings_tab == "editor" : SettingsPage {
+                    title: "Editor";
+                    code: "SHL.SET.070.004.DSK";
+
+                    SettingsCard {
+                        SettingsRow {
+                            title: "Font";
+                            description: "The typeface for text in your objects.";
+                            SettingsSegmented {
+                                options: ["Sans serif", "Monospace"];
+                                selected: CentralUiBridge.ui_font_family == "monospace" ? 1 : 0;
+                                code: "SHL.SET.210.203.DSK";
+                                picked(i) => {
+                                    CentralUiBridge.fonts_loaded = true;
+                                    CentralUiBridge.ui_font_family = i == 1 ? "monospace" : "sans-serif";
+                                }
+                            }
+                        }
+                        // Font loader state, kept for the typography check (SHL.HST.010.003).
+                        Rectangle {
+                            height: 0px;
+                            accessible-role: text;
+                            accessible-label: "SHL.HST.010.003.DSK";
+                            accessible-value: CentralUiBridge.fonts_loaded
+                                ? CentralUiBridge.ui_font_family + "|" + CentralUiBridge.icon_font_family + "|" + CentralUiBridge.icon_count
+                                : "unloaded";
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Pepper";
+                            description: "Let Pepper answer questions and suggest edits while you write. Off until you turn it on.";
+                            SettingsToggle {
+                                on: CentralUiBridge.ai_enabled;
+                                code: "AGT.CMD.210.207.DSK";
+                                value: CentralUiBridge.ai_enabled ? "ai:on" : "ai:off";
+                                toggled => { CentralUiBridge.ai_enabled = !CentralUiBridge.ai_enabled; }
+                            }
+                        }
+                    }
+                }
+
+                // ------------------------------------------- Language & region
+                if SettingsUiBridge.settings_tab == "language" : SettingsPage {
+                    title: "Language & region";
+                    code: "SHL.SET.070.005.DSK";
+
+                    SettingsCard {
+                        SettingsRow {
+                            title: "Language";
+                            description: "Central is in English for now. More languages come later.";
+                            SettingsValue { text: "English (US)"; }
+                        }
+                    }
+                }
+
+                // ---------------------------------------------------- Security
+                if SettingsUiBridge.settings_tab == "security" : SettingsPage {
+                    title: "Security";
+                    code: "SHL.SET.070.001.DSK";
+
+                    SettingsCard {
+                        SettingsRow {
+                            title: "Lock Central";
+                            description: "Ask for a PIN when Central starts on this device. Your 12-word vault key is never needed for this.";
+                            SettingsToggle {
+                                on: SettingsUiBridge.pin_set;
+                                code: "SHL.SET.250.202.DSK";
+                                value: (SettingsUiBridge.pin_set ? "pin-set:1" : "pin-set:0") + "|store:secret|" + (SettingsUiBridge.pin_locked ? "unlocked:0" : "unlocked:1");
+                                toggled => {
+                                    SettingsUiBridge.last_error = "";
+                                    if SettingsUiBridge.pin_set {
+                                        SettingsUiBridge.clear-pin();
+                                    } else {
+                                        SettingsUiBridge.lock_new = "";
+                                        SettingsUiBridge.lock_repeat = "";
+                                        SettingsUiBridge.lock_dialog = "pin";
+                                    }
+                                }
+                            }
+                        }
+                        if SettingsUiBridge.pin_set : SettingsRow {
+                            divider: true;
+                            title: "PIN is on";
+                            description: "Central asks for your PIN the next time it starts on this device.";
+                            accessible-role: text;
+                            accessible-label: "SHL.SET.250.303.DSK";
+                            accessible-value: (SettingsUiBridge.pin_set ? "pin-set:1" : "pin-set:0") + "|" + (SettingsUiBridge.pin_locked ? "locked:1" : "locked:0");
+                            SettingsButton {
+                                label: "Change PIN";
+                                code: "SHL.SET.250.303.DSK-change";
+                                clicked => {
+                                    SettingsUiBridge.last_error = "";
+                                    SettingsUiBridge.lock_new = "";
+                                    SettingsUiBridge.lock_repeat = "";
+                                    SettingsUiBridge.lock_dialog = "pin";
+                                }
+                            }
+                        }
+                        if SettingsUiBridge.pin_set : SettingsRow {
+                            divider: true;
+                            title: "Lock when idle";
+                            description: "Central locks itself after this long without activity.";
+                            accessible-role: text;
+                            accessible-label: "SHL.SET.250.304.DSK";
+                            accessible-value: SettingsUiBridge.auto_lock_secs + "s|" + (SettingsUiBridge.pin_locked ? "locked" : "open");
+                            SettingsSegmented {
+                                options: ["Never", "5 min", "15 min", "1 hour"];
+                                selected: SettingsUiBridge.auto_lock_secs <= 0 ? 0
+                                    : (SettingsUiBridge.auto_lock_secs <= 300 ? 1
+                                    : (SettingsUiBridge.auto_lock_secs <= 900 ? 2 : 3));
+                                code: "SHL.SET.250.304.DSK-set";
+                                picked(i) => {
+                                    SettingsUiBridge.set-auto-lock(i == 0 ? 0 : (i == 1 ? 300 : (i == 2 ? 900 : 3600)));
+                                }
+                            }
+                        }
+                    }
+                    if SettingsUiBridge.last_error != "" && SettingsUiBridge.lock_dialog == "" : Text {
+                        text: SettingsUiBridge.last_error;
+                        color: CentralTokens.color-status-danger-revoke;
+                        font-size: CentralTokens.font-caption;
+                        wrap: word-wrap;
+                    }
+                }
+
+                // --------------------------------------------- Vault & storage
+                if SettingsUiBridge.settings_tab == "vault" : SettingsPage {
+                    title: "Vault & storage";
+                    code: "SHL.SET.070.006.DSK";
+
+                    SettingsCard {
+                        SettingsRow {
+                            title: "Sync through";
+                            description: SettingsUiBridge.network_mode == "self_hosted"
+                                ? "Your own server, from the node settings you imported."
+                                : "Central's relay helps your devices find each other. You can use your own server instead.";
+                            accessible-role: text;
+                            accessible-label: "SHL.SET.260.201.DSK";
+                            accessible-value: SettingsUiBridge.network_mode + "|" + SettingsUiBridge.node_config_toml;
+                            SettingsSegmented {
+                                options: ["Central relay", "Your server"];
+                                selected: SettingsUiBridge.network_mode == "self_hosted" ? 1 : 0;
+                                code: "SHL.SET.260.201.DSK-mode";
+                                picked(i) => {
+                                    if i == 0 {
+                                        SettingsUiBridge.set-network-default();
+                                    } else {
+                                        SettingsUiBridge.set-network-self-hosted();
+                                    }
+                                }
+                            }
+                        }
+                        if SettingsUiBridge.node_config_toml != "" : SettingsRow {
+                            title: "Server settings";
+                            description: SettingsUiBridge.node_config_toml;
+                            mono-description: true;
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Local only";
+                            description: SettingsUiBridge.local_only_confirm_pending
+                                ? "Central will only sync with your devices on this network and refuse every other connection."
+                                : "Sync only with your devices on the same network. Central asks you to confirm first.";
+                            if SettingsUiBridge.local_only_confirm_pending : SettingsButton {
+                                label: "Cancel";
+                                code: "SHL.SET.260.202.DSK-cancel";
+                                clicked => { SettingsUiBridge.local_only_confirm_pending = false; }
+                            }
+                            if SettingsUiBridge.local_only_confirm_pending : SettingsButton {
+                                label: "Turn on";
+                                primary: true;
+                                code: "SHL.SET.260.202.DSK-confirm";
+                                clicked => { SettingsUiBridge.confirm-local-only(); }
+                            }
+                            if !SettingsUiBridge.local_only_confirm_pending : SettingsToggle {
+                                on: SettingsUiBridge.network_mode == "local_only";
+                                code: "SHL.SET.260.202.DSK";
+                                value: SettingsUiBridge.local_only_confirm_pending ? "confirm:1" : (SettingsUiBridge.network_mode == "local_only" ? "local-only:1" : "local-only:0");
+                                toggled => {
+                                    if self.on {
+                                        SettingsUiBridge.set-network-default();
+                                    } else {
+                                        SettingsUiBridge.request-local-only();
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    SettingsCard {
+                        SettingsRow {
+                            title: "Import & export";
+                            description: "Bring in Markdown or other exports, or export a Space.";
+                            SettingsButton {
+                                label: root.io-open ? "Close" : "Open";
+                                code: "SHL.SET.070.006.DSK-io";
+                                clicked => { root.io-open = !root.io-open; }
+                            }
+                        }
+                        if root.io-open : VerticalLayout {
+                            padding: CentralTokens.spacing-md;
+                            padding-top: 0px;
+                            ImportExportSurface { }
+                        }
+                    }
+                }
+
+                // ----------------------------------------------------- Devices
+                if SettingsUiBridge.settings_tab == "devices" : SettingsPage {
+                    title: "Devices";
+                    code: "SHL.SET.070.007.DSK";
+
+                    HorizontalLayout {
+                        SettingsSection {
+                            text: "YOUR DEVICES";
+                            horizontal-stretch: 1;
+                            vertical-alignment: center;
+                        }
+                        SettingsButton {
+                            label: "Refresh";
+                            code: "SHL.SET.250.302.DSK-refresh";
+                            clicked => { SettingsUiBridge.refresh-devices(); }
+                        }
+                    }
+                    SettingsCard {
+                        accessible-role: list;
+                        accessible-label: "SHL.SET.250.302.DSK";
+                        accessible-value: SettingsUiBridge.probe_devices;
+                        if SettingsUiBridge.devices.length == 0 : SettingsRow {
+                            title: "No devices yet";
+                            description: "Devices show up here once they pair with this vault.";
+                        }
+                        for device[index] in SettingsUiBridge.devices : SettingsRow {
+                            divider: index > 0;
+                            title: device.name;
+                            description: (device.is_this_device ? "This device · " : "") + (device.revoked ? "Revoked · " : "") + device.device_pub;
+                            if root.renaming == device.device_pub : Rectangle {
+                                width: 180px;
+                                height: 30px;
+                                border-radius: CentralTokens.radius-sm;
+                                background: CentralTokens.color-bg-canvas;
+                                border-width: 1px;
+                                border-color: CentralTokens.color-border-focus;
+                                rename-input := TextInput {
+                                    x: 8px;
+                                    width: parent.width - 16px;
+                                    height: parent.height;
+                                    vertical-alignment: center;
+                                    single-line: true;
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: CentralTokens.font-body-sm;
+                                    text <=> root.rename-draft;
+                                    accessible-label: "SHL.SET.250.302.DSK-name";
+                                    accepted => {
+                                        SettingsUiBridge.rename-device(device.device_pub, root.rename-draft);
+                                        root.renaming = "";
+                                    }
+                                    init => { self.focus(); }
+                                }
+                            }
+                            if root.renaming == device.device_pub : SettingsButton {
+                                label: "Save";
+                                primary: true;
+                                enabled: root.rename-draft != "";
+                                code: "SHL.SET.250.302.DSK-save";
+                                value: device.device_pub;
+                                clicked => {
+                                    SettingsUiBridge.rename-device(device.device_pub, root.rename-draft);
+                                    root.renaming = "";
+                                }
+                            }
+                            if device.is_this_device && root.renaming != device.device_pub : SettingsButton {
+                                label: "Rename";
+                                code: "SHL.SET.250.302.DSK-rename";
+                                value: device.device_pub;
+                                clicked => {
+                                    root.rename-draft = device.name;
+                                    root.renaming = device.device_pub;
+                                }
+                            }
+                            if !device.revoked && !device.is_this_device && root.revoke-armed == device.device_pub : SettingsButton {
+                                label: "Cancel";
+                                code: "SHL.SET.250.302.DSK-cancel";
+                                clicked => { root.revoke-armed = ""; }
+                            }
+                            if !device.revoked && !device.is_this_device : SettingsButton {
+                                label: root.revoke-armed == device.device_pub ? "Revoke for good" : "Revoke";
+                                danger: true;
+                                code: "SHL.SET.250.302.DSK-revoke";
+                                value: device.device_pub;
+                                clicked => {
+                                    if root.revoke-armed == device.device_pub {
+                                        root.revoke-armed = "";
+                                        SettingsUiBridge.revoke-device(device.device_pub);
+                                    } else {
+                                        root.revoke-armed = device.device_pub;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // ---------------------------------------------------- API keys
+                if SettingsUiBridge.settings_tab == "api" : SettingsPage {
+                    title: "API keys";
+                    code: "SHL.SET.070.008.DSK";
+                    SettingsApiSurface { }
+                }
+
+                // -------------------------------------------- Shortcuts & help
+                if SettingsUiBridge.settings_tab == "shortcuts" : SettingsPage {
+                    title: "Shortcuts & help";
+                    code: "SHL.SET.070.009.DSK";
+
+                    SettingsSection { text: "SHORTCUTS"; }
+                    SettingsCard {
+                        SettingsRow {
+                            title: "Search";
+                            description: "Ctrl F works too.";
+                            SettingsKey { key: "Ctrl"; }
+                            SettingsKey { key: "K"; }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Ask Pepper";
+                            description: "Works once Pepper is on in Editor settings.";
+                            SettingsKey { key: "Ctrl"; }
+                            SettingsKey { key: "J"; }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Close settings";
+                            SettingsKey { key: "Esc"; }
+                        }
+                    }
+                }
+
+                // ----------------------------------------------------- Updates
+                if SettingsUiBridge.settings_tab == "updates" : SettingsPage {
+                    title: "Updates";
+                    code: "SHL.SET.070.010.DSK";
+
+                    SettingsCard {
+                        accessible-role: text;
+                        accessible-label: "SHL.SET.270.201.DSK";
+                        accessible-value: SettingsUiBridge.app_version + "|" + SettingsUiBridge.update_latest;
+                        SettingsRow {
+                            title: SettingsUiBridge.update_latest != ""
+                                ? "Central " + SettingsUiBridge.update_latest + " is ready"
+                                : "Central is up to date";
+                            description: SettingsUiBridge.update_latest != ""
+                                ? "You have " + SettingsUiBridge.app_version + ". Update Central through your system's package manager."
+                                : (SettingsUiBridge.app_version == "" ? "Central checks for a new version when it starts." : "Version " + SettingsUiBridge.app_version + ".");
+                        }
+                    }
+                }
+            }
+        }
+    }
+    }
+    init => { keys.focus(); }
+}

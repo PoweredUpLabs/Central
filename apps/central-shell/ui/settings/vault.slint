@@ -1,4 +1,5 @@
-// Sprint 50 — vault settings: phrase reveal/copy, account key, install warning.
+// Settings state shared by the settings window (SHL.SET.070.*), the lock dialogs
+// (SHL.SET.410.*) and the unlock screen (SHL.SET.060.*).
 import { CentralTokens } from "../design-tokens.slint";
 
 export struct UiDeviceRow {
@@ -9,7 +10,15 @@ export struct UiDeviceRow {
 }
 
 export global SettingsUiBridge {
-    in-out property <string> settings_tab: "vault"; // vault | devices | network | pin
+    // Settings window page (SHL.SET.070.*): identity | appearance | editor | language |
+    // security | vault | devices | api | shortcuts | updates.
+    in-out property <string> settings_tab: "identity";
+    // Lock Central dialog (SHL.SET.410.*): "" closed, "pin" open.
+    in-out property <string> lock_dialog: "";
+    in-out property <string> lock_new: "";
+    in-out property <string> lock_repeat: "";
+    in-out property <string> app_version: "";
+    in-out property <string> update_latest: "";
     in-out property <string> account_pub_truncated: "";
     in-out property <string> phrase_revealed: "";
     in-out property <bool> phrase_copied: false;
@@ -31,6 +40,7 @@ export global SettingsUiBridge {
 
     callback reveal-phrase();
     callback copy-phrase();
+    callback hide-phrase();
     callback set-network-default();
     callback set-network-self-hosted();
     callback import-node-config(string);
@@ -46,242 +56,4 @@ export global SettingsUiBridge {
     // SHL.SET.250.304 — the user did something; resets the auto-lock idle clock.
     callback note-activity();
     callback open-local-api();
-}
-
-export component SettingsVaultPanel inherits Rectangle {
-    background: transparent;
-    VerticalLayout {
-        spacing: CentralTokens.spacing-sm;
-        Text {
-            text: "Vault";
-            color: CentralTokens.color-text-secondary;
-            font-size: CentralTokens.font-caption;
-            font-weight: 700;
-        }
-        Rectangle {
-            border-radius: CentralTokens.radius-sm;
-            background: CentralTokens.color-bg-canvas;
-            border-width: 1px;
-            border-color: CentralTokens.color-border-subtle;
-            VerticalLayout {
-                padding: CentralTokens.spacing-sm;
-                spacing: 4px;
-                Text {
-                    text: "Account key";
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-body-sm;
-                    font-weight: 700;
-                }
-                Text {
-                    text: SettingsUiBridge.account_pub_truncated;
-                    color: CentralTokens.color-text-secondary;
-                    font-size: CentralTokens.font-mono;
-                    wrap: word-wrap;
-                }
-            }
-        }
-        Text {
-            text: SettingsUiBridge.install_warning;
-            color: CentralTokens.color-accent-warning;
-            font-size: CentralTokens.font-caption;
-            wrap: word-wrap;
-        }
-        HorizontalLayout {
-            spacing: CentralTokens.spacing-sm;
-            Rectangle {
-                height: 36px;
-                border-radius: CentralTokens.radius-sm;
-                background: CentralTokens.color-bg-surface-elevated;
-                horizontal-stretch: 1;
-                Text {
-                    text: SettingsUiBridge.phrase_revealed == "" ? "Reveal phrase" : "Phrase revealed";
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-body-sm;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "SHL.SET.250.301.DSK";
-                    accessible-value: SettingsUiBridge.phrase_revealed;
-                    clicked => { SettingsUiBridge.reveal-phrase(); }
-                }
-            }
-            Rectangle {
-                height: 36px;
-                border-radius: CentralTokens.radius-sm;
-                background: CentralTokens.color-accent-primary;
-                horizontal-stretch: 1;
-                Text {
-                    text: SettingsUiBridge.phrase_copied ? "Copied" : "Copy phrase";
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-body-sm;
-                    font-weight: 700;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "SHL.SET.250.301.DSK-copy";
-                    accessible-value: SettingsUiBridge.phrase_copied ? "copied" : "ready";
-                    clicked => { SettingsUiBridge.copy-phrase(); }
-                }
-            }
-        }
-        if SettingsUiBridge.phrase_revealed != "" : Text {
-            text: SettingsUiBridge.phrase_revealed;
-            color: CentralTokens.color-text-primary;
-            font-size: CentralTokens.font-mono;
-            wrap: word-wrap;
-        }
-        Rectangle {
-            height: 32px;
-            border-radius: CentralTokens.radius-sm;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: SettingsUiBridge.local_api_link;
-                color: CentralTokens.color-text-secondary;
-                font-size: CentralTokens.font-caption;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "SHL.SET.230.201.DSK";
-                accessible-value: "link:local-api";
-                clicked => { SettingsUiBridge.open-local-api(); }
-            }
-        }
-
-        Text {
-            text: "Screen lock PIN";
-            color: CentralTokens.color-text-secondary;
-            font-size: CentralTokens.font-caption;
-            font-weight: 700;
-        }
-        Rectangle {
-            accessible-role: text;
-            accessible-label: "SHL.SET.250.303.DSK";
-            accessible-value: (SettingsUiBridge.pin_set ? "pin-set:1" : "pin-set:0") + "|" + (SettingsUiBridge.pin_locked ? "locked:1" : "locked:0");
-            height: 1px;
-        }
-        Rectangle {
-            accessible-role: text;
-            accessible-label: "SHL.SET.250.202.DSK";
-            accessible-value: (SettingsUiBridge.pin_set ? "pin-set:1" : "pin-set:0") + "|store:secret|" + (SettingsUiBridge.pin_locked ? "unlocked:0" : "unlocked:1");
-            height: 1px;
-        }
-        Rectangle {
-            accessible-role: text;
-            accessible-label: "SHL.SET.250.304.DSK";
-            accessible-value: SettingsUiBridge.auto_lock_secs + "s|" + (SettingsUiBridge.pin_locked ? "locked" : "open");
-            height: 1px;
-        }
-        Rectangle {
-            height: 36px;
-            border-radius: CentralTokens.radius-sm;
-            background: CentralTokens.color-bg-surface-card;
-            border-width: 1px;
-            border-color: CentralTokens.color-border-strong;
-            TextInput {
-                width: parent.width - 16px;
-                height: parent.height - 8px;
-                x: 8px;
-                y: 4px;
-                text <=> SettingsUiBridge.pin_draft;
-                input-type: password;
-                color: CentralTokens.color-text-primary;
-                accessible-label: "SHL.SET.250.303.DSK-input";
-            }
-        }
-        HorizontalLayout {
-            spacing: CentralTokens.spacing-sm;
-            Rectangle {
-                height: 32px;
-                horizontal-stretch: 1;
-                border-radius: CentralTokens.radius-sm;
-                background: CentralTokens.color-accent-primary;
-                Text {
-                    text: SettingsUiBridge.pin_set ? "Update PIN" : "Set PIN";
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-caption;
-                    font-weight: 700;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "SHL.SET.250.303.DSK-set";
-                    clicked => { SettingsUiBridge.set-pin(SettingsUiBridge.pin_draft); }
-                }
-            }
-            Rectangle {
-                height: 32px;
-                horizontal-stretch: 1;
-                border-radius: CentralTokens.radius-sm;
-                background: CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "Clear PIN";
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-caption;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "SHL.SET.250.303.DSK-clear";
-                    clicked => { SettingsUiBridge.clear-pin(); }
-                }
-            }
-        }
-        HorizontalLayout {
-            spacing: CentralTokens.spacing-sm;
-            Rectangle {
-                height: 32px;
-                horizontal-stretch: 1;
-                border-radius: CentralTokens.radius-sm;
-                background: CentralTokens.color-bg-surface-elevated;
-                Text {
-                    // SHL.SET.250.304 — one press steps 5 → 15 → 30 min → off → 5 min.
-                    text: SettingsUiBridge.auto_lock_secs == 0
-                        ? "Auto-lock off"
-                        : "Auto-lock " + round(SettingsUiBridge.auto_lock_secs / 60) + " min";
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-caption;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "SHL.SET.250.304.DSK-set";
-                    clicked => {
-                        SettingsUiBridge.set-auto-lock(
-                            SettingsUiBridge.auto_lock_secs == 0 ? 300
-                            : SettingsUiBridge.auto_lock_secs < 900 ? 900
-                            : SettingsUiBridge.auto_lock_secs < 1800 ? 1800
-                            : 0);
-                    }
-                }
-            }
-            Rectangle {
-                height: 32px;
-                horizontal-stretch: 1;
-                border-radius: CentralTokens.radius-sm;
-                background: CentralTokens.color-accent-primary;
-                Text {
-                    text: "Unlock";
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-caption;
-                    font-weight: 700;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "SHL.SET.250.303.DSK-unlock";
-                    clicked => { SettingsUiBridge.unlock(SettingsUiBridge.pin_draft); }
-                }
-            }
-        }
-    }
 }

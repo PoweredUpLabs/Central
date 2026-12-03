@@ -150,6 +150,19 @@ pub fn wire_settings_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) 
     {
         let slot = slot.clone();
         let weak = window.as_weak();
+        window.global::<SettingsUiBridge>().on_hide_phrase(move || {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let mut slot = slot.borrow_mut();
+            slot.state.phrase_revealed = None;
+            slot.state.phrase_copied = false;
+            publish(&window, &slot.state);
+        });
+    }
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
         window.global::<SettingsUiBridge>().on_set_pin(move |pin| {
             let Some(window) = weak.upgrade() else {
                 return;
@@ -311,7 +324,12 @@ fn apply_and_publish(
     };
     if let Err(err) = result {
         slot.state.last_error = err.to_string();
-    } else if matches!(
+        publish(window, &slot.state);
+        return;
+    }
+    // A step that worked clears the last error, so dialogs can tell success from failure.
+    slot.state.last_error.clear();
+    if matches!(
         intent,
         SettingsIntent::ListDevices
             | SettingsIntent::RevokeDevice { .. }
