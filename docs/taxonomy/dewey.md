@@ -43,5 +43,5 @@ references; **new Central work uses the five-part form**.
 ## Catalog
 
 Machine-oriented pack / surface list: [`catalog.manifest.yaml`](catalog.manifest.yaml).
-Mount gating uses Space / visibility concepts from root `ARCHITECTURE.md`
+Mount gating uses Space / visibility concepts from `docs/ARCHITECTURE.md`
 (`Private`, `SharedSpace`, `Public`) rather than inventing a third audience label.

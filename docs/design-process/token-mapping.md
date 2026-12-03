@@ -41,7 +41,7 @@ tokens. They are drawn as `icon/<name>` components on page 3.
 
 `Central/hero-title`, `h1`, `h2`, `h3`, `body-md`, `body-md-medium`, `body-sm`,
 `body-sm-medium`, `caption` (Inter) and `Central/mono` (Roboto Mono). Each
-style's size is bound to its `font/` variable. `ARCHITECTURE.md` says the
+style's size is bound to its `font/` variable. `docs/ARCHITECTURE.md` says the
 font family is not locked yet, so Inter is a stand-in.
 
 ## Accent at runtime

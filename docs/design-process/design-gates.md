@@ -19,7 +19,7 @@ Required for `/NF` (new feature), `/NB` (bug group) and `/RD` (redesign) work
 that changes cross-crate contracts, Space visibility, UCAN grants, Pack
 marketplace shape or NFC auth. Recommended for any new screen.
 
-- List conflicts with root `ARCHITECTURE.md`, existing crates, prior design
+- List conflicts with `docs/ARCHITECTURE.md`, existing crates, prior design
   records and the current Figma Production frames.
 - Cite evidence: paths, tests, prior commits, Figma node links.
 - Where GitHub and Figma disagree, GitHub wins. Log the difference in
@@ -70,7 +70,7 @@ When the change is accepted (`docs/versioning/versioning.md` §4):
 ## Do not
 
 - Invent Central product policy that Grounded Rules never stated and
-  `ARCHITECTURE.md` does not already authorize.
+  `docs/ARCHITECTURE.md` does not already authorize.
 - Invent a Dewey ID, or use the old shorthand `LLL.MMM.PPP` or the superseded
   two-letter codes in new work.
 - Put a Dewey ID in visible UI copy.

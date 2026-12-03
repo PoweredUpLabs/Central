@@ -5,7 +5,7 @@
 
 ## Source of truth, in order
 
-1. **GitHub docs** win. `ARCHITECTURE.md`, `docs/taxonomy/dewey-draft.md`
+1. **GitHub docs** win. `docs/ARCHITECTURE.md`, `docs/taxonomy/dewey-draft.md`
    (Dewey v4, LOCKED), `docs/roadmap.md`, `docs/sprint-plan.md`,
    `docs/testing/test-tags.md` and `docs/versioning/*`.
 2. **Figma** follows the docs. When Figma and GitHub disagree, fix Figma and

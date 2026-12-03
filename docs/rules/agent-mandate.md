@@ -18,7 +18,7 @@ When working in this repository, prefer:
 
 | Concern | Path |
 |---------|------|
-| Product architecture | [`ARCHITECTURE.md`](../../ARCHITECTURE.md) |
+| Product architecture | [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md) |
 | Dewey / catalog | [`docs/taxonomy/`](../taxonomy/) |
 | Built-in types & properties | [`docs/content-model/types.md`](../content-model/types.md), [`docs/content-model/properties.md`](../content-model/properties.md) |
 | Versioning | [`docs/versioning/versioning.md`](../versioning/versioning.md) |
@@ -36,7 +36,7 @@ When working in this repository, prefer:
 - Presentation is **Slint** (`apps/central-shell`) with Central's own components and icons, designed in Figma and reused for the WebAssembly web app; tokens live in `apps/central-shell/ui/design-tokens.slint`. Do not add Material Design or a second UI kit (see `docs/rules/design-system.md`).
 - **Public Web & Self-Hosted Publishing (Unified Rust SSR):** Public-facing web surfaces (including `PoweredUpLabs/powereduplabs-website` and self-hosted Central web publishing) use **pure-Rust SSR (`Axum` + `Askama`)** backed by shared Rust domain crates (`pul-core`), emitting semantic HTML5, **JSON-LD**, `/sitemap.xml`, and `/llms.txt` for Google SEO and LLM/AI crawlers. Central dark tokens stay unified via a single canonical `tokens.json` (`build.rs` codegen → `design-tokens.slint` + `tokens.css`). Slint Wasm is reserved strictly for optional interactive demo islands, never as a canvas-only replacement for crawlable web content.
 - **Types and properties:** before a feature, issue or pull request adds, changes or depends on an object type or property, check [`docs/content-model/`](../content-model/types.md) and update the matching row in the same change. Each entry is **required** (locked), **default** (ships, deletable and renamable) or **pack** (installable, not in core). New entries default to `pack`; keep the core install light.
-- Everything is an **Object** in a **Space**, typed by **Type**, projected through **Views**, bundled via **Packs**, extended via **Tools** / **Connectors**, mediated by **UCAN** share grants — see root `ARCHITECTURE.md`.
+- Everything is an **Object** in a **Space**, typed by **Type**, projected through **Views**, bundled via **Packs**, extended via **Tools** / **Connectors**, mediated by **UCAN** share grants — see `docs/ARCHITECTURE.md`.
 - Topology: **one vault, one shell, many Spaces/channels**.
 - **Work tracking:** Central development work is tracked in the **Central project management** app in the owner's **Powerline** main workspace. Any item an agent adds there must be created from the **New task** template and carry the **Central** tag, so it is logged with the rest of Central's work.
 - **Cross-space / public sharing (N4 = A):** **no fixed pack or Type allowlist**. Any object may be shared via object-level `ShareGrant` + property visibility (`private_properties` / `public_properties`). Do not hard-block Types for sharing.

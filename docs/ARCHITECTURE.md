@@ -89,8 +89,8 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
 
 ```text
 ├── Cargo.toml                         # Workspace root (resolver = "2")
-├── ARCHITECTURE.md                    # This master specification
 ├── docs/                              # Dewey, versioning, templates, gates
+│   └── ARCHITECTURE.md                # This master specification
 ├── Dockerfile
 ├── docker-compose.nas.yml
 │
@@ -116,7 +116,7 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
 
 # ROADMAP NOTES (POST–GROUNDED-RULES IMPORT)
 
-* Living product checklist: [`docs/roadmap.md`](docs/roadmap.md).
+* Living product checklist: [`docs/roadmap.md`](roadmap.md).
 * In-app **font loader / on-the-fly font changer** (no locked typeface until Figma import).
 * Object-level cross-space / public sharing UX on top of ShareGrant + property visibility (no Type allowlist).
 * User accent color + ≥10 basic label colors in Slint tokens (settings + tags/cards/columns).
