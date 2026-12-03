@@ -279,7 +279,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.SET.410.001.DSK` Lock Central dialog · PIN (📋) — feature: `SHL.SET.250.202`
 - `SHL.SET.410.002.DSK` Lock Central dialog · Password (📋) — needs a feature row (password lock)
 
-Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on a new device, a new build or a full reinstall, never after an update. It is kept offline (notes, a text file or a password manager) and can't be recovered if lost. An optional PIN or password lock, off by default, guards day-to-day opening. Open decision: the key length. Powerline asked for 16 words; the backend and BIP-39 use 12 (BIP-39 allows 12, 15, 18, 21 or 24, not 16).
+Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on a new device, a new build or a full reinstall, never after an update. It is kept offline (notes, a text file or a password manager) and can't be recovered if lost. An optional PIN or password lock, off by default, guards day-to-day opening. The key is 12 words (Powerline, 2026-12-03), the BIP-39 length the backend already uses.
 
 ### Layer 2: CVS — Core Workspace Canvas (Zone 4 modes)
 
