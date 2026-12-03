@@ -27,6 +27,8 @@ mod cvs_blk_120_202_add_property_popover;
 mod cvs_blk_120_401_property_privacy_lock;
 #[path = "suite/cvs_blk_140_101.rs"]
 mod cvs_blk_140_101;
+#[path = "suite/cvs_blk_140_task_basics.rs"]
+mod cvs_blk_140_task_basics;
 #[path = "suite/cvs_blk_150_101.rs"]
 mod cvs_blk_150_101;
 #[path = "suite/cvs_blk_150_201.rs"]
@@ -172,6 +174,8 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_blk_110_203_type_badge_mutation", "cvs_blk_110_203_type_badge_mutation") => cvs_blk_110_203_type_badge_mutation::cvs_blk_110_203_type_badge_mutation(),
         ("cvs_blk_120_101_properties_header", "cvs_blk_120_101_properties_header") => cvs_blk_120_101_properties_header::cvs_blk_120_101_properties_header(),
         ("cvs_blk_120_201_inline_property_value", "cvs_blk_120_201_inline_property_value") => cvs_blk_120_201_inline_property_value::cvs_blk_120_201_inline_property_value(),
+        ("cvs_blk_140_task_basics", "cvs_blk_140_002_task_done_checkbox") => cvs_blk_140_task_basics::cvs_blk_140_002_task_done_checkbox(),
+        ("cvs_blk_140_task_basics", "cvs_blk_140_005_due_date_calendar") => cvs_blk_140_task_basics::cvs_blk_140_005_due_date_calendar(),
         ("cvs_blk_120_202_add_property_popover", "cvs_blk_120_202_add_property_popover") => cvs_blk_120_202_add_property_popover::cvs_blk_120_202_add_property_popover(),
         ("cvs_blk_120_401_property_privacy_lock", "cvs_blk_120_401_property_privacy_lock") => cvs_blk_120_401_property_privacy_lock::cvs_blk_120_401_property_privacy_lock(),
         ("cvs_blk_140_101", "cvs_blk_140_101_open_object_shows_sync_state_and_time") => cvs_blk_140_101::cvs_blk_140_101_open_object_shows_sync_state_and_time(),
@@ -305,6 +309,14 @@ const TESTS: &[(&str, &str)] = &[
     (
         "cvs_blk_120_201_inline_property_value",
         "cvs_blk_120_201_inline_property_value",
+    ),
+    (
+        "cvs_blk_140_task_basics",
+        "cvs_blk_140_002_task_done_checkbox",
+    ),
+    (
+        "cvs_blk_140_task_basics",
+        "cvs_blk_140_005_due_date_calendar",
     ),
     (
         "cvs_blk_120_202_add_property_popover",

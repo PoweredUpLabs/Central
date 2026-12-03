@@ -15,6 +15,7 @@ import { LinksPanel, LinksPanelRow } from "editor/links-panel.slint";
 import { MediaBlock } from "editor/media-block.slint";
 import { BookmarkBlock } from "editor/bookmark-block.slint";
 import { InlineViewBlock } from "editor/inline-view.slint";
+import { DatePickerCard } from "editor/date-picker.slint";
 
 export component ObjectPageEditor inherits Flickable {
     horizontal-stretch: 1;
@@ -40,6 +41,11 @@ export component ObjectPageEditor inherits Flickable {
     in property <[UiObjectType]> object-types: [];
     in-out property <[UiProperty]> properties: [];
     in-out property <[UiBlock]> blocks: [];
+    // CVS.BLK.140.002 — a task's Done checkbox; when ticked the title is struck through.
+    in property <bool> task-done: false;
+    // CVS.BLK.140.005 — which date property's calendar is open ("" = none).
+    in-out property <string> date-picker-key: "";
+    in-out property <bool> date-picker-public: true;
     in-out property <bool> type-picker-open: false;
     in-out property <bool> confirm-delete-open: false;
     in-out property <bool> add-property-open: false;
@@ -91,6 +97,7 @@ export component ObjectPageEditor inherits Flickable {
     in-out property <string> drop-target-digest: "";
 
     callback update-title(/* obj-id */ string, /* title */ string);
+    callback toggle-done(/* obj-id */ string, /* done */ bool);
     callback change-type(/* obj-id */ string, /* type-key */ string);
     callback update-property(/* obj-id */ string, /* key */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool);
     callback toggle-visibility(/* obj-id */ string, /* key */ string);
@@ -418,14 +425,48 @@ export component ObjectPageEditor inherits Flickable {
             border-width: 1px;
             border-color: CentralTokens.color-border-strong;
 
+            property <bool> is-task: root.active-object.type-key == "task";
+
             HorizontalLayout {
                 padding-left: CentralTokens.spacing-md;
                 padding-right: CentralTokens.spacing-md;
+                spacing: CentralTokens.spacing-sm;
+
+                // CVS.BLK.140.002 — Anytype-style task checkbox before the title.
+                if title-field.is-task : Rectangle {
+                    width: 24px;
+                    height: 24px;
+                    y: (parent.height - self.height) / 2;
+                    border-radius: CentralTokens.radius-xs;
+                    border-width: 2px;
+                    border-color: root.task-done ? CentralTokens.color-accent-primary : CentralTokens.color-text-muted;
+                    background: root.task-done ? CentralTokens.color-accent-primary : transparent;
+                    accessible-role: checkbox;
+                    accessible-checkable: true;
+                    accessible-checked: root.task-done;
+                    accessible-label: "CVS.BLK.140.002.DSK";
+                    accessible-value: root.task-done ? "done" : "open";
+                    accessible-action-default => { root.toggle-done(root.active-object.id, !root.task-done); }
+
+                    Text {
+                        text: root.task-done ? "✓" : "";
+                        color: CentralTokens.color-bg-canvas;
+                        font-size: CentralTokens.font-body-md;
+                        font-weight: 800;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+
+                    TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.toggle-done(root.active-object.id, !root.task-done); }
+                    }
+                }
 
                 object-title-input := TextInput {
                     horizontal-stretch: 1;
                     text <=> title-draft;
-                    color: CentralTokens.color-text-primary;
+                    color: title-field.is-task && root.task-done ? CentralTokens.color-text-muted : CentralTokens.color-text-primary;
                     font-size: CentralTokens.font-hero-title;
                     font-weight: 700;
                     vertical-alignment: center;
@@ -436,6 +477,23 @@ export component ObjectPageEditor inherits Flickable {
                         root.update-title(root.active-object.id, self.text);
                     }
                 }
+            }
+
+            // Strike-through for a done task (Slint text has no line-through).
+            title-measure := Text {
+                visible: false;
+                text: title-draft;
+                font-size: CentralTokens.font-hero-title;
+                font-weight: 700;
+            }
+            if title-field.is-task && root.task-done : Rectangle {
+                x: CentralTokens.spacing-md + 24px + CentralTokens.spacing-sm;
+                y: (parent.height - self.height) / 2 + 1px;
+                width: min(title-measure.preferred-width, parent.width - self.x - CentralTokens.spacing-md);
+                height: 2px;
+                background: CentralTokens.color-text-muted;
+                accessible-role: text;
+                accessible-label: "CVS.BLK.140.002.DSK-strike";
             }
         }
 
@@ -931,8 +989,16 @@ export component ObjectPageEditor inherits Flickable {
                         if prop.prop-type != "checkbox" && prop.prop-type != "select" && prop.prop-type != "object" : property-value-field := Rectangle {
                             property <string> prop-key: prop.key;
                             property <string> value-draft: prop.value;
+                            property <string> saved-value: prop.value;
                             changed prop-key => {
                                 value-draft = prop.value;
+                            }
+                            // Show a value saved elsewhere (calendar pick, "today" read back
+                            // as a date) unless this field is being typed in.
+                            changed saved-value => {
+                                if !property-value-input.has-focus {
+                                    value-draft = self.saved-value;
+                                }
                             }
                             horizontal-stretch: 1;
                             height: 22px;
@@ -964,7 +1030,52 @@ export component ObjectPageEditor inherits Flickable {
                                         );
                                     }
                                 }
+
+                                // CVS.BLK.140.005 — open the calendar for a date property.
+                                if prop.prop-type == "date" : Rectangle {
+                                    width: 22px;
+                                    border-radius: CentralTokens.radius-xs;
+                                    background: cal-touch.has-hover || root.date-picker-key == prop.key ? CentralTokens.color-bg-surface-active : transparent;
+                                    Text {
+                                        text: "▦";
+                                        color: CentralTokens.color-text-secondary;
+                                        font-size: CentralTokens.font-body-sm;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                    cal-touch := TouchArea {
+                                        accessible-role: button;
+                                        accessible-label: "CVS.BLK.140.005.DSK-open";
+                                        accessible-value: prop.key;
+                                        clicked => {
+                                            if root.date-picker-key == prop.key {
+                                                root.date-picker-key = "";
+                                            } else {
+                                                root.date-picker-key = prop.key;
+                                                root.date-picker-public = prop.is-public;
+                                            }
+                                        }
+                                    }
+                                }
                             }
+                        }
+                    }
+                }
+
+                if root.date-picker-key != "" : HorizontalLayout {
+                    alignment: start;
+                    padding-top: CentralTokens.spacing-xs;
+                    DatePickerCard {
+                        today-year: CentralUiBridge.today_year;
+                        today-month: CentralUiBridge.today_month;
+                        today-day: CentralUiBridge.today_day;
+                        picked(iso) => {
+                            root.update-property(root.active-object.id, root.date-picker-key, "date", iso, root.date-picker-public);
+                            root.date-picker-key = "";
+                        }
+                        cleared => {
+                            root.update-property(root.active-object.id, root.date-picker-key, "date", "", root.date-picker-public);
+                            root.date-picker-key = "";
                         }
                     }
                 }

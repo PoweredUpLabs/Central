@@ -171,6 +171,12 @@ export global CentralUiBridge {
     in-out property <string> search_hit_id: "";
     in-out property <[UiSearchHit]> search_hits: [];
     in-out property <bool> search_palette_open: false;
+    // CVS.BLK.140.002 — the open task's Done property.
+    in-out property <bool> active_object_done: false;
+    // CVS.BLK.140.005 — today's date for the calendar (set from the host clock).
+    in-out property <int> today_year: 2026;
+    in-out property <int> today_month: 1;
+    in-out property <int> today_day: 1;
     in-out property <string> search_palette_query: "";
     // SHL.TOP.120.301 — "Recent" for an empty query, "Objects" for results; row the arrows are on.
     in-out property <string> search_palette_section: "";

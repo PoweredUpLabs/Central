@@ -1,0 +1,196 @@
+// CVS.BLK.140.005 — calendar for a date property, like Anytype's date picker:
+// month grid starting on Monday, today ringed, Today / Tomorrow shortcuts and Clear.
+// Emits the chosen day as YYYY-MM-DD; the vault stores it as a real date.
+
+import { CentralTokens } from "../design-tokens.slint";
+
+export component DatePickerCard inherits Rectangle {
+    in property <string> title: "Date";
+    in property <int> today-year: 2026;
+    in property <int> today-month: 1;
+    in property <int> today-day: 1;
+    in-out property <int> view-year: root.today-year;
+    in-out property <int> view-month: root.today-month;
+
+    callback picked(/* iso */ string);
+    callback cleared();
+    callback closed();
+
+    pure function pad(n: int) -> string {
+        return (n < 10 ? "0" : "") + n;
+    }
+
+    pure function iso(y: int, m: int, d: int) -> string {
+        return y + "-" + root.pad(m) + "-" + root.pad(d);
+    }
+
+    pure function is-leap(y: int) -> bool {
+        return Math.mod(y, 4) == 0 && (Math.mod(y, 100) != 0 || Math.mod(y, 400) == 0);
+    }
+
+    pure function days-in(y: int, m: int) -> int {
+        if m == 2 {
+            return root.is-leap(y) ? 29 : 28;
+        }
+        return [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+    }
+
+    // Sakamoto: 0 = Sunday … 6 = Saturday.
+    pure function weekday(y0: int, m: int, d: int) -> int {
+        let y = m < 3 ? y0 - 1 : y0;
+        let t = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4][m - 1];
+        return Math.mod(y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) + t + d, 7);
+    }
+
+    property <int> lead: Math.mod(root.weekday(root.view-year, root.view-month, 1) + 6, 7);
+    property <int> month-days: root.days-in(root.view-year, root.view-month);
+    property <int> tomorrow-day: root.today-day >= root.days-in(root.today-year, root.today-month) ? 1 : root.today-day + 1;
+    property <int> tomorrow-month: root.tomorrow-day == 1 ? (root.today-month == 12 ? 1 : root.today-month + 1) : root.today-month;
+    property <int> tomorrow-year: root.tomorrow-day == 1 && root.today-month == 12 ? root.today-year + 1 : root.today-year;
+    property <length> cell: 34px;
+
+    width: 7 * root.cell + 2 * CentralTokens.spacing-md;
+    height: layout.preferred-height;
+    background: CentralTokens.color-bg-surface-elevated;
+    border-radius: CentralTokens.radius-lg;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    drop-shadow-blur: 24px;
+    drop-shadow-offset-y: 8px;
+    drop-shadow-color: #00000060;
+    accessible-role: groupbox;
+    accessible-label: "CVS.BLK.140.005.DSK";
+    accessible-value: root.view-year + "-" + root.pad(root.view-month);
+
+    layout := VerticalLayout {
+        padding: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-sm;
+
+        HorizontalLayout {
+            height: 28px;
+            spacing: CentralTokens.spacing-xs;
+
+            Text {
+                horizontal-stretch: 1;
+                text: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][root.view-month - 1] + " " + root.view-year;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-md;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+
+            for arrow[i] in ["‹", "›"] : Rectangle {
+                width: 28px;
+                border-radius: CentralTokens.radius-sm;
+                background: nav-touch.has-hover ? CentralTokens.color-bg-surface-card : transparent;
+                Text {
+                    text: arrow;
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-h3;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                nav-touch := TouchArea {
+                    accessible-role: button;
+                    accessible-label: i == 0 ? "CVS.BLK.140.005.DSK-prev" : "CVS.BLK.140.005.DSK-next";
+                    clicked => {
+                        if i == 0 {
+                            if root.view-month == 1 {
+                                root.view-month = 12;
+                                root.view-year -= 1;
+                            } else {
+                                root.view-month -= 1;
+                            }
+                        } else {
+                            if root.view-month == 12 {
+                                root.view-month = 1;
+                                root.view-year += 1;
+                            } else {
+                                root.view-month += 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            height: 20px;
+            for name in ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] : Text {
+                width: root.cell;
+                text: name;
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        Rectangle {
+            height: 6 * root.cell;
+
+            for i in 42 : Rectangle {
+                property <int> day: i - root.lead + 1;
+                property <bool> in-month: self.day >= 1 && self.day <= root.month-days;
+                property <bool> is-today: self.in-month && root.view-year == root.today-year && root.view-month == root.today-month && self.day == root.today-day;
+                x: Math.mod(i, 7) * root.cell;
+                y: Math.floor(i / 7) * root.cell;
+                width: root.cell;
+                height: root.cell;
+                visible: self.in-month;
+                border-radius: CentralTokens.radius-sm;
+                border-width: self.is-today ? 1px : 0px;
+                border-color: CentralTokens.color-accent-primary;
+                background: day-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+
+                Text {
+                    text: parent.day;
+                    color: parent.is-today ? CentralTokens.color-accent-primary : CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+
+                day-touch := TouchArea {
+                    enabled: parent.in-month;
+                    accessible-role: button;
+                    accessible-label: parent.in-month ? "CVS.BLK.140.005.DSK-day" : "";
+                    accessible-value: root.iso(root.view-year, root.view-month, parent.day);
+                    clicked => { root.picked(root.iso(root.view-year, root.view-month, parent.day)); }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            height: 28px;
+            spacing: CentralTokens.spacing-xs;
+
+            for label[i] in ["Today", "Tomorrow", "Clear"] : Rectangle {
+                horizontal-stretch: 1;
+                border-radius: CentralTokens.radius-sm;
+                background: quick-touch.has-hover ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-card;
+                Text {
+                    text: label;
+                    color: i == 2 ? CentralTokens.color-text-secondary : CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                quick-touch := TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.BLK.140.005.DSK-" + label;
+                    clicked => {
+                        if i == 0 {
+                            root.picked(root.iso(root.today-year, root.today-month, root.today-day));
+                        } else if i == 1 {
+                            root.picked(root.iso(root.tomorrow-year, root.tomorrow-month, root.tomorrow-day));
+                        } else {
+                            root.cleared();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
