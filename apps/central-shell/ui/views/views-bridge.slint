@@ -66,11 +66,26 @@ export struct UiGraphNode {
     show_label: bool,
     x: int,
     y: int,
+    // The picked object, or one linked to it (drawn bright while others fade).
+    near: bool,
 }
 
 export struct UiGraphEdge {
     source: string,
     target: string,
+    // Ends of the line, in thousandths of the graph canvas.
+    x1: int,
+    y1: int,
+    x2: int,
+    y2: int,
+}
+
+// A type on the graph, for its legend and the settings panel's Filter.
+export struct UiGraphType {
+    key: string,
+    label: string,
+    // On under the type filter (an empty filter shows every type).
+    on: bool,
 }
 
 export struct UiCalendarDayCell {
@@ -164,6 +179,19 @@ export global ViewsUiBridge {
     in-out property <[UiViewCard]> cards: [];
     in-out property <[UiGraphNode]> graph_nodes: [];
     in-out property <[UiGraphEdge]> graph_edges: [];
+    in-out property <[UiGraphType]> graph_types: [];
+    // Picks an object on the graph ("" lets go); its links light up.
+    callback select_graph_node(string);
+    // CVS.QRY.270.201 — the settings panel. Show toggles stay on this screen;
+    // Labels and the type filter are saved with the view.
+    in-out property <bool> graph_show_links: true;
+    in-out property <bool> graph_show_unlinked: true;
+    in-out property <bool> graph_show_arrows: false;
+    in-out property <int> graph_link_distance: 55;
+    in-out property <int> graph_repel: 40;
+    in-out property <int> graph_centre_pull: 30;
+    // The object picked on the graph; its links light up.
+    in-out property <string> graph_selected_id: "";
     in-out property <[UiCalendarDayCell]> calendar_days: [];
 
     // View tab management
@@ -216,4 +244,6 @@ export global ViewsUiBridge {
     callback set_graph_opts(/* show_labels */ bool, /* type_filter_csv */ string, /* search */ string);
     callback drop_onto_view(/* object_id */ string);
     callback link_graph_nodes(/* source */ string, /* target */ string);
+    callback toggle_graph_type(/* type_key */ string);
+    callback set_graph_forces(/* link_distance */ int, /* repel */ int, /* centre_pull */ int);
 }

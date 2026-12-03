@@ -24,7 +24,7 @@ mod tol_tools;
 mod topbar;
 mod views_ui;
 
-pub use views_ui::{apply_and_publish, publish_views_session, wire_views_ui};
+pub use views_ui::{apply_and_publish, mark_graph_near, publish_views_session, wire_views_ui};
 
 pub use editor_block::collection_titles;
 pub use editor_ui::{editor_intent_from_ui, install_editor_defaults, slash_row_count};

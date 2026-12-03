@@ -440,7 +440,7 @@ export component CvsQueryViews inherits Rectangle {
         }
 
 
-        if root.active-tab != "shared_data" : VerticalLayout {
+        if ViewsUiBridge.owner_id == "" && root.active-tab != "shared_data" : VerticalLayout {
             vertical-stretch: 1;
             spacing: CentralTokens.spacing-sm;
 

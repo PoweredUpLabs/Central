@@ -1,4 +1,6 @@
 //! Dewey: `CVS.QRY.280.301.DSK` — drop onto filtered view writes filter properties.
+//! The old Graph view's "Drop onto view" strip is gone (Anytype has none), so this
+//! drives the drop through the views bridge, as a drag onto the view will.
 
 #[path = "support/views47.rs"]
 mod support;
@@ -8,7 +10,7 @@ use db_core::{
     ViewLayout,
 };
 use support::{
-    boot_views, click_value, drive_views, seed_tasks_47, settle, views_bridge, SPACE, VIEW_ID,
+    boot_views, drive_views, seed_tasks_47, settle, views_bridge, SPACE, VIEW_ID,
 };
 use ui_bridge::views::{apply_views_intent, ViewsIntent};
 
@@ -62,7 +64,7 @@ pub fn cvs_qry_280_301_drop_onto_filtered_view() {
                     &ViewsIntent::SetLayout {
                         owner_id: owner_id.clone(),
                         view_id: view_id.clone(),
-                        layout: ViewLayout::Graph,
+                        layout: ViewLayout::Grid,
                     },
                 )
                 .map_err(|e| e.to_string())?;
@@ -84,7 +86,7 @@ pub fn cvs_qry_280_301_drop_onto_filtered_view() {
                 .ok_or("missing orphan")?
                 .id;
             views_bridge(&window).set_draft_drop_object_id(orphan.clone().into());
-            click_value(&window, "CVS.QRY.280.301.DSK", &format!("drop|{orphan}")).await?;
+            views_bridge(&window).invoke_drop_onto_view(orphan.clone().into());
             settle(&window, &vault, &session, &intent_rx).await;
 
             let stored = vault

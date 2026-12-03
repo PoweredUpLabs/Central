@@ -1,216 +1,498 @@
-// Sprint 47 — graph layout body (`CVS.QRY.270.*.DSK`).
-import { CentralTokens } from "../design-tokens.slint";
-import { ViewsUiBridge } from "views-bridge.slint";
+// CVS.QRY.270.* — the Graph view, laid out like Anytype's (Figma page 6, frames
+// 55:10315 and 59:19461): objects as dots coloured by type, linked by lines, on one
+// canvas card. "Search the graph" (CVS.QRY.270.202) sits top left and dims what
+// doesn't match; the sliders button (CVS.QRY.270.201) top right opens the settings
+// panel (Show, Filter by type, Forces); the legend sits bottom left. Objects with no
+// links draw as dashed rings along the bottom. Click picks an object and lights up its
+// links; double-click opens it.
 
-export component GraphView inherits VerticalLayout {
-    spacing: CentralTokens.spacing-xs;
-    vertical-stretch: 1;
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { ViewsUiBridge, UiGraphType } from "views-bridge.slint";
 
+component Toggle inherits Rectangle {
+    in property <string> label;
+    in property <bool> on;
+    in property <string> dewey;
+    in property <string> value;
+    callback toggled();
+
+    height: 26px;
+
+    Text {
+        x: 0px;
+        text: root.label;
+        font-size: CentralTokens.font-body-sm;
+        color: CentralTokens.color-text-primary;
+        vertical-alignment: center;
+        width: parent.width - 44px;
+        overflow: elide;
+    }
     Rectangle {
-        height: 28px;
-        background: CentralTokens.color-bg-rail-outer;
+        x: parent.width - self.width;
+        y: (parent.height - self.height) / 2;
+        width: 34px;
+        height: 18px;
+        border-radius: 9px;
+        background: root.on ? CentralTokens.color-text-primary : CentralTokens.color-bg-surface-active;
+        Rectangle {
+            x: root.on ? parent.width - self.width - 2px : 2px;
+            y: 2px;
+            width: 14px;
+            height: 14px;
+            border-radius: 7px;
+            background: root.on ? CentralTokens.color-bg-canvas : CentralTokens.color-text-muted;
+            animate x { duration: 120ms; }
+        }
+    }
+    TouchArea {
+        accessible-role: switch;
+        accessible-label: root.dewey;
+        accessible-value: root.value;
+        accessible-checked: root.on;
+        accessible-action-default => { root.toggled(); }
+        clicked => { root.toggled(); }
+    }
+}
+
+component ForceSlider inherits VerticalLayout {
+    in property <string> label;
+    in property <int> value;
+    in property <string> dewey;
+    in property <string> key;
+    callback changed-to(int);
+    // Where the knob sits while dragging, before the graph lays out again.
+    property <int> shown: root.value;
+    property <bool> dragging: false;
+
+    spacing: 4px;
+    Text {
+        text: root.label;
+        font-size: CentralTokens.font-caption;
+        color: CentralTokens.color-text-secondary;
+    }
+    track := Rectangle {
+        height: 10px;
+        Rectangle {
+            y: 3px;
+            height: 4px;
+            border-radius: 2px;
+            background: CentralTokens.color-bg-surface-active;
+        }
+        Rectangle {
+            x: 0px;
+            y: 3px;
+            height: 4px;
+            width: parent.width * (root.dragging ? root.shown : root.value) / 100;
+            border-radius: 2px;
+            background: CentralTokens.color-accent-primary;
+        }
+        touch := TouchArea {
+            accessible-role: slider;
+            accessible-label: root.dewey;
+            accessible-value: root.key + ":" + root.value;
+            accessible-value-minimum: 0;
+            accessible-value-maximum: 100;
+            accessible-value-step: 5;
+            accessible-action-increment => { root.changed-to(min(100, root.value + 5)); }
+            accessible-action-decrement => { root.changed-to(max(0, root.value - 5)); }
+            pointer-event(event) => {
+                if event.kind == PointerEventKind.down {
+                    root.dragging = true;
+                }
+                if event.kind == PointerEventKind.up && root.dragging {
+                    root.dragging = false;
+                    root.changed-to(root.shown);
+                }
+            }
+            moved => {
+                if self.pressed {
+                    root.shown = max(0, min(100, round(self.mouse-x / track.width * 100)));
+                }
+            }
+            clicked => {
+                root.changed-to(max(0, min(100, round(self.mouse-x / track.width * 100))));
+            }
+        }
+    }
+}
+
+export component GraphView inherits Rectangle {
+    vertical-stretch: 1;
+    background: CentralTokens.color-bg-canvas;
+    border-radius: CentralTokens.radius-md;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    clip: true;
+
+    property <bool> settings-open: false;
+
+    // Dot colour for each type, as in the legend.
+    pure function type-color(key: string) -> color {
+        if key == "page" || key == "document" {
+            return CentralTokens.color-label-blue;
+        }
+        if key == "task" || key == "errand" {
+            return CentralTokens.color-label-green;
+        }
+        if key == "project" || key == "goal" || key == "collection" {
+            return CentralTokens.color-label-violet;
+        }
+        if key == "person" || key == "human" || key == "company" {
+            return CentralTokens.color-label-amber;
+        }
+        if key == "note" || key == "bookmark" {
+            return CentralTokens.color-label-cyan;
+        }
+        if key == "invoice" || key == "expense" || key == "receipt" || key == "transaction" {
+            return CentralTokens.color-label-pink;
+        }
+        return CentralTokens.color-label-teal;
+    }
+
+    // CVS.QRY.270.101 — the canvas: lines first, then the dots on top.
+    canvas := Rectangle {
+        accessible-role: groupbox;
+        accessible-label: "CVS.QRY.270.101.DSK";
+        accessible-value: "nodes:" + ViewsUiBridge.graph_nodes.length
+            + "|edges:" + ViewsUiBridge.graph_edges.length
+            + "|selected:" + ViewsUiBridge.graph_selected_id;
+
+        // A click on empty canvas lets go of the picked object.
+        TouchArea {
+            clicked => {
+                ViewsUiBridge.select_graph_node("");
+                root.settings-open = false;
+            }
+        }
+
+        if ViewsUiBridge.graph_show_links : Rectangle {
+            for e in ViewsUiBridge.graph_edges : Path {
+                property <float> x1: canvas.width / 1px * e.x1 / 1000;
+                property <float> y1: canvas.height / 1px * e.y1 / 1000;
+                property <float> x2: canvas.width / 1px * e.x2 / 1000;
+                property <float> y2: canvas.height / 1px * e.y2 / 1000;
+                property <angle> heading: Math.atan2(self.y2 - self.y1, self.x2 - self.x1);
+                // Stop short of the target dot so an arrow tip stays visible.
+                property <float> tip-x: self.x2 - Math.cos(self.heading) * 8;
+                property <float> tip-y: self.y2 - Math.sin(self.heading) * 8;
+                property <bool> lit: ViewsUiBridge.graph_selected_id != ""
+                    && (e.source == ViewsUiBridge.graph_selected_id || e.target == ViewsUiBridge.graph_selected_id);
+                x: 0px;
+                y: 0px;
+                width: canvas.width;
+                height: canvas.height;
+                viewbox-x: 0;
+                viewbox-y: 0;
+                viewbox-width: canvas.width / 1px;
+                viewbox-height: canvas.height / 1px;
+                stroke: self.lit ? CentralTokens.color-label-blue : CentralTokens.color-border-subtle;
+                stroke-width: self.lit ? 1.5px : 1px;
+                commands: "M " + self.x1 + " " + self.y1 + " L " + self.tip-x + " " + self.tip-y
+                    + (ViewsUiBridge.graph_show_arrows
+                        ? (" M " + (self.tip-x - Math.cos(self.heading - 25deg) * 7) + " " + (self.tip-y - Math.sin(self.heading - 25deg) * 7)
+                            + " L " + self.tip-x + " " + self.tip-y
+                            + " L " + (self.tip-x - Math.cos(self.heading + 25deg) * 7) + " " + (self.tip-y - Math.sin(self.heading + 25deg) * 7))
+                        : "");
+            }
+        }
+
+        for n in ViewsUiBridge.graph_nodes : Rectangle {
+            property <bool> picked: n.id == ViewsUiBridge.graph_selected_id;
+            // With an object picked, the ones not linked to it fade back.
+            property <bool> faded: ViewsUiBridge.graph_selected_id != "" && !n.near;
+            property <length> cx: canvas.width * n.x / 1000;
+            property <length> cy: canvas.height * n.y / 1000;
+            visible: !n.unlinked || ViewsUiBridge.graph_show_unlinked;
+            x: self.cx - self.width / 2;
+            y: self.cy - 12px;
+            width: 140px;
+            height: 44px;
+            opacity: n.dimmed ? 0.3 : 1.0;
+
+            // The dot: larger with a ring when picked; a dashed ring when unlinked.
+            if !n.unlinked : Rectangle {
+                x: (parent.width - self.width) / 2;
+                y: 12px - self.height / 2;
+                width: picked ? 16px : 10px;
+                height: self.width;
+                border-radius: self.width / 2;
+                background: root.type-color(n.type_name);
+                opacity: faded ? 0.45 : 1.0;
+                border-width: picked ? 2px : 0px;
+                border-color: CentralTokens.color-text-primary;
+            }
+            if n.unlinked : Image {
+                x: (parent.width - self.width) / 2;
+                y: 12px - self.height / 2;
+                width: 12px;
+                height: 12px;
+                source: CentralIcons.line-dashed-circle;
+                colorize: CentralTokens.color-text-secondary;
+            }
+            if n.show_label : Text {
+                y: 20px;
+                width: parent.width;
+                text: n.title == "" ? "Untitled" : n.title;
+                font-size: 11px;
+                font-weight: picked ? 600 : 400;
+                color: faded ? CentralTokens.color-text-muted
+                    : (picked || n.near) ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+                horizontal-alignment: center;
+                overflow: elide;
+            }
+            TouchArea {
+                x: (parent.width - self.width) / 2;
+                y: 0px;
+                width: 24px;
+                height: 24px;
+                accessible-role: button;
+                accessible-label: "CVS.QRY.270.101.DSK";
+                accessible-value: (n.unlinked ? "unlinked|" : "linked|") + n.id;
+                accessible-description: (picked ? "selected|" : n.near ? "near|" : faded ? "faded|" : "")
+                    + (n.dimmed ? "dimmed|" : "") + n.type_name + "|" + n.title;
+                accessible-action-default => { ViewsUiBridge.select_graph_node(n.id); }
+                clicked => {
+                    ViewsUiBridge.select_graph_node(picked ? "" : n.id);
+                    root.settings-open = false;
+                }
+                double-clicked => { ViewsUiBridge.open_beside(n.id); }
+            }
+        }
+    }
+
+    // CVS.QRY.270.202 — search the graph; matches stay bright, the rest dim.
+    Rectangle {
+        x: 16px;
+        y: 16px;
+        width: 180px;
+        height: 30px;
         border-radius: CentralTokens.radius-sm;
+        background: CentralTokens.color-bg-surface-elevated;
+        border-width: search.has-focus ? 1px : 0px;
+        border-color: CentralTokens.color-border-strong;
+
+        Image {
+            x: 8px;
+            y: (parent.height - self.height) / 2;
+            width: 14px;
+            height: 14px;
+            source: CentralIcons.line-search;
+            colorize: CentralTokens.color-text-muted;
+        }
+        if search.text == "" : Text {
+            x: 28px;
+            height: parent.height;
+            text: "Search the graph";
+            font-size: CentralTokens.font-body-sm;
+            color: CentralTokens.color-text-muted;
+            vertical-alignment: center;
+        }
+        search := TextInput {
+            x: 28px;
+            width: parent.width - 36px;
+            height: parent.height;
+            text: ViewsUiBridge.graph_search;
+            font-size: CentralTokens.font-body-sm;
+            color: CentralTokens.color-text-primary;
+            vertical-alignment: center;
+            single-line: true;
+            accessible-role: text-input;
+            accessible-label: "CVS.QRY.270.202.DSK";
+            accessible-value: self.text;
+            edited => {
+                ViewsUiBridge.set_graph_opts(
+                    ViewsUiBridge.graph_show_labels,
+                    ViewsUiBridge.graph_type_filter_csv,
+                    self.text);
+            }
+        }
+    }
+
+    // CVS.QRY.270.201 — the settings button, top right.
+    Rectangle {
+        x: parent.width - self.width - 16px;
+        y: 16px;
+        width: 30px;
+        height: 30px;
+        border-radius: CentralTokens.radius-sm;
+        background: root.settings-open || gear.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+        Image {
+            x: 7px;
+            y: 7px;
+            width: 16px;
+            height: 16px;
+            source: CentralIcons.line-sliders;
+            colorize: root.settings-open ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+        }
+        gear := TouchArea {
+            accessible-role: button;
+            accessible-label: "CVS.QRY.270.201.DSK";
+            accessible-value: "settings";
+            accessible-description: root.settings-open ? "open" : "";
+            accessible-action-default => { root.settings-open = !root.settings-open; }
+            clicked => { root.settings-open = !root.settings-open; }
+        }
+    }
+
+    // The legend, bottom left: one dot per type on the graph.
+    if ViewsUiBridge.graph_types.length > 0 : Rectangle {
+        x: 16px;
+        y: parent.height - self.height - 16px;
+        height: 22px;
+        width: legend.preferred-width + 16px;
+        border-radius: CentralTokens.radius-sm;
+        background: CentralTokens.color-bg-surface-card;
         accessible-role: list;
         accessible-label: "CVS.QRY.270.101.DSK";
-        accessible-value: ViewsUiBridge.graph_nodes_json;
-
-        HorizontalLayout {
-            padding-left: CentralTokens.spacing-xs;
-            padding-right: CentralTokens.spacing-xs;
-            spacing: CentralTokens.spacing-xs;
-            Text {
-                text: "Graph";
-                color: CentralTokens.color-text-muted;
-                font-size: CentralTokens.font-caption;
-                vertical-alignment: center;
-            }
-            Rectangle {
-                width: 72px;
-                height: 22px;
-                y: (parent.height - self.height) / 2;
-                border-radius: CentralTokens.radius-xs;
-                background: ViewsUiBridge.graph_show_labels ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
+        accessible-value: "legend";
+        legend := HorizontalLayout {
+            x: 8px;
+            spacing: 10px;
+            for t in ViewsUiBridge.graph_types : HorizontalLayout {
+                spacing: 5px;
+                visible: t.on;
+                width: t.on ? self.preferred-width : 0px;
+                Rectangle {
+                    width: 7px;
+                    height: 7px;
+                    y: (parent.height - self.height) / 2;
+                    border-radius: 3.5px;
+                    background: root.type-color(t.key);
+                }
                 Text {
-                    text: "Labels";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 10px;
-                    horizontal-alignment: center;
+                    text: t.label;
+                    font-size: 11px;
+                    color: CentralTokens.color-text-secondary;
                     vertical-alignment: center;
                 }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "CVS.QRY.270.201.DSK";
-                    accessible-value: ViewsUiBridge.graph_show_labels ? "labels|true" : "labels|false";
-                    clicked => {
+            }
+        }
+    }
+
+    // CVS.QRY.270.201 — the settings panel: Show, Filter (one switch per type), Forces.
+    if root.settings-open : Rectangle {
+        x: parent.width - self.width - 16px;
+        y: 52px;
+        width: 220px;
+        height: min(panel.preferred-height, parent.height - 68px);
+        border-radius: CentralTokens.radius-lg;
+        background: CentralTokens.color-bg-surface-card;
+        border-width: 1px;
+        border-color: CentralTokens.color-border-subtle;
+        drop-shadow-blur: 24px;
+        drop-shadow-color: #00000066;
+        drop-shadow-offset-y: 8px;
+        accessible-role: groupbox;
+        accessible-label: "CVS.QRY.270.201.DSK";
+        accessible-value: "panel";
+        TouchArea { }
+
+        Flickable {
+            viewport-height: panel.preferred-height;
+            panel := VerticalLayout {
+                padding: 12px;
+                spacing: 2px;
+
+                Text {
+                    text: "Graph";
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 600;
+                    color: CentralTokens.color-text-primary;
+                    height: 24px;
+                    vertical-alignment: center;
+                }
+                Text {
+                    text: "Show";
+                    font-size: CentralTokens.font-caption;
+                    color: CentralTokens.color-text-muted;
+                    height: 20px;
+                    vertical-alignment: center;
+                }
+                Toggle {
+                    label: "Links between objects";
+                    on: ViewsUiBridge.graph_show_links;
+                    dewey: "CVS.QRY.270.201.DSK";
+                    value: "show:links";
+                    toggled => { ViewsUiBridge.graph_show_links = !ViewsUiBridge.graph_show_links; }
+                }
+                Toggle {
+                    label: "Unlinked objects";
+                    on: ViewsUiBridge.graph_show_unlinked;
+                    dewey: "CVS.QRY.270.201.DSK";
+                    value: "show:unlinked";
+                    toggled => { ViewsUiBridge.graph_show_unlinked = !ViewsUiBridge.graph_show_unlinked; }
+                }
+                Toggle {
+                    label: "Labels";
+                    on: ViewsUiBridge.graph_show_labels;
+                    dewey: "CVS.QRY.270.201.DSK";
+                    value: "show:labels";
+                    toggled => {
                         ViewsUiBridge.set_graph_opts(
                             !ViewsUiBridge.graph_show_labels,
                             ViewsUiBridge.graph_type_filter_csv,
-                            ViewsUiBridge.graph_search
-                        );
+                            ViewsUiBridge.graph_search);
                     }
                 }
-            }
-            Rectangle {
-                width: 88px;
-                height: 22px;
-                y: (parent.height - self.height) / 2;
-                border-radius: CentralTokens.radius-xs;
-                background: CentralTokens.color-bg-surface-elevated;
+                Toggle {
+                    label: "Arrows";
+                    on: ViewsUiBridge.graph_show_arrows;
+                    dewey: "CVS.QRY.270.201.DSK";
+                    value: "show:arrows";
+                    toggled => { ViewsUiBridge.graph_show_arrows = !ViewsUiBridge.graph_show_arrows; }
+                }
+
+                if ViewsUiBridge.graph_types.length > 0 : Text {
+                    text: "Filter";
+                    font-size: CentralTokens.font-caption;
+                    color: CentralTokens.color-text-muted;
+                    height: 24px;
+                    vertical-alignment: bottom;
+                }
+                for t in ViewsUiBridge.graph_types : Toggle {
+                    label: t.label;
+                    on: t.on;
+                    dewey: "CVS.QRY.270.201.DSK";
+                    value: "type:" + t.key;
+                    toggled => { ViewsUiBridge.toggle_graph_type(t.key); }
+                }
+
                 Text {
-                    text: "Type=task";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 10px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
+                    text: "Forces";
+                    font-size: CentralTokens.font-caption;
+                    color: CentralTokens.color-text-muted;
+                    height: 24px;
+                    vertical-alignment: bottom;
                 }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "CVS.QRY.270.201.DSK";
-                    accessible-value: "type|task";
-                    clicked => {
-                        ViewsUiBridge.set_graph_opts(ViewsUiBridge.graph_show_labels, "task", ViewsUiBridge.graph_search);
+                ForceSlider {
+                    label: "Link distance";
+                    key: "link";
+                    value: ViewsUiBridge.graph_link_distance;
+                    dewey: "CVS.QRY.270.201.DSK";
+                    changed-to(v) => {
+                        ViewsUiBridge.graph_link_distance = v;
+                        ViewsUiBridge.set_graph_forces(v, ViewsUiBridge.graph_repel, ViewsUiBridge.graph_centre_pull);
                     }
                 }
-            }
-            Rectangle {
-                width: 96px;
-                height: 22px;
-                y: (parent.height - self.height) / 2;
-                border-radius: CentralTokens.radius-xs;
-                background: CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "Search Task";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 10px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "CVS.QRY.270.201.DSK";
-                    accessible-value: "search|Task 0";
-                    clicked => {
-                        ViewsUiBridge.set_graph_opts(ViewsUiBridge.graph_show_labels, ViewsUiBridge.graph_type_filter_csv, "Task 0");
+                ForceSlider {
+                    label: "Repel";
+                    key: "repel";
+                    value: ViewsUiBridge.graph_repel;
+                    dewey: "CVS.QRY.270.201.DSK";
+                    changed-to(v) => {
+                        ViewsUiBridge.graph_repel = v;
+                        ViewsUiBridge.set_graph_forces(ViewsUiBridge.graph_link_distance, v, ViewsUiBridge.graph_centre_pull);
                     }
                 }
-            }
-            Rectangle {
-                width: 72px;
-                height: 22px;
-                y: (parent.height - self.height) / 2;
-                border-radius: CentralTokens.radius-xs;
-                background: CentralTokens.color-bg-surface-elevated;
-                Text {
-                    text: "Link";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 10px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "CVS.QRY.270.101.DSK";
-                    accessible-value: "link|" + ViewsUiBridge.draft_link_source + "|" + ViewsUiBridge.draft_link_target;
-                    clicked => {
-                        ViewsUiBridge.link_graph_nodes(ViewsUiBridge.draft_link_source, ViewsUiBridge.draft_link_target);
+                ForceSlider {
+                    label: "Centre pull";
+                    key: "centre";
+                    value: ViewsUiBridge.graph_centre_pull;
+                    dewey: "CVS.QRY.270.201.DSK";
+                    changed-to(v) => {
+                        ViewsUiBridge.graph_centre_pull = v;
+                        ViewsUiBridge.set_graph_forces(ViewsUiBridge.graph_link_distance, ViewsUiBridge.graph_repel, v);
                     }
-                }
-            }
-        }
-    }
-
-    Rectangle {
-        vertical-stretch: 1;
-        background: CentralTokens.color-bg-surface-card;
-        border-radius: CentralTokens.radius-sm;
-        border-width: 1px;
-        border-color: CentralTokens.color-border-subtle;
-        accessible-role: list;
-        accessible-label: "CVS.QRY.270.202.DSK";
-        accessible-value: ViewsUiBridge.graph_nodes_json;
-
-        VerticalLayout {
-            padding: CentralTokens.spacing-sm;
-            spacing: CentralTokens.spacing-xs;
-
-            for node in ViewsUiBridge.graph_nodes : Rectangle {
-                height: 28px;
-                background: node.dimmed ? CentralTokens.color-bg-rail-outer : CentralTokens.color-bg-surface-elevated;
-                border-radius: CentralTokens.radius-xs;
-                border-width: node.unlinked ? 1px : 0px;
-                border-color: CentralTokens.color-border-subtle;
-                opacity: node.dimmed ? 0.35 : 1.0;
-                accessible-role: button;
-                accessible-label: "CVS.QRY.270.202.DSK";
-                accessible-value: (node.unlinked ? "unlinked|" : "linked|") + node.id + "|" + node.title;
-
-                HorizontalLayout {
-                    padding-left: CentralTokens.spacing-sm;
-                    padding-right: CentralTokens.spacing-sm;
-                    spacing: CentralTokens.spacing-sm;
-                    Text {
-                        text: node.unlinked ? "○" : "●";
-                        color: node.unlinked ? CentralTokens.color-text-muted : CentralTokens.color-label-teal;
-                        font-size: 12px;
-                        vertical-alignment: center;
-                    }
-                    if node.show_label : Text {
-                        text: node.title;
-                        color: CentralTokens.color-text-primary;
-                        font-size: CentralTokens.font-caption;
-                        font-weight: 600;
-                        vertical-alignment: center;
-                        overflow: elide;
-                    }
-                    Text {
-                        text: node.type_name;
-                        color: CentralTokens.color-text-secondary;
-                        font-size: 9px;
-                        vertical-alignment: center;
-                    }
-                }
-                TouchArea {
-                    clicked => { ViewsUiBridge.open_beside(node.id); }
-                }
-            }
-        }
-    }
-
-    Rectangle {
-        height: 28px;
-        background: CentralTokens.color-bg-rail-outer;
-        border-radius: CentralTokens.radius-xs;
-        accessible-role: list;
-        accessible-label: "CVS.QRY.280.301.DSK";
-        accessible-value: ViewsUiBridge.draft_drop_object_id;
-
-        HorizontalLayout {
-            padding-left: CentralTokens.spacing-xs;
-            spacing: CentralTokens.spacing-xs;
-            Text {
-                text: "Drop onto view";
-                color: CentralTokens.color-text-muted;
-                font-size: CentralTokens.font-caption;
-                vertical-alignment: center;
-            }
-            Rectangle {
-                width: 64px;
-                height: 22px;
-                y: (parent.height - self.height) / 2;
-                border-radius: CentralTokens.radius-xs;
-                background: CentralTokens.color-accent-primary;
-                Text {
-                    text: "Drop";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 10px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "CVS.QRY.280.301.DSK";
-                    accessible-value: "drop|" + ViewsUiBridge.draft_drop_object_id;
-                    clicked => { ViewsUiBridge.drop_onto_view(ViewsUiBridge.draft_drop_object_id); }
                 }
             }
         }
