@@ -75,6 +75,7 @@ fn object_type(key: &str, name: &str) -> central_shell::UiObjectType {
         object_count: 0,
         is_system: true,
         is_selected: key == "task",
+        default_template_id: "".into(),
     }
 }
 

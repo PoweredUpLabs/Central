@@ -212,6 +212,9 @@ pub enum SidebarIntent {
     },
 }
 
+/// Template id that `SidebarIntent::CreateObject` reads as "start blank" (CVS.SCM.400.102).
+pub const BLANK_TEMPLATE_ID: &str = "blank";
+
 /// Reactive sidebar session projected into `SidebarUiBridge`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct SidebarSession {
@@ -495,17 +498,26 @@ pub fn apply_sidebar_intent(
             } else {
                 type_key
             };
+            // CVS.SCM.400.102 — "blank" asks for an empty object: no template at all,
+            // not even the type's default.
+            let blank = template_id.as_deref().map(str::trim) == Some(BLANK_TEMPLATE_ID);
             let template = template_id
                 .as_ref()
                 .map(|s| s.trim().to_string())
-                .filter(|s| !s.is_empty())
+                .filter(|s| !s.is_empty() && s != BLANK_TEMPLATE_ID)
                 .or_else(|| {
+                    if blank {
+                        return None;
+                    }
                     vault
                         .default_template_id(&space_id, type_key)
                         .ok()
                         .flatten()
                 })
                 .or_else(|| {
+                    if blank {
+                        return None;
+                    }
                     // Fall back to the type object's `default_template_id` property
                     // when the install row is empty (sprint 38/44 schema path).
                     let type_doc = vault

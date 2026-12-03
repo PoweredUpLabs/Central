@@ -69,6 +69,10 @@ mod cvs_blk_240_203;
 mod cvs_blk_240_204;
 #[path = "suite/cvs_blk_260_201.rs"]
 mod cvs_blk_260_201;
+#[path = "suite/cvs_blk_400_201_create_types.rs"]
+mod cvs_blk_400_201_create_types;
+#[path = "suite/cvs_blk_400_201_new_object_dialog.rs"]
+mod cvs_blk_400_201_new_object_dialog;
 #[path = "suite/cvs_blk_400_301.rs"]
 mod cvs_blk_400_301;
 #[path = "suite/cvs_blk_400_302.rs"]
@@ -254,6 +258,12 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_blk_110_302", "cvs_blk_110_302_cover_and_width_persist") => {
             cvs_blk_110_302::cvs_blk_110_302_cover_and_width_persist()
         }
+        ("cvs_blk_400_201_create_types", "cvs_blk_400_201_create_types") => {
+            cvs_blk_400_201_create_types::cvs_blk_400_201_create_types()
+        }
+        ("cvs_blk_400_201_new_object_dialog", "cvs_blk_400_201_new_object_dialog") => {
+            cvs_blk_400_201_new_object_dialog::cvs_blk_400_201_new_object_dialog()
+        }
         ("cvs_blk_400_301", "cvs_blk_400_301_locked_template_refuses_edits") => {
             cvs_blk_400_301::cvs_blk_400_301_locked_template_refuses_edits()
         }
@@ -301,6 +311,14 @@ const TESTS: &[(&str, &str)] = &[
         "cvs_blk_110_301_description_on_user_vault",
     ),
     ("cvs_blk_110_302", "cvs_blk_110_302_cover_and_width_persist"),
+    (
+        "cvs_blk_400_201_create_types",
+        "cvs_blk_400_201_create_types",
+    ),
+    (
+        "cvs_blk_400_201_new_object_dialog",
+        "cvs_blk_400_201_new_object_dialog",
+    ),
     (
         "cvs_blk_400_301",
         "cvs_blk_400_301_locked_template_refuses_edits",

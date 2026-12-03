@@ -357,11 +357,32 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
             object_count: t.object_count,
             is_system: t.is_system,
             is_selected: t.is_selected,
+            default_template_id: SharedString::from(t.default_template_id.as_str()),
         })
         .collect();
     bridge.set_object_types(sync_rows(
         bridge.get_object_types(),
         slint_types,
+        |left, right| left.key == right.key,
+    ));
+    // CVS.BLK.400.201 — every type the New object dialog offers.
+    let slint_create_types: Vec<UiObjectType> = snapshot
+        .ui_create_types
+        .iter()
+        .map(|t| UiObjectType {
+            key: SharedString::from(t.key.as_str()),
+            name: SharedString::from(t.name.as_str()),
+            plural_name: SharedString::from(t.plural_name.as_str()),
+            icon: SharedString::from(t.icon.as_str()),
+            object_count: t.object_count,
+            is_system: t.is_system,
+            is_selected: t.is_selected,
+            default_template_id: SharedString::from(t.default_template_id.as_str()),
+        })
+        .collect();
+    bridge.set_create_types(sync_rows(
+        bridge.get_create_types(),
+        slint_create_types,
         |left, right| left.key == right.key,
     ));
     bridge.set_selected_type_key(SharedString::from(snapshot.selected_type_key.as_str()));

@@ -1,4 +1,6 @@
-//! Dewey: `SHL.TOP.130.201.DSK` — primary + New Object button.
+//! Dewey: `SHL.TOP.130.201.DSK` — the top bar's New button opens Anytype's New object
+//! dialog (`CVS.BLK.400.201.DSK`); a click outside the dialog, here on New again,
+//! closes it.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
@@ -24,10 +26,16 @@ pub fn shl_top_130_201_new_object_button() {
         button[0].single_click(PointerEventButton::Left).await;
         assert!(bridge.get_quick_new_object_open());
         assert_eq!(button[0].accessible_value().as_deref(), Some("open"));
+        let dialog: Vec<_> =
+            ElementHandle::find_by_accessible_label(&window, "CVS.BLK.400.201.DSK").collect();
+        assert!(!dialog.is_empty(), "New opens the New object dialog");
 
         button[0].single_click(PointerEventButton::Left).await;
         assert!(!bridge.get_quick_new_object_open());
         assert_eq!(button[0].accessible_value().as_deref(), Some("closed"));
+        let dialog: Vec<_> =
+            ElementHandle::find_by_accessible_label(&window, "CVS.BLK.400.201.DSK").collect();
+        assert!(dialog.is_empty(), "the dialog closed");
 
         slint::quit_event_loop().unwrap();
     })
