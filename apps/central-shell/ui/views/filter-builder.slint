@@ -1,343 +1,157 @@
-// Sprint 43 — nested filter chip bar + builder controls.
-import { CentralTokens } from "../design-tokens.slint";
+// Sprint 43 filters, shown as the Anytype filter menu: current filters as rows,
+// then a new filter picked property → condition → value, then "Add filter".
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { ViewsUiBridge } from "views-bridge.slint";
+import { MenuHeading, MenuItem, MenuDivider, MenuNote } from "view-menu.slint";
 
 export component FilterBuilder inherits VerticalLayout {
-    spacing: CentralTokens.spacing-xs;
+    // Which picker is unfolded: "property", "condition", "value" or "".
+    in-out property <string> picking: "";
 
-    Rectangle {
-        height: 30px;
-        background: CentralTokens.color-bg-surface-card;
-        border-radius: CentralTokens.radius-sm;
-        border-width: 1px;
-        border-color: CentralTokens.color-border-subtle;
-        accessible-role: list;
-        accessible-label: "CVS.QRY.130.101.DSK";
-        accessible-value: ViewsUiBridge.filter_chips_label == "" ? "none" : ViewsUiBridge.filter_chips_label;
+    spacing: 0px;
 
-        HorizontalLayout {
-            padding-left: CentralTokens.spacing-xs;
-            padding-right: CentralTokens.spacing-xs;
-            spacing: CentralTokens.spacing-xs;
-            alignment: start;
+    MenuHeading {
+        text: "Filters";
+        dewey: "CVS.QRY.130.101.DSK";
+        value: ViewsUiBridge.filter_chips_label == "" ? "none" : ViewsUiBridge.filter_chips_label;
+        action: ViewsUiBridge.filter_chips_label == "" ? "" : "Clear";
+        action-dewey: "CVS.QRY.130.101.DSK";
+        action-value: "clear";
+        action-clicked => { ViewsUiBridge.clear_filters(); }
+    }
 
-            Text {
-                text: "Filters";
-                color: CentralTokens.color-text-muted;
-                font-size: CentralTokens.font-caption;
-                vertical-alignment: center;
-            }
+    if ViewsUiBridge.filter_chips_label == "" : MenuNote {
+        text: "No filters yet";
+    }
 
-            if ViewsUiBridge.filter_chips_label == "" : Text {
-                text: "No filters";
-                color: CentralTokens.color-text-secondary;
-                font-size: 10px;
-                vertical-alignment: center;
-            }
+    for chip in ViewsUiBridge.chips : MenuItem {
+        label: chip.label;
+        icon: CentralIcons.filter;
+        has-icon: true;
+        dewey: "CVS.QRY.110.204.DSK";
+        value: chip.label;
+    }
 
-            for chip in ViewsUiBridge.chips : Rectangle {
-                height: 22px;
-                y: (parent.height - self.height) / 2;
-                border-radius: CentralTokens.radius-xs;
-                background: CentralTokens.color-bg-surface-elevated;
-                border-width: 1px;
-                border-color: CentralTokens.color-border-subtle;
-                accessible-role: text;
-                accessible-label: "CVS.QRY.110.204.DSK";
-                accessible-value: chip.label;
-                HorizontalLayout {
-                    padding-left: 6px;
-                    padding-right: 6px;
-                    Text {
-                        text: chip.label;
-                        color: CentralTokens.color-text-primary;
-                        font-size: 10px;
-                        vertical-alignment: center;
-                    }
-                }
-            }
+    MenuDivider { }
 
-            Rectangle {
-                width: 56px;
-                height: 22px;
-                y: (parent.height - self.height) / 2;
-                border-radius: CentralTokens.radius-xs;
-                background: CentralTokens.color-bg-rail-outer;
-                Text {
-                    text: "Clear";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 10px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "CVS.QRY.130.101.DSK";
-                    accessible-value: "clear";
-                    clicked => { ViewsUiBridge.clear_filters(); }
-                }
+    MenuHeading {
+        text: "New filter";
+    }
+
+    MenuItem {
+        label: "Property";
+        meta: ViewsUiBridge.draft_filter_property;
+        chevron: true;
+        dewey: "CVS.QRY.110.204.DSK";
+        value: "property:" + ViewsUiBridge.draft_filter_property;
+        clicked => { root.picking = root.picking == "property" ? "" : "property"; }
+    }
+    if root.picking == "property" : VerticalLayout {
+        for prop in ["priority", "status", "due", "title", "score", "assignee"] : MenuItem {
+            label: prop;
+            indent: 16px;
+            selected: ViewsUiBridge.draft_filter_property == prop;
+            dewey: "CVS.QRY.110.204.DSK";
+            value: "property=" + prop;
+            clicked => {
+                ViewsUiBridge.draft_filter_property = prop;
+                root.picking = "";
             }
         }
     }
 
-    HorizontalLayout {
-        height: 28px;
-        spacing: CentralTokens.spacing-xs;
-        alignment: start;
-
-        Rectangle {
-            width: 52px;
-            height: 24px;
-            border-radius: CentralTokens.radius-xs;
-            background: ViewsUiBridge.join_mode == "and" ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: "AND";
-                color: CentralTokens.color-text-primary;
-                font-size: 10px;
-                font-weight: 700;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                clicked => { ViewsUiBridge.set_join_mode("and"); }
-            }
-        }
-        Rectangle {
-            width: 52px;
-            height: 24px;
-            border-radius: CentralTokens.radius-xs;
-            background: ViewsUiBridge.join_mode == "or" ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: "OR";
-                color: CentralTokens.color-text-primary;
-                font-size: 10px;
-                font-weight: 700;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                clicked => { ViewsUiBridge.set_join_mode("or"); }
-            }
-        }
-        Rectangle {
-            width: 88px;
-            height: 24px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: "Add filter";
-                color: CentralTokens.color-text-primary;
-                font-size: 10px;
-                font-weight: 600;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.QRY.110.204.DSK";
-                accessible-value: "add|" + ViewsUiBridge.draft_filter_property + "|" + ViewsUiBridge.draft_filter_condition + "|" + ViewsUiBridge.draft_filter_value;
-                clicked => { ViewsUiBridge.add_filter_rule(); }
-            }
-        }
-        Rectangle {
-            width: 110px;
-            height: 24px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: "Turn into group";
-                color: CentralTokens.color-text-primary;
-                font-size: 10px;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.QRY.110.204.DSK";
-                accessible-value: "group|" + ViewsUiBridge.join_mode;
-                clicked => { ViewsUiBridge.turn_into_group(); }
-            }
-        }
-        Rectangle {
-            width: 120px;
-            height: 24px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: "Current user";
-                color: CentralTokens.color-text-primary;
-                font-size: 10px;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.QRY.280.101.DSK";
-                accessible-value: "current_user";
-                clicked => {
-                    ViewsUiBridge.draft_filter_property = "assignee";
-                    ViewsUiBridge.draft_filter_condition = "equal";
-                    ViewsUiBridge.draft_filter_value = "current_user";
-                    ViewsUiBridge.add_filter_rule();
-                }
-            }
-        }
-        Rectangle {
-            width: 110px;
-            height: 24px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: "This object";
-                color: CentralTokens.color-text-primary;
-                font-size: 10px;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.QRY.280.101.DSK";
-                accessible-value: "this_object";
-                clicked => {
-                    ViewsUiBridge.draft_filter_property = "related";
-                    ViewsUiBridge.draft_filter_condition = "equal";
-                    ViewsUiBridge.draft_filter_value = "this_object";
-                    ViewsUiBridge.add_filter_rule();
-                }
+    MenuItem {
+        label: "Condition";
+        meta: ViewsUiBridge.draft_filter_condition;
+        chevron: true;
+        dewey: "CVS.QRY.110.204.DSK";
+        value: "condition:" + ViewsUiBridge.draft_filter_condition;
+        clicked => { root.picking = root.picking == "condition" ? "" : "condition"; }
+    }
+    if root.picking == "condition" : VerticalLayout {
+        for cond in ["equal", "not_equal", "contains", "empty", "not_empty", "greater", "less"] : MenuItem {
+            label: cond;
+            indent: 16px;
+            selected: ViewsUiBridge.draft_filter_condition == cond;
+            dewey: "CVS.QRY.110.204.DSK";
+            value: "condition=" + cond;
+            clicked => {
+                ViewsUiBridge.draft_filter_condition = cond;
+                root.picking = "";
             }
         }
     }
 
-    // Value pickers by format (text / number / date relatives / options / checkbox)
-    HorizontalLayout {
-        height: 26px;
-        spacing: CentralTokens.spacing-xs;
-        alignment: start;
-        Text {
-            text: "Property";
-            color: CentralTokens.color-text-muted;
-            font-size: 10px;
-            vertical-alignment: center;
-        }
-        for prop in ["priority", "status", "due", "title", "score", "assignee"] : Rectangle {
-            height: 22px;
-            border-radius: CentralTokens.radius-xs;
-            background: ViewsUiBridge.draft_filter_property == prop ? CentralTokens.color-accent-primary : CentralTokens.color-bg-rail-outer;
-            HorizontalLayout {
-                padding-left: 4px;
-                padding-right: 4px;
-                Text {
-                    text: prop;
-                    color: CentralTokens.color-text-primary;
-                    font-size: 10px;
-                    vertical-alignment: center;
-                }
-            }
-            TouchArea {
-                clicked => { ViewsUiBridge.draft_filter_property = prop; }
+    MenuItem {
+        label: "Value";
+        meta: ViewsUiBridge.draft_filter_value;
+        chevron: true;
+        dewey: "CVS.QRY.110.205.DSK";
+        value: "pick";
+        clicked => { root.picking = root.picking == "value" ? "" : "value"; }
+    }
+    if root.picking == "value" : VerticalLayout {
+        for val in ["High", "Urgent", "Done", "Todo", "Today", "Tomorrow", "Yesterday", "true", "false"] : MenuItem {
+            label: val;
+            indent: 16px;
+            selected: ViewsUiBridge.draft_filter_value == val;
+            dewey: "CVS.QRY.110.205.DSK";
+            value: val;
+            clicked => {
+                ViewsUiBridge.draft_filter_value = val;
+                root.picking = "";
             }
         }
     }
 
-    HorizontalLayout {
-        height: 26px;
-        spacing: CentralTokens.spacing-xs;
-        alignment: start;
-        Text {
-            text: "Condition";
-            color: CentralTokens.color-text-muted;
-            font-size: 10px;
-            vertical-alignment: center;
-        }
-        for cond in ["equal", "not_equal", "contains", "empty", "not_empty", "greater", "less"] : Rectangle {
-            height: 22px;
-            border-radius: CentralTokens.radius-xs;
-            background: ViewsUiBridge.draft_filter_condition == cond ? CentralTokens.color-accent-primary : CentralTokens.color-bg-rail-outer;
-            HorizontalLayout {
-                padding-left: 4px;
-                padding-right: 4px;
-                Text {
-                    text: cond;
-                    color: CentralTokens.color-text-primary;
-                    font-size: 10px;
-                    vertical-alignment: center;
-                }
-            }
-            TouchArea {
-                clicked => { ViewsUiBridge.draft_filter_condition = cond; }
-            }
-        }
+    MenuItem {
+        label: "Match";
+        meta: ViewsUiBridge.join_mode == "or" ? "Any filter" : "All filters";
+        dewey: "CVS.QRY.110.204.DSK";
+        value: "join|" + ViewsUiBridge.join_mode;
+        clicked => { ViewsUiBridge.set_join_mode(ViewsUiBridge.join_mode == "or" ? "and" : "or"); }
     }
 
-    HorizontalLayout {
-        height: 26px;
-        spacing: CentralTokens.spacing-xs;
-        alignment: start;
-        Text {
-            text: "Value";
-            color: CentralTokens.color-text-muted;
-            font-size: 10px;
-            vertical-alignment: center;
-        }
-        for val in ["High", "Urgent", "Done", "Todo", "Today", "Tomorrow", "Yesterday", "true", "false"] : Rectangle {
-            height: 22px;
-            border-radius: CentralTokens.radius-xs;
-            background: ViewsUiBridge.draft_filter_value == val ? CentralTokens.color-accent-primary : CentralTokens.color-bg-rail-outer;
-            HorizontalLayout {
-                padding-left: 4px;
-                padding-right: 4px;
-                Text {
-                    text: val;
-                    color: CentralTokens.color-text-primary;
-                    font-size: 10px;
-                    vertical-alignment: center;
-                }
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.QRY.110.205.DSK";
-                accessible-value: val;
-                clicked => { ViewsUiBridge.draft_filter_value = val; }
-            }
+    MenuDivider { }
+
+    MenuItem {
+        label: "Add filter";
+        icon: CentralIcons.add;
+        has-icon: true;
+        dewey: "CVS.QRY.110.204.DSK";
+        value: "add|" + ViewsUiBridge.draft_filter_property + "|" + ViewsUiBridge.draft_filter_condition + "|" + ViewsUiBridge.draft_filter_value;
+        clicked => { ViewsUiBridge.add_filter_rule(); }
+    }
+    MenuItem {
+        label: "Turn into group";
+        dewey: "CVS.QRY.110.204.DSK";
+        value: "group|" + ViewsUiBridge.join_mode;
+        clicked => { ViewsUiBridge.turn_into_group(); }
+    }
+    MenuItem {
+        label: "Assigned to me";
+        icon: CentralIcons.person;
+        has-icon: true;
+        dewey: "CVS.QRY.280.101.DSK";
+        value: "current_user";
+        clicked => {
+            ViewsUiBridge.draft_filter_property = "assignee";
+            ViewsUiBridge.draft_filter_condition = "equal";
+            ViewsUiBridge.draft_filter_value = "current_user";
+            ViewsUiBridge.add_filter_rule();
         }
     }
-
-    HorizontalLayout {
-        height: 28px;
-        spacing: CentralTokens.spacing-xs;
-        Text {
-            text: "Search";
-            color: CentralTokens.color-text-muted;
-            font-size: 10px;
-            vertical-alignment: center;
-        }
-        Rectangle {
-            width: 160px;
-            height: 24px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-surface-elevated;
-            border-width: 1px;
-            border-color: CentralTokens.color-border-subtle;
-            Text {
-                text: ViewsUiBridge.search_text == "" ? "Search in view…" : ViewsUiBridge.search_text;
-                color: CentralTokens.color-text-secondary;
-                font-size: 10px;
-                vertical-alignment: center;
-                horizontal-alignment: center;
-            }
-            TouchArea {
-                accessible-role: text;
-                accessible-label: "CVS.QRY.110.206.DSK";
-                accessible-value: ViewsUiBridge.search_text;
-                clicked => {
-                    // Tests set draft via publish then click; cycle a demo needle.
-                    if (ViewsUiBridge.search_text == "") {
-                        ViewsUiBridge.search_in_view("Task");
-                    } else {
-                        ViewsUiBridge.search_in_view("");
-                    }
-                }
-            }
+    MenuItem {
+        label: "Linked to this object";
+        icon: CentralIcons.hub;
+        has-icon: true;
+        dewey: "CVS.QRY.280.101.DSK";
+        value: "this_object";
+        clicked => {
+            ViewsUiBridge.draft_filter_property = "related";
+            ViewsUiBridge.draft_filter_condition = "equal";
+            ViewsUiBridge.draft_filter_value = "this_object";
+            ViewsUiBridge.add_filter_rule();
         }
     }
 }

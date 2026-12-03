@@ -30,10 +30,8 @@ pub fn cvs_qry_280_201_manual_order_clears_conflicting_sort_and_empty_sorts_last
             settle(&window, &vault, &session, &intent_rx).await;
             if let Ok(prompt) = support::accessible_value(&window, "CVS.QRY.280.201.DSK") {
                 if prompt.contains("clear-sort-prompt") || prompt == "manual" {
-                    click_value(&window, "CVS.QRY.280.201.DSK", "clear-sort-prompt")
-                        .await
-                        .ok();
-                    support::invoke_confirm_manual(&window, &ids.join(","));
+                    // The sort menu asks first; press its "Clear sort" button.
+                    click_value(&window, "CVS.QRY.280.201.DSK", "confirm").await?;
                     settle(&window, &vault, &session, &intent_rx).await;
                 }
             }
