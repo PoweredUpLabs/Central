@@ -67,6 +67,8 @@ export struct UiObjectCard {
     duration_minutes: int,
     thumbnail_cid: string,
     thumbnail_bytes: int,
+    // CVS.BLK.140.006 — Done is ticked; rows strike the title through.
+    is_done: bool,
 }
 
 export struct UiKanbanColumn {
@@ -92,6 +94,8 @@ export struct UiNavLink {
     id: string,
     title: string,
     detail: string,
+    // CVS.BLK.140.006 — a done task, struck through in the sidebar.
+    done: bool,
 }
 
 export struct UiSchemaProperty {

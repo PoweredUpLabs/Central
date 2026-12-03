@@ -22,6 +22,7 @@ fn pin(id: &str, title: &str) -> central_shell::UiObjectCard {
         duration_minutes: 0,
         thumbnail_cid: String::new().into(),
         thumbnail_bytes: 0,
+        is_done: false,
     }
 }
 

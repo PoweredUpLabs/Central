@@ -1,6 +1,7 @@
 // Sprint 47 — list layout body (`CVS.QRY.250.*.DSK`).
 import { CentralTokens } from "../design-tokens.slint";
 import { ViewsUiBridge } from "views-bridge.slint";
+import { StrikeTitle } from "../strike-title.slint";
 
 export component ListView inherits VerticalLayout {
     spacing: CentralTokens.spacing-xs;
@@ -102,12 +103,11 @@ export component ListView inherits VerticalLayout {
                     VerticalLayout {
                         spacing: 2px;
                         alignment: center;
-                        Text {
+                        StrikeTitle {
                             text: card.title;
-                            color: CentralTokens.color-text-primary;
+                            done: card.done;
                             font-size: CentralTokens.font-body-sm;
                             font-weight: 600;
-                            overflow: elide;
                         }
                         if ViewsUiBridge.list_style == "regular" : Text {
                             text: card.description == "" ? "No description" : card.description;

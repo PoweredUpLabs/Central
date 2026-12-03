@@ -4,6 +4,7 @@
 
 import { CentralTokens } from "design-tokens.slint";
 import { UiObjectCard } from "models.slint";
+import { StrikeTitle } from "strike-title.slint";
 
 export component ObjectTabStrip inherits Rectangle {
     in property <[UiObjectCard]> tabs;
@@ -196,14 +197,12 @@ export component CollectionListView inherits VerticalLayout {
         HorizontalLayout {
             padding-left: 10px;
             padding-right: 10px;
-            Text {
+            StrikeTitle {
                 text: row.title;
-                color: CentralTokens.color-text-primary;
+                done: row.is_done;
                 font-size: CentralTokens.font-body-sm;
                 font-weight: 600;
-                vertical-alignment: center;
                 horizontal-stretch: 1;
-                overflow: elide;
             }
             Text {
                 text: row.updated_at_label;
@@ -390,11 +389,23 @@ export component CalendarMonthView inherits VerticalLayout {
         }
     }
 
-    for row in root.rows : Text {
-        text: row.title + "  ·  " + row.updated_at_label;
-        color: CentralTokens.color-accent-primary;
-        font-size: CentralTokens.font-caption;
-        overflow: elide;
+    for row in root.rows : HorizontalLayout {
+        spacing: CentralTokens.spacing-xs;
+        StrikeTitle {
+            horizontal-stretch: 0;
+            text: row.title;
+            done: row.is_done;
+            text-color: CentralTokens.color-accent-primary;
+            font-size: CentralTokens.font-caption;
+            font-weight: 400;
+        }
+        Text {
+            horizontal-stretch: 1;
+            text: "·  " + row.updated_at_label;
+            color: CentralTokens.color-accent-primary;
+            font-size: CentralTokens.font-caption;
+            overflow: elide;
+        }
     }
 }
 

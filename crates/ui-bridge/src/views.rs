@@ -369,6 +369,10 @@ pub struct ViewsSession {
     pub graph_repel: i32,
     #[serde(default)]
     pub graph_centre_pull: i32,
+    /// CVS.BLK.140.006 — ids of the shown objects whose Done checkbox is ticked,
+    /// so every row, card and board column strikes their titles through.
+    #[serde(default)]
+    pub done_ids_csv: String,
 }
 
 impl ViewsSession {
@@ -948,6 +952,7 @@ pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Resu
         session.empty = true;
         session.row_ids_csv.clear();
         session.row_titles_csv.clear();
+        session.done_ids_csv.clear();
         session.total = 0;
         return Ok(());
     };
@@ -1010,6 +1015,13 @@ pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Resu
         .rows
         .iter()
         .map(|r| r.title().to_string())
+        .collect::<Vec<_>>()
+        .join(",");
+    session.done_ids_csv = filtered
+        .rows
+        .iter()
+        .filter(|r| crate::object_is_done(r))
+        .map(|r| r.id.clone())
         .collect::<Vec<_>>()
         .join(",");
     session.empty = filtered.total == 0;
@@ -1270,6 +1282,14 @@ fn publish_day_list(
         }
         ids.push(doc.id.clone());
         titles.push(doc.title().to_string());
+        if crate::object_is_done(doc)
+            && !session.done_ids_csv.split(',').any(|id| id == doc.id)
+        {
+            if !session.done_ids_csv.is_empty() {
+                session.done_ids_csv.push(',');
+            }
+            session.done_ids_csv.push_str(&doc.id);
+        }
     }
     session.calendar_day_ids_csv = ids.join(",");
     session.calendar_day_titles_csv = titles.join(",");
@@ -1501,6 +1521,53 @@ fn publish_graph(
 mod tests {
     use super::*;
     use tempfile::tempdir;
+
+    /// CVS.BLK.140.006 — a set's views learn which shown tasks are done, so the
+    /// grid, list, gallery, board and calendar day can strike them through.
+    #[test]
+    fn cvs_blk_140_006_views_session_lists_done_tasks() {
+        let dir = tempdir().unwrap();
+        let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let owner = vault
+            .create_object_with_id(
+                "tasks-owner",
+                "space-personal-vault",
+                ObjectType::Task,
+                "Tasks",
+                None,
+            )
+            .unwrap();
+        for (id, title) in [("task-done", "Pay rent"), ("task-open", "Call plumber")] {
+            vault
+                .create_object_with_id(id, "space-personal-vault", ObjectType::Task, title, None)
+                .unwrap();
+        }
+        vault
+            .set_object_property("task-done", "done", "checkbox", "true", false)
+            .unwrap();
+        vault
+            .save_view(&owner.id, &ViewDef::new("v1", "All", ViewLayout::Grid))
+            .unwrap();
+        let mut session = ViewsSession {
+            owner_id: owner.id.clone(),
+            active_view_id: "v1".into(),
+            ..ViewsSession::default()
+        };
+        refresh_session(&vault, &mut session).unwrap();
+        let shown: Vec<&str> = session.row_ids_csv.split(',').collect();
+        assert!(
+            shown.contains(&"task-done") && shown.contains(&"task-open"),
+            "rows were {:?}",
+            session.row_ids_csv
+        );
+        assert_eq!(session.done_ids_csv, "task-done");
+
+        vault
+            .set_object_property("task-done", "done", "checkbox", "false", false)
+            .unwrap();
+        refresh_session(&vault, &mut session).unwrap();
+        assert_eq!(session.done_ids_csv, "");
+    }
 
     #[test]
     fn add_rename_duplicate_delete_and_filter_round_trip() {

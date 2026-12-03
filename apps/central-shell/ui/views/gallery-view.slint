@@ -1,6 +1,7 @@
 // Sprint 47 — gallery layout body (`CVS.QRY.240.*.DSK`).
 import { CentralTokens } from "../design-tokens.slint";
 import { ViewsUiBridge } from "views-bridge.slint";
+import { StrikeTitle } from "../strike-title.slint";
 
 export component GalleryView inherits VerticalLayout {
     spacing: CentralTokens.spacing-xs;
@@ -125,13 +126,11 @@ export component GalleryView inherits VerticalLayout {
                                 font-size: 10px;
                                 vertical-alignment: center;
                             }
-                            Text {
+                            StrikeTitle {
                                 text: card.title;
-                                color: CentralTokens.color-text-primary;
+                                done: card.done;
                                 font-size: CentralTokens.font-caption;
                                 font-weight: 600;
-                                overflow: elide;
-                                vertical-alignment: center;
                             }
                         }
                     }

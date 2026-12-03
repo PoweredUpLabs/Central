@@ -1,6 +1,7 @@
 // Sprint 47 — calendar layout body (`CVS.QRY.260.*.DSK`).
 import { CentralTokens } from "../design-tokens.slint";
 import { ViewsUiBridge } from "views-bridge.slint";
+import { StrikeTitle } from "../strike-title.slint";
 
 export component CalendarView inherits VerticalLayout {
     spacing: CentralTokens.spacing-xs;
@@ -190,11 +191,16 @@ export component CalendarView inherits VerticalLayout {
                         font-size: CentralTokens.font-body-sm;
                         font-weight: 700;
                     }
-                    Text {
-                        text: ViewsUiBridge.calendar_day_titles_csv == "" ? "(empty)" : ViewsUiBridge.calendar_day_titles_csv;
+                    if ViewsUiBridge.calendar_day_rows.length == 0 : Text {
+                        text: "(empty)";
                         color: CentralTokens.color-text-secondary;
                         font-size: CentralTokens.font-caption;
-                        wrap: word-wrap;
+                    }
+                    for row in ViewsUiBridge.calendar_day_rows : StrikeTitle {
+                        text: row.title;
+                        done: row.done;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 400;
                     }
                 }
             }

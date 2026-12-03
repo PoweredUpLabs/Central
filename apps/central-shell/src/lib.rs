@@ -209,6 +209,7 @@ fn to_slint_link(link: &ui_bridge::UiNavLink) -> UiNavLink {
         id: SharedString::from(link.id.as_str()),
         title: SharedString::from(link.title.as_str()),
         detail: SharedString::from(link.detail.as_str()),
+        done: link.done,
     }
 }
 
@@ -228,6 +229,7 @@ fn to_slint_card(c: &ui_bridge::UiObjectCard) -> UiObjectCard {
         duration_minutes: c.duration_minutes,
         thumbnail_cid: SharedString::from(c.thumbnail_cid.as_str()),
         thumbnail_bytes: c.thumbnail_bytes,
+        is_done: c.is_done,
     }
 }
 
