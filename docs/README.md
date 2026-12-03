@@ -10,6 +10,7 @@ This tree ingests governance patterns from
 | Folder / file | Purpose |
 |---------------|---------|
 | [`roadmap.md`](roadmap.md) | **Living product roadmap** (all Dewey v4 IDs start 📋) |
+| [`content-model/`](content-model/) | **Source of truth for built-in object types and properties**: [`types.md`](content-model/types.md) and [`properties.md`](content-model/properties.md), each entry classed required, default or pack, with its Dewey code and target release |
 | [`features.md`](features.md) | Implemented inventory (empty until **passing Rust test + review**) |
 | [`sprint-plan.md`](sprint-plan.md) | Sprint 0 harness → feature sprints by dependency |
 | [`rules/`](rules/) | Agent mandate and design-language notes for this repo |

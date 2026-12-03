@@ -34,6 +34,8 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
 
 ### 2. Built-in Object Types (`crates/db-core/src/schema/`)
 
+> The catalog of built-in types and properties, and which are **required** (locked), **default** (ship, deletable) or **pack** (installable), is [`docs/content-model/types.md`](docs/content-model/types.md) and [`docs/content-model/properties.md`](docs/content-model/properties.md). Where this section and the catalog differ, the catalog wins.
+
 * **Core PKM & Productivity:** `Person` (Contact), `Task`, `Note` (polymorphic block tree), `Project`, `TimeBlock` (calendar schedule), `MediaFile` (CAS hash wrapper).
 * **Financial:** `Transaction` (double-entry ledger record), `Invoice`, `Receipt`.
 * **Community & Events (optional packs):** `User` (profile; may hold NTAG424 tag UUID), `EventTicket`, `ShowLog`, `VotingTopic`.
