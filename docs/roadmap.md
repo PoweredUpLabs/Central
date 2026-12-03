@@ -25,11 +25,11 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 #### `SHL.HST`
 
 - [ ] `SHL.HST.010.001.DSK` Base 4-zone Slint window frame & splitter geometry <!-- tests: shl_hst_010_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `SHL.HST.010.002.DSK` Material 3 surface & color tokens (`design-tokens.slint`) <!-- tests: shl_hst_010_002_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.HST.010.002.DSK` Central surface & color tokens (`design-tokens.slint`) <!-- tests: shl_hst_010_002_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.HST.010.003.DSK` Typography & icon font loader <!-- tests: shl_hst_010_003_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.HST.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar <!-- tests: shl_hst_020_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.HST.030.001.WIN` Windows 11 native `.exe` build without WebView2 <!-- tests: shl_hst_030_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `SHL.HST.096.201.LNX` Optional Omarchy theme following maps the current theme into Material tokens and can be turned off <!-- sprint 58; tests: shl_hst_096_201_*; not promoted pending Joshua review -->
+- [ ] `SHL.HST.096.201.LNX` Optional Omarchy theme following maps the current theme into Central tokens and can be turned off <!-- sprint 58; tests: shl_hst_096_201_*; not promoted pending Joshua review -->
 - [ ] `SHL.HST.096.202.LNX` An update notice tells the user a newer package exists without writing files into the vault <!-- sprint 58; tests: shl_hst_096_202_*; not promoted pending Joshua review -->
 - [ ] `SHL.HST.096.101.LNX` No shortcut binding uses the Super key <!-- sprint 58; tests: shl_hst_096_101_*; not promoted pending Joshua review -->
 - [ ] `SHL.HST.097.201.LNX` The root shell type and window title are Central with no Windows product naming <!-- sprint 59; tests: shl_hst_097_201_*; not promoted pending Joshua review -->
@@ -94,7 +94,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `SHL.SET`
 
-- [ ] `SHL.SET.210.201.DSK` Appearance / M3 accent theme preferences <!-- tests: shl_set_210_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.SET.210.201.DSK` Appearance / accent theme preferences <!-- tests: shl_set_210_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.SET.210.202.DSK` Rail collapse preferences <!-- tests: shl_set_210_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.SET.210.301.DSK` Appearance settings include the Omarchy theme-follow toggle <!-- sprint 58; tests: shl_set_210_301_*; not promoted pending Joshua review -->
 - [ ] `SHL.SET.220.101.DSK` Ed25519 identity / profile display <!-- tests: shl_set_220_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
@@ -645,7 +645,7 @@ New IDs are added here first (📋), then promoted to Features after tests pass.
 
 Status: **planned**. These rows come from public pages on `anytype.io` and `community.anytype.io`: the home page, pricing, FAQ, and the community news, release-note, feature-request, and bug categories. Earlier sections of this file are unchanged.
 
-Each row is a Central behavior on Rust, Slint, Material 3, the typed object database, SQLite, and Automerge. Sharing stays UCAN. Marketplace, pack, tool, plugin, and hub rows stay in the sections above.
+Each row is a Central behavior on Rust, Slint with Central's own components, the typed object database, SQLite, and Automerge. Sharing stays UCAN. Marketplace, pack, tool, plugin, and hub rows stay in the sections above.
 
 Suggested sprint numbers start at 26 so they follow sprints 15–25 on the object-behavior harvest without editing that work. A behavior already listed in this file, or already proposed in that harvest, is not repeated here.
 

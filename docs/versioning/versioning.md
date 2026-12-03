@@ -168,7 +168,7 @@ Optional field (YAML / table / comment — any one form is fine):
 id: SHL.TOP.130.201.DSK
 kit_components:
   - topbar-primary-new-button
-  - m3-filled-button
+  - filled-button
 ```
 
 - Field name: `kit_components` (list of **stable component slugs**, not Dewey IDs).

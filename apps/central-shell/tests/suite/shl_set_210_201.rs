@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SET.210.201.DSK` — appearance / M3 accent theme.
+//! Dewey: `SHL.SET.210.201.DSK` — appearance / accent theme.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;

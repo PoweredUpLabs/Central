@@ -78,8 +78,8 @@ pub use host_linux::{
     map_omarchy_colors_toml, migrate_legacy_data_dir, omarchy_theme_path, pick_backend,
     pick_file_via_portal, resolve_startup_theme, save_appearance_prefs, save_file_via_portal,
     set_omarchy_theme_follow, version_is_newer, write_update_notice_state, AppDirs,
-    AppearancePrefs, Backend, MappedTheme, UpdateNotice, APP_ID, MATERIAL_DARK_ACCENT,
-    MATERIAL_DARK_BG, MATERIAL_DARK_FG,
+    AppearancePrefs, Backend, MappedTheme, UpdateNotice, APP_ID, CENTRAL_DARK_ACCENT,
+    CENTRAL_DARK_BG, CENTRAL_DARK_FG,
 };
 
 pub mod host_cli;
@@ -140,7 +140,7 @@ pub fn parse_hex_color(hex_str: &str) -> Color {
     }
 }
 
-/// Apply a mapped Omarchy / material-dark theme onto the existing runtime accent setters.
+/// Apply a mapped Omarchy / Central dark theme onto the existing runtime accent setters.
 ///
 /// `CentralTokens` exposes in-out hooks (`omarchy-theme-follow`, canvas/text/accent colours)
 /// owned by sprint 58. Startup applies the accent through [`CentralUiBridge`] (the existing
@@ -1331,7 +1331,7 @@ mod tests {
     use ui_bridge::create_ui_bridge_channels;
 
     #[test]
-    fn shl_hst_010_003_font_catalog_embeds_material_icons() {
+    fn shl_hst_010_003_font_catalog_embeds_icon_svgs() {
         let catalog = load_shell_font_catalog();
         assert_eq!(catalog.ui_family, "sans-serif");
         assert_eq!(catalog.icon_set, "Material Symbols");

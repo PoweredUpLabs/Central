@@ -3,7 +3,7 @@
 use central_shell::{
     check_update_notice, load_omarchy_theme, map_omarchy_colors_toml, omarchy_theme_path,
     resolve_startup_theme, set_omarchy_theme_follow, write_update_notice_state, AppDirs,
-    MappedTheme, MATERIAL_DARK_ACCENT, MATERIAL_DARK_BG, MATERIAL_DARK_FG,
+    MappedTheme, CENTRAL_DARK_ACCENT, CENTRAL_DARK_BG, CENTRAL_DARK_FG,
 };
 use std::collections::HashMap;
 use std::fs;
@@ -56,9 +56,9 @@ foreground = "#a9b1d6"
 
     let invalid = map_omarchy_colors_toml("not = [valid\n");
     assert!(invalid.used_fallback);
-    assert_eq!(invalid.accent, MATERIAL_DARK_ACCENT);
-    assert_eq!(invalid.background, MATERIAL_DARK_BG);
-    assert_eq!(invalid.foreground, MATERIAL_DARK_FG);
+    assert_eq!(invalid.accent, CENTRAL_DARK_ACCENT);
+    assert_eq!(invalid.background, CENTRAL_DARK_BG);
+    assert_eq!(invalid.foreground, CENTRAL_DARK_FG);
 
     let dirs = temp_dirs(tmp.path());
     // Default off: resolve does not apply Omarchy colours even when the file exists.
@@ -70,11 +70,11 @@ foreground = "#a9b1d6"
     assert!(!on.used_fallback);
     assert_eq!(on.accent, "#7AA2F7");
 
-    // Invalid file while follow is on → material-dark.
+    // Invalid file while follow is on → Central dark.
     fs::write(&theme_path, "accent = \"nope\"\n").unwrap();
     let fallback = resolve_startup_theme(&dirs, &env);
     assert!(fallback.used_fallback);
-    assert_eq!(fallback, MappedTheme::material_dark());
+    assert_eq!(fallback, MappedTheme::central_dark());
 }
 
 /// Dewey: `SHL.HST.096.202.LNX`
