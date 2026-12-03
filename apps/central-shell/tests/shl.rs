@@ -412,6 +412,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_spc_010_001", "shl_spc_010_001_space_sidebar_shows_active_space_title") => {
             shl_spc_010_001::shl_spc_010_001_space_sidebar_shows_active_space_title()
         }
+        ("shl_spc_010_001", "shl_spc_010_001_widgets_sidebar_anytype_layout") => {
+            shl_spc_010_001::shl_spc_010_001_widgets_sidebar_anytype_layout()
+        }
         ("shl_spc_010_201", "shl_spc_010_201_edit_space_name_icon_and_description") => {
             shl_spc_010_201::shl_spc_010_201_edit_space_name_icon_and_description()
         }
@@ -741,6 +744,10 @@ const TESTS: &[(&str, &str)] = &[
     (
         "shl_spc_010_001",
         "shl_spc_010_001_space_sidebar_shows_active_space_title",
+    ),
+    (
+        "shl_spc_010_001",
+        "shl_spc_010_001_widgets_sidebar_anytype_layout",
     ),
     (
         "shl_spc_010_201",

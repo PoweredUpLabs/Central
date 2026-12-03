@@ -1,0 +1,217 @@
+// Shared rows for the widgets sidebar, laid out like Anytype's: flat rows with a
+// 16px icon, muted collapsible section headings, and small icon buttons.
+
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+
+// A row icon, centred vertically in its row.
+export component RowIcon inherits VerticalLayout {
+    in property <image> source;
+    in property <color> tint: CentralTokens.color-text-secondary;
+    in property <length> size: 16px;
+    alignment: center;
+    Image {
+        source: root.source;
+        width: root.size;
+        height: root.size;
+        colorize: root.tint;
+    }
+}
+
+// Small square icon button used in section headers ("+", show empty, and so on).
+export component IconButton inherits Rectangle {
+    in property <image> icon;
+    in property <string> dewey;
+    in property <string> value;
+    callback clicked();
+
+    width: 22px;
+    height: 22px;
+    border-radius: CentralTokens.radius-xs;
+    background: touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+
+    Image {
+        source: root.icon;
+        width: 14px;
+        height: 14px;
+        colorize: touch.has-hover ? CentralTokens.color-text-primary : CentralTokens.color-text-muted;
+    }
+
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.value;
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+// One flat sidebar row: optional icon, label, optional count on the right.
+export component NavRow inherits Rectangle {
+    in property <image> icon;
+    in property <bool> has-icon: true;
+    in property <string> label;
+    in property <string> meta: "";
+    in property <string> dewey: "";
+    in property <string> value: "";
+    in property <bool> selected: false;
+    in property <color> tint: CentralTokens.color-text-secondary;
+    callback clicked();
+
+    height: 28px;
+    border-radius: CentralTokens.radius-sm;
+    background: root.selected
+        ? CentralTokens.color-bg-surface-active
+        : (touch.has-hover ? CentralTokens.color-bg-surface-card : transparent);
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-sm;
+
+        if root.has-icon : RowIcon {
+            source: root.icon;
+            tint: root.selected ? CentralTokens.color-text-primary : root.tint;
+        }
+
+        Text {
+            text: root.label;
+            color: root.selected ? CentralTokens.color-text-primary : root.tint;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: root.selected ? 600 : 400;
+            vertical-alignment: center;
+            overflow: elide;
+            horizontal-stretch: 1;
+        }
+
+        if root.meta != "" : Text {
+            text: root.meta;
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            vertical-alignment: center;
+        }
+    }
+
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.value;
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+// A widget section: muted title with a collapse chevron, optional header
+// actions, and its rows underneath. The title carries the section's code.
+export component WidgetSection inherits VerticalLayout {
+    in property <string> title;
+    in property <string> dewey: "";
+    in property <string> value: "";
+    in-out property <bool> open: true;
+    in property <string> aside: "";
+    in property <string> aside-dewey: "";
+    in property <string> aside-value: "";
+    in property <bool> can-add: false;
+    in property <string> add-dewey: "";
+    in property <string> add-value: "";
+    callback aside-clicked();
+    callback add();
+
+    spacing: 0px;
+
+    HorizontalLayout {
+        height: 22px;
+        spacing: CentralTokens.spacing-2xs;
+
+        Rectangle {
+            horizontal-stretch: 1;
+            border-radius: CentralTokens.radius-xs;
+            background: heading-touch.has-hover ? CentralTokens.color-bg-surface-card : transparent;
+
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-xs;
+                spacing: CentralTokens.spacing-2xs;
+
+                RowIcon {
+                    source: root.open ? CentralIcons.chevron-down : CentralIcons.chevron-right;
+                    size: 14px;
+                    tint: CentralTokens.color-text-muted;
+                }
+
+                Text {
+                    text: root.title;
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    horizontal-stretch: 1;
+                    accessible-role: text;
+                    accessible-label: root.dewey;
+                    accessible-value: root.value;
+                }
+            }
+
+            heading-touch := TouchArea {
+                clicked => {
+                    root.open = !root.open;
+                }
+            }
+        }
+
+        if root.aside != "" : Rectangle {
+            width: aside-text.preferred-width + 8px;
+            height: 22px;
+            border-radius: CentralTokens.radius-xs;
+            background: aside-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+
+            aside-text := Text {
+                text: root.aside;
+                color: aside-touch.has-hover ? CentralTokens.color-text-primary : CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            aside-touch := TouchArea {
+                accessible-role: button;
+                accessible-label: root.aside-dewey;
+                accessible-value: root.aside-value;
+                clicked => {
+                    root.aside-clicked();
+                }
+            }
+        }
+
+        if root.can-add : IconButton {
+            icon: CentralIcons.add;
+            dewey: root.add-dewey;
+            value: root.add-value;
+            clicked => {
+                root.add();
+            }
+        }
+    }
+
+    Rectangle {
+        clip: true;
+        height: root.open ? body.preferred-height : 0px;
+
+        body := VerticalLayout {
+            width: parent.width;
+            padding-top: CentralTokens.spacing-2xs;
+            spacing: 1px;
+            @children
+        }
+    }
+}
+
+// Muted one-line note for an empty section.
+export component EmptyNote inherits Text {
+    color: CentralTokens.color-text-muted;
+    font-size: CentralTokens.font-caption;
+    height: 24px;
+    vertical-alignment: center;
+    x: CentralTokens.spacing-sm;
+}

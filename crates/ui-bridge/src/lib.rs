@@ -2846,12 +2846,7 @@ fn make_ui_property(
                         target_id.clone()
                     }
                 });
-            (
-                "object",
-                target_id.clone(),
-                target_id.clone(),
-                target_title,
-            )
+            ("object", target_id.clone(), target_id.clone(), target_title)
         }
         other => (
             "text",

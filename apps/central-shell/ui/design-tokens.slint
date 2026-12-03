@@ -114,8 +114,14 @@ export global CentralTokens {
     out property <length> radius-full: 999px; // Corner/Full
 
     // 7. 4-Zone Windows 11 Shell Geometry
+    // Channel sidebar (Zone 1): full 200px, slim 64px icon rail, or hidden (0px).
     out property <length> layout-channels-rail-width: 200px;
-    out property <length> layout-space-sidebar-width: 240px;
+    out property <length> layout-channels-rail-slim-width: 64px;
+    // Widgets sidebar (Zone 2): 200px, the same as the full channel sidebar, or hidden.
+    out property <length> layout-space-sidebar-width: 200px;
+    // Top-left corner that holds the channel and widgets sidebar toggles.
+    out property <length> layout-sidebar-toggle-size: 22px;
+    out property <length> layout-sidebar-toggle-corner: 64px;
     out property <length> layout-inspector-drawer-width: 420px;
     out property <length> layout-topbar-height: 44px;
     // Editor layout (Figma "Powered Up Labs – Editor App UI", main window).
@@ -162,4 +168,10 @@ export global CentralIcons {
     out property <image> drag: @image-url("icons/drag_indicator.svg");
     out property <image> lightbulb: @image-url("icons/lightbulb.svg");
     out property <image> check-box-blank: @image-url("icons/check_box_outline_blank.svg");
+    out property <image> left-panel: @image-url("icons/left_panel.svg");
+    out property <image> widgets: @image-url("icons/widgets.svg");
+    out property <image> chevron-down: @image-url("icons/chevron_down.svg");
+    out property <image> chevron-right: @image-url("icons/chevron_right.svg");
+    out property <image> chat: @image-url("icons/chat.svg");
+    out property <image> share: @image-url("icons/share.svg");
 }

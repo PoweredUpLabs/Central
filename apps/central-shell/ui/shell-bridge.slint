@@ -1,4 +1,4 @@
-// Shared shell bridge. The window and the space rail both import this global.
+// Shared shell bridge. The window and the widgets sidebar both import this global.
 import { CentralTokens } from "design-tokens.slint";
 import {
     UiSpace,
@@ -31,9 +31,12 @@ export global CentralUiBridge {
     in-out property <string> accent_theme: "blue";
     in-out property <string> accent_hex: "#3B82F6";
     in-out property <string> surface_token_strip: "#09090B|#111114|#1C1C21";
+    // Channel sidebar (Zone 1): collapsed = slim 64px icon rail; hidden = 0px.
     in-out property <bool> channels_rail_collapsed: false;
+    in-out property <bool> channels_rail_hidden: false;
     in-out property <string> channels_active_pin: "";
     in-out property <[UiCommunityHub]> community_hubs: [];
+    // Widgets sidebar (Zone 2): collapsed = hidden (0px).
     in-out property <bool> space_sidebar_collapsed: false;
     in-out property <string> mobile_nav_tab: "home";
     in-out property <bool> fonts_loaded: false;
@@ -74,7 +77,25 @@ export global CentralUiBridge {
         }
     }
 
+    // Top-left channel sidebar toggle: 200px -> 64px -> 0px -> 200px.
+    public function cycle-channel-sidebar() {
+        if self.channels_rail_hidden {
+            self.channels_rail_hidden = false;
+            self.channels_rail_collapsed = false;
+        } else if self.channels_rail_collapsed {
+            self.channels_rail_hidden = true;
+        } else {
+            self.channels_rail_collapsed = true;
+        }
+    }
+
+    // Top-left widgets sidebar toggle: 200px <-> 0px.
+    public function toggle-widgets-sidebar() {
+        self.space_sidebar_collapsed = !self.space_sidebar_collapsed;
+    }
+
     public function cycle-rails() {
+        self.channels_rail_hidden = false;
         if !self.channels_rail_collapsed {
             self.channels_rail_collapsed = true;
         } else if !self.space_sidebar_collapsed {

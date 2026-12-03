@@ -5,7 +5,7 @@
 
 Every screen uses the shell parts from page 3, which carry their own IDs:
 
-- **Channels rail** `shell-channels-rail`: SHL.CHN.110.201 (Command Center), 120.201 (Pepper HQ), 210.101 / 210.201 (Spaces), 220.101 (Community Hubs), 410.201 (New Space). The Settings row is `UNCODED`.
+- **Channel sidebar** (was Channels rail) `shell-channels-rail`: SHL.CHN.110.201 (Command Center), 120.201 (Pepper HQ), 210.101 / 210.201 (Spaces), 220.101 (Community Hubs), 410.201 (New Space). The Settings row is `UNCODED`.
 - **Space sidebar** `shell-space-sidebar`: SHL.SPC.110.201, 210.101, 210.201, 220.101, 220.201, 230.101, 230.102, 230.103, 240.201.
 - **Topbar** `shell-topbar`: SHL.TOP.110.101 (breadcrumb), 110.102 (back/forward), 120.101 (search), 130.201 (New), 140.101 (sync), 140.401 (Share), 150.201 (Ask Pepper).
 - **Co-Pilot drawer** `copilot-drawer`: AGT.DRW.210.501.
