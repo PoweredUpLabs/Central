@@ -61,7 +61,7 @@ mod schema_ui;
 pub use schema_ui::wire_schema_ui;
 
 mod onboarding;
-pub use onboarding::{needs_onboarding, wire_onboarding};
+pub use onboarding::{needs_onboarding, phrase_words, wire_onboarding, VAULT_KEY_WORDS};
 
 mod settings_ui;
 pub use settings_ui::wire_settings_ui;

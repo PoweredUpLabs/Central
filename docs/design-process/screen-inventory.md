@@ -122,9 +122,9 @@ Drawn on the Dev / Staging page on 2026-12-03, in three sections: vault setup an
 |---|---|---|---|
 | `SHL.SET.010.001.DSK` | Vault · Welcome | SHL.ONB.010.201, 010.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=22-7959) |
 | `SHL.SET.020.001.DSK` | Vault · Your vault key | SHL.ONB.010.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=22-8015) |
-| `SHL.SET.030.001.DSK` | Vault · Key saved | SHL.ONB.010.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=23-7994) |
-| `SHL.SET.040.001.DSK` | Vault · Open with your key | SHL.ONB.010.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=23-8047) |
-| `SHL.SET.050.001.DSK` | Vault · Opening | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=24-8017) |
+| `SHL.SET.030.001.DSK` | Vault · Make it yours | SHL.SET.220.204, 240.202, 240.203 (not built) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=23-7994) |
+| `SHL.SET.040.001.DSK` | Vault · Setting up your vault | SHL.ONB.010.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=23-8047) |
+| `SHL.SET.050.001.DSK` | Vault · Open your vault with its key | SHL.ONB.010.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=24-8017) |
 | `SHL.SET.060.001.DSK` | Vault · Unlock with PIN | SHL.SET.250.202, 250.303 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=24-8094) |
 | `SHL.SET.060.002.DSK` | Vault · Unlock with password | password lock (uncoded) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=41-10069) |
 | `SHL.SET.070.001.DSK` | Settings · Security | SHL.SET.250.202, 250.301, 250.303, 250.304 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=29-8255) |
@@ -140,7 +140,7 @@ Drawn on the Dev / Staging page on 2026-12-03, in three sections: vault setup an
 | `SHL.SET.070.009.DSK` | Settings · Shortcuts & help | SHL.SET.800.301, 260.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=33-9696) |
 | `SHL.SET.070.010.DSK` | Settings · Updates | SHL.SET.270.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=33-9991) |
 
-Flows on that page: "Vault · first run" (010 → 020 → 030 → 050), "Vault · returning with PIN login on" (060.001 → 050) and "Settings · all pages" (070.001–010).
+Flows on that page: "Vault · first run" (010 → 020 → 030 → 040), "Vault · new device" (010 → 050), "Vault · returning with PIN login on" (060.001, then the dashboard) and "Settings · all pages" (070.001–010).
 
 ## Not drawn yet
 

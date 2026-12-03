@@ -1,12 +1,25 @@
-// Sprint 50 — show the 12-word phrase once, require acknowledgement.
-import { CentralTokens } from "../design-tokens.slint";
+// SHL.SET.020.001.DSK — Vault · Your vault key (shown once; copy it into your notes).
+// SHL.SET.040.001.DSK — Vault · Setting up your vault.
+// Feature: SHL.ONB.010.201. The key is entered again only on a new device, a new
+// install or after a full reinstall; updates never ask for it.
+// SHL.SET.030.001.DSK (Make it yours: name, picture, folder, local network) is
+// skipped until its features (SHL.SET.220.204, 240.202, 240.203) exist.
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { VaultPage, VaultButton, VaultCheck, VaultLink, VaultNote } from "vault-kit.slint";
 
 export global OnboardingUiBridge {
     in-out property <bool> onboarding_open: false;
-    in-out property <string> step: "welcome"; // welcome | phrase | restore | notice
+    // welcome | phrase | setup | restore | notice
+    in-out property <string> step: "welcome";
     in-out property <string> pending_phrase: "";
+    // The same words as pending_phrase (or notice_phrase), one per entry, for the numbered grid.
+    in-out property <[string]> phrase_words;
+    in-out property <bool> key_shown: false;
     in-out property <bool> phrase_ack: false;
+    in-out property <bool> key_copied: false;
+    // Open with key: the whole key as typed, and one entry per numbered box.
     in-out property <string> restore_words: "";
+    in-out property <[string]> restore_cells;
     in-out property <string> notice_phrase: "";
     in-out property <string> last_error: "";
     in-out property <string> account_pub: "";
@@ -16,110 +29,273 @@ export global OnboardingUiBridge {
     callback show-restore();
     callback restore-vault();
     callback acknowledge-notice();
+    // A box in the open-with-key grid changed; a pasted key fills the boxes from there.
+    callback restore-cell-edited(int, string);
+}
+
+// Numbered grid of the key's words, four columns. Hidden until "Show key".
+// Also holds a hidden field used to copy the key.
+export component VaultKeyWords inherits Rectangle {
+    in property <[string]> words;
+    in property <string> phrase;
+    in property <string> code;
+    in-out property <bool> shown;
+    callback copied();
+
+    property <int> columns: 4;
+    property <length> cell-h: 32px;
+    property <length> gap: CentralTokens.spacing-xs;
+    property <int> rows: Math.ceil(root.words.length / root.columns);
+
+    height: root.rows * root.cell-h + max(0, root.rows - 1) * root.gap;
+    accessible-role: text;
+    accessible-label: root.code;
+    accessible-value: root.shown ? root.phrase : "hidden";
+
+    for word[i] in root.words : Rectangle {
+        property <int> grid-col: Math.mod(i, root.columns);
+        property <int> grid-row: Math.floor(i / root.columns);
+        property <length> cell-w: (root.width - (root.columns - 1) * root.gap) / root.columns;
+        x: self.grid-col * (self.cell-w + root.gap);
+        y: self.grid-row * (root.cell-h + root.gap);
+        width: self.cell-w;
+        height: root.cell-h;
+        border-radius: CentralTokens.radius-sm;
+        background: CentralTokens.color-bg-surface-card;
+        HorizontalLayout {
+            padding-left: CentralTokens.spacing-sm;
+            padding-right: CentralTokens.spacing-sm;
+            spacing: CentralTokens.spacing-xs;
+            Text {
+                text: (i < 9 ? "0" : "") + (i + 1);
+                width: 16px;
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                font-family: "monospace";
+                vertical-alignment: center;
+            }
+            Text {
+                text: root.shown ? word : "••••••";
+                color: root.shown ? CentralTokens.color-text-primary : CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-body-sm;
+                font-family: "monospace";
+                vertical-alignment: center;
+            }
+        }
+    }
+
+    if !root.shown : Rectangle {
+        width: show-label.preferred-width + 2 * CentralTokens.spacing-md;
+        height: 28px;
+        border-radius: CentralTokens.radius-sm;
+        background: show-touch.has-hover ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-elevated;
+        drop-shadow-blur: 8px;
+        drop-shadow-color: #00000080;
+        show-label := Text {
+            text: "Show key";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        show-touch := TouchArea {
+            accessible-role: button;
+            accessible-label: "SHL.SET.020.001.DSK-show";
+            mouse-cursor: pointer;
+            clicked => { root.shown = true; }
+        }
+    }
+
+    // Holds the whole key so Copy can put it on the clipboard. Never shown.
+    copy-field := TextInput {
+        x: 0;
+        y: 0;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        read-only: true;
+        text: root.phrase;
+        accessible-role: none;
+    }
+
+    public function copy-all() {
+        copy-field.select-all();
+        copy-field.copy();
+        copy-field.clear-selection();
+        root.copied();
+    }
 }
 
 export component OnboardingPhrase inherits Rectangle {
     width: 100%;
     height: 100%;
-    background: CentralTokens.color-bg-canvas;
+    accessible-role: groupbox;
+    accessible-label: "SHL.SET.020.001.DSK";
 
-    VerticalLayout {
-        padding: CentralTokens.spacing-xl;
-        spacing: CentralTokens.spacing-md;
-        alignment: center;
-
-        Text {
-            text: "Write down your recovery phrase";
-            color: CentralTokens.color-text-primary;
-            font-size: CentralTokens.font-h2;
-            font-weight: 700;
-            horizontal-alignment: center;
+    VaultPage {
+        width: 100%;
+        height: 100%;
+        column-width: 520px;
+        show-back: true;
+        back-code: "SHL.SET.020.001.DSK-back";
+        step-text: "Step 1 of 2";
+        title: "This is your vault key";
+        body: "These " + OnboardingUiBridge.phrase_words.length + " words sign this device in to your vault. Copy them into your notes, a text file or a password manager. You only enter them again on a new device, a new install or after a full reinstall. Updates never ask for them.";
+        back => {
+            OnboardingUiBridge.last_error = "";
+            OnboardingUiBridge.step = "welcome";
         }
-        Text {
-            text: "These twelve words are shown once. Store them offline. Anyone with this phrase can open your vault.";
-            color: CentralTokens.color-text-secondary;
-            font-size: CentralTokens.font-body-sm;
-            horizontal-alignment: center;
-            wrap: word-wrap;
+
+        words := VaultKeyWords {
+            words: OnboardingUiBridge.phrase_words;
+            phrase: OnboardingUiBridge.pending_phrase;
+            shown <=> OnboardingUiBridge.key_shown;
+            code: "SHL.ONB.010.201.DSK-phrase";
+            copied => { OnboardingUiBridge.key_copied = true; }
+        }
+
+        VaultNote {
+            title: "Store your key offline";
+            text: "Paste it into your offline notes, a text file or a password manager. If you lose it, you lose this vault for good. Nobody can recover it, not even Central.";
+        }
+
+        HorizontalLayout {
+            alignment: start;
+            VaultLink {
+                label: OnboardingUiBridge.key_copied ? "Copied to clipboard" : "Copy to clipboard";
+                code: "SHL.SET.020.001.DSK-copy";
+                value: OnboardingUiBridge.key_copied ? "copied:1" : "copied:0";
+                has-icon: true;
+                icon: CentralIcons.page;
+                clicked => { words.copy-all(); }
+            }
+        }
+
+        VaultCheck {
+            checked <=> OnboardingUiBridge.phrase_ack;
+            code: "SHL.ONB.010.201.DSK-ack";
+            label: "I've stored my key offline";
+        }
+
+        VaultButton {
+            label: "Continue";
+            has-icon: true;
+            icon: CentralIcons.arrow-forward;
+            enabled: OnboardingUiBridge.phrase_ack;
+            code: "SHL.ONB.010.201.DSK-enter";
+            clicked => {
+                OnboardingUiBridge.last_error = "";
+                OnboardingUiBridge.step = "setup";
+            }
+        }
+    }
+}
+
+// SHL.SET.040.001.DSK — shown while the vault is made, then the dashboard opens.
+export component OnboardingSetup inherits Rectangle {
+    width: 100%;
+    height: 100%;
+    accessible-role: groupbox;
+    accessible-label: "SHL.SET.040.001.DSK";
+
+    // Let the screen paint once, then make the vault.
+    Timer {
+        interval: 250ms;
+        running: OnboardingUiBridge.step == "setup" && OnboardingUiBridge.last_error == "";
+        triggered => {
+            self.running = false;
+            OnboardingUiBridge.confirm-phrase();
+        }
+    }
+
+    VaultPage {
+        width: 100%;
+        height: 100%;
+        centered: true;
+        show-back: OnboardingUiBridge.last_error != "";
+        back-code: "SHL.SET.040.001.DSK-back";
+        step-text: "Step 2 of 2";
+        title: OnboardingUiBridge.last_error == "" ? "Setting up your vault" : "Your vault couldn't be made";
+        body: OnboardingUiBridge.last_error;
+        back => {
+            OnboardingUiBridge.last_error = "";
+            OnboardingUiBridge.step = "phrase";
         }
 
         Rectangle {
             border-radius: CentralTokens.radius-md;
             background: CentralTokens.color-bg-surface-card;
-            border-width: 1px;
-            border-color: CentralTokens.color-border-subtle;
-            VerticalLayout {
+            height: steps.preferred-height;
+            steps := VerticalLayout {
                 padding: CentralTokens.spacing-md;
-                Text {
-                    text: OnboardingUiBridge.pending_phrase;
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-body-md;
-                    font-family: "monospace";
-                    wrap: word-wrap;
-                    horizontal-alignment: center;
-                }
-            }
-            accessible-role: text;
-            accessible-label: "SHL.ONB.010.201.DSK-phrase";
-            accessible-value: OnboardingUiBridge.pending_phrase;
-        }
-
-        HorizontalLayout {
-            spacing: CentralTokens.spacing-sm;
-            alignment: center;
-            Rectangle {
-                width: 22px;
-                height: 22px;
-                border-radius: 4px;
-                background: OnboardingUiBridge.phrase_ack ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-                border-width: 1px;
-                border-color: CentralTokens.color-border-strong;
-                TouchArea {
-                    accessible-role: checkbox;
-                    accessible-label: "SHL.ONB.010.201.DSK-ack";
-                    accessible-checkable: true;
-                    accessible-checked: OnboardingUiBridge.phrase_ack;
-                    clicked => {
-                        OnboardingUiBridge.phrase_ack = !OnboardingUiBridge.phrase_ack;
+                spacing: CentralTokens.spacing-sm;
+                for line in ["Making your identity key on this device", "Creating your Personal Vault space", "Opening your dashboard"] : HorizontalLayout {
+                    spacing: CentralTokens.spacing-sm;
+                    Rectangle {
+                        width: 8px;
+                        height: 8px;
+                        y: 5px;
+                        border-radius: 4px;
+                        background: CentralTokens.color-text-muted;
                     }
-                }
-            }
-            Text {
-                text: "I have written these words down and understand they will not be shown again.";
-                color: CentralTokens.color-text-secondary;
-                font-size: CentralTokens.font-caption;
-                wrap: word-wrap;
-            }
-        }
-
-        Rectangle {
-            height: 44px;
-            border-radius: CentralTokens.radius-sm;
-            background: OnboardingUiBridge.phrase_ack ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: "Enter vault";
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-body-md;
-                font-weight: 700;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "SHL.ONB.010.201.DSK-enter";
-                clicked => {
-                    if OnboardingUiBridge.phrase_ack {
-                        OnboardingUiBridge.confirm-phrase();
+                    Text {
+                        text: line;
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-body-sm;
                     }
                 }
             }
         }
-
-        if OnboardingUiBridge.last_error != "" : Text {
-            text: OnboardingUiBridge.last_error;
-            color: CentralTokens.color-status-danger-revoke;
+        Text {
+            text: "Your Personal Vault space is private to you. You can add more Spaces and invite people later.";
+            color: CentralTokens.color-text-muted;
             font-size: CentralTokens.font-caption;
             horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+    }
+}
+
+// Upgrade path: an existing vault without a key gets one, shown once.
+export component OnboardingNotice inherits Rectangle {
+    width: 100%;
+    height: 100%;
+    accessible-role: groupbox;
+    accessible-label: "SHL.SET.020.001.DSK-notice";
+
+    VaultPage {
+        width: 100%;
+        height: 100%;
+        column-width: 520px;
+        title: "Your vault now has a key";
+        body: "This vault didn't have a vault key, so Central made one. Copy these " + OnboardingUiBridge.phrase_words.length + " words into your notes, a text file or a password manager. You'll need them on a new device or after a full reinstall.";
+
+        words := VaultKeyWords {
+            words: OnboardingUiBridge.phrase_words;
+            phrase: OnboardingUiBridge.notice_phrase;
+            shown <=> OnboardingUiBridge.key_shown;
+            code: "SHL.ONB.010.201.DSK-notice-phrase";
+            copied => { OnboardingUiBridge.key_copied = true; }
+        }
+        VaultNote {
+            title: "Store your key offline";
+            text: "If you lose it, you lose this vault on any new device. Nobody can recover it, not even Central.";
+        }
+        HorizontalLayout {
+            alignment: start;
+            VaultLink {
+                label: OnboardingUiBridge.key_copied ? "Copied to clipboard" : "Copy to clipboard";
+                code: "SHL.SET.020.001.DSK-copy";
+                value: OnboardingUiBridge.key_copied ? "copied:1" : "copied:0";
+                has-icon: true;
+                icon: CentralIcons.page;
+                clicked => { words.copy-all(); }
+            }
+        }
+        VaultButton {
+            label: "I've stored my key offline";
+            code: "SHL.ONB.010.201.DSK-notice-ack";
+            clicked => { OnboardingUiBridge.acknowledge-notice(); }
         }
     }
 }
