@@ -49,6 +49,8 @@ mod cvs_scm_230_207;
 mod cvs_scm_230_208;
 #[path = "suite/cvs_scm_230_209.rs"]
 mod cvs_scm_230_209;
+#[path = "suite/cvs_scm_230_probes_hidden.rs"]
+mod cvs_scm_230_probes_hidden;
 #[path = "suite/cvs_scm_240_101.rs"]
 mod cvs_scm_240_101;
 #[path = "suite/cvs_scm_240_201.rs"]
@@ -197,6 +199,9 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_scm_230_101", "cvs_scm_230_101_property_library_screen") => {
             cvs_scm_230_101::cvs_scm_230_101_property_library_screen()
         }
+        ("cvs_scm_230_probes_hidden", "cvs_scm_230_probes_hidden_in_normal_runs") => {
+            cvs_scm_230_probes_hidden::cvs_scm_230_probes_hidden_in_normal_runs()
+        }
         ("cvs_scm_230_201", "cvs_scm_230_201_property_formats") => {
             cvs_scm_230_201::cvs_scm_230_201_property_formats()
         }
@@ -291,6 +296,10 @@ const TESTS: &[(&str, &str)] = &[
     ),
     ("cvs_scm_230_101", "cvs_scm_230_101_property_library_screen"),
     ("cvs_scm_230_201", "cvs_scm_230_201_property_formats"),
+    (
+        "cvs_scm_230_probes_hidden",
+        "cvs_scm_230_probes_hidden_in_normal_runs",
+    ),
     ("cvs_scm_230_202", "cvs_scm_230_202_display_formats"),
     ("cvs_scm_230_203", "cvs_scm_230_203_select_option_as_object"),
     ("cvs_scm_230_204", "cvs_scm_230_204_default_and_max_values"),

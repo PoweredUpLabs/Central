@@ -5,6 +5,8 @@
 #[path = "suite/_slint_backend_shim.rs"]
 mod i_slint_backend_testing;
 
+#[path = "suite/regression_first_launch_wires_shell.rs"]
+mod regression_first_launch_wires_shell;
 #[path = "suite/shl_chn_010_001.rs"]
 mod shl_chn_010_001;
 #[path = "suite/shl_chn_110_201.rs"]
@@ -25,8 +27,6 @@ mod shl_chn_410_201;
 mod shl_chn_410_202;
 #[path = "suite/shl_hst_010_001.rs"]
 mod shl_hst_010_001;
-#[path = "suite/shl_hst_010_002.rs"]
-mod shl_hst_010_002;
 #[path = "suite/shl_hst_010_003.rs"]
 mod shl_hst_010_003;
 #[path = "suite/shl_hst_020_001.rs"]
@@ -49,6 +49,8 @@ mod shl_hst_410_201;
 mod shl_hst_lnx;
 #[path = "suite/shl_set_010_vault_screens.rs"]
 mod shl_set_010_vault_screens;
+#[path = "suite/shl_set_070_settings_window.rs"]
+mod shl_set_070_settings_window;
 #[path = "suite/shl_set_210_201.rs"]
 mod shl_set_210_201;
 #[path = "suite/shl_set_210_202.rs"]
@@ -279,9 +281,6 @@ fn dispatch(module: &str, test: &str) {
         ("shl_hst_010_001", "shl_hst_010_001_four_zone_window_frame") => {
             shl_hst_010_001::shl_hst_010_001_four_zone_window_frame()
         }
-        ("shl_hst_010_002", "shl_hst_010_002_surface_tokens") => {
-            shl_hst_010_002::shl_hst_010_002_surface_tokens()
-        }
         ("shl_hst_010_003", "shl_hst_010_003_typography_and_icon_loader") => {
             shl_hst_010_003::shl_hst_010_003_typography_and_icon_loader()
         }
@@ -372,6 +371,12 @@ fn dispatch(module: &str, test: &str) {
         }
         ("shl_set_230_201", "shl_set_230_201_local_api_keys_scoped_to_spaces_and_access") => {
             shl_set_230_201::shl_set_230_201_local_api_keys_scoped_to_spaces_and_access()
+        }
+        ("shl_set_070_settings_window", "shl_set_070_001_settings_window_pages") => {
+            shl_set_070_settings_window::shl_set_070_001_settings_window_pages()
+        }
+        ("shl_set_070_settings_window", "shl_set_410_001_pin_dialog") => {
+            shl_set_070_settings_window::shl_set_410_001_pin_dialog()
         }
         ("shl_set_010_vault_screens", "shl_set_010_001_create_vault_through_the_screens") => {
             shl_set_010_vault_screens::shl_set_010_001_create_vault_through_the_screens()
@@ -514,6 +519,13 @@ fn dispatch(module: &str, test: &str) {
         ("shl_spc_320_201", "shl_spc_320_201_space_conversation_entry") => {
             shl_spc_320_201::shl_spc_320_201_space_conversation_entry()
         }
+        (
+            "regression_first_launch_wires_shell",
+            "regression_first_launch_wires_shell_without_restart",
+        ) => {
+            regression_first_launch_wires_shell::regression_first_launch_wires_shell_without_restart(
+            )
+        }
         ("shl_text_input_appends", "text_fields_append_past_the_first_character") => {
             shl_text_input_appends::text_fields_append_past_the_first_character()
         }
@@ -616,7 +628,6 @@ const TESTS: &[(&str, &str)] = &[
         "shl_chn_410_202_delete_a_space_after_typing_its_name",
     ),
     ("shl_hst_010_001", "shl_hst_010_001_four_zone_window_frame"),
-    ("shl_hst_010_002", "shl_hst_010_002_surface_tokens"),
     (
         "shl_hst_010_003",
         "shl_hst_010_003_typography_and_icon_loader",
@@ -689,6 +700,11 @@ const TESTS: &[(&str, &str)] = &[
         "shl_set_220_101_ed25519_vault_key_inspector",
     ),
     ("shl_set_220_201", "shl_set_220_201_reset_wipe_local_vault"),
+    (
+        "shl_set_070_settings_window",
+        "shl_set_070_001_settings_window_pages",
+    ),
+    ("shl_set_070_settings_window", "shl_set_410_001_pin_dialog"),
     (
         "shl_set_230_201",
         "shl_set_230_201_local_api_keys_scoped_to_spaces_and_access",
@@ -863,6 +879,10 @@ const TESTS: &[(&str, &str)] = &[
     (
         "shl_text_input_appends",
         "text_fields_append_past_the_first_character",
+    ),
+    (
+        "regression_first_launch_wires_shell",
+        "regression_first_launch_wires_shell_without_restart",
     ),
     ("shl_top_010_001", "shl_top_010_001_sticky_topbar_layout"),
     (

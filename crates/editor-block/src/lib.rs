@@ -609,6 +609,10 @@ impl BlockTreeStateMachine {
     ) -> Result<Option<BlockNode>, BlockEditorError> {
         let current_blocks = self.blocks()?;
         let Some(idx) = current_blocks.iter().position(|b| b.id == block_id) else {
+            // CVS.BLK.210.301 — blocks made by the editor's Enter key live only in the
+            // body tree, not the flat list. Their text used to be dropped here, so
+            // anything typed after pressing Enter was lost. Save it to the body.
+            self.update_body_only_text(block_id, raw_text);
             return Ok(None);
         };
         let existing = &current_blocks[idx];
@@ -634,6 +638,21 @@ impl BlockTreeStateMachine {
             }
         }
         Ok(Some(updated))
+    }
+
+    /// Writes text to a block that exists only in the body tree (no flat-list row).
+    fn update_body_only_text(&mut self, block_id: &str, raw_text: &str) {
+        let mut body = BlockDoc::new(&mut self.doc);
+        if !body.has_body().unwrap_or(false) {
+            return;
+        }
+        let in_body = body
+            .outline()
+            .ok()
+            .is_some_and(|views| views.iter().any(|v| v.id.as_str() == block_id));
+        if in_body {
+            let _ = body.replace_text_minimal(&BlockId(block_id.to_string()), raw_text);
+        }
     }
 
     /// Sync collapsed writing-state onto the body block `collapsed` prop when present.
