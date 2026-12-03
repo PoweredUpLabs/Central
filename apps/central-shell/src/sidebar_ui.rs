@@ -88,10 +88,18 @@ pub fn publish_sidebar_session(window: &CentralShell, snapshot: &UiViewportSnaps
     let bin_rows = snapshot
         .ui_space_bin
         .iter()
-        .map(|row| UiSidebarLinkRow {
+        .enumerate()
+        .map(|(index, row)| UiSidebarLinkRow {
             id: SharedString::from(row.id.as_str()),
             title: SharedString::from(row.title.as_str()),
             detail: SharedString::from(row.detail.as_str()),
+            when: SharedString::from(
+                snapshot
+                    .ui_space_bin_deleted
+                    .get(index)
+                    .map(String::as_str)
+                    .unwrap_or(""),
+            ),
             selected: selected.iter().any(|id| id == &row.id),
         })
         .collect::<Vec<_>>();
@@ -107,6 +115,7 @@ pub fn publish_sidebar_session(window: &CentralShell, snapshot: &UiViewportSnaps
             id: SharedString::from(row.id.as_str()),
             title: SharedString::from(row.title.as_str()),
             detail: SharedString::from(row.detail.as_str()),
+            when: SharedString::new(),
             selected: false,
         })
         .collect::<Vec<_>>();
@@ -120,6 +129,7 @@ pub fn publish_sidebar_session(window: &CentralShell, snapshot: &UiViewportSnaps
             id: SharedString::from(row.object_id.as_str()),
             title: SharedString::from(row.title.as_str()),
             detail: SharedString::from(""),
+            when: SharedString::new(),
             selected: false,
         })
         .collect::<Vec<_>>();
@@ -164,6 +174,7 @@ fn pin_rows(snapshot: &UiViewportSnapshot) -> Vec<UiSidebarLinkRow> {
             id: SharedString::from(row.object_id.as_str()),
             title: SharedString::from(row.title.as_str()),
             detail: SharedString::from("pin"),
+            when: SharedString::new(),
             selected: false,
         })
         .collect()
@@ -291,6 +302,32 @@ pub fn wire_sidebar_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Send
         let tx = intent_tx.clone();
         bridge.on_open_bin(move || {
             let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::OpenBin));
+        });
+    }
+    {
+        let tx = intent_tx.clone();
+        bridge.on_close_bin(move || {
+            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::CloseBin));
+        });
+    }
+    {
+        // Empty bin: purge every row the Bin page shows.
+        let tx = intent_tx.clone();
+        let weak = window.as_weak();
+        bridge.on_purge_bin_all(move || {
+            let ids = weak
+                .upgrade()
+                .map(|win| {
+                    win.global::<SidebarUiBridge>()
+                        .get_bin_rows()
+                        .iter()
+                        .map(|row| row.id.to_string())
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default();
+            if !ids.is_empty() {
+                let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::PurgeFromBin { ids }));
+            }
         });
     }
     {

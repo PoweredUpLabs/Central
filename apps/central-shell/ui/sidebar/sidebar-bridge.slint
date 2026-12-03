@@ -11,6 +11,8 @@ export struct UiSidebarLinkRow {
     id: string,
     title: string,
     detail: string,
+    // When it happened, for rows that have a date (the Bin's "Deleted").
+    when: string,
     selected: bool,
 }
 
@@ -70,6 +72,8 @@ export global SidebarUiBridge {
     callback toggle-pin(/* object_id */ string);
     callback toggle-favorite(/* object_id */ string);
     callback open-bin();
+    callback close-bin();
+    callback purge-bin-all();
     callback select-all-bin();
     callback toggle-bin-row(/* object_id */ string);
     callback restore-selected-bin();

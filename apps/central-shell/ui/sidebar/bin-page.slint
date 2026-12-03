@@ -1,0 +1,286 @@
+// SHL.SPC.240.201 — Bin, as a page on the canvas like Anytype's (Figma page 6, frame
+// 55:10863): the title "Bin" with Empty bin on the right, a one-line note, then a table
+// of deleted objects (Object, Type, Deleted) where each row has Restore
+// (SHL.SPC.240.202) and Delete forever (SHL.SPC.240.203). Empty bin asks first, since
+// it can't be undone.
+
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { SidebarUiBridge } from "sidebar-bridge.slint";
+
+component BinButton inherits Rectangle {
+    in property <string> label;
+    in property <image> icon;
+    in property <bool> has-icon: false;
+    // filled: a raised button (Restore); ghost: text only (Delete forever, Empty bin).
+    in property <bool> filled: false;
+    in property <bool> danger: false;
+    in property <string> dewey;
+    in property <string> value;
+    callback clicked();
+
+    height: root.filled ? 33px : 31px;
+    width: content.preferred-width + 24px;
+    border-radius: CentralTokens.radius-sm;
+    background: root.filled
+        ? (touch.pressed ? CentralTokens.color-bg-surface-active
+            : touch.has-hover ? CentralTokens.color-bg-surface-elevated
+            : CentralTokens.color-bg-surface-card)
+        : (touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent);
+    border-width: root.filled ? 1px : 0px;
+    border-color: CentralTokens.color-border-strong;
+
+    content := HorizontalLayout {
+        x: 12px;
+        width: self.preferred-width;
+        spacing: 6px;
+        alignment: center;
+        if root.has-icon : Image {
+            width: 16px;
+            height: 16px;
+            y: (parent.height - self.height) / 2;
+            source: root.icon;
+            colorize: label-text.color;
+        }
+        label-text := Text {
+            text: root.label;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: root.filled ? 500 : 400;
+            vertical-alignment: center;
+            color: root.danger && touch.has-hover ? CentralTokens.color-status-danger-revoke
+                : root.filled || touch.has-hover ? CentralTokens.color-text-primary
+                : CentralTokens.color-text-secondary;
+        }
+    }
+
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.value;
+        accessible-action-default => { root.clicked(); }
+        clicked => { root.clicked(); }
+    }
+}
+
+component HeadCell inherits Text {
+    font-size: CentralTokens.font-caption;
+    color: CentralTokens.color-text-muted;
+    vertical-alignment: center;
+    letter-spacing: 0.4px;
+}
+
+export component BinPage inherits Rectangle {
+    // Asks before Empty bin purges everything.
+    property <bool> confirm-empty: false;
+
+    background: CentralTokens.color-bg-canvas;
+    accessible-role: groupbox;
+    accessible-label: "SHL.SPC.240.201.DSK";
+    accessible-value: "page|" + SidebarUiBridge.bin_rows.length;
+
+    // Clicks on the page stay on the page.
+    TouchArea { }
+
+    Flickable {
+        content-height: max(self.height, body.preferred-height + 48px);
+
+        body := VerticalLayout {
+            x: 24px;
+            y: 24px;
+            width: parent.width - 48px;
+            height: self.preferred-height;
+            spacing: 0px;
+            alignment: start;
+
+            HorizontalLayout {
+                height: 32px;
+                Text {
+                    text: "Bin";
+                    font-size: CentralTokens.font-h1;
+                    font-weight: 700;
+                    color: CentralTokens.color-text-primary;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+                if SidebarUiBridge.bin_rows.length > 0 : BinButton {
+                    label: "Empty bin";
+                    has-icon: true;
+                    icon: CentralIcons.line-trash;
+                    danger: true;
+                    dewey: "SHL.SPC.240.203.DSK";
+                    value: "all";
+                    clicked => { root.confirm-empty = true; }
+                }
+            }
+
+            Rectangle { height: 12px; }
+
+            Text {
+                text: "Deleted objects stay here until you restore or purge them.";
+                font-size: CentralTokens.font-body-sm;
+                color: CentralTokens.color-text-secondary;
+                height: 19px;
+                vertical-alignment: center;
+            }
+
+            Rectangle { height: 12px; }
+
+            if SidebarUiBridge.bin_rows.length == 0 : Text {
+                text: "Bin is empty";
+                font-size: CentralTokens.font-body-sm;
+                color: CentralTokens.color-text-muted;
+                height: 40px;
+                vertical-alignment: center;
+            }
+
+            // SHL.SPC.240.201 — the soft-delete list.
+            if SidebarUiBridge.bin_rows.length > 0 : Rectangle {
+                height: bin-table.preferred-height + 2px;
+                border-radius: CentralTokens.radius-md;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-subtle;
+                clip: true;
+                accessible-role: table;
+                accessible-label: "SHL.SPC.240.201.DSK";
+                accessible-value: SidebarUiBridge.bin_digest;
+
+                bin-table := VerticalLayout {
+                    x: 1px;
+                    y: 1px;
+                    width: parent.width - 2px;
+                    spacing: 0px;
+
+                    Rectangle {
+                        height: 23px;
+                        background: CentralTokens.color-bg-surface-card;
+                        HeadCell { x: 12px; width: 300px; text: "OBJECT"; }
+                        HeadCell { x: 324px; width: 160px; text: "TYPE"; }
+                        HeadCell { x: 496px; width: 140px; text: "DELETED"; }
+                    }
+
+                    for entry[i] in SidebarUiBridge.bin_rows : Rectangle {
+                        height: 41px;
+                        background: Math.mod(i, 2) == 1
+                            ? CentralTokens.color-bg-surface-card
+                            : CentralTokens.color-bg-canvas;
+                        accessible-role: list-item;
+                        accessible-label: "SHL.SPC.240.201.DSK";
+                        accessible-value: "row:" + entry.id;
+
+                        Text {
+                            x: 12px;
+                            width: 300px;
+                            text: entry.title == "" ? "Untitled" : entry.title;
+                            font-size: CentralTokens.font-body-sm;
+                            color: CentralTokens.color-text-primary;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                        Text {
+                            x: 324px;
+                            width: 160px;
+                            text: entry.detail;
+                            font-size: CentralTokens.font-body-sm;
+                            color: CentralTokens.color-text-primary;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                        Text {
+                            x: 496px;
+                            width: 140px;
+                            text: entry.when;
+                            font-size: CentralTokens.font-body-sm;
+                            color: CentralTokens.color-text-primary;
+                            vertical-alignment: center;
+                        }
+                        HorizontalLayout {
+                            x: 648px;
+                            y: 4px;
+                            height: 33px;
+                            spacing: 4px;
+                            alignment: start;
+                            BinButton {
+                                label: "Restore";
+                                filled: true;
+                                dewey: "SHL.SPC.240.202.DSK";
+                                value: entry.id;
+                                clicked => { SidebarUiBridge.restore-bin-one(entry.id); }
+                            }
+                            BinButton {
+                                y: 1px;
+                                label: "Delete forever";
+                                danger: true;
+                                dewey: "SHL.SPC.240.203.DSK";
+                                value: entry.id;
+                                clicked => { SidebarUiBridge.purge-bin-one(entry.id); }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Empty bin asks first, as in Anytype.
+    if root.confirm-empty : Rectangle {
+        background: #00000080;
+        TouchArea { clicked => { root.confirm-empty = false; } }
+        Rectangle {
+            width: min(400px, parent.width - 32px);
+            height: confirm-layout.preferred-height;
+            x: (parent.width - self.width) / 2;
+            y: min(160px, max(16px, (parent.height - self.height) / 2));
+            background: CentralTokens.color-bg-surface-card;
+            border-radius: CentralTokens.radius-lg;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-subtle;
+            drop-shadow-blur: 24px;
+            drop-shadow-color: #00000066;
+            drop-shadow-offset-y: 8px;
+            accessible-role: groupbox;
+            accessible-label: "SHL.SPC.240.203.DSK";
+            accessible-value: "confirm-empty";
+            TouchArea { }
+
+            confirm-layout := VerticalLayout {
+                padding: 17px;
+                spacing: 12px;
+                Text {
+                    text: "Empty the bin?";
+                    font-size: CentralTokens.font-h3;
+                    font-weight: 600;
+                    color: CentralTokens.color-text-primary;
+                }
+                Text {
+                    text: SidebarUiBridge.bin_rows.length == 1
+                        ? "1 object will be deleted forever. This can't be undone."
+                        : SidebarUiBridge.bin_rows.length + " objects will be deleted forever. This can't be undone.";
+                    font-size: CentralTokens.font-body-sm;
+                    color: CentralTokens.color-text-secondary;
+                    wrap: word-wrap;
+                }
+                HorizontalLayout {
+                    alignment: end;
+                    spacing: 8px;
+                    BinButton {
+                        label: "Cancel";
+                        filled: true;
+                        dewey: "SHL.SPC.240.203.DSK";
+                        value: "cancel";
+                        clicked => { root.confirm-empty = false; }
+                    }
+                    BinButton {
+                        label: "Delete forever";
+                        filled: true;
+                        danger: true;
+                        dewey: "SHL.SPC.240.203.DSK";
+                        value: "confirm-all";
+                        clicked => {
+                            root.confirm-empty = false;
+                            SidebarUiBridge.purge-bin-all();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

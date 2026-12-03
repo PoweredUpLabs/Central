@@ -13,6 +13,8 @@ pub fn cvs_dsh_220_101_space_overview_dashboard_view() {
         let dash = window.global::<central_shell::CvsDsh>();
         bridge.set_active_space_id("space-field".into());
         bridge.set_active_space_name("Field Studio".into());
+        // Arrive in the space first; going somewhere else closes an open dashboard.
+        settle().await;
         dash.set_open(true);
         window
             .window()
@@ -38,6 +40,27 @@ pub fn cvs_dsh_220_101_space_overview_dashboard_view() {
     .unwrap();
 
     slint::run_event_loop().unwrap();
+}
+
+/// Lets `changed` handlers run.
+async fn settle() {
+    let (tx, rx) = std::sync::mpsc::channel::<()>();
+    slint::Timer::single_shot(std::time::Duration::from_millis(20), move || {
+        let _ = tx.send(());
+    });
+    while rx.try_recv().is_err() {
+        let mut yielded = false;
+        std::future::poll_fn(move |cx| {
+            if yielded {
+                std::task::Poll::Ready(())
+            } else {
+                yielded = true;
+                cx.waker().wake_by_ref();
+                std::task::Poll::Pending
+            }
+        })
+        .await;
+    }
 }
 
 include!("support/dewey_select.rs");

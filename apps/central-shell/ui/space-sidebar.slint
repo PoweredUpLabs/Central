@@ -9,10 +9,11 @@ import { CentralUiBridge } from "shell-bridge.slint";
 import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
 export { SidebarUiBridge, UiSidebarTypeRow, UiSidebarLinkRow, UiSidebarWidgetRow } from "sidebar/sidebar-bridge.slint";
 import { CreateMenu } from "sidebar/create-menu.slint";
-import { BinPanel } from "sidebar/bin-panel.slint";
 import { SpaceHomePanel } from "sidebar/space-home.slint";
 import { WidgetBoard } from "sidebar/widget-board.slint";
 import { IconButton, NavRow, RowIcon, WidgetSection, EmptyNote } from "sidebar/rows.slint";
+import { SchemaUiBridge } from "cvs-scm.slint";
+import { CvsDsh } from "cvs-dsh.slint";
 
 export component SpaceSidebar inherits Rectangle {
     width: 100%;
@@ -184,6 +185,9 @@ export component SpaceSidebar inherits Rectangle {
                     clicked => {
                         CentralUiBridge.active_view_mode = "space_overview";
                         CentralUiBridge.open_space_overview();
+                        // SHL.SPC.110.201 opens the Space Overview dashboard (CVS.DSH.220.101).
+                        CvsDsh.scope = "space_overview";
+                        CvsDsh.open = true;
                     }
                 }
 
@@ -310,6 +314,19 @@ export component SpaceSidebar inherits Rectangle {
                             CentralUiBridge.active_view_tab = "table";
                         }
                         CentralUiBridge.select_type_set(kind.key);
+                    }
+                }
+
+                // CVS.SCM.010.001 — every type and its properties, from the sidebar as in
+                // Anytype (was a floating "Types" button over the canvas).
+                NavRow {
+                    icon: CentralIcons.widgets;
+                    label: "Type library";
+                    dewey: "CVS.SCM.010.001.DSK";
+                    value: "open";
+                    selected: SchemaUiBridge.content_model_open;
+                    clicked => {
+                        SchemaUiBridge.open-content-model();
                     }
                 }
 
@@ -523,11 +540,18 @@ export component SpaceSidebar inherits Rectangle {
             // ---- Widgets (board or compact links).
             WidgetBoard {}
 
-            // ---- Bin, folded away until opened.
-            WidgetSection {
-                title: "Bin";
-                open: false;
-                BinPanel {}
+            // ---- Bin: opens the Bin page on the canvas, as in Anytype.
+            NavRow {
+                icon: CentralIcons.line-trash;
+                label: "Bin";
+                dewey: "SHL.SPC.240.201.DSK";
+                value: "open";
+                selected: SidebarUiBridge.bin_open;
+                clicked => {
+                    CvsDsh.open = false;
+                    SidebarUiBridge.bin_open = true;
+                    SidebarUiBridge.open-bin();
+                }
             }
 
             // ---- This space's settings: home page and delete.

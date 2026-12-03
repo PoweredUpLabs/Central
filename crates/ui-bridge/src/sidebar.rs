@@ -168,6 +168,7 @@ pub enum SidebarIntent {
         id: String,
     },
     OpenBin,
+    CloseBin,
     RestoreFromBin {
         ids: Vec<String>,
     },
@@ -614,6 +615,9 @@ pub fn apply_sidebar_intent(
         }
         SidebarIntent::OpenBin => {
             session.bin_open = true;
+        }
+        SidebarIntent::CloseBin => {
+            session.bin_open = false;
         }
         SidebarIntent::RestoreFromBin { ids } => {
             for id in ids {

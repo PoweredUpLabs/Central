@@ -95,6 +95,8 @@ mod shl_spc_230_102;
 mod shl_spc_230_103;
 #[path = "suite/shl_spc_240_201.rs"]
 mod shl_spc_240_201;
+#[path = "suite/shl_spc_240_201_bin_page.rs"]
+mod shl_spc_240_201_bin_page;
 #[path = "suite/shl_spc_240_202.rs"]
 mod shl_spc_240_202;
 #[path = "suite/shl_spc_240_203.rs"]
@@ -121,6 +123,8 @@ mod shl_spc_260_301;
 mod shl_spc_270_201;
 #[path = "suite/shl_spc_320_201.rs"]
 mod shl_spc_320_201;
+#[path = "suite/shl_spc_dashboard_openers.rs"]
+mod shl_spc_dashboard_openers;
 #[path = "suite/shl_spc_sprint51.rs"]
 mod shl_spc_sprint51;
 #[path = "suite/shl_text_input_appends.rs"]
@@ -435,6 +439,12 @@ fn dispatch(module: &str, test: &str) {
         }
         ("shl_spc_010_201", "shl_spc_010_201_edit_space_name_icon_and_description") => {
             shl_spc_010_201::shl_spc_010_201_edit_space_name_icon_and_description()
+        }
+        ("shl_spc_dashboard_openers", "shl_spc_dashboard_openers") => {
+            shl_spc_dashboard_openers::shl_spc_dashboard_openers()
+        }
+        ("shl_spc_240_201_bin_page", "shl_spc_240_201_bin_page") => {
+            shl_spc_240_201_bin_page::shl_spc_240_201_bin_page()
         }
         ("shl_spc_110_201", "shl_spc_110_201_space_overview_opens_from_pin") => {
             shl_spc_110_201::shl_spc_110_201_space_overview_opens_from_pin()
@@ -798,6 +808,8 @@ const TESTS: &[(&str, &str)] = &[
         "shl_spc_110_201",
         "shl_spc_110_201_space_overview_opens_from_pin",
     ),
+    ("shl_spc_dashboard_openers", "shl_spc_dashboard_openers"),
+    ("shl_spc_240_201_bin_page", "shl_spc_240_201_bin_page"),
     (
         "shl_spc_110_202",
         "shl_spc_110_202_choose_space_home_board_graph_or_object",

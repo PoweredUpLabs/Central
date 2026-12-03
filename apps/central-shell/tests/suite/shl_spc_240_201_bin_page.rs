@@ -1,0 +1,226 @@
+//! Dewey: `SHL.SPC.240.201.DSK`, `SHL.SPC.240.202.DSK`, `SHL.SPC.240.203.DSK` — the Bin
+//! is a page on the canvas, as in Anytype (Figma page 6, frame 55:10863). A "Bin" row in
+//! the sidebar opens it; it shows the title, Empty bin, a note and a table of deleted
+//! objects (Object, Type, Deleted) with Restore and Delete forever on each row. Empty
+//! bin asks first. Going anywhere else, or opening a dashboard, closes it. The old
+//! folded Bin list in the sidebar is gone.
+
+use i_slint_backend_testing::ElementHandle;
+use slint::platform::PointerEventButton;
+use slint::{ComponentHandle, ModelRc, VecModel};
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+
+fn one(window: &central_shell::CentralShell, key: &str) -> ElementHandle {
+    let found = dewey_select(window, key);
+    assert_eq!(found.len(), 1, "expected one {key}, found {}", found.len());
+    found.into_iter().next().expect(key)
+}
+
+fn near(actual: f32, expected: f32) -> bool {
+    (actual - expected).abs() < 1.5
+}
+
+fn texts(window: &central_shell::CentralShell, text: &str) -> Vec<ElementHandle> {
+    ElementHandle::find_by_accessible_label(window, text).collect()
+}
+
+fn row(id: &str, title: &str, kind: &str, when: &str) -> central_shell::UiSidebarLinkRow {
+    central_shell::UiSidebarLinkRow {
+        id: id.into(),
+        title: title.into(),
+        detail: kind.into(),
+        when: when.into(),
+        selected: false,
+    }
+}
+
+async fn yield_now() {
+    let mut yielded = false;
+    std::future::poll_fn(move |cx| {
+        if yielded {
+            std::task::Poll::Ready(())
+        } else {
+            yielded = true;
+            cx.waker().wake_by_ref();
+            std::task::Poll::Pending
+        }
+    })
+    .await
+}
+
+/// Lets `changed` handlers run.
+async fn settle() {
+    let (tx, rx) = std::sync::mpsc::channel::<()>();
+    slint::Timer::single_shot(std::time::Duration::from_millis(20), move || {
+        let _ = tx.send(());
+    });
+    while rx.try_recv().is_err() {
+        yield_now().await;
+    }
+}
+
+pub fn shl_spc_240_201_bin_page() {
+    crate::i_slint_backend_testing::init_integration_test_with_system_time();
+    slint::spawn_local(async move {
+        let window = central_shell::CentralShell::new().expect("shell window");
+        window.show().unwrap();
+        window
+            .window()
+            .set_size(slint::LogicalSize::new(1440.0, 900.0));
+        let bridge = window.global::<central_shell::CentralUiBridge>();
+        let sidebar = window.global::<central_shell::SidebarUiBridge>();
+        let dash = window.global::<central_shell::CvsDsh>();
+        sidebar.set_bin_rows(ModelRc::from(Rc::new(VecModel::from(vec![
+            row("a", "Old rate card", "Page", "Dec 1"),
+            row("b", "Test invoice", "Invoice", "Nov 28"),
+            row("c", "Draft tweet", "Page", "Nov 20"),
+        ]))));
+        let log: Rc<RefCell<Vec<String>>> = Rc::default();
+        let opens = Rc::new(Cell::new(0));
+        let closes = Rc::new(Cell::new(0));
+        {
+            let opens = Rc::clone(&opens);
+            sidebar.on_open_bin(move || opens.set(opens.get() + 1));
+            let closes = Rc::clone(&closes);
+            sidebar.on_close_bin(move || closes.set(closes.get() + 1));
+            let l = Rc::clone(&log);
+            sidebar.on_restore_bin_one(move |id| l.borrow_mut().push(format!("restore:{id}")));
+            let l = Rc::clone(&log);
+            sidebar.on_purge_bin_one(move |id| l.borrow_mut().push(format!("purge:{id}")));
+            let l = Rc::clone(&log);
+            sidebar.on_purge_bin_all(move || l.borrow_mut().push("purge:all".into()));
+        }
+
+        // Closed: no page, and the old folded list ("Select all") is gone.
+        assert!(dewey_select(&window, "SHL.SPC.240.201.DSK#groupbox").is_empty());
+        assert!(dewey_select(&window, "SHL.SPC.240.301.DSK").is_empty());
+        assert!(texts(&window, "Select all").is_empty());
+
+        // The Bin row sits in the sidebar, below everything else in it.
+        let bin_row = one(&window, "SHL.SPC.240.201.DSK@open");
+        assert!(
+            bin_row.absolute_position().x < 400.0,
+            "Bin row is in the sidebar"
+        );
+        let types = one(&window, "SHL.SPC.220.101.DSK");
+        assert!(bin_row.absolute_position().y > types.absolute_position().y);
+        bin_row.single_click(PointerEventButton::Left).await;
+        settle().await;
+        assert!(sidebar.get_bin_open());
+        assert_eq!(opens.get(), 1);
+
+        // The page fills the canvas: title, Empty bin on the right, the note.
+        let page = one(&window, "SHL.SPC.240.201.DSK#groupbox");
+        assert!(page.absolute_position().x >= 400.0, "page is on the canvas");
+        assert!(page.size().width > 900.0);
+        assert_eq!(texts(&window, "Bin").len(), 2, "sidebar row and page title");
+        assert_eq!(
+            texts(
+                &window,
+                "Deleted objects stay here until you restore or purge them."
+            )
+            .len(),
+            1
+        );
+        let empty = one(&window, "SHL.SPC.240.203.DSK@all");
+        assert!(
+            empty.absolute_position().x > page.absolute_position().x + page.size().width - 200.0,
+            "Empty bin sits at the right"
+        );
+        for head in ["OBJECT", "TYPE", "DELETED"] {
+            assert_eq!(texts(&window, head).len(), 1, "{head} column");
+        }
+
+        // One 41px row per deleted object, in order, with its type and date.
+        let table = one(&window, "SHL.SPC.240.201.DSK#table");
+        let rows = dewey_select(&window, "SHL.SPC.240.201.DSK@row:*");
+        let ids: Vec<_> = rows
+            .iter()
+            .map(|r| r.accessible_value().unwrap_or_default().to_string())
+            .collect();
+        assert_eq!(ids, ["row:a", "row:b", "row:c"]);
+        for r in &rows {
+            assert!(near(r.size().height, 41.0));
+        }
+        assert!(rows[1].absolute_position().y > rows[0].absolute_position().y);
+        for text in ["Old rate card", "Invoice", "Dec 1", "Nov 20"] {
+            assert_eq!(texts(&window, text).len(), 1, "{text}");
+        }
+
+        // Restore, then Delete forever, at the right of each row.
+        let restore = one(&window, "SHL.SPC.240.202.DSK@a");
+        let purge = one(&window, "SHL.SPC.240.203.DSK@a");
+        assert!(near(
+            restore.absolute_position().x,
+            table.absolute_position().x + 649.0
+        ));
+        assert!(purge.absolute_position().x > restore.absolute_position().x);
+        assert!(near(restore.size().height, 33.0));
+        restore.single_click(PointerEventButton::Left).await;
+        one(&window, "SHL.SPC.240.203.DSK@b")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(log.borrow().as_slice(), ["restore:a", "purge:b"]);
+
+        // Empty bin asks first; Cancel does nothing.
+        empty.single_click(PointerEventButton::Left).await;
+        let ask = one(&window, "SHL.SPC.240.203.DSK#groupbox");
+        assert_eq!(ask.accessible_value().as_deref(), Some("confirm-empty"));
+        assert_eq!(
+            texts(
+                &window,
+                "3 objects will be deleted forever. This can't be undone."
+            )
+            .len(),
+            1
+        );
+        one(&window, "SHL.SPC.240.203.DSK@cancel")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert!(dewey_select(&window, "SHL.SPC.240.203.DSK#groupbox").is_empty());
+        assert_eq!(log.borrow().len(), 2);
+        one(&window, "SHL.SPC.240.203.DSK@all")
+            .single_click(PointerEventButton::Left)
+            .await;
+        one(&window, "SHL.SPC.240.203.DSK@confirm-all")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(log.borrow().last().map(String::as_str), Some("purge:all"));
+        assert!(sidebar.get_bin_open(), "the page stays open after emptying");
+
+        // An empty bin says so and offers no Empty bin.
+        sidebar.set_bin_rows(ModelRc::from(Rc::new(VecModel::from(Vec::<
+            central_shell::UiSidebarLinkRow,
+        >::new()))));
+        assert_eq!(texts(&window, "Bin is empty").len(), 1);
+        assert!(dewey_select(&window, "SHL.SPC.240.203.DSK@all").is_empty());
+
+        // Going to a type's objects closes it.
+        bridge.set_selected_type_key("note".into());
+        bridge.set_active_view_mode("query_view".into());
+        settle().await;
+        assert!(!sidebar.get_bin_open());
+        assert_eq!(closes.get(), 1);
+        assert!(dewey_select(&window, "SHL.SPC.240.201.DSK#groupbox").is_empty());
+
+        // Opening a dashboard closes it too.
+        one(&window, "SHL.SPC.240.201.DSK@open")
+            .single_click(PointerEventButton::Left)
+            .await;
+        settle().await;
+        assert!(sidebar.get_bin_open());
+        one(&window, "SHL.CHN.110.201.DSK")
+            .single_click(PointerEventButton::Left)
+            .await;
+        settle().await;
+        assert!(dash.get_open());
+        assert!(!sidebar.get_bin_open());
+
+        slint::quit_event_loop().unwrap();
+    })
+    .unwrap();
+    slint::run_event_loop().unwrap();
+}
+
+include!("support/dewey_select.rs");
