@@ -23,8 +23,7 @@ pub fn cvs_dsh_010_001_bento_canvas_routes_widget_slots() {
         window.show().unwrap();
 
         let wide = value(&window, "CVS.DSH.010.001.DSK#text");
-        let canvas: Vec<_> =
-            dewey_select(&window, "CVS.DSH.010.001.DSK#text");
+        let canvas: Vec<_> = dewey_select(&window, "CVS.DSH.010.001.DSK#text");
         let wide_width = canvas[0].size().width;
         assert!(wide_width >= 1000.0, "wide canvas {wide_width}");
         assert_eq!(wide, format_dashboard_route(wide_width, false, 0, 0, 0));
@@ -43,12 +42,10 @@ pub fn cvs_dsh_010_001_bento_canvas_routes_widget_slots() {
         window
             .window()
             .set_size(slint::LogicalSize::new(400.0, 1600.0));
-        let command: Vec<_> =
-            dewey_select(&window, "CVS.DSH.210.101.DSK@!open");
+        let command: Vec<_> = dewey_select(&window, "CVS.DSH.210.101.DSK@!open");
         command[0].single_click(PointerEventButton::Left).await;
 
-        let canvas: Vec<_> =
-            dewey_select(&window, "CVS.DSH.010.001.DSK#text");
+        let canvas: Vec<_> = dewey_select(&window, "CVS.DSH.010.001.DSK#text");
         let width = canvas[0].size().width;
         let window_size = window.window().size();
         assert!(

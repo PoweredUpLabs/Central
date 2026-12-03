@@ -5,8 +5,6 @@
 #[path = "suite/_slint_backend_shim.rs"]
 mod i_slint_backend_testing;
 
-#[path = "suite/editor_layout_preview.rs"]
-mod editor_layout_preview;
 #[path = "suite/cvs_blk_010_001_object_editor_scroll_container.rs"]
 mod cvs_blk_010_001_object_editor_scroll_container;
 #[path = "suite/cvs_blk_110_201_editable_object_title.rs"]
@@ -81,6 +79,8 @@ mod cvs_blk_sprint45;
 mod cvs_blk_sprint48;
 #[path = "suite/cvs_blk_sprint52.rs"]
 mod cvs_blk_sprint52;
+#[path = "suite/editor_layout_preview.rs"]
+mod editor_layout_preview;
 
 use std::process::{Command, ExitCode};
 
