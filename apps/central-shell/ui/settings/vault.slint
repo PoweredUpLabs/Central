@@ -13,7 +13,7 @@ export global SettingsUiBridge {
     // Settings window page (SHL.SET.070.*): identity | appearance | editor | language |
     // security | vault | devices | api | shortcuts | updates.
     in-out property <string> settings_tab: "identity";
-    // Lock Central dialog (SHL.SET.410.*): "" closed, "pin" open.
+    // Lock Central dialog (SHL.SET.410.*): "" closed, "pin" (410.001) or "password" (410.002).
     in-out property <string> lock_dialog: "";
     in-out property <string> lock_new: "";
     in-out property <string> lock_repeat: "";
@@ -29,6 +29,8 @@ export global SettingsUiBridge {
     in-out property <[UiDeviceRow]> devices;
     in-out property <bool> pin_set: false;
     in-out property <bool> pin_locked: false;
+    // What the app lock asks for: "pin" or "password" (SHL.SET.250.202).
+    in-out property <string> lock_kind: "pin";
     in-out property <string> pin_draft: "";
     in-out property <int> auto_lock_secs: 300;
     in-out property <string> last_error: "";
@@ -50,6 +52,7 @@ export global SettingsUiBridge {
     callback revoke-device(string);
     callback rename-device(string, string);
     callback set-pin(string);
+    callback set-password(string);
     callback clear-pin();
     callback unlock(string);
     callback set-auto-lock(int);

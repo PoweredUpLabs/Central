@@ -14,40 +14,45 @@ export component SyncPill inherits Rectangle {
         : root.sync-tone == "conflict" ? CentralTokens.color-status-conflict-amber
         : CentralTokens.color-status-balanced-green;
 
-    height: 32px;
+    // Figma page 6: a 23px pill, dot then one word, no coloured border. The full
+    // transport label (peers, relay) stays in the accessible value.
+    property <string> word: root.sync-tone == "offline" ? "Offline"
+        : root.sync-tone == "syncing" ? "Syncing"
+        : root.sync-tone == "error" ? "Sync error"
+        : root.sync-tone == "conflict" ? "Conflict"
+        : "Synced";
+    width: pill-row.preferred-width;
+    height: 23px;
     border-radius: CentralTokens.radius-full;
-    background: CentralTokens.color-bg-surface-card;
-    border-width: 1px;
-    border-color: root.sync-color;
+    background: touch.has-hover ? CentralTokens.color-bg-surface-elevated : CentralTokens.color-bg-surface-card;
     accessible-role: button;
     accessible-label: "SHL.TOP.140.301.DSK";
     accessible-value: root.sync-tone + "|" + root.sync-label;
     // Rebound label stays discoverable for older tests.
     accessible-description: "SHL.TOP.140.101.DSK";
 
-    HorizontalLayout {
-        padding-left: CentralTokens.spacing-sm;
-        padding-right: CentralTokens.spacing-sm;
-        spacing: CentralTokens.spacing-xs;
+    pill-row := HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 8px;
+        spacing: 6px;
 
         Rectangle {
-            width: 8px;
-            height: 8px;
-            border-radius: CentralTokens.spacing-xs;
+            width: 6px;
+            height: 6px;
+            border-radius: 3px;
             background: root.sync-color;
             y: (parent.height - self.height) / 2;
         }
 
         Text {
-            text: root.sync-label;
-            color: root.sync-color;
-            font-size: CentralTokens.font-caption;
-            font-weight: 600;
+            text: root.word;
+            color: CentralTokens.color-text-secondary;
+            font-size: 11px;
             vertical-alignment: center;
         }
     }
 
-    TouchArea {
+    touch := TouchArea {
         width: 100%;
         height: 100%;
         accessible-role: button;

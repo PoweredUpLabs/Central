@@ -164,6 +164,9 @@ export global CentralUiBridge {
     // "table" | "kanban" | "timeline" | "gallery" | "shared_data"
     in-out property <string> active_view_tab: "table";
     in-out property <string> breadcrumb_trail: "Personal Vault / Tasks";
+    // SHL.TOP.110.101 — the trail split for display: earlier crumbs muted, the last one bright.
+    in-out property <string> breadcrumb_parent: "Personal Vault";
+    in-out property <string> breadcrumb_current: "Tasks";
     in-out property <string> sync_status_label: "Iroh QUIC · 1 Peer";
     in-out property <string> sync_tone: "synced";
     in-out property <string> search_query: "";

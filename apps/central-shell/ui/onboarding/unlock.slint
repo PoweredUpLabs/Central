@@ -1,5 +1,6 @@
-// SHL.SET.060.001.DSK — Vault · Unlock with PIN. Shown only when the optional app
-// lock is on (Settings · Security). Features: SHL.SET.250.202, SHL.SET.250.303.
+// SHL.SET.060.001.DSK — Vault · Unlock with PIN, and SHL.SET.060.002.DSK — Unlock with
+// password. Shown only when the optional app lock is on (Settings · Security).
+// Features: SHL.SET.250.202, SHL.SET.250.303 (PIN), SHL.SET.250.305 (password).
 // The vault key is never asked for here.
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { CentralUiBridge } from "../shell-bridge.slint";
@@ -10,7 +11,8 @@ export component VaultUnlock inherits Rectangle {
     width: 100%;
     height: 100%;
     accessible-role: groupbox;
-    accessible-label: "SHL.SET.060.001.DSK";
+    property <bool> password: SettingsUiBridge.lock_kind == "password";
+    accessible-label: root.password ? "SHL.SET.060.002.DSK" : "SHL.SET.060.001.DSK";
     // Swallow clicks so nothing behind the lock can be reached.
     TouchArea { }
 
@@ -26,14 +28,14 @@ export component VaultUnlock inherits Rectangle {
         body: "Personal Vault · this device";
 
         Text {
-            text: "Enter your PIN";
+            text: root.password ? "Enter your password" : "Enter your PIN";
             color: CentralTokens.color-text-secondary;
             font-size: CentralTokens.font-body-sm;
             horizontal-alignment: center;
         }
 
         // One hidden field takes the PIN; the boxes show how many digits are in.
-        Rectangle {
+        if !root.password : Rectangle {
             height: 40px;
             HorizontalLayout {
                 alignment: center;
@@ -66,11 +68,32 @@ export component VaultUnlock inherits Rectangle {
             }
             init => { pin-input.focus(); }
         }
+        if root.password : Rectangle {
+            height: 40px;
+            border-radius: CentralTokens.radius-md;
+            background: CentralTokens.color-bg-surface-card;
+            border-width: 1px;
+            border-color: password-input.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-border-subtle;
+            password-input := TextInput {
+                x: CentralTokens.spacing-md;
+                width: parent.width - 2 * CentralTokens.spacing-md;
+                height: 100%;
+                vertical-alignment: center;
+                input-type: InputType.password;
+                single-line: true;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                text <=> SettingsUiBridge.pin_draft;
+                accessible-label: "SHL.SET.250.305.DSK-lock-input";
+                accepted => { SettingsUiBridge.unlock(SettingsUiBridge.pin_draft); }
+            }
+            init => { password-input.focus(); }
+        }
 
         VaultButton {
             label: "Unlock";
             enabled: SettingsUiBridge.pin_draft != "";
-            code: "SHL.SET.250.303.DSK-lock-unlock";
+            code: root.password ? "SHL.SET.250.305.DSK-lock-unlock" : "SHL.SET.250.303.DSK-lock-unlock";
             clicked => { SettingsUiBridge.unlock(SettingsUiBridge.pin_draft); }
         }
         if SettingsUiBridge.last_error != "" : Text {

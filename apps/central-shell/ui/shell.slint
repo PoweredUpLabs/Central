@@ -283,6 +283,9 @@ export component CentralShell inherits Window {
                         view-mode <=> CentralUiBridge.active_view_mode;
                         type-plural: CentralUiBridge.selected_type_plural;
                         breadcrumb-trail <=> CentralUiBridge.breadcrumb_trail;
+                        breadcrumb-parent: CentralUiBridge.breadcrumb_parent;
+                        breadcrumb-current: CentralUiBridge.breadcrumb_current;
+                        trailing-inset: 72px;
                         search-query <=> CentralUiBridge.search_query;
                         search-results: CentralUiBridge.search_results_label;
                         search-hit-id: CentralUiBridge.search_hit_id;
@@ -335,8 +338,8 @@ export component CentralShell inherits Window {
                 }
 
                 TolTimTimerPill {
-                    width: 72px;
-                    x: parent.width - self.width - 4px;
+                    width: 64px;
+                    x: parent.width - self.width - 12px;
                     y: (CentralTokens.layout-topbar-height - self.height) / 2;
                 }
             }
@@ -395,19 +398,17 @@ export component CentralShell inherits Window {
             // ================================================================
             // ZONE 4: `EditorMainWindow` (Step 4 Object Editor + Step 5 Query Views)
             // ================================================================
+            // Anytype's canvas runs flush under the top bar: no inset card, no border.
             HorizontalLayout {
                 horizontal-stretch: 1;
                 vertical-stretch: 1;
-                padding: CentralTokens.spacing-md;
-                spacing: CentralTokens.spacing-md;
+                padding: 0px;
+                spacing: 0px;
 
                 zone-canvas := Rectangle {
                     horizontal-stretch: 1;
                     vertical-stretch: 1;
                     background: CentralTokens.color-bg-canvas;
-                    border-radius: CentralTokens.radius-lg;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-border-subtle;
 
                     // ========================================================
                     // STEP 4: Object page (`cvs-blk.slint`, `active_view_mode == "object_editor"`)
@@ -1168,7 +1169,7 @@ export component CentralShell inherits Window {
         if OnboardingUiBridge.step == "notice" : OnboardingNotice { }
     }
 
-    // SHL.SET.060.001.DSK — unlock with PIN when the optional app lock is on
+    // SHL.SET.060.001/002.DSK — unlock with PIN or password when the optional app lock is on
     if SettingsUiBridge.pin_locked : VaultUnlock {
         width: 100%;
         height: 100%;

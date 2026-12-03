@@ -646,7 +646,7 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         .map(|b| b.label.as_str())
         .collect::<Vec<_>>()
         .join(" / ");
-    bridge.set_breadcrumb_trail(SharedString::from(trail));
+    topbar::set_breadcrumb(&bridge, &trail);
 
     let (sync_str, sync_tone) = match &snapshot.top_bar.sync_health {
         SyncHealthState::OfflineLocal => ("Offline Local Vault".to_string(), "offline"),

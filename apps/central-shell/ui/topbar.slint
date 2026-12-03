@@ -8,10 +8,52 @@ import { SyncPill } from "topbar/sync-pill.slint";
 
 export { UiSearchHit }
 
+// A 28px ghost icon button with Default, Hover, Pressed and Disabled states.
+component TopIconButton inherits Rectangle {
+    in property <image> icon;
+    in property <bool> enabled: true;
+    in property <bool> active: false;
+    in property <string> dewey;
+    in property <string> value;
+    in property <string> description;
+    callback clicked();
+
+    width: 28px;
+    height: 28px;
+    border-radius: CentralTokens.radius-sm;
+    background: !root.enabled ? transparent
+        : touch.pressed ? CentralTokens.color-bg-surface-elevated
+        : (touch.has-hover || root.active) ? CentralTokens.color-bg-surface-card
+        : transparent;
+
+    Image {
+        source: root.icon;
+        colorize: root.active ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+        opacity: root.enabled ? 1 : 0.38;
+        width: 18px;
+        height: 18px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.value;
+        accessible-description: root.description;
+        clicked => { root.clicked(); }
+    }
+}
+
 export component ZoneTopbar inherits FocusScope {
     in-out property <string> view-mode;
     in property <string> type-plural;
     in-out property <string> breadcrumb-trail;
+    in property <string> breadcrumb-parent;
+    in property <string> breadcrumb-current;
+    // Room kept at the right end of the row for the time tracker pill the shell lays over it.
+    in property <length> trailing-inset: 0px;
     in-out property <string> search-query;
     in property <string> search-results;
     in property <string> search-hit-id;
@@ -102,189 +144,134 @@ export component ZoneTopbar inherits FocusScope {
         width: 100%;
         height: 100%;
 
+        // SHL.TOP.010.001 — Anytype's top bar: flush with the canvas, one hairline
+        // underneath, ghost icon buttons, plain breadcrumbs, a compact search field
+        // and one primary "New" button at the right (Figma page 6, shell-topbar).
         topbar-surface := Rectangle {
             width: 100%;
             height: CentralTokens.layout-topbar-height;
-            background: CentralTokens.color-bg-rail-outer;
-            border-width: 1px;
-            border-color: CentralTokens.color-border-subtle;
+            background: CentralTokens.color-bg-canvas;
             accessible-role: text;
             accessible-label: "SHL.TOP.010.001.DSK";
             accessible-value: "sticky";
 
-            HorizontalLayout {
-                padding-left: CentralTokens.spacing-md;
-                padding-right: CentralTokens.spacing-md;
-                padding-top: CentralTokens.spacing-xs;
-                padding-bottom: CentralTokens.spacing-xs;
-                spacing: CentralTokens.spacing-sm;
+            Rectangle {
+                y: parent.height - 1px;
+                height: 1px;
+                background: CentralTokens.color-border-subtle;
+            }
 
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                spacing: 8px;
+                alignment: stretch;
+
+                // SHL.TOP.110.102 — back and forward, 28px ghost buttons.
                 nav-stack := Rectangle {
-                    width: 68px;
-                    height: 32px;
+                    width: 56px;
                     accessible-role: text;
                     accessible-label: "SHL.TOP.110.102.DSK";
                     accessible-value: (root.can-back ? "back" : "noback") + "|" + (root.can-forward ? "forward" : "noforward");
 
-                    HorizontalLayout {
-                        spacing: CentralTokens.spacing-xs;
-
-                        Rectangle {
-                            width: 32px;
-                            height: 32px;
-                            border-radius: CentralTokens.radius-sm;
-                            background: CentralTokens.color-bg-surface-card;
-                            opacity: root.can-back ? 1 : 0.38;
-
-                            Image {
-                                source: CentralIcons.arrow-back;
-                                width: 16px;
-                                height: 16px;
-                                x: (parent.width - self.width) / 2;
-                                y: (parent.height - self.height) / 2;
-                            }
-
-                            TouchArea {
-                                width: 100%;
-                                height: 100%;
-                                enabled: root.can-back;
-                                accessible-role: button;
-                                accessible-label: "SHL.TOP.110.102.DSK";
-                                accessible-value: "back";
-                                clicked => { root.go-back(); }
-                            }
-                        }
-
-                        Rectangle {
-                            width: 32px;
-                            height: 32px;
-                            border-radius: CentralTokens.radius-sm;
-                            background: CentralTokens.color-bg-surface-card;
-                            opacity: root.can-forward ? 1 : 0.38;
-
-                            Image {
-                                source: CentralIcons.arrow-forward;
-                                width: 16px;
-                                height: 16px;
-                                x: (parent.width - self.width) / 2;
-                                y: (parent.height - self.height) / 2;
-                            }
-
-                            TouchArea {
-                                width: 100%;
-                                height: 100%;
-                                enabled: root.can-forward;
-                                accessible-role: button;
-                                accessible-label: "SHL.TOP.110.102.DSK";
-                                accessible-value: "forward";
-                                clicked => { root.go-forward(); }
-                            }
-                        }
+                    TopIconButton {
+                        x: 0px;
+                        y: (parent.height - self.height) / 2;
+                        icon: CentralIcons.line-chevron-left;
+                        enabled: root.can-back;
+                        dewey: "SHL.TOP.110.102.DSK";
+                        value: "back";
+                        clicked => { root.go-back(); }
+                    }
+                    TopIconButton {
+                        x: 28px;
+                        y: (parent.height - self.height) / 2;
+                        icon: CentralIcons.line-chevron-right;
+                        enabled: root.can-forward;
+                        dewey: "SHL.TOP.110.102.DSK";
+                        value: "forward";
+                        clicked => { root.go-forward(); }
                     }
                 }
 
-                Rectangle {
-                    width: 96px;
-                    height: 32px;
-                    border-radius: CentralTokens.radius-sm;
-                    background: CentralTokens.color-bg-surface-card;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-border-subtle;
-
-                    Text {
-                        text: "All " + root.type-plural;
-                        color: CentralTokens.color-text-secondary;
-                        font-size: CentralTokens.font-caption;
-                        font-weight: 600;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                        overflow: elide;
-                    }
-
-                    TouchArea {
-                        width: 100%;
-                        height: 100%;
-                        clicked => {
-                            if root.view-mode != "query_view" {
-                                root.view-mode = "query_view";
-                                root.navigation-changed();
-                            }
-                        }
-                    }
-                }
-
-                Rectangle {
+                // SHL.TOP.110.101 — plain breadcrumbs: earlier crumbs muted, the open one bright.
+                crumbs := Rectangle {
                     horizontal-stretch: 1;
                     min-width: 48px;
-                    height: 32px;
-                    border-radius: CentralTokens.radius-full;
-                    background: CentralTokens.color-bg-surface-card;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-accent-primary;
                     accessible-role: text;
                     accessible-label: "SHL.TOP.110.101.DSK";
                     accessible-value: root.breadcrumb-trail;
 
                     HorizontalLayout {
-                        padding-left: CentralTokens.spacing-md;
-                        padding-right: CentralTokens.spacing-md;
-                        spacing: CentralTokens.spacing-xs;
+                    spacing: 6px;
+                    padding-left: 2px;
 
-                        Image {
-                            source: CentralIcons.check-box;
-                            width: 14px;
-                            height: 14px;
-                            vertical-alignment: center;
-                        }
-
-                        Text {
-                            text: root.breadcrumb-trail;
-                            color: CentralTokens.color-text-primary;
-                            font-size: CentralTokens.font-body-sm;
-                            font-weight: 600;
-                            vertical-alignment: center;
-                            overflow: elide;
-                        }
+                    if root.breadcrumb-parent != "" : Text {
+                        text: root.breadcrumb-parent;
+                        color: CentralTokens.color-text-muted;
+                        font-size: 13px;
+                        vertical-alignment: center;
+                        overflow: elide;
+                        max-width: 280px;
+                    }
+                    if root.breadcrumb-parent != "" : Text {
+                        text: "/";
+                        color: CentralTokens.color-text-muted;
+                        font-size: 13px;
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        horizontal-stretch: 1;
+                        text: root.breadcrumb-current != "" ? root.breadcrumb-current : root.breadcrumb-trail;
+                        color: CentralTokens.color-text-primary;
+                        font-size: 13px;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
                     }
                 }
 
-                Rectangle {
-                    horizontal-stretch: 1;
-                    min-width: 120px;
+                // SHL.TOP.120.101 — compact search field; typing opens the Ctrl+K window.
+                search-field := Rectangle {
+                    width: 240px;
                     height: 32px;
-                    border-radius: CentralTokens.radius-full;
-                    background: CentralTokens.color-bg-surface-card;
+                    y: (CentralTokens.layout-topbar-height - self.height) / 2;
+                    border-radius: CentralTokens.radius-md;
+                    background: CentralTokens.color-bg-rail-outer;
                     border-width: 1px;
-                    border-color: CentralTokens.color-border-subtle;
+                    border-color: search-input.has-focus ? CentralTokens.color-text-muted : CentralTokens.color-border-subtle;
 
                     HorizontalLayout {
-                        padding-left: CentralTokens.spacing-sm;
-                        padding-right: CentralTokens.spacing-sm;
-                        spacing: CentralTokens.spacing-xs;
+                        padding-left: 10px;
+                        padding-right: 10px;
+                        spacing: 8px;
 
                         Image {
-                            source: CentralIcons.search;
+                            source: CentralIcons.line-search;
+                            colorize: CentralTokens.color-text-muted;
                             width: 16px;
                             height: 16px;
-                            vertical-alignment: center;
+                            y: (parent.height - self.height) / 2;
                         }
 
                         Rectangle {
                             horizontal-stretch: 1;
 
                             if root.search-query == "" : Text {
-                                text: "Search or run a command";
+                                width: 100%;
+                                height: 100%;
+                                text: "Search";
                                 color: CentralTokens.color-text-muted;
-                                font-size: CentralTokens.font-caption;
+                                font-size: 13px;
                                 vertical-alignment: center;
                             }
 
-                            TextInput {
+                            search-input := TextInput {
                                 width: 100%;
                                 height: 100%;
                                 text <=> root.search-query;
                                 color: CentralTokens.color-text-primary;
-                                font-size: CentralTokens.font-body-sm;
+                                font-size: 13px;
                                 vertical-alignment: center;
                                 accessible-role: text-input;
                                 accessible-label: "SHL.TOP.120.101.DSK-inline";
@@ -307,35 +294,19 @@ export component ZoneTopbar inherits FocusScope {
                                 }
                             }
                         }
+
+                        if root.search-query == "" : Text {
+                            text: "Ctrl K";
+                            color: CentralTokens.color-text-muted;
+                            font-size: 11px;
+                            vertical-alignment: center;
+                        }
                     }
                 }
 
-                Rectangle {
-                    width: 84px;
-                    height: 32px;
-                    border-radius: CentralTokens.radius-sm;
-                    background: CentralTokens.color-accent-primary;
-
-                    Text {
-                        text: "+ New";
-                        color: CentralTokens.color-text-primary;
-                        font-size: CentralTokens.font-caption;
-                        font-weight: 700;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                    }
-
-                    TouchArea {
-                        width: 100%;
-                        height: 100%;
-                        accessible-role: button;
-                        accessible-label: "SHL.TOP.130.201.DSK";
-                        accessible-value: root.quick-new-open ? "open" : "closed";
-                        clicked => { root.quick-new-open = !root.quick-new-open; }
-                    }
-                }
-
+                // SHL.TOP.140.101 — sync state as a small dot-and-word pill.
                 SyncPill {
+                    y: (CentralTokens.layout-topbar-height - self.height) / 2;
                     sync-label: root.sync-label;
                     sync-tone: root.sync-tone;
                     open-network-settings => {
@@ -345,67 +316,46 @@ export component ZoneTopbar inherits FocusScope {
                     }
                 }
 
-                Rectangle {
-                    width: 72px;
-                    height: 32px;
-                    border-radius: CentralTokens.radius-sm;
-                    background: root.share-open ? CentralTokens.color-bg-surface-elevated : CentralTokens.color-bg-surface-card;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-privacy-shared-ucan;
-
-                    Text {
-                        text: "Share";
-                        color: CentralTokens.color-privacy-shared-ucan;
-                        font-size: CentralTokens.font-caption;
-                        font-weight: 700;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                    }
-
-                    TouchArea {
-                        width: 100%;
-                        height: 100%;
-                        accessible-role: button;
-                        accessible-label: "SHL.TOP.140.401.DSK";
-                        accessible-value: root.share-open ? "open" : "closed";
-                        accessible-description: root.share-target;
-                        clicked => { root.share-open = !root.share-open; }
-                    }
+                // SHL.TOP.140.401 — share, as a line icon.
+                TopIconButton {
+                    y: (CentralTokens.layout-topbar-height - self.height) / 2;
+                    icon: CentralIcons.line-share;
+                    active: root.share-open;
+                    dewey: "SHL.TOP.140.401.DSK";
+                    value: root.share-open ? "open" : "closed";
+                    description: root.share-target;
+                    clicked => { root.share-open = !root.share-open; }
                 }
 
+                // SHL.TOP.150.201 — Ask Pepper, a ghost button, only once AI is on.
                 if root.ai-enabled : Rectangle {
-                    width: 112px;
+                    width: pepper-row.preferred-width;
                     height: 32px;
-                    border-radius: CentralTokens.radius-sm;
-                    background: root.copilot-open ? CentralTokens.color-bg-surface-elevated : CentralTokens.color-bg-surface-card;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-accent-secondary;
+                    y: (CentralTokens.layout-topbar-height - self.height) / 2;
+                    border-radius: CentralTokens.radius-md;
+                    background: root.copilot-open || pepper-touch.has-hover ? CentralTokens.color-bg-surface-card : transparent;
 
-                    HorizontalLayout {
-                        padding-left: CentralTokens.spacing-sm;
-                        padding-right: CentralTokens.spacing-sm;
-                        spacing: CentralTokens.spacing-xs;
-                        alignment: center;
+                    pepper-row := HorizontalLayout {
+                        padding-left: 10px;
+                        padding-right: 12px;
+                        spacing: 6px;
 
                         Image {
-                            source: CentralIcons.stars-filled;
-                            width: 14px;
-                            height: 14px;
-                            vertical-alignment: center;
+                            source: CentralIcons.line-sparkle;
+                            colorize: CentralTokens.color-text-secondary;
+                            width: 16px;
+                            height: 16px;
+                            y: (parent.height - self.height) / 2;
                         }
-
                         Text {
                             text: "Ask Pepper";
                             color: CentralTokens.color-text-primary;
-                            font-size: CentralTokens.font-caption;
-                            font-weight: 700;
+                            font-size: 13px;
                             vertical-alignment: center;
                         }
                     }
 
-                    TouchArea {
-                        width: 100%;
-                        height: 100%;
+                    pepper-touch := TouchArea {
                         accessible-role: button;
                         accessible-checkable: true;
                         accessible-checked: root.copilot-open;
@@ -415,48 +365,44 @@ export component ZoneTopbar inherits FocusScope {
                     }
                 }
 
+                // SHL.TOP.130.201 — the one primary button: New.
                 Rectangle {
-                    width: 32px;
+                    width: new-row.preferred-width;
                     height: 32px;
-                    border-radius: CentralTokens.radius-sm;
-                    background: CentralTokens.color-bg-surface-card;
+                    y: (CentralTokens.layout-topbar-height - self.height) / 2;
+                    border-radius: CentralTokens.radius-md;
+                    background: new-touch.pressed ? #D4D4D8 : new-touch.has-hover ? #E4E4E7 : CentralTokens.color-text-primary;
 
-                    Image {
-                        source: CentralIcons.settings;
-                        width: 16px;
-                        height: 16px;
-                        x: (parent.width - self.width) / 2;
-                        y: (parent.height - self.height) / 2;
+                    new-row := HorizontalLayout {
+                        padding-left: 10px;
+                        padding-right: 12px;
+                        spacing: 6px;
+
+                        Image {
+                            source: CentralIcons.line-plus;
+                            colorize: CentralTokens.color-bg-canvas;
+                            width: 16px;
+                            height: 16px;
+                            y: (parent.height - self.height) / 2;
+                        }
+                        Text {
+                            text: "New";
+                            color: CentralTokens.color-bg-canvas;
+                            font-size: 13px;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
                     }
 
-                    TouchArea {
-                        width: 100%;
-                        height: 100%;
-                        clicked => { root.settings-open = true; }
+                    new-touch := TouchArea {
+                        accessible-role: button;
+                        accessible-label: "SHL.TOP.130.201.DSK";
+                        accessible-value: root.quick-new-open ? "open" : "closed";
+                        clicked => { root.quick-new-open = !root.quick-new-open; }
                     }
                 }
 
-                HorizontalLayout {
-                    spacing: CentralTokens.spacing-sm;
-                    Text {
-                        text: "—";
-                        color: CentralTokens.color-text-secondary;
-                        font-size: CentralTokens.font-body-sm;
-                        vertical-alignment: center;
-                    }
-                    Text {
-                        text: "□";
-                        color: CentralTokens.color-text-secondary;
-                        font-size: CentralTokens.font-body-sm;
-                        vertical-alignment: center;
-                    }
-                    Text {
-                        text: "✕";
-                        color: CentralTokens.color-text-secondary;
-                        font-size: CentralTokens.font-body-sm;
-                        vertical-alignment: center;
-                    }
-                }
+                if root.trailing-inset > 0px : Rectangle { width: root.trailing-inset - 8px; }
             }
         }
 

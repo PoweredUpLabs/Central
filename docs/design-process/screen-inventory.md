@@ -126,10 +126,10 @@ Drawn on the Dev / Staging page on 2026-12-03, in three sections: vault setup an
 | `SHL.SET.040.001.DSK` | Vault · Setting up your vault | SHL.ONB.010.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=23-8047) |
 | `SHL.SET.050.001.DSK` | Vault · Open your vault with its key | SHL.ONB.010.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=24-8017) |
 | `SHL.SET.060.001.DSK` | Vault · Unlock with PIN | SHL.SET.250.202, 250.303 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=24-8094) |
-| `SHL.SET.060.002.DSK` | Vault · Unlock with password | password lock (uncoded) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=41-10069) |
+| `SHL.SET.060.002.DSK` | Vault · Unlock with password | `SHL.SET.250.202`, `SHL.SET.250.305` | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=41-10069) |
 | `SHL.SET.070.001.DSK` | Settings · Security | SHL.SET.250.202, 250.301, 250.303, 250.304 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=29-8255) |
 | `SHL.SET.410.001.DSK` | Lock Central · PIN | SHL.SET.250.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=29-8443) |
-| `SHL.SET.410.002.DSK` | Lock Central · Password | password lock (uncoded) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=41-9851) |
+| `SHL.SET.410.002.DSK` | Lock Central · Password | `SHL.SET.250.202`, `SHL.SET.250.305` | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=41-9851) |
 | `SHL.SET.070.002.DSK` | Settings · Identity | SHL.SET.220.101, 220.201–220.204 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=32-8436) |
 | `SHL.SET.070.003.DSK` | Settings · Appearance | SHL.SET.210.201, 210.202, 210.205, 500.801 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=32-8710) |
 | `SHL.SET.070.004.DSK` | Settings · Editor | SHL.SET.210.203, 210.204 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=32-8980) |

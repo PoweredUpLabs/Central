@@ -266,8 +266,8 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.SET.040.001.DSK` Vault · Setting up your vault: progress while the vault is made, then the dashboard opens (📋) — feature: `SHL.ONB.010.201`
 - `SHL.SET.050.001.DSK` Vault · Open your vault with its key, on a new device, new install or full reinstall (📋) — feature: `SHL.ONB.010.202`
 - `SHL.SET.060.001.DSK` Vault · Unlock with PIN, only when the app lock is a PIN (📋) — features: `SHL.SET.250.202`, `SHL.SET.250.303`
-- `SHL.SET.060.002.DSK` Vault · Unlock with password, only when the app lock is a password (📋) — needs a feature row (password lock)
-- `SHL.SET.070.001.DSK` Settings window · Security (📋) — features: `SHL.SET.250.202`, `250.301`, `250.303`, `250.304`
+- `SHL.SET.060.002.DSK` Vault · Unlock with password, only when the app lock is a password (📋) — features: `SHL.SET.250.202`, `SHL.SET.250.305`
+- `SHL.SET.070.001.DSK` Settings window · Security (📋) — features: `SHL.SET.250.202`, `250.301`, `250.303`, `250.304`, `250.305`
 - `SHL.SET.070.002.DSK` Settings window · Identity (📋) — features: `SHL.SET.220.101`, `220.201`–`220.204`
 - `SHL.SET.070.003.DSK` Settings window · Appearance (📋) — features: `SHL.SET.210.201`, `210.202`, `210.205`, `210.301`, `500.801`
 - `SHL.SET.070.004.DSK` Settings window · Editor (📋) — features: `SHL.SET.210.203`, `210.204`
@@ -278,7 +278,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.SET.070.009.DSK` Settings window · Shortcuts & help (📋) — features: `SHL.SET.800.301`, `260.101`
 - `SHL.SET.070.010.DSK` Settings window · Updates (📋) — feature: `SHL.SET.270.201`
 - `SHL.SET.410.001.DSK` Lock Central dialog · PIN (📋) — feature: `SHL.SET.250.202`
-- `SHL.SET.410.002.DSK` Lock Central dialog · Password (📋) — needs a feature row (password lock)
+- `SHL.SET.410.002.DSK` Lock Central dialog · Password (📋) — features: `SHL.SET.250.202`, `SHL.SET.250.305`
 
 Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on a new device, a new build or a full reinstall, never after an update. It is kept offline (notes, a text file or a password manager) and can't be recovered if lost. An optional PIN or password lock, off by default, guards day-to-day opening. The key is 12 words (Powerline, 2026-12-03), the BIP-39 length the backend already uses.
 

@@ -103,6 +103,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.SET.250.301.DSK` Settings can reveal and copy the recovery phrase from the secret store <!-- tests: shl_set_250_301_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.SET.250.302.DSK` Device list shows every certified device; revoke removes it from the account space <!-- tests: shl_set_250_302_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.SET.250.303.DSK` PIN lock and unlock work on the user vault; the PIN is never written in plain text <!-- tests: shl_set_250_303_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.SET.250.305.DSK` Password lock and unlock work on the user vault (8 characters or more); the password is never written in plain text <!-- tests: shl_set_250_305_* and shl_set_410_002_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.SET.250.304.DSK` Auto-lock returns to the lock screen after the configured idle time <!-- tests: shl_set_250_304_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.SET.260.201.DSK` Network mode switches among default, self-hosted (import config) and local-only <!-- tests: shl_set_260_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.SET.260.202.DSK` Local-only mode asks for confirmation and then refuses non-local dials <!-- tests: shl_set_260_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
