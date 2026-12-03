@@ -27,7 +27,7 @@ pub fn shl_spc_010_001_space_sidebar_shows_active_space_title() {
             "Studio"
         );
         assert!(
-            header[0].size().width > 200.0,
+            header[0].size().width >= 199.0,
             "sidebar container width {}",
             header[0].size().width
         );

@@ -175,7 +175,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **In scope.**
 
-- `SHL.CHN.010.001.DSK` Channels rail surface, subtle right border & collapse toggle <!-- prior evidence unverified (✅): `shell.slint` ZONE 1 -->
+- `SHL.CHN.010.001.DSK` Channel sidebar surface, subtle right border & top-left toggle (200 → 64 → 0px) <!-- prior evidence unverified (✅): `shell.slint` ZONE 1 -->
 - `SHL.CHN.110.201.DSK` Global Pin 1: Master Command Center Dashboard button
 - `SHL.CHN.120.201.DSK` Global Pin 2: Pepper HQ Agent Space button
 - `SHL.CHN.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` <!-- prior evidence unverified (✅): `main.rs` bind spaces -->
@@ -199,7 +199,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **In scope.**
 
-- `SHL.SPC.010.001.DSK` Space sidebar container & active Space title header <!-- prior evidence unverified (✅): n/a -->
+- `SHL.SPC.010.001.DSK` Widgets sidebar container, active Space title header & top-left show/hide toggle (200 ↔ 0px) <!-- prior evidence unverified (✅): n/a -->
 - `SHL.SPC.110.201.DSK` Space Pin 1: Space Overview Dashboard button
 - `SHL.SPC.210.101.DSK` Space Agents section listing `system/agent` objects
 - `SHL.SPC.210.201.DSK` Click Space Agent → open Agent Chat (`AGT.OBJ`)

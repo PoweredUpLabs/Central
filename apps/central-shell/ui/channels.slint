@@ -1,4 +1,8 @@
-// Zone 1 channels rail (`SHL.CHN`). Host geometry stays on `zone-channels` in shell.slint.
+// Zone 1 channel sidebar (`SHL.CHN`): the spaces and channels list, one sidebar.
+// Three widths: full 200px, slim 64px icon rail, hidden 0px. The top-left toggles that
+// switch it (and the Zone 2 widgets sidebar) are `SidebarToggles`, drawn by shell.slint
+// over the top-left corner so they stay on the canvas when both sidebars are hidden.
+// Host geometry stays on `zone-channels` in shell.slint.
 // The settings footer is passed through `@children` so `open-settings` stays on the window.
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
@@ -10,6 +14,7 @@ component ChannelPin inherits Rectangle {
     in property <bool> selected;
     in property <color> accent;
     in property <image> icon;
+    in property <bool> slim: false;
     callback activate();
 
     height: 36px;
@@ -19,8 +24,8 @@ component ChannelPin inherits Rectangle {
     border-color: root.accent;
 
     HorizontalLayout {
-        padding-left: CentralTokens.spacing-sm;
-        padding-right: CentralTokens.spacing-sm;
+        padding-left: root.slim ? 0px : CentralTokens.spacing-sm;
+        padding-right: root.slim ? 0px : CentralTokens.spacing-sm;
         spacing: CentralTokens.spacing-sm;
         alignment: center;
 
@@ -30,7 +35,7 @@ component ChannelPin inherits Rectangle {
             height: 16px;
         }
 
-        Text {
+        if !root.slim : Text {
             text: root.caption;
             horizontal-stretch: 1;
             overflow: elide;
@@ -46,14 +51,87 @@ component ChannelPin inherits Rectangle {
         accessible-checkable: true;
         accessible-checked: root.selected;
         accessible-label: root.dewey;
+        accessible-description: root.caption;
         clicked => { root.activate(); }
         accessible-action-default => { root.activate(); }
     }
 }
 
-export component ChannelsRail inherits Rectangle {
+// Top-left corner toggles (Anytype style). The channel sidebar toggle steps
+// 200px -> 64px -> 0px -> 200px; the widgets toggle shows or hides the widgets sidebar.
+component SidebarToggleButton inherits Rectangle {
+    in property <image> icon;
+    in property <string> dewey;
+    in property <string> action;
+    in property <string> caption;
+    in property <bool> active;
+    callback activate();
+
+    width: CentralTokens.layout-sidebar-toggle-size;
+    height: CentralTokens.layout-sidebar-toggle-size;
+    border-radius: CentralTokens.radius-sm;
+    background: toggle-touch.has-hover
+        ? CentralTokens.color-bg-surface-active
+        : (root.active ? CentralTokens.color-bg-surface-elevated : transparent);
+
+    Image {
+        source: root.icon;
+        width: 16px;
+        height: 16px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        opacity: root.active ? 1.0 : 0.6;
+    }
+
+    toggle-touch := TouchArea {
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.action;
+        accessible-description: root.caption;
+        accessible-checkable: true;
+        accessible-checked: root.active;
+        clicked => { root.activate(); }
+        accessible-action-default => { root.activate(); }
+    }
+}
+
+export component SidebarToggles inherits HorizontalLayout {
+    // Channel sidebar: collapsed = slim 64px rail, hidden = 0px.
+    in property <bool> channels-collapsed;
+    in property <bool> channels-hidden;
+    // Widgets sidebar: hidden = 0px.
+    in property <bool> widgets-hidden;
+    callback cycle-channels();
+    callback toggle-widgets();
+
+    spacing: 4px;
+    alignment: start;
+
+    channel-sidebar-toggle := SidebarToggleButton {
+        icon: CentralIcons.left-panel;
+        dewey: "SHL.CHN.010.001.DSK";
+        caption: "Channel sidebar";
+        active: !root.channels-hidden;
+        // The value names what the next click does.
+        action: root.channels-hidden ? "expand" : (root.channels-collapsed ? "hide" : "collapse");
+        activate => { root.cycle-channels(); }
+    }
+
+    widgets-sidebar-toggle := SidebarToggleButton {
+        icon: CentralIcons.widgets;
+        dewey: "SHL.SPC.010.001.DSK";
+        caption: "Widgets sidebar";
+        active: !root.widgets-hidden;
+        action: root.widgets-hidden ? "show" : "hide";
+        activate => { root.toggle-widgets(); }
+    }
+}
+
+export component ChannelSidebar inherits Rectangle {
     in property <length> shell-width;
+    // collapsed = slim 64px icon rail; hidden = 0px (the top-left toggle steps through them).
     in-out property <bool> collapsed: false;
+    in-out property <bool> hidden: false;
     in-out property <string> active-pin: "";
     // Sprint 33 — Pepper HQ stays absent until the owner turns AI on.
     in property <bool> ai-enabled: false;
@@ -64,16 +142,19 @@ export component ChannelsRail inherits Rectangle {
     callback select-space(string);
     callback filter-edited(string);
 
-    width: root.shell-width < 760px ? 0px : (root.collapsed ? 56px : CentralTokens.layout-channels-rail-width);
+    width: root.shell-width < 760px || root.hidden
+        ? 0px
+        : (root.collapsed ? CentralTokens.layout-channels-rail-slim-width : CentralTokens.layout-channels-rail-width);
     vertical-stretch: 1;
     clip: true;
     background: CentralTokens.color-bg-rail-outer;
     accessible-role: navigation;
     accessible-label: "SHL.CHN.010.001.DSK";
     accessible-expandable: true;
-    accessible-expanded: !root.collapsed;
-    accessible-value: root.collapsed ? "collapsed" : "open";
+    accessible-expanded: !root.collapsed && !root.hidden;
+    accessible-value: root.hidden ? "hidden" : (root.collapsed ? "collapsed" : "open");
     accessible-action-default => {
+        root.hidden = false;
         root.collapsed = !root.collapsed;
     }
 
@@ -84,37 +165,22 @@ export component ChannelsRail inherits Rectangle {
         spacing: CentralTokens.spacing-sm;
 
         HorizontalLayout {
-            height: 28px;
+            // 28px plus the 8px padding above and below centres it on the 44px topbar.
+            height: CentralTokens.layout-topbar-height - 2 * CentralTokens.spacing-sm;
             alignment: space-between;
-            padding-left: CentralTokens.spacing-xs;
+            padding-left: 0px;
             padding-right: CentralTokens.spacing-xs;
 
-            Rectangle {
-                width: 24px;
+            // Room for the top-left sidebar toggles, which shell.slint draws over this corner.
+            channel-sidebar-toggle-slot := Rectangle {
+                width: CentralTokens.layout-sidebar-toggle-corner - CentralTokens.spacing-sm - CentralTokens.spacing-xs;
                 height: 24px;
-                border-radius: CentralTokens.radius-sm;
-                background: CentralTokens.color-bg-surface-elevated;
-
-                Image {
-                    source: root.collapsed ? CentralIcons.arrow-forward : CentralIcons.arrow-back;
-                    width: 14px;
-                    height: 14px;
-                    x: (parent.width - self.width) / 2;
-                    y: (parent.height - self.height) / 2;
-                }
-
-                channels-rail-collapse := TouchArea {
-                    accessible-role: button;
-                    accessible-label: "SHL.CHN.010.001.DSK";
-                    accessible-value: root.collapsed ? "expand" : "collapse";
-                    clicked => { root.collapsed = !root.collapsed; }
-                    accessible-action-default => { root.collapsed = !root.collapsed; }
-                }
             }
 
             if !root.collapsed : Text {
                 text: "Spaces";
                 horizontal-stretch: 1;
+                overflow: elide;
                 color: CentralTokens.color-text-primary;
                 font-size: CentralTokens.font-h3;
                 font-weight: 600;
@@ -122,33 +188,36 @@ export component ChannelsRail inherits Rectangle {
             }
 
             if !root.collapsed : Rectangle {
-                width: 78px;
+                width: 24px;
                 height: 24px;
                 border-radius: CentralTokens.radius-sm;
-                background: CentralTokens.color-accent-primary;
+                background: new-space-touch.has-hover
+                    ? CentralTokens.color-bg-surface-active
+                    : CentralTokens.color-bg-surface-elevated;
 
-                Text {
-                    text: "+ New Space";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 10px;
-                    font-weight: 600;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
+                Image {
+                    source: CentralIcons.add;
+                    width: 16px;
+                    height: 16px;
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
                 }
 
-                TouchArea {
+                new-space-touch := TouchArea {
                     accessible-role: button;
                     accessible-label: "SHL.CHN.410.201.DSK";
+                    accessible-description: "New Space";
                     clicked => { root.open-new-space(); }
                     accessible-action-default => { root.open-new-space(); }
                 }
             }
         }
 
-        if !root.collapsed : VerticalLayout {
+        VerticalLayout {
             spacing: 4px;
 
             ChannelPin {
+                slim: root.collapsed;
                 caption: "Command Center";
                 dewey: "SHL.CHN.110.201.DSK";
                 icon: CentralIcons.home;
@@ -158,6 +227,7 @@ export component ChannelsRail inherits Rectangle {
             }
 
             if root.ai-enabled : ChannelPin {
+                slim: root.collapsed;
                 caption: "Pepper HQ";
                 dewey: "SHL.CHN.120.201.DSK";
                 icon: CentralIcons.stars-filled;
@@ -168,7 +238,8 @@ export component ChannelsRail inherits Rectangle {
         }
 
         // Kept ahead of every other text field so the shell filter stays the first TextInput.
-        Rectangle {
+        // The slim rail has no room for it, so it shows only at full width.
+        if !root.collapsed : Rectangle {
             height: 30px;
             background: CentralTokens.color-bg-surface-card;
             border-radius: CentralTokens.radius-sm;
@@ -198,7 +269,7 @@ export component ChannelsRail inherits Rectangle {
             }
         }
 
-        if !root.collapsed : channels-spaces-list := Rectangle {
+        channels-spaces-list := Rectangle {
             vertical-stretch: 1;
             accessible-role: list;
             accessible-label: "SHL.CHN.210.101.DSK";
@@ -209,21 +280,24 @@ export component ChannelsRail inherits Rectangle {
                 alignment: start;
 
                 for sp in root.spaces : Rectangle {
-                    height: 36px;
+                    height: root.collapsed ? 40px : 36px;
                     border-radius: CentralTokens.radius-sm;
                     background: sp.is_active ? CentralTokens.color-bg-surface-active : transparent;
                     border-width: sp.is_active ? 1px : 0px;
                     border-color: CentralTokens.color-accent-primary;
 
                     HorizontalLayout {
-                        padding-left: CentralTokens.spacing-sm;
-                        padding-right: CentralTokens.spacing-sm;
+                        padding-left: root.collapsed ? 0px : CentralTokens.spacing-sm;
+                        padding-right: root.collapsed ? 0px : CentralTokens.spacing-sm;
                         spacing: CentralTokens.spacing-sm;
+                        alignment: root.collapsed ? LayoutAlignment.center : LayoutAlignment.stretch;
 
                         Rectangle {
-                            width: 22px;
-                            height: 22px;
-                            border-radius: 11px;
+                            // The slim rail shows each space as a larger avatar only.
+                            width: root.collapsed ? 32px : 22px;
+                            height: self.width;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: self.width / 2;
                             background: sp.is_private
                                 ? CentralTokens.color-privacy-private-vault
                                 : CentralTokens.color-accent-primary;
@@ -238,7 +312,7 @@ export component ChannelsRail inherits Rectangle {
                             }
                         }
 
-                        VerticalLayout {
+                        if !root.collapsed : VerticalLayout {
                             horizontal-stretch: 1;
                             alignment: center;
                             Text {
@@ -255,7 +329,7 @@ export component ChannelsRail inherits Rectangle {
                             }
                         }
 
-                        Text {
+                        if !root.collapsed : Text {
                             text: "\{sp.object_count}";
                             color: CentralTokens.color-text-muted;
                             font-size: CentralTokens.font-caption;
@@ -277,6 +351,35 @@ export component ChannelsRail inherits Rectangle {
                             root.select-space(sp.id);
                         }
                     }
+                }
+            }
+        }
+
+        // The slim rail keeps "+ New Space" as a round button under the space avatars.
+        if root.collapsed : HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: 32px;
+                height: 32px;
+                border-radius: 16px;
+                background: new-space-slim-touch.has-hover
+                    ? CentralTokens.color-bg-surface-active
+                    : CentralTokens.color-bg-surface-elevated;
+
+                Image {
+                    source: CentralIcons.add;
+                    width: 16px;
+                    height: 16px;
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
+                }
+
+                new-space-slim-touch := TouchArea {
+                    accessible-role: button;
+                    accessible-label: "SHL.CHN.410.201.DSK";
+                    accessible-description: "New Space";
+                    clicked => { root.open-new-space(); }
+                    accessible-action-default => { root.open-new-space(); }
                 }
             }
         }
