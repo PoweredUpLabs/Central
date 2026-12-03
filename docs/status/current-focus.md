@@ -29,6 +29,10 @@ work or wait for it to merge.
 
 ## 2. Where things were left (2026-12-03)
 
+**Later on 2026-12-03:** #72, #76, #77, #78, #79, #80, #81 and #82 are merged into
+`staging`, and the architecture doc is now [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md).
+The table below shows the state before those merges; its follow-ups still stand.
+
 ### Open pull requests — do not redo or revert
 
 | PR | Branch | Base | State | What it holds |
