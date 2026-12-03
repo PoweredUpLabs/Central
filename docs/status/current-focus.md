@@ -103,7 +103,7 @@ sizes) is made up.
 | The GUI looks like Anytype (dark, quiet, object-first). | `docs/design-process/README.md` |
 | Every component, page, feature, Slint control and Figma layer carries its Dewey v4 code, so breakages can be found by code. Nobody invents a code; uncoded items are marked `UNCODED · …` and go to `docs/design-process/findings.md`. | **(chat)**, `docs/design-process/README.md`, `docs/design-process/labeling.md` |
 | Source-of-truth order: GitHub docs, then Figma, then Slint. | `docs/design-process/README.md` |
-| Vault key: 16 words, used once to sign a device in to a vault, which then stays signed in. It must be stored offline (text file or password manager). If lost, the vault can't be recovered by anyone. | **(chat)**, Figma screens `SHL.SET.020`, `050` |
+| Vault key: 12 words, used once to sign a device in to a vault, which then stays signed in. It must be stored offline (text file or password manager). If lost, the vault can't be recovered by anyone. | **(chat)**, Figma screens `SHL.SET.020`, `050` |
 | PIN login is optional and off by default. It is turned on in Settings, not asked for in first-run setup, and the Unlock screen shows only when it is on. | **(chat)**, Figma `SHL.SET.060`, `070.001`, `410.001` |
 | Chat, sites, members, multiplayer and the Windows build are off the MVP but stay on the roadmap. | **(chat)** |
 | Work items go on Powerline's "Central Development Feature Map / Roadmap" board in their Anytype main workspace, using the **New task** template and the **Central** tag. | **(chat)**; the template and tag rule is in #77's `agent-mandate.md` change |
