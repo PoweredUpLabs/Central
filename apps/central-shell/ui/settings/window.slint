@@ -413,7 +413,7 @@ export component SettingsWindow inherits Rectangle {
                     SettingsCard {
                         SettingsRow {
                             title: "Lock Central";
-                            description: "Ask for a PIN when Central starts on this device. Your 12-word vault key is never needed for this.";
+                            description: "Ask for a PIN or a password when Central starts on this device. Your 12-word vault key is never needed for this.";
                             SettingsToggle {
                                 on: SettingsUiBridge.pin_set;
                                 code: "SHL.SET.250.202.DSK";
@@ -430,21 +430,42 @@ export component SettingsWindow inherits Rectangle {
                                 }
                             }
                         }
+                        // Switching between PIN and password asks for the new one first.
                         if SettingsUiBridge.pin_set : SettingsRow {
                             divider: true;
-                            title: "PIN is on";
-                            description: "Central asks for your PIN the next time it starts on this device.";
+                            title: "Unlock with";
+                            SettingsSegmented {
+                                options: ["PIN", "Password"];
+                                selected: SettingsUiBridge.lock_kind == "password" ? 1 : 0;
+                                code: "SHL.SET.250.202.DSK-unlock-with";
+                                picked(i) => {
+                                    if (i == 1) != (SettingsUiBridge.lock_kind == "password") {
+                                        SettingsUiBridge.last_error = "";
+                                        SettingsUiBridge.lock_new = "";
+                                        SettingsUiBridge.lock_repeat = "";
+                                        SettingsUiBridge.lock_dialog = i == 1 ? "password" : "pin";
+                                    }
+                                }
+                            }
+                        }
+                        if SettingsUiBridge.pin_set : secret-row := SettingsRow {
+                            property <bool> password: SettingsUiBridge.lock_kind == "password";
+                            divider: true;
+                            title: self.password ? "Password is on" : "PIN is on";
+                            description: self.password
+                                ? "Central asks for your password the next time it starts on this device."
+                                : "Central asks for your PIN the next time it starts on this device.";
                             accessible-role: text;
-                            accessible-label: "SHL.SET.250.303.DSK";
+                            accessible-label: self.password ? "SHL.SET.250.305.DSK" : "SHL.SET.250.303.DSK";
                             accessible-value: (SettingsUiBridge.pin_set ? "pin-set:1" : "pin-set:0") + "|" + (SettingsUiBridge.pin_locked ? "locked:1" : "locked:0");
                             SettingsButton {
-                                label: "Change PIN";
-                                code: "SHL.SET.250.303.DSK-change";
+                                label: secret-row.password ? "Change password" : "Change PIN";
+                                code: secret-row.password ? "SHL.SET.250.305.DSK-change" : "SHL.SET.250.303.DSK-change";
                                 clicked => {
                                     SettingsUiBridge.last_error = "";
                                     SettingsUiBridge.lock_new = "";
                                     SettingsUiBridge.lock_repeat = "";
-                                    SettingsUiBridge.lock_dialog = "pin";
+                                    SettingsUiBridge.lock_dialog = SettingsUiBridge.lock_kind;
                                 }
                             }
                         }

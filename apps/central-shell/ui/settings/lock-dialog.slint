@@ -1,15 +1,18 @@
-// SHL.SET.410.001.DSK — Lock Central dialog · PIN. Opens from Settings · Security when the
-// lock is turned on or the PIN is changed. Feature: SHL.SET.250.202 (app lock) and
-// SHL.SET.250.303 (PIN). The 12-word vault key is never asked for here.
+// Lock Central dialog. Opens from Settings · Security when the lock is turned on or its
+// PIN or password is changed. Feature: SHL.SET.250.202 (app lock).
+//   SHL.SET.410.001.DSK — PIN: six digits, twice (SHL.SET.250.303).
+//   SHL.SET.410.002.DSK — password: at least 8 characters, twice (SHL.SET.250.305).
+// The 12-word vault key is never asked for here.
 import { CentralTokens } from "../design-tokens.slint";
 import { SettingsUiBridge } from "vault.slint";
-import { SettingsButton } from "kit.slint";
+import { SettingsButton, SettingsSegmented } from "kit.slint";
 
 // Six boxes over one hidden field. The boxes show how many digits are in.
 component PinCells inherits Rectangle {
     in-out property <string> text;
     in property <string> code;
     in property <int> boxes: 6;
+    in property <bool> autofocus;
     callback accepted();
     public function focus-field() { field.focus(); }
 
@@ -43,6 +46,44 @@ component PinCells inherits Rectangle {
         accessible-label: root.code;
         accepted => { root.accepted(); }
     }
+    init => {
+        if root.autofocus {
+            field.focus();
+        }
+    }
+}
+
+// One masked line for a password.
+component PasswordField inherits Rectangle {
+    in-out property <string> text;
+    in property <string> code;
+    in property <bool> autofocus;
+    callback accepted();
+    public function focus-field() { field.focus(); }
+
+    height: 40px;
+    border-radius: CentralTokens.radius-md;
+    background: CentralTokens.color-bg-surface-card;
+    border-width: 1px;
+    border-color: field.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-border-subtle;
+    field := TextInput {
+        x: CentralTokens.spacing-md;
+        width: parent.width - 2 * CentralTokens.spacing-md;
+        height: 100%;
+        vertical-alignment: center;
+        input-type: InputType.password;
+        single-line: true;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-body-sm;
+        text <=> root.text;
+        accessible-label: root.code;
+        accepted => { root.accepted(); }
+    }
+    init => {
+        if root.autofocus {
+            field.focus();
+        }
+    }
 }
 
 export component LockDialog inherits Rectangle {
@@ -52,9 +93,17 @@ export component LockDialog inherits Rectangle {
     // Swallow clicks behind the dialog.
     TouchArea { }
 
-    property <bool> pin-ready: SettingsUiBridge.lock_new.character-count == 6
-        && SettingsUiBridge.lock_repeat.character-count == 6;
-    property <bool> mismatch: root.pin-ready && SettingsUiBridge.lock_new != SettingsUiBridge.lock_repeat;
+    property <bool> password: SettingsUiBridge.lock_dialog == "password";
+    property <string> code: root.password ? "SHL.SET.410.002.DSK" : "SHL.SET.410.001.DSK";
+    // Changing the secret of the kind already in use, rather than turning the lock on.
+    property <bool> changing: SettingsUiBridge.pin_set
+        && SettingsUiBridge.lock_kind == (root.password ? "password" : "pin");
+    property <bool> ready: root.password
+        ? (SettingsUiBridge.lock_new.character-count >= 8 && SettingsUiBridge.lock_repeat.character-count >= 8)
+        : (SettingsUiBridge.lock_new.character-count == 6 && SettingsUiBridge.lock_repeat.character-count == 6);
+    property <bool> mismatch: root.ready && SettingsUiBridge.lock_new != SettingsUiBridge.lock_repeat;
+    property <bool> too-short: root.password && SettingsUiBridge.lock_new != ""
+        && SettingsUiBridge.lock_new.character-count < 8 && SettingsUiBridge.lock_repeat != "";
 
     function close() {
         SettingsUiBridge.lock_dialog = "";
@@ -62,11 +111,15 @@ export component LockDialog inherits Rectangle {
         SettingsUiBridge.lock_repeat = "";
     }
     function save() {
-        if !root.pin-ready || root.mismatch {
+        if !root.ready || root.mismatch {
             return;
         }
         SettingsUiBridge.last_error = "";
-        SettingsUiBridge.set-pin(SettingsUiBridge.lock_new);
+        if root.password {
+            SettingsUiBridge.set-password(SettingsUiBridge.lock_new);
+        } else {
+            SettingsUiBridge.set-pin(SettingsUiBridge.lock_new);
+        }
         if SettingsUiBridge.last_error == "" {
             root.close();
         }
@@ -84,53 +137,113 @@ export component LockDialog inherits Rectangle {
         drop-shadow-blur: 24px;
         drop-shadow-color: #00000080;
         accessible-role: groupbox;
-        accessible-label: "SHL.SET.410.001.DSK";
-        accessible-value: SettingsUiBridge.pin_set ? "change" : "turn-on";
+        accessible-label: root.code;
+        accessible-value: root.changing ? "change" : "turn-on";
 
         body := VerticalLayout {
             padding: CentralTokens.spacing-lg + 4px;
             spacing: CentralTokens.spacing-md;
 
             Text {
-                text: SettingsUiBridge.pin_set ? "Change PIN" : "Lock Central";
+                text: root.changing ? (root.password ? "Change password" : "Change PIN") : "Lock Central";
                 color: CentralTokens.color-text-primary;
                 font-size: 17px;
                 font-weight: 700;
             }
             Text {
-                text: "Choose 6 digits. Central asks for them when it starts on this device. If you forget them, you can sign in again with your vault key.";
+                text: root.password
+                    ? "Central asks for your password when it starts on this device. If you forget it, you can sign in again with your vault key."
+                    : "Choose 6 digits. Central asks for them when it starts on this device. If you forget them, you can sign in again with your vault key.";
                 color: CentralTokens.color-text-secondary;
                 font-size: CentralTokens.font-body-sm;
                 wrap: word-wrap;
             }
-            VerticalLayout {
-                spacing: 6px;
-                Text {
-                    text: "New PIN";
-                    color: CentralTokens.color-text-secondary;
-                    font-size: CentralTokens.font-caption;
-                }
-                new-pin := PinCells {
-                    text <=> SettingsUiBridge.lock_new;
-                    code: "SHL.SET.410.001.DSK-new";
-                    accepted => { again.focus-field(); }
-                }
-            }
-            VerticalLayout {
-                spacing: 6px;
-                Text {
-                    text: "Enter it again";
-                    color: CentralTokens.color-text-secondary;
-                    font-size: CentralTokens.font-caption;
-                }
-                again := PinCells {
-                    text <=> SettingsUiBridge.lock_repeat;
-                    code: "SHL.SET.410.001.DSK-repeat";
-                    accepted => { root.save(); }
+            HorizontalLayout {
+                alignment: start;
+                SettingsSegmented {
+                    options: ["PIN", "Password"];
+                    selected: root.password ? 1 : 0;
+                    code: "SHL.SET.250.202.DSK-kind";
+                    picked(i) => {
+                        SettingsUiBridge.lock_new = "";
+                        SettingsUiBridge.lock_repeat = "";
+                        SettingsUiBridge.last_error = "";
+                        SettingsUiBridge.lock_dialog = i == 1 ? "password" : "pin";
+                    }
                 }
             }
-            if root.mismatch || SettingsUiBridge.last_error != "" : Text {
-                text: root.mismatch ? "The two PINs don't match." : SettingsUiBridge.last_error;
+            if !root.password : VerticalLayout {
+                spacing: CentralTokens.spacing-md;
+                VerticalLayout {
+                    spacing: 6px;
+                    Text {
+                        text: "New PIN";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-caption;
+                    }
+                    PinCells {
+                        text <=> SettingsUiBridge.lock_new;
+                        code: "SHL.SET.410.001.DSK-new";
+                        autofocus: true;
+                        accepted => { pin-again.focus-field(); }
+                    }
+                }
+                VerticalLayout {
+                    spacing: 6px;
+                    Text {
+                        text: "Enter it again";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-caption;
+                    }
+                    pin-again := PinCells {
+                        text <=> SettingsUiBridge.lock_repeat;
+                        code: "SHL.SET.410.001.DSK-repeat";
+                        accepted => { root.save(); }
+                    }
+                }
+            }
+            if root.password : VerticalLayout {
+                spacing: CentralTokens.spacing-md;
+                VerticalLayout {
+                    spacing: 6px;
+                    Text {
+                        text: "New password";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-caption;
+                    }
+                    HorizontalLayout {
+                        alignment: start;
+                        PasswordField {
+                            width: 300px;
+                            text <=> SettingsUiBridge.lock_new;
+                            code: "SHL.SET.410.002.DSK-new";
+                            autofocus: true;
+                            accepted => { password-again.focus-field(); }
+                        }
+                    }
+                }
+                VerticalLayout {
+                    spacing: 6px;
+                    Text {
+                        text: "Enter it again";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-caption;
+                    }
+                    HorizontalLayout {
+                        alignment: start;
+                        password-again := PasswordField {
+                            width: 300px;
+                            text <=> SettingsUiBridge.lock_repeat;
+                            code: "SHL.SET.410.002.DSK-repeat";
+                            accepted => { root.save(); }
+                        }
+                    }
+                }
+            }
+            if root.mismatch || root.too-short || SettingsUiBridge.last_error != "" : Text {
+                text: root.mismatch
+                    ? (root.password ? "The two passwords don't match." : "The two PINs don't match.")
+                    : (root.too-short ? "Use at least 8 characters." : SettingsUiBridge.last_error);
                 color: CentralTokens.color-status-danger-revoke;
                 font-size: CentralTokens.font-caption;
                 wrap: word-wrap;
@@ -141,19 +254,20 @@ export component LockDialog inherits Rectangle {
                 padding-top: CentralTokens.spacing-xs;
                 SettingsButton {
                     label: "Cancel";
-                    code: "SHL.SET.410.001.DSK-cancel";
+                    code: root.code + "-cancel";
                     background: transparent;
                     clicked => { root.close(); }
                 }
                 SettingsButton {
-                    label: SettingsUiBridge.pin_set ? "Save PIN" : "Turn on PIN";
+                    label: root.changing
+                        ? (root.password ? "Save password" : "Save PIN")
+                        : (root.password ? "Turn on password" : "Turn on PIN");
                     primary: true;
-                    enabled: root.pin-ready && !root.mismatch;
-                    code: "SHL.SET.410.001.DSK-save";
+                    enabled: root.ready && !root.mismatch;
+                    code: root.code + "-save";
                     clicked => { root.save(); }
                 }
             }
         }
     }
-    init => { new-pin.focus-field(); }
 }

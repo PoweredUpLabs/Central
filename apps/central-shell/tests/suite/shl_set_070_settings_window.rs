@@ -287,6 +287,121 @@ pub fn shl_set_410_001_pin_dialog() {
     });
 }
 
+fn choice(window: &CentralShell, code: &str, value: &str) -> ElementHandle {
+    found(window, code)
+        .into_iter()
+        .find(|e| e.accessible_value().as_deref() == Some(value))
+        .unwrap_or_else(|| panic!("{code} has no {value} choice"))
+}
+
+/// The dialog's PIN | Password choice switches to the password dialog: eight characters or
+/// more, twice. Security then offers "Unlock with" and "Change password", and the unlock
+/// screen asks for the password.
+pub fn shl_set_410_002_password_dialog() {
+    run(|window| async move {
+        let settings = window.global::<SettingsUiBridge>();
+        let passwords = Rc::new(RefCell::new(Vec::<String>::new()));
+        {
+            let passwords = passwords.clone();
+            let weak = window.as_weak();
+            settings.on_set_password(move |password| {
+                passwords.borrow_mut().push(password.to_string());
+                let window = weak.upgrade().unwrap();
+                let settings = window.global::<SettingsUiBridge>();
+                settings.set_pin_set(true);
+                settings.set_lock_kind("password".into());
+            });
+        }
+
+        open_settings(&window).await;
+        one(&window, "SHL.SET.070.001.DSK-nav")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert!(found(&window, "SHL.SET.250.202.DSK-unlock-with").is_empty());
+        one(&window, "SHL.SET.250.202.DSK")
+            .single_click(PointerEventButton::Left)
+            .await;
+        one(&window, "SHL.SET.410.001.DSK");
+        assert_eq!(
+            choice(&window, "SHL.SET.250.202.DSK-kind", "PIN").accessible_checked(),
+            Some(true)
+        );
+        choice(&window, "SHL.SET.250.202.DSK-kind", "Password")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert!(found(&window, "SHL.SET.410.001.DSK").is_empty());
+        let dialog = one(&window, "SHL.SET.410.002.DSK");
+        assert_eq!(dialog.accessible_value().as_deref(), Some("turn-on"));
+        let save = one(&window, "SHL.SET.410.002.DSK-save");
+
+        // Under eight characters, or two different passwords, keep the button off.
+        one(&window, "SHL.SET.410.002.DSK-new").set_accessible_value("short");
+        one(&window, "SHL.SET.410.002.DSK-repeat").set_accessible_value("short");
+        assert_eq!(save.accessible_enabled(), Some(false));
+        one(&window, "SHL.SET.410.002.DSK-new").set_accessible_value("maple canyon");
+        one(&window, "SHL.SET.410.002.DSK-repeat").set_accessible_value("maple canyoN");
+        assert_eq!(save.accessible_enabled(), Some(false));
+        save.single_click(PointerEventButton::Left).await;
+        assert!(passwords.borrow().is_empty());
+
+        one(&window, "SHL.SET.410.002.DSK-repeat").set_accessible_value("maple canyon");
+        let save = one(&window, "SHL.SET.410.002.DSK-save");
+        assert_eq!(save.accessible_enabled(), Some(true));
+        save.single_click(PointerEventButton::Left).await;
+        assert_eq!(*passwords.borrow(), ["maple canyon"]);
+        assert!(found(&window, "SHL.SET.410.002.DSK").is_empty());
+        assert_eq!(
+            settings.get_lock_new(),
+            "",
+            "the password is not kept in the UI"
+        );
+
+        // Security now says the password is on and offers to change it or go back to a PIN.
+        one(&window, "SHL.SET.250.305.DSK");
+        assert!(found(&window, "SHL.SET.250.303.DSK-change").is_empty());
+        assert_eq!(
+            choice(&window, "SHL.SET.250.202.DSK-unlock-with", "Password").accessible_checked(),
+            Some(true)
+        );
+        one(&window, "SHL.SET.250.305.DSK-change")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(
+            one(&window, "SHL.SET.410.002.DSK")
+                .accessible_value()
+                .as_deref(),
+            Some("change")
+        );
+        one(&window, "SHL.SET.410.002.DSK-cancel")
+            .single_click(PointerEventButton::Left)
+            .await;
+        choice(&window, "SHL.SET.250.202.DSK-unlock-with", "PIN")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(
+            one(&window, "SHL.SET.410.001.DSK")
+                .accessible_value()
+                .as_deref(),
+            Some("turn-on")
+        );
+        one(&window, "SHL.SET.410.001.DSK-cancel")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(
+            settings.get_lock_kind(),
+            "password",
+            "cancel keeps the password"
+        );
+
+        // Locked: the unlock screen asks for the password, not PIN boxes.
+        settings.set_pin_locked(true);
+        one(&window, "SHL.SET.060.002.DSK");
+        assert!(found(&window, "SHL.SET.060.001.DSK").is_empty());
+        one(&window, "SHL.SET.250.305.DSK-lock-input");
+        assert!(found(&window, "SHL.SET.250.303.DSK-lock-input").is_empty());
+    });
+}
+
 // `changed` handlers run on the next turn of the event loop.
 async fn wait(ms: u64) {
     let (tx, rx) = std::sync::mpsc::channel::<()>();
