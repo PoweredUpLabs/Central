@@ -12,13 +12,36 @@ person's choice; the script and the workflow never do it.
 
 ## What a release holds
 
-| File | Use |
-| --- | --- |
-| `central-vYY.MM.DDbX-x86_64.pkg.tar.zst` | Arch / Omarchy pacman package (`central-desktop`) |
-| `central-YY.MM.DDbX-x86_64-linux.tar.gz` | Release tarball (`central`, desktop file, icons, LICENSE); what `packaging/arch/central-desktop-bin` installs |
-| `central-linux-vYY.MM.DDbX` | Stripped Linux binary for a quick smoke test |
-| `central-win11-vYY.MM.DDbX.exe` | Windows 11 build (only when built by GitHub Actions) |
-| `SHA256SUMS` | Checksums |
+Releases are grouped by platform. Each platform has a packaging folder in the
+repository ([`packaging/README.md`](../packaging/README.md)) and a folder of the
+same name in the local build output:
+
+```text
+releases/vYY.MM.DDbX/
+├── arch/      Arch / Omarchy: pacman package, tarball, smoke-test binary
+├── windows/   Windows 11 exe (GitHub Actions only for now)
+├── macos/     not built yet
+├── android/   not built yet
+├── ios/       not built yet
+├── docker/    not built yet
+├── web/       not built yet
+├── COMMIT     commit the build came from
+├── NOTES.md   release notes
+└── SHA256SUMS checksums for every uploaded file
+```
+
+A platform folder without a build holds `NOT_BUILT.txt` pointing at its
+packaging README. GitHub Releases keep a flat list of files, so the folders only
+exist locally; the release notes list the files under the same platforms.
+
+| Platform | File | Use |
+| --- | --- | --- |
+| Arch / Omarchy | `central-vYY.MM.DDbX-x86_64.pkg.tar.zst` | pacman package (`central-desktop`) |
+| Arch / Omarchy | `central-YY.MM.DDbX-x86_64-linux.tar.gz` | Release tarball (`central`, desktop file, icons, LICENSE); what `packaging/arch/central-desktop-bin` installs |
+| Arch / Omarchy | `central-linux-vYY.MM.DDbX` | Stripped Linux binary for a quick smoke test |
+| Windows | `central-win11-vYY.MM.DDbX.exe` | Windows 11 build (only when built by GitHub Actions) |
+| macOS, Android, iOS, Docker, web | none yet | See each platform's README under `packaging/` |
+| All | `SHA256SUMS` | Checksums |
 
 The release notes name the exact commit it was built from.
 
@@ -35,7 +58,7 @@ scripts/release.sh v26.12.03b1
 ```
 
 It builds `central-shell`, makes the tarball, the smoke-test binary and the
-pacman package, writes everything to `releases/v26.12.03b1/` (ignored by git),
+pacman package, writes everything to `releases/v26.12.03b1/<platform>/` (ignored by git),
 and creates the draft prerelease with `gh`. Options:
 
 - `--force` replaces the files on an existing **draft** with this build (never a published one).

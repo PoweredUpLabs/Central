@@ -5,6 +5,14 @@ name: Central release (draft)
 # v26.12.03b1. Nothing is published and no tag is pushed: GitHub creates the tag when
 # someone presses Publish on the draft. Same steps as scripts/release.sh (docs/releases.md).
 #
+# Files it produces, one folder per platform under releases/<stamp>/ (packaging/README.md):
+#   arch/     central-YY.MM.DDbX-x86_64-linux.tar.gz, central-linux-<stamp>,
+#             central-<stamp>-x86_64.pkg.tar.zst
+#   windows/  central-win11-<stamp>.exe
+# plus SHA256SUMS over all of them, written by `scripts/release.sh draft`.
+# The tarball holds the `central` binary (run through strip before packing),
+# central.desktop, icons/central.svg, icons/central-256.png and LICENSE (from packaging/linux/; docs/versioning/versioning.md).
+#
 # There is deliberately no `push: tags` trigger: publishing a draft creates its tag, and
 # rebuilding a published stamp is not allowed.
 
@@ -84,7 +92,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: pacman
-          path: releases/${{ inputs.stamp }}/central-${{ inputs.stamp }}-x86_64.pkg.tar.zst
+          path: releases/${{ inputs.stamp }}/arch/central-${{ inputs.stamp }}-x86_64.pkg.tar.zst
           if-no-files-found: error
 
   windows:
@@ -122,10 +130,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # One folder per platform under releases/<stamp>/ (packaging/README.md).
       - uses: actions/download-artifact@v4
         with:
+          name: linux
           path: releases/${{ inputs.stamp }}/
-          merge-multiple: true
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: pacman
+          path: releases/${{ inputs.stamp }}/arch/
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: releases/${{ inputs.stamp }}/windows/
 
       - name: Create or update the draft
         env:
