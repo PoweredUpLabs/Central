@@ -132,6 +132,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     wire_settings_ui(&window, vault.clone());
     wire_import_export_shell(&window, vault.clone());
     wire_settings_api_shell(&window, vault.clone());
+    // SHL.TOP.120.101 / 120.201: top bar search and Ctrl+K run full-text search.
+    central_shell::wire_topbar_search(vault.clone());
     {
         let enabled = vault
             .lock()

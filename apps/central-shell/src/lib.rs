@@ -48,7 +48,7 @@ pub use tol_cal::{
 pub use tol_tools::wire_tol_tools;
 pub use topbar::{
     install_topbar, install_topbar_with_vault, record_topbar_navigation, run_topbar_query,
-    set_topbar_sync_status, TopbarDocument, TopbarQuery,
+    set_topbar_sync_status, wire_topbar_search, TopbarDocument, TopbarQuery,
 };
 
 pub mod installed_ui;

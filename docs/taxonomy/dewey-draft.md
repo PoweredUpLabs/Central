@@ -245,6 +245,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.TOP.110.101.DSK` Breadcrumb trail display (📋) — prior evidence (unverified, was 🧪): `breadcrumb_trail` property
 - `SHL.TOP.110.102.DSK` Back / forward navigation stack (📋)
 - `SHL.TOP.120.101.DSK` Global command & i8 semantic vector search bar (📋)
+- `SHL.TOP.120.401.DSK` Search window "Create note" row: makes a note named after the query (📋)
 - `SHL.TOP.130.201.DSK` Primary + New Object button (📋) — prior evidence (unverified, was ✅): `UiIntent::CreateObject`
 - `SHL.TOP.140.101.DSK` Iroh P2P sync status pill (📋) — prior evidence (unverified, was 🧪): chrome present; not full live peer health
 - `SHL.TOP.140.401.DSK` Share Object UCAN context trigger (📋) — prior evidence (unverified, was 🧪): share button; placeholder target space
