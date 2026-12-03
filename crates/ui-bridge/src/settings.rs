@@ -19,6 +19,21 @@ const LOCK_KIND_SECRET: &str = "central.app.lock.kind";
 pub const MIN_LOCK_PASSWORD_CHARS: usize = 8;
 const LOCAL_SECRETS_PASSPHRASE: &str = "central-local-v1";
 
+/// SHL.SET.250.304 — shortest auto-lock the app accepts. Anything shorter (the old
+/// settings button set 1 second) locks the app constantly while someone is using it.
+pub const MIN_AUTO_LOCK_SECS: u64 = 60;
+
+/// SHL.SET.250.304 — 0 keeps auto-lock off; any other value is raised to at least
+/// [`MIN_AUTO_LOCK_SECS`]. Applied when the value is set and when it is read back,
+/// so a vault that already stored 1 second is fixed on the next launch.
+pub fn clamp_auto_lock_secs(secs: u64) -> u64 {
+    if secs == 0 {
+        0
+    } else {
+        secs.max(MIN_AUTO_LOCK_SECS)
+    }
+}
+
 /// Network connectivity mode persisted on `system/account-settings`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
@@ -270,7 +285,7 @@ fn read_account_settings(
                 _ => None,
             })
         {
-            state.auto_lock_secs = secs;
+            state.auto_lock_secs = clamp_auto_lock_secs(secs);
         }
         if let Some(toml) = doc
             .public_properties
@@ -663,10 +678,11 @@ pub fn apply_settings_intent(
             Ok(None)
         }
         SettingsIntent::SetAutoLockSecs { secs } => {
-            state.auto_lock_secs = *secs;
+            let secs = clamp_auto_lock_secs(*secs);
+            state.auto_lock_secs = secs;
             state.idle_ms = 0;
             if let Some(vault) = vault {
-                write_auto_lock(vault, *secs)?;
+                write_auto_lock(vault, secs)?;
             }
             Ok(None)
         }

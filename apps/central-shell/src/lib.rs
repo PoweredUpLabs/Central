@@ -58,7 +58,7 @@ mod sprint16;
 pub use sprint16::wire_sprint16;
 
 mod schema_ui;
-pub use schema_ui::wire_schema_ui;
+pub use schema_ui::{harness_probes_enabled, wire_schema_ui, HARNESS_PROBES_ENV};
 
 mod onboarding;
 pub use onboarding::{needs_onboarding, phrase_words, wire_onboarding, VAULT_KEY_WORDS};
@@ -257,9 +257,30 @@ fn sync_rows<T: Clone + 'static>(
     ModelRc::from(Rc::new(VecModel::from(rows)))
 }
 
+/// CVS.BLK.130.101 — whether the 360px object chrome panel should be open after a
+/// snapshot. It opens when an object is opened (or a different object is opened),
+/// stays as the user left it while the same object stays open, and closes as soon
+/// as the view leaves the object editor, so it no longer covers other views.
+pub fn object_chrome_open_after(
+    was_open: bool,
+    prev_view_mode: &str,
+    prev_object_id: &str,
+    next_view_mode: &str,
+    next_object_id: &str,
+) -> bool {
+    if next_view_mode != "object_editor" {
+        return false;
+    }
+    let entered = prev_view_mode != "object_editor" || prev_object_id != next_object_id;
+    entered || was_open
+}
+
 /// Applies a live `UiViewportSnapshot` onto the Slint `CentralUiBridge` global.
 pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapshot) {
     let bridge = window.global::<CentralUiBridge>();
+    // Remember what was showing before this snapshot, for the object chrome panel below.
+    let prev_view_mode = bridge.get_active_view_mode().to_string();
+    let prev_object_id = bridge.get_active_object().id.to_string();
 
     // 1. Spaces (`[UiSpace]`) & Active Space metadata
     let filter_q = snapshot
@@ -581,9 +602,18 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         .unwrap_or("star");
     bridge.set_active_object_icon(SharedString::from(object_icon));
     let chrome = window.global::<Sprint15Chrome>();
-    if snapshot.active_view_mode_str == "object_editor" {
-        chrome.set_open(true);
-    }
+    let next_object_id = snapshot
+        .active_object_card
+        .as_ref()
+        .map(|card| card.id.as_str())
+        .unwrap_or("");
+    chrome.set_open(object_chrome_open_after(
+        chrome.get_open(),
+        &prev_view_mode,
+        &prev_object_id,
+        snapshot.active_view_mode_str.as_str(),
+        next_object_id,
+    ));
 
     // 7. Viewport Router & TopBar Breadcrumbs
     bridge.set_active_view_mode(SharedString::from(snapshot.active_view_mode_str.as_str()));
@@ -676,6 +706,39 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     sidebar_ui::publish_sidebar_session(window, snapshot);
     templates_ui::publish_templates_session(window, snapshot);
     object_chrome_ui::bind_chrome_and_templates(window, &snapshot.object_chrome);
+}
+
+/// SHL.ONB.010.201 — connects every part of the main window to an open vault: the
+/// backend actor and snapshot pump, schema, settings, import/export, local API
+/// settings and the tools dock. Used at launch for an existing vault and right
+/// after first-run create/restore, so a new vault works without a restart.
+///
+/// Must run on the Slint UI thread inside a Tokio runtime context.
+pub fn wire_live_vault(
+    window: &CentralShell,
+    vault: std::sync::Arc<std::sync::Mutex<VaultManager>>,
+) {
+    // The backend actor needs a Tokio runtime. The app always has one (`#[tokio::main]`);
+    // a screen-only harness without one gets the Settings wiring it had before.
+    if tokio::runtime::Handle::try_current().is_err() {
+        wire_settings_ui(window, vault);
+        return;
+    }
+    {
+        let vault = vault.lock().expect("vault");
+        let _ = publish_sprint17(window, &vault);
+    }
+    let (ui_handle, backend_handle) = ui_bridge::create_ui_bridge_channels(128);
+    let initial_snapshot = spawn_backend_bridge_actor(vault.clone(), backend_handle);
+    bind_snapshot_to_slint(window, &initial_snapshot);
+    wire_ui_callbacks_to_bridge(window, ui_handle);
+    wire_schema_ui(window, vault.clone());
+    wire_settings_ui(window, vault.clone());
+    wire_import_export_shell(window, vault.clone());
+    wire_settings_api_shell(window, vault.clone());
+    // SHL.TOP.120.101 / 120.201: top bar search and Ctrl+K run full-text search.
+    wire_topbar_search(vault);
+    wire_tol_tools(window);
 }
 
 /// Spawns the live SQLite WAL + Automerge `VaultManager` actor and returns the initial clean `UiViewportSnapshot`.
@@ -1317,6 +1380,9 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
             let weak_clone = weak_window.clone();
             let _ = slint::invoke_from_event_loop(move || {
                 if let Some(win) = weak_clone.upgrade() {
+                    // SHL.SET.250.304 — every snapshot answers something the user did
+                    // (a click, an edit, a keystroke), so it resets the auto-lock clock.
+                    settings_ui::note_user_activity(&win);
                     bind_snapshot_to_slint(&win, &updated_snapshot);
                 }
             });
@@ -1329,6 +1395,124 @@ mod tests {
     use super::*;
     use tempfile::tempdir;
     use ui_bridge::create_ui_bridge_channels;
+
+    /// Dewey: `CVS.BLK.210.301` — one Enter adds exactly one block, and text typed
+    /// into the new block is saved and survives reopening the vault.
+    #[test]
+    fn regression_one_enter_one_block_text_survives_reload() {
+        use ui_bridge::{UiIntent, UiViewportSnapshot};
+        let dir = tempdir().unwrap();
+        let object_id;
+        {
+            let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
+            let mut snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
+            snapshot.apply_intent_with_vault(
+                &mut vault,
+                &UiIntent::CreateObject {
+                    type_key: "note".to_string(),
+                    title: "Enter once".to_string(),
+                    initial_status: None,
+                },
+            );
+            object_id = snapshot.active_object_card.as_ref().unwrap().id.clone();
+            let first_id = snapshot.active_object_blocks[0].id.clone();
+            let before = snapshot.active_object_blocks.len();
+            snapshot.apply_intent_with_vault(
+                &mut vault,
+                &UiIntent::UpdateBlockText {
+                    object_id: object_id.clone(),
+                    block_id: first_id.clone(),
+                    new_text: "Hello".to_string(),
+                },
+            );
+            // Exactly what the editor sends for one Enter at the end of "Hello".
+            let enter = editor_ui::editor_intent_from_ui(&object_id, "enter", &first_id, "5", "")
+                .expect("enter intent");
+            snapshot.apply_intent_with_vault(&mut vault, &enter);
+            assert_eq!(
+                snapshot.active_object_blocks.len(),
+                before + 1,
+                "one Enter must add one block"
+            );
+            let new_id = snapshot.active_object_blocks[1].id.clone();
+            assert_ne!(new_id, first_id);
+            snapshot.apply_intent_with_vault(
+                &mut vault,
+                &UiIntent::UpdateBlockText {
+                    object_id: object_id.clone(),
+                    block_id: new_id,
+                    new_text: "world".to_string(),
+                },
+            );
+        }
+        let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let mut snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::OpenObject {
+                object_id: object_id.clone(),
+            },
+        );
+        let texts: Vec<String> = snapshot
+            .active_object_blocks
+            .iter()
+            .map(|b| b.text.clone())
+            .collect();
+        assert_eq!(texts, vec!["Hello".to_string(), "world".to_string()]);
+    }
+
+    /// Dewey: `CVS.BLK.130.101` — the object chrome panel closes when the view leaves
+    /// the object editor and stays closed once the user closes it.
+    #[test]
+    fn regression_object_chrome_panel_can_close() {
+        // Opening an object from another view opens the panel.
+        assert!(object_chrome_open_after(
+            false,
+            "query",
+            "",
+            "object_editor",
+            "a"
+        ));
+        // Same object, later snapshot, user closed it: stays closed.
+        assert!(!object_chrome_open_after(
+            false,
+            "object_editor",
+            "a",
+            "object_editor",
+            "a"
+        ));
+        // Same object, still open: stays open.
+        assert!(object_chrome_open_after(
+            true,
+            "object_editor",
+            "a",
+            "object_editor",
+            "a"
+        ));
+        // A different object opens it again.
+        assert!(object_chrome_open_after(
+            false,
+            "object_editor",
+            "a",
+            "object_editor",
+            "b"
+        ));
+        // Leaving the editor closes it, whatever it was before.
+        assert!(!object_chrome_open_after(
+            true,
+            "object_editor",
+            "a",
+            "query",
+            "a"
+        ));
+        assert!(!object_chrome_open_after(
+            true,
+            "object_editor",
+            "a",
+            "dashboard",
+            ""
+        ));
+    }
 
     #[test]
     fn shl_hst_010_003_font_catalog_embeds_icon_svgs() {

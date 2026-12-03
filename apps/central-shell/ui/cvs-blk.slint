@@ -1562,17 +1562,18 @@ export component ObjectPageEditor inherits Flickable {
                                 root.slash-open = false;
                                 CentralUiBridge.slash_menu_open = false;
                             } else {
+                                // CVS.BLK.210.301 — one Enter, one intent. The legacy
+                                // split-or-insert callback also fired here and added a
+                                // second block through another path, so it is gone.
                                 root.emit-editor("enter", block.id, "\{self.cursor-position-byte-offset}", "");
-                                // Legacy CVS.BLK.210.301 path — keep split callback live for shell harnesses.
-                                root.split-or-insert(block.id);
                             }
                         }
                         key-pressed(event) => {
                             root.focused-block-id = block.id;
                             if event.text == Key.Backspace && self.cursor-position-byte-offset == 0 {
+                                // CVS.BLK.210.302 — one Backspace, one merge (the legacy
+                                // merge-previous callback used to fire as well).
                                 root.emit-editor("backspace-start", block.id, "", "");
-                                // Legacy CVS.BLK.210.302 path — keep merge callback live for shell harnesses.
-                                root.merge-previous(block.index);
                                 return accept;
                             }
                             if event.text == Key.Tab && event.modifiers.shift {

@@ -12,10 +12,22 @@ pub fn cvs_blk_210_301_enter_splits_or_inserts_block() {
             vec![block("b0", 0, "Hello")],
         );
         let bridge = window.global::<central_shell::CentralUiBridge>();
-        let split = Rc::new(RefCell::new(String::new()));
-        let split_cb = split.clone();
+        // Every Enter-driven call, in order: ("enter", block id) from the editor
+        // intent path and ("legacy-split", block id) from the old callback.
+        let calls = Rc::new(RefCell::new(Vec::<(String, String)>::new()));
+        let enter_cb = calls.clone();
+        bridge.on_editor_intent(move |action, arg1, _arg2, _arg3| {
+            if action.as_str() == "enter" {
+                enter_cb
+                    .borrow_mut()
+                    .push(("enter".to_string(), arg1.to_string()));
+            }
+        });
+        let legacy_cb = calls.clone();
         bridge.on_split_or_insert_block(move |after_id| {
-            *split_cb.borrow_mut() = after_id.to_string();
+            legacy_cb
+                .borrow_mut()
+                .push(("legacy-split".to_string(), after_id.to_string()));
         });
         let found = by_label(&window, "CVS.BLK.210.301.DSK");
         if found.len() != 1 {
@@ -31,8 +43,10 @@ pub fn cvs_blk_210_301_enter_splits_or_inserts_block() {
             window
                 .window()
                 .dispatch_event(slint::platform::WindowEvent::KeyReleased { text: enter });
-            if split.borrow().as_str() != "b0" {
-                *slot.borrow_mut() = format!("split callback {:?}", split.borrow());
+            // Regression: one Enter used to fire both paths and add two blocks.
+            let seen = calls.borrow().clone();
+            if seen != vec![("enter".to_string(), "b0".to_string())] {
+                *slot.borrow_mut() = format!("expected exactly one enter for b0, saw {seen:?}");
             }
         }
         let _ = slint::quit_event_loop();

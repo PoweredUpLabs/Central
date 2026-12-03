@@ -4,8 +4,9 @@ use std::time::Duration;
 
 use db_core::VaultManager;
 use ui_bridge::{
-    advance_idle_for_test, apply_settings_intent, refresh_from_vault, refuses_non_local_dials,
-    vault_exists, NetworkMode, SettingsIntent, SettingsState,
+    advance_idle_for_test, apply_settings_intent, clamp_auto_lock_secs, refresh_from_vault,
+    refuses_non_local_dials, vault_exists, NetworkMode, SettingsIntent, SettingsState,
+    MIN_AUTO_LOCK_SECS,
 };
 use vault_keys::{Phrase, SealedFileStore, SecretStore};
 
@@ -405,15 +406,34 @@ pub fn shl_set_250_304_autolock_fires() {
         &SettingsIntent::SetPin { pin: "9999".into() },
     )
     .unwrap();
+    // Regression: the settings button used to store 1 second, which locked the app
+    // constantly. Short values are raised to the one-minute floor.
     apply_settings_intent(
         Some(&vault),
         &mut state,
         &SettingsIntent::SetAutoLockSecs { secs: 1 },
     )
     .unwrap();
+    assert_eq!(state.auto_lock_secs, MIN_AUTO_LOCK_SECS);
     assert!(!state.pin_locked);
     advance_idle_for_test(&mut state, Duration::from_millis(1000));
+    assert!(!state.pin_locked, "locked after one second");
+
+    // User activity resets the idle clock, so someone working never gets locked out.
+    advance_idle_for_test(&mut state, Duration::from_secs(MIN_AUTO_LOCK_SECS - 2));
+    apply_settings_intent(Some(&vault), &mut state, &SettingsIntent::NoteActivity).unwrap();
+    advance_idle_for_test(&mut state, Duration::from_secs(MIN_AUTO_LOCK_SECS - 1));
+    assert!(!state.pin_locked, "activity did not reset the idle clock");
+
+    // A full idle period still locks.
+    advance_idle_for_test(&mut state, Duration::from_secs(1));
     assert!(state.pin_locked);
+
+    // The stored value is read back clamped, so a vault that saved 1 second is fixed.
+    let mut reread = SettingsState::new(dir.path());
+    refresh_from_vault(&vault, &mut reread).unwrap();
+    assert_eq!(reread.auto_lock_secs, MIN_AUTO_LOCK_SECS);
+    assert_eq!(clamp_auto_lock_secs(0), 0, "0 keeps auto-lock off");
 }
 
 /// Source check: shell sources no longer open vaults under sprintNN dirs (sprint 59).
