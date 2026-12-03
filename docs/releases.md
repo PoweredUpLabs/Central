@@ -87,6 +87,12 @@ so the draft holds the tarball, the smoke-test binary, the pacman package and
 `SHA256SUMS`, without the Windows exe. A tag that belongs to an already published
 release (pressing Publish makes one) is skipped, never rebuilt.
 
+**Windows 11 build**: the *Windows 11 Slint Shell Build* workflow
+(`.github/workflows/win11-shell.yml`) runs only when a stamp tag (`v*`) is pushed
+or when started by hand (Actions → Run workflow). It no longer runs on every push
+or PR, because Windows runners use private-repo Actions minutes twice as fast as
+Linux. The draft release workflow still builds the Windows exe on its own.
+
 ## Test a release
 
 ```bash
