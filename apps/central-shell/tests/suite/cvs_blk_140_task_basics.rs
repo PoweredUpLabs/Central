@@ -101,8 +101,10 @@ pub fn cvs_blk_140_002_task_done_checkbox() {
     finish(failure);
 }
 
-/// Dewey: `CVS.BLK.140.005.DSK` — like Anytype, a date property opens a calendar.
-/// Picking a day, Today or Tomorrow saves that date; Clear empties it.
+/// Dewey: `CVS.BLK.140.005.DSK` — like Anytype (Team Library "date-picker"), a
+/// date property opens a calendar: chevrons, a Monday-first grid with the
+/// neighbouring months' days muted, Today / Tomorrow / Next week chips and Clear.
+/// Picking a day or a chip saves that date; Clear empties it.
 pub fn cvs_blk_140_005_due_date_calendar() {
     let _guard = lock_slint();
     let failure = Rc::new(RefCell::new(String::new()));
@@ -123,7 +125,10 @@ pub fn cvs_blk_140_005_due_date_calendar() {
                 *saved_cb.borrow_mut() = format!("{key}|{prop_type}|{value}|{public}");
             });
 
-            if !by_label(&window, "CVS.BLK.140.005.DSK").is_empty() {
+            let cards = |window: &central_shell::CentralShell| {
+                by_label(window, "CVS.BLK.140.005.DSK#groupbox")
+            };
+            if !cards(&window).is_empty() {
                 return Err("calendar is open before it is asked for".into());
             }
             let open = |window: &central_shell::CentralShell| {
@@ -136,20 +141,44 @@ pub fn cvs_blk_140_005_due_date_calendar() {
                 .ok_or("no date value in the properties panel")?
                 .single_click(PointerEventButton::Left)
                 .await;
-            let cal = by_label(&window, "CVS.BLK.140.005.DSK");
+            let cal = cards(&window);
             if cal.len() != 1 || value_of(&cal[0]) != "2026-12" {
                 return Err(format!(
                     "calendar should open once on Dec 2026, got {:?}",
                     cal.iter().map(value_of).collect::<Vec<_>>()
                 ));
             }
-            let day = find_value(&window, "CVS.BLK.140.005.DSK-day", "2026-12-10")
+            // Dec 2026 starts on a Tuesday: Nov 30 leads, Jan 1-3 trail, muted.
+            let days = by_label(&window, "CVS.BLK.140.005.DSK@day:*");
+            if days.len() != 35
+                || value_of(&days[0]) != "day:2026-11-30"
+                || value_of(&days[34]) != "day:2027-01-03"
+            {
+                return Err(format!(
+                    "grid should run Nov 30 to Jan 3 in 5 weeks, got {} cells from {:?}",
+                    days.len(),
+                    days.first().map(value_of)
+                ));
+            }
+            let step = days[1].absolute_position().x - days[0].absolute_position().x;
+            if (step - 36.0).abs() > 0.5 {
+                return Err(format!("day cells should sit 36px apart, got {step}"));
+            }
+            let chips: Vec<String> = by_label(&window, "CVS.BLK.140.005.DSK")
+                .iter()
+                .map(value_of)
+                .filter(|v| ["today", "tomorrow", "next-week", "clear"].contains(&v.as_str()))
+                .collect();
+            if chips != ["today", "tomorrow", "next-week", "clear"] {
+                return Err(format!("shortcuts {chips:?}"));
+            }
+            let day = find_value(&window, "CVS.BLK.140.005.DSK", "day:2026-12-10")
                 .ok_or("no Dec 10 cell")?;
             day.single_click(PointerEventButton::Left).await;
             if saved.borrow().as_str() != "due_date|date|2026-12-10|true" {
                 return Err(format!("picking Dec 10 saved {:?}", saved.borrow()));
             }
-            if !by_label(&window, "CVS.BLK.140.005.DSK").is_empty() {
+            if !cards(&window).is_empty() {
                 return Err("calendar stays open after a pick".into());
             }
 
@@ -158,17 +187,17 @@ pub fn cvs_blk_140_005_due_date_calendar() {
                 .ok_or("date value gone")?
                 .single_click(PointerEventButton::Left)
                 .await;
-            by_label(&window, "CVS.BLK.140.005.DSK-next")
+            by_label(&window, "CVS.BLK.140.005.DSK@next")
                 .into_iter()
                 .next()
                 .ok_or("no next-month button")?
                 .single_click(PointerEventButton::Left)
                 .await;
-            let cal = by_label(&window, "CVS.BLK.140.005.DSK");
+            let cal = cards(&window);
             if cal.len() != 1 || value_of(&cal[0]) != "2027-01" {
                 return Err("next month did not move to Jan 2027".into());
             }
-            by_label(&window, "CVS.BLK.140.005.DSK-Tomorrow")
+            by_label(&window, "CVS.BLK.140.005.DSK@tomorrow")
                 .into_iter()
                 .next()
                 .ok_or("no Tomorrow button")?
@@ -183,7 +212,7 @@ pub fn cvs_blk_140_005_due_date_calendar() {
                 .ok_or("date value gone")?
                 .single_click(PointerEventButton::Left)
                 .await;
-            by_label(&window, "CVS.BLK.140.005.DSK-Today")
+            by_label(&window, "CVS.BLK.140.005.DSK@today")
                 .into_iter()
                 .next()
                 .ok_or("no Today button")?
@@ -193,12 +222,27 @@ pub fn cvs_blk_140_005_due_date_calendar() {
                 return Err(format!("Today saved {:?}", saved.borrow()));
             }
 
+            // Next week rolls into January.
+            open(&window)
+                .ok_or("date value gone")?
+                .single_click(PointerEventButton::Left)
+                .await;
+            by_label(&window, "CVS.BLK.140.005.DSK@next-week")
+                .into_iter()
+                .next()
+                .ok_or("no Next week button")?
+                .single_click(PointerEventButton::Left)
+                .await;
+            if saved.borrow().as_str() != "due_date|date|2027-01-07|true" {
+                return Err(format!("Next week saved {:?}", saved.borrow()));
+            }
+
             // Clear.
             open(&window)
                 .ok_or("date value gone")?
                 .single_click(PointerEventButton::Left)
                 .await;
-            by_label(&window, "CVS.BLK.140.005.DSK-Clear")
+            by_label(&window, "CVS.BLK.140.005.DSK@clear")
                 .into_iter()
                 .next()
                 .ok_or("no Clear button")?

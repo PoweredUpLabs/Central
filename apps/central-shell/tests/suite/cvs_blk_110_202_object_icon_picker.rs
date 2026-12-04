@@ -39,11 +39,21 @@ async fn icon_picker_steps() {
 
     // A 320px card under the icon, Icons tab first.
     let picker = one_of(&window, &format!("{CODE}@picker:icons"));
-    assert!((picker.size().width - 320.0).abs() < 0.5, "{:?}", picker.size());
-    assert!(picker.absolute_position().y >= opener.absolute_position().y + opener.size().height - 1.0);
+    assert!(
+        (picker.size().width - 320.0).abs() < 0.5,
+        "{:?}",
+        picker.size()
+    );
+    assert!(
+        picker.absolute_position().y >= opener.absolute_position().y + opener.size().height - 1.0
+    );
     let icons_tab = one_of(&window, &format!("{CODE}@tab:icons"));
     let emoji_tab = one_of(&window, &format!("{CODE}@tab:emoji"));
-    assert!((icons_tab.size().height - 33.0).abs() < 0.5, "{:?}", icons_tab.size());
+    assert!(
+        (icons_tab.size().height - 33.0).abs() < 0.5,
+        "{:?}",
+        icons_tab.size()
+    );
     assert!((icons_tab.absolute_position().y - emoji_tab.absolute_position().y).abs() < 0.5);
     assert!(emoji_tab.absolute_position().x > icons_tab.absolute_position().x);
 
@@ -61,8 +71,14 @@ async fn icon_picker_steps() {
     for (i, cell) in cells.iter().enumerate() {
         let at = cell.absolute_position();
         let (col, row) = ((i % 8) as f32, (i / 8) as f32);
-        assert!((at.x - (first.x + col * 36.0)).abs() < 0.5, "cell {i} x {at:?}");
-        assert!((at.y - (first.y + row * 36.0)).abs() < 0.5, "cell {i} y {at:?}");
+        assert!(
+            (at.x - (first.x + col * 36.0)).abs() < 0.5,
+            "cell {i} x {at:?}"
+        );
+        assert!(
+            (at.y - (first.y + row * 36.0)).abs() < 0.5,
+            "cell {i} y {at:?}"
+        );
     }
 
     // Seven 16px colour dots under the grid, then Remove icon.
@@ -106,11 +122,17 @@ async fn icon_picker_steps() {
         .single_click(PointerEventButton::Left)
         .await;
     one_of(&window, &format!("{CODE}@picker:emoji"));
-    assert_eq!(by_label(&window, &format!("{CODE}@option:emoji:*")).len(), 24);
+    assert_eq!(
+        by_label(&window, &format!("{CODE}@option:emoji:*")).len(),
+        24
+    );
     assert!(by_label(&window, &format!("{CODE}@color:*")).is_empty());
     one_of(&window, &format!("{CODE}@search")).set_accessible_value("rocket");
     let rocket = one_of(&window, &format!("{CODE}@option:emoji:*"));
-    assert_eq!(rocket.accessible_value().as_deref(), Some("option:emoji:🚀"));
+    assert_eq!(
+        rocket.accessible_value().as_deref(),
+        Some("option:emoji:🚀")
+    );
     rocket.single_click(PointerEventButton::Left).await;
     assert_eq!(bridge.get_active_object_icon().as_str(), "emoji:🚀");
     one_of(&window, &format!("{CODE}@emoji:🚀"));
