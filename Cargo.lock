@@ -62,7 +62,7 @@ dependencies = [
 
 [[package]]
 name = "agent-pepper"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "async-trait",
  "chrono",
@@ -931,7 +931,7 @@ dependencies = [
 
 [[package]]
 name = "central-shell"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "arboard",
  "db-core",
@@ -1138,7 +1138,7 @@ dependencies = [
 
 [[package]]
 name = "conn-anytype-mcp"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "axum",
  "chrono",
@@ -1153,7 +1153,7 @@ dependencies = [
 
 [[package]]
 name = "conn-banking-sync"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "db-core",
  "serde",
@@ -1588,7 +1588,7 @@ checksum = "be1e0bca6c3637f992fc1cc7cbc52a78c1ef6db076dbf1059c4323d6a2048376"
 
 [[package]]
 name = "db-core"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "automerge",
  "bip39",
@@ -1611,7 +1611,7 @@ dependencies = [
 
 [[package]]
 name = "db-sync"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -1900,7 +1900,7 @@ dependencies = [
 
 [[package]]
 name = "editor-block"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "automerge",
  "db-core",
@@ -2024,7 +2024,7 @@ dependencies = [
 
 [[package]]
 name = "ext-runtime"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "blake3",
  "chrono",
@@ -2920,7 +2920,7 @@ checksum = "df3b46402a9d5adb4c86a0cf463f42e19994e3ee891101b1841f30a545cb49a9"
 
 [[package]]
 name = "hw-media-automation"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "db-core",
  "serde",
@@ -2930,7 +2930,7 @@ dependencies = [
 
 [[package]]
 name = "hw-solana-nfc"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "blake3",
  "db-core",
@@ -3651,7 +3651,7 @@ checksum = "36eee07d8e02bd95bf52b2e642cf13d33701b94c6e4b04fbf1d1fb07e9cb19e7"
 
 [[package]]
 name = "installed-surfaces"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "blake3",
  "conn-anytype-mcp",
@@ -4190,7 +4190,7 @@ checksum = "02b614978e47ce529faee66579f2b2fe19c94aa96d910a6a9a8043b2b02d8175"
 
 [[package]]
 name = "local-api"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "axum",
  "blake3",
@@ -4365,7 +4365,7 @@ dependencies = [
 
 [[package]]
 name = "memory-vector"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "db-core",
  "serde",
@@ -6692,7 +6692,7 @@ dependencies = [
 
 [[package]]
 name = "server-node"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -7160,7 +7160,7 @@ checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
 
 [[package]]
 name = "storage-cas"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "async-trait",
  "blake3",
@@ -7816,7 +7816,7 @@ checksum = "009dbb7700f11c55ef83aebbe4c0e9cf1f1ac0844bd8d6f00dc38f302026e13a"
 
 [[package]]
 name = "tool-billbot"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "db-core",
  "serde",
@@ -7826,7 +7826,7 @@ dependencies = [
 
 [[package]]
 name = "tool-community-engine"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "db-core",
  "serde",
@@ -7836,7 +7836,7 @@ dependencies = [
 
 [[package]]
 name = "tool-ledger-finance"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "db-core",
  "serde",
@@ -7846,7 +7846,7 @@ dependencies = [
 
 [[package]]
 name = "tool-time-engine"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "db-core",
  "serde",
@@ -8076,7 +8076,7 @@ dependencies = [
 
 [[package]]
 name = "ui-bridge"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "chrono",
  "db-core",
@@ -8280,7 +8280,7 @@ checksum = "ba73ea9cf16a25df0c8caa16c51acb937d5712a8429db78a3ee29d5dcacd3a65"
 
 [[package]]
 name = "vault-keys"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "argon2",
  "bip39",

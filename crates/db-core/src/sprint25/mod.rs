@@ -18,7 +18,7 @@ use crate::vault::{StoredMasterIdentity, VaultError, VaultManager};
 /// Host credential sentinel. It is stored on the device and must never appear
 /// in a prompt, an effect trace, a vault object, or a UI value.
 pub const SPRINT25_HOST_SECRET: &str = "S25_HOST_SECRET";
-pub(crate) const APP_VERSION: &str = "0.1.0";
+pub(crate) const APP_VERSION: &str = "0.0.2";
 pub(crate) const PERSONAL: &str = "space-personal-vault";
 pub(crate) const DEVICE_SELF: &str = "device-self";
 pub(crate) const DEVICE_PHONE: &str = "device-phone";
