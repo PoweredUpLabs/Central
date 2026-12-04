@@ -25,12 +25,12 @@ mod cvs_blk_120_201_inline_property_value;
 mod cvs_blk_120_202_add_property_popover;
 #[path = "suite/cvs_blk_120_401_property_privacy_lock.rs"]
 mod cvs_blk_120_401_property_privacy_lock;
+#[path = "suite/cvs_blk_140_006.rs"]
+mod cvs_blk_140_006;
 #[path = "suite/cvs_blk_140_101.rs"]
 mod cvs_blk_140_101;
 #[path = "suite/cvs_blk_140_task_basics.rs"]
 mod cvs_blk_140_task_basics;
-#[path = "suite/cvs_blk_140_006.rs"]
-mod cvs_blk_140_006;
 #[path = "suite/cvs_blk_150_101.rs"]
 mod cvs_blk_150_101;
 #[path = "suite/cvs_blk_150_201.rs"]

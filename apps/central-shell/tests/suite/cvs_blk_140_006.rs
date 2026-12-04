@@ -37,10 +37,7 @@ fn expect_struck(window: &central_shell::CentralShell, place: &str) -> Result<()
     if done_titles.is_empty() {
         return Err(format!("{place}: no done title for {DONE:?}"));
     }
-    if titles
-        .iter()
-        .any(|e| value_of(e) == format!("done|{OPEN}"))
-    {
+    if titles.iter().any(|e| value_of(e) == format!("done|{OPEN}")) {
         return Err(format!("{place}: the open task shows as done"));
     }
     let strikes = by_label(window, "CVS.BLK.140.006.DSK-strike");
@@ -127,16 +124,16 @@ async fn query_views() -> Result<(), String> {
                 title: "Todo".into(),
                 accent_color: slint::Color::from_rgb_u8(80, 120, 200),
                 cards: ModelRc::from(Rc::new(VecModel::from(vec![task(
-                    "task-open", OPEN, false,
+                    "task-open",
+                    OPEN,
+                    false,
                 )]))),
             },
             central_shell::UiKanbanColumn {
                 column_id: "Done".into(),
                 title: "Done".into(),
                 accent_color: slint::Color::from_rgb_u8(80, 200, 120),
-                cards: ModelRc::from(Rc::new(VecModel::from(vec![task(
-                    "task-done", DONE, true,
-                )]))),
+                cards: ModelRc::from(Rc::new(VecModel::from(vec![task("task-done", DONE, true)]))),
             },
         ]))));
 
@@ -204,9 +201,7 @@ async fn set_views() -> Result<(), String> {
                 hidden: false,
                 ids_csv: "task-open".into(),
                 titles_csv: OPEN.into(),
-                cards: ModelRc::from(Rc::new(VecModel::from(vec![row(
-                    "task-open", OPEN, false,
-                )]))),
+                cards: ModelRc::from(Rc::new(VecModel::from(vec![row("task-open", OPEN, false)]))),
             },
             central_shell::UiViewsKanbanColumn {
                 key: "Done".into(),
@@ -214,9 +209,7 @@ async fn set_views() -> Result<(), String> {
                 hidden: false,
                 ids_csv: "task-done".into(),
                 titles_csv: DONE.into(),
-                cards: ModelRc::from(Rc::new(VecModel::from(vec![row(
-                    "task-done", DONE, true,
-                )]))),
+                cards: ModelRc::from(Rc::new(VecModel::from(vec![row("task-done", DONE, true)]))),
             },
         ]))));
         views.set_calendar_open_day("2026-12-03".into());
@@ -304,20 +297,22 @@ pub fn cvs_qry_220_205_set_board_card_per_object() {
             selected: false,
             done: false,
         };
-        let column = |key: &str, cards: Vec<central_shell::UiViewRow>| {
-            central_shell::UiViewsKanbanColumn {
+        let column =
+            |key: &str, cards: Vec<central_shell::UiViewRow>| central_shell::UiViewsKanbanColumn {
                 key: key.into(),
                 color: "blue".into(),
                 hidden: false,
                 ids_csv: "".into(),
                 titles_csv: "".into(),
                 cards: ModelRc::from(Rc::new(VecModel::from(cards))),
-            }
-        };
+            };
         views.set_owner_id("set-tasks".into());
         views.set_layout("kanban".into());
         views.set_kanban_columns(ModelRc::from(Rc::new(VecModel::from(vec![
-            column("Todo", vec![row("a", "Call plumber"), row("b", "Book dentist")]),
+            column(
+                "Todo",
+                vec![row("a", "Call plumber"), row("b", "Book dentist")],
+            ),
             column("Done", vec![row("c", "Pay rent")]),
         ]))));
         let cards = by_label(&window, "CVS.QRY.220.205.DSK");

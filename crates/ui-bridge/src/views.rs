@@ -1282,9 +1282,7 @@ fn publish_day_list(
         }
         ids.push(doc.id.clone());
         titles.push(doc.title().to_string());
-        if crate::object_is_done(doc)
-            && !session.done_ids_csv.split(',').any(|id| id == doc.id)
-        {
+        if crate::object_is_done(doc) && !session.done_ids_csv.split(',').any(|id| id == doc.id) {
             if !session.done_ids_csv.is_empty() {
                 session.done_ids_csv.push(',');
             }
