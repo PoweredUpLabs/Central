@@ -131,6 +131,10 @@ pub struct UiObjectCard {
     pub duration_minutes: i32,
     pub thumbnail_cid: String,
     pub thumbnail_bytes: i32,
+    /// CVS.BLK.140.006 — the task's Done checkbox is ticked; every row that shows
+    /// this object strikes its title through.
+    #[serde(default)]
+    pub is_done: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -151,6 +155,9 @@ pub struct UiNavLink {
     pub id: String,
     pub title: String,
     pub detail: String,
+    /// CVS.BLK.140.006 — a done task, shown struck through in the sidebar.
+    #[serde(default)]
+    pub done: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -2050,6 +2057,7 @@ impl UiViewportSnapshot {
             .iter()
             .filter(|doc| doc.object_type == ObjectType::Agent)
             .map(|doc| UiNavLink {
+                done: object_is_done(doc),
                 id: doc.id.clone(),
                 title: doc.title().to_string(),
                 detail: doc
@@ -2089,6 +2097,7 @@ impl UiViewportSnapshot {
                     .iter()
                     .find(|doc| &doc.id == id)
                     .map(|doc| UiNavLink {
+                        done: object_is_done(doc),
                         id: doc.id.clone(),
                         title: doc.title().to_string(),
                         detail: doc.object_type.display_name().to_string(),
@@ -2105,6 +2114,7 @@ impl UiViewportSnapshot {
                     )
                 })
                 .map(|doc| UiNavLink {
+                    done: object_is_done(doc),
                     id: doc.id.clone(),
                     title: doc.title().to_string(),
                     detail: doc.object_type.display_name().to_string(),
@@ -2140,6 +2150,7 @@ impl UiViewportSnapshot {
                     .and_then(PropertyValue::as_text)
                     .unwrap_or("table");
                 UiNavLink {
+                    done: false,
                     id: doc.id.clone(),
                     title: doc.title().to_string(),
                     detail: view_tab_for_layout(layout).to_string(),
@@ -2176,6 +2187,7 @@ impl UiViewportSnapshot {
                     .installed_packs
                     .into_iter()
                     .map(|tool_id| UiNavLink {
+                        done: false,
                         id: tool_id.clone(),
                         title: tool_id,
                         detail: "installed".to_string(),
@@ -2192,6 +2204,7 @@ impl UiViewportSnapshot {
         let bin: Vec<UiNavLink> = bin_items
             .into_iter()
             .map(|entry| UiNavLink {
+                done: false,
                 id: entry.object_id,
                 title: entry.object_title,
                 detail: entry.object_type.display_name().to_string(),
@@ -2240,6 +2253,7 @@ impl UiViewportSnapshot {
         self.sprint19_widgets = widgets
             .iter()
             .map(|widget| UiNavLink {
+                done: false,
                 id: widget.id.clone(),
                 title: widget.title.clone(),
                 detail: widget.kind.as_str().to_string(),
@@ -2260,6 +2274,7 @@ impl UiViewportSnapshot {
         self.sprint19_favorites = favorites
             .iter()
             .map(|node| UiNavLink {
+                done: false,
                 id: node.id.clone(),
                 title: node.title.clone(),
                 detail: if node.is_folder {
@@ -2287,6 +2302,7 @@ impl UiViewportSnapshot {
         self.sprint19_messages = messages
             .iter()
             .map(|message| UiNavLink {
+                done: false,
                 id: message.id.clone(),
                 title: message.author.clone(),
                 detail: message.body.clone(),
@@ -2322,6 +2338,7 @@ impl UiViewportSnapshot {
         self.sprint24_files = files
             .iter()
             .map(|file| UiNavLink {
+                done: false,
                 id: file.file_id.clone(),
                 title: file.name.clone(),
                 detail: file.status.as_str().to_string(),
@@ -2808,7 +2825,19 @@ fn doc_to_ui_card(doc: &db_core::ObjectDoc) -> UiObjectCard {
         duration_minutes,
         thumbnail_cid: String::new(),
         thumbnail_bytes: 0,
+        is_done: object_is_done(doc),
     }
+}
+
+/// CVS.BLK.140.006 — true when the object's Done checkbox is ticked, whether the
+/// `done` property is kept public or private.
+pub fn object_is_done(doc: &db_core::ObjectDoc) -> bool {
+    matches!(
+        doc.public_properties
+            .get("done")
+            .or_else(|| doc.private_properties.get("done")),
+        Some(PropertyValue::Boolean(true))
+    )
 }
 
 fn kanban_lane_defs(group_by: &str) -> Vec<(&'static str, &'static str)> {
@@ -3331,6 +3360,47 @@ mod tests {
         let done = prop("done");
         assert_eq!(done.prop_type, "checkbox");
         assert_eq!(done.value, "true");
+    }
+
+    /// CVS.BLK.140.006 — ticking Done marks the task done on every card the
+    /// app shows it on, and unticking clears it again.
+    #[tokio::test]
+    async fn done_reaches_every_card() {
+        let (_dir, mut vault, mut snapshot) = seed_two_tasks();
+        let id = snapshot.ui_query_objects[0].id.clone();
+        let other = snapshot.ui_query_objects[1].id.clone();
+        assert!(snapshot.ui_query_objects.iter().all(|c| !c.is_done));
+        let mut tick = |snapshot: &mut UiViewportSnapshot, value: &str| {
+            snapshot.apply_intent_with_vault(
+                &mut vault,
+                &UiIntent::UpdateObjectProperty {
+                    object_id: id.clone(),
+                    prop_key: "done".to_string(),
+                    prop_type: "checkbox".to_string(),
+                    value: value.to_string(),
+                    is_public: false,
+                },
+            );
+        };
+        tick(&mut snapshot, "true");
+        let card = |snapshot: &UiViewportSnapshot, which: &str| {
+            snapshot
+                .ui_query_objects
+                .iter()
+                .find(|c| c.id == which)
+                .unwrap_or_else(|| panic!("{which} missing"))
+                .is_done
+        };
+        assert!(card(&snapshot, &id));
+        assert!(!card(&snapshot, &other));
+        // The board's cards are drawn from these same cards, so it strikes too.
+        let board = snapshot.kanban.as_ref().expect("kanban");
+        assert!(board
+            .columns
+            .iter()
+            .any(|col| col.cards.iter().any(|c| c.object_id == id)));
+        tick(&mut snapshot, "false");
+        assert!(!card(&snapshot, &id));
     }
 
     #[tokio::test]

@@ -1,6 +1,7 @@
 // Sprint 47 — kanban layout body (`CVS.QRY.220.*.DSK`).
 import { CentralTokens } from "../design-tokens.slint";
 import { ViewsUiBridge } from "views-bridge.slint";
+import { StrikeTitle } from "../strike-title.slint";
 
 export component KanbanView inherits VerticalLayout {
     spacing: CentralTokens.spacing-xs;
@@ -162,11 +163,32 @@ export component KanbanView inherits VerticalLayout {
                     font-weight: 700;
                 }
 
-                Text {
-                    text: col.titles_csv == "" ? "(empty)" : col.titles_csv;
+                if col.cards.length == 0 : Text {
+                    text: "(empty)";
                     color: CentralTokens.color-text-secondary;
                     font-size: CentralTokens.font-caption;
-                    wrap: word-wrap;
+                }
+
+                // A card per object, like Anytype's board.
+                for card in col.cards : Rectangle {
+                    height: 28px;
+                    background: CentralTokens.color-bg-surface-card;
+                    border-radius: CentralTokens.radius-sm;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-subtle;
+                    accessible-role: list-item;
+                    accessible-label: "CVS.QRY.220.205.DSK";
+                    accessible-value: card.id;
+                    HorizontalLayout {
+                        padding-left: CentralTokens.spacing-sm;
+                        padding-right: CentralTokens.spacing-sm;
+                        StrikeTitle {
+                            text: card.title;
+                            done: card.done;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 600;
+                        }
+                    }
                 }
 
                 Rectangle {

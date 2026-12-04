@@ -5,6 +5,7 @@
 // Hits come from vault full-text search (topbar.rs).
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { StrikeTitle } from "../strike-title.slint";
 
 export struct UiSearchHit {
     object_id: string,
@@ -13,6 +14,8 @@ export struct UiSearchHit {
     block_id: string,
     space_id: string,
     type_name: string,
+    // CVS.BLK.140.006 — a done task's title is struck through.
+    done: bool,
     selected: bool,
 }
 
@@ -246,13 +249,12 @@ export component SearchPalette inherits Rectangle {
 
                                 HorizontalLayout {
                                     spacing: CentralTokens.spacing-sm;
-                                    Text {
+                                    StrikeTitle {
                                         horizontal-stretch: 1;
                                         text: hit.title == "" ? "Untitled" : hit.title;
-                                        color: CentralTokens.color-text-primary;
+                                        done: hit.done;
                                         font-size: CentralTokens.font-body-sm;
                                         font-weight: 600;
-                                        overflow: elide;
                                     }
                                     Text {
                                         text: hit.type_name;

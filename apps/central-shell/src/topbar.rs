@@ -138,19 +138,31 @@ fn push_model(docs: &mut Vec<TopbarDocument>, model: ModelRc<UiObjectCard>) {
     }
 }
 
-/// Type name for each hit ("Task", "Note", …), shown on its row as Anytype does.
-fn hit_type_names(vault: &VaultManager, state: &SearchPaletteState) -> Vec<String> {
+/// What a search row shows beside its title: the type name ("Task", "Note", …),
+/// as Anytype does, and whether the task is done (CVS.BLK.140.006 strikes it).
+#[derive(Debug, Clone, Default)]
+struct HitMeta {
+    type_name: String,
+    done: bool,
+}
+
+/// Type name and done state for each hit.
+fn hit_type_names(vault: &VaultManager, state: &SearchPaletteState) -> Vec<HitMeta> {
     let mut cache: Vec<(String, String)> = Vec::new();
     state
         .hits
         .iter()
         .map(|hit| {
             let Ok(Some(doc)) = vault.get_object(&hit.object_id) else {
-                return String::new();
+                return HitMeta::default();
             };
+            let done = ui_bridge::object_is_done(&doc);
             let key = format!("{}\t{}", hit.space_id, doc.object_type.canonical_name());
             if let Some((_, name)) = cache.iter().find(|(k, _)| *k == key) {
-                return name.clone();
+                return HitMeta {
+                    type_name: name.clone(),
+                    done,
+                };
             }
             let name = vault
                 .get_type_layout_config(&hit.space_id, &doc.object_type)
@@ -159,12 +171,15 @@ fn hit_type_names(vault: &VaultManager, state: &SearchPaletteState) -> Vec<Strin
                 .map(|layout| layout.singular_name)
                 .unwrap_or_default();
             cache.push((key, name.clone()));
-            name
+            HitMeta {
+                type_name: name,
+                done,
+            }
         })
         .collect()
 }
 
-fn publish_palette(window: &CentralShell, state: &SearchPaletteState, type_names: &[String]) {
+fn publish_palette(window: &CentralShell, state: &SearchPaletteState, meta: &[HitMeta]) {
     let bridge = window.global::<CentralUiBridge>();
     bridge.set_search_palette_open(state.open);
     bridge.set_search_palette_query(SharedString::from(state.query.as_str()));
@@ -184,7 +199,10 @@ fn publish_palette(window: &CentralShell, state: &SearchPaletteState, type_names
             snippet: SharedString::from(hit.snippet.as_str()),
             block_id: SharedString::from(hit.block_id.as_deref().unwrap_or("")),
             space_id: SharedString::from(hit.space_id.as_str()),
-            type_name: SharedString::from(type_names.get(idx).map(String::as_str).unwrap_or("")),
+            type_name: SharedString::from(
+                meta.get(idx).map(|m| m.type_name.as_str()).unwrap_or(""),
+            ),
+            done: meta.get(idx).is_some_and(|m| m.done),
             selected: idx == state.selected,
         })
         .collect();
@@ -214,7 +232,7 @@ fn publish_palette(window: &CentralShell, state: &SearchPaletteState, type_names
 }
 
 /// Recently opened objects for the empty search window (Anytype lists these first).
-fn recent_hits(bridge: &CentralUiBridge) -> (Vec<ui_bridge::PaletteHit>, Vec<String>) {
+fn recent_hits(bridge: &CentralUiBridge) -> (Vec<ui_bridge::PaletteHit>, Vec<HitMeta>) {
     let model = bridge.get_recent_objects();
     let mut hits = Vec::new();
     let mut names = Vec::new();
@@ -238,7 +256,10 @@ fn recent_hits(bridge: &CentralUiBridge) -> (Vec<ui_bridge::PaletteHit>, Vec<Str
             score: 0.0,
             is_title_hit: true,
         });
-        names.push(row.type_name.to_string());
+        names.push(HitMeta {
+            type_name: row.type_name.to_string(),
+            done: row.is_done,
+        });
     }
     (hits, names)
 }

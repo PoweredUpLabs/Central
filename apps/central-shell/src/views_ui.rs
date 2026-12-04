@@ -45,6 +45,13 @@ pub fn publish_views_session(window: &CentralShell, session: &ViewsSession) {
     bridge.set_calendar_day_ids_csv(SharedString::from(session.calendar_day_ids_csv.as_str()));
     bridge
         .set_calendar_day_titles_csv(SharedString::from(session.calendar_day_titles_csv.as_str()));
+    let day_rows = parse_rows(
+        &session.calendar_day_ids_csv,
+        &session.calendar_day_titles_csv,
+        &[],
+        &csv_list(&session.done_ids_csv),
+    );
+    bridge.set_calendar_day_rows(ModelRc::new(VecModel::from(day_rows)));
     bridge.set_graph_show_labels(session.graph_show_labels);
     bridge.set_graph_type_filter_csv(SharedString::from(session.graph_type_filter_csv.as_str()));
     bridge.set_graph_search(SharedString::from(session.graph_search.as_str()));
@@ -65,17 +72,22 @@ pub fn publish_views_session(window: &CentralShell, session: &ViewsSession) {
     let columns = parse_columns(&session.columns_json, &session.summaries_json);
     bridge.set_columns(ModelRc::new(VecModel::from(columns)));
 
+    let done = csv_list(&session.done_ids_csv);
     let rows = parse_rows(
         &session.row_ids_csv,
         &session.row_titles_csv,
         &session.selected_ids,
+        &done,
     );
     bridge.set_rows(ModelRc::new(VecModel::from(rows)));
 
-    let kanban = parse_kanban_columns(&session.groups_json);
+    let kanban = parse_kanban_columns(&session.groups_json, &done);
     bridge.set_kanban_columns(ModelRc::new(VecModel::from(kanban)));
 
-    let cards = parse_cards(&session.cards_json);
+    let mut cards = parse_cards(&session.cards_json);
+    for card in &mut cards {
+        card.done = done.iter().any(|id| id == card.id.as_str());
+    }
     let has_cover = cards.iter().any(|c| c.has_cover);
     bridge.set_gallery_has_any_cover(has_cover);
     bridge.set_cards(ModelRc::new(VecModel::from(cards)));
@@ -981,7 +993,12 @@ fn parse_column_defs(columns_json: &str) -> Vec<db_core::ViewColumn> {
     serde_json::from_str(columns_json).unwrap_or_default()
 }
 
-fn parse_rows(ids_csv: &str, titles_csv: &str, selected: &[String]) -> Vec<crate::UiViewRow> {
+fn parse_rows(
+    ids_csv: &str,
+    titles_csv: &str,
+    selected: &[String],
+    done: &[String],
+) -> Vec<crate::UiViewRow> {
     let ids: Vec<&str> = if ids_csv.is_empty() {
         Vec::new()
     } else {
@@ -998,6 +1015,7 @@ fn parse_rows(ids_csv: &str, titles_csv: &str, selected: &[String]) -> Vec<crate
             id: SharedString::from(id),
             title: SharedString::from(titles.get(i).copied().unwrap_or("")),
             selected: selected.iter().any(|s| s == id),
+            done: done.iter().any(|d| d == id),
         })
         .collect()
 }
@@ -1128,7 +1146,7 @@ pub fn apply_and_publish(
     publish_views_session(window, session);
 }
 
-fn parse_kanban_columns(groups_json: &str) -> Vec<UiViewsKanbanColumn> {
+fn parse_kanban_columns(groups_json: &str, done: &[String]) -> Vec<UiViewsKanbanColumn> {
     let Ok(values) = serde_json::from_str::<Vec<serde_json::Value>>(groups_json) else {
         return Vec::new();
     };
@@ -1142,30 +1160,41 @@ fn parse_kanban_columns(groups_json: &str) -> Vec<UiViewsKanbanColumn> {
                 .unwrap_or("blue")
                 .to_string();
             let hidden = v.get("hidden").and_then(|h| h.as_bool()).unwrap_or(false);
-            let ids = v
+            let id_list = v
                 .get("ids")
                 .and_then(|i| i.as_array())
                 .cloned()
                 .unwrap_or_default()
                 .into_iter()
                 .filter_map(|x| x.as_str().map(str::to_string))
-                .collect::<Vec<_>>()
-                .join(",");
-            let titles = v
+                .collect::<Vec<_>>();
+            let title_list = v
                 .get("titles")
                 .and_then(|i| i.as_array())
                 .cloned()
                 .unwrap_or_default()
                 .into_iter()
                 .filter_map(|x| x.as_str().map(str::to_string))
-                .collect::<Vec<_>>()
-                .join(",");
+                .collect::<Vec<_>>();
+            let cards = id_list
+                .iter()
+                .enumerate()
+                .map(|(i, id)| crate::UiViewRow {
+                    id: SharedString::from(id.as_str()),
+                    title: SharedString::from(title_list.get(i).map(String::as_str).unwrap_or("")),
+                    selected: false,
+                    done: done.iter().any(|d| d == id),
+                })
+                .collect::<Vec<_>>();
+            let ids = id_list.join(",");
+            let titles = title_list.join(",");
             Some(UiViewsKanbanColumn {
                 key: SharedString::from(key),
                 color: SharedString::from(color),
                 hidden,
                 ids_csv: SharedString::from(ids),
                 titles_csv: SharedString::from(titles),
+                cards: ModelRc::new(VecModel::from(cards)),
             })
         })
         .collect()
@@ -1207,6 +1236,7 @@ fn parse_cards(cards_json: &str) -> Vec<UiViewCard> {
                 inline_c: SharedString::from(
                     v.get("inline_c").and_then(|t| t.as_str()).unwrap_or(""),
                 ),
+                done: false,
             })
         })
         .collect()
