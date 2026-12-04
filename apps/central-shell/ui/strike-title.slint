@@ -1,0 +1,48 @@
+// CVS.BLK.140.006 — a task title, struck through and muted once the task's Done
+// checkbox is ticked, the way Anytype shows a done task in every list, board,
+// card, search result and link. Slint text has no line-through, so a rule as
+// wide as the visible text is laid over its middle.
+
+import { CentralTokens } from "design-tokens.slint";
+
+export component StrikeTitle inherits Rectangle {
+    in property <string> text;
+    in property <bool> done;
+    in property <color> text-color: CentralTokens.color-text-primary;
+    in property <length> font-size: CentralTokens.font-body-sm;
+    in property <int> font-weight: 500;
+    in property <TextHorizontalAlignment> horizontal-alignment: left;
+
+    min-width: 0px;
+    preferred-width: label.preferred-width;
+    min-height: label.min-height;
+    preferred-height: label.preferred-height;
+    horizontal-stretch: 1;
+
+    accessible-role: AccessibleRole.text;
+    accessible-label: "CVS.BLK.140.006.DSK";
+    accessible-value: (root.done ? "done|" : "open|") + root.text;
+
+    label := Text {
+        width: parent.width;
+        height: parent.height;
+        text: root.text;
+        color: root.done ? CentralTokens.color-text-muted : root.text-color;
+        font-size: root.font-size;
+        font-weight: root.font-weight;
+        horizontal-alignment: root.horizontal-alignment;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    if root.done : Rectangle {
+        width: min(label.preferred-width, root.width);
+        height: 1px;
+        x: root.horizontal-alignment == TextHorizontalAlignment.center ? (root.width - self.width) / 2 : 0px;
+        y: (root.height - self.height) / 2 + 1px;
+        background: CentralTokens.color-text-muted;
+        accessible-role: AccessibleRole.text;
+        accessible-label: "CVS.BLK.140.006.DSK-strike";
+        accessible-value: root.text;
+    }
+}

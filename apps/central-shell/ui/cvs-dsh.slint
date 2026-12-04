@@ -5,6 +5,7 @@
 
 import { CentralTokens } from "design-tokens.slint";
 import { UiObjectCard } from "models.slint";
+import { StrikeTitle } from "strike-title.slint";
 
 export global CvsDsh {
     in-out property <bool> open: false;
@@ -295,12 +296,23 @@ component TodayScheduleCard inherits WidgetChrome {
         accessible-role: list-item;
         accessible-label: "CVS.DSH.310.102.DSK";
         accessible-value: "\{card.title}|\{card.start_minute_24h}";
-        Text {
-            text: "\{card.title} · \{card.start_minute_24h}m";
-            color: CentralTokens.color-text-primary;
-            font-size: CentralTokens.font-body-sm;
-            vertical-alignment: center;
-            overflow: elide;
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-xs;
+            StrikeTitle {
+                horizontal-stretch: 0;
+                text: card.title;
+                done: card.is_done;
+                font-size: CentralTokens.font-body-sm;
+                font-weight: 400;
+            }
+            Text {
+                horizontal-stretch: 1;
+                text: "· \{card.start_minute_24h}m";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                vertical-alignment: center;
+                overflow: elide;
+            }
         }
     }
 }
@@ -332,12 +344,11 @@ component PinnedObjectsCard inherits WidgetChrome {
         HorizontalLayout {
             spacing: CentralTokens.spacing-sm;
             alignment: space-between;
-            Text {
+            StrikeTitle {
                 text: card.title;
-                color: CentralTokens.color-text-primary;
+                done: card.is_done;
                 font-size: CentralTokens.font-body-sm;
-                vertical-alignment: center;
-                overflow: elide;
+                font-weight: 400;
             }
             Rectangle {
                 width: 64px;

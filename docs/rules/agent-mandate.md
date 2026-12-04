@@ -10,7 +10,7 @@ When working in this repository, prefer:
 
 1. **Rules & taxonomy** — Dewey codes and the pack catalog under [`docs/taxonomy/`](../taxonomy/).
 2. **Version stamps** — date + batch format, plus UI kit semver (not per-Dewey), in [`docs/versioning/`](../versioning/).
-3. **Design gates** — Round 1 / Round 2 conflict audits before `/NF` `/NB` `/RD` work ([`docs/design-process/`](../design-process/)).
+3. **Design gates** — Round 1 / Round 2 conflict audits before `/NF` `/NB` `/RD` work ([`Design/design-process/`](../../Design/design-process/)).
 4. **Workspace QA ownership** — crate-local `cargo test` vs cross-crate contracts ([`docs/testing/`](../testing/)).
 5. **Vendor remotes** — `origin` is always our fork; third-party history stays on a separate `upstream` remote.
 

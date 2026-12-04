@@ -26,7 +26,7 @@ This tree ingests governance patterns from
 | [`releases.md`](releases.md) | Where builds live (GitHub Releases) and how to cut, install and test one |
 | [`templates/`](templates/) | Feature registry, incidents, roadmap *template*, `/NF` skill stub |
 | [`testing/`](testing/) | Rust-native QA, Slint tags, workspace vs crate ownership |
-| [`design-process/`](design-process/) | Round 1 / Round 2 design gates |
+| [`../Design/design-process/`](../Design/design-process/) | Round 1 / Round 2 design gates |
 | [`source/`](source/) | Attribution and ingest provenance |
 
 **Product architecture** lives at [`docs/ARCHITECTURE.md`](ARCHITECTURE.md).

@@ -5,7 +5,7 @@ description: "/NF template for Central — copy into .cursor/skills/ when enabli
 
 # /NF — Central (CT)
 
-Follow [`docs/design-process/design-gates.md`](../design-process/design-gates.md)
+Follow [`Design/design-process/design-gates.md`](../../Design/design-process/design-gates.md)
 and [`docs/taxonomy/dewey.md`](../taxonomy/dewey.md).
 
 1. Reserve or reuse a Dewey address `CT.PP.AA.SSS.FFF` (section and feature seed at `001`).

@@ -4,6 +4,7 @@
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { UiObjectCard } from "models.slint";
+import { StrikeTitle } from "strike-title.slint";
 import { TolTimSchedulerMount } from "tol-tim.slint";
 import { ViewsUiBridge } from "views/views-bridge.slint";
 export { ViewsUiBridge } from "views/views-bridge.slint";
@@ -76,12 +77,11 @@ component QueryLane inherits Rectangle {
                 padding: CentralTokens.spacing-sm;
                 spacing: CentralTokens.spacing-xs;
 
-                Text {
+                StrikeTitle {
                     text: card.title;
-                    color: CentralTokens.color-text-primary;
+                    done: card.is_done;
                     font-size: CentralTokens.font-body-sm;
                     font-weight: 600;
-                    overflow: elide;
                 }
                 Text {
                     text: card.status + "  ·  " + card.priority;
@@ -531,13 +531,11 @@ export component CvsQueryViews inherits Rectangle {
                         padding-left: 10px;
                         padding-right: 10px;
                         spacing: CentralTokens.spacing-sm;
-                        Text {
+                        StrikeTitle {
                             horizontal-stretch: 2;
                             text: row.title;
-                            color: CentralTokens.color-text-primary;
+                            done: row.is_done;
                             font-size: CentralTokens.font-body-sm;
-                            vertical-alignment: center;
-                            overflow: elide;
                         }
                         Text { width: 220px; text: row.status; color: CentralTokens.color-text-secondary; font-size: CentralTokens.font-caption; vertical-alignment: center; }
                         Rectangle {
@@ -677,12 +675,12 @@ export component CvsQueryViews inherits Rectangle {
                                 height: 22px;
                                 border-radius: CentralTokens.radius-xs;
                                 background: CentralTokens.color-accent-primary;
-                                Text {
+                                StrikeTitle {
+                                    width: parent.width;
+                                    height: parent.height;
                                     text: item.title;
-                                    color: CentralTokens.color-text-primary;
+                                    done: item.is_done;
                                     font-size: 10px;
-                                    overflow: elide;
-                                    vertical-alignment: center;
                                 }
                             }
                         }
@@ -1229,12 +1227,11 @@ export component CvsQueryViews inherits Rectangle {
                                             vertical-alignment: center;
                                         }
                                     }
-                                    Text {
+                                    StrikeTitle {
                                         text: card.title;
-                                        color: CentralTokens.color-text-primary;
+                                        done: card.is_done;
                                         font-size: CentralTokens.font-body-sm;
                                         font-weight: 700;
-                                        overflow: elide;
                                     }
                                     Text {
                                         text: card.status;

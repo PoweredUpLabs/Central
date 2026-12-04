@@ -14,6 +14,7 @@ import { WidgetBoard } from "sidebar/widget-board.slint";
 import { IconButton, NavRow, RowIcon, WidgetSection, EmptyNote } from "sidebar/rows.slint";
 import { SchemaUiBridge } from "cvs-scm.slint";
 import { CvsDsh } from "cvs-dsh.slint";
+import { StrikeTitle } from "strike-title.slint";
 
 export component SpaceSidebar inherits Rectangle {
     width: 100%;
@@ -243,6 +244,7 @@ export component SpaceSidebar inherits Rectangle {
                 for fav in CentralUiBridge.space_favorites : NavRow {
                     icon: CentralIcons.star;
                     label: fav.title;
+                    done: fav.done;
                     dewey: "SHL.SPC.230.101.DSK";
                     value: "open:" + fav.id;
                     clicked => {
@@ -507,13 +509,14 @@ export component SpaceSidebar inherits Rectangle {
                         }
                         Rectangle {
                             horizontal-stretch: 1;
-                            Text {
+                            StrikeTitle {
                                 width: 100%;
+                                height: 100%;
                                 text: item.title;
-                                color: CentralTokens.color-text-secondary;
+                                done: item.is_done;
+                                text-color: CentralTokens.color-text-secondary;
                                 font-size: CentralTokens.font-body-sm;
-                                vertical-alignment: center;
-                                overflow: elide;
+                                font-weight: 400;
                             }
                             recent-touch := TouchArea {
                                 accessible-role: button;

@@ -1,6 +1,7 @@
 // Sprint 43 — grid column manager, selection, summaries, empty state.
 import { CentralTokens } from "../design-tokens.slint";
 import { ViewsUiBridge } from "views-bridge.slint";
+import { StrikeTitle } from "../strike-title.slint";
 
 export component GridColumns inherits VerticalLayout {
     spacing: CentralTokens.spacing-xs;
@@ -340,12 +341,11 @@ export component GridColumns inherits VerticalLayout {
                         }
                     }
                 }
-                Text {
+                StrikeTitle {
                     text: row.title;
-                    color: CentralTokens.color-text-primary;
+                    done: row.done;
                     font-size: CentralTokens.font-caption;
-                    vertical-alignment: center;
-                    overflow: elide;
+                    font-weight: 400;
                 }
             }
             TouchArea {

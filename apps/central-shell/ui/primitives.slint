@@ -7,6 +7,7 @@ import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { UiObjectCard, UiProperty } from "models.slint";
 import { CentralUiBridge } from "shell-bridge.slint";
 import { DatePickerCard } from "editor/date-picker.slint";
+import { StrikeTitle } from "strike-title.slint";
 
 // Glyph for an object type key (ObjectRow tiles, type badges).
 export global CentralGlyphs {
@@ -574,12 +575,11 @@ export component ObjectRow inherits Rectangle {
             horizontal-stretch: 1;
             alignment: center;
 
-            Text {
+            StrikeTitle {
                 text: root.object.title;
-                color: CentralTokens.color-text-primary;
+                done: root.object.is_done;
                 font-size: CentralTokens.font-body-sm;
                 font-weight: 500;
-                overflow: elide;
             }
 
             Text {

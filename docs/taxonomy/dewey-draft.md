@@ -307,6 +307,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `CVS.BLK.120.202.DSK` + Add Property schema popover (📋) — prior evidence (unverified, was ✅): `add_property_to_object`
 - `CVS.BLK.120.401.DSK` Per-property privacy lock toggle (📋) — prior evidence (unverified, was ✅): `toggle_property_visibility`
 - `CVS.BLK.140.002.DSK` Task Done checkbox before the title; a done task's title is struck through (📋)
+- `CVS.BLK.140.006.DSK` A done task is struck through and muted wherever its title shows: query table, board, timeline, gallery, list and month calendar; a set's grid, list, gallery, board and calendar day; sidebar Recent and Favorites; dashboard Pinned and Today; links; Ctrl+K search (📋)
 - `CVS.BLK.140.005.DSK` Date property calendar: month grid, Today, Tomorrow and Clear; saves a real date shown as "Dec 10, 2026" (📋)
 - `CVS.BLK.210.301.DSK` Enter key → split / insert block (📋) — prior evidence (unverified, was ✅): `split_or_insert_block` / `editor-block::split_or_insert_after`
 - `CVS.BLK.210.302.DSK` Backspace at offset 0 → merge into previous block (📋) — prior evidence (unverified, was 🧪): `MergeEditorBlock` + `editor-block::merge` exist; **not wired in `central-shell`**
@@ -325,6 +326,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `CVS.QRY.210.202.DSK` Table inline cell / title editing (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `CVS.QRY.220.201.DSK` KanbanView status columns (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `CVS.QRY.220.202.DSK` Kanban card move → status callback (📋) — prior evidence (unverified, was ✅): `MoveCardStatus`
+- `CVS.QRY.220.205.DSK` A set's board shows one card per object in each column (📋)
 - `CVS.QRY.230.201.DSK` TimelineView 24-hour schedule grid (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `CVS.QRY.240.101.DSK` GalleryView visual card grid UI (📋) — prior evidence (unverified, was 🧪): gallery tab in `shell.slint`
 - `CVS.QRY.240.201.DSK` **Prerequisite:** add `ViewLayoutMode::Gallery` to `db-core` + indexer/migration (📋) — prior evidence (unverified, was 📋): **strict gate before Gallery → ✅**; no code in this PR

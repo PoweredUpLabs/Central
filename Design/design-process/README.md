@@ -22,7 +22,7 @@ ID it does not have is named `UNCODED · …` and goes to the open questions in
 **Central — Screens & Workflows (Dewey v4)**
 <https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu>
 
-Laid out the way [`../versioning/versioning.md`](../versioning/versioning.md) §4 asks:
+Laid out the way [`../../docs/versioning/versioning.md`](../../docs/versioning/versioning.md) §4 asks:
 
 | Page | Holds |
 |------|-------|

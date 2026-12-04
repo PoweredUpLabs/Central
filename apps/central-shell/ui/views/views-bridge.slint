@@ -31,6 +31,8 @@ export struct UiViewRow {
     id: string,
     title: string,
     selected: bool,
+    // CVS.BLK.140.006 — the task's Done checkbox is ticked; its title is struck.
+    done: bool,
 }
 
 export struct UiViewsKanbanColumn {
@@ -39,6 +41,8 @@ export struct UiViewsKanbanColumn {
     hidden: bool,
     ids_csv: string,
     titles_csv: string,
+    // One row per card in the column, so a done task can be struck through.
+    cards: [UiViewRow],
 }
 
 export struct UiViewCard {
@@ -55,6 +59,8 @@ export struct UiViewCard {
     inline_a: string,
     inline_b: string,
     inline_c: string,
+    // CVS.BLK.140.006 — the task's Done checkbox is ticked; its title is struck.
+    done: bool,
 }
 
 export struct UiGraphNode {
@@ -147,6 +153,8 @@ export global ViewsUiBridge {
     in-out property <string> calendar_open_day: "";
     in-out property <string> calendar_day_ids_csv: "";
     in-out property <string> calendar_day_titles_csv: "";
+    // The open day's objects, one row each, so done tasks can be struck through.
+    in-out property <[UiViewRow]> calendar_day_rows: [];
     in-out property <bool> graph_show_labels: true;
     in-out property <string> graph_type_filter_csv: "";
     in-out property <string> graph_search: "";
