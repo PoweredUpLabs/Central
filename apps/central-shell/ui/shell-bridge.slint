@@ -306,6 +306,8 @@ export global CentralUiBridge {
     // ------------------------------------------------------------------------
     callback select_space(/* space_id */ string);
     callback create_space(/* name */ string, /* is_private */ bool);
+    // First letter of a space name, upper-cased, for its tile ("" when blank).
+    pure callback space_initial(/* name */ string) -> string;
     callback filter_spaces(/* query */ string);
 
     callback select_type_set(/* type_key */ string);

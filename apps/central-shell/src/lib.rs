@@ -880,6 +880,8 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
         });
     });
 
+    bridge.on_space_initial(|name| space_initial(name.as_str()).into());
+
     let tx = ui_handle.intent_tx.clone();
     bridge.on_create_space(move |name, is_private| {
         let _ = tx.try_send(UiIntent::CreateSpace {
@@ -1502,6 +1504,14 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
             });
         }
     });
+}
+
+/// First letter or digit of a space name, upper-cased, for the space's tile.
+pub fn space_initial(name: &str) -> String {
+    name.chars()
+        .find(|ch| ch.is_alphanumeric())
+        .map(|ch| ch.to_uppercase().collect())
+        .unwrap_or_default()
 }
 
 #[cfg(test)]
