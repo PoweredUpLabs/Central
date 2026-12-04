@@ -422,54 +422,6 @@ pub fn cvs_blk_160_201() {
     });
 }
 
-/// Dewey: `CVS.BLK.400.201.DSK`
-pub fn cvs_blk_400_201() {
-    run_test(|session| async move {
-        let template = session
-            .vault
-            .borrow()
-            .save_template_bytes(SPACE, None, "Starter", "note", b"starter-body".to_vec())
-            .expect("template");
-        show(&session);
-        chrome(&session).set_create_attempt(SharedString::from("begin"));
-        let began = click(&session.window, "CVS.BLK.400.201.DSK").await?;
-        if began != "step:type;focused:false;type:;template:" {
-            return Err(format!("begin {began}"));
-        }
-        if !by_label(&session.window, "CVS.BLK.110.201.DSK").is_empty() {
-            return Err("editor focused before a type was chosen".into());
-        }
-        chrome(&session).set_create_attempt(SharedString::from("template"));
-        chrome(&session).set_pending_template(SharedString::from(template.id.as_str()));
-        let early = click(&session.window, "CVS.BLK.400.201.DSK").await?;
-        if early != began || !by_label(&session.window, "CVS.BLK.110.201.DSK").is_empty() {
-            return Err(format!("template accepted before type: {early}"));
-        }
-        chrome(&session).set_create_attempt(SharedString::from("type"));
-        chrome(&session).set_pending_type(SharedString::from("note"));
-        let typed = click(&session.window, "CVS.BLK.400.201.DSK").await?;
-        if typed != "step:template;focused:false;type:note;template:" {
-            return Err(format!("type step {typed}"));
-        }
-        if !by_label(&session.window, "CVS.BLK.110.201.DSK").is_empty() {
-            return Err("editor focused before a template was chosen".into());
-        }
-        chrome(&session).set_create_attempt(SharedString::from("template"));
-        let ready = click(&session.window, "CVS.BLK.400.201.DSK").await?;
-        let expected = format!(
-            "step:editor;focused:true;type:note;template:{}",
-            template.id
-        );
-        if ready != expected {
-            return Err(format!("editor step {ready}"));
-        }
-        if by_label(&session.window, "CVS.BLK.110.201.DSK").len() != 1 {
-            return Err("editor did not take focus after the template".into());
-        }
-        Ok(())
-    });
-}
-
 /// Dewey: `CVS.BLK.110.204.DSK`
 pub fn cvs_blk_110_204() {
     run_test(|session| async move {

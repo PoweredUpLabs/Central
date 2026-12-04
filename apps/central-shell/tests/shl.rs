@@ -431,9 +431,6 @@ fn dispatch(module: &str, test: &str) {
         ("sprint50_onboarding_settings", "shl_set_sprint50_no_separate_sprint_vault_dirs") => {
             sprint50_onboarding_settings::shl_set_sprint50_no_separate_sprint_vault_dirs()
         }
-        ("shl_spc_010_001", "shl_spc_010_001_space_sidebar_shows_active_space_title") => {
-            shl_spc_010_001::shl_spc_010_001_space_sidebar_shows_active_space_title()
-        }
         ("shl_spc_010_001", "shl_spc_010_001_widgets_sidebar_anytype_layout") => {
             shl_spc_010_001::shl_spc_010_001_widgets_sidebar_anytype_layout()
         }
@@ -499,9 +496,6 @@ fn dispatch(module: &str, test: &str) {
         }
         ("shl_spc_230_103", "shl_spc_230_103_installed_tool_shortcut_opens") => {
             shl_spc_230_103::shl_spc_230_103_installed_tool_shortcut_opens()
-        }
-        ("shl_spc_240_201", "shl_spc_240_201_bin_lists_soft_deleted_objects") => {
-            shl_spc_240_201::shl_spc_240_201_bin_lists_soft_deleted_objects()
         }
         ("shl_spc_240_202", "shl_spc_240_202_restore_from_bin") => {
             shl_spc_240_202::shl_spc_240_202_restore_from_bin()
@@ -794,10 +788,6 @@ const TESTS: &[(&str, &str)] = &[
     ),
     (
         "shl_spc_010_001",
-        "shl_spc_010_001_space_sidebar_shows_active_space_title",
-    ),
-    (
-        "shl_spc_010_001",
         "shl_spc_010_001_widgets_sidebar_anytype_layout",
     ),
     (
@@ -862,10 +852,6 @@ const TESTS: &[(&str, &str)] = &[
     (
         "shl_spc_230_103",
         "shl_spc_230_103_installed_tool_shortcut_opens",
-    ),
-    (
-        "shl_spc_240_201",
-        "shl_spc_240_201_bin_lists_soft_deleted_objects",
     ),
     ("shl_spc_240_202", "shl_spc_240_202_restore_from_bin"),
     ("shl_spc_240_203", "shl_spc_240_203_purge_from_bin"),

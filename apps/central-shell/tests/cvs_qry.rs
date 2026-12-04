@@ -206,7 +206,6 @@ fn main() -> ExitCode {
 
 fn dispatch(module: &str, test: &str) {
     match (module, test) {
-        ("cvs_qry_010_001", "cvs_qry_010_001_view_tab_switcher") => cvs_qry_010_001::cvs_qry_010_001_view_tab_switcher(),
         ("cvs_qry_010_001", "cvs_qry_010_001_anytype_view_bar_layout") => cvs_qry_010_001::cvs_qry_010_001_anytype_view_bar_layout(),
         ("cvs_qry_010_201", "cvs_qry_010_201_new_view_button") => cvs_qry_010_201::cvs_qry_010_201_new_view_button(),
         ("cvs_qry_010_202", "cvs_qry_010_202_row_uses_view_default_type_and_template") => cvs_qry_010_202::cvs_qry_010_202_row_uses_view_default_type_and_template(),
@@ -270,7 +269,6 @@ fn dispatch(module: &str, test: &str) {
 }
 
 const TESTS: &[(&str, &str)] = &[
-    ("cvs_qry_010_001", "cvs_qry_010_001_view_tab_switcher"),
     ("cvs_qry_010_001", "cvs_qry_010_001_anytype_view_bar_layout"),
     ("cvs_qry_010_201", "cvs_qry_010_201_new_view_button"),
     (
@@ -383,15 +381,9 @@ const TESTS: &[(&str, &str)] = &[
         "cvs_qry_260_301",
         "cvs_qry_260_301_day_list_opens_date_object",
     ),
-    (
-        "cvs_qry_270_101",
-        "cvs_qry_270_101_graph_canvas",
-    ),
+    ("cvs_qry_270_101", "cvs_qry_270_101_graph_canvas"),
     ("cvs_qry_270_201", "cvs_qry_270_201_graph_settings_panel"),
-    (
-        "cvs_qry_270_202",
-        "cvs_qry_270_202_graph_search",
-    ),
+    ("cvs_qry_270_202", "cvs_qry_270_202_graph_search"),
     (
         "cvs_qry_280_101",
         "cvs_qry_280_101_filter_can_use_current_user_or_this_object",

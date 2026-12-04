@@ -61,6 +61,8 @@ async fn settle() {
 }
 
 pub fn shl_spc_240_201_bin_page() {
+    // Deleted objects reach the bin on the bridge first.
+    crate::shl_spc_240_201::bin_lists_soft_deleted_objects();
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
     slint::spawn_local(async move {
         let window = central_shell::CentralShell::new().expect("shell window");

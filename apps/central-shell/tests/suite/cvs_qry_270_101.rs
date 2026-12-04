@@ -37,11 +37,19 @@ pub fn cvs_qry_270_101_graph_canvas() {
             let nodes = graph_nodes(&window);
             let linked: Vec<_> = nodes
                 .iter()
-                .filter(|h| h.accessible_value().unwrap_or_default().starts_with("linked|"))
+                .filter(|h| {
+                    h.accessible_value()
+                        .unwrap_or_default()
+                        .starts_with("linked|")
+                })
                 .collect();
             let loose: Vec<_> = nodes
                 .iter()
-                .filter(|h| h.accessible_value().unwrap_or_default().starts_with("unlinked|"))
+                .filter(|h| {
+                    h.accessible_value()
+                        .unwrap_or_default()
+                        .starts_with("unlinked|")
+                })
                 .collect();
             if linked.len() != 5 || loose.len() != 36 {
                 return Err(format!("linked {} loose {}", linked.len(), loose.len()));
