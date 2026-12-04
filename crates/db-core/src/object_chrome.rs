@@ -1463,6 +1463,7 @@ fn skipped_property(key: &str) -> bool {
             | "name"
             | "full_name"
             | "icon"
+            | "icon_color"
             | "body"
             | "readonly"
             | "duplicated_from"

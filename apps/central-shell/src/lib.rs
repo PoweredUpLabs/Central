@@ -690,6 +690,13 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         .filter(|token| !token.is_empty())
         .unwrap_or("star");
     bridge.set_active_object_icon(SharedString::from(object_icon));
+    let icon_color = snapshot
+        .active_object_properties
+        .iter()
+        .find(|prop| prop.key == "icon_color")
+        .map(|prop| prop.value.as_str())
+        .unwrap_or("");
+    bridge.set_active_object_icon_color(SharedString::from(icon_color));
     let chrome = window.global::<Sprint15Chrome>();
     let next_object_id = snapshot
         .active_object_card

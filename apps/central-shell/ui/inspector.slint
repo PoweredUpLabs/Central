@@ -214,7 +214,7 @@ export component ObjectInspector inherits Rectangle {
 
                         VerticalLayout {
                         for prop in root.properties : VerticalLayout {
-                            if prop.key != "icon" : PropertyRow {
+                            if prop.key != "icon" && prop.key != "icon_color" : PropertyRow {
                                 property: prop;
                                 show-lock: root.show-locks;
                                 toggle-lock(key) => {
