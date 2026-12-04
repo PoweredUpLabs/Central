@@ -27,7 +27,7 @@ marketplace shape or NFC auth. Recommended for any new screen.
 
 ## Gate 2 — Lock (Round 2)
 
-- Record locked decisions in `docs/design-process/records/` (create the folder
+- Record locked decisions in `Design/design-process/records/` (create the folder
   with the first record) or, for small items, in the PR body.
 - Prefer AskQuestion for multi-option locks when available; otherwise list
   Need More Context / Open discussion / OTHER.

@@ -40,7 +40,7 @@ The table below shows the state before those merges; its follow-ups still stand.
 | [#72](https://github.com/PoweredUpLabs/Central/pull/72) | `claude/slint-properties-panel-9fxf84` | `main` | Open, ready for review | ObjectInspector (properties panel), BlockView, editor primitives, EditorLayoutPreview; Dewey codes on new and older shell controls; `tests/support/dewey_select.rs`; proposed codes in `docs/taxonomy/dewey-proposed.md`. Being brought up to date with `staging` **(unconfirmed)**. |
 | [#76](https://github.com/PoweredUpLabs/Central/pull/76) | `claude/project-thread-w5hdly` | `staging` | Draft | SemVer for public releases (§1b of `docs/versioning/versioning.md`); `design-tokens.slint` header points at the Dewey v4 Figma file. |
 | [#77](https://github.com/PoweredUpLabs/Central/pull/77) | `claude/project-thread-7opxyb` | `staging` | Draft | Material Design removed from code and docs; `docs/rules/design-system.md`; work-tracking rule in `docs/rules/agent-mandate.md`. |
-| Link fix (no number yet) | on Deandra | `staging` | Being prepared **(unconfirmed)** | Powerline moved the architecture doc to `docs/` (as `docs/architecture.md`); this PR fixes links to the old path. Until it lands, `ARCHITECTURE.md` at the repo root is the copy on `staging`. |
+| Link fix (no number yet) | on Deandra | `staging` | Landed as `docs/ARCHITECTURE.md` | The architecture doc lives at `docs/ARCHITECTURE.md`. Design-process guides live in `Design/design-process/`. |
 
 Merged into `staging` on 2026-12-03: #73 (ignore `releases/`), #74 (draft
 GitHub Releases, `scripts/release.sh`, `docs/releases.md`), #75
@@ -55,7 +55,7 @@ GitHub Releases, `scripts/release.sh`, `docs/releases.md`), #75
 - #77: `apps/central-shell/build.rs` still uses Slint's `material-dark` style
   for defaults; the 17 icons in `ui/icons` are Material Symbols placeholders
   until the Figma icon set is exported; #72 adds two Material comments.
-- `docs/design-process/README.md` still describes page 2 of the Figma file as
+- `Design/design-process/README.md` still describes page 2 of the Figma file as
   empty and doesn't list page 4 or the team library. Fix it after #72 and #77
   merge.
 
@@ -100,9 +100,9 @@ sizes) is made up.
 | Decision | Source |
 |----------|--------|
 | No Material 3 / Google Material Design. Central builds its own components and icons in Figma, implemented in Slint and reused for the WebAssembly web app. | #77, `docs/rules/design-system.md` once merged |
-| The GUI looks like Anytype (dark, quiet, object-first). | `docs/design-process/README.md` |
-| Every component, page, feature, Slint control and Figma layer carries its Dewey v4 code, so breakages can be found by code. Nobody invents a code; uncoded items are marked `UNCODED · …` and go to `docs/design-process/findings.md`. | **(chat)**, `docs/design-process/README.md`, `docs/design-process/labeling.md` |
-| Source-of-truth order: GitHub docs, then Figma, then Slint. | `docs/design-process/README.md` |
+| The GUI looks like Anytype (dark, quiet, object-first). | `Design/design-process/README.md` |
+| Every component, page, feature, Slint control and Figma layer carries its Dewey v4 code, so breakages can be found by code. Nobody invents a code; uncoded items are marked `UNCODED · …` and go to `Design/design-process/findings.md`. | **(chat)**, `Design/design-process/README.md`, `Design/design-process/labeling.md` |
+| Source-of-truth order: GitHub docs, then Figma, then Slint. | `Design/design-process/README.md` |
 | Vault key: 12 words, used once to sign a device in to a vault, which then stays signed in. It must be stored offline (text file or password manager). If lost, the vault can't be recovered by anyone. | **(chat)**, Figma screens `SHL.SET.020`, `050` |
 | PIN login is optional and off by default. It is turned on in Settings, not asked for in first-run setup, and the Unlock screen shows only when it is on. | **(chat)**, Figma `SHL.SET.060`, `070.001`, `410.001` |
 | Chat, sites, members, multiplayer and the Windows build are off the MVP but stay on the roadmap. | **(chat)** |
@@ -114,12 +114,12 @@ sizes) is made up.
 
 | Concern | Where |
 |---------|-------|
-| Product architecture | `ARCHITECTURE.md` at the repo root on `staging`; moving to `docs/architecture.md` |
+| Product architecture | [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md) |
 | Agent rules | [`docs/rules/agent-mandate.md`](../rules/agent-mandate.md) |
 | Design system rule | `docs/rules/material-design.md` today; `docs/rules/design-system.md` after #77 |
 | Dewey v4 registry | [`docs/taxonomy/dewey-draft.md`](../taxonomy/dewey-draft.md) and `docs/taxonomy/v4-*.yaml` |
 | Roadmap and sprint plan | [`docs/roadmap.md`](../roadmap.md), [`docs/sprint-plan.md`](../sprint-plan.md) |
-| Design process (Figma ↔ Dewey ↔ Slint) | [`docs/design-process/`](../design-process/) |
+| Design process (Figma ↔ Dewey ↔ Slint) | [`Design/design-process/`](../../Design/design-process/) |
 | Versioning and releases | [`docs/versioning/versioning.md`](../versioning/versioning.md), [`docs/releases.md`](../releases.md) |
 | UI kit versions | [`docs/versioning/ui-kit-changelog.md`](../versioning/ui-kit-changelog.md) |
 | Slint UI and tokens | `apps/central-shell/ui/`, `design-tokens.slint` (`CentralTokens`) |

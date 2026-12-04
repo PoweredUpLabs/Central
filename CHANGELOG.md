@@ -48,10 +48,9 @@ Every entry names its pull request or branch. "Open" means not merged into
   `docs/rules/agent-mandate.md` (New task template plus the Central tag).
   Left on purpose: the Slint `material-dark` build style in `build.rs`, the 17
   placeholder Material Symbols icons, and two Material comments that #72 adds.
-- **`architecture.md` moved into `docs/`.** Powerline moved the architecture
-  doc to the root of `docs/` on Deandra; a link-fix PR into `staging` is being
-  prepared there. Not on GitHub when this entry was written, so
-  `ARCHITECTURE.md` at the repo root is still the copy on `staging`.
+- **`architecture.md` moved into `docs/`.** The architecture doc is
+  [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Design-process guides are in
+  `Design/design-process/`.
 
 ### Added
 
@@ -61,7 +60,7 @@ Every entry names its pull request or branch. "Open" means not merged into
   Actions). `docs/releases.md` explains where releases live and how to cut,
   install and test one
   ([#74](https://github.com/PoweredUpLabs/Central/pull/74), merged).
-- Design-process guides in `docs/design-process/`: rewritten design gates,
+- Design-process guides, now in `Design/design-process/`: rewritten design gates,
   plus `labeling.md`, `screen-inventory.md`, `token-mapping.md`, `findings.md`
   and a README that names the Figma file and the source-of-truth order
   ([#75](https://github.com/PoweredUpLabs/Central/pull/75), merged).
