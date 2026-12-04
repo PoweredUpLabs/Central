@@ -257,6 +257,27 @@ fn sync_rows<T: Clone + 'static>(
     ModelRc::from(Rc::new(VecModel::from(rows)))
 }
 
+/// SHL.TOP.180.101 — the status bar's counts for the open object: its words, and its
+/// to-do blocks not yet ticked ("412 words · 2 tasks open").
+pub fn object_stats_label(blocks: &[ui_bridge::UiBlock]) -> String {
+    let words: usize = blocks
+        .iter()
+        .map(|block| block.text.split_whitespace().count())
+        .sum();
+    let open = blocks
+        .iter()
+        .filter(|block| block.block_type == "todo" && !block.checked)
+        .count();
+    let mut label = format!("{words} {}", if words == 1 { "word" } else { "words" });
+    if open > 0 {
+        label.push_str(&format!(
+            " · {open} {} open",
+            if open == 1 { "task" } else { "tasks" }
+        ));
+    }
+    label
+}
+
 /// CVS.BLK.130.101 — whether the older 360px object chrome overlay should be open
 /// after a snapshot. The object page now docks Anytype's 320px properties panel
 /// beside the text, so the overlay no longer opens by itself when an object opens:
@@ -633,6 +654,9 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     ));
     bridge.set_editor_find_hits(SharedString::from(snapshot.editor_find_hits.as_str()));
     bridge.set_editor_clipboard(SharedString::from(snapshot.editor_clipboard.as_str()));
+    bridge.set_status_object_stats(SharedString::from(object_stats_label(
+        &snapshot.active_object_blocks,
+    )));
     bridge.set_active_object_blocks(sync_rows(
         bridge.get_active_object_blocks(),
         slint_blocks,

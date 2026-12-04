@@ -54,6 +54,7 @@ export { Sprint23Bridge, Sprint23Row } from "sprint-23.slint";
 import { Sprint18EditorBlocks } from "sprint-18-blocks.slint";
 import { ObjectInspector } from "inspector.slint";
 import { VersionHistoryPanel } from "editor/version-history.slint";
+import { StatusBar } from "status-bar.slint";
 import { ImportExportSurface, ImportExportBridge } from "import-export.slint";
 export { ImportExportHost, ImportExportBridge } from "import-export.slint";
 import { SettingsApiSurface, SettingsApiBridge, SettingsApiKeyRow } from "settings-api.slint";
@@ -669,7 +670,25 @@ export component CentralShell inherits Window {
 
                 if CentralUiBridge.copilot_drawer_open && CentralUiBridge.ai_enabled : copilot-drawer := CopilotDrawer { }
             }
-            // TolToolsDock deferred: plugin/tool toolbar lands in a later phase.
+            // SHL.TOP.020.001 — status bar along the bottom of the canvas.
+            if root.width >= 760px : StatusBar {
+                sync-tone: CentralUiBridge.sync_tone;
+                sync-label: CentralUiBridge.sync_status_label;
+                vault-private: CentralUiBridge.active_space_is_private;
+                ai-enabled: CentralUiBridge.ai_enabled;
+                pepper-open: CentralUiBridge.copilot_drawer_open;
+                object-stats: CentralUiBridge.active_view_mode == "object_editor" ? CentralUiBridge.status_object_stats : "";
+                version: SettingsUiBridge.app_version;
+                open-sync-settings => {
+                    SettingsUiBridge.settings_tab = "vault";
+                    CentralUiBridge.settings_modal_open = true;
+                }
+                open-pepper => { CentralUiBridge.copilot_drawer_open = true; }
+                open-updates => {
+                    SettingsUiBridge.settings_tab = "updates";
+                    CentralUiBridge.settings_modal_open = true;
+                }
+            }
         }
     }
 
