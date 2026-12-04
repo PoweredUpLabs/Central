@@ -98,13 +98,15 @@ pub fn cvs_blk_object_page_anytype_layout() {
             ] {
                 one(item)?;
             }
-            // Version history opens the panel's History tab.
+            // Version history opens its own panel in the properties panel's place
+            // (CVS.BLK.160.101, tested in cvs_blk_160_101_version_history).
             one("CVS.BLK.160.101.DSK@menu")?
                 .single_click(PointerEventButton::Left)
                 .await;
-            if bridge.get_object_inspector_tab() != 1 {
-                return Err("version history did not open the History tab".into());
+            if !bridge.get_version_history_open() {
+                return Err("version history did not open".into());
             }
+            bridge.set_version_history_open(false);
             one("CVS.BLK.410.001.DSK@closed")?
                 .single_click(PointerEventButton::Left)
                 .await;

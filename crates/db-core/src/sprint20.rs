@@ -397,7 +397,15 @@ impl VaultManager {
         if revision.object_id != object_id {
             return Err(VaultError::RevisionNotFound(revision_id.to_string()));
         }
-        self.apply_history_revision(&revision)
+        let doc = self.apply_history_revision(&revision)?;
+        // The restore is itself a change, so it shows as the newest version
+        // (`CVS.BLK.160.201.DSK`); every later version stays.
+        self.append_object_history(&doc, &format!("Restored version: {}", revision.summary))?;
+        // Keep the cursor on the restored version so restoring forward still steps
+        // to the version that came after it.
+        self.indexer
+            .set_object_history_cursor(&doc.id, revision.index)?;
+        Ok(doc)
     }
 
     /// Moves one revision forward without rewriting the stored history.

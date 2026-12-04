@@ -131,6 +131,8 @@ mod shl_spc_sprint51;
 mod shl_text_input_appends;
 #[path = "suite/shl_top_010_001.rs"]
 mod shl_top_010_001;
+#[path = "suite/shl_top_020_001_status_bar.rs"]
+mod shl_top_020_001_status_bar;
 #[path = "suite/shl_top_110_101.rs"]
 mod shl_top_110_101;
 #[path = "suite/shl_top_110_102.rs"]
@@ -439,6 +441,9 @@ fn dispatch(module: &str, test: &str) {
         }
         ("shl_spc_dashboard_openers", "shl_spc_dashboard_openers") => {
             shl_spc_dashboard_openers::shl_spc_dashboard_openers()
+        }
+        ("shl_top_020_001_status_bar", "shl_top_020_001_status_bar") => {
+            shl_top_020_001_status_bar::shl_top_020_001_status_bar()
         }
         ("shl_spc_240_201_bin_page", "shl_spc_240_201_bin_page") => {
             shl_spc_240_201_bin_page::shl_spc_240_201_bin_page()
@@ -800,6 +805,7 @@ const TESTS: &[(&str, &str)] = &[
     ),
     ("shl_spc_dashboard_openers", "shl_spc_dashboard_openers"),
     ("shl_spc_240_201_bin_page", "shl_spc_240_201_bin_page"),
+    ("shl_top_020_001_status_bar", "shl_top_020_001_status_bar"),
     (
         "shl_spc_110_202",
         "shl_spc_110_202_choose_space_home_board_graph_or_object",

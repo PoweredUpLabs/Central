@@ -1,7 +1,8 @@
 // Central object inspector (Zone 5, the right-hand properties panel).
 // Source: Figma "Powered Up Labs – Editor App UI", node "Zone 5 · Inspector".
-// Tabs: Properties (type, properties incl. object properties, visibility,
-// add property, backlinks), History.
+// Properties (type, properties incl. object properties, visibility, add property,
+// backlinks). Version history opens as its own panel in this place
+// (editor/version-history.slint).
 // Callbacks mirror ObjectPageEditor so the shell can wire both to the same handlers.
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
@@ -88,8 +89,6 @@ export component ObjectInspector inherits Rectangle {
     in property <bool> show-locks: false;
     in property <bool> show-more: true;
     in property <bool> visibility-editable: true;
-    // 0 = Properties, 1 = History
-    in-out property <int> tab: 0;
     in-out property <bool> add-property-open: false;
     in-out property <string> new-prop-name: "";
     in-out property <string> new-prop-type: "text";
@@ -109,7 +108,7 @@ export component ObjectInspector inherits Rectangle {
     background: CentralTokens.color-bg-rail-outer;
     accessible-role: groupbox;
     // CVS.BLK.130.101.DSK Properties sidebar. Backlinks CVS.BLK.150.101.DSK sit
-    // under the properties; tab History CVS.BLK.160.101.DSK; menu CVS.BLK.410.001.DSK.
+    // under the properties; menu CVS.BLK.410.001.DSK.
     accessible-label: "CVS.BLK.130.101.DSK";
     accessible-value: "properties:\{root.properties.length}";
 
@@ -134,15 +133,7 @@ export component ObjectInspector inherits Rectangle {
                 InspectorTab {
                     label: "Properties";
                     dewey: "CVS.BLK.130.101.DSK";
-                    active: root.tab == 0;
-                    clicked => { root.tab = 0; }
-                }
-
-                InspectorTab {
-                    label: "History";
-                    dewey: "CVS.BLK.160.101.DSK";
-                    active: root.tab == 1;
-                    clicked => { root.tab = 1; }
+                    active: true;
                 }
 
                 Rectangle {
@@ -174,8 +165,7 @@ export component ObjectInspector inherits Rectangle {
                 padding-bottom: CentralTokens.spacing-lg;
                 spacing: CentralTokens.spacing-xs;
 
-                // ---- Properties tab -------------------------------------------------
-                if root.tab == 0 : VerticalLayout {
+                VerticalLayout {
                     spacing: CentralTokens.spacing-xs;
 
                     // Type (object-level, read from the active object).
@@ -543,20 +533,6 @@ export component ObjectInspector inherits Rectangle {
 
                     if root.backlinks.length == 0 : EmptyNote {
                         text: "Nothing links here yet.";
-                    }
-                }
-
-                // ---- History tab ----------------------------------------------------
-                if root.tab == 1 : VerticalLayout {
-                    SectionHeader {
-                        title: "HISTORY";
-                        count: "";
-                    }
-
-                    EmptyNote {
-                        text: root.active-object.updated-at-label != ""
-                            ? "Last edited \{root.active-object.updated-at-label}."
-                            : "No history yet.";
                     }
                 }
             }

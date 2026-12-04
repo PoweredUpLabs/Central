@@ -4,6 +4,7 @@ import {
     UiSpace,
     UiObjectType,
     UiProperty,
+    UiRevision,
     UiBlock,
     UiObjectCard,
     UiKanbanColumn,
@@ -232,8 +233,13 @@ export global CentralUiBridge {
     in-out property <bool> add_property_popover_open: false;
     // Anytype object page: the properties panel beside the page (CVS.BLK.130.101.DSK).
     in-out property <bool> object_properties_open: true;
-    // Properties panel tab: 0 = Properties, 1 = History (CVS.BLK.160.101.DSK).
-    in-out property <int> object_inspector_tab: 0;
+    // Version history in place of the properties panel (CVS.BLK.160.101.DSK): the
+    // open object's saved versions, newest first, and the picked row (0 = newest).
+    in-out property <bool> version_history_open: false;
+    // SHL.TOP.180.101 — counts for the open object on the status bar ("412 words · 2 tasks open").
+    in-out property <string> status_object_stats: "";
+    in-out property <[UiRevision]> active_object_revisions: [];
+    in-out property <int> selected_revision_index: 0;
     in-out property <string> new_prop_name: "";
     in-out property <string> new_prop_type: "text";
     in-out property <string> new_prop_value: "";
@@ -314,6 +320,8 @@ export global CentralUiBridge {
     callback create_object(/* type_key */ string, /* title */ string, /* initial_status */ string);
     callback open_object(/* obj_id */ string);
     callback delete_object(/* obj_id */ string);
+    // CVS.BLK.160.201.DSK: bring back an older version as a new change.
+    callback restore_object_revision(/* obj_id */ string, /* revision_id */ string);
 
     callback update_object_title(/* obj_id */ string, /* new_title */ string);
     callback change_object_type(/* obj_id */ string, /* new_type_key */ string);

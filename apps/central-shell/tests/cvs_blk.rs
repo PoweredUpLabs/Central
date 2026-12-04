@@ -35,6 +35,8 @@ mod cvs_blk_140_task_basics;
 mod cvs_blk_150_101;
 #[path = "suite/cvs_blk_150_201.rs"]
 mod cvs_blk_150_201;
+#[path = "suite/cvs_blk_160_101_version_history.rs"]
+mod cvs_blk_160_101_version_history;
 #[path = "suite/cvs_blk_210_301_enter_splits_or_inserts_block.rs"]
 mod cvs_blk_210_301_enter_splits_or_inserts_block;
 #[path = "suite/cvs_blk_210_302_backspace_merges_previous_block.rs"]
@@ -277,12 +279,26 @@ fn dispatch(module: &str, test: &str) {
         ("editor_layout_preview", "editor_layout_preview_inspector_and_blocks") => {
             editor_layout_preview::editor_layout_preview_inspector_and_blocks()
         }
+        ("cvs_blk_160_101_version_history", "cvs_blk_160_101_version_history_panel") => {
+            cvs_blk_160_101_version_history::cvs_blk_160_101_version_history_panel()
+        }
+        ("cvs_blk_160_101_version_history", "cvs_blk_160_201_restore_keeps_later_versions") => {
+            cvs_blk_160_101_version_history::cvs_blk_160_201_restore_keeps_later_versions()
+        }
         ("cvs_blk_object_page_anytype_layout", "cvs_blk_object_page_anytype_layout") => cvs_blk_object_page_anytype_layout::cvs_blk_object_page_anytype_layout(),
         other => panic!("unhandled test {other:?}"),
     }
 }
 
 const TESTS: &[(&str, &str)] = &[
+    (
+        "cvs_blk_160_101_version_history",
+        "cvs_blk_160_101_version_history_panel",
+    ),
+    (
+        "cvs_blk_160_101_version_history",
+        "cvs_blk_160_201_restore_keeps_later_versions",
+    ),
     (
         "cvs_blk_object_page_anytype_layout",
         "cvs_blk_object_page_anytype_layout",

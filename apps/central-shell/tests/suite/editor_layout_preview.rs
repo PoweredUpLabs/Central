@@ -132,12 +132,12 @@ pub fn editor_layout_preview_inspector_and_blocks() {
                 }
             }
 
-            // Tabs switch.
-            with_value(&window, "CVS.BLK.160.101.DSK", "History")?
-                .single_click(PointerEventButton::Left)
-                .await;
-            if window.get_inspector_tab() != 1 {
-                return Err(format!("tab {}", window.get_inspector_tab()));
+            // The panel has no History tab; Version history is its own panel.
+            if ElementHandle::find_by_accessible_label(&window, "CVS.BLK.160.101.DSK")
+                .next()
+                .is_some()
+            {
+                return Err("History tab still on the properties panel".into());
             }
 
             let expected = vec![

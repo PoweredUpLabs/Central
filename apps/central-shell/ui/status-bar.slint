@@ -1,0 +1,158 @@
+// SHL.TOP.020.001 — the status bar along the bottom of the canvas, as in the Team
+// Library component `shell-status-bar` (Figma node 29:403, 1180×24): sync status
+// (SHL.TOP.140.101, value `status-bar`) and vault privacy (SHL.TOP.140.402) on the
+// left; Pepper's activity (SHL.TOP.150.101), the open object's counts
+// (SHL.TOP.180.101) and the running version (SHL.SET.270.101), which opens
+// Settings › Updates, on the right. Codes approved by Powerline on 2026-12-04
+// (docs/taxonomy/dewey-proposed.md).
+
+import { CentralTokens, CentralIcons } from "design-tokens.slint";
+
+component StatusItem inherits Rectangle {
+    in property <string> text;
+    in property <color> text-color: CentralTokens.color-text-muted;
+    in property <image> icon;
+    in property <bool> has-icon: false;
+    in property <color> icon-color: CentralTokens.color-text-muted;
+    in property <bool> has-dot: false;
+    in property <color> dot-color: CentralTokens.color-status-balanced-green;
+    in property <bool> clickable: false;
+    in property <string> dewey;
+    in property <string> value;
+    callback clicked();
+
+    width: row.preferred-width;
+    accessible-role: button;
+    accessible-enabled: root.clickable;
+    accessible-label: root.dewey;
+    accessible-value: root.value;
+    accessible-action-default => { if root.clickable { root.clicked(); } }
+
+    row := HorizontalLayout {
+        spacing: 4px;
+        alignment: start;
+
+        if root.has-dot : Rectangle {
+            y: (parent.height - self.height) / 2;
+            width: 6px;
+            height: 6px;
+            border-radius: 3px;
+            background: root.dot-color;
+        }
+        if root.has-icon : Image {
+            y: (parent.height - self.height) / 2;
+            width: 12px;
+            height: 12px;
+            source: root.icon;
+            colorize: root.icon-color;
+        }
+        Text {
+            text: root.text;
+            color: root.clickable && touch.has-hover ? CentralTokens.color-text-primary : root.text-color;
+            font-size: CentralTokens.font-caption;
+            vertical-alignment: center;
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.clickable;
+        mouse-cursor: root.clickable ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component StatusBar inherits Rectangle {
+    // "synced" | "syncing" | "offline" | "error" | "conflict", as on the top bar's pill.
+    in property <string> sync-tone: "offline";
+    in property <string> sync-label: "";
+    in property <bool> vault-private: true;
+    in property <bool> ai-enabled: false;
+    in property <bool> pepper-open: false;
+    // "412 words · 2 tasks open" for the open object; empty elsewhere.
+    in property <string> object-stats: "";
+    in property <string> version: "";
+
+    callback open-sync-settings();
+    callback open-pepper();
+    callback open-updates();
+
+    property <string> sync-word: root.sync-tone == "offline" ? "Offline"
+        : root.sync-tone == "syncing" ? "Syncing"
+        : root.sync-tone == "error" ? "Sync error"
+        : root.sync-tone == "conflict" ? "Conflict"
+        : "Synced";
+    property <color> sync-color: root.sync-tone == "offline" ? CentralTokens.color-text-muted
+        : root.sync-tone == "syncing" ? CentralTokens.color-accent-warning
+        : root.sync-tone == "error" ? CentralTokens.color-status-danger-revoke
+        : root.sync-tone == "conflict" ? CentralTokens.color-status-conflict-amber
+        : CentralTokens.color-accent-success;
+
+    height: 24px;
+    vertical-stretch: 0;
+    background: CentralTokens.color-bg-rail-outer;
+    accessible-role: groupbox;
+    accessible-label: "SHL.TOP.020.001.DSK";
+    accessible-value: "status-bar";
+
+    // Top hairline.
+    Rectangle {
+        y: 0;
+        height: 1px;
+        background: CentralTokens.color-border-subtle;
+    }
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 16px;
+
+        StatusItem {
+            has-dot: true;
+            dot-color: root.sync-color;
+            text: root.sync-tone == "offline" || root.sync-label == ""
+                ? root.sync-word
+                : root.sync-word + " · " + root.sync-label;
+            text-color: CentralTokens.color-text-secondary;
+            clickable: true;
+            dewey: "SHL.TOP.140.101.DSK";
+            value: "status-bar|" + root.sync-tone;
+            clicked => { root.open-sync-settings(); }
+        }
+
+        StatusItem {
+            has-icon: true;
+            icon: root.vault-private ? CentralIcons.lock : CentralIcons.share;
+            icon-color: root.vault-private ? CentralTokens.color-privacy-private-vault : CentralTokens.color-privacy-shared-ucan;
+            text: root.vault-private ? "Private vault" : "Shared space";
+            dewey: "SHL.TOP.140.402.DSK";
+            value: root.vault-private ? "private" : "shared";
+        }
+
+        Rectangle { horizontal-stretch: 1; }
+
+        StatusItem {
+            has-icon: true;
+            icon: CentralIcons.line-sparkle;
+            icon-color: root.ai-enabled ? CentralTokens.color-accent-secondary : CentralTokens.color-text-muted;
+            text: !root.ai-enabled ? "Pepper off" : root.pepper-open ? "Pepper open" : "Pepper idle";
+            clickable: root.ai-enabled;
+            dewey: "SHL.TOP.150.101.DSK";
+            value: !root.ai-enabled ? "off" : root.pepper-open ? "open" : "idle";
+            clicked => { root.open-pepper(); }
+        }
+
+        if root.object-stats != "" : StatusItem {
+            text: root.object-stats;
+            dewey: "SHL.TOP.180.101.DSK";
+            value: root.object-stats;
+        }
+
+        if root.version != "" : StatusItem {
+            text: "v" + root.version;
+            clickable: true;
+            dewey: "SHL.SET.270.101.DSK";
+            value: root.version;
+            clicked => { root.open-updates(); }
+        }
+    }
+}

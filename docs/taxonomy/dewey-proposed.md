@@ -34,3 +34,25 @@ Sub-actions keep the existing convention: they share the code and are told apart
 - Featured properties: `CVS.BLK.120.102.DSK`, value is the featured line, as today
 - Object visibility: `CVS.BLK.110.401.DSK`, value `private` or `shared`, as today
 - To-do checkbox: `CVS.BLK.210.201.DSK`, checked state as today
+
+# Dewey codes for the status bar
+
+> **Status: approved by Powerline on 2026-12-04 and applied to the status bar
+> (`apps/central-shell/ui/status-bar.slint`; 📋 until tested and reviewed, like every v4
+> ID). Powerline chose `SHL.SET.270.101.DSK` for the version, so a click opens
+> Settings › Updates.** The Team Library
+> component `shell-status-bar` (Figma node 29:403, 1180×24) has one coded part, Sync
+> status `SHL.TOP.140.101.DSK`, and four parts named `UNCODED`. None of the codes
+> below is used in `docs/`, `apps/` or `crates/`.
+>
+> The whole bar goes in `SHL.TOP` (Zone 3), because the Figma component already puts its
+> sync status there, so every part of the bar is found under one module.
+
+| Code | Part (Figma layer) | What it covers | Why this slot |
+|---|---|---|---|
+| `SHL.TOP.020.001.DSK` | `shell-status-bar` | The 24px status strip along the bottom of the canvas | `0xx` region frame; `010.001` is the topbar's frame, so the bottom strip takes `020.001`. |
+| `SHL.TOP.140.101.DSK` | Sync status (already coded) | "Synced to Deandra · 2 min ago" with its dot | Existing code; the status bar copy is told apart by value `status-bar`. |
+| `SHL.TOP.140.402.DSK` | Vault privacy ("Private vault") | Shows whether the vault is private or shared | `140` is sync and sharing (`140.401` is Share); `4xx` privacy. |
+| `SHL.TOP.150.101.DSK` | Agent activity ("Pepper idle") | What Pepper is doing now: idle, thinking, running a task | `150` is Pepper (`150.201` opens the drawer); `1xx` read. |
+| `SHL.TOP.180.101.DSK` | Object stats ("412 words · 2 tasks open") | Counts for the open object | `180` is the next free group; `1xx` read. |
+| `SHL.SET.270.101.DSK` | Version ("v26.12.03b2") | The running build's version; a click opens Settings › Updates | Sits with Updates (`SHL.SET.270.201.DSK` is the new-version notice); `1xx` read. Chosen over `SHL.TOP.190.101.DSK` so the click belongs to Updates. |

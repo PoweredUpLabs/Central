@@ -1,0 +1,223 @@
+// CVS.BLK.160.101 — Version history, in place of the properties panel beside the
+// object page, like Anytype (Figma page 6, frame 55:9739; Team Library 44:639): the
+// title "Version history" with close, the object's saved versions newest first under
+// day headings ("Today", "Yesterday", a date), each a 28px row with its time and what
+// changed. Picking an older version and pressing Restore this version
+// (CVS.BLK.160.201) brings it back as a new change; every later version stays.
+// Compare (CVS.BLK.160.102) is left off until it works.
+
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { UiRevision } from "../models.slint";
+
+component RevisionRow inherits Rectangle {
+    in property <UiRevision> revision;
+    in property <bool> selected;
+    callback picked();
+
+    height: 40px;
+    border-radius: CentralTokens.radius-sm;
+    background: root.selected ? CentralTokens.color-bg-surface-active
+        : touch.has-hover ? CentralTokens.color-bg-surface-elevated
+        : transparent;
+
+    VerticalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        alignment: center;
+        spacing: 1px;
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-sm;
+            Text {
+                text: root.revision.time-label;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                font-weight: root.selected ? 500 : 400;
+                vertical-alignment: center;
+            }
+            if root.revision.current : Text {
+                text: "Current";
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                vertical-alignment: center;
+            }
+            Rectangle { horizontal-stretch: 1; }
+        }
+
+        Text {
+            text: root.revision.summary;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            overflow: elide;
+        }
+    }
+
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: "CVS.BLK.160.101.DSK";
+        accessible-value: "row:" + root.revision.id + (root.selected ? ":selected" : "");
+        mouse-cursor: pointer;
+        accessible-action-default => { root.picked(); }
+        clicked => { root.picked(); }
+    }
+}
+
+export component VersionHistoryPanel inherits Rectangle {
+    in property <string> object-id;
+    in property <[UiRevision]> revisions: [];
+    // The picked row; 0 is the newest (current) version.
+    in-out property <int> selected-index: 0;
+    callback close();
+    callback restore(/* obj-id */ string, /* revision-id */ string);
+
+    property <bool> can-restore: root.selected-index < root.revisions.length
+        && !root.revisions[root.selected-index].current;
+
+    width: 300px;
+    horizontal-stretch: 0;
+    vertical-stretch: 1;
+    background: CentralTokens.color-bg-rail-outer;
+    accessible-role: groupbox;
+    accessible-label: "CVS.BLK.160.101.DSK";
+    accessible-value: "panel:" + root.revisions.length;
+
+    // Clicks inside the panel stay in it.
+    TouchArea { }
+
+    // Left hairline, as on the properties panel.
+    Rectangle {
+        x: 0;
+        width: 1px;
+        height: parent.height;
+        background: CentralTokens.color-border-subtle;
+    }
+
+    VerticalLayout {
+        padding-left: CentralTokens.spacing-md;
+        padding-right: CentralTokens.spacing-md;
+        padding-bottom: CentralTokens.spacing-md;
+
+        Rectangle {
+            height: CentralTokens.layout-topbar-height;
+
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                Text {
+                    horizontal-stretch: 1;
+                    text: "Version history";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+                close := Rectangle {
+                    y: (parent.height - self.height) / 2;
+                    width: 28px;
+                    height: 28px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: close-touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+                    Text {
+                        text: "✕";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-body-sm;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    close-touch := TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.BLK.160.101.DSK";
+                        accessible-value: "close";
+                        mouse-cursor: pointer;
+                        accessible-action-default => { root.close(); }
+                        clicked => { root.close(); }
+                    }
+                }
+            }
+
+            Rectangle {
+                y: parent.height - 1px;
+                height: 1px;
+                background: CentralTokens.color-border-subtle;
+            }
+        }
+
+        Flickable {
+            vertical-stretch: 1;
+
+            VerticalLayout {
+                alignment: start;
+                padding-top: CentralTokens.spacing-sm;
+                spacing: 2px;
+
+                for revision[i] in root.revisions : VerticalLayout {
+                    if revision.day-label != "" : Text {
+                        height: 28px;
+                        x: CentralTokens.spacing-sm;
+                        text: revision.day-label;
+                        color: CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 500;
+                        vertical-alignment: bottom;
+                        accessible-role: AccessibleRole.text;
+                        accessible-label: "CVS.BLK.160.101.DSK";
+                        accessible-value: "day:" + revision.day-label;
+                    }
+                    RevisionRow {
+                        revision: revision;
+                        selected: i == root.selected-index;
+                        picked => { root.selected-index = i; }
+                    }
+                }
+
+                if root.revisions.length == 0 : Text {
+                    x: CentralTokens.spacing-sm;
+                    text: "No saved versions yet.";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-body-sm;
+                }
+            }
+        }
+
+        // Restore this version: a raised button under the list, off on the current one.
+        restore := Rectangle {
+            height: 32px;
+            border-radius: CentralTokens.radius-sm;
+            opacity: root.can-restore ? 1.0 : 0.45;
+            background: root.can-restore && restore-touch.has-hover
+                ? CentralTokens.color-accent-primary.brighter(10%)
+                : CentralTokens.color-accent-primary;
+
+            HorizontalLayout {
+                alignment: center;
+                spacing: 6px;
+                Image {
+                    y: (parent.height - self.height) / 2;
+                    width: 16px;
+                    height: 16px;
+                    source: CentralIcons.schedule;
+                    colorize: CentralTokens.color-text-primary;
+                }
+                Text {
+                    text: "Restore this version";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 500;
+                    vertical-alignment: center;
+                }
+            }
+
+            restore-touch := TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.BLK.160.201.DSK";
+                accessible-value: root.can-restore ? "restore" : "current";
+                accessible-enabled: root.can-restore;
+                mouse-cursor: root.can-restore ? pointer : default;
+                clicked => {
+                    if root.can-restore {
+                        root.restore(root.object-id, root.revisions[root.selected-index].id);
+                    }
+                }
+            }
+        }
+    }
+}
