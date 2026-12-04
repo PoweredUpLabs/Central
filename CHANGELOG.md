@@ -15,6 +15,15 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+### Changed
+
+- **App version is now `0.0.2`** (Powerline's choice). The Cargo workspace,
+  `central --version`, the status bar and Settings show `0.0.2`; release names
+  keep the date stamp, so build `v26.12.03b3` carries `0.0.2`.
+- **Versioning doc defines both numbers** (`docs/versioning/versioning.md` §0):
+  the date stamp (`vYY.MM.DDbN`) is the release tag and file name; SemVer
+  (`0.0.2`) is the app's own version shown inside the app.
+
 ### In review (open pull requests, top priority, do not redo)
 
 - **Properties panel, block views and editor primitives in Slint, with Dewey
