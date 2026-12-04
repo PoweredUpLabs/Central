@@ -1,0 +1,344 @@
+// CVS.BLK.110.202 — object icon picker, laid out like the Team Library's
+// icon-picker (Anytype's): Icons / Emoji tabs, a search field, an 8-column
+// grid of 32px cells, a colour row for icons and "Remove icon".
+//
+// The object's "icon" property holds an icon token ("star"), an emoji
+// ("emoji:🚀") or "none"; "icon_color" holds the icon's colour token.
+
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { CentralGlyphs } from "../primitives.slint";
+
+export struct IconChoice {
+    token: string,
+    words: string,
+}
+
+export global ObjectIcons {
+    out property <[IconChoice]> icons: [
+        { token: "page", words: "page document note" },
+        { token: "check_box", words: "check task todo done" },
+        { token: "extension", words: "shapes extension plugin" },
+        { token: "person", words: "person user contact people" },
+        { token: "event", words: "calendar event date day" },
+        { token: "star", words: "star favourite favorite" },
+        { token: "link", words: "link url web" },
+        { token: "folder", words: "folder collection set" },
+        { token: "hub", words: "hub graph network" },
+        { token: "language", words: "globe world web language" },
+        { token: "lock", words: "lock private secret" },
+        { token: "widgets", words: "dashboard widgets grid" },
+        { token: "sparkle", words: "spark ai magic" },
+        { token: "label", words: "bookmark label tag" },
+        { token: "chat", words: "chat message comment" },
+        { token: "lightbulb", words: "idea lightbulb agent" },
+        { token: "notifications", words: "bell notification alert" },
+        { token: "home", words: "home house" },
+        { token: "settings", words: "settings gear options" },
+        { token: "code", words: "code dev program" },
+        { token: "schedule", words: "clock time schedule" },
+        { token: "search", words: "search find" },
+        { token: "stars_filled", words: "stars shine" },
+        { token: "share", words: "share send" },
+    ];
+    out property <[IconChoice]> emoji: [
+        { token: "📄", words: "page document" },
+        { token: "✅", words: "check done task" },
+        { token: "📌", words: "pin" },
+        { token: "📅", words: "calendar date" },
+        { token: "⭐", words: "star" },
+        { token: "🔗", words: "link" },
+        { token: "📁", words: "folder" },
+        { token: "🌐", words: "globe web" },
+        { token: "🔒", words: "lock private" },
+        { token: "💡", words: "idea bulb" },
+        { token: "💬", words: "chat speech" },
+        { token: "🔔", words: "bell" },
+        { token: "🏠", words: "home house" },
+        { token: "🚀", words: "rocket launch" },
+        { token: "🎯", words: "target goal" },
+        { token: "📝", words: "memo note write" },
+        { token: "📊", words: "chart graph" },
+        { token: "🎉", words: "party celebrate" },
+        { token: "❤️", words: "heart love" },
+        { token: "🔥", words: "fire hot" },
+        { token: "🌱", words: "seedling plant grow" },
+        { token: "🧠", words: "brain think" },
+        { token: "🎵", words: "music note" },
+        { token: "☕", words: "coffee" },
+    ];
+    out property <[string]> colors: ["blue", "green", "amber", "red", "violet", "pink", "gray"];
+
+    public pure function source(token: string) -> image {
+        if token == "page" { return CentralIcons.line-page; }
+        if token == "check_box" || token == "check-box" { return CentralIcons.check-box; }
+        if token == "extension" { return CentralIcons.extension; }
+        if token == "person" { return CentralIcons.person; }
+        if token == "event" { return CentralIcons.event; }
+        if token == "link" { return CentralIcons.link; }
+        if token == "folder" { return CentralIcons.folder; }
+        if token == "hub" { return CentralIcons.hub; }
+        if token == "language" { return CentralIcons.language; }
+        if token == "lock" { return CentralIcons.lock; }
+        if token == "widgets" { return CentralIcons.widgets; }
+        if token == "sparkle" { return CentralIcons.line-sparkle; }
+        if token == "label" { return CentralIcons.label; }
+        if token == "chat" { return CentralIcons.chat; }
+        if token == "lightbulb" { return CentralIcons.lightbulb; }
+        if token == "notifications" { return CentralIcons.notifications; }
+        if token == "home" { return CentralIcons.home; }
+        if token == "settings" { return CentralIcons.settings; }
+        if token == "code" { return CentralIcons.code; }
+        if token == "schedule" { return CentralIcons.schedule; }
+        if token == "search" { return CentralIcons.search; }
+        if token == "stars_filled" || token == "stars-filled" { return CentralIcons.stars-filled; }
+        if token == "share" { return CentralIcons.share; }
+        if token == "none" { return CentralIcons.line-dashed-circle; }
+        return CentralIcons.star;
+    }
+
+    // Icon colour for a colour token; "" and "gray" keep the muted default.
+    public pure function tint(token: string) -> color {
+        return CentralGlyphs.token-fg(token);
+    }
+
+    public pure function is-emoji(icon: string) -> bool {
+        return icon.starts-with("emoji:");
+    }
+
+    public pure function emoji-text(icon: string) -> string {
+        return icon.replace-all("emoji:", "");
+    }
+}
+
+export component IconPicker inherits Rectangle {
+    in property <string> icon: "star";
+    in property <string> icon-color: "";
+    in-out property <string> tab: "icons";
+    in-out property <string> query: "";
+    callback pick(/* icon value */ string);
+    callback pick-color(/* colour token */ string);
+    callback remove();
+
+    property <string> needle: root.query.to-lowercase();
+
+    pure function shows(choice: IconChoice) -> bool {
+        return root.needle == ""
+            || choice.words.replace-all(root.needle, "") != choice.words
+            || choice.token.to-lowercase().replace-all(root.needle, "") != choice.token.to-lowercase();
+    }
+
+    width: 320px;
+    height: body.preferred-height;
+    border-radius: CentralTokens.radius-lg;
+    background: CentralTokens.color-bg-surface-card;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    drop-shadow-blur: 24px;
+    drop-shadow-offset-y: 8px;
+    drop-shadow-color: #00000066;
+    accessible-role: groupbox;
+    accessible-label: "CVS.BLK.110.202.DSK";
+    accessible-value: "picker:" + root.tab;
+
+    // Clicks inside the card stay inside it.
+    TouchArea { }
+
+    body := VerticalLayout {
+        spacing: 0px;
+
+        // Tabs, 33px, with a 2px underline under the active one.
+        HorizontalLayout {
+            height: 33px;
+            padding-left: 12px;
+            padding-right: 12px;
+            spacing: 16px;
+            alignment: start;
+
+            for t in [{ key: "icons", name: "Icons" }, { key: "emoji", name: "Emoji" }] : Rectangle {
+                width: tab-text.preferred-width;
+
+                tab-text := Text {
+                    text: t.name;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: root.tab == t.key ? 600 : 400;
+                    color: root.tab == t.key || tab-touch.has-hover
+                        ? CentralTokens.color-text-primary
+                        : CentralTokens.color-text-muted;
+                    vertical-alignment: center;
+                }
+
+                Rectangle {
+                    y: parent.height - 2px;
+                    height: 2px;
+                    background: root.tab == t.key ? CentralTokens.color-text-primary : transparent;
+                }
+
+                tab-touch := TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.BLK.110.202.DSK";
+                    accessible-value: "tab:" + t.key;
+                    clicked => {
+                        root.tab = t.key;
+                        root.query = "";
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            height: 1px;
+            background: CentralTokens.color-border-subtle;
+        }
+
+        VerticalLayout {
+            padding: 13px;
+            spacing: 10px;
+
+            Rectangle {
+                height: 32px;
+                border-radius: CentralTokens.radius-md;
+                background: CentralTokens.color-bg-rail-inner;
+
+                HorizontalLayout {
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    spacing: 8px;
+
+                    Image {
+                        width: 16px;
+                        height: 16px;
+                        y: (parent.height - self.height) / 2;
+                        source: CentralIcons.line-search;
+                        colorize: CentralTokens.color-text-muted;
+                    }
+
+                    Rectangle {
+                        horizontal-stretch: 1;
+
+                        search-input := TextInput {
+                            width: 100%;
+                            height: 100%;
+                            text <=> root.query;
+                            single-line: true;
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-body-sm;
+                            vertical-alignment: center;
+                            accessible-role: text-input;
+                            accessible-label: "CVS.BLK.110.202.DSK";
+                            accessible-value: "search";
+                        }
+
+                        if root.query == "" : Text {
+                            text: root.tab == "emoji" ? "Search emoji" : "Search icons";
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-body-sm;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+
+            // 8 columns of 32px cells on a 36px pitch; cells the search hides
+            // take no room, so the rest close up.
+            FlexboxLayout {
+                width: 8 * 36px;
+                spacing: 0px;
+
+                for choice in (root.tab == "emoji" ? ObjectIcons.emoji : ObjectIcons.icons) : cell := Rectangle {
+                    property <string> value: root.tab == "emoji" ? "emoji:" + choice.token : choice.token;
+                    property <bool> shown: root.shows(choice);
+                    width: self.shown ? 36px : 0px;
+                    height: self.shown ? 36px : 0px;
+                    visible: self.shown;
+
+                    Rectangle {
+                        x: 0px;
+                        y: 0px;
+                        width: 32px;
+                        height: 32px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: root.icon == cell.value || cell-touch.has-hover
+                            ? CentralTokens.color-bg-surface-active
+                            : transparent;
+
+                        if root.tab != "emoji" : Image {
+                            width: 18px;
+                            height: 18px;
+                            source: ObjectIcons.source(choice.token);
+                            colorize: ObjectIcons.tint(root.icon-color);
+                        }
+
+                        if root.tab == "emoji" : Text {
+                            text: choice.token;
+                            font-size: 18px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+
+                        cell-touch := TouchArea {
+                            enabled: cell.shown;
+                            accessible-role: button;
+                            accessible-label: "CVS.BLK.110.202.DSK";
+                            accessible-value: cell.shown ? "option:" + cell.value : "";
+                            clicked => {
+                                root.pick(cell.value);
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Colour for icons: 16px dots on a 20px pitch.
+            if root.tab != "emoji" : HorizontalLayout {
+                height: 20px;
+                spacing: 4px;
+                alignment: start;
+
+                for token in ObjectIcons.colors : Rectangle {
+                    width: 16px;
+                    height: 16px;
+                    y: 2px;
+                    border-radius: 8px;
+                    background: token == "gray" ? CentralTokens.color-text-muted : CentralGlyphs.token-fg(token);
+                    border-width: (root.icon-color == token || (token == "gray" && root.icon-color == "")) ? 2px : 0px;
+                    border-color: CentralTokens.color-text-primary;
+                    opacity: dot-touch.has-hover ? 0.8 : 1.0;
+
+                    dot-touch := TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.BLK.110.202.DSK";
+                        accessible-value: "color:" + token;
+                        clicked => {
+                            root.pick-color(token);
+                        }
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                alignment: start;
+                height: 18px;
+
+                Text {
+                    text: "Remove icon";
+                    font-size: CentralTokens.font-body-sm;
+                    color: remove-touch.has-hover ? CentralTokens.color-text-primary : CentralTokens.color-text-muted;
+                    vertical-alignment: center;
+
+                    remove-touch := TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.BLK.110.202.DSK";
+                        accessible-value: "remove";
+                        clicked => {
+                            root.remove();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    init => {
+        search-input.focus();
+    }
+}

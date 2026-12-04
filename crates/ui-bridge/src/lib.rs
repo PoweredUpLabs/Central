@@ -99,6 +99,26 @@ pub struct UiProperty {
     pub is_public: bool,
     pub target_object_id: String,
     pub target_object_title: String,
+    /// Select only: the property's own object id, for "Edit options"
+    /// (`CVS.SCM.230.209.DSK`); empty when the space has no property object.
+    pub property_id: String,
+    /// Select only: the colour token of the chosen option ("gray" when unset).
+    pub value_color: String,
+    /// Select only: the property's options in their saved order, for the
+    /// select-value popover (`CVS.BLK.120.201.DSK`).
+    pub options: Vec<UiPropertyOption>,
+    /// Select only: every option name, lower case, each between `|` marks
+    /// ("|todo|done|"), so the popover can tell an exact match from a new name.
+    pub option_names_key: String,
+}
+
+/// One option of a select property (an option object in the vault).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UiPropertyOption {
+    pub id: String,
+    pub name: String,
+    /// Colour token: "gray", "red", "blue", ...
+    pub color: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -356,6 +376,14 @@ pub enum UiIntent {
     RestoreObjectRevision {
         object_id: ObjectId,
         revision_id: String,
+    },
+    /// Select-value popover (`CVS.BLK.120.201.DSK`): add an option to the
+    /// property and give the object that value.
+    CreateSelectOption {
+        object_id: ObjectId,
+        prop_key: String,
+        name: String,
+        is_public: bool,
     },
     OpenView {
         view_id: ObjectId,
@@ -1638,6 +1666,14 @@ impl UiViewportSnapshot {
                 revision_id,
             } => {
                 let _ = vault.restore_object_history(object_id, revision_id);
+            }
+            UiIntent::CreateSelectOption {
+                object_id,
+                prop_key,
+                name,
+                is_public,
+            } => {
+                let _ = create_select_option(vault, object_id, prop_key, name, *is_public);
             }
             UiIntent::PurgeObjectFromBin { object_id } => {
                 let _ = vault.purge_object_from_bin(object_id);
@@ -2978,16 +3014,95 @@ fn build_ui_properties_for_doc(vault: &VaultManager, doc: &db_core::ObjectDoc) -
         if k == "title" {
             continue;
         }
-        out.push(make_ui_property(vault, k, v, true));
+        out.push(make_ui_property(vault, &doc.space_id, k, v, true));
     }
     for (k, v) in &doc.private_properties {
-        out.push(make_ui_property(vault, k, v, false));
+        out.push(make_ui_property(vault, &doc.space_id, k, v, false));
     }
     out
 }
 
+/// Colours given to new options in turn, as Anytype does.
+const OPTION_COLORS: &[&str] = &[
+    "blue", "green", "amber", "red", "violet", "teal", "pink", "orange", "cyan", "lime",
+];
+
+/// Add `name` as an option of the object's select property (or reuse the
+/// option with that name, ignoring case) and set it as the object's value.
+fn create_select_option(
+    vault: &VaultManager,
+    object_id: &str,
+    prop_key: &str,
+    name: &str,
+    is_public: bool,
+) -> Result<(), db_core::VaultError> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Ok(());
+    }
+    let doc = vault
+        .get_object(object_id)?
+        .ok_or_else(|| db_core::VaultError::ObjectNotFound(object_id.to_string()))?;
+    let property = vault
+        .property_object_by_key(&doc.space_id, prop_key)?
+        .ok_or_else(|| db_core::VaultError::InvalidInput(format!("no property {prop_key}")))?;
+    let options = vault.option_objects(&property.id)?;
+    let value = match options
+        .iter()
+        .find(|opt| db_core::model::option_name(opt).eq_ignore_ascii_case(name))
+    {
+        Some(existing) => db_core::model::option_name(existing),
+        None => {
+            let color = OPTION_COLORS[options.len() % OPTION_COLORS.len()];
+            let created = vault.create_option_object(&property.id, name, color)?;
+            db_core::model::option_name(&created)
+        }
+    };
+    vault.set_object_property(object_id, prop_key, "select", &value, is_public)?;
+    Ok(())
+}
+
+/// The select property's options and the chosen value's colour.
+fn select_options(
+    vault: &VaultManager,
+    space_id: &str,
+    key: &str,
+    value: &str,
+) -> (String, String, Vec<UiPropertyOption>, String) {
+    let Some(property) = vault.property_object_by_key(space_id, key).ok().flatten() else {
+        return (
+            String::new(),
+            "gray".to_string(),
+            Vec::new(),
+            "|".to_string(),
+        );
+    };
+    let options: Vec<UiPropertyOption> = vault
+        .option_objects(&property.id)
+        .unwrap_or_default()
+        .iter()
+        .map(|opt| UiPropertyOption {
+            id: opt.id.clone(),
+            name: db_core::model::option_name(opt),
+            color: db_core::model::option_color(opt),
+        })
+        .collect();
+    let value_color = options
+        .iter()
+        .find(|opt| opt.name == value)
+        .map(|opt| opt.color.clone())
+        .unwrap_or_else(|| "gray".to_string());
+    let mut names_key = String::from("|");
+    for opt in &options {
+        names_key.push_str(&opt.name.to_lowercase());
+        names_key.push('|');
+    }
+    (property.id, value_color, options, names_key)
+}
+
 fn make_ui_property(
     vault: &VaultManager,
+    space_id: &str,
     key: &str,
     val: &PropertyValue,
     is_public: bool,
@@ -3046,6 +3161,12 @@ fn make_ui_property(
         .collect::<Vec<_>>()
         .join(" ");
 
+    let (property_id, value_color, options, option_names_key) = if prop_type == "select" {
+        select_options(vault, space_id, key, &value_str)
+    } else {
+        (String::new(), String::new(), Vec::new(), String::new())
+    };
+
     UiProperty {
         key: key.to_string(),
         name: display_name,
@@ -3054,6 +3175,10 @@ fn make_ui_property(
         is_public,
         target_object_id: rel_id,
         target_object_title: rel_title,
+        property_id,
+        value_color,
+        options,
+        option_names_key,
     }
 }
 

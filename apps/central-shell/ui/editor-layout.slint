@@ -34,7 +34,13 @@ export component EditorLayoutPreview inherits Window {
         duration_minutes: 0,
     };
     in-out property <[UiProperty]> properties: [
-        { key: "status", name: "Status", prop_type: "select", value: "In Progress", is_public: true },
+        { key: "status", name: "Status", prop_type: "select", value: "In Progress", is_public: true,
+          value_color: "amber", option_names_key: "|todo|in progress|done|",
+          options: [
+              { id: "opt-todo", name: "Todo", color: "blue" },
+              { id: "opt-progress", name: "In Progress", color: "amber" },
+              { id: "opt-done", name: "Done", color: "green" },
+          ] },
         { key: "due", name: "Due date", prop_type: "date", value: "Dec 19, 2026", is_public: true },
         { key: "reviewed", name: "Reviewed", prop_type: "checkbox", value: "false", is_public: true },
         { key: "spec", name: "Spec", prop_type: "object", value: "", is_public: true, target_object_id: "obj-kit", target_object_title: "Slint UI kit" },

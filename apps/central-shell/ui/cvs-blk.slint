@@ -15,6 +15,7 @@ import { LinksPanel, LinksPanelRow } from "editor/links-panel.slint";
 import { MediaBlock } from "editor/media-block.slint";
 import { BookmarkBlock } from "editor/bookmark-block.slint";
 import { InlineViewBlock } from "editor/inline-view.slint";
+import { IconPicker, ObjectIcons } from "editor/icon-picker.slint";
 import { MenuCard, MenuHeading, MenuItem, MenuDivider, MenuNote, BarIconButton } from "views/view-menu.slint";
 
 export component ObjectPageEditor inherits Flickable {
@@ -53,6 +54,8 @@ export component ObjectPageEditor inherits Flickable {
     in-out property <bool> new-prop-save-schema: true;
     in-out property <string> object-icon: "star";
     in-out property <bool> icon-picker-open: false;
+    // Colour token of the object's icon ("" for the default).
+    in-out property <string> object-icon-color: "";
     // Anytype page chrome: the properties panel beside the page and the object menu.
     in-out property <bool> properties-open: true;
     in-out property <bool> object-menu-open: false;
@@ -123,34 +126,7 @@ export component ObjectPageEditor inherits Flickable {
     }
 
     function icon-source(token: string) -> image {
-        if token == "home" {
-            return CentralIcons.home;
-        }
-        if token == "person" {
-            return CentralIcons.person;
-        }
-        if token == "hub" {
-            return CentralIcons.hub;
-        }
-        if token == "settings" {
-            return CentralIcons.settings;
-        }
-        if token == "search" {
-            return CentralIcons.search;
-        }
-        if token == "notifications" {
-            return CentralIcons.notifications;
-        }
-        if token == "extension" {
-            return CentralIcons.extension;
-        }
-        if token == "check_box" || token == "check-box" {
-            return CentralIcons.check-box;
-        }
-        if token == "stars_filled" || token == "stars-filled" {
-            return CentralIcons.stars-filled;
-        }
-        return CentralIcons.star;
+        return ObjectIcons.source(token);
     }
 
     // Anytype object page: a header row (properties panel toggle, object menu),
@@ -219,11 +195,21 @@ export component ObjectPageEditor inherits Flickable {
                             ? CentralTokens.color-bg-surface-elevated
                             : transparent;
 
-                        Image {
+                        if !ObjectIcons.is-emoji(root.object-icon) : Image {
                             width: 40px;
                             height: 40px;
                             source: root.icon-source(root.object-icon);
-                            colorize: CentralTokens.color-text-secondary;
+                            colorize: root.object-icon == "none"
+                                ? CentralTokens.color-text-muted
+                                : ObjectIcons.tint(root.object-icon-color);
+                            opacity: root.object-icon == "none" ? 0.6 : 1.0;
+                        }
+
+                        if ObjectIcons.is-emoji(root.object-icon) : Text {
+                            text: ObjectIcons.emoji-text(root.object-icon);
+                            font-size: 36px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
                         }
 
                         icon-touch := TouchArea {
@@ -1240,42 +1226,25 @@ export component ObjectPageEditor inherits Flickable {
         }
     }
 
-    // Icon picker, opened from the object icon.
-    if root.icon-picker-open : MenuCard {
+    // Icon picker, opened from the object icon (CVS.BLK.110.202).
+    if root.icon-picker-open : IconPicker {
         x: column.x + 48px;
         y: root.header-height + 40px + 60px;
-        width: 236px;
-
-        MenuHeading {
-            text: "Icon";
+        icon: root.object-icon;
+        icon-color: root.object-icon-color;
+        pick(value) => {
+            root.object-icon = value;
+            root.icon-picker-open = false;
+            root.update-property(root.active-object.id, "icon", "text", value, true);
         }
-        HorizontalLayout {
-            padding: 4px;
-            spacing: 2px;
-            for token in ["star", "home", "person", "hub", "settings", "search", "notifications", "extension", "check_box"] : Rectangle {
-                width: 24px;
-                height: 24px;
-                border-radius: CentralTokens.radius-xs;
-                background: root.object-icon == token || pick-touch.has-hover
-                    ? CentralTokens.color-bg-surface-active
-                    : transparent;
-                Image {
-                    width: 18px;
-                    height: 18px;
-                    source: root.icon-source(token);
-                    colorize: CentralTokens.color-text-secondary;
-                }
-                pick-touch := TouchArea {
-                    accessible-role: button;
-                    accessible-label: "CVS.BLK.110.202.DSK";
-                    accessible-value: "option:" + token;
-                    clicked => {
-                        root.object-icon = token;
-                        root.icon-picker-open = false;
-                        root.update-property(root.active-object.id, "icon", "text", token, true);
-                    }
-                }
-            }
+        pick-color(token) => {
+            root.object-icon-color = token == "gray" ? "" : token;
+            root.update-property(root.active-object.id, "icon_color", "text", root.object-icon-color, true);
+        }
+        remove() => {
+            root.object-icon = "none";
+            root.icon-picker-open = false;
+            root.update-property(root.active-object.id, "icon", "text", "none", true);
         }
     }
 

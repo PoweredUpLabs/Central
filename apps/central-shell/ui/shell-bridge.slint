@@ -226,6 +226,7 @@ export global CentralUiBridge {
     in-out property <string> sprint18_cell_value: "";
     in-out property <string> focused_block_id: "";
     in-out property <string> active_object_icon: "star";
+    in-out property <string> active_object_icon_color: "";
     in-out property <bool> confirm_delete_open: false;
     in-out property <bool> type_picker_open: false;
 
@@ -305,6 +306,8 @@ export global CentralUiBridge {
     // ------------------------------------------------------------------------
     callback select_space(/* space_id */ string);
     callback create_space(/* name */ string, /* is_private */ bool);
+    // First letter of a space name, upper-cased, for its tile ("" when blank).
+    pure callback space_initial(/* name */ string) -> string;
     callback filter_spaces(/* query */ string);
 
     callback select_type_set(/* type_key */ string);
@@ -326,6 +329,8 @@ export global CentralUiBridge {
     callback update_object_title(/* obj_id */ string, /* new_title */ string);
     callback change_object_type(/* obj_id */ string, /* new_type_key */ string);
     callback update_object_property(/* obj_id */ string, /* prop_key */ string, /* prop_type */ string, /* value */ string, /* is_public */ bool);
+    // CVS.BLK.120.201.DSK select popover: add an option and give the object that value.
+    callback create_select_option(/* obj_id */ string, /* prop_key */ string, /* name */ string, /* is_public */ bool);
     callback toggle_property_visibility(/* obj_id */ string, /* prop_key */ string);
     callback add_property_to_object(/* obj_id */ string, /* prop_name */ string, /* prop_type */ string, /* value */ string, /* is_public */ bool, /* save_to_schema */ bool);
     callback link_property_target(/* obj_id */ string, /* prop_key */ string, /* is_public */ bool);

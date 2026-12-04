@@ -1,11 +1,15 @@
-// CVS.BLK.140.005 — calendar for a date property, like Anytype's date picker:
-// month grid starting on Monday, today ringed, Today / Tomorrow shortcuts and Clear.
+// CVS.BLK.140.005 — calendar for a date property, laid out like the Team
+// Library's date-picker (Anytype's): month and chevrons, a Monday-first grid
+// with the neighbouring months' days muted, today ringed, the chosen day filled,
+// Today / Tomorrow / Next week chips and Clear.
 // Emits the chosen day as YYYY-MM-DD; the vault stores it as a real date.
 
-import { CentralTokens } from "../design-tokens.slint";
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 
 export component DatePickerCard inherits Rectangle {
     in property <string> title: "Date";
+    // The property's current value (YYYY-MM-DD), filled in the grid.
+    in property <string> value: "";
     in property <int> today-year: 2026;
     in property <int> today-month: 1;
     in property <int> today-day: 1;
@@ -42,16 +46,50 @@ export component DatePickerCard inherits Rectangle {
         return Math.mod(y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) + t + d, 7);
     }
 
+    // The date `n` days after y-m-d (n up to a month), as YYYY-MM-DD.
+    pure function after(y: int, m: int, d: int, n: int) -> string {
+        if d + n <= root.days-in(y, m) {
+            return root.iso(y, m, d + n);
+        }
+        return m == 12
+            ? root.iso(y + 1, 1, d + n - 31)
+            : root.iso(y, m + 1, d + n - root.days-in(y, m));
+    }
+
+    // Grid cell i (0..41) as YYYY-MM-DD, spilling into the months either side.
+    pure function cell-iso(i: int) -> string {
+        let d = i - root.lead + 1;
+        if d < 1 {
+            return root.view-month == 1
+                ? root.iso(root.view-year - 1, 12, 31 + d)
+                : root.iso(root.view-year, root.view-month - 1, root.days-in(root.view-year, root.view-month - 1) + d);
+        }
+        if d > root.month-days {
+            return root.view-month == 12
+                ? root.iso(root.view-year + 1, 1, d - root.month-days)
+                : root.iso(root.view-year, root.view-month + 1, d - root.month-days);
+        }
+        return root.iso(root.view-year, root.view-month, d);
+    }
+
+    pure function cell-day(i: int) -> int {
+        let d = i - root.lead + 1;
+        if d < 1 {
+            return (root.view-month == 1 ? 31 : root.days-in(root.view-year, root.view-month - 1)) + d;
+        }
+        return d > root.month-days ? d - root.month-days : d;
+    }
+
     property <int> lead: Math.mod(root.weekday(root.view-year, root.view-month, 1) + 6, 7);
     property <int> month-days: root.days-in(root.view-year, root.view-month);
-    property <int> tomorrow-day: root.today-day >= root.days-in(root.today-year, root.today-month) ? 1 : root.today-day + 1;
-    property <int> tomorrow-month: root.tomorrow-day == 1 ? (root.today-month == 12 ? 1 : root.today-month + 1) : root.today-month;
-    property <int> tomorrow-year: root.tomorrow-day == 1 && root.today-month == 12 ? root.today-year + 1 : root.today-year;
-    property <length> cell: 34px;
+    property <length> cell: 36px;
+    property <string> today-iso: root.iso(root.today-year, root.today-month, root.today-day);
+    // Weeks the month needs (5 or 6), as Anytype shows no empty week.
+    property <int> weeks: Math.ceil((root.lead + root.month-days) / 7);
 
-    width: 7 * root.cell + 2 * CentralTokens.spacing-md;
+    width: 7 * root.cell + 2 * 13px;
     height: layout.preferred-height;
-    background: CentralTokens.color-bg-surface-elevated;
+    background: CentralTokens.color-bg-surface-card;
     border-radius: CentralTokens.radius-lg;
     border-width: 1px;
     border-color: CentralTokens.color-border-subtle;
@@ -62,9 +100,12 @@ export component DatePickerCard inherits Rectangle {
     accessible-label: "CVS.BLK.140.005.DSK";
     accessible-value: root.view-year + "-" + root.pad(root.view-month);
 
+    // Clicks inside the card stay inside it.
+    TouchArea { }
+
     layout := VerticalLayout {
-        padding: CentralTokens.spacing-md;
-        spacing: CentralTokens.spacing-sm;
+        padding: 13px;
+        spacing: 6px;
 
         HorizontalLayout {
             height: 28px;
@@ -75,24 +116,24 @@ export component DatePickerCard inherits Rectangle {
                 text: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][root.view-month - 1] + " " + root.view-year;
                 color: CentralTokens.color-text-primary;
                 font-size: CentralTokens.font-body-md;
-                font-weight: 700;
+                font-weight: 600;
                 vertical-alignment: center;
             }
 
-            for arrow[i] in ["‹", "›"] : Rectangle {
+            for i in 2 : Rectangle {
                 width: 28px;
                 border-radius: CentralTokens.radius-sm;
-                background: nav-touch.has-hover ? CentralTokens.color-bg-surface-card : transparent;
-                Text {
-                    text: arrow;
-                    color: CentralTokens.color-text-secondary;
-                    font-size: CentralTokens.font-h3;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
+                background: nav-touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+                Image {
+                    width: 16px;
+                    height: 16px;
+                    source: i == 0 ? CentralIcons.line-chevron-left : CentralIcons.line-chevron-right;
+                    colorize: CentralTokens.color-text-primary;
                 }
                 nav-touch := TouchArea {
                     accessible-role: button;
-                    accessible-label: i == 0 ? "CVS.BLK.140.005.DSK-prev" : "CVS.BLK.140.005.DSK-next";
+                    accessible-label: "CVS.BLK.140.005.DSK";
+                    accessible-value: i == 0 ? "prev" : "next";
                     clicked => {
                         if i == 0 {
                             if root.view-month == 1 {
@@ -127,68 +168,96 @@ export component DatePickerCard inherits Rectangle {
         }
 
         Rectangle {
-            height: 6 * root.cell;
+            height: root.weeks * root.cell;
 
             for i in 42 : Rectangle {
-                property <int> day: i - root.lead + 1;
-                property <bool> in-month: self.day >= 1 && self.day <= root.month-days;
-                property <bool> is-today: self.in-month && root.view-year == root.today-year && root.view-month == root.today-month && self.day == root.today-day;
+                property <string> date: root.cell-iso(i);
+                property <int> day: root.cell-day(i);
+                property <bool> in-month: i - root.lead + 1 >= 1 && i - root.lead + 1 <= root.month-days;
+                property <bool> is-today: self.date == root.today-iso;
+                property <bool> chosen: self.date == root.value;
+                property <bool> shown: i < root.weeks * 7;
                 x: Math.mod(i, 7) * root.cell;
                 y: Math.floor(i / 7) * root.cell;
                 width: root.cell;
                 height: root.cell;
-                visible: self.in-month;
-                border-radius: CentralTokens.radius-sm;
-                border-width: self.is-today ? 1px : 0px;
-                border-color: CentralTokens.color-accent-primary;
-                background: day-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+                visible: self.shown;
+
+                Rectangle {
+                    x: 2px;
+                    y: 2px;
+                    width: parent.width - 4px;
+                    height: parent.height - 4px;
+                    border-radius: CentralTokens.radius-sm;
+                    border-width: parent.is-today && !parent.chosen ? 1px : 0px;
+                    border-color: CentralTokens.color-accent-primary;
+                    background: parent.chosen
+                        ? CentralTokens.color-accent-primary
+                        : day-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+                }
 
                 Text {
                     text: parent.day;
-                    color: parent.is-today ? CentralTokens.color-accent-primary : CentralTokens.color-text-primary;
+                    color: parent.chosen
+                        ? #FFFFFF
+                        : parent.in-month ? CentralTokens.color-text-primary : CentralTokens.color-text-muted;
                     font-size: CentralTokens.font-body-sm;
                     horizontal-alignment: center;
                     vertical-alignment: center;
                 }
 
                 day-touch := TouchArea {
-                    enabled: parent.in-month;
+                    enabled: parent.shown;
                     accessible-role: button;
-                    accessible-label: parent.in-month ? "CVS.BLK.140.005.DSK-day" : "";
-                    accessible-value: root.iso(root.view-year, root.view-month, parent.day);
-                    clicked => { root.picked(root.iso(root.view-year, root.view-month, parent.day)); }
+                    accessible-label: parent.shown ? "CVS.BLK.140.005.DSK" : "";
+                    accessible-value: "day:" + parent.date;
+                    clicked => { root.picked(parent.date); }
                 }
             }
         }
 
+        // Shortcut chips, as Anytype: Today, Tomorrow, Next week.
         HorizontalLayout {
-            height: 28px;
-            spacing: CentralTokens.spacing-xs;
+            height: 24px;
+            spacing: 4px;
+            alignment: start;
 
-            for label[i] in ["Today", "Tomorrow", "Clear"] : Rectangle {
-                horizontal-stretch: 1;
+            for chip[i] in [{ key: "today", name: "Today" }, { key: "tomorrow", name: "Tomorrow" }, { key: "next-week", name: "Next week" }] : Rectangle {
+                width: chip-text.preferred-width + 16px;
                 border-radius: CentralTokens.radius-sm;
-                background: quick-touch.has-hover ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-card;
-                Text {
-                    text: label;
-                    color: i == 2 ? CentralTokens.color-text-secondary : CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-caption;
-                    font-weight: 600;
+                background: quick-touch.has-hover ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-elevated;
+                chip-text := Text {
+                    text: chip.name;
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-body-sm;
                     horizontal-alignment: center;
                     vertical-alignment: center;
                 }
                 quick-touch := TouchArea {
                     accessible-role: button;
-                    accessible-label: "CVS.BLK.140.005.DSK-" + label;
+                    accessible-label: "CVS.BLK.140.005.DSK";
+                    accessible-value: chip.key;
                     clicked => {
-                        if i == 0 {
-                            root.picked(root.iso(root.today-year, root.today-month, root.today-day));
-                        } else if i == 1 {
-                            root.picked(root.iso(root.tomorrow-year, root.tomorrow-month, root.tomorrow-day));
-                        } else {
-                            root.cleared();
-                        }
+                        root.picked(root.after(root.today-year, root.today-month, root.today-day, i == 0 ? 0 : (i == 1 ? 1 : 7)));
                     }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            height: 20px;
+            alignment: end;
+
+            Text {
+                text: "Clear";
+                color: clear-touch.has-hover ? CentralTokens.color-text-primary : CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-body-sm;
+                vertical-alignment: center;
+                clear-touch := TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.BLK.140.005.DSK";
+                    accessible-value: "clear";
+                    clicked => { root.cleared(); }
                 }
             }
         }
