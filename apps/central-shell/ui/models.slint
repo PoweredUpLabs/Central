@@ -29,6 +29,14 @@ export struct UiObjectType {
     default_template_id: string,
 }
 
+// One option of a select property (CVS.BLK.120.201.DSK popover). `color` is a
+// token: "gray", "red", "blue", ...
+export struct UiPropertyOption {
+    id: string,
+    name: string,
+    color: string,
+}
+
 export struct UiProperty {
     key: string,
     name: string,
@@ -38,6 +46,12 @@ export struct UiProperty {
     is_public: bool,
     target_object_id: string,
     target_object_title: string,
+    // Select only: the property object (for Edit options), the chosen option's
+    // colour, the options, and "|name|name|" in lower case for exact matches.
+    property_id: string,
+    value_color: string,
+    options: [UiPropertyOption],
+    option_names_key: string,
 }
 
 // One saved version of the open object (CVS.BLK.160.101.DSK). `day_label` is set

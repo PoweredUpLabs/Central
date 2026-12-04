@@ -84,6 +84,8 @@ export global SchemaUiBridge {
     callback move-option-up(string);
     callback open-option(string);
     callback close-option-editor();
+    // CVS.SCM.230.209.DSK — "Edit options" in the select popover opens this list.
+    callback edit-options(/* property-id */ string);
     callback attach-property(string, string);
     callback remove-property-from-type(string);
     callback bin-property-from-type(string);

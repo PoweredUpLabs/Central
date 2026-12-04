@@ -50,6 +50,7 @@ fn text_prop(value: &str, public: bool) -> central_shell::UiProperty {
         is_public: public,
         target_object_id: String::new().into(),
         target_object_title: String::new().into(),
+        ..Default::default()
     }
 }
 

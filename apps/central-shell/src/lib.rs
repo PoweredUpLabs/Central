@@ -597,6 +597,19 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
             is_public: p.is_public,
             target_object_id: SharedString::from(p.target_object_id.as_str()),
             target_object_title: SharedString::from(p.target_object_title.as_str()),
+            property_id: SharedString::from(p.property_id.as_str()),
+            value_color: SharedString::from(p.value_color.as_str()),
+            options: ModelRc::new(VecModel::from(
+                p.options
+                    .iter()
+                    .map(|o| UiPropertyOption {
+                        id: SharedString::from(o.id.as_str()),
+                        name: SharedString::from(o.name.as_str()),
+                        color: SharedString::from(o.color.as_str()),
+                    })
+                    .collect::<Vec<_>>(),
+            )),
+            option_names_key: SharedString::from(p.option_names_key.as_str()),
         })
         .collect();
     // CVS.BLK.140.005 — the calendar's "today".
@@ -915,6 +928,16 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
     bridge.on_delete_object(move |obj_id| {
         let _ = tx.try_send(UiIntent::DeleteObject {
             object_id: obj_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_create_select_option(move |obj_id, prop_key, name, is_public| {
+        let _ = tx.try_send(UiIntent::CreateSelectOption {
+            object_id: obj_id.to_string(),
+            prop_key: prop_key.to_string(),
+            name: name.to_string(),
+            is_public,
         });
     });
 

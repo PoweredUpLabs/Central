@@ -31,7 +31,7 @@ import {
     GraphCanvasView,
     ChannelChatView,
 } from "staging-layouts.slint";
-import { SchemaWorkspace } from "cvs-scm.slint";
+import { SchemaWorkspace, SchemaUiBridge } from "cvs-scm.slint";
 import { ShareGrantDashboard } from "cvs-shr.slint";
 import { CopilotDrawer, ZoneTopbar } from "topbar.slint";
 import { Sprint15ObjectChrome, Sprint15Chrome } from "sprint-15-object-chrome.slint";
@@ -80,6 +80,14 @@ export component CentralShell inherits Window {
     property <string> settings-watch-object: CentralUiBridge.active_object.id;
     changed settings-watch-view => { CentralUiBridge.settings_modal_open = false; }
     changed settings-watch-object => { CentralUiBridge.settings_modal_open = false; }
+    // Closing the option list opened from a select popover's "Edit options"
+    // reloads the open object, so renamed, recoloured or new options show at once.
+    property <bool> option-list-open: SchemaUiBridge.option_editor_open;
+    changed option-list-open => {
+        if !root.option-list-open && CentralUiBridge.active_object.id != "" {
+            CentralUiBridge.open_object(CentralUiBridge.active_object.id);
+        }
+    }
     // The dashboards open from the Command Center pin and the Overview row; going to
     // an object, a type or another space closes them, and closing clears the pin.
     property <string> dash-watch-place: CentralUiBridge.active_view_mode + "|" + CentralUiBridge.active_object.id
@@ -539,6 +547,12 @@ export component CentralShell inherits Window {
                             }
                             toggle-visibility(obj-id, key) => {
                                 CentralUiBridge.toggle_property_visibility(obj-id, key);
+                            }
+                            create-option(obj-id, key, name, is-public) => {
+                                CentralUiBridge.create_select_option(obj-id, key, name, is-public);
+                            }
+                            edit-options(id) => {
+                                SchemaUiBridge.edit-options(id);
                             }
                         }
                         }

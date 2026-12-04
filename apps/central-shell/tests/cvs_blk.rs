@@ -85,6 +85,8 @@ mod cvs_blk_400_302;
 mod cvs_blk_410_208;
 #[path = "suite/cvs_blk_object_page_anytype_layout.rs"]
 mod cvs_blk_object_page_anytype_layout;
+#[path = "suite/cvs_blk_select_value_popover.rs"]
+mod cvs_blk_select_value_popover;
 #[path = "suite/cvs_blk_sprint45.rs"]
 mod cvs_blk_sprint45;
 #[path = "suite/cvs_blk_sprint48.rs"]
@@ -279,6 +281,9 @@ fn dispatch(module: &str, test: &str) {
         ("editor_layout_preview", "editor_layout_preview_inspector_and_blocks") => {
             editor_layout_preview::editor_layout_preview_inspector_and_blocks()
         }
+        ("cvs_blk_select_value_popover", "select_value_popover_anytype_layout") => {
+            cvs_blk_select_value_popover::select_value_popover_anytype_layout()
+        }
         ("cvs_blk_160_101_version_history", "cvs_blk_160_101_version_history_panel") => {
             cvs_blk_160_101_version_history::cvs_blk_160_101_version_history_panel()
         }
@@ -291,6 +296,10 @@ fn dispatch(module: &str, test: &str) {
 }
 
 const TESTS: &[(&str, &str)] = &[
+    (
+        "cvs_blk_select_value_popover",
+        "select_value_popover_anytype_layout",
+    ),
     (
         "cvs_blk_160_101_version_history",
         "cvs_blk_160_101_version_history_panel",

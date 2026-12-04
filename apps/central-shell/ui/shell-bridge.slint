@@ -326,6 +326,8 @@ export global CentralUiBridge {
     callback update_object_title(/* obj_id */ string, /* new_title */ string);
     callback change_object_type(/* obj_id */ string, /* new_type_key */ string);
     callback update_object_property(/* obj_id */ string, /* prop_key */ string, /* prop_type */ string, /* value */ string, /* is_public */ bool);
+    // CVS.BLK.120.201.DSK select popover: add an option and give the object that value.
+    callback create_select_option(/* obj_id */ string, /* prop_key */ string, /* name */ string, /* is_public */ bool);
     callback toggle_property_visibility(/* obj_id */ string, /* prop_key */ string);
     callback add_property_to_object(/* obj_id */ string, /* prop_name */ string, /* prop_type */ string, /* value */ string, /* is_public */ bool, /* save_to_schema */ bool);
     callback link_property_target(/* obj_id */ string, /* prop_key */ string, /* is_public */ bool);

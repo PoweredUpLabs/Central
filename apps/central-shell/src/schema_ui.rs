@@ -349,6 +349,22 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         });
     }
 
+    {
+        let vault = vault.clone();
+        let weak = window.as_weak();
+        window
+            .global::<SchemaUiBridge>()
+            .on_edit_options(move |property_id| {
+                let Some(window) = weak.upgrade() else {
+                    return;
+                };
+                let vault = vault.lock().expect("schema vault");
+                if let Err(err) = open_option_editor(&window, &vault, &property_id) {
+                    tracing::warn!("schema ui: {err}");
+                }
+            });
+    }
+
     on_unit!(window, vault, on_close_option_editor, |window, _| {
         window
             .global::<SchemaUiBridge>()
