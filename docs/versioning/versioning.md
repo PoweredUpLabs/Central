@@ -9,9 +9,30 @@ Central uses **four orthogonal tracks**. Do not mix them.
 | Track | What it versions | Format |
 |-------|------------------|--------|
 | **Release / batch** | Implementation sessions, `/NF` work; every quick test build | `vYY.MM.DD` / `vYY.MM.DDbX` |
-| **Public release** | Main releases of the app that people install and keep | SemVer `MAJOR.MINOR.PATCH` (pre-release tag for quick builds, §1b) |
+| **App version** | The version the app itself reports (status bar, Settings, `central --version`) | SemVer `MAJOR.MINOR.PATCH` (§1b) |
 | **UI kit** | Shared Figma page 3 components ↔ Slint kit parts | Semver (`MAJOR.MINOR.PATCH`) |
 | **Dewey feature ID** | Product address only — **not versioned** | Immutable `LLL.MMM.SSS.FFF.PPP[-III]` |
+
+## 0. The two numbers on every build
+
+Powerline's decision (2026-12-03): every Central build carries two numbers, and
+each has one job.
+
+| Number | Scheme | Where it appears | Example |
+|--------|--------|------------------|---------|
+| **Build / release name** | Date stamp `vYY.MM.DD` / `vYY.MM.DDbN` (§1) | GitHub Release tag and title, release file names, pacman `pkgver` | `v26.12.03b3` |
+| **App version** | SemVer `MAJOR.MINOR.PATCH` (§1b) | Inside the app: status bar, Settings › Updates, `central --version`; Cargo workspace `version` | `0.0.2` |
+
+How they relate:
+
+- The date stamp says **which build** it is and when it was made. A new one is
+  cut for every build (new day → `b1`, each batch → next `bN`).
+- The app version says **which version of the app** it is. It changes only when
+  Powerline decides the app has moved on (a bump in `Cargo.toml`), so many
+  builds in a row can carry the same app version.
+- GitHub Releases are always tagged and titled with the date stamp, never with
+  the SemVer number. Each release's notes name the app version it carries, for
+  example "Staging release v26.12.03b3 · app version 0.0.2".
 
 ---
 
@@ -32,7 +53,7 @@ Rules:
 
 ### Build artifacts and release labels
 
-App binaries and draft test releases use the release/batch stamp (`vYY.MM.DD` / `vYY.MM.DDbX`). Public releases use the app SemVer (§1b). The UI kit semver stays on its own track.
+App binaries and every GitHub Release, test or public, use the release/batch stamp (`vYY.MM.DD` / `vYY.MM.DDbX`). The app version (SemVer, §1b) is what the app shows inside it (§0). The UI kit semver stays on its own track.
 
 Windows release files are named `central-win11-vYY.MM.DDbX.exe` (for example `central-win11-v26.10.24b1.exe`). Do not put `-shell` in release filenames.
 
@@ -65,23 +86,23 @@ that lock is **not** applied here.
 
 ---
 
-## 1b. Public releases — app SemVer
+## 1b. App version — SemVer
 
-Batch stamps say **when** a build was made. Public releases say **what changed
-for the person installing it**. Both stay; a public release is a batch build
-that was tested and promoted.
+Date stamps say **which build** it is and when it was made. The app version says
+**what changed for the person using it**. Both stay (§0); a release is a tested
+build, still tagged with its date stamp, that carries the current app version.
 
 ### Format
 
 | Kind | Format | Example |
 |------|--------|---------|
-| Public (main) release | `MAJOR.MINOR.PATCH` | `0.2.0` |
-| Quick build (every batch) | `MAJOR.MINOR.PATCH-nightly.YYYYMMDD.X` | `0.2.0-nightly.20261203.1` |
-| Release candidate | `MAJOR.MINOR.PATCH-rc.N` | `0.2.0-rc.1` |
-| Git tag / GitHub Release | `v` + the version | `v0.2.0` |
+| App version | `MAJOR.MINOR.PATCH` | `0.0.2` |
+| Quick build (every batch), for update ordering | `MAJOR.MINOR.PATCH-nightly.YYYYMMDD.X` | `0.0.2-nightly.20261203.3` |
+| Release candidate | `MAJOR.MINOR.PATCH-rc.N` | `0.0.2-rc.1` |
 
-The numbers are always the **next public release** the build is heading for, so
-a quick build reads as "on the way to 0.2.0" and is clearly not a main release.
+The pre-release forms are for comparing builds (the update notice), not for tags
+or release names, which always use the date stamp (§0). Their numbers are the app
+version the build is heading for, so a quick build reads as "on the way to 0.0.2".
 
 ### Bump rules
 
@@ -124,19 +145,17 @@ pre-release labels alphabetically, and `beta` would sort before `nightly`.
 
 ### Promoting a batch to a public release
 
-1. Pick a tested batch draft (for example `v26.12.03b2`).
-2. Optional: cut `-rc.N` builds from it while it is checked on Deandra.
-3. Tag the same commit `vMAJOR.MINOR.PATCH`, publish the GitHub Release as a
-   normal (not pre-) release, and name the batch stamp it came from in the
-   release notes.
-4. Bump the workspace `version` to the next planned version.
+1. Pick a tested build (for example `v26.12.03b3`).
+2. Publish its GitHub Release under its date stamp, as a normal (not pre-)
+   release, and name the app version it carries in the release notes.
+3. Bump the workspace `version` to the next planned app version.
 
-Batch stamps stay the names of draft test builds and their files (§1); the
-public version is the name people see once a build is promoted.
+The date stamp stays the release tag and file name (§1); the app version is
+what people see inside the app.
 
 ### Not wired yet (follow-ups)
 
-- `scripts/release.sh` only accepts batch stamps; it does not cut `vX.Y.Z` yet.
+- `scripts/release.sh` does not yet write the app version into the release notes.
 - The update notice (`version_is_newer` in `apps/central-shell/src/host_linux.rs`)
   compares digits only, so it would read `0.0.2-nightly.20261203.3` as newer
   than `0.0.2`. It needs SemVer pre-release ordering before tagged quick builds
