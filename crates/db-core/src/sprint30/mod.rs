@@ -30,7 +30,7 @@ use search::{fuller_search as run_fuller_search, seed_search_corpus};
 
 const PERSONAL: &str = "space-personal-vault";
 const PROFILE_ID: &str = "profile-self";
-const APP_VERSION_CURRENT: &str = "0.1.0";
+const APP_VERSION_CURRENT: &str = "0.0.2";
 const APP_VERSION_AVAILABLE: &str = "0.2.0";
 
 /// One settings-and-search session backed by a vault plus host-local prefs.

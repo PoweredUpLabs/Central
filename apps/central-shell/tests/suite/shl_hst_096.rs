@@ -88,10 +88,10 @@ pub fn shl_hst_096_202_update_notice_does_not_touch_vault() {
     let before = fs::read(&marker).unwrap();
     let meta_before = fs::metadata(&marker).unwrap();
 
-    let notice = check_update_notice("0.1.0", &vault, Some("26.12.02b2"))
+    let notice = check_update_notice("0.0.2", &vault, Some("26.12.02b2"))
         .expect("newer override must produce a notice");
     assert_eq!(notice.latest_version, "26.12.02b2");
-    assert_eq!(notice.running_version, "0.1.0");
+    assert_eq!(notice.running_version, "0.0.2");
 
     let state_path = write_update_notice_state(&dirs, &notice).unwrap();
     assert!(state_path.starts_with(&dirs.state));

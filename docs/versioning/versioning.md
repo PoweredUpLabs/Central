@@ -91,13 +91,15 @@ a quick build reads as "on the way to 0.2.0" and is clearly not a main release.
 | **minor** | New features, backward compatible |
 | **patch** | Fixes only |
 
-- The line starts at **`0.1.0`**, which the Cargo workspace (`Cargo.toml`,
-  `version.workspace`) and `central --version` already report.
+- The app's own version is **`0.0.2`** (Powerline's choice, 2026-12-03). The
+  Cargo workspace (`Cargo.toml`, `version.workspace`), `central --version` and
+  the status bar report it. Release names keep the date stamp (§1), so build
+  `v26.12.03b3` shows `0.0.2` inside the app.
 - While on `0.x`, SemVer treats the API as unstable: a breaking change may bump
   **minor** instead of major. `1.0.0` is a deliberate call, not a side effect.
 - After a public release, bump the workspace `version` to the next planned
-  version so quick builds carry it (for example `0.2.0` once `0.1.0` ships;
-  `0.1.1` if only fixes are planned).
+  version so quick builds carry it (for example `0.0.3` or `0.1.0` once `0.0.2`
+  ships).
 - A public version is never reused or rebuilt, same as a batch stamp.
 
 ### How a batch stamp maps to a pre-release tag
@@ -107,15 +109,15 @@ version and add `-nightly.` + the full date + `.` + the batch number.
 
 | Batch stamp | Next public version | Pre-release version |
 |-------------|---------------------|---------------------|
-| `v26.12.03b1` | `0.1.0` | `0.1.0-nightly.20261203.1` |
-| `v26.12.03b2` | `0.1.0` | `0.1.0-nightly.20261203.2` |
-| `v26.12.04b1` | `0.1.0` | `0.1.0-nightly.20261204.1` |
-| `v26.12.04` (no batch) | `0.1.0` | `0.1.0-nightly.20261204.0` |
+| `v26.12.03b3` | `0.0.2` | `0.0.2-nightly.20261203.3` |
+| `v26.12.04b1` | `0.0.2` | `0.0.2-nightly.20261204.1` |
+| `v26.12.04b2` | `0.0.2` | `0.0.2-nightly.20261204.2` |
+| `v26.12.04` (no batch) | `0.0.2` | `0.0.2-nightly.20261204.0` |
 
 SemVer compares the date and batch numerically, so quick builds sort by date
 and then batch, and every one sorts **below** the public release it leads to:
 
-`0.1.0-nightly.20261203.1` < `0.1.0-nightly.20261203.2` < `0.1.0-rc.1` < `0.1.0`
+`0.0.2-nightly.20261203.3` < `0.0.2-nightly.20261204.1` < `0.0.2-rc.1` < `0.0.2`
 
 `rc` is used for candidates instead of `beta` because SemVer compares
 pre-release labels alphabetically, and `beta` would sort before `nightly`.
@@ -136,10 +138,10 @@ public version is the name people see once a build is promoted.
 
 - `scripts/release.sh` only accepts batch stamps; it does not cut `vX.Y.Z` yet.
 - The update notice (`version_is_newer` in `apps/central-shell/src/host_linux.rs`)
-  compares digits only, so it would read `0.1.0-nightly.20261203.1` as newer
-  than `0.1.0`. It needs SemVer pre-release ordering before tagged quick builds
+  compares digits only, so it would read `0.0.2-nightly.20261203.3` as newer
+  than `0.0.2`. It needs SemVer pre-release ordering before tagged quick builds
   ship.
-- pacman sorts `26.12.02b3` above `0.1.0`. The first SemVer package needs
+- pacman sorts `26.12.02b3` above `0.0.2`. The first SemVer package needs
   `epoch=1` in the PKGBUILDs so installed batch packages upgrade to it.
 
 ---
