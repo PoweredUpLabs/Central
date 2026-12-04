@@ -104,8 +104,6 @@ fn dispatch(module: &str, test: &str) {
         ("sprint15_object_chrome", "cvs_blk_410_204") => sprint15_object_chrome::cvs_blk_410_204(),
         ("sprint15_object_chrome", "cvs_blk_410_205") => sprint15_object_chrome::cvs_blk_410_205(),
         ("sprint15_object_chrome", "cvs_shr_410_401") => sprint15_object_chrome::cvs_shr_410_401(),
-        ("sprint15_object_chrome", "cvs_blk_160_101") => sprint15_object_chrome::cvs_blk_160_101(),
-        ("sprint15_object_chrome", "cvs_blk_160_201") => sprint15_object_chrome::cvs_blk_160_201(),
         ("sprint15_object_chrome", "cvs_blk_110_204") => sprint15_object_chrome::cvs_blk_110_204(),
         _ => panic!("unknown test {module}::{test}"),
     }
@@ -123,7 +121,5 @@ const TESTS: &[(&str, &str)] = &[
     ("sprint15_object_chrome", "cvs_blk_410_204"),
     ("sprint15_object_chrome", "cvs_blk_410_205"),
     ("sprint15_object_chrome", "cvs_shr_410_401"),
-    ("sprint15_object_chrome", "cvs_blk_160_101"),
-    ("sprint15_object_chrome", "cvs_blk_160_201"),
     ("sprint15_object_chrome", "cvs_blk_110_204"),
 ];

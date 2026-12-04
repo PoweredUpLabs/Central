@@ -40,6 +40,16 @@ export struct UiProperty {
     target_object_title: string,
 }
 
+// One saved version of the open object (CVS.BLK.160.101.DSK). `day_label` is set
+// on the first version of each day ("Today", "Yesterday", "Dec 1") and empty after.
+export struct UiRevision {
+    id: string,
+    day_label: string,
+    time_label: string,
+    summary: string,
+    current: bool,
+}
+
 export struct UiBlock {
     id: string,
     index: int,

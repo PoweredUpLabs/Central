@@ -145,6 +145,20 @@ pub struct UiShareGrantRow {
     pub revoked: bool,
 }
 
+/// One saved version of the open object, for Version history (`CVS.BLK.160.101.DSK`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UiRevision {
+    pub id: String,
+    /// "Today", "Yesterday" or a date such as "Dec 1"; empty when it repeats the row above.
+    pub day_label: String,
+    /// Local time, such as "2:41 PM".
+    pub time_label: String,
+    /// What changed, such as "Changed title from …".
+    pub summary: String,
+    /// True for the newest version, the one the object shows now.
+    pub current: bool,
+}
+
 /// One space-rail row: agent, favorite, saved view, tool shortcut, or bin item.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct UiNavLink {
@@ -330,6 +344,12 @@ pub enum UiIntent {
     RestoreObjectFromBin {
         object_id: ObjectId,
     },
+    /// Version history (`CVS.BLK.160.201.DSK`): bring back an older version; later
+    /// versions are kept.
+    RestoreObjectRevision {
+        object_id: ObjectId,
+        revision_id: String,
+    },
     OpenView {
         view_id: ObjectId,
     },
@@ -473,6 +493,8 @@ pub struct UiViewportSnapshot {
     pub selected_template_id: String,
     pub active_object_card: Option<UiObjectCard>,
     pub active_object_properties: Vec<UiProperty>,
+    /// Saved versions of the open object, newest first (`CVS.BLK.160.101.DSK`).
+    pub active_object_revisions: Vec<UiRevision>,
     pub active_object_blocks: Vec<UiBlock>,
     /// Device-local undo stacks keyed by object id (sprint 45).
     #[serde(skip)]
@@ -661,6 +683,7 @@ impl UiViewportSnapshot {
             selected_template_id: String::new(),
             active_object_card: None,
             active_object_properties: Vec::new(),
+            active_object_revisions: Vec::new(),
             active_object_blocks: Vec::new(),
             editor_undo: BTreeMap::new(),
             editor_clipboard: String::new(),
@@ -1049,10 +1072,12 @@ impl UiViewportSnapshot {
 
                 self.active_object_card = Some(doc_to_ui_card(&doc));
                 self.active_object_properties = build_ui_properties_for_doc(vault, &doc);
+                self.active_object_revisions = build_ui_revisions(vault, &obj_id);
                 self.set_active_blocks_from_sm(&mut block_sm);
             } else {
                 self.active_object_card = None;
                 self.active_object_properties.clear();
+                self.active_object_revisions.clear();
                 self.clear_active_blocks();
                 self.active_view_mode_str = "query_view".to_string();
             }
@@ -1600,6 +1625,12 @@ impl UiViewportSnapshot {
             }
             UiIntent::RestoreObjectFromBin { object_id } => {
                 let _ = vault.restore_object_from_bin(object_id);
+            }
+            UiIntent::RestoreObjectRevision {
+                object_id,
+                revision_id,
+            } => {
+                let _ = vault.restore_object_history(object_id, revision_id);
             }
             UiIntent::PurgeObjectFromBin { object_id } => {
                 let _ = vault.purge_object_from_bin(object_id);
@@ -2214,6 +2245,47 @@ impl UiViewportSnapshot {
 }
 
 /// The Bin's "Deleted" column: "Dec 1" this year, "Dec 1, 2025" before it.
+/// Saved versions of one object, newest first, with a day heading on the first row of
+/// each day (`CVS.BLK.160.101.DSK`).
+pub fn build_ui_revisions(vault: &VaultManager, object_id: &str) -> Vec<UiRevision> {
+    use chrono::{Datelike, Duration, Local, TimeZone};
+    let Ok(history) = vault.list_object_history(object_id) else {
+        return Vec::new();
+    };
+    let today = Local::now().date_naive();
+    let mut rows = Vec::new();
+    let mut last_day = String::new();
+    for (n, revision) in history.iter().rev().enumerate() {
+        let Some(when) = Local.timestamp_millis_opt(revision.created_at).single() else {
+            continue;
+        };
+        let date = when.date_naive();
+        let day = if date == today {
+            "Today".to_string()
+        } else if date + Duration::days(1) == today {
+            "Yesterday".to_string()
+        } else if date.year() == today.year() {
+            when.format("%b %-d").to_string()
+        } else {
+            when.format("%b %-d, %Y").to_string()
+        };
+        let day_label = if day == last_day {
+            String::new()
+        } else {
+            last_day = day.clone();
+            day
+        };
+        rows.push(UiRevision {
+            id: revision.revision_id.clone(),
+            day_label,
+            time_label: when.format("%-I:%M %p").to_string(),
+            summary: revision.summary.clone(),
+            current: n == 0,
+        });
+    }
+    rows
+}
+
 fn bin_deleted_label(deleted_at_ms: i64) -> String {
     use chrono::{Datelike, Local, TimeZone};
     match Local.timestamp_millis_opt(deleted_at_ms).single() {

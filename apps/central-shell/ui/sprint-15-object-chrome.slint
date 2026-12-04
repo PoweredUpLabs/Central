@@ -454,44 +454,6 @@ export component Sprint15ObjectChrome inherits Rectangle {
             }
         }
 
-        if Sprint15Chrome.allow-history : Rectangle {
-            height: 32px;
-            border-radius: CentralTokens.radius-sm;
-            background: CentralTokens.color-bg-rail-inner;
-            Text {
-                x: CentralTokens.spacing-sm;
-                text: "Version history";
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-caption;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.BLK.160.101.DSK";
-                accessible-value: Sprint15Chrome.history-line;
-                clicked => { Sprint15Chrome.refresh(); }
-            }
-        }
-
-        if Sprint15Chrome.allow-restore : Rectangle {
-            height: 32px;
-            border-radius: CentralTokens.radius-sm;
-            background: CentralTokens.color-bg-rail-inner;
-            Text {
-                x: CentralTokens.spacing-sm;
-                text: "Restore revision";
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-caption;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.BLK.160.201.DSK";
-                accessible-value: Sprint15Chrome.restore-proof;
-                clicked => { Sprint15Chrome.restore(); }
-            }
-        }
-
         Rectangle {
             height: 32px;
             border-radius: CentralTokens.radius-sm;

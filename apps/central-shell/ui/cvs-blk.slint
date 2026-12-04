@@ -1119,8 +1119,8 @@ export component ObjectPageEditor inherits Flickable {
             dewey: "CVS.BLK.160.101.DSK";
             value: "menu";
             clicked => {
-                CentralUiBridge.object_inspector_tab = 1;
-                root.properties-open = true;
+                CentralUiBridge.selected_revision_index = 0;
+                CentralUiBridge.version_history_open = true;
                 root.object-menu-open = false;
             }
         }

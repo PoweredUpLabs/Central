@@ -54,7 +54,6 @@ export component EditorLayoutPreview inherits Window {
         { id: "b7", index: 7, block_type: "paragraph", text: "" },
     ];
     in property <string> space-name: "Powered Up Labs";
-    in-out property <int> inspector-tab <=> inspector.tab;
 
     callback update-property(string, string, string, string, bool);
     callback add-property(string, string, string, string, bool, bool);

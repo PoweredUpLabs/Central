@@ -592,6 +592,23 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         slint_props,
         |left, right| left.key == right.key,
     ));
+    // CVS.BLK.160.101 — Version history rows, newest first.
+    let revisions: Vec<UiRevision> = snapshot
+        .active_object_revisions
+        .iter()
+        .map(|r| UiRevision {
+            id: SharedString::from(r.id.as_str()),
+            day_label: SharedString::from(r.day_label.as_str()),
+            time_label: SharedString::from(r.time_label.as_str()),
+            summary: SharedString::from(r.summary.as_str()),
+            current: r.current,
+        })
+        .collect();
+    bridge.set_active_object_revisions(sync_rows(
+        bridge.get_active_object_revisions(),
+        revisions,
+        |left, right| left.id == right.id,
+    ));
 
     let slint_blocks: Vec<UiBlock> = snapshot
         .active_object_blocks
@@ -872,6 +889,14 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
     bridge.on_delete_object(move |obj_id| {
         let _ = tx.try_send(UiIntent::DeleteObject {
             object_id: obj_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_restore_object_revision(move |obj_id, revision_id| {
+        let _ = tx.try_send(UiIntent::RestoreObjectRevision {
+            object_id: obj_id.to_string(),
+            revision_id: revision_id.to_string(),
         });
     });
 
