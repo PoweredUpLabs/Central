@@ -111,8 +111,8 @@ fn run(check: impl std::future::Future<Output = Result<(), String>> + 'static) {
 
 /// The space's query views: table, board, timeline and gallery, plus the list
 /// and month calendar tabs.
-pub fn cvs_blk_140_006_query_views_strike_done_tasks() {
-    run(async {
+async fn query_views() -> Result<(), String> {
+    {
         let window = open_shell();
         let bridge = window.global::<central_shell::CentralUiBridge>();
         // The table edits its first row's title inline, so lead with another task.
@@ -154,13 +154,13 @@ pub fn cvs_blk_140_006_query_views_strike_done_tasks() {
             expect_struck(&window, place)?;
         }
         Ok(())
-    });
+    }
 }
 
 /// A set or collection's own views: grid, list, gallery, board and the open
 /// calendar day.
-pub fn cvs_blk_140_006_set_views_strike_done_tasks() {
-    run(async {
+async fn set_views() -> Result<(), String> {
+    {
         let window = open_shell();
         let views = window.global::<central_shell::ViewsUiBridge>();
         let row = |id: &str, title: &str, done: bool| central_shell::UiViewRow {
@@ -226,23 +226,14 @@ pub fn cvs_blk_140_006_set_views_strike_done_tasks() {
             views.set_layout(layout.into());
             expect_struck(&window, layout)?;
         }
-        // The board shows a card per task now, not a comma list of titles.
-        views.set_layout("kanban".into());
-        let cards: Vec<_> = by_label(&window, "CVS.QRY.220.205.DSK")
-            .into_iter()
-            .map(|e| value_of(&e))
-            .collect();
-        if !cards.contains(&"task-done".to_string()) || !cards.contains(&"task-open".to_string()) {
-            return Err(format!("board cards were {cards:?}"));
-        }
         Ok(())
-    });
+    }
 }
 
 /// The sidebar's Recent and Favorites, the dashboard's Pinned card and the
 /// Ctrl+K search window.
-pub fn cvs_blk_140_006_sidebar_dashboard_and_search_strike_done_tasks() {
-    run(async {
+async fn sidebar_dashboard_and_search() -> Result<(), String> {
+    {
         let window = open_shell();
         let bridge = window.global::<central_shell::CentralUiBridge>();
 
@@ -287,6 +278,61 @@ pub fn cvs_blk_140_006_sidebar_dashboard_and_search_strike_done_tasks() {
         bridge.set_search_palette_query("p".into());
         bridge.set_search_palette_open(true);
         expect_struck(&window, "search")?;
+        Ok(())
+    }
+}
+
+/// Dewey: `CVS.BLK.140.006.DSK` — a done task is struck through in the space's
+/// query views, a set's own views, the sidebar, the dashboard and search.
+pub fn cvs_blk_140_006_done_tasks_struck_everywhere() {
+    run(async {
+        query_views().await?;
+        set_views().await?;
+        sidebar_dashboard_and_search().await
+    });
+}
+
+/// Dewey: `CVS.QRY.220.205.DSK` — like Anytype, a set's board shows one card per
+/// object in each column, not a comma list of titles.
+pub fn cvs_qry_220_205_set_board_card_per_object() {
+    run(async {
+        let window = open_shell();
+        let views = window.global::<central_shell::ViewsUiBridge>();
+        let row = |id: &str, title: &str| central_shell::UiViewRow {
+            id: id.into(),
+            title: title.into(),
+            selected: false,
+            done: false,
+        };
+        let column = |key: &str, cards: Vec<central_shell::UiViewRow>| {
+            central_shell::UiViewsKanbanColumn {
+                key: key.into(),
+                color: "blue".into(),
+                hidden: false,
+                ids_csv: "".into(),
+                titles_csv: "".into(),
+                cards: ModelRc::from(Rc::new(VecModel::from(cards))),
+            }
+        };
+        views.set_owner_id("set-tasks".into());
+        views.set_layout("kanban".into());
+        views.set_kanban_columns(ModelRc::from(Rc::new(VecModel::from(vec![
+            column("Todo", vec![row("a", "Call plumber"), row("b", "Book dentist")]),
+            column("Done", vec![row("c", "Pay rent")]),
+        ]))));
+        let cards = by_label(&window, "CVS.QRY.220.205.DSK");
+        let ids: Vec<_> = cards.iter().map(value_of).collect();
+        if ids != ["a", "b", "c"] {
+            return Err(format!("board cards were {ids:?}"));
+        }
+        // Cards in one column stack top to bottom and do not overlap.
+        let (a, b) = (&cards[0], &cards[1]);
+        if b.absolute_position().y < a.absolute_position().y + a.size().height {
+            return Err("cards in a column overlap".into());
+        }
+        if cards[2].absolute_position().x <= a.absolute_position().x {
+            return Err("Done column is not right of Todo".into());
+        }
         Ok(())
     });
 }

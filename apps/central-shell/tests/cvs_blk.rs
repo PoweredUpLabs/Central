@@ -184,9 +184,8 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_blk_120_201_inline_property_value", "cvs_blk_120_201_inline_property_value") => cvs_blk_120_201_inline_property_value::cvs_blk_120_201_inline_property_value(),
         ("cvs_blk_140_task_basics", "cvs_blk_140_002_task_done_checkbox") => cvs_blk_140_task_basics::cvs_blk_140_002_task_done_checkbox(),
         ("cvs_blk_140_task_basics", "cvs_blk_140_005_due_date_calendar") => cvs_blk_140_task_basics::cvs_blk_140_005_due_date_calendar(),
-        ("cvs_blk_140_006", "cvs_blk_140_006_query_views_strike_done_tasks") => cvs_blk_140_006::cvs_blk_140_006_query_views_strike_done_tasks(),
-        ("cvs_blk_140_006", "cvs_blk_140_006_set_views_strike_done_tasks") => cvs_blk_140_006::cvs_blk_140_006_set_views_strike_done_tasks(),
-        ("cvs_blk_140_006", "cvs_blk_140_006_sidebar_dashboard_and_search_strike_done_tasks") => cvs_blk_140_006::cvs_blk_140_006_sidebar_dashboard_and_search_strike_done_tasks(),
+        ("cvs_blk_140_006", "cvs_blk_140_006_done_tasks_struck_everywhere") => cvs_blk_140_006::cvs_blk_140_006_done_tasks_struck_everywhere(),
+        ("cvs_blk_140_006", "cvs_qry_220_205_set_board_card_per_object") => cvs_blk_140_006::cvs_qry_220_205_set_board_card_per_object(),
         ("cvs_blk_120_202_add_property_popover", "cvs_blk_120_202_add_property_popover") => cvs_blk_120_202_add_property_popover::cvs_blk_120_202_add_property_popover(),
         ("cvs_blk_120_401_property_privacy_lock", "cvs_blk_120_401_property_privacy_lock") => cvs_blk_120_401_property_privacy_lock::cvs_blk_120_401_property_privacy_lock(),
         ("cvs_blk_140_101", "cvs_blk_140_101_open_object_shows_sync_state_and_time") => cvs_blk_140_101::cvs_blk_140_101_open_object_shows_sync_state_and_time(),
@@ -343,15 +342,11 @@ const TESTS: &[(&str, &str)] = &[
     ),
     (
         "cvs_blk_140_006",
-        "cvs_blk_140_006_query_views_strike_done_tasks",
+        "cvs_blk_140_006_done_tasks_struck_everywhere",
     ),
     (
         "cvs_blk_140_006",
-        "cvs_blk_140_006_set_views_strike_done_tasks",
-    ),
-    (
-        "cvs_blk_140_006",
-        "cvs_blk_140_006_sidebar_dashboard_and_search_strike_done_tasks",
+        "cvs_qry_220_205_set_board_card_per_object",
     ),
     (
         "cvs_blk_120_202_add_property_popover",

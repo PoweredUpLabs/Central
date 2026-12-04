@@ -3365,7 +3365,7 @@ mod tests {
     /// CVS.BLK.140.006 — ticking Done marks the task done on every card the
     /// app shows it on, and unticking clears it again.
     #[tokio::test]
-    async fn cvs_blk_140_006_done_reaches_every_card() {
+    async fn done_reaches_every_card() {
         let (_dir, mut vault, mut snapshot) = seed_two_tasks();
         let id = snapshot.ui_query_objects[0].id.clone();
         let other = snapshot.ui_query_objects[1].id.clone();

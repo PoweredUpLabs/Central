@@ -1525,7 +1525,7 @@ mod tests {
     /// CVS.BLK.140.006 — a set's views learn which shown tasks are done, so the
     /// grid, list, gallery, board and calendar day can strike them through.
     #[test]
-    fn cvs_blk_140_006_views_session_lists_done_tasks() {
+    fn views_session_lists_done_tasks() {
         let dir = tempdir().unwrap();
         let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
         let owner = vault
