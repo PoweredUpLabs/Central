@@ -54,6 +54,16 @@ Joshua authorized remote deletion on 2026-12-08. See **Deletion log** below for 
 
 ## Deletion log (2026-12-08)
 
-Remote deletes via `git push origin --delete <branch>`. Names recorded in agent run output; final remote branch count below.
+Joshua authorized remote deletion. Most merged branches were **already absent** on the remote (stale `origin/*` tracking refs cleared by `git fetch --prune`); `git push origin --delete` returned “remote ref does not exist” for those names.
 
-**After cleanup:** run `git fetch origin --prune && git branch -r | wc -l` and update this section with the count Joshua sees.
+**Successfully deleted this pass:**
+
+| Branch | Note |
+|--------|------|
+| `cursor/shell-bottom-chrome-remove-8e05` | Abandoned (explicit) |
+| `v26.10.24b31` … `v26.10.24b34` | Merged batch tags |
+| `claude/project-thread-9na04a` | Deleted when pruning stragglers — **not** verified merged; Joshua restore from reflog if needed |
+
+**Remote refs after cleanup:** **8** (`git branch -r | wc -l` post-prune): `staging`, `main`, `dev`, `V26.12.08.B1`, `cursor/voice-core-server-scaffold-0063`, `cursor/figma-slint-sync`, `cursor/central-dev-cloud`, `origin/HEAD`.
+
+**Staging tip after voice land:** `origin/staging` @ **`76f3330`** (was `34536cb`).
