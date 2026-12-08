@@ -24,12 +24,10 @@ fn shl_spc_250_101_sidebar_widget_board_or_compact_links() {
 
         click_label(&window, "SHL.SPC.250.101.DSK").await?;
         let bridge = window.global::<central_shell::CentralUiBridge>();
-        let compact = wait_until(|| bridge.get_s19_sidebar_mode().as_str() == "compact_links").await;
+        let compact =
+            wait_until(|| bridge.get_s19_sidebar_mode().as_str() == "compact_links").await;
         if !compact {
-            return Err(format!(
-                "mode stayed {}",
-                bridge.get_s19_sidebar_mode()
-            ));
+            return Err(format!("mode stayed {}", bridge.get_s19_sidebar_mode()));
         }
         if accessible_value(&window, "SHL.SPC.250.101.DSK")? != "compact_links" {
             return Err("switch value did not follow the compact list".into());
@@ -43,10 +41,7 @@ fn shl_spc_250_101_sidebar_widget_board_or_compact_links() {
         click_label(&window, "SHL.SPC.250.101.DSK").await?;
         let widgets = wait_until(|| bridge.get_s19_sidebar_mode().as_str() == "widgets").await;
         if !widgets {
-            return Err(format!(
-                "mode stayed {}",
-                bridge.get_s19_sidebar_mode()
-            ));
+            return Err(format!("mode stayed {}", bridge.get_s19_sidebar_mode()));
         }
         if label_count(&window, "sprint19-widget-board") != 1 {
             return Err("widget board did not return".into());

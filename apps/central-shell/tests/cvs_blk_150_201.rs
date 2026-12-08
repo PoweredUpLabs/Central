@@ -27,7 +27,12 @@ fn cvs_blk_150_201_link_two_objects_without_inserting_a_block() {
         .create_object(SPACE, ObjectType::Note, "Graph target", None)
         .expect("graph target");
     let from_menu = vault
-        .link_without_block(&menu_source.id, &menu_target.id, LinkOrigin::Menu, Some(&cap))
+        .link_without_block(
+            &menu_source.id,
+            &menu_target.id,
+            LinkOrigin::Menu,
+            Some(&cap),
+        )
         .expect("menu");
     let from_graph = vault
         .link_without_block(

@@ -15,14 +15,20 @@ fn cvs_blk_210_306() {
         scratch
             .append_block(BlockNode::with_id(
                 "seed",
-                BlockKind::Paragraph { text: String::new() },
+                BlockKind::Paragraph {
+                    text: String::new(),
+                },
             ))
             .unwrap();
         let quoted = scratch
             .update_block_text_or_slash("seed", "/quote Said")
             .unwrap()
             .unwrap();
-        if quoted.kind != (BlockKind::Quote { text: "Said".to_string() }) {
+        if quoted.kind
+            != (BlockKind::Quote {
+                text: "Said".to_string(),
+            })
+        {
             *slot.borrow_mut() = format!("slash quote produced {:?}", quoted.kind);
             let _ = slint::quit_event_loop();
             return;

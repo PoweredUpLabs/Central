@@ -39,7 +39,10 @@ fn cvs_scm_260_202_reuse_property_template_or_view_in_owner_space() {
         )
         .expect("property");
     let mut content = BTreeMap::new();
-    content.insert("starter".to_string(), PropertyValue::Text("weekly".to_string()));
+    content.insert(
+        "starter".to_string(),
+        PropertyValue::Text("weekly".to_string()),
+    );
     let template = vault
         .create_type_template(SPACE, "task", "Weekly", content, false)
         .expect("template");
@@ -121,7 +124,8 @@ fn cvs_scm_260_202_reuse_property_template_or_view_in_owner_space() {
     assert_eq!(dest_view.sorts, sorts);
     assert_eq!(dest_view.columns, vec!["title".to_string()]);
     assert_ne!(dest_view.view_id, view.view_id);
-    let summary = "property:Sprint Label|template:weekly|view:Open tasks|foreign:refused".to_string();
+    let summary =
+        "property:Sprint Label|template:weekly|view:Open tasks|foreign:refused".to_string();
     let expected = summary.clone();
     drive(move |window| async move {
         show(

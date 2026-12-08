@@ -4,9 +4,7 @@
 mod support;
 
 use central_shell::Sprint28Surface;
-use db_core::{
-    FilterOperator, FilterPredicate, ObjectType, PropertyValue, VaultManager,
-};
+use db_core::{FilterOperator, FilterPredicate, ObjectType, PropertyValue, VaultManager};
 use support::{drive, owner, show, SPACE};
 
 #[test]
@@ -28,28 +26,47 @@ fn cvs_qry_280_202_drop_onto_view_writes_filtered_properties() {
         },
     ];
     let view = vault
-        .save_sprint28_view(SPACE, None, "Done", Some(&ObjectType::Task), &filters, &[], &[])
+        .save_sprint28_view(
+            SPACE,
+            None,
+            "Done",
+            Some(&ObjectType::Task),
+            &filters,
+            &[],
+            &[],
+        )
         .expect("view");
     let task = vault
         .create_object(SPACE, ObjectType::Task, "File the receipt", None)
         .expect("task");
     assert_eq!(
-        task.public_properties.get("status").and_then(PropertyValue::as_text),
+        task.public_properties
+            .get("status")
+            .and_then(PropertyValue::as_text),
         Some("Backlog")
     );
     let dropped = vault
         .drop_object_onto_view(&task.id, &view.view_id, Some(&cap))
         .expect("drop");
     assert!(dropped.visible);
-    assert_eq!(dropped.written, vec!["status".to_string(), "priority".to_string()]);
+    assert_eq!(
+        dropped.written,
+        vec!["status".to_string(), "priority".to_string()]
+    );
     let stored = vault.get_object(&task.id).expect("load").expect("task");
     assert_eq!(stored.title(), "File the receipt");
     assert_eq!(
-        stored.public_properties.get("status").and_then(PropertyValue::as_text),
+        stored
+            .public_properties
+            .get("status")
+            .and_then(PropertyValue::as_text),
         Some("Done")
     );
     assert_eq!(
-        stored.public_properties.get("priority").and_then(PropertyValue::as_text),
+        stored
+            .public_properties
+            .get("priority")
+            .and_then(PropertyValue::as_text),
         Some("High")
     );
     let summary = "wrote:status,priority|visible:yes|title:File the receipt".to_string();

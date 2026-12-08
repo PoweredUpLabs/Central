@@ -10,12 +10,7 @@ fn shl_spc_230_102_saved_view_nav_opens_layout() {
     common::run_shell(|window| async move {
         let (_dir, mut vault) = common::personal_vault();
         let view = vault
-            .create_object(
-                common::SPACE,
-                db_core::ObjectType::View,
-                "Open tasks",
-                None,
-            )
+            .create_object(common::SPACE, db_core::ObjectType::View, "Open tasks", None)
             .expect("view");
         vault
             .set_object_property(&view.id, "layout_mode", "select", "kanban", true)
@@ -27,7 +22,10 @@ fn shl_spc_230_102_saved_view_nav_opens_layout() {
 
         let links = common::labeled(&window, "SHL.SPC.230.102.DSK");
         assert_eq!(links.len(), 1);
-        assert_eq!(common::accessible_text(links[0].accessible_value()), view.id);
+        assert_eq!(
+            common::accessible_text(links[0].accessible_value()),
+            view.id
+        );
         links[0].single_click(PointerEventButton::Left).await;
 
         let bridge = window.global::<central_shell::CentralUiBridge>();

@@ -21,7 +21,7 @@ use voice_core::stt::{SpeechToText, SttError};
 use voice_core::tts::{TtsAudio, TtsEngine, TtsError};
 use voice_server::config::ServerConfig;
 use voice_server::protocol::Dialect;
-use voice_server::{router, AppState, Engines};
+use voice_server::{AppState, Engines};
 
 /// Replies "You said: <last user message>. Done." token by token.
 struct EchoLlm {
@@ -121,10 +121,11 @@ async fn start(setup: Setup) -> SocketAddr {
     let state = AppState {
         config: Arc::new(setup.config),
         engines,
+        runtime: voice_server::registry::RuntimeTelemetry::default(),
     };
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
-    tokio::spawn(async move { axum::serve(listener, router(state)).await.unwrap() });
+    tokio::spawn(async move { voice_server::serve(listener, state).await.unwrap() });
     addr
 }
 

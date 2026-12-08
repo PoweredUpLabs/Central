@@ -1,6 +1,8 @@
 //! xAI Grok Voice upstream (`wss://api.x.ai/v1/realtime`) relay and event
 //! translation (OpenAI GA ↔ Grok). Dewey support for remote provider seam.
 
+use std::net::SocketAddr;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
 use axum::extract::ws::{Message as ClientMessage, WebSocket};
@@ -147,27 +149,37 @@ pub async fn try_connect(
         .map_err(|e| e.to_string())
 }
 
+static GROK_SESSIONS: AtomicU64 = AtomicU64::new(0);
+
 /// Relay hermes-talk ↔ xAI when `VOICE_PROVIDER=grok` (or fall back to local).
-pub async fn handle_socket(socket: WebSocket, app: AppState) {
+pub async fn handle_socket(socket: WebSocket, app: AppState, peer: Option<SocketAddr>) {
     let grok = match &app.config.grok {
         Some(config) => config.clone(),
         None => {
             warn!("VOICE_PROVIDER requires XAI_API_KEY; falling back to local pipeline");
-            return crate::connection::handle_socket(socket, app).await;
+            app.runtime
+                .record_error("grok provider selected but XAI_API_KEY missing");
+            return crate::connection::handle_socket(socket, app, peer).await;
         }
     };
     let upstream = match try_connect(&grok).await {
         Ok(ws) => ws,
         Err(err) => {
+            app.runtime
+                .record_error(format!("grok upstream connect failed: {err}"));
             if app.config.provider.fallback_local() {
                 warn!(error = %err, "grok connect failed; using local pipeline");
-                return crate::connection::handle_socket(socket, app).await;
+                return crate::connection::handle_socket(socket, app, peer).await;
             }
             warn!(error = %err, "grok connect failed");
             return;
         }
     };
+    let n = GROK_SESSIONS.fetch_add(1, Ordering::Relaxed) + 1;
+    let session_id = format!("grok_{n:06}");
+    app.runtime.register(&session_id, peer, "grok_relay");
     relay(socket, upstream, app.config.dialect).await;
+    app.runtime.unregister(&session_id);
 }
 
 async fn relay(

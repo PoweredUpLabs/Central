@@ -22,17 +22,22 @@ fn cvs_blk_120_201_inline_property_value() {
             *slot.borrow_mut() = format!("property value {:?}", found[0].accessible_value());
         } else {
             found[0].single_click(PointerEventButton::Left).await;
-            window.window().dispatch_event(slint::platform::WindowEvent::KeyPressed {
-                text: SharedString::from("!"),
-            });
-            window.window().dispatch_event(slint::platform::WindowEvent::KeyReleased {
-                text: SharedString::from("!"),
-            });
+            window
+                .window()
+                .dispatch_event(slint::platform::WindowEvent::KeyPressed {
+                    text: SharedString::from("!"),
+                });
+            window
+                .window()
+                .dispatch_event(slint::platform::WindowEvent::KeyReleased {
+                    text: SharedString::from("!"),
+                });
             let callback = edited.borrow().clone();
             let value = found[0].accessible_value().unwrap_or_default().to_string();
             if !callback.contains("notes|text|") || !callback.contains('!') {
                 if !value.contains('!') {
-                    *slot.borrow_mut() = format!("property edit callback {callback:?}, value {value:?}");
+                    *slot.borrow_mut() =
+                        format!("property edit callback {callback:?}, value {value:?}");
                 }
             }
         }

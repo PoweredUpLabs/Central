@@ -33,7 +33,9 @@ fn cvs_blk_230_201() {
         };
         let header = label_value(&window, "Table header").unwrap_or_default();
         let body = label_value(&window, "Table body").unwrap_or_default();
-        if header != "Name\tRole" || body != "Ada\tOwner" || !digest.contains("table|closed|Ada\tOwner|Name\tRole")
+        if header != "Name\tRole"
+            || body != "Ada\tOwner"
+            || !digest.contains("table|closed|Ada\tOwner|Name\tRole")
         {
             *slot.borrow_mut() = format!("table header {header} body {body} digest {digest}");
             let _ = slint::quit_event_loop();
@@ -68,7 +70,8 @@ fn cvs_blk_230_201() {
             let body = label_value(&window, "Table body").unwrap_or_default();
             let header = label_value(&window, "Table header").unwrap_or_default();
             let digest = label_value(&window, "CVS.BLK.230.201.DSK").unwrap_or_default();
-            if header != "Name\tRole" || body != "Ada\tBuilder" || !digest.contains("Ada\tBuilder") {
+            if header != "Name\tRole" || body != "Ada\tBuilder" || !digest.contains("Ada\tBuilder")
+            {
                 *slot.borrow_mut() = format!("edited header {header} body {body} digest {digest}");
             }
         }

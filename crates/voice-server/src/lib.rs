@@ -3,13 +3,16 @@
 //! - Dewey: `VC.LX.AG.010.001` — `/v1/realtime` WebSocket server ([`connection`], [`protocol`])
 //! - Dewey: `VC.LX.AG.010.002` — hermes-talk binding, `TALK_PROVIDER=local` ([`config`])
 
+use std::net::SocketAddr;
 use std::sync::Arc;
 
-use axum::extract::{State, WebSocketUpgrade};
+use axum::extract::{ConnectInfo, State, WebSocketUpgrade};
 use axum::http::{header, HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
+use axum::Json;
 use axum::Router;
+use serde_json::Value;
 use voice_core::llm::client::{ChatBackend, LlmClient};
 use voice_core::stt::{SpeechToText, SttError, WhisperConfig, WhisperStt};
 use voice_core::tts::edge::EdgeTtsEngine;
@@ -20,8 +23,11 @@ pub mod config;
 pub mod connection;
 pub mod grok;
 pub mod protocol;
+pub mod registry;
+pub mod status;
 
-use config::ServerConfig;
+use config::{ServerConfig, SttEngineChoice};
+use registry::RuntimeTelemetry;
 
 /// The pipeline backends. Tests substitute fakes.
 #[derive(Clone)]
@@ -35,6 +41,18 @@ pub struct Engines {
 pub struct AppState {
     pub config: Arc<ServerConfig>,
     pub engines: Engines,
+    pub runtime: RuntimeTelemetry,
+}
+
+impl AppState {
+    pub fn from_config(config: ServerConfig) -> Self {
+        let engines = Engines::from_config(&config);
+        Self {
+            config: Arc::new(config),
+            engines,
+            runtime: RuntimeTelemetry::default(),
+        }
+    }
 }
 
 /// STT placeholder when Whisper is not compiled in or has no model.
@@ -61,21 +79,33 @@ impl Engines {
         });
         let tts: Arc<dyn TtsEngine> = Arc::new(FallbackTts::new(edge, piper));
 
-        let stt: Arc<dyn SpeechToText> = match &config.whisper_model {
-            None => Arc::new(UnavailableStt(
-                "WHISPER_MODEL_PATH is not set; audio turns cannot be transcribed".into(),
+        let stt: Arc<dyn SpeechToText> = match config.stt_engine {
+            SttEngineChoice::FasterWhisper => Arc::new(UnavailableStt(
+                "STT_BACKEND=faster-whisper: faster-whisper adapter is not wired in this build; \
+                 set STT_BACKEND=super-whisper or run an external faster-whisper service"
+                    .into(),
             )),
-            Some(path) => {
-                let mut whisper = WhisperConfig::new(path);
-                whisper.language = config.whisper_language.clone();
-                match WhisperStt::new(whisper) {
-                    Ok(stt) => Arc::new(stt),
-                    Err(e) => {
-                        tracing::error!(error = %e, "whisper STT unavailable");
-                        Arc::new(UnavailableStt(e.to_string()))
+            SttEngineChoice::Piper => Arc::new(UnavailableStt(
+                "STT_BACKEND=piper: Piper is offline TTS only (VC.LX.SP.003.003); \
+                 choose Super Whisper or Faster Whisper for speech-to-text"
+                    .into(),
+            )),
+            SttEngineChoice::SuperWhisper => match &config.whisper_model {
+                None => Arc::new(UnavailableStt(
+                    "WHISPER_MODEL_PATH is not set; audio turns cannot be transcribed".into(),
+                )),
+                Some(path) => {
+                    let mut whisper = WhisperConfig::new(path);
+                    whisper.language = config.whisper_language.clone();
+                    match WhisperStt::new(whisper) {
+                        Ok(stt) => Arc::new(stt),
+                        Err(e) => {
+                            tracing::error!(error = %e, "whisper STT unavailable");
+                            Arc::new(UnavailableStt(e.to_string()))
+                        }
                     }
                 }
-            }
+            },
         };
         Self { llm, tts, stt }
     }
@@ -84,12 +114,43 @@ impl Engines {
 pub fn router(state: AppState) -> Router {
     Router::new()
         .route("/v1/realtime", get(realtime_upgrade))
+        .route("/v1/voice/status", get(voice_status))
         .route("/healthz", get(|| async { "ok" }))
         .with_state(state)
 }
 
+/// Serve with loopback-aware routing (`ConnectInfo` for `/v1/voice/status`).
+pub async fn serve(
+    listener: tokio::net::TcpListener,
+    state: AppState,
+) -> Result<(), std::io::Error> {
+    axum::serve(
+        listener,
+        router(state).into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .await
+}
+
+async fn voice_status(
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    State(state): State<AppState>,
+) -> Response {
+    if !peer.ip().is_loopback() {
+        return (StatusCode::FORBIDDEN, Json(json_local_only())).into_response();
+    }
+    Json(status::status_json(&state)).into_response()
+}
+
+fn json_local_only() -> Value {
+    serde_json::json!({
+        "error": "forbidden",
+        "detail": "/v1/voice/status is loopback-only",
+    })
+}
+
 /// Dewey: `VC.LX.AG.010.001` — upgrade to the Realtime WebSocket.
 async fn realtime_upgrade(
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
     State(state): State<AppState>,
     headers: HeaderMap,
     ws: WebSocketUpgrade,
@@ -100,14 +161,17 @@ async fn realtime_upgrade(
             .and_then(|v| v.to_str().ok())
             .and_then(|v| v.strip_prefix("Bearer "));
         if presented != Some(expected.as_str()) {
+            state
+                .runtime
+                .record_error("realtime_upgrade: invalid or missing bearer token");
             return (StatusCode::UNAUTHORIZED, "invalid or missing bearer token").into_response();
         }
     }
     ws.on_upgrade(move |socket| async move {
         if state.config.provider.uses_grok() {
-            grok::handle_socket(socket, state).await;
+            grok::handle_socket(socket, state, Some(peer)).await;
         } else {
-            connection::handle_socket(socket, state).await;
+            connection::handle_socket(socket, state, Some(peer)).await;
         }
     })
 }

@@ -4,9 +4,7 @@
 mod support;
 
 use central_shell::Sprint28Surface;
-use db_core::{
-    FilterOperator, FilterPredicate, ObjectType, PropertyValue, VaultManager,
-};
+use db_core::{FilterOperator, FilterPredicate, ObjectType, PropertyValue, VaultManager};
 use support::{drive, owner, show, SPACE};
 
 #[test]
@@ -21,7 +19,15 @@ fn cvs_qry_110_206_search_inside_view_matches_titles_and_body() {
         value: PropertyValue::Select("Open".to_string()),
     }];
     let view = vault
-        .save_sprint28_view(SPACE, None, "Notes", Some(&ObjectType::Note), &filters, &[], &[])
+        .save_sprint28_view(
+            SPACE,
+            None,
+            "Notes",
+            Some(&ObjectType::Note),
+            &filters,
+            &[],
+            &[],
+        )
         .expect("view");
     let title_hit = vault
         .create_object(SPACE, ObjectType::Note, "Meadow notes", None)
@@ -74,8 +80,13 @@ fn cvs_qry_110_206_search_inside_view_matches_titles_and_body() {
         .search_open_view(&view.view_id, "meadow", Some(&cap))
         .expect("search");
     let titles: Vec<_> = hits.iter().map(|doc| doc.title().to_string()).collect();
-    assert_eq!(titles, vec!["Meadow notes".to_string(), "Ridge".to_string()]);
-    assert!(!titles.iter().any(|title| title == "Closed meadow" || title == "Harbor"));
+    assert_eq!(
+        titles,
+        vec!["Meadow notes".to_string(), "Ridge".to_string()]
+    );
+    assert!(!titles
+        .iter()
+        .any(|title| title == "Closed meadow" || title == "Harbor"));
     let summary = format!("hits:{}", titles.join(","));
     let expected = summary.clone();
     drive(move |window| async move {

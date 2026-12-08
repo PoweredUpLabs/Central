@@ -47,15 +47,8 @@ fn cvs_dsh_210_101_global_command_center_view() {
         assert_eq!(
             command[0].accessible_value().as_deref(),
             Some(
-                format_command_center(
-                    false,
-                    2,
-                    4,
-                    1,
-                    "Local ready",
-                    "No cross-space events yet"
-                )
-                .as_str()
+                format_command_center(false, 2, 4, 1, "Local ready", "No cross-space events yet")
+                    .as_str()
             )
         );
 

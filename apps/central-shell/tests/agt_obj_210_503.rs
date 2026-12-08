@@ -7,7 +7,9 @@ fn agt_obj_210_503_create_and_bulk_edit_in_invited_space() {
     run_sprint33(|window| async move {
         // Assistant chrome is itself an AI surface — enable first.
         click_label(&window, "AGT.CMD.210.207.DSK").await;
-        assert!(window.global::<central_shell::Sprint33Bridge>().get_ai_enabled());
+        assert!(window
+            .global::<central_shell::Sprint33Bridge>()
+            .get_ai_enabled());
 
         let idle = label_value(&window, "AGT.OBJ.210.503.DSK");
         assert!(idle.contains("idle"), "{idle}");

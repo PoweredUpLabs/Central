@@ -1,5 +1,6 @@
 // Shared shell bridge. The window and the space rail both import this global.
 import { CentralTokens } from "design-tokens.slint";
+import { CentralFonts } from "central-fonts.slint";
 import {
     UiSpace,
     UiObjectType,
@@ -36,7 +37,7 @@ export global CentralUiBridge {
     in-out property <bool> space_sidebar_collapsed: false;
     in-out property <string> mobile_nav_tab: "home";
     in-out property <bool> fonts_loaded: false;
-    in-out property <string> ui_font_family: "sans-serif";
+    in-out property <string> ui_font_family: CentralFonts.ui-family;
     in-out property <string> icon_font_family: "Material Symbols";
     in-out property <int> icon_count: 17;
     in-out property <bool> confirm_wipe_open: false;
@@ -86,12 +87,12 @@ export global CentralUiBridge {
 
     public function cycle-font() {
         if !self.fonts_loaded {
-            self.ui_font_family = "sans-serif";
+            self.ui_font_family = CentralFonts.ui-family;
             self.fonts_loaded = true;
-        } else if self.ui_font_family == "sans-serif" {
+        } else if self.ui_font_family == CentralFonts.ui-family {
             self.ui_font_family = "monospace";
         } else {
-            self.ui_font_family = "sans-serif";
+            self.ui_font_family = CentralFonts.ui-family;
         }
     }
 

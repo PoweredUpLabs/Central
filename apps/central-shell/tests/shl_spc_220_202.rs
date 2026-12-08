@@ -40,13 +40,19 @@ fn shl_spc_220_202_new_type_popover_creates_custom_type() {
 
         let button = common::labeled(&window, "SHL.SPC.220.202.DSK");
         assert_eq!(button.len(), 1);
-        assert_eq!(common::accessible_text(button[0].accessible_value()), "closed");
+        assert_eq!(
+            common::accessible_text(button[0].accessible_value()),
+            "closed"
+        );
         button[0].single_click(PointerEventButton::Left).await;
 
         let bridge = window.global::<central_shell::CentralUiBridge>();
         assert!(bridge.get_new_type_modal_open());
         let button = common::labeled(&window, "SHL.SPC.220.202.DSK");
-        assert_eq!(common::accessible_text(button[0].accessible_value()), "open");
+        assert_eq!(
+            common::accessible_text(button[0].accessible_value()),
+            "open"
+        );
         bridge.set_new_type_name("Vendor".into());
         bridge.set_new_type_props_csv("Status, Notes".into());
 

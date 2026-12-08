@@ -30,13 +30,15 @@ fn cvs_blk_240_204_offline_drag_paste_and_retry() {
     drive_shell(boot, |window| async move {
         let bridge = window.global::<central_shell::CentralUiBridge>();
         click_label(&window, "sprint24-paste").await?;
-        let pasted = wait_until(|| bridge.get_s24_attach().contains("readme.txt:stored:paste")).await;
+        let pasted =
+            wait_until(|| bridge.get_s24_attach().contains("readme.txt:stored:paste")).await;
         if !pasted {
             return Err(format!("paste did not store: {}", bridge.get_s24_attach()));
         }
 
         click_label(&window, "sprint24-drop").await?;
-        let dropped = wait_until(|| bridge.get_s24_attach().contains("clip.bin:sending:drag")).await;
+        let dropped =
+            wait_until(|| bridge.get_s24_attach().contains("clip.bin:sending:drag")).await;
         if !dropped {
             return Err(format!("drop did not queue: {}", bridge.get_s24_attach()));
         }
@@ -66,7 +68,10 @@ fn cvs_blk_240_204_offline_drag_paste_and_retry() {
         })
         .await;
         if !retried {
-            return Err(format!("retry did not clear the limit: {}", bridge.get_s24_attach()));
+            return Err(format!(
+                "retry did not clear the limit: {}",
+                bridge.get_s24_attach()
+            ));
         }
         let after = accessible_value(&window, "CVS.BLK.240.204.DSK")?;
         if !after.contains("limited:0") || !after.starts_with("offline|") {

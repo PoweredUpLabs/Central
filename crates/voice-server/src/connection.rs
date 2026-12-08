@@ -5,6 +5,7 @@
 //! is never shared across tasks. Reply audio from a cancelled response is
 //! dropped by response id, which is how barge-in flushes queued output.
 
+use std::net::SocketAddr;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use axum::extract::ws::{Message, WebSocket};
@@ -63,13 +64,15 @@ struct Connection {
     internal_tx: mpsc::Sender<Internal>,
 }
 
-pub async fn handle_socket(socket: WebSocket, app: AppState) {
+pub async fn handle_socket(socket: WebSocket, app: AppState, peer: Option<SocketAddr>) {
     let n = CONNECTIONS.fetch_add(1, Ordering::Relaxed) + 1;
+    let session_id = format!("sess_{n:06}");
+    app.runtime.register(&session_id, peer, "local_pipeline");
     let (sink, mut stream) = socket.split();
     let (internal_tx, mut internal_rx) = mpsc::channel(512);
     let config = &app.config;
     let settings = SessionSettings {
-        id: format!("sess_{n:06}"),
+        id: session_id.clone(),
         model: config.model.clone(),
         instructions: config.instructions.clone(),
         voice: None,
@@ -108,7 +111,7 @@ pub async fn handle_socket(socket: WebSocket, app: AppState) {
         last_item: None,
         internal_tx,
     };
-    tracing::info!(session = %conn.settings.id, "realtime session opened");
+    tracing::info!(session = %conn.settings.id, peer = ?peer, "realtime session opened");
 
     let created = json!({"session": conn.settings.to_json(conn.events.dialect)});
     if conn.emit("session.created", created).await.is_err() {
@@ -136,8 +139,10 @@ pub async fn handle_socket(socket: WebSocket, app: AppState) {
             break;
         }
     }
+    let closed = conn.settings.id.clone();
     conn.session.shutdown();
-    tracing::info!(session = %conn.settings.id, "realtime session closed");
+    conn.app.runtime.unregister(&closed);
+    tracing::info!(session = %closed, "realtime session closed");
 }
 
 type Sent = Result<(), ()>;
@@ -216,6 +221,9 @@ impl Connection {
                             .await;
                     }
                 }
+                self.app
+                    .runtime
+                    .record_session_update(&self.settings.id, &self.settings);
                 let session = self.settings.to_json(self.events.dialect);
                 self.emit("session.updated", json!({"session": session}))
                     .await

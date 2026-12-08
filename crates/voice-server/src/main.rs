@@ -1,12 +1,10 @@
 //! `voice-server` binary: OpenAI-Realtime-compatible `/v1/realtime` for
 //! hermes-talk (`TALK_PROVIDER=local`). Dewey `VC.LX.AG.010.001` / `.002`.
 
-use std::sync::Arc;
-
 use tracing_subscriber::EnvFilter;
 use voice_core::stt::SttBackend;
 use voice_server::config::ServerConfig;
-use voice_server::{router, AppState, Engines};
+use voice_server::{serve, AppState};
 
 #[tokio::main]
 async fn main() {
@@ -23,7 +21,6 @@ async fn main() {
             std::process::exit(2);
         }
     };
-    let engines = Engines::from_config(&config);
     let bind = config.bind_addr.clone();
     tracing::info!(
         %bind,
@@ -34,10 +31,7 @@ async fn main() {
         piper_fallback = config.piper_model.is_some(),
         "voice-server listening on ws://{bind}/v1/realtime"
     );
-    let state = AppState {
-        config: Arc::new(config),
-        engines,
-    };
+    let state = AppState::from_config(config);
     let listener = match tokio::net::TcpListener::bind(&bind).await {
         Ok(listener) => listener,
         Err(e) => {
@@ -45,7 +39,7 @@ async fn main() {
             std::process::exit(1);
         }
     };
-    if let Err(e) = axum::serve(listener, router(state)).await {
+    if let Err(e) = serve(listener, state).await {
         eprintln!("voice-server: {e}");
         std::process::exit(1);
     }

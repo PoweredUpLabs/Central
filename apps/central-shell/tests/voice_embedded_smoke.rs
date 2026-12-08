@@ -23,3 +23,19 @@ async fn embedded_voice_serves_healthz() {
     assert!(text.contains("200"), "expected HTTP 200, got: {text}");
     assert!(text.contains("ok"), "expected health body");
 }
+
+#[tokio::test]
+async fn embedded_voice_status_includes_connection() {
+    std::env::set_var("VOICE_BIND_ADDR", "127.0.0.1:0");
+    let (addr, _handle) = spawn_embedded_voice_server().await.expect("spawn");
+    let json = central_shell::voice_status::fetch_voice_status_http(addr)
+        .await
+        .expect("status");
+    assert!(json.get("connection").is_some());
+    assert_eq!(
+        json["connection"]["how"]["realtime_protocol"].as_str(),
+        Some("ws")
+    );
+    let conn = &json["connection"]["integrations"]["hermes_talk"];
+    assert_eq!(conn["talk_provider"].as_str(), Some("unknown"));
+}

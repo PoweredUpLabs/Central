@@ -15,7 +15,15 @@ fn cvs_qry_280_101_filter_can_use_current_user_or_this_object() {
     let dir = tempfile::tempdir().expect("vault");
     let vault = VaultManager::init_or_load(dir.path()).expect("vault");
     let view = vault
-        .save_sprint28_view(SPACE, None, "People", Some(&ObjectType::Task), &[], &[], &[])
+        .save_sprint28_view(
+            SPACE,
+            None,
+            "People",
+            Some(&ObjectType::Task),
+            &[],
+            &[],
+            &[],
+        )
         .expect("view");
     let mine = vault
         .create_object(SPACE, ObjectType::Task, "Mine", None)
@@ -24,7 +32,12 @@ fn cvs_qry_280_101_filter_can_use_current_user_or_this_object() {
         .create_object(SPACE, ObjectType::Task, "Theirs", None)
         .expect("theirs");
     vault
-        .set_typed_property(&mine.id, "assignee", PropertyValue::Text("ada".to_string()), true)
+        .set_typed_property(
+            &mine.id,
+            "assignee",
+            PropertyValue::Text("ada".to_string()),
+            true,
+        )
         .expect("ada");
     vault
         .set_typed_property(

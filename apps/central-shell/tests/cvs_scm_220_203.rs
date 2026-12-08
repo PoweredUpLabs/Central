@@ -38,8 +38,7 @@ fn cvs_scm_220_203_stamp_readonly_and_copy_newer_template_values() {
     drive_sprint16(vault, |window| async move {
         click_label(&window, "CVS.SCM.220.203.DSK").await?;
         let value = accessible_value(&window, "CVS.SCM.220.203.DSK")?;
-        let expected =
-            "readonly:true|template:Standup|stamped:2|current:2|newer:false|notes:new";
+        let expected = "readonly:true|template:Standup|stamped:2|current:2|newer:false|notes:new";
         if value != expected {
             return Err(format!("stamp value was {value}"));
         }
@@ -52,7 +51,10 @@ fn cvs_scm_220_203_stamp_readonly_and_copy_newer_template_values() {
         .expect("read")
         .expect("stamped object");
     assert_eq!(
-        stored.public_properties.get("notes").and_then(PropertyValue::as_text),
+        stored
+            .public_properties
+            .get("notes")
+            .and_then(PropertyValue::as_text),
         Some("new")
     );
     let stamp = vault.template_stamp(&object_id).expect("stamp");

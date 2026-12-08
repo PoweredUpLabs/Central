@@ -47,7 +47,13 @@ fn shl_top_120_201_save_current_search_as_new_or_existing_collection() {
         .create_object(SPACE, ObjectType::Note, "Meadow night", None)
         .expect("night");
     let updated = vault
-        .save_search_as_collection(SPACE, "meadow", Some(&created.collection_id), "Meadows", Some(&cap))
+        .save_search_as_collection(
+            SPACE,
+            "meadow",
+            Some(&created.collection_id),
+            "Meadows",
+            Some(&cap),
+        )
         .expect("existing");
     assert!(!updated.created);
     assert_eq!(updated.collection_id, created.collection_id);

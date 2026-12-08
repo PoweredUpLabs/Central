@@ -24,10 +24,14 @@ fn cvs_blk_210_301_enter_splits_or_inserts_block() {
         } else {
             found[0].single_click(PointerEventButton::Left).await;
             let enter = SharedString::from(slint::platform::Key::Return);
-            window.window().dispatch_event(slint::platform::WindowEvent::KeyPressed {
-                text: enter.clone(),
-            });
-            window.window().dispatch_event(slint::platform::WindowEvent::KeyReleased { text: enter });
+            window
+                .window()
+                .dispatch_event(slint::platform::WindowEvent::KeyPressed {
+                    text: enter.clone(),
+                });
+            window
+                .window()
+                .dispatch_event(slint::platform::WindowEvent::KeyReleased { text: enter });
             if split.borrow().as_str() != "b0" {
                 *slot.borrow_mut() = format!("split callback {:?}", split.borrow());
             }

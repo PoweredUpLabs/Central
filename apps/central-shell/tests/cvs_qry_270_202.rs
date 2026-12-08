@@ -61,11 +61,21 @@ fn cvs_qry_270_202_graph_controls_filter_cluster_neighborhood_and_selection() {
         .find(|node| node.title == "Island")
         .expect("island");
     assert!(island_node.unlinked);
-    let north_node = full.nodes.iter().find(|node| node.title == "North").expect("north");
+    let north_node = full
+        .nodes
+        .iter()
+        .find(|node| node.title == "North")
+        .expect("north");
     assert_eq!(north_node.cluster, "task");
     assert!(!north_node.unlinked);
-    assert!(full.edges.iter().any(|edge| edge.kind == "link" && edge.target_id == south.id));
-    assert!(full.edges.iter().any(|edge| edge.kind == "relation" && edge.target_id == east.id));
+    assert!(full
+        .edges
+        .iter()
+        .any(|edge| edge.kind == "link" && edge.target_id == south.id));
+    assert!(full
+        .edges
+        .iter()
+        .any(|edge| edge.kind == "relation" && edge.target_id == east.id));
 
     let notes = vault
         .graph_scene(

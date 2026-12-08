@@ -12,12 +12,7 @@ fn shl_spc_240_202_restore_from_bin() {
     common::run_shell(|window| async move {
         let (_dir, mut vault) = common::personal_vault();
         let task = vault
-            .create_object(
-                common::SPACE,
-                db_core::ObjectType::Task,
-                "Bring back",
-                None,
-            )
+            .create_object(common::SPACE, db_core::ObjectType::Task, "Bring back", None)
             .expect("task");
         let task_id = task.id.clone();
         let snapshot = common::apply(

@@ -6,8 +6,8 @@ use std::rc::Rc;
 use central_shell::{bind_snapshot_to_slint, CentralWin11Shell};
 use db_core::{ObjectType, VaultManager};
 use i_slint_backend_testing::ElementHandle;
-use slint::{ComponentHandle, Model};
 use slint::platform::PointerEventButton;
+use slint::{ComponentHandle, Model};
 use ui_bridge::{UiIntent, UiViewportSnapshot};
 
 #[test]

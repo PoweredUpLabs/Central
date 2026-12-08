@@ -1,8 +1,8 @@
 //! Dewey: `SHL.HST.010.002.DSK` — Material 3 surface tokens.
 
 use i_slint_backend_testing::ElementHandle;
-use slint::ComponentHandle;
 use slint::platform::PointerEventButton;
+use slint::ComponentHandle;
 
 #[test]
 fn shl_hst_010_002_material3_surface_tokens() {

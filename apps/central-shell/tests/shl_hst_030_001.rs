@@ -13,8 +13,8 @@ fn workspace_root() -> PathBuf {
 #[test]
 fn shl_hst_030_001_win11_native_exe_without_webview2() {
     let root = workspace_root();
-    let workflow = fs::read_to_string(root.join(".github/workflows/win11-shell.yml"))
-        .expect("win11 workflow");
+    let workflow =
+        fs::read_to_string(root.join(".github/workflows/win11-shell.yml")).expect("win11 workflow");
     let shell_manifest = fs::read_to_string(root.join("apps/central-shell/Cargo.toml"))
         .expect("central-shell manifest");
     let main_rs = fs::read_to_string(root.join("apps/central-shell/src/main.rs")).expect("main.rs");
@@ -35,7 +35,9 @@ fn shl_hst_030_001_win11_native_exe_without_webview2() {
             "win11 workflow references {needle}"
         );
         assert!(
-            !shell_manifest.to_lowercase().contains(&needle.to_lowercase()),
+            !shell_manifest
+                .to_lowercase()
+                .contains(&needle.to_lowercase()),
             "central-shell manifest references {needle}"
         );
     }

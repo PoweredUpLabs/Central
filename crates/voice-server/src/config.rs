@@ -14,6 +14,62 @@ use voice_core::tts::edge::DEFAULT_EDGE_VOICE;
 
 use crate::protocol::Dialect;
 
+/// User-selectable STT engine (shell settings / `STT_BACKEND`). Distinct from
+/// `voice_core::stt::SttBackend` (whisper-rs CPU/GPU instance).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum SttEngineChoice {
+    /// whisper-rs path (`WHISPER_MODEL_PATH`, `--features whisper`).
+    #[default]
+    SuperWhisper,
+    /// Documented adapter stub until a faster-whisper bridge lands.
+    FasterWhisper,
+    /// Piper is offline TTS only; selecting it for STT surfaces a clear error.
+    Piper,
+}
+
+impl SttEngineChoice {
+    pub fn env_value(self) -> &'static str {
+        match self {
+            SttEngineChoice::SuperWhisper => "super-whisper",
+            SttEngineChoice::FasterWhisper => "faster-whisper",
+            SttEngineChoice::Piper => "piper",
+        }
+    }
+
+    pub fn ui_label(self) -> &'static str {
+        match self {
+            SttEngineChoice::SuperWhisper => "Super Whisper",
+            SttEngineChoice::FasterWhisper => "Faster Whisper",
+            SttEngineChoice::Piper => "Piper (TTS only — STT blocked)",
+        }
+    }
+
+    pub fn from_env_str(raw: &str) -> Result<Self, ConfigError> {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "" | "super-whisper" | "super_whisper" | "whisper" | "superwhisper" => {
+                Ok(SttEngineChoice::SuperWhisper)
+            }
+            "faster-whisper" | "faster_whisper" | "fasterwhisper" => {
+                Ok(SttEngineChoice::FasterWhisper)
+            }
+            "piper" => Ok(SttEngineChoice::Piper),
+            other => Err(invalid(
+                "STT_BACKEND",
+                other,
+                "expected `super-whisper`, `faster-whisper`, or `piper`",
+            )),
+        }
+    }
+
+    pub fn cycle(self) -> Self {
+        match self {
+            SttEngineChoice::SuperWhisper => SttEngineChoice::FasterWhisper,
+            SttEngineChoice::FasterWhisper => SttEngineChoice::Piper,
+            SttEngineChoice::Piper => SttEngineChoice::SuperWhisper,
+        }
+    }
+}
+
 pub const DEFAULT_BIND_ADDR: &str = "127.0.0.1:8765";
 pub const DEFAULT_INSTRUCTIONS: &str = "You are a helpful voice assistant. Reply in short, natural spoken sentences without markdown, lists, or emoji.";
 
@@ -57,6 +113,7 @@ pub struct ServerConfig {
     pub whisper_model: Option<PathBuf>,
     pub whisper_language: Option<String>,
     pub edge_voice: String,
+    pub stt_engine: SttEngineChoice,
     pub piper_bin: PathBuf,
     pub piper_model: Option<PathBuf>,
     pub piper_config: Option<PathBuf>,
@@ -78,6 +135,7 @@ impl Default for ServerConfig {
             whisper_model: None,
             whisper_language: Some("en".into()),
             edge_voice: DEFAULT_EDGE_VOICE.into(),
+            stt_engine: SttEngineChoice::SuperWhisper,
             piper_bin: PathBuf::from("piper"),
             piper_model: None,
             piper_config: None,
@@ -173,6 +231,9 @@ impl ServerConfig {
 
         if let Some(v) = get("EDGE_TTS_VOICE") {
             config.edge_voice = v;
+        }
+        if let Some(v) = get("STT_BACKEND") {
+            config.stt_engine = SttEngineChoice::from_env_str(&v)?;
         }
         if let Some(v) = get("PIPER_BIN") {
             config.piper_bin = PathBuf::from(v);

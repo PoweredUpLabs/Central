@@ -24,7 +24,11 @@ fn cvs_qry_010_203_new_view_copies_filters_sorts_and_columns() {
         property_key: "priority".to_string(),
         order: SortOrder::Desc,
     }];
-    let columns = vec!["title".to_string(), "status".to_string(), "priority".to_string()];
+    let columns = vec![
+        "title".to_string(),
+        "status".to_string(),
+        "priority".to_string(),
+    ];
     let source = vault
         .save_sprint28_view(
             SPACE,
@@ -43,8 +47,14 @@ fn cvs_qry_010_203_new_view_copies_filters_sorts_and_columns() {
     assert_eq!(copied.filters, source.filters);
     assert_eq!(copied.sorts, source.sorts);
     assert_eq!(copied.columns, source.columns);
-    let source_doc = vault.get_object(&source.view_id).expect("source").expect("source");
-    let copy_doc = vault.get_object(&copied.view_id).expect("copy").expect("copy");
+    let source_doc = vault
+        .get_object(&source.view_id)
+        .expect("source")
+        .expect("source");
+    let copy_doc = vault
+        .get_object(&copied.view_id)
+        .expect("copy")
+        .expect("copy");
     let source_type = source_doc
         .public_properties
         .get("s28_target_type")

@@ -1,8 +1,8 @@
 //! Dewey: `SHL.HST.010.003.DSK` — typography and icon font loader.
 
 use i_slint_backend_testing::ElementHandle;
-use slint::ComponentHandle;
 use slint::platform::PointerEventButton;
+use slint::ComponentHandle;
 
 #[test]
 fn shl_hst_010_003_typography_and_icon_loader() {
@@ -27,8 +27,8 @@ fn shl_hst_010_003_typography_and_icon_loader() {
 
         loader[0].single_click(PointerEventButton::Left).await;
         let loaded = loader[0].accessible_value().unwrap().to_string();
-        assert_eq!(loaded, "sans-serif|Material Symbols|17");
-        assert_eq!(bridge.get_ui_font_family().as_str(), "sans-serif");
+        assert_eq!(loaded, "JetBrainsMono NF|Material Symbols|17");
+        assert_eq!(bridge.get_ui_font_family().as_str(), "JetBrainsMono NF");
         assert!(bridge.get_fonts_loaded());
 
         loader[0].single_click(PointerEventButton::Left).await;

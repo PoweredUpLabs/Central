@@ -26,9 +26,9 @@ fn cvs_blk_210_302_backspace_merges_previous_block() {
         } else {
             fields[1].single_click(PointerEventButton::Left).await;
             let key = SharedString::from(slint::platform::Key::Backspace);
-            window.window().dispatch_event(slint::platform::WindowEvent::KeyPressed {
-                text: key.clone(),
-            });
+            window
+                .window()
+                .dispatch_event(slint::platform::WindowEvent::KeyPressed { text: key.clone() });
             window
                 .window()
                 .dispatch_event(slint::platform::WindowEvent::KeyReleased { text: key });

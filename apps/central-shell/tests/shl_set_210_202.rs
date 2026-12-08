@@ -1,8 +1,8 @@
 //! Dewey: `SHL.SET.210.202.DSK` — rail collapse preferences.
 
 use i_slint_backend_testing::ElementHandle;
-use slint::ComponentHandle;
 use slint::platform::PointerEventButton;
+use slint::ComponentHandle;
 
 fn near(actual: f32, expected: f32) -> bool {
     (actual - expected).abs() < 2.0

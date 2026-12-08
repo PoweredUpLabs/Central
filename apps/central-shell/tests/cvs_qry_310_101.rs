@@ -9,10 +9,20 @@ use support::{drive, owner, show, SPACE};
 
 fn set_pair(vault: &VaultManager, id: &str, status: &str, priority: &str) {
     vault
-        .set_typed_property(id, "status", PropertyValue::Select(status.to_string()), true)
+        .set_typed_property(
+            id,
+            "status",
+            PropertyValue::Select(status.to_string()),
+            true,
+        )
         .expect("status");
     vault
-        .set_typed_property(id, "priority", PropertyValue::Select(priority.to_string()), true)
+        .set_typed_property(
+            id,
+            "priority",
+            PropertyValue::Select(priority.to_string()),
+            true,
+        )
         .expect("priority");
 }
 
@@ -37,8 +47,14 @@ fn cvs_qry_310_101_matrix_view_crosses_two_properties() {
     let matrix = vault
         .matrix_view(SPACE, &ObjectType::Task, "status", "priority", Some(&cap))
         .expect("matrix");
-    assert_eq!(matrix.row_labels, vec!["Done".to_string(), "Open".to_string()]);
-    assert_eq!(matrix.column_labels, vec!["High".to_string(), "Low".to_string()]);
+    assert_eq!(
+        matrix.row_labels,
+        vec!["Done".to_string(), "Open".to_string()]
+    );
+    assert_eq!(
+        matrix.column_labels,
+        vec!["High".to_string(), "Low".to_string()]
+    );
     let cell = |row: &str, column: &str| -> Vec<String> {
         matrix
             .cells

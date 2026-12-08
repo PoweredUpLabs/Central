@@ -50,8 +50,12 @@ fn shl_chn_230_201_account_favorites_tree_synced_apart_from_space_pins() {
         assert_eq!(copied, 2);
         let tree = device_b.list_account_favorites().expect("tree");
         assert_eq!(tree.len(), 2);
-        assert!(tree.iter().any(|node| node.is_folder && node.title == "Reading"));
-        assert!(tree.iter().any(|node| !node.is_folder && node.title == "Essay"));
+        assert!(tree
+            .iter()
+            .any(|node| node.is_folder && node.title == "Reading"));
+        assert!(tree
+            .iter()
+            .any(|node| !node.is_folder && node.title == "Essay"));
     });
     drive_shell(boot, |window| async move {
         let value = accessible_value(&window, "SHL.CHN.230.201.DSK")?;

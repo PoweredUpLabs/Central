@@ -51,9 +51,21 @@ fn cvs_blk_130_101() {
     run_test(|session| async move {
         let note = create(&session, ObjectType::Note, "Field note");
         let reading = create(&session, ObjectType::Collection, "Reading");
-        session.vault.borrow().set_object_property(&note, "author", "text", "Ada", true).expect("author");
-        session.vault.borrow().set_object_property(&note, "attachment", "text", "file.pdf", true).expect("file");
-        session.vault.borrow().set_object_property(&note, "secret", "text", "nope", false).expect("secret");
+        session
+            .vault
+            .borrow()
+            .set_object_property(&note, "author", "text", "Ada", true)
+            .expect("author");
+        session
+            .vault
+            .borrow()
+            .set_object_property(&note, "attachment", "text", "file.pdf", true)
+            .expect("file");
+        session
+            .vault
+            .borrow()
+            .set_object_property(&note, "secret", "text", "nope", false)
+            .expect("secret");
         session.vault.borrow().apply_object_chrome(
             SPACE,
             "assign-zones",
@@ -61,18 +73,33 @@ fn cvs_blk_130_101() {
                 r#"{{"type_key":"note","draft":"status=featured,author=sidebar,attachment=files,secret=hidden"}}"#
             ),
         ).expect("zones");
-        session.vault.borrow().file_under_collection(SPACE, &note, &reading).expect("file");
-        session.vault.borrow().set_collection_property(&note, &reading, "genre", "Essay").expect("genre");
+        session
+            .vault
+            .borrow()
+            .file_under_collection(SPACE, &note, &reading)
+            .expect("file");
+        session
+            .vault
+            .borrow()
+            .set_collection_property(&note, &reading, "genre", "Essay")
+            .expect("genre");
         focus(&session, &note);
         paint(&session);
         show(&session);
         let sidebar = click(&session.window, "CVS.BLK.130.101.DSK").await?;
         let featured = value(&session.window, "Featured properties")?;
-        if !sidebar.contains("type:Note:author=Ada") || !sidebar.contains("collection:Reading:genre=Essay") {
+        if !sidebar.contains("type:Note:author=Ada")
+            || !sidebar.contains("collection:Reading:genre=Essay")
+        {
             return Err(format!("sidebar {sidebar}"));
         }
-        if sidebar.contains("status") || sidebar.contains("attachment") || sidebar.contains("secret") {
-            return Err(format!("sidebar included a non-sidebar property: {sidebar}"));
+        if sidebar.contains("status")
+            || sidebar.contains("attachment")
+            || sidebar.contains("secret")
+        {
+            return Err(format!(
+                "sidebar included a non-sidebar property: {sidebar}"
+            ));
         }
         if !featured.contains("status=Backlog") || featured.contains("author=") {
             return Err(format!("featured header {featured}"));
@@ -121,13 +148,11 @@ fn cvs_scm_410_201() {
 #[test]
 fn cvs_scm_410_202() {
     run_test(|session| async move {
-        let template = session.vault.borrow().save_template_bytes(
-            SPACE,
-            None,
-            "Default note",
-            "note",
-            b"seed".to_vec(),
-        ).expect("template");
+        let template = session
+            .vault
+            .borrow()
+            .save_template_bytes(SPACE, None, "Default note", "note", b"seed".to_vec())
+            .expect("template");
         chrome(&session).set_focus_type(SharedString::from("note"));
         chrome(&session).set_defaults_draft(SharedString::from(
             format!("template={};view=board", template.id).as_str(),
@@ -147,7 +172,11 @@ fn cvs_scm_410_202() {
 fn cvs_blk_410_001() {
     run_test(|session| async move {
         let note = create(&session, ObjectType::Note, "Locked");
-        session.vault.borrow().set_object_property(&note, "readonly", "checkbox", "true", true).expect("lock");
+        session
+            .vault
+            .borrow()
+            .set_object_property(&note, "readonly", "checkbox", "true", true)
+            .expect("lock");
         focus(&session, &note);
         paint(&session);
         show(&session);
@@ -192,17 +221,44 @@ fn cvs_blk_410_202() {
 fn cvs_blk_410_203() {
     run_test(|session| async move {
         let note = create(&session, ObjectType::Note, "Source");
-        session.vault.borrow().set_object_property(&note, "body", "text", "Hello body", true).expect("body");
-        session.vault.borrow().set_object_property(&note, "genre", "text", "Essay", true).expect("genre");
-        session.vault.borrow().save_object_automerge_bytes(&note, b"block-body".to_vec()).expect("bytes");
-        session.vault.borrow().attach_file_blob(&note, "attachment", b"raw-bytes").expect("blob");
-        session.vault.borrow().remember_saved_view(&note, "view-saved-1").expect("view");
+        session
+            .vault
+            .borrow()
+            .set_object_property(&note, "body", "text", "Hello body", true)
+            .expect("body");
+        session
+            .vault
+            .borrow()
+            .set_object_property(&note, "genre", "text", "Essay", true)
+            .expect("genre");
+        session
+            .vault
+            .borrow()
+            .save_object_automerge_bytes(&note, b"block-body".to_vec())
+            .expect("bytes");
+        session
+            .vault
+            .borrow()
+            .attach_file_blob(&note, "attachment", b"raw-bytes")
+            .expect("blob");
+        session
+            .vault
+            .borrow()
+            .remember_saved_view(&note, "view-saved-1")
+            .expect("view");
         focus(&session, &note);
         paint(&session);
         show(&session);
         click(&session.window, "CVS.BLK.410.001.DSK").await?;
         let proof = click(&session.window, "CVS.BLK.410.203.DSK").await?;
-        for piece in ["body:same", "genre:Essay", "source-files:1", "copy-files:0", "source-views:1", "copy-views:0"] {
+        for piece in [
+            "body:same",
+            "genre:Essay",
+            "source-files:1",
+            "copy-files:0",
+            "source-views:1",
+            "copy-views:0",
+        ] {
             if !proof.contains(piece) {
                 return Err(format!("duplicate proof {proof} missing {piece}"));
             }
@@ -221,10 +277,18 @@ fn cvs_blk_410_204() {
         show(&session);
         click(&session.window, "CVS.BLK.410.001.DSK").await?;
         let link = click(&session.window, "CVS.BLK.410.204.DSK").await?;
-        session.vault.borrow().update_object_title(&note, "Beta Title").expect("rename");
+        session
+            .vault
+            .borrow()
+            .update_object_title(&note, "Beta Title")
+            .expect("rename");
         let again = click(&session.window, "CVS.BLK.410.204.DSK").await?;
         let expected = format!("central://space/{SPACE}/object/{note}");
-        if link != expected || again != expected || again.contains("Alpha") || again.contains("Beta") {
+        if link != expected
+            || again != expected
+            || again.contains("Alpha")
+            || again.contains("Beta")
+        {
             return Err(format!("link {link} -> {again}"));
         }
         Ok(())
@@ -253,7 +317,11 @@ fn cvs_blk_410_205() {
 fn cvs_shr_410_401() {
     run_test(|session| async move {
         let note = create(&session, ObjectType::Note, "Public");
-        session.vault.borrow().set_object_property(&note, "vault_note", "text", "vault-only-secret", false).expect("private");
+        session
+            .vault
+            .borrow()
+            .set_object_property(&note, "vault_note", "text", "vault-only-secret", false)
+            .expect("private");
         focus(&session, &note);
         paint(&session);
         show(&session);
@@ -277,7 +345,11 @@ fn cvs_shr_410_401() {
         {
             return Err(format!("take down {down}"));
         }
-        let grants = session.vault.borrow().list_share_grants(&SPACE.to_string()).expect("grants");
+        let grants = session
+            .vault
+            .borrow()
+            .list_share_grants(&SPACE.to_string())
+            .expect("grants");
         if !grants.is_empty() {
             return Err(format!("publish created {} share grants", grants.len()));
         }
@@ -290,9 +362,21 @@ fn cvs_shr_410_401() {
 fn cvs_blk_160_101() {
     run_test(|session| async move {
         let note = create(&session, ObjectType::Note, "Alpha");
-        session.vault.borrow().record_object_revision(SPACE, &note).expect("rev1");
-        session.vault.borrow().update_object_title(&note, "Beta").expect("rename");
-        session.vault.borrow().record_object_revision(SPACE, &note).expect("rev2");
+        session
+            .vault
+            .borrow()
+            .record_object_revision(SPACE, &note)
+            .expect("rev1");
+        session
+            .vault
+            .borrow()
+            .update_object_title(&note, "Beta")
+            .expect("rename");
+        session
+            .vault
+            .borrow()
+            .record_object_revision(SPACE, &note)
+            .expect("rev2");
         focus(&session, &note);
         paint(&session);
         show(&session);
@@ -310,9 +394,21 @@ fn cvs_blk_160_101() {
 fn cvs_blk_160_201() {
     run_test(|session| async move {
         let note = create(&session, ObjectType::Note, "Alpha");
-        session.vault.borrow().record_object_revision(SPACE, &note).expect("rev1");
-        session.vault.borrow().update_object_title(&note, "Beta").expect("rename");
-        session.vault.borrow().record_object_revision(SPACE, &note).expect("rev2");
+        session
+            .vault
+            .borrow()
+            .record_object_revision(SPACE, &note)
+            .expect("rev1");
+        session
+            .vault
+            .borrow()
+            .update_object_title(&note, "Beta")
+            .expect("rename");
+        session
+            .vault
+            .borrow()
+            .record_object_revision(SPACE, &note)
+            .expect("rev2");
         focus(&session, &note);
         paint(&session);
         show(&session);
@@ -326,7 +422,10 @@ fn cvs_blk_160_201() {
         if first_before != first_after || after_count != before_count + 1 {
             return Err(format!("history rewritten {before} -> {after}"));
         }
-        if !proof.contains("intact:yes") || !proof.contains("object-title:Alpha") || !proof.contains("prior-seq:1") && !proof.contains(":Alpha:1:") {
+        if !proof.contains("intact:yes")
+            || !proof.contains("object-title:Alpha")
+            || !proof.contains("prior-seq:1") && !proof.contains(":Alpha:1:")
+        {
             return Err(format!("restore {proof}"));
         }
         if !proof.contains(":Alpha:1:") && !proof.contains(":Alpha:") {
@@ -340,13 +439,11 @@ fn cvs_blk_160_201() {
 #[test]
 fn cvs_blk_400_201() {
     run_test(|session| async move {
-        let template = session.vault.borrow().save_template_bytes(
-            SPACE,
-            None,
-            "Starter",
-            "note",
-            b"starter-body".to_vec(),
-        ).expect("template");
+        let template = session
+            .vault
+            .borrow()
+            .save_template_bytes(SPACE, None, "Starter", "note", b"starter-body".to_vec())
+            .expect("template");
         show(&session);
         chrome(&session).set_create_attempt(SharedString::from("begin"));
         let began = click(&session.window, "CVS.BLK.400.201.DSK").await?;
@@ -373,7 +470,10 @@ fn cvs_blk_400_201() {
         }
         chrome(&session).set_create_attempt(SharedString::from("template"));
         let ready = click(&session.window, "CVS.BLK.400.201.DSK").await?;
-        let expected = format!("step:editor;focused:true;type:note;template:{}", template.id);
+        let expected = format!(
+            "step:editor;focused:true;type:note;template:{}",
+            template.id
+        );
         if ready != expected {
             return Err(format!("editor step {ready}"));
         }
@@ -389,7 +489,11 @@ fn cvs_blk_400_201() {
 fn cvs_blk_110_204() {
     run_test(|session| async move {
         let note = create(&session, ObjectType::Note, "Covered");
-        session.vault.borrow().set_object_property(&note, "icon", "text", "star", true).expect("icon");
+        session
+            .vault
+            .borrow()
+            .set_object_property(&note, "icon", "text", "star", true)
+            .expect("icon");
         focus(&session, &note);
         chrome(&session).set_cover_draft(SharedString::from("cover.png"));
         chrome(&session).set_focal_draft(SharedString::from("0.25,0.80"));
@@ -398,7 +502,11 @@ fn cvs_blk_110_204() {
         if first != "cover:cover.png@0.25,0.80;icon:star" {
             return Err(format!("cover {first}"));
         }
-        session.vault.borrow().set_object_property(&note, "icon", "text", "home", true).expect("icon2");
+        session
+            .vault
+            .borrow()
+            .set_object_property(&note, "icon", "text", "home", true)
+            .expect("icon2");
         let second = click(&session.window, "CVS.BLK.110.204.DSK").await?;
         if second != "cover:cover.png@0.25,0.80;icon:home" {
             return Err(format!("cover followed the icon: {second}"));

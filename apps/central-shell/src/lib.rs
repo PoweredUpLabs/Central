@@ -39,8 +39,20 @@ pub use topbar::{
 pub mod installed_ui;
 pub use installed_ui::{run_installed_surface, wire_installed_actions, Sprint14Host};
 
+pub mod shell_fonts;
 pub mod voice;
-pub use voice::{embedded_enabled, spawn_embedded_voice_if_enabled, spawn_embedded_voice_server};
+pub mod voice_prefs;
+pub mod voice_status;
+pub mod voice_tray;
+pub mod voice_tray_icon;
+pub mod voice_ui;
+pub use voice::{
+    embedded_app_state, embedded_enabled, embedded_listen_addr, spawn_embedded_voice_if_enabled,
+    spawn_embedded_voice_server,
+};
+pub use voice_prefs::{apply_voice_env_file_if_present, load_voice_prefs, voice_env_path};
+pub use voice_tray::run_tray_application;
+pub use voice_ui::{run_voice_dashboard, run_voice_settings, run_voice_tray_popup};
 
 mod sprint16;
 pub use sprint16::wire_sprint16;
@@ -106,7 +118,7 @@ pub fn load_shell_font_catalog() -> ShellFontCatalog {
     ];
     let icon_count = ICONS.iter().filter(|svg| svg.contains("<svg")).count();
     ShellFontCatalog {
-        ui_family: "sans-serif",
+        ui_family: shell_fonts::UI_FONT_FAMILY,
         icon_set: "Material Symbols",
         icon_count,
     }
@@ -1210,7 +1222,7 @@ mod tests {
     #[test]
     fn shl_hst_010_003_font_catalog_embeds_material_icons() {
         let catalog = load_shell_font_catalog();
-        assert_eq!(catalog.ui_family, "sans-serif");
+        assert_eq!(catalog.ui_family, shell_fonts::UI_FONT_FAMILY);
         assert_eq!(catalog.icon_set, "Material Symbols");
         assert_eq!(catalog.icon_count, 17);
     }

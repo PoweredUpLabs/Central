@@ -52,9 +52,7 @@ fn cvs_blk_240_205() {
         bridge(&window).set_cvs_blk_240_205(value.clone().into());
         click_label(&window, "Sprint 27 crop image").await?;
         let shown = accessible_value(&window, "CVS.BLK.240.205.DSK")?;
-        if shown
-            != "caption:Harbor at dusk|crop:320x180@8,12|clipboard:yes|download:yes|bytes:17"
-        {
+        if shown != "caption:Harbor at dusk|crop:320x180@8,12|clipboard:yes|download:yes|bytes:17" {
             return Err(format!("image tools label was {shown}"));
         }
         Ok(())
@@ -120,12 +118,9 @@ fn cvs_blk_240_208() {
         let root = _hold.path().join("Packet");
         fs::create_dir_all(root.join("photos")).map_err(|err| err.to_string())?;
         fs::create_dir_all(root.join("docs")).map_err(|err| err.to_string())?;
-        fs::write(root.join("readme.txt"), b"top")
-            .map_err(|err| err.to_string())?;
-        fs::write(root.join("photos").join("cover.png"), b"png")
-            .map_err(|err| err.to_string())?;
-        fs::write(root.join("docs").join("spec.pdf"), b"%PDF")
-            .map_err(|err| err.to_string())?;
+        fs::write(root.join("readme.txt"), b"top").map_err(|err| err.to_string())?;
+        fs::write(root.join("photos").join("cover.png"), b"png").map_err(|err| err.to_string())?;
+        fs::write(root.join("docs").join("spec.pdf"), b"%PDF").map_err(|err| err.to_string())?;
 
         let dropped = vault
             .drop_folder_as_collection(&space_id, &root)
@@ -140,12 +135,7 @@ fn cvs_blk_240_208() {
             return Err(format!("folder shape was {:?}", dropped.shape));
         }
         let files = vault
-            .query_objects(
-                &space_id,
-                None,
-                &[],
-                Some(&QueryCapability::owner()),
-            )
+            .query_objects(&space_id, None, &[], Some(&QueryCapability::owner()))
             .map_err(|err| err.to_string())?;
         let filed: Vec<_> = files
             .iter()
@@ -163,9 +153,7 @@ fn cvs_blk_240_208() {
         bridge(&window).set_cvs_blk_240_208(value.clone().into());
         click_label(&window, "Sprint 27 drop folder").await?;
         let shown = accessible_value(&window, "CVS.BLK.240.208.DSK")?;
-        if shown
-            != "collection:Packet|files:3|shape:docs/spec.pdf,photos/cover.png,readme.txt"
-        {
+        if shown != "collection:Packet|files:3|shape:docs/spec.pdf,photos/cover.png,readme.txt" {
             return Err(format!("folder drop label was {shown}"));
         }
         Ok(())
@@ -266,9 +254,7 @@ fn cvs_blk_280_201() {
         let mut canvas = FreeformCanvas::new("canvas-board", "Board");
         canvas.place_node("n1", "Inbox", 40.0, 20.0);
         canvas.place_node("n2", "Review", 220.0, 80.0);
-        canvas
-            .link("n1", "n2")
-            .map_err(|err| err.to_string())?;
+        canvas.link("n1", "n2").map_err(|err| err.to_string())?;
         let value = canvas.summary();
         bridge(&window).set_cvs_blk_280_201(value.clone().into());
         click_label(&window, "Sprint 27 place canvas").await?;
@@ -444,8 +430,8 @@ fn shl_hst_050_201() {
         let mounted = vault
             .mount_vault_as_folder(&space_id, &mount_path, &QueryCapability::owner())
             .map_err(|err| err.to_string())?;
-        let manifest = fs::read_to_string(mount_path.join("manifest.json"))
-            .map_err(|err| err.to_string())?;
+        let manifest =
+            fs::read_to_string(mount_path.join("manifest.json")).map_err(|err| err.to_string())?;
         if !manifest.contains(VAULT_MOUNT_FORMAT) {
             return Err("mount manifest missing central format".into());
         }

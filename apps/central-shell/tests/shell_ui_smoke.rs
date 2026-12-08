@@ -4,8 +4,8 @@
 //! See `docs/testing/test-tags.md`.
 
 use i_slint_backend_testing::ElementHandle;
-use slint::ComponentHandle;
 use slint::platform::PointerEventButton;
+use slint::ComponentHandle;
 
 /// Dewey: `ENG.QAH.010.101.BLD`
 #[test]

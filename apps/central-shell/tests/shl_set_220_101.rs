@@ -1,8 +1,8 @@
 //! Dewey: `SHL.SET.220.101.DSK` — Ed25519 identity / vault key inspector.
 
 use i_slint_backend_testing::ElementHandle;
-use slint::ComponentHandle;
 use slint::platform::PointerEventButton;
+use slint::ComponentHandle;
 
 #[test]
 fn shl_set_220_101_ed25519_vault_key_inspector() {
@@ -25,7 +25,10 @@ fn shl_set_220_101_ed25519_vault_key_inspector() {
         let identity: Vec<_> =
             ElementHandle::find_by_accessible_label(&window, "SHL.SET.220.101.DSK").collect();
         assert_eq!(identity.len(), 1);
-        assert_eq!(identity[0].accessible_value().as_deref(), Some(public_key.as_str()));
+        assert_eq!(
+            identity[0].accessible_value().as_deref(),
+            Some(public_key.as_str())
+        );
         assert!(identity[0].size().height > 20.0);
 
         slint::quit_event_loop().unwrap();

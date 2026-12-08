@@ -26,10 +26,7 @@ fn cvs_blk_260_201_conversation_messages_authors_mark_read() {
         })
         .await;
         if !shown {
-            return Err(format!(
-                "layout was {}",
-                bridge.get_s19_messages_value()
-            ));
+            return Err(format!("layout was {}", bridge.get_s19_messages_value()));
         }
         let value = accessible_value(&window, "CVS.BLK.260.201.DSK")?;
         if value != "unread:2|Ada:Hello|Ben:Ping" {
@@ -39,8 +36,10 @@ fn cvs_blk_260_201_conversation_messages_authors_mark_read() {
             return Err(format!("unread count was {}", bridge.get_s19_unread()));
         }
         click_label(&window, "CVS.BLK.260.201.DSK").await?;
-        let read = wait_until(|| bridge.get_s19_messages_value().as_str() == "unread:0|Ada:Hello|Ben:Ping")
-            .await;
+        let read = wait_until(|| {
+            bridge.get_s19_messages_value().as_str() == "unread:0|Ada:Hello|Ben:Ping"
+        })
+        .await;
         if !read {
             return Err(format!(
                 "after mark-as-read layout was {}",
