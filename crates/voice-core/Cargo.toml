@@ -1,0 +1,34 @@
+[package]
+name = "voice-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "UI-agnostic poweredup-voice pipeline (VAD → STT → LLM → TTS). No HTTP or WebSocket server."
+
+[features]
+# `cpu` is the default whisper-rs acceleration target (no GPU toolkit).
+# `cuda` / `vulkan` / `metal` forward to whisper-rs when the optional `whisper`
+# feature is enabled. whisper-rs is off by default: whisper-rs-sys 0.15.0 does
+# not cmake-configure from crates.io (missing tests/examples dirs).
+default = ["cpu"]
+cpu = []
+cuda = ["whisper-rs?/cuda"]
+vulkan = ["whisper-rs?/vulkan"]
+metal = ["whisper-rs?/metal"]
+whisper = ["dep:whisper-rs"]
+
+[dependencies]
+tokio.workspace = true
+tokio-util.workspace = true
+futures-util.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+base64.workspace = true
+tracing.workspace = true
+thiserror.workspace = true
+reqwest.workspace = true
+rubato.workspace = true
+symphonia.workspace = true
+whisper-rs = { workspace = true, optional = true }
+msedge-tts.workspace = true
+# silero-vad-rs / ort omitted: ort-sys download-binaries failed to compile.
