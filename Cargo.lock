@@ -8985,7 +8985,7 @@ dependencies = [
 
 [[package]]
 name = "voice-core"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "base64 0.22.1",
  "futures-util",
@@ -9004,7 +9004,7 @@ dependencies = [
 
 [[package]]
 name = "voice-server"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "axum 0.8.9",
  "base64 0.22.1",

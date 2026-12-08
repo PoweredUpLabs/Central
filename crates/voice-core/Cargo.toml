@@ -1,6 +1,6 @@
 [package]
 name = "voice-core"
-version.workspace = true
+version = "0.0.2"
 edition.workspace = true
 license.workspace = true
 description = "UI-agnostic poweredup-voice pipeline (VAD → STT → LLM → TTS). No HTTP or WebSocket server."
