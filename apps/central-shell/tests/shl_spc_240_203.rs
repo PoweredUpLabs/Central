@@ -46,7 +46,10 @@ fn shl_spc_240_203_purge_from_bin() {
 
         let purge = common::labeled(&window, "SHL.SPC.240.203.DSK");
         assert_eq!(purge.len(), 1);
-        assert_eq!(common::accessible_text(purge[0].accessible_value()), task_id);
+        assert_eq!(
+            common::accessible_text(purge[0].accessible_value()),
+            task_id
+        );
         purge[0].single_click(PointerEventButton::Left).await;
 
         let bin = common::labeled(&window, "SHL.SPC.240.201.DSK");

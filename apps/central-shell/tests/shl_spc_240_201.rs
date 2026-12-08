@@ -7,12 +7,7 @@ fn shl_spc_240_201_bin_lists_soft_deleted_objects() {
     common::run_shell(|window| async move {
         let (_dir, mut vault) = common::personal_vault();
         let task = vault
-            .create_object(
-                common::SPACE,
-                db_core::ObjectType::Task,
-                "Archive me",
-                None,
-            )
+            .create_object(common::SPACE, db_core::ObjectType::Task, "Archive me", None)
             .expect("task");
         let snapshot = common::apply(
             &mut vault,

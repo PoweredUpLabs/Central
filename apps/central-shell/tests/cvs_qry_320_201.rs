@@ -4,9 +4,7 @@
 mod support;
 
 use central_shell::Sprint28Surface;
-use db_core::{
-    FilterOperator, FilterPredicate, ObjectType, PropertyValue, VaultManager,
-};
+use db_core::{FilterOperator, FilterPredicate, ObjectType, PropertyValue, VaultManager};
 use support::{drive, owner, show, tick, SPACE};
 
 #[test]
@@ -36,13 +34,21 @@ fn cvs_qry_320_201_export_current_view_to_spreadsheet() {
         .create_object(SPACE, ObjectType::Task, "Bravo", None)
         .expect("bravo");
     vault
-        .set_typed_property(&bravo.id, "status", PropertyValue::Select("Open".to_string()), true)
+        .set_typed_property(
+            &bravo.id,
+            "status",
+            PropertyValue::Select("Open".to_string()),
+            true,
+        )
         .expect("status");
     let hidden = vault
         .create_object(SPACE, ObjectType::Task, "Hidden", None)
         .expect("hidden");
     assert_eq!(
-        hidden.public_properties.get("status").and_then(PropertyValue::as_text),
+        hidden
+            .public_properties
+            .get("status")
+            .and_then(PropertyValue::as_text),
         Some("Backlog")
     );
     tick();
@@ -51,7 +57,12 @@ fn cvs_qry_320_201_export_current_view_to_spreadsheet() {
         .expect("alpha");
     assert!(bravo.created_at < alpha.created_at);
     vault
-        .set_typed_property(&alpha.id, "status", PropertyValue::Select("Open".to_string()), true)
+        .set_typed_property(
+            &alpha.id,
+            "status",
+            PropertyValue::Select("Open".to_string()),
+            true,
+        )
         .expect("status");
     let path = dir.path().join("open-tasks.csv");
     let exported = vault

@@ -8,10 +8,7 @@ fn cvs_blk_210_305_delete_selected_block() {
     let failure = Rc::new(RefCell::new(String::new()));
     let slot = failure.clone();
     slint::spawn_local(async move {
-        let window = open_editor(
-            vec![text_prop("alpha", true)],
-            vec![block("b0", 0, "")],
-        );
+        let window = open_editor(vec![text_prop("alpha", true)], vec![block("b0", 0, "")]);
         let bridge = window.global::<central_shell::CentralUiBridge>();
         let deleted = Rc::new(RefCell::new(String::new()));
         let deleted_cb = deleted.clone();

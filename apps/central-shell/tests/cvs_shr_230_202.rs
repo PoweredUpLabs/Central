@@ -15,8 +15,17 @@ fn cvs_shr_230_202_removal_offers_export_then_drops_open_access() {
         assert!(removed.contains("ucan:revoked"), "{removed}");
         assert!(removed.contains("path:"), "{removed}");
         assert!(!removed.to_ascii_lowercase().contains("acl"), "{removed}");
-        assert!(!removed.to_ascii_lowercase().contains("invite link"), "{removed}");
-        assert!(!removed.to_ascii_lowercase().contains("guest key"), "{removed}");
-        assert!(!removed.to_ascii_lowercase().contains("read receipt"), "{removed}");
+        assert!(
+            !removed.to_ascii_lowercase().contains("invite link"),
+            "{removed}"
+        );
+        assert!(
+            !removed.to_ascii_lowercase().contains("guest key"),
+            "{removed}"
+        );
+        assert!(
+            !removed.to_ascii_lowercase().contains("read receipt"),
+            "{removed}"
+        );
     });
 }

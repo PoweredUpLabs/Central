@@ -37,7 +37,9 @@ fn cvs_qry_220_204_kanban_cards_show_object_cover() {
             },
         )
         .expect("save");
-    let shown = vault.kanban_cards(&view.view_id, Some(&cap)).expect("cards");
+    let shown = vault
+        .kanban_cards(&view.view_id, Some(&cap))
+        .expect("cards");
     assert_eq!(shown.len(), 1);
     assert_eq!(shown[0].title, "Launch");
     assert_eq!(shown[0].cover, "cover-launch.png");
@@ -50,7 +52,9 @@ fn cvs_qry_220_204_kanban_cards_show_object_cover() {
             },
         )
         .expect("hide");
-    let hidden = vault.kanban_cards(&view.view_id, Some(&cap)).expect("hidden");
+    let hidden = vault
+        .kanban_cards(&view.view_id, Some(&cap))
+        .expect("hidden");
     assert_eq!(hidden[0].cover, "");
     let summary = format!("show:{}|hide:empty", shown[0].cover);
     let expected = summary.clone();

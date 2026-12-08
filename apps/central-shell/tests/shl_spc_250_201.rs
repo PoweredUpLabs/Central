@@ -32,11 +32,36 @@ fn shl_spc_250_201_sidebar_widgets_open_link_tree_or_list() {
             .set_wiki_placement("page-setup", "page-guides", 0, false)
             .expect("child");
         let widgets = [
-            ("widget-single", "Daily link", SidebarWidgetKind::SingleLink, daily.id.as_str()),
-            ("widget-tree", "Page tree", SidebarWidgetKind::Tree, "page-guides"),
-            ("widget-short", "Short notes", SidebarWidgetKind::ShortList, "note"),
-            ("widget-compact", "Compact notes", SidebarWidgetKind::CompactList, "note"),
-            ("widget-type", "Tasks", SidebarWidgetKind::TypeDefault, "task"),
+            (
+                "widget-single",
+                "Daily link",
+                SidebarWidgetKind::SingleLink,
+                daily.id.as_str(),
+            ),
+            (
+                "widget-tree",
+                "Page tree",
+                SidebarWidgetKind::Tree,
+                "page-guides",
+            ),
+            (
+                "widget-short",
+                "Short notes",
+                SidebarWidgetKind::ShortList,
+                "note",
+            ),
+            (
+                "widget-compact",
+                "Compact notes",
+                SidebarWidgetKind::CompactList,
+                "note",
+            ),
+            (
+                "widget-type",
+                "Tasks",
+                SidebarWidgetKind::TypeDefault,
+                "task",
+            ),
         ];
         for (index, (id, title, kind, target)) in widgets.into_iter().enumerate() {
             vault

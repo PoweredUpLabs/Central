@@ -16,7 +16,10 @@ fn mkt_thb_210_201_browse_join_community_hubs() {
         assert!(before.contains("relay:relay.central.local|"), "{before}");
         assert!(before.contains("joined:"), "{before}");
         assert!(!before.contains("hub-custom|"), "{before}");
-        assert!(!before.contains("SubTerra") && !before.contains("Axiom"), "{before}");
+        assert!(
+            !before.contains("SubTerra") && !before.contains("Axiom"),
+            "{before}"
+        );
 
         common::click_label(&window, "Join hub-custom").await;
 

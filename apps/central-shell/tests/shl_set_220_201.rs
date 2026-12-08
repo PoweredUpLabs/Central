@@ -1,8 +1,8 @@
 //! Dewey: `SHL.SET.220.201.DSK` — reset / wipe local vault.
 
 use i_slint_backend_testing::ElementHandle;
-use slint::ComponentHandle;
 use slint::platform::PointerEventButton;
+use slint::ComponentHandle;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 

@@ -1,8 +1,8 @@
 //! Dewey: `SHL.CHN.010.001.DSK` — channels rail surface, right border, collapse toggle.
 
 use i_slint_backend_testing::ElementHandle;
-use slint::ComponentHandle;
 use slint::platform::PointerEventButton;
+use slint::ComponentHandle;
 
 fn near(actual: f32, expected: f32) -> bool {
     (actual - expected).abs() < 2.0
@@ -20,7 +20,10 @@ fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
         let rail: Vec<_> =
             ElementHandle::find_by_accessible_label(&window, "SHL.CHN.010.001.DSK").collect();
         assert_eq!(rail.len(), 1, "channels rail surface");
-        assert_eq!(rail[0].accessible_label().as_deref(), Some("SHL.CHN.010.001.DSK"));
+        assert_eq!(
+            rail[0].accessible_label().as_deref(),
+            Some("SHL.CHN.010.001.DSK")
+        );
         assert_eq!(rail[0].accessible_value().as_deref(), Some("open"));
         assert!(
             near(rail[0].size().width, 200.0),

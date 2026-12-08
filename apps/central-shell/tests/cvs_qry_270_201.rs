@@ -17,9 +17,7 @@ fn cvs_qry_270_201_export_the_link_graph() {
         let beta = vault
             .create_object(SPACE, ObjectType::Note, "Beta", None)
             .expect("beta");
-        vault
-            .set_object_links(&alpha.id, &[beta.id])
-            .expect("link");
+        vault.set_object_links(&alpha.id, &[beta.id]).expect("link");
     });
     drive_shell(boot, |window| async move {
         let bridge = window.global::<central_shell::CentralUiBridge>();

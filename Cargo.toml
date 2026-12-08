@@ -12,6 +12,8 @@ members = [
     "crates/editor-block",
     "crates/ui-bridge",
     "crates/installed-surfaces",
+    "crates/voice-core",
+    "crates/voice-server",
     "extensions/tool-ledger-finance",
     "extensions/conn-banking-sync",
     "extensions/tool-billbot",
@@ -66,6 +68,23 @@ ext-runtime = { path = "crates/ext-runtime" }
 editor-block = { path = "crates/editor-block" }
 ui-bridge = { path = "crates/ui-bridge" }
 installed-surfaces = { path = "crates/installed-surfaces" }
+voice-core = { path = "crates/voice-core" }
+
+# poweredup-voice scaffolding (latest crates.io as of 2026-12-08).
+# Shared crates already in this table (tokio, serde, tracing, base64, thiserror)
+# stay on the existing workspace pins so server-node / central-shell keep building.
+# axum 0.8 is NOT listed here: workspace `axum` remains 0.7 for server-node.
+tokio-util = "0.7.20"
+tokio-tungstenite = "0.30.0"
+futures-util = "0.3.34"
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "stream", "rustls"] }
+rubato = "5.1.0"
+symphonia = { version = "0.6.1", features = ["mp3"] }
+whisper-rs = "0.16.0"
+msedge-tts = "0.4.1"
+# whisper-rs is optional on voice-core (`whisper` feature); whisper-rs-sys 0.15.0
+# needs cmake + clang + libstdc++ dev headers to build whisper.cpp.
+# silero-vad-rs 0.1.2 / ort omitted: ort-sys download-binaries needs a TLS feature.
 tool-ledger-finance = { path = "extensions/tool-ledger-finance" }
 conn-banking-sync = { path = "extensions/conn-banking-sync" }
 tool-billbot = { path = "extensions/tool-billbot" }

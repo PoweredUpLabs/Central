@@ -18,7 +18,10 @@ fn shl_spc_230_103_installed_tool_shortcut_opens() {
 
         let links = common::labeled(&window, "SHL.SPC.230.103.DSK");
         assert_eq!(links.len(), 1);
-        assert_eq!(common::accessible_text(links[0].accessible_value()), "Ledger");
+        assert_eq!(
+            common::accessible_text(links[0].accessible_value()),
+            "Ledger"
+        );
         links[0].single_click(PointerEventButton::Left).await;
 
         let bridge = window.global::<central_shell::CentralUiBridge>();

@@ -16,7 +16,7 @@ fn text_property(name: &str) -> LibraryPropertyDraft {
         relation_type_keys: Vec::new(),
         display_format: None,
         type_keys: vec!["task".to_string()],
-        }
+    }
 }
 
 #[test]

@@ -1,8 +1,8 @@
 //! Dewey: `SHL.HST.020.001.MOB` — adaptive mobile bottom navigation.
 
 use i_slint_backend_testing::ElementHandle;
-use slint::ComponentHandle;
 use slint::platform::PointerEventButton;
+use slint::ComponentHandle;
 
 #[test]
 fn shl_hst_020_001_mobile_bottom_navigation() {
@@ -29,8 +29,16 @@ fn shl_hst_020_001_mobile_bottom_navigation() {
         assert_eq!(nav.len(), 1, "mobile bottom nav should appear");
         let value = nav[0].accessible_value().unwrap().to_string();
         assert!(value.contains("home|spaces|search|settings"), "{value}");
-        assert!(nav[0].size().height >= 48.0, "nav height {}", nav[0].size().height);
-        assert!(nav[0].size().width >= 300.0, "nav width {}", nav[0].size().width);
+        assert!(
+            nav[0].size().height >= 48.0,
+            "nav height {}",
+            nav[0].size().height
+        );
+        assert!(
+            nav[0].size().width >= 300.0,
+            "nav width {}",
+            nav[0].size().width
+        );
 
         let channels: Vec<_> =
             ElementHandle::find_by_element_id(&window, "CentralWin11Shell::zone-channels")

@@ -47,7 +47,12 @@ fn cvs_qry_280_201_manual_order_clears_conflicting_sort_and_empty_sorts_last() {
         .expect("blank");
     for id in [&soon.id, &later.id, &blank.id] {
         vault
-            .set_typed_property(id, "bucket", PropertyValue::Select("gate".to_string()), true)
+            .set_typed_property(
+                id,
+                "bucket",
+                PropertyValue::Select("gate".to_string()),
+                true,
+            )
             .expect("bucket");
     }
     vault
@@ -108,7 +113,10 @@ fn cvs_qry_280_201_manual_order_clears_conflicting_sort_and_empty_sorts_last() {
             Some(&cap),
         )
         .expect("confirm");
-    assert!(confirmed.sorts.is_empty(), "a conflicting sort stays on the view");
+    assert!(
+        confirmed.sorts.is_empty(),
+        "a conflicting sort stays on the view"
+    );
     assert_eq!(confirmed.basis, "manual");
     assert_eq!(confirmed.titles, vec!["Blank", "Later", "Soon"]);
 
@@ -117,14 +125,24 @@ fn cvs_qry_280_201_manual_order_clears_conflicting_sort_and_empty_sorts_last() {
         .create_object(SPACE, ObjectType::Task, "NewB", None)
         .expect("new b");
     vault
-        .set_typed_property(&new_b.id, "bucket", PropertyValue::Select("gate".to_string()), true)
+        .set_typed_property(
+            &new_b.id,
+            "bucket",
+            PropertyValue::Select("gate".to_string()),
+            true,
+        )
         .expect("bucket");
     tick();
     let new_a = vault
         .create_object(SPACE, ObjectType::Task, "NewA", None)
         .expect("new a");
     vault
-        .set_typed_property(&new_a.id, "bucket", PropertyValue::Select("gate".to_string()), true)
+        .set_typed_property(
+            &new_a.id,
+            "bucket",
+            PropertyValue::Select("gate".to_string()),
+            true,
+        )
         .expect("bucket");
     assert!(new_b.created_at < new_a.created_at);
     let with_new = vault
@@ -152,14 +170,24 @@ fn cvs_qry_280_201_manual_order_clears_conflicting_sort_and_empty_sorts_last() {
         .create_object(SPACE, ObjectType::Task, "Zed", None)
         .expect("zed");
     vault
-        .set_typed_property(&zed.id, "bucket", PropertyValue::Select("clock".to_string()), true)
+        .set_typed_property(
+            &zed.id,
+            "bucket",
+            PropertyValue::Select("clock".to_string()),
+            true,
+        )
         .expect("bucket");
     tick();
     let amy = vault
         .create_object(SPACE, ObjectType::Task, "Amy", None)
         .expect("amy");
     vault
-        .set_typed_property(&amy.id, "bucket", PropertyValue::Select("clock".to_string()), true)
+        .set_typed_property(
+            &amy.id,
+            "bucket",
+            PropertyValue::Select("clock".to_string()),
+            true,
+        )
         .expect("bucket");
     assert!(zed.created_at < amy.created_at);
     let created = vault

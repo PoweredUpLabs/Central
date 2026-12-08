@@ -1,8 +1,6 @@
 //! Dewey: `CVS.DSH.310.105.DSK` — file-backup widget counts.
 
-use central_shell::dashboard::{
-    count_file_backups, format_file_backup_counts, FileBackupState,
-};
+use central_shell::dashboard::{count_file_backups, format_file_backup_counts, FileBackupState};
 use i_slint_backend_testing::ElementHandle;
 use slint::ComponentHandle;
 

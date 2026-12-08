@@ -7,12 +7,7 @@ fn shl_spc_210_101_agents_section_lists_system_agents() {
     common::run_shell(|window| async move {
         let (_dir, vault) = common::personal_vault();
         let agent = vault
-            .create_object(
-                common::SPACE,
-                db_core::ObjectType::Agent,
-                "Pepper",
-                None,
-            )
+            .create_object(common::SPACE, db_core::ObjectType::Agent, "Pepper", None)
             .expect("agent");
         assert_eq!(agent.object_type, db_core::ObjectType::Agent);
         let snapshot = common::reload(&vault);

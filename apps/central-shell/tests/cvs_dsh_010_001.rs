@@ -8,10 +8,7 @@ use slint::ComponentHandle;
 fn value(window: &central_shell::CentralWin11Shell, label: &str) -> String {
     let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
     assert_eq!(found.len(), 1, "{label}");
-    found[0]
-        .accessible_value()
-        .unwrap_or_default()
-        .to_string()
+    found[0].accessible_value().unwrap_or_default().to_string()
 }
 
 #[test]

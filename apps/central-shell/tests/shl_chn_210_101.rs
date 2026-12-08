@@ -41,7 +41,10 @@ fn shl_chn_210_101_spaces_list_bound_to_vec_model() {
         let list: Vec<_> =
             ElementHandle::find_by_accessible_label(&window, "SHL.CHN.210.101.DSK").collect();
         assert_eq!(list.len(), 1);
-        assert_eq!(list[0].accessible_label().as_deref(), Some("SHL.CHN.210.101.DSK"));
+        assert_eq!(
+            list[0].accessible_label().as_deref(),
+            Some("SHL.CHN.210.101.DSK")
+        );
         assert_eq!(list[0].accessible_item_count(), Some(2));
         let mut shown = descriptions(&window);
         shown.sort();

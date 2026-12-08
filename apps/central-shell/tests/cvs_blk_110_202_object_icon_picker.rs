@@ -23,7 +23,8 @@ fn cvs_blk_110_202_object_icon_picker() {
         } else {
             found[0].single_click(PointerEventButton::Left).await;
             if found[0].accessible_value().as_deref() != Some("open:star") {
-                *slot.borrow_mut() = format!("picker did not open: {:?}", found[0].accessible_value());
+                *slot.borrow_mut() =
+                    format!("picker did not open: {:?}", found[0].accessible_value());
             } else {
                 let choice = by_label(&window, "icon-option:home");
                 if choice.len() != 1 {
@@ -31,9 +32,11 @@ fn cvs_blk_110_202_object_icon_picker() {
                 } else {
                     choice[0].single_click(PointerEventButton::Left).await;
                     if bridge.get_active_object_icon().as_str() != "home" {
-                        *slot.borrow_mut() = format!("icon stayed {}", bridge.get_active_object_icon());
+                        *slot.borrow_mut() =
+                            format!("icon stayed {}", bridge.get_active_object_icon());
                     } else if picked.borrow().as_str() != "home" {
-                        *slot.borrow_mut() = format!("icon property callback {:?}", picked.borrow());
+                        *slot.borrow_mut() =
+                            format!("icon property callback {:?}", picked.borrow());
                     }
                 }
             }

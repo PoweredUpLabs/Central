@@ -12,9 +12,12 @@ fn cvs_blk_120_202_add_property_popover() {
         let bridge = window.global::<central_shell::CentralUiBridge>();
         let added = Rc::new(RefCell::new(String::new()));
         let added_cb = added.clone();
-        bridge.on_add_property_to_object(move |_id, name, prop_type, value, is_public, save_schema| {
-            *added_cb.borrow_mut() = format!("{name}|{prop_type}|{value}|{is_public}|{save_schema}");
-        });
+        bridge.on_add_property_to_object(
+            move |_id, name, prop_type, value, is_public, save_schema| {
+                *added_cb.borrow_mut() =
+                    format!("{name}|{prop_type}|{value}|{is_public}|{save_schema}");
+            },
+        );
         let found = by_label(&window, "CVS.BLK.120.202.DSK");
         if found.len() != 1 {
             *slot.borrow_mut() = format!("expected 1 add-property control, found {}", found.len());

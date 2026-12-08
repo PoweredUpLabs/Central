@@ -11,9 +11,13 @@ use sprint19::{
 fn shl_spc_320_201_space_conversation_entry() {
     i_slint_backend_testing::init_integration_test_with_system_time();
     let boot = boot_vault(|vault| {
-        let conversation = vault.ensure_space_conversation(SPACE).expect("conversation");
+        let conversation = vault
+            .ensure_space_conversation(SPACE)
+            .expect("conversation");
         assert_eq!(conversation.id, format!("conv-{SPACE}"));
-        let again = vault.ensure_space_conversation(SPACE).expect("same conversation");
+        let again = vault
+            .ensure_space_conversation(SPACE)
+            .expect("same conversation");
         assert_eq!(again.id, conversation.id);
     });
     drive_shell(boot, |window| async move {

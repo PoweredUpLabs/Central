@@ -18,7 +18,10 @@ fn plg_bnk_610_201_banking_sync_encrypted_ingestion() {
                 .collect();
         assert_eq!(buttons.len(), 1);
         buttons[0].single_click(PointerEventButton::Left).await;
-        assert_eq!(session.window.get_bnk_status().as_str(), "sealed:1;ingested:1");
+        assert_eq!(
+            session.window.get_bnk_status().as_str(),
+            "sealed:1;ingested:1"
+        );
         let transactions = session
             .vault
             .query_objects(

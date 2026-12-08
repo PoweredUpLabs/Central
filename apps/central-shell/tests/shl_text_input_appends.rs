@@ -26,11 +26,9 @@ fn press(window: &CentralWin11Shell, text: &str) {
 
 fn select_all(window: &CentralWin11Shell) {
     let control: SharedString = Key::Control.into();
-    window
-        .window()
-        .dispatch_event(WindowEvent::KeyPressed {
-            text: control.clone(),
-        });
+    window.window().dispatch_event(WindowEvent::KeyPressed {
+        text: control.clone(),
+    });
     let a = SharedString::from("a");
     window
         .window()
@@ -92,15 +90,15 @@ async fn type_two_and_expect(
     second: &str,
     read: impl Fn() -> String,
 ) -> Result<(), String> {
-    input
-        .single_click(PointerEventButton::Left)
-        .await;
+    input.single_click(PointerEventButton::Left).await;
     select_all(window);
     press(window, first);
     wait_ms(Duration::from_millis(400)).await;
     let after_first = read();
     if !after_first.contains(first) {
-        return Err(format!("first character {first:?} was not stored, saw {after_first:?}"));
+        return Err(format!(
+            "first character {first:?} was not stored, saw {after_first:?}"
+        ));
     }
     press(window, second);
     wait_ms(Duration::from_millis(400)).await;
@@ -249,9 +247,5 @@ fn text_fields_append_past_the_first_character() {
     .expect("spawn shell test");
 
     slint::run_event_loop().expect("event loop");
-    assert!(
-        failure.borrow().is_empty(),
-        "{}",
-        failure.borrow()
-    );
+    assert!(failure.borrow().is_empty(), "{}", failure.borrow());
 }

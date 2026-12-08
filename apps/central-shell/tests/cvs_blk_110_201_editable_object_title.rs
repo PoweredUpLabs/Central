@@ -22,16 +22,21 @@ fn cvs_blk_110_201_editable_object_title() {
             *slot.borrow_mut() = format!("title value {:?}", found[0].accessible_value());
         } else {
             found[0].single_click(PointerEventButton::Left).await;
-            window.window().dispatch_event(slint::platform::WindowEvent::KeyPressed {
-                text: SharedString::from("!"),
-            });
-            window.window().dispatch_event(slint::platform::WindowEvent::KeyReleased {
-                text: SharedString::from("!"),
-            });
+            window
+                .window()
+                .dispatch_event(slint::platform::WindowEvent::KeyPressed {
+                    text: SharedString::from("!"),
+                });
+            window
+                .window()
+                .dispatch_event(slint::platform::WindowEvent::KeyReleased {
+                    text: SharedString::from("!"),
+                });
             let value = found[0].accessible_value().unwrap_or_default().to_string();
             let callback = seen.borrow().clone();
             if !value.contains('!') && !callback.contains('!') {
-                *slot.borrow_mut() = format!("title did not accept input, value {value:?}, callback {callback:?}");
+                *slot.borrow_mut() =
+                    format!("title did not accept input, value {value:?}, callback {callback:?}");
             }
         }
         let _ = slint::quit_event_loop();

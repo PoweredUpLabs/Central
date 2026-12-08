@@ -29,7 +29,9 @@ fn cvs_qry_250_206_list_rows_show_properties_beside_or_before_name() {
             },
         )
         .expect("before");
-    let before = vault.list_row_faces(&view.view_id, Some(&cap)).expect("faces");
+    let before = vault
+        .list_row_faces(&view.view_id, Some(&cap))
+        .expect("faces");
     assert_eq!(before[0].title, "Alpha");
     assert_eq!(before[0].before, vec!["status=Backlog".to_string()]);
     assert!(before[0].beside.is_empty());
@@ -52,7 +54,9 @@ fn cvs_qry_250_206_list_rows_show_properties_beside_or_before_name() {
             },
         )
         .expect("beside");
-    let beside = vault.list_row_faces(&view.view_id, Some(&cap)).expect("beside");
+    let beside = vault
+        .list_row_faces(&view.view_id, Some(&cap))
+        .expect("beside");
     assert!(beside[0].before.is_empty());
     assert_eq!(beside[0].beside, vec!["priority=Medium".to_string()]);
     assert_eq!(beside[0].title, "Alpha");

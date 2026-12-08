@@ -85,13 +85,31 @@ pub fn wire_sprint15_callbacks(
         });
     });
     bind_named(&chrome, window, &intent_tx, "commit_create", "create");
-    bind_named(&chrome, window, &intent_tx, "save_settings", "save-settings");
+    bind_named(
+        &chrome,
+        window,
+        &intent_tx,
+        "save_settings",
+        "save-settings",
+    );
     bind_named(&chrome, window, &intent_tx, "assign_zones", "assign-zones");
     bind_named(&chrome, window, &intent_tx, "set_defaults", "set-defaults");
-    bind_named(&chrome, window, &intent_tx, "choose_layout", "choose-layout");
+    bind_named(
+        &chrome,
+        window,
+        &intent_tx,
+        "choose_layout",
+        "choose-layout",
+    );
     bind_named(&chrome, window, &intent_tx, "duplicate", "duplicate");
     bind_named(&chrome, window, &intent_tx, "copy_link", "copy-link");
-    bind_named(&chrome, window, &intent_tx, "save_template", "save-template");
+    bind_named(
+        &chrome,
+        window,
+        &intent_tx,
+        "save_template",
+        "save-template",
+    );
     bind_named(&chrome, window, &intent_tx, "publish", "publish");
     bind_named(&chrome, window, &intent_tx, "restore", "restore");
     bind_named(&chrome, window, &intent_tx, "set_cover", "set-cover");
@@ -129,4 +147,3 @@ fn bind_named(
         _ => {}
     }
 }
-

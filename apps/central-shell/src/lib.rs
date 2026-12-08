@@ -39,6 +39,21 @@ pub use topbar::{
 pub mod installed_ui;
 pub use installed_ui::{run_installed_surface, wire_installed_actions, Sprint14Host};
 
+pub mod shell_fonts;
+pub mod voice;
+pub mod voice_prefs;
+pub mod voice_status;
+pub mod voice_tray;
+pub mod voice_tray_icon;
+pub mod voice_ui;
+pub use voice::{
+    embedded_app_state, embedded_enabled, embedded_listen_addr, spawn_embedded_voice_if_enabled,
+    spawn_embedded_voice_server,
+};
+pub use voice_prefs::{apply_voice_env_file_if_present, load_voice_prefs, voice_env_path};
+pub use voice_tray::run_tray_application;
+pub use voice_ui::{run_voice_dashboard, run_voice_settings, run_voice_tray_popup};
+
 mod sprint16;
 pub use sprint16::wire_sprint16;
 
@@ -103,7 +118,7 @@ pub fn load_shell_font_catalog() -> ShellFontCatalog {
     ];
     let icon_count = ICONS.iter().filter(|svg| svg.contains("<svg")).count();
     ShellFontCatalog {
-        ui_family: "sans-serif",
+        ui_family: shell_fonts::UI_FONT_FAMILY,
         icon_set: "Material Symbols",
         icon_count,
     }
@@ -245,7 +260,9 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
 
     if let Some(rail) = &snapshot.channels_rail {
         bridge.set_profile_username(SharedString::from(rail.user_profile.username.as_str()));
-        bridge.set_vault_public_key(SharedString::from(rail.user_profile.public_key_hex.as_str()));
+        bridge.set_vault_public_key(SharedString::from(
+            rail.user_profile.public_key_hex.as_str(),
+        ));
         let slint_hubs: Vec<UiCommunityHub> = rail
             .community_hubs
             .iter()
@@ -557,7 +574,11 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
     bridge.set_s19_sidebar_mode(SharedString::from(snapshot.sprint19_mode.as_str()));
     bridge.set_s19_widgets(sync_rows(
         bridge.get_s19_widgets(),
-        snapshot.sprint19_widgets.iter().map(to_slint_link).collect(),
+        snapshot
+            .sprint19_widgets
+            .iter()
+            .map(to_slint_link)
+            .collect(),
         |left, right| left.id == right.id,
     ));
     bridge.set_s19_opened(SharedString::from(snapshot.sprint19_opened.as_str()));
@@ -570,17 +591,25 @@ pub fn bind_snapshot_to_slint(window: &CentralWin11Shell, snapshot: &UiViewportS
             .collect(),
         |left, right| left.id == right.id,
     ));
-    bridge.set_s19_favorites_value(SharedString::from(snapshot.sprint19_favorites_value.as_str()));
+    bridge.set_s19_favorites_value(SharedString::from(
+        snapshot.sprint19_favorites_value.as_str(),
+    ));
     bridge.set_s19_conversation_id(SharedString::from(
         snapshot.sprint19_conversation_id.as_str(),
     ));
     bridge.set_s19_conversation_open(snapshot.sprint19_conversation_open);
     bridge.set_s19_messages(sync_rows(
         bridge.get_s19_messages(),
-        snapshot.sprint19_messages.iter().map(to_slint_link).collect(),
+        snapshot
+            .sprint19_messages
+            .iter()
+            .map(to_slint_link)
+            .collect(),
         |left, right| left.id == right.id,
     ));
-    bridge.set_s19_messages_value(SharedString::from(snapshot.sprint19_messages_value.as_str()));
+    bridge.set_s19_messages_value(SharedString::from(
+        snapshot.sprint19_messages_value.as_str(),
+    ));
     bridge.set_s19_unread(snapshot.sprint19_unread);
     bridge.set_s19_bundle_value(SharedString::from(snapshot.sprint19_bundle_value.as_str()));
     bridge.set_s19_bundle_installed(snapshot.sprint19_bundle_installed);
@@ -864,7 +893,11 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
     let tx = ui_handle.intent_tx.clone();
     bridge.on_sprint18_toggle(move |block_id| {
         if let Some(win) = weak_for_s18_toggle.upgrade() {
-            let obj_id = win.global::<CentralUiBridge>().get_active_object().id.to_string();
+            let obj_id = win
+                .global::<CentralUiBridge>()
+                .get_active_object()
+                .id
+                .to_string();
             let _ = tx.try_send(UiIntent::Sprint18Edit {
                 object_id: obj_id,
                 block_id: block_id.to_string(),
@@ -878,7 +911,11 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
     let tx = ui_handle.intent_tx.clone();
     bridge.on_sprint18_link_style(move |block_id, style| {
         if let Some(win) = weak_for_s18_link.upgrade() {
-            let obj_id = win.global::<CentralUiBridge>().get_active_object().id.to_string();
+            let obj_id = win
+                .global::<CentralUiBridge>()
+                .get_active_object()
+                .id
+                .to_string();
             let _ = tx.try_send(UiIntent::Sprint18Edit {
                 object_id: obj_id,
                 block_id: block_id.to_string(),
@@ -892,7 +929,11 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
     let tx = ui_handle.intent_tx.clone();
     bridge.on_sprint18_edit_cell(move |block_id, row, col, text| {
         if let Some(win) = weak_for_s18_cell.upgrade() {
-            let obj_id = win.global::<CentralUiBridge>().get_active_object().id.to_string();
+            let obj_id = win
+                .global::<CentralUiBridge>()
+                .get_active_object()
+                .id
+                .to_string();
             let _ = tx.try_send(UiIntent::Sprint18Edit {
                 object_id: obj_id,
                 block_id: block_id.to_string(),
@@ -906,7 +947,11 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralWin11Shell, ui_handle: UiBrid
     let tx = ui_handle.intent_tx.clone();
     bridge.on_sprint18_refresh_mentions(move || {
         if let Some(win) = weak_for_s18_mentions.upgrade() {
-            let obj_id = win.global::<CentralUiBridge>().get_active_object().id.to_string();
+            let obj_id = win
+                .global::<CentralUiBridge>()
+                .get_active_object()
+                .id
+                .to_string();
             let _ = tx.try_send(UiIntent::Sprint18Edit {
                 object_id: obj_id,
                 block_id: String::new(),
@@ -1177,7 +1222,7 @@ mod tests {
     #[test]
     fn shl_hst_010_003_font_catalog_embeds_material_icons() {
         let catalog = load_shell_font_catalog();
-        assert_eq!(catalog.ui_family, "sans-serif");
+        assert_eq!(catalog.ui_family, shell_fonts::UI_FONT_FAMILY);
         assert_eq!(catalog.icon_set, "Material Symbols");
         assert_eq!(catalog.icon_count, 17);
     }

@@ -205,8 +205,7 @@ fn shl_hst_040_203() {
 fn shl_hst_060_001() {
     run(|window| async move {
         let initial = value(&window, "SHL.HST.060.001.MOB")?;
-        if !has_field(&initial, "layout", "phone")
-            || !has_field(&initial, "bottom-bar", "sprint2")
+        if !has_field(&initial, "layout", "phone") || !has_field(&initial, "bottom-bar", "sprint2")
         {
             return Err(format!("tablet layout was {initial}"));
         }
@@ -337,8 +336,7 @@ fn shl_spc_240_205() {
             return Err(format!("cleanup was {initial}"));
         }
         let dismissed = click(&window, "SHL.SPC.240.205.DSK").await?;
-        if !has_field(&dismissed, "left-in-place", "1")
-            || field(&dismissed, "dismissed").is_empty()
+        if !has_field(&dismissed, "left-in-place", "1") || field(&dismissed, "dismissed").is_empty()
         {
             return Err(format!("dismiss was {dismissed}"));
         }
@@ -435,8 +433,7 @@ fn shl_spc_260_202() {
             return Err(format!("space edited was {space}"));
         }
         let member = click(&window, "SHL.SPC.260.202.DSK").await?;
-        if !has_field(&member, "scope", "member-edited") || field(&member, "shown") != "edit-ada"
-        {
+        if !has_field(&member, "scope", "member-edited") || field(&member, "shown") != "edit-ada" {
             return Err(format!("member edited was {member}"));
         }
         Ok(())

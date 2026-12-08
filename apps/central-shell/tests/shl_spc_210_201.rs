@@ -10,12 +10,7 @@ fn shl_spc_210_201_click_agent_opens_agent_chat() {
     common::run_shell(|window| async move {
         let (_dir, mut vault) = common::personal_vault();
         let agent = vault
-            .create_object(
-                common::SPACE,
-                db_core::ObjectType::Agent,
-                "Pepper",
-                None,
-            )
+            .create_object(common::SPACE, db_core::ObjectType::Agent, "Pepper", None)
             .expect("agent");
         let snapshot = common::reload(&vault);
         common::bind(&window, &snapshot);
@@ -41,7 +36,10 @@ fn shl_spc_210_201_click_agent_opens_agent_chat() {
         assert_eq!(routed.active_view_mode_str, "agent_chat");
         assert_eq!(routed.active_agent_id, agent.id);
         assert_eq!(
-            routed.active_object_card.as_ref().map(|card| card.id.as_str()),
+            routed
+                .active_object_card
+                .as_ref()
+                .map(|card| card.id.as_str()),
             Some(agent.id.as_str())
         );
     });

@@ -6,8 +6,8 @@ use std::rc::Rc;
 use central_shell::{bind_snapshot_to_slint, CentralWin11Shell};
 use db_core::{derive_ucan_root_cid, VaultManager, Visibility};
 use i_slint_backend_testing::ElementHandle;
-use slint::ComponentHandle;
 use slint::platform::PointerEventButton;
+use slint::ComponentHandle;
 use ui_bridge::{UiIntent, UiViewportSnapshot};
 
 fn is_blake3_hex(value: &str) -> bool {

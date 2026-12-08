@@ -19,7 +19,11 @@ fn shl_hst_010_001_four_zone_window_frame() {
             ElementHandle::find_by_accessible_label(&window, "SHL.HST.010.001.DSK").collect();
         assert_eq!(frame.len(), 1);
         assert_eq!(frame[0].accessible_value().as_deref(), Some("zones:4"));
-        assert!(frame[0].size().width >= 1000.0, "frame width {}", frame[0].size().width);
+        assert!(
+            frame[0].size().width >= 1000.0,
+            "frame width {}",
+            frame[0].size().width
+        );
 
         let channels: Vec<_> =
             ElementHandle::find_by_element_id(&window, "CentralWin11Shell::zone-channels")

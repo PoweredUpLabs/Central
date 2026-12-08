@@ -3,9 +3,7 @@ include!("support/sprint18_harness.rs");
 
 use db_core::{ObjectType, QueryCapability, VaultManager};
 use slint::platform::PointerEventButton;
-use ui_bridge::{
-    compose_mention_text, query_object_directory, BlockNode, MentionPiece,
-};
+use ui_bridge::{compose_mention_text, query_object_directory, BlockNode, MentionPiece};
 
 /// Dewey: `CVS.BLK.210.310.DSK`
 #[test]

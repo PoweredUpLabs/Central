@@ -12,13 +12,24 @@ use ui_bridge::create_ui_bridge_channels;
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tracing_subscriber::fmt::init();
+    central_shell::apply_voice_env_file_if_present();
+    central_shell::spawn_embedded_voice_if_enabled();
 
     let args: Vec<String> = std::env::args().collect();
+    if args.iter().any(|a| a == "--voice-dashboard") {
+        return central_shell::run_voice_dashboard();
+    }
+    if args.iter().any(|a| a == "--voice-settings") {
+        return central_shell::run_voice_settings();
+    }
     let should_reset_vault = args.iter().any(|a| a == "--reset-vault");
 
     let data_dir = resolve_vault_data_dir();
     if args.iter().any(|arg| arg == "--installed") {
-        info!("Opening Central packs, plugins, and custom hubs against {:?}", data_dir);
+        info!(
+            "Opening Central packs, plugins, and custom hubs against {:?}",
+            data_dir
+        );
         return central_shell::run_installed_surface(&data_dir);
     }
     let mut vault = VaultManager::init_or_load(&data_dir)?;
