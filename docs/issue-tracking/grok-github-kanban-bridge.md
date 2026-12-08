@@ -48,6 +48,16 @@ CENTRAL_GITHUB_TOKEN=… ./target/release/central-github-kanban pull \
 
 The coordinator applies `proposed_grok_status_id` from `kanban-reconcile.json` in the Grok Build tracker. Agents should read GitHub or unified JSON for queue state once sync is routine.
 
+## Linked pull requests
+
+Each **issue** row in a pull/unified export includes **`linked_pull_requests`**: every PR tied to that issue via:
+
+- GitHub **development / closing** links (`closedByPullRequestsReferences`)
+- **Timeline** cross-references (`CROSS_REFERENCED`, `CONNECTED`, `REFERENCED`)
+- **Projects board** rows that are pull requests and list the issue in `closingIssuesReferences`
+
+PR-only board cards are still exported as their own `ProjectBoardItem` with `is_pull_request: true`.
+
 ## In-app Central (next slices)
 
 Vault `Task` objects and Kanban views (`CVS.QRY.220.*`) will consume the same `UnifiedKanbanItem` mapping inside the running app (connector OAuth, poll 60–120s). This CLI is the bootstrap until Slint setup UI lands.

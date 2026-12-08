@@ -1,5 +1,9 @@
 //! Minimal GitHub GraphQL client for Projects v2.
 
+use crate::pull_requests::{
+    attach_on_board_pull_requests, parse_issue_linked_pull_requests,
+    parse_pull_request_closing_issues, LinkedPullRequest,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use thiserror::Error;
@@ -99,14 +103,68 @@ query($login: String!, $number: Int!) {
           }
           content {
             ... on Issue {
+              __typename
               id
               number
               title
               body
               state
               url
+              closedByPullRequestsReferences(first: 25) {
+                nodes {
+                  ... on PullRequest {
+                    number
+                    title
+                    url
+                    state
+                    isDraft
+                  }
+                }
+              }
+              timelineItems(
+                first: 30
+                itemTypes: [CROSS_REFERENCED_EVENT, CONNECTED_EVENT, REFERENCED_EVENT]
+              ) {
+                nodes {
+                  ... on CrossReferencedEvent {
+                    source {
+                      ... on PullRequest {
+                        number
+                        title
+                        url
+                        state
+                        isDraft
+                      }
+                    }
+                  }
+                  ... on ConnectedEvent {
+                    subject {
+                      ... on PullRequest {
+                        number
+                        title
+                        url
+                        state
+                        isDraft
+                      }
+                    }
+                  }
+                }
+              }
             }
-            ... on DraftIssue { title body }
+            ... on PullRequest {
+              __typename
+              id
+              number
+              title
+              body
+              state
+              url
+              isDraft
+              closingIssuesReferences(first: 20) {
+                nodes { number title url }
+              }
+            }
+            ... on DraftIssue { __typename title body }
           }
         }
       }
@@ -224,6 +282,9 @@ pub struct ProjectBoardItem {
     pub project_item_id: String,
     pub issue_number: Option<u32>,
     pub issue_node_id: Option<String>,
+    pub pull_request_number: Option<u32>,
+    pub pull_request_is_draft: bool,
+    pub pull_request_closes_issues: Vec<u32>,
     pub title: String,
     pub body: String,
     pub state: Option<String>,
@@ -232,6 +293,8 @@ pub struct ProjectBoardItem {
     pub priority: Option<i64>,
     pub dewey_codes_field: String,
     pub is_draft: bool,
+    pub is_pull_request: bool,
+    pub linked_pull_requests: Vec<LinkedPullRequest>,
 }
 
 pub fn parse_project_response(data: &Value) -> Option<(String, String, Vec<ProjectBoardItem>)> {
@@ -279,59 +342,120 @@ pub fn parse_project_response(data: &Value) -> Option<(String, String, Vec<Proje
             }
         }
         let content = node.get("content")?;
-        let (issue_number, issue_node_id, title, body, state, url, is_draft) =
-            if let Some(issue) = content.get("number") {
-                (
-                    Some(issue.as_u64()? as u32),
-                    content
-                        .get("id")
-                        .and_then(|v| v.as_str())
-                        .map(String::from),
-                    content
-                        .get("title")
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("")
-                        .to_string(),
-                    content
-                        .get("body")
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("")
-                        .to_string(),
-                    content
-                        .get("state")
-                        .and_then(|v| v.as_str())
-                        .map(String::from),
-                    content
-                        .get("url")
-                        .and_then(|v| v.as_str())
-                        .map(String::from),
-                    false,
-                )
-            } else if content.get("title").is_some() {
-                (
-                    None,
-                    None,
-                    content
-                        .get("title")
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("")
-                        .to_string(),
-                    content
-                        .get("body")
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("")
-                        .to_string(),
-                    None,
-                    None,
-                    true,
-                )
-            } else {
-                continue;
-            };
+        let typename = content
+            .get("__typename")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        let is_pr = typename == "PullRequest";
+        let is_issue = typename == "Issue"
+            || (typename.is_empty() && content.get("number").is_some() && content.get("state").is_some() && !content.get("isDraft").is_some());
+
+        let mut linked_pull_requests = Vec::new();
+        let (
+            issue_number,
+            issue_node_id,
+            pull_request_number,
+            pull_request_is_draft,
+            pull_request_closes_issues,
+            title,
+            body,
+            state,
+            url,
+            is_draft,
+            is_pull_request,
+        ) = if is_pr {
+            let pr_num = content.get("number")?.as_u64()? as u32;
+            (
+                None,
+                None,
+                Some(pr_num),
+                content.get("isDraft").and_then(|v| v.as_bool()).unwrap_or(false),
+                parse_pull_request_closing_issues(content),
+                content
+                    .get("title")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string(),
+                content
+                    .get("body")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string(),
+                content
+                    .get("state")
+                    .and_then(|v| v.as_str())
+                    .map(String::from),
+                content
+                    .get("url")
+                    .and_then(|v| v.as_str())
+                    .map(String::from),
+                false,
+                true,
+            )
+        } else if is_issue {
+            linked_pull_requests = parse_issue_linked_pull_requests(content);
+            (
+                Some(content.get("number")?.as_u64()? as u32),
+                content
+                    .get("id")
+                    .and_then(|v| v.as_str())
+                    .map(String::from),
+                None,
+                false,
+                Vec::new(),
+                content
+                    .get("title")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string(),
+                content
+                    .get("body")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string(),
+                content
+                    .get("state")
+                    .and_then(|v| v.as_str())
+                    .map(String::from),
+                content
+                    .get("url")
+                    .and_then(|v| v.as_str())
+                    .map(String::from),
+                false,
+                false,
+            )
+        } else if content.get("title").is_some() {
+            (
+                None,
+                None,
+                None,
+                false,
+                Vec::new(),
+                content
+                    .get("title")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string(),
+                content
+                    .get("body")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string(),
+                None,
+                None,
+                true,
+                false,
+            )
+        } else {
+            continue;
+        };
         items.push(ProjectBoardItem {
             project_item_id,
             issue_number,
             issue_node_id,
+            pull_request_number,
+            pull_request_is_draft,
+            pull_request_closes_issues,
             title,
             body,
             state,
@@ -340,7 +464,10 @@ pub fn parse_project_response(data: &Value) -> Option<(String, String, Vec<Proje
             priority,
             dewey_codes_field,
             is_draft,
+            is_pull_request,
+            linked_pull_requests,
         });
     }
+    attach_on_board_pull_requests(&mut items);
     Some((project_id, title, items))
 }

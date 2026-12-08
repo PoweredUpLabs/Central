@@ -7,11 +7,13 @@ pub mod dewey;
 pub mod graphql;
 pub mod grok_bridge;
 pub mod issue_body;
+pub mod pull_requests;
 pub mod sync;
 pub mod work_item;
 
 pub use dewey::{is_dewey_v4_id, normalize_dewey_codes};
 pub use graphql::{parse_project_response, GitHubGraphqlClient, ProjectBoardItem};
+pub use pull_requests::{LinkedPullRequest, PullRequestLinkage};
 pub use grok_bridge::{
     reconcile_board_with_grok, KanbanLane, GrokTaskExport, SyncReconcileRow,
 };

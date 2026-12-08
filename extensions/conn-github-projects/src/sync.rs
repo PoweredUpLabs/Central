@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::graphql::ProjectBoardItem;
+use crate::pull_requests::LinkedPullRequest;
 use crate::issue_body::{merge_dewey_field_and_body, parse_issue_body, CanonicalIssueBody, render_issue_body};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -17,6 +18,7 @@ pub struct UnifiedKanbanItem {
     pub github_project_item_id: Option<String>,
     pub github_url: Option<String>,
     pub cursor_task_key: Option<String>,
+    pub linked_pull_requests: Vec<LinkedPullRequest>,
     pub content_hash: String,
 }
 
@@ -40,8 +42,8 @@ impl UnifiedKanbanItem {
             .unwrap_or_else(|| item.title.clone());
         let content_hash = blake3::hash(
             format!(
-                "{}|{}|{:?}|{:?}",
-                item.title, item.body, item.status, item.priority
+                "{}|{}|{:?}|{:?}|{:?}",
+                item.title, item.body, item.status, item.priority, item.linked_pull_requests
             )
             .as_bytes(),
         )
@@ -58,6 +60,7 @@ impl UnifiedKanbanItem {
             github_project_item_id: Some(item.project_item_id.clone()),
             github_url: item.url.clone(),
             cursor_task_key: parsed.cursor_task_key.clone(),
+            linked_pull_requests: item.linked_pull_requests.clone(),
             content_hash,
         }
     }

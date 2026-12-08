@@ -9,9 +9,12 @@ use conn_github_projects::{
 fn plg_git_610_201_fixture_unifies_dewey_and_cntrl() {
     let bytes = include_bytes!("fixtures/project_v2_sample.json");
     let board = load_project_fixture(bytes).expect("fixture");
-    assert_eq!(board.len(), 1);
+    assert_eq!(board.len(), 2, "issue + PR board rows");
     let unified = parse_board_items(&board);
-    let item = &unified[0];
+    let item = unified
+        .iter()
+        .find(|i| i.github_issue_number == Some(129))
+        .expect("issue 129");
     assert_eq!(item.cntrl_id.as_deref(), Some("CNTRL-F-008"));
     assert_eq!(item.dewey_codes.len(), 2);
     assert_eq!(item.cursor_task_key.as_deref(), Some("CT-114"));
@@ -19,6 +22,14 @@ fn plg_git_610_201_fixture_unifies_dewey_and_cntrl() {
     assert_eq!(
         item.status.as_deref(),
         Some("In Progress")
+    );
+    assert!(
+        item.linked_pull_requests.iter().any(|p| p.number == 147),
+        "timeline PR"
+    );
+    assert!(
+        item.linked_pull_requests.iter().any(|p| p.number == 148),
+        "closing + on-board PR"
     );
 }
 
@@ -33,7 +44,8 @@ fn plg_git_610_201_grok_reconcile_github_sot() {
         cntrl_id: Some("CNTRL-F-008".into()),
         github_issue_number: Some(129),
     }];
-    let rows = reconcile_board_with_grok(&board, &grok);
+    let issues_only: Vec<_> = board.iter().filter(|i| !i.is_pull_request).cloned().collect();
+    let rows = reconcile_board_with_grok(&issues_only, &grok);
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].proposed_grok_status_id.as_deref(), Some("in-progress"));
     assert_eq!(

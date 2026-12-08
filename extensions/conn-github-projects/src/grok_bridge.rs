@@ -85,6 +85,7 @@ pub struct SyncReconcileRow {
     pub proposed_grok_status_id: Option<String>,
     pub proposed_github_status: Option<String>,
     pub dewey_codes: Vec<String>,
+    pub linked_pull_requests: Vec<crate::pull_requests::LinkedPullRequest>,
     pub notes: String,
 }
 
@@ -93,7 +94,7 @@ pub fn reconcile_board_with_grok(
     grok_tasks: &[GrokTaskExport],
 ) -> Vec<SyncReconcileRow> {
     let mut rows = Vec::new();
-    for item in board {
+    for item in board.iter().filter(|i| !i.is_pull_request) {
         let parsed = parse_issue_body(&item.body);
         let unified = UnifiedKanbanItem::from_board_item(item, &parsed);
         let grok = grok_tasks.iter().find(|t| {
@@ -130,6 +131,7 @@ pub fn reconcile_board_with_grok(
             proposed_grok_status_id: Some(proposed_grok),
             proposed_github_status: proposed_gh,
             dewey_codes: unified.dewey_codes.clone(),
+            linked_pull_requests: unified.linked_pull_requests.clone(),
             notes,
         });
     }
