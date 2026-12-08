@@ -1,8 +1,8 @@
 //! Dewey: `PLG.GIT.610.201.DSK` — GitHub Projects Kanban bridge (parse, unify, Grok reconcile).
 
 use conn_github_projects::{
-    load_project_fixture, parse_board_items, reconcile_board_with_grok, GrokTaskExport,
-    KanbanLane,
+    from_grok_status_id, load_project_fixture, parse_board_items, reconcile_board_with_grok,
+    GrokTaskExport, KanbanStatus,
 };
 
 #[test]
@@ -21,7 +21,7 @@ fn plg_git_610_201_fixture_unifies_dewey_and_cntrl() {
     assert_eq!(item.github_issue_number, Some(129));
     assert_eq!(
         item.status.as_deref(),
-        Some("In Progress")
+        Some("Doing")
     );
     assert!(
         item.linked_pull_requests.iter().any(|p| p.number == 147),
@@ -47,9 +47,6 @@ fn plg_git_610_201_grok_reconcile_github_sot() {
     let issues_only: Vec<_> = board.iter().filter(|i| !i.is_pull_request).cloned().collect();
     let rows = reconcile_board_with_grok(&issues_only, &grok);
     assert_eq!(rows.len(), 1);
-    assert_eq!(rows[0].proposed_grok_status_id.as_deref(), Some("in-progress"));
-    assert_eq!(
-        KanbanLane::from_grok_status_id("queued"),
-        KanbanLane::Queued
-    );
+    assert_eq!(rows[0].proposed_grok_status_id.as_deref(), Some("doing"));
+    assert_eq!(from_grok_status_id("queued"), KanbanStatus::Backlog);
 }

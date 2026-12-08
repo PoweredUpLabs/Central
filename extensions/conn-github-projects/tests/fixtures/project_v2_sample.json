@@ -10,7 +10,7 @@
             "fieldValues": {
               "nodes": [
                 {
-                  "name": "In Progress",
+                  "name": "Doing",
                   "field": { "name": "Status" }
                 },
                 {
@@ -62,7 +62,7 @@
             "fieldValues": {
               "nodes": [
                 {
-                  "name": "In Progress",
+                  "name": "Doing",
                   "field": { "name": "Status" }
                 }
               ]

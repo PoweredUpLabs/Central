@@ -12,7 +12,9 @@ GitHub Projects v2 is the **status source of truth**. Central’s in-app Kanban 
 | GitHub issue title | `CNTRL-{F,B,T}-### Short title` |
 | GitHub issue body | `## Dewey` (one code per line) → `## Work item` → narrative → `central-cursor-task: CT-###` |
 | Projects fields | **Status**, **Priority**, **Dewey Codes** (multiline text) |
-| Grok Build tracker | `CT-###` keys; status ids `queued`, `in-progress`, `for-review`, `done`, `canceled` |
+| Grok Build tracker | `CT-###` keys; status ids per [`status-vocabulary.md`](status-vocabulary.md) (`backlog`, `design`, `to-do`, …) |
+
+**Status SoT:** [`status-vocabulary.md`](status-vocabulary.md) — eight labels shared with GitHub Projects and Anytype.
 
 ## CLI (local or Omarchy)
 
