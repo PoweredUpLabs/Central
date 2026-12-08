@@ -25,16 +25,16 @@ GitHub issue rename and Projects setup: [`../issue-tracking/cntrl-prefix-and-boa
 Legacy open issues may still show **`CEN-`** until `scripts/cntrl-rename-issues.sh --apply` is run
 with a user `gh` token (see the issue-tracking doc).
 
-## Dewey Code field
+## Dewey codes (multi-value)
 
-Every task carries a Dewey code in the board's **Dewey Code** field, using the v4 grammar
+Work items may touch **multiple** product surfaces. List every relevant code using v4 grammar
 `LLL.MMM.SSS.FFF.PPP` ([`dewey-draft.md`](dewey-draft.md)).
 
-- Use the code of the screen, control or area the task touches. Several tasks may point at the
-  same code.
-- Where no code exists yet, propose one in an unused slot and say `proposed` in the task
-  description. Check `docs/`, `apps/`, `crates/` and open branches first so a code that is
-  already taken is not reused.
+- **Issue body:** `## Dewey` section first (one code per line), then `## Work item`, then the
+  narrative. Optional footer `central-cursor-task: CT-###` links the Grok Build tracker.
+- **Projects field:** **Dewey Codes** (multiline text) stays in sync with the body block.
+- Where no code exists yet, propose one in an unused slot and suffix `(proposed)` on that line.
+  Check `docs/`, `apps/`, `crates/` and open branches before reusing a code.
 
 ## Bug regressions
 

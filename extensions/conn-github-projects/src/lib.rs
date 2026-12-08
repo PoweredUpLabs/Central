@@ -1,0 +1,27 @@
+//! GitHub Projects v2 connector (`PLG.GIT.610.201.DSK`).
+//!
+//! Two-way Kanban sync: GitHub Projects (SoT) ↔ Central vault Kanban ↔ Grok Build tracker
+//! (via `grok_bridge` JSON reconcile — coordinator applies tracker updates).
+
+pub mod dewey;
+pub mod graphql;
+pub mod grok_bridge;
+pub mod issue_body;
+pub mod sync;
+pub mod work_item;
+
+pub use dewey::{is_dewey_v4_id, normalize_dewey_codes};
+pub use graphql::{parse_project_response, GitHubGraphqlClient, ProjectBoardItem};
+pub use grok_bridge::{
+    reconcile_board_with_grok, KanbanLane, GrokTaskExport, SyncReconcileRow,
+};
+pub use issue_body::{parse_issue_body, render_issue_body, CanonicalIssueBody};
+pub use sync::{parse_board_items, UnifiedKanbanItem};
+pub use work_item::{CntrlId, CntrlKind};
+
+/// Load fixture GraphQL `data` object from `central-github-kanban pull` or tests.
+pub fn load_project_fixture(bytes: &[u8]) -> Result<Vec<ProjectBoardItem>, serde_json::Error> {
+    let data: serde_json::Value = serde_json::from_slice(bytes)?;
+    let (_, _, items) = parse_project_response(&data).unwrap_or_default();
+    Ok(items)
+}
