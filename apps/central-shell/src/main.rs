@@ -12,8 +12,16 @@ use tracing::info;
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tracing_subscriber::fmt::init();
+    central_shell::apply_voice_env_file_if_present();
+    central_shell::spawn_embedded_voice_if_enabled();
 
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.iter().any(|a| a == "--voice-dashboard") {
+        return central_shell::run_voice_dashboard();
+    }
+    if args.iter().any(|a| a == "--voice-settings") {
+        return central_shell::run_voice_settings();
+    }
     let cli = HostCli::parse(&args);
 
     if cli.print_version {

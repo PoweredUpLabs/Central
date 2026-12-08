@@ -12,7 +12,11 @@ fn main() {
 
     let config = slint_build::CompilerConfiguration::new()
         .with_style("material-dark".into())
-        .with_debug_info(emit_debug);
+        .with_debug_info(emit_debug)
+        .embed_resources(slint_build::EmbedResourcesKind::EmbedFiles);
+
+    println!("cargo:rerun-if-changed=assets/fonts/JetBrainsMonoNerdFont-Regular.ttf");
+    println!("cargo:rerun-if-changed=ui/central-fonts.slint");
 
     slint_build::compile_with_config("ui/central.slint", config)
         .expect("failed to compile ui/central.slint with material-dark style");

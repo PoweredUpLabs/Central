@@ -16,6 +16,14 @@ path = "src/lib.rs"
 name = "central-shell"
 path = "src/main.rs"
 
+[[bin]]
+name = "central-talk-tray"
+path = "src/bin/central-talk-tray.rs"
+
+[features]
+default = []
+talk-tray = ["tray-icon"]
+
 [dependencies]
 tokio.workspace = true
 tracing.workspace = true
@@ -34,6 +42,9 @@ installed-surfaces.workspace = true
 tool-time-engine.workspace = true
 tool-community-engine.workspace = true
 local-api.workspace = true
+voice-server = { path = "../../crates/voice-server", default-features = true }
+axum = { version = "0.8.9", features = ["ws", "json", "macros"] }
+tray-icon = { version = "0.21", optional = true }
 
 # Linux: portal file dialogs (sprint 37). Other hosts keep rfd's native backend.
 [target.'cfg(target_os = "linux")'.dependencies]
