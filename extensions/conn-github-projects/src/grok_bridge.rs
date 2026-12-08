@@ -2,65 +2,94 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::issue_body::parse_issue_body;
 use crate::graphql::ProjectBoardItem;
+use crate::issue_body::parse_issue_body;
 use crate::sync::UnifiedKanbanItem;
 
-/// Status vocabulary shared across GitHub Projects, Grok Build tracker, and Central Kanban.
+/// Canonical SoT status (GitHub Projects / Anytype / Grok slug).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub enum KanbanLane {
-    Queued,
-    InProgress,
-    ForReview,
+pub enum KanbanStatus {
+    Backlog,
+    Design,
+    ToDo,
+    Blocked,
+    NeedsAttention,
+    Doing,
+    Review,
     Done,
-    Canceled,
 }
 
-impl KanbanLane {
-    pub fn from_github_status(status: &str) -> Self {
-        let s = status.trim().to_ascii_lowercase();
-        if s.contains("progress") || s.contains("doing") {
-            Self::InProgress
-        } else if s.contains("review") || s.contains("blocked") {
-            Self::ForReview
-        } else if s.contains("done") || s.contains("closed") {
-            Self::Done
-        } else if s.contains("cancel") {
-            Self::Canceled
-        } else {
-            Self::Queued
-        }
-    }
+const STATUS_TABLE: &[(&str, KanbanStatus, &str)] = &[
+    ("backlog", KanbanStatus::Backlog, "Backlog"),
+    ("design", KanbanStatus::Design, "Design"),
+    ("to-do", KanbanStatus::ToDo, "To Do"),
+    ("blocked", KanbanStatus::Blocked, "Blocked"),
+    ("needs-attention", KanbanStatus::NeedsAttention, "Needs Attention"),
+    ("doing", KanbanStatus::Doing, "Doing"),
+    ("review", KanbanStatus::Review, "Review"),
+    ("done", KanbanStatus::Done, "Done"),
+];
 
-    pub fn to_github_status(&self) -> &'static str {
-        match self {
-            Self::Queued => "Todo",
-            Self::InProgress => "In Progress",
-            Self::ForReview => "In Review",
-            Self::Done => "Done",
-            Self::Canceled => "Canceled",
-        }
-    }
+fn normalize_label(s: &str) -> String {
+    s.trim()
+        .to_ascii_lowercase()
+        .replace(' ', "-")
+        .replace('_', "-")
+}
 
-    pub fn from_grok_status_id(id: &str) -> Self {
-        match id {
-            "in-progress" => Self::InProgress,
-            "for-review" => Self::ForReview,
-            "done" => Self::Done,
-            "canceled" => Self::Canceled,
-            _ => Self::Queued,
-        }
+/// Map GitHub Status column label → canonical status (legacy aliases included).
+pub fn from_github_status(label: &str) -> KanbanStatus {
+    let n = normalize_label(label);
+    if let Some((_, status, _)) = STATUS_TABLE.iter().find(|(slug, _, gh)| {
+        n == *slug || normalize_label(gh) == n
+    }) {
+        return *status;
     }
+    match n.as_str() {
+        "todo" | "to-do" | "queued" => KanbanStatus::ToDo,
+        "in-progress" | "inprogress" | "doing" => KanbanStatus::Doing,
+        "in-review" | "for-review" | "forreview" => KanbanStatus::Review,
+        "needs-attention" | "needsattention" | "attention" => KanbanStatus::NeedsAttention,
+        "canceled" | "cancelled" => KanbanStatus::Backlog,
+        "closed" => KanbanStatus::Done,
+        "designing" => KanbanStatus::Design,
+        _ if n.contains("block") => KanbanStatus::Blocked,
+        _ if n.contains("design") => KanbanStatus::Design,
+        _ if n.contains("review") => KanbanStatus::Review,
+        _ if n.contains("done") => KanbanStatus::Done,
+        _ if n.contains("doing") || n.contains("progress") => KanbanStatus::Doing,
+        _ => KanbanStatus::Backlog,
+    }
+}
 
-    pub fn to_grok_status_id(&self) -> &'static str {
-        match self {
-            Self::Queued => "queued",
-            Self::InProgress => "in-progress",
-            Self::ForReview => "for-review",
-            Self::Done => "done",
-            Self::Canceled => "canceled",
-        }
+pub fn to_github_status(status: KanbanStatus) -> &'static str {
+    STATUS_TABLE
+        .iter()
+        .find(|(_, s, _)| *s == status)
+        .map(|(_, _, gh)| *gh)
+        .unwrap_or("Backlog")
+}
+
+pub fn to_grok_status_id(status: KanbanStatus) -> &'static str {
+    STATUS_TABLE
+        .iter()
+        .find(|(_, s, _)| *s == status)
+        .map(|(slug, _, _)| *slug)
+        .unwrap_or("backlog")
+}
+
+pub fn from_grok_status_id(id: &str) -> KanbanStatus {
+    let n = normalize_label(id);
+    if let Some((_, status, _)) = STATUS_TABLE.iter().find(|(slug, _, _)| *slug == n) {
+        return *status;
+    }
+    match n.as_str() {
+        "queued" | "unstarted" => KanbanStatus::Backlog,
+        "in-progress" => KanbanStatus::Doing,
+        "for-review" => KanbanStatus::Review,
+        "canceled" => KanbanStatus::Backlog,
+        _ => KanbanStatus::Backlog,
     }
 }
 
@@ -106,17 +135,17 @@ pub fn reconcile_board_with_grok(
             }
             false
         });
-        let github_lane = unified
+        let canonical = unified
             .status
             .as_deref()
-            .map(KanbanLane::from_github_status)
-            .unwrap_or(KanbanLane::Queued);
+            .map(from_github_status)
+            .unwrap_or(KanbanStatus::Backlog);
         let mut notes = String::new();
-        let proposed_grok = github_lane.to_grok_status_id().to_string();
-        let proposed_gh = grok
-            .map(|g| KanbanLane::from_grok_status_id(&g.status_id).to_github_status().to_string());
+        let proposed_grok = to_grok_status_id(canonical).to_string();
+        let proposed_gh = Some(to_github_status(canonical).to_string());
         if let Some(g) = grok {
-            if g.status_id != proposed_grok {
+            let grok_canonical = from_grok_status_id(&g.status_id);
+            if grok_canonical != canonical {
                 notes.push_str("grok status behind GitHub SoT; ");
             }
         } else if unified.cursor_task_key.is_some() {
@@ -142,16 +171,15 @@ pub fn board_item_to_grok_export(item: &ProjectBoardItem) -> Option<GrokTaskExpo
     let parsed = parse_issue_body(&item.body);
     let unified = UnifiedKanbanItem::from_board_item(item, &parsed);
     let key = unified.cursor_task_key?;
+    let canonical = unified
+        .status
+        .as_deref()
+        .map(from_github_status)
+        .unwrap_or(KanbanStatus::Backlog);
     Some(GrokTaskExport {
         key,
         title: item.title.clone(),
-        status_id: unified
-            .status
-            .as_deref()
-            .map(KanbanLane::from_github_status)
-            .unwrap_or(KanbanLane::Queued)
-            .to_grok_status_id()
-            .to_string(),
+        status_id: to_grok_status_id(canonical).to_string(),
         cntrl_id: unified.cntrl_id,
         github_issue_number: unified.github_issue_number,
     })
@@ -162,14 +190,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn lane_mapping() {
-        assert_eq!(
-            KanbanLane::from_github_status("In Progress"),
-            KanbanLane::InProgress
-        );
-        assert_eq!(
-            KanbanLane::from_grok_status_id("for-review"),
-            KanbanLane::ForReview
-        );
+    fn sot_labels_round_trip() {
+        for (_, status, gh) in STATUS_TABLE {
+            assert_eq!(from_github_status(gh), *status);
+            assert_eq!(to_github_status(*status), *gh);
+            assert_eq!(from_grok_status_id(to_grok_status_id(*status)), *status);
+        }
+    }
+
+    #[test]
+    fn legacy_grok_ids_map() {
+        assert_eq!(from_grok_status_id("for-review"), KanbanStatus::Review);
+        assert_eq!(from_grok_status_id("in-progress"), KanbanStatus::Doing);
+        assert_eq!(from_grok_status_id("queued"), KanbanStatus::Backlog);
     }
 }
