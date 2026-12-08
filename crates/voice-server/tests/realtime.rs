@@ -8,6 +8,7 @@ use std::time::Duration;
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
 use futures_util::future::BoxFuture;
+use futures_util::stream::BoxStream;
 use futures_util::stream::{SplitSink, SplitStream};
 use futures_util::{stream, FutureExt, SinkExt, StreamExt};
 use serde_json::{json, Value};
@@ -15,7 +16,7 @@ use tokio::net::TcpStream;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 use tokio_tungstenite::tungstenite::Message;
 use tokio_tungstenite::{connect_async, MaybeTlsStream, WebSocketStream};
-use voice_core::llm::client::{ChatBackend, ChatMessage, LlmError, TokenStream};
+use voice_core::llm::client::{ChatBackend, ChatMessage, LlmError, StreamEvent};
 use voice_core::stt::{SpeechToText, SttError};
 use voice_core::tts::{TtsAudio, TtsEngine, TtsError};
 use voice_server::config::ServerConfig;
@@ -28,10 +29,11 @@ struct EchoLlm {
 }
 
 impl ChatBackend for EchoLlm {
-    fn stream_chat(
+    fn stream(
         &self,
         messages: Vec<ChatMessage>,
-    ) -> BoxFuture<'_, Result<TokenStream, LlmError>> {
+        _tools: Option<Vec<Value>>,
+    ) -> BoxFuture<'_, Result<BoxStream<'static, Result<StreamEvent, LlmError>>, LlmError>> {
         let last = messages
             .iter()
             .rev()
@@ -43,9 +45,9 @@ impl ChatBackend for EchoLlm {
             let tokens = vec!["You said: ".to_string(), last, ".".into(), " Done.".into()];
             let stream = stream::iter(tokens).then(move |t| async move {
                 tokio::time::sleep(delay).await;
-                Ok(t)
+                Ok(StreamEvent::Token(t))
             });
-            Ok(stream.boxed() as TokenStream)
+            Ok(stream.boxed())
         }
         .boxed()
     }

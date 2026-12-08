@@ -16,6 +16,10 @@ cuda = ["whisper-rs?/cuda"]
 vulkan = ["whisper-rs?/vulkan"]
 metal = ["whisper-rs?/metal"]
 whisper = ["dep:whisper-rs"]
+# Silero ONNX (`silero-ort`); needs Rust ≥ 1.92 — see README.
+silero = []
+# ONNX Silero (`silero-vad-rs`) is not in the lockfile here (ort-sys needs Rust >= 1.92).
+silero-ort = []
 
 [dependencies]
 tokio.workspace = true
@@ -31,4 +35,3 @@ rubato.workspace = true
 symphonia.workspace = true
 whisper-rs = { workspace = true, optional = true }
 msedge-tts.workspace = true
-# silero-vad-rs / ort omitted (deferred): ort-sys download-binaries needs a TLS feature.

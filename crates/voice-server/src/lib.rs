@@ -18,6 +18,7 @@ use voice_core::tts::{FallbackTts, TtsEngine};
 
 pub mod config;
 pub mod connection;
+pub mod grok;
 pub mod protocol;
 
 use config::ServerConfig;
@@ -102,5 +103,11 @@ async fn realtime_upgrade(
             return (StatusCode::UNAUTHORIZED, "invalid or missing bearer token").into_response();
         }
     }
-    ws.on_upgrade(move |socket| connection::handle_socket(socket, state))
+    ws.on_upgrade(move |socket| async move {
+        if state.config.provider.uses_grok() {
+            grok::handle_socket(socket, state).await;
+        } else {
+            connection::handle_socket(socket, state).await;
+        }
+    })
 }

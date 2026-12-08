@@ -10,7 +10,10 @@ use crate::audio::pcm::pcm16_le_to_f32;
 use crate::audio::preroll::PreRoll;
 use crate::audio::resample::StreamResampler;
 use crate::audio::{ms_for_samples, AudioError, PIPELINE_SAMPLE_RATE};
-use crate::vad::{EnergyVad, TurnConfig, TurnDetector, TurnEvent, VoiceActivityDetector};
+use crate::vad::{
+    build_vad, vad_kind_from_env, EnergyVad, TurnConfig, TurnDetector, TurnEvent,
+    VoiceActivityDetector,
+};
 
 /// Input pipeline settings (OpenAI `turn_detection` maps onto these).
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -76,7 +79,10 @@ impl std::fmt::Debug for InputPipeline {
 
 impl InputPipeline {
     pub fn new(config: InputConfig) -> Result<Self, AudioError> {
-        Self::with_vad(config, Box::new(EnergyVad::new(config.vad_threshold)))
+        let kind = vad_kind_from_env();
+        let vad =
+            build_vad(kind, config.vad_threshold).map_err(|e| AudioError::Vad(e.to_string()))?;
+        Self::with_vad(config, vad)
     }
 
     /// Use a custom detector (e.g. Silero once it lands).

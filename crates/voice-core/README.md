@@ -39,10 +39,18 @@ builds whisper.cpp through `whisper-rs-sys` and needs cmake, clang and the C++
 standard library headers (`libstdc++-14-dev` on Ubuntu 24.04). The GPU
 features only take effect together with `whisper` and are untested.
 
-## Deferred
+## Silero VAD (`silero` feature)
 
-- **Silero VAD** (`ort-sys` download-binaries needs a TLS feature). `EnergyVad`
-  implements the same `VoiceActivityDetector` trait so Silero can be swapped in.
+`EnergyVad` remains the default. Enable Silero with:
+
+```sh
+VAD_BACKEND=silero SILERO_VAD_MODEL=/path/to/silero_vad.onnx cargo run -p voice-server --features silero
+```
+
+Building `silero` pulls `ort`/`ort-sys` (ONNX Runtime download). Current crates.io
+`ort-sys` requires **Rust ≥ 1.92**; this workspace’s default toolchain is 1.83, so
+`--features silero` may not compile until the toolchain is upgraded. Document and
+gate rather than breaking default CI.
 
 ## Licensing
 

@@ -10,6 +10,7 @@ use futures_util::future::BoxFuture;
 use futures_util::stream::{self, BoxStream};
 use futures_util::{FutureExt, StreamExt};
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 /// Default `LLM_BASE_URL` (llama.cpp server on localhost).
 pub const DEFAULT_LLM_BASE_URL: &str = "http://127.0.0.1:8080/v1";
@@ -56,16 +57,29 @@ pub enum LlmError {
     Stream(String),
 }
 
-/// Stream of reply tokens.
+/// Stream of reply tokens (legacy helper for text-only callers).
 pub type TokenStream = BoxStream<'static, Result<String, LlmError>>;
 
-/// A chat backend that streams reply tokens. Object-safe so the server can
-/// swap the HTTP client for a fake in tests.
+/// One streamed item from an OpenAI-compatible chat completion.
+#[derive(Debug, Clone, PartialEq)]
+pub enum StreamEvent {
+    Token(String),
+    /// Accumulated JSON arguments for one tool call (emitted once per call).
+    ToolCall {
+        call_id: String,
+        name: String,
+        arguments: String,
+    },
+}
+
+/// A chat backend that streams reply tokens and optional tool calls. Object-safe
+/// so the server can swap the HTTP client for a fake in tests.
 pub trait ChatBackend: Send + Sync {
-    fn stream_chat(
+    fn stream(
         &self,
         messages: Vec<ChatMessage>,
-    ) -> BoxFuture<'_, Result<TokenStream, LlmError>>;
+        tools: Option<Vec<Value>>,
+    ) -> BoxFuture<'_, Result<BoxStream<'static, Result<StreamEvent, LlmError>>, LlmError>>;
 }
 
 /// Connection settings for [`LlmClient`].
@@ -102,6 +116,8 @@ struct ChatRequest<'a> {
     stream: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     temperature: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    tools: Option<&'a [Value]>,
 }
 
 #[derive(Deserialize)]
@@ -120,6 +136,22 @@ struct ChunkChoice {
 struct ChunkDelta {
     #[serde(default)]
     content: Option<String>,
+    #[serde(default)]
+    tool_calls: Vec<ToolCallDelta>,
+}
+
+#[derive(Default, Deserialize)]
+struct ToolCallDelta {
+    index: Option<u32>,
+    id: Option<String>,
+    #[serde(default)]
+    function: ToolFunctionDelta,
+}
+
+#[derive(Default, Deserialize)]
+struct ToolFunctionDelta {
+    name: Option<String>,
+    arguments: Option<String>,
 }
 
 impl LlmClient {
@@ -142,15 +174,17 @@ impl LlmClient {
     }
 
     /// Stream assistant tokens from an OpenAI-compatible chat completions endpoint.
-    pub async fn stream_chat_completions(
+    pub async fn stream_completions(
         &self,
         messages: &[ChatMessage],
-    ) -> Result<TokenStream, LlmError> {
+        tools: Option<Vec<Value>>,
+    ) -> Result<BoxStream<'static, Result<StreamEvent, LlmError>>, LlmError> {
         let body = ChatRequest {
             model: &self.config.model,
             messages,
             stream: true,
             temperature: self.config.temperature,
+            tools: tools.as_deref(),
         };
         let mut request = self.http.post(self.endpoint()).json(&body);
         if let Some(key) = self.config.api_key.as_deref().filter(|k| !k.is_empty()) {
@@ -165,7 +199,7 @@ impl LlmClient {
                 body,
             });
         }
-        Ok(token_stream(
+        Ok(event_stream(
             response
                 .bytes_stream()
                 .map(|chunk| chunk.map(|b| b.to_vec()).map_err(LlmError::Http))
@@ -175,28 +209,33 @@ impl LlmClient {
 }
 
 impl ChatBackend for LlmClient {
-    fn stream_chat(
+    fn stream(
         &self,
         messages: Vec<ChatMessage>,
-    ) -> BoxFuture<'_, Result<TokenStream, LlmError>> {
-        async move { self.stream_chat_completions(&messages).await }.boxed()
+        tools: Option<Vec<Value>>,
+    ) -> BoxFuture<'_, Result<BoxStream<'static, Result<StreamEvent, LlmError>>, LlmError>> {
+        async move { self.stream_completions(&messages, tools).await }.boxed()
     }
 }
 
-struct TokenState {
+struct EventState {
     body: BoxStream<'static, Result<Vec<u8>, LlmError>>,
     parser: SseParser,
-    ready: VecDeque<Result<String, LlmError>>,
+    ready: VecDeque<Result<StreamEvent, LlmError>>,
     finished: bool,
+    tool_calls: std::collections::BTreeMap<u32, (Option<String>, String, String)>,
 }
 
-/// Turn a raw SSE byte stream into reply tokens. Stops at `data: [DONE]`.
-pub fn token_stream(body: BoxStream<'static, Result<Vec<u8>, LlmError>>) -> TokenStream {
-    let state = TokenState {
+/// Turn a raw SSE byte stream into reply events. Stops at `data: [DONE]`.
+pub fn event_stream(
+    body: BoxStream<'static, Result<Vec<u8>, LlmError>>,
+) -> BoxStream<'static, Result<StreamEvent, LlmError>> {
+    let state = EventState {
         body,
         parser: SseParser::default(),
         ready: VecDeque::new(),
         finished: false,
+        tool_calls: std::collections::BTreeMap::new(),
     };
     stream::unfold(state, |mut state| async move {
         loop {
@@ -221,12 +260,20 @@ pub fn token_stream(body: BoxStream<'static, Result<Vec<u8>, LlmError>>) -> Toke
             for event in events {
                 match event {
                     SseData::Done => {
+                        for (_idx, (id, name, args)) in std::mem::take(&mut state.tool_calls) {
+                            if !name.is_empty() {
+                                state.ready.push_back(Ok(StreamEvent::ToolCall {
+                                    call_id: id.unwrap_or_else(|| format!("call_{name}")),
+                                    name,
+                                    arguments: args,
+                                }));
+                            }
+                        }
                         state.finished = true;
                         break;
                     }
-                    SseData::Data(data) => match parse_delta(&data) {
-                        Ok(Some(token)) => state.ready.push_back(Ok(token)),
-                        Ok(None) => {}
+                    SseData::Data(data) => match ingest_sse_data(&data, &mut state.tool_calls) {
+                        Ok(items) => state.ready.extend(items.into_iter().map(Ok)),
                         Err(e) => state.ready.push_back(Err(e)),
                     },
                 }
@@ -236,8 +283,10 @@ pub fn token_stream(body: BoxStream<'static, Result<Vec<u8>, LlmError>>) -> Toke
     .boxed()
 }
 
-/// Extract `choices[0].delta.content` from one SSE `data:` payload.
-pub fn parse_delta(data: &str) -> Result<Option<String>, LlmError> {
+fn ingest_sse_data(
+    data: &str,
+    tool_calls: &mut std::collections::BTreeMap<u32, (Option<String>, String, String)>,
+) -> Result<Vec<StreamEvent>, LlmError> {
     let value: serde_json::Value = serde_json::from_str(data)?;
     if let Some(error) = value.get("error") {
         let message = error
@@ -248,12 +297,54 @@ pub fn parse_delta(data: &str) -> Result<Option<String>, LlmError> {
         return Err(LlmError::Stream(message));
     }
     let chunk: ChatChunk = serde_json::from_value(value)?;
-    Ok(chunk
-        .choices
-        .into_iter()
-        .next()
-        .and_then(|c| c.delta.content)
-        .filter(|c| !c.is_empty()))
+    let Some(choice) = chunk.choices.into_iter().next() else {
+        return Ok(Vec::new());
+    };
+    let mut out = Vec::new();
+    if let Some(content) = choice.delta.content.filter(|c| !c.is_empty()) {
+        out.push(StreamEvent::Token(content));
+    }
+    for call in choice.delta.tool_calls {
+        let idx = call.index.unwrap_or(0);
+        let entry = tool_calls
+            .entry(idx)
+            .or_insert_with(|| (None, String::new(), String::new()));
+        if let Some(id) = call.id {
+            entry.0 = Some(id);
+        }
+        if let Some(name) = call.function.name {
+            entry.1 = name;
+        }
+        if let Some(args) = call.function.arguments {
+            entry.2.push_str(&args);
+        }
+    }
+    Ok(out)
+}
+
+/// Text-only helper used in tests.
+pub fn token_stream(body: BoxStream<'static, Result<Vec<u8>, LlmError>>) -> TokenStream {
+    event_stream(body)
+        .filter_map(|event| async move {
+            match event {
+                Ok(StreamEvent::Token(t)) => Some(Ok(t)),
+                Ok(StreamEvent::ToolCall { .. }) => None,
+                Err(e) => Some(Err(e)),
+            }
+        })
+        .boxed()
+}
+
+/// Extract `choices[0].delta.content` from one SSE `data:` payload.
+pub fn parse_delta(data: &str) -> Result<Option<String>, LlmError> {
+    Ok(
+        ingest_sse_data(data, &mut std::collections::BTreeMap::new())?
+            .into_iter()
+            .find_map(|event| match event {
+                StreamEvent::Token(text) => Some(text),
+                StreamEvent::ToolCall { .. } => None,
+            }),
+    )
 }
 
 /// One decoded server-sent event payload.
@@ -437,10 +528,15 @@ mod tests {
             temperature: None,
         });
         let tokens: Vec<String> = client
-            .stream_chat(vec![ChatMessage::user("hello")])
+            .stream(vec![ChatMessage::user("hello")], None)
             .await
             .unwrap()
-            .map(|t| t.unwrap())
+            .filter_map(|event| async move {
+                match event.unwrap() {
+                    StreamEvent::Token(t) => Some(t),
+                    StreamEvent::ToolCall { .. } => None,
+                }
+            })
             .collect()
             .await;
         assert_eq!(tokens, vec!["Hi", " there."]);
@@ -471,7 +567,7 @@ mod tests {
             base_url: format!("http://{addr}/v1"),
             ..LlmConfig::default()
         });
-        match client.stream_chat(vec![ChatMessage::user("x")]).await {
+        match client.stream(vec![ChatMessage::user("x")], None).await {
             Err(LlmError::Status { status, body }) => {
                 assert_eq!(status, 503);
                 assert_eq!(body, "busy");

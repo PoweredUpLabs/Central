@@ -3,9 +3,51 @@
 //! The Silero VAD backend is **deferred**: `silero-vad-rs` needs `ort`, and
 //! `ort-sys` `download-binaries` requires an explicit TLS feature that is not
 //! wired yet. [`EnergyVad`] fills the [`VoiceActivityDetector`] slot until then;
-//! a Silero implementation only has to implement the same trait.
+//! optional Silero lives under [`silero`] (`silero` feature).
+
+pub mod silero;
 
 use crate::audio::{ms_for_samples, samples_for_ms, PIPELINE_SAMPLE_RATE, VAD_CHUNK_SAMPLES};
+
+/// Which per-chunk classifier backs the input pipeline.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum VadKind {
+    #[default]
+    Energy,
+    Silero,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum VadBuildError {
+    #[error("energy VAD setup failed: {0}")]
+    Energy(String),
+    #[error(transparent)]
+    Silero(#[from] silero::SileroVadError),
+}
+
+/// Build a VAD implementation from environment (`VAD_BACKEND=energy|silero`).
+pub fn build_vad(
+    kind: VadKind,
+    threshold: f32,
+) -> Result<Box<dyn VoiceActivityDetector>, VadBuildError> {
+    match kind {
+        VadKind::Energy => Ok(Box::new(EnergyVad::new(threshold))),
+        VadKind::Silero => Err(VadBuildError::Silero(
+            silero::SileroVad::from_env(threshold).err().unwrap(),
+        )),
+    }
+}
+
+pub fn vad_kind_from_env() -> VadKind {
+    match std::env::var("VAD_BACKEND")
+        .unwrap_or_default()
+        .to_ascii_lowercase()
+        .as_str()
+    {
+        "silero" => VadKind::Silero,
+        _ => VadKind::Energy,
+    }
+}
 
 /// Voice-activity decision for one 16 kHz chunk.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

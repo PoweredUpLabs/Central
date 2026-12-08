@@ -49,4 +49,6 @@ pub enum AudioError {
     Resample(#[from] rubato::ResampleError),
     #[error("MP3 decode failed: {0}")]
     Decode(String),
+    #[error("VAD setup failed: {0}")]
+    Vad(String),
 }

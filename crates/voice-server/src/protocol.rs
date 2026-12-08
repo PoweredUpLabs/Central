@@ -149,6 +149,9 @@ pub struct SessionSettings {
     pub output_audio: bool,
     /// `None` = manual commits only (`turn_detection: null`).
     pub turn_detection: Option<TurnDetection>,
+    /// OpenAI Realtime `tools` array (function definitions).
+    pub tools: Vec<Value>,
+    pub tool_choice: Option<Value>,
 }
 
 impl SessionSettings {
@@ -204,6 +207,12 @@ impl SessionSettings {
         if let Some(turn) = turn {
             self.turn_detection = parse_turn_detection(turn, self.turn_detection)?;
         }
+        if let Some(tools) = session.get("tools").and_then(Value::as_array) {
+            self.tools = tools.clone();
+        }
+        if let Some(choice) = session.get("tool_choice") {
+            self.tool_choice = Some(choice.clone());
+        }
         Ok(())
     }
 
@@ -226,6 +235,8 @@ impl SessionSettings {
         } else {
             json!(["text"])
         };
+        let tools = Value::Array(self.tools.clone());
+        let tool_choice = self.tool_choice.clone().unwrap_or(Value::Null);
         match dialect {
             Dialect::Ga => json!({
                 "id": self.id,
@@ -234,6 +245,8 @@ impl SessionSettings {
                 "model": self.model,
                 "instructions": self.instructions,
                 "output_modalities": modalities,
+                "tools": tools,
+                "tool_choice": tool_choice,
                 "audio": {
                     "input": {"format": format, "turn_detection": turn},
                     "output": {"format": format, "voice": self.voice},
@@ -358,6 +371,51 @@ pub fn message_text(item: &Value) -> Option<(String, String)> {
     Some((role, text.join(" ")))
 }
 
+/// Parsed `conversation.item.create` payload.
+#[derive(Debug, Clone, PartialEq)]
+pub enum ItemPayload {
+    Message {
+        role: String,
+        text: String,
+    },
+    FunctionCall {
+        call_id: String,
+        name: String,
+        arguments: String,
+    },
+    FunctionCallOutput {
+        call_id: String,
+        output: String,
+    },
+}
+
+pub fn parse_item_payload(item: &Value) -> Option<ItemPayload> {
+    let obj = item.as_object()?;
+    match obj.get("type").and_then(Value::as_str).unwrap_or("message") {
+        "message" => message_text(item).map(|(role, text)| ItemPayload::Message { role, text }),
+        "function_call" => {
+            let call_id = obj.get("call_id").and_then(Value::as_str)?.to_string();
+            let name = obj.get("name").and_then(Value::as_str)?.to_string();
+            let arguments = obj
+                .get("arguments")
+                .and_then(Value::as_str)
+                .unwrap_or("{}")
+                .to_string();
+            Some(ItemPayload::FunctionCall {
+                call_id,
+                name,
+                arguments,
+            })
+        }
+        "function_call_output" => {
+            let call_id = obj.get("call_id").and_then(Value::as_str)?.to_string();
+            let output = obj.get("output").and_then(Value::as_str)?.to_string();
+            Some(ItemPayload::FunctionCallOutput { call_id, output })
+        }
+        _ => None,
+    }
+}
+
 /// Builds server events with fresh `event_id`s.
 #[derive(Debug)]
 pub struct EventBuilder {
@@ -432,6 +490,8 @@ mod tests {
             instructions: "be brief".into(),
             voice: None,
             output_audio: true,
+            tools: Vec::new(),
+            tool_choice: None,
             turn_detection: Some(TurnDetection {
                 silence_ms: 500,
                 prefix_padding_ms: 300,
@@ -502,6 +562,8 @@ mod tests {
         assert_eq!(turn.silence_ms, 700);
         assert_eq!(turn.prefix_padding_ms, 200);
         assert!(s.output_audio);
+        assert_eq!(s.tools.len(), 1);
+        assert_eq!(s.tools[0]["name"], "delegate_task");
     }
 
     #[test]

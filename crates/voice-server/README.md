@@ -14,6 +14,16 @@ Without `--features whisper` the server still runs, but audio turns fail with
 `conversation.item.input_audio_transcription.failed` (text items and
 `response.create` work). Whisper needs cmake and a C++ toolchain.
 
+## Deployment modes
+
+| Mode | How | Hermes Talk |
+|------|-----|-------------|
+| **Standalone** | `cargo run -p voice-server` (see `.env.example`) | `TALK_PROVIDER=local` → `ws://127.0.0.1:8765/v1/realtime` |
+| **Embedded** | `CENTRAL_VOICE_EMBEDDED=1` + `central-shell` spawns in-process `voice-server` on the same bind | Same `TALK_PROVIDER=local` URL |
+
+Remote Grok: `VOICE_PROVIDER=grok` and `XAI_API_KEY=…` (or `grok-then-local` to
+fall back to the local pipeline on connect failure). See `src/grok.rs`.
+
 ## Protocol
 
 One session per WebSocket. Audio is base64 24 kHz mono PCM16 in both
@@ -42,7 +52,9 @@ cancels it (`response.done` with `status: cancelled`,
 `OUTPUT_PACE_LEAD_MS` of lead, so unsent audio is dropped, not flushed to the
 client.
 
-Not implemented: function calling / tools, `semantic_vad`, non-PCM16 audio.
+`semantic_vad` is rejected; non-PCM16 audio is rejected. Function tools:
+`session.update` `tools`, `conversation.item.create` (`function_call_output`),
+and `response.function_call_arguments.*` when the LLM returns tool calls.
 
 ## Dewey codes
 

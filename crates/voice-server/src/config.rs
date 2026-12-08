@@ -17,9 +17,37 @@ use crate::protocol::Dialect;
 pub const DEFAULT_BIND_ADDR: &str = "127.0.0.1:8765";
 pub const DEFAULT_INSTRUCTIONS: &str = "You are a helpful voice assistant. Reply in short, natural spoken sentences without markdown, lists, or emoji.";
 
+/// Where `/v1/realtime` is implemented for this process.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum VoiceProvider {
+    #[default]
+    Local,
+    Grok,
+    /// Try Grok first; on connect failure use the local `voice-core` pipeline.
+    GrokThenLocal,
+}
+
+impl VoiceProvider {
+    pub fn uses_grok(self) -> bool {
+        matches!(self, VoiceProvider::Grok | VoiceProvider::GrokThenLocal)
+    }
+
+    pub fn fallback_local(self) -> bool {
+        matches!(self, VoiceProvider::GrokThenLocal)
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct GrokConfig {
+    pub api_key: String,
+    pub model: String,
+}
+
 #[derive(Debug, Clone)]
 pub struct ServerConfig {
     pub bind_addr: String,
+    pub provider: VoiceProvider,
+    pub grok: Option<GrokConfig>,
     /// Required bearer token; `None` accepts unauthenticated loopback clients.
     pub api_key: Option<String>,
     pub dialect: Dialect,
@@ -40,6 +68,8 @@ impl Default for ServerConfig {
     fn default() -> Self {
         Self {
             bind_addr: DEFAULT_BIND_ADDR.into(),
+            provider: VoiceProvider::Local,
+            grok: None,
             api_key: None,
             dialect: Dialect::Ga,
             model: "poweredup-voice".into(),
@@ -81,6 +111,33 @@ impl ServerConfig {
 
         if let Some(v) = get("VOICE_BIND_ADDR") {
             config.bind_addr = v;
+        }
+        if let Some(v) = get("VOICE_PROVIDER") {
+            config.provider = match v.to_ascii_lowercase().as_str() {
+                "local" => VoiceProvider::Local,
+                "grok" => VoiceProvider::Grok,
+                "grok-then-local" | "local-then-grok" => VoiceProvider::GrokThenLocal,
+                _ => {
+                    return Err(invalid(
+                        "VOICE_PROVIDER",
+                        &v,
+                        "expected `local`, `grok`, or `grok-then-local`",
+                    ))
+                }
+            };
+        }
+        if let Some(key) = get("XAI_API_KEY") {
+            let model = get("GROK_VOICE_MODEL").unwrap_or_else(|| "grok-voice-3.0".into());
+            config.grok = Some(GrokConfig {
+                api_key: key,
+                model,
+            });
+        } else if config.provider.uses_grok() {
+            return Err(invalid(
+                "XAI_API_KEY",
+                "",
+                "required when VOICE_PROVIDER is `grok` or `grok-then-local`",
+            ));
         }
         config.api_key = get("VOICE_API_KEY");
         if let Some(v) = get("VOICE_EVENT_DIALECT") {

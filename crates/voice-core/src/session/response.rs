@@ -16,9 +16,10 @@ use tokio_util::sync::CancellationToken;
 
 use crate::audio::framing::OutputFramer;
 use crate::audio::{samples_for_ms, CLIENT_SAMPLE_RATE};
-use crate::llm::client::{ChatBackend, ChatMessage};
+use crate::llm::client::{ChatBackend, ChatMessage, StreamEvent};
 use crate::llm::splitter::SentenceSplitter;
 use crate::tts::TtsEngine;
+use serde_json::Value;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ResponseConfig {
@@ -56,6 +57,18 @@ pub enum ResponseStatus {
 pub enum ResponseEvent {
     /// A streamed LLM token (also the audio transcript delta).
     TextDelta(String),
+    /// Tool-call JSON arguments streamed to the client (Realtime protocol).
+    FunctionCallArgumentsDelta {
+        call_id: String,
+        name: String,
+        delta: String,
+    },
+    /// Completed tool call waiting for `function_call_output` from the client.
+    FunctionCallDone {
+        call_id: String,
+        name: String,
+        arguments: String,
+    },
     /// One PCM16 24 kHz frame.
     Audio(Vec<u8>),
     /// Non-fatal or fatal error detail; `Done` follows.
@@ -99,6 +112,7 @@ pub async fn run_response(
     llm: Arc<dyn ChatBackend>,
     tts: Arc<dyn TtsEngine>,
     messages: Vec<ChatMessage>,
+    tools: Option<Vec<Value>>,
     config: ResponseConfig,
     cancel: CancellationToken,
     events: mpsc::Sender<ResponseEvent>,
@@ -107,7 +121,9 @@ pub async fn run_response(
     let outcome = tokio::select! {
         biased;
         _ = cancel.cancelled() => Err(None),
-        result = pipeline(&llm, &tts, messages, &config, &events, &mut text) => result.map_err(Some),
+        result = pipeline(&llm, &tts, messages, tools, &config, &events, &mut text) => {
+            result.map_err(Some)
+        }
     };
     let status = match outcome {
         Ok(()) => ResponseStatus::Completed,
@@ -124,6 +140,7 @@ async fn pipeline(
     llm: &Arc<dyn ChatBackend>,
     tts: &Arc<dyn TtsEngine>,
     messages: Vec<ChatMessage>,
+    tools: Option<Vec<Value>>,
     config: &ResponseConfig,
     events: &mpsc::Sender<ResponseEvent>,
     text: &mut String,
@@ -132,16 +149,45 @@ async fn pipeline(
 
     let llm_part = async {
         let sentence_tx = sentence_tx;
-        let mut stream = llm.stream_chat(messages).await.map_err(|e| e.to_string())?;
+        let mut stream = llm
+            .stream(messages, tools)
+            .await
+            .map_err(|e| e.to_string())?;
         let mut splitter = SentenceSplitter::new();
-        while let Some(token) = stream.next().await {
-            let token = token.map_err(|e| e.to_string())?;
-            text.push_str(&token);
-            let sentences = splitter.push(&token);
-            let _ = events.send(ResponseEvent::TextDelta(token)).await;
-            if config.audio {
-                for sentence in sentences {
-                    let _ = sentence_tx.send(sentence).await;
+        while let Some(item) = stream.next().await {
+            let item = item.map_err(|e| e.to_string())?;
+            match item {
+                StreamEvent::Token(token) => {
+                    text.push_str(&token);
+                    let sentences = splitter.push(&token);
+                    let _ = events.send(ResponseEvent::TextDelta(token)).await;
+                    if config.audio {
+                        for sentence in sentences {
+                            let _ = sentence_tx.send(sentence).await;
+                        }
+                    }
+                }
+                StreamEvent::ToolCall {
+                    call_id,
+                    name,
+                    arguments,
+                } => {
+                    if !arguments.is_empty() {
+                        let _ = events
+                            .send(ResponseEvent::FunctionCallArgumentsDelta {
+                                call_id: call_id.clone(),
+                                name: name.clone(),
+                                delta: arguments.clone(),
+                            })
+                            .await;
+                    }
+                    let _ = events
+                        .send(ResponseEvent::FunctionCallDone {
+                            call_id,
+                            name,
+                            arguments,
+                        })
+                        .await;
                 }
             }
         }
@@ -201,28 +247,31 @@ async fn pipeline(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::llm::client::{LlmError, TokenStream};
+    use crate::llm::client::{LlmError, StreamEvent};
     use crate::tts::{TtsAudio, TtsError};
     use futures_util::future::BoxFuture;
+    use futures_util::stream::BoxStream;
     use futures_util::{stream, FutureExt};
     use std::sync::Mutex;
 
     struct ScriptedLlm {
-        tokens: Vec<&'static str>,
+        events: Vec<StreamEvent>,
         delay: Duration,
     }
 
     impl ChatBackend for ScriptedLlm {
-        fn stream_chat(
+        fn stream(
             &self,
             _messages: Vec<ChatMessage>,
-        ) -> BoxFuture<'_, Result<TokenStream, LlmError>> {
-            let tokens = self.tokens.clone();
+            _tools: Option<Vec<Value>>,
+        ) -> BoxFuture<'_, Result<BoxStream<'static, Result<StreamEvent, LlmError>>, LlmError>>
+        {
+            let events = self.events.clone();
             let delay = self.delay;
             async move {
-                let stream = stream::iter(tokens).then(move |t| async move {
+                let stream = stream::iter(events).then(move |event| async move {
                     tokio::time::sleep(delay).await;
-                    Ok(t.to_string())
+                    Ok(event)
                 });
                 Ok(stream.boxed())
             }
@@ -280,7 +329,12 @@ mod tests {
     #[tokio::test]
     async fn streams_text_and_sentence_audio() {
         let llm = Arc::new(ScriptedLlm {
-            tokens: vec!["Hello", " there.", " How are", " you?"],
+            events: vec![
+                StreamEvent::Token("Hello".into()),
+                StreamEvent::Token(" there.".into()),
+                StreamEvent::Token(" How are".into()),
+                StreamEvent::Token(" you?".into()),
+            ],
             delay: Duration::ZERO,
         });
         let tts = tts(0);
@@ -293,6 +347,7 @@ mod tests {
             llm,
             tts.clone(),
             vec![],
+            None,
             config,
             CancellationToken::new(),
             tx,
@@ -326,7 +381,13 @@ mod tests {
     #[tokio::test]
     async fn first_sentence_is_spoken_before_llm_finishes() {
         let llm = Arc::new(ScriptedLlm {
-            tokens: vec!["One.", " Two", " three", " four", " five."],
+            events: vec![
+                StreamEvent::Token("One.".into()),
+                StreamEvent::Token(" Two".into()),
+                StreamEvent::Token(" three".into()),
+                StreamEvent::Token(" four".into()),
+                StreamEvent::Token(" five.".into()),
+            ],
             delay: Duration::from_millis(40),
         });
         let tts = tts(0);
@@ -339,6 +400,7 @@ mod tests {
             llm,
             tts,
             vec![],
+            None,
             config,
             CancellationToken::new(),
             tx,
@@ -358,7 +420,13 @@ mod tests {
     #[tokio::test]
     async fn cancellation_stops_llm_and_tts() {
         let llm = Arc::new(ScriptedLlm {
-            tokens: vec!["A.", " B.", " C.", " D.", " E."],
+            events: vec![
+                StreamEvent::Token("A.".into()),
+                StreamEvent::Token(" B.".into()),
+                StreamEvent::Token(" C.".into()),
+                StreamEvent::Token(" D.".into()),
+                StreamEvent::Token(" E.".into()),
+            ],
             delay: Duration::from_millis(50),
         });
         let tts = tts(10);
@@ -368,6 +436,7 @@ mod tests {
             llm,
             tts.clone(),
             vec![],
+            None,
             ResponseConfig::default(),
             cancel.clone(),
             tx,
@@ -392,7 +461,7 @@ mod tests {
     #[tokio::test]
     async fn text_only_mode_skips_tts() {
         let llm = Arc::new(ScriptedLlm {
-            tokens: vec!["Hi."],
+            events: vec![StreamEvent::Token("Hi.".into())],
             delay: Duration::ZERO,
         });
         let tts = tts(0);
@@ -405,6 +474,7 @@ mod tests {
             llm,
             tts.clone(),
             vec![],
+            None,
             config,
             CancellationToken::new(),
             tx,
@@ -419,10 +489,12 @@ mod tests {
     async fn llm_failure_reports_error_then_done() {
         struct Failing;
         impl ChatBackend for Failing {
-            fn stream_chat(
+            fn stream(
                 &self,
                 _m: Vec<ChatMessage>,
-            ) -> BoxFuture<'_, Result<TokenStream, LlmError>> {
+                _tools: Option<Vec<Value>>,
+            ) -> BoxFuture<'_, Result<BoxStream<'static, Result<StreamEvent, LlmError>>, LlmError>>
+            {
                 async { Err(LlmError::Stream("down".into())) }.boxed()
             }
         }
@@ -431,6 +503,7 @@ mod tests {
             Arc::new(Failing),
             tts(0),
             vec![],
+            None,
             ResponseConfig::default(),
             CancellationToken::new(),
             tx,

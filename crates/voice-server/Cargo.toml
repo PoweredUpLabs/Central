@@ -12,6 +12,7 @@ cuda = ["voice-core/cuda"]
 vulkan = ["voice-core/vulkan"]
 metal = ["voice-core/metal"]
 whisper = ["voice-core/whisper"]
+silero-ort = ["voice-core/silero-ort"]
 
 [dependencies]
 voice-core.workspace = true
@@ -23,8 +24,10 @@ serde_json.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
+# Grok upstream (`wss://`); workspace pin stays without TLS for dev-tests.
+tokio-tungstenite = { version = "0.30.0", features = ["rustls-tls-webpki-roots"] }
 
 [dev-dependencies]
 # Test client only (plain ws:// on loopback, so no TLS feature is needed).
-tokio-tungstenite.workspace = true
+tokio-tungstenite = { version = "0.30.0", default-features = true }
 base64.workspace = true

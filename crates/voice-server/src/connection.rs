@@ -20,8 +20,8 @@ use voice_core::session::response::{run_response, ResponseConfig, ResponseEvent,
 use voice_core::session::{SessionState, VoiceSession};
 
 use crate::protocol::{
-    message_text, parse_client_event, ClientEvent, EventBuilder, ProtocolError, SessionSettings,
-    TurnDetection,
+    message_text, parse_client_event, parse_item_payload, ClientEvent, EventBuilder, ItemPayload,
+    ProtocolError, SessionSettings, TurnDetection,
 };
 use crate::AppState;
 
@@ -81,6 +81,8 @@ pub async fn handle_socket(socket: WebSocket, app: AppState) {
             create_response: true,
             interrupt_response: true,
         }),
+        tools: Vec::new(),
+        tool_choice: None,
     };
     let input = match InputPipeline::new(config.input) {
         Ok(input) => input,
@@ -282,12 +284,12 @@ impl Connection {
                     .is_ok()
             }
             ClientEvent::ItemCreate { item } => {
-                let Some((role, text)) = message_text(&item) else {
+                let Some(payload) = parse_item_payload(&item) else {
                     return self
                         .send_error(
                             "invalid_request_error",
                             "unsupported_item",
-                            "only `message` items with text content are supported",
+                            "supported items: message, function_call, function_call_output",
                             event_id,
                         )
                         .await;
@@ -297,31 +299,65 @@ impl Connection {
                     .and_then(Value::as_str)
                     .map(str::to_string)
                     .unwrap_or_else(|| self.events.id("item"));
-                let role = match role.as_str() {
-                    "system" | "assistant" => role,
-                    _ => "user".to_string(),
+                let (wire, history_msg): (Value, Option<ChatMessage>) = match payload {
+                    ItemPayload::Message { role, text } => {
+                        let role = match role.as_str() {
+                            "system" | "assistant" => role,
+                            _ => "user".to_string(),
+                        };
+                        let part_type = if role == "assistant" {
+                            "output_text"
+                        } else {
+                            "input_text"
+                        };
+                        let wire = json!({
+                            "id": item_id, "object": "realtime.item", "type": "message",
+                            "status": "completed", "role": role,
+                            "content": [{"type": part_type, "text": text}],
+                        });
+                        (
+                            wire,
+                            Some(ChatMessage {
+                                role: role.clone(),
+                                content: text,
+                            }),
+                        )
+                    }
+                    ItemPayload::FunctionCall {
+                        call_id,
+                        name,
+                        arguments,
+                    } => {
+                        let wire = json!({
+                            "id": item_id, "object": "realtime.item", "type": "function_call",
+                            "status": "completed", "call_id": call_id, "name": name,
+                            "arguments": arguments,
+                        });
+                        (wire, None)
+                    }
+                    ItemPayload::FunctionCallOutput { call_id, output } => {
+                        let wire = json!({
+                            "id": item_id, "object": "realtime.item", "type": "function_call_output",
+                            "status": "completed", "call_id": call_id, "output": output.clone(),
+                        });
+                        (
+                            wire,
+                            Some(ChatMessage {
+                                role: "tool".into(),
+                                content: format!(
+                                    "{{\"call_id\":\"{call_id}\",\"output\":{output}}}"
+                                ),
+                            }),
+                        )
+                    }
                 };
-                self.history.push((
-                    item_id.clone(),
-                    ChatMessage {
-                        role: role.clone(),
-                        content: text.clone(),
-                    },
-                ));
-                let part_type = if role == "assistant" {
-                    "output_text"
-                } else {
-                    "input_text"
-                };
-                let item = json!({
-                    "id": item_id, "object": "realtime.item", "type": "message",
-                    "status": "completed", "role": role,
-                    "content": [{"type": part_type, "text": text}],
-                });
+                if let Some(message) = history_msg {
+                    self.history.push((item_id.clone(), message));
+                }
                 let previous = self.last_item.replace(item_id);
                 self.emit(
                     "conversation.item.added",
-                    json!({"previous_item_id": previous, "item": item}),
+                    json!({"previous_item_id": previous, "item": wire}),
                 )
                 .await
                 .is_ok()
@@ -686,12 +722,17 @@ impl Connection {
             voice,
             ..self.app.config.response.clone()
         };
+        let tools = if self.settings.tools.is_empty() {
+            None
+        } else {
+            Some(self.settings.tools.clone())
+        };
         let llm = self.app.engines.llm.clone();
         let tts = self.app.engines.tts.clone();
         let internal = self.internal_tx.clone();
         tokio::spawn(async move {
             let (tx, mut rx) = mpsc::channel(64);
-            let run = run_response(llm, tts, messages, config, token, tx);
+            let run = run_response(llm, tts, messages, tools, config, token, tx);
             let forward = async {
                 while let Some(event) = rx.recv().await {
                     let msg = Internal::Response {
@@ -725,6 +766,59 @@ impl Connection {
                 self.emit(kind, with(ids, "delta", json!(delta)))
                     .await
                     .is_ok()
+            }
+            ResponseEvent::FunctionCallArgumentsDelta {
+                call_id,
+                name,
+                delta,
+            } => self
+                .emit(
+                    "response.function_call_arguments.delta",
+                    json!({
+                        "response_id": response_id,
+                        "item_id": item_id,
+                        "output_index": 0,
+                        "call_id": call_id,
+                        "name": name,
+                        "delta": delta,
+                    }),
+                )
+                .await
+                .is_ok(),
+            ResponseEvent::FunctionCallDone {
+                call_id,
+                name,
+                arguments,
+            } => {
+                let call_item = json!({
+                    "id": self.events.id("item"),
+                    "object": "realtime.item",
+                    "type": "function_call",
+                    "status": "completed",
+                    "call_id": call_id.clone(),
+                    "name": name.clone(),
+                    "arguments": arguments.clone(),
+                });
+                self.emit(
+                    "response.function_call_arguments.done",
+                    json!({
+                        "response_id": response_id,
+                        "item_id": item_id,
+                        "output_index": 0,
+                        "call_id": call_id.clone(),
+                        "name": name.clone(),
+                        "arguments": arguments.clone(),
+                    }),
+                )
+                .await
+                .is_ok()
+                    && self
+                        .emit(
+                            "response.output_item.added",
+                            json!({"response_id": response_id, "output_index": 1, "item": call_item}),
+                        )
+                        .await
+                        .is_ok()
             }
             ResponseEvent::Audio(frame) => {
                 if self.session.state() == SessionState::Thinking {
