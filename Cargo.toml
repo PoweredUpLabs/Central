@@ -82,8 +82,8 @@ rubato = "5.1.0"
 symphonia = { version = "0.6.1", features = ["mp3"] }
 whisper-rs = "0.16.0"
 msedge-tts = "0.4.1"
-# whisper-rs is optional on voice-core (`whisper` feature). whisper-rs-sys 0.15.0
-# cmake fails from crates.io (missing tests/examples dirs).
+# whisper-rs is optional on voice-core (`whisper` feature); whisper-rs-sys 0.15.0
+# needs cmake + clang + libstdc++ dev headers to build whisper.cpp.
 # silero-vad-rs 0.1.2 / ort omitted: ort-sys download-binaries needs a TLS feature.
 tool-ledger-finance = { path = "extensions/tool-ledger-finance" }
 conn-banking-sync = { path = "extensions/conn-banking-sync" }

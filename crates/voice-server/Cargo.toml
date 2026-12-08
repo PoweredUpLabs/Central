@@ -18,10 +18,13 @@ voice-core.workspace = true
 tokio.workspace = true
 # Latest axum with `ws`. Workspace `axum` stays 0.7 for `server-node`.
 axum = { version = "0.8.9", features = ["ws", "json", "macros"] }
-tokio-tungstenite.workspace = true
 futures-util.workspace = true
-serde.workspace = true
 serde_json.workspace = true
-base64.workspace = true
+thiserror.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
+
+[dev-dependencies]
+# Test client only (plain ws:// on loopback, so no TLS feature is needed).
+tokio-tungstenite.workspace = true
+base64.workspace = true

@@ -8,8 +8,8 @@ description = "UI-agnostic poweredup-voice pipeline (VAD → STT → LLM → TTS
 [features]
 # `cpu` is the default whisper-rs acceleration target (no GPU toolkit).
 # `cuda` / `vulkan` / `metal` forward to whisper-rs when the optional `whisper`
-# feature is enabled. whisper-rs is off by default: whisper-rs-sys 0.15.0 does
-# not cmake-configure from crates.io (missing tests/examples dirs).
+# feature is enabled. whisper-rs is off by default so default builds need no
+# cmake / C++ toolchain (whisper-rs-sys builds whisper.cpp from source).
 default = ["cpu"]
 cpu = []
 cuda = ["whisper-rs?/cuda"]
@@ -31,4 +31,4 @@ rubato.workspace = true
 symphonia.workspace = true
 whisper-rs = { workspace = true, optional = true }
 msedge-tts.workspace = true
-# silero-vad-rs / ort omitted: ort-sys download-binaries failed to compile.
+# silero-vad-rs / ort omitted (deferred): ort-sys download-binaries needs a TLS feature.

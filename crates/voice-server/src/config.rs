@@ -1,0 +1,225 @@
+//! Dewey: `VC.LX.AG.010.002` — hermes-talk binding (`TALK_PROVIDER=local`).
+//!
+//! Environment configuration. Defaults line up with hermes-talk's local lane:
+//! it connects to `ws://127.0.0.1:8765/v1/realtime`, speaks the OpenAI GA
+//! event names, and sends `Authorization: Bearer $TALK_LOCAL_API_KEY` only
+//! when that variable is set (matched here by `VOICE_API_KEY`).
+
+use std::path::PathBuf;
+
+use voice_core::llm::client::{LlmConfig, DEFAULT_LLM_BASE_URL};
+use voice_core::session::input::InputConfig;
+use voice_core::session::response::ResponseConfig;
+use voice_core::tts::edge::DEFAULT_EDGE_VOICE;
+
+use crate::protocol::Dialect;
+
+pub const DEFAULT_BIND_ADDR: &str = "127.0.0.1:8765";
+pub const DEFAULT_INSTRUCTIONS: &str = "You are a helpful voice assistant. Reply in short, natural spoken sentences without markdown, lists, or emoji.";
+
+#[derive(Debug, Clone)]
+pub struct ServerConfig {
+    pub bind_addr: String,
+    /// Required bearer token; `None` accepts unauthenticated loopback clients.
+    pub api_key: Option<String>,
+    pub dialect: Dialect,
+    pub model: String,
+    pub instructions: String,
+    pub llm: LlmConfig,
+    pub whisper_model: Option<PathBuf>,
+    pub whisper_language: Option<String>,
+    pub edge_voice: String,
+    pub piper_bin: PathBuf,
+    pub piper_model: Option<PathBuf>,
+    pub piper_config: Option<PathBuf>,
+    pub input: InputConfig,
+    pub response: ResponseConfig,
+}
+
+impl Default for ServerConfig {
+    fn default() -> Self {
+        Self {
+            bind_addr: DEFAULT_BIND_ADDR.into(),
+            api_key: None,
+            dialect: Dialect::Ga,
+            model: "poweredup-voice".into(),
+            instructions: DEFAULT_INSTRUCTIONS.into(),
+            llm: LlmConfig::default(),
+            whisper_model: None,
+            whisper_language: Some("en".into()),
+            edge_voice: DEFAULT_EDGE_VOICE.into(),
+            piper_bin: PathBuf::from("piper"),
+            piper_model: None,
+            piper_config: None,
+            input: InputConfig::default(),
+            response: ResponseConfig::default(),
+        }
+    }
+}
+
+#[derive(Debug, thiserror::Error)]
+#[error("invalid {name}={value:?}: {reason}")]
+pub struct ConfigError {
+    pub name: &'static str,
+    pub value: String,
+    pub reason: String,
+}
+
+impl ServerConfig {
+    pub fn from_env() -> Result<Self, ConfigError> {
+        Self::from_lookup(|key| std::env::var(key).ok())
+    }
+
+    /// Build from any key lookup (tests pass a map). Empty values count as unset.
+    pub fn from_lookup(lookup: impl Fn(&str) -> Option<String>) -> Result<Self, ConfigError> {
+        let get = |key: &str| {
+            lookup(key)
+                .map(|v| v.trim().to_string())
+                .filter(|v| !v.is_empty())
+        };
+        let mut config = Self::default();
+
+        if let Some(v) = get("VOICE_BIND_ADDR") {
+            config.bind_addr = v;
+        }
+        config.api_key = get("VOICE_API_KEY");
+        if let Some(v) = get("VOICE_EVENT_DIALECT") {
+            config.dialect = match v.to_ascii_lowercase().as_str() {
+                "ga" => Dialect::Ga,
+                "beta" => Dialect::Beta,
+                _ => {
+                    return Err(invalid(
+                        "VOICE_EVENT_DIALECT",
+                        &v,
+                        "expected `ga` or `beta`",
+                    ))
+                }
+            };
+        }
+        if let Some(v) = get("VOICE_INSTRUCTIONS") {
+            config.instructions = v;
+        }
+
+        config.llm.base_url = get("LLM_BASE_URL").unwrap_or_else(|| DEFAULT_LLM_BASE_URL.into());
+        config.llm.api_key = get("LLM_API_KEY");
+        if let Some(v) = get("LLM_MODEL") {
+            config.llm.model = v;
+        }
+        if let Some(v) = get("LLM_TEMPERATURE") {
+            config.llm.temperature = Some(parse("LLM_TEMPERATURE", &v)?);
+        }
+
+        config.whisper_model = get("WHISPER_MODEL_PATH").map(PathBuf::from);
+        if let Some(v) = get("WHISPER_LANGUAGE") {
+            config.whisper_language = (v != "auto").then_some(v);
+        }
+
+        if let Some(v) = get("EDGE_TTS_VOICE") {
+            config.edge_voice = v;
+        }
+        if let Some(v) = get("PIPER_BIN") {
+            config.piper_bin = PathBuf::from(v);
+        }
+        config.piper_model = get("PIPER_MODEL_PATH").map(PathBuf::from);
+        config.piper_config = get("PIPER_CONFIG_PATH").map(PathBuf::from);
+
+        if let Some(v) = get("VAD_SILENCE_MS") {
+            config.input.silence_ms = parse("VAD_SILENCE_MS", &v)?;
+        }
+        if let Some(v) = get("VAD_PREFIX_PADDING_MS") {
+            config.input.prefix_padding_ms = parse("VAD_PREFIX_PADDING_MS", &v)?;
+        }
+        if let Some(v) = get("VAD_THRESHOLD") {
+            config.input.vad_threshold = parse("VAD_THRESHOLD", &v)?;
+        }
+        if let Some(v) = get("BARGE_IN_MS") {
+            config.input.barge_in_ms = parse("BARGE_IN_MS", &v)?;
+        }
+        if let Some(v) = get("OUTPUT_FRAME_MS") {
+            let ms: u32 = parse("OUTPUT_FRAME_MS", &v)?;
+            if !(20..=40).contains(&ms) {
+                return Err(invalid("OUTPUT_FRAME_MS", &v, "must be 20–40"));
+            }
+            config.response.frame_ms = ms;
+        }
+        if let Some(v) = get("OUTPUT_PACE_LEAD_MS") {
+            config.response.pace_lead_ms = if v == "off" {
+                None
+            } else {
+                Some(parse("OUTPUT_PACE_LEAD_MS", &v)?)
+            };
+        }
+        Ok(config)
+    }
+}
+
+fn invalid(name: &'static str, value: &str, reason: &str) -> ConfigError {
+    ConfigError {
+        name,
+        value: value.to_string(),
+        reason: reason.to_string(),
+    }
+}
+
+fn parse<T: std::str::FromStr>(name: &'static str, value: &str) -> Result<T, ConfigError>
+where
+    T::Err: std::fmt::Display,
+{
+    value
+        .parse()
+        .map_err(|e: T::Err| invalid(name, value, &e.to_string()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashMap;
+
+    fn from(pairs: &[(&str, &str)]) -> Result<ServerConfig, ConfigError> {
+        let map: HashMap<String, String> = pairs
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect();
+        ServerConfig::from_lookup(|k| map.get(k).cloned())
+    }
+
+    #[test]
+    fn defaults_match_hermes_talk_local_lane() {
+        let config = from(&[]).unwrap();
+        assert_eq!(config.bind_addr, "127.0.0.1:8765");
+        assert_eq!(config.llm.base_url, "http://127.0.0.1:8080/v1");
+        assert_eq!(config.dialect, Dialect::Ga);
+        assert_eq!(config.input.silence_ms, 500);
+        assert_eq!(config.input.prefix_padding_ms, 300);
+        assert_eq!(config.input.barge_in_ms, 200);
+        assert!(config.api_key.is_none());
+    }
+
+    #[test]
+    fn reads_overrides_and_treats_blank_as_unset() {
+        let config = from(&[
+            ("LLM_BASE_URL", "http://10.0.0.2:11434/v1"),
+            ("LLM_API_KEY", "  "),
+            ("VAD_SILENCE_MS", "800"),
+            ("OUTPUT_FRAME_MS", "40"),
+            ("OUTPUT_PACE_LEAD_MS", "off"),
+            ("VOICE_EVENT_DIALECT", "beta"),
+            ("WHISPER_LANGUAGE", "auto"),
+        ])
+        .unwrap();
+        assert_eq!(config.llm.base_url, "http://10.0.0.2:11434/v1");
+        assert!(config.llm.api_key.is_none());
+        assert_eq!(config.input.silence_ms, 800);
+        assert_eq!(config.response.frame_ms, 40);
+        assert_eq!(config.response.pace_lead_ms, None);
+        assert_eq!(config.dialect, Dialect::Beta);
+        assert_eq!(config.whisper_language, None);
+    }
+
+    #[test]
+    fn rejects_bad_values() {
+        assert!(from(&[("VAD_SILENCE_MS", "soon")]).is_err());
+        assert!(from(&[("OUTPUT_FRAME_MS", "10")]).is_err());
+        assert!(from(&[("VOICE_EVENT_DIALECT", "v2")]).is_err());
+    }
+}
