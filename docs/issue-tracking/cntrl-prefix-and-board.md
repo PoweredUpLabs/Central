@@ -92,7 +92,7 @@ are created as issues or linked manually on the board.
 Suggested board fields (align with [`work-item-ids.md`](../taxonomy/work-item-ids.md)):
 
 - **Priority** — execution order (lower first)
-- **Dewey Codes** — multiline text; one `LLL.MMM.SSS.FFF.PPP` per line (matches `## Dewey` in issue body)
+- **Dewey Code** (or **Dewey Codes**) — text; one or more `LLL.MMM.SSS.FFF.PPP` lines (merged with `## Dewey` in issue body)
 
 Grok ↔ GitHub CLI: [`grok-github-kanban-bridge.md`](grok-github-kanban-bridge.md).
 

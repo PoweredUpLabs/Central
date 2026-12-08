@@ -22,6 +22,16 @@ The connector (`conn-github-projects`) maps **case-insensitive** GitHub Status �
 
 Cursor Project tracker ships with generic lanes (Queued, In Progress, For Review, Done). **Rename or re-home tasks** so each `CT-*` item’s status matches the slug column in the table (coordinator-owned). Until the Grok UI shows all eight columns, treat **GitHub Projects** as the board you look at for truth; reconcile JSON carries `proposed_grok_status_id` from GitHub.
 
-## GitHub Projects setup
+## GitHub Projects setup (board **Central** #1)
 
-Project **Settings → Fields → Status** (single select): create exactly the eight options above, in workflow order if desired.
+Three **project fields** on each item (SoT for workflow + product address):
+
+| Field name | Type | Connector reads |
+| --- | --- | --- |
+| **Status** | Single select | `linked_pull_requests`, reconcile, Grok slug |
+| **Priority** | Number | `UnifiedKanbanItem.priority` (lower = sooner) |
+| **Dewey Code** or **Dewey Codes** | Text (one or multiline) | Merged with issue body `## Dewey` block → `dewey_codes[]` |
+
+Singular **Dewey Code** is supported. For multiple components per issue, use multiline **Dewey Codes** or list extra codes in the issue body; the connector dedupes.
+
+Issue **title** stays `CNTRL-F-### Short title`; Dewey lives in the field + body, not the title.
