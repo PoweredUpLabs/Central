@@ -20,7 +20,22 @@ The connector (`conn-github-projects`) maps **case-insensitive** GitHub Status �
 
 ## Grok Build tracker migration
 
-Cursor Project tracker ships with generic lanes (Queued, In Progress, For Review, Done). **Rename or re-home tasks** so each `CT-*` item’s status matches the slug column in the table (coordinator-owned). Until the Grok UI shows all eight columns, treat **GitHub Projects** as the board you look at for truth; reconcile JSON carries `proposed_grok_status_id` from GitHub.
+Cursor Project tracker ships with five lanes (`queued`, `in-progress`, `for-review`, `done`, `canceled`). Until the Grok UI exposes all eight canonical slugs, **GitHub Projects** remains the board you look at for truth.
+
+`central-github-kanban reconcile` sets **`proposed_grok_status_id`** to the **legacy tracker id** the coordinator should apply:
+
+| GitHub / canonical slug | Grok tracker `status_id` (apply) |
+| --- | --- |
+| `backlog` | `queued` |
+| `design` | `queued` |
+| `to-do` | `queued` |
+| `blocked` | `for-review` |
+| `needs-attention` | `for-review` |
+| `doing` | `in-progress` |
+| `review` | `for-review` |
+| `done` | `done` |
+
+Comparison uses canonical status (GitHub label → slug table above); exports may still list canonical slugs or legacy ids — `from_grok_status_id` accepts both. When Cursor adds eight columns, switch proposals to canonical slugs (`to_grok_status_id`) in `grok_bridge`.
 
 ## GitHub Projects setup (board **Central** #1)
 

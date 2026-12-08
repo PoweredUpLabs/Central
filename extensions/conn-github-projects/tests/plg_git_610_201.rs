@@ -47,6 +47,6 @@ fn plg_git_610_201_grok_reconcile_github_sot() {
     let issues_only: Vec<_> = board.iter().filter(|i| !i.is_pull_request).cloned().collect();
     let rows = reconcile_board_with_grok(&issues_only, &grok);
     assert_eq!(rows.len(), 1);
-    assert_eq!(rows[0].proposed_grok_status_id.as_deref(), Some("doing"));
+    assert_eq!(rows[0].proposed_grok_status_id.as_deref(), Some("in-progress"));
     assert_eq!(from_grok_status_id("queued"), KanbanStatus::Backlog);
 }

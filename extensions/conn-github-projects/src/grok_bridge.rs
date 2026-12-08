@@ -79,6 +79,18 @@ pub fn to_grok_status_id(status: KanbanStatus) -> &'static str {
         .unwrap_or("backlog")
 }
 
+/// Cursor Project tracker lanes until eight slugs ship in Grok UI (`ListTrackedTasks` ids).
+pub fn to_legacy_grok_tracker_status_id(status: KanbanStatus) -> &'static str {
+    match status {
+        KanbanStatus::Backlog | KanbanStatus::Design | KanbanStatus::ToDo => "queued",
+        KanbanStatus::Blocked | KanbanStatus::NeedsAttention | KanbanStatus::Review => {
+            "for-review"
+        }
+        KanbanStatus::Doing => "in-progress",
+        KanbanStatus::Done => "done",
+    }
+}
+
 pub fn from_grok_status_id(id: &str) -> KanbanStatus {
     let n = normalize_label(id);
     if let Some((_, status, _)) = STATUS_TABLE.iter().find(|(slug, _, _)| *slug == n) {
@@ -141,7 +153,7 @@ pub fn reconcile_board_with_grok(
             .map(from_github_status)
             .unwrap_or(KanbanStatus::Backlog);
         let mut notes = String::new();
-        let proposed_grok = to_grok_status_id(canonical).to_string();
+        let proposed_grok = to_legacy_grok_tracker_status_id(canonical).to_string();
         let proposed_gh = Some(to_github_status(canonical).to_string());
         if let Some(g) = grok {
             let grok_canonical = from_grok_status_id(&g.status_id);
@@ -179,7 +191,7 @@ pub fn board_item_to_grok_export(item: &ProjectBoardItem) -> Option<GrokTaskExpo
     Some(GrokTaskExport {
         key,
         title: item.title.clone(),
-        status_id: to_grok_status_id(canonical).to_string(),
+        status_id: to_legacy_grok_tracker_status_id(canonical).to_string(),
         cntrl_id: unified.cntrl_id,
         github_issue_number: unified.github_issue_number,
     })
@@ -203,5 +215,38 @@ mod tests {
         assert_eq!(from_grok_status_id("for-review"), KanbanStatus::Review);
         assert_eq!(from_grok_status_id("in-progress"), KanbanStatus::Doing);
         assert_eq!(from_grok_status_id("queued"), KanbanStatus::Backlog);
+    }
+
+    #[test]
+    fn legacy_tracker_apply_table() {
+        assert_eq!(
+            to_legacy_grok_tracker_status_id(KanbanStatus::Backlog),
+            "queued"
+        );
+        assert_eq!(
+            to_legacy_grok_tracker_status_id(KanbanStatus::Design),
+            "queued"
+        );
+        assert_eq!(
+            to_legacy_grok_tracker_status_id(KanbanStatus::ToDo),
+            "queued"
+        );
+        assert_eq!(
+            to_legacy_grok_tracker_status_id(KanbanStatus::Blocked),
+            "for-review"
+        );
+        assert_eq!(
+            to_legacy_grok_tracker_status_id(KanbanStatus::NeedsAttention),
+            "for-review"
+        );
+        assert_eq!(
+            to_legacy_grok_tracker_status_id(KanbanStatus::Doing),
+            "in-progress"
+        );
+        assert_eq!(
+            to_legacy_grok_tracker_status_id(KanbanStatus::Review),
+            "for-review"
+        );
+        assert_eq!(to_legacy_grok_tracker_status_id(KanbanStatus::Done), "done");
     }
 }
