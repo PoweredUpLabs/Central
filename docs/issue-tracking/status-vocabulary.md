@@ -15,12 +15,15 @@ Same labels on **Anytype** boards and **Grok Build** Project tasks after migrati
 | 6 | Doing | `doing` |
 | 7 | Review | `review` |
 | 8 | Done | `done` |
+| 9 | Canceled | `canceled` |
+
+**Terminal outcomes:** **Done** = completed work; **Canceled** = abandoned or will-not-do (not folded into Backlog or Done). GitHub may spell the label **Cancelled**; the connector maps both spellings to slug `canceled`.
 
 The connector (`conn-github-projects`) maps **case-insensitive** GitHub Status → slug. Legacy names (e.g. `Todo`, `In Progress`, `In Review`) map to the nearest row above for one migration pass.
 
 ## Grok Build tracker migration
 
-Cursor Project tracker ships with five lanes (`queued`, `in-progress`, `for-review`, `done`, `canceled`). Until the Grok UI exposes all eight canonical slugs, **GitHub Projects** remains the board you look at for truth.
+Cursor Project tracker ships with five lanes (`queued`, `in-progress`, `for-review`, `done`, `canceled`). Until the Grok UI exposes all nine canonical slugs, **GitHub Projects** remains the board you look at for truth.
 
 `central-github-kanban reconcile` sets **`proposed_grok_status_id`** to the **legacy tracker id** the coordinator should apply:
 
@@ -34,8 +37,9 @@ Cursor Project tracker ships with five lanes (`queued`, `in-progress`, `for-revi
 | `doing` | `in-progress` |
 | `review` | `for-review` |
 | `done` | `done` |
+| `canceled` | `canceled` |
 
-Comparison uses canonical status (GitHub label → slug table above); exports may still list canonical slugs or legacy ids — `from_grok_status_id` accepts both. When Cursor adds eight columns, switch proposals to canonical slugs (`to_grok_status_id`) in `grok_bridge`.
+Comparison uses canonical status (GitHub label → slug table above); exports may still list canonical slugs or legacy ids — `from_grok_status_id` accepts both. When Cursor adds full column parity, switch proposals to canonical slugs (`to_grok_status_id`) in `grok_bridge`.
 
 ## GitHub Projects setup (board **Central** #1)
 
