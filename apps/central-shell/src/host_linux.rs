@@ -246,7 +246,7 @@ pub fn write_crash_report(
     let body = format!(
         "time_unix_ms={}\nversion={}\nthread={thread}\nlocation={location}\nmessage={message}\n\n{backtrace:#}\n",
         unix_ms_now(),
-        env!("CARGO_PKG_VERSION"),
+        crate::build_info::settings_version_label(),
     );
     let path = crash_dir.join(format!("{}.txt", unix_ms_now()));
     fs::write(&path, body)?;
@@ -511,25 +511,9 @@ pub struct UpdateNotice {
     pub source: String,
 }
 
-/// Compare `running` to `latest` using a simple numeric/semver-ish key.
+/// Compare `running` to `latest` using build-stamp + SemVer rules (versioning.md §0–§1b).
 pub fn version_is_newer(latest: &str, running: &str) -> bool {
-    fn parts(v: &str) -> Vec<u64> {
-        v.trim()
-            .trim_start_matches('v')
-            .split(|c: char| !c.is_ascii_digit())
-            .filter_map(|p| p.parse::<u64>().ok())
-            .collect()
-    }
-    let a = parts(latest);
-    let b = parts(running);
-    for i in 0..a.len().max(b.len()) {
-        let left = a.get(i).copied().unwrap_or(0);
-        let right = b.get(i).copied().unwrap_or(0);
-        if left != right {
-            return left > right;
-        }
-    }
-    false
+    db_core::release_stamp::release_is_newer(latest, running)
 }
 
 /// Read the installed pacman version for `central-desktop` when pacman is available.
@@ -544,14 +528,19 @@ pub fn read_pacman_package_version(package: &str) -> Option<String> {
     let stdout = String::from_utf8_lossy(&output.stdout);
     for line in stdout.lines() {
         if let Some(rest) = line.strip_prefix("Version") {
-            let value = rest
+            let mut value = rest
                 .trim()
                 .trim_start_matches(':')
                 .trim()
                 .split('-')
                 .next()
                 .unwrap_or("")
-                .trim();
+                .trim()
+                .to_string();
+            if let Some((_, ver)) = value.split_once(':') {
+                value = ver.to_string();
+            }
+            let value = value.as_str();
             if !value.is_empty() {
                 return Some(value.to_string());
             }

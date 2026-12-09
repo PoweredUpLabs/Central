@@ -1,40 +1,45 @@
-# Work item IDs (CEN-F / CEN-B / CEN-T)
+# Work item IDs (CNTRL-F / CNTRL-B / CNTRL-T)
 
 Central work is tracked on the board by a short ID. Dewey codes stay the product
 address of a feature; they are too long to track work by.
+
+GitHub issue rename and Projects setup: [`../issue-tracking/cntrl-prefix-and-board.md`](../issue-tracking/cntrl-prefix-and-board.md).
 
 ## Format
 
 | ID | Kind |
 | --- | --- |
-| `CEN-F-###` | Feature |
-| `CEN-B-###` | Bug |
-| `CEN-T-###` | Chore or task |
+| `CNTRL-F-###` | Feature |
+| `CNTRL-B-###` | Bug |
+| `CNTRL-T-###` | Chore or task |
 
 - Each kind has its own sequence, starting at `001`.
 - A new item takes the next number after the highest of its kind. Numbers are never reused.
 - When a batch of items is numbered, number them in the order the work should be done.
   Once assigned, an ID does not change; the board's **Priority** field carries the current order
   (lower first).
-- The task name is the ID followed by a short name: `CEN-B-004 Rail width mismatch`.
-- Post-MVP items keep a marker after the ID: `CEN-F-003 [Post-MVP] Chat`.
-- Where one item waits on another, its description says `Blocked by CEN-X-###`.
+- The task name is the ID followed by a short name: `CNTRL-B-004 Rail width mismatch`.
+- Post-MVP items keep a marker after the ID: `CNTRL-F-003 [Post-MVP] Chat`.
+- Where one item waits on another, its description says `Blocked by CNTRL-X-###`.
 
-## Dewey Code field
+Legacy open issues may still show **`CEN-`** until `scripts/cntrl-rename-issues.sh --apply` is run
+with a user `gh` token (see the issue-tracking doc).
 
-Every task carries a Dewey code in the board's **Dewey Code** field, using the v4 grammar
+## Dewey codes (multi-value)
+
+Work items may touch **multiple** product surfaces. List every relevant code using v4 grammar
 `LLL.MMM.SSS.FFF.PPP` ([`dewey-draft.md`](dewey-draft.md)).
 
-- Use the code of the screen, control or area the task touches. Several tasks may point at the
-  same code.
-- Where no code exists yet, propose one in an unused slot and say `proposed` in the task
-  description. Check `docs/`, `apps/`, `crates/` and open branches first so a code that is
-  already taken is not reused.
+- **Issue body:** `## Dewey` section first (one code per line), then `## Work item`, then the
+  narrative. Optional footer `central-cursor-task: CT-###` links the Grok Build tracker.
+- **Projects field:** **Dewey Codes** (multiline text) stays in sync with the body block.
+- Where no code exists yet, propose one in an unused slot and suffix `(proposed)` on that line.
+  Check `docs/`, `apps/`, `crates/` and open branches before reusing a code.
 
 ## Bug regressions
 
-- A bug that comes back keeps its ID and gains an iteration suffix: `CEN-B-003.2` the second
-  time, `CEN-B-003.3` the third.
+- A bug that comes back keeps its ID and gains an iteration suffix: `CNTRL-B-003.2` the second
+  time, `CNTRL-B-003.3` the third.
 - The first occurrence has no suffix (iteration 1 is implied).
 - A bug's description records the build it was found in, for example `Found in v26.12.03b2`.
   If the build is not known, say so rather than guessing.

@@ -1,0 +1,2199 @@
+{
+  "user": {
+    "projectV2": {
+      "fields": {
+        "nodes": [
+          {
+            "id": "PVTF_lAHOBZc2mc4Bu2M3zhs4t_c",
+            "name": "Title"
+          },
+          {
+            "id": "PVTF_lAHOBZc2mc4Bu2M3zhs4t_g",
+            "name": "Assignees"
+          },
+          {
+            "id": "PVTSSF_lAHOBZc2mc4Bu2M3zhs4t_k",
+            "name": "Status",
+            "options": [
+              {
+                "id": "bae6db78",
+                "name": "Backlog"
+              },
+              {
+                "id": "5f2af53f",
+                "name": "Design"
+              },
+              {
+                "id": "f75ad846",
+                "name": "To Do"
+              },
+              {
+                "id": "d08770b8",
+                "name": "Blocked"
+              },
+              {
+                "id": "5809d3a1",
+                "name": "Needs Attention"
+              },
+              {
+                "id": "47fc9ee4",
+                "name": "Doing"
+              },
+              {
+                "id": "ed431941",
+                "name": "Review"
+              },
+              {
+                "id": "98236657",
+                "name": "Done"
+              }
+            ]
+          },
+          {
+            "id": "PVTF_lAHOBZc2mc4Bu2M3zhs4t_o",
+            "name": "Labels"
+          },
+          {
+            "id": "PVTF_lAHOBZc2mc4Bu2M3zhs4t_s",
+            "name": "Linked pull requests"
+          },
+          {
+            "id": "PVTF_lAHOBZc2mc4Bu2M3zhs4t_w",
+            "name": "Milestone"
+          },
+          {
+            "id": "PVTF_lAHOBZc2mc4Bu2M3zhs4t_0",
+            "name": "Repository"
+          },
+          {
+            "id": "PVTF_lAHOBZc2mc4Bu2M3zhs4t_8",
+            "name": "Reviewers"
+          },
+          {
+            "id": "PVTF_lAHOBZc2mc4Bu2M3zhs4uAA",
+            "name": "Parent issue"
+          },
+          {
+            "id": "PVTF_lAHOBZc2mc4Bu2M3zhs4uAE",
+            "name": "Sub-issues progress"
+          },
+          {
+            "id": "PVTF_lAHOBZc2mc4Bu2M3zhs4uAI",
+            "name": "Created"
+          },
+          {
+            "id": "PVTF_lAHOBZc2mc4Bu2M3zhs4uAM",
+            "name": "Updated"
+          },
+          {
+            "id": "PVTF_lAHOBZc2mc4Bu2M3zhs4uAQ",
+            "name": "Closed"
+          },
+          {
+            "id": "PVTSSF_lAHOBZc2mc4Bu2M3zhs4uAU",
+            "name": "Stage",
+            "options": [
+              {
+                "id": "c02160cd",
+                "name": "Planned"
+              },
+              {
+                "id": "627df9b2",
+                "name": "In progress"
+              },
+              {
+                "id": "15d47b09",
+                "name": "Done"
+              },
+              {
+                "id": "a9cb4696",
+                "name": "Won't fix"
+              }
+            ]
+          },
+          {
+            "id": "PVTF_lAHOBZc2mc4Bu2M3zhs-MRc",
+            "name": "Priority"
+          },
+          {
+            "id": "PVTSSF_lAHOBZc2mc4Bu2M3zhs-Mjc",
+            "name": "Issue Type",
+            "options": [
+              {
+                "id": "3a255436",
+                "name": "Bug"
+              },
+              {
+                "id": "1ed64549",
+                "name": "Feature"
+              },
+              {
+                "id": "be39f079",
+                "name": "Chore"
+              }
+            ]
+          },
+          {
+            "id": "PVTSSF_lAHOBZc2mc4Bu2M3zhs-MkY",
+            "name": "Route",
+            "options": [
+              {
+                "id": "ad7b1d0e",
+                "name": "Forge"
+              },
+              {
+                "id": "2bd3c06b",
+                "name": "Nova"
+              },
+              {
+                "id": "8cf293cf",
+                "name": "Sentinel"
+              }
+            ]
+          }
+        ]
+      },
+      "id": "PVT_kwHOBZc2mc4Bu2M3",
+      "items": {
+        "nodes": [
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-T-010` (Chore or task)\n**Dewey code:** `PLG.GIT.610.201.DSK`\n\n## Notes\n\nGitHub Projects source-of-truth rollout: pull, reconcile, issue footers, and one-shot `github-kanban-rollout.sh`.\n\ncentral-cursor-task: CT-118",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABmjQfVQ",
+              "number": 152,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-T-010 GitHub Projects rollout — first pull workflow",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/152"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-T-010 GitHub Projects rollout — first pull workflow"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "Review"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhPqJ8c"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-T-001` (Chore or task)\n**Dewey code:** `ENG.OPS.020.202.BLD`\n**Board priority:** 1 (lower goes first)\n\n## Notes\n\nGitHub Actions cannot run because of billing; checks are being run locally.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF306Q",
+              "number": 113,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-T-001 Unblock GitHub Actions billing",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/113"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-T-001 Unblock GitHub Actions billing"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 1.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Chore"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7hiw"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-T-002` (Chore or task)\n**Dewey code:** `ENG.OPS.020.203.BLD`\n**Board priority:** 2 (lower goes first)\n\n## Notes\n\nBoth search .github/workflows/linux-release.yml for packaging steps that PR #74 moved into scripts/release.sh.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF32nA",
+              "number": 114,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-T-002 Update outdated release tests",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/114"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-T-002 Update outdated release tests"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 2.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Chore"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Sentinel"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7hjk"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-B-001` (Bug)\n**Dewey code:** `ENG.OPS.020.203.BLD`\n**Board priority:** 3 (lower goes first)\n**Found in:** not recorded on the board\n\n## Notes\n\nThe script only accepts stamps shaped like vYY.MM.DD or vYY.MM.DDbX.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF34pg",
+              "number": 115,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-B-001 release.sh rejects 0.x tags",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/115"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-B-001 release.sh rejects 0.x tags"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 3.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Bug"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7hkg"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-T-003` (Chore or task)\n**Dewey code:** `ENG.OPS.020.203.BLD`\n**Board priority:** 4 (lower goes first)\n\n## Notes\n\nWithout an epoch bump pacman treats 26.12.02b3 as newer than 0.1.0.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF36PA",
+              "number": 116,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-T-003 Pacman epoch bump",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/116"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-T-003 Pacman epoch bump"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 4.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Chore"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7hlQ"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-B-002` (Bug)\n**Dewey code:** `SHL.HST.095.202.LNX`\n**Board priority:** 5 (lower goes first)\n**Found in:** v26.12.03b1\n\n## Notes\n\ncentral --version on the v26.12.03b1 build prints 'central 0.1.0'; scripts/release.sh does not write the release stamp into the app.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF39GQ",
+              "number": 117,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-B-002 Version stamp shows 0.1.0",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/117"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-B-002 Version stamp shows 0.1.0"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 5.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Bug"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7hmI"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-B-003` (Bug)\n**Dewey code:** `SHL.HST.096.202.LNX`\n**Board priority:** 6 (lower goes first)\n**Found in:** not recorded on the board\n\n## Notes\n\nThe in-app update notice ranks a nightly build as newer.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF3_AQ",
+              "number": 118,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-B-003 Update notice ranks nightly newer",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/118"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-B-003 Update notice ranks nightly newer"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 6.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Bug"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7hnM"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-B-005` (Bug)\n**Dewey code:** `ENG.VLT.380.201.COR`\n**Board priority:** 7 (lower goes first)\n**Found in:** staging 778e135 (the v26.12.03b2 commit), workspace test run on Deandra, 2026-12-03\n\n## Notes\n\nBoth failed in one workspace test run on Deandra on 2026-12-03. Each test file then passed 3 of 3 reruns, and both tests passed in the PR #72 run (3847878).\nError: Indexer(Sqlite(ToSqlConversionFailure(...))) at crates/db-core/tests/eng\\_vlt\\_360.rs:196 and eng\\_vlt\\_380.rs:18.\nDewey code is the existing import code; the other test is under ENG.VLT.360.\\*.COR.\nLog: ~/.cache/central-checks/logs/staging2-engines.log\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF4Bdg",
+              "number": 119,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": [
+                  {
+                    "source": {}
+                  }
+                ]
+              },
+              "title": "CNTRL-B-005 Intermittent vault test failures",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/119"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-B-005 Intermittent vault test failures"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 7.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Bug"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Sentinel"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7hoM"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-T-007` (Chore or task)\n**Dewey code:** `ENG.QAH.030.101.BLD`\n**Board priority:** 7 (lower goes first)\n\n## Notes\n\nAudit which features in test build v26.12.03b2 actually work and which are stubs.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF4DfQ",
+              "number": 120,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": [
+                  {
+                    "source": {}
+                  }
+                ]
+              },
+              "title": "CNTRL-T-007 Audit v26.12.03b2 features",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/120"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-T-007 Audit v26.12.03b2 features"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 7.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Chore"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Sentinel"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7hpU"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-T-008` (Chore or task)\n**Dewey code:** `CVS.SCM.230.101.DSK`\n**Board priority:** 8 (lower goes first)\n\n## Notes\n\nTwo spec docs, one for types and one for properties, alphabetical, each entry marked system, default or pack, with its target release.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF4FHw",
+              "number": 121,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-T-008 Types and properties specs",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/121"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-T-008 Types and properties specs"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 8.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Chore"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7hqI"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-F-006` (Feature)\n**Dewey code:** `ENG.VLT.220.204.COR`\n**Board priority:** 9 (lower goes first)\n\n## Notes\n\nSystem types and properties are locked and cannot be deleted. Required for alpha.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF4HHA",
+              "number": 122,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-F-006 System types and properties",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/122"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-F-006 System types and properties"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 9.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Feature"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7hqw"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-F-007` (Feature)\n**Dewey code:** `ENG.VLT.220.205.COR`\n**Board priority:** 10 (lower goes first)\n\n## Notes\n\nDefault types and properties ship with the MVP and can be deleted and renamed.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF4I3w",
+              "number": 123,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-F-007 Default types and properties",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/123"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-F-007 Default types and properties"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 10.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Feature"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7hro"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-T-004` (Chore or task)\n**Dewey code:** `SHL.HST.010.002.DSK`\n**Board priority:** 11 (lower goes first)\n\n## Notes\n\nPR #77 (Remove Material Design) is open; check whether it covers this.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF4Kew",
+              "number": 124,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-T-004 Remove material-dark style",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/124"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-T-004 Remove material-dark style"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 11.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Chore"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7hss"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-T-009` (Chore or task)\n**Dewey code:** `CVS.BLK.120.101.DSK`\n**Board priority:** 12 (lower goes first)\n\n## Notes\n\nFigma team library: properties panel and object types components.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF4MLg",
+              "number": 125,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-T-009 Figma types and properties library",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/125"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-T-009 Figma types and properties library"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 12.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Chore"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Nova"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7htk"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-T-005` (Chore or task)\n**Dewey code:** `SHL.HST.010.003.DSK`\n**Board priority:** 13 (lower goes first)\n\n## Notes\n\nSwap the 17 placeholder icons.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF4NwQ",
+              "number": 126,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-T-005 Replace placeholder icons",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/126"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-T-005 Replace placeholder icons"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 13.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Chore"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Nova"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7huc"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-B-004` (Bug)\n**Dewey code:** `SHL.CHN.010.001.DSK`\n**Board priority:** 14 (lower goes first)\n**Found in:** not recorded on the board\n\n## Notes\n\nCode and Figma disagree on the rail width.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF4PHg",
+              "number": 127,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-B-004 Rail width mismatch",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/127"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-B-004 Rail width mismatch"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 14.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Bug"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Nova"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7hvk"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-T-006` (Chore or task)\n**Dewey code:** `ENG.OPS.010.101.BLD`\n**Board priority:** 15 (lower goes first)\n\n## Notes\n\nRecord the new codes from Figma in the Dewey docs.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF4RxQ",
+              "number": 128,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-T-006 Document new Dewey codes",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/128"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-T-006 Document new Dewey codes"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 15.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Chore"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7hwA"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-F-008` (Feature)\n**Dewey code:** `SHL.TOP.130.201.DSK`\n**Board priority:** 16 (lower goes first)\n\n## Notes\n\nMVP slice: create notes.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n\n\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF4TNQ",
+              "number": 129,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-F-008 Create notes",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/129"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-F-008 Create notes"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 16.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Feature"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7hxg"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-F-009` (Feature)\n**Dewey code:** `SHL.SPC.220.204.DSK`\n**Board priority:** 17 (lower goes first)\n\n## Notes\n\nMVP slice: create tasks.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF4UUw",
+              "number": 130,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-F-009 Create tasks",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/130"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-F-009 Create tasks"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 17.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Feature"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7hys"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-F-010` (Feature)\n**Dewey code:** `CVS.SCM.230.201.DSK`\n**Board priority:** 18 (lower goes first)\n\n## Notes\n\nMVP slice: properties that link notes and tasks.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF4Wrw",
+              "number": 131,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-F-010 Link notes and tasks",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/131"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-F-010 Link notes and tasks"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 18.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Feature"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7hzw"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-F-011` (Feature)\n**Dewey code:** `ENG.VLT.220.101.COR`\n**Board priority:** 19 (lower goes first)\n\n## Notes\n\nMVP slice: query notes and tasks from the local database.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF4YLQ",
+              "number": 132,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-F-011 Query notes and tasks",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/132"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-F-011 Query notes and tasks"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 19.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Feature"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7h0c"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-F-001` (Feature)\n**Dewey code:** `SHL.HST.030.001.WIN`\n**Board priority:** 20 (lower goes first)\n\n## Notes\n\nPost-MVP: off the MVP for now, stays on the roadmap. UI design to be done later in the Figma file Central — Screens & Workflows (Dewey v4). Note: the release workflow has a Windows .exe job, but it only runs through GitHub Actions.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF4aNg",
+              "number": 133,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-F-001 [Post-MVP] Windows build",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/133"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-F-001 [Post-MVP] Windows build"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 20.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Feature"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7h1I"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-F-002` (Feature)\n**Dewey code:** `CVS.SHR.220.201.DSK`\n**Board priority:** 21 (lower goes first)\n\n## Notes\n\nPost-MVP: off the MVP for now, stays on the roadmap. UI design to be done later in the Figma file Central — Screens & Workflows (Dewey v4).\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF4b_Q",
+              "number": 134,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-F-002 [Post-MVP] Members",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/134"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-F-002 [Post-MVP] Members"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 21.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Feature"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Nova"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7h2U"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-F-003` (Feature)\n**Dewey code:** `CVS.BLK.260.201.DSK`\n**Board priority:** 22 (lower goes first)\n\n## Notes\n\nPost-MVP: off the MVP for now, stays on the roadmap. UI design to be done later in the Figma file Central — Screens & Workflows (Dewey v4).\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF4dow",
+              "number": 135,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-F-003 [Post-MVP] Chat",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/135"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-F-003 [Post-MVP] Chat"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 22.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Feature"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Nova"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7h3Y"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-F-004` (Feature)\n**Dewey code:** `CVS.SHR.240.201.DSK`\n**Board priority:** 23 (lower goes first)\n\n## Notes\n\nPost-MVP: off the MVP for now, stays on the roadmap. UI design to be done later in the Figma file Central — Screens & Workflows (Dewey v4).\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF4fAg",
+              "number": 136,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-F-004 [Post-MVP] Sites",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/136"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-F-004 [Post-MVP] Sites"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 23.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Feature"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Nova"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7h4Q"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-F-005` (Feature)\n**Dewey code:** `ENG.SYN.290.201.COR`\n**Board priority:** 24 (lower goes first)\n\n## Notes\n\nPost-MVP: off the MVP for now, stays on the roadmap. UI design to be done later in the Figma file Central — Screens & Workflows (Dewey v4).\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF4gyA",
+              "number": 137,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-F-005 [Post-MVP] Multiplayer mode",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/137"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-F-005 [Post-MVP] Multiplayer mode"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 24.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Feature"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7h5k"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-F-012` (Feature)\n**Dewey code:** `MKT.TPK.210.201.DSK`\n**Board priority:** 25 (lower goes first)\n\n## Notes\n\nMarketplace packs: installable bundles that bulk-add types and properties, as tool dependencies or use-case quick-adds.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABlF4inA",
+              "number": 138,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-F-012 Marketplace type packs",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/138"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-F-012 Marketplace type packs"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 25.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Feature"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhO7h6c"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-F-013` (Feature)\n**Dewey code:** `AGT.MCP.010.101.COR`\n**Board priority:** 26 (lower goes first)\n**Spec:** [Central Agent Hub: bring your own AI](https://claude.ai/artifact/LSzAWarut1H2Uex7HCCXnH) (Claude Doc)\n\n## What\n\nLet the agents Powerline already runs (Claude, Luna and the Hermes bots, Cursor, Gemini) read and write Central notes, tasks and properties through Central's own MCP server. No new screens. Smallest useful slice of the Agent Hub.\n\n## Scope\n\n- Give the seven tools in `crates/local-api/src/mcp.rs` real input schemas (today every tool advertises an empty object schema).\n- Add `list_types`, `list_properties`, `create_task`, `complete_task`, `link_objects` (sets an object property) and `append_note`.\n- Serve MCP over stdio (local agents) and streamable HTTP on loopback (Hermes on Deandra), from the same process as the local API.\n- Move the default port off `127.0.0.1:31009`, which likely clashes with Anytype's local API on Deandra, and make it a setting.\n- One API key per agent from the existing pairing flow, listed and revocable in Settings > API keys (`SHL.SET.070.008`).\n- `cargo test` per Dewey code, run locally on Deandra.\n\n## Done when\n\nLuna (through hermes-mcp or directly) creates a task in a Central Space, links it to a note with an object property, and both show in the shell.\n\n## Rules\n\n- Properties, never \"relations\". New types and properties start as class `pack` with rows in `docs/content-model/`.\n- Dewey code on every component and feature; screens from the Figma team library in Anytype's look.\n- Checks run locally on Deandra; merge to `staging`.\n\n---\nPart of the Agent Hub (bring your own AI) pack, `UNCODED · Agent Hub pack` until a code is approved. ID format: `docs/taxonomy/work-item-ids.md`.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABmAbkxg",
+              "number": 139,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": [
+                  {
+                    "source": {}
+                  }
+                ]
+              },
+              "title": "CNTRL-F-013 Agent Hub 1: MCP server for outside agents",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/139"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-F-013 Agent Hub 1: MCP server for outside agents"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 26.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Feature"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhPJvUs"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-F-014` (Feature)\n**Dewey code:** `AGT.DRW.210.501.DSK`\n**Board priority:** 27 (lower goes first)\n**Spec:** [Central Agent Hub: bring your own AI](https://claude.ai/artifact/LSzAWarut1H2Uex7HCCXnH) (Claude Doc)\n\nBlocked by CNTRL-F-013\n\n## What\n\nOpen an Agent object and chat with any OpenAI-compatible provider (Ollama, llama.cpp server, LM Studio, OpenRouter, Gemini's OpenAI endpoint, OpenAI). The agent can create and link objects through the same tools as CNTRL-F-013.\n\n## Scope\n\n- `AgentProvider` trait in `crates/agent-pepper` (kind, capabilities, start, send as an event stream, cancel).\n- OpenAI-compatible adapter: base URL, key, model, tool calls; Pepper runs the tool loop.\n- Provider settings live on a Connector object of kind agent provider; the key is sealed and kept out of prompts and traces (`AGT.OBJ.110.405.DSK`).\n- Agent chat is a Conversation object; chat drawer from the Figma team library in Anytype's look.\n- Agent header controls: prompt, model, routing, scoped Spaces, tool grants (`AGT.OBJ.110.401`-`404`).\n\n## Done when\n\nPowerline chats with a local and a cloud model from an Agent object, and the agent creates a linked task.\n\n## Rules\n\n- Properties, never \"relations\". New types and properties start as class `pack` with rows in `docs/content-model/`.\n- Dewey code on every component and feature; screens from the Figma team library in Anytype's look.\n- Checks run locally on Deandra; merge to `staging`.\n\n---\nPart of the Agent Hub (bring your own AI) pack, `UNCODED · Agent Hub pack` until a code is approved. ID format: `docs/taxonomy/work-item-ids.md`.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABmAbmDA",
+              "number": 140,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": [
+                  {
+                    "source": {}
+                  }
+                ]
+              },
+              "title": "CNTRL-F-014 Agent Hub 2: Agent chat with OpenAI-compatible providers",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/140"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-F-014 Agent Hub 2: Agent chat with OpenAI-compatible providers"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 27.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Feature"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhPJvXs"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-F-015` (Feature)\n**Dewey code:** `AGT.CMD.210.205.DSK`\n**Board priority:** 28 (lower goes first)\n**Spec:** [Central Agent Hub: bring your own AI](https://claude.ai/artifact/LSzAWarut1H2Uex7HCCXnH) (Claude Doc)\n\nBlocked by CNTRL-F-014\n\n## What\n\nKeep agents safe and visible: per-tool allow / ask / never, approval cards, a run trace for every turn that changes anything, standing rules, and a Stop all button.\n\n## Scope\n\n- New type Agent run (class `pack`): agent, provider, model, tools called, objects changed, approvals, usage. Add the row to `docs/content-model/types.md`.\n- New type Rule (class `pack`): standing rules injected into every session for that agent's Space.\n- Defaults: read in granted Spaces allowed; writes in granted Spaces allowed, logged and undoable; anything outside Central asks every time; money and outside deletes never.\n- Approval card in the chat and a Waiting on you list; the answer is stored on the run.\n- Private properties never go to a remote provider unless granted for that agent.\n- Stop all agents cancels every running session.\n\n## Done when\n\nAn agent asking to send mail shows an approval card; declining stops it, and the run shows what happened.\n\n## Rules\n\n- Properties, never \"relations\". New types and properties start as class `pack` with rows in `docs/content-model/`.\n- Dewey code on every component and feature; screens from the Figma team library in Anytype's look.\n- Checks run locally on Deandra; merge to `staging`.\n\n---\nPart of the Agent Hub (bring your own AI) pack, `UNCODED · Agent Hub pack` until a code is approved. ID format: `docs/taxonomy/work-item-ids.md`.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABmAbnDA",
+              "number": 141,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": [
+                  {
+                    "source": {}
+                  }
+                ]
+              },
+              "title": "CNTRL-F-015 Agent Hub 3: Approvals, runs and rules",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/141"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-F-015 Agent Hub 3: Approvals, runs and rules"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 28.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Feature"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhPJvYg"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-F-016` (Feature)\n**Dewey code:** `AGT.RTR.210.202.COR` (proposed, needs Powerline's approval)\n**Board priority:** 29 (lower goes first)\n**Spec:** [Central Agent Hub: bring your own AI](https://claude.ai/artifact/LSzAWarut1H2Uex7HCCXnH) (Claude Doc)\n\nBlocked by CNTRL-F-015\n\n## What\n\nPlug in CLI agents and give agents outside tools: Gemini CLI, Claude Code, Codex and cursor-agent over the Agent Client Protocol, and Gmail, Calendar, Drive, GitHub, Figma, Anytype and hermes-mcp as MCP servers Central connects to.\n\n## Scope\n\n- ACP adapter using the Rust `agent-client-protocol` crate; spawned through `LocalIpcSupervisor` in `crates/ext-runtime`. The agent runs its own loop; Central answers its permission requests with CNTRL-F-015 approvals and hands it Central's MCP server.\n- MCP client: connect to outside MCP servers and offer their tools under per-agent grants.\n- One-shot CLI fallback for CLIs with no ACP mode.\n- Central stays pure Rust; outside agents are the user's own installed programs.\n\n## Done when\n\nPowerline adds Gemini CLI as a provider, and an agent creates a GitHub issue only after an approval.\n\n## Rules\n\n- Properties, never \"relations\". New types and properties start as class `pack` with rows in `docs/content-model/`.\n- Dewey code on every component and feature; screens from the Figma team library in Anytype's look.\n- Checks run locally on Deandra; merge to `staging`.\n\n---\nPart of the Agent Hub (bring your own AI) pack, `UNCODED · Agent Hub pack` until a code is approved. ID format: `docs/taxonomy/work-item-ids.md`.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABmAbn_w",
+              "number": 142,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-F-016 Agent Hub 4: CLI agents over ACP and outside MCP tools",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/142"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-F-016 Agent Hub 4: CLI agents over ACP and outside MCP tools"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 29.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Feature"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhPJvZU"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-F-017` (Feature)\n**Dewey code:** `AGT.CMD.210.201.DSK`\n**Board priority:** 30 (lower goes first)\n**Spec:** [Central Agent Hub: bring your own AI](https://claude.ai/artifact/LSzAWarut1H2Uex7HCCXnH) (Claude Doc)\n\nBlocked by CNTRL-F-016\n\n## What\n\nOne front door: an Agent Hub dashboard and a front-desk agent that hands work to other agents and reports back.\n\n## Scope\n\n- Dashboard Space with widgets: agents with status and provider, Waiting on you, Kanban of Tasks assigned to agents, recent runs, usage per provider.\n- `delegate` tool: creates a Task assigned to another agent, linked to the Conversation; results post back (`AGT.OBJ.210.502.DSK`).\n- Layout from the Figma team library, matched to Anytype.\n\n## Done when\n\nFrom one chat, Powerline asks for work that lands as a task on another agent, and its result comes back to that chat.\n\n## Rules\n\n- Properties, never \"relations\". New types and properties start as class `pack` with rows in `docs/content-model/`.\n- Dewey code on every component and feature; screens from the Figma team library in Anytype's look.\n- Checks run locally on Deandra; merge to `staging`.\n\n---\nPart of the Agent Hub (bring your own AI) pack, `UNCODED · Agent Hub pack` until a code is approved. ID format: `docs/taxonomy/work-item-ids.md`.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABmAbpUw",
+              "number": 143,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-F-017 Agent Hub 5: Hub dashboard and delegation",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/143"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-F-017 Agent Hub 5: Hub dashboard and delegation"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 30.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Feature"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhPJvaU"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-F-018` (Feature)\n**Dewey code:** `AGT.DRW.210.502.DSK` (proposed, needs Powerline's approval)\n**Board priority:** 31 (lower goes first)\n**Spec:** [Central Agent Hub: bring your own AI](https://claude.ai/artifact/LSzAWarut1H2Uex7HCCXnH) (Claude Doc)\n\nBlocked by CNTRL-F-014\n\n## What\n\nTalk to any agent in Central with turn-taking built in from the start.\n\n## Scope\n\n- Pipeline: mic, voice detection, speech-to-text, agent, text-to-speech, speaker. STT and TTS are providers using OpenAI-compatible audio endpoints, so Deandra's speaches server (Whisper large-v3-turbo) works out of the box.\n- Barge-in, mute, stop button, stop phrase, push-to-talk and a hotkey. Wake word optional, later.\n- Only the conversation in focus speaks; background runs stay silent (avoids the double audio seen with Luna on Dec 7).\n\n## Done when\n\nPowerline talks to an agent, interrupts it mid-answer, and it stops and listens.\n\n## Rules\n\n- Properties, never \"relations\". New types and properties start as class `pack` with rows in `docs/content-model/`.\n- Dewey code on every component and feature; screens from the Figma team library in Anytype's look.\n- Checks run locally on Deandra; merge to `staging`.\n\n---\nPart of the Agent Hub (bring your own AI) pack, `UNCODED · Agent Hub pack` until a code is approved. ID format: `docs/taxonomy/work-item-ids.md`.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABmAbqhQ",
+              "number": 144,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-F-018 Agent Hub 6: Voice in the app",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/144"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-F-018 Agent Hub 6: Voice in the app"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 31.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Feature"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhPJvbM"
+          },
+          {
+            "content": {
+              "__typename": "Issue",
+              "body": "**Work item:** `CNTRL-F-019` (Feature)\n**Dewey code:** `AGT.CMD.210.204.DSK`\n**Board priority:** 32 (lower goes first)\n**Spec:** [Central Agent Hub: bring your own AI](https://claude.ai/artifact/LSzAWarut1H2Uex7HCCXnH) (Claude Doc)\n\nBlocked by CNTRL-F-018\n\n## What\n\nCall an agent from the phone, and let agents run on a schedule on a chosen device.\n\n## Scope\n\n- Central web app (Wasm) on the phone talks to Central on Deandra over the tailnet through `apps/server-node`.\n- Choose which device runs scheduled agent work (`AGT.CMD.210.204.DSK`); schedules and triggers are objects (`AGT.CMD.220.201.DSK`).\n\n## Done when\n\nPowerline calls an agent from the phone over the tailnet and a scheduled run finishes on Deandra.\n\n## Rules\n\n- Properties, never \"relations\". New types and properties start as class `pack` with rows in `docs/content-model/`.\n- Dewey code on every component and feature; screens from the Figma team library in Anytype's look.\n- Checks run locally on Deandra; merge to `staging`.\n\n---\nPart of the Agent Hub (bring your own AI) pack, `UNCODED · Agent Hub pack` until a code is approved. ID format: `docs/taxonomy/work-item-ids.md`.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+              "closedByPullRequestsReferences": {
+                "nodes": []
+              },
+              "id": "I_kwDOVT8sBs8AAAABmAbrkA",
+              "number": 145,
+              "state": "OPEN",
+              "timelineItems": {
+                "nodes": []
+              },
+              "title": "CNTRL-F-019 [Post-MVP] Agent Hub 7: Phone calls and scheduled runs",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/145"
+            },
+            "fieldValues": {
+              "nodes": [
+                {},
+                {},
+                {
+                  "field": {
+                    "name": "Title"
+                  },
+                  "text": "CNTRL-F-019 [Post-MVP] Agent Hub 7: Phone calls and scheduled runs"
+                },
+                {
+                  "field": {
+                    "name": "Status"
+                  },
+                  "name": "To Do"
+                },
+                {
+                  "field": {
+                    "name": "Stage"
+                  },
+                  "name": "Planned"
+                },
+                {
+                  "field": {
+                    "name": "Priority"
+                  },
+                  "number": 32.0
+                },
+                {
+                  "field": {
+                    "name": "Issue Type"
+                  },
+                  "name": "Feature"
+                },
+                {
+                  "field": {
+                    "name": "Route"
+                  },
+                  "name": "Forge"
+                }
+              ]
+            },
+            "id": "PVTI_lAHOBZc2mc4Bu2M3zhPJvcI"
+          }
+        ]
+      },
+      "title": "Central"
+    }
+  }
+}

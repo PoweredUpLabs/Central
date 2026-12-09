@@ -1,0 +1,93 @@
+[
+  {
+    "key": "CT-114",
+    "title": "Kanban–GitHub Projects sync",
+    "status_id": "done",
+    "cntrl_id": null,
+    "github_issue_number": null
+  },
+  {
+    "key": "CT-117",
+    "title": "GitHub Projects SoT rollout",
+    "status_id": "done",
+    "cntrl_id": null,
+    "github_issue_number": null
+  },
+  {
+    "key": "CT-115",
+    "title": "GPU Whisper 0.0.2",
+    "status_id": "review",
+    "cntrl_id": null,
+    "github_issue_number": null
+  },
+  {
+    "key": "CT-116",
+    "title": "Voice staging manual checklist",
+    "status_id": "review",
+    "cntrl_id": null,
+    "github_issue_number": null
+  },
+  {
+    "key": "CT-113",
+    "title": "CNTRL prefix and Projects board",
+    "status_id": "review",
+    "cntrl_id": null,
+    "github_issue_number": null
+  },
+  {
+    "key": "CT-112",
+    "title": "Figma staging-review-production workflow",
+    "status_id": "review",
+    "cntrl_id": null,
+    "github_issue_number": null
+  },
+  {
+    "key": "CT-110",
+    "title": "CNTRL issue prefix and Projects board",
+    "status_id": "review",
+    "cntrl_id": null,
+    "github_issue_number": null
+  },
+  {
+    "key": "CT-107",
+    "title": "Test Wave G staging on Omarchy",
+    "status_id": "review",
+    "cntrl_id": null,
+    "github_issue_number": null
+  },
+  {
+    "key": "CT-73",
+    "title": "Anytype 1:1 object database MVP plan",
+    "status_id": "review",
+    "cntrl_id": null,
+    "github_issue_number": null
+  },
+  {
+    "key": "CT-5",
+    "title": "Try the live vault shell on Win11",
+    "status_id": "review",
+    "cntrl_id": null,
+    "github_issue_number": null
+  },
+  {
+    "key": "CT-13",
+    "title": "Wireframe every v4 Dewey component in a new Figma file",
+    "status_id": "review",
+    "cntrl_id": null,
+    "github_issue_number": null
+  },
+  {
+    "key": "CT-118",
+    "title": "GitHub Projects first pull",
+    "status_id": "for-review",
+    "cntrl_id": "CNTRL-T-010",
+    "github_issue_number": 152
+  },
+  {
+    "key": "CT-47",
+    "title": "Fix bugs logged after sprint 33",
+    "status_id": "to-do",
+    "cntrl_id": null,
+    "github_issue_number": null
+  }
+]

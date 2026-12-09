@@ -1,0 +1,88 @@
+{
+  "user": {
+    "projectV2": {
+      "id": "PVT_kwDOExample",
+      "title": "Central",
+      "items": {
+        "nodes": [
+          {
+            "id": "PVTI_item1",
+            "fieldValues": {
+              "nodes": [
+                {
+                  "name": "Doing",
+                  "field": { "name": "Status" }
+                },
+                {
+                  "number": 3,
+                  "field": { "name": "Priority" }
+                },
+                {
+                  "text": "ENG.VLT.310.232.COR\nPLG.GIT.610.201.DSK",
+                  "field": { "name": "Dewey Codes" }
+                }
+              ]
+            },
+            "content": {
+              "__typename": "Issue",
+              "id": "I_kwDOIssue114",
+              "number": 129,
+              "title": "CNTRL-F-008 Create notes",
+              "body": "## Dewey\nENG.VLT.310.232.COR\n\n## Work item\nCNTRL-F-008\n\nCreate notes and wire type library.\n\ncentral-cursor-task: CNTRL-F-008\n",
+              "state": "OPEN",
+              "url": "https://github.com/PoweredUpLabs/Central/issues/129",
+              "closedByPullRequestsReferences": {
+                "nodes": [
+                  {
+                    "number": 148,
+                    "title": "GitHub Projects Kanban bridge",
+                    "url": "https://github.com/PoweredUpLabs/Central/pull/148",
+                    "state": "OPEN",
+                    "isDraft": false
+                  }
+                ]
+              },
+              "timelineItems": {
+                "nodes": [
+                  {
+                    "source": {
+                      "number": 147,
+                      "title": "CNTRL prefix runbook",
+                      "url": "https://github.com/PoweredUpLabs/Central/pull/147",
+                      "state": "OPEN",
+                      "isDraft": false
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "PVTI_pr148",
+            "fieldValues": {
+              "nodes": [
+                {
+                  "name": "Doing",
+                  "field": { "name": "Status" }
+                }
+              ]
+            },
+            "content": {
+              "__typename": "PullRequest",
+              "id": "PR_kwDO148",
+              "number": 148,
+              "title": "GitHub Projects Kanban bridge (M1)",
+              "body": "Resolves CT-114",
+              "state": "OPEN",
+              "url": "https://github.com/PoweredUpLabs/Central/pull/148",
+              "isDraft": false,
+              "closingIssuesReferences": {
+                "nodes": [{ "number": 129, "title": "CNTRL-F-008 Create notes", "url": "https://github.com/PoweredUpLabs/Central/issues/129" }]
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

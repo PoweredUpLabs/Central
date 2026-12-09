@@ -1,4 +1,8 @@
 fn main() {
+    let batch = std::env::var("CENTRAL_RELEASE_STAMP").unwrap_or_else(|_| "dev".into());
+    println!("cargo:rerun-if-env-changed=CENTRAL_RELEASE_STAMP");
+    println!("cargo:rustc-env=CENTRAL_RELEASE_STAMP={batch}");
+
     // ElementHandle (i-slint-backend-testing) requires Slint compiler debug info.
     // Always on for debug/test builds; for release set SLINT_EMIT_DEBUG_INFO=1.
     let profile = std::env::var("PROFILE").unwrap_or_default();
