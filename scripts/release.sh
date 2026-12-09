@@ -63,9 +63,10 @@ PLATFORMS=(arch windows macos android ios docker web)
 ARCH_OUT="$OUT/arch"                               # Arch / Omarchy: tarball, binary, pacman package
 WIN_OUT="$OUT/windows"                             # Windows 11 exe (CI only for now)
 TARBALL_DIR="central-${VER}-x86_64-linux"
-TARBALL="${TARBALL_DIR}.tar.gz"                    # central-YY.MM.DDbX-x86_64-linux.tar.gz
-BINARY="central-linux-${STAMP}"                    # central-linux-vYY.MM.DDbX
-PKG="central-${STAMP}-x86_64.pkg.tar.zst"          # central-vYY.MM.DDbX-x86_64.pkg.tar.zst
+TARBALL="${TARBALL_DIR}.tar.gz"                    # name inside the tarball (makepkg source only)
+ARCH_INSTALL="Central-${STAMP}-INSTALL-pacman.pkg.tar.zst"
+ARCH_PORTABLE="Central-${STAMP}-PORTABLE-tarball.tar.gz"
+ARCH_SMOKE="Central-${STAMP}-SMOKE-binary"
 WINEXE="central-win11-${STAMP}.exe"                # central-win11-vYY.MM.DDbX.exe (CI only)
 TARGET="${RELEASE_TARGET:-${GITHUB_SHA:-$(git rev-parse HEAD)}}"
 APP_VERSION="$(awk -F'"' '/^version = / { print $2; exit }' "$REPO_ROOT/Cargo.toml")"
@@ -94,13 +95,14 @@ step_build() {
   install -m644 packaging/linux/icons/central.svg "$ARCH_OUT/${TARBALL_DIR}/icons/central.svg"
   install -m644 packaging/linux/icons/central-256.png "$ARCH_OUT/${TARBALL_DIR}/icons/central-256.png"
   install -m644 LICENSE "$ARCH_OUT/${TARBALL_DIR}/LICENSE"
-  tar -C "$ARCH_OUT" --owner=0 --group=0 -czf "$ARCH_OUT/${TARBALL}" "${TARBALL_DIR}"
-  install -m755 "$ARCH_OUT/${TARBALL_DIR}/central" "$ARCH_OUT/${BINARY}"
+  purge_legacy_arch_filenames
+  tar -C "$ARCH_OUT" --owner=0 --group=0 -czf "$ARCH_OUT/${ARCH_PORTABLE}" "${TARBALL_DIR}"
+  install -m755 "$ARCH_OUT/${TARBALL_DIR}/central" "$ARCH_OUT/${ARCH_SMOKE}"
   rm -rf "${ARCH_OUT:?}/${TARBALL_DIR}"
   echo "$TARGET" > "$OUT/COMMIT"
   make_platform_dirs
   write_arch_artifact_labels
-  note "built $ARCH_OUT/${TARBALL} and $ARCH_OUT/${BINARY}"
+  note "built $ARCH_OUT/${ARCH_PORTABLE} and $ARCH_OUT/${ARCH_SMOKE}"
 }
 
 # Every platform gets its folder, even before it has a build, so a release always
@@ -122,14 +124,14 @@ make_platform_dirs() {
 # Pacman package built from the release tarball with packaging/arch/central-desktop-bin,
 # renamed to the published name. Package name inside is `central-desktop` (decision D9).
 step_package() {
-  [[ -f "$ARCH_OUT/${TARBALL}" ]] || die "missing $ARCH_OUT/${TARBALL}; run the build step first"
+  [[ -f "$ARCH_OUT/${ARCH_PORTABLE}" ]] || die "missing $ARCH_OUT/${ARCH_PORTABLE}; run the build step first"
   command -v makepkg >/dev/null || die "makepkg not found; run on Arch/Omarchy or pass --no-pkg"
 
   local work sum built
   work="$(mktemp -d)"
   cp packaging/arch/central-desktop-bin/PKGBUILD "$work/PKGBUILD"
-  cp "$ARCH_OUT/${TARBALL}" "$work/"
-  sum="$(sha256sum "$ARCH_OUT/${TARBALL}" | cut -d' ' -f1)"
+  cp "$ARCH_OUT/${ARCH_PORTABLE}" "$work/${TARBALL}"
+  sum="$(sha256sum "$work/${TARBALL}" | cut -d' ' -f1)"
   sed -i \
     -e "s/^pkgname=.*/pkgname=central-desktop/" \
     -e "s/^pkgver=.*/pkgver=${VER}/" \
@@ -141,25 +143,37 @@ step_package() {
     "$work/PKGBUILD"
   (cd "$work" && PKGDEST="$work/out" makepkg -f --nodeps --noconfirm >&2)
   built="$(ls "$work"/out/central-desktop-"${VER}"-1-x86_64.pkg.tar.zst)"
-  cp "$built" "$ARCH_OUT/${PKG}"
+  purge_legacy_arch_filenames
+  cp "$built" "$ARCH_OUT/${ARCH_INSTALL}"
   rm -rf "$work"
   make_platform_dirs
   write_arch_artifact_labels
-  note "packaged $ARCH_OUT/${PKG}"
+  note "packaged $ARCH_OUT/${ARCH_INSTALL}"
 }
 
-# Human-friendly names in $ARCH_OUT (symlinks + README). Canonical filenames stay
-# unchanged for pacman, PKGBUILDs, and GitHub release assets.
+# Remove pre-label legacy filenames from $ARCH_OUT (and stray symlinks).
+purge_legacy_arch_filenames() {
+  [[ -d "$ARCH_OUT" ]] || return 0
+  local legacy_pkg="central-${STAMP}-x86_64.pkg.tar.zst"
+  local legacy_tar="central-${VER}-x86_64-linux.tar.gz"
+  local legacy_bin="central-linux-${STAMP}"
+  rm -f \
+    "$ARCH_OUT/${legacy_pkg}" \
+    "$ARCH_OUT/${legacy_tar}" \
+    "$ARCH_OUT/${legacy_bin}" \
+    "$ARCH_OUT/INSTALL-pacman.pkg.tar.zst" \
+    "$ARCH_OUT/PORTABLE-tarball.tar.gz" \
+    "$ARCH_OUT/SMOKE-TEST-binary"
+}
+
+# README + plain-text identity card (artifact filenames are set at build time).
 write_arch_artifact_labels() {
   [[ -d "$ARCH_OUT" ]] || return 0
   local short="${TARGET:0:7}"
-  local link_install="Central-${STAMP}-INSTALL-pacman.pkg.tar.zst"
-  local link_portable="Central-${STAMP}-PORTABLE-tarball.tar.gz"
-  local link_smoke="Central-${STAMP}-SMOKE-binary"
   local install_line="" portable_line="" smoke_line=""
-  [[ -f "$ARCH_OUT/${PKG}" ]] && install_line="| Install (pacman / app drawer) | \`${link_install}\` | \`${PKG}\` |"
-  [[ -f "$ARCH_OUT/${TARBALL}" ]] && portable_line="| Portable tarball | \`${link_portable}\` | \`${TARBALL}\` |"
-  [[ -f "$ARCH_OUT/${BINARY}" ]] && smoke_line="| Smoke test (no install) | \`${link_smoke}\` | \`${BINARY}\` |"
+  [[ -f "$ARCH_OUT/${ARCH_INSTALL}" ]] && install_line="| Install (pacman / app drawer) | \`${ARCH_INSTALL}\` |"
+  [[ -f "$ARCH_OUT/${ARCH_PORTABLE}" ]] && portable_line="| Portable tarball | \`${ARCH_PORTABLE}\` |"
+  [[ -f "$ARCH_OUT/${ARCH_SMOKE}" ]] && smoke_line="| Smoke test (no install) | \`${ARCH_SMOKE}\` |"
 
   cat >"$ARCH_OUT/WHAT-YOU-ARE-INSTALLING.txt" <<EOF
 ${APP_NAME} — Arch / Omarchy release artifacts (${STAMP})
@@ -171,18 +185,15 @@ ${APP_NAME} — Arch / Omarchy release artifacts (${STAMP})
   Binary name:    ${BINARY_NAME}  (app drawer / Wayland: Central)
   Built from git: ${TARGET}  (${short})
 
-Pick ONE file below — they are the same build, different packaging:
+Pick ONE file below — same build, different packaging:
 
-  INSTALL  → ${link_install}
-             → ${PKG}
-  PORTABLE → ${link_portable}
-             → ${TARBALL}
-  SMOKE    → ${link_smoke}
-             → ${BINARY}
+  INSTALL  → ${ARCH_INSTALL}
+  PORTABLE → ${ARCH_PORTABLE}
+  SMOKE    → ${ARCH_SMOKE}
 
 Install on this machine:
 
-  sudo pacman -U "${ARCH_OUT}/${link_install}"
+  sudo pacman -U "${ARCH_OUT}/${ARCH_INSTALL}"
 EOF
 
   cat >"$ARCH_OUT/README.md" <<EOF
@@ -199,8 +210,8 @@ EOF
 
 One compile of \`central-shell\`; three **formats** below (not three different apps).
 
-| Use | Labeled file in this folder | Canonical name (GitHub / checksums) |
-| --- | --- | --- |
+| Use | File in this folder |
+| --- | --- |
 ${install_line}
 ${portable_line}
 ${smoke_line}
@@ -208,27 +219,17 @@ ${smoke_line}
 Install:
 
 \`\`\`bash
-sudo pacman -U "${ARCH_OUT}/${link_install}"
+sudo pacman -U "${ARCH_OUT}/${ARCH_INSTALL}"
 \`\`\`
 
 Plain summary: \`WHAT-YOU-ARE-INSTALLING.txt\`
 EOF
-
-  rm -f "$ARCH_OUT"/Central-*-INSTALL-pacman.pkg.tar.zst \
-    "$ARCH_OUT"/Central-*-PORTABLE-tarball.tar.gz \
-    "$ARCH_OUT"/Central-*-SMOKE-binary \
-    "$ARCH_OUT/INSTALL-pacman.pkg.tar.zst" \
-    "$ARCH_OUT/PORTABLE-tarball.tar.gz" \
-    "$ARCH_OUT/SMOKE-TEST-binary"
-  [[ -f "$ARCH_OUT/${PKG}" ]] && ln -sf "${PKG}" "$ARCH_OUT/${link_install}"
-  [[ -f "$ARCH_OUT/${TARBALL}" ]] && ln -sf "${TARBALL}" "$ARCH_OUT/${link_portable}"
-  [[ -f "$ARCH_OUT/${BINARY}" ]] && ln -sf "${BINARY}" "$ARCH_OUT/${link_smoke}"
 }
 
 # Release files, each from its platform folder. Add a platform's files here when it builds.
 assets() {
   local f
-  for f in "$ARCH_OUT/$TARBALL" "$ARCH_OUT/$PKG" "$ARCH_OUT/$BINARY" "$WIN_OUT/$WINEXE"; do
+  for f in "$ARCH_OUT/$ARCH_INSTALL" "$ARCH_OUT/$ARCH_PORTABLE" "$ARCH_OUT/$ARCH_SMOKE" "$WIN_OUT/$WINEXE"; do
     [[ -f "$f" ]] && echo "$f"
   done
   return 0
@@ -245,9 +246,9 @@ Local labels: \`releases/${STAMP}/arch/WHAT-YOU-ARE-INSTALLING.txt\`.
 
 | Platform | File | What it is |
 | --- | --- | --- |
-| Arch / Omarchy | \`${PKG}\` | **INSTALL** — \`${PACMAN_PKGNAME}\`. Symlink: \`arch/Central-${STAMP}-INSTALL-pacman.pkg.tar.zst\` |
-| Arch / Omarchy | \`${TARBALL}\` | **PORTABLE** tarball. Symlink: \`arch/Central-${STAMP}-PORTABLE-tarball.tar.gz\` |
-| Arch / Omarchy | \`${BINARY}\` | **SMOKE** binary. Symlink: \`arch/Central-${STAMP}-SMOKE-binary\` |
+| Arch / Omarchy | \`${ARCH_INSTALL}\` | **INSTALL** — \`${PACMAN_PKGNAME}\` |
+| Arch / Omarchy | \`${ARCH_PORTABLE}\` | **PORTABLE** tarball |
+| Arch / Omarchy | \`${ARCH_SMOKE}\` | **SMOKE** binary |
 | Windows | \`${WINEXE}\` | Windows 11 build (only when built by GitHub Actions) |
 | macOS | none yet | see \`packaging/macos/\` |
 | Android | none yet | see \`packaging/android/\` |
@@ -265,9 +266,9 @@ step_draft() {
   make_platform_dirs
   mapfile -t files < <(assets)
   [[ ${#files[@]} -gt 0 ]] || die "nothing to upload in $OUT; run the build step first"
-  [[ -f "$ARCH_OUT/${TARBALL}" ]] || die "release tarball missing; every release needs ${TARBALL}"
-  if [[ ! -f "$ARCH_OUT/${PKG}" ]]; then
-    note "warning: no pacman package in this release (${PKG})"
+  [[ -f "$ARCH_OUT/${ARCH_PORTABLE}" ]] || die "release tarball missing; every release needs ${ARCH_PORTABLE}"
+  if [[ ! -f "$ARCH_OUT/${ARCH_INSTALL}" ]]; then
+    note "warning: no pacman package in this release (${ARCH_INSTALL})"
   fi
   if [[ -f "$OUT/COMMIT" && "$(cat "$OUT/COMMIT")" != "$TARGET" ]]; then
     die "$OUT was built from $(cut -c1-7 "$OUT/COMMIT"), but HEAD is ${TARGET:0:7}; rebuild first"
