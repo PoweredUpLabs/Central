@@ -225,22 +225,34 @@ fn eng_ops_020_202_workflows_start_only_by_hand() {
 #[test]
 fn eng_ops_020_203_release_workflow_builds_and_checksums() {
     let root = workspace_root();
-    let body = read(&root, ".github/workflows/linux-release.yml");
+    let workflow = read(&root, ".github/workflows/linux-release.yml");
+    for step in ["release.sh build", "release.sh package", "release.sh draft"] {
+        assert!(
+            workflow.contains(step),
+            "linux-release.yml must run {step} (packaging lives in scripts/release.sh)"
+        );
+    }
     assert!(
-        body.contains("--release") && body.contains("--locked"),
-        "release workflow must build with --release --locked"
+        workflow.contains("actions/upload-artifact"),
+        "release workflow must upload artifacts between jobs"
+    );
+
+    let script = read(&root, "scripts/release.sh");
+    assert!(
+        script.contains("cargo build --release --locked"),
+        "release.sh must build central-shell with --release --locked"
     );
     assert!(
-        body.contains("central-x86_64-linux") || body.contains("x86_64-linux.tar.gz"),
-        "release workflow must stage central-x86_64-linux or the versioned linux tarball"
+        script.contains("strip "),
+        "release.sh must strip the linux binary before packing"
     );
     assert!(
-        body.contains("SHA256SUMS"),
-        "release workflow must upload SHA256SUMS"
+        script.contains("SHA256SUMS"),
+        "release.sh must write SHA256SUMS for release assets"
     );
     assert!(
-        body.contains("actions/upload-artifact"),
-        "release workflow must upload artifacts"
+        script.contains("PORTABLE-tarball"),
+        "release.sh must stage the portable linux tarball"
     );
 }
 
