@@ -108,9 +108,9 @@
     "key": "CT-110",
     "title": "CNTRL issue prefix and Projects board",
     "status_id": "for-review",
-    "cntrl_id": null,
-    "github_issue_number": null,
-    "display_id": "CT-110"
+    "cntrl_id": "CNTRL-T-020",
+    "github_issue_number": 177,
+    "display_id": "CNTRL-T-020 · CT-110"
   },
   {
     "key": "CT-108",
