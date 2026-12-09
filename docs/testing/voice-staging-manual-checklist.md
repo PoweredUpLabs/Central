@@ -1,5 +1,7 @@
 # Central Talk / poweredup-voice — STAGING manual checklist
 
+**Dewey:** `ENG.QAH.040.101.BLD` · **Work item:** CNTRL-T-016
+
 **Audience:** Joshua  
 **Scope:** End-to-end **local** OpenAI Realtime pipeline ([PR #146](https://github.com/PoweredUpLabs/Central/pull/146)) on a **STAGING** build.  
 **Branch under test:** `origin/staging` (voice merged 2025-12-08) or release branch **`V26.12.08.B2`**.  
