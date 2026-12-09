@@ -19,6 +19,7 @@ pub mod io;
 pub mod library;
 pub mod model;
 pub mod query_collection;
+pub mod release_stamp;
 pub mod schema;
 pub mod schema_objects;
 pub mod search;

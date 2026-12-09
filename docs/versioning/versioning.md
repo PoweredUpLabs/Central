@@ -20,8 +20,9 @@ each has one job.
 
 | Number | Scheme | Where it appears | Example |
 |--------|--------|------------------|---------|
-| **Build / release name** | Date stamp `vYY.MM.DD` / `vYY.MM.DDbN` (§1) | GitHub Release tag and title, release file names, pacman `pkgver` | `v26.12.03b3` |
+| **Build / release name** | Date stamp `vYY.MM.DD` / `vYY.MM.DDbN` (§1) | Staging/dev GitHub Release tag, release file names, pacman `pkgver` | `v26.12.03b3` |
 | **App version** | SemVer `MAJOR.MINOR.PATCH` (§1b) | Inside the app: status bar, Settings › Updates, `central --version`; Cargo workspace `version` | `0.0.2` |
+| **Production release tag** | SemVer `vMAJOR.MINOR.PATCH` + build metadata | **Production only** GitHub Release tag; must record which batch was promoted | `v1.0.0+build.v26.12.08b2` |
 
 How they relate:
 
@@ -29,14 +30,27 @@ How they relate:
   cut for every build (new day → `b1`, each batch → next `bN`).
 - The app version says **which version of the app** it is. It changes only when
   Powerline decides the app has moved on (a bump in `Cargo.toml`), so many
-  builds in a row can carry the same app version.
-- GitHub Releases are always tagged and titled with the date stamp, never with
-  the SemVer number. Each release's notes name the app version it carries, for
-  example "Staging release v26.12.03b3 · app version 0.0.2".
+  builds in a row can carry the same app version. **`0.x` in `Cargo.toml` is not
+  a GitHub release tag** for staging or dev — do not pass `v0.1.0` to
+  `scripts/release.sh` on those channels.
+- **Staging and dev** (`RELEASE_CHANNEL` / `--channel staging|dev`, default
+  `staging`): GitHub Releases are tagged and titled with the **date/build stamp
+  only** (`vYY.MM.DD` / `vYY.MM.DDbX`). Notes name the app version they carry,
+  for example "Staging release v26.12.03b3 · app version 0.0.2".
+- **Production** (`--channel production`): the **SemVer tag is canonical** on
+  GitHub (for example `v1.0.0`). Every production cut must also record the
+  **build stamp it came from** (`--build-stamp` / `RELEASE_BUILD_STAMP`, e.g.
+  `v26.12.08b2`). `scripts/release.sh` embeds that in SemVer **build metadata**
+  (`v1.0.0+build.v26.12.08b2`) and in release notes so production is traceable
+  back to the tested staging/dev batch.
 
 ---
 
-## 1. Release / batch stamps (unchanged)
+## 1. Release / batch stamps
+
+**Channels:** `scripts/release.sh` and the *Central release (draft)* workflow use
+`RELEASE_CHANNEL` or `--channel` with default **`staging`**. Only **`production`**
+may use SemVer git tags; **`staging`** and **`dev`** require date/build stamps below.
 
 | Layer | Format | Example |
 |-------|--------|---------|
@@ -53,7 +67,11 @@ Rules:
 
 ### Build artifacts and release labels
 
-App binaries and every GitHub Release, test or public, use the release/batch stamp (`vYY.MM.DD` / `vYY.MM.DDbX`). The app version (SemVer, §1b) is what the app shows inside it (§0). The UI kit semver stays on its own track.
+Staging and dev builds (and their GitHub Releases) use the release/batch stamp
+(`vYY.MM.DD` / `vYY.MM.DDbX`) as the git tag. Production GitHub Releases use
+SemVer (§0) with required build-metadata / notes pointing at the promoting batch.
+The app version (SemVer, §1b) is what the app shows inside it (§0). The UI kit
+semver stays on its own track.
 
 Windows release files are named `central-win11-vYY.MM.DDbX.exe` (for example `central-win11-v26.10.24b1.exe`). Do not put `-shell` in release filenames.
 
@@ -65,7 +83,9 @@ Linux release files:
 | Plain binary (legacy / tooling) | `central-x86_64-linux` and smoke-test copies `central-linux-vYY.MM.DDbX` |
 | Pacman package (published copy) | `central-vYY.MM.DDbX-x86_64.pkg.tar.zst` |
 
-The Arch Linux / Omarchy packages live under [`packaging/arch/`](../../packaging/arch/) (`central-desktop`, `central-desktop-bin`, `central-desktop-git`). Decision D9: pacman package `central-desktop`, binary and Wayland app id `central`. Inside a pacman build the version is `YY.MM.DDbX-1`.
+The Arch Linux / Omarchy packages live under [`packaging/arch/`](../../packaging/arch/) (`central-desktop`, `central-desktop-bin`, `central-desktop-git`). Decision D9: pacman package `central-desktop`, binary and Wayland app id `central`. Inside a pacman build the version is `epoch:YY.MM.DDbX-1` with **`epoch=1`**
+(see §1b). Staging batches keep date stamps as `pkgver`; production cuts use app
+SemVer as `pkgver` under the same epoch so upgrades order correctly.
 
 Dewey IDs are not version strings and do not appear in artifact names or release labels.
 
@@ -146,22 +166,28 @@ pre-release labels alphabetically, and `beta` would sort before `nightly`.
 ### Promoting a batch to a public release
 
 1. Pick a tested build (for example `v26.12.03b3`).
-2. Publish its GitHub Release under its date stamp, as a normal (not pre-)
-   release, and name the app version it carries in the release notes.
-3. Bump the workspace `version` to the next planned app version.
+2. Cut the **production** release with SemVer on GitHub, for example
+   `scripts/release.sh draft v1.0.0 --channel production --build-stamp v26.12.03b3`.
+   The draft tag becomes `v1.0.0+build.v26.12.03b3` (canonical SemVer tag with
+   traceability). Release notes repeat the promoting batch stamp.
+3. Bump the workspace `version` to the next planned app version when appropriate.
 
-The date stamp stays the release tag and file name (§1); the app version is
-what people see inside the app.
+The **production** git tag is SemVer; the **build stamp** in metadata and notes
+ties it to the staging/dev batch that was tested. The app version is what people
+see inside the app (§1b).
 
 ### Not wired yet (follow-ups)
 
-- `scripts/release.sh` does not yet write the app version into the release notes.
-- The update notice (`version_is_newer` in `apps/central-shell/src/host_linux.rs`)
-  compares digits only, so it would read `0.0.2-nightly.20261203.3` as newer
-  than `0.0.2`. It needs SemVer pre-release ordering before tagged quick builds
-  ship.
-- pacman sorts `26.12.02b3` above `0.0.2`. The first SemVer package needs
-  `epoch=1` in the PKGBUILDs so installed batch packages upgrade to it.
+- Release notes can still grow richer marketing copy; identity fields are wired.
+- `central --version`, the status bar, and the update notice read the **batch stamp**
+  (`CENTRAL_RELEASE_STAMP` set by `scripts/release.sh` at compile time) plus app
+  SemVer (`docs/versioning/versioning.md` §0). Update ordering uses
+  `db_core::release_stamp::release_is_newer` (batch stamps + SemVer pre-releases).
+- Arch/Omarchy packages set **`epoch=1`** in `packaging/arch/*/` PKGBUILDs and in
+  `scripts/release.sh` when building the release pacman package. Without an epoch,
+  pacman ranks batch `pkgver` strings like `26.12.02b3` above app SemVer `0.1.0`;
+  `1:0.0.2-1` must sort above `0:26.12.02b3-1` when production moves to SemVer
+  `pkgver` under the production tagging policy (§0).
 
 ---
 

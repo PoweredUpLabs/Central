@@ -88,10 +88,15 @@ pub fn shl_hst_096_202_update_notice_does_not_touch_vault() {
     let before = fs::read(&marker).unwrap();
     let meta_before = fs::metadata(&marker).unwrap();
 
-    let notice = check_update_notice("0.0.2", &vault, Some("26.12.02b2"))
-        .expect("newer override must produce a notice");
-    assert_eq!(notice.latest_version, "26.12.02b2");
-    assert_eq!(notice.running_version, "0.0.2");
+    let notice = check_update_notice("26.12.03b1", &vault, Some("26.12.04b2"))
+        .expect("newer batch override must produce a notice");
+    assert_eq!(notice.latest_version, "26.12.04b2");
+    assert_eq!(notice.running_version, "26.12.03b1");
+
+    assert!(
+        check_update_notice("0.0.2", &vault, Some("0.0.2-nightly.20261203.3")).is_none(),
+        "nightly must not rank newer than the release it leads to"
+    );
 
     let state_path = write_update_notice_state(&dirs, &notice).unwrap();
     assert!(state_path.starts_with(&dirs.state));
