@@ -16,6 +16,7 @@ fn plg_git_610_201_fixture_unifies_dewey_and_cntrl() {
         .find(|i| i.github_issue_number == Some(129))
         .expect("issue 129");
     assert_eq!(item.cntrl_id.as_deref(), Some("CNTRL-F-008"));
+    assert_eq!(item.display_id, "CNTRL-F-008 · CT-114");
     assert_eq!(item.dewey_codes.len(), 2);
     assert_eq!(item.cursor_task_key.as_deref(), Some("CT-114"));
     assert_eq!(item.github_issue_number, Some(129));
@@ -43,6 +44,7 @@ fn plg_git_610_201_grok_reconcile_github_sot() {
         status_id: "queued".into(),
         cntrl_id: Some("CNTRL-F-008".into()),
         github_issue_number: Some(129),
+        display_id: "CNTRL-F-008 · CT-114".into(),
     }];
     let issues_only: Vec<_> = board.iter().filter(|i| !i.is_pull_request).cloned().collect();
     let rows = reconcile_board_with_grok(&issues_only, &grok);

@@ -20,7 +20,7 @@ pub use grok_bridge::{
     SyncReconcileRow,
 };
 pub use issue_body::{parse_issue_body, render_issue_body, CanonicalIssueBody};
-pub use sync::{parse_board_items, UnifiedKanbanItem};
+pub use sync::{format_task_display_id, parse_board_items, UnifiedKanbanItem};
 pub use work_item::{CntrlId, CntrlKind};
 
 /// Load fixture GraphQL `data` object from `central-github-kanban pull` or tests.

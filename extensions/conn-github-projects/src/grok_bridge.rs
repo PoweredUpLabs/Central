@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::graphql::ProjectBoardItem;
 use crate::issue_body::parse_issue_body;
-use crate::sync::UnifiedKanbanItem;
+use crate::sync::{format_task_display_id, UnifiedKanbanItem};
 
 /// Canonical SoT status (GitHub Projects / Anytype / Grok slug).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -113,12 +113,23 @@ pub struct GrokTaskExport {
     pub status_id: String,
     pub cntrl_id: Option<String>,
     pub github_issue_number: Option<u32>,
+    /// Populated from `cntrl_id` + `key` (`CNTRL-… · CT-…`).
+    #[serde(default)]
+    pub display_id: String,
+}
+
+impl GrokTaskExport {
+    pub fn refresh_display_id(&mut self) {
+        self.display_id =
+            format_task_display_id(self.cntrl_id.as_deref(), Some(self.key.as_str()));
+    }
 }
 
 /// Reconciliation row: what the bridge would change on each side (GitHub SoT for status).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct SyncReconcileRow {
     pub cntrl_id: Option<String>,
+    pub display_id: String,
     pub cursor_task_key: Option<String>,
     pub github_issue_number: Option<u32>,
     pub github_status: Option<String>,
@@ -165,6 +176,7 @@ pub fn reconcile_board_with_grok(
         }
         rows.push(SyncReconcileRow {
             cntrl_id: unified.cntrl_id.clone(),
+            display_id: unified.display_id.clone(),
             cursor_task_key: unified.cursor_task_key.clone(),
             github_issue_number: unified.github_issue_number,
             github_status: unified.status.clone(),
@@ -188,13 +200,18 @@ pub fn board_item_to_grok_export(item: &ProjectBoardItem) -> Option<GrokTaskExpo
         .as_deref()
         .map(from_github_status)
         .unwrap_or(KanbanStatus::Backlog);
-    Some(GrokTaskExport {
+    let key_for_display = key.clone();
+    let mut export = GrokTaskExport {
         key,
         title: item.title.clone(),
         status_id: to_legacy_grok_tracker_status_id(canonical).to_string(),
         cntrl_id: unified.cntrl_id,
         github_issue_number: unified.github_issue_number,
-    })
+        display_id: String::new(),
+    };
+    export.display_id =
+        format_task_display_id(export.cntrl_id.as_deref(), Some(key_for_display.as_str()));
+    Some(export)
 }
 
 #[cfg(test)]
