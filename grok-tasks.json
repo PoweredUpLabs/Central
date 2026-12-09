@@ -27,9 +27,10 @@
     "key": "CT-73",
     "title": "Anytype 1:1 object database MVP plan",
     "status_id": "for-review",
-    "cntrl_id": "CNTRL-T-013",
-    "github_issue_number": 163,
-    "display_id": "CNTRL-T-013 · CT-73"
+    "cntrl_id": "CNTRL-F-006",
+    "github_issue_number": 122,
+    "display_id": "CNTRL-F-006 · CT-73",
+    "notes": "Former CNTRL-T-013 / #163 folded into canonical #122 (2026-12-08)."
   },
   {
     "key": "CT-107",
