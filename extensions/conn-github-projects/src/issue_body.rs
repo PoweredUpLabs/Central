@@ -36,17 +36,15 @@ pub fn parse_issue_body(body: &str) -> CanonicalIssueBody {
             section = Some("narrative");
         }
         if let Some(stripped) = trimmed.strip_prefix(FOOTER_CURSOR_TASK) {
-            let key = stripped.trim().trim_start_matches("CT-").trim();
-            if !key.is_empty() {
-                cursor_task_key = Some(format!("CT-{key}"));
+            if let Some(key) = parse_grok_link_token(stripped.trim()) {
+                cursor_task_key = Some(key);
             }
             continue;
         }
         if trimmed.starts_with("Tracker:") || trimmed.starts_with("Tracker-CT:") {
-            if let Some(ct) = trimmed.split(':').nth(1) {
-                let ct = ct.trim();
-                if ct.starts_with("CT-") {
-                    cursor_task_key = Some(ct.to_string());
+            if let Some(val) = trimmed.split(':').nth(1) {
+                if let Some(key) = parse_grok_link_token(val.trim()) {
+                    cursor_task_key = Some(key);
                 }
             }
             continue;
@@ -122,6 +120,24 @@ pub fn merge_dewey_field_and_body(field_text: &str, parsed: &CanonicalIssueBody)
     normalize_dewey_codes(from_field.into_iter().chain(from_body))
 }
 
+/// Grok↔GitHub link id: canonical `CNTRL-{F,B,T}-###`; legacy `CT-###` still parsed.
+pub fn parse_grok_link_token(raw: &str) -> Option<String> {
+    let token = raw.split_whitespace().next().unwrap_or(raw).trim();
+    if token.is_empty() {
+        return None;
+    }
+    if let Ok(id) = CntrlId::parse(token) {
+        return Some(id.display());
+    }
+    let upper = token.to_ascii_uppercase();
+    if let Some(rest) = upper.strip_prefix("CT-") {
+        if !rest.is_empty() {
+            return Some(format!("CT-{rest}"));
+        }
+    }
+    None
+}
+
 pub fn infer_cntrl_from_title(title: &str) -> Option<String> {
     let head = title.split_whitespace().next()?;
     CntrlId::parse(head).ok().map(|id| id.display())
@@ -147,5 +163,13 @@ mod tests {
         assert_eq!(parsed.dewey_codes, doc.dewey_codes);
         assert_eq!(parsed.cntrl_id.as_deref(), Some("CNTRL-F-008"));
         assert_eq!(parsed.cursor_task_key.as_deref(), Some("CT-114"));
+    }
+
+    #[test]
+    fn footer_prefers_cntrl_id() {
+        let body = "## Dewey\nENG.OPS.020.202.BLD\n\n## Work item\nCNTRL-T-001\n\nNotes.\n\ncentral-cursor-task: CNTRL-T-001\n";
+        let parsed = parse_issue_body(body);
+        assert_eq!(parsed.cntrl_id.as_deref(), Some("CNTRL-T-001"));
+        assert_eq!(parsed.cursor_task_key.as_deref(), Some("CNTRL-T-001"));
     }
 }

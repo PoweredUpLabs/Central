@@ -15,11 +15,11 @@ pub use dewey::{is_dewey_v4_id, normalize_dewey_codes};
 pub use graphql::{parse_project_response, GitHubGraphqlClient, ProjectBoardItem};
 pub use pull_requests::{LinkedPullRequest, PullRequestLinkage};
 pub use grok_bridge::{
-    from_github_status, from_grok_status_id, reconcile_board_with_grok, to_github_status,
-    to_grok_status_id, to_legacy_grok_tracker_status_id, GrokTaskExport, KanbanStatus,
-    SyncReconcileRow,
+    from_github_status, from_grok_status_id, grok_task_matches_board, reconcile_board_with_grok,
+    to_github_status, to_grok_status_id, to_legacy_grok_tracker_status_id, GrokTaskExport,
+    KanbanStatus, SyncReconcileRow,
 };
-pub use issue_body::{parse_issue_body, render_issue_body, CanonicalIssueBody};
+pub use issue_body::{parse_grok_link_token, parse_issue_body, render_issue_body, CanonicalIssueBody};
 pub use sync::{parse_board_items, UnifiedKanbanItem};
 pub use work_item::{CntrlId, CntrlKind};
 
