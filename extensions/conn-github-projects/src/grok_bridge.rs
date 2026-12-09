@@ -132,6 +132,40 @@ pub struct SyncReconcileRow {
     pub notes: String,
 }
 
+fn link_ids_equal(a: &str, b: &str) -> bool {
+    a.trim().eq_ignore_ascii_case(b.trim())
+}
+
+/// Match Grok export row to a board item by `key`, `cntrl_id`, footer link, or issue number.
+pub fn grok_task_matches_board(t: &GrokTaskExport, unified: &UnifiedKanbanItem) -> bool {
+    if let Some(n) = unified.github_issue_number {
+        if t.github_issue_number == Some(n) {
+            return true;
+        }
+    }
+    if let Some(k) = &unified.cursor_task_key {
+        if link_ids_equal(&t.key, k) {
+            return true;
+        }
+    }
+    if let Some(c) = &unified.cntrl_id {
+        if link_ids_equal(&t.key, c) {
+            return true;
+        }
+        if t.cntrl_id
+            .as_deref()
+            .is_some_and(|tc| link_ids_equal(tc, c))
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn board_expects_grok_task(unified: &UnifiedKanbanItem) -> bool {
+    unified.cursor_task_key.is_some() || unified.cntrl_id.is_some()
+}
+
 pub fn reconcile_board_with_grok(
     board: &[ProjectBoardItem],
     grok_tasks: &[GrokTaskExport],
@@ -140,15 +174,9 @@ pub fn reconcile_board_with_grok(
     for item in board.iter().filter(|i| !i.is_pull_request) {
         let parsed = parse_issue_body(&item.body);
         let unified = UnifiedKanbanItem::from_board_item(item, &parsed);
-        let grok = grok_tasks.iter().find(|t| {
-            if let Some(ct) = &unified.cursor_task_key {
-                return &t.key == ct;
-            }
-            if let Some(n) = unified.github_issue_number {
-                return t.github_issue_number == Some(n);
-            }
-            false
-        });
+        let grok = grok_tasks
+            .iter()
+            .find(|t| grok_task_matches_board(t, &unified));
         let canonical = unified
             .status
             .as_deref()
@@ -162,7 +190,7 @@ pub fn reconcile_board_with_grok(
             if grok_canonical != canonical {
                 notes.push_str("grok status behind GitHub SoT; ");
             }
-        } else if unified.cursor_task_key.is_some() {
+        } else if board_expects_grok_task(&unified) {
             notes.push_str("no matching Grok task; ");
         }
         rows.push(SyncReconcileRow {
@@ -184,7 +212,10 @@ pub fn reconcile_board_with_grok(
 pub fn board_item_to_grok_export(item: &ProjectBoardItem) -> Option<GrokTaskExport> {
     let parsed = parse_issue_body(&item.body);
     let unified = UnifiedKanbanItem::from_board_item(item, &parsed);
-    let key = unified.cursor_task_key?;
+    let key = unified
+        .cursor_task_key
+        .clone()
+        .or_else(|| unified.cntrl_id.clone())?;
     let canonical = unified
         .status
         .as_deref()
@@ -254,6 +285,32 @@ mod tests {
             to_legacy_grok_tracker_status_id(KanbanStatus::Canceled),
             "canceled"
         );
+    }
+
+    #[test]
+    fn grok_matches_by_cntrl_id_without_footer() {
+        let unified = UnifiedKanbanItem {
+            cntrl_id: Some("CNTRL-T-001".into()),
+            dewey_codes: vec![],
+            title_short: "Unblock billing".into(),
+            narrative: String::new(),
+            status: Some("Canceled".into()),
+            priority: None,
+            github_issue_number: Some(113),
+            github_project_item_id: None,
+            github_url: None,
+            cursor_task_key: None,
+            linked_pull_requests: vec![],
+            content_hash: String::new(),
+        };
+        let grok = GrokTaskExport {
+            key: "CNTRL-T-001".into(),
+            title: "Unblock billing".into(),
+            status_id: "canceled".into(),
+            cntrl_id: Some("CNTRL-T-001".into()),
+            github_issue_number: None,
+        };
+        assert!(grok_task_matches_board(&grok, &unified));
     }
 
     #[test]
