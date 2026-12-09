@@ -14,6 +14,9 @@
 #   scripts/release.sh package v26.12.03b1
 #   scripts/release.sh draft   v26.12.03b1 [--force]
 #
+# Channel (staging default): RELEASE_CHANNEL or --channel staging|dev|production
+# Production SemVer cuts: pass v1.0.0 with --build-stamp v26.12.08b2 (or RELEASE_BUILD_STAMP).
+#
 # This script only ever creates or updates DRAFT prereleases. It never publishes a
 # release and never pushes a tag: GitHub creates the tag when you press Publish.
 # A published stamp is never rebuilt (versioning.md: one stamp, one build).
@@ -38,23 +41,57 @@ case "${1:-}" in
 esac
 
 STAMP="${1:-}"; shift || true
+CHANNEL="${RELEASE_CHANNEL:-staging}"
+BUILD_STAMP="${RELEASE_BUILD_STAMP:-}"
 FORCE=0; NO_PKG=0; DRY_RUN=0
-for arg in "$@"; do
-  case "$arg" in
-    --force) FORCE=1 ;;
-    --no-pkg) NO_PKG=1 ;;
-    --dry-run) DRY_RUN=1 ;;
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --force) FORCE=1; shift ;;
+    --no-pkg) NO_PKG=1; shift ;;
+    --dry-run) DRY_RUN=1; shift ;;
+    --channel)
+      [[ $# -ge 2 ]] || die "missing value for --channel (staging|dev|production)"
+      CHANNEL="$2"
+      shift 2
+      ;;
+    --build-stamp)
+      [[ $# -ge 2 ]] || die "missing value for --build-stamp (e.g. v26.12.08b2)"
+      BUILD_STAMP="$2"
+      shift 2
+      ;;
     -h|--help) usage 0 ;;
-    *) die "unknown option: $arg" ;;
+    *) die "unknown option: $1" ;;
   esac
 done
 
-# Release / batch stamp: vYY.MM.DD or vYY.MM.DDbX (versioning.md §1).
-[[ "$STAMP" =~ ^v[0-9]{2}\.(0[1-9]|1[0-2])\.(0[1-9]|[12][0-9]|3[01])(b[1-9][0-9]*)?$ ]] \
-  || die "stamp must look like v26.12.03 or v26.12.03b1 (got '${STAMP}')"
+release_stamp_bin() {
+  local bin="$REPO_ROOT/target/release/release-stamp"
+  if [[ ! -x "$bin" ]]; then
+    note "building release-stamp validator"
+    RUSTUP_NO_UPDATE=1 cargo build -q --release --locked -p db-core --bin release-stamp
+  fi
+  echo "$bin"
+}
 
-VER="${STAMP#v}"                                   # 26.12.03b1 (pacman pkgver, tarball)
-OUT="releases/${STAMP}"                            # local output; ignored by git
+RS_BIN="$(release_stamp_bin)"
+validate_args=(validate --channel "$CHANNEL" --stamp "$STAMP")
+gh_tag_args=(gh-tag --channel "$CHANNEL" --stamp "$STAMP")
+[[ -n "$BUILD_STAMP" ]] && validate_args+=(--build-stamp "$BUILD_STAMP") && gh_tag_args+=(--build-stamp "$BUILD_STAMP")
+"$RS_BIN" "${validate_args[@]}" || die "stamp validation failed (see above)"
+GH_TAG="$("$RS_BIN" "${gh_tag_args[@]}")"
+
+FILE_STAMP="${STAMP%%+*}"                          # no +build metadata in paths or asset names
+VER="${FILE_STAMP#v}"                              # pacman pkgver / tarball segment
+OUT="releases/${FILE_STAMP}"                       # local output; ignored by git
+TRACE_NOTE=""
+if [[ "${CHANNEL,,}" == "production" ]]; then
+  promo="${BUILD_STAMP}"
+  if [[ -z "$promo" && "$GH_TAG" == *"+build."* ]]; then
+    promo="${GH_TAG#*+build.}"
+  fi
+  [[ -n "$promo" ]] || die "production release needs a build stamp for traceability"
+  TRACE_NOTE="$("$RS_BIN" trace-note --build-stamp "$promo")"
+fi
 
 # One folder per platform under $OUT, matching packaging/<platform>/ (packaging/README.md).
 # GitHub Releases hold a flat list of files, so the folders are local only; the
@@ -64,19 +101,22 @@ ARCH_OUT="$OUT/arch"                               # Arch / Omarchy: tarball, bi
 WIN_OUT="$OUT/windows"                             # Windows 11 exe (CI only for now)
 TARBALL_DIR="central-${VER}-x86_64-linux"
 TARBALL="${TARBALL_DIR}.tar.gz"                    # name inside the tarball (makepkg source only)
-ARCH_INSTALL="Central-${STAMP}-INSTALL-pacman.pkg.tar.zst"
-ARCH_PORTABLE="Central-${STAMP}-PORTABLE-tarball.tar.gz"
-ARCH_SMOKE="Central-${STAMP}-SMOKE-binary"
-WINEXE="central-win11-${STAMP}.exe"                # central-win11-vYY.MM.DDbX.exe (CI only)
+ARCH_INSTALL="Central-${FILE_STAMP}-INSTALL-pacman.pkg.tar.zst"
+ARCH_PORTABLE="Central-${FILE_STAMP}-PORTABLE-tarball.tar.gz"
+ARCH_SMOKE="Central-${FILE_STAMP}-SMOKE-binary"
+WINEXE="central-win11-${FILE_STAMP}.exe"            # central-win11-vYY.MM.DDbX.exe (CI only)
 TARGET="${RELEASE_TARGET:-${GITHUB_SHA:-$(git rev-parse HEAD)}}"
 APP_VERSION="$(awk -F'"' '/^version = / { print $2; exit }' "$REPO_ROOT/Cargo.toml")"
 APP_NAME="Central"
 PACMAN_PKGNAME="central-desktop"
+PACMAN_EPOCH="${PACMAN_EPOCH:-1}"
 BINARY_NAME="central"
 
-today_stamp="$(TZ="${RELEASE_TZ:-America/Denver}" date +%y.%m.%d)"
-if [[ "$VER" != "${today_stamp}"* ]]; then
-  note "warning: ${STAMP} is not today's date (${today_stamp}); batches reset to b1 each new day"
+if [[ "$STAMP" =~ ^v[0-9]{2}\. ]]; then
+  today_stamp="$(TZ="${RELEASE_TZ:-America/Denver}" date +%y.%m.%d)"
+  if [[ "$VER" != "${today_stamp}"* ]]; then
+    note "warning: ${STAMP} is not today's date (${today_stamp}); batches reset to b1 each new day"
+  fi
 fi
 
 step_build() {
@@ -84,8 +124,8 @@ step_build() {
     git diff --quiet && git diff --cached --quiet \
       || die "working tree has uncommitted changes; commit or stash them so the build matches ${TARGET:0:7}"
   fi
-  note "building central-shell (release) at ${TARGET:0:7}"
-  cargo build --release --locked -p central-shell
+  note "building central-shell (release) at ${TARGET:0:7} (batch ${FILE_STAMP})"
+  CENTRAL_RELEASE_STAMP="${FILE_STAMP}" RUSTUP_NO_UPDATE=1 cargo build --release --locked -p central-shell
 
   rm -rf "$OUT"
   mkdir -p "$ARCH_OUT/${TARBALL_DIR}/icons"
@@ -136,13 +176,14 @@ step_package() {
     -e "s/^pkgname=.*/pkgname=central-desktop/" \
     -e "s/^pkgver=.*/pkgver=${VER}/" \
     -e "s/^pkgrel=.*/pkgrel=1/" \
+    -e "s/^epoch=.*/epoch=${PACMAN_EPOCH}/" \
     -e "s/^provides=.*/provides=('central')/" \
     -e "s/^conflicts=.*/conflicts=('central' 'central-desktop-bin' 'central-desktop-git')/" \
     -e "s|^source=.*|source=(\"${TARBALL}\")|" \
     -e "s/^sha256sums=.*/sha256sums=('${sum}')/" \
     "$work/PKGBUILD"
   (cd "$work" && PKGDEST="$work/out" makepkg -f --nodeps --noconfirm >&2)
-  built="$(ls "$work"/out/central-desktop-"${VER}"-1-x86_64.pkg.tar.zst)"
+  built="$(ls "$work"/out/central-desktop-${PACMAN_EPOCH}:"${VER}"-1-x86_64.pkg.tar.zst)"
   purge_legacy_arch_filenames
   cp "$built" "$ARCH_OUT/${ARCH_INSTALL}"
   rm -rf "$work"
@@ -154,9 +195,9 @@ step_package() {
 # Remove pre-label legacy filenames from $ARCH_OUT (and stray symlinks).
 purge_legacy_arch_filenames() {
   [[ -d "$ARCH_OUT" ]] || return 0
-  local legacy_pkg="central-${STAMP}-x86_64.pkg.tar.zst"
+  local legacy_pkg="central-${FILE_STAMP}-x86_64.pkg.tar.zst"
   local legacy_tar="central-${VER}-x86_64-linux.tar.gz"
-  local legacy_bin="central-linux-${STAMP}"
+  local legacy_bin="central-linux-${FILE_STAMP}"
   rm -f \
     "$ARCH_OUT/${legacy_pkg}" \
     "$ARCH_OUT/${legacy_tar}" \
@@ -176,11 +217,12 @@ write_arch_artifact_labels() {
   [[ -f "$ARCH_OUT/${ARCH_SMOKE}" ]] && smoke_line="| Smoke test (no install) | \`${ARCH_SMOKE}\` |"
 
   cat >"$ARCH_OUT/WHAT-YOU-ARE-INSTALLING.txt" <<EOF
-${APP_NAME} — Arch / Omarchy release artifacts (${STAMP})
+${APP_NAME} — Arch / Omarchy release artifacts (${FILE_STAMP})
 
   Product:        ${APP_NAME} (desktop shell, local-first object database)
   App version:    ${APP_VERSION}  (reported by \`${BINARY_NAME} --version\` after install)
-  Release batch:  ${STAMP}  (pacman pkgver ${VER}-1)
+  Release batch:  ${FILE_STAMP}  (pacman pkgver ${VER}-1)
+  GitHub tag:     ${GH_TAG}
   Pacman package: ${PACMAN_PKGNAME}
   Binary name:    ${BINARY_NAME}  (app drawer / Wayland: Central)
   Built from git: ${TARGET}  (${short})
@@ -197,13 +239,14 @@ Install on this machine:
 EOF
 
   cat >"$ARCH_OUT/README.md" <<EOF
-# ${APP_NAME} ${APP_VERSION} — batch \`${STAMP}\` (Arch / Omarchy)
+# ${APP_NAME} ${APP_VERSION} — batch \`${FILE_STAMP}\` (Arch / Omarchy)
 
 | Field | Value |
 | --- | --- |
 | **Product** | **${APP_NAME}** — desktop shell |
 | **App version** | \`${APP_VERSION}\` |
-| **Release batch** | \`${STAMP}\` (see \`docs/versioning/versioning.md\`) |
+| **Release batch** | \`${FILE_STAMP}\` (see \`docs/versioning/versioning.md\`) |
+| **GitHub tag** | \`${GH_TAG}\` |
 | **Pacman package** | \`${PACMAN_PKGNAME}\` (pkgver \`${VER}-1\`) |
 | **Installed command** | \`${BINARY_NAME}\` — launcher title **Central** |
 | **Git commit** | \`${short}\` (\`${TARGET}\`) |
@@ -237,12 +280,18 @@ assets() {
 
 write_notes() {
   local short="${TARGET:0:7}"
-  cat > "$OUT/NOTES.md" <<EOF
-**${APP_NAME}** app version **${APP_VERSION}** — release batch **${STAMP}** — commit \`${short}\` (${TARGET}).
+  local trace_block=""
+  if [[ -n "$TRACE_NOTE" ]]; then
+    trace_block="${TRACE_NOTE}
 
-Pacman package \`${PACMAN_PKGNAME}\`; installed command \`${BINARY_NAME}\` (launcher **Central**).
-Built $(date -u +%Y-%m-%dT%H:%MZ). Draft until someone presses Publish; publishing creates the tag \`${STAMP}\`.
-Local labels: \`releases/${STAMP}/arch/WHAT-YOU-ARE-INSTALLING.txt\`.
+"
+  fi
+  cat > "$OUT/NOTES.md" <<EOF
+**${APP_NAME}** app version **${APP_VERSION}** — release **${FILE_STAMP}** (channel \`${CHANNEL}\`) — commit \`${short}\` (${TARGET}).
+
+${trace_block}Pacman package \`${PACMAN_PKGNAME}\`; installed command \`${BINARY_NAME}\` (launcher **Central**).
+Built $(date -u +%Y-%m-%dT%H:%MZ). Draft until someone presses Publish; publishing creates the tag \`${GH_TAG}\`.
+Local labels: \`releases/${FILE_STAMP}/arch/WHAT-YOU-ARE-INSTALLING.txt\`.
 
 | Platform | File | What it is |
 | --- | --- | --- |
@@ -290,21 +339,22 @@ step_draft() {
   fi
 
   local state
-  state="$(gh release view "$STAMP" --json isDraft --jq 'if .isDraft then "draft" else "published" end' 2>/dev/null || echo none)"
+  local gh_title="$GH_TAG"
+  state="$(gh release view "$GH_TAG" --json isDraft --jq 'if .isDraft then "draft" else "published" end' 2>/dev/null || echo none)"
   case "$state" in
     published)
-      die "${STAMP} is already published; never rebuild a published stamp. Cut the next batch instead" ;;
+      die "${GH_TAG} is already published; never rebuild a published stamp. Cut the next batch instead" ;;
     draft)
-      [[ $FORCE -eq 1 ]] || die "a draft for ${STAMP} already exists; pass --force to replace its files with this build"
-      note "replacing files on existing draft ${STAMP}"
-      gh release edit "$STAMP" --draft --prerelease --title "$STAMP" --target "$TARGET" --notes-file "$OUT/NOTES.md" >/dev/null
-      gh release upload "$STAMP" "${files[@]}" --clobber ;;
+      [[ $FORCE -eq 1 ]] || die "a draft for ${GH_TAG} already exists; pass --force to replace its files with this build"
+      note "replacing files on existing draft ${GH_TAG}"
+      gh release edit "$GH_TAG" --draft --prerelease --title "$gh_title" --target "$TARGET" --notes-file "$OUT/NOTES.md" >/dev/null
+      gh release upload "$GH_TAG" "${files[@]}" --clobber ;;
     none)
-      note "creating draft prerelease ${STAMP}"
-      gh release create "$STAMP" "${files[@]}" --draft --prerelease \
-        --title "$STAMP" --target "$TARGET" --notes-file "$OUT/NOTES.md" >/dev/null ;;
+      note "creating draft prerelease ${GH_TAG}"
+      gh release create "$GH_TAG" "${files[@]}" --draft --prerelease \
+        --title "$gh_title" --target "$TARGET" --notes-file "$OUT/NOTES.md" >/dev/null ;;
   esac
-  note "draft ready: $(gh release view "$STAMP" --json url --jq .url)"
+  note "draft ready: $(gh release view "$GH_TAG" --json url --jq .url)"
 }
 
 case "$STEP" in

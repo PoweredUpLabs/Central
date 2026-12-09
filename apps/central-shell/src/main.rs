@@ -25,7 +25,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let cli = HostCli::parse(&args);
 
     if cli.print_version {
-        println!("central {}", env!("CARGO_PKG_VERSION"));
+        println!("{}", central_shell::build_info::cli_version_line());
         return Ok(());
     }
 
@@ -86,9 +86,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let theme = central_shell::resolve_startup_theme(&dirs, &|key| std::env::var(key).ok());
         central_shell::apply_mapped_theme(&window, &theme, prefs.omarchy_theme_follow);
         let settings = window.global::<central_shell::SettingsUiBridge>();
-        settings.set_app_version(env!("CARGO_PKG_VERSION").into());
-        if let Some(notice) =
-            central_shell::check_update_notice(env!("CARGO_PKG_VERSION"), &data_dir, None)
+        settings.set_app_version(central_shell::build_info::settings_version_label().into());
+        if let Some(notice) = central_shell::check_update_notice(
+            &central_shell::build_info::running_release_identity(),
+            &data_dir,
+            None,
+        )
         {
             settings.set_update_latest(notice.latest_version.clone().into());
             match central_shell::write_update_notice_state(&dirs, &notice) {

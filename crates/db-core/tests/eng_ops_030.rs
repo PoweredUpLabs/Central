@@ -1,5 +1,6 @@
 //! Dewey: `ENG.OPS.030.*.BLD` — Omarchy / Arch packaging (sprint 41).
 
+use db_core::release_stamp::{pacman_version_prefers, PACMAN_EPOCH};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -207,6 +208,17 @@ fn eng_ops_030_101_srcinfo_matches_pkgbuild() {
 
         let pkgver = pkgbuild_field_values(&pkg, "pkgver");
         let src_pkgver = srcinfo_values(&src, "pkgver");
+        let epoch = pkgbuild_field_values(&pkg, "epoch");
+        let src_epoch = srcinfo_values(&src, "epoch");
+        assert_eq!(
+            epoch, src_epoch,
+            "{dir}: epoch mismatch PKGBUILD={epoch:?} SRCINFO={src_epoch:?}"
+        );
+        assert_eq!(
+            epoch,
+            vec![PACMAN_EPOCH.to_string()],
+            "{dir}: PKGBUILD must set epoch={PACMAN_EPOCH}"
+        );
         // git package computes pkgver() at build time; SRCINFO keeps a placeholder.
         if !dir.ends_with("central-desktop-git") {
             assert_eq!(
@@ -246,5 +258,20 @@ fn eng_ops_030_101_srcinfo_matches_pkgbuild() {
                 .iter()
                 .any(|c| c == "central-desktop"),
         "-bin and -git must conflict with central-desktop"
+    );
+}
+
+/// CNTRL-T-003 — pacman epoch vs date batch pkgver (ENG.OPS.030 / ENG.OPS.020.203).
+#[test]
+fn eng_ops_030_205_pacman_epoch_orders_semver_above_date_batches() {
+    let root = workspace_root();
+    let script = read(&root, "scripts/release.sh");
+    assert!(
+        script.contains("epoch=${PACMAN_EPOCH}") || script.contains("epoch="),
+        "release.sh must set pacman epoch when building packages"
+    );
+    assert!(
+        pacman_version_prefers(1, "0.0.2", 0, "26.12.02b3"),
+        "epoch=1 + SemVer pkgver must beat legacy epoch=0 + date batch pkgver"
     );
 }

@@ -1,7 +1,12 @@
 //! Dewey: `ENG.OPS.020.*.BLD` — CI, toolchain, and licence harness (sprint 34).
 
+use db_core::release_stamp::{
+    is_build_number_stamp, is_semver_release_tag, production_traceability_note,
+    validate_release_tag, ReleaseChannel,
+};
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
 fn workspace_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -253,6 +258,98 @@ fn eng_ops_020_203_release_workflow_builds_and_checksums() {
     assert!(
         script.contains("PORTABLE-tarball"),
         "release.sh must stage the portable linux tarball"
+    );
+    assert!(
+        script.contains("PACMAN_EPOCH") && script.contains("epoch="),
+        "release.sh must apply pacman epoch when packaging"
+    );
+    assert!(
+        script.contains("CENTRAL_RELEASE_STAMP"),
+        "release.sh must embed the batch stamp into release binaries"
+    );
+    assert!(
+        script.contains("RELEASE_CHANNEL") && script.contains("--channel"),
+        "release.sh must support release channel (staging|dev|production)"
+    );
+    assert!(
+        script.contains("RELEASE_BUILD_STAMP") && script.contains("--build-stamp"),
+        "release.sh must support production build-stamp traceability"
+    );
+    assert!(
+        script.contains("release-stamp"),
+        "release.sh must validate stamps via the release-stamp binary"
+    );
+
+    // CNTRL-B-001 — release stamp validation policy (same Dewey as above).
+    let err = validate_release_tag(ReleaseChannel::Staging, "v0.1.0", None).unwrap_err();
+    assert!(
+        err.contains("production releases only"),
+        "staging must reject SemVer v0.1.0: {err}"
+    );
+    assert!(validate_release_tag(ReleaseChannel::Staging, "v26.12.08b2", None).is_ok());
+    assert!(!is_build_number_stamp("v0.1.0"));
+    assert!(is_semver_release_tag("v0.1.0"));
+
+    let prod =
+        validate_release_tag(ReleaseChannel::Production, "v1.0.0", Some("v26.12.08b2")).unwrap();
+    assert_eq!(prod.gh_tag, "v1.0.0+build.v26.12.08b2");
+    assert!(prod.gh_tag.contains("v26.12.08b2"));
+
+    let note = production_traceability_note("v26.12.08b2");
+    assert!(note.contains("v26.12.08b2"));
+
+    let bin = root.join("target/debug/release-stamp");
+    if !bin.is_file() {
+        let status = Command::new("cargo")
+            .args([
+                "build",
+                "-q",
+                "-p",
+                "db-core",
+                "--bin",
+                "release-stamp",
+            ])
+            .current_dir(&root)
+            .status()
+            .expect("cargo build release-stamp");
+        assert!(status.success());
+    }
+    let reproduce = Command::new(&bin)
+        .args([
+            "validate",
+            "--channel",
+            "staging",
+            "--stamp",
+            "v0.1.0",
+        ])
+        .output()
+        .expect("run release-stamp validate");
+    assert!(!reproduce.status.success());
+    let stderr = String::from_utf8_lossy(&reproduce.stderr);
+    assert!(
+        stderr.contains("v0.1.0"),
+        "CLI should surface rejected stamp: {stderr}"
+    );
+
+    let gh = Command::new(&bin)
+        .args([
+            "gh-tag",
+            "--channel",
+            "production",
+            "--stamp",
+            "v1.0.0",
+            "--build-stamp",
+            "v26.12.08b2",
+        ])
+        .output()
+        .expect("run release-stamp gh-tag");
+    assert!(gh.status.success());
+    let tag = String::from_utf8_lossy(&gh.stdout).trim().to_string();
+    assert_eq!(tag, "v1.0.0+build.v26.12.08b2");
+
+    assert!(
+        script.contains("TRACE_NOTE") && script.contains("trace-note"),
+        "release.sh must write production traceability into release notes"
     );
 }
 

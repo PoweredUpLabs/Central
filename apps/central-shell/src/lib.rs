@@ -8,6 +8,7 @@ use ui_bridge::{
     contracts::SyncHealthState, BackendBridgeHandle, UiBridgeHandle, UiIntent, UiViewportSnapshot,
 };
 
+pub mod build_info;
 pub mod dashboard;
 
 slint::include_modules!();
