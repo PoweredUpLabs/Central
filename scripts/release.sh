@@ -68,6 +68,10 @@ BINARY="central-linux-${STAMP}"                    # central-linux-vYY.MM.DDbX
 PKG="central-${STAMP}-x86_64.pkg.tar.zst"          # central-vYY.MM.DDbX-x86_64.pkg.tar.zst
 WINEXE="central-win11-${STAMP}.exe"                # central-win11-vYY.MM.DDbX.exe (CI only)
 TARGET="${RELEASE_TARGET:-${GITHUB_SHA:-$(git rev-parse HEAD)}}"
+APP_VERSION="$(awk -F'"' '/^version = / { print $2; exit }' "$REPO_ROOT/Cargo.toml")"
+APP_NAME="Central"
+PACMAN_PKGNAME="central-desktop"
+BINARY_NAME="central"
 
 today_stamp="$(TZ="${RELEASE_TZ:-America/Denver}" date +%y.%m.%d)"
 if [[ "$VER" != "${today_stamp}"* ]]; then
@@ -95,6 +99,7 @@ step_build() {
   rm -rf "${ARCH_OUT:?}/${TARBALL_DIR}"
   echo "$TARGET" > "$OUT/COMMIT"
   make_platform_dirs
+  write_arch_artifact_labels
   note "built $ARCH_OUT/${TARBALL} and $ARCH_OUT/${BINARY}"
 }
 
@@ -139,7 +144,85 @@ step_package() {
   cp "$built" "$ARCH_OUT/${PKG}"
   rm -rf "$work"
   make_platform_dirs
+  write_arch_artifact_labels
   note "packaged $ARCH_OUT/${PKG}"
+}
+
+# Human-friendly names in $ARCH_OUT (symlinks + README). Canonical filenames stay
+# unchanged for pacman, PKGBUILDs, and GitHub release assets.
+write_arch_artifact_labels() {
+  [[ -d "$ARCH_OUT" ]] || return 0
+  local short="${TARGET:0:7}"
+  local link_install="Central-${STAMP}-INSTALL-pacman.pkg.tar.zst"
+  local link_portable="Central-${STAMP}-PORTABLE-tarball.tar.gz"
+  local link_smoke="Central-${STAMP}-SMOKE-binary"
+  local install_line="" portable_line="" smoke_line=""
+  [[ -f "$ARCH_OUT/${PKG}" ]] && install_line="| Install (pacman / app drawer) | \`${link_install}\` | \`${PKG}\` |"
+  [[ -f "$ARCH_OUT/${TARBALL}" ]] && portable_line="| Portable tarball | \`${link_portable}\` | \`${TARBALL}\` |"
+  [[ -f "$ARCH_OUT/${BINARY}" ]] && smoke_line="| Smoke test (no install) | \`${link_smoke}\` | \`${BINARY}\` |"
+
+  cat >"$ARCH_OUT/WHAT-YOU-ARE-INSTALLING.txt" <<EOF
+${APP_NAME} — Arch / Omarchy release artifacts (${STAMP})
+
+  Product:        ${APP_NAME} (desktop shell, local-first object database)
+  App version:    ${APP_VERSION}  (reported by \`${BINARY_NAME} --version\` after install)
+  Release batch:  ${STAMP}  (pacman pkgver ${VER}-1)
+  Pacman package: ${PACMAN_PKGNAME}
+  Binary name:    ${BINARY_NAME}  (app drawer / Wayland: Central)
+  Built from git: ${TARGET}  (${short})
+
+Pick ONE file below — they are the same build, different packaging:
+
+  INSTALL  → ${link_install}
+             → ${PKG}
+  PORTABLE → ${link_portable}
+             → ${TARBALL}
+  SMOKE    → ${link_smoke}
+             → ${BINARY}
+
+Install on this machine:
+
+  sudo pacman -U "${ARCH_OUT}/${link_install}"
+EOF
+
+  cat >"$ARCH_OUT/README.md" <<EOF
+# ${APP_NAME} ${APP_VERSION} — batch \`${STAMP}\` (Arch / Omarchy)
+
+| Field | Value |
+| --- | --- |
+| **Product** | **${APP_NAME}** — desktop shell |
+| **App version** | \`${APP_VERSION}\` |
+| **Release batch** | \`${STAMP}\` (see \`docs/versioning/versioning.md\`) |
+| **Pacman package** | \`${PACMAN_PKGNAME}\` (pkgver \`${VER}-1\`) |
+| **Installed command** | \`${BINARY_NAME}\` — launcher title **Central** |
+| **Git commit** | \`${short}\` (\`${TARGET}\`) |
+
+One compile of \`central-shell\`; three **formats** below (not three different apps).
+
+| Use | Labeled file in this folder | Canonical name (GitHub / checksums) |
+| --- | --- | --- |
+${install_line}
+${portable_line}
+${smoke_line}
+
+Install:
+
+\`\`\`bash
+sudo pacman -U "${ARCH_OUT}/${link_install}"
+\`\`\`
+
+Plain summary: \`WHAT-YOU-ARE-INSTALLING.txt\`
+EOF
+
+  rm -f "$ARCH_OUT"/Central-*-INSTALL-pacman.pkg.tar.zst \
+    "$ARCH_OUT"/Central-*-PORTABLE-tarball.tar.gz \
+    "$ARCH_OUT"/Central-*-SMOKE-binary \
+    "$ARCH_OUT/INSTALL-pacman.pkg.tar.zst" \
+    "$ARCH_OUT/PORTABLE-tarball.tar.gz" \
+    "$ARCH_OUT/SMOKE-TEST-binary"
+  [[ -f "$ARCH_OUT/${PKG}" ]] && ln -sf "${PKG}" "$ARCH_OUT/${link_install}"
+  [[ -f "$ARCH_OUT/${TARBALL}" ]] && ln -sf "${TARBALL}" "$ARCH_OUT/${link_portable}"
+  [[ -f "$ARCH_OUT/${BINARY}" ]] && ln -sf "${BINARY}" "$ARCH_OUT/${link_smoke}"
 }
 
 # Release files, each from its platform folder. Add a platform's files here when it builds.
@@ -154,15 +237,17 @@ assets() {
 write_notes() {
   local short="${TARGET:0:7}"
   cat > "$OUT/NOTES.md" <<EOF
-Central build **${STAMP}** from commit \`${short}\` (${TARGET}).
+**${APP_NAME}** app version **${APP_VERSION}** — release batch **${STAMP}** — commit \`${short}\` (${TARGET}).
 
+Pacman package \`${PACMAN_PKGNAME}\`; installed command \`${BINARY_NAME}\` (launcher **Central**).
 Built $(date -u +%Y-%m-%dT%H:%MZ). Draft until someone presses Publish; publishing creates the tag \`${STAMP}\`.
+Local labels: \`releases/${STAMP}/arch/WHAT-YOU-ARE-INSTALLING.txt\`.
 
 | Platform | File | What it is |
 | --- | --- | --- |
-| Arch / Omarchy | \`${PKG}\` | pacman package (\`central-desktop\`). Install: \`sudo pacman -U ${PKG}\` |
-| Arch / Omarchy | \`${TARBALL}\` | Release tarball (\`central\`, desktop file, icons, LICENSE). Used by \`packaging/arch/central-desktop-bin\` |
-| Arch / Omarchy | \`${BINARY}\` | Stripped Linux binary for a quick smoke test without installing |
+| Arch / Omarchy | \`${PKG}\` | **INSTALL** — \`${PACMAN_PKGNAME}\`. Symlink: \`arch/Central-${STAMP}-INSTALL-pacman.pkg.tar.zst\` |
+| Arch / Omarchy | \`${TARBALL}\` | **PORTABLE** tarball. Symlink: \`arch/Central-${STAMP}-PORTABLE-tarball.tar.gz\` |
+| Arch / Omarchy | \`${BINARY}\` | **SMOKE** binary. Symlink: \`arch/Central-${STAMP}-SMOKE-binary\` |
 | Windows | \`${WINEXE}\` | Windows 11 build (only when built by GitHub Actions) |
 | macOS | none yet | see \`packaging/macos/\` |
 | Android | none yet | see \`packaging/android/\` |

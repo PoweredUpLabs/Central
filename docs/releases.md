@@ -18,7 +18,7 @@ same name in the local build output:
 
 ```text
 releases/vYY.MM.DDbX/
-├── arch/      Arch / Omarchy: pacman package, tarball, smoke-test binary
+├── arch/      Arch / Omarchy (see arch/README.md and friendly symlinks below)
 ├── windows/   Windows 11 exe (GitHub Actions only for now)
 ├── macos/     not built yet
 ├── android/   not built yet
@@ -34,11 +34,15 @@ A platform folder without a build holds `NOT_BUILT.txt` pointing at its
 packaging README. GitHub Releases keep a flat list of files, so the folders only
 exist locally; the release notes list the files under the same platforms.
 
-| Platform | File | Use |
+| Label (local `arch/` symlink) | Canonical file | Use |
 | --- | --- | --- |
-| Arch / Omarchy | `central-vYY.MM.DDbX-x86_64.pkg.tar.zst` | pacman package (`central-desktop`) |
-| Arch / Omarchy | `central-YY.MM.DDbX-x86_64-linux.tar.gz` | Release tarball (`central`, desktop file, icons, LICENSE); what `packaging/arch/central-desktop-bin` installs |
-| Arch / Omarchy | `central-linux-vYY.MM.DDbX` | Stripped Linux binary for a quick smoke test |
+| **`Central-vYY.MM.DDbX-INSTALL-pacman.pkg.tar.zst`** | `central-vYY.MM.DDbX-x86_64.pkg.tar.zst` | **Central** app — pacman package `central-desktop` (normal install) |
+| **`Central-vYY.MM.DDbX-PORTABLE-tarball.tar.gz`** | `central-YY.MM.DDbX-x86_64-linux.tar.gz` | Same build — portable tarball |
+| **`Central-vYY.MM.DDbX-SMOKE-binary`** | `central-linux-vYY.MM.DDbX` | Same build — `central` binary only, no install |
+
+After `scripts/release.sh` runs, read `releases/<stamp>/arch/WHAT-YOU-ARE-INSTALLING.txt` for product name, **app version** (`0.0.2` from `Cargo.toml`), batch stamp, and pacman package name. `arch/README.md` repeats the table.
+
+GitHub Releases still use the **canonical** filenames (flat asset list); labeled symlinks exist only under local `arch/`.
 | Windows | `central-win11-vYY.MM.DDbX.exe` | Windows 11 build (only when built by GitHub Actions) |
 | macOS, Android, iOS, Docker, web | none yet | See each platform's README under `packaging/` |
 | All | `SHA256SUMS` | Checksums |
