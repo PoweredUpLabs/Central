@@ -95,7 +95,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: pacman
-          path: releases/${{ inputs.stamp }}/arch/central-${{ inputs.stamp }}-x86_64.pkg.tar.zst
+          path: releases/${{ inputs.stamp }}/arch/Central-${{ inputs.stamp }}-INSTALL-pacman.pkg.tar.zst
           if-no-files-found: error
 
   windows:

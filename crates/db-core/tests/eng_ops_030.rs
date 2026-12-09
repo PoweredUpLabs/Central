@@ -157,29 +157,33 @@ fn eng_ops_030_203_git_pkgbuild_tracks_staging() {
 #[test]
 fn eng_ops_030_204_release_tarball_contents() {
     let root = workspace_root();
-    let body = read(&root, ".github/workflows/linux-release.yml");
+    let script = read(&root, "scripts/release.sh");
     for needle in [
-        "central.desktop",
-        "central.svg",
-        "central-256.png",
+        "packaging/linux/central.desktop",
+        "packaging/linux/icons/central.svg",
+        "packaging/linux/icons/central-256.png",
         "LICENSE",
-        "x86_64-linux.tar.gz",
+        "x86_64-linux",
         "SHA256SUMS",
     ] {
         assert!(
-            body.contains(needle),
-            "linux-release.yml must mention {needle}"
+            script.contains(needle),
+            "release.sh must install or reference {needle} in the linux tarball"
         );
     }
     assert!(
-        body.contains("strip ") || body.contains("strip\""),
-        "release workflow must strip the binary"
+        script.contains("strip "),
+        "release.sh must strip the binary"
+    );
+
+    let workflow = read(&root, ".github/workflows/linux-release.yml");
+    assert!(
+        workflow.contains("release.sh build"),
+        "linux-release.yml must delegate linux staging to release.sh"
     );
     assert!(
-        body.contains("actions/upload-artifact")
-            || body.contains("action-gh-release")
-            || body.contains("SHA256SUMS"),
-        "release workflow must publish SHA256SUMS"
+        workflow.contains("INSTALL-pacman.pkg.tar.zst"),
+        "linux-release.yml pacman artifact path must match release.sh INSTALL name"
     );
 }
 
