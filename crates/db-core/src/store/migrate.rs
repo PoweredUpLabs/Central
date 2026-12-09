@@ -5,7 +5,9 @@
 //! 5901: `relations` index renamed to `property_links`.
 
 use rusqlite::Connection;
+use std::collections::hash_map::DefaultHasher;
 use std::fs;
+use std::hash::{Hash, Hasher};
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -457,8 +459,20 @@ fn set_user_version(conn: &Connection, version: i32) -> Result<(), VaultError> {
     Ok(())
 }
 
-/// Copies the vault directory to a sibling `central-pre-migration-<ver>-<ms>/`
-/// and retains only the newest two such backups.
+/// Stable per-vault tag so parallel opens (e.g. tempdirs under `/tmp`) do not share
+/// backup directory names or prune each other's copies.
+fn migration_backup_vault_tag(vault_dir: &Path) -> String {
+    let mut hasher = DefaultHasher::new();
+    vault_dir
+        .canonicalize()
+        .unwrap_or_else(|_| vault_dir.to_path_buf())
+        .hash(&mut hasher);
+    format!("{:016x}", hasher.finish())
+}
+
+/// Copies the vault directory to a sibling
+/// `central-pre-migration-<vault-tag>-<ver>-<ms>/` and retains only the newest two
+/// backups for that vault.
 pub fn backup_vault_before_migration(
     vault_dir: &Path,
     current_version: i32,
@@ -466,13 +480,14 @@ pub fn backup_vault_before_migration(
     let parent = vault_dir.parent().ok_or_else(|| {
         VaultError::InvalidInput("vault directory has no parent for migration backup".into())
     })?;
+    let tag = migration_backup_vault_tag(vault_dir);
     let ms = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_millis())
         .unwrap_or(0);
-    let dest = parent.join(format!("central-pre-migration-{current_version}-{ms}"));
+    let dest = parent.join(format!("central-pre-migration-{tag}-{current_version}-{ms}"));
     copy_dir_recursive(vault_dir, &dest)?;
-    prune_old_backups(parent, 2)?;
+    prune_old_backups(parent, &tag, 2)?;
     Ok(dest)
 }
 
@@ -491,13 +506,14 @@ fn copy_dir_recursive(src: &Path, dest: &Path) -> Result<(), VaultError> {
     Ok(())
 }
 
-fn prune_old_backups(parent: &Path, keep: usize) -> Result<(), VaultError> {
+fn prune_old_backups(parent: &Path, vault_tag: &str, keep: usize) -> Result<(), VaultError> {
+    let prefix = format!("central-pre-migration-{vault_tag}-");
     let mut backups = Vec::new();
     for entry in fs::read_dir(parent)? {
         let entry = entry?;
         let name = entry.file_name();
         let name = name.to_string_lossy();
-        if name.starts_with("central-pre-migration-") && entry.path().is_dir() {
+        if name.starts_with(&prefix) && entry.path().is_dir() {
             let meta = entry.metadata()?;
             let modified = meta.modified().unwrap_or(SystemTime::UNIX_EPOCH);
             backups.push((modified, entry.path()));

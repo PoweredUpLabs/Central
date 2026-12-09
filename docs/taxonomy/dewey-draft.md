@@ -512,6 +512,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 **ENG.QAH**
 
 - `ENG.QAH.010.101.BLD` Slint UI smoke harness & `@N-####` runner (📋)
+- `ENG.QAH.040.101.BLD` Voice STAGING manual checklist / QA doc (CNTRL-T-016) (📋)
 
 **ENG.OPS**
 
@@ -521,10 +522,10 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 | Status | Count |
 |---|---|
-| 📋 | **142** |
+| 📋 | **143** |
 | ✅ | **0** (reset — awaiting tests) |
 | 🧪 | **0** (reset — awaiting tests) |
-| **Total IDs** | **142** |
+| **Total IDs** | **143** |
 
 
 ---

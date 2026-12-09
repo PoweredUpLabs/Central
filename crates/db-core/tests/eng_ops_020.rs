@@ -1,7 +1,12 @@
 //! Dewey: `ENG.OPS.020.*.BLD` — CI, toolchain, and licence harness (sprint 34).
 
+use db_core::release_stamp::{
+    is_build_number_stamp, is_semver_release_tag, production_traceability_note,
+    validate_release_tag, ReleaseChannel,
+};
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
 fn workspace_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -225,22 +230,126 @@ fn eng_ops_020_202_workflows_start_only_by_hand() {
 #[test]
 fn eng_ops_020_203_release_workflow_builds_and_checksums() {
     let root = workspace_root();
-    let body = read(&root, ".github/workflows/linux-release.yml");
+    let workflow = read(&root, ".github/workflows/linux-release.yml");
+    for step in ["release.sh build", "release.sh package", "release.sh draft"] {
+        assert!(
+            workflow.contains(step),
+            "linux-release.yml must run {step} (packaging lives in scripts/release.sh)"
+        );
+    }
     assert!(
-        body.contains("--release") && body.contains("--locked"),
-        "release workflow must build with --release --locked"
+        workflow.contains("actions/upload-artifact"),
+        "release workflow must upload artifacts between jobs"
+    );
+
+    let script = read(&root, "scripts/release.sh");
+    assert!(
+        script.contains("cargo build --release --locked"),
+        "release.sh must build central-shell with --release --locked"
     );
     assert!(
-        body.contains("central-x86_64-linux") || body.contains("x86_64-linux.tar.gz"),
-        "release workflow must stage central-x86_64-linux or the versioned linux tarball"
+        script.contains("strip "),
+        "release.sh must strip the linux binary before packing"
     );
     assert!(
-        body.contains("SHA256SUMS"),
-        "release workflow must upload SHA256SUMS"
+        script.contains("SHA256SUMS"),
+        "release.sh must write SHA256SUMS for release assets"
     );
     assert!(
-        body.contains("actions/upload-artifact"),
-        "release workflow must upload artifacts"
+        script.contains("PORTABLE-tarball"),
+        "release.sh must stage the portable linux tarball"
+    );
+    assert!(
+        script.contains("PACMAN_EPOCH") && script.contains("epoch="),
+        "release.sh must apply pacman epoch when packaging"
+    );
+    assert!(
+        script.contains("CENTRAL_RELEASE_STAMP"),
+        "release.sh must embed the batch stamp into release binaries"
+    );
+    assert!(
+        script.contains("RELEASE_CHANNEL") && script.contains("--channel"),
+        "release.sh must support release channel (staging|dev|production)"
+    );
+    assert!(
+        script.contains("RELEASE_BUILD_STAMP") && script.contains("--build-stamp"),
+        "release.sh must support production build-stamp traceability"
+    );
+    assert!(
+        script.contains("release-stamp"),
+        "release.sh must validate stamps via the release-stamp binary"
+    );
+
+    // CNTRL-B-001 — release stamp validation policy (same Dewey as above).
+    let err = validate_release_tag(ReleaseChannel::Staging, "v0.1.0", None).unwrap_err();
+    assert!(
+        err.contains("production releases only"),
+        "staging must reject SemVer v0.1.0: {err}"
+    );
+    assert!(validate_release_tag(ReleaseChannel::Staging, "v26.12.08b2", None).is_ok());
+    assert!(!is_build_number_stamp("v0.1.0"));
+    assert!(is_semver_release_tag("v0.1.0"));
+
+    let prod =
+        validate_release_tag(ReleaseChannel::Production, "v1.0.0", Some("v26.12.08b2")).unwrap();
+    assert_eq!(prod.gh_tag, "v1.0.0+build.v26.12.08b2");
+    assert!(prod.gh_tag.contains("v26.12.08b2"));
+
+    let note = production_traceability_note("v26.12.08b2");
+    assert!(note.contains("v26.12.08b2"));
+
+    let bin = root.join("target/debug/release-stamp");
+    if !bin.is_file() {
+        let status = Command::new("cargo")
+            .args([
+                "build",
+                "-q",
+                "-p",
+                "db-core",
+                "--bin",
+                "release-stamp",
+            ])
+            .current_dir(&root)
+            .status()
+            .expect("cargo build release-stamp");
+        assert!(status.success());
+    }
+    let reproduce = Command::new(&bin)
+        .args([
+            "validate",
+            "--channel",
+            "staging",
+            "--stamp",
+            "v0.1.0",
+        ])
+        .output()
+        .expect("run release-stamp validate");
+    assert!(!reproduce.status.success());
+    let stderr = String::from_utf8_lossy(&reproduce.stderr);
+    assert!(
+        stderr.contains("v0.1.0"),
+        "CLI should surface rejected stamp: {stderr}"
+    );
+
+    let gh = Command::new(&bin)
+        .args([
+            "gh-tag",
+            "--channel",
+            "production",
+            "--stamp",
+            "v1.0.0",
+            "--build-stamp",
+            "v26.12.08b2",
+        ])
+        .output()
+        .expect("run release-stamp gh-tag");
+    assert!(gh.status.success());
+    let tag = String::from_utf8_lossy(&gh.stdout).trim().to_string();
+    assert_eq!(tag, "v1.0.0+build.v26.12.08b2");
+
+    assert!(
+        script.contains("TRACE_NOTE") && script.contains("trace-note"),
+        "release.sh must write production traceability into release notes"
     );
 }
 

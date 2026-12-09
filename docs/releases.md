@@ -18,7 +18,7 @@ same name in the local build output:
 
 ```text
 releases/vYY.MM.DDbX/
-├── arch/      Arch / Omarchy: pacman package, tarball, smoke-test binary
+├── arch/      Arch / Omarchy (see arch/README.md and friendly symlinks below)
 ├── windows/   Windows 11 exe (GitHub Actions only for now)
 ├── macos/     not built yet
 ├── android/   not built yet
@@ -34,14 +34,19 @@ A platform folder without a build holds `NOT_BUILT.txt` pointing at its
 packaging README. GitHub Releases keep a flat list of files, so the folders only
 exist locally; the release notes list the files under the same platforms.
 
+| File (local `arch/` and GitHub draft assets) | Use |
+| --- | --- |
+| **`Central-vYY.MM.DDbX-INSTALL-pacman.pkg.tar.zst`** | **Central** — pacman package `central-desktop` (normal install) |
+| **`Central-vYY.MM.DDbX-PORTABLE-tarball.tar.gz`** | Same build — portable tarball |
+| **`Central-vYY.MM.DDbX-SMOKE-binary`** | Same build — `central` binary only, no install |
+
+Legacy names (`central-v…pkg.tar.zst`, `central-…-linux.tar.gz`, `central-linux-v…`) are no longer written. After `scripts/release.sh` runs, read `releases/<stamp>/arch/WHAT-YOU-ARE-INSTALLING.txt` for product name, **app version**, batch stamp, and pacman package name.
+
 | Platform | File | Use |
 | --- | --- | --- |
-| Arch / Omarchy | `central-vYY.MM.DDbX-x86_64.pkg.tar.zst` | pacman package (`central-desktop`) |
-| Arch / Omarchy | `central-YY.MM.DDbX-x86_64-linux.tar.gz` | Release tarball (`central`, desktop file, icons, LICENSE); what `packaging/arch/central-desktop-bin` installs |
-| Arch / Omarchy | `central-linux-vYY.MM.DDbX` | Stripped Linux binary for a quick smoke test |
 | Windows | `central-win11-vYY.MM.DDbX.exe` | Windows 11 build (only when built by GitHub Actions) |
 | macOS, Android, iOS, Docker, web | none yet | See each platform's README under `packaging/` |
-| All | `SHA256SUMS` | Checksums |
+| All | `SHA256SUMS` | Checksums for the Arch files above |
 
 The release notes name the exact commit it was built from.
 
@@ -92,9 +97,9 @@ Linux. The draft release workflow still builds the Windows exe on its own.
 
 ```bash
 # download the package from the draft (works for private repos and drafts)
-gh release download v26.12.03b1 -p 'central-v*.pkg.tar.zst' -p SHA256SUMS
+gh release download v26.12.08b1 -p 'Central-*-INSTALL-pacman.pkg.tar.zst' -p SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
-sudo pacman -U central-v26.12.03b1-x86_64.pkg.tar.zst
+sudo pacman -U Central-v26.12.08b1-INSTALL-pacman.pkg.tar.zst
 
 central --print-paths
 central
@@ -103,8 +108,8 @@ central
 Quick smoke test without installing:
 
 ```bash
-gh release download v26.12.03b1 -p 'central-linux-v*'
-chmod +x central-linux-v26.12.03b1 && ./central-linux-v26.12.03b1
+gh release download v26.12.08b1 -p 'Central-*-SMOKE-binary'
+chmod +x Central-v26.12.08b1-SMOKE-binary && ./Central-v26.12.08b1-SMOKE-binary
 ```
 
 Remove it again with `sudo pacman -R central-desktop`. Your vault under

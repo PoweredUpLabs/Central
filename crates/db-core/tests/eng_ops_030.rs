@@ -1,5 +1,6 @@
 //! Dewey: `ENG.OPS.030.*.BLD` — Omarchy / Arch packaging (sprint 41).
 
+use db_core::release_stamp::{pacman_version_prefers, PACMAN_EPOCH};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -157,29 +158,33 @@ fn eng_ops_030_203_git_pkgbuild_tracks_staging() {
 #[test]
 fn eng_ops_030_204_release_tarball_contents() {
     let root = workspace_root();
-    let body = read(&root, ".github/workflows/linux-release.yml");
+    let script = read(&root, "scripts/release.sh");
     for needle in [
-        "central.desktop",
-        "central.svg",
-        "central-256.png",
+        "packaging/linux/central.desktop",
+        "packaging/linux/icons/central.svg",
+        "packaging/linux/icons/central-256.png",
         "LICENSE",
-        "x86_64-linux.tar.gz",
+        "x86_64-linux",
         "SHA256SUMS",
     ] {
         assert!(
-            body.contains(needle),
-            "linux-release.yml must mention {needle}"
+            script.contains(needle),
+            "release.sh must install or reference {needle} in the linux tarball"
         );
     }
     assert!(
-        body.contains("strip ") || body.contains("strip\""),
-        "release workflow must strip the binary"
+        script.contains("strip "),
+        "release.sh must strip the binary"
+    );
+
+    let workflow = read(&root, ".github/workflows/linux-release.yml");
+    assert!(
+        workflow.contains("release.sh build"),
+        "linux-release.yml must delegate linux staging to release.sh"
     );
     assert!(
-        body.contains("actions/upload-artifact")
-            || body.contains("action-gh-release")
-            || body.contains("SHA256SUMS"),
-        "release workflow must publish SHA256SUMS"
+        workflow.contains("INSTALL-pacman.pkg.tar.zst"),
+        "linux-release.yml pacman artifact path must match release.sh INSTALL name"
     );
 }
 
@@ -203,6 +208,17 @@ fn eng_ops_030_101_srcinfo_matches_pkgbuild() {
 
         let pkgver = pkgbuild_field_values(&pkg, "pkgver");
         let src_pkgver = srcinfo_values(&src, "pkgver");
+        let epoch = pkgbuild_field_values(&pkg, "epoch");
+        let src_epoch = srcinfo_values(&src, "epoch");
+        assert_eq!(
+            epoch, src_epoch,
+            "{dir}: epoch mismatch PKGBUILD={epoch:?} SRCINFO={src_epoch:?}"
+        );
+        assert_eq!(
+            epoch,
+            vec![PACMAN_EPOCH.to_string()],
+            "{dir}: PKGBUILD must set epoch={PACMAN_EPOCH}"
+        );
         // git package computes pkgver() at build time; SRCINFO keeps a placeholder.
         if !dir.ends_with("central-desktop-git") {
             assert_eq!(
@@ -242,5 +258,20 @@ fn eng_ops_030_101_srcinfo_matches_pkgbuild() {
                 .iter()
                 .any(|c| c == "central-desktop"),
         "-bin and -git must conflict with central-desktop"
+    );
+}
+
+/// CNTRL-T-003 — pacman epoch vs date batch pkgver (ENG.OPS.030 / ENG.OPS.020.203).
+#[test]
+fn eng_ops_030_205_pacman_epoch_orders_semver_above_date_batches() {
+    let root = workspace_root();
+    let script = read(&root, "scripts/release.sh");
+    assert!(
+        script.contains("epoch=${PACMAN_EPOCH}") || script.contains("epoch="),
+        "release.sh must set pacman epoch when building packages"
+    );
+    assert!(
+        pacman_version_prefers(1, "0.0.2", 0, "26.12.02b3"),
+        "epoch=1 + SemVer pkgver must beat legacy epoch=0 + date batch pkgver"
     );
 }

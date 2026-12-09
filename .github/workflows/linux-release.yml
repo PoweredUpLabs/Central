@@ -29,6 +29,18 @@ on:
         description: "Replace the files on an existing draft with this build"
         type: boolean
         default: false
+      channel:
+        description: "Release channel (staging, dev, or production)"
+        type: choice
+        options:
+          - staging
+          - dev
+          - production
+        default: staging
+      build_stamp:
+        description: "Promoting batch for production only (e.g. v26.12.08b2)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -39,6 +51,8 @@ concurrency:
 
 env:
   STAMP: ${{ inputs.stamp }}
+  RELEASE_CHANNEL: ${{ inputs.channel }}
+  RELEASE_BUILD_STAMP: ${{ inputs.build_stamp }}
 
 jobs:
   linux:
@@ -95,7 +109,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: pacman
-          path: releases/${{ inputs.stamp }}/arch/central-${{ inputs.stamp }}-x86_64.pkg.tar.zst
+          path: releases/${{ inputs.stamp }}/arch/Central-${{ inputs.stamp }}-INSTALL-pacman.pkg.tar.zst
           if-no-files-found: error
 
   windows:

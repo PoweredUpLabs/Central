@@ -1,7 +1,7 @@
 # Central product roadmap
 
 > **Source of unfinished work.** Every ID in this file is **planned**. None are marked done.
-> The locked Dewey draft’s 142 IDs are all listed below, together with the harvested rows. Codes: [`docs/taxonomy/dewey-draft.md`](taxonomy/dewey-draft.md) (LOCKED).
+> The locked Dewey draft’s 143 IDs are all listed below, together with the harvested rows. Codes: [`docs/taxonomy/dewey-draft.md`](taxonomy/dewey-draft.md) (LOCKED).
 > Built-in types and properties (required, default, pack): [`docs/content-model/`](content-model/types.md) is the source of truth; its Alpha rows are listed under *Alpha release: built-in types and properties*.
 > Promoted inventory: [`docs/features.md`](features.md). That list stays empty until a Rust-native test passes and Joshua reviews the change.
 
@@ -419,6 +419,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.QAH.030.201.BLD` The proof-surface report lists zero product IDs still hosted only on proof, session or demo surfaces <!-- sprint 59; tests: eng_qah_030_201_*; not promoted pending Joshua review -->
 - [ ] `ENG.QAH.030.202.BLD` No shell code opens a vault under a sprintNN subdirectory <!-- sprint 59; tests: eng_qah_030_202_*; not promoted pending Joshua review -->
 - [ ] `ENG.QAH.030.101.BLD` Every MVP roadmap ID has exactly one passing test whose name contains the ID <!-- sprint 59; tests: eng_qah_030_101_*; not promoted pending Joshua review -->
+- [ ] `ENG.QAH.040.101.BLD` Voice STAGING manual checklist / QA doc (CNTRL-T-016) <!-- docs: docs/testing/voice-staging-manual-checklist.md; not promoted pending Joshua review -->
 
 #### `ENG.OPS`
 
