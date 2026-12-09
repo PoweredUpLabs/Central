@@ -26,7 +26,11 @@ const STATUS_TABLE: &[(&str, KanbanStatus, &str)] = &[
     ("design", KanbanStatus::Design, "Design"),
     ("to-do", KanbanStatus::ToDo, "To Do"),
     ("blocked", KanbanStatus::Blocked, "Blocked"),
-    ("needs-attention", KanbanStatus::NeedsAttention, "Needs Attention"),
+    (
+        "needs-attention",
+        KanbanStatus::NeedsAttention,
+        "Needs Attention",
+    ),
     ("doing", KanbanStatus::Doing, "Doing"),
     ("review", KanbanStatus::Review, "Review"),
     ("done", KanbanStatus::Done, "Done"),
@@ -43,9 +47,10 @@ fn normalize_label(s: &str) -> String {
 /// Map GitHub Status column label → canonical status (legacy aliases included).
 pub fn from_github_status(label: &str) -> KanbanStatus {
     let n = normalize_label(label);
-    if let Some((_, status, _)) = STATUS_TABLE.iter().find(|(slug, _, gh)| {
-        n == *slug || normalize_label(gh) == n
-    }) {
+    if let Some((_, status, _)) = STATUS_TABLE
+        .iter()
+        .find(|(slug, _, gh)| n == *slug || normalize_label(gh) == n)
+    {
         return *status;
     }
     match n.as_str() {
@@ -85,9 +90,7 @@ pub fn to_grok_status_id(status: KanbanStatus) -> &'static str {
 pub fn to_legacy_grok_tracker_status_id(status: KanbanStatus) -> &'static str {
     match status {
         KanbanStatus::Backlog | KanbanStatus::Design | KanbanStatus::ToDo => "queued",
-        KanbanStatus::Blocked | KanbanStatus::NeedsAttention | KanbanStatus::Review => {
-            "for-review"
-        }
+        KanbanStatus::Blocked | KanbanStatus::NeedsAttention | KanbanStatus::Review => "for-review",
         KanbanStatus::Doing => "in-progress",
         KanbanStatus::Done => "done",
         KanbanStatus::Canceled => "canceled",
@@ -122,8 +125,7 @@ pub struct GrokTaskExport {
 
 impl GrokTaskExport {
     pub fn refresh_display_id(&mut self) {
-        self.display_id =
-            format_task_display_id(self.cntrl_id.as_deref(), Some(self.key.as_str()));
+        self.display_id = format_task_display_id(self.cntrl_id.as_deref(), Some(self.key.as_str()));
     }
 }
 
@@ -318,6 +320,7 @@ mod tests {
             github_url: None,
             cursor_task_key: None,
             linked_pull_requests: vec![],
+            display_id: "CNTRL-T-001".into(),
             content_hash: String::new(),
         };
         let grok = GrokTaskExport {
@@ -326,6 +329,7 @@ mod tests {
             status_id: "canceled".into(),
             cntrl_id: Some("CNTRL-T-001".into()),
             github_issue_number: None,
+            display_id: "CNTRL-T-001 · CNTRL-T-001".into(),
         };
         assert!(grok_task_matches_board(&grok, &unified));
     }
