@@ -18,6 +18,8 @@ pub enum KanbanStatus {
     Doing,
     Review,
     Done,
+    /// Terminal state: dropped or obsolete; distinct from [`Done`].
+    Canceled,
 }
 
 const STATUS_TABLE: &[(&str, KanbanStatus, &str)] = &[
@@ -29,6 +31,7 @@ const STATUS_TABLE: &[(&str, KanbanStatus, &str)] = &[
     ("doing", KanbanStatus::Doing, "Doing"),
     ("review", KanbanStatus::Review, "Review"),
     ("done", KanbanStatus::Done, "Done"),
+    ("canceled", KanbanStatus::Canceled, "Canceled"),
 ];
 
 fn normalize_label(s: &str) -> String {
@@ -51,12 +54,13 @@ pub fn from_github_status(label: &str) -> KanbanStatus {
         "in-progress" | "inprogress" | "doing" => KanbanStatus::Doing,
         "in-review" | "for-review" | "forreview" => KanbanStatus::Review,
         "needs-attention" | "needsattention" | "attention" => KanbanStatus::NeedsAttention,
-        "canceled" | "cancelled" => KanbanStatus::Backlog,
+        "canceled" | "cancelled" => KanbanStatus::Canceled,
         "closed" => KanbanStatus::Done,
         "designing" => KanbanStatus::Design,
         _ if n.contains("block") => KanbanStatus::Blocked,
         _ if n.contains("design") => KanbanStatus::Design,
         _ if n.contains("review") => KanbanStatus::Review,
+        _ if n.contains("cancel") => KanbanStatus::Canceled,
         _ if n.contains("done") => KanbanStatus::Done,
         _ if n.contains("doing") || n.contains("progress") => KanbanStatus::Doing,
         _ => KanbanStatus::Backlog,
@@ -88,6 +92,7 @@ pub fn to_legacy_grok_tracker_status_id(status: KanbanStatus) -> &'static str {
         }
         KanbanStatus::Doing => "in-progress",
         KanbanStatus::Done => "done",
+        KanbanStatus::Canceled => "canceled",
     }
 }
 
@@ -100,7 +105,7 @@ pub fn from_grok_status_id(id: &str) -> KanbanStatus {
         "queued" | "unstarted" => KanbanStatus::Backlog,
         "in-progress" => KanbanStatus::Doing,
         "for-review" => KanbanStatus::Review,
-        "canceled" => KanbanStatus::Backlog,
+        "canceled" | "cancelled" => KanbanStatus::Canceled,
         _ => KanbanStatus::Backlog,
     }
 }
@@ -248,5 +253,21 @@ mod tests {
             "for-review"
         );
         assert_eq!(to_legacy_grok_tracker_status_id(KanbanStatus::Done), "done");
+        assert_eq!(
+            to_legacy_grok_tracker_status_id(KanbanStatus::Canceled),
+            "canceled"
+        );
+    }
+
+    #[test]
+    fn canceled_distinct_from_done() {
+        assert_eq!(from_github_status("Canceled"), KanbanStatus::Canceled);
+        assert_eq!(from_github_status("Cancelled"), KanbanStatus::Canceled);
+        assert_eq!(from_grok_status_id("canceled"), KanbanStatus::Canceled);
+        assert_eq!(to_github_status(KanbanStatus::Canceled), "Canceled");
+        assert_ne!(
+            to_legacy_grok_tracker_status_id(KanbanStatus::Canceled),
+            to_legacy_grok_tracker_status_id(KanbanStatus::Done)
+        );
     }
 }

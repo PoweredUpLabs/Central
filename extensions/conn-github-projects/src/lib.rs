@@ -21,7 +21,7 @@ pub use grok_bridge::{
 };
 pub use issue_body::{parse_issue_body, render_issue_body, CanonicalIssueBody};
 pub use sync::{parse_board_items, UnifiedKanbanItem};
-pub use work_item::{CntrlId, CntrlKind};
+pub use work_item::{normalize_cntrl_token, CntrlId, CntrlKind};
 
 /// Load fixture GraphQL `data` object from `central-github-kanban pull` or tests.
 pub fn load_project_fixture(bytes: &[u8]) -> Result<Vec<ProjectBoardItem>, serde_json::Error> {

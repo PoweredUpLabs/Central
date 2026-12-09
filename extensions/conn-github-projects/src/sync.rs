@@ -25,16 +25,12 @@ pub struct UnifiedKanbanItem {
 impl UnifiedKanbanItem {
     pub fn from_board_item(item: &ProjectBoardItem, parsed: &CanonicalIssueBody) -> Self {
         let dewey_codes = merge_dewey_field_and_body(&item.dewey_codes_field, parsed);
-        let cntrl_id = parsed
-            .cntrl_id
-            .clone()
-            .or_else(|| {
-                item.title
-                    .split_whitespace()
-                    .next()
-                    .and_then(|h| crate::work_item::CntrlId::parse(h).ok())
-                    .map(|id| id.display())
-            });
+        let cntrl_id = parsed.cntrl_id.clone().or_else(|| {
+            item.title
+                .split_whitespace()
+                .next()
+                .and_then(|h| crate::work_item::normalize_cntrl_token(h))
+        });
         let title_short = item
             .title
             .split_once(' ')

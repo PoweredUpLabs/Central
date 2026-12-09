@@ -15,8 +15,11 @@ Same labels on **Anytype** boards and **Grok Build** Project tasks after migrati
 | 6 | Doing | `doing` |
 | 7 | Review | `review` |
 | 8 | Done | `done` |
+| 9 | Canceled | `canceled` |
 
-The connector (`conn-github-projects`) maps **case-insensitive** GitHub Status → slug. Legacy names (e.g. `Todo`, `In Progress`, `In Review`) map to the nearest row above for one migration pass.
+**Canceled** is a terminal state like **Done**, for work dropped or made obsolete (not shipped). The GitHub issue may also be closed; the board column still distinguishes canceled from completed.
+
+The connector (`conn-github-projects`) maps **case-insensitive** GitHub Status → slug. Legacy names (e.g. `Todo`, `In Progress`, `In Review`) map to the nearest row above for one migration pass. `Cancelled` (British spelling) maps to **Canceled**.
 
 ## Grok Build tracker migration
 
@@ -34,6 +37,7 @@ Cursor Project tracker ships with five lanes (`queued`, `in-progress`, `for-revi
 | `doing` | `in-progress` |
 | `review` | `for-review` |
 | `done` | `done` |
+| `canceled` | `canceled` |
 
 Comparison uses canonical status (GitHub label → slug table above); exports may still list canonical slugs or legacy ids — `from_grok_status_id` accepts both. When Cursor adds eight columns, switch proposals to canonical slugs (`to_grok_status_id`) in `grok_bridge`.
 
