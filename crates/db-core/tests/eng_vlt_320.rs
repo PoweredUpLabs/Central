@@ -181,7 +181,7 @@ fn eng_vlt_320_203_backup_made_before_migration() {
     for entry in std::fs::read_dir(parent.path()).unwrap() {
         let entry = entry.unwrap();
         let name = entry.file_name().to_string_lossy().to_string();
-        if name.starts_with("central-pre-migration-3500-") {
+        if name.starts_with("central-pre-migration-") && name.contains("-3500-") {
             assert!(entry.path().join("vault.sqlite").exists());
             found = true;
         }
