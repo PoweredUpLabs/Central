@@ -1,93 +1,122 @@
 [
   {
-    "key": "CT-114",
-    "title": "Kanban–GitHub Projects sync",
-    "status_id": "done",
-    "cntrl_id": null,
-    "github_issue_number": null
-  },
-  {
-    "key": "CT-117",
-    "title": "GitHub Projects SoT rollout",
-    "status_id": "done",
-    "cntrl_id": null,
-    "github_issue_number": null
-  },
-  {
-    "key": "CT-115",
-    "title": "GPU Whisper 0.0.2",
-    "status_id": "review",
-    "cntrl_id": null,
-    "github_issue_number": null
-  },
-  {
-    "key": "CT-116",
-    "title": "Voice staging manual checklist",
-    "status_id": "review",
-    "cntrl_id": null,
-    "github_issue_number": null
-  },
-  {
-    "key": "CT-113",
-    "title": "CNTRL prefix and Projects board",
-    "status_id": "review",
-    "cntrl_id": null,
-    "github_issue_number": null
-  },
-  {
-    "key": "CT-112",
-    "title": "Figma staging-review-production workflow",
-    "status_id": "review",
-    "cntrl_id": null,
-    "github_issue_number": null
-  },
-  {
-    "key": "CT-110",
-    "title": "CNTRL issue prefix and Projects board",
-    "status_id": "review",
-    "cntrl_id": null,
-    "github_issue_number": null
-  },
-  {
-    "key": "CT-107",
-    "title": "Test Wave G staging on Omarchy",
-    "status_id": "review",
-    "cntrl_id": null,
-    "github_issue_number": null
-  },
-  {
-    "key": "CT-73",
-    "title": "Anytype 1:1 object database MVP plan",
-    "status_id": "review",
-    "cntrl_id": null,
-    "github_issue_number": null
-  },
-  {
     "key": "CT-5",
     "title": "Try the live vault shell on Win11",
-    "status_id": "review",
-    "cntrl_id": null,
-    "github_issue_number": null
+    "status_id": "for-review",
+    "cntrl_id": "CNTRL-T-011",
+    "github_issue_number": 160,
+    "display_id": "CNTRL-T-011 · CT-5"
   },
   {
     "key": "CT-13",
     "title": "Wireframe every v4 Dewey component in a new Figma file",
-    "status_id": "review",
-    "cntrl_id": null,
-    "github_issue_number": null
+    "status_id": "for-review",
+    "cntrl_id": "CNTRL-T-012",
+    "github_issue_number": 161,
+    "display_id": "CNTRL-T-012 · CT-13"
+  },
+  {
+    "key": "CT-47",
+    "title": "Fix bugs logged after sprint 33",
+    "status_id": "queued",
+    "cntrl_id": "CNTRL-B-006",
+    "github_issue_number": 162,
+    "display_id": "CNTRL-B-006 · CT-47"
+  },
+  {
+    "key": "CT-73",
+    "title": "Anytype 1:1 object database MVP plan",
+    "status_id": "for-review",
+    "cntrl_id": "CNTRL-T-013",
+    "github_issue_number": 163,
+    "display_id": "CNTRL-T-013 · CT-73"
+  },
+  {
+    "key": "CT-107",
+    "title": "Test Wave G staging on Omarchy",
+    "status_id": "for-review",
+    "cntrl_id": "CNTRL-T-014",
+    "github_issue_number": 164,
+    "display_id": "CNTRL-T-014 · CT-107"
+  },
+  {
+    "key": "CT-112",
+    "title": "Figma staging-review-production workflow",
+    "status_id": "for-review",
+    "cntrl_id": "CNTRL-T-015",
+    "github_issue_number": 165,
+    "display_id": "CNTRL-T-015 · CT-112"
+  },
+  {
+    "key": "CT-115",
+    "title": "GPU Whisper 0.0.2",
+    "status_id": "for-review",
+    "cntrl_id": "CNTRL-F-020",
+    "github_issue_number": 150,
+    "display_id": "CNTRL-F-020 · CT-115"
+  },
+  {
+    "key": "CT-116",
+    "title": "Voice staging manual checklist",
+    "status_id": "for-review",
+    "cntrl_id": "CNTRL-T-016",
+    "github_issue_number": 149,
+    "display_id": "CNTRL-T-016 · CT-116"
+  },
+  {
+    "key": "CT-119",
+    "title": "Grok–GitHub issue footers alignment",
+    "status_id": "queued",
+    "cntrl_id": "CNTRL-T-017",
+    "github_issue_number": 168,
+    "display_id": "CNTRL-T-017 · CT-119"
   },
   {
     "key": "CT-118",
     "title": "GitHub Projects first pull",
     "status_id": "for-review",
     "cntrl_id": "CNTRL-T-010",
-    "github_issue_number": 152
+    "github_issue_number": 152,
+    "display_id": "CNTRL-T-010 · CT-118"
   },
   {
-    "key": "CT-47",
-    "title": "Fix bugs logged after sprint 33",
-    "status_id": "to-do",
+    "key": "CT-114",
+    "title": "Kanban–GitHub Projects sync",
+    "status_id": "done",
     "cntrl_id": null,
-    "github_issue_number": null
+    "github_issue_number": null,
+    "display_id": "CT-114"
+  },
+  {
+    "key": "CT-117",
+    "title": "GitHub Projects SoT rollout",
+    "status_id": "done",
+    "cntrl_id": null,
+    "github_issue_number": null,
+    "display_id": "CT-117"
+  },
+  {
+    "key": "CT-113",
+    "title": "CNTRL prefix and Projects board",
+    "status_id": "for-review",
+    "cntrl_id": null,
+    "github_issue_number": null,
+    "display_id": "CT-113"
+  },
+  {
+    "key": "CT-110",
+    "title": "CNTRL issue prefix and Projects board",
+    "status_id": "for-review",
+    "cntrl_id": null,
+    "github_issue_number": null,
+    "display_id": "CT-110"
+  },
+  {
+    "key": "CT-108",
+    "title": "Voice in app (coordination)",
+    "status_id": "done",
+    "cntrl_id": "CNTRL-F-018",
+    "github_issue_number": 144,
+    "display_id": "CNTRL-F-018 · CT-108"
   }
 ]

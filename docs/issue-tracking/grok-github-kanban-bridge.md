@@ -43,10 +43,13 @@ CENTRAL_GITHUB_TOKEN=… ./target/release/central-github-kanban pull \
     "title": "Kanban–GitHub Projects sync",
     "status_id": "for-review",
     "cntrl_id": "CNTRL-F-008",
-    "github_issue_number": 129
+    "github_issue_number": 129,
+    "display_id": "CNTRL-F-008 · CT-114"
   }
 ]
 ```
+
+`display_id` is **CNTRL primary, CT secondary** (`CNTRL-F-008 · CT-114`). The connector fills it from `cntrl_id` + `key` on reconcile and in `kanban-unified.json`.
 
 The coordinator applies `proposed_grok_status_id` from `kanban-reconcile.json` in the Grok Build tracker. Until the tracker exposes eight statuses, proposals use **legacy** ids (`queued`, `in-progress`, `for-review`, `done`) per [`status-vocabulary.md`](status-vocabulary.md). Agents should read GitHub or unified JSON for queue state once sync is routine.
 

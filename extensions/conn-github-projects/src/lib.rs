@@ -19,8 +19,10 @@ pub use grok_bridge::{
     to_github_status, to_grok_status_id, to_legacy_grok_tracker_status_id, GrokTaskExport,
     KanbanStatus, SyncReconcileRow,
 };
-pub use issue_body::{parse_grok_link_token, parse_issue_body, render_issue_body, CanonicalIssueBody};
-pub use sync::{parse_board_items, UnifiedKanbanItem};
+pub use issue_body::{
+    parse_grok_link_token, parse_issue_body, render_issue_body, CanonicalIssueBody,
+};
+pub use sync::{format_task_display_id, parse_board_items, UnifiedKanbanItem};
 pub use work_item::{CntrlId, CntrlKind};
 
 /// Load fixture GraphQL `data` object from `central-github-kanban pull` or tests.

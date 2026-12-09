@@ -6,6 +6,16 @@ use crate::graphql::ProjectBoardItem;
 use crate::pull_requests::LinkedPullRequest;
 use crate::issue_body::{merge_dewey_field_and_body, parse_issue_body, CanonicalIssueBody, render_issue_body};
 
+/// Primary **CNTRL** id for display; optional **CT-###** secondary when linked.
+pub fn format_task_display_id(cntrl_id: Option<&str>, cursor_task_key: Option<&str>) -> String {
+    match (cntrl_id, cursor_task_key) {
+        (Some(c), Some(ct)) => format!("{c} · {ct}"),
+        (Some(c), None) => c.to_string(),
+        (None, Some(ct)) => ct.to_string(),
+        (None, None) => String::new(),
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct UnifiedKanbanItem {
     pub cntrl_id: Option<String>,
@@ -19,6 +29,8 @@ pub struct UnifiedKanbanItem {
     pub github_url: Option<String>,
     pub cursor_task_key: Option<String>,
     pub linked_pull_requests: Vec<LinkedPullRequest>,
+    /// `CNTRL-… · CT-…` when both exist; otherwise CNTRL or CT alone.
+    pub display_id: String,
     pub content_hash: String,
 }
 
@@ -49,6 +61,8 @@ impl UnifiedKanbanItem {
         )
         .to_hex()
         .to_string();
+        let cursor_task_key = parsed.cursor_task_key.clone();
+        let display_id = format_task_display_id(cntrl_id.as_deref(), cursor_task_key.as_deref());
         Self {
             cntrl_id,
             dewey_codes,
@@ -59,8 +73,9 @@ impl UnifiedKanbanItem {
             github_issue_number: item.issue_number,
             github_project_item_id: Some(item.project_item_id.clone()),
             github_url: item.url.clone(),
-            cursor_task_key: parsed.cursor_task_key.clone(),
+            cursor_task_key,
             linked_pull_requests: item.linked_pull_requests.clone(),
+            display_id,
             content_hash,
         }
     }
