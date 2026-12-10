@@ -217,6 +217,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.CHN.010.001.DSK` Channel sidebar surface, subtle right border & top-left toggle (200 → 64 → 0px) (📋) — prior evidence (unverified, was ✅): `shell.slint` ZONE 1
 - `SHL.CHN.110.201.DSK` Global Pin 1: Master Command Center Dashboard button (📋)
 - `SHL.CHN.120.201.DSK` Global Pin 2: Pepper HQ Agent Space button (📋)
+- `SHL.CHN.130.201.DSK` Open settings (gear) in the channel sidebar (📋) — `shell.slint`; approved 2026-12-03
 - `SHL.CHN.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` (📋) — prior evidence (unverified, was ✅): `main.rs` bind spaces
 - `SHL.CHN.210.201.DSK` `select_space(space_id)` switching active vault partition (📋) — prior evidence (unverified, was ✅): `UiIntent::SwitchSpace`
 - `SHL.CHN.220.101.DSK` Joined Public Community Hubs list (generic third-party) (📋)
@@ -232,9 +233,11 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.SPC.220.101.DSK` Object Types / Sets tree with live SQLite counts (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `SHL.SPC.220.201.DSK` Click Object Type → route Zone 4 to Query View (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `SHL.SPC.220.202.DSK` + New Type popover / custom type creation (📋) — prior evidence (unverified, was ✅): `UiIntent::CreateCustomType`
+- `SHL.SPC.220.204.DSK` New object of the type selected in Object Types (`+ New ‹type›`) (📋) — `space-sidebar.slint`; approved 2026-12-03
 - `SHL.SPC.230.101.DSK` Pinned Favorites list (📋)
 - `SHL.SPC.230.102.DSK` Saved Views nav links (📋)
 - `SHL.SPC.230.103.DSK` Installed Tool shortcut links (📋)
+- `SHL.SPC.230.105.DSK` Shared data sidebar link to the Shared Data ledger (`CVS.SHR`) (📋) — `space-sidebar.slint`; approved 2026-12-03. (`230.104` is per-member favorites on the later roadmap.)
 - `SHL.SPC.240.201.DSK` Trash / Bin soft-delete list (📋)
 - `SHL.SPC.240.202.DSK` Restore from Bin (📋)
 - `SHL.SPC.240.203.DSK` Permanent purge from Bin (📋)
@@ -242,6 +245,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 **SHL.TOP — Zone 3: Topbar**
 
 - `SHL.TOP.010.001.DSK` Sticky horizontal topbar layout (📋) — prior evidence (unverified, was ✅): (no path noted)
+- `SHL.TOP.020.001.DSK` Status bar strip along the bottom of the canvas (📋) — `status-bar.slint`; approved 2026-12-04
 - `SHL.TOP.110.101.DSK` Breadcrumb trail display (📋) — prior evidence (unverified, was 🧪): `breadcrumb_trail` property
 - `SHL.TOP.110.102.DSK` Back / forward navigation stack (📋)
 - `SHL.TOP.120.101.DSK` Global command & i8 semantic vector search bar (📋)
@@ -249,7 +253,10 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.TOP.130.201.DSK` Primary + New Object button (📋) — prior evidence (unverified, was ✅): `UiIntent::CreateObject`
 - `SHL.TOP.140.101.DSK` Iroh P2P sync status pill (📋) — prior evidence (unverified, was 🧪): chrome present; not full live peer health
 - `SHL.TOP.140.401.DSK` Share Object UCAN context trigger (📋) — prior evidence (unverified, was 🧪): share button; placeholder target space
+- `SHL.TOP.140.402.DSK` Vault privacy ("Private vault") in the status bar (📋) — `status-bar.slint`; approved 2026-12-04
+- `SHL.TOP.150.101.DSK` Agent activity ("Pepper idle") in the status bar (📋) — `status-bar.slint`; approved 2026-12-04
 - `SHL.TOP.150.201.DSK` [🤖 Ask Pepper] Co-Pilot Drawer toggle (Cmd+J) (📋)
+- `SHL.TOP.180.101.DSK` Object stats in the status bar (word and open-task counts) (📋) — `status-bar.slint`; approved 2026-12-04
 
 **SHL.SET — Settings & Vault Admin**
 
@@ -257,6 +264,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.SET.210.202.DSK` Rail collapse preferences (📋)
 - `SHL.SET.220.101.DSK` Ed25519 identity / profile display (📋) — prior evidence (unverified, was 🧪): `profile_username` in settings modal; not a full key inspector
 - `SHL.SET.220.201.DSK` Reset / Wipe Local Vault button (📋) — prior evidence (unverified, was ✅): `UiIntent::ResetVault` / `VaultManager::reset_vault`
+- `SHL.SET.270.101.DSK` Running build version in the status bar; a click opens Settings › Updates (📋) — `status-bar.slint`; approved 2026-12-04
 
 *Vault and settings frames (added 2026-12-03 with the Figma Dev / Staging pass; frame and modal codes only, features above and in `docs/roadmap.md`):*
 
@@ -299,16 +307,20 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 **CVS.BLK — Block Editor Canvas**
 
 - `CVS.BLK.010.001.DSK` Zone 4 Object Editor scroll container (📋) — prior evidence (unverified, was ✅): (no path noted)
+- `CVS.BLK.010.002.DSK` Editor tools surface frame and the button that opens it (📋) — approved 2026-12-03; reserved (Sprint 21 surface removed on staging)
 - `CVS.BLK.110.201.DSK` Editable object title (📋) — prior evidence (unverified, was ✅): `update_object_title`
 - `CVS.BLK.110.202.DSK` Object icon picker (📋)
 - `CVS.BLK.110.203.DSK` Clickable Type badge mutation (📋) — prior evidence (unverified, was ✅): `change_object_type`
+- `CVS.BLK.110.401.DSK` Object-level Private / Shared visibility toggle (📋) — `inspector.slint`; approved 2026-12-03
 - `CVS.BLK.120.101.DSK` Dynamic properties header (📋) — prior evidence (unverified, was ✅): (no path noted)
+- `CVS.BLK.120.102.DSK` Featured properties row under the title (📋) — `sprint-15-object-chrome.slint`; approved 2026-12-03
 - `CVS.BLK.120.201.DSK` Inline property value editing (📋) — prior evidence (unverified, was ✅): `update_object_property`
 - `CVS.BLK.120.202.DSK` + Add Property schema popover (📋) — prior evidence (unverified, was ✅): `add_property_to_object`
 - `CVS.BLK.120.401.DSK` Per-property privacy lock toggle (📋) — prior evidence (unverified, was ✅): `toggle_property_visibility`
 - `CVS.BLK.140.002.DSK` Task Done checkbox before the title; a done task's title is struck through (📋)
 - `CVS.BLK.140.006.DSK` A done task is struck through and muted wherever its title shows: query table, board, timeline, gallery, list and month calendar; a set's grid, list, gallery, board and calendar day; sidebar Recent and Favorites; dashboard Pinned and Today; links; Ctrl+K search (📋)
 - `CVS.BLK.140.005.DSK` Date property calendar: month grid, Today, Tomorrow and Clear; saves a real date shown as "Dec 10, 2026" (📋)
+- `CVS.BLK.210.201.DSK` To-do block checkbox marks the block done or not done (📋) — `blocks.slint`; approved 2026-12-03
 - `CVS.BLK.210.301.DSK` Enter key → split / insert block (📋) — prior evidence (unverified, was ✅): `split_or_insert_block` / `editor-block::split_or_insert_after`
 - `CVS.BLK.210.302.DSK` Backspace at offset 0 → merge into previous block (📋) — prior evidence (unverified, was 🧪): `MergeEditorBlock` + `editor-block::merge` exist; **not wired in `central-shell`**
 - `CVS.BLK.210.303.DSK` `/slash` command kind conversion (`/h1`, `/todo`, `/code`, `/embed`) (📋) — prior evidence (unverified, was ✅): `update_block_text_or_slash`
@@ -342,6 +354,8 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **CVS.SCM — Schema, Types & Templates Manager**
 
+- `CVS.SCM.010.001.DSK` Schema & types panel frame and the Types button that opens it (📋) — `cvs-scm.slint` / space sidebar; approved 2026-12-03
+- `CVS.SCM.010.002.DSK` Templates and property library overlay frame and its close button (📋) — `sprint-16.slint`; approved 2026-12-03
 - `CVS.SCM.210.201.DSK` Custom ObjectType creation (📋) — prior evidence (unverified, was 🧪): `CreateCustomType` modal; not full inspector
 - `CVS.SCM.210.202.DSK` Property schema designer / type inspector (📋)
 - `CVS.SCM.220.201.DSK` Reusable Template (`system/template`) block-tree editor (📋)
@@ -488,6 +502,8 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `ENG.VLT.220.202.COR` Create an object of a type in a Space (typed object DB write) (📋)
 - `ENG.VLT.220.203.COR` Set and change a typed property on an object (typed object DB write) (📋)
 - `ENG.VLT.220.101.COR` Query objects by Space, type, and property filter from the SQLite projection — **only** query path for UI / HTTP / MCP; requires `QueryCapability` (owner full access, or verified UCAN scope; `None` → empty; no caller SQL) (📋) — tests: `eng_vlt_220_101_*` in `crates/db-core`
+- `ENG.VLT.390.201.COR` Every write to an object is recorded as a change on that object's document; no write edits the SQLite row alone (📋) — recoded from `ENG.VLT.310.201.COR`, which is the Agent type in `docs/content-model/types.md`
+- `ENG.VLT.390.202.COR` A change and its projection rows commit in one transaction (📋) — recoded from `ENG.VLT.320.201.COR`, which is the Added date property in `docs/content-model/properties.md`
 
 **ENG.SYN**
 
@@ -522,10 +538,10 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 | Status | Count |
 |---|---|
-| 📋 | **143** |
+| 📋 | **183** |
 | ✅ | **0** (reset — awaiting tests) |
 | 🧪 | **0** (reset — awaiting tests) |
-| **Total IDs** | **143** |
+| **Total IDs** | **183** |
 
 
 ---
