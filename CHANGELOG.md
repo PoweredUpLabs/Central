@@ -17,7 +17,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Fixed
 
-- **Channel rail width docs match code** (`CNTRL-B-004` / #127). Token mapping
+- **Channel rail width docs match code** (`CNTRL-B-004` / #127,
+  [#188](https://github.com/PoweredUpLabs/Central/pull/188)). Token mapping
   and current-focus now say 200 / 64 / 0 for the channel sidebar and 200 / 0
   for widgets, matching `design-tokens.slint`.
 
