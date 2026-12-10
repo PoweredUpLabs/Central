@@ -18,9 +18,9 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
         window.show().unwrap();
         let bridge = window.global::<central_shell::CentralUiBridge>();
         let tokens = window.global::<central_shell::CentralTokens>();
-        let full = tokens.get_layout_channels_rail_width().get();
-        let slim = tokens.get_layout_channels_rail_slim_width().get();
-        let widgets_w = tokens.get_layout_space_sidebar_width().get();
+        let full = tokens.get_layout_channels_rail_width();
+        let slim = tokens.get_layout_channels_rail_slim_width();
+        let widgets_w = tokens.get_layout_space_sidebar_width();
         assert!(near(full, 200.0), "token full width {full}");
         assert!(near(slim, 64.0), "token slim width {slim}");
         assert!(near(widgets_w, 200.0), "token widgets width {widgets_w}");
