@@ -30,10 +30,10 @@ from `apps/central-shell/ui/design-tokens.slint` on 2026-12-03.
 | Tags | `color/tag/` | 26 | `color-tag-<color>-bg` / `-fg` for the 12 label colors plus `purple` |
 | Spacing | `spacing/` | 7 | `spacing-2xs` … `spacing-2xl` |
 | Radius | `radius/` | 6 | `radius-xs` … `radius-xl`, `radius-full` |
-| Layout | `layout/` | 4 | `layout-channels-rail-width` (200), `-space-sidebar-width` (240), `-inspector-drawer-width` (420), `-topbar-height` (44) |
+| Layout | `layout/` | 5 | `layout-channels-rail-width` (200), `-slim-width` (64), `-space-sidebar-width` (200), `-inspector-drawer-width` (420), `-topbar-height` (44) |
 | Font sizes | `font/` | 8 | `font-hero-title`, `-h1`, `-h2`, `-h3`, `-body-md`, `-body-sm`, `-caption`, `-mono` |
 
-That is all 86 token properties in `design-tokens.slint`. The 17 icon
+That is all 87 token properties in `design-tokens.slint`. The 17 icon
 properties in the same file (`extension`, `person`, `search`, …) are not
 tokens. They are drawn as `icon/<name>` components on page 3.
 

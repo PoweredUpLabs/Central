@@ -15,6 +15,12 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+### Fixed
+
+- **Channel rail width docs match code** (`CNTRL-B-004` / #127). Token mapping
+  and current-focus now say 200 / 64 / 0 for the channel sidebar and 200 / 0
+  for widgets, matching `design-tokens.slint`.
+
 ### Changed
 
 - **App version is now `0.0.2`** (Powerline's choice). The Cargo workspace,
