@@ -14,8 +14,9 @@ fn main() {
         println!("cargo:rustc-env=SLINT_EMIT_DEBUG_INFO=1");
     }
 
+    // No Slint widget style. Chrome does not import std-widgets; if a style
+    // is required later, use fluent-dark (never Material).
     let config = slint_build::CompilerConfiguration::new()
-        .with_style("material-dark".into())
         .with_debug_info(emit_debug)
         .embed_resources(slint_build::EmbedResourcesKind::EmbedFiles);
 
@@ -23,5 +24,5 @@ fn main() {
     println!("cargo:rerun-if-changed=ui/central-fonts.slint");
 
     slint_build::compile_with_config("ui/central.slint", config)
-        .expect("failed to compile ui/central.slint with material-dark style");
+        .expect("failed to compile ui/central.slint");
 }
