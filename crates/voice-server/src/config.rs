@@ -112,6 +112,9 @@ pub struct ServerConfig {
     pub llm: LlmConfig,
     pub whisper_model: Option<PathBuf>,
     pub whisper_language: Option<String>,
+    pub whisper_use_gpu: voice_core::stt::WhisperUseGpu,
+    pub whisper_gpu_backend: Option<voice_core::stt::SttBackend>,
+    pub whisper_gpu_device: i32,
     pub edge_voice: String,
     pub stt_engine: SttEngineChoice,
     pub piper_bin: PathBuf,
@@ -134,6 +137,9 @@ impl Default for ServerConfig {
             llm: LlmConfig::default(),
             whisper_model: None,
             whisper_language: Some("en".into()),
+            whisper_use_gpu: voice_core::stt::WhisperUseGpu::Auto,
+            whisper_gpu_backend: None,
+            whisper_gpu_device: 0,
             edge_voice: DEFAULT_EDGE_VOICE.into(),
             stt_engine: SttEngineChoice::SuperWhisper,
             piper_bin: PathBuf::from("piper"),
@@ -227,6 +233,19 @@ impl ServerConfig {
         config.whisper_model = get("WHISPER_MODEL_PATH").map(PathBuf::from);
         if let Some(v) = get("WHISPER_LANGUAGE") {
             config.whisper_language = (v != "auto").then_some(v);
+        }
+        if let Some(v) = get("WHISPER_USE_GPU") {
+            config.whisper_use_gpu = voice_core::stt::WhisperUseGpu::parse_env(&v)
+                .map_err(|e| invalid("WHISPER_USE_GPU", &v, &e.to_string()))?;
+        }
+        if let Some(v) = get("WHISPER_GPU_BACKEND") {
+            let backend = voice_core::stt::SttBackend::parse_env(&v)
+                .map_err(|e| invalid("WHISPER_GPU_BACKEND", &v, &e.to_string()))?;
+            config.whisper_gpu_backend = Some(backend);
+        }
+        if let Some(v) = get("WHISPER_GPU_DEVICE") {
+            config.whisper_gpu_device = voice_core::stt::parse_whisper_gpu_device(&v)
+                .map_err(|e| invalid("WHISPER_GPU_DEVICE", &v, &e.to_string()))?;
         }
 
         if let Some(v) = get("EDGE_TTS_VOICE") {
@@ -339,5 +358,27 @@ mod tests {
         assert!(from(&[("VAD_SILENCE_MS", "soon")]).is_err());
         assert!(from(&[("OUTPUT_FRAME_MS", "10")]).is_err());
         assert!(from(&[("VOICE_EVENT_DIALECT", "v2")]).is_err());
+    }
+
+    #[test]
+    fn reads_whisper_gpu_env() {
+        use voice_core::stt::{SttBackend, WhisperUseGpu};
+
+        let config = from(&[
+            ("WHISPER_USE_GPU", "false"),
+            ("WHISPER_GPU_BACKEND", "cpu"),
+            ("WHISPER_GPU_DEVICE", "1"),
+        ])
+        .unwrap();
+        assert_eq!(config.whisper_use_gpu, WhisperUseGpu::Off);
+        assert_eq!(config.whisper_gpu_backend, Some(SttBackend::Cpu));
+        assert_eq!(config.whisper_gpu_device, 1);
+    }
+
+    #[test]
+    fn rejects_invalid_whisper_gpu_env() {
+        assert!(from(&[("WHISPER_USE_GPU", "sometimes")]).is_err());
+        assert!(from(&[("WHISPER_GPU_BACKEND", "tensor")]).is_err());
+        assert!(from(&[("WHISPER_GPU_DEVICE", "-1")]).is_err());
     }
 }

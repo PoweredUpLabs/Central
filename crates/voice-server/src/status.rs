@@ -50,7 +50,12 @@ pub fn status_json(state: &AppState) -> Value {
         "dialect": dialect_label(config.dialect),
         "edge_voice": config.edge_voice,
         "stt_engine": config.stt_engine.env_value(),
-        "whisper_accel": WhisperAccel::compiled().dewey_code(),
+        "whisper_accel": state
+            .engines
+            .stt
+            .whisper_active_backend()
+            .unwrap_or_else(WhisperAccel::compiled)
+            .dewey_code(),
         "components": components,
         "connection": connection_section(config, &state.runtime),
     })
