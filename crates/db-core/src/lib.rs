@@ -22,6 +22,7 @@ pub mod query_collection;
 pub mod release_stamp;
 pub mod schema;
 pub mod schema_objects;
+pub mod schema_tier;
 pub mod search;
 pub mod sprint20;
 pub mod sprint22;
@@ -57,6 +58,7 @@ pub use model::{
     TASK_STATUS_DESIGN, TASK_STATUS_DONE, TASK_STATUS_IN_PROGRESS, TASK_STATUS_OPTIONS,
     TASK_STATUS_TODO,
 };
+pub use model::{property_format_of, property_format_slug};
 pub use query_collection::{
     utc_day_millis, CalendarDayGroup, DeviceDisplay, InlineBlockKind, InlineBlockRows, LinkEdge,
     LinkGraph, ObjectLinkPanel, QueryEvaluation, QuerySource, SavedViewRecord,
@@ -113,17 +115,19 @@ pub use templates_ops::{
     TEMPLATE_SWITCH_OPEN_KEY,
 };
 pub use types::{
-    AgentProperties, BinEntry, Blake3Hash, ChannelPreferences, CollectionFiling, DisplayFormat,
-    ExtensionCapabilityManifest, FilterOperator, FilterPredicate, HeaderPosition,
-    InferenceRoutePreference, JoinedCommunityHub, LayoutType, LibraryPropertyDraft, LocalApiKey,
-    LocalApiKeyAccess, ObjectChangeRevision, ObjectDoc, ObjectId, ObjectType, ObjectTypeCategory,
-    ObjectTypeLayoutConfig, PackManifest, PropertiesViewMode, PropertyDefinition, PropertyFormat,
-    PropertyKind, PropertyLibraryRecord, PropertyScope, PropertySection, PropertyUsage,
-    PropertyUsageRow, PropertyValue, QueryCapability, RegisteredProperty, RemovalHistoryEntry,
-    SelectOptionPill, ShareGrant, SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId,
-    SpaceMember, TemplateSchema, TemplateStamp, TypeLibraryRecord, TypeSchema,
-    UcanMemberCapability, ViewLayoutMode, ViewProperties, Visibility, SOURCE_TEMPLATE_ID_KEY,
-    SOURCE_TEMPLATE_VERSION_KEY, SYSTEM_ROLE_KEY, TEMPLATE_COLLECTION_ROLE, TEMPLATE_VERSION_KEY,
+    AgentProperties, AiTier, BinEntry, Blake3Hash, ChannelPreferences, CollectionFiling,
+    DisplayFormat, ExtensionCapabilityManifest, FilterOperator, FilterPredicate, HeaderPosition,
+    InferenceRoutePreference, JoinedCommunityHub, LayoutType, LibraryPropertyDraft,
+    LocalApiAuditEntry, LocalApiKey, LocalApiKeyAccess, LocalApiKeyGrant, ObjectChangeRevision,
+    ObjectDoc, ObjectId, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PackManifest,
+    PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind, PropertyLibraryRecord,
+    PropertyScope, PropertySection, PropertyUsage, PropertyUsageRow, PropertyValue,
+    QueryCapability, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill, ShareGrant,
+    SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, SpaceMember, TemplateSchema,
+    TemplateStamp, TypeLibraryRecord, TypeSchema, UcanMemberCapability, ViewLayoutMode,
+    ViewProperties, Visibility, LOCAL_API_SCOPES, SCOPE_OBJECTS_READ, SCOPE_OBJECTS_WRITE,
+    SCOPE_PRIVATE_READ, SCOPE_TASKS_WRITE, SOURCE_TEMPLATE_ID_KEY, SOURCE_TEMPLATE_VERSION_KEY,
+    SYSTEM_ROLE_KEY, TEMPLATE_COLLECTION_ROLE, TEMPLATE_VERSION_KEY,
 };
 pub use vault::{
     derive_ucan_root_cid, format_date_ms, format_deep_link, local_today_ymd, parse_date_input,

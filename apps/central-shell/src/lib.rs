@@ -88,6 +88,8 @@ mod io_ui;
 pub use io_ui::{wire_import_export, wire_import_export_host, wire_import_export_shell};
 
 pub mod local_api_host;
+pub mod plugin_host;
+pub mod plugins;
 pub use local_api_host::{maybe_start_on_login, wire_settings_api_host, wire_settings_api_shell};
 
 pub mod host_linux;
@@ -887,6 +889,8 @@ pub fn wire_live_vault(
     wire_settings_api_shell(window, vault.clone());
     // SHL.TOP.120.101 / 120.201: top bar search and Ctrl+K run full-text search.
     wire_marketplace_packs(window, vault.clone());
+    // ENG.XRT.010.201.COR: plugins read and write this vault through `ShellHost`.
+    plugins::runtime().connect_vault(vault.clone());
     wire_topbar_search(vault);
     wire_tol_tools(window);
 }

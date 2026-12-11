@@ -3,7 +3,9 @@
 use std::sync::{Arc, Mutex};
 
 use axum::http::StatusCode;
-use db_core::{LocalApiKey, LocalApiKeyAccess, VaultManager};
+use db_core::{
+    AiTier, LocalApiKey, LocalApiKeyAccess, LocalApiKeyGrant, VaultManager, SCOPE_OBJECTS_READ,
+};
 use rand::Rng;
 use serde::{Deserialize, Serialize};
 
@@ -68,10 +70,24 @@ pub struct PairRequest {
     pub space_ids: Vec<String>,
     #[serde(default = "default_access")]
     pub access: String,
+    /// Agent or tool name shown on the key row in Settings (for example "Luna").
+    #[serde(default)]
+    pub label: Option<String>,
+    /// `local`, `private-remote` or `public-remote` (default, strictest).
+    #[serde(default)]
+    pub tier: Option<String>,
+    /// Named scopes requested, for example `["objects:read", "tasks:write"]`.
+    /// Default is read only. The owner can change them in Settings > API keys.
+    #[serde(default)]
+    pub scopes: Option<Vec<String>>,
+    /// Object types the key may create or change. Empty means every type.
+    #[serde(default)]
+    pub types: Vec<String>,
 }
 
+/// Keys are read only unless the client asks for more (Agent Hub gate).
 fn default_access() -> String {
-    "read-write".into()
+    "read".into()
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -81,6 +97,12 @@ pub struct PairResponse {
     pub prefix: String,
     pub space_ids: Vec<String>,
     pub access: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
+    pub tier: String,
+    /// Scopes in force (write scopes need read-write access; private needs a tier
+    /// that may read private properties).
+    pub scopes: Vec<String>,
 }
 
 pub fn pair(
@@ -106,9 +128,33 @@ pub fn pair(
             "no spaces available for pairing".into(),
         ));
     }
-    let access = LocalApiKeyAccess::parse(&req.access).unwrap_or(LocalApiKeyAccess::ReadWrite);
+    let access = LocalApiKeyAccess::parse(&req.access).unwrap_or(LocalApiKeyAccess::Read);
+    let tier = match req.tier.as_deref() {
+        None => AiTier::PublicRemote,
+        Some(raw) => AiTier::parse(raw).ok_or_else(|| {
+            (
+                StatusCode::BAD_REQUEST,
+                format!("unknown tier {raw:?}; use local, private-remote or public-remote"),
+            )
+        })?,
+    };
+    let scopes = req.scopes.clone().unwrap_or_else(|| {
+        let mut base = vec![SCOPE_OBJECTS_READ.to_string()];
+        if access == LocalApiKeyAccess::ReadWrite && req.scopes.is_none() && req.tier.is_none() {
+            // Older clients sent only `access`; keep their writes working.
+            base.push(db_core::SCOPE_OBJECTS_WRITE.to_string());
+            base.push(db_core::SCOPE_TASKS_WRITE.to_string());
+        }
+        base
+    });
+    let grant = LocalApiKeyGrant {
+        label: req.label.clone(),
+        tier,
+        scopes,
+        allowed_types: req.types.clone(),
+    };
     let issued = vault
-        .create_local_api_key(&space_ids, access)
+        .create_local_api_key_with_grant(&space_ids, access, &grant)
         .map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))?;
     // Rotate challenge after a successful pair so the code is single-use.
     auth.refresh();
@@ -127,6 +173,13 @@ pub fn pair(
         prefix: stored.display_prefix(),
         space_ids: issued.space_ids,
         access: access.as_str().to_string(),
+        tier: stored
+            .tier
+            .unwrap_or(AiTier::PublicRemote)
+            .as_str()
+            .to_string(),
+        scopes: stored.effective_scopes(),
+        label: stored.label,
     })
 }
 

@@ -318,7 +318,7 @@ fn eng_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
     // Every Dewey ID used in code is documented, or is on the shrink-only allow-list.
     let code_ids = collect_dewey_ids_from_tree(
         &root,
-        &["apps", "crates", "extensions"],
+        &["apps", "crates", "extensions", "plugins"],
         Some(&["rs", "slint"]),
     );
     let mut documented = collect_dewey_ids_from_tree(&root, &["docs/taxonomy"], None);

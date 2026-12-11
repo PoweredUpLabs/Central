@@ -147,7 +147,7 @@ fn eng_vlt_380_203_bundle_space_round_trip_with_file() {
             "specimen",
             "Specimen",
             "Specimens",
-            LayoutType::Note,
+            LayoutType::Basic,
         )
         .unwrap();
     vault

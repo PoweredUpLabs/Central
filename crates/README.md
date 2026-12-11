@@ -54,3 +54,9 @@ workspace pin is kept so `server-node` / `central-shell` keep building.
 | msedge-tts | `0.4.1` | default `blocking` feature, run on `spawn_blocking` |
 | whisper-rs | `0.16.0` | **optional** (`whisper`); builds once cmake, clang and `libstdc++-14-dev` are installed |
 | silero-vad-rs / ort | not in graph | **omitted**; `ort-sys` download-binaries TLS failed |
+
+## plugin-sdk
+
+`central-plugin-sdk` (own SemVer, starts at 0.1.0): `plugin.toml` manifest, trust tiers,
+categories, the five seams and the `Host` trait. Depends on no workspace crate. The `host`
+feature adds the registry the shell uses. See issue #213.
