@@ -354,6 +354,8 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.VLT.380.203.COR` A portable JSON bundle exports and re-imports a space including file bytes <!-- tests: eng_vlt_380_203_* in crates/db-core; sprint 55; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.380.204.COR` Export of a view exports the current result set only <!-- tests: eng_vlt_380_204_* in crates/db-core; sprint 55; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.380.101.COR` Bundle import refuses an unsupported manifest version with a clear error <!-- tests: eng_vlt_380_101_* in crates/db-core; sprint 55; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.420.401.COR` Every read or write by an API key, MCP client or member checks the object's own access, not only its Space; an API key never sees private properties <!-- tests: eng_vlt_420_401_* in crates/local-api; issue #218 -->
+- [ ] `ENG.VLT.420.402.COR` Switching a share off stops it at once: the grant's UCAN is revoked, sync refuses it and the shared copy is dropped <!-- tests: eng_vlt_420_402_* in crates/db-sync; issue #218 -->
 
 #### `ENG.SYN`
 
