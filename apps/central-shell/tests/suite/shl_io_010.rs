@@ -51,12 +51,11 @@ pub fn shl_io_010_201_import_summary_ui() {
         bridge.set_source_path(SharedString::from(folder.path().display().to_string()));
         bridge.set_conflict_policy(SharedString::from("skip"));
 
-        let run: Vec<_> = ElementHandle::find_by_accessible_label(&window, "run-import").collect();
-        assert_eq!(run.len(), 1, "run-import button");
+        let run = io_controls(&window, "SHL.IO.010.201.DSK", |v| v.starts_with("run|"));
+        assert_eq!(run.len(), 1, "run import button");
         run[0].single_click(PointerEventButton::Left).await;
 
-        let summary: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.IO.010.201.DSK").collect();
+        let summary = io_controls(&window, "SHL.IO.010.201.DSK", |v| v.starts_with("created:"));
         assert_eq!(summary.len(), 1);
         let value = summary[0]
             .accessible_value()
@@ -111,18 +110,15 @@ pub fn shl_io_010_202_export_scope_ui() {
         bridge.set_mode(SharedString::from("export"));
         slint::platform::update_timers_and_animations();
 
-        let export_mode: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "export-mode").collect();
+        let export_mode = io_controls(&window, "SHL.IO.010.202.DSK", |v| v == "mode");
         assert_eq!(export_mode.len(), 1);
         export_mode[0].single_click(PointerEventButton::Left).await;
 
-        let space_scope: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "export-scope-space").collect();
+        let space_scope = io_controls(&window, "SHL.IO.010.202.DSK", |v| v == "scope:space");
         assert_eq!(space_scope.len(), 1, "space scope chip");
         space_scope[0].single_click(PointerEventButton::Left).await;
 
-        let bundle_format: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "export-format-bundle").collect();
+        let bundle_format = io_controls(&window, "SHL.IO.010.202.DSK", |v| v == "format:bundle");
         assert_eq!(bundle_format.len(), 1, "bundle format chip");
         bundle_format[0]
             .single_click(PointerEventButton::Left)
@@ -131,8 +127,7 @@ pub fn shl_io_010_202_export_scope_ui() {
         assert_eq!(bridge.get_export_scope().as_str(), "space");
         assert_eq!(bridge.get_export_format().as_str(), "bundle");
 
-        let status: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.IO.010.202.DSK").collect();
+        let status = io_controls(&window, "SHL.IO.010.202.DSK", |v| v == "space|bundle");
         assert_eq!(status.len(), 1);
         assert_eq!(
             status[0].accessible_value().as_deref(),
@@ -144,4 +139,15 @@ pub fn shl_io_010_202_export_scope_ui() {
     .unwrap();
 
     slint::run_event_loop().unwrap();
+}
+
+/// Import/export controls share one code each; the value names the control.
+fn io_controls(
+    window: &central_shell::ImportExportHost,
+    code: &str,
+    want: impl Fn(&str) -> bool,
+) -> Vec<ElementHandle> {
+    ElementHandle::find_by_accessible_label(window, code)
+        .filter(|e| want(e.accessible_value().unwrap_or_default().as_str()))
+        .collect()
 }

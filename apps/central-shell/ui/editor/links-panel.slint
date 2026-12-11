@@ -1,6 +1,7 @@
 // Sprint 48 — links and backlinks for the open object; link without a block.
 
 import { CentralTokens } from "../design-tokens.slint";
+import { UiObjectCard } from "../models.slint";
 
 export struct LinksPanelRow {
     id: string,
@@ -10,8 +11,8 @@ export struct LinksPanelRow {
 export component LinksPanel inherits Rectangle {
     in-out property <bool> open: false;
     in property <string> object-title: "";
-    in property <[LinksPanelRow]> links: [];
-    in property <[LinksPanelRow]> backlinks: [];
+    in property <[UiObjectCard]> links: [];
+    in property <[UiObjectCard]> backlinks: [];
     in-out property <string> digest: "";
     in-out property <string> pick-target-id: "";
     callback open-object(/* id */ string);
@@ -53,7 +54,7 @@ export component LinksPanel inherits Rectangle {
                     horizontal-alignment: center;
                     vertical-alignment: center;
                 }
-                TouchArea { clicked => { root.open = false; root.close(); } }
+                TouchArea { accessible-role: button; accessible-label: "CVS.BLK.150.101.DSK"; accessible-value: "close"; clicked => { root.open = false; root.close(); } }
             }
         }
 
@@ -93,7 +94,7 @@ export component LinksPanel inherits Rectangle {
                 font-size: CentralTokens.font-caption;
                 vertical-alignment: center;
             }
-            TouchArea { clicked => { root.open-object(row.id); } }
+            TouchArea { accessible-role: button; accessible-label: "CVS.BLK.150.101.DSK"; accessible-value: "open:" + row.id; clicked => { root.open-object(row.id); } }
         }
 
         Rectangle {

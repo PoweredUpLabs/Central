@@ -25,6 +25,26 @@ Every entry names its pull request or branch. "Open" means not merged into
   block, Invoice, Transaction, Receipt) on the Packs tab. The plugin SDK rejects
   pack ids that aren't lowercase kebab case.
 
+- **Every shell control carries a Dewey code** (`CNTRL-T-024` / #185, branch
+  `claude/issue-198-27eee5`). About 145 clickable areas and text fields under
+  `apps/central-shell/ui` that had no `accessible-label`, and about 50 that
+  used a phrase in its place, now carry their draft code, with sub-actions told apart by
+  `accessible-value`. `eng_ops_010_101` now fails on an uncoded control or a
+  phrase label; backdrops are marked `dewey-exempt`. The New Type dialog
+  (`SHL.SPC.220.202.DSK`) now looks like the New space dialog.
+
+- **Kanban exports use CNTRL- ids** (`PLG.GIT`, branch
+  `claude/issue-204-layout-widget-n4t544`, [#255](https://github.com/PoweredUpLabs/Central/pull/255),
+  supersedes #239). `conn-github-projects` reads legacy `CEN-` work item ids
+  and always exports `CNTRL-` (`normalize_cntrl_token`); the Grok id
+  `cancelled` maps to Canceled. The Canceled status itself was already on
+  `staging`.
+- **Link notes and tasks** (`CNTRL-F-010` / #131, branch
+  `claude/issue-204-layout-widget-n4t544`, [#254](https://github.com/PoweredUpLabs/Central/pull/254),
+  supersedes #209). Object properties show linked objects as chips in the
+  properties sidebar, with a search popover picker; backlinks show in the right
+  sidebar and the Links panel. Codes `CVS.SCM.230.201`, `230.207`, `230.101`,
+  `CVS.BLK.150.101`, `ENG.VLT.320.208`, `320.246`, `ENG.VLT.230.202`.
 - **Layout widget in the editing-type sidebar** (`CNTRL-F-040` / #204, branch
   `claude/issue-204-layout-widget-n4t544`, [#247](https://github.com/PoweredUpLabs/Central/pull/247)). The sidebar's layout controls
   move into `ui/rsb/layout-widget.slint` (`SHL.RSB.320.001`, with #198's

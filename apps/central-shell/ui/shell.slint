@@ -242,6 +242,9 @@ export component CentralShell inherits Window {
                                 }
 
                                 TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "MKT.STR.010.001.DSK";
+                                    accessible-value: "toggle";
                                     clicked => {
                                         CentralUiBridge.extension_library_open = !CentralUiBridge.extension_library_open;
                                     }
@@ -464,6 +467,9 @@ export component CentralShell inherits Window {
                         object-icon <=> CentralUiBridge.active_object_icon;
                         object-icon-color <=> CentralUiBridge.active_object_icon_color;
                         task-done: CentralUiBridge.active_object_done;
+                        outgoing-links: CentralUiBridge.active_object_links;
+                        incoming-links: CentralUiBridge.active_object_backlinks;
+                        links-panel-digest: CentralUiBridge.links_panel_digest;
                         toggle-done(obj-id, done) => {
                             CentralUiBridge.update_object_property(obj-id, "done", "checkbox", done ? "true" : "false", false);
                         }
@@ -482,9 +488,6 @@ export component CentralShell inherits Window {
                         }
                         add-property(obj-id, name, prop-type, value, is-public, save-schema) => {
                             CentralUiBridge.add_property_to_object(obj-id, name, prop-type, value, is-public, save-schema);
-                        }
-                        link-property(obj-id, key, is-public) => {
-                            CentralUiBridge.link_property_target(obj-id, key, is-public);
                         }
                         open-object(obj-id) => {
                             CentralUiBridge.open_object(obj-id);
@@ -537,7 +540,7 @@ export component CentralShell inherits Window {
                                 active-object: CentralUiBridge.active_object;
                                 properties <=> CentralUiBridge.active_object_properties;
                                 space-name: CentralUiBridge.active_space_name;
-                                backlinks: [];
+                                backlinks: CentralUiBridge.active_object_backlinks;
                                 show-locks: true;
                                 show-more: false;
                                 visibility-editable: false;
@@ -553,9 +556,6 @@ export component CentralShell inherits Window {
                                 }
                                 add-property(obj-id, name, prop-type, value, is-public, save-schema) => {
                                     CentralUiBridge.add_property_to_object(obj-id, name, prop-type, value, is-public, save-schema);
-                                }
-                                link-property(obj-id, key, is-public) => {
-                                    CentralUiBridge.link_property_target(obj-id, key, is-public);
                                 }
                                 open-object(obj-id) => {
                                     CentralUiBridge.open_object(obj-id);
@@ -744,6 +744,9 @@ export component CentralShell inherits Window {
                         Text { text: "Home"; color: CentralTokens.color-text-primary; font-size: 10px; horizontal-alignment: center; }
                     }
                     mobile-nav-home := TouchArea {
+                        accessible-role: button;
+                        accessible-label: "SHL.HST.020.001.MOB";
+                        accessible-value: "home";
                         clicked => {
                             CentralUiBridge.mobile_nav_tab = "home";
                             CentralUiBridge.active_view_mode = "query_view";
@@ -761,6 +764,9 @@ export component CentralShell inherits Window {
                         Text { text: "Spaces"; color: CentralTokens.color-text-primary; font-size: 10px; horizontal-alignment: center; }
                     }
                     mobile-nav-spaces := TouchArea {
+                        accessible-role: button;
+                        accessible-label: "SHL.HST.020.001.MOB";
+                        accessible-value: "spaces";
                         clicked => { CentralUiBridge.mobile_nav_tab = "spaces"; }
                     }
                 }
@@ -775,6 +781,9 @@ export component CentralShell inherits Window {
                         Text { text: "Search"; color: CentralTokens.color-text-primary; font-size: 10px; horizontal-alignment: center; }
                     }
                     mobile-nav-search := TouchArea {
+                        accessible-role: button;
+                        accessible-label: "SHL.HST.020.001.MOB";
+                        accessible-value: "search";
                         clicked => { CentralUiBridge.mobile_nav_tab = "search"; }
                     }
                 }
@@ -789,6 +798,9 @@ export component CentralShell inherits Window {
                         Text { text: "Settings"; color: CentralTokens.color-text-primary; font-size: 10px; horizontal-alignment: center; }
                     }
                     mobile-nav-settings := TouchArea {
+                        accessible-role: button;
+                        accessible-label: "SHL.HST.020.001.MOB";
+                        accessible-value: "settings";
                         clicked => {
                             CentralUiBridge.mobile_nav_tab = "settings";
                             CentralUiBridge.settings_modal_open = true;
@@ -826,6 +838,7 @@ export component CentralShell inherits Window {
         background: #00000080;
 
         // Clicking outside the card closes it, as in Anytype.
+        // dewey-exempt: backdrop, a click outside closes what is in front
         TouchArea {
             clicked => { CentralUiBridge.new_space_modal_open = false; }
         }
@@ -1081,101 +1094,144 @@ export component CentralShell inherits Window {
     }
 
     // ========================================================================
-    // MODAL 2: "+ New Type" Custom Object Type Modal (Step 3)
+    // SHL.SPC.220.202 — New type dialog, in the New space dialog's style:
+    // 400px card, Name and Default properties fields, Cancel / accent Save.
     // ========================================================================
     if CentralUiBridge.new_type_modal_open : Rectangle {
         width: 100%;
         height: 100%;
-        background: #000000A8;
+        background: #00000080;
 
-        Rectangle {
-            width: 480px;
-            height: 250px;
+        // dewey-exempt: backdrop, a click outside closes what is in front
+        TouchArea {
+            clicked => { CentralUiBridge.new_type_modal_open = false; }
+        }
+
+        new-type-card := Rectangle {
+            width: 400px;
+            height: new-type-body.preferred-height;
             x: (parent.width - self.width) / 2;
             y: (parent.height - self.height) / 2;
             background: CentralTokens.color-bg-surface-card;
             border-radius: CentralTokens.radius-lg;
-            border-width: 2px;
-            border-color: CentralTokens.color-accent-pepper-ai;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-subtle;
+            drop-shadow-blur: 24px;
+            drop-shadow-offset-y: 8px;
+            drop-shadow-color: #00000066;
+            accessible-role: groupbox;
+            accessible-label: "SHL.SPC.220.202.DSK";
+            accessible-value: "dialog";
 
-            VerticalLayout {
-                padding: CentralTokens.spacing-lg;
-                spacing: CentralTokens.spacing-md;
+            TouchArea { }
+
+            new-type-body := VerticalLayout {
+                padding: 13px;
+                spacing: 8px;
 
                 Text {
-                    text: "Define Custom Object Type (e.g. DJ Profile, Vendor, Equipment)";
+                    height: 28px;
+                    text: "New object type";
                     color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-h3;
-                    font-weight: 700;
+                    font-size: CentralTokens.font-h2;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                    overflow: elide;
                 }
 
                 VerticalLayout {
-                    spacing: 4px;
+                    spacing: 2px;
                     Text {
-                        text: "Type Name:";
+                        text: "Name";
                         color: CentralTokens.color-text-secondary;
                         font-size: CentralTokens.font-caption;
+                        font-weight: 500;
                     }
                     Rectangle {
                         height: 32px;
-                        background: CentralTokens.color-bg-canvas;
-                        border-radius: CentralTokens.radius-sm;
-                        border-width: 1px;
-                        border-color: CentralTokens.color-border-strong;
+                        border-radius: CentralTokens.radius-md;
+                        background: CentralTokens.color-bg-rail-inner;
 
                         HorizontalLayout {
                             padding-left: 10px;
                             padding-right: 10px;
-                            TextInput {
+                            Rectangle {
                                 horizontal-stretch: 1;
-                                text <=> CentralUiBridge.new_type_name;
-                                color: CentralTokens.color-text-primary;
-                                font-size: CentralTokens.font-body-md;
-                                vertical-alignment: center;
+                                new-type-name-input := TextInput {
+                                    width: 100%;
+                                    height: 100%;
+                                    accessible-role: text-input;
+                                    accessible-label: "SHL.SPC.220.202.DSK";
+                                    accessible-value: "name";
+                                    text <=> CentralUiBridge.new_type_name;
+                                    single-line: true;
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: CentralTokens.font-body-sm;
+                                    vertical-alignment: center;
+                                }
+                                if CentralUiBridge.new_type_name == "" : Text {
+                                    text: "e.g. DJ Profile, Vendor, Equipment";
+                                    color: CentralTokens.color-text-muted;
+                                    font-size: CentralTokens.font-body-sm;
+                                    vertical-alignment: center;
+                                }
                             }
                         }
                     }
                 }
 
                 VerticalLayout {
-                    spacing: 4px;
+                    spacing: 2px;
                     Text {
-                        text: "Default Properties (comma-separated):";
+                        text: "Default properties";
                         color: CentralTokens.color-text-secondary;
                         font-size: CentralTokens.font-caption;
+                        font-weight: 500;
                     }
                     Rectangle {
                         height: 32px;
-                        background: CentralTokens.color-bg-canvas;
-                        border-radius: CentralTokens.radius-sm;
-                        border-width: 1px;
-                        border-color: CentralTokens.color-border-strong;
+                        border-radius: CentralTokens.radius-md;
+                        background: CentralTokens.color-bg-rail-inner;
 
                         HorizontalLayout {
                             padding-left: 10px;
                             padding-right: 10px;
-                            TextInput {
+                            Rectangle {
                                 horizontal-stretch: 1;
-                                text <=> CentralUiBridge.new_type_props_csv;
-                                color: CentralTokens.color-text-primary;
-                                font-size: CentralTokens.font-body-sm;
-                                vertical-alignment: center;
+                                TextInput {
+                                    width: 100%;
+                                    height: 100%;
+                                    accessible-role: text-input;
+                                    accessible-label: "SHL.SPC.220.202.DSK";
+                                    accessible-value: "properties";
+                                    text <=> CentralUiBridge.new_type_props_csv;
+                                    single-line: true;
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: CentralTokens.font-body-sm;
+                                    vertical-alignment: center;
+                                }
+                                if CentralUiBridge.new_type_props_csv == "" : Text {
+                                    text: "Comma-separated, e.g. genre, rate";
+                                    color: CentralTokens.color-text-muted;
+                                    font-size: CentralTokens.font-body-sm;
+                                    vertical-alignment: center;
+                                }
                             }
                         }
                     }
                 }
 
                 HorizontalLayout {
+                    height: 32px;
                     alignment: end;
-                    spacing: 10px;
+                    spacing: 8px;
 
                     Rectangle {
-                        width: 90px;
-                        height: 32px;
-                        border-radius: CentralTokens.radius-sm;
-                        background: CentralTokens.color-bg-surface-elevated;
+                        width: new-type-cancel-text.preferred-width + 24px;
+                        border-radius: CentralTokens.radius-md;
+                        background: new-type-cancel.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
 
-                        Text {
+                        new-type-cancel-text := Text {
                             text: "Cancel";
                             color: CentralTokens.color-text-secondary;
                             font-size: CentralTokens.font-body-sm;
@@ -1183,29 +1239,34 @@ export component CentralShell inherits Window {
                             vertical-alignment: center;
                         }
 
-                        TouchArea {
-                            clicked => {
-                                CentralUiBridge.new_type_modal_open = false;
-                            }
+                        new-type-cancel := TouchArea {
+                            accessible-role: button;
+                            accessible-label: "SHL.SPC.220.202.DSK";
+                            accessible-value: "cancel";
+                            clicked => { CentralUiBridge.new_type_modal_open = false; }
                         }
                     }
 
                     Rectangle {
-                        width: 140px;
-                        height: 32px;
-                        border-radius: CentralTokens.radius-sm;
-                        background: CentralTokens.color-accent-pepper-ai;
+                        width: new-type-save-text.preferred-width + 24px;
+                        border-radius: CentralTokens.radius-md;
+                        background: CentralTokens.color-accent-primary;
+                        opacity: CentralUiBridge.new_type_name == "" ? 0.5 : (save-custom-type.has-hover ? 0.9 : 1.0);
 
-                        Text {
-                            text: "Save Custom Type ✓";
+                        new-type-save-text := Text {
+                            text: "Save";
                             color: CentralTokens.color-text-primary;
                             font-size: CentralTokens.font-body-sm;
-                            font-weight: 700;
+                            font-weight: 600;
                             horizontal-alignment: center;
                             vertical-alignment: center;
                         }
 
                         save-custom-type := TouchArea {
+                            accessible-role: button;
+                            accessible-label: "SHL.SPC.220.202.DSK";
+                            accessible-value: "save";
+                            enabled: CentralUiBridge.new_type_name != "";
                             clicked => {
                                 CentralUiBridge.create_custom_type(
                                     CentralUiBridge.new_type_name,
@@ -1218,8 +1279,11 @@ export component CentralShell inherits Window {
                 }
             }
         }
-    }
 
+        init => {
+            new-type-name-input.focus();
+        }
+    }
     // ========================================================================
     // Lock Central dialog (SHL.SET.410.*), over everything while it is open.
     // ========================================================================
