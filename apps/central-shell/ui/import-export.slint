@@ -54,8 +54,9 @@ component PolicyChip inherits Rectangle {
         width: 100%;
         height: 100%;
         accessible-role: button;
-        accessible-label: root.dewey;
-        accessible-value: root.policy;
+        accessible-label: "SHL.IO.010.201.DSK";
+        accessible-value: "conflict:" + root.policy;
+        accessible-description: root.policy;
         clicked => {
             root.chosen(root.policy);
         }
@@ -86,8 +87,9 @@ component ScopeChip inherits Rectangle {
         width: 100%;
         height: 100%;
         accessible-role: button;
-        accessible-label: "export-scope-" + root.scope;
-        accessible-value: root.scope;
+        accessible-label: "SHL.IO.010.202.DSK";
+        accessible-value: "scope:" + root.scope;
+        accessible-description: root.scope;
         clicked => {
             root.chosen(root.scope);
         }
@@ -118,8 +120,9 @@ component FormatChip inherits Rectangle {
         width: 100%;
         height: 100%;
         accessible-role: button;
-        accessible-label: "export-format-" + root.format;
-        accessible-value: root.format;
+        accessible-label: "SHL.IO.010.202.DSK";
+        accessible-value: "format:" + root.format;
+        accessible-description: root.format;
         clicked => {
             root.chosen(root.format);
         }
@@ -160,10 +163,11 @@ export component ImportExportSurface inherits Rectangle {
                     vertical-alignment: center;
                 }
                 TouchArea {
+                    accessible-value: "mode";
                     width: 100%;
                     height: 100%;
                     accessible-role: button;
-                    accessible-label: "import-mode";
+                    accessible-label: "SHL.IO.010.201.DSK";
                     clicked => {
                         ImportExportBridge.mode = "import";
                     }
@@ -184,10 +188,11 @@ export component ImportExportSurface inherits Rectangle {
                     vertical-alignment: center;
                 }
                 TouchArea {
+                    accessible-value: "mode";
                     width: 100%;
                     height: 100%;
                     accessible-role: button;
-                    accessible-label: "export-mode";
+                    accessible-label: "SHL.IO.010.202.DSK";
                     clicked => {
                         ImportExportBridge.mode = "export";
                     }
@@ -240,10 +245,11 @@ export component ImportExportSurface inherits Rectangle {
                             vertical-alignment: center;
                         }
                         TouchArea {
+                            accessible-value: "pick-source";
                             width: 100%;
                             height: 100%;
                             accessible-role: button;
-                            accessible-label: "pick-import-source";
+                            accessible-label: "SHL.IO.010.201.DSK";
                             clicked => {
                                 ImportExportBridge.pick-source();
                             }
@@ -265,7 +271,7 @@ export component ImportExportSurface inherits Rectangle {
                 PolicyChip {
                     label: "Skip";
                     policy: "skip";
-                    dewey: "conflict-skip";
+                    dewey: "SHL.IO.010.201.DSK";
                     horizontal-stretch: 1;
                     chosen(p) => {
                         ImportExportBridge.set-conflict(p);
@@ -274,7 +280,7 @@ export component ImportExportSurface inherits Rectangle {
                 PolicyChip {
                     label: "Duplicate";
                     policy: "duplicate";
-                    dewey: "conflict-duplicate";
+                    dewey: "SHL.IO.010.201.DSK";
                     horizontal-stretch: 1;
                     chosen(p) => {
                         ImportExportBridge.set-conflict(p);
@@ -283,7 +289,7 @@ export component ImportExportSurface inherits Rectangle {
                 PolicyChip {
                     label: "Replace";
                     policy: "replace";
-                    dewey: "conflict-replace";
+                    dewey: "SHL.IO.010.201.DSK";
                     horizontal-stretch: 1;
                     chosen(p) => {
                         ImportExportBridge.set-conflict(p);
@@ -307,8 +313,9 @@ export component ImportExportSurface inherits Rectangle {
                     width: 100%;
                     height: 100%;
                     accessible-role: button;
-                    accessible-label: "run-import";
-                    accessible-value: ImportExportBridge.progress;
+                    accessible-label: "SHL.IO.010.201.DSK";
+                    accessible-value: "run";
+                    accessible-description: ImportExportBridge.progress;
                     clicked => {
                         ImportExportBridge.run-import();
                     }
@@ -443,10 +450,11 @@ export component ImportExportSurface inherits Rectangle {
                             vertical-alignment: center;
                         }
                         TouchArea {
+                            accessible-value: "pick-dest";
                             width: 100%;
                             height: 100%;
                             accessible-role: button;
-                            accessible-label: "pick-export-dest";
+                            accessible-label: "SHL.IO.010.202.DSK";
                             clicked => {
                                 ImportExportBridge.pick-dest();
                             }
@@ -471,8 +479,9 @@ export component ImportExportSurface inherits Rectangle {
                     width: 100%;
                     height: 100%;
                     accessible-role: button;
-                    accessible-label: "run-export";
-                    accessible-value: ImportExportBridge.export_scope + "|" + ImportExportBridge.export_format;
+                    accessible-label: "SHL.IO.010.202.DSK";
+                    accessible-value: "run";
+                    accessible-description: ImportExportBridge.export_scope + "|" + ImportExportBridge.export_format;
                     clicked => {
                         ImportExportBridge.run-export();
                     }

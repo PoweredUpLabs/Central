@@ -66,8 +66,9 @@ export component SlashMenu inherits Rectangle {
 
             TouchArea {
                 accessible-role: button;
-                accessible-label: "slash-item:" + row.kind;
-                accessible-value: row.label;
+                accessible-label: "CVS.BLK.180.201.DSK";
+                accessible-value: "item:" + row.kind;
+                accessible-description: row.label;
                 clicked => {
                     root.insert-kind(row.kind);
                     root.open = false;

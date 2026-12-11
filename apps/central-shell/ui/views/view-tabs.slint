@@ -44,6 +44,8 @@ export component ViewSettingsMenu inherits VerticalLayout {
             padding-left: 8px;
             padding-right: 8px;
             name-input := TextInput {
+                accessible-label: "CVS.QRY.120.202.DSK";
+                accessible-value: "name";
                 text <=> ViewsUiBridge.rename_draft;
                 color: CentralTokens.color-text-primary;
                 font-size: CentralTokens.font-caption;

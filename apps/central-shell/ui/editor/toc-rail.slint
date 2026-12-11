@@ -40,7 +40,7 @@ export component TocRail inherits Rectangle {
                 horizontal-alignment: center;
                 vertical-alignment: center;
             }
-            TouchArea { clicked => { root.toggle(); root.open = !root.open; } }
+            TouchArea { accessible-role: button; accessible-label: "CVS.BLK.220.301.DSK"; accessible-value: "toggle"; clicked => { root.toggle(); root.open = !root.open; } }
         }
 
         for entry[index] in root.entries : Rectangle {
@@ -63,8 +63,9 @@ export component TocRail inherits Rectangle {
             }
             TouchArea {
                 accessible-role: button;
-                accessible-label: "Toc " + entry.id;
-                accessible-value: entry.title;
+                accessible-label: "CVS.BLK.220.301.DSK";
+                accessible-value: "jump:" + entry.id;
+                accessible-description: entry.title;
                 clicked => {
                     root.focus-id = entry.id;
                     root.jump(entry.id);

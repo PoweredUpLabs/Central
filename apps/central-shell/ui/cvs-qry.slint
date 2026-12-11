@@ -117,6 +117,9 @@ component QueryLane inherits Rectangle {
                             vertical-alignment: center;
                         }
                         TouchArea {
+                            accessible-role: button;
+                            accessible-label: "CVS.QRY.220.202.DSK";
+                            accessible-value: "move:" + card.id;
                             clicked => { root.move-status(card.id, root.next-status(card.status)); }
                         }
                     }
@@ -133,6 +136,9 @@ component QueryLane inherits Rectangle {
                             vertical-alignment: center;
                         }
                         TouchArea {
+                            accessible-role: button;
+                            accessible-label: "CVS.QRY.220.201.DSK";
+                            accessible-value: "open:" + card.id;
                             clicked => { root.open-row(card.id); }
                         }
                     }
@@ -352,6 +358,9 @@ export component CvsQueryViews inherits Rectangle {
                             height: 16px;
                             colorize: CentralTokens.color-text-secondary;
                             TouchArea {
+                                accessible-role: button;
+                                accessible-label: "CVS.QRY.110.206.DSK";
+                                accessible-value: "open";
                                 clicked => {
                                     ViewsUiBridge.search_open = false;
                                     if (ViewsUiBridge.search_text != "") {
@@ -362,6 +371,8 @@ export component CvsQueryViews inherits Rectangle {
                         }
                     }
                     search-input := TextInput {
+                        accessible-label: "CVS.QRY.110.206.DSK";
+                        accessible-value: "query";
                         text: ViewsUiBridge.search_text;
                         color: CentralTokens.color-text-primary;
                         font-size: CentralTokens.font-caption;
@@ -566,6 +577,9 @@ export component CvsQueryViews inherits Rectangle {
                                 vertical-alignment: center;
                             }
                             TouchArea {
+                                accessible-role: button;
+                                accessible-label: "CVS.QRY.210.202.DSK";
+                                accessible-value: "priority:" + row.id;
                                 clicked => { root.cycle-priority(row.id, root.next-priority(row.priority)); }
                             }
                         }
@@ -758,6 +772,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:0";
                         clicked => { root.pick-hour(0); }
                     }
                 }
@@ -776,6 +793,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:1";
                         clicked => { root.pick-hour(1); }
                     }
                 }
@@ -794,6 +814,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:2";
                         clicked => { root.pick-hour(2); }
                     }
                 }
@@ -812,6 +835,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:3";
                         clicked => { root.pick-hour(3); }
                     }
                 }
@@ -830,6 +856,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:4";
                         clicked => { root.pick-hour(4); }
                     }
                 }
@@ -848,6 +877,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:5";
                         clicked => { root.pick-hour(5); }
                     }
                 }
@@ -866,6 +898,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     qry-clock-hour-6 := TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:6";
                         clicked => { root.pick-hour(6); }
                     }
                 }
@@ -884,6 +919,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:7";
                         clicked => { root.pick-hour(7); }
                     }
                 }
@@ -902,6 +940,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:8";
                         clicked => { root.pick-hour(8); }
                     }
                 }
@@ -920,6 +961,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:9";
                         clicked => { root.pick-hour(9); }
                     }
                 }
@@ -938,6 +982,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:10";
                         clicked => { root.pick-hour(10); }
                     }
                 }
@@ -956,6 +1003,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:11";
                         clicked => { root.pick-hour(11); }
                     }
                 }
@@ -974,6 +1024,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:12";
                         clicked => { root.pick-hour(12); }
                     }
                 }
@@ -992,6 +1045,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:13";
                         clicked => { root.pick-hour(13); }
                     }
                 }
@@ -1010,6 +1066,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:14";
                         clicked => { root.pick-hour(14); }
                     }
                 }
@@ -1028,6 +1087,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:15";
                         clicked => { root.pick-hour(15); }
                     }
                 }
@@ -1046,6 +1108,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:16";
                         clicked => { root.pick-hour(16); }
                     }
                 }
@@ -1064,6 +1129,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:17";
                         clicked => { root.pick-hour(17); }
                     }
                 }
@@ -1082,6 +1150,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:18";
                         clicked => { root.pick-hour(18); }
                     }
                 }
@@ -1100,6 +1171,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:19";
                         clicked => { root.pick-hour(19); }
                     }
                 }
@@ -1118,6 +1192,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:20";
                         clicked => { root.pick-hour(20); }
                     }
                 }
@@ -1136,6 +1213,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:21";
                         clicked => { root.pick-hour(21); }
                     }
                 }
@@ -1154,6 +1234,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:22";
                         clicked => { root.pick-hour(22); }
                     }
                 }
@@ -1172,6 +1255,9 @@ export component CvsQueryViews inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.420.001.DSK";
+                        accessible-value: "hour:23";
                         clicked => { root.pick-hour(23); }
                     }
                 }
@@ -1254,6 +1340,9 @@ export component CvsQueryViews inherits Rectangle {
                                     }
                                 }
                                 TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "CVS.QRY.240.101.DSK";
+                                    accessible-value: "open:" + card.id;
                                     clicked => { root.open-row(card.id); }
                                 }
                             }
@@ -1267,6 +1356,9 @@ export component CvsQueryViews inherits Rectangle {
     // Click anywhere below the bar, outside the open menu, to close it. The bar
     // itself stays live so its buttons switch straight to another menu.
     if ViewsUiBridge.open_menu != "" : TouchArea {
+        accessible-role: button;
+        accessible-label: "CVS.QRY.240.101.DSK";
+        accessible-value: "menu:" + ViewsUiBridge.open_menu;
         x: 0px;
         y: view-bar.y + view-bar.height;
         width: root.width;

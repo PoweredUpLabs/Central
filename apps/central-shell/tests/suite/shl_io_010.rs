@@ -51,12 +51,12 @@ pub fn shl_io_010_201_import_summary_ui() {
         bridge.set_source_path(SharedString::from(folder.path().display().to_string()));
         bridge.set_conflict_policy(SharedString::from("skip"));
 
-        let run: Vec<_> = ElementHandle::find_by_accessible_label(&window, "run-import").collect();
-        assert_eq!(run.len(), 1, "run-import button");
+        let run: Vec<_> = pick(&window, "SHL.IO.010.201.DSK@run");
+        assert_eq!(run.len(), 1, "import Run button");
         run[0].single_click(PointerEventButton::Left).await;
 
         let summary: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.IO.010.201.DSK").collect();
+            pick(&window, "SHL.IO.010.201.DSK#text");
         assert_eq!(summary.len(), 1);
         let value = summary[0]
             .accessible_value()
@@ -112,17 +112,17 @@ pub fn shl_io_010_202_export_scope_ui() {
         slint::platform::update_timers_and_animations();
 
         let export_mode: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "export-mode").collect();
+            pick(&window, "SHL.IO.010.202.DSK@mode");
         assert_eq!(export_mode.len(), 1);
         export_mode[0].single_click(PointerEventButton::Left).await;
 
         let space_scope: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "export-scope-space").collect();
+            pick(&window, "SHL.IO.010.202.DSK@scope:space");
         assert_eq!(space_scope.len(), 1, "space scope chip");
         space_scope[0].single_click(PointerEventButton::Left).await;
 
         let bundle_format: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "export-format-bundle").collect();
+            pick(&window, "SHL.IO.010.202.DSK@format:bundle");
         assert_eq!(bundle_format.len(), 1, "bundle format chip");
         bundle_format[0]
             .single_click(PointerEventButton::Left)
@@ -132,7 +132,7 @@ pub fn shl_io_010_202_export_scope_ui() {
         assert_eq!(bridge.get_export_format().as_str(), "bundle");
 
         let status: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.IO.010.202.DSK").collect();
+            pick(&window, "SHL.IO.010.202.DSK#text");
         assert_eq!(status.len(), 1);
         assert_eq!(
             status[0].accessible_value().as_deref(),
@@ -144,4 +144,25 @@ pub fn shl_io_010_202_export_scope_ui() {
     .unwrap();
 
     slint::run_event_loop().unwrap();
+}
+
+/// `CODE@value` or `CODE#role` lookup (CNTRL-T-024).
+fn pick(window: &impl slint::ComponentHandle, key: &str) -> Vec<ElementHandle> {
+    let (rest, role) = match key.split_once('#') {
+        Some((rest, role)) => (rest, Some(role)),
+        None => (key, None),
+    };
+    let (code, value) = match rest.split_once('@') {
+        Some((code, value)) => (code, Some(value)),
+        None => (rest, None),
+    };
+    ElementHandle::find_by_accessible_label(window, code)
+        .filter(|e| {
+            role.is_none_or(|role| {
+                e.accessible_role()
+                    .is_some_and(|r| format!("{r:?}").eq_ignore_ascii_case(role))
+            })
+        })
+        .filter(|e| value.is_none_or(|v| e.accessible_value().as_deref() == Some(v)))
+        .collect()
 }

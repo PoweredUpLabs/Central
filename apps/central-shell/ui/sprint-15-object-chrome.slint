@@ -116,8 +116,9 @@ export component Sprint15ObjectChrome inherits Rectangle {
             }
             TouchArea {
                 accessible-role: text;
-                accessible-label: "Object header description slot";
-                accessible-value: TemplatesUiBridge.chrome_description;
+                accessible-label: "CVS.BLK.110.301.DSK";
+                accessible-value: "slot";
+                accessible-description: TemplatesUiBridge.chrome_description;
             }
         }
 
@@ -129,6 +130,8 @@ export component Sprint15ObjectChrome inherits Rectangle {
                 padding-left: CentralTokens.spacing-sm;
                 padding-right: CentralTokens.spacing-sm;
                 TextInput {
+                    accessible-label: "CVS.BLK.110.301.DSK";
+                    accessible-value: "description";
                     horizontal-stretch: 1;
                     text <=> Sprint15Chrome.description-draft;
                     color: CentralTokens.color-text-primary;
@@ -146,6 +149,8 @@ export component Sprint15ObjectChrome inherits Rectangle {
                 padding-left: CentralTokens.spacing-sm;
                 padding-right: CentralTokens.spacing-sm;
                 TextInput {
+                    accessible-label: "CVS.BLK.110.302.DSK";
+                    accessible-value: "focal";
                     horizontal-stretch: 1;
                     text <=> Sprint15Chrome.icon-draft;
                     color: CentralTokens.color-text-primary;
@@ -191,8 +196,9 @@ export component Sprint15ObjectChrome inherits Rectangle {
             }
             TouchArea {
                 accessible-role: button;
-                accessible-label: "Apply object header chrome";
-                accessible-value: TemplatesUiBridge.chrome_digest;
+                accessible-label: "CVS.BLK.110.302.DSK";
+                accessible-value: "apply";
+                accessible-description: TemplatesUiBridge.chrome_digest;
                 clicked => { Sprint15Chrome.apply-header-chrome(); }
             }
         }
@@ -385,8 +391,9 @@ export component Sprint15ObjectChrome inherits Rectangle {
             }
             TouchArea {
                 accessible-role: button;
-                accessible-label: "Object menu save template";
-                accessible-value: Sprint15Chrome.template-proof;
+                accessible-label: "CVS.BLK.410.205.DSK";
+                accessible-value: "save";
+                accessible-description: Sprint15Chrome.template-proof;
                 clicked => { Sprint15Chrome.save-template(); }
             }
         }

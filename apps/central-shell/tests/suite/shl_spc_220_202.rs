@@ -47,15 +47,24 @@ pub fn shl_spc_220_202_new_type_popover_creates_custom_type() {
 
         let bridge = window.global::<central_shell::CentralUiBridge>();
         assert!(bridge.get_new_type_modal_open());
-        let button = common::labeled(&window, "SHL.SPC.220.202.DSK");
-        assert_eq!(
-            common::accessible_text(button[0].accessible_value()),
-            "open"
-        );
-        bridge.set_new_type_name("Vendor".into());
-        bridge.set_new_type_props_csv("Status, Notes".into());
+        let button = common::labeled(&window, "SHL.SPC.220.202.DSK@open");
+        assert_eq!(button.len(), 1, "trigger reports open");
 
-        let save = common::by_id(&window, "CentralShell::save-custom-type");
+        // The dialog (New space style) reports its frame, fields and buttons.
+        assert_eq!(
+            common::label_count(&window, "SHL.SPC.220.202.DSK@dialog#groupbox"),
+            1
+        );
+        let name = common::labeled(&window, "SHL.SPC.220.202.DSK@name");
+        assert_eq!(name.len(), 1, "name field");
+        name[0].set_accessible_value("Vendor");
+        assert_eq!(bridge.get_new_type_name().to_string(), "Vendor");
+        let props = common::labeled(&window, "SHL.SPC.220.202.DSK@properties");
+        assert_eq!(props.len(), 1, "properties field");
+        props[0].set_accessible_value("Status, Notes");
+        assert_eq!(common::label_count(&window, "SHL.SPC.220.202.DSK@cancel#button"), 1);
+
+        let save = common::labeled(&window, "SHL.SPC.220.202.DSK@save#button");
         assert_eq!(save.len(), 1);
         save[0].single_click(PointerEventButton::Left).await;
 

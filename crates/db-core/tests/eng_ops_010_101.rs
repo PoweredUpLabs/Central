@@ -149,6 +149,225 @@ fn extract_dewey_ids_anywhere(text: &str) -> BTreeSet<String> {
     ids
 }
 
+/// Strip `//` comments and the inside of string literals so braces in them do not count.
+fn slint_code_only(line: &str) -> String {
+    let mut out = String::new();
+    let mut in_str = false;
+    let mut chars = line.chars().peekable();
+    while let Some(c) = chars.next() {
+        if in_str {
+            if c == '\\' {
+                chars.next();
+            } else if c == '"' {
+                in_str = false;
+                out.push('"');
+            }
+            continue;
+        }
+        if c == '/' && chars.peek() == Some(&'/') {
+            break;
+        }
+        if c == '"' {
+            in_str = true;
+        }
+        out.push(c);
+    }
+    out
+}
+
+/// A literal that may appear in a label: a Dewey ID, an ID with a legacy `-suffix`
+/// (tracked as tech debt in #159), a bare `-suffix` joined to a property, or `""`.
+/// `SHL.IO` keeps its two-letter module until the follow-up remap (CNTRL-T-024 decision 7).
+fn is_dewey_label_literal(s: &str) -> bool {
+    if s.is_empty() {
+        return true;
+    }
+    if let Some(rest) = s.strip_prefix('-') {
+        return rest.chars().all(|c| c.is_ascii_lowercase() || c == '-');
+    }
+    if s.starts_with("SHL.IO.") && s.len() == 18 {
+        return true;
+    }
+    let (id, suffix) = if s.len() > 19 && s.as_bytes()[19] == b'-' {
+        (&s[..19], &s[20..])
+    } else {
+        (s, "")
+    };
+    is_dewey_v4_id(id) && suffix.chars().all(|c| c.is_ascii_lowercase() || c == '-')
+}
+
+/// A label expression passes when every string literal it can evaluate to is a Dewey ID.
+/// Literals that are only compared against (`x == "callout"`) are ignored.
+fn label_expression_ok(expr: &str) -> bool {
+    let parts: Vec<&str> = expr.split('"').collect();
+    let mut i = 1;
+    while i < parts.len() {
+        let before = parts[i - 1].trim_end();
+        let after = parts.get(i + 1).map(|s| s.trim_start()).unwrap_or("");
+        let compared = before.ends_with("==")
+            || before.ends_with("!=")
+            || after.starts_with("==")
+            || after.starts_with("!=");
+        if !compared && !is_dewey_label_literal(parts[i]) {
+            return false;
+        }
+        i += 2;
+    }
+    true
+}
+
+fn line_has_label(code_line: &str) -> bool {
+    code_line.contains("accessible-label:")
+}
+
+/// CNTRL-T-024: every clickable `TouchArea` and every `TextInput` under the shell UI carries a
+/// Dewey label (a literal ID or a property such as `root.dewey`) on itself or its direct
+/// parent, unless the line above says `// dewey-exempt: <reason>`. Literal `accessible-label`
+/// and `dewey` values must be Dewey IDs. `voice/` and `agt/` are separate windows.
+fn unlabelled_slint_controls(root: &Path) -> Vec<String> {
+    let mut problems = Vec::new();
+    let mut stack = vec![root.join("apps/central-shell/ui")];
+    while let Some(cur) = stack.pop() {
+        let Ok(entries) = fs::read_dir(&cur) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                let name = path.file_name().and_then(|s| s.to_str()).unwrap_or("");
+                if name != "voice" && name != "agt" {
+                    stack.push(path);
+                }
+                continue;
+            }
+            if path.extension().and_then(|s| s.to_str()) != Some("slint") {
+                continue;
+            }
+            let Ok(text) = fs::read_to_string(&path) else {
+                continue;
+            };
+            let rel = path.strip_prefix(root).unwrap_or(&path).display().to_string();
+            let lines: Vec<&str> = text.lines().collect();
+            let code: Vec<String> = lines.iter().map(|l| slint_code_only(l)).collect();
+            let opens = |s: &str| s.matches('{').count() as i32;
+            let closes = |s: &str| s.matches('}').count() as i32;
+            for (idx, line) in code.iter().enumerate() {
+                if !line.contains("property <") {
+                    for key in ["accessible-label:", "dewey:"] {
+                        let Some(pos) = line.find(key) else {
+                            continue;
+                        };
+                        if line[..pos].ends_with('-') {
+                            continue;
+                        }
+                        let raw = lines[idx];
+                        let start = raw.find(key).map(|p| p + key.len()).unwrap_or(raw.len());
+                        let expr = raw[start..].split(';').next().unwrap_or("");
+                        if !label_expression_ok(expr) {
+                            problems.push(format!(
+                                "{rel}:{}: non-Dewey label {}",
+                                idx + 1,
+                                expr.trim()
+                            ));
+                        }
+                    }
+                }
+                let trimmed = line.trim_start();
+                if trimmed.starts_with("component ") || trimmed.starts_with("export component ") {
+                    continue;
+                }
+                let mut words = line
+                    .split(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '_'));
+                let is_input = line.contains('{') && words.clone().any(|w| w == "TextInput");
+                let is_touch = line.contains('{') && words.any(|w| w == "TouchArea");
+                if !is_touch && !is_input {
+                    continue;
+                }
+                let exempt = (0..idx)
+                    .rev()
+                    .map(|k| lines[k].trim())
+                    .find(|l| !l.is_empty())
+                    .is_some_and(|l| l.starts_with("// dewey-exempt:"));
+                if exempt {
+                    continue;
+                }
+                // Walk this element's body; depth-1 lines belong to it.
+                let start = line.find('{').unwrap_or(0);
+                let mut depth = 0i32;
+                let mut handler = false;
+                let mut labelled = false;
+                'body: for (k, body) in code.iter().enumerate().skip(idx) {
+                    let segment = if k == idx { &body[start..] } else { body.as_str() };
+                    let line_depth = depth;
+                    let mut closed = false;
+                    for (j, c) in segment.char_indices() {
+                        match c {
+                            '{' => {
+                                if depth == 1 {
+                                    let head = &segment[..j];
+                                    if head.contains("clicked")
+                                        || head.contains("pointer-event")
+                                        || head.contains("moved")
+                                    {
+                                        handler = true;
+                                    }
+                                }
+                                depth += 1;
+                            }
+                            '}' => {
+                                depth -= 1;
+                                if depth == 0 {
+                                    closed = true;
+                                    break;
+                                }
+                            }
+                            _ => {}
+                        }
+                    }
+                    if (line_depth <= 1 || k == idx) && line_has_label(segment) {
+                        labelled = true;
+                    }
+                    if closed {
+                        break 'body;
+                    }
+                }
+                if (is_input || handler) && !labelled {
+                    // The sweep's rule: a label on the direct parent element also counts.
+                    let mut d = 0i32;
+                    let mut parent = None;
+                    for k in (0..idx).rev() {
+                        d += closes(&code[k]) - opens(&code[k]);
+                        if d < 0 {
+                            parent = Some(k);
+                            break;
+                        }
+                    }
+                    if let Some(pk) = parent {
+                        let mut d = 0i32;
+                        for (k, body) in code.iter().enumerate().take(idx).skip(pk) {
+                            let segment = if k == pk {
+                                &body[body.find('{').unwrap_or(0)..]
+                            } else {
+                                body.as_str()
+                            };
+                            if (d == 1 || k == pk) && line_has_label(segment) {
+                                labelled = true;
+                            }
+                            d += opens(segment) - closes(segment);
+                        }
+                    }
+                }
+                if (is_input || handler) && !labelled {
+                    let what = if is_input { "TextInput" } else { "TouchArea" };
+                    problems.push(format!("{rel}:{}: {what} has no Dewey label", idx + 1));
+                }
+            }
+        }
+    }
+    problems.sort();
+    problems
+}
+
 fn collect_dewey_ids_from_tree(
     root: &Path,
     dirs: &[&str],
@@ -382,5 +601,14 @@ fn eng_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
         stale_allowlist.is_empty(),
         "docs/testing/dewey-undocumented-allowlist.txt may only shrink; remove IDs that are now \
          documented or unused: {stale_allowlist:?}"
+    );
+
+    // CNTRL-T-024: shell controls carry their Dewey code.
+    let unlabelled = unlabelled_slint_controls(&root);
+    assert!(
+        unlabelled.is_empty(),
+        "shell controls without a Dewey label (label them, or add `// dewey-exempt: <reason>` \
+         on the line above):\n{}",
+        unlabelled.join("\n")
     );
 }

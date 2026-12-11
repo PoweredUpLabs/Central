@@ -432,6 +432,9 @@ export component ZoneTopbar inherits FocusScope {
             }
 
             TouchArea {
+                accessible-role: button;
+                accessible-label: "SHL.TOP.120.101.DSK";
+                accessible-value: "hit:" + root.search-hit-id;
                 width: 100%;
                 height: 100%;
                 clicked => {
@@ -443,6 +446,9 @@ export component ZoneTopbar inherits FocusScope {
         }
 
         if root.share-open : Rectangle {
+            accessible-role: groupbox;
+            accessible-label: "SHL.TOP.140.401.DSK";
+            accessible-value: "popover";
             height: 48px;
             background: CentralTokens.color-bg-surface-elevated;
             border-width: 1px;
@@ -470,6 +476,8 @@ export component ZoneTopbar inherits FocusScope {
                     border-color: CentralTokens.color-border-subtle;
 
                     TextInput {
+                        accessible-label: "SHL.TOP.140.401.DSK";
+                        accessible-value: "target";
                         width: 100%;
                         height: 100%;
                         text <=> root.share-target;

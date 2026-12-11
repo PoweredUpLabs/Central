@@ -38,6 +38,9 @@ export component ContentModelScreen inherits Rectangle {
     background: transparent;
 
     if root.open : Rectangle {
+        accessible-role: groupbox;
+        accessible-label: "CVS.SCM.210.203.DSK";
+        accessible-value: "screen";
         width: 100%;
         height: 100%;
         background: #000000A8;
@@ -85,6 +88,9 @@ export component ContentModelScreen inherits Rectangle {
                                 vertical-alignment: center;
                             }
                             TouchArea {
+                                accessible-role: button;
+                                accessible-label: "CVS.SCM.210.203.DSK";
+                                accessible-value: "close";
                                 width: parent.width;
                                 height: parent.height;
                                 clicked => { root.close(); }
@@ -144,6 +150,9 @@ export component ContentModelScreen inherits Rectangle {
                                 vertical-alignment: center;
                             }
                             TouchArea {
+                                accessible-role: button;
+                                accessible-label: "CVS.SCM.210.201.DSK";
+                                accessible-value: "new";
                                 width: parent.width;
                                 height: parent.height;
                                 clicked => { root.new-type(); }
@@ -189,6 +198,9 @@ export component ContentModelScreen inherits Rectangle {
                                     vertical-alignment: center;
                                 }
                                 TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "CVS.SCM.410.101.DSK";
+                                    accessible-value: "edit:" + row.id;
                                     width: parent.width;
                                     height: parent.height;
                                     clicked => { root.edit-type(row.id); }
@@ -208,10 +220,11 @@ export component ContentModelScreen inherits Rectangle {
                                     vertical-alignment: center;
                                 }
                                 TouchArea {
+                                    accessible-value: "bin:" + row.id;
                                     width: parent.width;
                                     height: parent.height;
                                     accessible-role: button;
-                                    accessible-label: "Bin type " + row.id;
+                                    accessible-label: "CVS.SCM.210.203.DSK";
                                     clicked => { root.bin-type(row.id); }
                                 }
                             }
@@ -232,8 +245,9 @@ export component ContentModelScreen inherits Rectangle {
                                     width: parent.width;
                                     height: parent.height;
                                     accessible-role: button;
-                                    accessible-label: "Restore type " + row.id;
-                                    accessible-value: root.types_summary;
+                                    accessible-label: "CVS.SCM.210.203.DSK";
+                                    accessible-value: "restore:" + row.id;
+                                    accessible-description: root.types_summary;
                                     clicked => { root.restore-item(row.id); }
                                 }
                             }
@@ -263,10 +277,11 @@ export component ContentModelScreen inherits Rectangle {
                                 vertical-alignment: center;
                             }
                             TouchArea {
+                                accessible-value: "new";
                                 width: parent.width;
                                 height: parent.height;
                                 accessible-role: button;
-                                accessible-label: "Open new property";
+                                accessible-label: "CVS.SCM.110.201.DSK";
                                 clicked => { root.new-property(); }
                             }
                         }
@@ -338,6 +353,9 @@ export component ContentModelScreen inherits Rectangle {
                                     vertical-alignment: center;
                                 }
                                 TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "CVS.SCM.110.201.DSK";
+                                    accessible-value: "edit:" + row.id;
                                     width: parent.width;
                                     height: parent.height;
                                     clicked => { root.edit-property(row.id); }
@@ -357,6 +375,9 @@ export component ContentModelScreen inherits Rectangle {
                                     vertical-alignment: center;
                                 }
                                 TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "CVS.SCM.230.101.DSK";
+                                    accessible-value: "bin:" + row.id;
                                     width: parent.width;
                                     height: parent.height;
                                     clicked => { root.bin-property(row.id); }
@@ -376,6 +397,9 @@ export component ContentModelScreen inherits Rectangle {
                                     vertical-alignment: center;
                                 }
                                 TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "CVS.SCM.230.101.DSK";
+                                    accessible-value: "restore:" + row.id;
                                     width: parent.width;
                                     height: parent.height;
                                     clicked => { root.restore-item(row.id); }

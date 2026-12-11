@@ -46,9 +46,13 @@ export component OptionEditor inherits Rectangle {
     background: transparent;
 
     if root.open : Rectangle {
+        accessible-role: groupbox;
+        accessible-label: "CVS.SCM.230.209.DSK";
+        accessible-value: "editor";
         width: 100%;
         height: 100%;
         background: #000000A8;
+        // dewey-exempt: backdrop
         TouchArea { width: parent.width; height: parent.height; clicked => { root.close(); } }
 
         Rectangle {
@@ -87,6 +91,9 @@ export component OptionEditor inherits Rectangle {
                             vertical-alignment: center;
                         }
                         TouchArea {
+                            accessible-role: button;
+                            accessible-label: "CVS.SCM.230.209.DSK";
+                            accessible-value: "close";
                             width: parent.width;
                             height: parent.height;
                             clicked => { root.close(); }
@@ -118,6 +125,8 @@ export component OptionEditor inherits Rectangle {
                             background: root.swatch(opt.color);
                         }
                         TextInput {
+                            accessible-label: "CVS.SCM.230.209.DSK";
+                            accessible-value: "rename:" + opt.id;
                             horizontal-stretch: 1;
                             text: opt.name;
                             color: CentralTokens.color-text-primary;
@@ -140,10 +149,11 @@ export component OptionEditor inherits Rectangle {
                                 vertical-alignment: center;
                             }
                             TouchArea {
+                                accessible-value: "up:" + opt.id;
                                 width: parent.width;
                                 height: parent.height;
                                 accessible-role: button;
-                                accessible-label: "Move option up " + opt.id;
+                                accessible-label: "CVS.SCM.230.209.DSK";
                                 clicked => { root.move-option-up(opt.id); }
                             }
                         }
@@ -163,8 +173,8 @@ export component OptionEditor inherits Rectangle {
                                 width: parent.width;
                                 height: parent.height;
                                 accessible-role: button;
-                                accessible-label: "Open option " + opt.id;
-                                accessible-value: opt.id;
+                                accessible-label: "CVS.SCM.230.203.DSK";
+                                accessible-value: "open:" + opt.id;
                                 clicked => { root.open-option(opt.id); }
                             }
                         }
@@ -181,10 +191,11 @@ export component OptionEditor inherits Rectangle {
                                 vertical-alignment: center;
                             }
                             TouchArea {
+                                accessible-value: "delete:" + opt.id;
                                 width: parent.width;
                                 height: parent.height;
                                 accessible-role: button;
-                                accessible-label: "Delete option " + opt.id;
+                                accessible-label: "CVS.SCM.230.209.DSK";
                                 clicked => { root.delete-option(opt.id); }
                             }
                         }
@@ -204,6 +215,8 @@ export component OptionEditor inherits Rectangle {
                             padding-left: 10px;
                             padding-right: 10px;
                             TextInput {
+                                accessible-label: "CVS.SCM.230.209.DSK";
+                                accessible-value: "new";
                                 horizontal-stretch: 1;
                                 text <=> root.draft_name;
                                 color: CentralTokens.color-text-primary;
@@ -225,6 +238,9 @@ export component OptionEditor inherits Rectangle {
                             vertical-alignment: center;
                         }
                         TouchArea {
+                            accessible-role: button;
+                            accessible-label: "CVS.SCM.230.209.DSK";
+                            accessible-value: "color";
                             width: parent.width;
                             height: parent.height;
                             clicked => {

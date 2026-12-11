@@ -143,7 +143,8 @@ component SidebarFrame inherits Rectangle {
                 }
                 close-touch := TouchArea {
                     accessible-role: button;
-                    accessible-label: "Close";
+                    accessible-label: root.dewey;
+                    accessible-value: "close";
                     clicked => { root.close(); }
                 }
             }

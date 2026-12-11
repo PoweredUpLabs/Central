@@ -53,7 +53,7 @@ export component LinksPanel inherits Rectangle {
                     horizontal-alignment: center;
                     vertical-alignment: center;
                 }
-                TouchArea { clicked => { root.open = false; root.close(); } }
+                TouchArea { accessible-role: button; accessible-label: "CVS.BLK.150.101.DSK"; accessible-value: "close"; clicked => { root.open = false; root.close(); } }
             }
         }
 
@@ -93,7 +93,7 @@ export component LinksPanel inherits Rectangle {
                 font-size: CentralTokens.font-caption;
                 vertical-alignment: center;
             }
-            TouchArea { clicked => { root.open-object(row.id); } }
+            TouchArea { accessible-role: button; accessible-label: "CVS.BLK.150.101.DSK"; accessible-value: "open:" + row.id; clicked => { root.open-object(row.id); } }
         }
 
         Rectangle {

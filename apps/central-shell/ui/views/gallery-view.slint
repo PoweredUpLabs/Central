@@ -86,6 +86,9 @@ export component GalleryView inherits VerticalLayout {
                     vertical-alignment: center;
                 }
                 TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.QRY.010.202.DSK";
+                    accessible-value: "new-row";
                     clicked => { ViewsUiBridge.create_row(); }
                 }
             }

@@ -80,7 +80,7 @@ export component TableBlock inherits Rectangle {
                     horizontal-alignment: center;
                     vertical-alignment: center;
                 }
-                TouchArea { clicked => { root.range-clear(); } }
+                TouchArea { accessible-role: button; accessible-label: "CVS.BLK.230.208.DSK"; accessible-value: "copy"; clicked => { root.range-clear(); } }
             }
             Rectangle {
                 width: 56px;
@@ -94,7 +94,7 @@ export component TableBlock inherits Rectangle {
                     horizontal-alignment: center;
                     vertical-alignment: center;
                 }
-                TouchArea { clicked => { root.range-colour("blue"); } }
+                TouchArea { accessible-role: button; accessible-label: "CVS.BLK.230.208.DSK"; accessible-value: "clear"; clicked => { root.range-colour("blue"); } }
             }
         }
 
@@ -118,8 +118,9 @@ export component TableBlock inherits Rectangle {
                     font-weight: cell.row == 0 ? 700 : 400;
                     vertical-alignment: center;
                     accessible-role: text;
-                    accessible-label: cell.row == 0 && cell.col == 0 ? "Table header" : "Table cell";
-                    accessible-value: self.text;
+                    accessible-label: "CVS.BLK.230.201.DSK";
+                    accessible-value: "cell:" + cell.row + ":" + cell.col;
+                    accessible-description: self.text;
                     edited => {
                         root.set-cell(cell.row, cell.col, self.text);
                     }
@@ -138,6 +139,9 @@ export component TableBlock inherits Rectangle {
             }
 
             TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.BLK.230.208.DSK";
+                accessible-value: "row:" + cell.row;
                 clicked => {
                     if self.pressed && self.has-hover {
                         // Shift+click range is driven by the shell setting sel-* before open.

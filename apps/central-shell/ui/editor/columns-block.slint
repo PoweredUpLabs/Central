@@ -29,11 +29,14 @@ export component ColumnsBlock inherits Rectangle {
             background: CentralTokens.color-bg-canvas;
             border-radius: CentralTokens.radius-xs;
             accessible-role: text;
-            accessible-label: "Column left";
-            accessible-value: left-text;
+            accessible-label: "CVS.BLK.230.205.DSK";
+            accessible-value: "left";
+            accessible-description: left-text;
             VerticalLayout {
                 padding: CentralTokens.spacing-xs;
                 TextInput {
+                    accessible-label: "CVS.BLK.230.205.DSK";
+                    accessible-value: "left-text";
                     text <=> left-text;
                     color: CentralTokens.color-text-primary;
                     font-size: CentralTokens.font-body-sm;
@@ -47,6 +50,9 @@ export component ColumnsBlock inherits Rectangle {
             width: 8px;
             background: CentralTokens.color-border-strong;
             TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.BLK.230.205.DSK";
+                accessible-value: "resize";
                 moved => {
                     // Approximate: nudge ratio from pointer delta.
                     root.left-ratio = Math.max(0.2, Math.min(0.8, root.left-ratio + (self.mouse-x - 4px) / 400px));
@@ -60,11 +66,14 @@ export component ColumnsBlock inherits Rectangle {
             background: CentralTokens.color-bg-canvas;
             border-radius: CentralTokens.radius-xs;
             accessible-role: text;
-            accessible-label: "Column right";
-            accessible-value: right-text;
+            accessible-label: "CVS.BLK.230.205.DSK";
+            accessible-value: "right";
+            accessible-description: right-text;
             VerticalLayout {
                 padding: CentralTokens.spacing-xs;
                 TextInput {
+                    accessible-label: "CVS.BLK.230.205.DSK";
+                    accessible-value: "right-text";
                     text <=> right-text;
                     color: CentralTokens.color-text-primary;
                     font-size: CentralTokens.font-body-sm;
@@ -87,7 +96,7 @@ export component ColumnsBlock inherits Rectangle {
                 horizontal-alignment: center;
                 vertical-alignment: center;
             }
-            TouchArea { clicked => { root.unwrap(); } }
+            TouchArea { accessible-role: button; accessible-label: "CVS.BLK.230.205.DSK"; accessible-value: "unwrap"; clicked => { root.unwrap(); } }
         }
     }
 }

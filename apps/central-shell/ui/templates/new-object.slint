@@ -209,6 +209,7 @@ export component NewObjectDialog inherits Rectangle {
     }
 
     // A click outside the card closes it, as in Anytype.
+    // dewey-exempt: backdrop
     TouchArea {
         clicked => { root.close(); }
     }

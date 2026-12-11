@@ -26,8 +26,9 @@ export component TemplateEditor inherits Rectangle {
             color: CentralTokens.color-text-secondary;
             font-size: CentralTokens.font-caption;
             accessible-role: text;
-            accessible-label: "Template lock state";
-            accessible-value: TemplatesUiBridge.editor_locked ? "locked:true" : "locked:false";
+            accessible-label: "CVS.BLK.400.301.DSK";
+            accessible-value: "lock";
+            accessible-description: TemplatesUiBridge.editor_locked ? "locked:true" : "locked:false";
         }
 
         Rectangle {
@@ -40,6 +41,8 @@ export component TemplateEditor inherits Rectangle {
                 padding-left: CentralTokens.spacing-sm;
                 padding-right: CentralTokens.spacing-sm;
                 TextInput {
+                    accessible-label: "CVS.SCM.220.205.DSK";
+                    accessible-value: "label";
                     horizontal-stretch: 1;
                     text <=> TemplatesUiBridge.editor_label;
                     color: CentralTokens.color-text-primary;
@@ -60,6 +63,8 @@ export component TemplateEditor inherits Rectangle {
                 padding-left: CentralTokens.spacing-sm;
                 padding-right: CentralTokens.spacing-sm;
                 TextInput {
+                    accessible-label: "CVS.SCM.220.205.DSK";
+                    accessible-value: "inherited-name";
                     horizontal-stretch: 1;
                     text <=> TemplatesUiBridge.inherited_name;
                     color: CentralTokens.color-text-primary;
@@ -110,8 +115,9 @@ export component TemplateEditor inherits Rectangle {
                 }
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "Save template body";
-                    accessible-value: TemplatesUiBridge.editor_body;
+                    accessible-label: "CVS.SCM.220.201.DSK";
+                    accessible-value: "save-body";
+                    accessible-description: TemplatesUiBridge.editor_body;
                     clicked => { TemplatesUiBridge.save-editor-body(); }
                 }
             }
@@ -130,8 +136,9 @@ export component TemplateEditor inherits Rectangle {
                 }
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "Save template label";
-                    accessible-value: TemplatesUiBridge.editor_label;
+                    accessible-label: "CVS.SCM.220.205.DSK";
+                    accessible-value: "save";
+                    accessible-description: TemplatesUiBridge.editor_label;
                     clicked => { TemplatesUiBridge.save-editor-label(); }
                 }
             }
@@ -176,8 +183,9 @@ export component TemplateEditor inherits Rectangle {
                 }
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "Duplicate template";
-                    accessible-value: TemplatesUiBridge.selected_template_id;
+                    accessible-label: "CVS.SCM.220.201.DSK";
+                    accessible-value: "duplicate";
+                    accessible-description: TemplatesUiBridge.selected_template_id;
                     clicked => { TemplatesUiBridge.duplicate-template(); }
                 }
             }
@@ -241,8 +249,9 @@ export component TemplateEditor inherits Rectangle {
             }
             TouchArea {
                 accessible-role: button;
-                accessible-label: "Mark object user edit";
-                accessible-value: TemplatesUiBridge.chrome_object_id;
+                accessible-label: "CVS.BLK.400.302.DSK";
+                accessible-value: "mark-edit";
+                accessible-description: TemplatesUiBridge.chrome_object_id;
                 clicked => { TemplatesUiBridge.mark-user-edit(); }
             }
         }
@@ -261,6 +270,8 @@ export component TemplateEditor inherits Rectangle {
             HorizontalLayout {
                 padding-left: CentralTokens.spacing-sm;
                 TextInput {
+                    accessible-label: "CVS.SCM.220.301.DSK";
+                    accessible-value: "template";
                     horizontal-stretch: 1;
                     text <=> TemplatesUiBridge.view_template_id;
                     color: CentralTokens.color-text-primary;
@@ -277,6 +288,8 @@ export component TemplateEditor inherits Rectangle {
             HorizontalLayout {
                 padding-left: CentralTokens.spacing-sm;
                 TextInput {
+                    accessible-label: "CVS.SCM.220.301.DSK";
+                    accessible-value: "prefill";
                     horizontal-stretch: 1;
                     text <=> TemplatesUiBridge.view_prefill;
                     color: CentralTokens.color-text-primary;

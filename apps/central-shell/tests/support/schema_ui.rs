@@ -60,7 +60,7 @@ where
 }
 
 pub fn find_label(window: &CentralShell, label: &str) -> Result<ElementHandle, String> {
-    let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
+    let found: Vec<_> = dewey_find(window, label).into_iter().collect();
     if found.len() != 1 {
         return Err(format!("expected one {label}, found {}", found.len()));
     }
@@ -116,4 +116,44 @@ pub async fn wait_ms(duration: Duration) {
         }
     })
     .await;
+}
+
+/// CNTRL-T-024: `CODE`, `CODE@value`, `CODE@prefix*`, `CODE@!value` and `CODE#role`.
+#[allow(dead_code)]
+fn dewey_find(
+    window: &impl slint::ComponentHandle,
+    key: &str,
+) -> Vec<i_slint_backend_testing::ElementHandle> {
+    let (rest, role) = match key.split_once('#') {
+        Some((rest, role)) => (rest, Some(role.to_ascii_lowercase())),
+        None => (key, None),
+    };
+    let (code, value) = match rest.split_once('@') {
+        Some((code, value)) => (code, Some(value)),
+        None => (rest, None),
+    };
+    i_slint_backend_testing::ElementHandle::find_by_accessible_label(window, code)
+        .filter(|e| match &role {
+            Some(role) => e
+                .accessible_role()
+                .map(|r| format!("{r:?}").to_ascii_lowercase() == *role)
+                .unwrap_or(false),
+            None => true,
+        })
+        .filter(|e| match value {
+            Some(want) => {
+                let (negate, want) = match want.strip_prefix('!') {
+                    Some(rest) => (true, rest),
+                    None => (false, want),
+                };
+                let have = e.accessible_value().unwrap_or_default();
+                let hit = match want.strip_suffix('*') {
+                    Some(prefix) => have.starts_with(prefix),
+                    None => have.as_str() == want,
+                };
+                hit != negate
+            }
+            None => true,
+        })
+        .collect()
 }
