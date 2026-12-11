@@ -547,6 +547,12 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 - `PLG.ATP.610.201.DSK` Anytype MCP connector client (📋) — prior evidence (unverified, was 🧪): `conn-anytype-mcp`; not Extension Library UX
 
+**PLG.AIX**
+
+- `PLG.AIX.010.101.COR` AI plugin manifest and registration (`plugins/ai`, `plugin.toml`) (🧪)
+- `PLG.AIX.610.103.COR` OpenAI-compatible remote speech-to-text (`POST /v1/audio/transcriptions`) (🧪) — `plugins/ai/src/voice/core/stt_openai.rs`; tests: `plg_aix_610_103_*`
+- `PLG.AIX.630.104.COR` OpenAI-compatible remote text-to-speech (`POST /v1/audio/speech`) (🧪) — `plugins/ai/src/voice/core/tts/openai.rs`; tests: `plg_aix_630_104_*`
+
 ### Layer 8: HUB — Public Community Spaces / Hubs
 
 **HUB.CUS**

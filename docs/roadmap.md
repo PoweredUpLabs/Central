@@ -345,6 +345,11 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 - [ ] `PLG.ATP.610.201.DSK` Anytype MCP connector client <!-- tests: plg_atp_610_201_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
 
+#### `PLG.AIX`
+
+- [ ] `PLG.AIX.610.103.COR` OpenAI-compatible remote speech-to-text for Co-Pilot voice (#144) <!-- tests: plg_aix_610_103_* in plugins/ai -->
+- [ ] `PLG.AIX.630.104.COR` OpenAI-compatible remote text-to-speech for Co-Pilot voice (#144) <!-- tests: plg_aix_630_104_* in plugins/ai -->
+
 ### HUB — Public Community Spaces / Hubs
 
 #### `HUB.CUS`

@@ -8,9 +8,10 @@ use std::sync::Arc;
 
 use crate::voice::core::llm::client::{ChatBackend, LlmClient};
 use crate::voice::core::stt::{SpeechToText, SttError, WhisperConfig, WhisperStt};
+use crate::voice::core::stt_openai::OpenAiStt;
 use crate::voice::core::tts::edge::EdgeTtsEngine;
 use crate::voice::core::tts::piper::PiperTtsEngine;
-use crate::voice::core::tts::{FallbackTts, TtsEngine};
+use crate::voice::core::tts::{build_voice_tts, TtsEngine};
 use axum08::extract::{ConnectInfo, State, WebSocketUpgrade};
 use axum08::http::{header, HeaderMap, StatusCode};
 use axum08::response::{IntoResponse, Response};
@@ -77,9 +78,12 @@ impl Engines {
                 config.piper_config.clone(),
             )) as Arc<dyn TtsEngine>
         });
-        let tts: Arc<dyn TtsEngine> = Arc::new(FallbackTts::new(edge, piper));
+        let tts: Arc<dyn TtsEngine> = build_voice_tts(edge, piper, config.openai_tts_config());
 
-        let stt: Arc<dyn SpeechToText> = match config.stt_engine {
+        let stt: Arc<dyn SpeechToText> = if let Some(stt_cfg) = config.openai_stt_config() {
+            Arc::new(OpenAiStt::new(stt_cfg))
+        } else {
+            match config.stt_engine {
             SttEngineChoice::FasterWhisper => Arc::new(UnavailableStt(
                 "STT_BACKEND=faster-whisper: faster-whisper adapter is not wired in this build; \
                  set STT_BACKEND=super-whisper or run an external faster-whisper service"
@@ -109,6 +113,7 @@ impl Engines {
                     }
                 }
             },
+        }
         };
         Self { llm, tts, stt }
     }

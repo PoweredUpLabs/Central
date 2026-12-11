@@ -15,6 +15,13 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+### Added
+
+- **Co-Pilot voice phase A** (`CNTRL-F-018` / #144, branch
+  `grok/issue-144-copilot-voice`): OpenAI-compatible HTTP STT and TTS adapters in
+  `plugins/ai` with mock tests; remote TTS prepends Edge/Piper when `TTS_BASE_URL`
+  is set; remote STT wins when `STT_BASE_URL` is set.
+
 ### Changed
 
 - **Pepper UI in AI plugin** (`CNTRL-F-053` step 6 / #282, branch

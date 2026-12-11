@@ -13,7 +13,10 @@ use crate::voice::core::audio::resample::resample;
 use crate::voice::core::audio::AudioError;
 
 pub mod edge;
+pub mod openai;
 pub mod piper;
+
+use openai::{openai_tts_config_from_env, OpenAiTtsConfig, OpenAiTtsEngine};
 
 #[derive(Debug, thiserror::Error)]
 pub enum TtsError {
@@ -65,6 +68,22 @@ pub struct FallbackTts {
 impl FallbackTts {
     pub fn new(primary: Arc<dyn TtsEngine>, fallback: Option<Arc<dyn TtsEngine>>) -> Self {
         Self { primary, fallback }
+    }
+}
+
+/// Edge → Piper chain, optionally prefixed with OpenAI HTTP TTS.
+pub fn build_voice_tts(
+    edge: Arc<dyn TtsEngine>,
+    piper: Option<Arc<dyn TtsEngine>>,
+    openai_tts: Option<OpenAiTtsConfig>,
+) -> Arc<dyn TtsEngine> {
+    let edge_chain: Arc<dyn TtsEngine> = Arc::new(FallbackTts::new(edge, piper));
+    let openai_tts = openai_tts.or_else(openai_tts_config_from_env);
+    if let Some(config) = openai_tts {
+        let openai = Arc::new(OpenAiTtsEngine::new(config));
+        Arc::new(FallbackTts::new(openai, Some(edge_chain)))
+    } else {
+        edge_chain
     }
 }
 

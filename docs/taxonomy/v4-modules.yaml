@@ -45,6 +45,7 @@ modules:
     - { code: NFC, name: Solana-NFC Hardware, localPath: extensions/hw-solana-nfc }
     - { code: MED, name: Media-Automation, localPath: extensions/hw-media-automation }
     - { code: ATP, name: Anytype MCP, localPath: extensions/conn-anytype-mcp }
+    - { code: AIX, name: Central AI plugin, localPath: plugins/ai }
   HUB:
     - { code: CUS, name: Custom User-Hosted Hub }
     # Third-party hub MMM codes registered when published (none pre-seeded).
