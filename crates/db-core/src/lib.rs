@@ -13,6 +13,7 @@
     clippy::unnecessary_get_then_check
 )]
 
+pub mod catalog;
 pub mod crdt;
 pub mod indexer;
 pub mod io;
@@ -43,6 +44,7 @@ pub mod templates_ops;
 pub mod types;
 pub mod vault;
 
+pub use catalog::{type_seeds, SeedClass, TypeSeed};
 pub use crdt::{ConflictNotification, CrdtError, ManagedDoc, COMPACTION_MUTATION_THRESHOLD};
 pub use indexer::{
     IndexerError, SqliteIndexer, ViewGroupBucket, ViewQueryResult, GALLERY_LAYOUT_MIGRATION,
@@ -71,9 +73,7 @@ pub use schema::{
     builtin_schemas, SchemaRegistry, SchemaValidationError,
 };
 pub use search::{SearchHit as FtsSearchHit, SearchOpts};
-pub use sprint20::{
-    CENTRAL_SEED_NAMES, CENTRAL_SPACE_FOLDER_FORMAT, CENTRAL_SYSTEM_PROPERTY_NAMES,
-};
+pub use sprint20::{CENTRAL_SPACE_FOLDER_FORMAT, CENTRAL_SYSTEM_PROPERTY_NAMES};
 pub use sprint22::ViewCreateDefaults;
 pub use sprint24::{
     FrontierAuthor, FrontierChange, ImportFailure, ImportReport, ImportSource, ObjectFileEntry,

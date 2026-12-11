@@ -535,6 +535,11 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `ENG.VLT.220.101.COR` Query objects by Space, type, and property filter from the SQLite projection — **only** query path for UI / HTTP / MCP; requires `QueryCapability` (owner full access, or verified UCAN scope; `None` → empty; no caller SQL) (📋) — tests: `eng_vlt_220_101_*` in `crates/db-core`
 - `ENG.VLT.390.201.COR` Every write to an object is recorded as a change on that object's document; no write edits the SQLite row alone (📋) — recoded from `ENG.VLT.310.201.COR`, which is the Agent type in `docs/content-model/types.md`
 - `ENG.VLT.390.202.COR` A change and its projection rows commit in one transaction (📋) — recoded from `ENG.VLT.320.201.COR`, which is the Added date property in `docs/content-model/properties.md`
+- `ENG.VLT.390.203.COR` An append-only log keeps each change with its hash, parents, author and signature, and an object's heads can be read without loading it (📋) — recoded from `ENG.VLT.310.202.COR`, which is the Audio type in `docs/content-model/types.md`
+- `ENG.VLT.390.204.COR` Property values are stored in the document with their own type, not as JSON text (📋) — recoded from `ENG.VLT.310.203.COR`, which is the Book type in `docs/content-model/types.md`
+- `ENG.VLT.390.205.COR` Two replicas that edit one object converge after exchanging changes; a clash on one property shows as a multi-value conflict (📋) — recoded from `ENG.VLT.310.204.COR`, which is the Bookmark type in `docs/content-model/types.md`
+- `ENG.VLT.390.206.COR` Saving keeps history, so a replica holding older history still merges (📋) — recoded from `ENG.VLT.310.205.COR`, which is the Collection type in `docs/content-model/types.md`
+- `ENG.VLT.390.207.COR` A malformed identity key file is an error, never a fallback key (📋) — recoded from `ENG.VLT.310.206.COR`, which is the Company type in `docs/content-model/types.md`
 
 **ENG.SYN**
 

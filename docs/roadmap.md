@@ -339,11 +339,11 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.VLT.220.203.COR` Set and change a typed property on an object (typed object DB write) <!-- tests: eng_vlt_220_203_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.220.101.COR` Query objects by Space, type, and property filter from the SQLite projection (only query path for UI / HTTP / MCP; `QueryCapability` owner vs UCAN scope; `None` → empty; no caller SQL) <!-- tests: eng_vlt_220_101_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.390.201.COR` Every write to an object is recorded as a change on that object's document; no write edits the SQLite row alone <!-- tests: eng_vlt_390_201_* in crates/db-core; recoded from ENG.VLT.310.201.COR (Agent type in docs/content-model/types.md); not promoted pending Joshua review -->
-- [ ] `ENG.VLT.310.202.COR` An append-only log keeps each change with its hash, parents, author and signature, and an object's heads can be read without loading it <!-- tests: eng_vlt_310_202_* in crates/db-core; not promoted pending Joshua review -->
-- [ ] `ENG.VLT.310.203.COR` Property values are stored in the document with their own type, not as JSON text <!-- tests: eng_vlt_310_203_* in crates/db-core; not promoted pending Joshua review -->
-- [ ] `ENG.VLT.310.204.COR` Two replicas that edit one object converge after exchanging changes; a clash on one property shows as a multi-value conflict <!-- tests: eng_vlt_310_204_* in crates/db-core; not promoted pending Joshua review -->
-- [ ] `ENG.VLT.310.205.COR` Saving keeps history, so a replica holding older history still merges <!-- tests: eng_vlt_310_205_* in crates/db-core; not promoted pending Joshua review -->
-- [ ] `ENG.VLT.310.206.COR` A malformed identity key file is an error, never a fallback key <!-- tests: eng_vlt_310_206_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.390.203.COR` An append-only log keeps each change with its hash, parents, author and signature, and an object's heads can be read without loading it <!-- tests: eng_vlt_390_203_* in crates/db-core; recoded from ENG.VLT.310.202.COR (Audio type in docs/content-model/types.md); not promoted pending Joshua review -->
+- [ ] `ENG.VLT.390.204.COR` Property values are stored in the document with their own type, not as JSON text <!-- tests: eng_vlt_390_204_* in crates/db-core; recoded from ENG.VLT.310.203.COR (Book type in docs/content-model/types.md); not promoted pending Joshua review -->
+- [ ] `ENG.VLT.390.205.COR` Two replicas that edit one object converge after exchanging changes; a clash on one property shows as a multi-value conflict <!-- tests: eng_vlt_390_205_* in crates/db-core; recoded from ENG.VLT.310.204.COR (Bookmark type in docs/content-model/types.md); not promoted pending Joshua review -->
+- [ ] `ENG.VLT.390.206.COR` Saving keeps history, so a replica holding older history still merges <!-- tests: eng_vlt_390_206_* in crates/db-core; recoded from ENG.VLT.310.205.COR (Collection type in docs/content-model/types.md); not promoted pending Joshua review -->
+- [ ] `ENG.VLT.390.207.COR` A malformed identity key file is an error, never a fallback key <!-- tests: eng_vlt_390_207_* in crates/db-core; recoded from ENG.VLT.310.206.COR (Company type in docs/content-model/types.md); not promoted pending Joshua review -->
 - [ ] `ENG.VLT.310.101.COR` The query function filters, sorts and pages in SQL and returns a total count <!-- tests: eng_vlt_310_101_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.320.101.COR` The SQLite projection can be dropped and rebuilt from the change log with the same query results <!-- tests: eng_vlt_320_101_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.320.102.COR` An integrity check at open quarantines a corrupt row or a change with a bad signature and names the objects affected <!-- tests: eng_vlt_320_102_* in crates/db-core; not promoted pending Joshua review -->
@@ -461,24 +461,24 @@ An entry is done when a Space created by the alpha build has it, with the right 
 
 #### Required types
 
-- [ ] `ENG.VLT.310.205.COR` Collection type
-- [ ] `ENG.VLT.310.213.COR` File type
-- [ ] `ENG.VLT.310.215.COR` Image type
+- [x] `ENG.VLT.310.205.COR` Collection type
+- [x] `ENG.VLT.310.213.COR` File type
+- [x] `ENG.VLT.310.215.COR` Image type
 - [ ] `ENG.VLT.310.221.COR` Page type
-- [ ] `ENG.VLT.310.225.COR` Property type
-- [ ] `ENG.VLT.310.226.COR` Property option type
-- [ ] `ENG.VLT.310.227.COR` Query type
+- [x] `ENG.VLT.310.225.COR` Property type
+- [x] `ENG.VLT.310.226.COR` Property option type
+- [x] `ENG.VLT.310.227.COR` Query type
 - [ ] `ENG.VLT.310.232.COR` Space type
-- [ ] `ENG.VLT.310.233.COR` Space member type
-- [ ] `ENG.VLT.310.235.COR` Template type
-- [ ] `ENG.VLT.310.238.COR` Type type (the definition every type is made from)
-- [ ] `ENG.VLT.310.240.COR` View type
+- [x] `ENG.VLT.310.233.COR` Space member type
+- [x] `ENG.VLT.310.235.COR` Template type
+- [x] `ENG.VLT.310.238.COR` Type type (the definition every type is made from)
+- [x] `ENG.VLT.310.240.COR` View type
 
 #### Default types
 
 - [ ] `ENG.VLT.310.219.COR` Note type
-- [ ] `ENG.VLT.310.224.COR` Project type
-- [ ] `ENG.VLT.310.234.COR` Task type
+- [x] `ENG.VLT.310.224.COR` Project type
+- [x] `ENG.VLT.310.234.COR` Task type
 
 #### Required properties
 
@@ -603,7 +603,7 @@ The object menu calls existing rows where the behavior is already listed: change
 
 ### Suggested sprint 20 — Seeds, files, members, history, and keys
 
-- [ ] `ENG.VLT.250.203.COR` New Space seed library: Page, Note, Task, Profile, Bookmark, File, Image, Audio, Video, Query, and Collection, plus system properties for name, description, created, modified, created by, modified by, last opened, links, backlinks, and tag
+- [ ] `ENG.VLT.250.203.COR` New Space seed library: seeds every Space (including Personal Vault) from `catalog.rs` with the 14 Alpha type objects matching `docs/content-model/types.md` (Collection, File, Image, Query, Page; hidden Type, Property, Property option, Space member, Template, View; User defaults Note, Project, Task), plus system properties
 - [ ] `CVS.BLK.240.201.DSK` File, image, audio, video, and PDF objects, shown as a link or an embed
 - [ ] `CVS.BLK.240.202.DSK` Bookmark object that fetches a title, description, and preview image
 - [ ] `CVS.SHR.220.201.DSK` Space members list, invite, and leave, expressed as UCAN capabilities
