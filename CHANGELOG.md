@@ -26,6 +26,10 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **Release draft upload after Windows build** (`CNTRL-T-031` / #274, branch
+  `grok/issue-274-release-draft-upload`): `scripts/release.sh windows` creates or
+  updates the GitHub draft when `gh auth status` succeeds; `--no-upload` skips it.
+  Documented `gh auth login` in `docs/releases.md` and the script header.
 - **Plugin-scoped reads and Shared with inspector** (`CNTRL-F-046` / #218, branch
   `grok/issue-218-remaining`): plugin host queries run through
   `plugin:{id}` grantee checks (`ENG.XRT.010.402`), the properties sidebar shows
