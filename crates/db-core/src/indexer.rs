@@ -1829,19 +1829,29 @@ impl SqliteIndexer {
 
     pub fn upsert_local_api_key(&self, key: &LocalApiKey) -> Result<(), IndexerError> {
         let spaces = serde_json::to_string(&key.space_ids)?;
+        let scopes_json = key.scopes.as_ref().map(serde_json::to_string).transpose()?;
+        let types_json = serde_json::to_string(&key.allowed_types)?;
         self.conn.execute(
-            "INSERT INTO local_api_keys (key_id, token, space_ids_json, access, created_at)
-             VALUES (?1, ?2, ?3, ?4, ?5)
+            "INSERT INTO local_api_keys (key_id, token, space_ids_json, access, created_at, label, tier, scopes_json, types_json)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
              ON CONFLICT(key_id) DO UPDATE SET
                 token = excluded.token,
                 space_ids_json = excluded.space_ids_json,
-                access = excluded.access",
+                access = excluded.access,
+                label = excluded.label,
+                tier = excluded.tier,
+                scopes_json = excluded.scopes_json,
+                types_json = excluded.types_json",
             params![
                 key.key_id,
                 key.token,
                 spaces,
                 key.access.as_str(),
-                key.created_at
+                key.created_at,
+                key.label,
+                key.tier.map(|t| t.as_str()),
+                scopes_json,
+                types_json
             ],
         )?;
         Ok(())
@@ -1849,7 +1859,7 @@ impl SqliteIndexer {
 
     pub fn get_local_api_key(&self, key_id: &str) -> Result<Option<LocalApiKey>, IndexerError> {
         let mut stmt = self.conn.prepare(
-            "SELECT key_id, token, space_ids_json, access, created_at FROM local_api_keys WHERE key_id = ?1",
+            "SELECT key_id, token, space_ids_json, access, created_at, label, tier, scopes_json, types_json FROM local_api_keys WHERE key_id = ?1",
         )?;
         let row = stmt
             .query_row(params![key_id], |row| {
@@ -1861,10 +1871,16 @@ impl SqliteIndexer {
                     spaces_json,
                     access_raw,
                     row.get::<_, i64>(4)?,
+                    KeyExtra {
+                        label: row.get(5)?,
+                        tier: row.get(6)?,
+                        scopes_json: row.get(7)?,
+                        types_json: row.get(8)?,
+                    },
                 ))
             })
             .optional()?;
-        let Some((key_id, token, spaces_json, access_raw, created_at)) = row else {
+        let Some((key_id, token, spaces_json, access_raw, created_at, extra)) = row else {
             return Ok(None);
         };
         Ok(Some(decode_local_api_key(
@@ -1873,12 +1889,13 @@ impl SqliteIndexer {
             spaces_json,
             access_raw,
             created_at,
+            extra,
         )?))
     }
 
     pub fn list_local_api_keys(&self) -> Result<Vec<LocalApiKey>, IndexerError> {
         let mut stmt = self.conn.prepare(
-            "SELECT key_id, token, space_ids_json, access, created_at FROM local_api_keys ORDER BY created_at ASC",
+            "SELECT key_id, token, space_ids_json, access, created_at, label, tier, scopes_json, types_json FROM local_api_keys ORDER BY created_at ASC",
         )?;
         let rows = stmt.query_map([], |row| {
             Ok((
@@ -1887,18 +1904,69 @@ impl SqliteIndexer {
                 row.get::<_, String>(2)?,
                 row.get::<_, String>(3)?,
                 row.get::<_, i64>(4)?,
+                KeyExtra {
+                    label: row.get(5)?,
+                    tier: row.get(6)?,
+                    scopes_json: row.get(7)?,
+                    types_json: row.get(8)?,
+                },
             ))
         })?;
         let mut out = Vec::new();
         for row in rows {
-            let (key_id, token, spaces_json, access_raw, created_at) = row?;
+            let (key_id, token, spaces_json, access_raw, created_at, extra) = row?;
             out.push(decode_local_api_key(
                 key_id,
                 token,
                 spaces_json,
                 access_raw,
                 created_at,
+                extra,
             )?);
+        }
+        Ok(out)
+    }
+
+    pub fn insert_local_api_audit(
+        &self,
+        entry: &crate::types::LocalApiAuditEntry,
+    ) -> Result<(), IndexerError> {
+        self.conn.execute(
+            "INSERT INTO local_api_audit (at, key_id, label, action, target, outcome)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            params![
+                entry.at,
+                entry.key_id,
+                entry.label,
+                entry.action,
+                entry.target,
+                entry.outcome
+            ],
+        )?;
+        Ok(())
+    }
+
+    pub fn list_local_api_audit(
+        &self,
+        limit: usize,
+    ) -> Result<Vec<crate::types::LocalApiAuditEntry>, IndexerError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT at, key_id, label, action, target, outcome FROM local_api_audit
+             ORDER BY id DESC LIMIT ?1",
+        )?;
+        let rows = stmt.query_map(params![limit as i64], |row| {
+            Ok(crate::types::LocalApiAuditEntry {
+                at: row.get(0)?,
+                key_id: row.get(1)?,
+                label: row.get(2)?,
+                action: row.get(3)?,
+                target: row.get(4)?,
+                outcome: row.get(5)?,
+            })
+        })?;
+        let mut out = Vec::new();
+        for row in rows {
+            out.push(row?);
         }
         Ok(out)
     }
@@ -1922,6 +1990,7 @@ fn decode_local_api_key(
     spaces_json: String,
     access_raw: String,
     created_at: i64,
+    extra: KeyExtra,
 ) -> Result<LocalApiKey, IndexerError> {
     let space_ids = serde_json::from_str(&spaces_json)?;
     let access = LocalApiKeyAccess::parse(&access_raw).ok_or_else(|| {
@@ -1933,7 +2002,28 @@ fn decode_local_api_key(
         space_ids,
         access,
         created_at,
+        label: extra.label,
+        tier: extra.tier.as_deref().and_then(crate::types::AiTier::parse),
+        scopes: extra
+            .scopes_json
+            .as_deref()
+            .map(serde_json::from_str)
+            .transpose()?,
+        allowed_types: extra
+            .types_json
+            .as_deref()
+            .map(serde_json::from_str)
+            .transpose()?
+            .unwrap_or_default(),
     })
+}
+
+/// Agent Hub gate columns added by migration 6001.
+struct KeyExtra {
+    label: Option<String>,
+    tier: Option<String>,
+    scopes_json: Option<String>,
+    types_json: Option<String>,
 }
 
 fn lookup_property<'a>(doc: &'a ObjectDoc, key: &str) -> Option<&'a PropertyValue> {

@@ -688,6 +688,35 @@ impl VaultManager {
         space_ids: &[String],
         access: LocalApiKeyAccess,
     ) -> Result<LocalApiKey, VaultError> {
+        self.issue_local_api_key(space_ids, access, None)
+    }
+
+    /// New key with an agent name, tier and named scopes (Agent Hub gate,
+    /// `SHL.SET.230.203.DSK`). Unknown scope names are dropped. Blank labels
+    /// are stored as none.
+    pub fn create_local_api_key_with_grant(
+        &self,
+        space_ids: &[String],
+        access: LocalApiKeyAccess,
+        grant: &crate::types::LocalApiKeyGrant,
+    ) -> Result<LocalApiKey, VaultError> {
+        self.issue_local_api_key(space_ids, access, Some(grant))
+    }
+
+    fn issue_local_api_key(
+        &self,
+        space_ids: &[String],
+        access: LocalApiKeyAccess,
+        grant: Option<&crate::types::LocalApiKeyGrant>,
+    ) -> Result<LocalApiKey, VaultError> {
+        let label = grant
+            .and_then(|g| g.label.as_deref())
+            .map(str::trim)
+            .filter(|l| !l.is_empty())
+            .map(|l| l.chars().take(64).collect::<String>());
+        let tier = grant.map(|g| g.tier);
+        let scopes = grant.map(|g| clean_scopes(&g.scopes));
+        let allowed_types = grant.map(|g| g.allowed_types.clone()).unwrap_or_default();
         let space_ids: Vec<String> = space_ids
             .iter()
             .map(|space_id| space_id.trim().to_string())
@@ -712,6 +741,10 @@ impl VaultManager {
             space_ids,
             access,
             created_at: chrono::Utc::now().timestamp_millis(),
+            label,
+            tier,
+            scopes,
+            allowed_types,
         };
         self.indexer.upsert_local_api_key(&stored)?;
         Ok(LocalApiKey {
@@ -742,6 +775,37 @@ impl VaultManager {
         Ok(self.indexer.list_local_api_keys()?)
     }
 
+    /// Replace a key's named scopes (Settings > API keys). Unknown names are dropped.
+    pub fn set_local_api_key_scopes(
+        &self,
+        key_id: &str,
+        scopes: &[String],
+    ) -> Result<LocalApiKey, VaultError> {
+        let mut key = self
+            .indexer
+            .get_local_api_key(key_id)?
+            .ok_or_else(|| VaultError::ApiKeyNotFound(key_id.to_string()))?;
+        key.scopes = Some(clean_scopes(scopes));
+        self.indexer.upsert_local_api_key(&key)?;
+        Ok(key)
+    }
+
+    /// Record one call made with a key (Agent Hub audit log).
+    pub fn record_local_api_call(
+        &self,
+        entry: &crate::types::LocalApiAuditEntry,
+    ) -> Result<(), VaultError> {
+        Ok(self.indexer.insert_local_api_audit(entry)?)
+    }
+
+    /// Newest calls first.
+    pub fn list_local_api_audit(
+        &self,
+        limit: usize,
+    ) -> Result<Vec<crate::types::LocalApiAuditEntry>, VaultError> {
+        Ok(self.indexer.list_local_api_audit(limit)?)
+    }
+
     pub fn revoke_local_api_key(&self, key_id: &str) -> Result<bool, VaultError> {
         Ok(self.indexer.delete_local_api_key(key_id)?)
     }
@@ -767,4 +831,12 @@ impl VaultManager {
         }
         Ok(None)
     }
+}
+
+fn clean_scopes(scopes: &[String]) -> Vec<String> {
+    crate::types::LOCAL_API_SCOPES
+        .iter()
+        .filter(|known| scopes.iter().any(|s| s.trim() == **known))
+        .map(|s| s.to_string())
+        .collect()
 }
