@@ -14,6 +14,7 @@ use crate::assistant::{AssistantModelChoice, AI_ENABLED, MODEL_CHOICE_KEY};
 pub const CMD_PEPPER: &str = "pepper";
 pub const CMD_COPILOT_TOGGLE: &str = "copilot.toggle";
 pub const CMD_COPILOT_OPEN: &str = "copilot.open";
+pub const CMD_VOICE_PTT_TOGGLE: &str = "voice.ptt_toggle";
 pub const TOPBAR_ASK: &str = "SHL.TOP.150.201.DSK";
 pub const STATUS_PEPPER: &str = "SHL.TOP.150.101.DSK";
 pub const PIN_HQ: &str = "SHL.CHN.120.201.DSK";
@@ -103,8 +104,9 @@ impl Commands for AiChrome {
     fn list(&self) -> Vec<Command> {
         vec![
             Command::new(CMD_PEPPER, "Ask Pepper", "sparkle"),
-            Command::new(CMD_COPILOT_TOGGLE, "Toggle Co-Pilot", "sparkle"),
-            Command::new(CMD_COPILOT_OPEN, "Open Co-Pilot", "sparkle"),
+            Command::new(CMD_COPILOT_TOGGLE, "Toggle Central Talk", "sparkle"),
+            Command::new(CMD_COPILOT_OPEN, "Open Central Talk", "sparkle"),
+            Command::new(CMD_VOICE_PTT_TOGGLE, "Voice listen toggle", "mic"),
         ]
     }
 
@@ -123,6 +125,10 @@ impl Commands for AiChrome {
                 self.set_copilot_open(true);
                 self.refresh_ai_surfaces(host);
                 Ok(CommandOutcome::OpenPanel(PANEL_COPILOT.into()))
+            }
+            CMD_VOICE_PTT_TOGGLE => {
+                crate::agt_ui::shell_voice_ptt_toggle();
+                Ok(CommandOutcome::Done)
             }
             _ => Err(PluginError::UnknownId(id.into())),
         }
@@ -166,6 +172,15 @@ impl Settings for AiChrome {
             Some(SettingValue::Text(t)) => AssistantModelChoice::parse(&t),
             _ => AssistantModelChoice::Local,
         };
+        let voice = crate::voice::copilot_env::CopilotVoiceEnv::load();
+        let stt_key_set = host
+            .secret(crate::voice::copilot_env::SECRET_STT_API_KEY)
+            .map(|v| v.is_some())
+            .unwrap_or(false);
+        let tts_key_set = host
+            .secret(crate::voice::copilot_env::SECRET_TTS_API_KEY)
+            .map(|v| v.is_some())
+            .unwrap_or(false);
         Ok(SettingsPage::new(SETTINGS_AI, "AI")
             .field(
                 SettingField::new(
@@ -201,7 +216,63 @@ impl Settings for AiChrome {
                     SettingValue::Text("Run from Marketplace when AI is on".into()),
                 )
                 .help("Launches the voice settings window."),
+            )
+            .field(SettingField::new(
+                crate::voice::copilot_env::KEY_STT_BASE_URL,
+                "STT base URL",
+                FieldKind::Text,
+                SettingValue::Text(voice.stt_base_url),
             ))
+            .field(SettingField::new(
+                crate::voice::copilot_env::KEY_STT_MODEL,
+                "STT model",
+                FieldKind::Text,
+                SettingValue::Text(voice.stt_model),
+            ))
+            .field(SettingField::new(
+                crate::voice::copilot_env::SECRET_STT_API_KEY,
+                "STT API key",
+                FieldKind::Secret,
+                SettingValue::Secret { set: stt_key_set },
+            ))
+            .field(SettingField::new(
+                crate::voice::copilot_env::KEY_TTS_BASE_URL,
+                "TTS base URL",
+                FieldKind::Text,
+                SettingValue::Text(voice.tts_base_url),
+            ))
+            .field(SettingField::new(
+                crate::voice::copilot_env::KEY_TTS_MODEL,
+                "TTS model",
+                FieldKind::Text,
+                SettingValue::Text(voice.tts_model),
+            ))
+            .field(SettingField::new(
+                crate::voice::copilot_env::KEY_TTS_VOICE,
+                "TTS voice",
+                FieldKind::Text,
+                SettingValue::Text(voice.tts_voice),
+            ))
+            .field(SettingField::new(
+                crate::voice::copilot_env::SECRET_TTS_API_KEY,
+                "TTS API key",
+                FieldKind::Secret,
+                SettingValue::Secret { set: tts_key_set },
+            ))
+            .field(SettingField::new(
+                crate::voice::copilot_env::KEY_VOICE_MODE,
+                "Voice mode",
+                FieldKind::Select {
+                    options: vec!["push-to-talk".into(), "hands-free".into()],
+                },
+                SettingValue::Text(voice.voice_mode),
+            ))
+            .field(SettingField::new(
+                crate::voice::copilot_env::KEY_VOICE_STOP_PHRASE,
+                "Stop phrase",
+                FieldKind::Text,
+                SettingValue::Text(voice.voice_stop_phrase),
+            )))
     }
 
     fn on_change(
@@ -209,7 +280,7 @@ impl Settings for AiChrome {
         host: &dyn Host,
         page_id: &str,
         key: &str,
-        _value: SettingValue,
+        value: SettingValue,
     ) -> Result<(), PluginError> {
         if page_id != SETTINGS_AI {
             return Err(PluginError::UnknownId(page_id.into()));
@@ -221,6 +292,38 @@ impl Settings for AiChrome {
             }
             "voice.settings" => {
                 crate::voice::ui::run_voice_settings().ok();
+            }
+            crate::voice::copilot_env::KEY_STT_BASE_URL
+            | crate::voice::copilot_env::KEY_STT_MODEL
+            | crate::voice::copilot_env::KEY_TTS_BASE_URL
+            | crate::voice::copilot_env::KEY_TTS_MODEL
+            | crate::voice::copilot_env::KEY_TTS_VOICE
+            | crate::voice::copilot_env::KEY_VOICE_MODE
+            | crate::voice::copilot_env::KEY_VOICE_STOP_PHRASE => {
+                let SettingValue::Text(text) = value else {
+                    return Ok(());
+                };
+                let mut voice = crate::voice::copilot_env::CopilotVoiceEnv::load();
+                match key {
+                    crate::voice::copilot_env::KEY_STT_BASE_URL => voice.stt_base_url = text,
+                    crate::voice::copilot_env::KEY_STT_MODEL => voice.stt_model = text,
+                    crate::voice::copilot_env::KEY_TTS_BASE_URL => voice.tts_base_url = text,
+                    crate::voice::copilot_env::KEY_TTS_MODEL => voice.tts_model = text,
+                    crate::voice::copilot_env::KEY_TTS_VOICE => voice.tts_voice = text,
+                    crate::voice::copilot_env::KEY_VOICE_MODE => voice.voice_mode = text,
+                    crate::voice::copilot_env::KEY_VOICE_STOP_PHRASE => {
+                        voice.voice_stop_phrase = text;
+                    }
+                    _ => {}
+                }
+                crate::voice::copilot_env::save(&voice).map_err(PluginError::msg)?;
+                crate::voice::copilot_env::apply_to_process(&voice);
+                crate::voice::app::voice_controller()
+                    .reload_config(voice.voice_stop_phrase, voice.voice_mode);
+            }
+            crate::voice::copilot_env::SECRET_STT_API_KEY
+            | crate::voice::copilot_env::SECRET_TTS_API_KEY => {
+                self.refresh_ai_surfaces(host);
             }
             other => return Err(PluginError::UnknownId(other.into())),
         }

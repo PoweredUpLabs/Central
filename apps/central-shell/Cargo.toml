@@ -23,6 +23,7 @@ plugin-hello = ["dep:central-plugin-hello"]
 plugin-finance = ["dep:central-plugin-finance"]
 # Optional AI plugin crate (#187): MCP server for outside agents on the local API.
 plugin-ai = ["dep:central-plugin-ai"]
+mic = ["plugin-ai", "central-plugin-ai/mic"]
 
 [dependencies]
 tokio.workspace = true

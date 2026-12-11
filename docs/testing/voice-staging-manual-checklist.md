@@ -291,6 +291,33 @@ Send each bad frame; after each `error` event, confirm you can still send `input
 
 ---
 
+## 8. Voice in the app (Central Talk / `plugins/ai`)
+
+**Scope:** In-drawer Central Talk voice (CNTRL-F-018 / #144) with the AI plugin enabled (`central-shell --features plugin-ai`). STT/TTS use OpenAI-compatible HTTP when `STT_BASE_URL` / `TTS_BASE_URL` are set in `~/.local/share/central-vault/voice.env`; API keys live in Settings › Plugins › AI (`voice.stt.api_key`, `voice.tts.api_key` via the host secret store).
+
+- [ ] Build: `cargo build -p central-shell --features plugin-ai` (no release build required).
+  **Pass / Fail:**
+
+- [ ] Open Central Talk drawer (Ask Pepper / top bar). Voice bar shows idle state and focus badge (`Audio on` when focused).
+  **Pass / Fail:**
+
+- [ ] Push-to-talk: hold **Alt+V** in the drawer (or toolbar voice control) → state `listening`; release → `thinking`. **Stop** returns to idle.
+  **Pass / Fail:**
+
+- [ ] **Mute** skips TTS; **Interrupt** while thinking/speaking returns to listening (UI only until live TTS is wired).
+  **Pass / Fail:**
+
+- [ ] Settings › Plugins › AI: set speaches (or other) STT/TTS base URLs and models; set sealed API keys; confirm `voice.env` on disk updates (no secrets in file).
+  **Pass / Fail:**
+
+- [ ] With a second conversation or background agent run, unfocused thread stays **Silent (background)** (no double audio).
+  **Pass / Fail:**
+
+- [ ] `cargo tree -p central-shell` without `plugin-ai` does not pull `cpal` / in-app voice crates from the AI plugin.
+  **Pass / Fail:**
+
+---
+
 ## Architecture reference
 
 **voice-core** (`crates/voice-core`) is a **UI-agnostic library**: no HTTP server. It implements the local pipeline—resample (24↔16 kHz), energy VAD + turn detector (`server_vad` semantics), optional Whisper STT (`whisper` feature), streaming OpenAI-compatible LLM client, sentence splitter, Edge TTS with optional Piper subprocess fallback, session state machine, barge-in, and paced 24 kHz PCM16 output frames. Central Slint or tests can embed this library directly later.

@@ -17,6 +17,7 @@ metal = ["whisper-rs?/metal"]
 whisper = ["dep:whisper-rs"]
 silero-ort = []
 talk-tray = ["dep:tray-icon"]
+mic = ["dep:cpal"]
 
 [[bin]]
 name = "central-mcp"
@@ -56,6 +57,7 @@ msedge-tts.workspace = true
 whisper-rs = { workspace = true, optional = true }
 tray-icon = { version = "0.21", optional = true }
 slint.workspace = true
+cpal = { version = "0.15.3", optional = true }
 
 [build-dependencies]
 slint-build.workspace = true

@@ -28,6 +28,7 @@ pub fn show_pepper_hq() {
     window.window().set_size(LogicalSize::new(1440.0, 1080.0));
     window.global::<AgtBridge>().set_drawer_open(true);
     set_copilot_drawer_open(true);
+    crate::voice::app::wire_copilot_voice_bridge(&window);
     let _ = window.show();
 }
 
@@ -37,5 +38,12 @@ pub fn show_copilot_window() {
     };
     window.global::<AgtBridge>().set_drawer_open(true);
     set_copilot_drawer_open(true);
+    crate::voice::app::wire_copilot_voice_bridge_copilot(&window);
     let _ = window.show();
+}
+
+/// Shell `Alt+V` toggle (hands-free / listen) when Co-Pilot is focused in the main window.
+pub fn shell_voice_ptt_toggle() {
+    let ctrl = crate::voice::app::voice_controller();
+    ctrl.toggle_hands_free_listen();
 }
