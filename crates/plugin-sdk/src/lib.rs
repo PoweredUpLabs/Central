@@ -13,12 +13,17 @@
 //! The SDK depends on no Central crate, so community plugins never link Central internals.
 //! With the `host` feature it also carries the registry Central's shell uses ([`registry`]).
 
+mod local_runtime;
 mod manifest;
 mod seams;
 
 #[cfg(feature = "host")]
 pub mod registry;
 
+pub use local_runtime::{
+    ContributedLocalRuntime, ContributedModel, ContributedProviderApi, ContributedRuntimeEndpoint,
+    ContributedRuntimeHealth,
+};
 pub use manifest::{
     effective_tier, is_compatible, is_kebab, sdk_label, Category, Contributes, Manifest,
     ManifestError, ManifestWarning, Permissions, PluginInfo, Requires, Tier, TierProof,
