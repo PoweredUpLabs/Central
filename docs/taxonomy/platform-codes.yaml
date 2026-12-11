@@ -1,5 +1,5 @@
 # Dewey PP — platform segment (Central-adapted)
-# SUPERSEDED for new work by v4-platforms.yaml (Dewey v4 DRAFT).
+# SUPERSEDED for new work by v4-platforms.yaml — see dewey.md.
 # Source grammar: upstream grounded-rules codes/PLATFORM_CODES.yaml
 schemaVersion: 1
 platforms:

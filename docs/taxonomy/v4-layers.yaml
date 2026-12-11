@@ -1,5 +1,5 @@
 # Dewey v4 — System layers (LLL)
-# LOCKED with LLL.MMM.SSS.FFF.PPP grammar — see dewey-index.md.
+# LOCKED with LLL.MMM.SSS.FFF.PPP grammar — see dewey.md.
 schemaVersion: 4
 segment: LLL
 layers:
