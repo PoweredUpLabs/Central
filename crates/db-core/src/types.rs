@@ -1137,11 +1137,15 @@ impl LocalApiKey {
         self.token.starts_with(Self::HASH_PREFIX)
     }
 
-    /// Query capability derived from this key's space and access scopes.
+    /// Query capability derived from this key's space scope.
+    ///
+    /// An outside agent counts as Public remote until the owner marks the key Local
+    /// or Private remote, so private properties are never included here; write
+    /// access does not imply them (#218, `ENG.VLT.420.401.COR`).
     pub fn query_capability(&self) -> QueryCapability {
         QueryCapability::Ucan {
             allowed_space_ids: self.space_ids.clone(),
-            allow_private_fields: matches!(self.access, LocalApiKeyAccess::ReadWrite),
+            allow_private_fields: false,
             allowed_object_ids: None,
         }
     }

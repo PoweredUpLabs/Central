@@ -104,9 +104,9 @@ pub fn is_semver_release_tag(stamp: &str) -> bool {
     if parts.next().is_some() {
         return false;
     }
-    majors.iter().all(|p| {
-        p.is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))
-    })
+    majors
+        .iter()
+        .all(|p| p.is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit())))
 }
 
 fn split_semver_prerelease_build(rest: &str) -> (&str, Option<&str>) {
@@ -348,10 +348,12 @@ pub fn release_is_newer(latest: &str, running: &str) -> bool {
             r.prerelease.is_empty()
         }
         (Some(ParsedRelease::AppSemver(_)), Some(ParsedRelease::BuildStamp(_))) => false,
-        _ => compare_pkgver_segments(
-            &normalize_release_label(latest),
-            &normalize_release_label(running),
-        ) == Ordering::Greater,
+        _ => {
+            compare_pkgver_segments(
+                &normalize_release_label(latest),
+                &normalize_release_label(running),
+            ) == Ordering::Greater
+        }
     }
 }
 
@@ -400,9 +402,9 @@ pub fn validate_release_tag(
                     "production stamp must be SemVer like v1.0.0 (got '{stamp}')"
                 ));
             }
-            let core_semver = stamp.strip_prefix('v').map(|r| {
-                split_semver_prerelease_build(r).0.to_string()
-            });
+            let core_semver = stamp
+                .strip_prefix('v')
+                .map(|r| split_semver_prerelease_build(r).0.to_string());
             let validated = if stamp.contains("+build.") {
                 let bs = build_stamp_from_tag(stamp).ok_or_else(|| {
                     "production tag has +build metadata but build stamp is malformed".to_string()
@@ -495,8 +497,8 @@ mod tests {
     fn production_requires_build_stamp() {
         let err = validate_release_tag(ReleaseChannel::Production, "v1.0.0", None).unwrap_err();
         assert!(err.contains("RELEASE_BUILD_STAMP"));
-        let ok =
-            validate_release_tag(ReleaseChannel::Production, "v1.0.0", Some("v26.12.08b2")).unwrap();
+        let ok = validate_release_tag(ReleaseChannel::Production, "v1.0.0", Some("v26.12.08b2"))
+            .unwrap();
         assert_eq!(ok.gh_tag, "v1.0.0+build.v26.12.08b2");
         assert_eq!(ok.build_stamp.as_deref(), Some("v26.12.08b2"));
     }

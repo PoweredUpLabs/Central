@@ -485,7 +485,9 @@ pub fn backup_vault_before_migration(
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_millis())
         .unwrap_or(0);
-    let dest = parent.join(format!("central-pre-migration-{tag}-{current_version}-{ms}"));
+    let dest = parent.join(format!(
+        "central-pre-migration-{tag}-{current_version}-{ms}"
+    ));
     copy_dir_recursive(vault_dir, &dest)?;
     prune_old_backups(parent, &tag, 2)?;
     Ok(dest)

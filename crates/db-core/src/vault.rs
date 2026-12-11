@@ -55,6 +55,8 @@ pub enum VaultError {
     PortableFolder(String),
     #[error("{0}")]
     InvalidInput(String),
+    #[error("access denied: {0}")]
+    AccessDenied(String),
     #[error("property format is fixed after creation for {key}")]
     FormatFixed { key: String },
     #[error("property scope is fixed after creation for {key}")]
@@ -981,6 +983,29 @@ impl VaultManager {
         Ok(self.indexer.get_object(object_id)?)
     }
 
+    /// One object read for any caller that is not the owner (API key, UCAN, plugin).
+    ///
+    /// Checks the Space, the object scope and the private-property rule in one place.
+    /// `Ok(None)`: no such object. `Err(AccessDenied)`: outside the capability.
+    /// `write` asks for write access (the caller checks its own write scope too).
+    /// Dewey: `ENG.VLT.420.401.COR`.
+    pub fn get_object_with_capability(
+        &self,
+        object_id: &str,
+        capability: &QueryCapability,
+    ) -> Result<Option<ObjectDoc>, VaultError> {
+        let Some(mut doc) = self.indexer.get_object(object_id)? else {
+            return Ok(None);
+        };
+        if !capability.allows_space(&doc.space_id) || !capability.allows_object(&doc.id) {
+            return Err(VaultError::AccessDenied(object_id.to_string()));
+        }
+        if !capability.allow_private_fields() {
+            doc.private_properties.clear();
+        }
+        Ok(Some(doc))
+    }
+
     /// Lists objects in a Space (optional type). Delegates to [`Self::query_objects`].
     pub fn list_space_objects(
         &self,
@@ -1324,7 +1349,7 @@ impl VaultManager {
         let shared_properties: Vec<String> = doc.public_properties.keys().cloned().collect();
         let now = chrono::Utc::now().timestamp_millis();
         let grant = ShareGrant {
-            grant_id: format!("grant-{}-{}", doc.id, target_space),
+            grant_id: format!("grant-{}-{}-{now}", doc.id, target_space),
             object_id: doc.id.clone(),
             source_space: doc.space_id.clone(),
             target_space: target_space.to_string(),
@@ -1344,6 +1369,13 @@ impl VaultManager {
     pub fn revoke_share_grant(&self, grant_id: &str) -> Result<bool, VaultError> {
         let now = chrono::Utc::now().timestamp_millis();
         Ok(self.indexer.revoke_share_grant(grant_id, now)?)
+    }
+
+    /// UCAN token CIDs of every revoked share grant, for `db-sync`'s revocation list.
+    /// A token in this list must fail verification on its next use.
+    /// Dewey: `ENG.VLT.420.402.COR`.
+    pub fn revoked_ucan_cids(&self) -> Result<Vec<String>, VaultError> {
+        Ok(self.indexer.revoked_ucan_cids()?)
     }
 
     pub fn list_share_grants(&self, space_id: &SpaceId) -> Result<Vec<ShareGrant>, VaultError> {
