@@ -350,6 +350,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `PLG.AIX`
 
+- [x] `PLG.AIX.110.201.COR` AI plugin registers Agent type pack (`system/agent`) and Agents sidebar section (#299) <!-- tests: plg_aix_110_201_* in plugins/ai -->
 - [ ] `PLG.AIX.610.103.COR` OpenAI-compatible remote speech-to-text for Central Talk voice (#144) <!-- tests: plg_aix_610_103_* in plugins/ai -->
 - [ ] `PLG.AIX.630.104.COR` OpenAI-compatible remote text-to-speech for Central Talk voice (#144) <!-- tests: plg_aix_630_104_* in plugins/ai -->
 - [ ] `PLG.AIX.650.101.COR` Central Talk voice turn loop without microphone I/O (#144) <!-- tests: plg_aix_650_101_* in plugins/ai -->

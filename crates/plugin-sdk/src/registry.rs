@@ -679,12 +679,18 @@ impl PermissionedHost {
     }
 
     fn may_write(&self, type_key: &str) -> Result<(), HostError> {
-        if self.permissions.write_types.iter().any(|t| t == type_key) {
+        if type_allowed(&self.permissions.write_types, type_key) {
             Ok(())
         } else {
             Err(self.denied(&format!("may not write `{type_key}` objects")))
         }
     }
+}
+
+/// `agent` in `plugin.toml` matches `system/agent` objects at runtime.
+fn type_allowed(allowed: &[String], type_key: &str) -> bool {
+    let short = type_key.rsplit('/').next().unwrap_or(type_key);
+    allowed.iter().any(|t| t == type_key || t == short)
 }
 
 impl Host for PermissionedHost {
@@ -694,14 +700,14 @@ impl Host for PermissionedHost {
             return Ok(Vec::new());
         }
         if let Some(t) = &q.type_key {
-            if !read.contains(t) {
+            if !type_allowed(read, t) {
                 return Ok(Vec::new());
             }
         }
         let rows = self.backend()?.query_for_plugin(&self.plugin_id, q)?;
         Ok(rows
             .into_iter()
-            .filter(|o| read.contains(&o.type_key))
+            .filter(|o| type_allowed(read, &o.type_key))
             .collect())
     }
 
@@ -732,7 +738,8 @@ impl Host for PermissionedHost {
         let backend = self.backend()?;
         let t = backend.object_type_for_plugin(&self.plugin_id, object_id)?;
         Ok(t.filter(|t| {
-            self.permissions.read_types.contains(t) || self.permissions.write_types.contains(t)
+            type_allowed(&self.permissions.read_types, t)
+                || type_allowed(&self.permissions.write_types, t)
         }))
     }
 

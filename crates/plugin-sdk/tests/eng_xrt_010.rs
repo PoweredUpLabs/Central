@@ -386,6 +386,31 @@ mod host {
         fn call_mcp(&self, _: &str, _: serde_json::Value) -> Result<serde_json::Value, HostError> {
             Ok(serde_json::Value::Null)
         }
+
+        fn register_types(
+            &self,
+            plugin_id: &str,
+            types: &[ContributedType],
+            _: &[ContributedProperty],
+        ) -> Result<(), HostError> {
+            self.seen.lock().unwrap().push(format!(
+                "register_types {plugin_id} {}",
+                types
+                    .iter()
+                    .map(|t| t.key.as_str())
+                    .collect::<Vec<_>>()
+                    .join(",")
+            ));
+            Ok(())
+        }
+
+        fn unregister_types(&self, plugin_id: &str, type_keys: &[String]) -> Result<(), HostError> {
+            self.seen.lock().unwrap().push(format!(
+                "unregister_types {plugin_id} {}",
+                type_keys.join(",")
+            ));
+            Ok(())
+        }
     }
 
     /// Dewey: `ENG.XRT.010.201.COR`
@@ -606,6 +631,106 @@ mod host {
                 "secret acme-writer/token"
             ]
         );
+
+        // 9. TypeRegistration and SpaceSection: install registers, uninstall hides.
+        struct PackPlugin {
+            manifest: Manifest,
+        }
+        impl PackPlugin {
+            fn new() -> Self {
+                let toml = HELLO
+                    .replace("id = \"central-plugin-hello\"", "id = \"central-plugin-pack\"")
+                    .replace("name = \"Hello\"", "name = \"Pack\"")
+                    .replace("panels = [\"hello.panel\"]", "panels = []")
+                    .replace("commands = [\"hello.open\", \"hello.greet\"]", "commands = []")
+                    .replace("status_items = [\"hello.status\"]", "status_items = []")
+                    .replace("settings_pages = [\"hello.settings\"]", "settings_pages = []")
+                    .replace(
+                        "mcp_tools = [\"greet\"]",
+                        "mcp_tools = []\ntypes = [\"pack/type\"]\ntype_properties = [\"pack_prop\"]\nspace_sections = [\"pack-section\"]",
+                    );
+                let (manifest, _) = Manifest::from_toml(&toml).expect("pack manifest");
+                Self { manifest }
+            }
+        }
+        impl Plugin for PackPlugin {
+            fn manifest(&self) -> &Manifest {
+                &self.manifest
+            }
+            fn type_registration(&self) -> Option<&dyn TypeRegistration> {
+                Some(self)
+            }
+            fn space_section(&self) -> Option<&dyn SpaceSection> {
+                Some(self)
+            }
+        }
+        impl TypeRegistration for PackPlugin {
+            fn types(&self) -> Vec<ContributedType> {
+                vec![ContributedType::new(
+                    "pack/type",
+                    "Pack",
+                    "Packs",
+                    "star",
+                    "basic",
+                )]
+            }
+            fn properties(&self) -> Vec<ContributedProperty> {
+                vec![ContributedProperty::new("pack_prop", "pack_prop", "text")]
+            }
+        }
+        impl SpaceSection for PackPlugin {
+            fn section_id(&self) -> &str {
+                "pack-section"
+            }
+            fn title(&self) -> &str {
+                "Pack"
+            }
+            fn header_dewey(&self) -> &str {
+                "SHL.SPC.210.101.DSK"
+            }
+            fn row_dewey(&self) -> &str {
+                "SHL.SPC.210.201.DSK"
+            }
+            fn add_dewey(&self) -> &str {
+                "SHL.SPC.210.202.DSK"
+            }
+            fn rows(&self, _: &dyn Host, _: &str) -> Vec<SpaceSectionRow> {
+                Vec::new()
+            }
+            fn summary(&self, _: &dyn Host, _: &str) -> String {
+                "0".into()
+            }
+            fn create(&self, _: &dyn Host, _: &str, _: &str) -> Result<String, PluginError> {
+                Ok("new-pack".into())
+            }
+            fn open_row(&self, _: &dyn Host, _: &str) -> Result<(), PluginError> {
+                Ok(())
+            }
+        }
+        host.register(Box::new(PackPlugin::new()), TierProof::FirstPartyBuild)
+            .unwrap();
+        host.install("central-plugin-pack").unwrap();
+        assert!(backend
+            .seen
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| s.contains("register_types central-plugin-pack")));
+        assert_eq!(
+            host.space_sections("space-personal-vault")
+                .into_iter()
+                .map(|s| s.1)
+                .collect::<Vec<_>>(),
+            vec!["pack-section".to_string()]
+        );
+        host.uninstall("central-plugin-pack").unwrap();
+        assert!(backend
+            .seen
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| s.contains("unregister_types central-plugin-pack pack/type")));
+        assert!(host.space_sections("space-personal-vault").is_empty());
     }
 
     /// Dewey: `ENG.XRT.010.402.COR` — plugin reads go through the caller's plugin id.

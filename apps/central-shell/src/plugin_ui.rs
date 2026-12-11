@@ -208,7 +208,7 @@ pub fn wire_plugin_ui(window: &CentralShell, runtime: &'static PluginRuntime) {
                 move |host| host.space_section_create(&plugin_for_host, &space_id, &name_for_host),
                 move |result| {
                     if let Some(window) = weak.upgrade() {
-                        if result.is_ok() {
+                        if let Ok(object_id) = result {
                             let key = (plugin_for_ui.clone(), section_for_ui.clone());
                             if let Some(entry) = SPACE_SECTION_UI
                                 .lock()
@@ -217,6 +217,14 @@ pub fn wire_plugin_ui(window: &CentralShell, runtime: &'static PluginRuntime) {
                             {
                                 entry.create_open = false;
                                 entry.new_name.clear();
+                                entry.active_row = object_id.clone();
+                            }
+                            if plugin_for_ui == AI_PLUGIN && section_for_ui == "agents" {
+                                if let Some(vault) = runtime.backend().connected_vault() {
+                                    if let Ok(vault) = vault.lock() {
+                                        crate::focus_agent_chat(&window, &vault, &object_id);
+                                    }
+                                }
                             }
                         }
                         let space_id = window
@@ -248,11 +256,19 @@ pub fn wire_plugin_ui(window: &CentralShell, runtime: &'static PluginRuntime) {
             let weak = weak.clone();
             let plugin_for_host = plugin_id.clone();
             let object_for_host = object_id.clone();
+            let object_for_ui = object_id.clone();
             let plugin_for_panel = plugin_id.clone();
             worker.run_then(
                 move |host| host.space_section_open(&plugin_for_host, &object_for_host),
                 move |_result| {
                     if let Some(window) = weak.upgrade() {
+                        if plugin_for_panel == AI_PLUGIN {
+                            if let Some(vault) = runtime.backend().connected_vault() {
+                                if let Ok(vault) = vault.lock() {
+                                    crate::focus_agent_chat(&window, &vault, &object_for_ui);
+                                }
+                            }
+                        }
                         open_plugin_panel(&window, &plugin_for_panel, "agt.hq");
                         let space_id = window
                             .global::<crate::CentralUiBridge>()

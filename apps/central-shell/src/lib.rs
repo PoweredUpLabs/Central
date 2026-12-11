@@ -257,6 +257,19 @@ fn vault_data_dir_from_env(
         .join("vault")
 }
 
+/// Opens agent chat chrome for a `system/agent` object (plugin Space section rows).
+pub fn focus_agent_chat(window: &CentralShell, vault: &db_core::VaultManager, object_id: &str) {
+    let Ok(Some(doc)) = vault.get_object(object_id) else {
+        return;
+    };
+    if doc.object_type != db_core::ObjectType::Agent {
+        return;
+    }
+    let bridge = window.global::<CentralUiBridge>();
+    bridge.set_active_view_mode(SharedString::from("agent_chat"));
+    bridge.set_active_object(to_slint_card(&ui_bridge::doc_to_ui_card(&doc)));
+}
+
 fn to_slint_link(link: &ui_bridge::UiNavLink) -> UiNavLink {
     UiNavLink {
         id: SharedString::from(link.id.as_str()),

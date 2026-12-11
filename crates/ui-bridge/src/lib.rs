@@ -3135,7 +3135,7 @@ fn template_block_preview(bytes: &[u8]) -> String {
         .join("\n")
 }
 
-fn doc_to_ui_card(doc: &db_core::ObjectDoc) -> UiObjectCard {
+pub fn doc_to_ui_card(doc: &db_core::ObjectDoc) -> UiObjectCard {
     let title = doc.title().to_string();
     let status = db_core::doc_status(doc);
     let priority = match doc.public_properties.get("priority") {
