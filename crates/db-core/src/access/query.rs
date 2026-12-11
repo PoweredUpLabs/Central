@@ -137,14 +137,8 @@ impl VaultManager {
             where_g.push(format!("g.access = ?{}", params.len()));
         }
         match query.private {
-            Some(true) => where_g.push(
-                "(g.kind IN ('plugin') OR g.tier = 'local' OR (g.tier = 'private_remote' AND g.include_private = 1))"
-                    .into(),
-            ),
-            Some(false) => where_g.push(
-                "NOT (g.kind IN ('plugin') OR g.tier = 'local' OR (g.tier = 'private_remote' AND g.include_private = 1))"
-                    .into(),
-            ),
+            Some(true) => where_g.push("g.include_private = 1".into()),
+            Some(false) => where_g.push("g.include_private = 0".into()),
             None => {}
         }
         let mut where_o: Vec<String> = Vec::new();
@@ -264,8 +258,7 @@ impl VaultManager {
                 entry.1.insert(row.space_id.clone());
             }
             // Grantees whose grants match no object yet (an empty Space) still show.
-            if query.object_ids.is_empty() && query.type_keys.is_empty() && query.text.is_empty()
-            {
+            if query.object_ids.is_empty() && query.type_keys.is_empty() && query.text.is_empty() {
                 for g in self.list_access_grants(None)? {
                     let active = g.is_active();
                     let wanted_state = match query.state {
@@ -292,8 +285,7 @@ impl VaultManager {
                     {
                         continue;
                     }
-                    let private =
-                        private_label(g.grantee.kind, g.grantee.tier, g.include_private);
+                    let private = private_label(g.grantee.kind, g.grantee.tier, g.include_private);
                     if query.private.is_some_and(|p| p != (private == "yes")) {
                         continue;
                     }
@@ -363,14 +355,17 @@ impl VaultManager {
                 "object" => a.object_title.cmp(&b.object_title),
                 "type" => a.type_key.cmp(&b.type_key),
                 "space" => a.space_name.cmp(&b.space_name),
-                "kind" => a.kind.cmp(&b.kind).then(a.tier.cmp(&b.tier)),
+                "kind" => a
+                    .kind
+                    .cmp(&b.kind)
+                    .then(a.tier.map(|t| t.as_str()).cmp(&b.tier.map(|t| t.as_str()))),
                 "access" => a.access.as_str().cmp(b.access.as_str()),
                 "since" => a.since.cmp(&b.since),
                 "last_used" => a.last_used_at.cmp(&b.last_used_at),
                 _ => a
                     .kind
                     .cmp(&b.kind)
-                    .then(a.tier.cmp(&b.tier))
+                    .then(a.tier.map(|t| t.as_str()).cmp(&b.tier.map(|t| t.as_str())))
                     .then(a.grantee_label.cmp(&b.grantee_label))
                     .then(a.object_title.cmp(&b.object_title)),
             };

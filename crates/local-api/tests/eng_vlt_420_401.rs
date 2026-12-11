@@ -1,12 +1,11 @@
 //! Dewey: `ENG.VLT.420.401.COR` — one access check on every non-owner read and write (#218).
 
-use std::sync::{Arc, Mutex};
-
 use db_core::{
     LocalApiKeyAccess, ObjectType, PropertyValue, QueryCapability, VaultError, VaultManager,
 };
-use local_api::LocalApiServer;
+use local_api::routes::{get_object_for_key, update_properties_for_key};
 use serde_json::json;
+use std::collections::BTreeMap;
 use tempfile::tempdir;
 
 const CANARY: &str = "canary-private-4f1";
@@ -64,24 +63,17 @@ fn eng_vlt_420_401_key_reads_checked_per_object() {
         .unwrap();
     assert!(!owned.private_properties.is_empty());
 
-    // Cases 6 to 8: the MCP tools never return the private canary.
-    let vault = Arc::new(Mutex::new(v));
-    let mcp = LocalApiServer::mcp_stdio(vault.clone());
-    mcp.set_session_key(key);
-    let got = mcp
-        .call_tool("get_object", json!({ "object_id": note.id }))
-        .unwrap();
+    // Cases 6 to 8: the shared HTTP / MCP surface never returns the private canary,
+    // and refuses an object outside the key's Spaces.
+    let got = get_object_for_key(&v, &key, &note.id).unwrap();
     assert!(
         !got.to_string().contains(CANARY),
         "get_object leaked: {got}"
     );
-    let updated = mcp
-        .call_tool(
-            "update_properties",
-            json!({ "object_id": note.id, "properties": { "status": "Done" } }),
-        )
-        .unwrap();
+    let mut props = BTreeMap::new();
+    props.insert("status".to_string(), json!("Done"));
+    let updated = update_properties_for_key(&v, &key, &note.id, &props).unwrap();
     assert!(!updated.to_string().contains(CANARY), "update leaked");
-    let denied = mcp.call_tool("get_object", json!({ "object_id": elsewhere.id }));
-    assert_eq!(denied.unwrap_err(), "forbidden");
+    let denied = get_object_for_key(&v, &key, &elsewhere.id).unwrap_err();
+    assert_eq!(denied.0.as_u16(), 403);
 }

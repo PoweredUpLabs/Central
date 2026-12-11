@@ -7,7 +7,9 @@ use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use db_core::{LocalApiKeyAccess, ObjectType, VaultManager};
 use http_body_util::BodyExt;
-use local_api::{test_router, AuthState, LocalApiConfig, LocalApiServer, DEFAULT_BIND};
+use local_api::{
+    loopback_bind, test_router, AuthState, LocalApiConfig, LocalApiServer, DEFAULT_BIND, PORT_RANGE,
+};
 use serde_json::{json, Value};
 use tempfile::tempdir;
 use tower::ServiceExt;
@@ -52,7 +54,8 @@ fn eng_srv_050_201_bind_loopback_only() {
         };
         let server = LocalApiServer::start(vault, ok).await.unwrap();
         assert!(server.local_addr.ip().is_loopback());
-        assert_eq!(DEFAULT_BIND.port(), 31009);
+        assert_eq!(DEFAULT_BIND.port(), 47231);
+        assert_eq!(DEFAULT_BIND.ip(), IpAddr::V4(Ipv4Addr::LOCALHOST));
         server.stop().await;
     });
 }
@@ -284,5 +287,59 @@ fn eng_srv_050_reading_order_via_local_api_route() {
             body.get("format").is_some() || body.get("title").is_some(),
             "{body}"
         );
+    });
+}
+
+/// `ENG.SRV.050.205.SVR`: the port is a setting, extra routes ride on the same
+/// listener, and a port already in use is an error (no silent fallback).
+#[test]
+fn eng_srv_050_205_port_setting_and_extra_routes() {
+    block_on(async {
+        let (_dir, vault) = vault();
+        assert!(PORT_RANGE.contains(&1024) && PORT_RANGE.contains(&65535));
+        assert!(!PORT_RANGE.contains(&80));
+        assert_eq!(loopback_bind(48123).port(), 48123);
+        assert!(loopback_bind(48123).ip().is_loopback());
+
+        let extra = axum::Router::new().route("/extra", axum::routing::get(|| async { "extra" }));
+        let first = LocalApiServer::start_with_routes(
+            vault.clone(),
+            LocalApiConfig {
+                bind: loopback_bind(0),
+                enabled: true,
+            },
+            extra,
+        )
+        .await
+        .unwrap();
+        let port = first.local_addr.port();
+        let res = tokio::task::spawn_blocking(move || {
+            let mut s = std::net::TcpStream::connect(("127.0.0.1", port)).unwrap();
+            use std::io::{Read, Write};
+            write!(
+                s,
+                "GET /extra HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"
+            )
+            .unwrap();
+            let mut out = String::new();
+            s.read_to_string(&mut out).unwrap();
+            out
+        })
+        .await
+        .unwrap();
+        assert!(res.contains("200 OK") && res.ends_with("extra"), "{res}");
+
+        // Same port again: refused with an IO error, never moved elsewhere.
+        let err = LocalApiServer::start(
+            vault.clone(),
+            LocalApiConfig {
+                bind: loopback_bind(port),
+                enabled: true,
+            },
+        )
+        .await
+        .unwrap_err();
+        assert!(matches!(err, local_api::ApiError::Io(_)), "{err}");
+        first.stop().await;
     });
 }

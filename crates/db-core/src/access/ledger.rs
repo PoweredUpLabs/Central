@@ -119,30 +119,28 @@ WHERE revoked_at IS NULL AND source LIKE 'member:%'
 
 INSERT OR IGNORE INTO access_grants (grant_id, grantee_key, kind, label, tier, scope_kind,
     scope_id, space_id, access, include_private, source, created_at, created_by)
-SELECT 'ag-key-' || k.key_id || '-' || j.value, 'key:' || k.key_id, 'ai',
-       'API key ' || CASE WHEN substr(k.token, 1, 3) = 'ph:'
-            THEN substr(k.token, 4, instr(substr(k.token, 4), ':') - 1)
-            ELSE substr(k.key_id, 5, 8) END,
-       COALESCE((SELECT g.tier FROM access_grants g WHERE g.grantee_key = 'key:' || k.key_id
-                 LIMIT 1), 'public_remote'),
-       'space', j.value, j.value,
-       CASE k.access WHEN 'read' THEN 'read' ELSE 'read_write' END,
-       COALESCE((SELECT MAX(g.include_private) FROM access_grants g
-                 WHERE g.grantee_key = 'key:' || k.key_id), 0),
-       'key:' || k.key_id || ':' || j.value, k.created_at, 'owner'
-FROM local_api_keys k, json_each(k.space_ids_json) j;
+SELECT 'ag-key-' || k.key_id || '-' || k.space_id, 'key:' || k.key_id, 'ai', k.label, k.tier,
+       'space', k.space_id, k.space_id, k.access, k.include_private,
+       'key:' || k.key_id || ':' || k.space_id, k.created_at, 'owner'
+FROM temp.access_keys k;
 
-UPDATE access_grants SET access = (SELECT CASE k.access WHEN 'read' THEN 'read'
-        ELSE 'read_write' END FROM local_api_keys k
-        WHERE 'key:' || k.key_id = access_grants.grantee_key)
-WHERE source LIKE 'key:%' AND EXISTS (SELECT 1 FROM local_api_keys k
-        WHERE 'key:' || k.key_id = access_grants.grantee_key);
+UPDATE access_grants SET
+    label = (SELECT k.label FROM temp.access_keys k
+             WHERE 'key:' || k.key_id || ':' || k.space_id = access_grants.source),
+    tier = (SELECT k.tier FROM temp.access_keys k
+            WHERE 'key:' || k.key_id || ':' || k.space_id = access_grants.source),
+    access = (SELECT k.access FROM temp.access_keys k
+              WHERE 'key:' || k.key_id || ':' || k.space_id = access_grants.source),
+    include_private = (SELECT k.include_private FROM temp.access_keys k
+                       WHERE 'key:' || k.key_id || ':' || k.space_id = access_grants.source)
+WHERE source LIKE 'key:%' AND EXISTS (SELECT 1 FROM temp.access_keys k
+        WHERE 'key:' || k.key_id || ':' || k.space_id = access_grants.source);
 
 UPDATE access_grants SET revoked_at = CAST(strftime('%s','now') AS INTEGER) * 1000,
     revoked_by = 'owner'
 WHERE revoked_at IS NULL AND source LIKE 'key:%'
-  AND NOT EXISTS (SELECT 1 FROM local_api_keys k, json_each(k.space_ids_json) j
-                  WHERE 'key:' || k.key_id || ':' || j.value = access_grants.source);
+  AND NOT EXISTS (SELECT 1 FROM temp.access_keys k
+                  WHERE 'key:' || k.key_id || ':' || k.space_id = access_grants.source);
 
 INSERT OR IGNORE INTO access_grants (grant_id, grantee_key, kind, label, tier, scope_kind,
     scope_id, space_id, access, include_private, source, created_at, created_by,
@@ -150,7 +148,7 @@ INSERT OR IGNORE INTO access_grants (grant_id, grantee_key, kind, label, tier, s
 SELECT 'ag-pub-' || p.event_id, 'public:page:' || p.object_id, 'public',
        COALESCE((SELECT json_extract(o.public_props_json, '$.title.value') FROM objects o
                  WHERE o.id = p.object_id), 'Published page'),
-       'public_remote', 'object', p.object_id, p.space_id, 'read', 0, 'publish:' || p.event_id,
+       'public-remote', 'object', p.object_id, p.space_id, 'read', 0, 'publish:' || p.event_id,
        p.created_at, 'owner',
        (SELECT MIN(d.created_at) FROM object_snapshot_events d WHERE d.object_id = p.object_id
            AND d.kind = 'down' AND d.created_at >= p.created_at),
@@ -171,7 +169,7 @@ WHERE revoked_at IS NULL AND source LIKE 'publish:%'
 INSERT OR IGNORE INTO access_grants (grant_id, grantee_key, kind, label, tier, scope_kind,
     scope_id, space_id, access, include_private, source, created_at, created_by)
 SELECT 'ag-pubspace-' || s.space_id, 'public:space:' || s.space_id, 'public', s.name,
-       'public_remote', 'space', s.space_id, s.space_id, 'read', 0,
+       'public-remote', 'space', s.space_id, s.space_id, 'read', 0,
        'public_space:' || s.space_id, CAST(strftime('%s','now') AS INTEGER) * 1000, 'owner'
 FROM spaces s WHERE s.visibility = '"public"';
 
@@ -227,6 +225,39 @@ impl VaultManager {
                         m.capability.as_str(),
                         m.ucan_cid,
                         m.is_active() as i64,
+                    ],
+                ))?;
+            }
+        }
+        // API keys: tier, label and private read follow the key's own grant (#139).
+        sql(conn.execute_batch(
+            "CREATE TEMP TABLE IF NOT EXISTS access_keys (key_id TEXT, space_id TEXT,
+                label TEXT, tier TEXT, access TEXT, include_private INTEGER,
+                created_at INTEGER, PRIMARY KEY (key_id, space_id));
+             DELETE FROM temp.access_keys;",
+        ))?;
+        for key in self.list_local_api_keys()? {
+            let tier = key.tier.unwrap_or(Tier::PublicRemote);
+            let label = key
+                .label
+                .clone()
+                .filter(|l| !l.trim().is_empty())
+                .unwrap_or_else(|| format!("API key {}", key.display_prefix()));
+            let write = key.has_scope(crate::types::SCOPE_OBJECTS_WRITE)
+                || key.has_scope(crate::types::SCOPE_TASKS_WRITE);
+            let private = key.has_scope(crate::types::SCOPE_PRIVATE_READ)
+                && PrivateRule::for_grantee(GranteeKind::Ai, Some(tier)) != PrivateRule::Never;
+            for space_id in &key.space_ids {
+                sql(conn.execute(
+                    "INSERT OR REPLACE INTO temp.access_keys VALUES (?1,?2,?3,?4,?5,?6,?7)",
+                    params![
+                        key.key_id,
+                        space_id,
+                        label,
+                        tier.as_str(),
+                        if write { "read_write" } else { "read" },
+                        i64::from(private),
+                        key.created_at,
                     ],
                 ))?;
             }
@@ -519,10 +550,24 @@ impl VaultManager {
             PrivateRule::Always if !on => {}
             _ => {}
         }
-        sql(self.access_conn().execute(
-            "UPDATE access_grants SET include_private = ?2 WHERE grantee_key = ?1",
-            params![grantee_key, i64::from(on)],
-        ))?;
+        if let Some(key_id) = grantee_key.strip_prefix("key:") {
+            // An API key's private read is its `private:read` scope (#139).
+            let key = self
+                .get_local_api_key(key_id)?
+                .ok_or_else(|| VaultError::ApiKeyNotFound(key_id.to_string()))?;
+            let mut scopes = key.effective_scopes();
+            scopes.retain(|s| s != crate::types::SCOPE_PRIVATE_READ);
+            if on {
+                scopes.push(crate::types::SCOPE_PRIVATE_READ.to_string());
+            }
+            self.set_local_api_key_scopes(key_id, &scopes)?;
+            self.reconcile_access_ledger()?;
+        } else {
+            sql(self.access_conn().execute(
+                "UPDATE access_grants SET include_private = ?2 WHERE grantee_key = ?1",
+                params![grantee_key, i64::from(on)],
+            ))?;
+        }
         self.log_access(
             "owner",
             "private_rule",
@@ -543,13 +588,32 @@ impl VaultManager {
                 "no grants for {grantee_key}"
             )));
         };
-        if !matches!(
-            first.grantee.kind,
-            GranteeKind::Ai | GranteeKind::Connector
-        ) {
+        if !matches!(first.grantee.kind, GranteeKind::Ai | GranteeKind::Connector) {
             return Err(VaultError::InvalidInput(
                 "only AI and connectors have a tier".into(),
             ));
+        }
+        if let Some(key_id) = grantee_key.strip_prefix("key:") {
+            // An API key's tier lives on the key (#139); private read goes with it.
+            let mut key = self
+                .get_local_api_key(key_id)?
+                .ok_or_else(|| VaultError::ApiKeyNotFound(key_id.to_string()))?;
+            let mut scopes = key.effective_scopes();
+            key.tier = Some(tier);
+            if !tier.may_read_private() {
+                scopes.retain(|s| s != crate::types::SCOPE_PRIVATE_READ);
+            }
+            key.scopes = Some(scopes);
+            self.indexer().upsert_local_api_key(&key)?;
+            self.reconcile_access_ledger()?;
+            return self.log_access(
+                "owner",
+                "tier",
+                None,
+                Some(grantee_key),
+                None,
+                serde_json::json!({ "tier": tier.as_str() }),
+            );
         }
         let rule = PrivateRule::for_grantee(first.grantee.kind, Some(tier));
         let include = match rule {
@@ -559,7 +623,7 @@ impl VaultManager {
         };
         sql(self.access_conn().execute(
             "UPDATE access_grants SET tier = ?2,
-                include_private = COALESCE(?3, CASE WHEN tier = 'private_remote'
+                include_private = COALESCE(?3, CASE WHEN tier IN ('local', 'private-remote')
                     THEN include_private ELSE 0 END)
              WHERE grantee_key = ?1",
             params![grantee_key, tier.as_str(), include],

@@ -41,6 +41,8 @@ mod cvs_shr_220_202;
 mod cvs_shr_230_202;
 #[path = "suite/shl_io_010.rs"]
 mod shl_io_010;
+#[path = "suite/shl_set_230_203.rs"]
+mod shl_set_230_203;
 #[path = "suite/shl_set_230_301.rs"]
 mod shl_set_230_301;
 
@@ -185,6 +187,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_io_010", "shl_io_010_202_export_scope_ui") => {
             shl_io_010::shl_io_010_202_export_scope_ui()
         }
+        ("shl_set_230_203", "shl_set_230_203_agent_name_tier_scopes_and_port") => {
+            shl_set_230_203::shl_set_230_203_agent_name_tier_scopes_and_port()
+        }
         ("shl_set_230_301", "shl_set_230_301_keys_ui") => {
             shl_set_230_301::shl_set_230_301_keys_ui()
         }
@@ -242,5 +247,9 @@ const TESTS: &[(&str, &str)] = &[
     ),
     ("shl_io_010", "shl_io_010_201_import_summary_ui"),
     ("shl_io_010", "shl_io_010_202_export_scope_ui"),
+    (
+        "shl_set_230_203",
+        "shl_set_230_203_agent_name_tier_scopes_and_port",
+    ),
     ("shl_set_230_301", "shl_set_230_301_keys_ui"),
 ];

@@ -185,6 +185,10 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `AGT.CMD`
 
+- [ ] `AGT.CMD.010.101.MCP` MCP read tools return the same rows as the HTTP API for the same key <!-- #139; tests: agt_cmd_010_101_* in extensions/ai-hub -->
+- [ ] `AGT.CMD.010.201.MCP` MCP write tools (create_task, complete_task, link_objects, append_note, create/update) write through the vault <!-- #139; tests: agt_cmd_010_201_* in extensions/ai-hub -->
+- [ ] `AGT.CMD.010.401.MCP` MCP gate: per-key tier, scopes, type limits, rate limit and audit log; no key, revoked or out-of-scope keys change nothing <!-- #139; tests: agt_cmd_010_40x_* in extensions/ai-hub -->
+- [ ] `AGT.CMD.010.501.MCP` MCP served on the local API listener (`POST /mcp`) and through the `central-mcp` stdio bridge <!-- #139; tests: agt_cmd_010_50x_* in extensions/ai-hub -->
 - [ ] `AGT.CMD.210.201.DSK` Multi-agent command center UI
 - [ ] `AGT.CMD.210.202.DSK` Background task monitor
 - [ ] `AGT.CMD.210.203.DSK` Procedural memory browser
@@ -198,12 +202,6 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `AGT.OBJ.110.404.DSK` MCP tool grant checkboxes
 - [ ] `AGT.OBJ.210.501.DSK` Persistent conversation thread UI
 - [ ] `AGT.OBJ.210.502.DSK` Agent-to-agent query hooks
-
-#### `AGT.MCP`
-
-- [ ] `AGT.MCP.010.201.COR` MCP list and search tools return the same rows as the HTTP API <!-- sprint 56; tests: agt_mcp_010_201_* in crates/local-api; not promoted pending Joshua review -->
-- [ ] `AGT.MCP.010.202.COR` MCP create and update tools write through the vault and appear in the shell after refresh <!-- sprint 56; tests: agt_mcp_010_202_* in crates/local-api; not promoted pending Joshua review -->
-- [ ] `AGT.MCP.010.101.COR` MCP is served from the same process as the local API configuration <!-- sprint 56; tests: agt_mcp_010_101_* in crates/local-api; not promoted pending Joshua review -->
 
 #### `AGT.DRW`
 
@@ -354,6 +352,11 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.VLT.380.203.COR` A portable JSON bundle exports and re-imports a space including file bytes <!-- tests: eng_vlt_380_203_* in crates/db-core; sprint 55; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.380.204.COR` Export of a view exports the current result set only <!-- tests: eng_vlt_380_204_* in crates/db-core; sprint 55; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.380.101.COR` Bundle import refuses an unsupported manifest version with a clear error <!-- tests: eng_vlt_380_101_* in crates/db-core; sprint 55; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.420.401.COR` Every read or write by an API key, MCP client or member checks the object's own access, not only its Space; an API key never sees private properties <!-- tests: eng_vlt_420_401_* in crates/local-api; issue #218 -->
+- [ ] `ENG.VLT.420.402.COR` Switching a share off stops it at once: the grant's UCAN is revoked, sync refuses it and the shared copy is dropped <!-- tests: eng_vlt_420_402_* in crates/db-sync; issue #218 -->
+- [ ] `ENG.VLT.420.201.COR` Access ledger: one row per grant (person, Space, AI, connector, plugin, public page or Space), filled from share grants, members, API keys and publishing, with per-object exclusions <!-- tests: eng_vlt_420_201_* in crates/db-core; issue #218 -->
+- [ ] `ENG.VLT.420.101.COR` Permissions query: filter every grant by kind, tier, grantee, Space, type, object, access, private, state and text, grouped or flat, owner only <!-- tests: eng_vlt_420_101_* in crates/db-core; issue #218 -->
+- [ ] `ENG.VLT.420.403.COR` Every grant, switch-off, exclusion and refused attempt is written to an append-only audit trail <!-- tests: eng_vlt_420_403_* in crates/db-core; issue #218 -->
 
 #### `ENG.SYN`
 
@@ -409,6 +412,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.SRV.050.202.SVR` Pairing with a 4-digit challenge issues a scoped API key <!-- sprint 56; tests: eng_srv_050_202_* in crates/local-api; not promoted pending Joshua review -->
 - [ ] `ENG.SRV.050.203.SVR` Every route uses the vault query API with the key's capability <!-- sprint 56; tests: eng_srv_050_203_* in crates/local-api; not promoted pending Joshua review -->
 - [ ] `ENG.SRV.050.204.SVR` A key limited to one space cannot read another <!-- sprint 56; tests: eng_srv_050_204_* in crates/local-api; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.050.205.SVR` The local API port is a setting (default 47231, 1024 to 65535); a port in use is an error, and plugins add routes to the same listener <!-- #139; tests: eng_srv_050_205_* in crates/local-api -->
 - [ ] `ENG.SRV.050.101.SVR` Raw API key material is not stored; only a hash and a display prefix <!-- sprint 56; tests: eng_srv_050_101_* in crates/local-api; not promoted pending Joshua review -->
 
 #### `ENG.QAH`
@@ -436,6 +440,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.OPS.050.201.BLD` A vault fixture from the previous tagged release opens in this build <!-- sprint 58; tests: eng_ops_050_201_*; not promoted pending Joshua review -->
 - [ ] `ENG.OPS.050.202.BLD` Performance budgets for 10k objects, 10k-row paging and 2k-block typing are measured as tests <!-- sprint 58; tests: eng_ops_050_202_*; not promoted pending Joshua review -->
 - [ ] `ENG.OPS.050.101.BLD` The install doc names Omarchy, pacman/yay, XDG paths and the cloud-sync warning <!-- sprint 58; tests: eng_ops_050_101_*; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.090.101.BLD` Gate: non-owner surfaces read objects only through the access check, and nothing edits the access audit trail <!-- tests: eng_ops_090_101_* in crates/db-core; issue #218 -->
 
 
 ## Alpha release: built-in types and properties
@@ -508,6 +513,7 @@ An entry is done when a Space created by the alpha build has it, with the right 
 - [ ] `ENG.VLT.320.280.COR` Type properties property
 - [ ] `ENG.VLT.320.282.COR` View definition property
 - [ ] `ENG.VLT.320.283.COR` Width property
+- [ ] `ENG.VLT.320.287.COR` Shared with property <!-- tests: eng_vlt_320_287_* in crates/db-core; computed, never stored; issue #218 -->
 
 #### Default properties
 
@@ -601,6 +607,7 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `ENG.VLT.260.202.COR` Export a Space to a portable folder and import that folder into another vault
 - [ ] `ENG.SYN.210.402.COR` A sync relay stores ciphertext only, and the owner can point a Space at another relay without rewriting objects
 - [ ] `SHL.SET.230.201.DSK` Local API keys scoped to chosen Spaces and to read or read-write
+- [ ] `SHL.SET.230.203.DSK` Settings > API keys shows each key's agent name, AI tier and permission toggles, and the port field <!-- #139; tests: shl_set_230_203_* in apps/central-shell/tests -->
 - [ ] `ENG.SRV.020.201.SVR` Optional push relay for conversation notices; the relay stores ciphertext only
 
 ### Suggested sprint 21 — Editor marks, structure, and object chrome

@@ -8,7 +8,9 @@ use axum::http::{HeaderMap, StatusCode};
 use axum::response::IntoResponse;
 use axum::routing::{get, patch, post};
 use axum::{Json, Router};
-use db_core::{LocalApiKey, ObjectDoc, ObjectType, PropertyValue, VaultManager};
+use db_core::{
+    LocalApiKey, ObjectDoc, ObjectType, PropertyFormat, PropertyValue, VaultError, VaultManager,
+};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use tower_http::trace::TraceLayer;
@@ -58,19 +60,7 @@ async fn pair(State(state): State<AppState>, Json(body): Json<PairRequest>) -> i
 
 async fn list_spaces(State(state): State<AppState>, headers: HeaderMap) -> impl IntoResponse {
     with_key(&state, &headers, |vault, key| {
-        let cap = key_capability(vault, key)?;
-        let spaces = vault.list_spaces().map_err(internal)?;
-        let rows: Vec<Value> = spaces
-            .into_iter()
-            .filter(|s| cap.allows_space(&s.space_id))
-            .map(|s| {
-                json!({
-                    "id": s.space_id,
-                    "name": s.name,
-                    "visibility": format!("{:?}", s.visibility).to_lowercase(),
-                })
-            })
-            .collect();
+        let rows = list_spaces_for_key(vault, key)?;
         Ok(Json(json!({ "spaces": rows })))
     })
     .await
@@ -124,13 +114,15 @@ async fn create_object(
     Json(body): Json<CreateObjectBody>,
 ) -> impl IntoResponse {
     with_key(&state, &headers, |vault, key| {
-        refuse_space(vault, key, &space_id, true)?;
-        let ty = ObjectType::from_canonical_name(&body.object_type)
-            .unwrap_or_else(|| ObjectType::Custom(body.object_type.clone()));
-        let doc = vault
-            .create_object(&space_id, ty, &body.title, body.status.as_deref())
-            .map_err(internal)?;
-        Ok((StatusCode::CREATED, Json(doc_json(&doc))))
+        let doc = create_object_for_key(
+            vault,
+            key,
+            &space_id,
+            &body.object_type,
+            &body.title,
+            body.status.as_deref(),
+        )?;
+        Ok((StatusCode::CREATED, Json(doc)))
     })
     .await
 }
@@ -141,8 +133,7 @@ async fn get_object(
     Path(object_id): Path<String>,
 ) -> impl IntoResponse {
     with_key(&state, &headers, |vault, key| {
-        let doc = read_object(vault, key, &object_id, false, "object not found")?;
-        Ok(Json(doc_json(&doc)))
+        Ok(Json(get_object_for_key(vault, key, &object_id)?))
     })
     .await
 }
@@ -160,16 +151,12 @@ async fn update_properties(
     Json(body): Json<UpdatePropsBody>,
 ) -> impl IntoResponse {
     with_key(&state, &headers, |vault, key| {
-        let existing = read_object(vault, key, &object_id, true, "object not found")?;
-        let mut last = existing;
-        for (prop_key, value) in &body.properties {
-            let pv = value_to_property(value);
-            last = vault
-                .set_property_value(&object_id, prop_key, pv, true)
-                .map_err(internal)?;
-        }
-        strip_for_key(vault, key, &mut last);
-        Ok(Json(doc_json(&last)))
+        Ok(Json(update_properties_for_key(
+            vault,
+            key,
+            &object_id,
+            &body.properties,
+        )?))
     })
     .await
 }
@@ -180,7 +167,7 @@ async fn reading_order(
     Path(object_id): Path<String>,
 ) -> impl IntoResponse {
     with_key(&state, &headers, |vault, key| {
-        let doc = read_object(vault, key, &object_id, false, "object not found")?;
+        load_for_key(vault, key, &object_id, false, "object")?;
         let order = vault
             .reading_order_via_local_api(&object_id)
             .map_err(internal)?;
@@ -279,15 +266,7 @@ async fn query_view(
     Path(view_id): Path<String>,
 ) -> impl IntoResponse {
     with_key(&state, &headers, |vault, key| {
-        let view = read_object(vault, key, &view_id, false, "view not found")?;
-        let cap = key_capability(vault, key)?;
-        let docs = vault
-            .query_objects(&view.space_id, None, &[], Some(&cap))
-            .map_err(internal)?;
-        Ok(Json(json!({
-            "view": doc_json(&view),
-            "objects": docs_json(&docs),
-        })))
+        Ok(Json(query_view_for_key(vault, key, &view_id)?))
     })
     .await
 }
@@ -298,7 +277,7 @@ async fn file_meta(
     Path(object_id): Path<String>,
 ) -> impl IntoResponse {
     with_key(&state, &headers, |vault, key| {
-        let doc = read_object(vault, key, &object_id, false, "file not found")?;
+        let doc = load_for_key(vault, key, &object_id, false, "file")?;
         let cid = prop_text(&doc, "cid").or_else(|| prop_text(&doc, "blob_cid"));
         let bytes = prop_number(&doc, "byte_len").or_else(|| prop_number(&doc, "size"));
         Ok(Json(json!({
@@ -324,21 +303,7 @@ async fn search(
     Query(q): Query<SearchQuery>,
 ) -> impl IntoResponse {
     with_key(&state, &headers, |vault, key| {
-        let cap = key_capability(vault, key)?;
-        let hits = vault.search_readable(&q.q, None, &cap).map_err(internal)?;
-        let rows: Vec<Value> = hits
-            .into_iter()
-            .map(|h| {
-                json!({
-                    "kind": format!("{:?}", h.kind).to_lowercase(),
-                    "space_id": h.space_id,
-                    "object_id": h.object_id,
-                    "title": h.title,
-                    "snippet": h.snippet,
-                })
-            })
-            .collect();
-        Ok(Json(json!({ "hits": rows })))
+        Ok(Json(json!({ "hits": search_for_key(vault, key, &q.q)? })))
     })
     .await
 }
@@ -353,12 +318,8 @@ async fn list_typed(
     let key_name = key_name.to_string();
     let space_id = space_id.to_string();
     with_key(state, headers, move |vault, key| {
-        refuse_space(vault, key, &space_id, false)?;
-        let cap = key_capability(vault, key)?;
-        let docs = vault
-            .query_objects(&space_id, Some(&object_type), &[], Some(&cap))
-            .map_err(internal)?;
-        Ok(Json(json!({ key_name: docs_json(&docs) })))
+        let rows = list_typed_for_key(vault, key, &space_id, &object_type)?;
+        Ok(Json(json!({ key_name: rows })))
     })
     .await
 }
@@ -397,63 +358,6 @@ fn refuse_space(
             StatusCode::FORBIDDEN,
             format!("key cannot access space {space_id}"),
         ))
-    }
-}
-
-/// The one object read for an API key: Space, object scope, write scope and the
-/// private-property rule (`ENG.VLT.420.401.COR`). Never call `get_object` here.
-fn read_object(
-    vault: &VaultManager,
-    key: &LocalApiKey,
-    object_id: &str,
-    write: bool,
-    missing: &str,
-) -> Result<ObjectDoc, (StatusCode, String)> {
-    let cap = key_capability(vault, key)?;
-    let doc = match vault.get_object_with_capability(object_id, &cap) {
-        Ok(Some(doc)) => doc,
-        Ok(None) => return Err((StatusCode::NOT_FOUND, missing.to_string())),
-        Err(db_core::VaultError::AccessDenied(_)) => {
-            return Err((StatusCode::FORBIDDEN, "object not in key scope".into()))
-        }
-        Err(err) => return Err(internal(err)),
-    };
-    if !key.allows(&doc.space_id, write) {
-        return Err((
-            StatusCode::FORBIDDEN,
-            format!("key cannot access space {}", doc.space_id),
-        ));
-    }
-    if write
-        && vault
-            .check_access(&key.grantee_key(), object_id, true)
-            .map_err(internal)?
-            == db_core::AccessDecision::Deny
-    {
-        return Err((StatusCode::FORBIDDEN, "object not in key scope".into()));
-    }
-    Ok(doc)
-}
-
-/// The key's capability, read from the access ledger on every call (no cache).
-fn key_capability(
-    vault: &VaultManager,
-    key: &LocalApiKey,
-) -> Result<db_core::QueryCapability, (StatusCode, String)> {
-    vault
-        .grantee_capability(&key.grantee_key())
-        .map_err(internal)
-}
-
-fn strip_for_key(vault: &VaultManager, key: &LocalApiKey, doc: &mut ObjectDoc) {
-    let private = matches!(
-        vault.check_access(&key.grantee_key(), &doc.id, false),
-        Ok(db_core::AccessDecision::Allow {
-            include_private: true
-        })
-    );
-    if !private {
-        doc.private_properties.clear();
     }
 }
 
@@ -538,18 +442,108 @@ fn prop_number(doc: &ObjectDoc, key: &str) -> Option<f64> {
     }
 }
 
-fn mcp_err((code, msg): (StatusCode, String)) -> String {
-    if code == StatusCode::FORBIDDEN {
-        "forbidden".into()
+/// Error from a shared helper: HTTP status plus a message. MCP uses the message.
+pub type KeyFailure = (StatusCode, String);
+
+/// Refuse unless the key holds this named scope.
+pub fn require_scope(key: &LocalApiKey, scope: &str) -> Result<(), KeyFailure> {
+    if key.has_scope(scope) {
+        Ok(())
     } else {
-        msg
+        Err((
+            StatusCode::FORBIDDEN,
+            format!("key lacks the {scope} scope"),
+        ))
     }
 }
 
-/// Shared handler surface used by MCP tools (same capability path as HTTP).
-pub fn list_spaces_for_key(vault: &VaultManager, key: &LocalApiKey) -> Result<Vec<Value>, String> {
-    let cap = key_capability(vault, key).map_err(mcp_err)?;
-    let spaces = vault.list_spaces().map_err(|e| e.to_string())?;
+fn require_type(key: &LocalApiKey, object_type: &ObjectType) -> Result<(), KeyFailure> {
+    let name = object_type.canonical_name();
+    if key.allows_type(name) {
+        Ok(())
+    } else {
+        Err((
+            StatusCode::FORBIDDEN,
+            format!("key may not write {name} objects"),
+        ))
+    }
+}
+
+fn not_found(what: &str) -> KeyFailure {
+    (StatusCode::NOT_FOUND, format!("{what} not found"))
+}
+
+fn bad_request(msg: impl Into<String>) -> KeyFailure {
+    (StatusCode::BAD_REQUEST, msg.into())
+}
+
+/// Object JSON with private properties removed when the key may not read them.
+fn scoped_doc_json(vault: &VaultManager, key: &LocalApiKey, doc: &ObjectDoc) -> Value {
+    let private = key.has_scope(db_core::SCOPE_PRIVATE_READ)
+        && matches!(
+            vault.check_access(&key.grantee_key(), &doc.id, false),
+            Ok(db_core::AccessDecision::Allow {
+                include_private: true
+            })
+        );
+    if private {
+        doc_json(doc)
+    } else {
+        let mut doc = doc.clone();
+        doc.private_properties.clear();
+        doc_json(&doc)
+    }
+}
+
+/// Load one object for a key: the object's own access is checked (not only its
+/// Space), and private properties are stripped unless the key may read them.
+fn load_for_key(
+    vault: &VaultManager,
+    key: &LocalApiKey,
+    object_id: &str,
+    write: bool,
+    what: &str,
+) -> Result<ObjectDoc, KeyFailure> {
+    let cap = key_capability(vault, key)?;
+    let doc = match vault.get_object_with_capability(object_id, &cap) {
+        Ok(Some(doc)) => doc,
+        Ok(None) => return Err(not_found(what)),
+        Err(VaultError::AccessDenied(_)) => {
+            return Err((StatusCode::FORBIDDEN, format!("{what} not in key scope")))
+        }
+        Err(e) => return Err(internal(e)),
+    };
+    refuse_space(vault, key, &doc.space_id, write)?;
+    if write
+        && vault
+            .check_access(&key.grantee_key(), object_id, true)
+            .map_err(internal)?
+            == db_core::AccessDecision::Deny
+    {
+        return Err((StatusCode::FORBIDDEN, format!("{what} not in key scope")));
+    }
+    Ok(doc)
+}
+
+/// The key's capability, read from the access ledger on every call (no cache).
+fn key_capability(
+    vault: &VaultManager,
+    key: &LocalApiKey,
+) -> Result<db_core::QueryCapability, (StatusCode, String)> {
+    vault
+        .grantee_capability(&key.grantee_key())
+        .map_err(internal)
+}
+
+// ---- Shared handler surface (HTTP routes and the AI plugin's MCP tools) ----
+// Every function checks the key's Space and access scope before touching the vault.
+
+pub fn list_spaces_for_key(
+    vault: &VaultManager,
+    key: &LocalApiKey,
+) -> Result<Vec<Value>, KeyFailure> {
+    let cap = key_capability(vault, key)?;
+    let spaces = vault.list_spaces().map_err(internal)?;
     Ok(spaces
         .into_iter()
         .filter(|s| cap.allows_space(&s.space_id))
@@ -557,6 +551,7 @@ pub fn list_spaces_for_key(vault: &VaultManager, key: &LocalApiKey) -> Result<Ve
             json!({
                 "id": s.space_id,
                 "name": s.name,
+                "visibility": format!("{:?}", s.visibility).to_lowercase(),
             })
         })
         .collect())
@@ -566,19 +561,18 @@ pub fn search_for_key(
     vault: &VaultManager,
     key: &LocalApiKey,
     query: &str,
-) -> Result<Vec<Value>, String> {
-    let cap = key_capability(vault, key).map_err(mcp_err)?;
-    let hits = vault
-        .search_readable(query, None, &cap)
-        .map_err(|e| e.to_string())?;
+) -> Result<Vec<Value>, KeyFailure> {
+    let cap = key_capability(vault, key)?;
+    let hits = vault.search_readable(query, None, &cap).map_err(internal)?;
     Ok(hits
         .into_iter()
         .map(|h| {
             json!({
+                "kind": format!("{:?}", h.kind).to_lowercase(),
+                "space_id": h.space_id,
                 "object_id": h.object_id,
                 "title": h.title,
                 "snippet": h.snippet,
-                "space_id": h.space_id,
             })
         })
         .collect())
@@ -588,9 +582,9 @@ pub fn get_object_for_key(
     vault: &VaultManager,
     key: &LocalApiKey,
     object_id: &str,
-) -> Result<Value, String> {
-    let doc = read_object(vault, key, object_id, false, "object not found").map_err(mcp_err)?;
-    Ok(doc_json(&doc))
+) -> Result<Value, KeyFailure> {
+    let doc = load_for_key(vault, key, object_id, false, "object")?;
+    Ok(scoped_doc_json(vault, key, &doc))
 }
 
 pub fn create_object_for_key(
@@ -599,13 +593,23 @@ pub fn create_object_for_key(
     space_id: &str,
     object_type: &str,
     title: &str,
-) -> Result<Value, String> {
-    refuse_space(vault, key, space_id, true).map_err(mcp_err)?;
+    status: Option<&str>,
+) -> Result<Value, KeyFailure> {
+    refuse_space(vault, key, space_id, true)?;
     let ty = ObjectType::from_canonical_name(object_type)
         .unwrap_or_else(|| ObjectType::Custom(object_type.to_string()));
+    require_scope(
+        key,
+        if ty == ObjectType::Task {
+            db_core::SCOPE_TASKS_WRITE
+        } else {
+            db_core::SCOPE_OBJECTS_WRITE
+        },
+    )?;
+    require_type(key, &ty)?;
     let doc = vault
-        .create_object(space_id, ty, title, None)
-        .map_err(|e| e.to_string())?;
+        .create_object(space_id, ty, title, status)
+        .map_err(internal)?;
     Ok(doc_json(&doc))
 }
 
@@ -614,43 +618,222 @@ pub fn update_properties_for_key(
     key: &LocalApiKey,
     object_id: &str,
     properties: &BTreeMap<String, Value>,
-) -> Result<Value, String> {
-    let existing = read_object(vault, key, object_id, true, "object not found").map_err(mcp_err)?;
+) -> Result<Value, KeyFailure> {
+    let existing = load_for_key(vault, key, object_id, true, "object")?;
+    require_scope(key, db_core::SCOPE_OBJECTS_WRITE)?;
+    require_type(key, &existing.object_type)?;
     let mut last = existing;
     for (prop_key, value) in properties {
         last = vault
             .set_property_value(object_id, prop_key, value_to_property(value), true)
-            .map_err(|e| e.to_string())?;
+            .map_err(internal)?;
     }
-    strip_for_key(vault, key, &mut last);
-    Ok(doc_json(&last))
+    Ok(scoped_doc_json(vault, key, &last))
+}
+
+/// Objects of one type in a Space (types, properties, views, …).
+pub fn list_typed_for_key(
+    vault: &VaultManager,
+    key: &LocalApiKey,
+    space_id: &str,
+    object_type: &ObjectType,
+) -> Result<Vec<Value>, KeyFailure> {
+    refuse_space(vault, key, space_id, false)?;
+    let cap = key_capability(vault, key)?;
+    let docs = vault
+        .query_objects(space_id, Some(object_type), &[], Some(&cap))
+        .map_err(internal)?;
+    Ok(docs_json(&docs))
 }
 
 pub fn list_views_for_key(
     vault: &VaultManager,
     key: &LocalApiKey,
     space_id: &str,
-) -> Result<Vec<Value>, String> {
-    refuse_space(vault, key, space_id, false).map_err(mcp_err)?;
-    let cap = key_capability(vault, key).map_err(mcp_err)?;
-    let docs = vault
-        .query_objects(space_id, Some(&ObjectType::View), &[], Some(&cap))
-        .map_err(|e| e.to_string())?;
-    Ok(docs_json(&docs))
+) -> Result<Vec<Value>, KeyFailure> {
+    list_typed_for_key(vault, key, space_id, &ObjectType::View)
+}
+
+pub fn list_types_for_key(
+    vault: &VaultManager,
+    key: &LocalApiKey,
+    space_id: &str,
+) -> Result<Vec<Value>, KeyFailure> {
+    list_typed_for_key(vault, key, space_id, &ObjectType::TypeObject)
+}
+
+pub fn list_properties_for_key(
+    vault: &VaultManager,
+    key: &LocalApiKey,
+    space_id: &str,
+) -> Result<Vec<Value>, KeyFailure> {
+    list_typed_for_key(vault, key, space_id, &ObjectType::PropertyObject)
 }
 
 pub fn query_view_for_key(
     vault: &VaultManager,
     key: &LocalApiKey,
     view_id: &str,
-) -> Result<Value, String> {
-    let view = read_object(vault, key, view_id, false, "view not found").map_err(mcp_err)?;
-    let cap = key_capability(vault, key).map_err(mcp_err)?;
+) -> Result<Value, KeyFailure> {
+    let view = load_for_key(vault, key, view_id, false, "view")?;
+    let cap = key_capability(vault, key)?;
     let docs = vault
         .query_objects(&view.space_id, None, &[], Some(&cap))
-        .map_err(|e| e.to_string())?;
+        .map_err(internal)?;
     Ok(json!({
-        "view": doc_json(&view),
+        "view": scoped_doc_json(vault, key, &view),
         "objects": docs_json(&docs),
     }))
+}
+
+/// Parse a due date: unix milliseconds, `YYYY-MM-DD`, or RFC 3339.
+pub fn parse_due(value: &Value) -> Result<i64, KeyFailure> {
+    if let Some(ms) = value.as_i64() {
+        return Ok(ms);
+    }
+    let text = value
+        .as_str()
+        .ok_or_else(|| bad_request("due must be a date string or unix milliseconds"))?
+        .trim();
+    if let Ok(dt) = chrono::DateTime::parse_from_rfc3339(text) {
+        return Ok(dt.timestamp_millis());
+    }
+    if let Ok(day) = chrono::NaiveDate::parse_from_str(text, "%Y-%m-%d") {
+        if let Some(dt) = day.and_hms_opt(0, 0, 0) {
+            return Ok(dt.and_utc().timestamp_millis());
+        }
+    }
+    Err(bad_request(format!(
+        "due {text:?} is not YYYY-MM-DD or RFC 3339"
+    )))
+}
+
+/// Create a Task. `done` true starts it in Done (Status and Done agree).
+pub fn create_task_for_key(
+    vault: &VaultManager,
+    key: &LocalApiKey,
+    space_id: &str,
+    title: &str,
+    due: Option<&Value>,
+    done: Option<bool>,
+) -> Result<Value, KeyFailure> {
+    refuse_space(vault, key, space_id, true)?;
+    require_scope(key, db_core::SCOPE_TASKS_WRITE)?;
+    require_type(key, &ObjectType::Task)?;
+    if title.trim().is_empty() {
+        return Err(bad_request("title is empty"));
+    }
+    let due_ms = due.map(parse_due).transpose()?;
+    let mut doc = vault
+        .create_object(space_id, ObjectType::Task, title, None)
+        .map_err(internal)?;
+    if let Some(ms) = due_ms {
+        doc = vault
+            .set_property_value(
+                &doc.id,
+                db_core::DUE_DATE_KEY,
+                PropertyValue::DateTime(ms),
+                true,
+            )
+            .map_err(internal)?;
+    }
+    if done == Some(true) {
+        doc = vault
+            .set_property_value(&doc.id, "done", PropertyValue::Boolean(true), true)
+            .map_err(internal)?;
+    }
+    Ok(doc_json(&doc))
+}
+
+/// Mark a Task done or not done. Writes `done`, so Status follows.
+pub fn complete_task_for_key(
+    vault: &VaultManager,
+    key: &LocalApiKey,
+    task_id: &str,
+    done: bool,
+) -> Result<Value, KeyFailure> {
+    let task = load_for_key(vault, key, task_id, true, "object")?;
+    require_scope(key, db_core::SCOPE_TASKS_WRITE)?;
+    require_type(key, &ObjectType::Task)?;
+    if task.object_type != ObjectType::Task {
+        return Err(bad_request(format!(
+            "{task_id} is a {}, not a task",
+            task.object_type.canonical_name()
+        )));
+    }
+    let doc = vault
+        .set_property_value(task_id, "done", PropertyValue::Boolean(done), true)
+        .map_err(internal)?;
+    Ok(scoped_doc_json(vault, key, &doc))
+}
+
+/// Set an object property (format Objects) to the given targets.
+/// Refuses other formats and targets outside the key's Spaces.
+pub fn link_objects_for_key(
+    vault: &VaultManager,
+    key: &LocalApiKey,
+    object_id: &str,
+    property_key: &str,
+    target_ids: &[String],
+) -> Result<Value, KeyFailure> {
+    let source = load_for_key(vault, key, object_id, true, "object")?;
+    require_scope(key, db_core::SCOPE_OBJECTS_WRITE)?;
+    require_type(key, &source.object_type)?;
+    let property_key = property_key.trim();
+    let prop = vault
+        .property_object_by_key(&source.space_id, property_key)
+        .map_err(internal)?
+        .ok_or_else(|| bad_request(format!("no property {property_key:?} in this Space")))?;
+    let format = db_core::property_format_of(&prop);
+    if format != PropertyFormat::Objects {
+        return Err(bad_request(format!(
+            "property {property_key:?} is {}, not an object property",
+            db_core::property_format_slug(&format)
+        )));
+    }
+    if target_ids.is_empty() {
+        return Err(bad_request("target_ids is empty"));
+    }
+    let mut targets = Vec::with_capacity(target_ids.len());
+    for target_id in target_ids {
+        let target = match load_for_key(vault, key, target_id, false, "target") {
+            Ok(target) => target,
+            Err((StatusCode::NOT_FOUND, _)) => {
+                return Err(bad_request(format!("target {target_id} not found")))
+            }
+            Err(_) => {
+                return Err((
+                    StatusCode::FORBIDDEN,
+                    format!("target {target_id} is outside this key's Spaces"),
+                ))
+            }
+        };
+        targets.push(target.id);
+    }
+    let doc = vault
+        .set_property_value(
+            object_id,
+            property_key,
+            PropertyValue::Objects(targets),
+            true,
+        )
+        .map_err(internal)?;
+    Ok(scoped_doc_json(vault, key, &doc))
+}
+
+/// Append a text block to an object's body.
+pub fn append_note_for_key(
+    vault: &VaultManager,
+    key: &LocalApiKey,
+    object_id: &str,
+    text: &str,
+) -> Result<Value, KeyFailure> {
+    let doc = load_for_key(vault, key, object_id, true, "object")?;
+    require_scope(key, db_core::SCOPE_OBJECTS_WRITE)?;
+    require_type(key, &doc.object_type)?;
+    if text.trim().is_empty() {
+        return Err(bad_request("text is empty"));
+    }
+    let block_id = vault.append_block(object_id, text).map_err(internal)?;
+    Ok(json!({ "object_id": object_id, "block_id": block_id }))
 }

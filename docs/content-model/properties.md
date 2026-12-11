@@ -103,6 +103,7 @@ Sorted by name.
 | Query source | `ENG.VLT.320.262.COR` | system | Objects (Type, Property) | User | Query | The types and property rules the query watches. | `setOf` | — | Alpha |
 | Released year | `ENG.VLT.320.263.COR` | pack | Number | User | Audio | Year the track came out. | `releasedYear` | Media files (proposed) | With pack |
 | Routing preference | `ENG.VLT.320.264.COR` | system | Select | User | Agent | Whether the agent uses a local model, a remote one, or picks per task. | — | — | Later |
+| Shared with | `ENG.VLT.320.287.COR` | system | Structured (app only) | App | Every object | Who can reach this object (people, Spaces, AI, plugins, public pages), how, and whether they see private properties. Computed from the access ledger, never stored, and shown only to the owner. | — (Anytype keeps sharing in space invites) | — | Alpha |
 | Size | `ENG.VLT.320.265.COR` | system | Number | App | File, Image | File size in bytes. | `sizeInBytes` | — | Alpha |
 | Snippet | `ENG.VLT.320.266.COR` | system | Long text | App | Every object | A short preview of the body; it stands in for the title on a note without one. | `snippet` | — | Alpha |
 | Source | `ENG.VLT.320.267.COR` | user (default) | URL | User | Bookmark | The web address a bookmark points to. | `source` | — | Later |
@@ -127,10 +128,10 @@ Sorted by name.
 
 | Class | Alpha | Later | With pack | Total |
 |---|---|---|---|---|
-| system | 37 | 16 | — | 53 |
+| system | 38 | 16 | — | 54 |
 | user (default) | 7 | 2 | — | 9 |
 | pack | — | — | 21 | 21 |
-| **Total** | **44** | **18** | **21** | **83** |
+| **Total** | **45** | **18** | **21** | **84** |
 
 ## Notes
 
@@ -138,7 +139,7 @@ Sorted by name.
 - **Every object** carries Name, Description, Icon, Type, Space, Layout, Featured properties, Snippet, Created date, Created by, Last modified date, Last modified by, Last opened date, Favorite, In bin, Links and Backlinks. This matches the set Anytype adds to every object, minus internal bookkeeping that Central keeps outside properties (object id, restriction flags, sync errors).
 - **Tag is a User property, not System.** Anytype ships Tag on most types but doesn't lock it. The seed now installs it as a User property with the default flag (`ENG.VLT.300.201.COR`).
 - **Merged properties.** Where Anytype splits one idea across several keys (icon, cover, the four recommended-property lists, sync status), Central keeps one property and lists every Anytype key it covers.
-- **Left out on purpose.** Anytype's space-invite, sharing-limit, chat-internal, import-tracking and file-indexing keys are not listed. Central handles those through UCAN grants, the sync engine or the CAS store, not as object properties.
+- **Left out on purpose.** Anytype's space-invite, sharing-limit, chat-internal, import-tracking and file-indexing keys are not listed. Central handles those through UCAN grants, the sync engine or the CAS store, not as object properties. The one exception is *Shared with*: a computed System property that reads the access ledger (`ARCHITECTURE.md`, Access ledger) so the owner can see on any object who can reach it. It is never stored in the object and a write to it is refused.
 
 ## Sources
 

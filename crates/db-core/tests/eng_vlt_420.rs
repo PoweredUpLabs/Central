@@ -5,7 +5,7 @@
 use db_core::{
     AccessGroupBy, AccessLogFilter, AccessQuery, AccessState, GrantAccess, GrantScope, Grantee,
     GranteeKind, LocalApiKeyAccess, ObjectType, PropertyValue, QueryCapability,
-    UcanMemberCapability, Visibility, VaultManager,
+    UcanMemberCapability, VaultManager, Visibility,
 };
 use tempfile::tempdir;
 
@@ -75,7 +75,10 @@ fn eng_vlt_420_201_ledger_backfills_and_tracks_sources() {
         .list_access_grants(Some(&format!("space:{}", f.team)))
         .unwrap();
     assert_eq!(row[0].grantee.kind, GranteeKind::Space);
-    assert_eq!(row[0].ucan_cid.as_deref(), Some(share.ucan_token_cid.as_str()));
+    assert_eq!(
+        row[0].ucan_cid.as_deref(),
+        Some(share.ucan_token_cid.as_str())
+    );
     v.revoke_share_grant(&share.grant_id).unwrap();
     assert_eq!(active_by_source(v, "share_grant:"), 0);
 
@@ -89,7 +92,10 @@ fn eng_vlt_420_201_ledger_backfills_and_tracks_sources() {
 
     // Case 3: API key -> one AI row per Space, tier Public remote, private never.
     let key = v
-        .create_local_api_key(&[f.space.clone(), f.team.clone()], LocalApiKeyAccess::ReadWrite)
+        .create_local_api_key(
+            &[f.space.clone(), f.team.clone()],
+            LocalApiKeyAccess::ReadWrite,
+        )
         .unwrap();
     let rows = v.list_access_grants(Some(&key.grantee_key())).unwrap();
     assert_eq!(rows.len(), 2);
@@ -325,15 +331,29 @@ fn eng_vlt_320_287_shared_with_is_computed() {
     let ai = entries.iter().find(|e| e.kind == GranteeKind::Ai).unwrap();
     assert_eq!(ai.via, "space");
     assert_eq!(ai.private, "never");
-    let space = entries.iter().find(|e| e.kind == GranteeKind::Space).unwrap();
+    let space = entries
+        .iter()
+        .find(|e| e.kind == GranteeKind::Space)
+        .unwrap();
     assert_eq!(space.via, "direct");
     // Updates right after a switch.
     v.exclude_object(&ai.grant_id, &f.note).unwrap();
     assert_eq!(v.shared_with(&f.note).unwrap().len(), 1);
-    // Not stored in the object's document, and absent for a non-owner reader.
+    // Never stored: a write is refused, and the document doesn't carry it.
+    assert!(v
+        .set_property_value(
+            &f.note,
+            db_core::SHARED_WITH_KEY,
+            PropertyValue::Text("x".into()),
+            true
+        )
+        .is_err());
+    // Absent for a non-owner reader.
     let doc = v.get_object(&f.note).unwrap().unwrap();
     assert!(!doc.public_properties.contains_key(db_core::SHARED_WITH_KEY));
-    assert!(!doc.private_properties.contains_key(db_core::SHARED_WITH_KEY));
+    assert!(!doc
+        .private_properties
+        .contains_key(db_core::SHARED_WITH_KEY));
     let cap = v.grantee_capability(&key.grantee_key()).unwrap();
     let rows = v.query_objects(&f.space, None, &[], Some(&cap)).unwrap();
     assert!(rows

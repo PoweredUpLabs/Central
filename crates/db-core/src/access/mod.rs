@@ -75,44 +75,9 @@ impl GranteeKind {
     }
 }
 
-/// Where data goes once it leaves the vault. Names follow #140/#141 exactly.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Tier {
-    /// Same machine (loopback).
-    Local,
-    /// A gate the owner adds, such as Hermes on Deandra.
-    PrivateRemote,
-    /// Cloud APIs, community hubs, other people's servers.
-    PublicRemote,
-}
-
-impl Tier {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Local => "local",
-            Self::PrivateRemote => "private_remote",
-            Self::PublicRemote => "public_remote",
-        }
-    }
-
-    pub fn parse(value: &str) -> Option<Self> {
-        match value {
-            "local" => Some(Self::Local),
-            "private_remote" => Some(Self::PrivateRemote),
-            "public_remote" => Some(Self::PublicRemote),
-            _ => None,
-        }
-    }
-
-    pub fn label(self) -> &'static str {
-        match self {
-            Self::Local => "Local",
-            Self::PrivateRemote => "Private remote",
-            Self::PublicRemote => "Public remote",
-        }
-    }
-}
+/// Where data goes once it leaves the vault (Local, Private remote, Public remote).
+/// The same tier an API key carries (Agent Hub gate, #139/#141).
+pub use crate::types::AiTier as Tier;
 
 /// What a grant covers.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -174,8 +139,9 @@ impl PrivateRule {
             GranteeKind::Person | GranteeKind::Space | GranteeKind::Public => Self::Never,
             GranteeKind::Plugin => Self::Always,
             GranteeKind::Ai | GranteeKind::Connector => match tier {
-                Some(Tier::Local) => Self::Always,
-                Some(Tier::PrivateRemote) => Self::Switchable,
+                // On-device and owner-run gates may see private properties once the
+                // owner turns them on; nothing past Public remote ever does.
+                Some(Tier::Local) | Some(Tier::PrivateRemote) => Self::Switchable,
                 Some(Tier::PublicRemote) | None => Self::Never,
             },
         }

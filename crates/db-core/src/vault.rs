@@ -1116,6 +1116,12 @@ impl VaultManager {
         value: PropertyValue,
         is_public: bool,
     ) -> Result<ObjectDoc, VaultError> {
+        if key == crate::access::SHARED_WITH_KEY {
+            // Shared with is computed from the access ledger and never stored.
+            return Err(VaultError::InvalidInput(
+                "Shared with is set by Central and can't be edited".into(),
+            ));
+        }
         self.reject_locked_schema_write(object_id, key, Some(&value))?;
         let now = chrono::Utc::now().timestamp_millis();
         let author = self.public_key_hex.clone();
@@ -1387,7 +1393,6 @@ impl VaultManager {
         self.reconcile_access_ledger()?;
         Ok(revoked)
     }
-
 
     pub fn list_share_grants(&self, space_id: &SpaceId) -> Result<Vec<ShareGrant>, VaultError> {
         Ok(self.indexer.list_share_grants(space_id)?)

@@ -1,0 +1,535 @@
+//! The seams a plugin can fill and the [`Host`] it talks to (`ENG.XRT.010.201.COR`).
+//!
+//! Everything here is plain serde data, so the same API works for plugins compiled into
+//! Central today and Wasm plugins later. Central renders every descriptor with its own
+//! components; a plugin never draws UI itself.
+
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
+
+use crate::Manifest;
+
+/// What every plugin implements. Each seam is optional and `None` by default.
+pub trait Plugin: Send + Sync {
+    fn manifest(&self) -> &Manifest;
+    /// Called when the plugin is installed (enabled) and at each start while installed.
+    fn activate(&self, _host: &dyn Host) -> Result<(), PluginError> {
+        Ok(())
+    }
+    /// Called on uninstall. Objects the plugin made stay.
+    fn deactivate(&self, _host: &dyn Host) {}
+    fn panels(&self) -> Option<&dyn Panels> {
+        None
+    }
+    fn commands(&self) -> Option<&dyn Commands> {
+        None
+    }
+    fn status_bar(&self) -> Option<&dyn StatusBar> {
+        None
+    }
+    fn settings(&self) -> Option<&dyn Settings> {
+        None
+    }
+    fn mcp_tools(&self) -> Option<&dyn McpTools> {
+        None
+    }
+}
+
+/// Canvas (Zone 4) panels.
+pub trait Panels: Send + Sync {
+    fn view(&self, host: &dyn Host, panel_id: &str) -> Result<PanelView, PluginError>;
+    fn on_event(&self, host: &dyn Host, event: PanelEvent) -> Result<(), PluginError>;
+}
+
+/// Commands listed in Ctrl+K.
+pub trait Commands: Send + Sync {
+    fn list(&self) -> Vec<Command>;
+    fn run(&self, host: &dyn Host, id: &str) -> Result<CommandOutcome, PluginError>;
+}
+
+/// Items in the status bar.
+pub trait StatusBar: Send + Sync {
+    fn items(&self, host: &dyn Host) -> Vec<StatusItem>;
+}
+
+/// Pages under Settings › Plugins.
+pub trait Settings: Send + Sync {
+    fn page(&self, host: &dyn Host, page_id: &str) -> Result<SettingsPage, PluginError>;
+    fn on_change(
+        &self,
+        host: &dyn Host,
+        page_id: &str,
+        key: &str,
+        value: SettingValue,
+    ) -> Result<(), PluginError>;
+}
+
+/// Tools the plugin exposes to agents over MCP. The host lists them as `<slug>_<name>`.
+pub trait McpTools: Send + Sync {
+    fn list(&self) -> Vec<McpTool>;
+    fn call(
+        &self,
+        host: &dyn Host,
+        name: &str,
+        args: serde_json::Value,
+    ) -> Result<serde_json::Value, PluginError>;
+}
+
+/// What a plugin may ask of Central. The shell implements it; with the `host` feature the SDK
+/// wraps it in a permission check per plugin. Setting, secret and panel ids reach the shell
+/// qualified as `<plugin-id>/<id>`.
+pub trait Host: Send + Sync {
+    fn query(&self, q: &ObjectQuery) -> Result<Vec<ObjectSnapshot>, HostError>;
+    fn create_object(
+        &self,
+        space_id: &str,
+        type_key: &str,
+        props: BTreeMap<String, serde_json::Value>,
+    ) -> Result<String, HostError>;
+    fn update_properties(
+        &self,
+        object_id: &str,
+        props: BTreeMap<String, serde_json::Value>,
+    ) -> Result<(), HostError>;
+    /// Type key of an object, used for write checks. Hosts that can't tell return `Unsupported`.
+    fn object_type(&self, _object_id: &str) -> Result<Option<String>, HostError> {
+        Err(HostError::Unsupported)
+    }
+    fn setting(&self, key: &str) -> Option<SettingValue>;
+    fn secret(&self, key: &str) -> Result<Option<String>, HostError>;
+    fn set_secret(&self, key: &str, value: &str) -> Result<(), HostError>;
+    /// Ask Central to read a seam again.
+    fn refresh(&self, seam: Seam);
+    fn open_panel(&self, panel_id: &str);
+    /// MCP tools of every installed plugin. Needs `serve_mcp = true`.
+    fn mcp_catalog(&self) -> Result<Vec<RegisteredMcpTool>, HostError>;
+    /// Call another plugin's MCP tool by its qualified name. Needs `serve_mcp = true`.
+    fn call_mcp(
+        &self,
+        qualified: &str,
+        args: serde_json::Value,
+    ) -> Result<serde_json::Value, HostError>;
+}
+
+/// A seam to re-read.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub enum Seam {
+    Panel(String),
+    StatusBar,
+    Commands,
+    Settings(String),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error, Serialize, Deserialize)]
+#[non_exhaustive]
+pub enum HostError {
+    #[error("not permitted: {0}")]
+    NotPermitted(String),
+    #[error("not found: {0}")]
+    NotFound(String),
+    #[error("this host does not support that")]
+    Unsupported,
+    #[error("{0}")]
+    Backend(String),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error, Serialize, Deserialize)]
+#[non_exhaustive]
+pub enum PluginError {
+    #[error("{0}")]
+    Message(String),
+    #[error("unknown id `{0}`")]
+    UnknownId(String),
+    #[error(transparent)]
+    Host(#[from] HostError),
+}
+
+impl PluginError {
+    pub fn msg(text: impl Into<String>) -> Self {
+        PluginError::Message(text.into())
+    }
+}
+
+// ---- Panels ---------------------------------------------------------------------------------
+
+/// One panel: a title and a flat list of nodes (no nesting; Slint renders it with one `for`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct PanelView {
+    pub title: String,
+    pub nodes: Vec<ViewNode>,
+}
+
+impl PanelView {
+    pub fn new(title: impl Into<String>) -> Self {
+        Self {
+            title: title.into(),
+            nodes: Vec::new(),
+        }
+    }
+    pub fn node(mut self, id: impl Into<String>, kind: NodeKind) -> Self {
+        self.nodes.push(ViewNode::new(id, kind));
+        self
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct ViewNode {
+    pub id: String,
+    pub kind: NodeKind,
+}
+
+impl ViewNode {
+    pub fn new(id: impl Into<String>, kind: NodeKind) -> Self {
+        Self {
+            id: id.into(),
+            kind,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "kebab-case")]
+#[non_exhaustive]
+pub enum NodeKind {
+    Heading {
+        text: String,
+    },
+    Text {
+        text: String,
+    },
+    Row {
+        icon: String,
+        title: String,
+        subtitle: String,
+        trailing: String,
+    },
+    Button {
+        label: String,
+        primary: bool,
+    },
+    TextInput {
+        placeholder: String,
+        value: String,
+    },
+    Toggle {
+        label: String,
+        on: bool,
+    },
+    Select {
+        label: String,
+        options: Vec<String>,
+        value: String,
+    },
+    Divider,
+    Message {
+        author: String,
+        text: String,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct PanelEvent {
+    pub panel_id: String,
+    pub node_id: String,
+    pub kind: EventKind,
+}
+
+impl PanelEvent {
+    pub fn new(panel_id: impl Into<String>, node_id: impl Into<String>, kind: EventKind) -> Self {
+        Self {
+            panel_id: panel_id.into(),
+            node_id: node_id.into(),
+            kind,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub enum EventKind {
+    Pressed,
+    Submitted(String),
+    Toggled(bool),
+    Selected(String),
+}
+
+// ---- Commands and status bar ----------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct Command {
+    pub id: String,
+    pub title: String,
+    /// Lucide icon name.
+    pub icon: String,
+}
+
+impl Command {
+    pub fn new(id: impl Into<String>, title: impl Into<String>, icon: impl Into<String>) -> Self {
+        Self {
+            id: id.into(),
+            title: title.into(),
+            icon: icon.into(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub enum CommandOutcome {
+    Done,
+    Status(String),
+    OpenPanel(String),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct StatusItem {
+    pub id: String,
+    pub text: String,
+    pub icon: String,
+    pub tone: Tone,
+    /// Command run on click.
+    pub command: Option<String>,
+}
+
+impl StatusItem {
+    pub fn new(id: impl Into<String>, text: impl Into<String>, icon: impl Into<String>) -> Self {
+        Self {
+            id: id.into(),
+            text: text.into(),
+            icon: icon.into(),
+            tone: Tone::Neutral,
+            command: None,
+        }
+    }
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
+        self
+    }
+    pub fn on_click(mut self, command: impl Into<String>) -> Self {
+        self.command = Some(command.into());
+        self
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+#[non_exhaustive]
+pub enum Tone {
+    Neutral,
+    Positive,
+    Attention,
+    Negative,
+}
+
+impl Tone {
+    pub fn key(&self) -> &'static str {
+        match self {
+            Tone::Neutral => "neutral",
+            Tone::Positive => "positive",
+            Tone::Attention => "attention",
+            Tone::Negative => "negative",
+        }
+    }
+}
+
+// ---- Settings -------------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct SettingsPage {
+    pub id: String,
+    pub title: String,
+    pub fields: Vec<SettingField>,
+}
+
+impl SettingsPage {
+    pub fn new(id: impl Into<String>, title: impl Into<String>) -> Self {
+        Self {
+            id: id.into(),
+            title: title.into(),
+            fields: Vec::new(),
+        }
+    }
+    pub fn field(mut self, field: SettingField) -> Self {
+        self.fields.push(field);
+        self
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct SettingField {
+    pub key: String,
+    pub label: String,
+    pub help: String,
+    pub kind: FieldKind,
+    pub value: SettingValue,
+}
+
+impl SettingField {
+    pub fn new(
+        key: impl Into<String>,
+        label: impl Into<String>,
+        kind: FieldKind,
+        value: SettingValue,
+    ) -> Self {
+        Self {
+            key: key.into(),
+            label: label.into(),
+            help: String::new(),
+            kind,
+            value,
+        }
+    }
+    pub fn help(mut self, help: impl Into<String>) -> Self {
+        self.help = help.into();
+        self
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "kebab-case")]
+#[non_exhaustive]
+pub enum FieldKind {
+    Toggle,
+    Text,
+    Number,
+    Select {
+        options: Vec<String>,
+    },
+    /// Stored sealed in the vault; never shown, only "Set" or "Not set".
+    Secret,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+#[non_exhaustive]
+pub enum SettingValue {
+    Bool(bool),
+    Number(f64),
+    Text(String),
+    Secret { set: bool },
+}
+
+// ---- MCP ------------------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct McpTool {
+    pub name: String,
+    pub title: String,
+    pub description: String,
+    /// JSON Schema of the arguments.
+    pub input_schema: serde_json::Value,
+}
+
+impl McpTool {
+    pub fn new(
+        name: impl Into<String>,
+        title: impl Into<String>,
+        description: impl Into<String>,
+        input_schema: serde_json::Value,
+    ) -> Self {
+        Self {
+            name: name.into(),
+            title: title.into(),
+            description: description.into(),
+            input_schema,
+        }
+    }
+}
+
+/// An MCP tool as the host lists it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct RegisteredMcpTool {
+    /// `<slug>_<name>`, for example `hello_greet`.
+    pub qualified: String,
+    pub plugin_id: String,
+    pub tool: McpTool,
+}
+
+impl RegisteredMcpTool {
+    pub fn new(qualified: impl Into<String>, plugin_id: impl Into<String>, tool: McpTool) -> Self {
+        Self {
+            qualified: qualified.into(),
+            plugin_id: plugin_id.into(),
+            tool,
+        }
+    }
+}
+
+/// `central-plugin-time-tracker` → `time_tracker`; other ids keep their whole name.
+pub fn mcp_slug(plugin_id: &str) -> String {
+    plugin_id
+        .strip_prefix(crate::FIRST_PARTY_PREFIX)
+        .unwrap_or(plugin_id)
+        .replace('-', "_")
+}
+
+// ---- Objects --------------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct ObjectQuery {
+    pub space_id: Option<String>,
+    pub type_key: Option<String>,
+    /// Property key → value that must match.
+    pub filters: BTreeMap<String, serde_json::Value>,
+    pub limit: Option<usize>,
+}
+
+impl ObjectQuery {
+    pub fn of_type(type_key: impl Into<String>) -> Self {
+        Self {
+            type_key: Some(type_key.into()),
+            ..Self::default()
+        }
+    }
+    pub fn in_space(mut self, space_id: impl Into<String>) -> Self {
+        self.space_id = Some(space_id.into());
+        self
+    }
+    pub fn filter(mut self, key: impl Into<String>, value: serde_json::Value) -> Self {
+        self.filters.insert(key.into(), value);
+        self
+    }
+    pub fn limit(mut self, limit: usize) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct ObjectSnapshot {
+    pub id: String,
+    pub space_id: String,
+    pub type_key: String,
+    pub title: String,
+    pub properties: BTreeMap<String, serde_json::Value>,
+}
+
+impl ObjectSnapshot {
+    pub fn new(
+        id: impl Into<String>,
+        space_id: impl Into<String>,
+        type_key: impl Into<String>,
+        title: impl Into<String>,
+    ) -> Self {
+        Self {
+            id: id.into(),
+            space_id: space_id.into(),
+            type_key: type_key.into(),
+            title: title.into(),
+            properties: BTreeMap::new(),
+        }
+    }
+}
