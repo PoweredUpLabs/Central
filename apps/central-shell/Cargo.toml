@@ -25,6 +25,8 @@ default = []
 talk-tray = ["tray-icon"]
 # One feature per first-party plugin (ENG.OPS.080.101). Hello is the example; release leaves it out.
 plugin-hello = ["dep:central-plugin-hello"]
+# Optional AI plugin crate (#187): MCP server for outside agents on the local API.
+ai = ["dep:ai-hub"]
 
 [dependencies]
 tokio.workspace = true
@@ -44,6 +46,7 @@ installed-surfaces.workspace = true
 tool-time-engine.workspace = true
 tool-community-engine.workspace = true
 local-api.workspace = true
+ai-hub = { workspace = true, optional = true }
 voice-server = { path = "../../crates/voice-server", default-features = true }
 axum = { version = "0.8.9", features = ["ws", "json", "macros"] }
 tray-icon = { version = "0.21", optional = true }

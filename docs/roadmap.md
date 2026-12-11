@@ -185,6 +185,10 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `AGT.CMD`
 
+- [ ] `AGT.CMD.010.101.MCP` MCP read tools return the same rows as the HTTP API for the same key <!-- #139; tests: agt_cmd_010_101_* in extensions/ai-hub -->
+- [ ] `AGT.CMD.010.201.MCP` MCP write tools (create_task, complete_task, link_objects, append_note, create/update) write through the vault <!-- #139; tests: agt_cmd_010_201_* in extensions/ai-hub -->
+- [ ] `AGT.CMD.010.401.MCP` MCP gate: per-key tier, scopes, type limits, rate limit and audit log; no key, revoked or out-of-scope keys change nothing <!-- #139; tests: agt_cmd_010_40x_* in extensions/ai-hub -->
+- [ ] `AGT.CMD.010.501.MCP` MCP served on the local API listener (`POST /mcp`) and through the `central-mcp` stdio bridge <!-- #139; tests: agt_cmd_010_50x_* in extensions/ai-hub -->
 - [ ] `AGT.CMD.210.201.DSK` Multi-agent command center UI
 - [ ] `AGT.CMD.210.202.DSK` Background task monitor
 - [ ] `AGT.CMD.210.203.DSK` Procedural memory browser
@@ -198,12 +202,6 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `AGT.OBJ.110.404.DSK` MCP tool grant checkboxes
 - [ ] `AGT.OBJ.210.501.DSK` Persistent conversation thread UI
 - [ ] `AGT.OBJ.210.502.DSK` Agent-to-agent query hooks
-
-#### `AGT.MCP`
-
-- [ ] `AGT.MCP.010.201.COR` MCP list and search tools return the same rows as the HTTP API <!-- sprint 56; tests: agt_mcp_010_201_* in crates/local-api; not promoted pending Joshua review -->
-- [ ] `AGT.MCP.010.202.COR` MCP create and update tools write through the vault and appear in the shell after refresh <!-- sprint 56; tests: agt_mcp_010_202_* in crates/local-api; not promoted pending Joshua review -->
-- [ ] `AGT.MCP.010.101.COR` MCP is served from the same process as the local API configuration <!-- sprint 56; tests: agt_mcp_010_101_* in crates/local-api; not promoted pending Joshua review -->
 
 #### `AGT.DRW`
 
@@ -409,6 +407,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.SRV.050.202.SVR` Pairing with a 4-digit challenge issues a scoped API key <!-- sprint 56; tests: eng_srv_050_202_* in crates/local-api; not promoted pending Joshua review -->
 - [ ] `ENG.SRV.050.203.SVR` Every route uses the vault query API with the key's capability <!-- sprint 56; tests: eng_srv_050_203_* in crates/local-api; not promoted pending Joshua review -->
 - [ ] `ENG.SRV.050.204.SVR` A key limited to one space cannot read another <!-- sprint 56; tests: eng_srv_050_204_* in crates/local-api; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.050.205.SVR` The local API port is a setting (default 47231, 1024 to 65535); a port in use is an error, and plugins add routes to the same listener <!-- #139; tests: eng_srv_050_205_* in crates/local-api -->
 - [ ] `ENG.SRV.050.101.SVR` Raw API key material is not stored; only a hash and a display prefix <!-- sprint 56; tests: eng_srv_050_101_* in crates/local-api; not promoted pending Joshua review -->
 
 #### `ENG.QAH`
@@ -601,6 +600,7 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `ENG.VLT.260.202.COR` Export a Space to a portable folder and import that folder into another vault
 - [ ] `ENG.SYN.210.402.COR` A sync relay stores ciphertext only, and the owner can point a Space at another relay without rewriting objects
 - [ ] `SHL.SET.230.201.DSK` Local API keys scoped to chosen Spaces and to read or read-write
+- [ ] `SHL.SET.230.203.DSK` Settings > API keys shows each key's agent name, AI tier and permission toggles, and the port field <!-- #139; tests: shl_set_230_203_* in apps/central-shell/tests -->
 - [ ] `ENG.SRV.020.201.SVR` Optional push relay for conversation notices; the relay stores ciphertext only
 
 ### Suggested sprint 21 — Editor marks, structure, and object chrome

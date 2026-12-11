@@ -27,6 +27,7 @@ members = [
     "extensions/hw-media-automation",
     "extensions/conn-anytype-mcp",
     "extensions/conn-github-projects",
+    "extensions/ai-hub",
 ]
 
 [workspace.package]
@@ -114,6 +115,7 @@ hw-solana-nfc = { path = "extensions/hw-solana-nfc" }
 hw-media-automation = { path = "extensions/hw-media-automation" }
 conn-anytype-mcp = { path = "extensions/conn-anytype-mcp" }
 conn-github-projects = { path = "extensions/conn-github-projects" }
+ai-hub = { path = "extensions/ai-hub" }
 
 [profile.test]
 debug = "line-tables-only"
