@@ -437,7 +437,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 - [ ] `ENG.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate <!-- tests: eng_ops_010_101_* in crates/db-core/tests; not promoted pending Joshua review -->
 - [ ] `ENG.OPS.020.201.BLD` Pinned toolchain file selects the Rust release and CI uses it <!-- tests: eng_ops_020_201_* in crates/db-core/tests; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.020.202.BLD` While GitHub Actions is off, every workflow starts only by hand and checks run locally on Deandra <!-- tests: eng_ops_020_202_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.020.202.BLD` GitHub Actions tests changed crates on PRs into staging and the full suite on staging pushes and nightly; releases start by hand or on a stamp tag <!-- tests: eng_ops_020_202_* in crates/db-core/tests; not promoted pending Joshua review -->
 - [ ] `ENG.OPS.020.203.BLD` Release job builds a stripped x86_64 Linux binary with a checksum <!-- tests: eng_ops_020_203_* in crates/db-core/tests; not promoted pending Joshua review -->
 - [ ] `ENG.OPS.020.204.BLD` Omarchy workflow tests and packages Central in an Arch Linux container, apart from the Windows job, and drafts the Arch release <!-- tests: eng_ops_020_204_* in crates/db-core/tests; not promoted pending Joshua review -->
 - [ ] `ENG.OPS.020.101.BLD` Licence audit fails the build on a dependency licence outside the allow list <!-- tests: eng_ops_020_101_* in crates/db-core/tests; not promoted pending Joshua review -->

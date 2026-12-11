@@ -17,6 +17,17 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **GitHub Actions back on** (`CNTRL-T`, branch `claude/agents-md-ploei6`,
+  `ENG.OPS.020.202.BLD`). The repo is public, so the workflows paused for billing
+  start on their own again: `pr-checks.yml` (new) tests only the crates a PR into
+  `staging` changed, plus fmt and the repo gate tests; `cargo-test.yml` runs the
+  full suite, central-shell UI tests included, on every push to `staging` and
+  nightly; `omarchy.yml` runs the Arch checks on Mondays and `v*` stamp tags;
+  `win11-shell.yml` builds on stamp tags. Each failed run's summary lists only the
+  failing tests and their errors. Fixed the four central-shell tests that failed
+  on `staging` (`shl_hst_070_004`, `shl_hst_096_202`, `eng_qah_020_201`,
+  `embedded_voice_serves_healthz`).
+
 - **Layout widget in the editing-type sidebar** (`CNTRL-F-040` / #204, branch
   `claude/issue-204-layout-widget-n4t544`, [#247](https://github.com/PoweredUpLabs/Central/pull/247)). The sidebar's layout controls
   move into `ui/rsb/layout-widget.slint` (`SHL.RSB.320.001`, with #198's

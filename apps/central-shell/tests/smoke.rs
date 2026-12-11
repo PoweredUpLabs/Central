@@ -9,6 +9,8 @@ mod i_slint_backend_testing;
 mod eng_qah_020;
 #[path = "suite/shell_ui_smoke.rs"]
 mod shell_ui_smoke;
+#[path = "suite/voice_embedded_smoke.rs"]
+mod voice_embedded_smoke;
 
 use std::process::{Command, ExitCode};
 
@@ -106,6 +108,12 @@ fn dispatch(module: &str, test: &str) {
         ("shell_ui_smoke", "eng_qah_010_101_slint_ui_smoke_harness_opens_settings") => {
             shell_ui_smoke::eng_qah_010_101_slint_ui_smoke_harness_opens_settings()
         }
+        ("voice_embedded_smoke", "embedded_voice_serves_healthz") => {
+            voice_embedded_smoke::embedded_voice_serves_healthz()
+        }
+        ("voice_embedded_smoke", "embedded_voice_status_includes_connection") => {
+            voice_embedded_smoke::embedded_voice_status_includes_connection()
+        }
         other => panic!("unhandled test {other:?}"),
     }
 }
@@ -120,5 +128,10 @@ const TESTS: &[(&str, &str)] = &[
     (
         "shell_ui_smoke",
         "eng_qah_010_101_slint_ui_smoke_harness_opens_settings",
+    ),
+    ("voice_embedded_smoke", "embedded_voice_serves_healthz"),
+    (
+        "voice_embedded_smoke",
+        "embedded_voice_status_includes_connection",
     ),
 ];

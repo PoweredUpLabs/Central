@@ -95,12 +95,20 @@ Until the MVP ships as 0.1.0, keep testing small and fast:
   whole logs.
 - **Known staging failures aren't yours to fix.** If a test fails on `staging`
   too, leave it and log it in issue #159.
-- Still run `cargo fmt --all --check`. GitHub Actions is off, so all checks run
-  locally.
+- Still run `cargo fmt --all --check`.
 
-The full end-to-end and workspace run
-([`docs/testing/local-checks.md`](docs/testing/local-checks.md)) happens before
-cutting 0.1.0. Stricter testing rules come after the MVP.
+**CI runs the full suite, so you don't.** GitHub Actions is on again
+([`docs/testing/local-checks.md`](docs/testing/local-checks.md)):
+
+- A PR into `staging` runs *PR checks (changed crates)*: fmt, the repo gate
+  tests and the tests of the crates it changed.
+- Every push to `staging`, and every night, runs *Cargo test (workspace)*: every
+  crate, the central-shell UI tests included. Its job summary lists only the
+  failing tests and their errors.
+- Only pick up a **failed** staging run, from that failure summary. Don't run
+  the full suite yourself to look for one.
+
+Stricter testing rules come after the MVP.
 
 Clippy lints are set at workspace level in `Cargo.toml`; new code should pass
 `cargo clippy -D warnings`. Slint UI tests need `SLINT_EMIT_DEBUG_INFO=1` for
@@ -115,7 +123,8 @@ These live in `crates/db-core/tests/eng_ops_*.rs` and check the repo itself:
   `docs/testing/dewey-undocumented-allowlist.txt` may only shrink.
 - `eng_ops_020_102`: every roadmap ID has exactly one test.
   `docs/testing/id-test-exceptions.txt` lists the known gaps; don't hide new ones.
-- `eng_ops_020_202`: no workflow starts on its own while Actions is off.
+- `eng_ops_020_202`: workflows start only on PRs into and pushes to `staging`,
+  the schedule, `v*` stamp tags or by hand; the release workflow only by hand.
 - `eng_ops_080_101`: plugin layout. Plugins depend only on `central-plugin-sdk`;
   `docs/testing/plugin-core-deps-exceptions.txt` may only shrink.
 

@@ -32,7 +32,9 @@ pub fn shl_hst_070_004_no_second_top_level_window() {
     visit_slint(&ui_root, &ui_root, &mut offenders);
     // Baseline: shell root plus harness/tool Window hosts. Product dialogs stay
     // inside the root window; settings-api.slint is the sprint 56 test host only;
-    // editor-layout.slint is the unmounted editor layout preview host.
+    // editor-layout.slint is the unmounted editor layout preview host;
+    // voice/voice-tray-popup.slint is the window of the separate Central Talk tray
+    // binary (central-talk-tray), not a second window of the shell.
     const BASELINE: &[&str] = &[
         "agt/workspace.slint",
         "editor-layout.slint",
@@ -41,6 +43,7 @@ pub fn shl_hst_070_004_no_second_top_level_window() {
         "shell.slint",
         "tol-bil.slint",
         "tol-ldg.slint",
+        "voice/voice-tray-popup.slint",
     ];
     assert_eq!(
         offenders, BASELINE,

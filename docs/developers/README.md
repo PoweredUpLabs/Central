@@ -157,8 +157,9 @@ Work item IDs (`CNTRL-F`, `CNTRL-B`, `CNTRL-T`): [`docs/taxonomy/work-item-ids.m
 
 ### Local checks
 
-GitHub Actions is off. Run the checks on your own machine and paste each summary
-line in the PR. The commands are in
+Until 0.1.0, run the tests of the crates you changed and paste each summary line
+in the PR. GitHub Actions runs them again on the PR and runs the full suite on
+every push to `staging`. The commands are in
 [`docs/testing/local-checks.md`](../testing/local-checks.md).
 
 ## 9. Where to start
