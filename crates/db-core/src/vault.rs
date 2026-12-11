@@ -1283,8 +1283,10 @@ impl VaultManager {
 
     /// Canonical typed-object query from the SQLite projection.
     ///
-    /// Filter by Space, optional type, and property predicates. Applies
-    /// [`QueryCapability`] scope before returning rows:
+    /// One-type wrapper around [`Self::query_page`]. Pass several types on
+    /// [`crate::store::projection::ObjectQuery::object_types`]. Filter by Space,
+    /// optional type, and property predicates. Applies [`QueryCapability`]
+    /// scope before returning rows:
     /// - `None` → empty (no capability)
     /// - [`QueryCapability::Owner`] → full local index (shell)
     /// - [`QueryCapability::Ucan`] → only allowed Spaces; private fields only if permitted

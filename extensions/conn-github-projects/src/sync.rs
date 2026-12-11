@@ -3,8 +3,10 @@
 use serde::{Deserialize, Serialize};
 
 use crate::graphql::ProjectBoardItem;
+use crate::issue_body::{
+    merge_dewey_field_and_body, parse_issue_body, render_issue_body, CanonicalIssueBody,
+};
 use crate::pull_requests::LinkedPullRequest;
-use crate::issue_body::{merge_dewey_field_and_body, parse_issue_body, CanonicalIssueBody, render_issue_body};
 
 /// Primary **CNTRL** id for display; optional **CT-###** secondary when linked.
 pub fn format_task_display_id(cntrl_id: Option<&str>, cursor_task_key: Option<&str>) -> String {
@@ -37,16 +39,13 @@ pub struct UnifiedKanbanItem {
 impl UnifiedKanbanItem {
     pub fn from_board_item(item: &ProjectBoardItem, parsed: &CanonicalIssueBody) -> Self {
         let dewey_codes = merge_dewey_field_and_body(&item.dewey_codes_field, parsed);
-        let cntrl_id = parsed
-            .cntrl_id
-            .clone()
-            .or_else(|| {
-                item.title
-                    .split_whitespace()
-                    .next()
-                    .and_then(|h| crate::work_item::CntrlId::parse(h).ok())
-                    .map(|id| id.display())
-            });
+        let cntrl_id = parsed.cntrl_id.clone().or_else(|| {
+            item.title
+                .split_whitespace()
+                .next()
+                .and_then(|h| crate::work_item::CntrlId::parse(h).ok())
+                .map(|id| id.display())
+        });
         let title_short = item
             .title
             .split_once(' ')

@@ -30,9 +30,7 @@ impl CntrlId {
             Some('T') => (CntrlKind::Task, &rest[1..]),
             _ => return Err(CntrlParseError::Kind),
         };
-        let num_part = num_part
-            .strip_prefix('-')
-            .ok_or(CntrlParseError::Kind)?;
+        let num_part = num_part.strip_prefix('-').ok_or(CntrlParseError::Kind)?;
         let (base, iter) = match num_part.split_once('.') {
             Some((b, i)) => (b, Some(i.parse().map_err(|_| CntrlParseError::Number)?)),
             None => (num_part, None),

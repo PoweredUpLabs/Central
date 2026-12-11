@@ -243,15 +243,95 @@ export component CvsQueryViews inherits Rectangle {
             VerticalLayout {
                 spacing: 2px;
                 Text {
-                    text: root.active-tab == "shared_data" ? "Shared Data" : root.type-plural;
+                    text: root.active-tab == "shared_data" ? "Shared Data" : (ViewsUiBridge.needs_source ? "Query" : root.type-plural);
                     color: CentralTokens.color-text-primary;
                     font-size: CentralTokens.font-h2;
                     font-weight: 700;
                 }
                 Text {
-                    text: "\{root.space-name}  ·  \{root.rows.length} objects";
+                    text: ViewsUiBridge.needs_source ? "Pick source types" : "\{root.space-name}  ·  \{root.rows.length} objects";
                     color: CentralTokens.color-text-muted;
                     font-size: CentralTokens.font-caption;
+                }
+            }
+        }
+
+        if ViewsUiBridge.needs_source : Rectangle {
+            background: CentralTokens.color-bg-surface-card;
+            border-radius: CentralTokens.radius-md;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-subtle;
+            VerticalLayout {
+                padding: CentralTokens.spacing-md;
+                spacing: CentralTokens.spacing-sm;
+                Text {
+                    text: "What should this Query list?";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-md;
+                    font-weight: 600;
+                }
+                Text {
+                    text: "Choose Note, Task, or both. Filters and sorts stay with the Query.";
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-body-sm;
+                }
+                HorizontalLayout {
+                    spacing: CentralTokens.spacing-sm;
+                    Rectangle {
+                        height: 32px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        Text {
+                            text: "Note";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-body-sm;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            accessible-role: button;
+                            accessible-label: "ENG.VLT.320.262.COR";
+                            accessible-value: "note";
+                            clicked => { ViewsUiBridge.set_query_source("note"); }
+                        }
+                    }
+                    Rectangle {
+                        height: 32px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        Text {
+                            text: "Task";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-body-sm;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            accessible-role: button;
+                            accessible-label: "ENG.VLT.320.262.COR";
+                            accessible-value: "task";
+                            clicked => { ViewsUiBridge.set_query_source("task"); }
+                        }
+                    }
+                    Rectangle {
+                        height: 32px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-accent-primary;
+                        Text {
+                            text: "Note + Task";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-body-sm;
+                            font-weight: 600;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            accessible-role: button;
+                            accessible-label: "ENG.VLT.320.262.COR";
+                            accessible-value: "note,task";
+                            clicked => { ViewsUiBridge.set_query_source("note,task"); }
+                        }
+                    }
                 }
             }
         }

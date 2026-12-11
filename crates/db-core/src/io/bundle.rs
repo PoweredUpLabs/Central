@@ -91,7 +91,7 @@ pub fn export_bundle(
             let page = vault.query_page(
                 &ObjectQuery {
                     space_id: space_id.clone(),
-                    object_type: None,
+                    object_types: vec![],
                     filters: Vec::<FilterPredicate>::new(),
                     sort: Vec::new(),
                     offset: 0,

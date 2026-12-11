@@ -807,7 +807,8 @@ impl VaultManager {
                 | FilterOperator::Gt
                 | FilterOperator::Lt
                 | FilterOperator::Gte
-                | FilterOperator::Lte => {
+                | FilterOperator::Lte
+                | FilterOperator::In => {
                     self.set_typed_property(
                         object_id,
                         &predicate.property_key,

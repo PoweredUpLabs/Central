@@ -47,7 +47,7 @@ export component FilterBuilder inherits VerticalLayout {
         clicked => { root.picking = root.picking == "property" ? "" : "property"; }
     }
     if root.picking == "property" : VerticalLayout {
-        for prop in ["priority", "status", "due_date", "title", "score", "assignee"] : MenuItem {
+        for prop in ["priority", "status", "done", "due_date", "title", "score", "assignee"] : MenuItem {
             label: prop;
             indent: 16px;
             selected: ViewsUiBridge.draft_filter_property == prop;

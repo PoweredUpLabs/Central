@@ -302,27 +302,14 @@ fn eng_ops_020_203_release_workflow_builds_and_checksums() {
     let bin = root.join("target/debug/release-stamp");
     if !bin.is_file() {
         let status = Command::new("cargo")
-            .args([
-                "build",
-                "-q",
-                "-p",
-                "db-core",
-                "--bin",
-                "release-stamp",
-            ])
+            .args(["build", "-q", "-p", "db-core", "--bin", "release-stamp"])
             .current_dir(&root)
             .status()
             .expect("cargo build release-stamp");
         assert!(status.success());
     }
     let reproduce = Command::new(&bin)
-        .args([
-            "validate",
-            "--channel",
-            "staging",
-            "--stamp",
-            "v0.1.0",
-        ])
+        .args(["validate", "--channel", "staging", "--stamp", "v0.1.0"])
         .output()
         .expect("run release-stamp validate");
     assert!(!reproduce.status.success());

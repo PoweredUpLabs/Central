@@ -38,7 +38,7 @@ pub use sidebar_ui::{publish_sidebar_session, wire_sidebar_ui};
 pub use sprint15::{bind_chrome_view, chrome_payload};
 pub use sprint17::{
     publish_calendar, publish_graph, publish_inline, publish_links, publish_list, publish_saved,
-    publish_sprint17, wire_graph_home, wire_inline_toggle, wire_saved_view,
+    wire_graph_home, wire_inline_toggle, wire_saved_view,
 };
 pub use sprint23::{publish_sprint23, wire_sprint23};
 pub use templates_ui::{
@@ -886,10 +886,6 @@ pub fn wire_live_vault(
     if tokio::runtime::Handle::try_current().is_err() {
         wire_settings_ui(window, vault);
         return;
-    }
-    {
-        let vault = vault.lock().expect("vault");
-        let _ = publish_sprint17(window, &vault);
     }
     let (ui_handle, backend_handle) = ui_bridge::create_ui_bridge_channels(128);
     let initial_snapshot = spawn_backend_bridge_actor(vault.clone(), backend_handle);

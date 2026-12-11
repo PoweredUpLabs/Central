@@ -2027,12 +2027,24 @@ struct KeyExtra {
 }
 
 fn lookup_property<'a>(doc: &'a ObjectDoc, key: &str) -> Option<&'a PropertyValue> {
-    crate::doc_property(doc, key)
+    match key {
+        "due" | "due_at" | "due_date" => crate::doc_property(doc, crate::DUE_DATE_KEY)
+            .or_else(|| crate::doc_property(doc, crate::DUE_DATE_LEGACY_KEY)),
+        "title" | "name" => {
+            crate::doc_property(doc, "title").or_else(|| crate::doc_property(doc, "name"))
+        }
+        other => crate::doc_property(doc, other),
+    }
 }
 
 pub(crate) fn evaluate_predicate(doc: &ObjectDoc, predicate: &FilterPredicate) -> bool {
     let Some(actual) = lookup_property(doc, &predicate.property_key) else {
-        return false;
+        // Unchecked Done (and any other missing boolean false) matches "is false".
+        return matches!(
+            (&predicate.operator, &predicate.value),
+            (FilterOperator::Eq, PropertyValue::Boolean(false))
+                | (FilterOperator::NotEq, PropertyValue::Boolean(true))
+        );
     };
 
     match predicate.operator {
@@ -2040,34 +2052,25 @@ pub(crate) fn evaluate_predicate(doc: &ObjectDoc, predicate: &FilterPredicate) -
             if predicate.property_key == "status" {
                 match (actual.as_text(), predicate.value.as_text()) {
                     (Some(left), Some(right)) => crate::status_values_eq(left, right),
-                    _ => actual == &predicate.value,
+                    _ => property_eq(actual, &predicate.value),
                 }
             } else {
-                actual == &predicate.value
+                property_eq(actual, &predicate.value)
             }
         }
         FilterOperator::NotEq => {
             if predicate.property_key == "status" {
                 match (actual.as_text(), predicate.value.as_text()) {
                     (Some(left), Some(right)) => !crate::status_values_eq(left, right),
-                    _ => actual != &predicate.value,
+                    _ => !property_eq(actual, &predicate.value),
                 }
             } else {
-                actual != &predicate.value
+                !property_eq(actual, &predicate.value)
             }
         }
-        FilterOperator::Contains => match (actual, &predicate.value) {
-            (PropertyValue::Text(haystack), PropertyValue::Text(needle)) => {
-                haystack.contains(needle.as_str())
-            }
-            (PropertyValue::MultiSelect(items), PropertyValue::Text(needle)) => {
-                items.contains(needle)
-            }
-            (PropertyValue::MultiSelect(items), PropertyValue::Select(needle)) => {
-                items.contains(needle)
-            }
-            _ => false,
-        },
+        FilterOperator::Contains | FilterOperator::In => {
+            property_contains(actual, &predicate.value)
+        }
         FilterOperator::Gt => {
             compare_property_values(Some(actual), Some(&predicate.value))
                 == std::cmp::Ordering::Greater
@@ -2085,6 +2088,49 @@ pub(crate) fn evaluate_predicate(doc: &ObjectDoc, predicate: &FilterPredicate) -
             ord == std::cmp::Ordering::Less || ord == std::cmp::Ordering::Equal
         }
     }
+}
+
+fn property_eq(actual: &PropertyValue, expected: &PropertyValue) -> bool {
+    if actual == expected {
+        return true;
+    }
+    list_has_any(actual, expected, false)
+}
+
+fn property_contains(actual: &PropertyValue, expected: &PropertyValue) -> bool {
+    list_has_any(actual, expected, true)
+}
+
+fn list_has_any(actual: &PropertyValue, expected: &PropertyValue, substring: bool) -> bool {
+    let needles: Vec<&str> = match expected {
+        PropertyValue::Text(s)
+        | PropertyValue::Select(s)
+        | PropertyValue::Object(s)
+        | PropertyValue::Url(s)
+        | PropertyValue::Email(s)
+        | PropertyValue::Phone(s) => vec![s.as_str()],
+        PropertyValue::Objects(ids)
+        | PropertyValue::Files(ids)
+        | PropertyValue::MultiSelect(ids) => ids.iter().map(String::as_str).collect(),
+        _ => return false,
+    };
+    let haystacks: Vec<&str> = match actual {
+        PropertyValue::Text(s)
+        | PropertyValue::Select(s)
+        | PropertyValue::Object(s)
+        | PropertyValue::Url(s)
+        | PropertyValue::Email(s)
+        | PropertyValue::Phone(s) => vec![s.as_str()],
+        PropertyValue::Objects(ids)
+        | PropertyValue::Files(ids)
+        | PropertyValue::MultiSelect(ids) => ids.iter().map(String::as_str).collect(),
+        _ => return false,
+    };
+    needles.iter().any(|needle| {
+        haystacks
+            .iter()
+            .any(|hay| hay == needle || (substring && hay.contains(needle)))
+    })
 }
 
 fn compare_property_values(

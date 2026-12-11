@@ -9,7 +9,9 @@ fn main() -> ExitCode {
     let mut args = env::args().skip(1);
     let Some(cmd) = args.next() else {
         eprintln!("usage: release-stamp validate --channel <staging|dev|production> --stamp <tag> [--build-stamp <vYY.MM.DDbX>]");
-        eprintln!("       release-stamp gh-tag   --channel <...> --stamp <tag> [--build-stamp <...>]");
+        eprintln!(
+            "       release-stamp gh-tag   --channel <...> --stamp <tag> [--build-stamp <...>]"
+        );
         eprintln!("       release-stamp trace-note --build-stamp <vYY.MM.DDbX>");
         return ExitCode::from(2);
     };
