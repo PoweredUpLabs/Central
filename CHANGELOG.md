@@ -24,6 +24,12 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Changed
 
+- **Slint `material-dark` build style removed** (`CNTRL-T-004`).
+  `apps/central-shell/build.rs` now uses `fluent-dark`, because
+  `ui/sprint-21-editor.slint` imports `Palette` from `std-widgets` and an unset
+  style would follow the OS light/dark theme. Follows #77, which left that leftover on purpose
+  (branch `cursor/cntrl-t-004-remove-material-dark-cf2b`,
+  issue [#124](https://github.com/PoweredUpLabs/Central/issues/124)).
 - **App version is now `0.0.2`** (Powerline's choice). The Cargo workspace,
   `central --version`, the status bar and Settings show `0.0.2`; release names
   keep the date stamp, so build `v26.12.03b3` carries `0.0.2`.
@@ -56,14 +62,15 @@ Every entry names its pull request or branch. "Open" means not merged into
   & Workflows (Dewey v4)" and its `CentralTokens` collection. Lists three
   follow-ups (release script, update-notice ordering, PKGBUILD `epoch=1`).
 - **Material Design removed** ([#77](https://github.com/PoweredUpLabs/Central/pull/77),
-  draft, branch `claude/project-thread-7opxyb`). About 45 mentions in 33 files
-  reworded or renamed: `docs/rules/material-design.md` becomes
+  merged 2026-12-03, branch `claude/project-thread-7opxyb`). About 45 mentions
+  in 33 files reworded or renamed: `docs/rules/material-design.md` becomes
   `docs/rules/design-system.md`; `MATERIAL_DARK_*` / `material_dark()` become
   `CENTRAL_DARK_*` / `central_dark()`; `material-dark-*` tokens become
   `central-dark-*`; two tests renamed. Adds a work-tracking rule to
   `docs/rules/agent-mandate.md` (New task template plus the Central tag).
-  Left on purpose: the Slint `material-dark` build style in `build.rs`, the 17
-  placeholder Material Symbols icons, and two Material comments that #72 adds.
+  The leftover Slint `material-dark` build style is removed in `CNTRL-T-004`.
+  Still left on purpose: the 17 placeholder Material Symbols icons
+  (`CNTRL-T-005`), and two Material comments that #72 adds.
 - **`architecture.md` moved into `docs/`.** The architecture doc is
   [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Design-process guides are in
   `Design/design-process/`.

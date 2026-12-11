@@ -14,8 +14,10 @@ fn main() {
         println!("cargo:rustc-env=SLINT_EMIT_DEBUG_INFO=1");
     }
 
+    // fluent-dark, never Material. ui/sprint-21-editor.slint imports `Palette`
+    // from std-widgets, so an unset style would follow the OS light/dark theme.
     let config = slint_build::CompilerConfiguration::new()
-        .with_style("material-dark".into())
+        .with_style("fluent-dark".into())
         .with_debug_info(emit_debug)
         .embed_resources(slint_build::EmbedResourcesKind::EmbedFiles);
 
@@ -23,5 +25,5 @@ fn main() {
     println!("cargo:rerun-if-changed=ui/central-fonts.slint");
 
     slint_build::compile_with_config("ui/central.slint", config)
-        .expect("failed to compile ui/central.slint with material-dark style");
+        .expect("failed to compile ui/central.slint");
 }
