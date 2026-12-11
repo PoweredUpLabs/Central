@@ -30,6 +30,8 @@ pub const CENTRAL_SEED_NAMES: &[&str] = &[
     "Collection",
 ];
 
+/// System (locked) properties the Central seed installs. Tag ships too, as a
+/// User property with the hidden default flag (`ENG.VLT.300.201.COR`).
 pub const CENTRAL_SYSTEM_PROPERTY_NAMES: &[&str] = &[
     "name",
     "description",
@@ -40,7 +42,6 @@ pub const CENTRAL_SYSTEM_PROPERTY_NAMES: &[&str] = &[
     "last opened",
     "links",
     "backlinks",
-    "tag",
 ];
 
 const FORBIDDEN_SEED_MARKERS: &[&str] = &["subterra", "axiom", "obsidian", "notion"];
@@ -336,6 +337,7 @@ impl VaultManager {
                 self.indexer.upsert_type_layout(space_id, &layout)?;
             }
         }
+        self.reconcile_schema_tiers(space_id)?;
         Ok(())
     }
 

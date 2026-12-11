@@ -445,7 +445,7 @@ An entry is done when a Space created by the alpha build has it, with the right 
 
 #### Engine rule
 
-- [ ] `ENG.VLT.300.201.COR` Required types and properties refuse delete, rename and format changes; default ones accept all three; pack ones follow default rules once installed
+- [x] `ENG.VLT.300.201.COR` System types and properties refuse delete, rename and format changes; User ones (including the pre-installed ones with the hidden default flag) accept all three
 
 #### Required types
 

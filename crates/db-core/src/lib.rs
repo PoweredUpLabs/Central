@@ -22,6 +22,7 @@ pub mod query_collection;
 pub mod release_stamp;
 pub mod schema;
 pub mod schema_objects;
+pub mod schema_tier;
 pub mod search;
 pub mod sprint20;
 pub mod sprint22;

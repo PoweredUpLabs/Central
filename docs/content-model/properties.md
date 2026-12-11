@@ -9,11 +9,13 @@
 
 ## Classes in short
 
+Two tiers in the app, System and User; see [`types.md`](types.md#classes).
+
 | Class | Meaning |
 |---|---|
-| **required** | System required and locked. The user can't delete it, rename it or change its format. |
-| **default** | System default. Ships so people can start working; can be deleted, renamed and edited. |
-| **pack** | Installable. Arrives with a marketplace pack and is not needed for the core app. |
+| **system** | Locked. The user, an agent or a pack can't delete it, rename it or change its format (`ENG.VLT.300.201.COR`). |
+| **user (default)** | A User property that ships pre-installed (hidden `is_default` flag). Can be deleted, renamed and edited. |
+| **pack** | Installable. Arrives with a marketplace pack and is not needed for the core app; a User property once installed. |
 
 **Target** is Alpha, Later (core, after alpha) or With pack. Every Alpha row is on the roadmap.
 
@@ -28,7 +30,7 @@ Each property has one immutable code `ENG.VLT.320.FFF.COR`, numbered the same wa
 ## Rules for code, agents and issues
 
 1. Before adding or changing a property in code, seeds or a pack manifest, check this file and update the row in the same pull request.
-2. A new property gets class `pack` unless the core app cannot work without it. Moving an entry to `required` or `default` needs the owner's review.
+2. A new property gets class `pack` unless the core app cannot work without it. Moving an entry to `system` or `user (default)` needs the owner's review.
 3. A pack that needs a property already listed here reuses that row; it does not define a second property with the same meaning.
 
 ## Properties
@@ -37,96 +39,96 @@ Sorted by name.
 
 | Name | Dewey code | Class | Format | Set by | Applies to | Description | Anytype equivalent | Suggested pack | Target |
 |---|---|---|---|---|---|---|---|---|---|
-| Added date | `ENG.VLT.320.201.COR` | required | Date | App | File types | When the file was added to the vault. | `addedDate` | — | Later |
+| Added date | `ENG.VLT.320.201.COR` | system | Date | App | File types | When the file was added to the vault. | `addedDate` | — | Later |
 | Album | `ENG.VLT.320.202.COR` | pack | Short text | User | Audio | The album a track belongs to. | `audioAlbum` | Media files (proposed) | With pack |
-| Allowed types | `ENG.VLT.320.203.COR` | required | Objects (Type) | User | Property | For a property that links objects, the types it may point to. | `relationFormatObjectTypes` | — | Alpha |
+| Allowed types | `ENG.VLT.320.203.COR` | system | Objects (Type) | User | Property | For a property that links objects, the types it may point to. | `relationFormatObjectTypes` | — | Alpha |
 | Aperture | `ENG.VLT.320.204.COR` | pack | Short text | App | Image | Camera aperture read from the photo. | `aperture` | Media files (proposed) | With pack |
 | Artist | `ENG.VLT.320.205.COR` | pack | Short text | User | Audio | Who performed the track. | `artist` | Media files (proposed) | With pack |
-| Assignee | `ENG.VLT.320.206.COR` | default | Objects (Space member, Person) | User | Task | Who is doing the task. | `assignee` | — | Alpha |
+| Assignee | `ENG.VLT.320.206.COR` | user (default) | Objects (Space member, Person) | User | Task | Who is doing the task. | `assignee` | — | Alpha |
 | Author | `ENG.VLT.320.207.COR` | pack | Objects (Person) | User | Book | Who wrote it. | `author` | Media library (proposed) | With pack |
-| Backlinks | `ENG.VLT.320.208.COR` | required | Objects | App | Every object | Objects that link to this one. | `backlinks` | — | Alpha |
+| Backlinks | `ENG.VLT.320.208.COR` | system | Objects | App | Every object | Objects that link to this one. | `backlinks` | — | Alpha |
 | Camera | `ENG.VLT.320.209.COR` | pack | Short text | App | Image | Camera model read from the photo. | `camera` | Media files (proposed) | With pack |
-| Collection items | `ENG.VLT.320.210.COR` | required | Objects (ordered) | User | Collection | The objects in a collection, in their saved order. | — (Anytype keeps the list inside the collection) | — | Alpha |
+| Collection items | `ENG.VLT.320.210.COR` | system | Objects (ordered) | User | Collection | The objects in a collection, in their saved order. | — (Anytype keeps the list inside the collection) | — | Alpha |
 | Company | `ENG.VLT.320.211.COR` | pack | Objects (Company) | User | Person | Where the person works. | `company` | Sovereign CRM (`PCK.CRM`) | With pack |
 | Cooking time | `ENG.VLT.320.212.COR` | pack | Number | User | Recipe | Minutes the recipe takes. | `time` | Kitchen (proposed) | With pack |
-| Cover | `ENG.VLT.320.213.COR` | required | Image or color | User | Every object | A banner image or color behind the header, with a focal position. | `coverId`, `coverType`, `coverX`, `coverY`, `coverScale` | — | Later |
-| Created by | `ENG.VLT.320.214.COR` | required | Objects (Space member) | App | Every object | The member who created the object. | `creator` | — | Alpha |
-| Created date | `ENG.VLT.320.215.COR` | required | Date | App | Every object | When the object was created. | `createdDate` | — | Alpha |
-| Default layout | `ENG.VLT.320.216.COR` | required | Select | User | Type | How new objects of this type open. | `recommendedLayout` | — | Alpha |
-| Default template | `ENG.VLT.320.217.COR` | required | Objects (Template) | User | Type | The template offered first when an object of this type is created. | `defaultTemplateId` | — | Later |
-| Default value | `ENG.VLT.320.218.COR` | required | Same as the property | User | Property | The value a new object starts with. | `relationDefaultValue` | — | Later |
-| Default view | `ENG.VLT.320.219.COR` | required | Select | User | Type | Which view opens when the type's list is opened. | `defaultViewType` | — | Later |
-| Description | `ENG.VLT.320.220.COR` | required | Long text | User | Every object | A short summary under the title. | `description` | — | Alpha |
-| Done | `ENG.VLT.320.221.COR` | required | Checkbox | User | Task | Whether the task is finished; a done task strikes its title. | `done` | — | Alpha |
-| Due date | `ENG.VLT.320.222.COR` | default | Date | User | Task | When the task should be finished. | `dueDate` | — | Alpha |
+| Cover | `ENG.VLT.320.213.COR` | system | Image or color | User | Every object | A banner image or color behind the header, with a focal position. | `coverId`, `coverType`, `coverX`, `coverY`, `coverScale` | — | Later |
+| Created by | `ENG.VLT.320.214.COR` | system | Objects (Space member) | App | Every object | The member who created the object. | `creator` | — | Alpha |
+| Created date | `ENG.VLT.320.215.COR` | system | Date | App | Every object | When the object was created. | `createdDate` | — | Alpha |
+| Default layout | `ENG.VLT.320.216.COR` | system | Select | User | Type | How new objects of this type open. | `recommendedLayout` | — | Alpha |
+| Default template | `ENG.VLT.320.217.COR` | system | Objects (Template) | User | Type | The template offered first when an object of this type is created. | `defaultTemplateId` | — | Later |
+| Default value | `ENG.VLT.320.218.COR` | system | Same as the property | User | Property | The value a new object starts with. | `relationDefaultValue` | — | Later |
+| Default view | `ENG.VLT.320.219.COR` | system | Select | User | Type | Which view opens when the type's list is opened. | `defaultViewType` | — | Later |
+| Description | `ENG.VLT.320.220.COR` | system | Long text | User | Every object | A short summary under the title. | `description` | — | Alpha |
+| Done | `ENG.VLT.320.221.COR` | system | Checkbox | User | Task | Whether the task is finished; a done task strikes its title. | `done` | — | Alpha |
+| Due date | `ENG.VLT.320.222.COR` | user (default) | Date | User | Task | When the task should be finished. | `dueDate` | — | Alpha |
 | Email | `ENG.VLT.320.223.COR` | pack | Email | User | Person | An email address. | `email` | Sovereign CRM (`PCK.CRM`) | With pack |
 | Exposure | `ENG.VLT.320.224.COR` | pack | Short text | App | Image | Exposure time read from the photo. | `exposure` | Media files (proposed) | With pack |
-| Favorite | `ENG.VLT.320.225.COR` | required | Checkbox | User | Every object | Pins the object to the Space's favorites. | `isFavorite` | — | Alpha |
-| Featured properties | `ENG.VLT.320.226.COR` | required | Objects (Property) | User | Every object | The properties shown in the header under the title. | `featuredRelations` | — | Alpha |
-| File extension | `ENG.VLT.320.227.COR` | required | Short text | App | File, Image | The file's extension, such as pdf or png. | `fileExt` | — | Alpha |
+| Favorite | `ENG.VLT.320.225.COR` | system | Checkbox | User | Every object | Pins the object to the Space's favorites. | `isFavorite` | — | Alpha |
+| Featured properties | `ENG.VLT.320.226.COR` | system | Objects (Property) | User | Every object | The properties shown in the header under the title. | `featuredRelations` | — | Alpha |
+| File extension | `ENG.VLT.320.227.COR` | system | Short text | App | File, Image | The file's extension, such as pdf or png. | `fileExt` | — | Alpha |
 | Focal ratio | `ENG.VLT.320.228.COR` | pack | Number | App | Image | Focal ratio read from the photo. | `focalRatio` | Media files (proposed) | With pack |
-| Format | `ENG.VLT.320.229.COR` | required | Select | User, once | Property | The kind of value the property holds. It can't change after the property is created. | `relationFormat` | — | Alpha |
+| Format | `ENG.VLT.320.229.COR` | system | Select | User, once | Property | The kind of value the property holds. It can't change after the property is created. | `relationFormat` | — | Alpha |
 | Genre | `ENG.VLT.320.230.COR` | pack | Multi-select | User | Book, Movie | Kind of story or subject. | `genre` | Media library (proposed) | With pack |
-| Header alignment | `ENG.VLT.320.231.COR` | required | Select | User | Type | Left or centered header for objects of this type. | `layoutAlign` | — | Later |
-| Height | `ENG.VLT.320.232.COR` | required | Number | App | Image | Height in pixels. | `heightInPixels` | — | Alpha |
-| Hidden | `ENG.VLT.320.233.COR` | required | Checkbox | App | Type, Property, Template | Keeps a definition out of everyday lists while it stays installed. | `isHidden` | — | Alpha |
-| Icon | `ENG.VLT.320.234.COR` | required | Icon (emoji or image) | User | Every object | The small picture shown beside the name. | `iconEmoji`, `iconImage`, `iconName`, `iconOption` | — | Alpha |
-| In bin | `ENG.VLT.320.235.COR` | required | Checkbox | User | Every object | Moves the object to the bin, where it can be restored or purged. | `isArchived` | — | Alpha |
+| Header alignment | `ENG.VLT.320.231.COR` | system | Select | User | Type | Left or centered header for objects of this type. | `layoutAlign` | — | Later |
+| Height | `ENG.VLT.320.232.COR` | system | Number | App | Image | Height in pixels. | `heightInPixels` | — | Alpha |
+| Hidden | `ENG.VLT.320.233.COR` | system | Checkbox | App | Type, Property, Template | Keeps a definition out of everyday lists while it stays installed. | `isHidden` | — | Alpha |
+| Icon | `ENG.VLT.320.234.COR` | system | Icon (emoji or image) | User | Every object | The small picture shown beside the name. | `iconEmoji`, `iconImage`, `iconName`, `iconOption` | — | Alpha |
+| In bin | `ENG.VLT.320.235.COR` | system | Checkbox | User | Every object | Moves the object to the bin, where it can be restored or purged. | `isArchived` | — | Alpha |
 | Ingredients | `ENG.VLT.320.236.COR` | pack | Long text | User | Recipe | What the recipe needs. | `ingredients` | Kitchen (proposed) | With pack |
-| Installed from | `ENG.VLT.320.237.COR` | required | Objects (Pack) | App | Type, Property, Template | The marketplace pack that added this definition. | `sourceObject` | — | Later |
+| Installed from | `ENG.VLT.320.237.COR` | system | Objects (Pack) | App | Type, Property, Template | The marketplace pack that added this definition. | `sourceObject` | — | Later |
 | ISO | `ENG.VLT.320.238.COR` | pack | Number | App | Image | ISO speed read from the photo. | `cameraIso` | Media files (proposed) | With pack |
-| Key | `ENG.VLT.320.239.COR` | required | Short text | App | Type, Property | A stable internal name that survives renames. | `uniqueKey`, `relationKey` | — | Alpha |
-| Last modified by | `ENG.VLT.320.240.COR` | required | Objects (Space member) | App | Every object | The member who made the latest change. | `lastModifiedBy` | — | Alpha |
-| Last modified date | `ENG.VLT.320.241.COR` | required | Date | App | Every object | When the latest change was made. | `lastModifiedDate` | — | Alpha |
-| Last opened date | `ENG.VLT.320.242.COR` | required | Date | App | Every object | When the object was last opened on this account's devices. | `lastOpenedDate` | — | Alpha |
-| Last used date | `ENG.VLT.320.243.COR` | required | Date | App | Type | When the type was last picked, so pickers can list recent types first. | `lastUsedDate` | — | Later |
-| Layout | `ENG.VLT.320.244.COR` | required | Select | User | Every object | How this object opens; it starts from its type's default layout. | `layout` | — | Alpha |
-| Linked projects | `ENG.VLT.320.245.COR` | default | Objects (Project) | User | Task, Note | The projects this task or note belongs to. | `linkedProjects` | — | Alpha |
-| Links | `ENG.VLT.320.246.COR` | required | Objects | App | Every object | Objects this one links to from its body or properties. | `links` | — | Alpha |
+| Key | `ENG.VLT.320.239.COR` | system | Short text | App | Type, Property | A stable internal name that survives renames. | `uniqueKey`, `relationKey` | — | Alpha |
+| Last modified by | `ENG.VLT.320.240.COR` | system | Objects (Space member) | App | Every object | The member who made the latest change. | `lastModifiedBy` | — | Alpha |
+| Last modified date | `ENG.VLT.320.241.COR` | system | Date | App | Every object | When the latest change was made. | `lastModifiedDate` | — | Alpha |
+| Last opened date | `ENG.VLT.320.242.COR` | system | Date | App | Every object | When the object was last opened on this account's devices. | `lastOpenedDate` | — | Alpha |
+| Last used date | `ENG.VLT.320.243.COR` | system | Date | App | Type | When the type was last picked, so pickers can list recent types first. | `lastUsedDate` | — | Later |
+| Layout | `ENG.VLT.320.244.COR` | system | Select | User | Every object | How this object opens; it starts from its type's default layout. | `layout` | — | Alpha |
+| Linked projects | `ENG.VLT.320.245.COR` | user (default) | Objects (Project) | User | Task, Note | The projects this task or note belongs to. | `linkedProjects` | — | Alpha |
+| Links | `ENG.VLT.320.246.COR` | system | Objects | App | Every object | Objects this one links to from its body or properties. | `links` | — | Alpha |
 | Lyrics | `ENG.VLT.320.247.COR` | pack | Long text | User | Audio | Words of the track. | `audioLyrics` | Media files (proposed) | With pack |
-| Maximum values | `ENG.VLT.320.248.COR` | required | Number | User | Property | How many values the property may hold; blank means no limit. | `relationMaxCount` | — | Alpha |
-| Member identity | `ENG.VLT.320.249.COR` | required | Short text | App | Space member | The member's public key, so two people who share a name stay distinct. | `identity` | — | Alpha |
-| Mentions | `ENG.VLT.320.250.COR` | required | Objects | App | Every object | Objects and members mentioned inside the text. | `mentions` | — | Later |
-| MIME type | `ENG.VLT.320.251.COR` | required | Short text | App | File, Image | The file's media type. | `fileMimeType` | — | Alpha |
+| Maximum values | `ENG.VLT.320.248.COR` | system | Number | User | Property | How many values the property may hold; blank means no limit. | `relationMaxCount` | — | Alpha |
+| Member identity | `ENG.VLT.320.249.COR` | system | Short text | App | Space member | The member's public key, so two people who share a name stay distinct. | `identity` | — | Alpha |
+| Mentions | `ENG.VLT.320.250.COR` | system | Objects | App | Every object | Objects and members mentioned inside the text. | `mentions` | — | Later |
+| MIME type | `ENG.VLT.320.251.COR` | system | Short text | App | File, Image | The file's media type. | `fileMimeType` | — | Alpha |
 | Mood | `ENG.VLT.320.252.COR` | pack | Select | User | Journal entry | How the day felt. | `mood` | Second-Brain Journal (`PCK.JRN`) | With pack |
 | Music genre | `ENG.VLT.320.253.COR` | pack | Short text | User | Audio | Genre of the track. | `audioGenre` | Media files (proposed) | With pack |
-| Name | `ENG.VLT.320.254.COR` | required | Short text | User | Every object | The object's title. | `name` | — | Alpha |
-| Option color | `ENG.VLT.320.255.COR` | required | Select | User | Property option | The color of the option's pill. | `relationOptionColor` | — | Alpha |
-| Origin | `ENG.VLT.320.256.COR` | required | Select | App | Every object | How the object came in: created, imported, pasted or clipped. | `origin` | — | Later |
-| Permissions | `ENG.VLT.320.257.COR` | required | Select | User | Space member | What the member may do in the Space; Central backs it with a UCAN grant. | `participantPermissions` | — | Later |
+| Name | `ENG.VLT.320.254.COR` | system | Short text | User | Every object | The object's title. | `name` | — | Alpha |
+| Option color | `ENG.VLT.320.255.COR` | system | Select | User | Property option | The color of the option's pill. | `relationOptionColor` | — | Alpha |
+| Origin | `ENG.VLT.320.256.COR` | system | Select | App | Every object | How the object came in: created, imported, pasted or clipped. | `origin` | — | Later |
+| Permissions | `ENG.VLT.320.257.COR` | system | Select | User | Space member | What the member may do in the Space; Central backs it with a UCAN grant. | `participantPermissions` | — | Later |
 | Phone | `ENG.VLT.320.258.COR` | pack | Phone | User | Person | A phone number. | `phone` | Sovereign CRM (`PCK.CRM`) | With pack |
-| Plural name | `ENG.VLT.320.259.COR` | required | Short text | User | Type | The name used for lists, such as Tasks. | `pluralName` | — | Alpha |
-| Priority | `ENG.VLT.320.260.COR` | default | Select | User | Task | How urgent the task is; ships with High, Medium and Low. | `priority` | — | Alpha |
+| Plural name | `ENG.VLT.320.259.COR` | system | Short text | User | Type | The name used for lists, such as Tasks. | `pluralName` | — | Alpha |
+| Priority | `ENG.VLT.320.260.COR` | user (default) | Select | User | Task | How urgent the task is; ships with High, Medium and Low. | `priority` | — | Alpha |
 | Progress | `ENG.VLT.320.261.COR` | pack | Number | User | Goal | How far along the goal is, as a percent. | `progress` | Goals & planning (proposed) | With pack |
-| Query source | `ENG.VLT.320.262.COR` | required | Objects (Type, Property) | User | Query | The types and property rules the query watches. | `setOf` | — | Alpha |
+| Query source | `ENG.VLT.320.262.COR` | system | Objects (Type, Property) | User | Query | The types and property rules the query watches. | `setOf` | — | Alpha |
 | Released year | `ENG.VLT.320.263.COR` | pack | Number | User | Audio | Year the track came out. | `releasedYear` | Media files (proposed) | With pack |
-| Routing preference | `ENG.VLT.320.264.COR` | required | Select | User | Agent | Whether the agent uses a local model, a remote one, or picks per task. | — | — | Later |
-| Size | `ENG.VLT.320.265.COR` | required | Number | App | File, Image | File size in bytes. | `sizeInBytes` | — | Alpha |
-| Snippet | `ENG.VLT.320.266.COR` | required | Long text | App | Every object | A short preview of the body; it stands in for the title on a note without one. | `snippet` | — | Alpha |
-| Source | `ENG.VLT.320.267.COR` | default | URL | User | Bookmark | The web address a bookmark points to. | `source` | — | Later |
-| Space | `ENG.VLT.320.268.COR` | required | Objects (Space) | App | Every object | The Space the object lives in. | `spaceId` | — | Alpha |
+| Routing preference | `ENG.VLT.320.264.COR` | system | Select | User | Agent | Whether the agent uses a local model, a remote one, or picks per task. | — | — | Later |
+| Size | `ENG.VLT.320.265.COR` | system | Number | App | File, Image | File size in bytes. | `sizeInBytes` | — | Alpha |
+| Snippet | `ENG.VLT.320.266.COR` | system | Long text | App | Every object | A short preview of the body; it stands in for the title on a note without one. | `snippet` | — | Alpha |
+| Source | `ENG.VLT.320.267.COR` | user (default) | URL | User | Bookmark | The web address a bookmark points to. | `source` | — | Later |
+| Space | `ENG.VLT.320.268.COR` | system | Objects (Space) | App | Every object | The Space the object lives in. | `spaceId` | — | Alpha |
 | Starred | `ENG.VLT.320.269.COR` | pack | Checkbox | User | Book | Marks a favorite read. | `starred` | Media library (proposed) | With pack |
-| Status | `ENG.VLT.320.270.COR` | default | Select | User | Task | The task's stage, used for board columns; ships with To do, In progress and Done. | `status` | — | Alpha |
-| Sync status | `ENG.VLT.320.271.COR` | required | Select | App | Every object | Whether the object is synced, syncing or failed, and when it last synced. | `syncStatus`, `syncDate`, `syncError` | — | Later |
-| System prompt | `ENG.VLT.320.272.COR` | required | Long text | User | Agent | The agent's standing instructions. | — | — | Later |
-| Tag | `ENG.VLT.320.273.COR` | default | Multi-select | User | Note, Task, Project | Free labels for grouping and filtering. | `tag` | — | Alpha |
-| Target type | `ENG.VLT.320.274.COR` | required | Objects (Type) | User | Template | The type a template makes. | `targetObjectType` | — | Alpha |
-| Tasks | `ENG.VLT.320.275.COR` | default | Objects (Task) | User | Project | The tasks that belong to the project. | `tasks` | — | Alpha |
-| Temperature | `ENG.VLT.320.276.COR` | required | Number | User | Agent | How varied the agent's answers are. | — | — | Later |
-| Template version | `ENG.VLT.320.277.COR` | required | Number | App | Template, objects made from one | Which version of a template an object came from. | `revision` | — | Later |
+| Status | `ENG.VLT.320.270.COR` | user (default) | Select | User | Task | The task's stage, used for board columns; ships with To do, In progress and Done. | `status` | — | Alpha |
+| Sync status | `ENG.VLT.320.271.COR` | system | Select | App | Every object | Whether the object is synced, syncing or failed, and when it last synced. | `syncStatus`, `syncDate`, `syncError` | — | Later |
+| System prompt | `ENG.VLT.320.272.COR` | system | Long text | User | Agent | The agent's standing instructions. | — | — | Later |
+| Tag | `ENG.VLT.320.273.COR` | user (default) | Multi-select | User | Note, Task, Project | Free labels for grouping and filtering. | `tag` | — | Alpha |
+| Target type | `ENG.VLT.320.274.COR` | system | Objects (Type) | User | Template | The type a template makes. | `targetObjectType` | — | Alpha |
+| Tasks | `ENG.VLT.320.275.COR` | user (default) | Objects (Task) | User | Project | The tasks that belong to the project. | `tasks` | — | Alpha |
+| Temperature | `ENG.VLT.320.276.COR` | system | Number | User | Agent | How varied the agent's answers are. | — | — | Later |
+| Template version | `ENG.VLT.320.277.COR` | system | Number | App | Template, objects made from one | Which version of a template an object came from. | `revision` | — | Later |
 | Track number | `ENG.VLT.320.278.COR` | pack | Number | User | Audio | Position on the album. | `audioAlbumTrackNumber` | Media files (proposed) | With pack |
-| Type | `ENG.VLT.320.279.COR` | required | Objects (Type) | User | Every object | The object's one type. | `type` | — | Alpha |
-| Type properties | `ENG.VLT.320.280.COR` | required | Objects (Property) | User | Type | The properties every object of the type gets, each placed as featured, sidebar, files or hidden. | `recommendedRelations`, `recommendedFeaturedRelations`, `recommendedHiddenRelations`, `recommendedFileRelations` | — | Alpha |
-| URL | `ENG.VLT.320.281.COR` | default | URL | User | Any type that adds it | A web address. | `url` | — | Later |
-| View definition | `ENG.VLT.320.282.COR` | required | Structured (app only) | User, through view controls | View | The view's layout, filters, sorts, columns and grouping, kept together. | — (Anytype keeps it inside the query or collection) | — | Alpha |
-| Width | `ENG.VLT.320.283.COR` | required | Number | App | Image | Width in pixels. | `widthInPixels` | — | Alpha |
+| Type | `ENG.VLT.320.279.COR` | system | Objects (Type) | User | Every object | The object's one type. | `type` | — | Alpha |
+| Type properties | `ENG.VLT.320.280.COR` | system | Objects (Property) | User | Type | The properties every object of the type gets, each placed as featured, sidebar, files or hidden. | `recommendedRelations`, `recommendedFeaturedRelations`, `recommendedHiddenRelations`, `recommendedFileRelations` | — | Alpha |
+| URL | `ENG.VLT.320.281.COR` | user (default) | URL | User | Any type that adds it | A web address. | `url` | — | Later |
+| View definition | `ENG.VLT.320.282.COR` | system | Structured (app only) | User, through view controls | View | The view's layout, filters, sorts, columns and grouping, kept together. | — (Anytype keeps it inside the query or collection) | — | Alpha |
+| Width | `ENG.VLT.320.283.COR` | system | Number | App | Image | Width in pixels. | `widthInPixels` | — | Alpha |
 
 ## Counts
 
 | Class | Alpha | Later | With pack | Total |
 |---|---|---|---|---|
-| required | 37 | 16 | — | 53 |
-| default | 7 | 2 | — | 9 |
+| system | 37 | 16 | — | 53 |
+| user (default) | 7 | 2 | — | 9 |
 | pack | — | — | 21 | 21 |
 | **Total** | **44** | **18** | **21** | **83** |
 
@@ -134,7 +136,7 @@ Sorted by name.
 
 - **What links notes and tasks.** *Links* and *Backlinks* connect any two objects through their body or properties. *Linked projects* files a task or note under a project, and *Tasks* lists a project's tasks. *Assignee*, *Due date*, *Priority*, *Status* and *Done* carry the task itself.
 - **Every object** carries Name, Description, Icon, Type, Space, Layout, Featured properties, Snippet, Created date, Created by, Last modified date, Last modified by, Last opened date, Favorite, In bin, Links and Backlinks. This matches the set Anytype adds to every object, minus internal bookkeeping that Central keeps outside properties (object id, restriction flags, sync errors).
-- **Tag is a default, not required.** Anytype ships Tag on most types but doesn't lock it. The current seed (`ENG.VLT.250.203.COR`, `CENTRAL_SYSTEM_PROPERTY_NAMES`) treats `tag` as a system property; that should move to default when the seed is next changed.
+- **Tag is a User property, not System.** Anytype ships Tag on most types but doesn't lock it. The seed now installs it as a User property with the default flag (`ENG.VLT.300.201.COR`).
 - **Merged properties.** Where Anytype splits one idea across several keys (icon, cover, the four recommended-property lists, sync status), Central keeps one property and lists every Anytype key it covers.
 - **Left out on purpose.** Anytype's space-invite, sharing-limit, chat-internal, import-tracking and file-indexing keys are not listed. Central handles those through UCAN grants, the sync engine or the CAS store, not as object properties.
 
