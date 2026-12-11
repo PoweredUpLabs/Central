@@ -7,6 +7,10 @@
 > two files; when they disagree with code, these files win and the code gets an
 > issue.
 
+## Layout names
+
+Central uses two layout names in code and docs, and the UI says **Layout** in both places. **`ViewLayout`** is how a view lays out its rows (Grid, List, Gallery, Kanban, Calendar, Graph). **`ObjectLayout`** is how an object opens (Basic, Profile, Task, Bookmark, Set, Collection). Stored type JSON still uses the `layout_type` key; the checkbox layout is stored as the slug `action`.
+
 ## Classes
 
 People see **two tiers** only: System and User (owner decision, Dec 10, issue #122). This matches Anytype, where Note and Task ship pre-installed but belong to the user.
@@ -59,7 +63,7 @@ Sorted by name.
 | Bookmark | `ENG.VLT.310.204.COR` | user (default) | Bookmark | A saved web address that fetches a title, description and preview picture. Locked in Anytype; Central adds it after alpha. | `bookmark` | — | Later | `ObjectType::Bookmark` |
 | Collection | `ENG.VLT.310.205.COR` | system | Collection | A hand-picked, ordered list of objects of any type. | `collection` | — | Alpha | `ObjectType::Collection` |
 | Company | `ENG.VLT.310.206.COR` | pack | Page | An organization, client or vendor. | — (Anytype has only a Company property) | Sovereign CRM (`PCK.CRM`) | With pack | `ObjectType::Company` |
-| Connector | `ENG.VLT.310.207.COR` | system | System | A link to an outside service, such as mail or a calendar, installed from the marketplace. | — | — | Later | `ObjectType::Connector` |
+| Connector | `ENG.VLT.310.207.COR` | system | System | A link to an outside service, such as mail or a calendar, installed from the marketplace. Bank connections (finance plugin, #212) keep only the provider, the secret's name, status and sync counts; the bank secret itself is in the OS secret store, never a property. | — | — | Later | `ObjectType::Connector` |
 | Conversation | `ENG.VLT.310.208.COR` | system | Chat | The message thread that belongs to a Space. | `chatDerived` | — | Later | — |
 | Dashboard | `ENG.VLT.310.209.COR` | system | Dashboard | A Space's home board of widgets. | `dashboard` | — | Later | — |
 | Date | `ENG.VLT.310.210.COR` | system | Date | One calendar day that gathers every object dated that day. Locked in Anytype; Central adds it when days get their own pages. | `date` | — | Later | — |
@@ -68,7 +72,7 @@ Sorted by name.
 | File | `ENG.VLT.310.213.COR` | system | File | Any stored file. Audio and video fall back to File until their pack is installed. | `file` | — | Alpha | `ObjectType::File` |
 | Goal | `ENG.VLT.310.214.COR` | pack | Task | Something to reach, with a due date and progress. | `goal` | Goals & planning (proposed) | With pack | `ObjectType::Goal` |
 | Image | `ENG.VLT.310.215.COR` | system | File | A picture, used for icons, covers and attachments. | `image` | — | Alpha | `ObjectType::Image` |
-| Invoice | `ENG.VLT.310.216.COR` | pack | Page | A bill sent to a client. | — | `pack-freelance-ops` | With pack | `ObjectType::Invoice` |
+| Invoice | `ENG.VLT.310.216.COR` | pack | Page | A bill sent to a client. | — | [`pack-freelance-ops`](../../packs/pack-freelance-ops/type-pack.json) (Packs tab, or with a plugin that needs it) | With pack | `ObjectType::Invoice` |
 | Journal entry | `ENG.VLT.310.217.COR` | pack | Page | A dated personal entry with an optional mood. | `diaryEntry` | Second-Brain Journal (`PCK.JRN`) | With pack | — |
 | Movie | `ENG.VLT.310.218.COR` | pack | Page | A film to watch or already watched. | `movie` | `pack-media-library` | With pack | `ObjectType::Movie` |
 | Note | `ENG.VLT.310.219.COR` | user (default) | Page | A quick piece of writing that leads with the body; the title is optional. Uses the Basic layout (the Note layout was removed Dec 10 so notes can take an icon; stored `note` layouts read as Basic). Today the seed makes one "Page / Note" type under the `note` key, which carries Page's System lock until the Note/Page split (#196). | `note` | — | Alpha | `ObjectType::Note` |
@@ -80,7 +84,7 @@ Sorted by name.
 | Property | `ENG.VLT.310.225.COR` | system | System | The definition of one property: its name, format and, for links, the types it may point to. | `relation` | — | Alpha | `RegisteredProperty` |
 | Property option | `ENG.VLT.310.226.COR` | system | System | One choice in a Select or Multi-select property, with its color. | `relationOption` | — | Alpha | `SelectOptionPill` |
 | Query | `ENG.VLT.310.227.COR` | system | Query | A live list of every object that matches chosen types and property rules. | `set` | — | Alpha | `ObjectType::Query` |
-| Receipt | `ENG.VLT.310.228.COR` | pack | Page | Proof of a purchase. | — | `pack-freelance-ops` | With pack | `ObjectType::Receipt` |
+| Receipt | `ENG.VLT.310.228.COR` | pack | Page | Proof of a purchase. | — | [`pack-freelance-ops`](../../packs/pack-freelance-ops/type-pack.json) (Packs tab, or with a plugin that needs it) | With pack | `ObjectType::Receipt` |
 | Recipe | `ENG.VLT.310.229.COR` | pack | Page | Ingredients and steps for a dish. | `recipe` | Kitchen (proposed) | With pack | `ObjectType::Recipe` |
 | Share grant | `ENG.VLT.310.230.COR` | system | System | A record of who was given access to what, used to list and revoke shares. | — | — | Later | `ObjectType::ShareGrant` |
 | Show log | `ENG.VLT.310.231.COR` | pack | Page | A record of a show or production that was worked. | — | `pack-community-events` | With pack | `ObjectType::ShowLog` |
@@ -88,8 +92,8 @@ Sorted by name.
 | Space member | `ENG.VLT.310.233.COR` | system | Profile | A person in a Space. Created by and Last modified by point here. | `participant` | — | Alpha | `SpaceMember` |
 | Task | `ENG.VLT.310.234.COR` | user (default) | Task | Something to do, with a done checkbox, status, due date and assignee. | `task` | — | Alpha | `ObjectType::Task` |
 | Template | `ENG.VLT.310.235.COR` | system | Page | A starting point for new objects of one type, with preset properties and body. | `template` | — | Alpha | `ObjectType::Template` |
-| Time block | `ENG.VLT.310.236.COR` | pack | Page | A scheduled span of time on the timeline. | — | `pack-freelance-ops` | With pack | `ObjectType::TimeBlock` |
-| Transaction | `ENG.VLT.310.237.COR` | pack | Page | Money in or out of an account. | — | `pack-freelance-ops` | With pack | `ObjectType::Transaction` |
+| Time block | `ENG.VLT.310.236.COR` | pack | Page | A scheduled span of time on the timeline. | — | [`pack-freelance-ops`](../../packs/pack-freelance-ops/type-pack.json) (Packs tab, or with a plugin that needs it) | With pack | `ObjectType::TimeBlock` |
+| Transaction | `ENG.VLT.310.237.COR` | pack | Page | Money in or out of an account. | — | [`pack-freelance-ops`](../../packs/pack-freelance-ops/type-pack.json) (Packs tab, or with a plugin that needs it) | With pack | `ObjectType::Transaction` |
 | Type | `ENG.VLT.310.238.COR` | system | System | The definition of a type: its names, icon, default layout and properties. | `objectType` | — | Alpha | `ObjectTypeLayoutConfig` |
 | Video | `ENG.VLT.310.239.COR` | pack | File | A video file with playback. Until the pack is installed, video is kept as a File. | `video` | Media files (proposed) | With pack | `ObjectType::Video` |
 | View | `ENG.VLT.310.240.COR` | system | System | A saved way to show a query or collection (table, board, timeline and so on) with its filters, sorts and columns. | — (Anytype keeps views inside the query or collection) | — | Alpha | `ObjectType::View` |
@@ -108,7 +112,7 @@ Sorted by name.
 
 - **Notes and tasks for alpha.** Note, Task and Project ship pre-installed as User types (default flag). They are linked by the properties *Linked projects*, *Tasks*, *Links* and *Backlinks* (see [`properties.md`](properties.md)). Query, Collection and View are System so the alpha query views (table, board, timeline) have something to save.
 - **Differences from Anytype.** Anytype locks Bookmark, Date, Chat and Discussion and treats audio and video as built-in file kinds. Central keeps alpha smaller: Bookmark and Date come later, audio and video stay plain Files until the media pack is installed. Anytype has no View, Agent, Connector, Pack or Share grant type; Central needs them for saved views, Pepper, the marketplace and UCAN sharing.
-- **Layouts.** Only Basic, Profile and Action are offered (plus the System-only Set, Collection and Bookmark). The edit-type sidebar also sets header position (left, center, right) and properties view (line, or list as a grid of two or more columns); see `CVS.SCM.210.204.DSK`.
+- **Layouts.** User types pick Basic, Profile or Task (`ObjectLayout`; stored as `basic`, `profile` or `action`). System-only Set, Collection and Bookmark show read-only in the Layout widget (`SHL.RSB.320`). The widget also sets header position (left, center, right), properties view (line, or list), full width, and whether Description shows; see `CVS.SCM.210.204.DSK`. Description is shown or hidden by a flag on the type (#198); each object keeps its text.
 - **Seed library.** `ENG.VLT.250.203.COR` (`install_central_seed_library`, driven by `crates/db-core/src/catalog.rs`) seeds every Space — including the first-run Personal Vault — with the 14 Alpha type objects listed here (all Alpha rows except `Space`, which is a `SpaceConfig` record). `eng_vlt_250_203` checks this table against `catalog.rs`.
 - **Owner's custom types.** `Efforts`, `Errand`, `Items`, `Human`, `Document`, `Expense`, `User` and `MediaFile` in `ObjectType` are the owner's own types or older aliases (`Human` and `User` map to Person or Space member, `MediaFile` to File). They are not built-ins and are left out on purpose.
 

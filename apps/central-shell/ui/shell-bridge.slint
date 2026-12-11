@@ -5,6 +5,7 @@ import {
     UiSpace,
     UiObjectType,
     UiProperty,
+    UiObjectChip,
     UiRevision,
     UiBlock,
     UiObjectCard,
@@ -15,6 +16,7 @@ import {
     UiSchemaProperty,
     UiTemplateCard,
     UiShareSpaceGroup,
+    UiSharedWithPopoverRow,
 } from "models.slint";
 import { UiSearchHit } from "topbar/search-palette.slint";
 
@@ -230,10 +232,17 @@ export global CentralUiBridge {
         thumbnail_bytes: 0,
     };
     in-out property <[UiProperty]> active_object_properties: [];
+    in-out property <bool> active_shared_with_popover_open: false;
+    in-out property <[UiSharedWithPopoverRow]> active_shared_with_rows: [];
     // SHL.RSB.210.101 Properties sidebar: row keys, Type first ("type,tag,status"),
     // and the active object's type object id for the Edit type button.
     in-out property <string> active_object_property_rows: "type";
+    // SHL.RSB.210.202 — the Local section's keys, comma-separated.
+    in-out property <string> active_object_local_rows: "";
     in-out property <string> active_object_type_id: "";
+    in-out property <[UiObjectCard]> active_object_links: [];
+    in-out property <[UiObjectCard]> active_object_backlinks: [];
+    in-out property <string> links_panel_digest: "";
     in-out property <[UiBlock]> active_object_blocks: [];
     in-out property <string> sprint18_prose: "";
     in-out property <string> sprint18_table: "";
@@ -350,11 +359,15 @@ export global CentralUiBridge {
     callback update_object_title(/* obj_id */ string, /* new_title */ string);
     callback change_object_type(/* obj_id */ string, /* new_type_key */ string);
     callback update_object_property(/* obj_id */ string, /* prop_key */ string, /* prop_type */ string, /* value */ string, /* is_public */ bool);
+    callback toggle_shared_with_row(/* grant_id */ string);
+    callback open_privacy_for_object();
+    callback move_shared_person(/* grantee_key */ string);
     // CVS.BLK.120.201.DSK select popover: add an option and give the object that value.
     callback create_select_option(/* obj_id */ string, /* prop_key */ string, /* name */ string, /* is_public */ bool);
     callback toggle_property_visibility(/* obj_id */ string, /* prop_key */ string);
+    // SHL.RSB.210.202 — a Local row's "Add to type".
+    callback move_property_to_type(/* obj_id */ string, /* prop_key */ string);
     callback add_property_to_object(/* obj_id */ string, /* prop_name */ string, /* prop_type */ string, /* value */ string, /* is_public */ bool, /* save_to_schema */ bool);
-    callback link_property_target(/* obj_id */ string, /* prop_key */ string, /* is_public */ bool);
 
     callback update_block_text(/* obj_id */ string, /* block_id */ string, /* new_text */ string);
     callback split_or_insert_block(/* after_block_id */ string);
@@ -367,6 +380,10 @@ export global CentralUiBridge {
     callback editor_intent(/* action */ string, /* arg1 */ string, /* arg2 */ string, /* arg3 */ string);
     in-out property <bool> marks_toolbar_open: false;
     in-out property <string> editor_description: "";
+    // SHL.RSB.320 — the open object's header, set by its type's Layout widget.
+    in-out property <string> editor_header_position: "left";
+    in-out property <string> editor_properties_view: "line";
+    in-out property <bool> editor_full_width: false;
     // ENG.VLT.320.220 — false when the active object's type hides Description
     // (CNTRL-F-035); the stored value is kept.
     in-out property <bool> editor_description_visible: true;

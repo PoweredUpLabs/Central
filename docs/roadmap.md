@@ -30,6 +30,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.HST.010.003.DSK` Typography & icon font loader <!-- tests: shl_hst_010_003_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.HST.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar <!-- tests: shl_hst_020_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.HST.030.001.WIN` Windows 11 native `.exe` build without WebView2 <!-- tests: shl_hst_030_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.HST.030.002.WIN` Windows app folders: vault, config, state, cache and crash reports <!-- tests: shl_hst_030_002_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.HST.096.201.LNX` Optional Omarchy theme following maps the current theme into Central tokens and can be turned off <!-- sprint 58; tests: shl_hst_096_201_*; not promoted pending Joshua review -->
 - [ ] `SHL.HST.096.202.LNX` An update notice tells the user a newer package exists without writing files into the vault <!-- sprint 58; tests: shl_hst_096_202_*; not promoted pending Joshua review -->
 - [ ] `SHL.HST.096.101.LNX` No shortcut binding uses the Super key <!-- sprint 58; tests: shl_hst_096_101_*; not promoted pending Joshua review -->
@@ -89,6 +90,13 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.RSB.010.001.DSK` Zone 5 right sidebar frame beside the object page: 320px, one panel at a time (properties, edit type or version history) <!-- #200; tests: shl_rsb_010_001_*; not promoted pending Joshua review -->
 - [ ] `SHL.RSB.110.301.DSK` Properties button (Lucide info) and Ctrl+Shift+R open and close the right sidebar <!-- #200; tests: shl_rsb_110_301_*; not promoted pending Joshua review -->
 - [ ] `SHL.RSB.210.101.DSK` Properties sidebar: the object's properties with their values in the type's order (Header, then Properties panel; Hidden never shows), with an Edit type button; replaces the old object-page properties panel <!-- #201; tests: shl_rsb_210_101_*; not promoted pending Joshua review -->
+- [ ] `SHL.RSB.210.401.DSK` Shared with row in the properties sidebar <!-- tests: shl_rsb_210_401_* in apps/central-shell/tests; issue #218 -->
+- [ ] `SHL.RSB.410.401.DSK` Who can see this popover on an object <!-- tests: shl_rsb_410_401_* in apps/central-shell/tests; issue #218 -->
+- [ ] `SHL.RSB.210.202.DSK` Local section: properties added to this object only, collapsed by default with a hint; Add to type moves one into the type's Properties panel <!-- #202; tests: shl_rsb_210_202_*; not promoted pending Joshua review -->
+- [ ] `SHL.RSB.220.101.DSK` Editing type sidebar: Cancel and Save, type name and plural, Layout, Templates and Properties (replaces `CVS.SCM.410.101`, retired) <!-- #203; tests: shl_rsb_220_101_*; not promoted pending Joshua review -->
+- [ ] `SHL.RSB.330.101.DSK` Templates widget: the type's templates as cards with the start of each body; the default is outlined; a click opens one beside the sidebar <!-- #205; tests: shl_rsb_330_101_*; not promoted pending Joshua review -->
+- [ ] `SHL.RSB.330.201.DSK` Templates widget plus adds a template for the type <!-- #205; tests: shl_rsb_330_201_*; not promoted pending Joshua review -->
+- [ ] `SHL.RSB.330.202.DSK` Set the type's default template from the Templates widget; applies on Save (replaces `CVS.SCM.410.202`, retired) <!-- #205; tests: shl_rsb_330_202_*; not promoted pending Joshua review -->
 
 #### `SHL.ONB`
 
@@ -141,6 +149,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `CVS.BLK.400.301.DSK` A locked template cannot be edited until unlocked <!-- sprint 57; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.400.302.DSK` Switching template is refused after the first user edit on the object <!-- sprint 57; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.120.101.DSK` Dynamic properties header <!-- tests: cvs_blk_120_101_properties_header in apps/central-shell/tests/suite/cvs_blk_120_101_properties_header.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.120.301.DSK` Hover tips on Up and Across header chips (#198) <!-- ui/cvs-blk.slint -->
 - [ ] `CVS.BLK.120.201.DSK` Inline property value editing <!-- tests: cvs_blk_120_201_inline_property_value in apps/central-shell/tests/cvs_blk_120_201_inline_property_value.rs; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.120.202.DSK` + Add Property schema popover <!-- tests: cvs_blk_120_202_add_property_popover in apps/central-shell/tests/cvs_blk_120_202_add_property_popover.rs; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.120.401.DSK` Per-property privacy lock toggle <!-- tests: cvs_blk_120_401_property_privacy_lock in apps/central-shell/tests/cvs_blk_120_401_property_privacy_lock.rs; not promoted pending Joshua review -->
@@ -164,7 +173,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `CVS.QRY.220.301.DSK` Kanban column menu: hide a group, colour a group, and restore hidden groups <!-- sprint 47; not promoted pending Joshua review -->
 - [ ] `CVS.QRY.230.201.DSK` TimelineView 24-hour schedule grid <!-- prior evidence unverified (✅): n/a -->
 - [ ] `CVS.QRY.240.101.DSK` GalleryView visual card grid UI <!-- prior evidence unverified (🧪): gallery tab in `shell.slint` -->
-- [ ] `CVS.QRY.240.201.DSK` **Prerequisite:** add `ViewLayoutMode::Gallery` to `db-core` + indexer/migration <!-- prior evidence unverified (📋): **strict gate before Gallery → ✅**; no code in this PR -->
+- [ ] `CVS.QRY.240.201.DSK` **Prerequisite:** add `ViewLayout::Gallery` to `db-core` + indexer/migration <!-- prior evidence unverified (📋): **strict gate before Gallery → ✅**; no code in this PR -->
 - [ ] `CVS.QRY.240.102.DSK` Gallery CAS thumbnail binding (<20KB) <!-- prior evidence unverified (📋): depends on `.240.201` -->
 - [ ] `CVS.QRY.240.301.DSK` Gallery cards honour size, cover property, fit or fill, and icon visibility <!-- sprint 47; not promoted pending Joshua review -->
 - [ ] `CVS.QRY.250.301.DSK` List view switches between compact and regular row styles <!-- sprint 47; not promoted pending Joshua review -->
@@ -174,10 +183,17 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `CVS.SHR`
 
-- [ ] `CVS.SHR.210.101.DSK` Outbound shared objects table <!-- tests: cvs_shr_210_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `CVS.SHR.210.102.DSK` Inbound shared objects table <!-- tests: cvs_shr_210_102_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `CVS.SHR.210.103.DSK` Group grants by Space (generic labels) <!-- tests: cvs_shr_210_103_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `CVS.SHR.210.401.DSK` 1-click Revoke Share <!-- tests: cvs_shr_210_401_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `CVS.SHR.210.101.DSK` Privacy & sharing Table view: one row per object and grantee, search, On/Off/All, sort, paging <!-- tests: cvs_shr_210_101_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.210.102.DSK` Privacy & sharing Shared with you: objects other Spaces shared in <!-- tests: cvs_shr_210_102_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.210.103.DSK` Privacy & sharing Table Group by Space <!-- tests: cvs_shr_210_103_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.210.401.DSK` Privacy & sharing per-row switch: one object off at once, with Undo <!-- tests: cvs_shr_210_401_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.110.101.DSK` Privacy & sharing chip row: a count per kind of grantee; a chip filters the page <!-- tests: cvs_shr_110_101_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.110.102.DSK` Privacy & sharing grantee cards: tier, reach, private-properties rule and a switch per grantee <!-- tests: cvs_shr_110_102_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.250.101.DSK` Privacy & sharing grantee detail opens and closes <!-- tests: cvs_shr_250_101_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.250.401.DSK` Privacy & sharing detail switches: private properties, one per grant, Turn off everything <!-- tests: cvs_shr_250_401_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.270.101.DSK` Privacy & sharing Activity lists the access audit trail, newest first <!-- tests: cvs_shr_270_101_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.420.401.DSK` Privacy & sharing asks before a big switch-off; Cancel changes nothing <!-- tests: cvs_shr_420_401_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.910.101.DSK` Privacy & sharing empty state: Only you can see your objects. <!-- tests: cvs_shr_910_101_* in apps/central-shell/tests; issue #218 -->
 
 #### `CVS.SCM`
 
@@ -301,7 +317,13 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `PLG.BNK`
 
-- [ ] `PLG.BNK.610.201.DSK` Banking-Sync encrypted setup & ingestion <!-- tests: plg_bnk_610_201_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `PLG.BNK.010.101.DSK` Bank sync provider registry and plugin.toml entries <!-- tests: plg_bnk_010_101_* in plugins/finance (#212) -->
+- [ ] `PLG.BNK.410.001.DSK` Connect a bank picker, one card per option with cost and data path <!-- tests: plg_bnk_410_001_* in plugins/finance (#212) -->
+- [ ] `PLG.BNK.410.201.DSK` SimpleFIN setup: paste setup token, claim, store access URL <!-- tests: plg_bnk_410_201_* in plugins/finance (#212) -->
+- [ ] `PLG.BNK.420.201.DSK` Plaid with your own keys: keys, Hosted Link, token exchange <!-- tests: plg_bnk_420_201_* in plugins/finance (#212) -->
+- [ ] `PLG.BNK.610.101.DSK` Scheduled and manual sync within provider limits <!-- tests: plg_bnk_610_101_* in plugins/finance (#212) -->
+- [ ] `PLG.BNK.610.201.DSK` Banking-Sync encrypted setup & ingestion <!-- tests: plg_bnk_610_201_* in plugins/finance (#212); moved from core -->
+- [ ] `PLG.BNK.610.401.DSK` Bank secrets live in the OS secret store, never in objects or sync <!-- tests: plg_bnk_610_401_* in plugins/finance (#212) -->
 
 #### `PLG.GML`
 
@@ -364,6 +386,11 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.VLT.380.203.COR` A portable JSON bundle exports and re-imports a space including file bytes <!-- tests: eng_vlt_380_203_* in crates/db-core; sprint 55; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.380.204.COR` Export of a view exports the current result set only <!-- tests: eng_vlt_380_204_* in crates/db-core; sprint 55; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.380.101.COR` Bundle import refuses an unsupported manifest version with a clear error <!-- tests: eng_vlt_380_101_* in crates/db-core; sprint 55; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.420.401.COR` Every read or write by an API key, MCP client or member checks the object's own access, not only its Space; an API key never sees private properties <!-- tests: eng_vlt_420_401_* in crates/local-api; issue #218 -->
+- [ ] `ENG.VLT.420.402.COR` Switching a share off stops it at once: the grant's UCAN is revoked, sync refuses it and the shared copy is dropped <!-- tests: eng_vlt_420_402_* in crates/db-sync; issue #218 -->
+- [ ] `ENG.VLT.420.201.COR` Access ledger: one row per grant (person, Space, AI, connector, plugin, public page or Space), filled from share grants, members, API keys and publishing, with per-object exclusions <!-- tests: eng_vlt_420_201_* in crates/db-core; issue #218 -->
+- [ ] `ENG.VLT.420.101.COR` Permissions query: filter every grant by kind, tier, grantee, Space, type, object, access, private, state and text, grouped or flat, owner only <!-- tests: eng_vlt_420_101_* in crates/db-core; issue #218 -->
+- [ ] `ENG.VLT.420.403.COR` Every grant, switch-off, exclusion and refused attempt is written to an append-only audit trail <!-- tests: eng_vlt_420_403_* in crates/db-core; issue #218 -->
 
 #### `ENG.SYN`
 
@@ -399,6 +426,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `ENG.XRT`
 
+- [ ] `ENG.XRT.010.402.COR` Plugin host object reads through plugin grantee capability <!-- tests: eng_xrt_010_402_* in crates/plugin-sdk; issue #218 -->
 - [ ] `ENG.XRT.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor <!-- tests: eng_xrt_210_201_* in crates/ext-runtime; not promoted pending Joshua review -->
 
 #### `ENG.SRV`
@@ -432,6 +460,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.QAH.030.202.BLD` No shell code opens a vault under a sprintNN subdirectory <!-- sprint 59; tests: eng_qah_030_202_*; not promoted pending Joshua review -->
 - [ ] `ENG.QAH.030.101.BLD` Every MVP roadmap ID has exactly one passing test whose name contains the ID <!-- sprint 59; tests: eng_qah_030_101_*; not promoted pending Joshua review -->
 - [ ] `ENG.QAH.040.101.BLD` Voice STAGING manual checklist / QA doc (CNTRL-T-016) <!-- docs: docs/testing/voice-staging-manual-checklist.md; not promoted pending Joshua review -->
+- [ ] `ENG.QAH.050.101.BLD` Release smoke test per OS: `docs/testing/release-smoke.md` plus `scripts/release.sh verify` <!-- tests: eng_qah_050_101_* in crates/db-core/tests; not promoted pending Joshua review -->
 
 #### `ENG.OPS`
 
@@ -447,6 +476,10 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.OPS.050.201.BLD` A vault fixture from the previous tagged release opens in this build <!-- sprint 58; tests: eng_ops_050_201_*; not promoted pending Joshua review -->
 - [ ] `ENG.OPS.050.202.BLD` Performance budgets for 10k objects, 10k-row paging and 2k-block typing are measured as tests <!-- sprint 58; tests: eng_ops_050_202_*; not promoted pending Joshua review -->
 - [ ] `ENG.OPS.050.101.BLD` The install doc names Omarchy, pacman/yay, XDG paths and the cloud-sync warning <!-- sprint 58; tests: eng_ops_050_101_*; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.100.101.BLD` `scripts/release.sh` builds the Windows release files locally (native or cross-compiled) into the same draft as Linux <!-- tests: eng_ops_100_101_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.100.102.BLD` Windows per-user NSIS installer (`packaging/windows/central.nsi`) with Start menu entry and vault-preserving uninstall <!-- tests: eng_ops_100_102_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.100.201.BLD` `scripts/release.sh promote` turns a smoke-tested batch into the production draft byte for byte <!-- tests: eng_ops_100_201_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.090.101.BLD` Gate: non-owner surfaces read objects only through the access check, and nothing edits the access audit trail <!-- tests: eng_ops_090_101_* in crates/db-core; issue #218 -->
 
 
 ## Alpha release: built-in types and properties
@@ -488,6 +521,7 @@ An entry is done when a Space created by the alpha build has it, with the right 
 - [ ] `ENG.VLT.320.214.COR` Created by property
 - [ ] `ENG.VLT.320.215.COR` Created date property
 - [ ] `ENG.VLT.320.216.COR` Default layout property
+- [ ] `ENG.VLT.320.217.COR` Default template property: stored on the type object; new objects of the type start from it <!-- #205; tests: eng_vlt_320_217_default_template_property in crates/db-core/tests/eng_vlt_320_217.rs -->
 - [ ] `ENG.VLT.320.220.COR` Description property <!-- #198; tests: eng_vlt_320_220_description_switch_per_type in crates/db-core/tests/eng_vlt_320_note_header.rs -->
 - [ ] `ENG.VLT.320.221.COR` Done property
 - [ ] `ENG.VLT.320.225.COR` Favorite property
@@ -519,6 +553,10 @@ An entry is done when a Space created by the alpha build has it, with the right 
 - [ ] `ENG.VLT.320.280.COR` Type properties property <!-- #198; tests: eng_vlt_320_280_type_property_moves_survive_restart in crates/db-core/tests/eng_vlt_320_note_header.rs -->
 - [ ] `ENG.VLT.320.282.COR` View definition property
 - [ ] `ENG.VLT.320.283.COR` Width property
+- [x] `ENG.VLT.320.231.COR` Header alignment property: left, centered or right, stored on the type (#204)
+- [x] `ENG.VLT.320.287.COR` Full width property, stored on the type (#204)
+- [x] `ENG.VLT.320.288.COR` Properties view property: line or list, stored on the type (#204)
+- [ ] `ENG.VLT.320.289.COR` Shared with property <!-- tests: eng_vlt_320_289_* in crates/db-core; computed, never stored; issue #218 -->
 
 #### Default properties
 
@@ -545,9 +583,7 @@ The object menu calls existing rows where the behavior is already listed: change
 ### Suggested sprint 15 — Object chrome
 
 - [ ] `CVS.BLK.140.001.DSK` Open an object in the layout its type recommends: document, note, task, profile, bookmark, query, collection, or media
-- [ ] `CVS.SCM.410.101.DSK` Type-settings sidebar: singular and plural name, icon, layout, header alignment, full width, and how featured properties are drawn
 - [ ] `CVS.SCM.410.201.DSK` In type settings, assign each property to featured, sidebar, files, or hidden
-- [ ] `CVS.SCM.410.202.DSK` Set the type’s default template and default view from the type-settings sidebar
 - [ ] `CVS.BLK.410.001.DSK` Top-right object menu; omit an action the object is not allowed to perform
 - [ ] `CVS.BLK.410.202.DSK` Menu: open this object with a different layout
 - [ ] `CVS.BLK.410.203.DSK` Menu: duplicate the object, copying property values and the body; file bytes and saved views remain on the source
@@ -682,6 +718,8 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `SHL.SPC.110.202.DSK` Choose the Space home: a widget board, the link graph, or one object
 - [ ] `SHL.SPC.250.202.DSK` A new type appears as a sidebar widget that can be removed or hidden while the type remains, and a list widget shows a capped number of rows
 - [ ] `SHL.SPC.250.203.DSK` Drag sidebar entries to reorder them
+- [ ] `SHL.SPC.280.101.DSK` Manage widgets-rail sections: reorder, hide, and restore <!-- tests: shl_spc_280_101_* in apps/central-shell -->
+- [ ] `SHL.SPC.280.201.DSK` Edit widgets control on the widgets sidebar <!-- tests: shl_spc_280_201_* in apps/central-shell -->
 - [ ] `SHL.SPC.260.201.DSK` Create a folder in the wiki tree
 - [ ] `SHL.SPC.260.301.DSK` Drag a wiki page to a new parent or a new position among its siblings
 - [ ] `SHL.SPC.270.201.DSK` Open today’s journal page, creating that day’s page when it is missing
@@ -890,4 +928,4 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 Status: **planned, after alpha.** The core release stays as light as possible. Anything a person might not need is classed `pack` in [`docs/content-model/types.md`](content-model/types.md) and [`docs/content-model/properties.md`](content-model/properties.md), with a suggested pack, and arrives through the marketplace instead of the default install. This section adds only the install behavior; the marketplace itself stays in the `MKT` rows above.
 
 - [ ] `MKT.TPK.210.202.DSK` Quick-add pack: install a bundle of types and properties for a use case in one step, reusing any the Space already has instead of adding duplicates <!-- issue #138; tests: mkt_tpk_210_202_* in crates/installed-surfaces and apps/central-shell; first pack: packs/pack-media-library; not promoted pending Powerline review -->
-- [ ] `MKT.TPK.210.203.DSK` A tool lists the type and property packs it depends on, and installing the tool offers to install them first
+- [ ] `MKT.TPK.210.203.DSK` A tool lists the type and property packs it depends on, and installing the tool offers to install them first <!-- issue #217; tests: mkt_tpk_210_203_* in crates/installed-surfaces and apps/central-shell; plugins name packs in plugin.toml [requires] packs; first pack: packs/pack-freelance-ops; first plugin dependency waits on plugins/tempo (CNTRL-F-049); not promoted pending Powerline review -->

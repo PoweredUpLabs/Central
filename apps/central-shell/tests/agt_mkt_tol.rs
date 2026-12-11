@@ -47,6 +47,8 @@ mod mkt_thb_210_201;
 mod mkt_tpk_210_201;
 #[path = "suite/mkt_tpk_210_202.rs"]
 mod mkt_tpk_210_202;
+#[path = "suite/mkt_tpk_210_203.rs"]
+mod mkt_tpk_210_203;
 #[path = "suite/mkt_tpl_110_101.rs"]
 mod mkt_tpl_110_101;
 #[path = "suite/mkt_tpl_210_101.rs"]
@@ -63,8 +65,6 @@ mod pck_crm_110_201;
 mod pck_jrn_110_201;
 #[path = "suite/plg_atp_610_201.rs"]
 mod plg_atp_610_201;
-#[path = "suite/plg_bnk_610_201.rs"]
-mod plg_bnk_610_201;
 #[path = "suite/plg_gcl_610_201.rs"]
 mod plg_gcl_610_201;
 #[path = "suite/plg_gml_610_201.rs"]
@@ -259,6 +259,9 @@ fn dispatch(module: &str, test: &str) {
         ("mkt_tpk_210_202", "mkt_tpk_210_202_install_and_remove_type_pack") => {
             mkt_tpk_210_202::mkt_tpk_210_202_install_and_remove_type_pack()
         }
+        ("mkt_tpk_210_203", "mkt_tpk_210_203_plugin_install_offers_packs") => {
+            mkt_tpk_210_203::mkt_tpk_210_203_plugin_install_offers_packs()
+        }
         ("mkt_tpl_210_201", "mkt_tpl_210_201_install_plugins") => {
             mkt_tpl_210_201::mkt_tpl_210_201_install_plugins()
         }
@@ -282,9 +285,6 @@ fn dispatch(module: &str, test: &str) {
         }
         ("plg_atp_610_201", "plg_atp_610_201_anytype_mcp_connector") => {
             plg_atp_610_201::plg_atp_610_201_anytype_mcp_connector()
-        }
-        ("plg_bnk_610_201", "plg_bnk_610_201_banking_sync_encrypted_ingestion") => {
-            plg_bnk_610_201::plg_bnk_610_201_banking_sync_encrypted_ingestion()
         }
         ("plg_gcl_610_201", "plg_gcl_610_201_google_calendar_timeblock_sync") => {
             plg_gcl_610_201::plg_gcl_610_201_google_calendar_timeblock_sync()
@@ -441,6 +441,10 @@ const TESTS: &[(&str, &str)] = &[
         "mkt_tpk_210_202",
         "mkt_tpk_210_202_install_and_remove_type_pack",
     ),
+    (
+        "mkt_tpk_210_203",
+        "mkt_tpk_210_203_plugin_install_offers_packs",
+    ),
     ("mkt_tpl_210_201", "mkt_tpl_210_201_install_plugins"),
     ("mkt_tpl_110_101", "mkt_tpl_110_101_category_chips"),
     ("mkt_tpl_210_101", "mkt_tpl_210_101_plugin_order"),
@@ -455,10 +459,6 @@ const TESTS: &[(&str, &str)] = &[
         "pck_jrn_110_201_second_brain_journal_templates",
     ),
     ("plg_atp_610_201", "plg_atp_610_201_anytype_mcp_connector"),
-    (
-        "plg_bnk_610_201",
-        "plg_bnk_610_201_banking_sync_encrypted_ingestion",
-    ),
     (
         "plg_gcl_610_201",
         "plg_gcl_610_201_google_calendar_timeblock_sync",

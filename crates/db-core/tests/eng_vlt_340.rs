@@ -560,6 +560,64 @@ fn eng_vlt_340_102_links_derive_from_blocks_and_properties() {
         "mention link should be gone: {links_after:?}"
     );
     assert!(links_after.contains(&other.id));
+
+    let first = vault
+        .create_object(space(), ObjectType::Task, "First", None)
+        .unwrap();
+    let second = vault
+        .create_object(space(), ObjectType::Task, "Second", None)
+        .unwrap();
+    vault
+        .set_object_property(&source.id, "across", "object", &first.id, true)
+        .unwrap();
+    vault
+        .set_object_property(&source.id, "across", "object", &second.id, true)
+        .unwrap();
+    let with_objects = vault.links_of(&source.id).unwrap();
+    assert!(with_objects.contains(&first.id), "links={with_objects:?}");
+    assert!(with_objects.contains(&second.id), "links={with_objects:?}");
+    assert!(with_objects.contains(&other.id), "links={with_objects:?}");
+    let back_first = vault.backlinks_of(&first.id).unwrap();
+    assert!(back_first.contains(&source.id), "back={back_first:?}");
+
+    vault
+        .set_object_property(
+            &source.id,
+            "across",
+            "object",
+            &format!("-{}", first.id),
+            true,
+        )
+        .unwrap();
+    let after_remove = vault.links_of(&source.id).unwrap();
+    assert!(
+        !after_remove.contains(&first.id),
+        "removed Objects id should drop: {after_remove:?}"
+    );
+    assert!(after_remove.contains(&second.id), "links={after_remove:?}");
+    let back_after = vault.backlinks_of(&first.id).unwrap();
+    assert!(
+        !back_after.contains(&source.id),
+        "backlink should clear with the Objects value: {back_after:?}"
+    );
+
+    let source_id = source.id.clone();
+    let second_id = second.id.clone();
+    let other_id = other.id.clone();
+    let path = dir.path().to_path_buf();
+    drop(vault);
+    let vault = VaultManager::init_or_load(&path).unwrap();
+    let after_restart = vault.links_of(&source_id).unwrap();
+    assert!(
+        after_restart.contains(&second_id),
+        "Objects links should survive a restart: {after_restart:?}"
+    );
+    assert!(after_restart.contains(&other_id), "links={after_restart:?}");
+    let back_restart = vault.backlinks_of(&second_id).unwrap();
+    assert!(
+        back_restart.contains(&source_id),
+        "backlinks should survive a restart: {back_restart:?}"
+    );
 }
 
 #[test]

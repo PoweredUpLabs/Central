@@ -3,7 +3,7 @@
 use db_core::catalog::{type_seeds, SeedClass};
 use db_core::model::{property_key_of, type_is_hidden, type_key_of};
 use db_core::{
-    FilterOperator, FilterPredicate, LayoutType, ObjectType, PropertyValue, QueryCapability,
+    FilterOperator, FilterPredicate, ObjectLayout, ObjectType, PropertyValue, QueryCapability,
     VaultManager, CENTRAL_SYSTEM_PROPERTY_NAMES,
 };
 use std::collections::BTreeSet;
@@ -236,7 +236,7 @@ fn eng_vlt_250_203_central_seed_library() {
                 "person",
                 "Person / Contact",
                 "People",
-                LayoutType::Profile,
+                ObjectLayout::Profile,
             )
             .unwrap();
         let _ = v

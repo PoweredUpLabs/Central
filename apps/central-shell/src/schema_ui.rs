@@ -9,13 +9,15 @@ use db_core::{
         option_color, option_name, property_format_of, property_name_of, read_id_list_prop,
         type_featured_properties, type_key_of, type_name, type_panel_properties,
     },
-    LayoutType, PropertyFormat, PropertySection, PropertyValue, QueryCapability, VaultError,
+    ObjectLayout, PropertyFormat, PropertySection, PropertyValue, QueryCapability, VaultError,
     VaultManager, BLANK_TEMPLATE_START, TEMPLATE_LABEL_KEY,
 };
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use ui_bridge::{
     apply_schema_intent, content_model_property_rows, content_model_type_rows, format_token,
-    parse_format_token, SchemaIntent,
+    parse_format_token,
+    type_draft::{apply_in_order, TypeDraft},
+    SchemaIntent,
 };
 
 use crate::{
@@ -98,8 +100,13 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
             draft
         };
         let key = slug(&name);
-        let created =
-            vault.create_type_object(SPACE, &key, &name, &format!("{name}s"), LayoutType::Basic)?;
+        let created = vault.create_type_object(
+            SPACE,
+            &key,
+            &name,
+            &format!("{name}s"),
+            ObjectLayout::Basic,
+        )?;
         let bridge = window.global::<SchemaUiBridge>();
         bridge.set_selected_type_id(SharedString::from(created.id));
         bridge.set_selected_type_key(SharedString::from(key));
@@ -810,7 +817,14 @@ fn apply_formats_probe(window: &CentralShell, vault: &VaultManager) -> Result<()
     Ok(())
 }
 
-fn open_type_editor(
+thread_local! {
+    /// The type as it was when the editing type sidebar opened (`SHL.RSB.220.201`):
+    /// Cancel puts its layout and Description switch back.
+    static TYPE_DRAFT: std::cell::RefCell<Option<TypeDraft>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Load the type into the editing type sidebar and keep a draft snapshot of it.
+fn load_type_editor(
     window: &CentralShell,
     vault: &VaultManager,
     type_id: &str,
@@ -819,24 +833,129 @@ fn open_type_editor(
         .get_object(type_id)?
         .ok_or_else(|| VaultError::ObjectNotFound(type_id.into()))?;
     let bridge = window.global::<SchemaUiBridge>();
-    // From space settings, open the editing-type sidebar and its preview (SHL.RSB.220.101).
-    if bridge.get_space_settings_open() {
-        bridge.set_type_edit_id(SharedString::from(type_id));
-        bridge.set_selected_type_id(SharedString::from(type_id));
-        project_type_editor(window, vault, &doc)?;
-        bridge.set_type_editor_open(true);
+    bridge.set_type_edit_id(SharedString::from(type_id));
+    bridge.set_selected_type_id(SharedString::from(type_id));
+    bridge.set_type_edit_error(SharedString::new());
+    project_type_editor(window, vault, &doc)?;
+    let draft = TypeDraft::load(vault, type_id)?;
+    TYPE_DRAFT.with(|slot| *slot.borrow_mut() = Some(draft));
+    Ok(())
+}
+
+/// SHL.RSB.220.101 — Edit from the Types panel or space settings: the editing type
+/// sidebar with its layout preview, over the window.
+fn open_type_editor(
+    window: &CentralShell,
+    vault: &VaultManager,
+    type_id: &str,
+) -> Result<(), VaultError> {
+    load_type_editor(window, vault, type_id)?;
+    window.global::<SchemaUiBridge>().set_type_editor_open(true);
+    Ok(())
+}
+
+/// SHL.RSB.220.101 — Edit type from the object properties sidebar: the same sidebar
+/// in the right sidebar frame, in place of the properties sidebar.
+fn open_type_editor_beside(
+    window: &CentralShell,
+    vault: &VaultManager,
+    type_id: &str,
+) -> Result<(), VaultError> {
+    load_type_editor(window, vault, type_id)?;
+    let shell = window.global::<crate::CentralUiBridge>();
+    shell.set_object_properties_open(true);
+    shell.set_right_sidebar_mode(SharedString::from("edit-type"));
+    Ok(())
+}
+
+/// Close the editing type sidebar wherever it shows and drop the draft.
+fn close_type_editor(window: &CentralShell) {
+    let bridge = window.global::<SchemaUiBridge>();
+    bridge.set_type_editor_open(false);
+    bridge.set_type_edit_error(SharedString::new());
+    let shell = window.global::<crate::CentralUiBridge>();
+    if shell.get_right_sidebar_mode().as_str() == "edit-type" {
+        shell.set_right_sidebar_mode(SharedString::from("properties"));
+    }
+    TYPE_DRAFT.with(|slot| *slot.borrow_mut() = None);
+}
+
+/// Redraw the open object's header settings and type name when it is of `type_id`.
+fn refresh_open_object(
+    window: &CentralShell,
+    vault: &VaultManager,
+    type_id: &str,
+) -> Result<(), VaultError> {
+    let shell = window.global::<crate::CentralUiBridge>();
+    if shell.get_active_object_type_id().as_str() != type_id {
         return Ok(());
     }
-    bridge.set_selected_type_id(SharedString::from(type_id));
-    bridge.set_selected_type_key(SharedString::from(
-        type_key_of(&doc).unwrap_or_else(|| doc.id.clone()),
-    ));
-    bridge.set_selected_type_name(SharedString::from(type_name(&doc)));
-    bridge.set_content_model_open(false);
-    window
-        .global::<crate::CentralUiBridge>()
-        .set_schema_panel_open(true);
+    let settings = vault.type_layout_settings(type_id)?;
+    shell.set_editor_header_position(SharedString::from(settings.header_position.slug()));
+    shell.set_editor_properties_view(SharedString::from(match settings.properties_view {
+        db_core::PropertiesViewMode::List => "list",
+        _ => "line",
+    }));
+    shell.set_editor_full_width(settings.full_width);
+    shell.set_editor_description_visible(vault.type_description_visible(type_id)?);
+    if let Some(doc) = vault.get_object(type_id)? {
+        let mut active = shell.get_active_object();
+        active.type_name = SharedString::from(type_name(&doc));
+        shell.set_active_object(active);
+    }
+    Ok(())
+}
+
+/// SHL.RSB.220.201 Save: apply the names typed in the sidebar. On an error the
+/// message shows, the sidebar stays open and its fields keep what was typed.
+fn save_type_draft(
+    window: &CentralShell,
+    vault: &VaultManager,
+    name: &str,
+    plural: &str,
+) -> Result<(), VaultError> {
+    let bridge = window.global::<SchemaUiBridge>();
+    let id = bridge.get_type_edit_id().to_string();
+    let draft = match TYPE_DRAFT.with(|slot| slot.borrow().clone()) {
+        Some(draft) if draft.type_id == id => draft,
+        _ => TypeDraft::load(vault, &id)?,
+    };
+    let default_pick = bridge.get_type_edit_default_template().to_string();
+    let intents = match draft.save_intents(name, plural) {
+        Ok(mut intents) => {
+            intents.extend(draft.default_template_intent(&default_pick));
+            intents
+        }
+        Err(message) => {
+            bridge.set_type_edit_error(SharedString::from(message));
+            return Ok(());
+        }
+    };
+    if let Err(err) = apply_in_order(vault, &intents) {
+        bridge.set_type_edit_error(SharedString::from(err.to_string()));
+        return Ok(());
+    }
+    close_type_editor(window);
+    refresh_open_object(window, vault, &id)?;
+    if let Some(doc) = vault.get_object(&id)? {
+        project_type_editor(window, vault, &doc)?;
+    }
     project(window, vault)
+}
+
+/// SHL.RSB.220.201 Cancel (also × and a click outside): put back what the Layout
+/// widget and Description switch changed, and close.
+fn cancel_type_draft(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError> {
+    let draft = TYPE_DRAFT.with(|slot| slot.borrow().clone());
+    close_type_editor(window);
+    if let Some(draft) = draft {
+        apply_in_order(vault, &draft.revert_intents())?;
+        refresh_open_object(window, vault, &draft.type_id)?;
+        if let Some(doc) = vault.get_object(&draft.type_id)? {
+            project_type_editor(window, vault, &doc)?;
+        }
+    }
+    Ok(())
 }
 
 fn open_property_editor(
@@ -959,8 +1078,37 @@ fn project(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError
             .map(|doc| doc.title().to_string())
             .collect::<Vec<_>>()
             .join(",");
+        let mut object_props = vault.list_library_properties(SPACE, false)?;
+        object_props.retain(|row| row.format == PropertyFormat::Objects);
+        object_props.sort_by(|left, right| left.name.cmp(&right.name));
+        let object_prop_text = object_props
+            .iter()
+            .map(|row| {
+                let types = if row.allowed_type_keys.is_empty() {
+                    "any".to_string()
+                } else {
+                    row.allowed_type_keys
+                        .iter()
+                        .map(|key| {
+                            key.rsplit("-type-")
+                                .next()
+                                .unwrap_or(key.as_str())
+                                .to_string()
+                        })
+                        .collect::<Vec<_>>()
+                        .join(",")
+                };
+                format!("{}#{types}", row.name)
+            })
+            .collect::<Vec<_>>()
+            .join(",");
+        let object_suffix = if object_prop_text.is_empty() {
+            String::new()
+        } else {
+            format!("|object-props:{object_prop_text}")
+        };
         bridge.set_properties_summary(SharedString::from(format!(
-            "format:{}|options:{}|types:{}|objects:{}|refreshed:true",
+            "format:{}|options:{}|types:{}|objects:{}|refreshed:true{object_suffix}",
             format_token(&record.format),
             option_text,
             record.used_by_types.join(","),
@@ -1092,6 +1240,38 @@ fn tier_locked(doc: &db_core::ObjectDoc) -> bool {
     db_core::schema_tier::schema_tier(doc) == Some(db_core::schema_tier::SchemaTier::System)
 }
 
+/// Save the Layout widget's settings for the type in the editing-type sidebar
+/// (`SHL.RSB.320.201`-`204`) and redraw the sidebar, its preview and, when it is of
+/// this type, the open object's header.
+fn save_type_layout(
+    window: &CentralShell,
+    vault: &VaultManager,
+    layout: &str,
+    header: &str,
+    view: &str,
+    full_width: bool,
+) -> Result<(), VaultError> {
+    let bridge = window.global::<SchemaUiBridge>();
+    let id = bridge.get_type_edit_id().to_string();
+    apply_schema_intent(
+        vault,
+        &SchemaIntent::SetTypeLayout {
+            type_id: id.clone(),
+            layout: db_core::model::values::object_layout_from_slug(layout),
+            header_position: db_core::HeaderPosition::from_slug(header)
+                .unwrap_or(db_core::HeaderPosition::Left),
+            properties_view: db_core::PropertiesViewMode::from_slug(view)
+                .unwrap_or(db_core::PropertiesViewMode::Line),
+            full_width,
+        },
+    )?;
+    let doc = vault
+        .get_object(&id)?
+        .ok_or_else(|| VaultError::ObjectNotFound(id.clone()))?;
+    project_type_editor(window, vault, &doc)?;
+    refresh_open_object(window, vault, &id)
+}
+
 fn project_type_editor(
     window: &CentralShell,
     vault: &VaultManager,
@@ -1103,7 +1283,7 @@ fn project_type_editor(
     bridge.set_type_edit_name(SharedString::from(type_name(doc)));
     bridge.set_type_edit_plural(SharedString::from(db_core::model::type_plural_name(doc)));
     bridge.set_type_edit_layout(SharedString::from(
-        db_core::model::values::layout_type_slug(&settings.layout),
+        db_core::model::values::object_layout_slug(&settings.layout),
     ));
     bridge.set_type_edit_header_position(SharedString::from(settings.header_position.slug()));
     bridge.set_type_edit_properties_view(SharedString::from(settings.properties_view.slug()));
@@ -1118,7 +1298,79 @@ fn project_type_editor(
         })
         .collect();
     bridge.set_type_edit_header_properties(model_rows(header));
+    bridge.set_type_edit_default_template(SharedString::from(
+        doc.public_properties
+            .get("default_template_id")
+            .and_then(PropertyValue::as_text)
+            .unwrap_or_default(),
+    ));
+    project_type_templates(window, vault, doc)
+}
+
+/// SHL.RSB.330.101 — the Templates widget's cards: the type's templates in title
+/// order, each with the start of its body.
+fn project_type_templates(
+    window: &CentralShell,
+    vault: &VaultManager,
+    doc: &db_core::ObjectDoc,
+) -> Result<(), VaultError> {
+    let bridge = window.global::<SchemaUiBridge>();
+    let type_key = type_key_of(doc).unwrap_or_default();
+    let templates = vault.list_type_templates(SPACE, &type_key, &QueryCapability::owner())?;
+    let ids: Vec<&str> = templates.iter().map(|t| t.id.as_str()).collect();
+    bridge.set_type_edit_template_ids(SharedString::from(ids.join(",")));
+    bridge.set_type_edit_templates(model_rows(
+        templates
+            .iter()
+            .map(|t| UiTemplateCard {
+                id: SharedString::from(t.id.as_str()),
+                name: SharedString::from(t.title()),
+                target_type: SharedString::from(type_key.as_str()),
+                block_preview: SharedString::from(ui_bridge::template_card_preview(t)),
+            })
+            .collect(),
+    ));
     Ok(())
+}
+
+/// SHL.RSB.330.201 — plus: a "New ‹type›" template, opened in Zone 4 while the
+/// editing type sidebar and its draft stay open. It is the default only when the
+/// type had no template yet.
+fn add_type_template(window: &CentralShell, vault: &VaultManager) -> Result<String, VaultError> {
+    let bridge = window.global::<SchemaUiBridge>();
+    let type_id = bridge.get_type_edit_id().to_string();
+    let doc = vault
+        .get_object(&type_id)?
+        .ok_or_else(|| VaultError::ObjectNotFound(type_id.clone()))?;
+    let type_key = type_key_of(&doc).unwrap_or_default();
+    let first = vault
+        .list_type_templates(SPACE, &type_key, &QueryCapability::owner())?
+        .is_empty();
+    let title = format!("New {}", type_name(&doc));
+    let made = vault.create_type_template(SPACE, &type_key, &title, Default::default(), first)?;
+    if first {
+        // Made default at once: the draft and the widget start from it.
+        TYPE_DRAFT.with(|slot| {
+            if let Some(draft) = slot.borrow_mut().as_mut() {
+                if draft.type_id == type_id {
+                    draft.default_template_id = Some(made.id.clone());
+                }
+            }
+        });
+        bridge.set_type_edit_default_template(SharedString::from(made.id.as_str()));
+    }
+    let doc = vault.get_object(&type_id)?.unwrap_or(doc);
+    project_type_templates(window, vault, &doc)?;
+    Ok(made.id)
+}
+
+/// SHL.RSB.330.101 — open a template in Zone 4; the right sidebar keeps the editing
+/// type sidebar. Called with the vault unlocked: opening an object reads it.
+fn open_template(window: &CentralShell, template_id: &str) {
+    let shell = window.global::<crate::CentralUiBridge>();
+    let mode = shell.get_right_sidebar_mode();
+    shell.invoke_open_object(SharedString::from(template_id));
+    shell.set_right_sidebar_mode(mode);
 }
 
 fn project_property_editor(
@@ -1172,18 +1424,44 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
     let bridge = window.global::<SchemaUiBridge>();
     {
         let (weak, vault) = (window.as_weak(), vault.clone());
-        bridge.on_type_edit_rename(move |name| {
+        bridge.on_type_edit_save(move |name, plural| {
             with(&weak, &vault, |window, vault| {
-                let bridge = window.global::<SchemaUiBridge>();
-                let id = bridge.get_type_edit_id().to_string();
-                let doc = vault
-                    .get_object(&id)?
-                    .ok_or_else(|| VaultError::ObjectNotFound(id.clone()))?;
-                let key = type_key_of(&doc).unwrap_or_default();
-                vault.update_object_type(SPACE, &key, Some(name.as_str()), None)?;
-                let doc = vault.get_object(&id)?.unwrap_or(doc);
-                project_type_editor(window, vault, &doc)?;
-                project(window, vault)
+                save_type_draft(window, vault, name.as_str(), plural.as_str())
+            });
+        });
+    }
+    {
+        let (weak, vault) = (window.as_weak(), vault.clone());
+        bridge.on_type_edit_add_template(move || {
+            let mut made = None;
+            with(&weak, &vault, |window, vault| {
+                made = Some(add_type_template(window, vault)?);
+                Ok(())
+            });
+            if let (Some(id), Some(window)) = (made, weak.upgrade()) {
+                open_template(&window, &id);
+            }
+        });
+    }
+    {
+        let weak = window.as_weak();
+        bridge.on_type_edit_open_template(move |id| {
+            if let Some(window) = weak.upgrade() {
+                open_template(&window, id.as_str());
+            }
+        });
+    }
+    {
+        let (weak, vault) = (window.as_weak(), vault.clone());
+        bridge.on_type_edit_cancel(move || {
+            with(&weak, &vault, cancel_type_draft);
+        });
+    }
+    {
+        let (weak, vault) = (window.as_weak(), vault.clone());
+        bridge.on_edit_type_beside(move |id| {
+            with(&weak, &vault, |window, vault| {
+                open_type_editor_beside(window, vault, id.as_str())
             });
         });
     }
@@ -1191,21 +1469,14 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
         let (weak, vault) = (window.as_weak(), vault.clone());
         bridge.on_type_edit_set_layout(move |layout, header, view, full_width| {
             with(&weak, &vault, |window, vault| {
-                let bridge = window.global::<SchemaUiBridge>();
-                let id = bridge.get_type_edit_id().to_string();
-                let next = db_core::schema_tier::TypeLayoutSettings {
-                    layout: db_core::model::values::layout_type_from_slug(layout.as_str()),
-                    header_position: db_core::HeaderPosition::from_slug(header.as_str())
-                        .unwrap_or(db_core::HeaderPosition::Left),
-                    properties_view: db_core::PropertiesViewMode::from_slug(view.as_str())
-                        .unwrap_or(db_core::PropertiesViewMode::Line),
+                save_type_layout(
+                    window,
+                    vault,
+                    layout.as_str(),
+                    header.as_str(),
+                    view.as_str(),
                     full_width,
-                };
-                vault.set_type_layout_settings(&id, &next)?;
-                let doc = vault
-                    .get_object(&id)?
-                    .ok_or_else(|| VaultError::ObjectNotFound(id.clone()))?;
-                project_type_editor(window, vault, &doc)
+                )
             });
         });
     }

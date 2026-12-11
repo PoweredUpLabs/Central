@@ -108,9 +108,9 @@ pub fn shl_spc_010_001_widgets_sidebar_anytype_layout() {
 
         // Widget sections in order: Favorites, Types, Agents, Widgets.
         let favorites = one(&window, "SHL.SPC.230.101.DSK#text");
-        let types = one(&window, "SHL.SPC.220.101.DSK");
-        let agents = one(&window, "SHL.SPC.210.101.DSK");
-        let widgets = one(&window, "SHL.SPC.250.302.DSK");
+        let types = one(&window, "SHL.SPC.220.101.DSK@!toggle");
+        let agents = one(&window, "SHL.SPC.210.101.DSK@!toggle");
+        let widgets = one(&window, "SHL.SPC.250.302.DSK@!toggle");
         assert!(top(&favorites) >= last, "Favorites comes after the rows");
         assert!(top(&types) > top(&favorites), "Types after Favorites");
         assert!(top(&agents) > top(&types), "Agents after Types");

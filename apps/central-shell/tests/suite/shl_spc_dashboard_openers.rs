@@ -71,7 +71,7 @@ pub fn shl_spc_dashboard_openers() {
 
         // The type library opens from the sidebar's Types section.
         let library = one(&window, "CVS.SCM.010.001.DSK");
-        let types = one(&window, "SHL.SPC.220.101.DSK");
+        let types = one(&window, "SHL.SPC.220.101.DSK@!toggle");
         assert!(
             library.absolute_position().x < 400.0,
             "Type library is in the sidebar"

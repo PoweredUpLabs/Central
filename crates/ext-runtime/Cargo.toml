@@ -24,7 +24,6 @@ db-sync.workspace = true
 hw-solana-nfc.workspace = true
 hw-media-automation.workspace = true
 tool-ledger-finance.workspace = true
-conn-banking-sync.workspace = true
 tool-billbot.workspace = true
 tool-time-engine.workspace = true
 tool-community-engine.workspace = true

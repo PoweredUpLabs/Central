@@ -49,6 +49,9 @@ export component GridColumns inherits VerticalLayout {
                     }
                 }
                 TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.QRY.210.203.DSK";
+                    accessible-value: "visible:" + col.property_key;
                     clicked => { ViewsUiBridge.toggle_column_visible(col.property_key); }
                 }
             }
@@ -93,6 +96,9 @@ export component GridColumns inherits VerticalLayout {
                 vertical-alignment: center;
             }
             TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.210.203.DSK";
+                accessible-value: "wrap:" + ViewsUiBridge.draft_summary_property;
                 clicked => { ViewsUiBridge.toggle_column_wrap(ViewsUiBridge.draft_summary_property); }
             }
         }
@@ -109,6 +115,9 @@ export component GridColumns inherits VerticalLayout {
                 vertical-alignment: center;
             }
             TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.210.203.DSK";
+                accessible-value: "date-format:" + ViewsUiBridge.draft_summary_property;
                 clicked => {
                     ViewsUiBridge.set_column_date_format(ViewsUiBridge.draft_summary_property, "relative");
                 }
@@ -168,6 +177,9 @@ export component GridColumns inherits VerticalLayout {
                 }
             }
             TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.210.106.DSK";
+                accessible-value: "kind:" + kind;
                 clicked => {
                     ViewsUiBridge.draft_summary_kind = kind;
                     ViewsUiBridge.set_summary(ViewsUiBridge.draft_summary_property, kind);
@@ -336,6 +348,9 @@ export component GridColumns inherits VerticalLayout {
                     border-color: CentralTokens.color-border-strong;
                     background: row.selected ? CentralTokens.color-accent-primary : transparent;
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.210.204.DSK";
+                        accessible-value: "select:" + row.id;
                         clicked => {
                             ViewsUiBridge.select_rows(row.id);
                         }
@@ -367,6 +382,9 @@ export component GridColumns inherits VerticalLayout {
                 vertical-alignment: center;
             }
             TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.210.201.DSK";
+                accessible-value: "load-more";
                 clicked => { ViewsUiBridge.load_more(); }
             }
         }

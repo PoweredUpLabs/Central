@@ -35,9 +35,9 @@ pub use type_object::{
     type_key_of, type_layout_of, type_name, type_panel_properties, type_plural_name, TYPE_KIND,
 };
 pub use values::{
-    coerce_legacy_property_value, layout_type_from_slug, layout_type_slug, property_format_slug,
-    property_format_token, read_bool_prop, read_id_list_prop, read_string_prop, write_id_list_prop,
-    SYSTEM_PROPERTY_KEYS, SYSTEM_PROPERTY_SPECS,
+    coerce_legacy_property_value, object_layout_from_slug, object_layout_slug,
+    property_format_slug, property_format_token, read_bool_prop, read_id_list_prop,
+    read_string_prop, write_id_list_prop, SYSTEM_PROPERTY_KEYS, SYSTEM_PROPERTY_SPECS,
 };
 pub use view::{
     CardSize, Condition, FilterTree, FilterValue, RelativeDate, SortRule, Summary, ViewColumn,

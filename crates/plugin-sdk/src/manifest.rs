@@ -169,7 +169,9 @@ pub struct Contributes {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct Requires {
-    /// Pack ids the plugin needs (same meaning as a pack's `required_packs`).
+    /// Type pack ids the plugin needs in the Space, lowercase kebab case
+    /// (`pack-freelance-ops`). Installing the plugin offers to install any that are
+    /// missing first (`MKT.TPK.210.203.DSK`).
     pub packs: Vec<String>,
 }
 
@@ -209,6 +211,8 @@ pub enum ManifestError {
     BadVersion { key: &'static str, message: String },
     #[error("contribution id `{0}` is listed twice")]
     DuplicateContribution(String),
+    #[error("pack id `{0}` in `requires.packs` must be lowercase kebab case (a-z, 0-9, -)")]
+    BadPackId(String),
 }
 
 impl Manifest {
@@ -324,6 +328,9 @@ impl Manifest {
             packs: r.opt_list("packs")?,
         };
         r.finish(&["packs"]);
+        if let Some(bad) = requires.packs.iter().find(|id| !is_kebab(id)) {
+            return Err(ManifestError::BadPackId(bad.clone()));
+        }
 
         let manifest = Manifest {
             plugin: PluginInfo {

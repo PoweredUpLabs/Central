@@ -72,4 +72,74 @@ pub fn cvs_blk_150_101_links_and_backlinks_panel() {
         panel.links.iter().map(|d| d.title()).collect::<Vec<_>>(),
         vec!["Beacon"]
     );
+
+    vault
+        .define_library_property(
+            "space-personal-vault",
+            db_core::LibraryPropertyDraft {
+                name: "Across".into(),
+                format: db_core::PropertyFormat::Objects,
+                options: Vec::new(),
+                date_includes_time: false,
+                allowed_type_keys: Vec::new(),
+                display_format: None,
+                type_keys: vec!["note".into()],
+            },
+        )
+        .unwrap();
+    let harbor = vault
+        .create_object("space-personal-vault", ObjectType::Note, "Harbor", None)
+        .unwrap();
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::UpdateObjectProperty {
+            object_id: object_id.clone(),
+            prop_key: "across".into(),
+            prop_type: "object".into(),
+            value: harbor.id.clone(),
+            is_public: true,
+        },
+    );
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::OpenObject {
+            object_id: object_id.clone(),
+        },
+    );
+    let outgoing: Vec<_> = snapshot
+        .active_object_links
+        .iter()
+        .map(|card| card.title.as_str())
+        .collect();
+    assert!(outgoing.contains(&"Beacon"), "links={outgoing:?}");
+    assert!(outgoing.contains(&"Harbor"), "links={outgoing:?}");
+
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::OpenObject {
+            object_id: harbor.id.clone(),
+        },
+    );
+    let incoming: Vec<_> = snapshot
+        .active_object_backlinks
+        .iter()
+        .map(|card| card.title.as_str())
+        .collect();
+    assert!(incoming.contains(&"Atlas"), "backlinks={incoming:?}");
+
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::UpdateObjectProperty {
+            object_id: object_id.clone(),
+            prop_key: "across".into(),
+            prop_type: "object".into(),
+            value: format!("-{}", harbor.id),
+            is_public: true,
+        },
+    );
+    let back = vault.backlinks_of(&harbor.id).unwrap();
+    assert!(
+        !back.contains(&object_id),
+        "removing Across should drop the backlink: {back:?}"
+    );
 }

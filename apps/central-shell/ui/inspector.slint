@@ -6,8 +6,9 @@
 // Callbacks mirror ObjectPageEditor so the shell can wire both to the same handlers.
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
-import { UiObjectCard, UiProperty } from "models.slint";
+import { UiObjectCard, UiProperty, UiSharedWithPopoverRow } from "models.slint";
 import { IconButton, PropertyLabel, PropertyRow, ObjectRow, CentralGlyphs } from "primitives.slint";
+import { SharedWithSidebarRow, SharedWithPopover } from "rsb/shared-with.slint";
 
 // SHL.RSB.210.101.DSK@edit-type: opens the editing type sidebar for the object's type.
 component EditTypeButton inherits Rectangle {
@@ -82,23 +83,33 @@ export component ObjectInspector inherits Rectangle {
     in property <bool> show-locks: false;
     // Row keys, Type first ("type,tag,status"), from the bridge.
     in property <string> rows-key: "type";
+    // Local section keys (SHL.RSB.210.202.DSK), comma-separated.
+    in property <string> local-key: "";
+    // Local starts collapsed each time the sidebar opens.
+    in-out property <bool> local-open: false;
+    in-out property <bool> local-hint: false;
     in property <bool> show-more: true;
     in property <bool> visibility-editable: true;
     in-out property <bool> add-property-open: false;
     in-out property <string> new-prop-name: "";
     in-out property <string> new-prop-type: "text";
     in-out property <bool> type-picking: false;
+    in-out property <bool> shared-with-open: false;
+    in property <[UiSharedWithPopoverRow]> shared-with-rows: [];
 
     callback update-property(/* obj-id */ string, /* key */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool);
     callback add-property(/* obj-id */ string, /* name */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool, /* save-schema */ bool);
-    callback link-property(/* obj-id */ string, /* key */ string, /* is-public */ bool);
     callback create-option(/* obj-id */ string, /* key */ string, /* name */ string, /* is-public */ bool);
     callback edit-options(/* property-id */ string);
     callback toggle-object-visibility(/* obj-id */ string);
     callback open-object(/* obj-id */ string);
     callback more-clicked();
     callback edit-type();
+    callback move-to-type(/* obj-id */ string, /* key */ string);
     callback toggle-visibility(/* obj-id */ string, /* key */ string);
+    callback toggle-shared-with-row(/* grant-id */ string);
+    callback open-privacy-for-object();
+    callback move-shared-person(/* grantee-key */ string);
 
     width: CentralTokens.layout-inspector-width;
     horizontal-stretch: 0;
@@ -110,6 +121,16 @@ export component ObjectInspector inherits Rectangle {
     // sit under the properties; menu CVS.BLK.410.001.DSK.
     accessible-label: "SHL.RSB.210.101.DSK";
     accessible-value: "rows:" + root.rows-key;
+
+    SharedWithPopover {
+        object-id: root.active-object.id;
+        open <=> root.shared-with-open;
+        rows: root.shared-with-rows;
+        close => { root.shared-with-open = false; }
+        toggle-row(grant-id) => { root.toggle-shared-with-row(grant-id); }
+        open-privacy => { root.open-privacy-for-object(); }
+        move-private-space(key) => { root.move-shared-person(key); }
+    }
 
     // Left hairline (border-subtle), per the design.
     Rectangle {
@@ -218,7 +239,11 @@ export component ObjectInspector inherits Rectangle {
 
                         VerticalLayout {
                         for prop in root.properties : VerticalLayout {
-                            if prop.key != "icon" && prop.key != "icon_color" : PropertyRow {
+                            if prop.key == "shared_with" : SharedWithSidebarRow {
+                                summary: prop.value;
+                                open-popover => { root.shared-with-open = true; }
+                            }
+                            if prop.key != "icon" && prop.key != "icon_color" && prop.key != "shared_with" && prop.section != "local" && prop.section != "editor" : PropertyRow {
                                 property: prop;
                                 read-only: prop.read_only;
                                 show-lock: root.show-locks;
@@ -230,9 +255,6 @@ export component ObjectInspector inherits Rectangle {
                                 }
                                 open-property-target(id) => {
                                     root.open-object(id);
-                                }
-                                link-property(key, is-public) => {
-                                    root.link-property(root.active-object.id, key, is-public);
                                 }
                                 create-option(key, name, is-public) => {
                                     root.create-option(root.active-object.id, key, name, is-public);
@@ -325,37 +347,158 @@ export component ObjectInspector inherits Rectangle {
                         }
                     }
 
-                    // Add property: closed = ghost row, open = name + type + Add.
-                    if !root.add-property-open : Rectangle {
-                        height: 30px;
+                    // SHL.RSB.210.202.DSK Local: properties on this object only, not on
+                    // its type. Collapsed when the sidebar opens; plus adds one here.
+                    Rectangle {
+                        accessible-role: groupbox;
+                        accessible-label: "SHL.RSB.210.202.DSK";
+                        accessible-value: "local:" + root.local-key;
 
-                        add-touch := TouchArea {
-                            accessible-role: button;
-                            accessible-label: "CVS.BLK.120.202.DSK";
-                            accessible-value: "closed";
-                            mouse-cursor: pointer;
-                            clicked => {
-                                root.add-property-open = true;
+                        VerticalLayout {
+                            spacing: CentralTokens.spacing-2xs;
+
+                            HorizontalLayout {
+                                height: 28px;
+                                spacing: CentralTokens.spacing-xs;
+
+                                Rectangle {
+                                    horizontal-stretch: 1;
+
+                                    local-touch := TouchArea {
+                                        accessible-role: button;
+                                        accessible-label: "SHL.RSB.210.202.DSK";
+                                        accessible-value: root.local-open ? "expanded" : "collapsed";
+                                        mouse-cursor: pointer;
+                                        clicked => {
+                                            root.local-open = !root.local-open;
+                                        }
+                                    }
+
+                                    HorizontalLayout {
+                                        spacing: 6px;
+                                        alignment: start;
+
+                                        Image {
+                                            width: 14px;
+                                            height: 14px;
+                                            y: (parent.height - self.height) / 2;
+                                            source: root.local-open ? CentralIcons.chevron-down : CentralIcons.chevron-right;
+                                            colorize: CentralTokens.color-text-muted;
+                                        }
+
+                                        Text {
+                                            text: "Local";
+                                            color: local-touch.has-hover ? CentralTokens.color-text-secondary : CentralTokens.color-text-muted;
+                                            font-size: CentralTokens.font-body-sm;
+                                            font-weight: 500;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                }
+
+                                Rectangle {
+                                    width: 20px;
+
+                                    hint-touch := TouchArea {
+                                        accessible-role: button;
+                                        accessible-label: "SHL.RSB.210.202.DSK";
+                                        accessible-value: "hint";
+                                        mouse-cursor: pointer;
+                                        clicked => {
+                                            root.local-hint = !root.local-hint;
+                                        }
+                                    }
+
+                                    Text {
+                                        text: "?";
+                                        color: hint-touch.has-hover ? CentralTokens.color-text-secondary : CentralTokens.color-text-muted;
+                                        font-size: CentralTokens.font-body-sm;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                }
+
+                                Rectangle {
+                                    width: 20px;
+
+                                    local-add := TouchArea {
+                                        accessible-role: button;
+                                        accessible-label: "SHL.RSB.210.202.DSK";
+                                        accessible-value: "add";
+                                        mouse-cursor: pointer;
+                                        clicked => {
+                                            root.local-open = true;
+                                            root.add-property-open = true;
+                                        }
+                                    }
+
+                                    Image {
+                                        width: 16px;
+                                        height: 16px;
+                                        x: (parent.width - self.width) / 2;
+                                        y: (parent.height - self.height) / 2;
+                                        source: CentralIcons.add;
+                                        colorize: local-add.has-hover ? CentralTokens.color-text-secondary : CentralTokens.color-text-muted;
+                                    }
+                                }
                             }
-                        }
 
-                        HorizontalLayout {
-                            spacing: CentralTokens.spacing-sm;
-                            alignment: start;
-
-                            Image {
-                                width: 16px;
-                                height: 16px;
-                                y: (parent.height - self.height) / 2;
-                                source: CentralIcons.add;
-                                colorize: add-touch.has-hover ? CentralTokens.color-text-secondary : CentralTokens.color-text-muted;
+                            if root.local-hint : EmptyNote {
+                                text: "Properties added to this object only. They aren't part of its type.";
                             }
 
-                            Text {
-                                text: "Add property";
-                                color: add-touch.has-hover ? CentralTokens.color-text-secondary : CentralTokens.color-text-muted;
-                                font-size: CentralTokens.font-body-sm;
-                                vertical-alignment: center;
+                            if root.local-open : VerticalLayout {
+                                spacing: CentralTokens.spacing-xs;
+
+                                for prop in root.properties : HorizontalLayout {
+                                    if prop.section == "local" : HorizontalLayout {
+                                        spacing: CentralTokens.spacing-xs;
+
+                                        PropertyRow {
+                                            horizontal-stretch: 1;
+                                            property: prop;
+                                            read-only: prop.read_only;
+                                            show-lock: root.show-locks;
+                                            toggle-lock(key) => {
+                                                root.toggle-visibility(root.active-object.id, key);
+                                            }
+                                            update-value(key, prop-type, value, is-public) => {
+                                                root.update-property(root.active-object.id, key, prop-type, value, is-public);
+                                            }
+                                            open-property-target(id) => {
+                                                root.open-object(id);
+                                            }
+                                            create-option(key, name, is-public) => {
+                                                root.create-option(root.active-object.id, key, name, is-public);
+                                            }
+                                            edit-options(id) => {
+                                                root.edit-options(id);
+                                            }
+                                        }
+
+                                        Rectangle {
+                                            width: to-type-text.preferred-width + 2 * CentralTokens.spacing-xs;
+
+                                            to-type-touch := TouchArea {
+                                                accessible-role: button;
+                                                accessible-label: "SHL.RSB.210.202.DSK";
+                                                accessible-value: "to-type:" + prop.key;
+                                                mouse-cursor: pointer;
+                                                clicked => {
+                                                    root.move-to-type(root.active-object.id, prop.key);
+                                                }
+                                            }
+
+                                            to-type-text := Text {
+                                                text: "Add to type";
+                                                color: to-type-touch.has-hover ? CentralTokens.color-text-secondary : CentralTokens.color-text-muted;
+                                                font-size: CentralTokens.font-caption;
+                                                horizontal-alignment: center;
+                                                vertical-alignment: center;
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -383,7 +526,7 @@ export component ObjectInspector inherits Rectangle {
                                 accessible-label: "CVS.BLK.120.202.DSK";
                                 accepted => {
                                     if root.new-prop-name != "" {
-                                        root.add-property(root.active-object.id, root.new-prop-name, root.new-prop-type, "", true, true);
+                                        root.add-property(root.active-object.id, root.new-prop-name, root.new-prop-type, "", true, false);
                                         root.new-prop-name = "";
                                         root.add-property-open = false;
                                     }
@@ -447,7 +590,7 @@ export component ObjectInspector inherits Rectangle {
                                     mouse-cursor: pointer;
                                     clicked => {
                                         if root.new-prop-name != "" {
-                                            root.add-property(root.active-object.id, root.new-prop-name, root.new-prop-type, "", true, true);
+                                            root.add-property(root.active-object.id, root.new-prop-name, root.new-prop-type, "", true, false);
                                             root.new-prop-name = "";
                                             root.add-property-open = false;
                                             root.type-picking = false;

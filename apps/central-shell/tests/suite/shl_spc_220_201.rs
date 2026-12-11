@@ -17,7 +17,6 @@ pub fn shl_spc_220_201_click_type_routes_zone4_to_query_view() {
 
         let bridge = window.global::<central_shell::CentralUiBridge>();
         bridge.set_active_view_mode("object_editor".into());
-        bridge.set_active_view_tab("shared_data".into());
 
         let rows = common::labeled(&window, "SHL.SPC.220.201.DSK");
         assert!(rows.len() >= 2, "type rows {}", rows.len());
