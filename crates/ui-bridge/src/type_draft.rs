@@ -93,7 +93,7 @@ pub fn apply_in_order(vault: &VaultManager, intents: &[SchemaIntent]) -> Result<
 #[cfg(test)]
 mod tests {
     use super::*;
-    use db_core::{HeaderPosition, LayoutType, PropertiesViewMode};
+    use db_core::{HeaderPosition, ObjectLayout, PropertiesViewMode};
 
     const SPACE: &str = "space-personal-vault";
 
@@ -101,7 +101,7 @@ mod tests {
         let dir = tempfile::tempdir().expect("dir");
         let vault = VaultManager::init_or_load(dir.path()).expect("vault");
         let id = vault
-            .create_type_object(SPACE, "recipe", "Recipe", "Recipes", LayoutType::Basic)
+            .create_type_object(SPACE, "recipe", "Recipe", "Recipes", ObjectLayout::Basic)
             .expect("type")
             .id;
         (dir, vault, id)
@@ -168,7 +168,7 @@ mod tests {
             .set_type_layout_settings(
                 &id,
                 &TypeLayoutSettings {
-                    layout: LayoutType::Profile,
+                    layout: ObjectLayout::Profile,
                     header_position: HeaderPosition::Right,
                     properties_view: PropertiesViewMode::List,
                     full_width: true,

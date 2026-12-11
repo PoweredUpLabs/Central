@@ -675,9 +675,7 @@ fn dispatch(module: &str, test: &str) {
         ("shl_rsb_320", "shl_rsb_320_001_layout_widget") => {
             shl_rsb_320::shl_rsb_320_001_layout_widget()
         }
-        ("shl_rsb_320", "shl_rsb_320_201_layout_type") => {
-            shl_rsb_320::shl_rsb_320_201_layout_type()
-        }
+        ("shl_rsb_320", "shl_rsb_320_201_layout") => shl_rsb_320::shl_rsb_320_201_layout(),
         ("shl_rsb_320", "shl_rsb_320_202_header_position") => {
             shl_rsb_320::shl_rsb_320_202_header_position()
         }
@@ -1062,7 +1060,7 @@ const TESTS: &[(&str, &str)] = &[
     ("shl_rsb_220", "shl_rsb_220_201_save_and_cancel"),
     ("shl_rsb_220", "shl_rsb_310_201_type_names"),
     ("shl_rsb_320", "shl_rsb_320_001_layout_widget"),
-    ("shl_rsb_320", "shl_rsb_320_201_layout_type"),
+    ("shl_rsb_320", "shl_rsb_320_201_layout"),
     ("shl_rsb_320", "shl_rsb_320_202_header_position"),
     ("shl_rsb_320", "shl_rsb_320_203_properties_view"),
     ("shl_rsb_320", "shl_rsb_320_204_full_width"),

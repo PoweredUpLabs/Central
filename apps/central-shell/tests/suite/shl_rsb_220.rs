@@ -17,7 +17,7 @@ use std::time::Duration;
 
 use central_shell::{bind_snapshot_to_slint, wire_schema_ui, CentralShell};
 use db_core::model::{type_name, type_plural_name};
-use db_core::{LayoutType, ObjectType, VaultManager};
+use db_core::{ObjectLayout, ObjectType, VaultManager};
 use ui_bridge::{UiIntent, UiViewportSnapshot};
 
 const SPACE: &str = "space-personal-vault";
@@ -30,7 +30,7 @@ struct Fixture {
 
 fn fixture(vault: &VaultManager) -> Fixture {
     let ty = vault
-        .create_type_object(SPACE, "recipe", "Recipe", "Recipes", LayoutType::Basic)
+        .create_type_object(SPACE, "recipe", "Recipe", "Recipes", ObjectLayout::Basic)
         .expect("recipe type");
     let soup = vault
         .create_object(SPACE, ObjectType::Custom("recipe".into()), "Soup", None)
