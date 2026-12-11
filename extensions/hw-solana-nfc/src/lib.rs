@@ -122,7 +122,6 @@ pub fn capability_manifest() -> ExtensionCapabilityManifest {
         allowed_read_types: vec![ObjectType::User, ObjectType::EventTicket],
         allowed_emit_types: vec![ObjectType::ShowLog],
         allowed_domains: vec!["api.mainnet-beta.solana.com".to_string()],
-        required_packs: Vec::new(),
         required_ucan_capabilities: vec!["hw/nfc".to_string(), "object/write".to_string()],
     }
 }

@@ -14,9 +14,9 @@ mod hub;
 mod journal;
 mod media;
 mod nfc;
+mod pack_deps;
 mod seal;
 mod space;
-mod tool_packs;
 mod type_pack;
 
 pub use anytype::{connect_anytype_mcp, spawn_anytype_fixture, AnytypeConnectReport};
@@ -46,11 +46,9 @@ pub use nfc::{
     issue_ntag_challenge, sign_member_tap, verify_local_member_tap, verify_ntag424_tap,
     VerifiedTap, NFC_STATUS_LABEL,
 };
+pub use pack_deps::{install_required_packs, missing_packs, RequiredPacksInstall};
 pub use seal::{open_connector_secret, seal_connector_secret, SealedSecret};
 pub use space::PERSONAL_SPACE;
-pub use tool_packs::{
-    install_required_packs, install_tool_with_packs, missing_packs, missing_tool_packs, ToolInstall,
-};
 pub use type_pack::{
     first_party_type_packs, freelance_ops_pack, install_type_pack, installed_type_packs,
     media_library_pack, uninstall_type_pack, TypePack, TypePackInstall, TypePackOption,

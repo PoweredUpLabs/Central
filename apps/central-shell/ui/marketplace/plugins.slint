@@ -209,13 +209,13 @@ component PluginPackOffer inherits Rectangle {
         spacing: CentralTokens.spacing-sm;
 
         Text {
-            text: "Install required packs";
+            text: "Install " + MarketplaceState.plugin-offer-name + " and the packs it needs?";
             color: CentralTokens.color-text-primary;
             font-size: CentralTokens.font-body-md;
             font-weight: 700;
         }
         Text {
-            text: "This plugin needs these packs in the Space. They add types you can keep using after the tool is gone.";
+            text: "These packs add types to the Space. They stay, with their objects, if you remove the plugin later.";
             color: CentralTokens.color-text-secondary;
             font-size: CentralTokens.font-caption;
             wrap: word-wrap;
@@ -261,7 +261,7 @@ component PluginPackOffer inherits Rectangle {
                 TouchArea {
                     accessible-role: button;
                     accessible-label: "MKT.TPK.210.203.DSK";
-                    accessible-value: "cancel";
+                    accessible-value: "cancel:" + MarketplaceState.plugin-offer-id;
                     clicked => {
                         MarketplaceState.cancel-plugin-install();
                     }
@@ -283,7 +283,7 @@ component PluginPackOffer inherits Rectangle {
                 TouchArea {
                     accessible-role: button;
                     accessible-label: "MKT.TPK.210.203.DSK";
-                    accessible-value: "confirm";
+                    accessible-value: "confirm:" + MarketplaceState.plugin-offer-id;
                     clicked => {
                         MarketplaceState.confirm-plugin-install(MarketplaceState.plugin-offer-id);
                     }

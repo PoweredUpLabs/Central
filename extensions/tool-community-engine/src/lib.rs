@@ -39,7 +39,6 @@ pub fn capability_manifest() -> ExtensionCapabilityManifest {
         allowed_read_types: vec![ObjectType::VotingTopic],
         allowed_emit_types: vec![ObjectType::VotingTopic],
         allowed_domains: vec![],
-        required_packs: Vec::new(),
         required_ucan_capabilities: vec!["object/read".to_string(), "object/write".to_string()],
     }
 }

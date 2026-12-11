@@ -261,8 +261,8 @@ fn dispatch(module: &str, test: &str) {
         ("mkt_tpk_210_202", "mkt_tpk_210_202_install_and_remove_type_pack") => {
             mkt_tpk_210_202::mkt_tpk_210_202_install_and_remove_type_pack()
         }
-        ("mkt_tpk_210_203", "mkt_tpk_210_203_tool_install_offers_packs") => {
-            mkt_tpk_210_203::mkt_tpk_210_203_tool_install_offers_packs()
+        ("mkt_tpk_210_203", "mkt_tpk_210_203_plugin_install_offers_packs") => {
+            mkt_tpk_210_203::mkt_tpk_210_203_plugin_install_offers_packs()
         }
         ("mkt_tpl_210_201", "mkt_tpl_210_201_install_plugins") => {
             mkt_tpl_210_201::mkt_tpl_210_201_install_plugins()
@@ -448,7 +448,7 @@ const TESTS: &[(&str, &str)] = &[
     ),
     (
         "mkt_tpk_210_203",
-        "mkt_tpk_210_203_tool_install_offers_packs",
+        "mkt_tpk_210_203_plugin_install_offers_packs",
     ),
     ("mkt_tpl_210_201", "mkt_tpl_210_201_install_plugins"),
     ("mkt_tpl_110_101", "mkt_tpl_110_101_category_chips"),

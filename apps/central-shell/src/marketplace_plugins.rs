@@ -58,6 +58,7 @@ pub fn wire_marketplace_plugins(window: &CentralShell, runtime: &'static PluginR
                 if let Some(window) = weak.upgrade() {
                     let state = window.global::<MarketplaceState>();
                     state.set_plugin_offer_packs(lines.into());
+                    state.set_plugin_offer_name(plugin_name(runtime, &id).into());
                     state.set_plugin_offer_id(id.into());
                 }
             }
@@ -100,6 +101,16 @@ fn required_packs(runtime: &PluginRuntime, id: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
+fn plugin_name(runtime: &PluginRuntime, id: &str) -> String {
+    runtime
+        .host()
+        .catalog()
+        .into_iter()
+        .find(|entry| entry.id == id)
+        .map(|entry| entry.name)
+        .unwrap_or_else(|| id.to_string())
+}
+
 fn vault_for_packs(runtime: &PluginRuntime) -> Option<Arc<Mutex<VaultManager>>> {
     runtime.backend().connected_vault()
 }
@@ -115,7 +126,8 @@ fn pack_offer(runtime: &PluginRuntime, id: &str) -> Result<Option<String>, Strin
         return Err(format!("{id}: open a vault first, it needs packs"));
     };
     let v = vault.lock().map_err(|_| format!("{id}: vault busy"))?;
-    let missing = missing_packs(&v, PERSONAL_SPACE, id, &packs).map_err(|e| e.to_string())?;
+    let missing =
+        missing_packs(&v, PERSONAL_SPACE, &packs).map_err(|e| format!("{id}: needs {e}"))?;
     if missing.is_empty() {
         return Ok(None);
     }
@@ -136,17 +148,13 @@ fn install_packs(runtime: &PluginRuntime, id: &str) -> Result<String, String> {
         return Err(format!("{id}: open a vault first, it needs packs"));
     };
     let v = vault.lock().map_err(|_| format!("{id}: vault busy"))?;
-    let report =
-        install_required_packs(&v, PERSONAL_SPACE, id, &packs).map_err(|e| e.to_string())?;
-    let ids: Vec<&str> = report
-        .installed_packs
-        .iter()
-        .map(|p| p.pack_id.as_str())
-        .collect();
-    Ok(if ids.is_empty() {
-        String::new()
+    let report = install_required_packs(&v, PERSONAL_SPACE, &packs)
+        .map_err(|e| format!("{id}: packs not installed, {e}"))?;
+    let summary = report.summary();
+    Ok(if summary.is_empty() {
+        summary
     } else {
-        format!("; added packs {}", ids.join(", "))
+        format!("; {summary}")
     })
 }
 
@@ -154,6 +162,7 @@ fn clear_offer(weak: &slint::Weak<CentralShell>) {
     if let Some(window) = weak.upgrade() {
         let state = window.global::<MarketplaceState>();
         state.set_plugin_offer_id("".into());
+        state.set_plugin_offer_name("".into());
         state.set_plugin_offer_packs("".into());
     }
 }

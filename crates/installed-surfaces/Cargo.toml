@@ -26,6 +26,3 @@ conn-anytype-mcp.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
-tool-billbot.workspace = true
-tool-ledger-finance.workspace = true
-tool-community-engine.workspace = true

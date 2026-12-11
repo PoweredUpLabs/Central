@@ -65,7 +65,6 @@ pub fn capability_manifest() -> ExtensionCapabilityManifest {
         allowed_read_types: vec![ObjectType::TimeBlock, ObjectType::Person],
         allowed_emit_types: vec![ObjectType::Invoice],
         allowed_domains: vec![],
-        required_packs: vec!["pack-freelance-ops".to_string()],
         required_ucan_capabilities: vec!["object/read".to_string(), "object/write".to_string()],
     }
 }

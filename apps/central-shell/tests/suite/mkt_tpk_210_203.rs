@@ -23,7 +23,7 @@ fn packs(vault: &std::sync::Mutex<db_core::VaultManager>) -> Vec<String> {
     installed_surfaces::installed_type_packs(&v, SPACE).expect("packs")
 }
 
-pub fn mkt_tpk_210_203_tool_install_offers_packs() {
+pub fn mkt_tpk_210_203_plugin_install_offers_packs() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     let dir = tempfile::tempdir().expect("temp vault");
@@ -45,8 +45,14 @@ pub fn mkt_tpk_210_203_tool_install_offers_packs() {
 
         // Hello needs no packs: it installs with no offer.
         common::click_label(&window, &format!("MKT.TPL.210.201.DSK@install:{HELLO}")).await;
-        assert_eq!(common::label_count(&window, "MKT.TPK.210.203.DSK@offer:*"), 0);
+        assert_eq!(
+            common::label_count(&window, "MKT.TPK.210.203.DSK@offer:*"),
+            0
+        );
         assert!(wait_until(|| runtime.prefs().is_installed(HELLO)).await);
+        // Wait for the list to refresh, so the next click hits the new card handles.
+        let listed = |id: &str| format!("MKT.TPL.210.201.DSK@uninstall:{id}");
+        assert!(wait_until(|| common::label_count(&window, &listed(HELLO)) == 1).await);
 
         // Billbot needs Freelance & 1099 Financial Ops: the offer lists it and its types.
         common::click_label(&window, &format!("MKT.TPL.210.201.DSK@install:{BILLBOT}")).await;
@@ -62,7 +68,7 @@ pub fn mkt_tpk_210_203_tool_install_offers_packs() {
         assert!(!runtime.prefs().is_installed(BILLBOT));
 
         // Cancel installs nothing.
-        common::click_label(&window, "MKT.TPK.210.203.DSK@cancel").await;
+        common::click_label(&window, &format!("MKT.TPK.210.203.DSK@cancel:{BILLBOT}")).await;
         assert_eq!(
             common::label_count(&window, "MKT.TPK.210.203.DSK@offer:*"),
             0
@@ -72,8 +78,9 @@ pub fn mkt_tpk_210_203_tool_install_offers_packs() {
 
         // Confirm installs the pack, then the plugin.
         common::click_label(&window, &format!("MKT.TPL.210.201.DSK@install:{BILLBOT}")).await;
-        common::click_label(&window, "MKT.TPK.210.203.DSK@confirm").await;
+        common::click_label(&window, &format!("MKT.TPK.210.203.DSK@confirm:{BILLBOT}")).await;
         assert!(wait_until(|| runtime.prefs().is_installed(BILLBOT)).await);
+        assert!(wait_until(|| common::label_count(&window, &listed(BILLBOT)) == 1).await);
         assert_eq!(packs(&vault), vec!["pack-freelance-ops".to_string()]);
         let state = window.global::<MarketplaceState>();
         assert!(
@@ -92,6 +99,7 @@ pub fn mkt_tpk_210_203_tool_install_offers_packs() {
             0
         );
         assert!(wait_until(|| runtime.prefs().is_installed(LEDGER)).await);
+        assert!(wait_until(|| common::label_count(&window, &listed(LEDGER)) == 1).await);
 
         // Uninstalling Billbot keeps the pack and its objects.
         let block_id = {
@@ -102,6 +110,8 @@ pub fn mkt_tpk_210_203_tool_install_offers_packs() {
         };
         common::click_label(&window, &format!("MKT.TPL.210.201.DSK@uninstall:{BILLBOT}")).await;
         assert!(wait_until(|| !runtime.prefs().is_installed(BILLBOT)).await);
+        let install_billbot = format!("MKT.TPL.210.201.DSK@install:{BILLBOT}");
+        assert!(wait_until(|| common::label_count(&window, &install_billbot) == 1).await);
         assert_eq!(packs(&vault), vec!["pack-freelance-ops".to_string()]);
         assert!(vault
             .lock()

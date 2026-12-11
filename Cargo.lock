@@ -4291,9 +4291,6 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.21",
  "tokio",
- "tool-billbot",
- "tool-community-engine",
- "tool-ledger-finance",
  "tool-time-engine",
  "wasmtime",
 ]

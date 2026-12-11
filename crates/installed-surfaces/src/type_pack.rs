@@ -18,7 +18,7 @@ use serde::{Deserialize, Serialize};
 pub const MEDIA_LIBRARY_PACK_ID: &str = "pack-media-library";
 const MEDIA_LIBRARY_JSON: &str = include_str!("../../../packs/pack-media-library/type-pack.json");
 /// First-party Freelance & 1099 Financial Ops pack (Time block, Invoice, Transaction,
-/// Receipt). Ledger, Billbot and Time Engine depend on it (`MKT.TPK.210.203.DSK`).
+/// Receipt). Plugins that need these types name it in `[requires] packs` (`MKT.TPK.210.203.DSK`).
 pub const FREELANCE_OPS_PACK_ID: &str = "pack-freelance-ops";
 const FREELANCE_OPS_JSON: &str = include_str!("../../../packs/pack-freelance-ops/type-pack.json");
 
