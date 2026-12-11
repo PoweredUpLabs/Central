@@ -17,6 +17,14 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **Packs as plugin dependencies** (`CNTRL-F-043` / #217, branch
+  `claude/project-thread-wxmg97`, [#256](https://github.com/PoweredUpLabs/Central/pull/256)). A plugin that lists type packs in
+  `plugin.toml` (`[requires] packs`) gets an offer card on Install for the packs
+  the Space lacks; confirming installs the packs, then the plugin
+  (`MKT.TPK.210.203.DSK`). New Freelance & 1099 Financial Ops type pack (Time
+  block, Invoice, Transaction, Receipt) on the Packs tab. The plugin SDK rejects
+  pack ids that aren't lowercase kebab case.
+
 - **Layout widget in the editing-type sidebar** (`CNTRL-F-040` / #204, branch
   `claude/issue-204-layout-widget-n4t544`, [#247](https://github.com/PoweredUpLabs/Central/pull/247)). The sidebar's layout controls
   move into `ui/rsb/layout-widget.slint` (`SHL.RSB.320.001`, with #198's
