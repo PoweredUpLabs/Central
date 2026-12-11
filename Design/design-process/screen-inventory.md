@@ -109,7 +109,7 @@ Twelve flow boards in the [Workflows section](https://www.figma.com/design/6VXAV
 | Share, then revoke | SHL.TOP.140.401 → CVS.SHR.220.201 → 210.101 → 210.102 / 210.103 → 210.401 |
 | Ask Pepper three ways | SHL.TOP.150.201 + AGT.DRW.010.001 · SHL.SPC.210.201 + AGT.OBJ.210.501 · SHL.CHN.120.201 + AGT.CMD.210.201–203 · AGT.CMD.310.201 + AGT.RTR.210.201.COR |
 | Dashboards and widgets | CVS.DSH.210.101 → 220.101 → TOL.LDG.310.101 / TOL.BIL.310.101 |
-| Install from the marketplace | MKT.STR.010.001 → 110.101 → MKT.TTL.210.201 → SHL.SPC.230.103 → TOL.LDG.210.201 |
+| Install from the marketplace | MKT.STR.010.001 → MKT.TPL.110.101 → MKT.TPL.210.201 → SHL.SPC.230.103 → TOL.LDG.210.201 |
 | Conflict resolution | SHL.TOP.140.101 → AGT.ARB.410.501 → CVS.BLK.010.001 |
 | Delete, restore or purge | CVS.BLK.410.001 → SHL.SPC.240.201 → 240.202 / 240.203 |
 | Settings and the vault | Settings (UNCODED) → SHL.SET.210.201 / 210.202 → 220.101 / 220.202 → 230.201 / 240.101 → 220.201 |

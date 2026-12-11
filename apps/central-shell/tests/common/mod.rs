@@ -159,6 +159,7 @@ pub fn show_sprint17(window: &CentralShell) {
     bridge.set_active_view_tab("sprint17".into());
 }
 
+pub mod plugins;
 pub mod sprint23;
 
 pub async fn click_label(window: &CentralShell, label: &str) {

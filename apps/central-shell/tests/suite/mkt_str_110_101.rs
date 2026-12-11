@@ -7,28 +7,28 @@ pub fn mkt_str_110_101_marketplace_search_field() {
 
     slint::spawn_local(async move {
         let window = common::open_marketplace();
-        common::click_label(&window, "MKT.TTL.210.201.DSK@tab").await;
+        common::click_label(&window, "MKT.TPK.210.201.DSK@tab").await;
         assert_eq!(
             common::label_value(&window, "MKT.STR.010.001.DSK#text"),
-            "Central Marketplace|tools"
+            "Central Marketplace|packs"
         );
 
         let search = common::label_value(&window, "MKT.STR.110.101.DSK");
         assert_eq!(search, "");
         common::click_label(&window, "MKT.STR.110.101.DSK").await;
-        for character in ["b", "i", "l", "l"] {
+        for character in ["j", "o", "u", "r"] {
             common::press(&window, character);
         }
 
-        assert_eq!(common::label_value(&window, "MKT.STR.110.101.DSK"), "bill");
-        let tools = common::label_value(&window, "MKT.TTL.210.201.DSK#text");
+        assert_eq!(common::label_value(&window, "MKT.STR.110.101.DSK"), "jour");
+        let packs = common::label_value(&window, "MKT.TPK.210.201.DSK#text");
         assert!(
-            tools.contains("visible:Billbot|"),
-            "filtered tools were {tools}"
+            packs.contains("visible:Second-Brain Journal|;"),
+            "filtered packs were {packs}"
         );
         assert!(
-            !tools.contains("Ledger|"),
-            "ledger should be filtered out, saw {tools}"
+            !packs.contains("Sovereign CRM|"),
+            "CRM should be filtered out, saw {packs}"
         );
 
         slint::quit_event_loop().unwrap();
