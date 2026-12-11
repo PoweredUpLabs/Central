@@ -55,6 +55,8 @@ mod shl_rsb_010_001;
 mod shl_rsb_110_301;
 #[path = "suite/shl_rsb_210_101.rs"]
 mod shl_rsb_210_101;
+#[path = "suite/shl_rsb_210_202.rs"]
+mod shl_rsb_210_202;
 #[path = "suite/shl_rsb_320.rs"]
 mod shl_rsb_320;
 #[path = "suite/shl_rsb_320_205.rs"]
@@ -667,6 +669,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_rsb_320_205", "shl_rsb_320_205_description_switch_and_note_header") => {
             shl_rsb_320_205::shl_rsb_320_205_description_switch_and_note_header()
         }
+        ("shl_rsb_210_202", "shl_rsb_210_202_local_properties") => {
+            shl_rsb_210_202::shl_rsb_210_202_local_properties()
+        }
         other => panic!("unhandled test {other:?}"),
     }
 }
@@ -1035,4 +1040,5 @@ const TESTS: &[(&str, &str)] = &[
         "shl_rsb_320_205",
         "shl_rsb_320_205_description_switch_and_note_header",
     ),
+    ("shl_rsb_210_202", "shl_rsb_210_202_local_properties"),
 ];

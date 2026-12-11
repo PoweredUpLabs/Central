@@ -700,6 +700,9 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     bridge.set_active_object_type_id(SharedString::from(snapshot.active_object_type_id.as_str()));
     // ENG.VLT.320.220 — the type's Description switch (CNTRL-F-035).
     bridge.set_editor_description_visible(snapshot.active_object_description_visible);
+    bridge.set_active_object_local_rows(SharedString::from(
+        snapshot.active_object_local_rows.as_str(),
+    ));
     // CVS.BLK.140.005 — the calendar's "today".
     let (year, month, day) = db_core::local_today_ymd();
     bridge.set_today_year(year);
@@ -1106,6 +1109,14 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
     let tx = ui_handle.intent_tx.clone();
     bridge.on_toggle_property_visibility(move |obj_id, prop_key| {
         let _ = tx.try_send(UiIntent::TogglePropertyVisibility {
+            object_id: obj_id.to_string(),
+            prop_key: prop_key.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_move_property_to_type(move |obj_id, prop_key| {
+        let _ = tx.try_send(UiIntent::MovePropertyToType {
             object_id: obj_id.to_string(),
             prop_key: prop_key.to_string(),
         });
