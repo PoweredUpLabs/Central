@@ -17,6 +17,12 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **Central Talk live voice pipeline** (`CNTRL-F-018` / #144, branch
+  `grok/issue-144-live-pipeline`): Host contributed-grantee API (#218), live
+  PTT STT → agent → TTS in `plugins/ai`, conversation turn persistence via
+  `conversation_message`, and shell `PluginHost` binding for async turns;
+  tests `voice_live_pipeline`, `voice_grantees_host`.
+
 - **Central Talk voice phases C–D** (`CNTRL-F-018` / #144, branch
   `grok/issue-144-copilot-voice`): Central Talk drawer voice bar, Alt+V push-to-talk,
   optional `mic`/`cpal` capture stubs, AI settings rows for `voice.env` and sealed

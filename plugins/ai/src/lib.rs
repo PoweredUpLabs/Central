@@ -40,8 +40,9 @@ impl Plugin for AiPlugin {
         plugin_manifest()
     }
 
-    fn activate(&self, _host: &dyn Host) -> Result<(), PluginError> {
-        voice::app::register_voice_grantees_stub();
+    fn activate(&self, host: &dyn Host) -> Result<(), PluginError> {
+        voice::app::register_voice_grantees(host)?;
+        voice::app::conversation_turn::bind_conversation_sink();
         let voice = voice::central_talk_env::CentralTalkVoiceEnv::load();
         voice::central_talk_env::apply_to_process(&voice);
         voice::ui::apply_voice_env_file_if_present();
