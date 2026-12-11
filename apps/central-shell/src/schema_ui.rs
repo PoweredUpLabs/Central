@@ -920,8 +920,12 @@ fn save_type_draft(
         Some(draft) if draft.type_id == id => draft,
         _ => TypeDraft::load(vault, &id)?,
     };
+    let default_pick = bridge.get_type_edit_default_template().to_string();
     let intents = match draft.save_intents(name, plural) {
-        Ok(intents) => intents,
+        Ok(mut intents) => {
+            intents.extend(draft.default_template_intent(&default_pick));
+            intents
+        }
         Err(message) => {
             bridge.set_type_edit_error(SharedString::from(message));
             return Ok(());
@@ -1294,7 +1298,79 @@ fn project_type_editor(
         })
         .collect();
     bridge.set_type_edit_header_properties(model_rows(header));
+    bridge.set_type_edit_default_template(SharedString::from(
+        doc.public_properties
+            .get("default_template_id")
+            .and_then(PropertyValue::as_text)
+            .unwrap_or_default(),
+    ));
+    project_type_templates(window, vault, doc)
+}
+
+/// SHL.RSB.330.101 — the Templates widget's cards: the type's templates in title
+/// order, each with the start of its body.
+fn project_type_templates(
+    window: &CentralShell,
+    vault: &VaultManager,
+    doc: &db_core::ObjectDoc,
+) -> Result<(), VaultError> {
+    let bridge = window.global::<SchemaUiBridge>();
+    let type_key = type_key_of(doc).unwrap_or_default();
+    let templates = vault.list_type_templates(SPACE, &type_key, &QueryCapability::owner())?;
+    let ids: Vec<&str> = templates.iter().map(|t| t.id.as_str()).collect();
+    bridge.set_type_edit_template_ids(SharedString::from(ids.join(",")));
+    bridge.set_type_edit_templates(model_rows(
+        templates
+            .iter()
+            .map(|t| UiTemplateCard {
+                id: SharedString::from(t.id.as_str()),
+                name: SharedString::from(t.title()),
+                target_type: SharedString::from(type_key.as_str()),
+                block_preview: SharedString::from(ui_bridge::template_card_preview(t)),
+            })
+            .collect(),
+    ));
     Ok(())
+}
+
+/// SHL.RSB.330.201 — plus: a "New ‹type›" template, opened in Zone 4 while the
+/// editing type sidebar and its draft stay open. It is the default only when the
+/// type had no template yet.
+fn add_type_template(window: &CentralShell, vault: &VaultManager) -> Result<String, VaultError> {
+    let bridge = window.global::<SchemaUiBridge>();
+    let type_id = bridge.get_type_edit_id().to_string();
+    let doc = vault
+        .get_object(&type_id)?
+        .ok_or_else(|| VaultError::ObjectNotFound(type_id.clone()))?;
+    let type_key = type_key_of(&doc).unwrap_or_default();
+    let first = vault
+        .list_type_templates(SPACE, &type_key, &QueryCapability::owner())?
+        .is_empty();
+    let title = format!("New {}", type_name(&doc));
+    let made = vault.create_type_template(SPACE, &type_key, &title, Default::default(), first)?;
+    if first {
+        // Made default at once: the draft and the widget start from it.
+        TYPE_DRAFT.with(|slot| {
+            if let Some(draft) = slot.borrow_mut().as_mut() {
+                if draft.type_id == type_id {
+                    draft.default_template_id = Some(made.id.clone());
+                }
+            }
+        });
+        bridge.set_type_edit_default_template(SharedString::from(made.id.as_str()));
+    }
+    let doc = vault.get_object(&type_id)?.unwrap_or(doc);
+    project_type_templates(window, vault, &doc)?;
+    Ok(made.id)
+}
+
+/// SHL.RSB.330.101 — open a template in Zone 4; the right sidebar keeps the editing
+/// type sidebar. Called with the vault unlocked: opening an object reads it.
+fn open_template(window: &CentralShell, template_id: &str) {
+    let shell = window.global::<crate::CentralUiBridge>();
+    let mode = shell.get_right_sidebar_mode();
+    shell.invoke_open_object(SharedString::from(template_id));
+    shell.set_right_sidebar_mode(mode);
 }
 
 fn project_property_editor(
@@ -1352,6 +1428,27 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
             with(&weak, &vault, |window, vault| {
                 save_type_draft(window, vault, name.as_str(), plural.as_str())
             });
+        });
+    }
+    {
+        let (weak, vault) = (window.as_weak(), vault.clone());
+        bridge.on_type_edit_add_template(move || {
+            let mut made = None;
+            with(&weak, &vault, |window, vault| {
+                made = Some(add_type_template(window, vault)?);
+                Ok(())
+            });
+            if let (Some(id), Some(window)) = (made, weak.upgrade()) {
+                open_template(&window, &id);
+            }
+        });
+    }
+    {
+        let weak = window.as_weak();
+        bridge.on_type_edit_open_template(move |id| {
+            if let Some(window) = weak.upgrade() {
+                open_template(&window, id.as_str());
+            }
         });
     }
     {

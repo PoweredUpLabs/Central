@@ -275,6 +275,10 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RSB`, not `CVS` (
 - `SHL.RSB.220.201.DSK` Cancel and Save the editing type sidebar's draft (values `cancel`, `save`; the × is `close` and cancels) (📋) — `ui/schema/type-edit-sidebar.slint`; #203
 - `SHL.RSB.310.201.DSK` Type name and plural name fields (description `name`, `plural`); a System type's name is read-only, its plural is not (📋) — `ui/schema/type-edit-sidebar.slint`; #203
 - ~~`CVS.SCM.410.101.DSK`~~ Type-settings sidebar — **retired** 2026-12-11, replaced by `SHL.RSB.220.101.DSK` (#203); not reused
+- `SHL.RSB.330.101.DSK` Templates widget cards: the type's templates in title order, each with its icon, name and the start of its body; the default card is outlined; a click opens the template in Zone 4 and keeps the sidebar and its draft (list value `cards:<ids>;default:<id>`, card value `<template id>`) (📋) — `ui/rsb/templates-widget.slint`; #205
+- `SHL.RSB.330.201.DSK` Plus adds a "New ‹type›" template and opens it; it is the default only when the type had none (value `add`) (📋) — `ui/rsb/templates-widget.slint`; #205
+- `SHL.RSB.330.202.DSK` Set the default template (value `<template id>`); waits for Save, can be changed but not cleared (📋) — `ui/rsb/templates-widget.slint`; #205
+- ~~`CVS.SCM.410.202.DSK`~~ Default template and view in type settings — **retired** 2026-12-11, replaced by `SHL.RSB.330.202.DSK` (#205); default view gets its own code when designed; not reused
 
 **SHL.SET — Settings & Vault Admin**
 

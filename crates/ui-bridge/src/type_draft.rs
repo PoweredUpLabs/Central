@@ -22,6 +22,8 @@ pub struct TypeDraft {
     pub plural: String,
     pub layout: TypeLayoutSettings,
     pub description_visible: bool,
+    /// The type's default template (`ENG.VLT.320.217`) when the sidebar opened.
+    pub default_template_id: Option<String>,
 }
 
 impl TypeDraft {
@@ -36,6 +38,12 @@ impl TypeDraft {
             plural: type_plural_name(&doc),
             layout: vault.type_layout_settings(type_id)?,
             description_visible: vault.type_description_visible(type_id)?,
+            default_template_id: doc
+                .public_properties
+                .get("default_template_id")
+                .and_then(db_core::PropertyValue::as_text)
+                .filter(|id| !id.is_empty())
+                .map(str::to_string),
         })
     }
 
@@ -62,6 +70,20 @@ impl TypeDraft {
             name: name_changed.then(|| name.to_string()),
             plural: plural_changed.then(|| plural.to_string()),
         }])
+    }
+
+    /// SHL.RSB.330.202 — the default template picked in the Templates widget waits
+    /// for Save. An empty pick, or the default as it was, sends nothing: the default
+    /// can be changed but not cleared.
+    pub fn default_template_intent(&self, chosen: &str) -> Option<SchemaIntent> {
+        let chosen = chosen.trim();
+        if chosen.is_empty() || self.default_template_id.as_deref() == Some(chosen) {
+            return None;
+        }
+        Some(SchemaIntent::SetTypeDefaultTemplate {
+            type_id: self.type_id.clone(),
+            template_id: Some(chosen.to_string()),
+        })
     }
 
     /// Intents that put the type's layout and Description switch back to the snapshot.
@@ -110,6 +132,31 @@ mod tests {
     fn names(vault: &VaultManager, id: &str) -> (String, String) {
         let doc = vault.get_object(id).unwrap().unwrap();
         (type_name(&doc), type_plural_name(&doc))
+    }
+
+    #[test]
+    fn default_template_waits_for_save() {
+        let (_d, vault, id) = vault();
+        let none = std::collections::BTreeMap::new();
+        let alpha = vault
+            .create_type_template(SPACE, "recipe", "Alpha", none.clone(), true)
+            .unwrap();
+        let beta = vault
+            .create_type_template(SPACE, "recipe", "Beta", none, false)
+            .unwrap();
+        let draft = TypeDraft::load(&vault, &id).unwrap();
+        assert_eq!(
+            draft.default_template_id.as_deref(),
+            Some(alpha.id.as_str())
+        );
+        assert!(draft.default_template_intent(&alpha.id).is_none());
+        assert!(draft.default_template_intent("").is_none());
+        let intent = draft.default_template_intent(&beta.id).unwrap();
+        apply_in_order(&vault, &[intent]).unwrap();
+        assert_eq!(
+            vault.default_template_id(SPACE, "recipe").unwrap(),
+            Some(beta.id)
+        );
     }
 
     #[test]
