@@ -39,7 +39,7 @@ modules:
     - { code: JRN, name: Second-Brain Journal Pack }
     # Third-party pack MMM codes registered when published (none pre-seeded).
   PLG:
-    - { code: BNK, name: Banking-Sync, localPath: extensions/conn-banking-sync }
+    - { code: BNK, name: Banking-Sync, localPath: plugins/finance }
     - { code: GML, name: Gmail }
     - { code: GCL, name: Google Calendar }
     - { code: NFC, name: Solana-NFC Hardware, localPath: extensions/hw-solana-nfc }

@@ -65,8 +65,6 @@ mod pck_crm_110_201;
 mod pck_jrn_110_201;
 #[path = "suite/plg_atp_610_201.rs"]
 mod plg_atp_610_201;
-#[path = "suite/plg_bnk_610_201.rs"]
-mod plg_bnk_610_201;
 #[path = "suite/plg_gcl_610_201.rs"]
 mod plg_gcl_610_201;
 #[path = "suite/plg_gml_610_201.rs"]
@@ -288,9 +286,6 @@ fn dispatch(module: &str, test: &str) {
         ("plg_atp_610_201", "plg_atp_610_201_anytype_mcp_connector") => {
             plg_atp_610_201::plg_atp_610_201_anytype_mcp_connector()
         }
-        ("plg_bnk_610_201", "plg_bnk_610_201_banking_sync_encrypted_ingestion") => {
-            plg_bnk_610_201::plg_bnk_610_201_banking_sync_encrypted_ingestion()
-        }
         ("plg_gcl_610_201", "plg_gcl_610_201_google_calendar_timeblock_sync") => {
             plg_gcl_610_201::plg_gcl_610_201_google_calendar_timeblock_sync()
         }
@@ -464,10 +459,6 @@ const TESTS: &[(&str, &str)] = &[
         "pck_jrn_110_201_second_brain_journal_templates",
     ),
     ("plg_atp_610_201", "plg_atp_610_201_anytype_mcp_connector"),
-    (
-        "plg_bnk_610_201",
-        "plg_bnk_610_201_banking_sync_encrypted_ingestion",
-    ),
     (
         "plg_gcl_610_201",
         "plg_gcl_610_201_google_calendar_timeblock_sync",

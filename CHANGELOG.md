@@ -36,6 +36,15 @@ Every entry names its pull request or branch. "Open" means not merged into
   failing tests and their errors. Fixed the four central-shell tests that failed
   on `staging` (`shl_hst_070_004`, `shl_hst_096_202`, `eng_qah_020_201`,
   `embedded_voice_serves_healthz`).
+- Bank sync in the finance plugin (CNTRL-F-044 / #212). `plugins/finance` connects a bank
+  through SimpleFIN (paste a setup token) or Plaid with your own keys (Hosted Link), and books
+  each transaction as a ledger entry on a BudgetAccount: outflows to `Expenses:Uncategorized`,
+  inflows to `Income:Uncategorized`, no floats, deduped per account. Sync runs on Sync now and
+  at most 6 calls a day per connection over a 90-day window. Bank secrets go to the OS secret
+  store (Secret Service on Linux) through the plugin host, never into object properties. The
+  old bank code in core (`extensions/conn-banking-sync`, `installed-surfaces` banking and its
+  sample panel) is removed. Codes `PLG.BNK.410.001`, `410.201`, `420.201`, `610.101`,
+  `610.201`, `610.401`.
 - **Widgets rail: Edit widgets / manage sections** (`CNTRL-F-047` / #233). Edit widgets
   (`SHL.SPC.280.201.DSK`) opens manage-sections (`SHL.SPC.280.101.DSK`) to reorder, hide,
   and restore widget-rail sections; widget rows can be reordered and removed in edit mode.
