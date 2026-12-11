@@ -1,8 +1,8 @@
 //! Central's optional AI plugin crate (`PLG.AIX`, CNTRL-F-028 / #187).
 
 use central_plugin_sdk::{
-    export_plugin, ChannelRail, Commands, Host, Manifest, Panels, Plugin, PluginError, Settings,
-    SettingValue, StatusBar, Topbar,
+    export_plugin, ChannelRail, Commands, Host, Manifest, Panels, Plugin, PluginError,
+    SettingValue, Settings, StatusBar, Topbar,
 };
 
 export_plugin!(AiPlugin::default);
@@ -67,10 +67,7 @@ impl Plugin for AiPlugin {
 }
 
 /// `PLG.AIX.010.201` — when plugin settings have no AI flag, read `sprint33_ai.json`.
-pub fn seed_ai_enabled_from_legacy(
-    vault: &db_core::VaultManager,
-    migrate: impl FnOnce(bool),
-) {
+pub fn seed_ai_enabled_from_legacy(vault: &db_core::VaultManager, migrate: impl FnOnce(bool)) {
     if let Ok(legacy) = assistant::legacy_pref(vault) {
         if legacy.enabled {
             migrate(true);

@@ -111,7 +111,10 @@ pub fn invite_assistant_to_space(vault: &VaultManager, space_id: &str) -> Result
     Ok(())
 }
 
-pub fn assistant_invited_to_space(vault: &VaultManager, space_id: &str) -> Result<bool, VaultError> {
+pub fn assistant_invited_to_space(
+    vault: &VaultManager,
+    space_id: &str,
+) -> Result<bool, VaultError> {
     let marker_id = invite_marker_id(space_id);
     let Some(doc) = vault.get_object(&marker_id)? else {
         return Ok(false);
@@ -183,7 +186,10 @@ pub fn assistant_create_and_bulk_edit(
 }
 
 /// Effect kinds recorded for the invited Space, oldest first.
-pub fn assistant_effect_kinds(vault: &VaultManager, space_id: &str) -> Result<Vec<String>, VaultError> {
+pub fn assistant_effect_kinds(
+    vault: &VaultManager,
+    space_id: &str,
+) -> Result<Vec<String>, VaultError> {
     let docs = vault.query_objects(
         space_id,
         Some(&ObjectType::Custom("agent_effect".into())),

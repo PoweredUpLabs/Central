@@ -1,4 +1,5 @@
-import { CentralTokens } from "apps/central-shell/ui/design-tokens.slint";
+import { CentralTokens } from "../../../../apps/central-shell/ui/design-tokens.slint";
+import { CentralFonts } from "../../../../apps/central-shell/ui/central-fonts.slint";
 import { AgtBridge } from "bridge.slint";
 import { AgtCommandCenter } from "cmd.slint";
 import { AgtObjectView } from "obj.slint";
@@ -14,7 +15,7 @@ export component AgtWorkspaceHost inherits Window {
     min-width: 1100px;
     min-height: 760px;
     background: CentralTokens.color-bg-canvas;
-    default-font-family: "sans-serif";
+    default-font-family: CentralFonts.ui-family;
     default-font-size: CentralTokens.font-body-md;
 
     HorizontalLayout {
@@ -49,5 +50,23 @@ export component AgtWorkspaceHost inherits Window {
             width: 420px;
         }
         AgtCopilotDrawer { }
+    }
+}
+
+export component AgtCopilotHost inherits Window {
+    title: "Central — Ask Pepper";
+    preferred-width: 380px;
+    preferred-height: 720px;
+    min-width: 320px;
+    min-height: 480px;
+    background: CentralTokens.color-bg-canvas;
+    default-font-family: CentralFonts.ui-family;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-md;
+        AgtCopilotDrawer {
+            width: 100%;
+            height: 100%;
+        }
     }
 }

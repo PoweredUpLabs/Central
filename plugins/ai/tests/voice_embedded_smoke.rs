@@ -4,9 +4,14 @@ use std::time::Duration;
 
 use central_plugin_ai::voice::ui::spawn_embedded_voice_server;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::sync::Mutex;
+
+/// One global embedded slot in the library — tests must not spawn in parallel.
+static EMBEDDED_TEST_LOCK: Mutex<()> = Mutex::const_new(());
 
 #[tokio::test]
 async fn embedded_voice_serves_healthz() {
+    let _guard = EMBEDDED_TEST_LOCK.lock().await;
     std::env::set_var("VOICE_BIND_ADDR", "127.0.0.1:0");
     let (addr, _handle) = spawn_embedded_voice_server().await.expect("spawn");
     let mut stream = tokio::net::TcpStream::connect(addr).await.expect("connect");
@@ -26,6 +31,7 @@ async fn embedded_voice_serves_healthz() {
 
 #[tokio::test]
 async fn embedded_voice_status_includes_connection() {
+    let _guard = EMBEDDED_TEST_LOCK.lock().await;
     std::env::set_var("VOICE_BIND_ADDR", "127.0.0.1:0");
     let (addr, _handle) = spawn_embedded_voice_server().await.expect("spawn");
     let json = central_plugin_ai::voice::ui::fetch_voice_status_http(addr)

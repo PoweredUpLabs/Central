@@ -67,8 +67,35 @@ pub async fn spawn_embedded_voice_server() -> Result<(SocketAddr, JoinHandle<()>
             abort: handle.abort_handle(),
         });
     }
+    wait_for_embedded_http(addr).await?;
     tracing::info!(%addr, "embedded voice-server listening (CENTRAL_VOICE_EMBEDDED)");
     Ok((addr, handle))
+}
+
+async fn wait_for_embedded_http(addr: SocketAddr) -> Result<(), String> {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::time::{sleep, Duration};
+
+    let request = b"GET /healthz HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n";
+    for attempt in 0..40 {
+        if attempt > 0 {
+            sleep(Duration::from_millis(10)).await;
+        }
+        let Ok(mut stream) = tokio::net::TcpStream::connect(addr).await else {
+            continue;
+        };
+        if stream.write_all(request).await.is_err() {
+            continue;
+        };
+        let mut buf = Vec::new();
+        if stream.read_to_end(&mut buf).await.is_ok() {
+            let text = String::from_utf8_lossy(&buf);
+            if text.contains("200") {
+                return Ok(());
+            }
+        }
+    }
+    Err(format!("embedded voice HTTP not ready at {addr}"))
 }
 
 /// Restart embedded server after settings save; no-op when not embedded.

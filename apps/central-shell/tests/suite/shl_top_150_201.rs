@@ -27,10 +27,7 @@ pub fn shl_top_150_201_copilot_drawer_toggle() {
     slint::spawn_local(async move {
         let window = central_shell::CentralShell::new().expect("shell window");
         window.show().unwrap();
-        let (_dir, runtime) = plugins::wire(
-            &window,
-            vec![central_plugin_ai::central_plugin()],
-        );
+        let (_dir, runtime) = plugins::wire(&window, vec![central_plugin_ai::central_plugin()]);
         runtime.install(AI).expect("install");
         runtime
             .set_setting(

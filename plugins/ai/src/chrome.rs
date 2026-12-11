@@ -9,7 +9,7 @@ use central_plugin_sdk::{
 };
 
 use crate::agt_ui;
-use crate::assistant::{AI_ENABLED, MODEL_CHOICE_KEY, AssistantModelChoice};
+use crate::assistant::{AssistantModelChoice, AI_ENABLED, MODEL_CHOICE_KEY};
 
 pub const CMD_PEPPER: &str = "pepper";
 pub const CMD_COPILOT_TOGGLE: &str = "copilot.toggle";
@@ -78,13 +78,7 @@ impl ChannelRail for AiChrome {
             return Vec::new();
         }
         let selected = self.state.lock().expect("ai chrome").active_pin == "pepper_hq";
-        let mut pin = ChannelPinItem::new(
-            PIN_HQ,
-            PIN_HQ,
-            "pepper_hq",
-            "Pepper HQ",
-            "sparkle",
-        );
+        let mut pin = ChannelPinItem::new(PIN_HQ, PIN_HQ, "pepper_hq", "Pepper HQ", "sparkle");
         pin.selected = selected;
         vec![pin]
     }

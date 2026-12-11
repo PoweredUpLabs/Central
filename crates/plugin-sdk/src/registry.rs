@@ -10,11 +10,10 @@ use std::sync::{Arc, RwLock, Weak};
 use semver::Version;
 
 use crate::{
-    effective_tier, is_compatible, mcp_slug, sdk_label, Category, Command, CommandOutcome, Host,
-    HostError, Manifest, ObjectQuery, ObjectSnapshot, PanelEvent, PanelView, Plugin, PluginError,
-    ChannelPinItem, RegisteredMcpTool, Seam, SettingValue, SettingsPage, StatusItem,
-    TopbarLauncher, Tier, TierProof,
-    FIRST_PARTY_PREFIX,
+    effective_tier, is_compatible, mcp_slug, sdk_label, Category, ChannelPinItem, Command,
+    CommandOutcome, Host, HostError, Manifest, ObjectQuery, ObjectSnapshot, PanelEvent, PanelView,
+    Plugin, PluginError, RegisteredMcpTool, Seam, SettingValue, SettingsPage, StatusItem, Tier,
+    TierProof, TopbarLauncher, FIRST_PARTY_PREFIX,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -301,7 +300,9 @@ impl PluginHost {
     pub fn channel_pins(&self) -> Vec<(String, ChannelPinItem)> {
         let mut out = Vec::new();
         for (id, p) in self.installed() {
-            let Some(rail) = p.channel_rail() else { continue };
+            let Some(rail) = p.channel_rail() else {
+                continue;
+            };
             let allowed = &p.manifest().contributes.channel_pins;
             for item in rail.pins(&self.host_for(&id)) {
                 if allowed.contains(&item.id) {

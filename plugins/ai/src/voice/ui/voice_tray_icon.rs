@@ -69,25 +69,25 @@ fn chat_bubble_pixel(x: u32, y: u32) -> bool {
     let xf = x as f32;
     let yf = y as f32;
     // Rounded rectangle body
-    if xf >= 3.0 && xf <= 19.0 && yf >= 4.0 && yf <= 13.5 {
+    if (3.0..=19.0).contains(&xf) && (4.0..=13.5).contains(&yf) {
         let in_h = yf > 5.0 && yf < 12.5;
         let in_w = xf > 4.5 && xf < 17.5;
         if in_h && in_w {
             return true;
         }
         if (yf - 5.0).abs() < 1.1 || (yf - 12.5).abs() < 1.1 {
-            if xf >= 4.5 && xf <= 17.5 {
+            if (4.5..=17.5).contains(&xf) {
                 return true;
             }
         }
         if (xf - 4.5).abs() < 1.1 || (xf - 17.5).abs() < 1.1 {
-            if yf >= 5.0 && yf <= 12.5 {
+            if (5.0..=12.5).contains(&yf) {
                 return true;
             }
         }
     }
     // Tail (bottom-left)
-    if xf >= 4.0 && xf <= 9.5 && yf >= 12.0 && yf <= 17.5 {
+    if (4.0..=9.5).contains(&xf) && (12.0..=17.5).contains(&yf) {
         if xf + yf * 0.55 <= 14.5 {
             return true;
         }

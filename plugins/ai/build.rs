@@ -13,4 +13,13 @@ fn main() {
     println!("cargo:rerun-if-changed=ui/agt/");
     println!("cargo:rerun-if-changed=../../apps/central-shell/ui/design-tokens.slint");
     println!("cargo:rerun-if-changed=../../apps/central-shell/ui/central-fonts.slint");
+
+    let mut config = slint_build::CompilerConfiguration::new().with_style("fluent-dark".into());
+    if emit_debug {
+        config = config.with_debug_info(true);
+    }
+    slint_build::compile_with_config("ui/agt/workspace.slint", config.clone())
+        .expect("compile ui/agt/workspace.slint");
+    slint_build::compile_with_config("ui/voice/voice-hosts.slint", config)
+        .expect("compile ui/voice/voice-hosts.slint");
 }

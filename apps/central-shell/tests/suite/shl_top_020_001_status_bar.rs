@@ -55,7 +55,9 @@ pub fn shl_top_020_001_status_bar() {
         assert!(sync.absolute_position().x < privacy.absolute_position().x);
         assert!(privacy.absolute_position().x < version.absolute_position().x);
         assert!(
-            ElementHandle::find_by_accessible_label(&window, "SHL.TOP.150.101.DSK").next().is_none()
+            ElementHandle::find_by_accessible_label(&window, "SHL.TOP.150.101.DSK")
+                .next()
+                .is_none()
         );
 
         bridge.set_status_object_stats("412 words · 2 tasks open".into());

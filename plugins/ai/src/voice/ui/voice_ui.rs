@@ -11,37 +11,15 @@ use super::voice_prefs::{
 use super::voice_status::{dash_labels_from_json, fetch_voice_status_json, VoiceDashLabels};
 use slint::ComponentHandle;
 
-slint::slint! {
-    import { CentralTokens } from "apps/central-shell/ui/design-tokens.slint";
-    import { CentralFonts } from "apps/central-shell/ui/central-fonts.slint";
-    import { VoiceDashboardSurface, VoiceDashBridge } from "plugins/ai/ui/voice/voice-dashboard.slint";
-    import { VoiceSettingsSurface, VoiceSettingsBridge } from "plugins/ai/ui/voice/voice-settings.slint";
-    import { VoiceTrayPopup, VoiceTrayBridge } from "plugins/ai/ui/voice/voice-tray-popup.slint";
-    export { VoiceDashBridge, VoiceSettingsBridge, VoiceTrayBridge }
-
-    export component VoiceDashboardHost inherits Window {
-        title: "Central Talk — Voice dashboard";
-        preferred-width: 720px;
-        preferred-height: 900px;
-        min-width: 400px;
-        min-height: 480px;
-        background: CentralTokens.color-bg-canvas;
-        default-font-family: CentralFonts.ui-family;
-        default-font-size: CentralTokens.font-body-md;
-        dashboard := VoiceDashboardSurface { width: 100%; height: 100%; }
-    }
-
-    export component VoiceSettingsHost inherits Window {
-        title: "Central Talk — Voice settings";
-        preferred-width: 520px;
-        preferred-height: 640px;
-        background: CentralTokens.color-bg-canvas;
-        default-font-family: CentralFonts.ui-family;
-        settings := VoiceSettingsSurface { width: 100%; height: 100%; }
-    }
-
-    export component VoiceTrayHost inherits VoiceTrayPopup {}
+mod voice_slint {
+    #![allow(clippy::disallowed_types)]
+    include!(concat!(env!("OUT_DIR"), "/voice-hosts.rs"));
 }
+
+use voice_slint::{
+    VoiceDashBridge, VoiceDashboardHost, VoiceSettingsBridge, VoiceSettingsHost, VoiceTrayBridge,
+    VoiceTrayHost,
+};
 
 pub fn run_voice_dashboard() -> Result<(), Box<dyn std::error::Error>> {
     let window = VoiceDashboardHost::new()?;

@@ -28,11 +28,12 @@ mod agt_obj_210_501_persistent;
 mod agt_obj_210_502_agent;
 
 fn main() {
-    let (target, case): (Option<String>, Option<String>) = match std::env::args().skip(1).collect::<Vec<_>>() {
-        args if args.len() >= 2 => (Some(args[0].clone()), Some(args[1].clone())),
-        args if args.len() == 1 => (Some(args[0].clone()), None),
-        _ => (None, None),
-    };
+    let (target, case): (Option<String>, Option<String>) =
+        match std::env::args().skip(1).collect::<Vec<_>>() {
+            args if args.len() >= 2 => (Some(args[0].clone()), Some(args[1].clone())),
+            args if args.len() == 1 => (Some(args[0].clone()), None),
+            _ => (None, None),
+        };
     match (target.as_deref(), case.as_deref()) {
         (Some("agt_arb_410_501"), Some("agt_arb_410_501_conflict_pick_winner_card")) => {
             agt_arb_410_501_conflict::agt_arb_410_501_conflict_pick_winner_card()

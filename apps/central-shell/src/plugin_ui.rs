@@ -1,7 +1,7 @@
 //! Renders installed plugin contributions into shell chrome (`SHL.HST.120.101.DSK`).
 
 use central_plugin_sdk::registry::PluginHost;
-use central_plugin_sdk::{CommandOutcome, Host, SettingValue, Seam};
+use central_plugin_sdk::{CommandOutcome, Host, Seam, SettingValue};
 use db_core::VaultManager;
 use slint::{ComponentHandle, ModelRc, VecModel};
 
@@ -51,10 +51,7 @@ pub fn wire_plugin_ui(window: &CentralShell, runtime: &'static PluginRuntime) {
                 let weak = weak.clone();
                 worker.run_then(
                     move |host| {
-                        host.run_command(
-                            AI_PLUGIN,
-                            central_plugin_ai::chrome::CMD_COPILOT_TOGGLE,
-                        )
+                        host.run_command(AI_PLUGIN, central_plugin_ai::chrome::CMD_COPILOT_TOGGLE)
                     },
                     move |outcome| {
                         if let Some(window) = weak.upgrade() {
@@ -158,7 +155,9 @@ fn open_plugin_panel(window: &CentralShell, plugin_id: &str, panel: &str) {
             central_plugin_ai::agt_ui::show_copilot_window();
             window.global::<PluginUiBridge>().set_copilot_open(true);
         }
-        p if p == central_plugin_ai::chrome::PANEL_HQ => central_plugin_ai::agt_ui::show_pepper_hq(),
+        p if p == central_plugin_ai::chrome::PANEL_HQ => {
+            central_plugin_ai::agt_ui::show_pepper_hq()
+        }
         _ => {}
     }
 }

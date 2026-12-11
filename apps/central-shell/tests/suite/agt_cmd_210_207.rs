@@ -14,10 +14,7 @@ pub fn agt_cmd_210_207_ai_surfaces_absent_until_turned_on() {
     slint::spawn_local(async move {
         let window = central_shell::CentralShell::new().expect("shell");
         window.show().unwrap();
-        let (_dir, runtime) = plugins::wire(
-            &window,
-            vec![central_plugin_ai::central_plugin()],
-        );
+        let (_dir, runtime) = plugins::wire(&window, vec![central_plugin_ai::central_plugin()]);
         runtime.install(AI).expect("install ai");
         central_shell::plugin_ui::sync_all(&window, runtime.host());
 

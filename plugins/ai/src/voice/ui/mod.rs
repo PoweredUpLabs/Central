@@ -12,6 +12,6 @@ pub use voice::{
     spawn_embedded_voice_server,
 };
 pub use voice_prefs::{apply_voice_env_file_if_present, load_voice_prefs, voice_env_path};
+pub use voice_status::fetch_voice_status_http;
 pub use voice_tray::run_tray_application;
 pub use voice_ui::{run_voice_dashboard, run_voice_settings, run_voice_tray_popup};
-pub use voice_status::fetch_voice_status_http;
