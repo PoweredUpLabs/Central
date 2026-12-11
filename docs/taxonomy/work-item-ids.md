@@ -31,7 +31,7 @@ Work items may touch **multiple** product surfaces. List every relevant code usi
 `LLL.MMM.SSS.FFF.PPP` from the taxonomy **Dewey index**
 ([`dewey.md`](dewey.md) · folder map [`README.md`](README.md)).
 Legend mnemonics for teaching segments: **layer (L)**, **module (M)**, **component (CCC)**,
-**implementation (III)**, **platform (P)** — see Dewey index §8.1 (Figma legend sync pending).
+**implementation (III)**, **platform (P)** — see `dewey.md` §8.1 (Figma t364u paired legend).
 
 - **Issue body:** `## Dewey` section first (one code per line), then `## Work item`, then the
   narrative. Optional footer `central-cursor-task: CT-###` links the Grok Build tracker.
