@@ -706,8 +706,9 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 
 ### 8.1 Layout (index spec)
 
-- **Intro** (`93:12`): `Every library component by Dewey code (LLL.MMM.SSS.FFF.PPP — library rows usually .DSK), grouped by module. …`
-- **Prefix legend** (`131:24`, transparent background, white text) — **repo target** below; Figma file still on **LLL/MMM/SSS/FFF/PPP** legend labels until Joshua unblocks sync (t352u). Apply **one-for-one** when unblocked:
+- **Headers:** main title (`93:11`) `Taxonomy`; metadata subheader `Dewey index tag` → `Dewey index · CNTRL-T-032 · v2 flat` (t356u).
+- **Intro** (`93:12`): `Every library component by Dewey code (LLL.MMM.SSS.FFF.PPP — library rows usually .DSK), grouped by module. Each component also shows its code beside its title on its page. Add a row here whenever a component is added or recoded.`
+- **Prefix legend** (`131:24`, transparent background, white text) — Figma **synced 1:1** with table below (t356u; codes on rows remain `LLL.MMM.SSS.FFF.PPP`):
 
   | Line | Text |
   | --- | --- |
