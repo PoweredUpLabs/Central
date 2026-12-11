@@ -12,6 +12,7 @@ import {
     SettingsButton, SettingsSegmented, SettingsValue, SettingsKey,
 } from "kit.slint";
 import { SettingsApiSurface } from "../settings-api.slint";
+import { SettingsPrivacySurface, SettingsPrivacyConfirm, SettingsPrivacyToast } from "../settings-privacy.slint";
 import { ImportExportSurface } from "../import-export.slint";
 
 component NavItem inherits Rectangle {
@@ -144,6 +145,7 @@ export component SettingsWindow inherits Rectangle {
                 NavItem { page: "vault"; label: "Vault & storage"; code: "SHL.SET.070.006.DSK"; icon: CentralIcons.folder; }
                 NavItem { page: "devices"; label: "Devices"; code: "SHL.SET.070.007.DSK"; icon: CentralIcons.hub; }
                 NavItem { page: "api"; label: "API keys"; code: "SHL.SET.070.008.DSK"; icon: CentralIcons.link; }
+                NavItem { page: "privacy"; label: "Privacy & sharing"; code: "SHL.SET.070.012.DSK"; icon: CentralIcons.lucide-shield; }
                 NavItem { page: "shortcuts"; label: "Shortcuts & help"; code: "SHL.SET.070.009.DSK"; icon: CentralIcons.help-outline; }
                 NavItem { page: "updates"; label: "Updates"; code: "SHL.SET.070.010.DSK"; icon: CentralIcons.sync; }
             }
@@ -681,6 +683,13 @@ export component SettingsWindow inherits Rectangle {
                     SettingsApiSurface { }
                 }
 
+                // ------------------------------------------- Privacy & sharing
+                if SettingsUiBridge.settings_tab == "privacy" : SettingsPage {
+                    title: "Privacy & sharing";
+                    code: "SHL.SET.070.012.DSK";
+                    SettingsPrivacySurface { }
+                }
+
                 // -------------------------------------------- Shortcuts & help
                 if SettingsUiBridge.settings_tab == "shortcuts" : SettingsPage {
                     title: "Shortcuts & help";
@@ -730,6 +739,14 @@ export component SettingsWindow inherits Rectangle {
                 }
             }
         }
+    }
+    if SettingsUiBridge.settings_tab == "privacy" : SettingsPrivacyToast {
+        x: (parent.width - self.width) / 2;
+        y: parent.height - self.height - 16px;
+    }
+    if SettingsUiBridge.settings_tab == "privacy" : SettingsPrivacyConfirm {
+        width: parent.width;
+        height: parent.height;
     }
     }
     init => { keys.focus(); }

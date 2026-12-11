@@ -229,7 +229,6 @@ pub async fn anytype_view_bar_layout() -> Result<(), String> {
 
     let row = [
         "CVS.QRY.010.001.DSK@tab:table",
-        "CVS.QRY.010.001.DSK@tab:shared_data",
         "CVS.QRY.010.201.DSK",
         "CVS.QRY.110.204.DSK@menu:filter",
         "CVS.QRY.120.201.DSK@menu:sort",

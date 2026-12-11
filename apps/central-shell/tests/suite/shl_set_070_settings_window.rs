@@ -1,5 +1,5 @@
 //! Settings window and the Lock Central dialog, in Anytype's settings layout.
-//! Dewey: `SHL.SET.070.001.DSK`–`SHL.SET.070.010.DSK` (the ten pages),
+//! Dewey: `SHL.SET.070.001.DSK`–`SHL.SET.070.010.DSK` and `SHL.SET.070.012.DSK` (the eleven pages),
 //! `SHL.SET.410.001.DSK` (Lock Central dialog · PIN).
 
 use std::cell::RefCell;
@@ -47,7 +47,7 @@ async fn open_settings(window: &CentralShell) {
         .await;
 }
 
-const PAGES: [(&str, &str, &str); 10] = [
+const PAGES: [(&str, &str, &str); 11] = [
     ("identity", "SHL.SET.070.002.DSK", "Identity"),
     ("appearance", "SHL.SET.070.003.DSK", "Appearance"),
     ("editor", "SHL.SET.070.004.DSK", "Editor"),
@@ -56,6 +56,7 @@ const PAGES: [(&str, &str, &str); 10] = [
     ("vault", "SHL.SET.070.006.DSK", "Vault & storage"),
     ("devices", "SHL.SET.070.007.DSK", "Devices"),
     ("api", "SHL.SET.070.008.DSK", "API keys"),
+    ("privacy", "SHL.SET.070.012.DSK", "Privacy & sharing"),
     ("shortcuts", "SHL.SET.070.009.DSK", "Shortcuts & help"),
     ("updates", "SHL.SET.070.010.DSK", "Updates"),
 ];
@@ -74,7 +75,7 @@ pub fn shl_set_070_001_settings_window_pages() {
         let identity = one(&window, "SHL.SET.070.002.DSK");
         assert_eq!(identity.accessible_value().as_deref(), Some("Identity"));
 
-        // The page list sits left of the page and lists all ten pages in order.
+        // The page list sits left of the page and lists all eleven pages in order.
         let nav: Vec<String> = PAGES
             .iter()
             .map(|(_, code, _)| {

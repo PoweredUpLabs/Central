@@ -88,7 +88,11 @@ mod io_ui;
 pub use io_ui::{wire_import_export, wire_import_export_host, wire_import_export_shell};
 
 pub mod local_api_host;
+pub mod privacy_host;
 pub use local_api_host::{maybe_start_on_login, wire_settings_api_host, wire_settings_api_shell};
+pub use privacy_host::{
+    wire_settings_privacy_host, wire_settings_privacy_host_empty, wire_settings_privacy_shell,
+};
 
 pub mod host_linux;
 pub use host_linux::{
@@ -850,6 +854,7 @@ pub fn wire_live_vault(
     wire_settings_ui(window, vault.clone());
     wire_import_export_shell(window, vault.clone());
     wire_settings_api_shell(window, vault.clone());
+    wire_settings_privacy_shell(window, vault.clone());
     // SHL.TOP.120.101 / 120.201: top bar search and Ctrl+K run full-text search.
     wire_marketplace_packs(window, vault.clone());
     wire_topbar_search(vault);

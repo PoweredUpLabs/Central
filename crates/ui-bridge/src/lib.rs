@@ -3,6 +3,7 @@ pub mod editor;
 pub mod graph_layout;
 pub mod io;
 pub mod schema;
+pub mod privacy;
 pub mod search;
 pub mod settings;
 pub mod sidebar;
@@ -10,6 +11,10 @@ pub mod templates;
 pub mod views;
 
 pub use io::{apply_io_intent, IoBridgeError, IoIntent, IoState};
+pub use privacy::{
+    apply_privacy_intent, needs_confirm, project_privacy, PrivacyFilter, PrivacyIntent,
+    PrivacyOutcome, PrivacyProjection, PrivacyView,
+};
 pub use schema::{
     apply_schema_intent, content_model_property_rows, content_model_type_rows, format_token,
     parse_format_token, SchemaIntent, SchemaListRow, ELEVEN_FORMATS,

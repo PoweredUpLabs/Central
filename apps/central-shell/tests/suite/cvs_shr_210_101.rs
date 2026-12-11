@@ -1,29 +1,47 @@
-//! Dewey: `CVS.SHR.210.101.DSK` — outbound shared objects table.
+//! Dewey: `CVS.SHR.210.101.DSK` — Table view: one row per object and grantee, with
+//! search, On/Off/All, sort and paging (formerly the outbound shared-objects table).
 
-#[path = "support/sprint7.rs"]
-mod sprint7;
-
-use sprint7::{accessible_value, boot_vault, drive_shell, seed_ucan_shares, show_share_dashboard};
+#[path = "support/privacy.rs"]
+mod privacy;
 
 pub fn cvs_shr_210_101_outbound_shared_objects_table() {
-    crate::i_slint_backend_testing::init_integration_test_with_system_time();
-    let boot = boot_vault(seed_ucan_shares);
-    drive_shell(boot, show_share_dashboard, |window| async move {
-        let value = accessible_value(&window, "CVS.SHR.210.101.DSK")?;
-        if !value.contains("Outbound Brief") || !value.contains("UCAN") {
-            return Err(format!("outbound table was {value}"));
-        }
-        if value.contains("Inbound Note") {
-            return Err(format!("outbound table included inbound row: {value}"));
-        }
-        let lowered = value.to_lowercase();
-        if lowered.contains("owner")
-            || lowered.contains("editor")
-            || lowered.contains("viewer")
-            || lowered.contains("invite")
-        {
-            return Err(format!("outbound table used an ACL label: {value}"));
-        }
-        Ok(())
+    privacy::run(false, |w| async move {
+        privacy::bridge(&w).invoke_set_view("table".into());
+        let rows = privacy::values(&w, "CVS.SHR.210.101.DSK");
+        assert!(
+            rows.iter()
+                .any(|r| r == "row:Trip plans:Claude:AI · Public remote:on"),
+            "{rows:?}"
+        );
+        assert!(
+            rows.iter().any(|r| r == "row:Trip plans:Family:Spaces:on"),
+            "{rows:?}"
+        );
+        assert!(
+            rows.iter()
+                .any(|r| r == "row:Book flights:Claude:AI · Public remote:on"),
+            "{rows:?}"
+        );
+        let total: usize = rows
+            .iter()
+            .find_map(|r| r.strip_prefix("total:"))
+            .and_then(|n| n.parse().ok())
+            .unwrap();
+        assert!(total >= 3, "{rows:?}");
+        privacy::bridge(&w).invoke_set_search("flights".into());
+        let rows = privacy::values(&w, "CVS.SHR.210.101.DSK");
+        assert!(
+            !rows.iter().any(|r| r.starts_with("row:Trip plans")),
+            "{rows:?}"
+        );
+        assert!(
+            rows.iter().any(|r| r.starts_with("row:Book flights")),
+            "{rows:?}"
+        );
+        privacy::bridge(&w).invoke_set_search("".into());
+        privacy::click(&w, "CVS.SHR.210.101.DSK", "sort:object").await;
+        assert_eq!(privacy::bridge(&w).get_sort(), "object");
+        privacy::click(&w, "CVS.SHR.210.101.DSK", "sort:object").await;
+        assert_eq!(privacy::bridge(&w).get_sort(), "-object");
     });
 }

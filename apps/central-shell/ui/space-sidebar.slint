@@ -6,6 +6,8 @@
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { CentralUiBridge } from "shell-bridge.slint";
+import { SettingsUiBridge } from "settings/vault.slint";
+import { SettingsPrivacyBridge } from "settings-privacy.slint";
 import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
 export { SidebarUiBridge, UiSidebarTypeRow, UiSidebarLinkRow, UiSidebarWidgetRow } from "sidebar/sidebar-bridge.slint";
 import { CreateMenu } from "sidebar/create-menu.slint";
@@ -253,10 +255,12 @@ export component SpaceSidebar inherits Rectangle {
                     meta: CentralUiBridge.shared_data_badge_count > 0 ? "\{CentralUiBridge.shared_data_badge_count}" : "";
                     dewey: "SHL.SPC.230.105.DSK";
                     value: "open";
-                    selected: CentralUiBridge.active_view_tab == "shared_data";
                     tint: CentralTokens.color-privacy-shared-ucan;
+                    // Opens Settings › Privacy & sharing filtered to this Space (#218).
                     clicked => {
-                        CentralUiBridge.set_view_tab("shared_data");
+                        SettingsPrivacyBridge.open-for-space(CentralUiBridge.active_space_id);
+                        SettingsUiBridge.settings_tab = "privacy";
+                        CentralUiBridge.settings_modal_open = true;
                     }
                 }
             }
@@ -342,9 +346,6 @@ export component SpaceSidebar inherits Rectangle {
                         CentralUiBridge.selected_type_name = kind.name;
                         CentralUiBridge.selected_type_plural = kind.plural_name;
                         CentralUiBridge.active_view_mode = "query_view";
-                        if CentralUiBridge.active_view_tab == "shared_data" {
-                            CentralUiBridge.active_view_tab = "table";
-                        }
                         CentralUiBridge.select_type_set(kind.key);
                     }
                 }
