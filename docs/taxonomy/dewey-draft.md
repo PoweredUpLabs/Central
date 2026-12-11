@@ -409,11 +409,15 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **MKT.TTL**
 
-- `MKT.TTL.210.201.DSK` Tab 3: install / uninstall in-shell Tools (📋)
+- ~~`MKT.TTL.210.201.DSK`~~ Retired (#213): Tools tab folded into Plugins as the Tools category chip (`MKT.TPL.110.101`).
 
 **MKT.TPL**
 
-- `MKT.TPL.210.201.DSK` Tab 4: install Plugins / connectors (📋)
+- `MKT.TPL.110.101.DSK` Plugins tab category chips (All, Time management, Productivity, Community hubs, Finance, Tools, Misc) (🧪)
+- `MKT.TPL.210.101.DSK` Plugin list in catalog order: tier, then name (🧪)
+- `MKT.TPL.210.201.DSK` Tab 3: install / uninstall a compiled-in plugin (🧪)
+- `MKT.TPL.310.101.DSK` Plugin card: tier badge, category, "Connects to" domains (🧪)
+- `MKT.TPL.910.101.DSK` Plugins empty state and "Needs plugin SDK x" (🧪)
 
 ### Layer 5: TOL — Installed Tools
 

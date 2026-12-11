@@ -233,11 +233,15 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `MKT.TTL`
 
-- [ ] `MKT.TTL.210.201.DSK` Tab 3: install / uninstall in-shell Tools
+- Retired in #213: folded into `MKT.TPL.110.101` (Tools chip)
 
 #### `MKT.TPL`
 
-- [ ] `MKT.TPL.210.201.DSK` Tab 4: install Plugins / connectors
+- [x] `MKT.TPL.110.101.DSK` Category chips
+- [x] `MKT.TPL.210.101.DSK` Plugin list order
+- [x] `MKT.TPL.210.201.DSK` Install / uninstall plugins
+- [x] `MKT.TPL.310.101.DSK` Plugin card
+- [x] `MKT.TPL.910.101.DSK` Empty and incompatible
 
 ### TOL — Installed Tools
 
