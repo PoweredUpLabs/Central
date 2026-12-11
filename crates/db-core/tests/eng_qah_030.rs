@@ -340,6 +340,7 @@ fn collect_test_names(root: &Path) -> Vec<String> {
         root.join("crates"),
         root.join("apps/server-node"),
         root.join("extensions"),
+        root.join("plugins"),
     ];
     while let Some(dir) = stack.pop() {
         let Ok(entries) = fs::read_dir(&dir) else {

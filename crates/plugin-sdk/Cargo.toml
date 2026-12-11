@@ -1,0 +1,25 @@
+[package]
+name = "central-plugin-sdk"
+# The SDK versions on its own (SemVer), independent of the app's build names.
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Plugin SDK for Central: plugin.toml manifest, trust tiers, categories and the seams a plugin can fill."
+repository = "https://github.com/PoweredUpLabs/Central"
+readme = "README.md"
+keywords = ["central", "plugin", "sdk"]
+
+[lints]
+workspace = true
+
+[features]
+default = []
+# Host side: plugin registry, permission checks, MCP routing. Central's shell turns this on.
+host = []
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+semver = { version = "1.0", features = ["serde"] }
+thiserror.workspace = true
