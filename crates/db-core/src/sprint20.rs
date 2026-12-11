@@ -652,6 +652,7 @@ impl VaultManager {
         };
         let _ = self.indexer.upsert_space_member(&member);
         self.persist_space_member(&member)?;
+        self.reconcile_access_ledger()?;
         Ok(member)
     }
 
@@ -668,6 +669,7 @@ impl VaultManager {
         member.left_at = Some(chrono::Utc::now().timestamp_millis());
         let _ = self.indexer.upsert_space_member(&member);
         self.persist_space_member(&member)?;
+        self.reconcile_access_ledger()?;
         Ok(member)
     }
 
@@ -747,6 +749,7 @@ impl VaultManager {
             allowed_types,
         };
         self.indexer.upsert_local_api_key(&stored)?;
+        self.reconcile_access_ledger()?;
         Ok(LocalApiKey {
             token: raw,
             ..stored
@@ -764,6 +767,7 @@ impl VaultManager {
             .ok_or_else(|| VaultError::ApiKeyNotFound(key_id.to_string()))?;
         key.access = access;
         self.indexer.upsert_local_api_key(&key)?;
+        self.reconcile_access_ledger()?;
         Ok(key)
     }
 
@@ -807,7 +811,9 @@ impl VaultManager {
     }
 
     pub fn revoke_local_api_key(&self, key_id: &str) -> Result<bool, VaultError> {
-        Ok(self.indexer.delete_local_api_key(key_id)?)
+        let deleted = self.indexer.delete_local_api_key(key_id)?;
+        self.reconcile_access_ledger()?;
+        Ok(deleted)
     }
 
     /// Resolve a raw bearer token to the stored key row (hash compare).

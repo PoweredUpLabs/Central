@@ -97,9 +97,6 @@ export component WidgetsRailSections inherits VerticalLayout {
                                     CentralUiBridge.selected_type_name = kind.name;
                                     CentralUiBridge.selected_type_plural = kind.plural_name;
                                     CentralUiBridge.active_view_mode = "query_view";
-                                    if CentralUiBridge.active_view_tab == "shared_data" {
-                                        CentralUiBridge.active_view_tab = "table";
-                                    }
                                     CentralUiBridge.select_type_set(kind.key);
                                 }
                             }

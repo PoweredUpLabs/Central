@@ -249,7 +249,7 @@ export component CvsQueryViews inherits Rectangle {
             VerticalLayout {
                 spacing: 2px;
                 Text {
-                    text: root.active-tab == "shared_data" ? "Shared Data" : (ViewsUiBridge.needs_source ? "Query" : root.type-plural);
+                    text: ViewsUiBridge.needs_source ? "Query" : root.type-plural;
                     color: CentralTokens.color-text-primary;
                     font-size: CentralTokens.font-h2;
                     font-weight: 700;
@@ -384,13 +384,6 @@ export component CvsQueryViews inherits Rectangle {
                         dewey: "CVS.QRY.010.001.DSK";
                         value: "tab:gallery";
                         clicked => { root.choose-tab("gallery"); }
-                    }
-                    qry-tab-shared := ViewTabText {
-                        label: "Shared";
-                        active: root.active-tab == "shared_data";
-                        dewey: "CVS.QRY.010.001.DSK";
-                        value: "tab:shared_data";
-                        clicked => { root.choose-tab("shared_data"); }
                     }
                     qry-new-view := BarIconButton {
                         icon: CentralIcons.add;
@@ -545,7 +538,7 @@ export component CvsQueryViews inherits Rectangle {
         }
 
 
-        if ViewsUiBridge.owner_id == "" && root.active-tab != "shared_data" : VerticalLayout {
+        if ViewsUiBridge.owner_id == "" : VerticalLayout {
             vertical-stretch: 1;
             spacing: CentralTokens.spacing-sm;
 

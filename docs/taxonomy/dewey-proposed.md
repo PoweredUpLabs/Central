@@ -114,6 +114,7 @@ Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that
 
 | Proposed code | Property | What it covers | Issue |
 |---|---|---|---|
+| `ENG.VLT.320.289.COR` | Shared with | Computed System property read from the access ledger, never stored; was written as `320.287` in #252, which #204 took first | #218 |
 | `ENG.VLT.320.287.COR` | Full width | Checkbox on the type: objects use the canvas's whole width instead of the 728px column; stored as `full_width` | #204 |
 | `ENG.VLT.320.288.COR` | Properties view | Select on the type: the header's featured properties on one line or as a list; stored as `properties_view` | #204 |
 
