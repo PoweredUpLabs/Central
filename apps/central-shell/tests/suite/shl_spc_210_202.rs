@@ -46,11 +46,7 @@ pub fn shl_spc_210_202_new_agent_creates_system_agent() {
             snap.active_view_mode_str = "agent_chat".to_string();
             snap
         };
-        central_shell::focus_agent_chat(
-            &window,
-            &vault.lock().expect("vault"),
-            &object_id,
-        );
+        central_shell::focus_agent_chat(&window, &vault.lock().expect("vault"), &object_id);
         common::bind(&window, &snapshot);
         central_shell::plugin_ui::sync_all(&window, runtime.host());
 
@@ -58,9 +54,9 @@ pub fn shl_spc_210_202_new_agent_creates_system_agent() {
             !common::labeled(&window, "SHL.SPC.210.202.DSK@closed").is_empty(),
             "Agents add control"
         );
-        let summary =
-            common::accessible_text(common::labeled(&window, "SHL.SPC.210.101.DSK@!toggle")[0]
-                .accessible_value());
+        let summary = common::accessible_text(
+            common::labeled(&window, "SHL.SPC.210.101.DSK@!toggle")[0].accessible_value(),
+        );
         assert!(summary.contains("Pepper"), "{summary}");
 
         let bridge = window.global::<central_shell::CentralUiBridge>();
