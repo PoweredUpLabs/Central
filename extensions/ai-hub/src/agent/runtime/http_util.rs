@@ -70,6 +70,7 @@ fn parse_models_json(text: &str) -> Result<Vec<LocalModel>, String> {
 pub(crate) fn default_agent() -> ureq::Agent {
     ureq::AgentBuilder::new()
         .timeout_connect(Duration::from_millis(500))
+        .timeout_read(Duration::from_millis(500))
         .build()
 }
 

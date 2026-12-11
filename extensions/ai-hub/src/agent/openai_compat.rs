@@ -36,6 +36,7 @@ impl OpenAiCompatAdapter {
             auth,
             client: ureq::AgentBuilder::new()
                 .timeout_connect(Duration::from_millis(2_000))
+                .timeout_read(Duration::from_millis(10_000))
                 .build(),
             cancelled: Arc::new(AtomicBool::new(false)),
         }

@@ -142,13 +142,16 @@ fn agt_rtr_210_202_provider_layer() {
 /// Dewey: `AGT.RTR.210.203.COR`
 #[tokio::test]
 async fn agt_rtr_210_203_local_runtime_registry() {
+    let llama_defaults = LlamaCppRuntime::default();
+    assert_eq!(llama_defaults.id(), "llama-cpp");
+    assert_eq!(
+        llama_defaults.endpoint().provider_api,
+        ProviderWire::OpenAiCompat
+    );
+
     let (addr, _handle) = spawn_mock("").await;
+    tokio::time::sleep(std::time::Duration::from_millis(50)).await;
     let base = format!("http://{addr}/v1");
-    let llama = LlamaCppRuntime::new(&base);
-    assert!(llama.detect());
-    let models = llama.list_models().unwrap();
-    assert_eq!(models[0].id, "llama-test");
-    assert_eq!(llama.endpoint().provider_api, ProviderWire::OpenAiCompat);
 
     let mut registry = RuntimeRegistry::with_builtins();
     let stub = PluginLocalRuntimeAdapter::new(Box::new(StubPluginRuntime {
@@ -160,14 +163,9 @@ async fn agt_rtr_210_203_local_runtime_registry() {
     registry.register(Arc::new(stub));
     assert!(registry.get("stub-plugin").is_some());
 
-    let mut providers = ProviderRegistry::with_builtins();
-    providers.register_runtime(Arc::new(llama));
-    let entries: Vec<_> = providers
-        .entries()
-        .into_iter()
-        .filter(|e| e.kind == ProviderKind::LocalRuntime)
-        .collect();
-    assert!(!entries.is_empty());
+    let mut providers = ProviderRegistry::new();
+    providers.register_runtime(Arc::new(LlamaCppRuntime::new(&base)));
+    assert!(providers.runtime_registry_mut().get("llama-cpp").is_some());
 
     let app = mock_llama_router();
     let res = app
@@ -183,6 +181,20 @@ async fn agt_rtr_210_203_local_runtime_registry() {
     let body = res.into_body().collect().await.unwrap().to_bytes();
     let v: serde_json::Value = serde_json::from_slice(&body).unwrap();
     assert_eq!(v["data"][0]["id"], "llama-test");
+
+    let detected = tokio::task::spawn_blocking({
+        let base = base.clone();
+        move || {
+            LlamaCppRuntime::new(&base).detect()
+                && LlamaCppRuntime::new(&base)
+                    .list_models()
+                    .map(|m| m.first().map(|x| x.id.as_str()) == Some("llama-test"))
+                    .unwrap_or(false)
+        }
+    })
+    .await
+    .unwrap();
+    assert!(detected, "ureq probe of mock llama-server at {base}");
 }
 
 /// Dewey: `AGT.RTR.210.202.COR` — offline mock server stream for OpenAI-compatible wire.
