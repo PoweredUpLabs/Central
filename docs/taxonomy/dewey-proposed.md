@@ -84,3 +84,11 @@ Sub-actions keep the existing convention: they share the code and are told apart
 | `SHL.RSB.340.301.DSK` | Drag a property between sections | | #206 |
 
 Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that moves each one renames its `accessible-label`, tests and docs together.
+
+# Dewey code for the developer guide
+
+> **Status: proposed 2026-12-11, waiting on Powerline's OK.** `ENG.OPS.060.x` is unused in `docs/` and `apps/`.
+
+| Proposed code | What | Issue |
+|---|---|---|
+| `ENG.OPS.060.101.BLD` | Developer guide, `docs/developers/README.md` (vision, philosophy, stack, architecture, Dewey lookup, Figma → Slint, plugins, issue flow) | #210 |
