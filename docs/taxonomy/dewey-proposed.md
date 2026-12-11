@@ -155,3 +155,46 @@ when active) and New space `SHL.CHN.410.201.DSK@switcher:new`.
   Move to object `CVS.BLK.210.307.DSK@move-to`, Move up and down
   `CVS.BLK.210.304.DSK@up|down`, Indent `CVS.BLK.210.312.DSK`, Delete
   `CVS.BLK.210.305.DSK`.
+
+# Dewey registry refresh for the Dec 10 Figma components (CNTRL-T-025)
+
+> **Status: 2026-12-11. Every code below is approved (owner rule, Dec 11) and is in
+> `dewey-draft.md` with its Figma component name.** No new codes. Nine codes that were in
+> code and tests but not in the draft moved in, and the allowlist rows for
+> `CVS.QRY.120.201` to `120.203` were removed. `ENG.OPS.010.101.BLD` pins the batch as
+> `APPROVED_CNTRL_T_025_IDS`. The withdrawn block-menu code stays out of the draft and out
+> of code (see CNTRL-T-023 above); `block-action-menu` is `CVS.BLK.180.203.DSK`.
+
+| Code | Component (Team Library) | Approval | Change here |
+|---|---|---|---|
+| `SHL.TOP.115.101.DSK` | `object-tab-strip`, `object-tab` | Approved 2026-12-11 (CNTRL-T-021) | Checked in draft |
+| `SHL.SPC.410.101.DSK` | `space-switcher-popover` | Approved 2026-12-11 (CNTRL-T-022) | Checked in draft |
+| `CVS.BLK.180.203.DSK` | `block-action-menu` | Sprint 45; documented 2026-12-11 (CNTRL-T-023) | Checked in draft |
+| `CVS.BLK.180.201.DSK` | slash menu (Sprint 45) | Sprint 45; documented 2026-12-11 (CNTRL-T-023) | Component name added |
+| `CVS.BLK.180.202.DSK` | markdown shortcuts (Sprint 45) | Sprint 45; documented 2026-12-11 (CNTRL-T-023) | Component name added |
+| `CVS.BLK.180.204.DSK` | marks toolbar (Sprint 45) | Sprint 45; documented 2026-12-11 (CNTRL-T-023) | Component name added |
+| `CVS.BLK.180.301.DSK` | nested list keys (Sprint 45) | Sprint 45; documented 2026-12-11 (CNTRL-T-023) | Component name added |
+| `SHL.SPC.220.202.DSK` | `new-type-dialog` | Already in draft | Component name added |
+| `SHL.SET.410.001.DSK` | `lock-central-dialog` | Already in draft (2026-12-03) | Component name added |
+| `SHL.SET.410.002.DSK` | `lock-central-dialog` | Already in draft (2026-12-03) | Component name added |
+| `CVS.DSH.310.101.DSK` | `dashboard-slot-card` | Already in draft | Component name added |
+| `CVS.DSH.310.102.DSK` | `dashboard-slot-card` | Already in draft | Component name added |
+| `CVS.DSH.310.103.DSK` | `dashboard-slot-card` | Already in draft | Component name added |
+| `CVS.DSH.310.104.DSK` | `dashboard-slot-card` | Already in draft | Component name added |
+| `CVS.DSH.310.105.DSK` | `dashboard-slot-card` | Approved 2026-12-11 | Added to draft |
+| `SHL.TOP.140.402.DSK` | `shell-status-bar` item | Approved 2026-12-04 | Component name added |
+| `SHL.TOP.150.101.DSK` | `shell-status-bar` item | Approved 2026-12-04 | Component name added |
+| `SHL.TOP.180.101.DSK` | `shell-status-bar` item | Approved 2026-12-04 | Component name added |
+| `SHL.SET.270.101.DSK` | `shell-status-bar` item | Approved 2026-12-04 | Component name added |
+| `TOL.TIM.350.201.DSK` | `shell-topbar` timer pill | Already in draft | Component name added |
+| `SHL.SPC.220.201.DSK` | `widgets-sidebar` row | Already in draft | Component name added |
+| `CVS.SCM.010.001.DSK` | `widgets-sidebar` row | Approved 2026-12-03 | Component name added |
+| `SHL.SPC.260.202.DSK` | `widgets-sidebar` row | Approved 2026-12-11 | Added to draft; keeps its name-stub test |
+| `CVS.QRY.110.204.DSK` | `view-toolbar` control | Approved 2026-12-11 | Added to draft |
+| `CVS.QRY.120.201.DSK` | `view-toolbar` control | Approved 2026-12-11 | Added to draft; allowlist row removed |
+| `CVS.QRY.120.202.DSK` | `view-toolbar` control | Approved 2026-12-11 | Added to draft; allowlist row removed |
+| `CVS.QRY.120.203.DSK` | `view-toolbar` control | Approved 2026-12-11 | Added to draft; allowlist row removed |
+| `CVS.QRY.010.202.DSK` | `view-toolbar` control | Approved 2026-12-11 | Added to draft |
+| `CVS.BLK.140.002.DSK` | `object-header` | Already in draft | Component name added |
+| `CVS.BLK.110.205.DSK` | `object-header` | Approved 2026-12-11 | Added to draft |
+| `SHL.TOP.120.301.DSK` | Ctrl+K palette (named in #185) | Approved 2026-12-11 | Added to draft |
