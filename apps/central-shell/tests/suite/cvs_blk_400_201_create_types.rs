@@ -31,11 +31,11 @@ pub fn create_types_and_blank_start() {
             "{gone} is not offered"
         );
     }
-    // Empty types are offered even while the sidebar hides them.
+    // Empty types are offered even while the sidebar hides them (note/task are always offered).
     let empty = snapshot
         .ui_create_types
         .iter()
-        .find(|t| t.object_count == 0)
+        .find(|t| t.object_count == 0 && t.key != "note" && t.key != "task")
         .expect("an empty type is offered");
     assert!(
         snapshot.ui_object_types.iter().all(|t| t.key != empty.key),

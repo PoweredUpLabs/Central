@@ -35,6 +35,8 @@ mod shl_hst_010_003;
 mod shl_hst_020_001;
 #[path = "suite/shl_hst_030_001.rs"]
 mod shl_hst_030_001;
+#[path = "suite/shl_hst_030_002.rs"]
+mod shl_hst_030_002;
 #[path = "suite/shl_hst_070_003.rs"]
 mod shl_hst_070_003;
 #[path = "suite/shl_hst_070_005.rs"]
@@ -55,10 +57,24 @@ mod shl_rsb_010_001;
 mod shl_rsb_110_301;
 #[path = "suite/shl_rsb_210_101.rs"]
 mod shl_rsb_210_101;
+#[path = "suite/shl_rsb_210_202.rs"]
+mod shl_rsb_210_202;
+#[path = "suite/shl_rsb_210_401.rs"]
+mod shl_rsb_210_401;
+#[path = "suite/shl_rsb_220.rs"]
+mod shl_rsb_220;
+#[path = "suite/shl_rsb_320.rs"]
+mod shl_rsb_320;
 #[path = "suite/shl_rsb_320_205.rs"]
 mod shl_rsb_320_205;
+#[path = "suite/shl_rsb_330.rs"]
+mod shl_rsb_330;
+#[path = "suite/shl_rsb_410_401.rs"]
+mod shl_rsb_410_401;
 #[path = "suite/shl_set_010_vault_screens.rs"]
 mod shl_set_010_vault_screens;
+#[path = "suite/shl_set_070_012.rs"]
+mod shl_set_070_012;
 #[path = "suite/shl_set_070_settings_window.rs"]
 mod shl_set_070_settings_window;
 #[path = "suite/shl_set_210_201.rs"]
@@ -103,6 +119,8 @@ mod shl_spc_230_101;
 mod shl_spc_230_102;
 #[path = "suite/shl_spc_230_103.rs"]
 mod shl_spc_230_103;
+#[path = "suite/shl_spc_230_105.rs"]
+mod shl_spc_230_105;
 #[path = "suite/shl_spc_240_201.rs"]
 mod shl_spc_240_201;
 #[path = "suite/shl_spc_240_201_bin_page.rs"]
@@ -131,6 +149,10 @@ mod shl_spc_260_201;
 mod shl_spc_260_301;
 #[path = "suite/shl_spc_270_201.rs"]
 mod shl_spc_270_201;
+#[path = "suite/shl_spc_280_101.rs"]
+mod shl_spc_280_101;
+#[path = "suite/shl_spc_280_201.rs"]
+mod shl_spc_280_201;
 #[path = "suite/shl_spc_320_201.rs"]
 mod shl_spc_320_201;
 #[path = "suite/shl_spc_410_101.rs"]
@@ -316,6 +338,9 @@ fn dispatch(module: &str, test: &str) {
         }
         ("shl_hst_030_001", "shl_hst_030_001_win11_native_exe_without_webview2") => {
             shl_hst_030_001::shl_hst_030_001_win11_native_exe_without_webview2()
+        }
+        ("shl_hst_030_002", "shl_hst_030_002_windows_app_dirs") => {
+            shl_hst_030_002::shl_hst_030_002_windows_app_dirs()
         }
         ("shl_hst_410_201", "shl_hst_410_201_link_opens_space_object_block_file_or_member") => {
             shl_hst_410_201::shl_hst_410_201_link_opens_space_object_block_file_or_member()
@@ -519,6 +544,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_spc_230_103", "shl_spc_230_103_installed_tool_shortcut_opens") => {
             shl_spc_230_103::shl_spc_230_103_installed_tool_shortcut_opens()
         }
+        ("shl_spc_230_105", "shl_spc_230_105_shared_data_opens_privacy") => {
+            shl_spc_230_105::shl_spc_230_105_shared_data_opens_privacy()
+        }
         ("shl_spc_240_202", "shl_spc_240_202_restore_from_bin") => {
             shl_spc_240_202::shl_spc_240_202_restore_from_bin()
         }
@@ -554,6 +582,12 @@ fn dispatch(module: &str, test: &str) {
         }
         ("shl_spc_270_201", "shl_spc_270_201_open_todays_journal_page") => {
             shl_spc_270_201::shl_spc_270_201_open_todays_journal_page()
+        }
+        ("shl_spc_280_101", "shl_spc_280_101_manage_widgets_rail_sections") => {
+            shl_spc_280_101::shl_spc_280_101_manage_widgets_rail_sections()
+        }
+        ("shl_spc_280_201", "shl_spc_280_201_edit_widgets_control_opens_manage_sections") => {
+            shl_spc_280_201::shl_spc_280_201_edit_widgets_control_opens_manage_sections()
         }
         ("shl_spc_320_201", "shl_spc_320_201_space_conversation_entry") => {
             shl_spc_320_201::shl_spc_320_201_space_conversation_entry()
@@ -649,8 +683,47 @@ fn dispatch(module: &str, test: &str) {
         ("shl_rsb_210_101", "shl_rsb_210_101_properties_sidebar") => {
             shl_rsb_210_101::shl_rsb_210_101_properties_sidebar()
         }
+        ("shl_rsb_210_401", "shl_rsb_210_401_shared_with_row") => {
+            shl_rsb_210_401::shl_rsb_210_401_shared_with_row()
+        }
+        ("shl_rsb_410_401", "shl_rsb_410_401_shared_with_popover") => {
+            shl_rsb_410_401::shl_rsb_410_401_shared_with_popover()
+        }
+        ("shl_set_070_012", "shl_set_070_012_privacy_sharing_page") => {
+            shl_set_070_012::shl_set_070_012_privacy_sharing_page()
+        }
+        ("shl_rsb_220", "shl_rsb_220_101_editing_type_sidebar") => {
+            shl_rsb_220::shl_rsb_220_101_editing_type_sidebar()
+        }
+        ("shl_rsb_220", "shl_rsb_220_201_save_and_cancel") => {
+            shl_rsb_220::shl_rsb_220_201_save_and_cancel()
+        }
+        ("shl_rsb_220", "shl_rsb_310_201_type_names") => shl_rsb_220::shl_rsb_310_201_type_names(),
+        ("shl_rsb_320", "shl_rsb_320_001_layout_widget") => {
+            shl_rsb_320::shl_rsb_320_001_layout_widget()
+        }
+        ("shl_rsb_320", "shl_rsb_320_201_layout") => shl_rsb_320::shl_rsb_320_201_layout(),
+        ("shl_rsb_330", "shl_rsb_330_101_template_cards") => {
+            shl_rsb_330::shl_rsb_330_101_template_cards()
+        }
+        ("shl_rsb_330", "shl_rsb_330_201_add_template") => {
+            shl_rsb_330::shl_rsb_330_201_add_template()
+        }
+        ("shl_rsb_330", "shl_rsb_330_202_set_default_template") => {
+            shl_rsb_330::shl_rsb_330_202_set_default_template()
+        }
+        ("shl_rsb_320", "shl_rsb_320_202_header_position") => {
+            shl_rsb_320::shl_rsb_320_202_header_position()
+        }
+        ("shl_rsb_320", "shl_rsb_320_203_properties_view") => {
+            shl_rsb_320::shl_rsb_320_203_properties_view()
+        }
+        ("shl_rsb_320", "shl_rsb_320_204_full_width") => shl_rsb_320::shl_rsb_320_204_full_width(),
         ("shl_rsb_320_205", "shl_rsb_320_205_description_switch_and_note_header") => {
             shl_rsb_320_205::shl_rsb_320_205_description_switch_and_note_header()
+        }
+        ("shl_rsb_210_202", "shl_rsb_210_202_local_properties") => {
+            shl_rsb_210_202::shl_rsb_210_202_local_properties()
         }
         other => panic!("unhandled test {other:?}"),
     }
@@ -701,6 +774,7 @@ const TESTS: &[(&str, &str)] = &[
         "shl_hst_030_001",
         "shl_hst_030_001_win11_native_exe_without_webview2",
     ),
+    ("shl_hst_030_002", "shl_hst_030_002_windows_app_dirs"),
     (
         "shl_hst_410_201",
         "shl_hst_410_201_link_opens_space_object_block_file_or_member",
@@ -898,6 +972,10 @@ const TESTS: &[(&str, &str)] = &[
         "shl_spc_230_103",
         "shl_spc_230_103_installed_tool_shortcut_opens",
     ),
+    (
+        "shl_spc_230_105",
+        "shl_spc_230_105_shared_data_opens_privacy",
+    ),
     ("shl_spc_240_202", "shl_spc_240_202_restore_from_bin"),
     ("shl_spc_240_203", "shl_spc_240_203_purge_from_bin"),
     (
@@ -939,6 +1017,14 @@ const TESTS: &[(&str, &str)] = &[
     (
         "shl_spc_270_201",
         "shl_spc_270_201_open_todays_journal_page",
+    ),
+    (
+        "shl_spc_280_101",
+        "shl_spc_280_101_manage_widgets_rail_sections",
+    ),
+    (
+        "shl_spc_280_201",
+        "shl_spc_280_201_edit_widgets_control_opens_manage_sections",
     ),
     (
         "shl_spc_320_201",
@@ -1011,8 +1097,23 @@ const TESTS: &[(&str, &str)] = &[
         "shl_rsb_110_301_properties_toggle_and_ctrl_shift_r",
     ),
     ("shl_rsb_210_101", "shl_rsb_210_101_properties_sidebar"),
+    ("shl_rsb_210_401", "shl_rsb_210_401_shared_with_row"),
+    ("shl_rsb_410_401", "shl_rsb_410_401_shared_with_popover"),
+    ("shl_set_070_012", "shl_set_070_012_privacy_sharing_page"),
+    ("shl_rsb_220", "shl_rsb_220_101_editing_type_sidebar"),
+    ("shl_rsb_220", "shl_rsb_220_201_save_and_cancel"),
+    ("shl_rsb_220", "shl_rsb_310_201_type_names"),
+    ("shl_rsb_320", "shl_rsb_320_001_layout_widget"),
+    ("shl_rsb_320", "shl_rsb_320_201_layout"),
+    ("shl_rsb_330", "shl_rsb_330_101_template_cards"),
+    ("shl_rsb_330", "shl_rsb_330_202_set_default_template"),
+    ("shl_rsb_330", "shl_rsb_330_201_add_template"),
+    ("shl_rsb_320", "shl_rsb_320_202_header_position"),
+    ("shl_rsb_320", "shl_rsb_320_203_properties_view"),
+    ("shl_rsb_320", "shl_rsb_320_204_full_width"),
     (
         "shl_rsb_320_205",
         "shl_rsb_320_205_description_switch_and_note_header",
     ),
+    ("shl_rsb_210_202", "shl_rsb_210_202_local_properties"),
 ];

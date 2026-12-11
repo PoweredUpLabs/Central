@@ -23,6 +23,12 @@ export struct UiSidebarWidgetRow {
     target_id: string,
 }
 
+export struct UiSidebarSectionSlot {
+    id: string,
+    title: string,
+    visible: bool,
+}
+
 export global SidebarUiBridge {
     in-out property <string> space_id: "";
     in-out property <string> home_label: "home:last_opened";
@@ -53,6 +59,10 @@ export global SidebarUiBridge {
     in-out property <string> drop_block_ids: "";
     in-out property <string> default_type_key: "note";
     in-out property <string> last_error: "";
+    in-out property <bool> widgets_edit_open: false;
+    in-out property <string> sections_digest: "";
+    in-out property <int> section_drag_armed: -1;
+    in-out property <int> widget_drag_armed: -1;
 
     in-out property <[UiSidebarTypeRow]> create_types: [];
     in-out property <[UiSidebarLinkRow]> pins: [];
@@ -61,6 +71,8 @@ export global SidebarUiBridge {
     in-out property <[UiSidebarLinkRow]> bin_rows: [];
     in-out property <[UiSidebarWidgetRow]> widgets: [];
     in-out property <[UiSidebarTypeRow]> visible_types: [];
+    in-out property <[UiSidebarSectionSlot]> section_slots: [];
+    in-out property <[UiSidebarSectionSlot]> hidden_sections: [];
 
     callback open-create-menu();
     callback close-create-menu();
@@ -86,6 +98,11 @@ export global SidebarUiBridge {
     callback widget-from-drop(/* object_id */ string);
     callback cycle-widget-layout(/* widget_id */ string);
     callback remove-widget(/* widget_id */ string);
+    callback toggle-widgets-edit();
+    callback close-widgets-edit();
+    callback move-sidebar-section(/* source_id */ string, /* target_id */ string);
+    callback set-section-hidden(/* section_id */ string, /* hidden */ bool);
+    callback move-sidebar-widget(/* source_id */ string, /* target_id */ string);
     callback request-delete-space();
     callback confirm-delete-space(/* typed_name */ string);
     callback drop-blocks(/* target_object_id */ string, /* block_ids_csv */ string);

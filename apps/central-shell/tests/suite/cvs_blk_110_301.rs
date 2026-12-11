@@ -32,7 +32,7 @@ pub fn cvs_blk_110_301_description_on_user_vault() {
             .global::<central_shell::Sprint15Chrome>()
             .invoke_apply_header_chrome();
         wait_ms(Duration::from_millis(40)).await;
-        let value = accessible_value(&window, "CVS.BLK.110.301.DSK")?;
+        let value = accessible_value(&window, "CVS.BLK.110.301.DSK@!slot#text")?;
         if value != "Field notes from the vault" {
             return Err(format!("description probe was {value}"));
         }

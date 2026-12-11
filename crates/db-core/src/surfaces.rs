@@ -4,12 +4,12 @@
 //! List and filter reads go through [`VaultManager::query_objects`].
 
 use crate::types::{
-    ChannelPreferences, FilterOperator, FilterPredicate, HeaderPosition, LayoutType, ObjectDoc,
+    ChannelPreferences, FilterOperator, FilterPredicate, HeaderPosition, ObjectDoc, ObjectLayout,
     ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PropertiesViewMode, PropertyFormat,
     PropertyValue, QueryCapability, RegisteredProperty, SidebarViewMode,
 };
 use crate::vault::{VaultError, VaultManager};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub const ACCOUNT_FAVORITES_SPACE: &str = "space-owner-account";
 pub const MEETINGS_BUNDLE_ID: &str = "bundle-meetings";
@@ -21,6 +21,30 @@ const CONVERSATION_MESSAGE_TYPE: &str = "conversation_message";
 const INSTALLED_BUNDLE_TYPE: &str = "installed_type_bundle";
 const JOURNAL_COLLECTION_KIND: &str = "journal";
 const SHORT_LIST_CAP: usize = 3;
+
+/// Collapsible sections on the widgets rail (Zone 2), below the flat nav rows.
+pub const SIDEBAR_WIDGET_SECTION_IDS: &[&str] = &[
+    "favorites",
+    "types",
+    "agents",
+    "saved_views",
+    "tools",
+    "recent",
+    "widgets",
+];
+
+pub fn sidebar_widget_section_title(section_id: &str) -> &'static str {
+    match section_id {
+        "favorites" => "Favorites",
+        "types" => "Types",
+        "agents" => "Agents",
+        "saved_views" => "Saved views",
+        "tools" => "Tools",
+        "recent" => "Recent",
+        "widgets" => "Widgets",
+        _ => "Section",
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SidebarWidgetKind {
@@ -172,14 +196,14 @@ fn is_ordinary_page(object_type: &ObjectType) -> bool {
     matches!(object_type, ObjectType::Page | ObjectType::Note)
 }
 
-fn layout_token(layout: &LayoutType) -> &'static str {
+fn layout_token(layout: &ObjectLayout) -> &'static str {
     match layout {
-        LayoutType::Basic => "basic",
-        LayoutType::Profile => "profile",
-        LayoutType::Action => "action",
-        LayoutType::Bookmark => "bookmark",
-        LayoutType::Set => "set",
-        LayoutType::Collection => "collection",
+        ObjectLayout::Basic => "basic",
+        ObjectLayout::Profile => "profile",
+        ObjectLayout::Task => "action",
+        ObjectLayout::Bookmark => "bookmark",
+        ObjectLayout::Set => "set",
+        ObjectLayout::Collection => "collection",
     }
 }
 
@@ -228,6 +252,8 @@ fn default_channel_preferences(space_id: &str) -> ChannelPreferences {
         homepage_object_id: String::new(),
         homepage_object_title: String::new(),
         sidebar_view_mode: SidebarViewMode::Widgets,
+        sidebar_section_order: Vec::new(),
+        sidebar_section_hidden: Vec::new(),
         default_object_type: ObjectType::Note,
         notifications_enabled: true,
         remote_storage_relay: None,
@@ -332,6 +358,131 @@ impl VaultManager {
         Ok(widgets)
     }
 
+    pub fn sidebar_section_slots(&self, space_id: &str) -> Result<Vec<(String, bool)>, VaultError> {
+        let prefs = self
+            .indexer()
+            .get_channel_preferences(space_id)?
+            .unwrap_or_else(|| default_channel_preferences(space_id));
+        let hidden: BTreeSet<String> = prefs.sidebar_section_hidden.into_iter().collect();
+        let mut order = if prefs.sidebar_section_order.is_empty() {
+            SIDEBAR_WIDGET_SECTION_IDS
+                .iter()
+                .map(|id| (*id).to_string())
+                .collect::<Vec<_>>()
+        } else {
+            let mut merged = prefs.sidebar_section_order;
+            for id in SIDEBAR_WIDGET_SECTION_IDS {
+                if !merged.iter().any(|slot| slot == *id) {
+                    merged.push((*id).to_string());
+                }
+            }
+            merged
+        };
+        order.retain(|id| SIDEBAR_WIDGET_SECTION_IDS.contains(&id.as_str()));
+        Ok(order
+            .into_iter()
+            .map(|id| (id.clone(), !hidden.contains(&id)))
+            .collect())
+    }
+
+    pub fn set_sidebar_section_order(
+        &self,
+        space_id: &str,
+        ordered: &[String],
+    ) -> Result<(), VaultError> {
+        let mut prefs = self
+            .indexer()
+            .get_channel_preferences(space_id)?
+            .unwrap_or_else(|| default_channel_preferences(space_id));
+        let mut next = ordered
+            .iter()
+            .filter(|id| SIDEBAR_WIDGET_SECTION_IDS.contains(&id.as_str()))
+            .cloned()
+            .collect::<Vec<_>>();
+        for id in SIDEBAR_WIDGET_SECTION_IDS {
+            if !next.iter().any(|slot| slot == *id) {
+                next.push((*id).to_string());
+            }
+        }
+        prefs.sidebar_section_order = next;
+        self.indexer().upsert_channel_preferences(&prefs)?;
+        Ok(())
+    }
+
+    pub fn move_sidebar_section_before(
+        &self,
+        space_id: &str,
+        source_id: &str,
+        target_id: &str,
+    ) -> Result<(), VaultError> {
+        if source_id == target_id {
+            return Ok(());
+        }
+        let slots = self.sidebar_section_slots(space_id)?;
+        let mut order: Vec<String> = slots.into_iter().map(|(id, _)| id).collect();
+        if !order.iter().any(|id| id == source_id) || !order.iter().any(|id| id == target_id) {
+            return Ok(());
+        }
+        order.retain(|id| id != source_id);
+        let insert_at = order
+            .iter()
+            .position(|id| id == target_id)
+            .unwrap_or(order.len());
+        order.insert(insert_at, source_id.to_string());
+        self.set_sidebar_section_order(space_id, &order)
+    }
+
+    pub fn set_sidebar_section_hidden(
+        &self,
+        space_id: &str,
+        section_id: &str,
+        hidden: bool,
+    ) -> Result<(), VaultError> {
+        if !SIDEBAR_WIDGET_SECTION_IDS.contains(&section_id) {
+            return Ok(());
+        }
+        let mut prefs = self
+            .indexer()
+            .get_channel_preferences(space_id)?
+            .unwrap_or_else(|| default_channel_preferences(space_id));
+        let mut set: BTreeSet<String> = prefs.sidebar_section_hidden.into_iter().collect();
+        if hidden {
+            set.insert(section_id.to_string());
+        } else {
+            set.remove(section_id);
+        }
+        prefs.sidebar_section_hidden = set.into_iter().collect();
+        self.indexer().upsert_channel_preferences(&prefs)?;
+        Ok(())
+    }
+
+    pub fn sidebar_sections_summary(&self, space_id: &str) -> Result<String, VaultError> {
+        let slots = self.sidebar_section_slots(space_id)?;
+        let visible: Vec<String> = slots
+            .iter()
+            .filter(|(_, shown)| *shown)
+            .map(|(id, _)| id.clone())
+            .collect();
+        let hidden: Vec<String> = slots
+            .iter()
+            .filter(|(_, shown)| !*shown)
+            .map(|(id, _)| id.clone())
+            .collect();
+        Ok(format!(
+            "order:{}|hidden:{}",
+            visible
+                .into_iter()
+                .map(|id| sidebar_widget_section_title(&id).to_string())
+                .collect::<Vec<_>>()
+                .join(","),
+            hidden
+                .into_iter()
+                .map(|id| sidebar_widget_section_title(&id).to_string())
+                .collect::<Vec<_>>()
+                .join(",")
+        ))
+    }
+
     pub fn sidebar_widget_kinds_label(&self, space_id: &str) -> Result<String, VaultError> {
         let kinds = self
             .list_sidebar_widgets(space_id)?
@@ -379,7 +530,7 @@ impl VaultManager {
                 format!(
                     "type_default:{}:{}",
                     object_type.canonical_name(),
-                    layout_token(&layout.layout_type)
+                    layout_token(&layout.layout)
                 )
             }
         };
@@ -1043,7 +1194,7 @@ impl VaultManager {
         layout.plural_name = format!("{}s", ty.name);
         layout.icon_token = "extension".to_string();
         layout.category = ObjectTypeCategory::MyType;
-        layout.layout_type = LayoutType::Basic;
+        layout.layout = ObjectLayout::Basic;
         layout.header_position = HeaderPosition::Left;
         layout.properties_view = PropertiesViewMode::Line;
         layout.panel_properties = ty

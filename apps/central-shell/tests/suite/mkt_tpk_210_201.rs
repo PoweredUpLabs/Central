@@ -15,7 +15,12 @@ pub fn mkt_tpk_210_201_preview_inject_pack_templates() {
             "{before}"
         );
         assert!(before.contains("preview:;"), "{before}");
-        assert!(!before.contains("Freelance"), "{before}");
+        // The fourth pack (MKT.TPK.210.203.DSK) is listed but not installed.
+        assert!(
+            before.contains("Media library|Freelance & 1099 Financial Ops|"),
+            "{before}"
+        );
+        assert!(!before.contains("injected:pack-freelance-ops"), "{before}");
 
         common::click_label(
             &window,

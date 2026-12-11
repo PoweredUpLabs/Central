@@ -39,7 +39,7 @@ pub fn cvs_scm_110_201_create_each_format() {
             bridge.set_property_dialog_format(slint::SharedString::from(*format));
             bridge.set_property_dialog_open(true);
             wait_ms(Duration::from_millis(30)).await;
-            click_label(&window, "Save property dialog").await?;
+            click_label(&window, "CVS.SCM.110.201.DSK@save").await?;
             wait_ms(Duration::from_millis(40)).await;
         }
 
@@ -58,7 +58,7 @@ pub fn cvs_scm_110_201_create_each_format() {
         bridge.set_property_dialog_format(slint::SharedString::from("objects"));
         bridge.set_property_dialog_open(true);
         wait_ms(Duration::from_millis(30)).await;
-        let value = accessible_value(&window, "CVS.SCM.110.201.DSK")?;
+        let value = accessible_value(&window, "CVS.SCM.110.201.DSK@disabled:*")?;
         if !value.starts_with("disabled:") {
             return Err(format!("expected disabled format control, got {value}"));
         }

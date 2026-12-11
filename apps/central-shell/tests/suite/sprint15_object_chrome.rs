@@ -36,26 +36,9 @@ pub fn cvs_blk_140_001() {
         }
         show(&session);
         let catalog = click(&session.window, "CVS.BLK.140.001.DSK").await?;
-        let expected = "document:document,note:note,task:task,profile:profile,bookmark:bookmark,query:query,collection:collection,media:media";
+        let expected = "basic:basic,profile:profile,action:action,bookmark:bookmark,set:set,collection:collection";
         if catalog != expected {
             return Err(format!("layout catalog {catalog}"));
-        }
-        Ok(())
-    });
-}
-
-/// Dewey: `CVS.SCM.410.101.DSK`
-pub fn cvs_scm_410_101() {
-    run_test(|session| async move {
-        chrome(&session).set_focus_type(SharedString::from("note"));
-        chrome(&session).set_settings_draft(SharedString::from(
-            "singular=Page;plural=Pages;icon=article;layout=document;align=left;width=full;draw=line",
-        ));
-        show(&session);
-        let line = click(&session.window, "CVS.SCM.410.101.DSK").await?;
-        let expected = "singular:Page;plural:Pages;icon:article;layout:document;align:left;width:full;draw:line";
-        if line != expected {
-            return Err(format!("type settings {line}"));
         }
         Ok(())
     });
@@ -73,28 +56,6 @@ pub fn cvs_scm_410_201() {
         let expected = "attachment=files,author=sidebar,secret=hidden,status=featured";
         if line != expected {
             return Err(format!("placements {line}"));
-        }
-        Ok(())
-    });
-}
-
-/// Dewey: `CVS.SCM.410.202.DSK`
-pub fn cvs_scm_410_202() {
-    run_test(|session| async move {
-        let template = session
-            .vault
-            .borrow()
-            .save_template_bytes(SPACE, None, "Default note", "note", b"seed".to_vec())
-            .expect("template");
-        chrome(&session).set_focus_type(SharedString::from("note"));
-        chrome(&session).set_defaults_draft(SharedString::from(
-            format!("template={};view=board", template.id).as_str(),
-        ));
-        show(&session);
-        let line = click(&session.window, "CVS.SCM.410.202.DSK").await?;
-        let expected = format!("template:{};view:board", template.id);
-        if line != expected {
-            return Err(format!("defaults {line}"));
         }
         Ok(())
     });
@@ -140,7 +101,7 @@ pub fn cvs_blk_410_202() {
         show(&session);
         click(&session.window, "CVS.BLK.410.001.DSK").await?;
         let line = click(&session.window, "CVS.BLK.410.202.DSK").await?;
-        if line != "recommended:note;active:media" {
+        if line != "recommended:basic;active:basic" {
             return Err(format!("layout override {line}"));
         }
         Ok(())

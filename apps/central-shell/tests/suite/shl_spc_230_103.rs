@@ -15,7 +15,7 @@ pub fn shl_spc_230_103_installed_tool_shortcut_opens() {
         assert!(snapshot.space_tools_summary.contains("Ledger"));
         common::bind(&window, &snapshot);
 
-        let links = common::labeled(&window, "SHL.SPC.230.103.DSK");
+        let links = common::labeled(&window, "SHL.SPC.230.103.DSK@!section@!toggle");
         assert_eq!(links.len(), 1);
         assert_eq!(
             common::accessible_text(links[0].accessible_value()),

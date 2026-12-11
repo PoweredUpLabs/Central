@@ -231,12 +231,26 @@ impl VaultManager {
         space_id: &str,
         type_key: &str,
     ) -> Result<Option<String>, VaultError> {
+        // Dewey: `ENG.VLT.320.217.COR` — the type object's Default template property is
+        // the one store; the old `type_installs` row is read only when it has none.
+        if let Some(type_doc) = self.type_object_by_key(space_id, type_key)? {
+            if let Some(id) = type_doc
+                .public_properties
+                .get("default_template_id")
+                .and_then(PropertyValue::as_text)
+                .filter(|id| !id.is_empty())
+            {
+                return Ok(Some(id.to_string()));
+            }
+        }
         let canonical = self
             .resolve_type_from_key(space_id, type_key)
             .canonical_name()
             .to_string();
         let row = self.indexer.get_type_install(space_id, &canonical)?;
-        Ok(row.and_then(|(_, template_id)| template_id))
+        Ok(row
+            .and_then(|(_, template_id)| template_id)
+            .filter(|id| !id.is_empty()))
     }
 
     /// Dewey: `CVS.SCM.220.203.DSK` — stamp the source template id and version on a new object.
@@ -565,7 +579,11 @@ impl VaultManager {
         let record = self
             .library_property(&doc.space_id, property_key)?
             .ok_or_else(|| VaultError::ObjectNotFound(property_key.to_string()))?;
-        let value = self.coerce_library_value(&doc.space_id, &record, raw)?;
+        let value = if record.format == PropertyFormat::Objects {
+            self.merge_objects_assignment(&doc, property_key, &record, raw)?
+        } else {
+            self.coerce_library_value(&doc.space_id, &record, raw)?
+        };
         doc.public_properties
             .insert(property_key.to_string(), value);
         persist(self, &mut doc)?;
@@ -844,17 +862,7 @@ impl VaultManager {
                 let target = self
                     .get_object(raw)?
                     .ok_or_else(|| VaultError::ObjectNotFound(raw.to_string()))?;
-                let type_name = target.object_type.canonical_name();
-                if target.space_id != space_id
-                    || !record
-                        .allowed_type_keys
-                        .iter()
-                        .any(|allowed| allowed == type_name)
-                {
-                    return Err(VaultError::ObjectLinkTypeRejected {
-                        target_id: target.id,
-                    });
-                }
+                self.ensure_object_link_allowed(space_id, record, &target)?;
                 Ok(PropertyValue::Objects(vec![target.id]))
             }
             PropertyFormat::Number => {
@@ -870,5 +878,142 @@ impl VaultManager {
             PropertyFormat::Select => Ok(PropertyValue::Select(raw.to_string())),
             PropertyFormat::MultiSelect => Ok(PropertyValue::MultiSelect(vec![raw.to_string()])),
         }
+    }
+
+    /// Append or remove an object id on an Objects-format property.
+    ///
+    /// `raw` is a target object id. Prefix it with `-` to remove that id.
+    pub fn apply_object_property_edit(
+        &self,
+        object_id: &str,
+        property_key: &str,
+        raw: &str,
+        is_public: bool,
+    ) -> Result<ObjectDoc, VaultError> {
+        let doc = self
+            .get_object(object_id)?
+            .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?;
+        let record = self.library_property(&doc.space_id, property_key)?;
+        let value = match record {
+            Some(record) => self.merge_objects_assignment(&doc, property_key, &record, raw)?,
+            None => {
+                let dummy = PropertyLibraryRecord {
+                    property_id: String::new(),
+                    space_id: doc.space_id.clone(),
+                    key: property_key.to_string(),
+                    name: property_key.to_string(),
+                    format: PropertyFormat::Objects,
+                    icon_token: String::new(),
+                    options: Vec::new(),
+                    date_includes_time: false,
+                    allowed_type_keys: Vec::new(),
+                    display_format: None,
+                    used_by_types: Vec::new(),
+                    hidden: false,
+                    scope: PropertyScope::Space,
+                    search_excluded: false,
+                };
+                self.merge_objects_assignment(&doc, property_key, &dummy, raw)?
+            }
+        };
+        let summary = crate::sprint20::readable_property_change(
+            property_key,
+            doc.public_properties
+                .get(property_key)
+                .or_else(|| doc.private_properties.get(property_key)),
+            &value,
+        );
+        let doc = self.apply_local(object_id, |managed| {
+            managed.set_property(!is_public, property_key.to_string(), value.clone())?;
+            Ok(())
+        })?;
+        self.append_object_history(&doc, &summary)?;
+        Ok(doc)
+    }
+
+    /// Empty `allowed_type_keys` means any type, as in Anytype.
+    fn ensure_object_link_allowed(
+        &self,
+        space_id: &str,
+        record: &PropertyLibraryRecord,
+        target: &ObjectDoc,
+    ) -> Result<(), VaultError> {
+        if target.space_id != space_id {
+            return Err(VaultError::ObjectLinkTypeRejected {
+                target_id: target.id.clone(),
+            });
+        }
+        if record.allowed_type_keys.is_empty() {
+            return Ok(());
+        }
+        let type_name = target.object_type.canonical_name();
+        let allowed = record.allowed_type_keys.iter().any(|allowed| {
+            allowed == type_name
+                || allowed == &format!("{space_id}-type-{type_name}")
+                || allowed
+                    .rsplit("-type-")
+                    .next()
+                    .is_some_and(|key| key == type_name)
+        });
+        if allowed {
+            Ok(())
+        } else {
+            Err(VaultError::ObjectLinkTypeRejected {
+                target_id: target.id.clone(),
+            })
+        }
+    }
+
+    /// Appends `raw` to an Objects list, or removes it when `raw` starts with `-`.
+    fn merge_objects_assignment(
+        &self,
+        doc: &ObjectDoc,
+        property_key: &str,
+        record: &PropertyLibraryRecord,
+        raw: &str,
+    ) -> Result<PropertyValue, VaultError> {
+        let raw = raw.trim();
+        let (remove, target_id) = match raw.strip_prefix('-') {
+            Some(rest) if !rest.is_empty() && !raw.starts_with("--") => (true, rest.trim()),
+            _ => (false, raw),
+        };
+        if target_id.is_empty() {
+            return Err(VaultError::InvalidPropertyValue {
+                format: "objects".to_string(),
+            });
+        }
+        let mut ids = match doc
+            .public_properties
+            .get(property_key)
+            .or_else(|| doc.private_properties.get(property_key))
+        {
+            Some(value) => linked_object_ids(value),
+            None => Vec::new(),
+        };
+        if remove {
+            ids.retain(|id| id != target_id);
+            return Ok(PropertyValue::Objects(ids));
+        }
+        let target = self
+            .get_object(target_id)?
+            .ok_or_else(|| VaultError::ObjectNotFound(target_id.to_string()))?;
+        self.ensure_object_link_allowed(&doc.space_id, record, &target)?;
+        if !ids.iter().any(|id| id == &target.id) {
+            ids.push(target.id);
+        }
+        Ok(PropertyValue::Objects(ids))
+    }
+}
+
+/// Object ids stored on an object-format value, including a lone [`PropertyValue::Object`].
+pub fn linked_object_ids(value: &PropertyValue) -> Vec<String> {
+    match value {
+        PropertyValue::Object(id) if !id.trim().is_empty() => vec![id.clone()],
+        PropertyValue::Objects(ids) => ids
+            .iter()
+            .filter(|id| !id.trim().is_empty())
+            .cloned()
+            .collect(),
+        _ => Vec::new(),
     }
 }

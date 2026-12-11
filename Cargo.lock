@@ -101,26 +101,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ai-hub"
-version = "0.0.2"
-dependencies = [
- "axum 0.7.9",
- "central-plugin-sdk",
- "chrono",
- "db-core",
- "http-body-util",
- "local-api",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tower",
- "tracing",
- "ureq 2.12.1",
-]
-
-[[package]]
 name = "allocator-api2"
 version = "0.2.22"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1165,6 +1145,52 @@ dependencies = [
 ]
 
 [[package]]
+name = "central-plugin-ai"
+version = "0.0.2"
+dependencies = [
+ "axum 0.7.9",
+ "axum 0.8.9",
+ "base64 0.22.1",
+ "central-plugin-sdk",
+ "chrono",
+ "db-core",
+ "futures-util",
+ "http-body-util",
+ "local-api",
+ "msedge-tts",
+ "reqwest 0.13.5",
+ "rubato",
+ "serde",
+ "serde_json",
+ "slint",
+ "slint-build",
+ "symphonia",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-tungstenite 0.30.0",
+ "tokio-util",
+ "tower",
+ "tracing",
+ "tracing-subscriber",
+ "tray-icon",
+ "ureq 2.12.1",
+ "whisper-rs",
+]
+
+[[package]]
+name = "central-plugin-finance"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "central-plugin-sdk",
+ "serde",
+ "serde_json",
+ "toml 0.8.2",
+ "ureq 2.12.1",
+]
+
+[[package]]
 name = "central-plugin-hello"
 version = "0.1.0"
 dependencies = [
@@ -1186,13 +1212,14 @@ dependencies = [
 name = "central-shell"
 version = "0.0.2"
 dependencies = [
- "ai-hub",
  "arboard",
- "axum 0.8.9",
+ "central-plugin-ai",
+ "central-plugin-finance",
  "central-plugin-hello",
  "central-plugin-sdk",
  "db-core",
  "editor-block",
+ "embed-resource",
  "i-slint-backend-testing",
  "installed-surfaces",
  "local-api",
@@ -1210,11 +1237,10 @@ dependencies = [
  "tool-time-engine",
  "tracing",
  "tracing-subscriber",
- "tray-icon",
  "ui-bridge",
  "ureq 2.12.1",
  "vault-keys",
- "voice-server",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1473,16 +1499,6 @@ dependencies = [
  "tokio",
  "tracing",
  "uuid",
-]
-
-[[package]]
-name = "conn-banking-sync"
-version = "0.0.2"
-dependencies = [
- "db-core",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -2327,6 +2343,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 
 [[package]]
+name = "embed-resource"
+version = "3.0.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6168487b5e7eb2673e6efe1200b1848016e436a6ca0b8031bf04bd9d493a249f"
+dependencies = [
+ "cc",
+ "memchr",
+ "rustc_version",
+ "toml 1.2.3+spec-1.1.0",
+ "vswhom",
+ "winreg",
+]
+
+[[package]]
 name = "embedded-io"
 version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2435,7 +2465,6 @@ dependencies = [
  "blake3",
  "chrono",
  "conn-anytype-mcp",
- "conn-banking-sync",
  "db-core",
  "db-sync",
  "ed25519-dalek",
@@ -4279,7 +4308,6 @@ version = "0.0.2"
 dependencies = [
  "blake3",
  "conn-anytype-mcp",
- "conn-banking-sync",
  "db-core",
  "ed25519-dalek",
  "hex",
@@ -9665,38 +9693,23 @@ dependencies = [
 ]
 
 [[package]]
-name = "voice-core"
-version = "0.0.2"
+name = "vswhom"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "be979b7f07507105799e854203b470ff7c78a1639e330a58f183b5fea574608b"
 dependencies = [
- "base64 0.22.1",
- "futures-util",
- "msedge-tts",
- "reqwest 0.13.5",
- "rubato",
- "serde",
- "serde_json",
- "symphonia",
- "thiserror 2.0.21",
- "tokio",
- "tokio-util",
- "tracing",
- "whisper-rs",
+ "libc",
+ "vswhom-sys",
 ]
 
 [[package]]
-name = "voice-server"
-version = "0.0.2"
+name = "vswhom-sys"
+version = "0.1.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fb067e4cbd1ff067d1df46c9194b5de0e98efd2810bbc95c5d5e5f25a3231150"
 dependencies = [
- "axum 0.8.9",
- "base64 0.22.1",
- "futures-util",
- "serde_json",
- "thiserror 2.0.21",
- "tokio",
- "tokio-tungstenite 0.30.0",
- "tracing",
- "tracing-subscriber",
- "voice-core",
+ "cc",
+ "libc",
 ]
 
 [[package]]
@@ -11006,6 +11019,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef"
 dependencies = [
  "memchr",
+]
+
+[[package]]
+name = "winreg"
+version = "0.56.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7d6f32a0ff4a9f6f01231eb2059cc85479330739333e0e58cadf03b6af2cca10"
+dependencies = [
+ "cfg-if",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

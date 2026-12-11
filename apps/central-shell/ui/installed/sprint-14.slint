@@ -1,7 +1,6 @@
 import { CentralTokens } from "../design-tokens.slint";
 import { CrmPackPanel } from "pck-crm.slint";
 import { JournalPackPanel } from "pck-jrn.slint";
-import { BankingPluginPanel } from "plg-bnk.slint";
 import { GmailPluginPanel } from "plg-gml.slint";
 import { CalendarPluginPanel } from "plg-gcl.slint";
 import { NfcPluginPanel } from "plg-nfc.slint";
@@ -15,7 +14,6 @@ export component Sprint14Surface inherits Rectangle {
     in-out property <string> visible-panel: "all";
     in-out property <string> crm-status: "ready";
     in-out property <string> jrn-status: "ready";
-    in-out property <string> bnk-status: "ready";
     in-out property <string> gml-status: "ready";
     in-out property <string> gcl-status: "ready";
     in-out property <string> nfc-status: "ready";
@@ -29,7 +27,6 @@ export component Sprint14Surface inherits Rectangle {
 
     callback inject-crm();
     callback inject-journal();
-    callback ingest-bank();
     callback ingest-gmail();
     callback sync-calendar();
     callback verify-nfc();
@@ -73,12 +70,6 @@ export component Sprint14Surface inherits Rectangle {
                 status <=> root.jrn-status;
                 inject-journal => {
                     root.inject-journal();
-                }
-            }
-            if root.visible-panel == "all" || root.visible-panel == "bnk": BankingPluginPanel {
-                status <=> root.bnk-status;
-                ingest-bank => {
-                    root.ingest-bank();
                 }
             }
             if root.visible-panel == "all" || root.visible-panel == "gml": GmailPluginPanel {

@@ -15,6 +15,30 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+### Changed
+
+- **AI plugin scaffold and voice relocation** (`CNTRL-F-053` / #282, branch
+  `grok/issue-282-ai-plugin`): `extensions/ai-hub` → `plugins/ai`
+  (`central-plugin-ai`); voice stack and shell voice UI under
+  `plugins/ai/src/voice/`; core shell drops `voice-server` and embedded voice
+  spawn; `plugin-ai` feature replaces `ai`.
+
+### Fixed
+
+- **Elastic desktop shell resize** (`CNTRL-B-007` / #277, branch
+  `grok/issue-277-elastic-resize`): drop `preferred-width` / `preferred-height` on
+  `CentralShell` (Win32 winit max-inner-size cap), apply 1680×920 initial size from
+  Rust, document the window-sizing contract for shipping and future platforms.
+
+### Changed
+
+- **ViewLayout and ObjectLayout naming** (`CNTRL-T-029` / #232, branch
+  `cursor/viewlayout-objectlayout-naming-19e4`): `LayoutType` → `ObjectLayout`
+  (checkbox layout is `Task`, stored as `action`), `ViewLayoutMode` →
+  `LegacyViewMode`, merged Sprint 15 per-object chrome into `ObjectLayout`,
+  `saved_view_layout` returns `ViewLayout`, and the type sidebar shows one
+  Layout section (Basic, Profile, Task).
+
 ### Added
 
 - **User properties flow in Space settings** (`CNTRL-F-033` / #195, branch
@@ -26,7 +50,7 @@ Every entry names its pull request or branch. "Open" means not merged into
   new property's sidebar after `save_property_dialog` from Space settings; and
   resolved Objects allowed types against the active Space's non-hidden types.
 - **User types flow in Space settings** (`CNTRL-F-032` / #194, branch
-  `antigrav/cntrl-f-032-user-types`, open): retired the old `ContentModelScreen`
+  `antigrav/cntrl-f-032-user-types`): retired the old `ContentModelScreen`
   and routed Type library directly to Space settings > Object types; added the
   Default type dropdown (`CVS.SCM.240.201.DSK`), Type icon picker
   (`SHL.RSB.310.202.DSK`), and Delete type action (`SHL.RSB.220.202.DSK`,
@@ -34,6 +58,111 @@ Every entry names its pull request or branch. "Open" means not merged into
   edit-type sidebar without featuring Status/Priority and auto-suffixes
   duplicate keys; removed hardcoded `SPACE` in `schema_ui.rs` so Space settings
   tracks the active Space.
+- **System properties and unified catalog seeding** (`CNTRL-F-031` / #193, branch
+  `antigrav/cntrl-f-031-system-properties`): added all 47 Alpha property seeds
+  to `crates/db-core/src/catalog.rs` matching `docs/content-model/properties.md`,
+  deleted the three legacy property seed lists (`SYSTEM_PROPERTY_SPECS`,
+  `central_system_properties` / `CENTRAL_SYSTEM_PROPERTY_NAMES`,
+  `seed_default_space_properties`), derived `is_system_property_key` from the
+  catalog, added `hidden` flag filtering for 17 internal plumbing System
+  properties, added System property rename and legacy alias merging
+  (`created`/`modified`/`modified_by`/`last_opened`) in `reconcile_schema_tiers`,
+  recoded colliding Sprint 35 engine rows `ENG.VLT.320.202`–`204` →
+  `390.208`–`210`, and added 41 catalog tests in `eng_vlt_320_catalog.rs`.
+- **System types and unified new-Space seed** (`CNTRL-F-030` / #192, branch
+  `antigrav/cntrl-f-030-system-types`): added canonical `crates/db-core/src/catalog.rs`
+  for the 14 Alpha type objects matching `docs/content-model/types.md`, unified
+  `seed_fresh_vault` and `create_space` on `install_central_seed_library`, added
+  `ensure_type_object` for on-demand pack/later types (Agent, Invoice,
+  Transaction), stored `hidden` flag on meta System types (filtered from New
+  object, sidebar, and Space settings), recoded colliding Sprint 35 engine rows
+  `ENG.VLT.310.202`–`206` → `390.203`–`207`, and added 12 catalog tests in
+  `eng_vlt_310_catalog.rs`.
+- **Release draft upload after Windows build** (`CNTRL-T-031` / #274, branch
+  `grok/issue-274-release-draft-upload`): `scripts/release.sh windows` creates or
+  updates the GitHub draft when `gh auth status` succeeds; `--no-upload` skips it.
+  Documented `gh auth login` in `docs/releases.md` and the script header.
+- **Plugin-scoped reads and Shared with inspector** (`CNTRL-F-046` / #218, branch
+  `grok/issue-218-remaining`): plugin host queries run through
+  `plugin:{id}` grantee checks (`ENG.XRT.010.402`), the properties sidebar shows
+  a Shared with row and popover from the access ledger (`SHL.RSB.210.401`,
+  `SHL.RSB.410.401`, `ENG.VLT.320.289`), and the Space sidebar Shared data link
+  opens Privacy & sharing filtered to that Space (`SHL.SPC.230.105`).
+- **Windows 11 build, NSIS installer, and 0.1.0 release pipeline** (`CNTRL-F-001`
+  / #133, branch `antigrav/cntrl-f-001-windows-release`). Static CRT
+  (`.cargo/config.toml` `+crt-static`), embedded icon and `VERSIONINFO`
+  (`packaging/windows/central.ico`, `central.rc`), parent-console attach for CLI
+  flags (`--version`, `--print-paths`), Windows app folders
+  (`%APPDATA%\Central` and `%LOCALAPPDATA%\Central\{config,state,cache}` with
+  crash reports on every OS), per-user NSIS installer (`packaging/windows/central.nsi`),
+  local `scripts/release.sh` steps (`windows`, `verify`, `upload`, `promote`,
+  `--no-windows`, `--with-ai`), and the per-OS release smoke checklist
+  (`docs/testing/release-smoke.md`). Dewey: `SHL.HST.030.001.WIN`,
+  `SHL.HST.030.002.WIN`, `ENG.OPS.100.101.BLD`, `ENG.OPS.100.102.BLD`,
+  `ENG.OPS.100.201.BLD`, `ENG.QAH.050.101.BLD`.
+- **Templates widget in the editing type sidebar** (`CNTRL-F-041` / #205, branch
+  `claude/issue-198-27eee5`): the type's templates as cards with the start of
+  each body (`SHL.RSB.330.101`), a plus that adds and opens "New ‹type›"
+  (`330.201`), and a default pick that waits for Save (`330.202`). The Default
+  template property (`ENG.VLT.320.217`) is read from the type object first.
+  Retires `CVS.SCM.410.202` and the Zone 4 template list.
+- Bank sync in the finance plugin (CNTRL-F-044 / #212). `plugins/finance` connects a bank
+  through SimpleFIN (paste a setup token) or Plaid with your own keys (Hosted Link), and books
+  each transaction as a ledger entry on a BudgetAccount: outflows to `Expenses:Uncategorized`,
+  inflows to `Income:Uncategorized`, no floats, deduped per account. Sync runs on Sync now and
+  at most 6 calls a day per connection over a 90-day window. Bank secrets go to the OS secret
+  store (Secret Service on Linux) through the plugin host, never into object properties. The
+  old bank code in core (`extensions/conn-banking-sync`, `installed-surfaces` banking and its
+  sample panel) is removed. Codes `PLG.BNK.410.001`, `410.201`, `420.201`, `610.101`,
+  `610.201`, `610.401`.
+- **Editing type sidebar** (`CNTRL-F-039` / #203, branch
+  `claude/project-thread-wxmg97`, [#262](https://github.com/PoweredUpLabs/Central/pull/262)). Edit type in the properties
+  sidebar now shows the editing type sidebar in its place (`SHL.RSB.220.101.DSK`);
+  the Types panel's Edit opens the same sidebar with its preview. Name and plural
+  are a draft until Save; Cancel, × or a click outside drops them and puts back
+  any Layout or Description change (`SHL.RSB.220.201.DSK`). A System type's name
+  is read-only and its plural can change (`SHL.RSB.310.201.DSK`). The old Sprint
+  15 "Type settings" row and `CVS.SCM.410.101.DSK` are retired.
+- **Widgets rail: Edit widgets / manage sections** (`CNTRL-F-047` / #233). Edit widgets
+  (`SHL.SPC.280.201.DSK`) opens manage-sections (`SHL.SPC.280.101.DSK`) to reorder, hide,
+  and restore widget-rail sections; widget rows can be reordered and removed in edit mode.
+  Section order persists in Space channel preferences.
+
+- **Packs as plugin dependencies** (`CNTRL-F-043` / #217, branch
+  `claude/project-thread-wxmg97`, [#256](https://github.com/PoweredUpLabs/Central/pull/256)). A plugin that lists type packs in
+  `plugin.toml` (`[requires] packs`) gets an offer card on Install for the packs
+  the Space lacks; confirming installs the packs, then the plugin
+  (`MKT.TPK.210.203.DSK`). New Freelance & 1099 Financial Ops type pack (Time
+  block, Invoice, Transaction, Receipt) on the Packs tab. The plugin SDK rejects
+  pack ids that aren't lowercase kebab case.
+
+- **Every shell control carries a Dewey code** (`CNTRL-T-024` / #185, branch
+  `claude/issue-198-27eee5`). About 145 clickable areas and text fields under
+  `apps/central-shell/ui` that had no `accessible-label`, and about 50 that
+  used a phrase in its place, now carry their draft code, with sub-actions told apart by
+  `accessible-value`. `eng_ops_010_101` now fails on an uncoded control or a
+  phrase label; backdrops are marked `dewey-exempt`. The New Type dialog
+  (`SHL.SPC.220.202.DSK`) now looks like the New space dialog.
+
+- **Kanban exports use CNTRL- ids** (`PLG.GIT`, branch
+  `claude/issue-204-layout-widget-n4t544`, [#255](https://github.com/PoweredUpLabs/Central/pull/255),
+  supersedes #239). `conn-github-projects` reads legacy `CEN-` work item ids
+  and always exports `CNTRL-` (`normalize_cntrl_token`); the Grok id
+  `cancelled` maps to Canceled. The Canceled status itself was already on
+  `staging`.
+- **Link notes and tasks** (`CNTRL-F-010` / #131, branch
+  `claude/issue-204-layout-widget-n4t544`, [#254](https://github.com/PoweredUpLabs/Central/pull/254),
+  supersedes #209). Object properties show linked objects as chips in the
+  properties sidebar, with a search popover picker; backlinks show in the right
+  sidebar and the Links panel. Codes `CVS.SCM.230.201`, `230.207`, `230.101`,
+  `CVS.BLK.150.101`, `ENG.VLT.320.208`, `320.246`, `ENG.VLT.230.202`.
+- **Layout widget in the editing-type sidebar** (`CNTRL-F-040` / #204, branch
+  `claude/issue-204-layout-widget-n4t544`, [#247](https://github.com/PoweredUpLabs/Central/pull/247)). The sidebar's layout controls
+  move into `ui/rsb/layout-widget.slint` (`SHL.RSB.320.001`, with #198's
+  Description switch inside it) and show Bookmark, Set and Collection layouts
+  read-only. The object page header now follows the type's header position,
+  properties view and full width. Catalog rows `ENG.VLT.320.231` (now Alpha),
+  and proposed `320.287` Full width and `320.288` Properties view.
 - **Agent provider layer MVP** (`CNTRL-F-014` / #140): unified `AgentProvider` /
   `ProviderRegistry` in `extensions/ai-hub/src/agent/` with cloud presets
   (OpenAI, Anthropic, Gemini, xAI, OpenRouter, Together, Fireworks, Groq,

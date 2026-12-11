@@ -42,32 +42,12 @@ pub const SYSTEM_TYPE_KEYS: &[&str] = &[
     "system/view",
 ];
 
-/// Keys of System properties seeded today (class `system` in `properties.md`),
-/// including the older seed aliases (`created`, `modified`, …).
-pub const SYSTEM_PROPERTY_KEYS_LOCKED: &[&str] = &[
-    "name",
-    "description",
-    "type",
-    "created_date",
-    "created",
-    "created_by",
-    "last_modified_date",
-    "modified",
-    "last_modified_by",
-    "modified_by",
-    "last_opened_date",
-    "last_opened",
-    "links",
-    "backlinks",
-    "done",
-];
-
 pub fn is_system_type_key(key: &str) -> bool {
     SYSTEM_TYPE_KEYS.contains(&key)
 }
 
 pub fn is_system_property_key(key: &str) -> bool {
-    SYSTEM_PROPERTY_KEYS_LOCKED.contains(&key)
+    crate::catalog::is_catalog_system_property_key(key)
 }
 
 /// The two tiers people see.
@@ -226,14 +206,115 @@ impl VaultManager {
     /// known System keys are locked; anything else still flagged System was
     /// shipped by an older seed, so it becomes a User item with the default flag.
     /// Items people made (never flagged System) are left alone.
+    ///
+    /// Also renames System properties to their catalog name and merges the four
+    /// older alias keys (`created`, `modified`, `modified_by`, `last_opened`)
+    /// into their canonical System properties without losing type references.
     pub fn reconcile_schema_tiers(&self, space_id: &str) -> Result<(), VaultError> {
+        if space_id != crate::store::account::ACCOUNT_SPACE_ID {
+            self.merge_legacy_property_aliases(space_id)?;
+            self.ensure_system_property_objects(space_id)?;
+        }
         for doc in self.type_objects(space_id)? {
             let key = type_key_of(&doc).unwrap_or_default();
             self.reconcile_one(&doc, is_system_type_key(&key), type_is_system(&doc))?;
         }
         for doc in self.property_objects(space_id)? {
             let key = property_key_of(&doc).unwrap_or_default();
-            self.reconcile_one(&doc, is_system_property_key(&key), property_is_system(&doc))?;
+            let should_be_system = is_system_property_key(&key);
+            self.reconcile_one(&doc, should_be_system, property_is_system(&doc))?;
+            if should_be_system {
+                if let Some(seed) = crate::catalog::property_seed_by_key(&key) {
+                    let current_name = crate::model::property_name_of(&doc);
+                    let current_hidden = crate::model::property_is_hidden(&doc);
+                    if current_name != seed.name || current_hidden != seed.hidden {
+                        self.apply_local(&doc.id, |managed| {
+                            managed.set_property(
+                                false,
+                                "name",
+                                PropertyValue::Text(seed.name.to_string()),
+                            )?;
+                            managed.set_property(
+                                false,
+                                "title",
+                                PropertyValue::Text(seed.name.to_string()),
+                            )?;
+                            managed.set_property(
+                                false,
+                                "hidden",
+                                PropertyValue::Boolean(seed.hidden),
+                            )?;
+                            Ok(())
+                        })?;
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn merge_legacy_property_aliases(&self, space_id: &str) -> Result<(), VaultError> {
+        for (alias_key, canonical_key) in crate::catalog::LEGACY_PROPERTY_ALIASES {
+            let Some(alias_doc) = self.property_object_by_key(space_id, alias_key)? else {
+                continue;
+            };
+            let canonical_doc = match self.property_object_by_key(space_id, canonical_key)? {
+                Some(doc) => doc,
+                None => {
+                    let seed = crate::catalog::property_seed_by_key(canonical_key)
+                        .expect("canonical alias target must exist in catalog");
+                    self.seed_property_from_catalog(space_id, &seed)?
+                }
+            };
+            let alias_id = alias_doc.id.clone();
+            let canonical_id = canonical_doc.id.clone();
+
+            // Re-point every type's panel, featured and hidden lists from alias to canonical.
+            for type_doc in self.type_objects(space_id)? {
+                let mut changed = false;
+                let mut updated: Vec<(&str, Vec<String>)> = Vec::new();
+                for list_key in [
+                    "panel_properties",
+                    "featured_properties",
+                    "hidden_properties",
+                ] {
+                    let ids = crate::model::read_id_list_prop(&type_doc, list_key);
+                    let mut next = Vec::with_capacity(ids.len());
+                    let mut list_changed = false;
+                    for id in ids {
+                        let mapped = if id == alias_id || id == *alias_key {
+                            list_changed = true;
+                            canonical_id.clone()
+                        } else {
+                            id
+                        };
+                        if !next.contains(&mapped) {
+                            next.push(mapped);
+                        } else {
+                            list_changed = true;
+                        }
+                    }
+                    if list_changed {
+                        changed = true;
+                        updated.push((list_key, next));
+                    }
+                }
+                if changed {
+                    self.apply_local(&type_doc.id, |managed| {
+                        for (list_key, next) in &updated {
+                            managed.set_property(
+                                false,
+                                *list_key,
+                                PropertyValue::Objects(next.clone()),
+                            )?;
+                        }
+                        Ok(())
+                    })?;
+                }
+            }
+
+            // Internal purge of the alias property object (skips the System lock).
+            self.purge_property_object_internal(&alias_id)?;
         }
         Ok(())
     }
@@ -268,7 +349,7 @@ impl VaultManager {
 /// Dewey: `CVS.SCM.210.204.DSK`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TypeLayoutSettings {
-    pub layout: crate::types::LayoutType,
+    pub layout: crate::types::ObjectLayout,
     pub header_position: crate::types::HeaderPosition,
     pub properties_view: crate::types::PropertiesViewMode,
     pub full_width: bool,
@@ -299,7 +380,7 @@ impl VaultManager {
             return Ok(());
         }
         self.reject_locked_schema_change(type_id, SchemaChange::LayoutChange)?;
-        let layout = crate::model::values::layout_type_slug(&next.layout).to_string();
+        let layout = crate::model::values::object_layout_slug(&next.layout).to_string();
         let header = next.header_position.slug().to_string();
         let view = next.properties_view.slug().to_string();
         let full_width = next.full_width;

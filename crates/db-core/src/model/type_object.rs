@@ -1,10 +1,12 @@
 //! Type objects (`system/type`).
 
 use crate::model::values::{
-    layout_type_from_slug, layout_type_slug, read_bool_prop, read_id_list_prop, read_string_prop,
+    object_layout_from_slug, object_layout_slug, read_bool_prop, read_id_list_prop,
+    read_string_prop,
 };
 use crate::types::{
-    HeaderPosition, LayoutType, ObjectDoc, ObjectId, ObjectType, PropertiesViewMode, PropertyValue,
+    HeaderPosition, ObjectDoc, ObjectId, ObjectLayout, ObjectType, PropertiesViewMode,
+    PropertyValue,
 };
 
 pub const TYPE_KIND: ObjectType = ObjectType::TypeObject;
@@ -27,10 +29,10 @@ pub fn type_icon(doc: &ObjectDoc) -> String {
     read_string_prop(doc, "icon").unwrap_or_else(|| "extension".to_string())
 }
 
-pub fn type_layout_of(doc: &ObjectDoc) -> LayoutType {
+pub fn type_layout_of(doc: &ObjectDoc) -> ObjectLayout {
     read_string_prop(doc, "layout")
-        .map(|slug| layout_type_from_slug(&slug))
-        .unwrap_or(LayoutType::Basic)
+        .map(|slug| object_layout_from_slug(&slug))
+        .unwrap_or(ObjectLayout::Basic)
 }
 
 pub fn type_featured_properties(doc: &ObjectDoc) -> Vec<ObjectId> {
@@ -63,6 +65,10 @@ pub fn type_is_system(doc: &ObjectDoc) -> bool {
     read_bool_prop(doc, "is_system")
 }
 
-pub fn layout_value(layout: &LayoutType) -> PropertyValue {
-    PropertyValue::Text(layout_type_slug(layout).to_string())
+pub fn type_is_hidden(doc: &ObjectDoc) -> bool {
+    read_bool_prop(doc, "hidden")
+}
+
+pub fn layout_value(layout: &ObjectLayout) -> PropertyValue {
+    PropertyValue::Text(object_layout_slug(layout).to_string())
 }

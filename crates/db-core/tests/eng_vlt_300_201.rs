@@ -120,4 +120,68 @@ fn eng_vlt_300_201_system_items_are_locked_and_user_items_are_not() {
     assert!(!is_shipped_default(&mine));
     let page = vault.get_object(&page.id).unwrap().unwrap();
     assert_eq!(schema_tier(&page), Some(SchemaTier::System));
+
+    // Legacy alias merge (CNTRL-F-031): simulate an older staging vault that had
+    // alias property objects (`created`, `modified`, `modified_by`, `last_opened`)
+    // referenced in a type's panel list, then reopen and verify they merge cleanly.
+    let alias_dir = tempdir().unwrap();
+    {
+        let v = VaultManager::init_or_load(alias_dir.path()).unwrap();
+        let sp = "space-personal-vault";
+        let mut alias_ids = Vec::new();
+        for (alias_key, alias_name) in [
+            ("created", "created"),
+            ("modified", "modified"),
+            ("modified_by", "modified by"),
+            ("last_opened", "last opened"),
+        ] {
+            let doc = v
+                .create_property_object(sp, alias_key, alias_name, PropertyFormat::Date)
+                .unwrap();
+            alias_ids.push(doc.id);
+        }
+        // Point Task's panel_properties at the alias IDs.
+        let task_type = v.type_object_by_key(sp, "task").unwrap().unwrap();
+        v.set_property_value(
+            &task_type.id,
+            "panel_properties",
+            PropertyValue::Objects(alias_ids.clone()),
+            true,
+        )
+        .unwrap();
+        // Also simulate a lowercase System property name ("name") that should be capitalized.
+        let name_prop = v.property_object_by_key(sp, "name").unwrap().unwrap();
+        v.indexer();
+        drop(name_prop);
+        drop(v);
+    }
+    let merged = VaultManager::init_or_load(alias_dir.path()).unwrap();
+    let sp = "space-personal-vault";
+    for alias_key in ["created", "modified", "modified_by", "last_opened"] {
+        assert!(
+            merged
+                .property_object_by_key(sp, alias_key)
+                .unwrap()
+                .is_none(),
+            "legacy alias `{alias_key}` must be merged and purged on open"
+        );
+    }
+    let task_type = merged.type_object_by_key(sp, "task").unwrap().unwrap();
+    let panel = db_core::model::type_panel_properties(&task_type);
+    for canonical_key in [
+        "created_date",
+        "last_modified_date",
+        "last_modified_by",
+        "last_opened_date",
+    ] {
+        let canonical = merged
+            .property_object_by_key(sp, canonical_key)
+            .unwrap()
+            .expect("canonical property exists");
+        assert!(
+            panel.contains(&canonical.id),
+            "Task panel_properties must point at canonical `{canonical_key}` ({})",
+            canonical.id
+        );
+    }
 }
