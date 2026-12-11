@@ -5,6 +5,7 @@ import {
     UiSpace,
     UiObjectType,
     UiProperty,
+    UiObjectChip,
     UiRevision,
     UiBlock,
     UiObjectCard,
@@ -234,6 +235,9 @@ export global CentralUiBridge {
     // and the active object's type object id for the Edit type button.
     in-out property <string> active_object_property_rows: "type";
     in-out property <string> active_object_type_id: "";
+    in-out property <[UiObjectCard]> active_object_links: [];
+    in-out property <[UiObjectCard]> active_object_backlinks: [];
+    in-out property <string> links_panel_digest: "";
     in-out property <[UiBlock]> active_object_blocks: [];
     in-out property <string> sprint18_prose: "";
     in-out property <string> sprint18_table: "";
@@ -354,7 +358,6 @@ export global CentralUiBridge {
     callback create_select_option(/* obj_id */ string, /* prop_key */ string, /* name */ string, /* is_public */ bool);
     callback toggle_property_visibility(/* obj_id */ string, /* prop_key */ string);
     callback add_property_to_object(/* obj_id */ string, /* prop_name */ string, /* prop_type */ string, /* value */ string, /* is_public */ bool, /* save_to_schema */ bool);
-    callback link_property_target(/* obj_id */ string, /* prop_key */ string, /* is_public */ bool);
 
     callback update_block_text(/* obj_id */ string, /* block_id */ string, /* new_text */ string);
     callback split_or_insert_block(/* after_block_id */ string);

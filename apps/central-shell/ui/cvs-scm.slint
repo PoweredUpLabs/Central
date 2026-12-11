@@ -1064,16 +1064,7 @@ export component SchemaWorkspace inherits Rectangle {
 
     // Dewey probes for schema harness tests only. Keep them hit-testable (8×8)
     // and above overlays; leave harness_probes false so sprint panels stay unique.
-    if SchemaUiBridge.harness_probes : Rectangle {
-        x: 0px; y: 0px; width: 8px; height: 8px; background: transparent; z: 90;
-        TouchArea {
-            width: parent.width; height: parent.height;
-            accessible-role: button;
-            accessible-label: "CVS.SCM.230.201.DSK";
-            accessible-value: SchemaUiBridge.formats_probe;
-            clicked => { SchemaUiBridge.apply-eleven-formats(); }
-        }
-    }
+    // CVS.SCM.230.201 / 207 are real object-property chips and the object picker.
     if SchemaUiBridge.harness_probes : Rectangle {
         x: 0px; y: 0px; width: 8px; height: 8px; background: transparent; z: 90;
         TouchArea {
@@ -1082,16 +1073,6 @@ export component SchemaWorkspace inherits Rectangle {
             accessible-label: "CVS.SCM.230.206.DSK";
             accessible-value: SchemaUiBridge.short_long_md_probe;
             clicked => { SchemaUiBridge.apply-short-long-md(); }
-        }
-    }
-    if SchemaUiBridge.harness_probes : Rectangle {
-        x: 0px; y: 0px; width: 8px; height: 8px; background: transparent; z: 90;
-        TouchArea {
-            width: parent.width; height: parent.height;
-            accessible-role: button;
-            accessible-label: "CVS.SCM.230.207.DSK";
-            accessible-value: SchemaUiBridge.link_picker_probe;
-            clicked => { SchemaUiBridge.apply-link-picker(); }
         }
     }
     if SchemaUiBridge.harness_probes : Rectangle {

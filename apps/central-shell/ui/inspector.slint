@@ -91,7 +91,6 @@ export component ObjectInspector inherits Rectangle {
 
     callback update-property(/* obj-id */ string, /* key */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool);
     callback add-property(/* obj-id */ string, /* name */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool, /* save-schema */ bool);
-    callback link-property(/* obj-id */ string, /* key */ string, /* is-public */ bool);
     callback create-option(/* obj-id */ string, /* key */ string, /* name */ string, /* is-public */ bool);
     callback edit-options(/* property-id */ string);
     callback toggle-object-visibility(/* obj-id */ string);
@@ -230,9 +229,6 @@ export component ObjectInspector inherits Rectangle {
                                 }
                                 open-property-target(id) => {
                                     root.open-object(id);
-                                }
-                                link-property(key, is-public) => {
-                                    root.link-property(root.active-object.id, key, is-public);
                                 }
                                 create-option(key, name, is-public) => {
                                     root.create-option(root.active-object.id, key, name, is-public);
