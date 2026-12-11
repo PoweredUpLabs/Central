@@ -77,6 +77,18 @@ prerelease with `gh`. Options:
 - `--with-ai` also builds `-ai` PORTABLE and SMOKE files for Linux and Windows.
 - `--force` replaces the files on an existing **draft** with this build (never a published one).
 - `--dry-run` builds, packages and runs `verify`, uploading nothing.
+- `--no-upload` builds and verifies locally but does not create or update the GitHub draft.
+
+Draft upload needs the [GitHub CLI](https://cli.github.com/) (`gh`) on your PATH and an
+account that can write releases on this repository:
+
+```bash
+gh auth login
+gh auth status
+```
+
+If `gh` is missing or `gh auth status` fails, the script finishes the build and prints a
+short message instead of failing. Pass `--no-upload` when you want that skip on purpose.
 
 **Split-host flow (Linux + native Windows 11):**
 
@@ -88,11 +100,13 @@ prerelease with `gh`. Options:
    ```bash
    scripts/release.sh windows v26.12.11b1
    scripts/release.sh verify  v26.12.11b1
-   scripts/release.sh upload  v26.12.11b1
    ```
-   `upload` refuses if the draft's target commit does not equal local `HEAD`;
-   otherwise it uploads the Windows files and rewrites `SHA256SUMS` and
-   `NOTES.md` over every file on the draft.
+   After `windows`, the script uploads the Windows artifacts to the existing Linux
+   draft when `gh auth status` succeeds (same rules as above). Use `--no-upload` on
+   `windows` if you need the old manual flow, then run `scripts/release.sh upload
+   v26.12.11b1` yourself after `verify`. `upload` refuses if the draft's target
+   commit does not equal local `HEAD`; otherwise it merges the Windows files and
+   rewrites `SHA256SUMS` and `NOTES.md` over every file on the draft.
 
 **Verify and promote:**
 

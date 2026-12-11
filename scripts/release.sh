@@ -10,6 +10,12 @@
 #   scripts/release.sh v26.12.11b1 --with-ai     # also build -ai PORTABLE and SMOKE files
 #   scripts/release.sh v26.12.11b1 --force       # replace the assets of an existing DRAFT
 #   scripts/release.sh v26.12.11b1 --dry-run     # build, package and verify, upload nothing
+#   scripts/release.sh v26.12.11b1 --no-upload   # build only; skip GitHub draft upload
+#
+# GitHub draft upload needs `gh` on PATH and a logged-in account with repo access:
+#   gh auth login
+#   gh auth status
+# Upload is skipped when `--dry-run`, `--no-upload`, `gh` is missing, or `gh auth status` fails.
 #
 # Single steps (also used for split-host builds and promotion):
 #   scripts/release.sh build   v26.12.11b1 [--with-ai]
@@ -30,12 +36,50 @@
 set -euo pipefail
 
 usage() {
-  sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,34p' "$0" | sed 's/^# \{0,1\}//'
   exit "${1:-2}"
 }
 
 die() { echo "release: $*" >&2; exit 1; }
 note() { echo "release: $*" >&2; }
+
+gh_auth_ok() {
+  command -v gh >/dev/null 2>&1 || return 1
+  gh auth status -h github.com >/dev/null 2>&1
+}
+
+# After the windows step: merge into an existing draft (split-host) or create one (Windows-only).
+maybe_upload_after_windows() {
+  if [[ $DRY_RUN -eq 1 ]]; then
+    note "dry run: Windows artifacts are in $OUT; nothing uploaded"
+    return 0
+  fi
+  if [[ $NO_UPLOAD -eq 1 ]]; then
+    note "skipping GitHub upload (--no-upload); run draft or upload when ready"
+    return 0
+  fi
+  if ! command -v gh >/dev/null 2>&1; then
+    note "skipping GitHub upload (gh not found); install gh and run 'gh auth login', or pass --no-upload"
+    return 0
+  fi
+  if ! gh_auth_ok; then
+    note "skipping GitHub upload (gh auth status failed); run 'gh auth login' or pass --no-upload"
+    return 0
+  fi
+
+  local state
+  state="$(gh release view "$GH_TAG" --json isDraft --jq 'if .isDraft then "draft" else "published" end' 2>/dev/null || echo none)"
+  case "$state" in
+    published)
+      die "${GH_TAG} is already published; never upload a new build for a published stamp" ;;
+    draft)
+      note "uploading Windows artifacts to existing draft ${GH_TAG}"
+      step_upload ;;
+    none)
+      note "creating draft prerelease ${GH_TAG} from Windows artifacts"
+      step_draft ;;
+  esac
+}
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
@@ -58,12 +102,13 @@ if [[ "$STEP" == "promote" ]]; then
   CHANNEL="production"
 fi
 BUILD_STAMP="${RELEASE_BUILD_STAMP:-}"
-FORCE=0; NO_PKG=0; NO_WINDOWS=0; DRY_RUN=0; WITH_AI=0
+FORCE=0; NO_PKG=0; NO_WINDOWS=0; NO_UPLOAD=0; DRY_RUN=0; WITH_AI=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --force) FORCE=1; shift ;;
     --no-pkg) NO_PKG=1; shift ;;
     --no-windows) NO_WINDOWS=1; shift ;;
+    --no-upload) NO_UPLOAD=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     --with-ai) WITH_AI=1; shift ;;
     --channel)
@@ -910,7 +955,10 @@ step_promote() {
 case "$STEP" in
   build) step_build ;;
   package) step_package ;;
-  windows) step_windows ;;
+  windows)
+    step_windows
+    maybe_upload_after_windows
+    ;;
   verify) step_verify ;;
   draft) step_draft ;;
   upload) step_upload ;;
@@ -922,6 +970,15 @@ case "$STEP" in
     step_verify
     if [[ $DRY_RUN -eq 1 ]]; then
       note "dry run: files are in $OUT, nothing uploaded"
+      assets
+    elif [[ $NO_UPLOAD -eq 1 ]]; then
+      note "skipping GitHub upload (--no-upload); run draft when ready"
+      assets
+    elif ! command -v gh >/dev/null 2>&1; then
+      note "skipping GitHub upload (gh not found); install gh and run 'gh auth login', or pass --no-upload"
+      assets
+    elif ! gh_auth_ok; then
+      note "skipping GitHub upload (gh auth status failed); run 'gh auth login' or pass --no-upload"
       assets
     else
       step_draft

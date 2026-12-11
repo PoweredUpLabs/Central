@@ -54,6 +54,14 @@ fn eng_ops_100_101_release_script_builds_windows() {
         script.contains("--no-windows"),
         "scripts/release.sh must support --no-windows for split-host builds"
     );
+    assert!(
+        script.contains("--no-upload") && script.contains("maybe_upload_after_windows"),
+        "scripts/release.sh must support --no-upload and upload Windows artifacts after the windows step"
+    );
+    assert!(
+        script.contains("gh auth status") && script.contains("gh_auth_ok"),
+        "scripts/release.sh must check gh authentication before draft upload"
+    );
 }
 
 /// Dewey: `ENG.OPS.100.102.BLD`
