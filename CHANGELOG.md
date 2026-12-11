@@ -41,6 +41,15 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **User types flow in Space settings** (`CNTRL-F-032` / #194, branch
+  `antigrav/cntrl-f-032-user-types`): retired the old `ContentModelScreen`
+  and routed Type library directly to Space settings > Object types; added the
+  Default type dropdown (`CVS.SCM.240.201.DSK`), Type icon picker
+  (`SHL.RSB.310.202.DSK`), and Delete type action (`SHL.RSB.220.202.DSK`,
+  hidden on System types, disabled on the Space default); New type now opens the
+  edit-type sidebar without featuring Status/Priority and auto-suffixes
+  duplicate keys; removed hardcoded `SPACE` in `schema_ui.rs` so Space settings
+  tracks the active Space.
 - **System properties and unified catalog seeding** (`CNTRL-F-031` / #193, branch
   `antigrav/cntrl-f-031-system-properties`): added all 47 Alpha property seeds
   to `crates/db-core/src/catalog.rs` matching `docs/content-model/properties.md`,

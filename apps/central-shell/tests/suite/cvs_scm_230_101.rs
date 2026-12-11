@@ -77,9 +77,10 @@ pub fn cvs_scm_230_101_property_library_screen() {
 
     let vault = Arc::new(Mutex::new(vault));
     drive_schema_ui(vault, |window| async move {
-        window
-            .global::<central_shell::SchemaUiBridge>()
-            .set_content_model_open(true);
+        let bridge = window.global::<central_shell::SchemaUiBridge>();
+        bridge.set_space_settings_open(true);
+        bridge.set_space_settings_page("properties".into());
+        bridge.invoke_refresh_content_model();
         wait_ms(Duration::from_millis(60)).await;
         let _ = click_label(&window, "CVS.SCM.230.101.DSK@format:*").await;
         let value = accessible_value(&window, "CVS.SCM.230.101.DSK@format:*")?;
