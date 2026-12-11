@@ -16,6 +16,7 @@ members = [
     "crates/local-api",
     "crates/voice-core",
     "crates/voice-server",
+    "crates/plugin-sdk",
     "extensions/tool-ledger-finance",
     "extensions/conn-banking-sync",
     "extensions/tool-billbot",
@@ -25,6 +26,7 @@ members = [
     "extensions/hw-media-automation",
     "extensions/conn-anytype-mcp",
     "extensions/conn-github-projects",
+    "extensions/ai-hub",
 ]
 
 [workspace.package]
@@ -85,6 +87,7 @@ installed-surfaces = { path = "crates/installed-surfaces" }
 local-api = { path = "crates/local-api" }
 vault-keys = { path = "crates/vault-keys" }
 voice-core = { path = "crates/voice-core" }
+central-plugin-sdk = { path = "crates/plugin-sdk", version = "0.1.0" }
 
 # poweredup-voice scaffolding (latest crates.io as of 2026-12-08).
 # Shared crates already in this table (tokio, serde, tracing, base64, thiserror)
@@ -110,6 +113,7 @@ hw-solana-nfc = { path = "extensions/hw-solana-nfc" }
 hw-media-automation = { path = "extensions/hw-media-automation" }
 conn-anytype-mcp = { path = "extensions/conn-anytype-mcp" }
 conn-github-projects = { path = "extensions/conn-github-projects" }
+ai-hub = { path = "extensions/ai-hub" }
 
 [profile.test]
 debug = "line-tables-only"

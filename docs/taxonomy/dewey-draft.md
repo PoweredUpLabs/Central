@@ -520,6 +520,11 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 **ENG.XRT**
 
 - `ENG.XRT.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor (📋) — prior evidence (unverified, was ✅): (no path noted)
+- `ENG.XRT.010.101.COR` `crates/plugin-sdk` plugin manifest (`plugin.toml`) parse and validation (📋) — #213, tests: `eng_xrt_010_101_*`
+- `ENG.XRT.010.102.COR` `crates/plugin-sdk` trust tier and category, effective tier (📋) — #213, tests: `eng_xrt_010_102_*`
+- `ENG.XRT.010.201.COR` `crates/plugin-sdk` seams, `Host` trait and host registry with permission checks (📋) — #213, tests: `eng_xrt_010_201_*`
+- `ENG.XRT.010.401.COR` `crates/plugin-sdk` SDK version compatibility (📋) — #213, tests: `eng_xrt_010_401_*`
+- `ENG.XRT.510.501.COR` `crates/plugin-sdk` MCP tool registry and routing for plugins (📋) — #213, tests: `eng_xrt_510_501_*`
 
 **ENG.SRV**
 

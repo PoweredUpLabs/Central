@@ -81,3 +81,28 @@ Sub-actions keep the existing convention: they share the code and are told apart
 | `SHL.RSB.320.203.DSK` | Properties view | Line, or List (grid of two or more columns) |
 | `SHL.RSB.320.204.DSK` | Full width | Width switch |
 | `SHL.RSB.340.101.DSK` | Header properties | Properties shown in the object header |
+
+# Plugin architecture (#213)
+
+> Approved Dec 11 (owner rule) for `CNTRL-F-045`. Each code moves into `dewey-draft.md` in the
+> PR that first uses it.
+
+| Code | Part | What it covers |
+|---|---|---|
+| `ENG.XRT.010.101.COR` | `plugin.toml` | Manifest parse and validation (`crates/plugin-sdk`) |
+| `ENG.XRT.010.102.COR` | Tier and category | Trust tier, category, effective tier |
+| `ENG.XRT.010.201.COR` | Seams and registry | `Plugin` and seam traits, `Host`, `PluginHost`, `PermissionedHost` |
+| `ENG.XRT.010.401.COR` | Compatibility | SDK SemVer check, "Needs plugin SDK x" |
+| `ENG.XRT.510.501.COR` | MCP registry | Plugin MCP tools listed as `<slug>_<name>` and routed |
+| `ENG.OPS.080.101.BLD` | Layout gate | `plugins/*` crates have `plugin.toml`, a shell feature and a registry line; core never depends on a plugin |
+| `CVS.PNL.010.001.DSK` | Plugin panel | Zone 4 panel host frame (value `<plugin-id>/<panel-id>`) |
+| `CVS.PNL.210.201.DSK` | Panel node event | Button, input, toggle or select in a plugin panel (`@<node-id>`) |
+| `SHL.TOP.020.101.DSK` | Plugin status item | Status bar slot for plugin items (`@<plugin-id>/<item-id>`) |
+| `SHL.TOP.120.202.DSK` | Plugin command | Ctrl+K "Commands" section row (value `<plugin-id>/<command-id>`) |
+| `SHL.SET.070.011.DSK` | Settings › Plugins nav | One plugin settings page in the nav (value `<plugin-id>/<page-id>`) |
+| `SHL.SET.290.201.DSK` | Plugin setting save | Saving one plugin setting field (value `<plugin-id>/<key>`) |
+| `MKT.TPL.110.101.DSK` | Category chips | Plugins tab category filter (value `chip:<category>`) |
+| `MKT.TPL.210.101.DSK` | Plugin list | Plugins in catalog order (tier, then name) |
+| `MKT.TPL.310.101.DSK` | Plugin card details | Tier badge, category, "Connects to" (`@<id>`) |
+| `MKT.TPL.910.101.DSK` | Empty and incompatible | "No plugins yet" or "Needs plugin SDK x" |
+| `MKT.TPL.210.201.DSK` | Install / Uninstall | Kept; now enables a compiled-in plugin |

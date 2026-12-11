@@ -9,11 +9,22 @@ export struct SettingsApiKeyRow {
     prefix: string,
     access: string,
     spaces: string,
+    // SHL.SET.230.203.DSK: agent name, AI tier and the scopes the owner granted.
+    label: string,
+    tier: string,
+    can-write: bool,
+    may-read-private: bool,
+    objects-read: bool,
+    objects-write: bool,
+    tasks-write: bool,
+    private-read: bool,
 }
 
 export global SettingsApiBridge {
     in-out property <bool> api-enabled: false;
-    in-out property <string> bind-label: "127.0.0.1:31009";
+    in-out property <string> bind-label: "127.0.0.1:47231";
+    in-out property <string> port-text: "47231";
+    in-out property <string> port-error: "";
     in-out property <string> challenge: "0000";
     in-out property <string> keys-summary: "keys:0";
     in-out property <string> status-line: "Local API is off";
@@ -21,6 +32,8 @@ export global SettingsApiBridge {
     callback toggle-enabled();
     callback refresh-challenge();
     callback revoke-key(string);
+    callback set-port(string);
+    callback toggle-scope(string, string);
     callback start-api();
     callback stop-api();
 }
@@ -34,12 +47,44 @@ export component SettingsApiSurface inherits VerticalLayout {
     SettingsCard {
         SettingsRow {
             title: "Local API";
-            description: "Let tools on this device use Central at " + SettingsApiBridge.bind-label + ". Each key works only in the Spaces you give it.";
+            description: "Let tools and AIs on this device use Central at " + SettingsApiBridge.bind-label + ". Each key works only in the Spaces and permissions you give it.";
             SettingsToggle {
                 on: SettingsApiBridge.api-enabled;
                 code: "SHL.SET.230.301.DSK";
                 value: SettingsApiBridge.api-enabled ? "enabled:1" : "enabled:0";
                 toggled => { SettingsApiBridge.toggle-enabled(); }
+            }
+        }
+        SettingsRow {
+            divider: true;
+            title: "Port";
+            description: SettingsApiBridge.port-error != "" ? SettingsApiBridge.port-error : "Used the next time the local API starts (1024 to 65535).";
+            Rectangle {
+                width: 88px;
+                height: 28px;
+                border-radius: CentralTokens.radius-sm;
+                border-width: 1px;
+                border-color: port-field.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-border-strong;
+                port-field := TextInput {
+                    x: 8px;
+                    width: parent.width - 16px;
+                    height: parent.height;
+                    vertical-alignment: center;
+                    single-line: true;
+                    input-type: InputType.number;
+                    color: CentralTokens.color-text-primary;
+                    text: SettingsApiBridge.port-text;
+                    accessible-role: text-input;
+                    accessible-label: "SHL.SET.230.203.DSK";
+                    accessible-value: "port:" + SettingsApiBridge.port-text;
+                    accepted => { SettingsApiBridge.set-port(self.text); }
+                }
+            }
+            SettingsButton {
+                label: "Save";
+                code: "SHL.SET.230.203.DSK";
+                value: "set-port";
+                clicked => { SettingsApiBridge.set-port(port-field.text); }
             }
         }
         SettingsRow {
@@ -77,16 +122,68 @@ export component SettingsApiSurface inherits VerticalLayout {
             title: "No keys yet";
             description: SettingsApiBridge.status-line;
         }
-        for entry[index] in SettingsApiBridge.keys : SettingsRow {
-            divider: index > 0;
-            title: "Key ending " + entry.prefix;
-            description: entry.access + " · " + entry.spaces;
-            SettingsButton {
-                label: "Revoke";
-                danger: true;
-                code: "SHL.SET.230.301.DSK";
-                value: "revoke:" + entry.key-id;
-                clicked => { SettingsApiBridge.revoke-key(entry.key-id); }
+        for entry[index] in SettingsApiBridge.keys : VerticalLayout {
+            SettingsRow {
+                divider: index > 0;
+                title: (entry.label != "" ? entry.label : "Unnamed agent") + " · key ending " + entry.prefix;
+                description: entry.tier + " · " + entry.spaces;
+                accessible-role: text;
+                accessible-label: "SHL.SET.230.203.DSK";
+                accessible-value: "key:" + entry.key-id + ":" + entry.label + ":" + entry.tier;
+                SettingsButton {
+                    label: "Revoke";
+                    danger: true;
+                    code: "SHL.SET.230.301.DSK";
+                    value: "revoke:" + entry.key-id;
+                    clicked => { SettingsApiBridge.revoke-key(entry.key-id); }
+                }
+            }
+            SettingsRow {
+                indent: 16px;
+                title: "Read objects";
+                description: "Search and open objects in its Spaces.";
+                SettingsToggle {
+                    on: entry.objects-read;
+                    code: "SHL.SET.230.203.DSK";
+                    value: "scope:" + entry.key-id + ":objects:read";
+                    toggled => { SettingsApiBridge.toggle-scope(entry.key-id, "objects:read"); }
+                }
+            }
+            SettingsRow {
+                indent: 16px;
+                title: "Create and edit objects";
+                description: entry.can-write ? "Change titles and properties." : "This key was paired read only.";
+                SettingsToggle {
+                    on: entry.objects-write;
+                    enabled: entry.can-write;
+                    code: "SHL.SET.230.203.DSK";
+                    value: "scope:" + entry.key-id + ":objects:write";
+                    toggled => { SettingsApiBridge.toggle-scope(entry.key-id, "objects:write"); }
+                }
+            }
+            SettingsRow {
+                indent: 16px;
+                title: "Create and complete tasks";
+                description: entry.can-write ? "Add tasks and tick them done." : "This key was paired read only.";
+                SettingsToggle {
+                    on: entry.tasks-write;
+                    enabled: entry.can-write;
+                    code: "SHL.SET.230.203.DSK";
+                    value: "scope:" + entry.key-id + ":tasks:write";
+                    toggled => { SettingsApiBridge.toggle-scope(entry.key-id, "tasks:write"); }
+                }
+            }
+            SettingsRow {
+                indent: 16px;
+                title: "Read private properties";
+                description: entry.may-read-private ? "Off unless you turn it on." : "Public remote AIs never see private properties.";
+                SettingsToggle {
+                    on: entry.private-read;
+                    enabled: entry.may-read-private;
+                    code: "SHL.SET.230.203.DSK";
+                    value: "scope:" + entry.key-id + ":private:read";
+                    toggled => { SettingsApiBridge.toggle-scope(entry.key-id, "private:read"); }
+                }
             }
         }
     }
