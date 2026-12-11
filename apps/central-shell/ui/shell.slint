@@ -32,9 +32,8 @@ import {
     GraphCanvasView,
     ChannelChatView,
 } from "staging-layouts.slint";
-import { SchemaWorkspace, SchemaUiBridge, TypeEditorScreen, PropertyEditorScreen } from "cvs-scm.slint";
+import { SchemaWorkspace, SchemaUiBridge, TypeEditorScreen, PropertyEditorScreen, BoundTypeEditSidebar } from "cvs-scm.slint";
 import { SpaceSettingsWindow } from "space-settings.slint";
-import { ShareGrantDashboard } from "cvs-shr.slint";
 import { CopilotDrawer, ZoneTopbar } from "topbar.slint";
 import { Sprint15ObjectChrome, Sprint15Chrome } from "sprint-15-object-chrome.slint";
 export { Sprint15Chrome } from "sprint-15-object-chrome.slint";
@@ -62,6 +61,8 @@ import { ImportExportSurface, ImportExportBridge } from "import-export.slint";
 export { ImportExportHost, ImportExportBridge } from "import-export.slint";
 import { SettingsApiSurface, SettingsApiBridge, SettingsApiKeyRow } from "settings-api.slint";
 export { SettingsApiHost, SettingsApiBridge, SettingsApiKeyRow } from "settings-api.slint";
+import { SettingsPrivacyBridge } from "settings-privacy.slint";
+export { SettingsPrivacyHost, SettingsPrivacyBridge } from "settings-privacy.slint";
 import { OnboardingWelcome } from "onboarding/welcome.slint";
 import { OnboardingPhrase, OnboardingSetup, OnboardingNotice, OnboardingUiBridge } from "onboarding/phrase.slint";
 import { OnboardingRestore } from "onboarding/restore.slint";
@@ -545,8 +546,12 @@ export component CentralShell inherits Window {
                                 show-more: false;
                                 visibility-editable: false;
                                 rows-key: CentralUiBridge.active_object_property_rows;
+                                local-key: CentralUiBridge.active_object_local_rows;
+                                move-to-type(obj-id, key) => {
+                                    CentralUiBridge.move_property_to_type(obj-id, key);
+                                }
                                 edit-type => {
-                                    SchemaUiBridge.edit-type(CentralUiBridge.active_object_type_id);
+                                    SchemaUiBridge.edit-type-beside(CentralUiBridge.active_object_type_id);
                                 }
                                 add-property-open <=> CentralUiBridge.add_property_popover_open;
                                 new-prop-name <=> CentralUiBridge.new_prop_name;
@@ -569,6 +574,12 @@ export component CentralShell inherits Window {
                                 edit-options(id) => {
                                     SchemaUiBridge.edit-options(id);
                                 }
+                            }
+                            // SHL.RSB.220.101 — the editing type sidebar takes the properties
+                            // sidebar's place; Save or Cancel brings it back.
+                            if !CentralUiBridge.version_history_open && CentralUiBridge.right_sidebar_mode == "edit-type" : BoundTypeEditSidebar {
+                                width: CentralTokens.layout-inspector-width;
+                                border-width: 0px;
                             }
                         }
                         }
@@ -594,7 +605,7 @@ export component CentralShell inherits Window {
 
                         CvsQueryViews {
                             horizontal-stretch: 1;
-                            vertical-stretch: CentralUiBridge.active_view_tab == "shared_data" ? 0 : 1;
+                            vertical-stretch: 1;
                             active-tab <=> CentralUiBridge.active_view_tab;
                             status-filter <=> CentralUiBridge.status_filter;
                             sort-descending <=> CentralUiBridge.sort_descending;
@@ -623,24 +634,6 @@ export component CentralShell inherits Window {
                             delete-row(id) => { CentralUiBridge.delete_object(id); }
                         }
 
-
-                        // ----------------------------------------------------
-                        // VIEW TAB 5: SHARED DATA & UCAN REVOCATION (`active_view_tab == "shared_data"`)
-                        // ----------------------------------------------------
-                        if CentralUiBridge.active_view_tab == "shared_data" : ShareGrantDashboard {
-                            vertical-stretch: 1;
-                            grants: CentralUiBridge.share_grants;
-                            groups: CentralUiBridge.share_groups;
-                            active_space_id: CentralUiBridge.active_space_id;
-                            outbound_summary: CentralUiBridge.share_outbound_summary;
-                            inbound_summary: CentralUiBridge.share_inbound_summary;
-                            group_summary: CentralUiBridge.share_group_summary;
-                            revoke_target: CentralUiBridge.share_revoke_target;
-                            revoke_title: CentralUiBridge.share_revoke_title;
-                            revoke(grant_id) => {
-                                CentralUiBridge.revoke_share_grant(grant_id);
-                            }
-                        }
 
                         if CentralUiBridge.active_view_tab == "list" : CollectionListView {
                             title: CentralUiBridge.selected_type_plural;

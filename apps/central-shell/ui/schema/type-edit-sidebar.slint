@@ -3,14 +3,18 @@
 //
 // Codes (Figma Team Library, Types page `type-edit-sidebar`):
 //   SHL.RSB.220.101.DSK  editing-type sidebar
-//   SHL.RSB.310.201.DSK  type name and plural
+//   SHL.RSB.220.201.DSK  Cancel and Save (values `cancel`, `save`; the × is `close`)
+//   SHL.RSB.310.201.DSK  type name and plural (description `name`, `plural`)
 //   SHL.RSB.320.*        Layout widget (`../rsb/layout-widget.slint`)
+//   SHL.RSB.330.*        Templates widget (`../rsb/templates-widget.slint`)
 //   SHL.RSB.340.101.DSK  header properties list
 //   CVS.SCM.210.120.DSK  layout preview canvas (proposed)
 //   CVS.SCM.230.101.DSK  property detail sidebar
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { Choice, SettingRow, Segments, LayoutWidget } from "../rsb/layout-widget.slint";
+import { TemplatesWidget } from "../rsb/templates-widget.slint";
+import { UiTemplateCard } from "../models.slint";
 
 export struct UiPreviewProperty {
     name: string,
@@ -45,6 +49,9 @@ component SidebarFrame inherits Rectangle {
     in property <string> heading;
     in property <string> dewey;
     in property <string> value;
+    // The × button's code and value: each sidebar names its own.
+    in property <string> close-dewey;
+    in property <string> close-value: "close";
     callback close();
 
     width: 320px;
@@ -85,8 +92,8 @@ component SidebarFrame inherits Rectangle {
                 }
                 close-touch := TouchArea {
                     accessible-role: button;
-                    accessible-label: "CVS.SCM.410.101.DSK";
-                    accessible-value: "close";
+                    accessible-label: root.close-dewey;
+                    accessible-value: root.close-value;
                     clicked => { root.close(); }
                 }
             }
@@ -100,6 +107,9 @@ component NameField inherits Rectangle {
     in property <string> text;
     in property <bool> locked;
     in property <string> dewey;
+    // Which field this is, for tests and screen readers (`name`, `plural`).
+    in property <string> part;
+    out property <string> value: input.text;
     callback edited(string);
 
     height: 32px;
@@ -121,6 +131,8 @@ component NameField inherits Rectangle {
         accessible-role: text-input;
         accessible-label: root.dewey;
         accessible-value: self.text;
+        accessible-description: root.part;
+        accessible-read-only: root.locked;
         accepted => { root.edited(self.text); }
     }
 }
@@ -264,8 +276,45 @@ export component TypeLayoutPreview inherits Rectangle {
     }
 }
 
-/// SHL.RSB.220.101 — editing-type sidebar. A System type opens read-only.
+/// SHL.RSB.220.201 — Cancel or Save at the top of the editing-type sidebar.
+component DraftButton inherits Rectangle {
+    in property <string> text;
+    in property <string> action;
+    in property <bool> primary;
+    in property <bool> enabled: true;
+    callback clicked();
+
+    height: 28px;
+    width: 72px;
+    border-radius: CentralTokens.radius-sm;
+    background: !root.enabled
+        ? CentralTokens.color-bg-surface-elevated
+        : root.primary
+            ? CentralTokens.color-accent-primary
+            : (touch.has-hover ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-elevated);
+    Text {
+        text: root.text;
+        color: !root.enabled
+            ? CentralTokens.color-text-muted
+            : CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-body-sm;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        accessible-role: button;
+        accessible-label: "SHL.RSB.220.201.DSK";
+        accessible-value: root.action;
+        clicked => { root.clicked(); }
+    }
+}
+
+/// SHL.RSB.220.101 — editing-type sidebar. Name and plural are a draft until
+/// Save; Cancel (or ×) drops it. A System type's name is read-only.
 export component TypeEditSidebar inherits SidebarFrame {
+    in property <string> type_id;
     in property <string> type_name;
     in property <string> plural_name;
     in property <bool> locked;
@@ -276,30 +325,72 @@ export component TypeEditSidebar inherits SidebarFrame {
     in property <[UiPreviewProperty]> header_properties;
     // SHL.RSB.320.205 (proposed, #198) — Description under the title.
     in property <bool> show_description: true;
-    callback rename(string);
+    // Why the last Save stopped, shown under the buttons.
+    in property <string> error;
+    // SHL.RSB.330 — the type's templates; `default_template` is the draft pick.
+    in property <[UiTemplateCard]> templates;
+    in property <string> template_ids;
+    in property <string> default_template;
+    callback add-template();
+    callback open-template(string);
+    callback set-default-template(string);
+    callback save(string, string);
+    callback cancel();
     callback set-layout(string, string, string, bool);
     callback set-description-visible(bool);
 
     heading: root.locked ? "System type" : "Editing type";
     dewey: "SHL.RSB.220.101.DSK";
-    value: root.locked ? "locked" : "editable";
+    value: "type:" + root.type_id + ";widgets:names,layout,templates,properties"
+        + (root.locked ? ";locked" : "");
+    close-dewey: "SHL.RSB.220.201.DSK";
+    close => { root.cancel(); }
+
+    HorizontalLayout {
+        spacing: CentralTokens.spacing-sm;
+        DraftButton {
+            text: "Cancel";
+            action: "cancel";
+            clicked => { root.cancel(); }
+        }
+        Rectangle { horizontal-stretch: 1; }
+        DraftButton {
+            text: "Save";
+            action: "save";
+            primary: true;
+            enabled: name-field.value != "";
+            clicked => { root.save(name-field.value, plural-field.value); }
+        }
+    }
+
+    if root.error != "" : Text {
+        text: root.error;
+        color: CentralTokens.color-label-red;
+        font-size: CentralTokens.font-caption;
+        wrap: word-wrap;
+    }
 
     if root.locked : LockNote {
-        text: "This is a System type. Its name and layout are locked.";
+        text: "This is a System type. Its name and layout are locked; its plural can change.";
     }
 
     SettingRow {
         title: "Name";
-        NameField {
+        name-field := NameField {
             text: root.type_name;
             locked: root.locked;
             dewey: "SHL.RSB.310.201.DSK";
-            edited(text) => { root.rename(text); }
+            part: "name";
         }
-        Text {
-            text: "Plural: " + root.plural_name;
-            color: CentralTokens.color-text-muted;
-            font-size: CentralTokens.font-caption;
+    }
+
+    SettingRow {
+        title: "Plural name";
+        plural-field := NameField {
+            text: root.plural_name;
+            locked: false;
+            dewey: "SHL.RSB.310.201.DSK";
+            part: "plural";
         }
     }
 
@@ -312,6 +403,15 @@ export component TypeEditSidebar inherits SidebarFrame {
         show_description: root.show_description;
         set-layout(l, h, v, f) => { root.set-layout(l, h, v, f); }
         set-description-visible(on) => { root.set-description-visible(on); }
+    }
+
+    TemplatesWidget {
+        templates: root.templates;
+        template-ids: root.template_ids;
+        default-template: root.default_template;
+        add => { root.add-template(); }
+        open(id) => { root.open-template(id); }
+        set-default(id) => { root.set-default-template(id); }
     }
 
     SectionTitle { text: "Header properties"; }
@@ -341,6 +441,7 @@ export component PropertyEditSidebar inherits SidebarFrame {
 
     heading: root.locked ? "System property" : "Editing property";
     dewey: "CVS.SCM.230.101.DSK";
+    close-dewey: "CVS.SCM.230.101.DSK";
     value: root.locked ? "locked" : "editable";
 
     if root.locked : LockNote {

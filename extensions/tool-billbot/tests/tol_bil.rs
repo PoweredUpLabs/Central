@@ -1,5 +1,5 @@
 use db_core::schema::{SchemaRegistry, SchemaValidationError};
-use db_core::types::{ObjectDoc, ObjectType, PropertyValue, ViewLayoutMode, Visibility};
+use db_core::types::{LegacyViewMode, ObjectDoc, ObjectType, PropertyValue, Visibility};
 use tool_billbot::{
     format_cents, inject_invoice_schemas, invoice_object, invoice_total_cents,
     mount_invoice_preview, parse_invoice_slash, unpaid_invoices, BillbotError, BillbotMcpRegistry,
@@ -96,7 +96,7 @@ fn tol_bil_210_201_mount_invoice_preview() {
     docs.push(task);
 
     let board = mount_invoice_preview("space-personal-vault", &docs);
-    assert_eq!(board.view.layout_mode, ViewLayoutMode::InvoicePreview);
+    assert_eq!(board.view.layout_mode, LegacyViewMode::InvoicePreview);
     assert_eq!(board.view.view_id, "tol-bil-invoices:space-personal-vault");
     assert_eq!(board.view.target_type, Some(ObjectType::Invoice));
     assert_eq!(board.rows.len(), 3);

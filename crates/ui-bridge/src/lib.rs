@@ -2,14 +2,20 @@ pub mod contracts;
 pub mod editor;
 pub mod graph_layout;
 pub mod io;
+pub mod privacy;
 pub mod schema;
 pub mod search;
 pub mod settings;
 pub mod sidebar;
 pub mod templates;
+pub mod type_draft;
 pub mod views;
 
 pub use io::{apply_io_intent, IoBridgeError, IoIntent, IoState};
+pub use privacy::{
+    apply_privacy_intent, needs_confirm, project_privacy, PrivacyFilter, PrivacyIntent,
+    PrivacyOutcome, PrivacyProjection, PrivacyView,
+};
 pub use schema::{
     apply_schema_intent, content_model_property_rows, content_model_type_rows, format_token,
     parse_format_token, SchemaIntent, SchemaListRow, ELEVEN_FORMATS,
@@ -36,14 +42,14 @@ use contracts::{
     BlockEditorCanvasContract, BreadcrumbSegment, ChannelPreferencesContract, ChannelSpaceRailItem,
     ChannelUserProfileFooter, ChannelsRailContract, DoubleEntryLedgerContract,
     ExtensionLibraryContract, HeaderPosition, HomeDashboardContract, KanbanBoardContract,
-    KanbanCardContract, KanbanColumnContract, LayoutType, ObjectId, ObjectType,
+    KanbanCardContract, KanbanColumnContract, LegacyViewMode, ObjectId, ObjectLayout, ObjectType,
     ObjectTypeEditorContract, PropertiesViewMode, PropertyFormat, PropertyRegistryContract,
     PropertyValue, RadialClockPickerContract, SelectOptionPill, ShareDirection,
     SharedDataDashboardContract, SharedGrantRowContract, SidebarAgentItem, SidebarContract,
     SidebarObjectLinkItem, SidebarSpaceItem, SidebarTypeTreeNode, SidebarViewItem, SidebarViewMode,
-    SortOrder, SortRule, SpaceId, SyncHealthState, TopBarContract, ViewLayoutMode, ViewProperties,
-    Visibility,
+    SortOrder, SortRule, SpaceId, SyncHealthState, TopBarContract, ViewProperties, Visibility,
 };
+use db_core::model::view::ViewLayout;
 use db_core::{
     canonical_task_status_owned, display_property_key, doc_property,
     object_is_done as vault_is_done, ChromeView, FilterOperator, FilterPredicate, QueryCapability,
@@ -299,6 +305,12 @@ pub enum UiIntent {
         object_id: ObjectId,
         prop_key: String,
     },
+    /// Local row's "Add to type" (`SHL.RSB.210.202.DSK@to-type:<key>`): attach the
+    /// property to the end of the object's type Properties panel.
+    MovePropertyToType {
+        object_id: ObjectId,
+        prop_key: String,
+    },
     AddPropertyToObject {
         object_id: ObjectId,
         prop_name: String,
@@ -383,7 +395,7 @@ pub enum UiIntent {
         space_id: SpaceId,
         object_type: ObjectType,
         plural_name: String,
-        layout_type: LayoutType,
+        layout_type: ObjectLayout,
         header_position: HeaderPosition,
         properties_view: PropertiesViewMode,
         full_width: bool,
@@ -565,6 +577,9 @@ pub struct UiViewportSnapshot {
     /// `SHL.RSB.210.101.DSK`'s accessible value.
     #[serde(default)]
     pub active_object_property_rows: String,
+    /// Local section keys (`SHL.RSB.210.202.DSK`), comma-separated.
+    #[serde(default)]
+    pub active_object_local_rows: String,
     /// The active object's type object id, for the sidebar's Edit type button.
     #[serde(default)]
     pub active_object_type_id: String,
@@ -773,7 +788,7 @@ impl UiViewportSnapshot {
             },
             top_bar: TopBarContract {
                 breadcrumbs: Vec::new(),
-                active_view_mode: ViewLayoutMode::Table,
+                active_view_mode: ViewLayout::Grid,
                 sync_health: SyncHealthState::SyncedUpToDate { connected_peers: 1 },
                 active_conflicts: Vec::new(),
                 search_query: String::new(),
@@ -819,6 +834,7 @@ impl UiViewportSnapshot {
             active_object_card: None,
             active_object_properties: Vec::new(),
             active_object_property_rows: String::new(),
+            active_object_local_rows: String::new(),
             active_object_type_id: String::new(),
             active_object_header_position: default_header_position(),
             active_object_properties_view: default_properties_view(),
@@ -1229,6 +1245,7 @@ impl UiViewportSnapshot {
                     build_ui_properties_for_doc(vault, &doc, &all_space_objs);
                 self.active_object_property_rows =
                     property_rows_key(&self.active_object_properties);
+                self.active_object_local_rows = local_rows_key(&self.active_object_properties);
                 self.active_object_type_id = vault
                     .type_object_by_key(&doc.space_id, doc.object_type.canonical_name())
                     .ok()
@@ -1247,6 +1264,7 @@ impl UiViewportSnapshot {
                 self.active_object_card = None;
                 self.active_object_properties.clear();
                 self.active_object_property_rows.clear();
+                self.active_object_local_rows.clear();
                 self.active_object_type_id.clear();
                 self.reset_active_header_layout();
                 self.active_object_links.clear();
@@ -1286,7 +1304,7 @@ impl UiViewportSnapshot {
             }
         }
         self.top_bar.breadcrumbs = crumbs;
-        self.top_bar.active_view_mode = ViewLayoutMode::from_query_tab(&self.active_view_tab);
+        self.top_bar.active_view_mode = ViewLayout::from_query_tab(&self.active_view_tab);
 
         let saved_views = vault
             .query_objects(
@@ -1488,6 +1506,12 @@ impl UiViewportSnapshot {
             } => {
                 let _ = vault.toggle_property_visibility(object_id, prop_key);
             }
+            UiIntent::MovePropertyToType {
+                object_id,
+                prop_key,
+            } => {
+                let _ = move_property_to_type(vault, object_id, prop_key);
+            }
             UiIntent::AddPropertyToObject {
                 object_id,
                 prop_name,
@@ -1682,7 +1706,7 @@ impl UiViewportSnapshot {
                     view_id: String::new(),
                     name: format!("{} view", self.selected_type_name),
                     space_id,
-                    layout_mode: ViewLayoutMode::from_query_tab(&self.active_view_tab),
+                    layout_mode: LegacyViewMode::from_query_tab(&self.active_view_tab),
                     target_type: Some(target),
                     filters,
                     sorts: vec![SortRule {
@@ -1820,6 +1844,8 @@ impl UiViewportSnapshot {
                     self.active_object_card = None;
                     self.active_object_properties.clear();
                     self.active_object_property_rows.clear();
+                    self.active_object_local_rows.clear();
+                    self.active_object_local_rows.clear();
                     self.active_object_type_id.clear();
                     self.reset_active_header_layout();
                     self.clear_active_blocks();
@@ -2705,15 +2731,15 @@ fn view_tab_for_layout(layout: &str) -> &'static str {
     }
 }
 
-fn layout_mode_from_tab(tab: &str) -> ViewLayoutMode {
+fn layout_mode_from_tab(tab: &str) -> LegacyViewMode {
     match tab {
-        "kanban" => ViewLayoutMode::Kanban,
-        "timeline" => ViewLayoutMode::Timeline24h,
-        "double_entry_ledger" => ViewLayoutMode::DoubleEntryLedger,
-        "receipt_inspector" => ViewLayoutMode::ReceiptInspector,
-        "invoice_preview" => ViewLayoutMode::InvoicePreview,
-        "roadmap_voting" => ViewLayoutMode::RoadmapVoting,
-        _ => ViewLayoutMode::Table,
+        "kanban" => LegacyViewMode::Kanban,
+        "timeline" => LegacyViewMode::Timeline24h,
+        "double_entry_ledger" => LegacyViewMode::DoubleEntryLedger,
+        "receipt_inspector" => LegacyViewMode::ReceiptInspector,
+        "invoice_preview" => LegacyViewMode::InvoicePreview,
+        "roadmap_voting" => LegacyViewMode::RoadmapVoting,
+        _ => LegacyViewMode::Table,
     }
 }
 
@@ -3079,6 +3105,29 @@ fn template_block_bytes(raw: &str) -> Vec<u8> {
     machine.to_automerge_bytes()
 }
 
+/// SHL.RSB.330.101 — the start of a template's body for its card: the `body` property
+/// when it has one, otherwise its blocks. At most three non-empty lines.
+pub fn template_card_preview(doc: &db_core::ObjectDoc) -> String {
+    let text = doc
+        .public_properties
+        .get("body")
+        .and_then(db_core::PropertyValue::as_text)
+        .map(str::to_string)
+        .filter(|body| !body.trim().is_empty())
+        .unwrap_or_else(|| template_block_preview(&doc.automerge_bytes));
+    let lines: Vec<&str> = text
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .take(3)
+        .collect();
+    let mut out = lines.join("\n");
+    if out.chars().count() > 140 {
+        out = out.chars().take(139).collect::<String>() + "…";
+    }
+    out
+}
+
 fn template_block_preview(bytes: &[u8]) -> String {
     let Ok(machine) = BlockTreeStateMachine::from_automerge_bytes(bytes) else {
         return String::new();
@@ -3229,20 +3278,6 @@ fn is_app_set_property(key: &str) -> bool {
     APP_SET_PROPERTY_KEYS.contains(&key)
 }
 
-/// Values `create_object` seeds on every object. On a user type they show only
-/// where the type lists them (#201); built-in types keep showing them.
-const SEEDED_PROPERTY_KEYS: &[&str] = &[
-    "priority",
-    "done",
-    "start_minute_24h",
-    "duration_minutes",
-    "amount",
-    "email",
-    "phone",
-    "routing_preference",
-    "temperature",
-];
-
 /// Keys that are never their own sidebar row (title and type show elsewhere).
 fn is_non_row_key(key: &str) -> bool {
     matches!(key, "name" | "title" | "type")
@@ -3282,26 +3317,52 @@ fn build_ui_properties_for_doc(
         }
     }
 
-    let custom_type = layout.is_some() && matches!(doc.object_type, ObjectType::Custom(_));
-    let values = doc
-        .public_properties
-        .iter()
-        .map(|(k, v)| (k, v, true))
-        .chain(doc.private_properties.iter().map(|(k, v)| (k, v, false)));
-    for (k, v, is_public) in values {
-        let Some(display_key) = display_property_key(doc, k) else {
-            continue;
-        };
-        if is_app_set_property(display_key)
-            || is_non_row_key(display_key)
-            || (custom_type && SEEDED_PROPERTY_KEYS.contains(&display_key))
-            || !seen.insert(display_key.to_string())
-        {
-            continue;
+    if layout.is_some() {
+        // Local (#202): values this object has that its type doesn't list.
+        for key in vault.local_property_keys(doc).unwrap_or_default() {
+            if !seen.insert(key.clone()) {
+                continue;
+            }
+            if let Some(value) = doc_property(doc, &key) {
+                let is_public = doc.public_properties.contains_key(&key);
+                let mut row = make_ui_property(vault, doc, &key, value, is_public, space_objects);
+                row.section = "local".to_string();
+                out.push(row);
+            }
         }
-        let mut row = make_ui_property(vault, doc, display_key, v, is_public, space_objects);
-        row.section = "object".to_string();
-        out.push(row);
+        // Editor fields (description and the like) stay on the model for the
+        // page, but aren't sidebar rows.
+        for key in ["description"] {
+            if seen.insert(key.to_string()) {
+                if let Some(value) = doc_property(doc, key) {
+                    let is_public = doc.public_properties.contains_key(key);
+                    let mut row =
+                        make_ui_property(vault, doc, key, value, is_public, space_objects);
+                    row.section = "editor".to_string();
+                    out.push(row);
+                }
+            }
+        }
+    } else {
+        let values = doc
+            .public_properties
+            .iter()
+            .map(|(k, v)| (k, v, true))
+            .chain(doc.private_properties.iter().map(|(k, v)| (k, v, false)));
+        for (k, v, is_public) in values {
+            let Some(display_key) = display_property_key(doc, k) else {
+                continue;
+            };
+            if is_app_set_property(display_key)
+                || is_non_row_key(display_key)
+                || !seen.insert(display_key.to_string())
+            {
+                continue;
+            }
+            let mut row = make_ui_property(vault, doc, display_key, v, is_public, space_objects);
+            row.section = "object".to_string();
+            out.push(row);
+        }
     }
 
     if layout.is_none() && !seen.contains(DUE_DATE_KEY) && doc.object_type == ObjectType::Task {
@@ -3408,10 +3469,64 @@ fn empty_prompt_for_format(format: &db_core::PropertyFormat) -> &'static str {
 }
 
 /// `type,<key>,<key>,…`: the sidebar's rows, Type first; icon keys are editor chrome.
+fn local_rows_key(rows: &[UiProperty]) -> String {
+    rows.iter()
+        .filter(|r| r.section == "local")
+        .map(|r| r.key.as_str())
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
+/// Attach an object's Local property to the end of its type's Properties panel.
+fn move_property_to_type(
+    vault: &VaultManager,
+    object_id: &str,
+    prop_key: &str,
+) -> Result<(), db_core::VaultError> {
+    let Some(doc) = vault.get_object(object_id)? else {
+        return Ok(());
+    };
+    let Some(ty) = vault.type_object_by_key(&doc.space_id, doc.object_type.canonical_name())?
+    else {
+        return Ok(());
+    };
+    let property = match vault.property_object_by_key(&doc.space_id, prop_key)? {
+        Some(p) => p,
+        None => {
+            let format = doc_property(&doc, prop_key)
+                .map(format_for_value)
+                .unwrap_or(db_core::PropertyFormat::Text);
+            let name = vault
+                .library_property(&doc.space_id, prop_key)
+                .ok()
+                .flatten()
+                .map(|r| r.name)
+                .filter(|n| !n.is_empty())
+                .unwrap_or_else(|| prop_key.to_string());
+            vault.create_property_object(&doc.space_id, prop_key, &name, format)?
+        }
+    };
+    vault.attach_property_to_type_section(&ty.id, &property.id, db_core::PropertySection::Panel)
+}
+
+fn format_for_value(value: &db_core::PropertyValue) -> db_core::PropertyFormat {
+    use db_core::{PropertyFormat as F, PropertyValue as V};
+    match value {
+        V::Number(_) => F::Number,
+        V::Boolean(_) => F::Checkbox,
+        V::Select(_) => F::Select,
+        V::MultiSelect(_) => F::MultiSelect,
+        V::DateTime(_) => F::Date,
+        V::Objects(_) => F::Objects,
+        _ => F::Text,
+    }
+}
+
 fn property_rows_key(rows: &[UiProperty]) -> String {
     std::iter::once("type")
         .chain(
             rows.iter()
+                .filter(|p| p.section != "local")
                 .map(|p| p.key.as_str())
                 .filter(|k| *k != "icon" && *k != "icon_color"),
         )
@@ -3878,12 +3993,12 @@ mod tests {
     /// Hidden never, app-set dates only where listed (#201).
     #[test]
     fn ui_properties_follow_type_sections() {
-        use db_core::{LayoutType, PropertyFormat, PropertySection, PropertyValue};
+        use db_core::{ObjectLayout, PropertyFormat, PropertySection, PropertyValue};
         let dir = tempdir().unwrap();
         let vault = VaultManager::init_or_load(dir.path()).unwrap();
         let space = "space-personal-vault";
         let ty = vault
-            .create_type_object(space, "fixture", "Fixture", "", LayoutType::Basic)
+            .create_type_object(space, "fixture", "Fixture", "", ObjectLayout::Basic)
             .unwrap();
         let mut prop_id = |key: &str, name: &str, format: PropertyFormat| match vault
             .property_object_by_key(space, key)
@@ -4528,7 +4643,7 @@ mod tests {
             },
         );
         snapshot.apply_intent_with_vault(&mut vault, &UiIntent::CreateSavedView);
-        assert_eq!(snapshot.top_bar.active_view_mode, ViewLayoutMode::Gallery);
+        assert_eq!(snapshot.top_bar.active_view_mode, ViewLayout::Gallery);
         assert!(snapshot.saved_view_count >= 1);
         let owner = QueryCapability::owner();
         let views = vault
@@ -4548,7 +4663,7 @@ mod tests {
         let view_id = views[0].id.clone();
         assert_eq!(
             vault.saved_view_layout(&view_id).unwrap(),
-            Some(ViewLayoutMode::Gallery)
+            Some(ViewLayout::Gallery)
         );
     }
 

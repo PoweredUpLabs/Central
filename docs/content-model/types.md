@@ -7,6 +7,10 @@
 > two files; when they disagree with code, these files win and the code gets an
 > issue.
 
+## Layout names
+
+Central uses two layout names in code and docs, and the UI says **Layout** in both places. **`ViewLayout`** is how a view lays out its rows (Grid, List, Gallery, Kanban, Calendar, Graph). **`ObjectLayout`** is how an object opens (Basic, Profile, Task, Bookmark, Set, Collection). Stored type JSON still uses the `layout_type` key; the checkbox layout is stored as the slug `action`.
+
 ## Classes
 
 People see **two tiers** only: System and User (owner decision, Dec 10, issue #122). This matches Anytype, where Note and Task ship pre-installed but belong to the user.
@@ -59,7 +63,7 @@ Sorted by name.
 | Bookmark | `ENG.VLT.310.204.COR` | user (default) | Bookmark | A saved web address that fetches a title, description and preview picture. Locked in Anytype; Central adds it after alpha. | `bookmark` | — | Later | `ObjectType::Bookmark` |
 | Collection | `ENG.VLT.310.205.COR` | system | Collection | A hand-picked, ordered list of objects of any type. | `collection` | — | Alpha | `ObjectType::Collection` |
 | Company | `ENG.VLT.310.206.COR` | pack | Page | An organization, client or vendor. | — (Anytype has only a Company property) | Sovereign CRM (`PCK.CRM`) | With pack | `ObjectType::Company` |
-| Connector | `ENG.VLT.310.207.COR` | system | System | A link to an outside service, such as mail or a calendar, installed from the marketplace. | — | — | Later | `ObjectType::Connector` |
+| Connector | `ENG.VLT.310.207.COR` | system | System | A link to an outside service, such as mail or a calendar, installed from the marketplace. Bank connections (finance plugin, #212) keep only the provider, the secret's name, status and sync counts; the bank secret itself is in the OS secret store, never a property. | — | — | Later | `ObjectType::Connector` |
 | Conversation | `ENG.VLT.310.208.COR` | system | Chat | The message thread that belongs to a Space. | `chatDerived` | — | Later | — |
 | Dashboard | `ENG.VLT.310.209.COR` | system | Dashboard | A Space's home board of widgets. | `dashboard` | — | Later | — |
 | Date | `ENG.VLT.310.210.COR` | system | Date | One calendar day that gathers every object dated that day. Locked in Anytype; Central adds it when days get their own pages. | `date` | — | Later | — |
@@ -108,7 +112,7 @@ Sorted by name.
 
 - **Notes and tasks for alpha.** Note, Task and Project ship pre-installed as User types (default flag). They are linked by the properties *Linked projects*, *Tasks*, *Links* and *Backlinks* (see [`properties.md`](properties.md)). Query, Collection and View are System so the alpha query views (table, board, timeline) have something to save.
 - **Differences from Anytype.** Anytype locks Bookmark, Date, Chat and Discussion and treats audio and video as built-in file kinds. Central keeps alpha smaller: Bookmark and Date come later, audio and video stay plain Files until the media pack is installed. Anytype has no View, Agent, Connector, Pack or Share grant type; Central needs them for saved views, Pepper, the marketplace and UCAN sharing.
-- **Layouts.** Only Basic, Profile and Action are offered (plus the System-only Set, Collection and Bookmark, which the Layout widget shows read-only). The Layout widget in the edit-type sidebar (`SHL.RSB.320`) also sets header position (left, center, right), properties view (line, or list), full width, and whether Description shows; see `CVS.SCM.210.204.DSK`. Description is shown or hidden by a flag on the type (#198); each object keeps its text.
+- **Layouts.** User types pick Basic, Profile or Task (`ObjectLayout`; stored as `basic`, `profile` or `action`). System-only Set, Collection and Bookmark show read-only in the Layout widget (`SHL.RSB.320`). The widget also sets header position (left, center, right), properties view (line, or list), full width, and whether Description shows; see `CVS.SCM.210.204.DSK`. Description is shown or hidden by a flag on the type (#198); each object keeps its text.
 - **Seed library.** `ENG.VLT.250.203.COR` (new Space seed) currently seeds Page, Note, Task, Profile, Bookmark, File, Image, Audio, Video, Query and Collection. When that seed is next changed, it should install exactly the Alpha rows here.
 - **Owner's custom types.** `Efforts`, `Errand`, `Items`, `Human`, `Document`, `Expense`, `User` and `MediaFile` in `ObjectType` are the owner's own types or older aliases (`Human` and `User` map to Person or Space member, `MediaFile` to File). They are not built-ins and are left out on purpose.
 

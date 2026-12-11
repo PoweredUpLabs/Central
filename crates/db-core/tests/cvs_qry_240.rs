@@ -1,8 +1,9 @@
 //! Dewey: `CVS.QRY.240.201.DSK` gallery layout migration and `CVS.QRY.240.102.DSK` thumbnail binding.
 
+use db_core::model::view::ViewLayout;
 use db_core::{
-    schema::system::view_schema, ObjectType, PropertyKind, QueryCapability, SortOrder, SortRule,
-    VaultManager, ViewLayoutMode, ViewProperties, GALLERY_LAYOUT_MIGRATION,
+    schema::system::view_schema, LegacyViewMode, ObjectType, PropertyKind, QueryCapability,
+    SortOrder, SortRule, VaultManager, ViewProperties, GALLERY_LAYOUT_MIGRATION,
     GALLERY_THUMBNAIL_MAX_BYTES,
 };
 use tempfile::tempdir;
@@ -14,14 +15,17 @@ fn cvs_qry_240_201_view_layout_gallery_migration() {
     assert!(vault
         .schema_migration_applied(GALLERY_LAYOUT_MIGRATION)
         .expect("migration lookup"));
-    assert_eq!(ViewLayoutMode::Gallery.as_slug(), "gallery");
+    assert_eq!(LegacyViewMode::Gallery.as_slug(), "gallery");
     assert_eq!(
-        ViewLayoutMode::from_slug("gallery"),
-        Some(ViewLayoutMode::Gallery)
+        LegacyViewMode::from_slug("gallery"),
+        Some(LegacyViewMode::Gallery)
     );
+    assert_eq!(ViewLayout::from_legacy_slug("gallery"), ViewLayout::Gallery);
+    assert_eq!(ViewLayout::from_query_tab("gallery"), ViewLayout::Gallery);
+    assert_eq!(ViewLayout::from_legacy_slug("table"), ViewLayout::Grid);
     assert_eq!(
-        ViewLayoutMode::from_query_tab("gallery"),
-        ViewLayoutMode::Gallery
+        ViewLayout::from_legacy_slug("timeline24h"),
+        ViewLayout::List
     );
 
     let schema = view_schema();
@@ -42,7 +46,7 @@ fn cvs_qry_240_201_view_layout_gallery_migration() {
             view_id: String::new(),
             name: "Tasks view".to_string(),
             space_id: "space-personal-vault".to_string(),
-            layout_mode: ViewLayoutMode::Gallery,
+            layout_mode: LegacyViewMode::Gallery,
             target_type: Some(ObjectType::Task),
             filters: Vec::new(),
             sorts: vec![SortRule {
@@ -54,7 +58,7 @@ fn cvs_qry_240_201_view_layout_gallery_migration() {
         .expect("save gallery view");
     assert_eq!(
         vault.saved_view_layout(&saved.view_id).expect("layout"),
-        Some(ViewLayoutMode::Gallery)
+        Some(ViewLayout::Gallery)
     );
 
     drop(vault);
@@ -64,7 +68,7 @@ fn cvs_qry_240_201_view_layout_gallery_migration() {
         .unwrap());
     assert_eq!(
         reopened.saved_view_layout(&saved.view_id).unwrap(),
-        Some(ViewLayoutMode::Gallery)
+        Some(ViewLayout::Gallery)
     );
 
     let owner = QueryCapability::owner();

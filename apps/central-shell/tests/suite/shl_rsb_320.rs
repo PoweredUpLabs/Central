@@ -15,7 +15,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use central_shell::{bind_snapshot_to_slint, wire_schema_ui, CentralShell};
-use db_core::{LayoutType, ObjectType, VaultManager};
+use db_core::{ObjectLayout, ObjectType, VaultManager};
 use ui_bridge::{UiIntent, UiViewportSnapshot};
 
 const SPACE: &str = "space-personal-vault";
@@ -29,7 +29,7 @@ struct Fixture {
 
 fn fixture(vault: &VaultManager) -> Fixture {
     let ty = vault
-        .create_type_object(SPACE, "recipe", "Recipe", "Recipes", LayoutType::Basic)
+        .create_type_object(SPACE, "recipe", "Recipe", "Recipes", ObjectLayout::Basic)
         .expect("recipe type");
     let make = |title: &str| {
         vault
@@ -175,7 +175,7 @@ pub fn shl_rsb_320_001_layout_widget() {
     });
 }
 
-pub fn shl_rsb_320_201_layout_type() {
+pub fn shl_rsb_320_201_layout() {
     run(|window, vault, fx| async move {
         open(&window, &vault, &fx.first);
         open_type_editor(&window, &fx.type_id).await?;
@@ -185,7 +185,7 @@ pub fn shl_rsb_320_201_layout_type() {
             .unwrap()
             .type_layout_settings(&fx.type_id)
             .map_err(|e| e.to_string())?;
-        if saved.layout != LayoutType::Profile {
+        if saved.layout != ObjectLayout::Profile {
             return Err(format!("layout not saved: {:?}", saved.layout));
         }
         if !widget_value(&window)?.starts_with("layout:profile;") {
@@ -211,8 +211,8 @@ pub fn shl_rsb_320_201_layout_type() {
             let config = v
                 .layout_config_from_type_object(&ty)
                 .map_err(|e| e.to_string())?;
-            if config.layout_type != LayoutType::Profile {
-                return Err(format!("{id} reads layout {:?}", config.layout_type));
+            if config.layout != ObjectLayout::Profile {
+                return Err(format!("{id} reads layout {:?}", config.layout));
             }
         }
         // A System type shows its layout but every control is locked.

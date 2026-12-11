@@ -91,7 +91,11 @@ pub mod local_api_host;
 pub mod marketplace_plugins;
 pub mod plugin_host;
 pub mod plugins;
+pub mod privacy_host;
 pub use local_api_host::{maybe_start_on_login, wire_settings_api_host, wire_settings_api_shell};
+pub use privacy_host::{
+    wire_settings_privacy_host, wire_settings_privacy_host_empty, wire_settings_privacy_shell,
+};
 
 pub mod host_linux;
 pub use host_linux::{
@@ -700,6 +704,9 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     bridge.set_active_object_type_id(SharedString::from(snapshot.active_object_type_id.as_str()));
     // ENG.VLT.320.220 — the type's Description switch (CNTRL-F-035).
     bridge.set_editor_description_visible(snapshot.active_object_description_visible);
+    bridge.set_active_object_local_rows(SharedString::from(
+        snapshot.active_object_local_rows.as_str(),
+    ));
     // CVS.BLK.140.005 — the calendar's "today".
     let (year, month, day) = db_core::local_today_ymd();
     bridge.set_today_year(year);
@@ -944,6 +951,7 @@ pub fn wire_live_vault(
     wire_settings_ui(window, vault.clone());
     wire_import_export_shell(window, vault.clone());
     wire_settings_api_shell(window, vault.clone());
+    wire_settings_privacy_shell(window, vault.clone());
     // SHL.TOP.120.101 / 120.201: top bar search and Ctrl+K run full-text search.
     wire_marketplace_packs(window, vault.clone());
     // ENG.XRT.010.201.COR: plugins read and write this vault through `ShellHost`.
@@ -1106,6 +1114,14 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
     let tx = ui_handle.intent_tx.clone();
     bridge.on_toggle_property_visibility(move |obj_id, prop_key| {
         let _ = tx.try_send(UiIntent::TogglePropertyVisibility {
+            object_id: obj_id.to_string(),
+            prop_key: prop_key.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_move_property_to_type(move |obj_id, prop_key| {
+        let _ = tx.try_send(UiIntent::MovePropertyToType {
             object_id: obj_id.to_string(),
             prop_key: prop_key.to_string(),
         });

@@ -18,7 +18,6 @@ rand.workspace = true
 ed25519-dalek.workspace = true
 wasmtime.workspace = true
 db-core.workspace = true
-conn-banking-sync.workspace = true
 tool-time-engine.workspace = true
 hw-solana-nfc.workspace = true
 hw-media-automation.workspace = true

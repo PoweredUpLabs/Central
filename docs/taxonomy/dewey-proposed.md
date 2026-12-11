@@ -70,9 +70,10 @@ Sub-actions keep the existing convention: they share the code and are told apart
 | `SHL.RSB.210.201.DSK` | Edit a property value in the sidebar | | #201 |
 | `SHL.RSB.210.202.DSK` | Local section | | #202 |
 | `SHL.RSB.220.101.DSK` | Editing type sidebar | `CVS.SCM.210.202.DSK` | #203, #198 |
+| `SHL.RSB.220.201.DSK` | Cancel and Save the editing type sidebar | | #203 |
 | `SHL.RSB.310.201.DSK` | Type name and plural name | | #203 |
 | `SHL.RSB.320.001.DSK` | Layout widget | | #204 |
-| `SHL.RSB.320.201.DSK` | Layout type | | #204 |
+| `SHL.RSB.320.201.DSK` | Layout | | #204 |
 | `SHL.RSB.320.202.DSK` | Header position | | #204 |
 | `SHL.RSB.320.203.DSK` | Properties view | | #204 |
 | `SHL.RSB.320.204.DSK` | Full width | | #204 |
@@ -150,7 +151,7 @@ Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that
 | `CVS.SCM.230.102.DSK` | Property name field | Name field in the property sidebar |
 | `SHL.RSB.220.101.DSK` | `type-edit-sidebar` | Edit-type sidebar (Anytype style) |
 | `SHL.RSB.310.201.DSK` | Type name and plural | Name fields in the edit-type sidebar |
-| `SHL.RSB.320.201.DSK` | Layout type | Basic, Profile or Action (Note layout removed) |
+| `SHL.RSB.320.201.DSK` | Layout | Basic, Profile or Task (Note layout removed) |
 | `SHL.RSB.320.202.DSK` | Header position | Left, Center or Right |
 | `SHL.RSB.320.203.DSK` | Properties view | Line, or List (grid of two or more columns) |
 | `SHL.RSB.320.204.DSK` | Full width | Width switch |
@@ -195,6 +196,16 @@ Parts share the code and differ by value: the strip `strip` (role `tab-list`), e
 `tab:<object-id>` (role `tab`, checked when active), each × `close:<object-id>` (role
 `button`). The dead ‹ › arrows are not labelled; if wired they take `SHL.TOP.110.102.DSK`.
 
+# Dewey codes for widgets-rail edit flow (CNTRL-F-047)
+
+> **Status: proposed in #233 (2026-12-11).** Team Library targets: `widgets-edit-control`,
+> `widgets-manage-sections`. Used in Slint pending Powerline approval.
+
+| Code | Part | What it covers | Why this slot |
+|---|---|---|---|
+| `SHL.SPC.280.201.DSK` | `widgets-edit-control` | Edit widgets / Done on the widgets sidebar | `280` is widgets-rail chrome; `201` is the primary edit entry, like other sidebar actions |
+| `SHL.SPC.280.101.DSK` | `widgets-manage-sections` | Reorder, hide, and add back widget-rail sections | `101` is the manage/list pattern inside `280` |
+
 # Dewey code for the space switcher popover (CNTRL-T-022)
 
 > **Status: approved by Powerline on 2026-12-11 (owner rule), applied to
@@ -209,6 +220,22 @@ The header that opens it stays `SHL.SPC.010.001.DSK@switch`. Rows reuse the code
 the actions they perform, told apart from the channel rail by the `switcher:` prefix:
 each space `SHL.CHN.210.201.DSK@switcher:<space-id>` (description = space id, selected
 when active) and New space `SHL.CHN.410.201.DSK@switcher:new`.
+
+# Dewey codes for the bank setup modal (CNTRL-F-050)
+
+> **Status: approved by Powerline on 2026-12-11** (owner's word on the call: "Mark them
+> approved"), for #263. Each code moves into `dewey-draft.md` in the PR that first uses it.
+> From 2026-12-11 the owner also lets codes that Claude threads pick be marked approved the
+> same way; each still gets a row here first so no slot is reused.
+
+| Code | Part | What it covers | Why this slot |
+|---|---|---|---|
+| `CVS.PNL.030.001.DSK` | Plugin setup modal | Centred frame that dims the app behind it; value `<plugin-id>/<modal-id>;step:<n>` | `CVS.PNL` is plugin panels; `010` is the panel host and `030` is free for the modal host |
+| `CVS.PNL.030.201.DSK` | Setup modal footer | Back, Next, Cancel, Done (values `back`, `next`, `cancel`, `done`) | `2xx` is the write grain inside `030` |
+| `PLG.BNK.410.301.DSK` | Bank login handoff | Open the provider's login in the external browser and come back to the app | Third step of the `410` connect flow, after the picker (`001`) and provider setup (`201`) |
+| `PLG.BNK.410.401.DSK` | Map bank accounts | Map each bank account to a budget account (`Assets:` or `Liabilities:` path) | Last step of the `410` connect flow |
+| `PLG.BNK.510.101.DSK` | Connected banks list | Each connected bank with status and last sync, per-bank Sync and Disconnect | `510` is free; `101` is the list grain |
+| `PLG.BNK.510.201.DSK` | Add bank | Reopens the bank setup modal from the connected banks list | `201` is the list's add action |
 
 # Block action menu codes (CNTRL-T-023)
 

@@ -84,6 +84,15 @@ export global SchemaUiBridge {
     // SHL.RSB.320.205 (proposed, #198) — the type shows Description under the title.
     in-out property <bool> type_edit_description_visible: true;
     in-out property <[UiPreviewProperty]> type_edit_header_properties;
+    // SHL.RSB.220.201 — why the last Save stopped; empty when it went through.
+    in-out property <string> type_edit_error: "";
+    // SHL.RSB.330 — Templates widget: cards, ids in card order, and the default
+    // picked in the sidebar (applied on Save).
+    in-out property <[UiTemplateCard]> type_edit_templates;
+    in-out property <string> type_edit_template_ids: "";
+    in-out property <string> type_edit_default_template: "";
+    callback type-edit-add-template();
+    callback type-edit-open-template(string);
     // CVS.SCM.230.101 — property detail sidebar.
     in-out property <bool> property_editor_open: false;
     in-out property <bool> property_edit_locked: false;
@@ -92,7 +101,12 @@ export global SchemaUiBridge {
     in-out property <string> property_edit_format: "";
     in-out property <string> property_edit_usage: "";
     in-out property <bool> property_edit_has_options: false;
-    callback type-edit-rename(string);
+    // SHL.RSB.220.201 — Save (name, plural) applies the draft; Cancel drops it.
+    callback type-edit-save(string, string);
+    callback type-edit-cancel();
+    // SHL.RSB.220.101 — open the editing type sidebar in the right sidebar frame,
+    // beside the open object, in place of its properties sidebar.
+    callback edit-type-beside(string);
     callback type-edit-set-layout(string, string, string, bool);
     callback type-edit-set-description-visible(bool);
     callback property-edit-rename(string);
@@ -556,56 +570,6 @@ export component SchemaWorkspace inherits Rectangle {
                                 accessible-value: "add-property";
                                 clicked => {
                                     SchemaUiBridge.property_picker_open = true;
-                                }
-                            }
-                        }
-
-                        Text {
-                            text: "Templates";
-                            color: CentralTokens.color-text-primary;
-                            font-size: CentralTokens.font-h3;
-                            font-weight: 700;
-                        }
-                        for card in SchemaUiBridge.type_templates : Rectangle {
-                            height: 36px;
-                            background: card.id == root.selected_template_id
-                                ? CentralTokens.color-bg-surface-active
-                                : CentralTokens.color-bg-surface-elevated;
-                            border-radius: CentralTokens.radius-xs;
-                            HorizontalLayout {
-                                padding-left: CentralTokens.spacing-sm;
-                                padding-right: CentralTokens.spacing-sm;
-                                spacing: CentralTokens.spacing-sm;
-                                Text {
-                                    text: card.name;
-                                    color: CentralTokens.color-text-primary;
-                                    font-size: CentralTokens.font-caption;
-                                    vertical-alignment: center;
-                                    horizontal-stretch: 1;
-                                }
-                                Rectangle {
-                                    width: 88px;
-                                    height: 28px;
-                                    y: 4px;
-                                    border-radius: CentralTokens.radius-xs;
-                                    background: CentralTokens.color-bg-canvas;
-                                    Text {
-                                        text: "Set default";
-                                        color: CentralTokens.color-text-secondary;
-                                        font-size: CentralTokens.font-caption;
-                                        horizontal-alignment: center;
-                                        vertical-alignment: center;
-                                    }
-                                    TouchArea {
-                                        width: parent.width;
-                                        height: parent.height;
-                                        accessible-role: button;
-                                        accessible-label: "CVS.SCM.410.202.DSK";
-                                        accessible-value: "default:" + card.id;
-                                        clicked => {
-                                            SchemaUiBridge.set-default-template(card.id);
-                                        }
-                                    }
                                 }
                             }
                         }
@@ -1193,15 +1157,41 @@ export component SchemaWorkspace inherits Rectangle {
     }
 }
 
+/// SHL.RSB.220.101 — the editing type sidebar bound to `SchemaUiBridge`. The
+/// space settings overlay and the right sidebar frame both show this one.
+export component BoundTypeEditSidebar inherits TypeEditSidebar {
+    type_id: SchemaUiBridge.type_edit_id;
+    type_name: SchemaUiBridge.type_edit_name;
+    plural_name: SchemaUiBridge.type_edit_plural;
+    locked: SchemaUiBridge.type_edit_locked;
+    layout: SchemaUiBridge.type_edit_layout;
+    header_position: SchemaUiBridge.type_edit_header_position;
+    properties_view: SchemaUiBridge.type_edit_properties_view;
+    full_width: SchemaUiBridge.type_edit_full_width;
+    header_properties: SchemaUiBridge.type_edit_header_properties;
+    show_description: SchemaUiBridge.type_edit_description_visible;
+    error: SchemaUiBridge.type_edit_error;
+    templates: SchemaUiBridge.type_edit_templates;
+    template_ids: SchemaUiBridge.type_edit_template_ids;
+    default_template: SchemaUiBridge.type_edit_default_template;
+    add-template => { SchemaUiBridge.type-edit-add-template(); }
+    open-template(id) => { SchemaUiBridge.type-edit-open-template(id); }
+    set-default-template(id) => { SchemaUiBridge.type_edit_default_template = id; }
+    save(name, plural) => { SchemaUiBridge.type-edit-save(name, plural); }
+    cancel => { SchemaUiBridge.type-edit-cancel(); }
+    set-layout(l, h, v, f) => { SchemaUiBridge.type-edit-set-layout(l, h, v, f); }
+    set-description-visible(visible) => { SchemaUiBridge.type-edit-set-description-visible(visible); }
+}
+
 /// Edit-type screen: the layout preview on the canvas, the editing sidebar on the right.
 export component TypeEditorScreen inherits Rectangle {
     width: 100%;
     height: 100%;
     background: #00000060;
 
-    // dewey-exempt: backdrop, a click outside closes what is in front
+    // dewey-exempt: backdrop, a click outside cancels the draft and closes
     TouchArea {
-        clicked => { SchemaUiBridge.type_editor_open = false; }
+        clicked => { SchemaUiBridge.type-edit-cancel(); }
     }
 
     HorizontalLayout {
@@ -1216,21 +1206,7 @@ export component TypeEditorScreen inherits Rectangle {
             show_description: SchemaUiBridge.type_edit_description_visible;
             TouchArea { }
         }
-        TypeEditSidebar {
-            type_name: SchemaUiBridge.type_edit_name;
-            plural_name: SchemaUiBridge.type_edit_plural;
-            locked: SchemaUiBridge.type_edit_locked;
-            layout: SchemaUiBridge.type_edit_layout;
-            header_position: SchemaUiBridge.type_edit_header_position;
-            properties_view: SchemaUiBridge.type_edit_properties_view;
-            full_width: SchemaUiBridge.type_edit_full_width;
-            header_properties: SchemaUiBridge.type_edit_header_properties;
-            close => { SchemaUiBridge.type_editor_open = false; }
-            rename(text) => { SchemaUiBridge.type-edit-rename(text); }
-            set-layout(l, h, v, f) => { SchemaUiBridge.type-edit-set-layout(l, h, v, f); }
-            show_description: SchemaUiBridge.type_edit_description_visible;
-            set-description-visible(visible) => { SchemaUiBridge.type-edit-set-description-visible(visible); }
-        }
+        BoundTypeEditSidebar { }
     }
 }
 
