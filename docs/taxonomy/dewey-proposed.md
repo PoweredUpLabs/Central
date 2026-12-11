@@ -92,3 +92,11 @@ Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that
 | Proposed code | What | Issue |
 |---|---|---|
 | `ENG.OPS.060.101.BLD` | Developer guide, `docs/developers/README.md` (vision, philosophy, stack, architecture, Dewey lookup, Figma → Slint, plugins, issue flow) | #210 |
+
+# Dewey code for the promo video
+
+> **Status: proposed 2026-12-11, waiting on Powerline's OK.** `ENG.OPS.070.x` is unused.
+
+| Proposed code | What | Issue |
+|---|---|---|
+| `ENG.OPS.070.101.BLD` | Central promo video for TikTok and Instagram | #211 |
