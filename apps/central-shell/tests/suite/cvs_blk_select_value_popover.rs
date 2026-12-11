@@ -51,8 +51,8 @@ fn options_on_the_bridge(vault: &mut VaultManager, task_id: &str) {
     assert_eq!(prop.value, "Backlog");
     assert_eq!(prop.property_id, format!("{SPACE}-prop-status"));
     let names: Vec<_> = prop.options.iter().map(|o| o.name.as_str()).collect();
-    assert_eq!(names.len(), 4, "{names:?}");
-    for name in ["Backlog", "Todo", "In Progress", "Done"] {
+    assert_eq!(names.len(), 5, "{names:?}");
+    for name in ["Backlog", "Design", "To do", "In progress", "Done"] {
         assert!(names.contains(&name), "{names:?}");
     }
     let backlog = prop.options.iter().find(|o| o.name == "Backlog").unwrap();
@@ -72,7 +72,7 @@ fn options_on_the_bridge(vault: &mut VaultManager, task_id: &str) {
     );
     let prop = status(&open(vault, task_id));
     assert_eq!(prop.value, "Done");
-    assert_eq!(prop.options.len(), 4);
+    assert_eq!(prop.options.len(), 5);
 
     snapshot.apply_intent_with_vault(
         vault,
@@ -85,8 +85,8 @@ fn options_on_the_bridge(vault: &mut VaultManager, task_id: &str) {
     );
     let prop = status(&open(vault, task_id));
     assert_eq!(prop.value, "Waiting");
-    assert_eq!(prop.options.len(), 5);
-    assert_eq!(prop.value_color, "violet");
+    assert_eq!(prop.options.len(), 6);
+    assert_eq!(prop.value_color, "teal");
     assert!(prop.option_names_key.contains("|waiting|"));
 
     // Back to Backlog for the UI half.
@@ -152,10 +152,10 @@ pub fn select_value_popover_anytype_layout() {
             popover.absolute_position().y >= cell.absolute_position().y + cell.size().height - 1.0
         );
 
-        // Search field first, then the five options as 27px rows, then Edit options.
+        // Search field first, then the seeded options plus Waiting as 27px rows, then Edit options.
         let search = one(&window, "CVS.BLK.120.201.DSK@status:search");
         let options = label(&window, "CVS.BLK.120.201.DSK@status:option=*");
-        assert_eq!(options.len(), 5);
+        assert_eq!(options.len(), 6);
         for row in &options {
             assert!((row.size().height - 27.0).abs() < 0.5, "{:?}", row.size());
             assert!(row.absolute_position().y > search.absolute_position().y);
@@ -168,7 +168,7 @@ pub fn select_value_popover_anytype_layout() {
         search.set_accessible_value("prog");
         let options = label(&window, "CVS.BLK.120.201.DSK@status:option=*");
         assert_eq!(options.len(), 1);
-        one(&window, "CVS.BLK.120.201.DSK@status:option=In Progress");
+        one(&window, "CVS.BLK.120.201.DSK@status:option=In progress");
         one(&window, "CVS.BLK.120.201.DSK@status:create=prog");
 
         // An exact name (any case) is not offered again.
@@ -190,7 +190,7 @@ pub fn select_value_popover_anytype_layout() {
             .await;
         assert_eq!(
             label(&window, "CVS.BLK.120.201.DSK@status:option=*").len(),
-            5
+            6
         );
         one(&window, "CVS.BLK.120.201.DSK@status:option=Done")
             .single_click(PointerEventButton::Left)

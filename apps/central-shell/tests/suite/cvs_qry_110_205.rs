@@ -15,7 +15,7 @@ pub fn cvs_qry_110_205_group_date_by_day_week_month_year() {
     drive_views(
         boot,
         |window, vault, owner_id, view_id, session, intent_rx| async move {
-            set_draft_filter(&window, "due", "equal", "Today", "and");
+            set_draft_filter(&window, "due_date", "equal", "Today", "and");
             click_value(&window, "CVS.QRY.110.205.DSK", "Today").await?;
             click_value(&window, "CVS.QRY.110.204.DSK", "add|").await?;
             settle(&window, &vault, &session, &intent_rx).await;

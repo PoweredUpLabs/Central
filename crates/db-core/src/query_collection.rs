@@ -684,9 +684,7 @@ fn parse_inline_block(raw: &str) -> Option<(InlineBlockKind, String)> {
 }
 
 fn property<'a>(doc: &'a ObjectDoc, key: &str) -> Option<&'a PropertyValue> {
-    doc.public_properties
-        .get(key)
-        .or_else(|| doc.private_properties.get(key))
+    crate::doc_property(doc, key)
 }
 
 fn text_prop<'a>(doc: &'a ObjectDoc, key: &str) -> Option<&'a str> {

@@ -96,3 +96,4 @@ ENG.VLT.320.282.COR  # zero matching tests (planned, alpha roadmap)
 ENG.VLT.320.283.COR  # zero matching tests (planned, alpha roadmap)
 MKT.TPK.210.202.DSK  # zero matching tests (planned, alpha roadmap)
 MKT.TPK.210.203.DSK  # zero matching tests (planned, alpha roadmap)
+ENG.QAH.040.101.BLD  # docs-only (docs/testing/voice-staging-manual-checklist.md); no Rust test yet

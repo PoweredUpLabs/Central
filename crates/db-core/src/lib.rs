@@ -49,9 +49,13 @@ pub use io::{
     ConflictPolicy, ExportScope, ImportOpts, ImportSummary, BUNDLE_FORMAT, BUNDLE_VERSION,
 };
 pub use model::{
+    canonical_task_status, canonical_task_status_owned, display_property_key, doc_property,
+    doc_status, is_hidden_task_property, object_is_done, status_storage_aliases, status_values_eq,
     CardSize, Condition, DateObject, FileObjectMeta, FilterTree, FilterValue, RelativeDate,
     SortRule as ViewSortRule, Summary, ViewColumn, ViewContext, ViewDef, ViewGroup, ViewLayout,
-    ViewResult,
+    ViewResult, DUE_DATE_KEY, DUE_DATE_LEGACY_KEY, STATUS_BEFORE_DONE_KEY, TASK_STATUS_BACKLOG,
+    TASK_STATUS_DESIGN, TASK_STATUS_DONE, TASK_STATUS_IN_PROGRESS, TASK_STATUS_OPTIONS,
+    TASK_STATUS_TODO,
 };
 pub use query_collection::{
     utc_day_millis, CalendarDayGroup, DeviceDisplay, InlineBlockKind, InlineBlockRows, LinkEdge,
@@ -485,7 +489,7 @@ mod tests {
             .unwrap();
         assert_eq!(
             after_set.public_properties.get("status"),
-            Some(&PropertyValue::Select("In Progress".to_string()))
+            Some(&PropertyValue::Select("In progress".to_string()))
         );
 
         let after_change = vault

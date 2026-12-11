@@ -19,12 +19,12 @@ pub fn cvs_qry_120_201_two_sorts_order_the_grid() {
             set_draft_sort(&window, "status", false);
             click_value(&window, "CVS.QRY.120.201.DSK", "add|status").await?;
             settle(&window, &vault, &session, &intent_rx).await;
-            set_draft_sort(&window, "due", true);
-            click_value(&window, "CVS.QRY.120.201.DSK", "add|due").await?;
+            set_draft_sort(&window, "due_date", true);
+            click_value(&window, "CVS.QRY.120.201.DSK", "add|due_date").await?;
             settle(&window, &vault, &session, &intent_rx).await;
 
             let label = accessible_value(&window, "CVS.QRY.120.201.DSK")?;
-            if !label.contains("status") || !label.contains("due") {
+            if !label.contains("status") || !label.contains("due_date") {
                 return Err(format!("sort editor value missing rules: {label}"));
             }
 
@@ -39,7 +39,7 @@ pub fn cvs_qry_120_201_two_sorts_order_the_grid() {
             if view.sorts[0].property_key != "status" || view.sorts[0].descending {
                 return Err(format!("first sort {:?}", view.sorts[0]));
             }
-            if view.sorts[1].property_key != "due" || !view.sorts[1].descending {
+            if view.sorts[1].property_key != "due_date" || !view.sorts[1].descending {
                 return Err(format!("second sort {:?}", view.sorts[1]));
             }
 
