@@ -77,6 +77,29 @@ pub fn wire_plugin_ui(window: &CentralShell, runtime: &'static PluginRuntime) {
     }
 
     let weak = window.as_weak();
+    let worker = runtime.worker().clone();
+    #[cfg(feature = "plugin-ai")]
+    {
+        window
+            .global::<PluginUiBridge>()
+            .on_voice_ptt_toggle(move || {
+                let weak = weak.clone();
+                worker.run_then(
+                    move |host| {
+                        host.run_command(AI_PLUGIN, central_plugin_ai::chrome::CMD_VOICE_PTT_TOGGLE)
+                    },
+                    move |_outcome| {
+                        let _ = weak.upgrade();
+                    },
+                );
+            });
+    }
+    #[cfg(not(feature = "plugin-ai"))]
+    {
+        window.global::<PluginUiBridge>().on_voice_ptt_toggle(|| {});
+    }
+
+    let weak = window.as_weak();
     window
         .global::<PluginUiBridge>()
         .on_activate_channel_pin(move |plugin_id, pin_key| {

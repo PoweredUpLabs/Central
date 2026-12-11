@@ -12,8 +12,14 @@ mod agt_cmd_210_203_procedural;
 mod agt_cmd_310_201_local;
 #[path = "suite/agt_drw_010_001_copilot.rs"]
 mod agt_drw_010_001_copilot;
+#[path = "suite/agt_drw_110_101_focus_badge.rs"]
+mod agt_drw_110_101_focus_badge;
+#[path = "suite/agt_drw_150_301_voice_bar.rs"]
+mod agt_drw_150_301_voice_bar;
 #[path = "suite/agt_drw_210_501_context.rs"]
 mod agt_drw_210_501_context;
+#[path = "suite/agt_drw_210_502_voice_loop.rs"]
+mod agt_drw_210_502_voice_loop;
 #[path = "suite/agt_obj_110_401_system.rs"]
 mod agt_obj_110_401_system;
 #[path = "suite/agt_obj_110_402_temperature.rs"]
@@ -55,6 +61,15 @@ fn main() {
         }
         (Some("agt_drw_210_501"), Some("agt_drw_210_501_context_aware_chat")) => {
             agt_drw_210_501_context::agt_drw_210_501_context_aware_chat()
+        }
+        (Some("agt_drw_110_101"), Some("agt_drw_110_101_focus_audio_badge")) => {
+            agt_drw_110_101_focus_badge::agt_drw_110_101_focus_audio_badge()
+        }
+        (Some("agt_drw_150_301"), Some("agt_drw_150_301_voice_control_bar")) => {
+            agt_drw_150_301_voice_bar::agt_drw_150_301_voice_control_bar()
+        }
+        (Some("agt_drw_210_502"), Some("agt_drw_210_502_voice_turn_loop_ui")) => {
+            agt_drw_210_502_voice_loop::agt_drw_210_502_voice_turn_loop_ui()
         }
         (Some("agt_obj_110_401"), Some("agt_obj_110_401_system_prompt_editor")) => {
             agt_obj_110_401_system::agt_obj_110_401_system_prompt_editor()

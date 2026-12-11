@@ -136,6 +136,9 @@ export component ZoneTopbar inherits FocusScope {
         } else if (root.plugin-launchers.length > 0 && (event.modifiers.control || root.shortcut-mod) && ((event.text == "j") || (event.text == "J"))) {
             PluginUiBridge.toggle-copilot-shortcut();
             accept
+        } else if event.modifiers.alt && ((event.text == "v") || (event.text == "V")) {
+            PluginUiBridge.voice-ptt-toggle();
+            accept
         } else {
             reject
         }

@@ -17,6 +17,12 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **Central Talk voice phases C–D** (`CNTRL-F-018` / #144, branch
+  `grok/issue-144-copilot-voice`): Central Talk drawer voice bar, Alt+V push-to-talk,
+  optional `mic`/`cpal` capture stubs, AI settings rows for `voice.env` and sealed
+  STT/TTS keys via `Host::set_secret`; Dewey UI tests `AGT.DRW.110.101`,
+  `150.301`, `210.502`.
+
 - **Co-Pilot voice phase B** (`CNTRL-F-018` / #144, branch
   `grok/issue-144-copilot-voice`): `voice/app` turn loop, audio focus, grantee stubs,
   stop phrase and private-content TTS rule; integration tests without `cpal`.

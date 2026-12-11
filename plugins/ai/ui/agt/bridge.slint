@@ -59,6 +59,20 @@ export global AgtBridge {
     in-out property <string> copilot-last: "";
     in-out property <string> copilot-count: "0";
 
+    in-out property <string> voice-state: "idle";
+    in-out property <string> voice-mode: "push-to-talk";
+    in-out property <string> voice-focus-label: "Audio on";
+    in-out property <bool> voice-muted: false;
+    in-out property <bool> voice-background: false;
+    in-out property <string> voice-status-line: "";
+    in-out property <string> voice-bar-value: "state:idle|mode:push-to-talk|muted:false|background:false";
+
+    callback voice-mute-toggle();
+    callback voice-stop();
+    callback voice-interrupt();
+    callback voice-ptt-pressed();
+    callback voice-ptt-released();
+
     in-out property <bool> conflict-open: true;
     in-out property <string> conflict-object-id: "person-alice";
     in-out property <string> conflict-property: "email";
