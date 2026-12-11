@@ -56,3 +56,25 @@ Sub-actions keep the existing convention: they share the code and are told apart
 | `SHL.TOP.150.101.DSK` | Agent activity ("Pepper idle") | What Pepper is doing now: idle, thinking, running a task | `150` is Pepper (`150.201` opens the drawer); `1xx` read. |
 | `SHL.TOP.180.101.DSK` | Object stats ("412 words · 2 tasks open") | Counts for the open object | `180` is the next free group; `1xx` read. |
 | `SHL.SET.270.101.DSK` | Version ("v26.12.03b2") | The running build's version; a click opens Settings › Updates | Sits with Updates (`SHL.SET.270.201.DSK` is the new-version notice); `1xx` read. Chosen over `SHL.TOP.190.101.DSK` so the click belongs to Updates. |
+
+# Dewey codes for the properties sidebar and editing type sidebar
+
+> **Status: proposed 2026-12-10, waiting on Powerline's OK.** One issue per component under epic #122. Codes follow the v4 grammar and the `SSS` / `FFF` matrices in `dewey-draft.md` §3.4 and don't collide with codes used in `docs/` or `apps/`. `CVS.BLK.130.101.DSK` and `CVS.SCM.210.202.DSK` already exist and are reused.
+
+| Proposed code | Control | Issue |
+|---|---|---|
+| `CVS.BLK.130.301.DSK` | Properties toggle button (eye icon) and Ctrl+Shift+R | #200 |
+| `CVS.BLK.130.103.DSK` | Local section of the object properties sidebar (`CVS.BLK.130.101.DSK`, #201) | #202 |
+| `CVS.SCM.310.201.DSK` | Type name and plural name, in the editing type sidebar (`CVS.SCM.210.202.DSK`, #203) | #203 |
+| `CVS.SCM.310.202.DSK` | Layout widget | #204 |
+| `CVS.SCM.310.203.DSK` | Layout type | #204 |
+| `CVS.SCM.310.204.DSK` | Header position | #204 |
+| `CVS.SCM.310.205.DSK` | Properties view | #204 |
+| `CVS.SCM.310.206.DSK` | Full width | #204 |
+| `CVS.SCM.310.207.DSK` | Templates widget | #205 |
+| `CVS.SCM.310.208.DSK` | Properties widget | #206 |
+| `CVS.SCM.310.209.DSK` | Header section | #206 |
+| `CVS.SCM.310.210.DSK` | Properties panel section | #206 |
+| `CVS.SCM.310.211.DSK` | Hidden section | #206 |
+| `CVS.SCM.310.212.DSK` | Found in objects section | #206 |
+| `CVS.SCM.310.301.DSK` | Drag a property between sections | #206 |
