@@ -36,6 +36,13 @@ Work items may touch **multiple** product surfaces. List every relevant code usi
 - Where no code exists yet, propose one in an unused slot and suffix `(proposed)` on that line.
   Check `docs/`, `apps/`, `crates/` and open branches before reusing a code.
 
+## Issue body and workflow
+
+Issues move Backlog → Design → To Do → Doing → Done
+([`../issue-tracking/status-vocabulary.md`](../issue-tracking/status-vocabulary.md)).
+An issue goes to To Do only when it follows [`../templates/work-item.md`](../templates/work-item.md)
+with no open owner decisions.
+
 ## Bug regressions
 
 - A bug that comes back keeps its ID and gains an iteration suffix: `CNTRL-B-003.2` the second

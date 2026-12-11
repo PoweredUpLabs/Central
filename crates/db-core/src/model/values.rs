@@ -125,7 +125,6 @@ pub fn layout_type_slug(layout: &LayoutType) -> &'static str {
         LayoutType::Basic => "basic",
         LayoutType::Profile => "profile",
         LayoutType::Action => "action",
-        LayoutType::Note => "note",
         LayoutType::Bookmark => "bookmark",
         LayoutType::Set => "set",
         LayoutType::Collection => "collection",
@@ -136,7 +135,6 @@ pub fn layout_type_from_slug(slug: &str) -> LayoutType {
     match slug {
         "profile" => LayoutType::Profile,
         "action" => LayoutType::Action,
-        "note" => LayoutType::Note,
         "bookmark" => LayoutType::Bookmark,
         "set" => LayoutType::Set,
         "collection" => LayoutType::Collection,

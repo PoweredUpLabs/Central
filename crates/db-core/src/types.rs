@@ -648,6 +648,8 @@ pub enum FilterOperator {
     Lt,
     Gte,
     Lte,
+    /// Membership: an Objects/MultiSelect property contains any of the given ids.
+    In,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -758,34 +760,80 @@ impl SidebarViewMode {
     }
 }
 
-/// Anytype Object Type Layout (`Basic`, `Profile`, `Action`, `Note`, `Bookmark`, `Set`, `Collection`).
+/// Object type layout. A user picks `Basic`, `Profile` or `Action`; `Bookmark`, `Set` and
+/// `Collection` belong to built-in types. The old `Note` layout is gone (owner, Dec 10:
+/// notes take an icon like any other page), so a stored `note` reads as `Basic`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum LayoutType {
+    #[serde(alias = "note")]
     Basic,
     Profile,
     Action,
-    Note,
     Bookmark,
     Set,
     Collection,
 }
 
-/// Anytype Object Type Header alignment (`Center` vs `Left` in Screenshot 03).
+/// Where an object's header (title and header properties) sits: left, center or right.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum HeaderPosition {
     Center,
     Left,
+    Right,
 }
 
-/// Anytype Object Type Properties display mode (`Line`, `Collapsible`, `Hidden` in Screenshot 03).
+impl HeaderPosition {
+    pub fn slug(&self) -> &'static str {
+        match self {
+            Self::Left => "left",
+            Self::Center => "center",
+            Self::Right => "right",
+        }
+    }
+
+    pub fn from_slug(slug: &str) -> Option<Self> {
+        match slug {
+            "left" => Some(Self::Left),
+            "center" => Some(Self::Center),
+            "right" => Some(Self::Right),
+            _ => None,
+        }
+    }
+}
+
+/// How header properties are drawn: `Line` (one horizontal row, the default) or `List`
+/// (a grid of two or more columns). `Collapsible` and `Hidden` are older values kept so
+/// stored configs still read.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PropertiesViewMode {
     Line,
+    List,
     Collapsible,
     Hidden,
+}
+
+impl PropertiesViewMode {
+    pub fn slug(&self) -> &'static str {
+        match self {
+            Self::Line => "line",
+            Self::List => "list",
+            Self::Collapsible => "collapsible",
+            Self::Hidden => "hidden",
+        }
+    }
+
+    pub fn from_slug(slug: &str) -> Option<Self> {
+        match slug {
+            "line" => Some(Self::Line),
+            "list" => Some(Self::List),
+            "collapsible" => Some(Self::Collapsible),
+            "hidden" => Some(Self::Hidden),
+            _ => None,
+        }
+    }
 }
 
 /// Anytype 1:1 Property Format (`Text`, `Number`, `Select`, `MultiSelect`, `Date`, `FilesMedia`, `Checkbox`, `Url`, `Email`, `Phone`, `Objects`).
@@ -879,7 +927,6 @@ impl ObjectTypeLayoutConfig {
             ObjectType::Person | ObjectType::Human | ObjectType::Company | ObjectType::User => {
                 LayoutType::Profile
             }
-            ObjectType::Note => LayoutType::Note,
             ObjectType::Bookmark => LayoutType::Bookmark,
             ObjectType::Query | ObjectType::View => LayoutType::Set,
             ObjectType::Collection => LayoutType::Collection,
@@ -1089,6 +1136,114 @@ pub struct LocalApiKey {
     pub space_ids: Vec<SpaceId>,
     pub access: LocalApiKeyAccess,
     pub created_at: i64,
+    /// Agent or tool name given at pairing (for example "Luna"). Shown in Settings > API keys.
+    #[serde(default)]
+    pub label: Option<String>,
+    /// Where the client runs. `None` on keys made before the Agent Hub gate.
+    #[serde(default)]
+    pub tier: Option<AiTier>,
+    /// Named scopes granted to this key. `None` on legacy keys: scopes follow `access`.
+    #[serde(default)]
+    pub scopes: Option<Vec<String>>,
+    /// Object types this key may create or change. Empty means every type.
+    #[serde(default)]
+    pub allowed_types: Vec<String>,
+}
+
+/// One call made with a local API key (MCP tool or HTTP route).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LocalApiAuditEntry {
+    pub at: i64,
+    pub key_id: String,
+    pub label: Option<String>,
+    /// Tool or route name, for example `create_task`.
+    pub action: String,
+    /// Object or Space the call targeted, when there is one.
+    pub target: Option<String>,
+    /// `ok`, `denied`, `error` or `rate-limited`.
+    pub outcome: String,
+}
+
+/// Agent Hub gate tiers (Powerline, Dec 11).
+/// * `Local`: same machine; may be granted private properties.
+/// * `PrivateRemote`: the owner's own gates (Hermes or Ollama on their tailnet);
+///   private properties only when granted per key.
+/// * `PublicRemote`: cloud AIs and hosted servers (Claude, Cursor, Grok, …);
+///   never sees private properties.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum AiTier {
+    Local,
+    PrivateRemote,
+    PublicRemote,
+}
+
+impl AiTier {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Local => "local",
+            Self::PrivateRemote => "private-remote",
+            Self::PublicRemote => "public-remote",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        match value.trim() {
+            "local" => Some(Self::Local),
+            "private-remote" | "private_remote" => Some(Self::PrivateRemote),
+            "public-remote" | "public_remote" | "cloud" => Some(Self::PublicRemote),
+            _ => None,
+        }
+    }
+
+    /// Words shown in Settings.
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Local => "Local",
+            Self::PrivateRemote => "Private remote",
+            Self::PublicRemote => "Public remote",
+        }
+    }
+
+    pub fn may_read_private(self) -> bool {
+        !matches!(self, Self::PublicRemote)
+    }
+}
+
+/// Read objects, Spaces, types, properties and views.
+pub const SCOPE_OBJECTS_READ: &str = "objects:read";
+/// Create objects, change properties, link objects, append to notes.
+pub const SCOPE_OBJECTS_WRITE: &str = "objects:write";
+/// Create and complete tasks.
+pub const SCOPE_TASKS_WRITE: &str = "tasks:write";
+/// See private properties. Never granted to a public remote client.
+pub const SCOPE_PRIVATE_READ: &str = "private:read";
+/// Every scope a key can hold, in the order Settings lists them.
+pub const LOCAL_API_SCOPES: &[&str] = &[
+    SCOPE_OBJECTS_READ,
+    SCOPE_OBJECTS_WRITE,
+    SCOPE_TASKS_WRITE,
+    SCOPE_PRIVATE_READ,
+];
+
+/// What a new key is granted. Defaults are the strictest: public remote, read only.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LocalApiKeyGrant {
+    pub label: Option<String>,
+    pub tier: AiTier,
+    pub scopes: Vec<String>,
+    pub allowed_types: Vec<String>,
+}
+
+impl Default for LocalApiKeyGrant {
+    fn default() -> Self {
+        Self {
+            label: None,
+            tier: AiTier::PublicRemote,
+            scopes: vec![SCOPE_OBJECTS_READ.to_string()],
+            allowed_types: Vec::new(),
+        }
+    }
 }
 
 impl LocalApiKey {
@@ -1123,9 +1278,44 @@ impl LocalApiKey {
     pub fn query_capability(&self) -> QueryCapability {
         QueryCapability::Ucan {
             allowed_space_ids: self.space_ids.clone(),
-            allow_private_fields: matches!(self.access, LocalApiKeyAccess::ReadWrite),
+            allow_private_fields: self.has_scope(SCOPE_PRIVATE_READ),
             allowed_object_ids: None,
         }
+    }
+
+    /// Scopes in force. Write scopes need read-write access; private needs a tier
+    /// that may read private properties. Legacy keys (no scopes) follow `access`.
+    pub fn effective_scopes(&self) -> Vec<String> {
+        let granted: Vec<String> = match &self.scopes {
+            Some(list) => list.clone(),
+            None => match self.access {
+                LocalApiKeyAccess::Read => vec![SCOPE_OBJECTS_READ.to_string()],
+                LocalApiKeyAccess::ReadWrite => {
+                    LOCAL_API_SCOPES.iter().map(|s| s.to_string()).collect()
+                }
+            },
+        };
+        LOCAL_API_SCOPES
+            .iter()
+            .filter(|scope| granted.iter().any(|g| g == *scope))
+            .filter(|scope| {
+                let write = **scope == SCOPE_OBJECTS_WRITE || **scope == SCOPE_TASKS_WRITE;
+                !write || matches!(self.access, LocalApiKeyAccess::ReadWrite)
+            })
+            .filter(|scope| {
+                **scope != SCOPE_PRIVATE_READ || self.tier.is_none_or(AiTier::may_read_private)
+            })
+            .map(|s| s.to_string())
+            .collect()
+    }
+
+    pub fn has_scope(&self, scope: &str) -> bool {
+        self.effective_scopes().iter().any(|s| s == scope)
+    }
+
+    /// True when the key may create or change objects of this type.
+    pub fn allows_type(&self, canonical_type: &str) -> bool {
+        self.allowed_types.is_empty() || self.allowed_types.iter().any(|t| t == canonical_type)
     }
 
     /// `write` is false for a read, true for a mutation. Other Spaces are denied.
@@ -1133,9 +1323,10 @@ impl LocalApiKey {
         if !self.space_ids.iter().any(|id| id == space_id) {
             return false;
         }
-        match self.access {
-            LocalApiKeyAccess::Read => !write,
-            LocalApiKeyAccess::ReadWrite => true,
+        if write {
+            self.has_scope(SCOPE_OBJECTS_WRITE) || self.has_scope(SCOPE_TASKS_WRITE)
+        } else {
+            self.has_scope(SCOPE_OBJECTS_READ)
         }
     }
 }

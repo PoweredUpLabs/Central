@@ -17,6 +17,20 @@ Same labels on **Anytype** boards and **Grok Build** Project tasks after migrati
 | 8 | Done | `done` |
 | 9 | Canceled | `canceled` |
 
+## What each stage means (owner's workflow, 2026-12-10)
+
+Work moves **Backlog → Design → To Do → Doing → Done**. Most of the effort goes into getting items out of Backlog, through Design and into To Do.
+
+| Stage | Meaning | Leaves the stage when |
+| --- | --- | --- |
+| **Backlog** | A rough idea or draft. Not a synonym for To Do. | Someone pulls it into Design. |
+| **Design** | The item gets qualified and quantified: done criteria, deliverables, measures and design decisions are written into the issue. Open owner decisions are listed under *Waiting on the owner* and labeled `needs-decision`. | Every section of [`../templates/work-item.md`](../templates/work-item.md) is filled and no owner decision is open. Then it moves to To Do and gets the `agent-ready` label. |
+| **To Do** | Fully defined. Check blockers (`Blocked by CNTRL-X-###`), then assign an agent (Cursor, Grok or a person). | An agent picks it up. |
+| **Doing** | In progress. | Its pull request is open for review (Review) or merged (Done). |
+| **Done** | Merged and checked. | — |
+
+Blocked, Needs Attention, Review and Canceled keep their meanings from the table above.
+
 **Terminal outcomes:** **Done** = completed work; **Canceled** = abandoned or will-not-do (not folded into Backlog or Done). GitHub may spell the label **Cancelled**; the connector maps both spellings to slug `canceled`.
 
 The connector (`conn-github-projects`) maps **case-insensitive** GitHub Status → slug. Legacy names (e.g. `Todo`, `In Progress`, `In Review`) map to the nearest row above for one migration pass.

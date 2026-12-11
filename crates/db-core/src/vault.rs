@@ -69,6 +69,9 @@ pub enum VaultError {
     InvalidPropertyValue { format: String },
     #[error("the space conversation stays for the life of the space")]
     ConversationStays,
+    /// Dewey: `ENG.VLT.300.201.COR`.
+    #[error("{item} is a System item and is locked: it can't be {change}")]
+    SchemaLocked { item: String, change: &'static str },
     #[error("device {0} is not one of the owner's devices")]
     DeviceNotOwner(String),
     #[error("disk full: write refused; previous vault state left readable")]
@@ -192,6 +195,9 @@ impl VaultManager {
         manager.ensure_schema_objects_migrated()?;
         manager.ensure_sprint23()?;
         crate::model::migrate39::run_data_migrations(&manager)?;
+        for space in manager.indexer.list_spaces()? {
+            manager.reconcile_schema_tiers(&space.space_id)?;
+        }
         manager.ensure_search_index()?;
 
         Ok(manager)
@@ -294,8 +300,8 @@ impl VaultManager {
                 "Note",
                 "Notes",
                 "home",
-                LayoutType::Note,
-                &["tag"],
+                LayoutType::Basic,
+                &["status", "tag"],
             ),
             (
                 ObjectType::Task,
@@ -395,6 +401,7 @@ impl VaultManager {
             }
         }
 
+        self.reconcile_schema_tiers(space_id)?;
         Ok(())
     }
 
@@ -723,7 +730,8 @@ impl VaultManager {
 
         if let Some(name) = singular_name {
             let trimmed = name.trim();
-            if !trimmed.is_empty() {
+            if !trimmed.is_empty() && trimmed != layout.singular_name.trim() {
+                self.reject_locked_schema_doc(&type_doc, crate::schema_tier::SchemaChange::Rename)?;
                 layout.singular_name = trimmed.to_string();
                 layout.plural_name = format!("{trimmed}s");
                 self.apply_local(&type_doc.id, |managed| {
@@ -1019,6 +1027,11 @@ impl VaultManager {
             .title()
             .to_string();
         let next_title = new_title.trim().to_string();
+        self.reject_locked_schema_write(
+            object_id,
+            "title",
+            Some(&PropertyValue::Text(next_title.clone())),
+        )?;
         let doc = self.apply_local(object_id, |managed| {
             managed.set_property(false, "title", PropertyValue::Text(next_title.clone()))?;
             Ok(())
@@ -1066,6 +1079,7 @@ impl VaultManager {
             .cloned()
             .or_else(|| doc.private_properties.get(prop_key).cloned());
         let typed_val = typed_status_value(prop_key, parse_property_value(prop_type, value_str));
+        self.reject_locked_schema_write(object_id, prop_key, Some(&typed_val))?;
         let summary =
             crate::sprint20::readable_property_change(prop_key, previous.as_ref(), &typed_val);
         let doc = self.apply_local(object_id, |managed| {
@@ -1087,6 +1101,7 @@ impl VaultManager {
         value: PropertyValue,
         is_public: bool,
     ) -> Result<ObjectDoc, VaultError> {
+        self.reject_locked_schema_write(object_id, key, Some(&value))?;
         let now = chrono::Utc::now().timestamp_millis();
         let author = self.public_key_hex.clone();
         let value = typed_status_value(key, value);
@@ -1224,6 +1239,7 @@ impl VaultManager {
     /// Soft-deletes an object into the Space bin. The row stays in the vault until purge.
     pub fn move_object_to_bin(&self, object_id: &str) -> Result<BinEntry, VaultError> {
         self.reject_conversation_mutation(object_id)?;
+        self.reject_locked_schema_change(object_id, crate::schema_tier::SchemaChange::Delete)?;
         self.set_archived(object_id, true)?;
         Ok(self.indexer.move_to_bin(object_id, "local-user")?)
     }
@@ -1242,6 +1258,7 @@ impl VaultManager {
     /// Permanently removes a binned object, its index row, and the local Automerge file.
     pub fn purge_object_from_bin(&self, object_id: &str) -> Result<bool, VaultError> {
         self.reject_conversation_mutation(object_id)?;
+        self.reject_locked_schema_change(object_id, crate::schema_tier::SchemaChange::Delete)?;
         let purged = self.indexer.purge_from_bin(object_id, "local-user")?;
         if purged {
             let am_file = self
@@ -1275,6 +1292,7 @@ impl VaultManager {
 
     pub fn delete_object(&self, object_id: &str) -> Result<bool, VaultError> {
         self.reject_conversation_mutation(object_id)?;
+        self.reject_locked_schema_change(object_id, crate::schema_tier::SchemaChange::Delete)?;
         let _ = self.indexer.move_to_bin(object_id, "local-user");
         let purged = self.indexer.purge_from_bin(object_id, "local-user")?;
         let am_file = self
@@ -1289,8 +1307,10 @@ impl VaultManager {
 
     /// Canonical typed-object query from the SQLite projection.
     ///
-    /// Filter by Space, optional type, and property predicates. Applies
-    /// [`QueryCapability`] scope before returning rows:
+    /// One-type wrapper around [`Self::query_page`]. Pass several types on
+    /// [`crate::store::projection::ObjectQuery::object_types`]. Filter by Space,
+    /// optional type, and property predicates. Applies [`QueryCapability`]
+    /// scope before returning rows:
     /// - `None` → empty (no capability)
     /// - [`QueryCapability::Owner`] → full local index (shell)
     /// - [`QueryCapability::Ucan`] → only allowed Spaces; private fields only if permitted
@@ -1618,6 +1638,7 @@ impl VaultManager {
             .indexer
             .get_object(object_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?;
+        self.reject_locked_schema_write(object_id, prop_key, Some(&value))?;
         let previous = doc
             .public_properties
             .get(prop_key)

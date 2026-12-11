@@ -73,8 +73,8 @@ export component VersionHistoryPanel inherits Rectangle {
     property <bool> can-restore: root.selected-index < root.revisions.length
         && !root.revisions[root.selected-index].current;
 
-    width: 300px;
-    horizontal-stretch: 0;
+    min-width: 300px;
+    horizontal-stretch: 1;
     vertical-stretch: 1;
     background: CentralTokens.color-bg-rail-outer;
     accessible-role: groupbox;

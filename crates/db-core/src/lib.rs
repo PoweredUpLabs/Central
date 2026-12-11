@@ -22,6 +22,7 @@ pub mod query_collection;
 pub mod release_stamp;
 pub mod schema;
 pub mod schema_objects;
+pub mod schema_tier;
 pub mod search;
 pub mod sprint20;
 pub mod sprint22;
@@ -57,6 +58,7 @@ pub use model::{
     TASK_STATUS_DESIGN, TASK_STATUS_DONE, TASK_STATUS_IN_PROGRESS, TASK_STATUS_OPTIONS,
     TASK_STATUS_TODO,
 };
+pub use model::{property_format_of, property_format_slug};
 pub use query_collection::{
     utc_day_millis, CalendarDayGroup, DeviceDisplay, InlineBlockKind, InlineBlockRows, LinkEdge,
     LinkGraph, ObjectLinkPanel, QueryEvaluation, QuerySource, SavedViewRecord,
@@ -113,17 +115,19 @@ pub use templates_ops::{
     TEMPLATE_SWITCH_OPEN_KEY,
 };
 pub use types::{
-    AgentProperties, BinEntry, Blake3Hash, ChannelPreferences, CollectionFiling, DisplayFormat,
-    ExtensionCapabilityManifest, FilterOperator, FilterPredicate, HeaderPosition,
-    InferenceRoutePreference, JoinedCommunityHub, LayoutType, LibraryPropertyDraft, LocalApiKey,
-    LocalApiKeyAccess, ObjectChangeRevision, ObjectDoc, ObjectId, ObjectType, ObjectTypeCategory,
-    ObjectTypeLayoutConfig, PackManifest, PropertiesViewMode, PropertyDefinition, PropertyFormat,
-    PropertyKind, PropertyLibraryRecord, PropertyScope, PropertySection, PropertyUsage,
-    PropertyUsageRow, PropertyValue, QueryCapability, RegisteredProperty, RemovalHistoryEntry,
-    SelectOptionPill, ShareGrant, SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId,
-    SpaceMember, TemplateSchema, TemplateStamp, TypeLibraryRecord, TypeSchema,
-    UcanMemberCapability, ViewLayoutMode, ViewProperties, Visibility, SOURCE_TEMPLATE_ID_KEY,
-    SOURCE_TEMPLATE_VERSION_KEY, SYSTEM_ROLE_KEY, TEMPLATE_COLLECTION_ROLE, TEMPLATE_VERSION_KEY,
+    AgentProperties, AiTier, BinEntry, Blake3Hash, ChannelPreferences, CollectionFiling,
+    DisplayFormat, ExtensionCapabilityManifest, FilterOperator, FilterPredicate, HeaderPosition,
+    InferenceRoutePreference, JoinedCommunityHub, LayoutType, LibraryPropertyDraft,
+    LocalApiAuditEntry, LocalApiKey, LocalApiKeyAccess, LocalApiKeyGrant, ObjectChangeRevision,
+    ObjectDoc, ObjectId, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PackManifest,
+    PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind, PropertyLibraryRecord,
+    PropertyScope, PropertySection, PropertyUsage, PropertyUsageRow, PropertyValue,
+    QueryCapability, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill, ShareGrant,
+    SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, SpaceMember, TemplateSchema,
+    TemplateStamp, TypeLibraryRecord, TypeSchema, UcanMemberCapability, ViewLayoutMode,
+    ViewProperties, Visibility, LOCAL_API_SCOPES, SCOPE_OBJECTS_READ, SCOPE_OBJECTS_WRITE,
+    SCOPE_PRIVATE_READ, SCOPE_TASKS_WRITE, SOURCE_TEMPLATE_ID_KEY, SOURCE_TEMPLATE_VERSION_KEY,
+    SYSTEM_ROLE_KEY, TEMPLATE_COLLECTION_ROLE, TEMPLATE_VERSION_KEY,
 };
 pub use vault::{
     derive_ucan_root_cid, format_date_ms, format_deep_link, local_today_ymd, parse_date_input,
@@ -594,6 +598,188 @@ mod tests {
         assert_eq!(todo_only.len(), 1);
         assert_eq!(todo_only[0].id, a.id);
         assert_eq!(todo_only[0].title(), "Alpha");
+
+        let mixed = vault
+            .query_page(
+                &ObjectQuery::in_space(space_id)
+                    .with_types(vec![ObjectType::Note, ObjectType::Task]),
+                Some(&owner),
+            )
+            .unwrap();
+        let mixed_titles: Vec<_> = mixed.rows.iter().map(|d| d.title().to_string()).collect();
+        assert!(mixed_titles.iter().any(|t| t == "Alpha"));
+        assert!(mixed_titles.iter().any(|t| t == "Beta"));
+        assert!(mixed_titles.iter().any(|t| t == "Scratch"));
+    }
+
+    /// Dewey: `ENG.VLT.220.101.COR` — several types, Done filter, Due date sort in SQL.
+    #[test]
+    fn eng_vlt_220_101_multi_type_done_filter_and_due_date_sort() {
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let space_id = "space-personal-vault";
+        let owner = QueryCapability::owner();
+
+        let late = vault
+            .create_object(space_id, ObjectType::Task, "Late", None)
+            .unwrap();
+        let early = vault
+            .create_object(space_id, ObjectType::Task, "Early", None)
+            .unwrap();
+        let done = vault
+            .create_object(space_id, ObjectType::Task, "Finished", None)
+            .unwrap();
+        let _note = vault
+            .create_object(space_id, ObjectType::Note, "Scratch pad", None)
+            .unwrap();
+
+        vault
+            .set_typed_property(&late.id, "done", PropertyValue::Boolean(false), true)
+            .unwrap();
+        vault
+            .set_typed_property(&early.id, "done", PropertyValue::Boolean(false), true)
+            .unwrap();
+        vault
+            .set_typed_property(&done.id, "done", PropertyValue::Boolean(true), true)
+            .unwrap();
+        vault
+            .set_typed_property(&late.id, "due_date", PropertyValue::DateTime(2_000), true)
+            .unwrap();
+        vault
+            .set_typed_property(&early.id, "due_date", PropertyValue::DateTime(1_000), true)
+            .unwrap();
+
+        let page = vault
+            .query_page(
+                &ObjectQuery::in_space(space_id)
+                    .with_type(ObjectType::Task)
+                    .with_filters(vec![FilterPredicate {
+                        property_key: "done".to_string(),
+                        operator: FilterOperator::Eq,
+                        value: PropertyValue::Boolean(false),
+                    }])
+                    .with_sort(vec![("due_date".to_string(), true)]),
+                Some(&owner),
+            )
+            .unwrap();
+        let titles: Vec<_> = page.rows.iter().map(|d| d.title().to_string()).collect();
+        assert_eq!(titles, ["Early", "Late"]);
+
+        vault.update_object_title(&early.id, "Soonest").unwrap();
+        let renamed = vault
+            .query_page(
+                &ObjectQuery::in_space(space_id)
+                    .with_type(ObjectType::Task)
+                    .with_filters(vec![FilterPredicate {
+                        property_key: "name".to_string(),
+                        operator: FilterOperator::Eq,
+                        value: PropertyValue::Text("Soonest".into()),
+                    }]),
+                Some(&owner),
+            )
+            .unwrap();
+        assert_eq!(renamed.rows.len(), 1);
+        assert_eq!(renamed.rows[0].id, early.id);
+
+        let undated = vault
+            .create_object(space_id, ObjectType::Task, "No date", None)
+            .unwrap();
+        vault
+            .set_typed_property(&undated.id, "done", PropertyValue::Boolean(false), true)
+            .unwrap();
+        let sorted = vault
+            .query_page(
+                &ObjectQuery::in_space(space_id)
+                    .with_type(ObjectType::Task)
+                    .with_filters(vec![FilterPredicate {
+                        property_key: "done".to_string(),
+                        operator: FilterOperator::Eq,
+                        value: PropertyValue::Boolean(false),
+                    }])
+                    .with_sort(vec![("due_date".to_string(), true)]),
+                Some(&owner),
+            )
+            .unwrap();
+        let sorted_titles: Vec<_> = sorted.rows.iter().map(|d| d.title().to_string()).collect();
+        assert_eq!(sorted_titles, ["Soonest", "Late", "No date"]);
+
+        vault
+            .set_typed_property(
+                &late.id,
+                crate::DUE_DATE_LEGACY_KEY,
+                PropertyValue::DateTime(500),
+                true,
+            )
+            .unwrap();
+        vault
+            .set_typed_property(
+                &late.id,
+                "assignee",
+                PropertyValue::Objects(vec!["person-ada".into()]),
+                true,
+            )
+            .unwrap();
+        let objects_hit = vault
+            .query_page(
+                &ObjectQuery::in_space(space_id)
+                    .with_type(ObjectType::Task)
+                    .with_filters(vec![FilterPredicate {
+                        property_key: "assignee".to_string(),
+                        operator: FilterOperator::Contains,
+                        value: PropertyValue::Text("person-ada".into()),
+                    }]),
+                Some(&owner),
+            )
+            .unwrap();
+        assert_eq!(objects_hit.rows.len(), 1);
+        assert_eq!(objects_hit.rows[0].id, late.id);
+
+        let mixed = vault
+            .query_page(
+                &ObjectQuery::in_space(space_id)
+                    .with_types(vec![ObjectType::Note, ObjectType::Task]),
+                Some(&owner),
+            )
+            .unwrap();
+        let mixed_titles: Vec<_> = mixed.rows.iter().map(|d| d.title().to_string()).collect();
+        assert!(mixed_titles.iter().any(|t| t == "Scratch pad"));
+        assert!(mixed_titles.iter().any(|t| t == "Soonest"));
+
+        let query = vault
+            .create_query_object(
+                space_id,
+                "Open work",
+                &QuerySource {
+                    types: vec![ObjectType::Task],
+                    properties: Vec::new(),
+                },
+            )
+            .unwrap();
+        let mut grid = vault.views_of(&query.id).unwrap();
+        let view = grid.iter_mut().find(|v| v.layout == ViewLayout::Grid);
+        assert!(view.is_some(), "new Query seeds a Grid view");
+        if let Some(view) = view {
+            view.filter = FilterTree::all(vec![FilterTree::Rule {
+                property_key: "done".into(),
+                condition: Condition::Equal,
+                value: FilterValue::Bool(false),
+            }]);
+            view.sorts = vec![ViewSortRule {
+                property_key: "due_date".into(),
+                descending: false,
+                empty_last: true,
+            }];
+            vault.save_view(&query.id, view).unwrap();
+        }
+
+        drop(vault);
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let ctx = ViewContext::now(0);
+        let result = vault
+            .query_view(&query.id, "view-grid", &ctx, 0, 50, Some(&owner))
+            .unwrap();
+        let titles: Vec<_> = result.rows.iter().map(|d| d.title().to_string()).collect();
+        assert_eq!(titles, ["Soonest", "Late", "No date"]);
     }
 
     /// Dewey: `ENG.VLT.220.101.COR` — owner capability sees Spaces and private fields.

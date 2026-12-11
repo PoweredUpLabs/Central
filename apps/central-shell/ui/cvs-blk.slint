@@ -169,7 +169,27 @@ export component ObjectPageEditor inherits Flickable {
     // Header row height (padding + bar) and the featured row's bottom edge, for menus.
     property <length> header-height: 38px;
 
+    // Zone 5 (SHL.RSB.010.001) is open in any mode, version history included.
+    property <bool> sidebar-open: CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open;
+
     content-height: max(root.height, page.preferred-height);
+
+    // SHL.RSB.110.301 — Ctrl+Shift+R anywhere on the object page, including while
+    // typing in a block, the title or the description: their key handlers reject
+    // unhandled chords, which bubble up to here. Control only; Omarchy owns Super.
+    // `page` below keeps its old indentation so parallel edits merge cleanly.
+    page-keys := FocusScope {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: page.preferred-height;
+        key-pressed(event) => {
+            if event.modifiers.control && event.modifiers.shift && (event.text == "r" || event.text == "R") {
+                CentralUiBridge.toggle-right-sidebar();
+                return accept;
+            }
+            reject
+        }
 
     page := VerticalLayout {
         width: root.width;
@@ -184,12 +204,14 @@ export component ObjectPageEditor inherits Flickable {
             spacing: 2px;
             alignment: end;
 
+            // SHL.RSB.110.301 — Properties (Lucide `info`) opens and closes the right
+            // sidebar; Ctrl+Shift+R does the same (page-keys above).
             BarIconButton {
-                icon: CentralIcons.left-panel;
-                active: root.properties-open;
-                dewey: "CVS.BLK.130.101.DSK";
-                value: root.properties-open ? "panel:open" : "panel:closed";
-                clicked => { root.properties-open = !root.properties-open; }
+                icon: CentralIcons.info;
+                active: root.sidebar-open;
+                dewey: "SHL.RSB.110.301.DSK";
+                value: root.sidebar-open ? "panel:open" : "panel:closed";
+                clicked => { CentralUiBridge.toggle-right-sidebar(); }
             }
             BarIconButton {
                 icon: CentralIcons.more-horiz;
@@ -808,7 +830,7 @@ export component ObjectPageEditor inherits Flickable {
                                     }
                                     handle-touch := TouchArea {
                                         accessible-role: button;
-                                        accessible-label: block.index == 0 ? "CVS.BLK.180.203.DSK" : "block-handle";
+                                        accessible-label: "CVS.BLK.180.203.DSK";
                                         accessible-value: block.id;
                                         clicked => {
                                             root.focused-block-id = block.id;
@@ -1172,6 +1194,7 @@ export component ObjectPageEditor inherits Flickable {
                 }
             }
         }
+    }
     }
 
     // Clicking anywhere outside an open menu closes it.

@@ -22,6 +22,43 @@ const APPROVED_CNTRL_T_006_IDS: &[&str] = &[
     "SHL.SET.270.101.DSK",
 ];
 
+/// Codes behind the Dec 10 Figma components, owner-approved 2026-12-11; every one is in
+/// `dewey-draft.md` with its Figma component name (CNTRL-T-025). The withdrawn
+/// block-menu code is left out on purpose.
+const APPROVED_CNTRL_T_025_IDS: &[&str] = &[
+    "SHL.TOP.115.101.DSK",
+    "SHL.SPC.410.101.DSK",
+    "CVS.BLK.180.203.DSK",
+    "CVS.BLK.180.201.DSK",
+    "CVS.BLK.180.202.DSK",
+    "CVS.BLK.180.204.DSK",
+    "CVS.BLK.180.301.DSK",
+    "SHL.SPC.220.202.DSK",
+    "SHL.SET.410.001.DSK",
+    "SHL.SET.410.002.DSK",
+    "CVS.DSH.310.101.DSK",
+    "CVS.DSH.310.102.DSK",
+    "CVS.DSH.310.103.DSK",
+    "CVS.DSH.310.104.DSK",
+    "CVS.DSH.310.105.DSK",
+    "SHL.TOP.140.402.DSK",
+    "SHL.TOP.150.101.DSK",
+    "SHL.TOP.180.101.DSK",
+    "SHL.SET.270.101.DSK",
+    "TOL.TIM.350.201.DSK",
+    "SHL.SPC.220.201.DSK",
+    "CVS.SCM.010.001.DSK",
+    "SHL.SPC.260.202.DSK",
+    "CVS.QRY.110.204.DSK",
+    "CVS.QRY.120.201.DSK",
+    "CVS.QRY.120.202.DSK",
+    "CVS.QRY.120.203.DSK",
+    "CVS.QRY.010.202.DSK",
+    "CVS.BLK.140.002.DSK",
+    "CVS.BLK.110.205.DSK",
+    "SHL.TOP.120.301.DSK",
+];
+
 fn workspace_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../..")
@@ -280,6 +317,11 @@ fn eng_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
         assert_contains(&draft, id, "docs/taxonomy/dewey-draft.md");
     }
 
+    // CNTRL-T-025: the Dec 10 Figma component codes live in the draft tree.
+    for id in APPROVED_CNTRL_T_025_IDS {
+        assert_contains(&draft, id, "docs/taxonomy/dewey-draft.md");
+    }
+
     // Catalog codes never move. Roadmap feature rows must not reuse them.
     let types = read_doc(&root, "docs/content-model/types.md");
     let properties = read_doc(&root, "docs/content-model/properties.md");
@@ -318,7 +360,7 @@ fn eng_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
     // Every Dewey ID used in code is documented, or is on the shrink-only allow-list.
     let code_ids = collect_dewey_ids_from_tree(
         &root,
-        &["apps", "crates", "extensions"],
+        &["apps", "crates", "extensions", "plugins"],
         Some(&["rs", "slint"]),
     );
     let mut documented = collect_dewey_ids_from_tree(&root, &["docs/taxonomy"], None);

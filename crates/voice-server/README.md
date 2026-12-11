@@ -10,6 +10,10 @@ cargo run -p voice-server --features whisper
 TALK_PROVIDER=local hermes talk            # TALK_LOCAL_URL defaults to ws://127.0.0.1:8765/v1/realtime
 ```
 
+GPU STT (Linux NVIDIA): build with `--features whisper,cuda`, set `WHISPER_MODEL_PATH`,
+and optionally `WHISPER_USE_GPU=auto` (CPU fallback when no driver). Cloud agent VMs
+without a GPU should keep the default CPU build.
+
 Without `--features whisper` the server still runs, but audio turns fail with
 `conversation.item.input_audio_transcription.failed` (text items and
 `response.create` work). Whisper needs cmake and a C++ toolchain.

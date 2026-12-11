@@ -21,7 +21,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 ## IDs by layer / module
 
-### SHL — Shell Frame & Persistent Rails (Zones 1–3)
+### SHL — Shell Frame & Persistent Rails (Zones 1–3 and 5)
 
 #### `SHL.HST`
 
@@ -83,6 +83,12 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.TOP.140.301.DSK` The sync pill reflects live transport status for the current space <!-- sprint 54; tests: shl_top_140_301_*; not promoted pending Joshua review -->
 - [ ] `SHL.TOP.140.401.DSK` Share Object UCAN context trigger <!-- tests: shl_top_140_401_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.TOP.150.201.DSK` [🤖 Ask Pepper] Co-Pilot Drawer toggle (Cmd+J) <!-- tests: shl_top_150_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+
+#### `SHL.RSB`
+
+- [ ] `SHL.RSB.010.001.DSK` Zone 5 right sidebar frame beside the object page: 320px, one panel at a time (properties, edit type or version history) <!-- #200; tests: shl_rsb_010_001_*; not promoted pending Joshua review -->
+- [ ] `SHL.RSB.110.301.DSK` Properties button (Lucide info) and Ctrl+Shift+R open and close the right sidebar <!-- #200; tests: shl_rsb_110_301_*; not promoted pending Joshua review -->
+- [ ] `SHL.RSB.210.101.DSK` Properties sidebar: the object's properties with their values in the type's order (Header, then Properties panel; Hidden never shows), with an Edit type button; replaces the old object-page properties panel <!-- #201; tests: shl_rsb_210_101_*; not promoted pending Joshua review -->
 
 #### `SHL.ONB`
 
@@ -185,6 +191,10 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `AGT.CMD`
 
+- [ ] `AGT.CMD.010.101.MCP` MCP read tools return the same rows as the HTTP API for the same key <!-- #139; tests: agt_cmd_010_101_* in extensions/ai-hub -->
+- [ ] `AGT.CMD.010.201.MCP` MCP write tools (create_task, complete_task, link_objects, append_note, create/update) write through the vault <!-- #139; tests: agt_cmd_010_201_* in extensions/ai-hub -->
+- [ ] `AGT.CMD.010.401.MCP` MCP gate: per-key tier, scopes, type limits, rate limit and audit log; no key, revoked or out-of-scope keys change nothing <!-- #139; tests: agt_cmd_010_40x_* in extensions/ai-hub -->
+- [ ] `AGT.CMD.010.501.MCP` MCP served on the local API listener (`POST /mcp`) and through the `central-mcp` stdio bridge <!-- #139; tests: agt_cmd_010_50x_* in extensions/ai-hub -->
 - [ ] `AGT.CMD.210.201.DSK` Multi-agent command center UI
 - [ ] `AGT.CMD.210.202.DSK` Background task monitor
 - [ ] `AGT.CMD.210.203.DSK` Procedural memory browser
@@ -198,12 +208,6 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `AGT.OBJ.110.404.DSK` MCP tool grant checkboxes
 - [ ] `AGT.OBJ.210.501.DSK` Persistent conversation thread UI
 - [ ] `AGT.OBJ.210.502.DSK` Agent-to-agent query hooks
-
-#### `AGT.MCP`
-
-- [ ] `AGT.MCP.010.201.COR` MCP list and search tools return the same rows as the HTTP API <!-- sprint 56; tests: agt_mcp_010_201_* in crates/local-api; not promoted pending Joshua review -->
-- [ ] `AGT.MCP.010.202.COR` MCP create and update tools write through the vault and appear in the shell after refresh <!-- sprint 56; tests: agt_mcp_010_202_* in crates/local-api; not promoted pending Joshua review -->
-- [ ] `AGT.MCP.010.101.COR` MCP is served from the same process as the local API configuration <!-- sprint 56; tests: agt_mcp_010_101_* in crates/local-api; not promoted pending Joshua review -->
 
 #### `AGT.DRW`
 
@@ -235,11 +239,15 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `MKT.TTL`
 
-- [ ] `MKT.TTL.210.201.DSK` Tab 3: install / uninstall in-shell Tools
+- Retired in #213: folded into `MKT.TPL.110.101` (Tools chip)
 
 #### `MKT.TPL`
 
-- [ ] `MKT.TPL.210.201.DSK` Tab 4: install Plugins / connectors
+- [x] `MKT.TPL.110.101.DSK` Category chips
+- [x] `MKT.TPL.210.101.DSK` Plugin list order
+- [x] `MKT.TPL.210.201.DSK` Install / uninstall plugins
+- [x] `MKT.TPL.310.101.DSK` Plugin card
+- [x] `MKT.TPL.910.101.DSK` Empty and incompatible
 
 ### TOL — Installed Tools
 
@@ -409,6 +417,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.SRV.050.202.SVR` Pairing with a 4-digit challenge issues a scoped API key <!-- sprint 56; tests: eng_srv_050_202_* in crates/local-api; not promoted pending Joshua review -->
 - [ ] `ENG.SRV.050.203.SVR` Every route uses the vault query API with the key's capability <!-- sprint 56; tests: eng_srv_050_203_* in crates/local-api; not promoted pending Joshua review -->
 - [ ] `ENG.SRV.050.204.SVR` A key limited to one space cannot read another <!-- sprint 56; tests: eng_srv_050_204_* in crates/local-api; not promoted pending Joshua review -->
+- [ ] `ENG.SRV.050.205.SVR` The local API port is a setting (default 47231, 1024 to 65535); a port in use is an error, and plugins add routes to the same listener <!-- #139; tests: eng_srv_050_205_* in crates/local-api -->
 - [ ] `ENG.SRV.050.101.SVR` Raw API key material is not stored; only a hash and a display prefix <!-- sprint 56; tests: eng_srv_050_101_* in crates/local-api; not promoted pending Joshua review -->
 
 #### `ENG.QAH`
@@ -446,7 +455,7 @@ An entry is done when a Space created by the alpha build has it, with the right 
 
 #### Engine rule
 
-- [ ] `ENG.VLT.300.201.COR` Required types and properties refuse delete, rename and format changes; default ones accept all three; pack ones follow default rules once installed
+- [x] `ENG.VLT.300.201.COR` System types and properties refuse delete, rename and format changes; User ones (including the pre-installed ones with the hidden default flag) accept all three
 
 #### Required types
 
@@ -534,7 +543,6 @@ The object menu calls existing rows where the behavior is already listed: change
 ### Suggested sprint 15 — Object chrome
 
 - [ ] `CVS.BLK.140.001.DSK` Open an object in the layout its type recommends: document, note, task, profile, bookmark, query, collection, or media
-- [ ] `CVS.BLK.130.101.DSK` Properties sidebar for regular properties, grouped by the object’s type and by each collection it is filed under, separate from the featured header row
 - [ ] `CVS.SCM.410.101.DSK` Type-settings sidebar: singular and plural name, icon, layout, header alignment, full width, and how featured properties are drawn
 - [ ] `CVS.SCM.410.201.DSK` In type settings, assign each property to featured, sidebar, files, or hidden
 - [ ] `CVS.SCM.410.202.DSK` Set the type’s default template and default view from the type-settings sidebar
@@ -601,6 +609,7 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `ENG.VLT.260.202.COR` Export a Space to a portable folder and import that folder into another vault
 - [ ] `ENG.SYN.210.402.COR` A sync relay stores ciphertext only, and the owner can point a Space at another relay without rewriting objects
 - [ ] `SHL.SET.230.201.DSK` Local API keys scoped to chosen Spaces and to read or read-write
+- [ ] `SHL.SET.230.203.DSK` Settings > API keys shows each key's agent name, AI tier and permission toggles, and the port field <!-- #139; tests: shl_set_230_203_* in apps/central-shell/tests -->
 - [ ] `ENG.SRV.020.201.SVR` Optional push relay for conversation notices; the relay stores ciphertext only
 
 ### Suggested sprint 21 — Editor marks, structure, and object chrome
@@ -798,6 +807,11 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 - [ ] `CVS.SCM.260.201.DSK` A property can be limited to one collection instead of the whole space
 - [ ] `CVS.SCM.260.202.DSK` Reuse a property, template, or view definition in another space the same owner already belongs to
 - [ ] `CVS.SCM.260.203.DSK` One collection is the object's primary face in search and in the graph
+- [x] `CVS.SCM.210.110.DSK` Space settings > Content model > Object types lists User types first, then System types with a lock (epic #122)
+- [x] `CVS.SCM.230.110.DSK` Space settings > Content model > Properties lists User properties first, then System properties with a lock (epic #122)
+- [x] `CVS.SCM.210.204.DSK` Edit-type sidebar saves layout (Basic, Profile, Action), header position (left, center, right), properties view (line, list) and width; System types refuse changes (epic #122)
+- [x] `CVS.SCM.210.120.DSK` Layout preview canvas beside the edit-type sidebar follows layout, header position and properties view (epic #122)
+- [x] `SHL.SET.080.001.DSK` Space settings window opened from the button beside the space name (`SHL.SPC.120.201.DSK`), with nav rows `SHL.SET.080.101.DSK` (epic #122)
 - [ ] `CVS.BLK.150.201.DSK` Link two objects from the menu or the graph without inserting a block
 - [ ] `SHL.TOP.120.201.DSK` Save the current search as a new or existing collection
 

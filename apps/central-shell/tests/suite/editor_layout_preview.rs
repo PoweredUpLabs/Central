@@ -59,7 +59,8 @@ pub fn editor_layout_preview_inspector_and_blocks() {
             window.on_toggle_todo(move |id| log.borrow_mut().push(format!("todo:{id}")));
 
             // Panel: 320px wide (layout-inspector-width), four sample properties.
-            let inspector = with_value(&window, "CVS.BLK.130.101.DSK", "properties:4")?;
+            let inspector = with_value(&window, "SHL.RSB.210.101.DSK", "rows:type")?;
+            with_value(&window, "CVS.BLK.120.101.DSK", "properties:4")?;
             if (inspector.size().width - 320.0).abs() > 0.5 {
                 return Err(format!("inspector width {}", inspector.size().width));
             }

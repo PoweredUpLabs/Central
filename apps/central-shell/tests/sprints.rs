@@ -94,7 +94,6 @@ fn main() -> ExitCode {
 fn dispatch(module: &str, test: &str) {
     match (module, test) {
         ("sprint15_object_chrome", "cvs_blk_140_001") => sprint15_object_chrome::cvs_blk_140_001(),
-        ("sprint15_object_chrome", "cvs_blk_130_101") => sprint15_object_chrome::cvs_blk_130_101(),
         ("sprint15_object_chrome", "cvs_scm_410_101") => sprint15_object_chrome::cvs_scm_410_101(),
         ("sprint15_object_chrome", "cvs_scm_410_201") => sprint15_object_chrome::cvs_scm_410_201(),
         ("sprint15_object_chrome", "cvs_scm_410_202") => sprint15_object_chrome::cvs_scm_410_202(),
@@ -111,7 +110,6 @@ fn dispatch(module: &str, test: &str) {
 
 const TESTS: &[(&str, &str)] = &[
     ("sprint15_object_chrome", "cvs_blk_140_001"),
-    ("sprint15_object_chrome", "cvs_blk_130_101"),
     ("sprint15_object_chrome", "cvs_scm_410_101"),
     ("sprint15_object_chrome", "cvs_scm_410_201"),
     ("sprint15_object_chrome", "cvs_scm_410_202"),

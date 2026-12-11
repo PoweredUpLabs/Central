@@ -38,7 +38,7 @@ pub use sidebar_ui::{publish_sidebar_session, wire_sidebar_ui};
 pub use sprint15::{bind_chrome_view, chrome_payload};
 pub use sprint17::{
     publish_calendar, publish_graph, publish_inline, publish_links, publish_list, publish_saved,
-    publish_sprint17, wire_graph_home, wire_inline_toggle, wire_saved_view,
+    wire_graph_home, wire_inline_toggle, wire_saved_view,
 };
 pub use sprint23::{publish_sprint23, wire_sprint23};
 pub use templates_ui::{
@@ -88,6 +88,9 @@ mod io_ui;
 pub use io_ui::{wire_import_export, wire_import_export_host, wire_import_export_shell};
 
 pub mod local_api_host;
+pub mod marketplace_plugins;
+pub mod plugin_host;
+pub mod plugins;
 pub use local_api_host::{maybe_start_on_login, wire_settings_api_host, wire_settings_api_shell};
 
 pub mod host_linux;
@@ -116,31 +119,67 @@ pub struct ShellFontCatalog {
     pub icon_count: usize,
 }
 
-/// Loads the shell typography family and counts embedded Material Symbols SVGs.
+/// Loads the shell typography family and counts the embedded Central Icons (Lucide) SVGs.
 pub fn load_shell_font_catalog() -> ShellFontCatalog {
     const ICONS: &[&str] = &[
         include_str!("../ui/icons/add.svg"),
         include_str!("../ui/icons/arrow_back.svg"),
         include_str!("../ui/icons/arrow_forward.svg"),
+        include_str!("../ui/icons/chat.svg"),
+        include_str!("../ui/icons/check.svg"),
         include_str!("../ui/icons/check_box.svg"),
         include_str!("../ui/icons/check_box_outline_blank.svg"),
+        include_str!("../ui/icons/chevron_down.svg"),
+        include_str!("../ui/icons/chevron_right.svg"),
+        include_str!("../ui/icons/code.svg"),
+        include_str!("../ui/icons/content_copy.svg"),
         include_str!("../ui/icons/delete.svg"),
+        include_str!("../ui/icons/description.svg"),
+        include_str!("../ui/icons/drag_indicator.svg"),
+        include_str!("../ui/icons/event.svg"),
         include_str!("../ui/icons/extension.svg"),
+        include_str!("../ui/icons/filter_list.svg"),
+        include_str!("../ui/icons/folder.svg"),
         include_str!("../ui/icons/help_outline.svg"),
         include_str!("../ui/icons/home.svg"),
         include_str!("../ui/icons/hub.svg"),
+        include_str!("../ui/icons/info.svg"),
+        include_str!("../ui/icons/label.svg"),
+        include_str!("../ui/icons/language.svg"),
+        include_str!("../ui/icons/left_panel.svg"),
+        include_str!("../ui/icons/lightbulb.svg"),
+        include_str!("../ui/icons/line_chevron_left.svg"),
+        include_str!("../ui/icons/line_chevron_right.svg"),
+        include_str!("../ui/icons/line_dashed_circle.svg"),
+        include_str!("../ui/icons/line_page.svg"),
+        include_str!("../ui/icons/line_plus.svg"),
+        include_str!("../ui/icons/line_search.svg"),
+        include_str!("../ui/icons/line_share.svg"),
+        include_str!("../ui/icons/line_sliders.svg"),
+        include_str!("../ui/icons/line_sparkle.svg"),
+        include_str!("../ui/icons/line_trash.svg"),
+        include_str!("../ui/icons/link.svg"),
+        include_str!("../ui/icons/lock.svg"),
+        include_str!("../ui/icons/more_horiz.svg"),
         include_str!("../ui/icons/more_vert.svg"),
         include_str!("../ui/icons/notifications.svg"),
         include_str!("../ui/icons/person.svg"),
+        include_str!("../ui/icons/radio_button_unchecked.svg"),
+        include_str!("../ui/icons/schedule.svg"),
         include_str!("../ui/icons/search.svg"),
         include_str!("../ui/icons/settings.svg"),
+        include_str!("../ui/icons/share.svg"),
         include_str!("../ui/icons/star.svg"),
         include_str!("../ui/icons/stars_filled.svg"),
+        include_str!("../ui/icons/swap_vert.svg"),
+        include_str!("../ui/icons/sync.svg"),
+        include_str!("../ui/icons/tune.svg"),
+        include_str!("../ui/icons/widgets.svg"),
     ];
     let icon_count = ICONS.iter().filter(|svg| svg.contains("<svg")).count();
     ShellFontCatalog {
         ui_family: shell_fonts::UI_FONT_FAMILY,
-        icon_set: "Material Symbols",
+        icon_set: "Central Icons",
         icon_count,
     }
 }
@@ -298,7 +337,7 @@ pub fn object_stats_label(blocks: &[ui_bridge::UiBlock]) -> String {
     label
 }
 
-/// CVS.BLK.130.101 — whether the older 360px object chrome overlay should be open
+/// Whether the older 360px object chrome overlay should be open
 /// after a snapshot. The object page now docks Anytype's 320px properties panel
 /// beside the text, so the overlay no longer opens by itself when an object opens:
 /// it stays as it was left while the same object is open, closes when another
@@ -628,8 +667,18 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
                     .collect::<Vec<_>>(),
             )),
             option_names_key: SharedString::from(p.option_names_key.as_str()),
+            section: SharedString::from(p.section.as_str()),
+            read_only: p.read_only,
+            placeholder: SharedString::from(p.placeholder.as_str()),
         })
         .collect();
+    // SHL.RSB.210.101 — the sidebar's row keys and the type for Edit type.
+    bridge.set_active_object_property_rows(SharedString::from(
+        snapshot.active_object_property_rows.as_str(),
+    ));
+    bridge.set_active_object_type_id(SharedString::from(
+        snapshot.active_object_type_id.as_str(),
+    ));
     // CVS.BLK.140.005 — the calendar's "today".
     let (year, month, day) = db_core::local_today_ymd();
     bridge.set_today_year(year);
@@ -838,10 +887,6 @@ pub fn wire_live_vault(
         wire_settings_ui(window, vault);
         return;
     }
-    {
-        let vault = vault.lock().expect("vault");
-        let _ = publish_sprint17(window, &vault);
-    }
     let (ui_handle, backend_handle) = ui_bridge::create_ui_bridge_channels(128);
     let initial_snapshot = spawn_backend_bridge_actor(vault.clone(), backend_handle);
     bind_snapshot_to_slint(window, &initial_snapshot);
@@ -852,6 +897,10 @@ pub fn wire_live_vault(
     wire_settings_api_shell(window, vault.clone());
     // SHL.TOP.120.101 / 120.201: top bar search and Ctrl+K run full-text search.
     wire_marketplace_packs(window, vault.clone());
+    // ENG.XRT.010.201.COR: plugins read and write this vault through `ShellHost`.
+    plugins::runtime().connect_vault(vault.clone());
+    // MKT.TPL.210.101: the Plugins tab lists the registry.
+    marketplace_plugins::wire_marketplace_plugins(window, plugins::runtime());
     wire_topbar_search(vault);
     wire_tol_tools(window);
 }
@@ -1604,7 +1653,7 @@ mod tests {
         assert_eq!(texts, vec!["Hello".to_string(), "world".to_string()]);
     }
 
-    /// Dewey: `CVS.BLK.130.101` — the old object chrome overlay never opens by itself
+    /// The old object chrome overlay never opens by itself
     /// over the docked properties panel, and closes when the view or object changes.
     #[test]
     fn regression_object_chrome_panel_can_close() {
@@ -1662,8 +1711,8 @@ mod tests {
     fn shl_hst_010_003_font_catalog_embeds_icon_svgs() {
         let catalog = load_shell_font_catalog();
         assert_eq!(catalog.ui_family, shell_fonts::UI_FONT_FAMILY);
-        assert_eq!(catalog.icon_set, "Material Symbols");
-        assert_eq!(catalog.icon_count, 17);
+        assert_eq!(catalog.icon_set, "Central Icons");
+        assert_eq!(catalog.icon_count, 53);
     }
 
     fn data_dir_for(vars: &[(&str, &str)]) -> PathBuf {

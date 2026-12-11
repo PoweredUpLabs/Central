@@ -43,8 +43,8 @@ export global CentralUiBridge {
     in-out property <string> mobile_nav_tab: "home";
     in-out property <bool> fonts_loaded: false;
     in-out property <string> ui_font_family: CentralFonts.ui-family;
-    in-out property <string> icon_font_family: "Material Symbols";
-    in-out property <int> icon_count: 17;
+    in-out property <string> icon_font_family: "Central Icons";
+    in-out property <int> icon_count: 53;
     in-out property <bool> confirm_wipe_open: false;
 
     public function apply-accent(theme: string) {
@@ -92,6 +92,18 @@ export global CentralUiBridge {
     }
 
     // Top-left widgets sidebar toggle: 200px <-> 0px.
+    // SHL.RSB.110.301 — the object page's Properties button and Ctrl+Shift+R. Closes the
+    // right sidebar from any mode; opens it in Properties mode.
+    public function toggle-right-sidebar() {
+        if (self.object_properties_open || self.version_history_open) {
+            self.object_properties_open = false;
+            self.version_history_open = false;
+        } else {
+            self.object_properties_open = true;
+        }
+        self.right_sidebar_mode = "properties";
+    }
+
     public function toggle-widgets-sidebar() {
         self.space_sidebar_collapsed = !self.space_sidebar_collapsed;
     }
@@ -218,6 +230,10 @@ export global CentralUiBridge {
         thumbnail_bytes: 0,
     };
     in-out property <[UiProperty]> active_object_properties: [];
+    // SHL.RSB.210.101 Properties sidebar: row keys, Type first ("type,tag,status"),
+    // and the active object's type object id for the Edit type button.
+    in-out property <string> active_object_property_rows: "type";
+    in-out property <string> active_object_type_id: "";
     in-out property <[UiBlock]> active_object_blocks: [];
     in-out property <string> sprint18_prose: "";
     in-out property <string> sprint18_table: "";
@@ -233,8 +249,12 @@ export global CentralUiBridge {
 
     // "+ Add Property" Popover State
     in-out property <bool> add_property_popover_open: false;
-    // Anytype object page: the properties panel beside the page (CVS.BLK.130.101.DSK).
+    // SHL.RSB.010.001 — Zone 5 right sidebar beside the object page. Open while
+    // `object_properties_open` (or version history) is set; `right_sidebar_mode`
+    // picks its panel: "properties" or "edit-type". Version history shows as
+    // "history" mode while `version_history_open`.
     in-out property <bool> object_properties_open: true;
+    in-out property <string> right_sidebar_mode: "properties";
     // Version history in place of the properties panel (CVS.BLK.160.101.DSK): the
     // open object's saved versions, newest first, and the picked row (0 = newest).
     in-out property <bool> version_history_open: false;

@@ -657,6 +657,7 @@ impl VaultManager {
                 type_key: type_key.to_string(),
             })?;
         if hidden {
+            self.reject_locked_schema_doc(&type_doc, crate::schema_tier::SchemaChange::Delete)?;
             let _ = self.indexer.move_to_bin(&type_doc.id, "library")?;
         } else {
             let _ = self.indexer.restore_from_bin(&type_doc.id)?;
@@ -674,6 +675,7 @@ impl VaultManager {
             .property_object_by_key(space_id, property_key)?
             .ok_or_else(|| VaultError::ObjectNotFound(property_key.to_string()))?;
         if hidden {
+            self.reject_locked_schema_doc(&doc, crate::schema_tier::SchemaChange::Delete)?;
             let _ = self.indexer.move_to_bin(&doc.id, "library")?;
         } else {
             let _ = self.indexer.restore_from_bin(&doc.id)?;

@@ -44,7 +44,7 @@ fn eng_vlt_380_201_import_each_format() {
         .query_page(
             &ObjectQuery {
                 space_id: personal().into(),
-                object_type: None,
+                object_types: vec![],
                 filters: vec![],
                 sort: vec![],
                 offset: 0,
@@ -147,7 +147,7 @@ fn eng_vlt_380_203_bundle_space_round_trip_with_file() {
             "specimen",
             "Specimen",
             "Specimens",
-            LayoutType::Note,
+            LayoutType::Basic,
         )
         .unwrap();
     vault
@@ -232,7 +232,7 @@ fn eng_vlt_380_203_bundle_space_round_trip_with_file() {
         .query_page(
             &ObjectQuery {
                 space_id: imported.space_id.clone(),
-                object_type: None,
+                object_types: vec![],
                 filters: vec![],
                 sort: vec![("title".into(), true)],
                 offset: 0,

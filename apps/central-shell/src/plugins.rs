@@ -1,0 +1,326 @@
+//! First-party plugin list and the shell's plugin registry (`ENG.XRT.010.201.COR`,
+//! `ENG.OPS.080.101.BLD`).
+//!
+//! Each first-party plugin is one crate under `plugins/`, one Cargo feature `plugin-<name>` and
+//! one line in [`first_party`]. Which plugins are installed, and their settings, live in
+//! `<config>/plugins.toml` (device prefs, never the vault). Secrets are sealed in the vault by
+//! [`ShellHost`].
+
+use std::collections::BTreeMap;
+use std::io;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, OnceLock};
+
+use central_plugin_sdk::registry::{PluginHost, UseError};
+use central_plugin_sdk::{semver::Version, Plugin, SettingValue, TierProof, SDK_VERSION};
+use db_core::VaultManager;
+use serde::{Deserialize, Serialize};
+
+use crate::plugin_host::{PluginWorker, ShellHost, UiRequest};
+
+/// Every first-party plugin built into this binary.
+#[allow(unused_mut)]
+pub fn first_party() -> Vec<Box<dyn Plugin>> {
+    let mut out: Vec<Box<dyn Plugin>> = Vec::new();
+    #[cfg(feature = "plugin-hello")]
+    out.push(central_plugin_hello::central_plugin());
+    out
+}
+
+/// `<config>/plugins.toml`.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PluginPrefs {
+    /// Plugin id → installed.
+    pub installed: BTreeMap<String, bool>,
+    /// Plugin id → setting key → value. Secrets only record whether they are set.
+    pub settings: BTreeMap<String, BTreeMap<String, SettingValue>>,
+}
+
+impl PluginPrefs {
+    pub fn load(path: &Path) -> Self {
+        std::fs::read_to_string(path)
+            .ok()
+            .and_then(|body| toml::from_str(&body).ok())
+            .unwrap_or_default()
+    }
+
+    pub fn save(&self, path: &Path) -> io::Result<()> {
+        if let Some(dir) = path.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
+        let body = toml::to_string_pretty(self)
+            .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
+        std::fs::write(path, body)
+    }
+
+    pub fn is_installed(&self, id: &str) -> bool {
+        self.installed.get(id).copied().unwrap_or(false)
+    }
+
+    pub fn setting(&self, plugin: &str, key: &str) -> Option<&SettingValue> {
+        self.settings.get(plugin)?.get(key)
+    }
+
+    pub fn set_setting(&mut self, plugin: &str, key: &str, value: SettingValue) {
+        self.settings
+            .entry(plugin.to_string())
+            .or_default()
+            .insert(key.to_string(), value);
+    }
+}
+
+/// `plugins.toml` under a config directory.
+pub fn prefs_path(config_dir: &Path) -> PathBuf {
+    config_dir.join("plugins.toml")
+}
+
+/// The registry, its backend, saved state and worker, as the shell uses them.
+pub struct PluginRuntime {
+    host: PluginHost,
+    backend: Arc<ShellHost>,
+    prefs: Arc<Mutex<PluginPrefs>>,
+    prefs_path: PathBuf,
+    worker: OnceLock<PluginWorker>,
+}
+
+impl PluginRuntime {
+    /// Registers `plugins` as first-party builds and re-activates the ones `plugins.toml` marks
+    /// installed. A plugin that fails to register or activate is logged and skipped.
+    pub fn start(config_dir: &Path, plugins: Vec<Box<dyn Plugin>>) -> Self {
+        let prefs_path = prefs_path(config_dir);
+        let prefs = Arc::new(Mutex::new(PluginPrefs::load(&prefs_path)));
+        let backend = Arc::new(ShellHost::new(prefs.clone()));
+        let sdk = Version::parse(SDK_VERSION).expect("SDK version is SemVer");
+        let host = PluginHost::new(sdk);
+        host.set_backend(backend.clone());
+        for plugin in plugins {
+            let id = plugin.manifest().plugin.id.clone();
+            if let Err(e) = host.register(plugin, TierProof::FirstPartyBuild) {
+                tracing::warn!("plugin {id} not registered: {e}");
+            }
+        }
+        let installed: Vec<String> = prefs
+            .lock()
+            .expect("plugin prefs")
+            .installed
+            .iter()
+            .filter(|(_, on)| **on)
+            .map(|(id, _)| id.clone())
+            .collect();
+        for id in installed {
+            if let Err(e) = host.install(&id) {
+                tracing::warn!("plugin {id} not started: {e}");
+            }
+        }
+        Self {
+            host,
+            backend,
+            prefs,
+            prefs_path,
+            worker: OnceLock::new(),
+        }
+    }
+
+    pub fn host(&self) -> &PluginHost {
+        &self.host
+    }
+
+    pub fn backend(&self) -> &Arc<ShellHost> {
+        &self.backend
+    }
+
+    pub fn prefs(&self) -> PluginPrefs {
+        self.prefs.lock().expect("plugin prefs").clone()
+    }
+
+    /// The plugin worker thread, started on first use.
+    pub fn worker(&self) -> &PluginWorker {
+        self.worker
+            .get_or_init(|| PluginWorker::spawn(self.host.clone()))
+    }
+
+    pub fn connect_vault(&self, vault: Arc<Mutex<VaultManager>>) {
+        self.backend.set_vault(vault);
+    }
+
+    pub fn on_ui_request(&self, listener: impl Fn(UiRequest) + Send + Sync + 'static) {
+        self.backend.set_listener(listener);
+    }
+
+    pub fn install(&self, id: &str) -> Result<(), UseError> {
+        self.host.install(id)?;
+        self.set_installed(id, true);
+        Ok(())
+    }
+
+    pub fn uninstall(&self, id: &str) -> Result<(), UseError> {
+        self.host.uninstall(id)?;
+        self.set_installed(id, false);
+        Ok(())
+    }
+
+    /// Stores a non-secret setting, saves `plugins.toml`, then tells the plugin.
+    pub fn set_setting(
+        &self,
+        plugin_id: &str,
+        page_id: &str,
+        key: &str,
+        value: SettingValue,
+    ) -> Result<(), UseError> {
+        if matches!(value, SettingValue::Secret { .. }) {
+            return Err(UseError::Plugin(central_plugin_sdk::PluginError::msg(
+                "use set_secret_setting for secrets",
+            )));
+        }
+        self.host.settings_page(plugin_id, page_id)?;
+        {
+            let mut prefs = self.prefs.lock().expect("plugin prefs");
+            prefs.set_setting(plugin_id, key, value.clone());
+        }
+        self.save();
+        self.host.setting_changed(plugin_id, page_id, key, value)
+    }
+
+    /// Seals a secret setting in the vault (empty clears it), saves `plugins.toml`, then tells the
+    /// plugin. The plugin gets `Secret { set }`, never the value.
+    pub fn set_secret_setting(
+        &self,
+        plugin_id: &str,
+        page_id: &str,
+        key: &str,
+        plaintext: &str,
+    ) -> Result<(), UseError> {
+        use central_plugin_sdk::Host;
+        self.host.settings_page(plugin_id, page_id)?;
+        self.backend
+            .set_secret(&format!("{plugin_id}/{key}"), plaintext)
+            .map_err(central_plugin_sdk::PluginError::from)?;
+        self.save();
+        self.host.setting_changed(
+            plugin_id,
+            page_id,
+            key,
+            SettingValue::Secret {
+                set: !plaintext.is_empty(),
+            },
+        )
+    }
+
+    fn set_installed(&self, id: &str, on: bool) {
+        self.prefs
+            .lock()
+            .expect("plugin prefs")
+            .installed
+            .insert(id.to_string(), on);
+        self.save();
+    }
+
+    fn save(&self) {
+        let prefs = self.prefs();
+        if let Err(e) = prefs.save(&self.prefs_path) {
+            tracing::warn!("could not save {}: {e}", self.prefs_path.display());
+        }
+    }
+}
+
+static RUNTIME: OnceLock<PluginRuntime> = OnceLock::new();
+
+/// The app's plugin runtime, started on first use with the first-party plugins and the
+/// config directory from `XDG_CONFIG_HOME`.
+pub fn runtime() -> &'static PluginRuntime {
+    RUNTIME.get_or_init(|| {
+        let dirs = crate::app_dirs(&|key| std::env::var(key).ok());
+        PluginRuntime::start(&dirs.config, first_party())
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use central_plugin_sdk::{Host, ObjectQuery};
+
+    fn hello() -> Vec<Box<dyn Plugin>> {
+        vec![central_plugin_hello::central_plugin()]
+    }
+
+    const HELLO: &str = "central-plugin-hello";
+
+    #[test]
+    fn install_and_settings_survive_a_restart() {
+        let dir = tempfile::tempdir().unwrap();
+        let rt = PluginRuntime::start(dir.path(), hello());
+        let entry = &rt.host().catalog()[0];
+        assert_eq!(entry.id, HELLO);
+        assert_eq!(entry.tier.key(), "central-verified");
+        assert!(!entry.installed);
+
+        rt.install(HELLO).unwrap();
+        rt.set_setting(
+            HELLO,
+            central_plugin_hello::SETTINGS,
+            central_plugin_hello::GREETING,
+            SettingValue::Text("Howdy".into()),
+        )
+        .unwrap();
+        let body = std::fs::read_to_string(prefs_path(dir.path())).unwrap();
+        assert!(body.contains("[installed]"), "{body}");
+        assert!(body.contains("Howdy"), "{body}");
+
+        let again = PluginRuntime::start(dir.path(), hello());
+        assert!(again.host().is_installed(HELLO));
+        let out = again
+            .host()
+            .call_mcp("hello_greet", serde_json::json!({ "name": "Pat" }))
+            .unwrap();
+        assert_eq!(out["text"], "Howdy, Pat!");
+
+        again.uninstall(HELLO).unwrap();
+        let third = PluginRuntime::start(dir.path(), hello());
+        assert!(!third.host().is_installed(HELLO));
+    }
+
+    #[test]
+    fn shell_host_reads_vault_and_seals_secrets() {
+        let dir = tempfile::tempdir().unwrap();
+        let vault = Arc::new(Mutex::new(
+            VaultManager::init_or_load(&dir.path().join("vault")).unwrap(),
+        ));
+        let rt = PluginRuntime::start(&dir.path().join("config"), hello());
+        rt.connect_vault(vault.clone());
+        rt.install(HELLO).unwrap();
+
+        // The hello plugin may read notes only.
+        let notes = rt
+            .host()
+            .host_for(HELLO)
+            .query(&ObjectQuery::of_type("note"))
+            .unwrap();
+        let all = rt.backend().query(&ObjectQuery::of_type("note")).unwrap();
+        assert_eq!(notes.len(), all.len());
+        assert!(rt
+            .host()
+            .host_for(HELLO)
+            .query(&ObjectQuery::of_type("task"))
+            .unwrap()
+            .is_empty());
+
+        rt.set_secret_setting(HELLO, central_plugin_hello::SETTINGS, "token", "s3cret")
+            .unwrap();
+        assert_eq!(
+            rt.backend()
+                .secret(&format!("{HELLO}/token"))
+                .unwrap()
+                .as_deref(),
+            Some("s3cret")
+        );
+        // Hello has `secrets = false`, so it can't read it back.
+        assert!(rt.host().host_for(HELLO).secret("token").is_err());
+        assert_eq!(
+            rt.prefs().setting(HELLO, "token"),
+            Some(&SettingValue::Secret { set: true })
+        );
+        let body = std::fs::read_to_string(prefs_path(&dir.path().join("config"))).unwrap();
+        assert!(!body.contains("s3cret"), "{body}");
+    }
+}

@@ -5,7 +5,7 @@
 //   Variable names match the properties below; see Design/design-process/token-mapping.md.
 //   Moves to `tokens.json` once that codegen lands (ARCHITECTURE.md).
 // Components and icons: Central's own, designed in Figma, built in Slint, reused for the WebAssembly web app.
-// The SVGs in icons/ are temporary placeholders until the Figma icon set lands.
+// The SVGs in icons/ are Central Icons (Lucide v1.89.0, ISC); see icons/README.md.
 // Accent: user-selectable (settings/pages). Label palette: ≥10 basic colors.
 // ============================================================================
 
@@ -169,6 +169,8 @@ export global CentralIcons {
     out property <image> lightbulb: @image-url("icons/lightbulb.svg");
     out property <image> check-box-blank: @image-url("icons/check_box_outline_blank.svg");
     out property <image> left-panel: @image-url("icons/left_panel.svg");
+    // Lucide `info` (ISC): the object page's Properties toggle (SHL.RSB.110.301).
+    out property <image> info: @image-url("icons/info.svg");
     out property <image> widgets: @image-url("icons/widgets.svg");
     out property <image> chevron-down: @image-url("icons/chevron_down.svg");
     out property <image> chevron-right: @image-url("icons/chevron_right.svg");

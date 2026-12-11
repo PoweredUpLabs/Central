@@ -308,7 +308,7 @@ fn eng_vlt_330_101_system_properties_are_queryable() {
         .query_page(
             &ObjectQuery {
                 space_id: space.to_string(),
-                object_type: Some(ObjectType::Task),
+                object_types: vec![ObjectType::Task],
                 filters: vec![db_core::FilterPredicate {
                     property_key: "type".to_string(),
                     operator: db_core::FilterOperator::Eq,
@@ -327,7 +327,7 @@ fn eng_vlt_330_101_system_properties_are_queryable() {
         .query_page(
             &ObjectQuery {
                 space_id: space.to_string(),
-                object_type: None,
+                object_types: vec![],
                 filters: vec![db_core::FilterPredicate {
                     property_key: "created_date".to_string(),
                     operator: db_core::FilterOperator::Gte,

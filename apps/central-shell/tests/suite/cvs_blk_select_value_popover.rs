@@ -135,7 +135,7 @@ pub fn select_value_popover_anytype_layout() {
         assert!(label(&window, "CVS.BLK.120.201.DSK@status:popover").is_empty());
         let cell = one(&window, "CVS.BLK.120.201.DSK@status=Backlog");
         // Long values (the creator's id) elide: every value stays inside the panel.
-        let panel = one(&window, "CVS.BLK.130.101.DSK#groupbox");
+        let panel = one(&window, "SHL.RSB.210.101.DSK#groupbox");
         let panel_right = panel.absolute_position().x + panel.size().width;
         for value in label(&window, "CVS.BLK.120.201.DSK@created_by=*") {
             assert!(value.absolute_position().x + value.size().width <= panel_right + 0.5);
