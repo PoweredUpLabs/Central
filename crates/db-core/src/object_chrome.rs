@@ -244,7 +244,10 @@ impl VaultManager {
             "choose-layout" => self.choose_layout(space, &payload)?,
             "duplicate" => self.duplicate_focused(space)?,
             "save-template" => self.save_focused_as_template(space)?,
-            "publish" => self.toggle_publish(space)?,
+            "publish" => {
+                self.toggle_publish(space)?;
+                self.reconcile_access_ledger()?;
+            }
             "record-revision" => {
                 let object_id = self.focused_id(space)?;
                 self.record_object_revision(space, &object_id)?;
@@ -604,6 +607,31 @@ impl VaultManager {
         }
         let proof = format!("template:{};type:{type_key}", saved.id);
         self.set_meta(&object_id, "template_proof", &proof)
+    }
+
+    /// Takes a published page down (writes the `down` event) when it is up.
+    /// Used by Settings › Privacy & sharing (`ENG.VLT.420.402.COR`).
+    pub fn take_down_published(&self, space_id: &str, object_id: &str) -> Result<bool, VaultError> {
+        let latest = self.latest_snapshot(object_id)?;
+        let Some(origin) = latest.filter(|event| event.kind == "publish") else {
+            return Ok(false);
+        };
+        let event_id = format!("snap-down-{}", uuid::Uuid::new_v4());
+        let created_at = chrono::Utc::now().timestamp_millis();
+        self.indexer().connection().execute(
+            "INSERT INTO object_snapshot_events (event_id, object_id, snapshot_id, space_id, ucan_cid, kind, payload_json, created_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, 'down', ?6, ?7)",
+            params![
+                event_id,
+                object_id,
+                origin.snapshot_id,
+                space_id,
+                origin.ucan_cid,
+                origin.payload_json,
+                created_at,
+            ],
+        ).sql()?;
+        Ok(true)
     }
 
     fn toggle_publish(&self, space_id: &str) -> Result<(), VaultError> {

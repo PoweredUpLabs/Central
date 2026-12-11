@@ -483,14 +483,6 @@ impl SqliteIndexer {
         Ok(updated > 0)
     }
 
-    pub fn revoked_ucan_cids(&self) -> Result<Vec<String>, IndexerError> {
-        let mut stmt = self.conn.prepare(
-            "SELECT ucan_token_cid FROM share_grants WHERE revoked = 1 ORDER BY revoked_at",
-        )?;
-        let rows = stmt.query_map([], |row| row.get::<_, String>(0))?;
-        Ok(rows.collect::<Result<Vec<_>, _>>()?)
-    }
-
     pub fn list_share_grants(&self, space_id: &SpaceId) -> Result<Vec<ShareGrant>, IndexerError> {
         let mut stmt = self.conn.prepare(
             "SELECT grant_id, object_id, source_space, target_space, shared_properties_json,

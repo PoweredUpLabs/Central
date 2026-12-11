@@ -201,6 +201,7 @@ impl VaultManager {
             manager.reconcile_schema_tiers(&space.space_id)?;
         }
         manager.ensure_search_index()?;
+        manager.reconcile_access_ledger()?;
 
         Ok(manager)
     }
@@ -997,6 +998,19 @@ impl VaultManager {
         let Some(mut doc) = self.indexer.get_object(object_id)? else {
             return Ok(None);
         };
+        if let QueryCapability::Grantee { grantee_key, .. } = capability {
+            return match self.check_access(grantee_key, object_id, false)? {
+                crate::access::AccessDecision::Allow { include_private } => {
+                    if !include_private {
+                        doc.private_properties.clear();
+                    }
+                    Ok(Some(doc))
+                }
+                crate::access::AccessDecision::Deny => {
+                    Err(VaultError::AccessDenied(object_id.to_string()))
+                }
+            };
+        }
         if !capability.allows_space(&doc.space_id) || !capability.allows_object(&doc.id) {
             return Err(VaultError::AccessDenied(object_id.to_string()));
         }
@@ -1363,20 +1377,17 @@ impl VaultManager {
             revoked_at: None,
         };
         self.indexer.upsert_share_grant(&grant)?;
+        self.reconcile_access_ledger()?;
         Ok(grant)
     }
 
     pub fn revoke_share_grant(&self, grant_id: &str) -> Result<bool, VaultError> {
         let now = chrono::Utc::now().timestamp_millis();
-        Ok(self.indexer.revoke_share_grant(grant_id, now)?)
+        let revoked = self.indexer.revoke_share_grant(grant_id, now)?;
+        self.reconcile_access_ledger()?;
+        Ok(revoked)
     }
 
-    /// UCAN token CIDs of every revoked share grant, for `db-sync`'s revocation list.
-    /// A token in this list must fail verification on its next use.
-    /// Dewey: `ENG.VLT.420.402.COR`.
-    pub fn revoked_ucan_cids(&self) -> Result<Vec<String>, VaultError> {
-        Ok(self.indexer.revoked_ucan_cids()?)
-    }
 
     pub fn list_share_grants(&self, space_id: &SpaceId) -> Result<Vec<ShareGrant>, VaultError> {
         Ok(self.indexer.list_share_grants(space_id)?)

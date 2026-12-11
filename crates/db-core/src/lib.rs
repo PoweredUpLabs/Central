@@ -13,6 +13,7 @@
     clippy::unnecessary_get_then_check
 )]
 
+pub mod access;
 pub mod crdt;
 pub mod indexer;
 pub mod io;
@@ -42,6 +43,11 @@ pub mod templates_ops;
 pub mod types;
 pub mod vault;
 
+pub use access::{
+    AccessDecision, AccessEvent, AccessGrant, AccessGroupBy, AccessLogFilter, AccessPage,
+    AccessQuery, AccessRow, AccessState, GrantAccess, GrantScope, Grantee, GranteeKind,
+    PrivateRule, SharedWithEntry, Tier, SHARED_WITH_KEY,
+};
 pub use crdt::{ConflictNotification, CrdtError, ManagedDoc, COMPACTION_MUTATION_THRESHOLD};
 pub use indexer::{
     IndexerError, SqliteIndexer, ViewGroupBucket, ViewQueryResult, GALLERY_LAYOUT_MIGRATION,

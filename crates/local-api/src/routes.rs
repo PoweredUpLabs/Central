@@ -58,7 +58,7 @@ async fn pair(State(state): State<AppState>, Json(body): Json<PairRequest>) -> i
 
 async fn list_spaces(State(state): State<AppState>, headers: HeaderMap) -> impl IntoResponse {
     with_key(&state, &headers, |vault, key| {
-        let cap = key.query_capability();
+        let cap = key_capability(vault, key)?;
         let spaces = vault.list_spaces().map_err(internal)?;
         let rows: Vec<Value> = spaces
             .into_iter()
@@ -89,8 +89,8 @@ async fn list_objects(
     Query(q): Query<TypeFilter>,
 ) -> impl IntoResponse {
     with_key(&state, &headers, |vault, key| {
-        refuse_space(key, &space_id, false)?;
-        let cap = key.query_capability();
+        refuse_space(vault, key, &space_id, false)?;
+        let cap = key_capability(vault, key)?;
         let ty = q
             .object_type
             .as_deref()
@@ -124,7 +124,7 @@ async fn create_object(
     Json(body): Json<CreateObjectBody>,
 ) -> impl IntoResponse {
     with_key(&state, &headers, |vault, key| {
-        refuse_space(key, &space_id, true)?;
+        refuse_space(vault, key, &space_id, true)?;
         let ty = ObjectType::from_canonical_name(&body.object_type)
             .unwrap_or_else(|| ObjectType::Custom(body.object_type.clone()));
         let doc = vault
@@ -168,7 +168,7 @@ async fn update_properties(
                 .set_property_value(&object_id, prop_key, pv, true)
                 .map_err(internal)?;
         }
-        strip_for_key(key, &mut last);
+        strip_for_key(vault, key, &mut last);
         Ok(Json(doc_json(&last)))
     })
     .await
@@ -280,7 +280,7 @@ async fn query_view(
 ) -> impl IntoResponse {
     with_key(&state, &headers, |vault, key| {
         let view = read_object(vault, key, &view_id, false, "view not found")?;
-        let cap = key.query_capability();
+        let cap = key_capability(vault, key)?;
         let docs = vault
             .query_objects(&view.space_id, None, &[], Some(&cap))
             .map_err(internal)?;
@@ -324,7 +324,7 @@ async fn search(
     Query(q): Query<SearchQuery>,
 ) -> impl IntoResponse {
     with_key(&state, &headers, |vault, key| {
-        let cap = key.query_capability();
+        let cap = key_capability(vault, key)?;
         let hits = vault.search_readable(&q.q, None, &cap).map_err(internal)?;
         let rows: Vec<Value> = hits
             .into_iter()
@@ -353,8 +353,8 @@ async fn list_typed(
     let key_name = key_name.to_string();
     let space_id = space_id.to_string();
     with_key(state, headers, move |vault, key| {
-        refuse_space(key, &space_id, false)?;
-        let cap = key.query_capability();
+        refuse_space(vault, key, &space_id, false)?;
+        let cap = key_capability(vault, key)?;
         let docs = vault
             .query_objects(&space_id, Some(&object_type), &[], Some(&cap))
             .map_err(internal)?;
@@ -382,11 +382,15 @@ where
 }
 
 fn refuse_space(
+    vault: &VaultManager,
     key: &LocalApiKey,
     space_id: &str,
     write: bool,
 ) -> Result<(), (StatusCode, String)> {
-    if key.allows(space_id, write) {
+    let in_ledger = vault
+        .check_space_access(&key.grantee_key(), space_id, write)
+        .map_err(internal)?;
+    if key.allows(space_id, write) && in_ledger {
         Ok(())
     } else {
         Err((
@@ -405,7 +409,7 @@ fn read_object(
     write: bool,
     missing: &str,
 ) -> Result<ObjectDoc, (StatusCode, String)> {
-    let cap = key.query_capability();
+    let cap = key_capability(vault, key)?;
     let doc = match vault.get_object_with_capability(object_id, &cap) {
         Ok(Some(doc)) => doc,
         Ok(None) => return Err((StatusCode::NOT_FOUND, missing.to_string())),
@@ -414,12 +418,41 @@ fn read_object(
         }
         Err(err) => return Err(internal(err)),
     };
-    refuse_space(key, &doc.space_id, write)?;
+    if !key.allows(&doc.space_id, write) {
+        return Err((
+            StatusCode::FORBIDDEN,
+            format!("key cannot access space {}", doc.space_id),
+        ));
+    }
+    if write
+        && vault
+            .check_access(&key.grantee_key(), object_id, true)
+            .map_err(internal)?
+            == db_core::AccessDecision::Deny
+    {
+        return Err((StatusCode::FORBIDDEN, "object not in key scope".into()));
+    }
     Ok(doc)
 }
 
-fn strip_for_key(key: &LocalApiKey, doc: &mut ObjectDoc) {
-    if !key.query_capability().allow_private_fields() {
+/// The key's capability, read from the access ledger on every call (no cache).
+fn key_capability(
+    vault: &VaultManager,
+    key: &LocalApiKey,
+) -> Result<db_core::QueryCapability, (StatusCode, String)> {
+    vault
+        .grantee_capability(&key.grantee_key())
+        .map_err(internal)
+}
+
+fn strip_for_key(vault: &VaultManager, key: &LocalApiKey, doc: &mut ObjectDoc) {
+    let private = matches!(
+        vault.check_access(&key.grantee_key(), &doc.id, false),
+        Ok(db_core::AccessDecision::Allow {
+            include_private: true
+        })
+    );
+    if !private {
         doc.private_properties.clear();
     }
 }
@@ -515,7 +548,7 @@ fn mcp_err((code, msg): (StatusCode, String)) -> String {
 
 /// Shared handler surface used by MCP tools (same capability path as HTTP).
 pub fn list_spaces_for_key(vault: &VaultManager, key: &LocalApiKey) -> Result<Vec<Value>, String> {
-    let cap = key.query_capability();
+    let cap = key_capability(vault, key).map_err(mcp_err)?;
     let spaces = vault.list_spaces().map_err(|e| e.to_string())?;
     Ok(spaces
         .into_iter()
@@ -534,7 +567,7 @@ pub fn search_for_key(
     key: &LocalApiKey,
     query: &str,
 ) -> Result<Vec<Value>, String> {
-    let cap = key.query_capability();
+    let cap = key_capability(vault, key).map_err(mcp_err)?;
     let hits = vault
         .search_readable(query, None, &cap)
         .map_err(|e| e.to_string())?;
@@ -567,9 +600,7 @@ pub fn create_object_for_key(
     object_type: &str,
     title: &str,
 ) -> Result<Value, String> {
-    if !key.allows(space_id, true) {
-        return Err("forbidden".into());
-    }
+    refuse_space(vault, key, space_id, true).map_err(mcp_err)?;
     let ty = ObjectType::from_canonical_name(object_type)
         .unwrap_or_else(|| ObjectType::Custom(object_type.to_string()));
     let doc = vault
@@ -591,7 +622,7 @@ pub fn update_properties_for_key(
             .set_property_value(object_id, prop_key, value_to_property(value), true)
             .map_err(|e| e.to_string())?;
     }
-    strip_for_key(key, &mut last);
+    strip_for_key(vault, key, &mut last);
     Ok(doc_json(&last))
 }
 
@@ -600,10 +631,8 @@ pub fn list_views_for_key(
     key: &LocalApiKey,
     space_id: &str,
 ) -> Result<Vec<Value>, String> {
-    if !key.allows(space_id, false) {
-        return Err("forbidden".into());
-    }
-    let cap = key.query_capability();
+    refuse_space(vault, key, space_id, false).map_err(mcp_err)?;
+    let cap = key_capability(vault, key).map_err(mcp_err)?;
     let docs = vault
         .query_objects(space_id, Some(&ObjectType::View), &[], Some(&cap))
         .map_err(|e| e.to_string())?;
@@ -616,7 +645,7 @@ pub fn query_view_for_key(
     view_id: &str,
 ) -> Result<Value, String> {
     let view = read_object(vault, key, view_id, false, "view not found").map_err(mcp_err)?;
-    let cap = key.query_capability();
+    let cap = key_capability(vault, key).map_err(mcp_err)?;
     let docs = vault
         .query_objects(&view.space_id, None, &[], Some(&cap))
         .map_err(|e| e.to_string())?;

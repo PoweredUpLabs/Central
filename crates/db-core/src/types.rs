@@ -65,6 +65,14 @@ pub enum QueryCapability {
         /// When `Some`, only these object IDs may be returned (within allowed spaces).
         allowed_object_ids: Option<Vec<ObjectId>>,
     },
+    /// A grantee in the access ledger (API key, plugin, AI provider, connector),
+    /// resolved by [`crate::VaultManager::grantee_capability`] at call time. Object
+    /// and type scope and exclusions are applied in the query (`ENG.VLT.420.401.COR`).
+    Grantee {
+        grantee_key: String,
+        allowed_space_ids: Vec<SpaceId>,
+        allow_private_fields: bool,
+    },
 }
 
 impl QueryCapability {
@@ -77,6 +85,9 @@ impl QueryCapability {
             Self::Owner => true,
             Self::Ucan {
                 allowed_space_ids, ..
+            }
+            | Self::Grantee {
+                allowed_space_ids, ..
             } => allowed_space_ids.iter().any(|s| s == space_id),
         }
     }
@@ -85,6 +96,10 @@ impl QueryCapability {
         match self {
             Self::Owner => true,
             Self::Ucan {
+                allow_private_fields,
+                ..
+            }
+            | Self::Grantee {
                 allow_private_fields,
                 ..
             } => *allow_private_fields,
@@ -100,6 +115,8 @@ impl QueryCapability {
                 None => true,
                 Some(ids) => ids.iter().any(|id| id == object_id),
             },
+            // Checked against the ledger by the query and by `check_access`.
+            Self::Grantee { .. } => true,
         }
     }
 }
@@ -1137,7 +1154,13 @@ impl LocalApiKey {
         self.token.starts_with(Self::HASH_PREFIX)
     }
 
-    /// Query capability derived from this key's space scope.
+    /// Grantee key of this API key in the access ledger.
+    pub fn grantee_key(&self) -> String {
+        format!("key:{}", self.key_id)
+    }
+
+    /// Query capability derived from this key's space scope (no ledger). Local API
+    /// routes use `VaultManager::grantee_capability(&key.grantee_key())` instead.
     ///
     /// An outside agent counts as Public remote until the owner marks the key Local
     /// or Private remote, so private properties are never included here; write
