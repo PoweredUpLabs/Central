@@ -707,7 +707,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 ### 8.1 Layout (index spec)
 
 - **Prefix legend** at top: LLL layer mnemonics, SSS facet bands (`1xx` chrome · `2xx` CRUD · `3xx` micro-UX · `4xx` menus), trailing **PPP** (`DSK`, `COR`).
-- **Tier tree:** `tier · <LLL> (LLL)` → `group · <LLL>.<MMM>` with **prefix-strip** subheaders; collapsible headers marked with ▼ in Figma text (variant components optional).
+- **Tier tree (always expanded):** `tier · <LLL> (LLL)` → `group · <LLL>.<MMM>` with **prefix-strip** subheaders; no collapse UI — all LLL/MMM sections visible (t330u).
 - **Buckets drained:** Dec 11 proposed rows relocated into module groups; **Needs a code** drained (fills, merges, deferrals).
 
 ### 8.2 Approved / renamed Dec 11 (Figma canonical)
