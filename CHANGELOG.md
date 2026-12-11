@@ -17,6 +17,10 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **Co-Pilot voice phase B** (`CNTRL-F-018` / #144, branch
+  `grok/issue-144-copilot-voice`): `voice/app` turn loop, audio focus, grantee stubs,
+  stop phrase and private-content TTS rule; integration tests without `cpal`.
+
 - **Co-Pilot voice phase A** (`CNTRL-F-018` / #144, branch
   `grok/issue-144-copilot-voice`): OpenAI-compatible HTTP STT and TTS adapters in
   `plugins/ai` with mock tests; remote TTS prepends Edge/Piper when `TTS_BASE_URL`
