@@ -104,6 +104,9 @@ export struct UiCalendarDayCell {
 export global ViewsUiBridge {
     in-out property <string> owner_id: "";
     in-out property <string> active_view_id: "";
+    // Query source (`ENG.VLT.320.262.COR`): comma-separated type keys.
+    in-out property <string> source_types_csv: "";
+    in-out property <bool> needs_source: false;
     in-out property <string> layout: "grid";
     in-out property <string> search_text: "";
     in-out property <string> filter_chips_label: "";
@@ -148,7 +151,7 @@ export global ViewsUiBridge {
     in-out property <string> kanban_hidden_csv: "";
     in-out property <string> kanban_colors_json: "{}";
     in-out property <string> kanban_cover: "";
-    in-out property <string> calendar_date_property: "due";
+    in-out property <string> calendar_date_property: "due_date";
     in-out property <string> calendar_month: "";
     in-out property <string> calendar_open_day: "";
     in-out property <string> calendar_day_ids_csv: "";
@@ -210,6 +213,7 @@ export global ViewsUiBridge {
     callback reorder_views(/* ordered_csv */ string);
     callback select_view(/* view_id */ string);
     callback set_layout(/* layout */ string);
+    callback set_query_source(/* type_keys_csv */ string);
 
     // Filters / sorts / columns
     callback add_filter_rule();

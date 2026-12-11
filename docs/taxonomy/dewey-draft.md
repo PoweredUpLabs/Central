@@ -121,7 +121,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 
 | Layer | Name | Module / region codes |
 |---|---|---|
-| SHL | Shell Frame (persistent rails) | HST Window Host & Design Tokens · CHN Zone 1 Channel Sidebar · SPC Zone 2 Widgets Sidebar · TOP Zone 3 Topbar · SET Settings & Vault Admin |
+| SHL | Shell Frame (persistent rails) | HST Window Host & Design Tokens · CHN Zone 1 Channel Sidebar · SPC Zone 2 Widgets Sidebar · TOP Zone 3 Topbar · RSB Zone 5 Right Sidebar · SET Settings & Vault Admin |
 | CVS | Core Canvas (Zone 4 modes) | DSH Dashboard Canvas · BLK Block Editor Canvas · QRY Query Views Engine · SHR Shared Data UCAN Ledger · SCM Schema, Types & Templates |
 | AGT | Pepper AI & Agent Spaces | CMD Global Pepper HQ · OBJ Space-Scoped Agent Object View · DRW Co-Pilot Drawer · RTR Dual Model Router · ARB CRDT Conflict Arbiter |
 | MKT | Marketplace Storefront UI | STR Storefront Frame · **THB** Tab 1 Hubs · **TPK** Tab 2 Packs · **TTL** Tab 3 Tools · **TPL** Tab 4 Plugins |
@@ -202,7 +202,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 
 **IDE jump rule (later sprint):** annotate Slint/Rust with `// @dewey ENG.VLT.220.101.COR` (full trailing-platform ID) — **not started yet.**
 
-### Layer 1: SHL — Shell Frame & Persistent Rails (Zones 1–3)
+### Layer 1: SHL — Shell Frame & Persistent Rails (Zones 1–3 and 5)
 
 **SHL.HST — Window Host, Design Tokens & Adaptive Shell**
 
@@ -217,6 +217,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.CHN.010.001.DSK` Channel sidebar surface, subtle right border & top-left toggle (200 → 64 → 0px) (📋) — prior evidence (unverified, was ✅): `shell.slint` ZONE 1
 - `SHL.CHN.110.201.DSK` Global Pin 1: Master Command Center Dashboard button (📋)
 - `SHL.CHN.120.201.DSK` Global Pin 2: Pepper HQ Agent Space button (📋)
+- `SHL.CHN.130.201.DSK` Open settings (gear) in the channel sidebar (📋) — `shell.slint`; approved 2026-12-03
 - `SHL.CHN.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` (📋) — prior evidence (unverified, was ✅): `main.rs` bind spaces
 - `SHL.CHN.210.201.DSK` `select_space(space_id)` switching active vault partition (📋) — prior evidence (unverified, was ✅): `UiIntent::SwitchSpace`
 - `SHL.CHN.220.101.DSK` Joined Public Community Hubs list (generic third-party) (📋)
@@ -230,26 +231,45 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.SPC.210.201.DSK` Click Space Agent → open Agent Chat (`AGT.OBJ`) (📋)
 - `SHL.SPC.210.202.DSK` + New Agent button in Space Agents section (📋)
 - `SHL.SPC.220.101.DSK` Object Types / Sets tree with live SQLite counts (📋) — prior evidence (unverified, was ✅): (no path noted)
-- `SHL.SPC.220.201.DSK` Click Object Type → route Zone 4 to Query View (📋) — prior evidence (unverified, was ✅): (no path noted)
-- `SHL.SPC.220.202.DSK` + New Type popover / custom type creation (📋) — prior evidence (unverified, was ✅): `UiIntent::CreateCustomType`
+- `SHL.SPC.220.201.DSK` Click Object Type → route Zone 4 to Query View (component `widgets-sidebar`, row) (📋) — prior evidence (unverified, was ✅): (no path noted)
+- `SHL.SPC.220.202.DSK` + New Type popover / custom type creation (component `new-type-dialog`) (📋) — prior evidence (unverified, was ✅): `UiIntent::CreateCustomType`
+- `SHL.SPC.220.204.DSK` New object of the type selected in Object Types (`+ New ‹type›`) (📋) — `space-sidebar.slint`; approved 2026-12-03
 - `SHL.SPC.230.101.DSK` Pinned Favorites list (📋)
 - `SHL.SPC.230.102.DSK` Saved Views nav links (📋)
 - `SHL.SPC.230.103.DSK` Installed Tool shortcut links (📋)
+- `SHL.SPC.230.105.DSK` Shared data sidebar link to the Shared Data ledger (`CVS.SHR`) (📋) — `space-sidebar.slint`; approved 2026-12-03. (`230.104` is per-member favorites on the later roadmap.)
 - `SHL.SPC.240.201.DSK` Trash / Bin soft-delete list (📋)
 - `SHL.SPC.240.202.DSK` Restore from Bin (📋)
 - `SHL.SPC.240.203.DSK` Permanent purge from Bin (📋)
+- `SHL.SPC.260.202.DSK` Recently opened stays on this device; recently edited can include the whole space or only the current member (component `widgets-sidebar`, row) (📋) — `space-sidebar.slint`; test is still a name stub; approved 2026-12-11 (CNTRL-T-025)
+- `SHL.SPC.410.101.DSK` Space switcher popover opened from the widgets sidebar header (component `space-switcher-popover`) (📋) — `space-sidebar.slint`; approved 2026-12-11 (CNTRL-T-022)
 
 **SHL.TOP — Zone 3: Topbar**
 
 - `SHL.TOP.010.001.DSK` Sticky horizontal topbar layout (📋) — prior evidence (unverified, was ✅): (no path noted)
+- `SHL.TOP.020.001.DSK` Status bar strip along the bottom of the canvas (📋) — `status-bar.slint`; approved 2026-12-04
 - `SHL.TOP.110.101.DSK` Breadcrumb trail display (📋) — prior evidence (unverified, was 🧪): `breadcrumb_trail` property
 - `SHL.TOP.110.102.DSK` Back / forward navigation stack (📋)
+- `SHL.TOP.115.101.DSK` Object tab strip and its tabs above the object page (components `object-tab-strip`, `object-tab`) (📋) — `staging-layouts.slint`; approved 2026-12-11 (CNTRL-T-021)
 - `SHL.TOP.120.101.DSK` Global command & i8 semantic vector search bar (📋)
+- `SHL.TOP.120.301.DSK` Search palette opened with Ctrl+K, never the Super key (Figma: Ctrl+K palette) (📋) — `topbar/search-palette.slint`; approved 2026-12-11 (CNTRL-T-025)
 - `SHL.TOP.120.401.DSK` Search window "Create note" row: makes a note named after the query (📋)
 - `SHL.TOP.130.201.DSK` Primary + New Object button (📋) — prior evidence (unverified, was ✅): `UiIntent::CreateObject`
 - `SHL.TOP.140.101.DSK` Iroh P2P sync status pill (📋) — prior evidence (unverified, was 🧪): chrome present; not full live peer health
 - `SHL.TOP.140.401.DSK` Share Object UCAN context trigger (📋) — prior evidence (unverified, was 🧪): share button; placeholder target space
+- `SHL.TOP.140.402.DSK` Vault privacy ("Private vault") in the status bar (component `shell-status-bar`, item) (📋) — `status-bar.slint`; approved 2026-12-04
+- `SHL.TOP.150.101.DSK` Agent activity ("Pepper idle") in the status bar (component `shell-status-bar`, item) (📋) — `status-bar.slint`; approved 2026-12-04
 - `SHL.TOP.150.201.DSK` [🤖 Ask Pepper] Co-Pilot Drawer toggle (Cmd+J) (📋)
+- `SHL.TOP.180.101.DSK` Object stats in the status bar (word and open-task counts) (component `shell-status-bar`, item) (📋) — `status-bar.slint`; approved 2026-12-04
+
+**SHL.RSB — Zone 5: Right Sidebar**
+
+Right-sidebar parts don't live on the canvas, so they use `SHL.RSB`, not `CVS` (Powerline, 2026-12-11). Codes approved 2026-12-11 (epic #122, spec #198).
+
+- `SHL.RSB.010.001.DSK` Zone 5 right sidebar frame beside the object page: 320px, one panel at a time, chosen by mode (`properties`, `edit-type`, `history`) (📋) — `ui/rsb/right-sidebar.slint`; #200
+- `SHL.RSB.110.301.DSK` Properties button (Lucide `info`) and Ctrl+Shift+R open and close the right sidebar; replaces the `CVS.BLK.130.101.DSK@panel:*` toggle (📋) — `ui/cvs-blk.slint`, `ui/topbar.slint`; #200
+- `SHL.RSB.210.101.DSK` Properties sidebar: title, Edit type button (value `edit-type`), and one row per property in the type's Header then Properties panel order; Hidden never shows; app-set values (Created by, dates) read-only (📋) — `ui/inspector.slint`; #201
+- ~~`CVS.BLK.130.101.DSK`~~ Properties sidebar — **retired** 2026-12-11, replaced by `SHL.RSB.210.101.DSK` (#201); not reused
 
 **SHL.SET — Settings & Vault Admin**
 
@@ -257,6 +277,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.SET.210.202.DSK` Rail collapse preferences (📋)
 - `SHL.SET.220.101.DSK` Ed25519 identity / profile display (📋) — prior evidence (unverified, was 🧪): `profile_username` in settings modal; not a full key inspector
 - `SHL.SET.220.201.DSK` Reset / Wipe Local Vault button (📋) — prior evidence (unverified, was ✅): `UiIntent::ResetVault` / `VaultManager::reset_vault`
+- `SHL.SET.270.101.DSK` Running build version in the status bar; a click opens Settings › Updates (component `shell-status-bar`, item) (📋) — `status-bar.slint`; approved 2026-12-04
 
 *Vault and settings frames (added 2026-12-03 with the Figma Dev / Staging pass; frame and modal codes only, features above and in `docs/roadmap.md`):*
 
@@ -277,8 +298,8 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.SET.070.008.DSK` Settings window · API keys (📋) — features: `SHL.SET.230.201`, `230.202`, `230.301`
 - `SHL.SET.070.009.DSK` Settings window · Shortcuts & help (📋) — features: `SHL.SET.800.301`, `260.101`
 - `SHL.SET.070.010.DSK` Settings window · Updates (📋) — feature: `SHL.SET.270.201`
-- `SHL.SET.410.001.DSK` Lock Central dialog · PIN (📋) — feature: `SHL.SET.250.202`
-- `SHL.SET.410.002.DSK` Lock Central dialog · Password (📋) — features: `SHL.SET.250.202`, `SHL.SET.250.305`
+- `SHL.SET.410.001.DSK` Lock Central dialog · PIN (component `lock-central-dialog`) (📋) — feature: `SHL.SET.250.202`
+- `SHL.SET.410.002.DSK` Lock Central dialog · Password (component `lock-central-dialog`) (📋) — features: `SHL.SET.250.202`, `SHL.SET.250.305`
 
 Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on a new device, a new build or a full reinstall, never after an update. It is kept offline (notes, a text file or a password manager) and can't be recovered if lost. An optional PIN or password lock, off by default, guards day-to-day opening. The key is 12 words (Powerline, 2026-12-03), the BIP-39 length the backend already uses.
 
@@ -291,24 +312,35 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `CVS.DSH.110.202.DSK` Customize Dashboard Layout (📋)
 - `CVS.DSH.210.101.DSK` Global Master Command Center view (📋)
 - `CVS.DSH.220.101.DSK` Space Overview Dashboard view (📋)
-- `CVS.DSH.310.101.DSK` Built-in widget: QuickCaptureCard (📋)
-- `CVS.DSH.310.102.DSK` Built-in widget: TodayScheduleCard (📋)
-- `CVS.DSH.310.103.DSK` Built-in widget: PinnedObjectsCard (📋)
-- `CVS.DSH.310.104.DSK` Built-in widget: StorageHealthCard (📋)
+- `CVS.DSH.310.101.DSK` Built-in widget: QuickCaptureCard (component `dashboard-slot-card`) (📋)
+- `CVS.DSH.310.102.DSK` Built-in widget: TodayScheduleCard (component `dashboard-slot-card`) (📋)
+- `CVS.DSH.310.103.DSK` Built-in widget: PinnedObjectsCard (component `dashboard-slot-card`) (📋)
+- `CVS.DSH.310.104.DSK` Built-in widget: StorageHealthCard (component `dashboard-slot-card`) (📋)
+- `CVS.DSH.310.105.DSK` Built-in widget: file backup, counting files that are stored, sending or storage-limited (component `dashboard-slot-card`) (📋) — `cvs-dsh.slint`; approved 2026-12-11 (CNTRL-T-025)
 
 **CVS.BLK — Block Editor Canvas**
 
 - `CVS.BLK.010.001.DSK` Zone 4 Object Editor scroll container (📋) — prior evidence (unverified, was ✅): (no path noted)
+- `CVS.BLK.010.002.DSK` Editor tools surface frame and the button that opens it (📋) — approved 2026-12-03; reserved (Sprint 21 surface removed on staging)
 - `CVS.BLK.110.201.DSK` Editable object title (📋) — prior evidence (unverified, was ✅): `update_object_title`
 - `CVS.BLK.110.202.DSK` Object icon picker (📋)
 - `CVS.BLK.110.203.DSK` Clickable Type badge mutation (📋) — prior evidence (unverified, was ✅): `change_object_type`
+- `CVS.BLK.110.205.DSK` Description slot under the title, one per object (component `object-header`) (📋) — `cvs-blk.slint`; approved 2026-12-11 (CNTRL-T-025)
+- `CVS.BLK.110.401.DSK` Object-level Private / Shared visibility toggle (📋) — `inspector.slint`; approved 2026-12-03
 - `CVS.BLK.120.101.DSK` Dynamic properties header (📋) — prior evidence (unverified, was ✅): (no path noted)
+- `CVS.BLK.120.102.DSK` Featured properties row under the title (📋) — `sprint-15-object-chrome.slint`; approved 2026-12-03
 - `CVS.BLK.120.201.DSK` Inline property value editing (📋) — prior evidence (unverified, was ✅): `update_object_property`
 - `CVS.BLK.120.202.DSK` + Add Property schema popover (📋) — prior evidence (unverified, was ✅): `add_property_to_object`
 - `CVS.BLK.120.401.DSK` Per-property privacy lock toggle (📋) — prior evidence (unverified, was ✅): `toggle_property_visibility`
-- `CVS.BLK.140.002.DSK` Task Done checkbox before the title; a done task's title is struck through (📋)
+- `CVS.BLK.140.002.DSK` Task Done checkbox before the title; a done task's title is struck through (component `object-header`) (📋)
 - `CVS.BLK.140.006.DSK` A done task is struck through and muted wherever its title shows: query table, board, timeline, gallery, list and month calendar; a set's grid, list, gallery, board and calendar day; sidebar Recent and Favorites; dashboard Pinned and Today; links; Ctrl+K search (📋)
 - `CVS.BLK.140.005.DSK` Date property calendar: month grid, Today, Tomorrow and Clear; saves a real date shown as "Dec 10, 2026" (📋)
+- `CVS.BLK.180.201.DSK` Slash menu: filter and insert a block kind (Figma: slash menu, Sprint 45) (📋) — `editor/slash-menu.slint`; Sprint 45, documented 2026-12-11 (CNTRL-T-023)
+- `CVS.BLK.180.202.DSK` Markdown shortcuts while typing (`#`, `-`, `>`, `[]`) (Figma: markdown shortcuts, Sprint 45) (📋) — Sprint 45, documented 2026-12-11 (CNTRL-T-023)
+- `CVS.BLK.180.203.DSK` Block action menu and the drag handle on every block that opens it (component `block-action-menu`) (📋) — `editor/block-menu.slint`; Sprint 45, documented 2026-12-11 (CNTRL-T-023)
+- `CVS.BLK.180.204.DSK` Marks toolbar on a text selection (Figma: marks toolbar, Sprint 45) (📋) — `editor/marks-toolbar.slint`; Sprint 45, documented 2026-12-11 (CNTRL-T-023)
+- `CVS.BLK.180.301.DSK` Keys across nested lists (Enter, Tab, Shift+Tab, Backspace) (Figma: nested list keys, Sprint 45) (📋) — `cvs-blk.slint`; Sprint 45, documented 2026-12-11 (CNTRL-T-023)
+- `CVS.BLK.210.201.DSK` To-do block checkbox marks the block done or not done (📋) — `blocks.slint`; approved 2026-12-03
 - `CVS.BLK.210.301.DSK` Enter key → split / insert block (📋) — prior evidence (unverified, was ✅): `split_or_insert_block` / `editor-block::split_or_insert_after`
 - `CVS.BLK.210.302.DSK` Backspace at offset 0 → merge into previous block (📋) — prior evidence (unverified, was 🧪): `MergeEditorBlock` + `editor-block::merge` exist; **not wired in `central-shell`**
 - `CVS.BLK.210.303.DSK` `/slash` command kind conversion (`/h1`, `/todo`, `/code`, `/embed`) (📋) — prior evidence (unverified, was ✅): `update_block_text_or_slash`
@@ -319,9 +351,14 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 - `CVS.QRY.010.001.DSK` View tab switcher chrome (Table | Kanban | Timeline | Gallery) (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `CVS.QRY.010.201.DSK` + New View button (📋)
+- `CVS.QRY.010.202.DSK` A row created inside a view uses that view's default type and template (component `view-toolbar`) (📋) — `views/grid-columns.slint`; approved 2026-12-11 (CNTRL-T-025)
 - `CVS.QRY.110.201.DSK` Status filter bar (📋) — prior evidence (unverified, was ✅): `set_view_filter` / `status_filter`
 - `CVS.QRY.110.202.DSK` Sort ascending / descending toggle (📋) — prior evidence (unverified, was ✅): `sort_descending`
 - `CVS.QRY.110.203.DSK` Group-by control (📋)
+- `CVS.QRY.110.204.DSK` Filter builder: and/or groups, comparisons, text match, empty checks and relative dates (yesterday, today, this week, a number of days ago) (component `view-toolbar`) (📋) — `views/filter-builder.slint`; approved 2026-12-11 (CNTRL-T-025)
+- `CVS.QRY.120.201.DSK` Sort menu: current sorts as rows (click flips the direction), a new sort by property and direction; several sorts order the grid (component `view-toolbar`) (📋) — `views/sort-editor.slint`; Sprint 43; approved 2026-12-11 (CNTRL-T-025)
+- `CVS.QRY.120.202.DSK` View tabs: select, rename, duplicate, delete and reorder a view (component `view-toolbar`) (📋) — `views/view-tabs.slint`; Sprint 43; approved 2026-12-11 (CNTRL-T-025)
+- `CVS.QRY.120.203.DSK` View layout chooser: Grid, List, Gallery, Kanban, Calendar, Graph (component `view-toolbar`) (📋) — `views/view-tabs.slint`; Sprint 43; approved 2026-12-11 (CNTRL-T-025)
 - `CVS.QRY.210.201.DSK` TableView spreadsheet grid (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `CVS.QRY.210.202.DSK` Table inline cell / title editing (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `CVS.QRY.220.201.DSK` KanbanView status columns (📋) — prior evidence (unverified, was ✅): (no path noted)
@@ -342,6 +379,8 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **CVS.SCM — Schema, Types & Templates Manager**
 
+- `CVS.SCM.010.001.DSK` Schema & types panel frame and the Types button that opens it (component `widgets-sidebar`, row) (📋) — `cvs-scm.slint` / space sidebar; approved 2026-12-03
+- `CVS.SCM.010.002.DSK` Templates and property library overlay frame and its close button (📋) — `sprint-16.slint`; approved 2026-12-03
 - `CVS.SCM.210.201.DSK` Custom ObjectType creation (📋) — prior evidence (unverified, was 🧪): `CreateCustomType` modal; not full inspector
 - `CVS.SCM.210.202.DSK` Property schema designer / type inspector (📋)
 - `CVS.SCM.220.201.DSK` Reusable Template (`system/template`) block-tree editor (📋)
@@ -395,11 +434,15 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **MKT.TTL**
 
-- `MKT.TTL.210.201.DSK` Tab 3: install / uninstall in-shell Tools (📋)
+- ~~`MKT.TTL.210.201.DSK`~~ Retired (#213): Tools tab folded into Plugins as the Tools category chip (`MKT.TPL.110.101`).
 
 **MKT.TPL**
 
-- `MKT.TPL.210.201.DSK` Tab 4: install Plugins / connectors (📋)
+- `MKT.TPL.110.101.DSK` Plugins tab category chips (All, Time management, Productivity, Community hubs, Finance, Tools, Misc) (🧪)
+- `MKT.TPL.210.101.DSK` Plugin list in catalog order: tier, then name (🧪)
+- `MKT.TPL.210.201.DSK` Tab 3: install / uninstall a compiled-in plugin (🧪)
+- `MKT.TPL.310.101.DSK` Plugin card: tier badge, category, "Connects to" domains (🧪)
+- `MKT.TPL.910.101.DSK` Plugins empty state and "Needs plugin SDK x" (🧪)
 
 ### Layer 5: TOL — Installed Tools
 
@@ -425,7 +468,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `TOL.TIM.110.201.DSK` Inject TimeBlock schema (📋)
 - `TOL.TIM.210.201.DSK` Mount auto-scheduler into TimelineView (📋)
 - `TOL.TIM.310.101.DSK` Active Billable Timer bento widget (📋)
-- `TOL.TIM.350.201.DSK` Compact timer pill in Topbar (📋)
+- `TOL.TIM.350.201.DSK` Compact timer pill in Topbar (component `shell-topbar`, timer pill) (📋)
 
 **TOL.VOT**
 
@@ -488,6 +531,8 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `ENG.VLT.220.202.COR` Create an object of a type in a Space (typed object DB write) (📋)
 - `ENG.VLT.220.203.COR` Set and change a typed property on an object (typed object DB write) (📋)
 - `ENG.VLT.220.101.COR` Query objects by Space, type, and property filter from the SQLite projection — **only** query path for UI / HTTP / MCP; requires `QueryCapability` (owner full access, or verified UCAN scope; `None` → empty; no caller SQL) (📋) — tests: `eng_vlt_220_101_*` in `crates/db-core`
+- `ENG.VLT.390.201.COR` Every write to an object is recorded as a change on that object's document; no write edits the SQLite row alone (📋) — recoded from `ENG.VLT.310.201.COR`, which is the Agent type in `docs/content-model/types.md`
+- `ENG.VLT.390.202.COR` A change and its projection rows commit in one transaction (📋) — recoded from `ENG.VLT.320.201.COR`, which is the Added date property in `docs/content-model/properties.md`
 
 **ENG.SYN**
 
@@ -504,6 +549,11 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 **ENG.XRT**
 
 - `ENG.XRT.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor (📋) — prior evidence (unverified, was ✅): (no path noted)
+- `ENG.XRT.010.101.COR` `crates/plugin-sdk` plugin manifest (`plugin.toml`) parse and validation (📋) — #213, tests: `eng_xrt_010_101_*`
+- `ENG.XRT.010.102.COR` `crates/plugin-sdk` trust tier and category, effective tier (📋) — #213, tests: `eng_xrt_010_102_*`
+- `ENG.XRT.010.201.COR` `crates/plugin-sdk` seams, `Host` trait and host registry with permission checks (📋) — #213, tests: `eng_xrt_010_201_*`
+- `ENG.XRT.010.401.COR` `crates/plugin-sdk` SDK version compatibility (📋) — #213, tests: `eng_xrt_010_401_*`
+- `ENG.XRT.510.501.COR` `crates/plugin-sdk` MCP tool registry and routing for plugins (📋) — #213, tests: `eng_xrt_510_501_*`
 
 **ENG.SRV**
 
@@ -517,15 +567,16 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 **ENG.OPS**
 
 - `ENG.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate (📋)
+- `ENG.OPS.080.101.BLD` Plugin layout gate: `plugin.toml`, shell feature and registry line per `plugins/*` crate; core never depends on a plugin (📋)
 
 ### Status counts
 
 | Status | Count |
 |---|---|
-| 📋 | **143** |
+| 📋 | **207** |
 | ✅ | **0** (reset — awaiting tests) |
 | 🧪 | **0** (reset — awaiting tests) |
-| **Total IDs** | **143** |
+| **Total IDs** | **207** |
 
 
 ---

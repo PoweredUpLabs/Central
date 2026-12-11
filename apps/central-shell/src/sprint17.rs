@@ -276,15 +276,16 @@ pub fn wire_graph_home(window: &CentralShell, vault: Rc<RefCell<VaultManager>>, 
         });
 }
 
-/// Fills the sprint 17 surface from the open vault. Empty spaces leave the labels in place.
+/// Fills the sprint 17 surface from an explicit vault. Not mounted in navigation;
+/// tests that need the demo panel call this after `show_sprint17`.
 pub fn publish_sprint17(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError> {
     let owner = QueryCapability::owner();
     let queries = vault.query_objects(SPACE, Some(&ObjectType::Query), &[], Some(&owner))?;
     if let Some(query) = queries.first() {
         let rows = vault.list_view(&query.id, Some(&owner))?;
         publish_list(window, &rows);
-        let days = vault.calendar_view(&query.id, "due", Some(&owner))?;
-        publish_calendar(window, "due", &days);
+        let days = vault.calendar_view(&query.id, db_core::DUE_DATE_KEY, Some(&owner))?;
+        publish_calendar(window, db_core::DUE_DATE_KEY, &days);
     }
     let graph = vault.link_graph(SPACE, Some(&owner))?;
     let is_home = vault.space_home_kind(SPACE)?.as_deref() == Some("graph");
@@ -343,6 +344,7 @@ fn predicate_label(predicate: &FilterPredicate) -> String {
         FilterOperator::Lt => "<",
         FilterOperator::Gte => ">=",
         FilterOperator::Lte => "<=",
+        FilterOperator::In => "in",
     };
     format!(
         "{}{operator}{}",

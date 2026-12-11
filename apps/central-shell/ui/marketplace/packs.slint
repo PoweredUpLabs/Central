@@ -11,17 +11,27 @@ export component PackTab inherits Rectangle {
     accessible-value: "visible:"
         + MarketplaceState.name-if(MarketplaceState.matches(MarketplaceState.packs[0].name), MarketplaceState.packs[0].name)
         + MarketplaceState.name-if(MarketplaceState.matches(MarketplaceState.packs[1].name), MarketplaceState.packs[1].name)
+        + MarketplaceState.name-if(MarketplaceState.matches(MarketplaceState.packs[2].name), MarketplaceState.packs[2].name)
         + ";preview:" + MarketplaceState.pack-preview-id
         + ";types:" + MarketplaceState.pack-preview-types
         + ";views:" + MarketplaceState.pack-preview-views
         + ";templates:" + MarketplaceState.pack-preview-templates
         + ";injected:"
         + MarketplaceState.id-if(MarketplaceState.packs[0].injected, MarketplaceState.packs[0].pack-id)
-        + MarketplaceState.id-if(MarketplaceState.packs[1].injected, MarketplaceState.packs[1].pack-id);
+        + MarketplaceState.id-if(MarketplaceState.packs[1].injected, MarketplaceState.packs[1].pack-id)
+        + MarketplaceState.id-if(MarketplaceState.packs[2].injected, MarketplaceState.packs[2].pack-id)
+        + ";status:" + MarketplaceState.pack-status;
 
     VerticalLayout {
         width: parent.width;
         spacing: CentralTokens.spacing-sm;
+
+        if MarketplaceState.pack-status != "" : Text {
+            text: MarketplaceState.pack-status;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            wrap: word-wrap;
+        }
 
         for pack[index] in MarketplaceState.packs : Rectangle {
             visible: MarketplaceState.matches(pack.name);
@@ -144,7 +154,35 @@ export component PackTab inherits Rectangle {
                             accessible-label: "MKT.TPK.210.201.DSK";
                             accessible-value: "inject:" + pack.pack-id;
                             clicked => {
-                                MarketplaceState.packs[index].injected = true;
+                                if !pack.injected {
+                                    MarketplaceState.packs[index].injected = true;
+                                    MarketplaceState.install-pack(pack.pack-id);
+                                }
+                            }
+                        }
+                    }
+
+                    // MKT.TPK.210.202 — remove a type pack; stored values stay.
+                    if pack.injected && pack.removable : Rectangle {
+                        width: 112px;
+                        height: 36px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        Text {
+                            text: "Remove";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-body-sm;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            accessible-role: button;
+                            accessible-label: "MKT.TPK.210.202.DSK";
+                            accessible-value: "remove:" + pack.pack-id;
+                            clicked => {
+                                MarketplaceState.packs[index].injected = false;
+                                MarketplaceState.remove-pack(pack.pack-id);
                             }
                         }
                     }

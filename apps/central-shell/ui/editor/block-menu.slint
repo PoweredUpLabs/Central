@@ -62,17 +62,20 @@ export component BlockMenu inherits Rectangle {
         }
         MenuItem {
             label: "Heading 1";
-            dewey: "block-menu:heading1";
+            dewey: "CVS.BLK.210.303.DSK";
+            value: "turn-into:heading1";
             clicked => { root.dispatch("heading1"); }
         }
         MenuItem {
             label: "Bulleted list";
-            dewey: "block-menu:bulleted";
+            dewey: "CVS.BLK.210.303.DSK";
+            value: "turn-into:bulleted";
             clicked => { root.dispatch("bulleted"); }
         }
         MenuItem {
             label: "Quote";
-            dewey: "block-menu:quote";
+            dewey: "CVS.BLK.210.303.DSK";
+            value: "turn-into:quote";
             clicked => { root.dispatch("quote"); }
         }
 
@@ -80,12 +83,14 @@ export component BlockMenu inherits Rectangle {
 
         MenuItem {
             label: "Color";
-            dewey: "block-menu:color";
+            dewey: "CVS.BLK.210.313.DSK";
+            value: "block-color";
             clicked => { root.dispatch("color"); }
         }
         MenuItem {
             label: "Background";
-            dewey: "block-menu:background";
+            dewey: "CVS.BLK.210.313.DSK";
+            value: "block-background";
             clicked => { root.dispatch("background"); }
         }
 
@@ -93,17 +98,20 @@ export component BlockMenu inherits Rectangle {
 
         MenuItem {
             label: "Duplicate";
-            dewey: "block-menu:duplicate";
+            dewey: "CVS.BLK.210.315.DSK";
+            value: root.block-id;
             clicked => { root.dispatch("duplicate"); }
         }
         MenuItem {
             label: "Copy as Markdown";
-            dewey: "block-menu:markdown";
+            dewey: "CVS.BLK.210.308.DSK";
+            value: "copy-markdown";
             clicked => { root.dispatch("markdown"); }
         }
         MenuItem {
             label: "Move to object…";
-            dewey: "block-menu:move";
+            dewey: "CVS.BLK.210.307.DSK";
+            value: "move-to";
             clicked => { root.dispatch("move"); }
         }
         MenuItem {
@@ -115,7 +123,7 @@ export component BlockMenu inherits Rectangle {
         }
         if root.can-move-up : MenuItem {
             label: "Move up";
-            dewey: "block-menu:up";
+            dewey: "CVS.BLK.210.304.DSK";
             value: "up";
             clicked => { root.dispatch("up"); }
         }

@@ -1,5 +1,6 @@
 // Central Marketplace catalog.
-// First-party storefront only: HUB.CUS, PCK.CRM, PCK.JRN, TOL.*, PLG.*.
+// First-party storefront only: HUB.CUS, PCK.CRM, PCK.JRN. Plugins (tools included)
+// come from the plugin registry (`src/marketplace_plugins.rs`).
 // Third-party hubs and packs are not seeded here.
 
 export struct MktHub {
@@ -19,14 +20,28 @@ export struct MktPack {
     views: string,
     templates: string,
     injected: bool,
+    // MKT.TPK.210.202 — type packs can be removed again.
+    removable: bool,
 }
 
+// One plugin as the registry lists it (MKT.TPL.210.101).
 export struct MktListing {
     listing-id: string,
     name: string,
     version: string,
     summary: string,
     installed: bool,
+    // `central-verified`, `marketplace-verified` or `community`.
+    tier: string,
+    tier-label: string,
+    // `time-management`, `productivity`, `community-hubs`, `finance`, `tools`, `misc`.
+    category: string,
+    category-label: string,
+    // Domains from the manifest's `permissions.network`, comma separated.
+    connects-to: string,
+    compatible: bool,
+    // Why it can't be installed, for example "Needs plugin SDK 0.2".
+    reason: string,
 }
 
 export global MarketplaceState {
@@ -36,6 +51,10 @@ export global MarketplaceState {
     in-out property <string> pack-preview-types: "";
     in-out property <string> pack-preview-views: "";
     in-out property <string> pack-preview-templates: "";
+    // MKT.TPK.210.202 — last install or remove result, set by Rust.
+    in-out property <string> pack-status: "";
+    callback install-pack(string);
+    callback remove-pack(string);
 
     in-out property <[MktHub]> hubs: [
         {
@@ -57,6 +76,7 @@ export global MarketplaceState {
             views: "Pipeline",
             templates: "Deal note",
             injected: false,
+            removable: false,
         },
         {
             pack-id: "pack-second-brain-journal",
@@ -67,91 +87,31 @@ export global MarketplaceState {
             views: "Daily journal",
             templates: "Morning page",
             injected: false,
+            removable: false,
+        },
+        {
+            pack-id: "pack-media-library",
+            name: "Media library",
+            version: "0.1.0",
+            summary: "Book and Movie types with Author, Genre and Starred properties.",
+            types: "Book, Movie",
+            views: "None",
+            templates: "None",
+            injected: false,
+            removable: true,
         },
     ];
 
-    in-out property <[MktListing]> tools: [
-        {
-            listing-id: "tool-ledger-finance",
-            name: "Ledger",
-            version: "0.1.0",
-            summary: "Double-entry ledger inside this Space.",
-            installed: false,
-        },
-        {
-            listing-id: "tool-billbot",
-            name: "Billbot",
-            version: "0.1.0",
-            summary: "Invoices from time logged in this Space.",
-            installed: false,
-        },
-        {
-            listing-id: "tool-time-engine",
-            name: "Time Engine",
-            version: "0.1.0",
-            summary: "Radial time blocks on the timeline.",
-            installed: false,
-        },
-        {
-            listing-id: "tool-community-engine",
-            name: "Community Voting",
-            version: "0.1.0",
-            summary: "Topics and votes inside the shell.",
-            installed: false,
-        },
-        {
-            listing-id: "tool-finance-calculators",
-            name: "Tax Calculators",
-            version: "0.1.0",
-            summary: "Compound interest and 1099 estimates.",
-            installed: false,
-        },
-    ];
-
-    in-out property <[MktListing]> plugins: [
-        {
-            listing-id: "conn-banking-sync",
-            name: "Banking Sync",
-            version: "0.1.0",
-            summary: "Bank feed into transactions.",
-            installed: false,
-        },
-        {
-            listing-id: "conn-gmail",
-            name: "Gmail",
-            version: "0.1.0",
-            summary: "Mail bridge for this Space.",
-            installed: false,
-        },
-        {
-            listing-id: "conn-google-calendar",
-            name: "Google Calendar",
-            version: "0.1.0",
-            summary: "Calendar bridge for this Space.",
-            installed: false,
-        },
-        {
-            listing-id: "hw-solana-nfc",
-            name: "Solana NFC",
-            version: "0.1.0",
-            summary: "NFC tap gate for this Space.",
-            installed: false,
-        },
-        {
-            listing-id: "hw-media-automation",
-            name: "Media Automation",
-            version: "0.1.0",
-            summary: "Local media daemon bridge.",
-            installed: false,
-        },
-        {
-            listing-id: "conn-anytype-mcp",
-            name: "Anytype MCP",
-            version: "0.1.0",
-            summary: "Local API bridge from Central.",
-            installed: false,
-        },
-    ];
+    // MKT.TPL.210.101 — filled from the plugin registry in catalog order; empty until then.
+    in-out property <[MktListing]> plugins: [];
+    // Ids in catalog order, `|` separated, set by Rust with `plugins`.
+    in-out property <string> plugin-order: "";
+    // MKT.TPL.110.101 — selected category chip; "" is All.
+    in-out property <string> plugin-category: "";
+    // Last install or uninstall result, set by Rust.
+    in-out property <string> plugin-status: "";
+    callback install-plugin(string);
+    callback uninstall-plugin(string);
 
     // Slint 1.18 has no `string.contains`. Replacing the query is a hit when
     // the lowercase name changes.
@@ -169,12 +129,15 @@ export global MarketplaceState {
         } else if tab == 1 {
             "packs"
         } else if tab == 2 {
-            "tools"
-        } else if tab == 3 {
             "plugins"
         } else {
             "hubs"
         }
+    }
+
+    // MKT.TPL.110.101 / 210.101 — a plugin shows when it matches the search and the chip.
+    public pure function shows-plugin(name: string, category: string) -> bool {
+        self.matches(name) && (self.plugin-category == "" || self.plugin-category == category)
     }
 
     public pure function name-if(include: bool, name: string) -> string {

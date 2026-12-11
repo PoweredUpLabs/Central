@@ -1,0 +1,294 @@
+// SHL.SET.080 — Space (channel) settings, opened from the button beside the space
+// name at the top left. Anytype-style: General, Notifications, Remote storage, Bin,
+// Removal history, then a Content model section with Object types and Properties.
+//
+// Codes (proposed, flagged to the owner):
+//   SHL.SPC.120.201.DSK  settings button beside the space name
+//   SHL.SET.080.001.DSK  space settings window
+//   SHL.SET.080.101.DSK  nav row (value = page)
+//   CVS.SCM.210.110.DSK  Object types page: User types first, then System (locked)
+//   CVS.SCM.230.110.DSK  Properties page: User properties first, then System (locked)
+
+import { CentralTokens, CentralIcons } from "design-tokens.slint";
+import { CentralUiBridge } from "shell-bridge.slint";
+import { SchemaUiBridge, UiContentModelRow } from "cvs-scm.slint";
+import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
+import { BinPage } from "sidebar/bin-page.slint";
+import { NavRow } from "sidebar/rows.slint";
+
+component GroupTitle inherits Text {
+    color: CentralTokens.color-text-muted;
+    font-size: CentralTokens.font-caption;
+    font-weight: 600;
+    height: 24px;
+    vertical-alignment: bottom;
+}
+
+// One type or property row. System rows show a lock and no bin action.
+component ModelRow inherits Rectangle {
+    in property <UiContentModelRow> item;
+    in property <bool> is-type;
+    in property <string> dewey;
+    callback open(string);
+
+    height: 36px;
+    border-radius: CentralTokens.radius-xs;
+    background: touch.has-hover ? CentralTokens.color-bg-surface-card : transparent;
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-sm;
+        Text {
+            text: root.item.name;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+        Text {
+            text: root.is-type ? root.item.object_count + " objects" : root.item.format;
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            vertical-alignment: center;
+        }
+        if root.item.tier == "system" : VerticalLayout {
+            alignment: center;
+            Image {
+                source: CentralIcons.lock;
+                width: 14px;
+                height: 14px;
+                colorize: CentralTokens.color-text-muted;
+            }
+        }
+    }
+
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.item.id + "|" + root.item.tier;
+        clicked => { root.open(root.item.id); }
+    }
+}
+
+component PageTitle inherits Text {
+    color: CentralTokens.color-text-primary;
+    font-size: CentralTokens.font-h2;
+    font-weight: 700;
+}
+
+component Placeholder inherits VerticalLayout {
+    in property <string> title;
+    in property <string> body;
+    spacing: CentralTokens.spacing-sm;
+    alignment: start;
+    PageTitle { text: root.title; }
+    Text {
+        text: root.body;
+        color: CentralTokens.color-text-muted;
+        font-size: CentralTokens.font-body-sm;
+        wrap: word-wrap;
+    }
+}
+
+component ModelList inherits VerticalLayout {
+    in property <string> title;
+    in property <[UiContentModelRow]> rows;
+    in property <bool> is-type;
+    in property <string> dewey;
+    in property <string> new-label;
+    callback open(string);
+    callback create();
+
+    spacing: 2px;
+    alignment: start;
+
+    HorizontalLayout {
+        height: 36px;
+        PageTitle { text: root.title; horizontal-stretch: 1; vertical-alignment: center; }
+        Rectangle {
+            width: 120px;
+            height: 32px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-accent-primary;
+            Text {
+                text: root.new-label;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                font-weight: 600;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: root.new-label;
+                clicked => { root.create(); }
+            }
+        }
+    }
+
+    GroupTitle { text: root.is-type ? "Your types" : "Your properties"; }
+    for row in root.rows : ModelRow {
+        visible: row.tier != "system" && !row.binned;
+        height: self.visible ? 36px : 0px;
+        item: row;
+        is-type: root.is-type;
+        dewey: root.dewey;
+        open(id) => { root.open(id); }
+    }
+
+    GroupTitle { text: "System"; }
+    for row in root.rows : ModelRow {
+        visible: row.tier == "system" && !row.binned;
+        height: self.visible ? 36px : 0px;
+        item: row;
+        is-type: root.is-type;
+        dewey: root.dewey;
+        open(id) => { root.open(id); }
+    }
+}
+
+export component SpaceSettingsWindow inherits Rectangle {
+    width: 100%;
+    height: 100%;
+    background: #000000A8;
+    accessible-role: groupbox;
+    accessible-label: "SHL.SET.080.001.DSK";
+    accessible-value: SchemaUiBridge.space_settings_page;
+
+    TouchArea {
+        clicked => { SchemaUiBridge.space_settings_open = false; }
+    }
+
+    Rectangle {
+        width: Math.min(960px, parent.width - 48px);
+        height: Math.min(680px, parent.height - 48px);
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        background: CentralTokens.color-bg-surface-card;
+        border-radius: CentralTokens.radius-lg;
+        border-width: 1px;
+        border-color: CentralTokens.color-border-strong;
+        clip: true;
+
+        TouchArea { }
+
+        HorizontalLayout {
+            // ---- Nav
+            Rectangle {
+                width: 220px;
+                background: CentralTokens.color-bg-rail-inner;
+                VerticalLayout {
+                    padding: CentralTokens.spacing-sm;
+                    spacing: 1px;
+                    alignment: start;
+
+                    Text {
+                        text: CentralUiBridge.active_space_name;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-md;
+                        font-weight: 700;
+                        height: 32px;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    for p in [
+                        { id: "general", label: "General", icon: CentralIcons.settings },
+                        { id: "notifications", label: "Notifications", icon: CentralIcons.notifications },
+                        { id: "remote_storage", label: "Remote storage", icon: CentralIcons.sync },
+                        { id: "bin", label: "Bin", icon: CentralIcons.line-trash },
+                        { id: "removal_history", label: "Removal history", icon: CentralIcons.schedule },
+                    ] : NavRow {
+                        icon: p.icon;
+                        label: p.label;
+                        dewey: "SHL.SET.080.101.DSK";
+                        value: p.id;
+                        selected: SchemaUiBridge.space_settings_page == p.id;
+                        clicked => {
+                            SchemaUiBridge.space_settings_page = p.id;
+                            if p.id == "bin" {
+                                SidebarUiBridge.open-bin();
+                            }
+                        }
+                    }
+                    GroupTitle { text: "Content model"; }
+                    NavRow {
+                        icon: CentralIcons.label;
+                        label: "Object types";
+                        dewey: "SHL.SET.080.101.DSK";
+                        value: "object_types";
+                        selected: SchemaUiBridge.space_settings_page == "object_types";
+                        clicked => {
+                            SchemaUiBridge.space_settings_page = "object_types";
+                            SchemaUiBridge.refresh-content-model();
+                        }
+                    }
+                    NavRow {
+                        icon: CentralIcons.tune;
+                        label: "Properties";
+                        dewey: "SHL.SET.080.101.DSK";
+                        value: "properties";
+                        selected: SchemaUiBridge.space_settings_page == "properties";
+                        clicked => {
+                            SchemaUiBridge.space_settings_page = "properties";
+                            SchemaUiBridge.refresh-content-model();
+                        }
+                    }
+                }
+            }
+
+            // ---- Page
+            Rectangle {
+                horizontal-stretch: 1;
+                if SchemaUiBridge.space_settings_page == "bin" : BinPage { }
+                if SchemaUiBridge.space_settings_page != "bin" : Flickable {
+                    content-height: page.preferred-height + 48px;
+                    page := VerticalLayout {
+                        x: 24px;
+                        y: 24px;
+                        width: parent.width - 48px;
+                        height: self.preferred-height;
+                        alignment: start;
+
+                        if SchemaUiBridge.space_settings_page == "general" : Placeholder {
+                            title: "General";
+                            body: "Space name: " + CentralUiBridge.active_space_name
+                                + ". Renaming, icon and description come next.";
+                        }
+                        if SchemaUiBridge.space_settings_page == "notifications" : Placeholder {
+                            title: "Notifications";
+                            body: "Notification settings for this space aren't built yet.";
+                        }
+                        if SchemaUiBridge.space_settings_page == "remote_storage" : Placeholder {
+                            title: "Remote storage";
+                            body: "Remote storage settings for this space aren't built yet.";
+                        }
+                        if SchemaUiBridge.space_settings_page == "removal_history" : Placeholder {
+                            title: "Removal history";
+                            body: "The removal history for this space isn't built yet.";
+                        }
+                        if SchemaUiBridge.space_settings_page == "object_types" : ModelList {
+                            title: "Object types";
+                            rows: SchemaUiBridge.content_types;
+                            is-type: true;
+                            dewey: "CVS.SCM.210.110.DSK";
+                            new-label: "New type";
+                            open(id) => { SchemaUiBridge.edit-type(id); }
+                            create => { SchemaUiBridge.new-type(); }
+                        }
+                        if SchemaUiBridge.space_settings_page == "properties" : ModelList {
+                            title: "Properties";
+                            rows: SchemaUiBridge.content_properties;
+                            is-type: false;
+                            dewey: "CVS.SCM.230.110.DSK";
+                            new-label: "New property";
+                            open(id) => { SchemaUiBridge.edit-property(id); }
+                            create => { SchemaUiBridge.new-property(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

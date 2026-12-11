@@ -1,132 +1,276 @@
-// MKT.TPL — Tab 4: install Plugins and connectors.
+// MKT.TPL — Plugins tab: every plugin the registry knows, tools included, sorted by tier,
+// filtered by category chip and search. Rows come from `src/marketplace_plugins.rs`.
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
-import { MarketplaceState } from "catalog.slint";
+import { MarketplaceState, MktListing } from "catalog.slint";
+
+// MKT.TPL.110.101 — one category chip; "" is All.
+component CategoryChip inherits Rectangle {
+    in property <string> key;
+    in property <string> label;
+    property <bool> selected: MarketplaceState.plugin-category == root.key;
+    height: 28px;
+    min-width: chip-text.preferred-width + 2 * CentralTokens.spacing-sm;
+    border-radius: 14px;
+    background: root.selected ? CentralTokens.color-bg-surface-active : transparent;
+    border-width: 1px;
+    border-color: root.selected ? CentralTokens.color-border-strong : CentralTokens.color-border-subtle;
+
+    chip-text := Text {
+        text: root.label;
+        color: root.selected ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+        font-size: CentralTokens.font-caption;
+        font-weight: root.selected ? 700 : 400;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    TouchArea {
+        accessible-role: button;
+        accessible-label: "MKT.TPL.110.101.DSK";
+        accessible-value: "chip:" + root.key;
+        clicked => {
+            MarketplaceState.plugin-category = root.key;
+        }
+    }
+}
+
+// Tier badge colors from existing tag tokens.
+component TierBadge inherits Rectangle {
+    in property <string> tier;
+    in property <string> label;
+    height: 20px;
+    min-width: badge-text.preferred-width + 2 * CentralTokens.spacing-xs;
+    border-radius: CentralTokens.radius-sm;
+    background: root.tier == "central-verified"
+        ? CentralTokens.color-tag-green-bg
+        : root.tier == "marketplace-verified" ? CentralTokens.color-tag-blue-bg : CentralTokens.color-tag-amber-bg;
+
+    badge-text := Text {
+        text: root.label;
+        color: root.tier == "central-verified"
+            ? CentralTokens.color-tag-green-fg
+            : root.tier == "marketplace-verified" ? CentralTokens.color-tag-blue-fg : CentralTokens.color-tag-amber-fg;
+        font-size: CentralTokens.font-caption;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+component PluginCard inherits Rectangle {
+    in property <MktListing> plugin;
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-md;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+
+    // MKT.TPL.310.101 — card details.
+    accessible-role: text;
+    accessible-label: "MKT.TPL.310.101.DSK";
+    accessible-value: root.plugin.listing-id + ";tier:" + root.plugin.tier + ";category:" + root.plugin.category + ";connects:" + root.plugin.connects-to;
+
+    HorizontalLayout {
+        padding: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-sm;
+
+        Image {
+            source: CentralIcons.extension;
+            width: 20px;
+            height: 20px;
+            y: CentralTokens.spacing-xs;
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: CentralTokens.spacing-2xs;
+            HorizontalLayout {
+                spacing: CentralTokens.spacing-xs;
+                Text {
+                    text: root.plugin.name;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-md;
+                    font-weight: 700;
+                    overflow: elide;
+                    vertical-alignment: center;
+                }
+                TierBadge {
+                    tier: root.plugin.tier;
+                    label: root.plugin.tier-label;
+                }
+                Rectangle {
+                    horizontal-stretch: 1;
+                }
+            }
+            Text {
+                text: root.plugin.category-label + "  ·  v" + root.plugin.version;
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                overflow: elide;
+            }
+            Text {
+                text: root.plugin.summary;
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                wrap: word-wrap;
+            }
+            if root.plugin.connects-to != "" : Text {
+                text: "Connects to " + root.plugin.connects-to;
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                overflow: elide;
+            }
+            // MKT.TPL.910.101 — incompatible state.
+            if !root.plugin.compatible : Text {
+                text: root.plugin.reason;
+                color: CentralTokens.color-accent-warning;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                accessible-role: text;
+                accessible-label: "MKT.TPL.910.101.DSK";
+                accessible-value: "incompatible:" + root.plugin.listing-id + ":" + root.plugin.reason;
+            }
+        }
+
+        VerticalLayout {
+            width: 120px;
+            alignment: center;
+            spacing: CentralTokens.spacing-xs;
+            Text {
+                text: !root.plugin.compatible ? "Unavailable" : root.plugin.installed ? "Installed" : "Not installed";
+                color: root.plugin.installed ? CentralTokens.color-accent-success : CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                horizontal-alignment: center;
+            }
+            if root.plugin.compatible && !root.plugin.installed : Rectangle {
+                height: 36px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-accent-primary;
+                Text {
+                    text: "Install";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "MKT.TPL.210.201.DSK";
+                    accessible-value: "install:" + root.plugin.listing-id;
+                    clicked => {
+                        MarketplaceState.install-plugin(root.plugin.listing-id);
+                    }
+                }
+            }
+            if root.plugin.installed : Rectangle {
+                height: 36px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-bg-surface-elevated;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-strong;
+                Text {
+                    text: "Uninstall";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "MKT.TPL.210.201.DSK";
+                    accessible-value: "uninstall:" + root.plugin.listing-id;
+                    clicked => {
+                        MarketplaceState.uninstall-plugin(root.plugin.listing-id);
+                    }
+                }
+            }
+        }
+    }
+}
 
 export component PluginTab inherits Rectangle {
     min-height: 160px;
     background: transparent;
-    accessible-role: text;
-    accessible-label: "MKT.TPL.210.201.DSK";
-    accessible-value: "visible:"
-        + MarketplaceState.name-if(MarketplaceState.matches(MarketplaceState.plugins[0].name), MarketplaceState.plugins[0].name)
-        + MarketplaceState.name-if(MarketplaceState.matches(MarketplaceState.plugins[1].name), MarketplaceState.plugins[1].name)
-        + MarketplaceState.name-if(MarketplaceState.matches(MarketplaceState.plugins[2].name), MarketplaceState.plugins[2].name)
-        + MarketplaceState.name-if(MarketplaceState.matches(MarketplaceState.plugins[3].name), MarketplaceState.plugins[3].name)
-        + MarketplaceState.name-if(MarketplaceState.matches(MarketplaceState.plugins[4].name), MarketplaceState.plugins[4].name)
-        + MarketplaceState.name-if(MarketplaceState.matches(MarketplaceState.plugins[5].name), MarketplaceState.plugins[5].name)
-        + ";installed:"
-        + MarketplaceState.id-if(MarketplaceState.plugins[0].installed, MarketplaceState.plugins[0].listing-id)
-        + MarketplaceState.id-if(MarketplaceState.plugins[1].installed, MarketplaceState.plugins[1].listing-id)
-        + MarketplaceState.id-if(MarketplaceState.plugins[2].installed, MarketplaceState.plugins[2].listing-id)
-        + MarketplaceState.id-if(MarketplaceState.plugins[3].installed, MarketplaceState.plugins[3].listing-id)
-        + MarketplaceState.id-if(MarketplaceState.plugins[4].installed, MarketplaceState.plugins[4].listing-id)
-        + MarketplaceState.id-if(MarketplaceState.plugins[5].installed, MarketplaceState.plugins[5].listing-id);
 
     VerticalLayout {
         width: parent.width;
         spacing: CentralTokens.spacing-sm;
 
-        for plugin[index] in MarketplaceState.plugins : Rectangle {
-            visible: MarketplaceState.matches(plugin.name);
-            height: MarketplaceState.matches(plugin.name) ? 96px : 0px;
-            background: CentralTokens.color-bg-surface-card;
-            border-radius: CentralTokens.radius-md;
-            border-width: 1px;
-            border-color: CentralTokens.color-border-subtle;
+        // MKT.TPL.110.101 — category chips.
+        Rectangle {
+            accessible-role: list;
+            accessible-label: "MKT.TPL.110.101.DSK";
+            accessible-value: "selected:" + MarketplaceState.plugin-category;
+          HorizontalLayout {
+            spacing: CentralTokens.spacing-xs;
+            CategoryChip {
+                key: "";
+                label: "All";
+            }
+            CategoryChip {
+                key: "time-management";
+                label: "Time management";
+            }
+            CategoryChip {
+                key: "productivity";
+                label: "Productivity";
+            }
+            CategoryChip {
+                key: "community-hubs";
+                label: "Community hubs";
+            }
+            CategoryChip {
+                key: "finance";
+                label: "Finance";
+            }
+            CategoryChip {
+                key: "tools";
+                label: "Tools";
+            }
+            CategoryChip {
+                key: "misc";
+                label: "Misc";
+            }
+            Rectangle {
+                horizontal-stretch: 1;
+            }
+          }
+        }
 
-            HorizontalLayout {
-                padding: CentralTokens.spacing-md;
-                spacing: CentralTokens.spacing-sm;
+        if MarketplaceState.plugin-status != "" : Text {
+            text: MarketplaceState.plugin-status;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            wrap: word-wrap;
+        }
 
-                Image {
-                    source: CentralIcons.extension;
-                    width: 20px;
-                    height: 20px;
-                    y: CentralTokens.spacing-xs;
-                }
+        // MKT.TPL.910.101 — empty state.
+        if MarketplaceState.plugins.length == 0 : Text {
+            text: "No plugins in this build yet.";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-body-sm;
+            horizontal-alignment: center;
+            accessible-role: text;
+            accessible-label: "MKT.TPL.910.101.DSK";
+            accessible-value: "empty";
+        }
 
-                VerticalLayout {
-                    horizontal-stretch: 1;
-                    spacing: CentralTokens.spacing-2xs;
-                    Text {
-                        text: plugin.name;
-                        color: CentralTokens.color-text-primary;
-                        font-size: CentralTokens.font-body-md;
-                        font-weight: 700;
-                        overflow: elide;
-                    }
-                    Text {
-                        text: plugin.listing-id + "  ·  v" + plugin.version;
-                        color: CentralTokens.color-text-secondary;
-                        font-size: CentralTokens.font-mono;
-                        overflow: elide;
-                    }
-                    Text {
-                        text: plugin.summary;
-                        color: CentralTokens.color-text-muted;
-                        font-size: CentralTokens.font-caption;
-                        wrap: word-wrap;
-                    }
-                }
-
-                VerticalLayout {
-                    width: 120px;
-                    alignment: center;
-                    spacing: CentralTokens.spacing-xs;
-                    Text {
-                        text: plugin.installed ? "Installed" : "Not installed";
-                        color: plugin.installed ? CentralTokens.color-accent-success : CentralTokens.color-text-muted;
-                        font-size: CentralTokens.font-caption;
-                        font-weight: 700;
-                        horizontal-alignment: center;
-                    }
-                    if !plugin.installed : Rectangle {
-                        height: 36px;
-                        border-radius: CentralTokens.radius-sm;
-                        background: CentralTokens.color-accent-primary;
-                        Text {
-                            text: "Install";
-                            color: CentralTokens.color-text-primary;
-                            font-size: CentralTokens.font-body-sm;
-                            font-weight: 700;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-                        TouchArea {
-                            accessible-role: button;
-                            accessible-label: "MKT.TPL.210.201.DSK";
-                            accessible-value: "install:" + plugin.listing-id;
-                            clicked => {
-                                MarketplaceState.plugins[index].installed = true;
-                            }
-                        }
-                    }
-                    if plugin.installed : Rectangle {
-                        height: 36px;
-                        border-radius: CentralTokens.radius-sm;
-                        background: CentralTokens.color-bg-surface-elevated;
-                        border-width: 1px;
-                        border-color: CentralTokens.color-border-strong;
-                        Text {
-                            text: "Uninstall";
-                            color: CentralTokens.color-text-primary;
-                            font-size: CentralTokens.font-body-sm;
-                            font-weight: 700;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-                        TouchArea {
-                            accessible-role: button;
-                            accessible-label: "MKT.TPL.210.201.DSK";
-                            accessible-value: "uninstall:" + plugin.listing-id;
-                            clicked => {
-                                MarketplaceState.plugins[index].installed = false;
-                            }
-                        }
-                    }
+        // MKT.TPL.210.101 — list in catalog order (tier, then name).
+        Rectangle {
+            accessible-role: list;
+            accessible-label: "MKT.TPL.210.101.DSK";
+            accessible-value: "order:" + MarketplaceState.plugin-order;
+          VerticalLayout {
+            for plugin in MarketplaceState.plugins : VerticalLayout {
+                padding-bottom: MarketplaceState.shows-plugin(plugin.name, plugin.category) ? CentralTokens.spacing-sm : 0px;
+                if MarketplaceState.shows-plugin(plugin.name, plugin.category) : PluginCard {
+                    plugin: plugin;
                 }
             }
+          }
         }
     }
 }

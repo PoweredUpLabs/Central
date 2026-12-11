@@ -19,8 +19,8 @@ pub use search::{
 };
 pub use settings::{
     advance_idle_for_test, apply_settings_intent, clamp_auto_lock_secs, refresh_from_vault,
-    refuses_non_local_dials, vault_exists, DeviceRow, NetworkMode, SettingsError, SettingsIntent,
-    SettingsState, MIN_AUTO_LOCK_SECS,
+    refuses_non_local_dials, valid_local_api_port, vault_exists, DeviceRow, NetworkMode,
+    SettingsError, SettingsIntent, SettingsState, LOCAL_API_DEFAULT_PORT, MIN_AUTO_LOCK_SECS,
 };
 pub use sidebar::{
     apply_sidebar_intent, SidebarIntent, SidebarSession, SpaceHome as SidebarSpaceHome, WidgetKind,
@@ -44,7 +44,12 @@ use contracts::{
     SortOrder, SortRule, SpaceId, SyncHealthState, TopBarContract, ViewLayoutMode, ViewProperties,
     Visibility,
 };
-use db_core::{ChromeView, FilterOperator, FilterPredicate, QueryCapability, VaultManager};
+use db_core::{
+    canonical_task_status_owned, display_property_key, doc_property,
+    object_is_done as vault_is_done, ChromeView, FilterOperator, FilterPredicate, QueryCapability,
+    VaultManager, DUE_DATE_KEY, TASK_STATUS_BACKLOG, TASK_STATUS_DESIGN, TASK_STATUS_DONE,
+    TASK_STATUS_IN_PROGRESS, TASK_STATUS_TODO,
+};
 pub use editor::{
     apply_editor_intent, detect_markdown_shortcut, ensure_editable_body, filter_slash,
     fulfill_pending_editor_ops, markdown_shortcut_kind, outline_to_ui_blocks, slash_catalog,
@@ -110,6 +115,17 @@ pub struct UiProperty {
     /// Select only: every option name, lower case, each between `|` marks
     /// ("|todo|done|"), so the popover can tell an exact match from a new name.
     pub option_names_key: String,
+    /// Where the row sits in the Properties sidebar (`SHL.RSB.210.101.DSK`):
+    /// `"header"` and `"panel"` follow the type's sections, `"object"` is a
+    /// value the type doesn't list.
+    #[serde(default)]
+    pub section: String,
+    /// App-set values (Created by, the dates) show as text with no editor.
+    #[serde(default)]
+    pub read_only: bool,
+    /// What an empty row shows, by format ("Select options", "Add link", ...).
+    #[serde(default)]
+    pub placeholder: String,
 }
 
 /// One option of a select property (an option object in the vault).
@@ -528,6 +544,13 @@ pub struct UiViewportSnapshot {
     pub selected_template_id: String,
     pub active_object_card: Option<UiObjectCard>,
     pub active_object_properties: Vec<UiProperty>,
+    /// Properties sidebar row keys, Type first ("type,tag,status"), for
+    /// `SHL.RSB.210.101.DSK`'s accessible value.
+    #[serde(default)]
+    pub active_object_property_rows: String,
+    /// The active object's type object id, for the sidebar's Edit type button.
+    #[serde(default)]
+    pub active_object_type_id: String,
     /// Saved versions of the open object, newest first (`CVS.BLK.160.101.DSK`).
     pub active_object_revisions: Vec<UiRevision>,
     pub active_object_blocks: Vec<UiBlock>,
@@ -718,6 +741,8 @@ impl UiViewportSnapshot {
             selected_template_id: String::new(),
             active_object_card: None,
             active_object_properties: Vec::new(),
+            active_object_property_rows: String::new(),
+            active_object_type_id: String::new(),
             active_object_revisions: Vec::new(),
             active_object_blocks: Vec::new(),
             editor_undo: BTreeMap::new(),
@@ -964,35 +989,46 @@ impl UiViewportSnapshot {
                 title: doc.title().to_string(),
                 object_type: doc.object_type.clone(),
                 icon_token: "check_box".to_string(),
-                is_completed: matches!(
-                    doc.public_properties.get("status"),
-                    Some(PropertyValue::Select(s)) if s == "Done"
-                ),
+                is_completed: vault_is_done(doc),
             })
             .collect();
 
         // Canonical typed-object query (`ENG.VLT.220.101.COR`) — do not open SQLite here.
-        let target_type = vault.resolve_type_from_key(&active_space_id, &self.selected_type_key);
-        let mut filters = Vec::new();
-        if self.status_filter != "All" && !self.status_filter.trim().is_empty() {
-            filters.push(FilterPredicate {
-                property_key: "status".to_string(),
-                operator: FilterOperator::Eq,
-                value: PropertyValue::Select(self.status_filter.clone()),
-            });
-        }
-
-        let mut query_rows: Vec<db_core::ObjectDoc> = vault
-            .query_objects(&active_space_id, Some(&target_type), &filters, Some(&owner))
-            .unwrap_or_default();
-        query_rows.sort_by(|a, b| {
-            let ord = a.updated_at.cmp(&b.updated_at).then(a.id.cmp(&b.id));
-            if self.sort_descending {
-                ord.reverse()
-            } else {
-                ord
+        let query_rows: Vec<db_core::ObjectDoc> = if !self.views_session.owner_id.is_empty() {
+            let _ = views::refresh_session(vault, &mut self.views_session);
+            let ids: Vec<&str> = self
+                .views_session
+                .row_ids_csv
+                .split(',')
+                .filter(|id| !id.is_empty())
+                .collect();
+            let mut rows = Vec::with_capacity(ids.len());
+            for id in ids {
+                if let Ok(Some(doc)) = vault.get_object(id) {
+                    rows.push(doc);
+                }
             }
-        });
+            rows
+        } else {
+            let target_type =
+                vault.resolve_type_from_key(&active_space_id, &self.selected_type_key);
+            let mut filters = Vec::new();
+            if self.status_filter != "All" && !self.status_filter.trim().is_empty() {
+                filters.push(FilterPredicate {
+                    property_key: "status".to_string(),
+                    operator: FilterOperator::Eq,
+                    value: PropertyValue::Select(canonical_task_status_owned(&self.status_filter)),
+                });
+            }
+            let query = db_core::ObjectQuery::in_space(&active_space_id)
+                .with_type(target_type)
+                .with_filters(filters)
+                .with_sort(vec![("updated_at".to_string(), !self.sort_descending)]);
+            vault
+                .query_page(&query, Some(&owner))
+                .map(|page| page.rows)
+                .unwrap_or_default()
+        };
 
         self.gallery_thumb_cid.clear();
         self.gallery_thumb_bytes = 0;
@@ -1107,11 +1143,21 @@ impl UiViewportSnapshot {
 
                 self.active_object_card = Some(doc_to_ui_card(&doc));
                 self.active_object_properties = build_ui_properties_for_doc(vault, &doc);
+                self.active_object_property_rows =
+                    property_rows_key(&self.active_object_properties);
+                self.active_object_type_id = vault
+                    .type_object_by_key(&doc.space_id, doc.object_type.canonical_name())
+                    .ok()
+                    .flatten()
+                    .map(|t| t.id)
+                    .unwrap_or_default();
                 self.active_object_revisions = build_ui_revisions(vault, &obj_id);
                 self.set_active_blocks_from_sm(&mut block_sm);
             } else {
                 self.active_object_card = None;
                 self.active_object_properties.clear();
+                self.active_object_property_rows.clear();
+                self.active_object_type_id.clear();
                 self.active_object_revisions.clear();
                 self.clear_active_blocks();
                 self.active_view_mode_str = "query_view".to_string();
@@ -1187,6 +1233,9 @@ impl UiViewportSnapshot {
                 self.selected_type_key = type_key.clone();
                 self.active_object_card = None;
                 self.active_view_mode_str = "query_view".to_string();
+                self.views_session.owner_id.clear();
+                self.views_session.active_view_id.clear();
+                self.views_session.needs_source = false;
                 if self.active_view_tab == "shared_data" {
                     self.active_view_tab = "table".to_string();
                 }
@@ -1242,6 +1291,8 @@ impl UiViewportSnapshot {
                     if doc.object_type == ObjectType::Agent {
                         self.active_agent_id = doc.id.clone();
                         self.active_view_mode_str = "agent_chat".to_string();
+                    } else if doc.object_type == ObjectType::Query {
+                        self.open_query_object(vault, &doc);
                     } else if initial_status.is_none() {
                         // Only switch to object_editor automatically if created via global "+ New Object"
                         self.active_view_mode_str = "object_editor".to_string();
@@ -1252,7 +1303,11 @@ impl UiViewportSnapshot {
                 if let Ok(Some(doc)) = vault.get_object(object_id) {
                     self.selected_type_key = doc.object_type.canonical_name().to_string();
                     self.active_object_card = Some(doc_to_ui_card(&doc));
-                    self.active_view_mode_str = "object_editor".to_string();
+                    if doc.object_type == ObjectType::Query {
+                        self.open_query_object(vault, &doc);
+                    } else {
+                        self.active_view_mode_str = "object_editor".to_string();
+                    }
                 }
             }
             UiIntent::DeleteObject { object_id } => {
@@ -1365,6 +1420,8 @@ impl UiViewportSnapshot {
                     }
                 }
             }
+            // Checklist lines (`BlockKind::TaskItem`) only flip `checked`. They
+            // are not Task objects and must not touch Done or Status.
             UiIntent::ToggleBlockTodo {
                 object_id,
                 block_id,
@@ -1481,7 +1538,9 @@ impl UiViewportSnapshot {
                     filters.push(FilterPredicate {
                         property_key: "status".to_string(),
                         operator: FilterOperator::Eq,
-                        value: PropertyValue::Select(self.status_filter.clone()),
+                        value: PropertyValue::Select(canonical_task_status_owned(
+                            &self.status_filter,
+                        )),
                     });
                 }
                 let view = ViewProperties {
@@ -1625,6 +1684,8 @@ impl UiViewportSnapshot {
                     self.selected_type_key = "task".to_string();
                     self.active_object_card = None;
                     self.active_object_properties.clear();
+                    self.active_object_property_rows.clear();
+                    self.active_object_type_id.clear();
                     self.clear_active_blocks();
                     self.active_view_mode_str = "query_view".to_string();
                     self.active_view_tab = "table".to_string();
@@ -2085,7 +2146,11 @@ impl UiViewportSnapshot {
                         {
                             self.selected_type_key = doc.object_type.canonical_name().to_string();
                             self.active_object_card = Some(doc_to_ui_card(&doc));
-                            self.active_view_mode_str = "object_editor".to_string();
+                            if doc.object_type == ObjectType::Query {
+                                self.open_query_object(vault, &doc);
+                            } else {
+                                self.active_view_mode_str = "object_editor".to_string();
+                            }
                         }
                     }
                 }
@@ -2112,6 +2177,17 @@ impl UiViewportSnapshot {
         self.object_chrome = vault.object_chrome_view(&self.sidebar.active_space_id);
         self.sidebar_session
             .refresh(vault, &self.sidebar.active_space_id);
+    }
+
+    fn open_query_object(&mut self, vault: &mut VaultManager, doc: &db_core::ObjectDoc) {
+        self.active_view_mode_str = "query_view".to_string();
+        self.views_session.owner_id = doc.id.clone();
+        self.views_session.active_view_id.clear();
+        self.views_session.offset = 0;
+        let _ = vault.ensure_query_default_views(&doc.id);
+        if let Err(err) = views::refresh_session(vault, &mut self.views_session) {
+            self.views_session.last_error = err.to_string();
+        }
     }
 
     fn sync_space_rail(
@@ -2881,10 +2957,7 @@ fn template_block_preview(bytes: &[u8]) -> String {
 
 fn doc_to_ui_card(doc: &db_core::ObjectDoc) -> UiObjectCard {
     let title = doc.title().to_string();
-    let status = match doc.public_properties.get("status") {
-        Some(PropertyValue::Select(s)) | Some(PropertyValue::Text(s)) => s.clone(),
-        _ => "Backlog".to_string(),
-    };
+    let status = db_core::doc_status(doc);
     let priority = match doc.public_properties.get("priority") {
         Some(PropertyValue::Select(s)) | Some(PropertyValue::Text(s)) => s.clone(),
         _ => "Medium".to_string(),
@@ -2933,19 +3006,14 @@ fn doc_to_ui_card(doc: &db_core::ObjectDoc) -> UiObjectCard {
         duration_minutes,
         thumbnail_cid: String::new(),
         thumbnail_bytes: 0,
-        is_done: object_is_done(doc),
+        is_done: vault_is_done(doc),
     }
 }
 
 /// CVS.BLK.140.006 — true when the object's Done checkbox is ticked, whether the
 /// `done` property is kept public or private.
 pub fn object_is_done(doc: &db_core::ObjectDoc) -> bool {
-    matches!(
-        doc.public_properties
-            .get("done")
-            .or_else(|| doc.private_properties.get("done")),
-        Some(PropertyValue::Boolean(true))
-    )
+    vault_is_done(doc)
 }
 
 fn kanban_lane_defs(group_by: &str) -> Vec<(&'static str, &'static str)> {
@@ -2957,10 +3025,11 @@ fn kanban_lane_defs(group_by: &str) -> Vec<(&'static str, &'static str)> {
         ],
         "none" => vec![("All", "#14B8A6")],
         _ => vec![
-            ("Backlog", "#3B82F6"),
-            ("Todo", "#8B5CF6"),
-            ("In Progress", "#F59E0B"),
-            ("Done", "#22C55E"),
+            (TASK_STATUS_BACKLOG, "#3B82F6"),
+            (TASK_STATUS_DESIGN, "#A855F7"),
+            (TASK_STATUS_TODO, "#8B5CF6"),
+            (TASK_STATUS_IN_PROGRESS, "#F59E0B"),
+            (TASK_STATUS_DONE, "#22C55E"),
         ],
     }
 }
@@ -3007,19 +3076,223 @@ fn radial_clock_from_cards(
     }
 }
 
+/// Properties set by the app, read-only to the user (`docs/content-model/properties.md`,
+/// "Set by" App). They show in the sidebar only where the type lists them.
+const APP_SET_PROPERTY_KEYS: &[&str] = &[
+    "created_by",
+    "created_date",
+    "creation_date",
+    "last_modified_by",
+    "last_modified_date",
+    "last_opened_date",
+];
+
+fn is_app_set_property(key: &str) -> bool {
+    APP_SET_PROPERTY_KEYS.contains(&key)
+}
+
+/// Values `create_object` seeds on every object. On a user type they show only
+/// where the type lists them (#201); built-in types keep showing them.
+const SEEDED_PROPERTY_KEYS: &[&str] = &[
+    "priority",
+    "done",
+    "start_minute_24h",
+    "duration_minutes",
+    "amount",
+    "email",
+    "phone",
+    "routing_preference",
+    "temperature",
+];
+
+/// Keys that are never their own sidebar row (title and type show elsewhere).
+fn is_non_row_key(key: &str) -> bool {
+    matches!(key, "name" | "title" | "type")
+}
+
+/// Properties sidebar rows (`SHL.RSB.210.101.DSK`): the type's Header section,
+/// then its Properties panel, each in the type's order; Hidden never shows.
+/// Values the type doesn't list follow as `"object"` rows.
 fn build_ui_properties_for_doc(vault: &VaultManager, doc: &db_core::ObjectDoc) -> Vec<UiProperty> {
     let mut out = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
+    let layout = vault
+        .get_type_layout_config(&doc.space_id, &doc.object_type)
+        .ok()
+        .flatten();
 
-    for (k, v) in &doc.public_properties {
-        if k == "title" {
+    if let Some(layout) = &layout {
+        for key in &layout.hidden_properties {
+            seen.insert(key.clone());
+        }
+        for (section, keys) in [
+            ("header", &layout.header_properties),
+            ("panel", &layout.panel_properties),
+        ] {
+            for key in keys {
+                if !seen.insert(key.clone()) || key == "type" || key == "title" {
+                    continue;
+                }
+                let mut row = type_property_row(vault, doc, key);
+                row.section = section.to_string();
+                out.push(row);
+            }
+        }
+    }
+
+    let custom_type = layout.is_some() && matches!(doc.object_type, ObjectType::Custom(_));
+    let values = doc
+        .public_properties
+        .iter()
+        .map(|(k, v)| (k, v, true))
+        .chain(doc.private_properties.iter().map(|(k, v)| (k, v, false)));
+    for (k, v, is_public) in values {
+        let Some(display_key) = display_property_key(doc, k) else {
+            continue;
+        };
+        if is_app_set_property(display_key)
+            || is_non_row_key(display_key)
+            || (custom_type && SEEDED_PROPERTY_KEYS.contains(&display_key))
+            || !seen.insert(display_key.to_string())
+        {
             continue;
         }
-        out.push(make_ui_property(vault, &doc.space_id, k, v, true));
+        let mut row = make_ui_property(vault, &doc.space_id, display_key, v, is_public);
+        row.section = "object".to_string();
+        out.push(row);
     }
-    for (k, v) in &doc.private_properties {
-        out.push(make_ui_property(vault, &doc.space_id, k, v, false));
+
+    if layout.is_none() && !seen.contains(DUE_DATE_KEY) && doc.object_type == ObjectType::Task {
+        let mut row = empty_date_property(DUE_DATE_KEY);
+        row.section = "object".to_string();
+        out.push(row);
     }
     out
+}
+
+/// One row for a property the type lists: the object's value, or an empty
+/// row shaped by the property's format.
+fn type_property_row(vault: &VaultManager, doc: &db_core::ObjectDoc, key: &str) -> UiProperty {
+    let read_only = is_app_set_property(key);
+    let format = vault
+        .property_object_by_key(&doc.space_id, key)
+        .ok()
+        .flatten()
+        .map(|p| db_core::model::property_format_of(&p));
+    let placeholder =
+        format
+            .as_ref()
+            .map(empty_prompt_for_format)
+            .unwrap_or(if key == DUE_DATE_KEY {
+                "Select date"
+            } else {
+                "Empty"
+            });
+    if let Some(value) = doc_property(doc, key) {
+        let is_public = doc.public_properties.contains_key(key)
+            || (key == DUE_DATE_KEY
+                && doc
+                    .public_properties
+                    .contains_key(db_core::model::DUE_DATE_LEGACY_KEY));
+        let mut row = make_ui_property(vault, &doc.space_id, key, value, is_public);
+        row.read_only = read_only;
+        row.placeholder = placeholder.to_string();
+        // A blank seeded value keeps the property's own control.
+        if row.value.is_empty() && row.prop_type == "text" {
+            if let Some(format) = &format {
+                row.prop_type = ui_prop_type_for_format(format).to_string();
+            }
+        }
+        return row;
+    }
+    let format = format.unwrap_or(if key == DUE_DATE_KEY {
+        db_core::PropertyFormat::Date
+    } else {
+        db_core::PropertyFormat::Text
+    });
+    let mut row = empty_date_property(key);
+    row.prop_type = ui_prop_type_for_format(&format).to_string();
+    row.placeholder = placeholder.to_string();
+    row.read_only = read_only;
+    if row.prop_type == "select" {
+        let (property_id, value_color, options, names_key) =
+            select_options(vault, &doc.space_id, key, "");
+        row.property_id = property_id;
+        row.value_color = value_color;
+        row.options = options;
+        row.option_names_key = names_key;
+    }
+    row
+}
+
+fn ui_prop_type_for_format(format: &db_core::PropertyFormat) -> &'static str {
+    use db_core::PropertyFormat as F;
+    match format {
+        F::Number => "number",
+        F::Select | F::MultiSelect => "select",
+        F::Date => "date",
+        F::Checkbox => "checkbox",
+        F::Objects => "object",
+        _ => "text",
+    }
+}
+
+/// Empty-row prompt by format (#201, design decision 2).
+fn empty_prompt_for_format(format: &db_core::PropertyFormat) -> &'static str {
+    use db_core::PropertyFormat as F;
+    match format {
+        F::Objects => "Select objects",
+        F::Select | F::MultiSelect => "Select options",
+        F::Url => "Add link",
+        F::Date => "Select date",
+        F::Email => "Add email",
+        F::Phone => "Add phone",
+        F::FilesMedia => "Add files",
+        F::Checkbox => "",
+        _ => "Empty",
+    }
+}
+
+/// `type,<key>,<key>,…`: the sidebar's rows, Type first; icon keys are editor chrome.
+fn property_rows_key(rows: &[UiProperty]) -> String {
+    std::iter::once("type")
+        .chain(
+            rows.iter()
+                .map(|p| p.key.as_str())
+                .filter(|k| *k != "icon" && *k != "icon_color"),
+        )
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
+fn empty_date_property(key: &str) -> UiProperty {
+    let name = key
+        .split('_')
+        .map(|w| {
+            let mut chars = w.chars();
+            match chars.next() {
+                Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+                None => String::new(),
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ");
+    UiProperty {
+        key: key.to_string(),
+        name,
+        prop_type: "date".to_string(),
+        value: String::new(),
+        is_public: true,
+        target_object_id: String::new(),
+        target_object_title: String::new(),
+        property_id: String::new(),
+        value_color: String::new(),
+        options: Vec::new(),
+        option_names_key: String::new(),
+        section: String::new(),
+        read_only: false,
+        placeholder: "Select date".to_string(),
+    }
 }
 
 /// Colours given to new options in turn, as Anytype does.
@@ -3122,7 +3395,16 @@ fn make_ui_property(
             String::new(),
             String::new(),
         ),
-        PropertyValue::Select(s) => ("select", s.clone(), String::new(), String::new()),
+        PropertyValue::Select(s) => (
+            "select",
+            if key == "status" {
+                canonical_task_status_owned(s)
+            } else {
+                s.clone()
+            },
+            String::new(),
+            String::new(),
+        ),
         PropertyValue::MultiSelect(items) => {
             ("select", items.join(", "), String::new(), String::new())
         }
@@ -3179,6 +3461,9 @@ fn make_ui_property(
         value_color,
         options,
         option_names_key,
+        section: String::new(),
+        read_only: false,
+        placeholder: String::new(),
     }
 }
 
@@ -3321,6 +3606,125 @@ mod tests {
     use db_core::ObjectType;
     use tempfile::tempdir;
 
+    /// Properties sidebar rows follow the type: Header then Properties panel,
+    /// Hidden never, app-set dates only where listed (#201).
+    #[test]
+    fn ui_properties_follow_type_sections() {
+        use db_core::{LayoutType, PropertyFormat, PropertySection, PropertyValue};
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let space = "space-personal-vault";
+        let ty = vault
+            .create_type_object(space, "fixture", "Fixture", "", LayoutType::Basic)
+            .unwrap();
+        let mut prop_id = |key: &str, name: &str, format: PropertyFormat| match vault
+            .property_object_by_key(space, key)
+            .unwrap()
+        {
+            Some(doc) => doc.id,
+            None => {
+                vault
+                    .create_property_object(space, key, name, format)
+                    .unwrap()
+                    .id
+            }
+        };
+        let sections = [
+            (
+                "tag",
+                "Tag",
+                PropertyFormat::MultiSelect,
+                PropertySection::Header,
+            ),
+            (
+                "status",
+                "Status",
+                PropertyFormat::Select,
+                PropertySection::Header,
+            ),
+            (
+                "assignee",
+                "Assignee",
+                PropertyFormat::Objects,
+                PropertySection::Panel,
+            ),
+            ("url", "URL", PropertyFormat::Url, PropertySection::Panel),
+            (
+                "due_date",
+                "Due date",
+                PropertyFormat::Date,
+                PropertySection::Panel,
+            ),
+            (
+                "done",
+                "Done",
+                PropertyFormat::Checkbox,
+                PropertySection::Hidden,
+            ),
+        ];
+        let ids: Vec<(String, PropertySection)> = sections
+            .into_iter()
+            .map(|(key, name, format, section)| (prop_id(key, name, format), section))
+            .collect();
+        for (id, section) in ids {
+            vault
+                .attach_property_to_type_section(&ty.id, &id, section)
+                .unwrap();
+        }
+        let obj = vault
+            .create_object(
+                space,
+                ObjectType::Custom("fixture".into()),
+                "Fixture one",
+                None,
+            )
+            .unwrap();
+        vault
+            .set_property_value(
+                &obj.id,
+                "tag",
+                PropertyValue::MultiSelect(vec!["Home".into()]),
+                true,
+            )
+            .unwrap();
+        let doc = vault
+            .set_property_value(&obj.id, "done", PropertyValue::Boolean(true), true)
+            .unwrap();
+
+        let rows = build_ui_properties_for_doc(&vault, &doc);
+        assert_eq!(
+            property_rows_key(&rows),
+            "type,tag,status,assignee,url,due_date"
+        );
+        let sections: Vec<&str> = rows.iter().map(|r| r.section.as_str()).collect();
+        assert_eq!(sections, ["header", "header", "panel", "panel", "panel"]);
+        assert_eq!(rows[0].value, "Home");
+        let prompts: Vec<&str> = rows.iter().map(|r| r.placeholder.as_str()).collect();
+        assert_eq!(
+            prompts[1..],
+            [
+                "Select options",
+                "Select objects",
+                "Add link",
+                "Select date"
+            ]
+        );
+        assert!(rows.iter().all(|r| !r.read_only));
+
+        // An app-set date shows read-only once the type lists it.
+        let created = prop_id("created_date", "Created date", PropertyFormat::Date);
+        vault
+            .attach_property_to_type_section(&ty.id, &created, PropertySection::Panel)
+            .unwrap();
+        let rows = build_ui_properties_for_doc(&vault, &doc);
+        let row = rows
+            .iter()
+            .find(|r| r.key == "created_date")
+            .expect("created date row");
+        assert!(row.read_only);
+        assert!(!row.value.is_empty());
+    }
+
     #[tokio::test]
     async fn test_clean_vault_snapshot_has_personal_vault_and_seven_system_types() {
         let dir = tempdir().unwrap();
@@ -3442,7 +3846,7 @@ mod tests {
             },
         );
         assert_eq!(snapshot.ui_query_objects.len(), 1);
-        assert_eq!(snapshot.ui_query_objects[0].status, "In Progress");
+        assert_eq!(snapshot.ui_query_objects[0].status, "In progress");
     }
 
     fn seed_two_tasks() -> (tempfile::TempDir, VaultManager, UiViewportSnapshot) {
@@ -3481,8 +3885,99 @@ mod tests {
         );
         assert_eq!(snapshot.ui_query_objects.len(), 1);
         assert_eq!(snapshot.ui_query_objects[0].title, "Bravo");
-        assert_eq!(snapshot.ui_query_objects[0].status, "Todo");
+        assert_eq!(snapshot.ui_query_objects[0].status, "To do");
         assert_eq!(snapshot.status_filter, "Todo");
+
+        let space = "space-personal-vault";
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::SetViewFilter {
+                status_filter: "All".to_string(),
+                sort_descending: true,
+            },
+        );
+        let alpha_id = snapshot
+            .ui_query_objects
+            .iter()
+            .find(|c| c.title == "Alpha")
+            .expect("Alpha")
+            .id
+            .clone();
+        let query = vault
+            .create_query_object(
+                space,
+                "Work",
+                &db_core::QuerySource {
+                    types: vec![ObjectType::Task],
+                    properties: Vec::new(),
+                },
+            )
+            .unwrap();
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::OpenObject {
+                object_id: query.id.clone(),
+            },
+        );
+        assert_eq!(snapshot.views_session.owner_id, query.id);
+        assert_eq!(snapshot.active_view_mode_str, "query_view");
+        assert!(!snapshot.views_session.needs_source);
+        assert!(snapshot.views_session.source_types_csv.contains("task"));
+
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::Views(views::ViewsIntent::SetQuerySource {
+                owner_id: query.id.clone(),
+                type_keys: vec!["note".into(), "task".into()],
+            }),
+        );
+        assert!(snapshot.views_session.source_types_csv.contains("note"));
+        assert!(snapshot.views_session.source_types_csv.contains("task"));
+
+        let view_id = snapshot.views_session.active_view_id.clone();
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::Views(views::ViewsIntent::SetFilter {
+                owner_id: query.id.clone(),
+                view_id: view_id.clone(),
+                filter: db_core::FilterTree::all(vec![db_core::FilterTree::Rule {
+                    property_key: "done".into(),
+                    condition: db_core::Condition::Equal,
+                    value: db_core::FilterValue::Bool(false),
+                }]),
+            }),
+        );
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::Views(views::ViewsIntent::SetSorts {
+                owner_id: query.id.clone(),
+                view_id: view_id.clone(),
+                sorts: vec![db_core::ViewSortRule {
+                    property_key: "due_date".into(),
+                    descending: false,
+                    empty_last: true,
+                }],
+            }),
+        );
+
+        vault
+            .set_typed_property(
+                &alpha_id,
+                "done",
+                db_core::PropertyValue::Boolean(true),
+                true,
+            )
+            .unwrap();
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::SetViewTab {
+                view_tab: "table".to_string(),
+            },
+        );
+        assert!(
+            snapshot.ui_query_objects.iter().all(|c| c.title != "Alpha"),
+            "editing a matching object updates the Query list without reopening it"
+        );
     }
 
     #[tokio::test]
@@ -3521,13 +4016,35 @@ mod tests {
     #[tokio::test]
     async fn cvs_blk_140_task_due_date_and_done_round_trip() {
         let (_dir, mut vault, mut snapshot) = seed_two_tasks();
-        let id = snapshot.ui_query_objects[0].id.clone();
+        let id = snapshot
+            .ui_query_objects
+            .iter()
+            .find(|card| card.title == "Alpha")
+            .expect("Alpha")
+            .id
+            .clone();
         snapshot.apply_intent_with_vault(
             &mut vault,
             &UiIntent::OpenObject {
                 object_id: id.clone(),
             },
         );
+        let created = vault.get_object(&id).unwrap().expect("task");
+        assert!(
+            !matches!(
+                created.public_properties.get("due_date"),
+                Some(db_core::PropertyValue::Text(_))
+            ),
+            "new due_date must not be Text(\"\")"
+        );
+        let empty_due = snapshot
+            .active_object_properties
+            .iter()
+            .find(|p| p.key == "due_date")
+            .expect("empty due_date row");
+        assert_eq!(empty_due.prop_type, "date");
+        assert_eq!(empty_due.value, "");
+
         for (key, prop_type, value, public) in [
             ("due_date", "date", "2026-12-10", true),
             ("done", "checkbox", "true", false),
@@ -3543,7 +4060,7 @@ mod tests {
                 },
             );
         }
-        let prop = |key: &str| {
+        let prop = |snapshot: &UiViewportSnapshot, key: &str| {
             snapshot
                 .active_object_properties
                 .iter()
@@ -3551,12 +4068,79 @@ mod tests {
                 .unwrap_or_else(|| panic!("no {key} property"))
                 .clone()
         };
-        let due = prop("due_date");
+        let due = prop(&snapshot, "due_date");
         assert_eq!(due.prop_type, "date");
         assert_eq!(due.value, "Dec 10, 2026");
-        let done = prop("done");
+        let stored = vault.get_object(&id).unwrap().expect("task");
+        assert!(
+            matches!(
+                stored.public_properties.get("due_date"),
+                Some(db_core::PropertyValue::DateTime(_))
+            ),
+            "stored due_date format must be Date, got {:?}",
+            stored.public_properties.get("due_date")
+        );
+        let done = prop(&snapshot, "done");
         assert_eq!(done.prop_type, "checkbox");
         assert_eq!(done.value, "true");
+        assert_eq!(prop(&snapshot, "status").value, "Done");
+        assert!(snapshot.active_object_card.as_ref().unwrap().is_done);
+        assert!(
+            snapshot
+                .sidebar
+                .recently_edited
+                .iter()
+                .find(|row| row.object_id == id)
+                .expect("sidebar row")
+                .is_completed
+        );
+
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::UpdateObjectProperty {
+                object_id: id.clone(),
+                prop_key: "done".to_string(),
+                prop_type: "checkbox".to_string(),
+                value: "false".to_string(),
+                is_public: false,
+            },
+        );
+        assert_eq!(prop(&snapshot, "status").value, "Backlog");
+        assert!(!snapshot.active_object_card.as_ref().unwrap().is_done);
+
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::UpdateObjectProperty {
+                object_id: id.clone(),
+                prop_key: "status".to_string(),
+                prop_type: "select".to_string(),
+                value: "Done".to_string(),
+                is_public: true,
+            },
+        );
+        assert_eq!(prop(&snapshot, "done").value, "true");
+        assert!(snapshot.active_object_card.as_ref().unwrap().is_done);
+
+        // A vault that still stores the old `due` key must show it as due_date.
+        let other = snapshot
+            .ui_query_objects
+            .iter()
+            .find(|card| card.id != id)
+            .expect("second task")
+            .id
+            .clone();
+        vault
+            .set_typed_property(
+                &other,
+                "due",
+                db_core::PropertyValue::DateTime(1_796_860_800_000),
+                true,
+            )
+            .unwrap();
+        snapshot.apply_intent_with_vault(&mut vault, &UiIntent::OpenObject { object_id: other });
+        let legacy = prop(&snapshot, "due_date");
+        assert_eq!(legacy.prop_type, "date");
+        assert_eq!(legacy.value, "Dec 10, 2026");
     }
 
     /// CVS.BLK.140.006 — ticking Done marks the task done on every card the
@@ -3662,6 +4246,7 @@ mod tests {
         );
         assert_eq!(snapshot.ui_query_objects.len(), 1);
         assert_eq!(snapshot.ui_query_objects[0].status, "Done");
+        assert!(snapshot.ui_query_objects[0].is_done);
     }
 
     #[tokio::test]

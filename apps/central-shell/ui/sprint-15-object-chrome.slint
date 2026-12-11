@@ -87,31 +87,6 @@ export component Sprint15ObjectChrome inherits Rectangle {
                 vertical-alignment: center;
                 horizontal-stretch: 1;
             }
-            // CVS.BLK.130.101 — the panel can be closed; it reopens with the next object.
-            Rectangle {
-                width: 28px;
-                height: 28px;
-                border-radius: CentralTokens.radius-sm;
-                background: close-touch.has-hover
-                    ? CentralTokens.color-bg-surface-elevated
-                    : transparent;
-                Text {
-                    text: "✕";
-                    color: CentralTokens.color-text-secondary;
-                    font-size: CentralTokens.font-body-md;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                close-touch := TouchArea {
-                    accessible-role: button;
-                    accessible-label: "CVS.BLK.130.101.DSK-close";
-                    accessible-description: "Close object panel";
-                    clicked => {
-                        Sprint15Chrome.menu-open = false;
-                        Sprint15Chrome.open = false;
-                    }
-                }
-            }
         }
 
         // Real object header: icon, cover focal, description, width.
@@ -241,25 +216,6 @@ export component Sprint15ObjectChrome inherits Rectangle {
                 accessible-role: text;
                 accessible-label: "CVS.BLK.120.102.DSK";
                 accessible-value: Sprint15Chrome.featured-line;
-            }
-        }
-
-        Rectangle {
-            height: 32px;
-            border-radius: CentralTokens.radius-sm;
-            background: CentralTokens.color-bg-rail-inner;
-            Text {
-                x: CentralTokens.spacing-sm;
-                text: "Properties";
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-caption;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.BLK.130.101.DSK";
-                accessible-value: Sprint15Chrome.sidebar-groups;
-                clicked => { Sprint15Chrome.refresh(); }
             }
         }
 

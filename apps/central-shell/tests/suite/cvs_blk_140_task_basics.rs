@@ -63,6 +63,8 @@ pub fn cvs_blk_140_002_task_done_checkbox() {
             if saved.borrow().as_str() != "done|checkbox|true|false" {
                 return Err(format!("ticking saved {:?}", saved.borrow()));
             }
+            // The checkbox only writes Done; Status is kept in agreement by the
+            // vault (`cvs_blk_140_task_due_date_and_done_round_trip`).
 
             // The vault reads back done = true.
             bridge.set_active_object_done(true);

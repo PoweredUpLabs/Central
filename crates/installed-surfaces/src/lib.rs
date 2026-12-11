@@ -16,6 +16,7 @@ mod media;
 mod nfc;
 mod seal;
 mod space;
+mod type_pack;
 
 pub use anytype::{connect_anytype_mcp, spawn_anytype_fixture, AnytypeConnectReport};
 pub use banking::{
@@ -44,4 +45,10 @@ pub use nfc::{
     issue_ntag_challenge, sign_member_tap, verify_local_member_tap, verify_ntag424_tap,
     VerifiedTap, NFC_STATUS_LABEL,
 };
+pub use seal::{open_connector_secret, seal_connector_secret, SealedSecret};
 pub use space::PERSONAL_SPACE;
+pub use type_pack::{
+    first_party_type_packs, install_type_pack, installed_type_packs, media_library_pack,
+    uninstall_type_pack, TypePack, TypePackInstall, TypePackOption, TypePackProperty,
+    TypePackRemoval, TypePackType, MEDIA_LIBRARY_PACK_ID,
+};

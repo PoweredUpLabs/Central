@@ -1,0 +1,3 @@
+# Plugin crates that still depend on a workspace crate other than central-plugin-sdk
+# (gate ENG.OPS.080.101.BLD). One `<plugin-package> <workspace-crate>` per line.
+# This list may only shrink: each line is tech debt tracked in issue #159.

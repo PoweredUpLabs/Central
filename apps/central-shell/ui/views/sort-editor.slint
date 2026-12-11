@@ -44,7 +44,7 @@ export component SortEditor inherits VerticalLayout {
         clicked => { root.picking = !root.picking; }
     }
     if root.picking : VerticalLayout {
-        for prop in ["status", "due", "priority", "title", "score"] : MenuItem {
+        for prop in ["status", "done", "due_date", "priority", "title", "score"] : MenuItem {
             label: prop;
             indent: 16px;
             selected: ViewsUiBridge.draft_sort_property == prop;

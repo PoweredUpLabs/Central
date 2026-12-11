@@ -5,9 +5,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 const MVP_NEW_IDS: &[&str] = &[
-    "AGT.MCP.010.101.COR",
-    "AGT.MCP.010.201.COR",
-    "AGT.MCP.010.202.COR",
+    "AGT.CMD.010.501.MCP",
+    "AGT.CMD.010.101.MCP",
+    "AGT.CMD.010.201.MCP",
     "CVS.BLK.110.301.DSK",
     "CVS.BLK.110.302.DSK",
     "CVS.BLK.150.201.DSK",
@@ -112,7 +112,6 @@ const MVP_NEW_IDS: &[&str] = &[
     "ENG.SYN.280.201.COR",
     "ENG.SYN.280.202.COR",
     "ENG.VLT.310.101.COR",
-    "ENG.VLT.310.201.COR",
     "ENG.VLT.310.202.COR",
     "ENG.VLT.310.203.COR",
     "ENG.VLT.310.204.COR",
@@ -120,7 +119,6 @@ const MVP_NEW_IDS: &[&str] = &[
     "ENG.VLT.310.206.COR",
     "ENG.VLT.320.101.COR",
     "ENG.VLT.320.102.COR",
-    "ENG.VLT.320.201.COR",
     "ENG.VLT.320.202.COR",
     "ENG.VLT.320.203.COR",
     "ENG.VLT.320.204.COR",
@@ -162,6 +160,8 @@ const MVP_NEW_IDS: &[&str] = &[
     "ENG.VLT.380.202.COR",
     "ENG.VLT.380.203.COR",
     "ENG.VLT.380.204.COR",
+    "ENG.VLT.390.201.COR",
+    "ENG.VLT.390.202.COR",
     "SHL.HST.070.001.LNX",
     "SHL.HST.070.002.LNX",
     "SHL.HST.070.003.LNX",
@@ -340,6 +340,7 @@ fn collect_test_names(root: &Path) -> Vec<String> {
         root.join("crates"),
         root.join("apps/server-node"),
         root.join("extensions"),
+        root.join("plugins"),
     ];
     while let Some(dir) = stack.pop() {
         let Ok(entries) = fs::read_dir(&dir) else {

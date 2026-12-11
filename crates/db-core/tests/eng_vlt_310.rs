@@ -11,8 +11,9 @@ fn open_vault() -> (tempfile::TempDir, VaultManager) {
     (dir, vault)
 }
 
+/// Dewey: `ENG.VLT.390.201.COR` (recoded from `ENG.VLT.310.201.COR`, which is the Agent type)
 #[test]
-fn eng_vlt_310_201_property_write_appends_a_change() {
+fn eng_vlt_390_201_property_write_appends_a_change() {
     let (_dir, vault) = open_vault();
     let space = "space-personal-vault";
     let doc = vault
@@ -295,7 +296,7 @@ fn eng_vlt_310_101_query_page_filters_sorts_and_pages() {
         .query_page(
             &ObjectQuery {
                 space_id: space.to_string(),
-                object_type: Some(ObjectType::Task),
+                object_types: vec![ObjectType::Task],
                 filters: vec![db_core::FilterPredicate {
                     property_key: "status".into(),
                     operator: db_core::FilterOperator::Eq,

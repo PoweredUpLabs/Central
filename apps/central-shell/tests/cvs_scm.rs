@@ -11,6 +11,8 @@ mod cvs_scm_110_201;
 mod cvs_scm_110_202;
 #[path = "suite/cvs_scm_110_203.rs"]
 mod cvs_scm_110_203;
+#[path = "suite/cvs_scm_210_110.rs"]
+mod cvs_scm_210_110;
 #[path = "suite/cvs_scm_210_201.rs"]
 mod cvs_scm_210_201;
 #[path = "suite/cvs_scm_210_202.rs"]
@@ -31,6 +33,8 @@ mod cvs_scm_220_205;
 mod cvs_scm_220_301;
 #[path = "suite/cvs_scm_230_101.rs"]
 mod cvs_scm_230_101;
+#[path = "suite/cvs_scm_230_110.rs"]
+mod cvs_scm_230_110;
 #[path = "suite/cvs_scm_230_201.rs"]
 mod cvs_scm_230_201;
 #[path = "suite/cvs_scm_230_202.rs"]
@@ -190,6 +194,12 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_scm_220_301", "cvs_scm_220_301_view_default_template_and_prefill") => {
             cvs_scm_220_301::cvs_scm_220_301_view_default_template_and_prefill()
         }
+        ("cvs_scm_210_110", "cvs_scm_210_110_object_types_user_first_system_locked") => {
+            cvs_scm_210_110::cvs_scm_210_110_object_types_user_first_system_locked()
+        }
+        ("cvs_scm_230_110", "cvs_scm_230_110_properties_user_first_system_locked") => {
+            cvs_scm_230_110::cvs_scm_230_110_properties_user_first_system_locked()
+        }
         ("cvs_scm_240_101", "cvs_scm_240_101_usage_counts") => {
             cvs_scm_240_101::cvs_scm_240_101_usage_counts()
         }
@@ -316,6 +326,14 @@ const TESTS: &[(&str, &str)] = &[
     (
         "cvs_scm_230_209",
         "cvs_scm_230_209_select_options_reorder_rename_and_delete",
+    ),
+    (
+        "cvs_scm_210_110",
+        "cvs_scm_210_110_object_types_user_first_system_locked",
+    ),
+    (
+        "cvs_scm_230_110",
+        "cvs_scm_230_110_properties_user_first_system_locked",
     ),
     ("cvs_scm_240_101", "cvs_scm_240_101_usage_counts"),
     (

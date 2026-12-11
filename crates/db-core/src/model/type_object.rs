@@ -3,7 +3,9 @@
 use crate::model::values::{
     layout_type_from_slug, layout_type_slug, read_bool_prop, read_id_list_prop, read_string_prop,
 };
-use crate::types::{LayoutType, ObjectDoc, ObjectId, ObjectType, PropertyValue};
+use crate::types::{
+    HeaderPosition, LayoutType, ObjectDoc, ObjectId, ObjectType, PropertiesViewMode, PropertyValue,
+};
 
 pub const TYPE_KIND: ObjectType = ObjectType::TypeObject;
 
@@ -37,6 +39,20 @@ pub fn type_featured_properties(doc: &ObjectDoc) -> Vec<ObjectId> {
 
 pub fn type_panel_properties(doc: &ObjectDoc) -> Vec<ObjectId> {
     read_id_list_prop(doc, "panel_properties")
+}
+
+/// Header position stored on the type object; Left when unset.
+pub fn type_header_position(doc: &ObjectDoc) -> HeaderPosition {
+    read_string_prop(doc, "header_position")
+        .and_then(|slug| HeaderPosition::from_slug(&slug))
+        .unwrap_or(HeaderPosition::Left)
+}
+
+/// Properties view stored on the type object; Line when unset.
+pub fn type_properties_view(doc: &ObjectDoc) -> PropertiesViewMode {
+    read_string_prop(doc, "properties_view")
+        .and_then(|slug| PropertiesViewMode::from_slug(&slug))
+        .unwrap_or(PropertiesViewMode::Line)
 }
 
 pub fn type_full_width(doc: &ObjectDoc) -> bool {

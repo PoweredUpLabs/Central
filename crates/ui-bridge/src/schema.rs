@@ -203,6 +203,27 @@ pub struct SchemaListRow {
     pub usage: String,
     pub binned: bool,
     pub format: String,
+    /// `"system"` (locked) or `"user"`. The hidden default flag is never shown.
+    pub tier: String,
+}
+
+fn tier_slug(vault: &VaultManager, object_id: &str, system_by_key: bool) -> String {
+    let tier = vault
+        .get_object(object_id)
+        .ok()
+        .flatten()
+        .and_then(|doc| db_core::schema_tier::schema_tier(&doc));
+    match tier {
+        Some(db_core::schema_tier::SchemaTier::System) => "system".into(),
+        Some(db_core::schema_tier::SchemaTier::User) => "user".into(),
+        None if system_by_key => "system".into(),
+        None => "user".into(),
+    }
+}
+
+/// Content model pages list User items first, then System (CVS.SCM.210.110 / 230.110).
+fn user_first(rows: &mut [SchemaListRow]) {
+    rows.sort_by_key(|row| row.tier == "system");
 }
 
 pub fn content_model_type_rows(
@@ -213,7 +234,13 @@ pub fn content_model_type_rows(
     for record in vault.list_type_library(space_id, true)? {
         let type_id = format!("{space_id}-type-{}", record.type_key);
         let count = vault.type_object_count(space_id, &record.type_key)? as i32;
+        let tier = tier_slug(
+            vault,
+            &type_id,
+            db_core::schema_tier::is_system_type_key(&record.type_key),
+        );
         rows.push(SchemaListRow {
+            tier,
             id: type_id,
             name: record.singular_name,
             detail: record.type_key,
@@ -223,6 +250,7 @@ pub fn content_model_type_rows(
             format: String::new(),
         });
     }
+    user_first(&mut rows);
     Ok(rows)
 }
 
@@ -249,7 +277,13 @@ pub fn content_model_property_rows(
         } else {
             type_names.join(",")
         };
+        let tier = tier_slug(
+            vault,
+            &record.property_id,
+            db_core::schema_tier::is_system_property_key(&record.key),
+        );
         rows.push(SchemaListRow {
+            tier,
             id: record.property_id,
             name: record.name,
             detail: record.key,
@@ -259,5 +293,6 @@ pub fn content_model_property_rows(
             format: property_format_slug(&record.format).to_string(),
         });
     }
+    user_first(&mut rows);
     Ok(rows)
 }

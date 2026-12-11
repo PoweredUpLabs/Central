@@ -192,7 +192,7 @@ impl VaultManager {
                     .and_then(PropertyValue::as_text)
                     != Some(crate::vault::SPACE_CONVERSATION_ROLE)
                 // Untyped space lists are user-facing: hide schema registry objects.
-                && (query.object_type.is_some()
+                && (query.type_filter_active()
                     || !matches!(
                         doc.object_type,
                         ObjectType::TypeObject
@@ -552,18 +552,15 @@ fn upsert_object_on_conn(conn: &rusqlite::Connection, doc: &ObjectDoc) -> Result
     Ok(())
 }
 
-/// Build an [`ObjectQuery`] for the legacy `query_objects` signature.
+/// Build an [`ObjectQuery`] for the legacy one-type `query_objects` signature.
 pub fn object_query_from_legacy(
     space_id: &str,
     object_type: Option<&ObjectType>,
     property_filters: &[FilterPredicate],
 ) -> ObjectQuery {
-    ObjectQuery {
-        space_id: space_id.to_string(),
-        object_type: object_type.cloned(),
-        filters: property_filters.to_vec(),
-        sort: Vec::new(),
-        offset: 0,
-        limit: usize::MAX / 4,
+    let mut query = ObjectQuery::in_space(space_id).with_filters(property_filters.to_vec());
+    if let Some(object_type) = object_type {
+        query = query.with_type(object_type.clone());
     }
+    query
 }

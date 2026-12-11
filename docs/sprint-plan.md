@@ -501,7 +501,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 **In scope.**
 
 - `CVS.BLK.140.001.DSK` Open an object in the layout its type recommends: document, note, task, profile, bookmark, query, collection, or media
-- `CVS.BLK.130.101.DSK` Properties sidebar for regular properties, grouped by the object’s type and by each collection it is filed under, separate from the featured header row
+- `SHL.RSB.210.101.DSK` Properties sidebar: the object's properties with their values in the type's order (Header, then Properties panel), with an Edit type button (replaces the retired `CVS.BLK.130.101.DSK`; #201)
 - `CVS.SCM.410.101.DSK` Type-settings sidebar: singular and plural name, icon, layout, header alignment, full width, and how featured properties are drawn
 - `CVS.SCM.410.201.DSK` In type settings, assign each property to featured, sidebar, files, or hidden
 - `CVS.SCM.410.202.DSK` Set the type’s default template and default view from the type-settings sidebar
@@ -1072,6 +1072,29 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `AGT.OBJ.210.503.DSK` In spaces the user invites it to, the assistant can create objects and apply bulk property edits; the user chooses a local model or a remote one
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
+
+## Documented shell controls (CNTRL-T-006)
+
+**IDs:** 14 (already on shipping controls; not a new sprint)
+
+Owner-approved on 2026-12-03 and 2026-12-04. Moved from `docs/taxonomy/dewey-proposed.md` into the code tree. Status stays 📋 until a passing Rust test plus review.
+
+**In scope.**
+
+- `SHL.CHN.130.201.DSK` Open settings (gear) in the channel sidebar
+- `SHL.SPC.220.204.DSK` New object of the type selected in Object Types
+- `SHL.SPC.230.105.DSK` Shared data sidebar link to the Shared Data ledger
+- `SHL.TOP.020.001.DSK` Status bar strip along the bottom of the canvas
+- `SHL.TOP.140.402.DSK` Vault privacy in the status bar
+- `SHL.TOP.150.101.DSK` Agent activity in the status bar
+- `SHL.TOP.180.101.DSK` Object stats in the status bar
+- `SHL.SET.270.101.DSK` Running build version in the status bar; a click opens Settings › Updates
+- `CVS.SCM.010.001.DSK` Schema & types panel frame and the Types button that opens it
+- `CVS.SCM.010.002.DSK` Templates and property library overlay frame and its close button
+- `CVS.BLK.010.002.DSK` Editor tools surface frame (reserved; Sprint 21 surface removed on staging)
+- `CVS.BLK.110.401.DSK` Object-level Private / Shared visibility toggle
+- `CVS.BLK.120.102.DSK` Featured properties row under the title
+- `CVS.BLK.210.201.DSK` To-do block checkbox marks the block done or not done
 
 ## Later — Wasm Playwright smoke (deferred)
 

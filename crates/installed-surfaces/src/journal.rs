@@ -79,7 +79,7 @@ pub fn inject_journal_pack(
         "journal_entry",
         "Journal entry",
         "Journal entries",
-        LayoutType::Note,
+        LayoutType::Basic,
         &["journal_template"],
         &["title", "journal_template", "entry_body", "journal_mood"],
     );

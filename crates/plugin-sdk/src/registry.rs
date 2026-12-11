@@ -1,0 +1,672 @@
+//! Host-side plugin registry (`ENG.XRT.010.201.COR`, MCP routing `ENG.XRT.510.501.COR`).
+//!
+//! Central's shell builds one [`PluginHost`], registers its compiled-in plugins and asks it
+//! for the Marketplace catalog and for each seam's contributions. Every call into a plugin
+//! gets a [`PermissionedHost`] that enforces that plugin's `[permissions]`.
+
+use std::collections::BTreeMap;
+use std::sync::{Arc, RwLock, Weak};
+
+use semver::Version;
+
+use crate::{
+    effective_tier, is_compatible, mcp_slug, sdk_label, Category, Command, CommandOutcome, Host,
+    HostError, Manifest, ObjectQuery, ObjectSnapshot, PanelEvent, PanelView, Plugin, PluginError,
+    RegisteredMcpTool, Seam, SettingValue, SettingsPage, StatusItem, Tier, TierProof,
+    FIRST_PARTY_PREFIX,
+};
+
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
+pub enum RegisterError {
+    #[error("a plugin with id `{0}` is already registered")]
+    Duplicate(String),
+    #[error(
+        "`{0}` uses the `central-plugin-` prefix, which is reserved for Central's own plugins"
+    )]
+    ReservedPrefix(String),
+    #[error("`{plugin}` offers {kind} `{item}` that its plugin.toml [contributes] does not list")]
+    Undeclared {
+        plugin: String,
+        kind: &'static str,
+        item: String,
+    },
+    #[error("MCP tool `{0}` is already registered by another plugin")]
+    DuplicateMcpTool(String),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
+pub enum UseError {
+    #[error("no plugin `{0}`")]
+    UnknownPlugin(String),
+    #[error("`{0}` is not installed")]
+    NotInstalled(String),
+    #[error("{0}")]
+    Incompatible(String),
+    #[error("`{plugin}` does not offer {kind} `{item}`")]
+    Undeclared {
+        plugin: String,
+        kind: &'static str,
+        item: String,
+    },
+    #[error(transparent)]
+    Plugin(#[from] PluginError),
+}
+
+/// One row of the Marketplace Plugins tab.
+#[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
+pub struct CatalogEntry {
+    pub id: String,
+    pub name: String,
+    pub version: String,
+    pub summary: String,
+    pub icon: String,
+    pub declared_tier: Tier,
+    /// What the Marketplace shows and sorts by.
+    pub tier: Tier,
+    pub category: Category,
+    /// From `permissions.network`, for "Connects to".
+    pub connects_to: Vec<String>,
+    pub compatible: bool,
+    /// Why it can't be installed, for example "Needs plugin SDK 0.2".
+    pub reason: Option<String>,
+    pub installed: bool,
+}
+
+struct Entry {
+    plugin: Arc<dyn Plugin>,
+    tier: Tier,
+    reason: Option<String>,
+    installed: bool,
+}
+
+impl Entry {
+    fn manifest(&self) -> &Manifest {
+        self.plugin.manifest()
+    }
+}
+
+struct Inner {
+    sdk: Version,
+    backend: RwLock<Arc<dyn Host>>,
+    plugins: RwLock<Vec<Entry>>,
+}
+
+/// The registry. Cheap to clone; clones share state.
+#[derive(Clone)]
+pub struct PluginHost {
+    inner: Arc<Inner>,
+}
+
+impl PluginHost {
+    /// A registry for a host whose SDK is `host_sdk`, with no backend (every vault call fails
+    /// with `Unsupported`) until [`PluginHost::set_backend`].
+    pub fn new(host_sdk: Version) -> Self {
+        Self {
+            inner: Arc::new(Inner {
+                sdk: host_sdk,
+                backend: RwLock::new(Arc::new(NoBackend)),
+                plugins: RwLock::new(Vec::new()),
+            }),
+        }
+    }
+
+    /// The shell's own [`Host`]: vault, settings, secrets, UI requests.
+    pub fn set_backend(&self, backend: Arc<dyn Host>) {
+        *self.inner.backend.write().expect("backend lock") = backend;
+    }
+
+    pub fn sdk(&self) -> &Version {
+        &self.inner.sdk
+    }
+
+    /// Adds a plugin. An incompatible plugin is kept and listed as disabled.
+    pub fn register(&self, plugin: Box<dyn Plugin>, proof: TierProof) -> Result<(), RegisterError> {
+        let plugin: Arc<dyn Plugin> = Arc::from(plugin);
+        let m = plugin.manifest();
+        let id = m.plugin.id.clone();
+        if id.starts_with(FIRST_PARTY_PREFIX) && proof != TierProof::FirstPartyBuild {
+            return Err(RegisterError::ReservedPrefix(id));
+        }
+        check_declared(plugin.as_ref())?;
+        let mut plugins = self.inner.plugins.write().expect("plugins lock");
+        if plugins.iter().any(|e| e.manifest().plugin.id == id) {
+            return Err(RegisterError::Duplicate(id));
+        }
+        if let Some(tools) = plugin.mcp_tools() {
+            let slug = mcp_slug(&id);
+            for tool in tools.list() {
+                let qualified = format!("{slug}_{}", tool.name);
+                let taken = plugins.iter().any(|e| {
+                    e.plugin.mcp_tools().is_some_and(|t| {
+                        let s = mcp_slug(&e.manifest().plugin.id);
+                        t.list()
+                            .iter()
+                            .any(|o| format!("{s}_{}", o.name) == qualified)
+                    })
+                });
+                if taken {
+                    return Err(RegisterError::DuplicateMcpTool(qualified));
+                }
+            }
+        }
+        let reason = (!is_compatible(&m.plugin.sdk, &self.inner.sdk))
+            .then(|| format!("Needs plugin SDK {}", sdk_label(&m.plugin.sdk)));
+        let tier = effective_tier(m.plugin.tier, &id, proof);
+        plugins.push(Entry {
+            plugin,
+            tier,
+            reason,
+            installed: false,
+        });
+        Ok(())
+    }
+
+    /// Every registered plugin, sorted by effective tier, then name A to Z.
+    pub fn catalog(&self) -> Vec<CatalogEntry> {
+        let plugins = self.inner.plugins.read().expect("plugins lock");
+        let mut rows: Vec<CatalogEntry> = plugins
+            .iter()
+            .map(|e| {
+                let p = &e.manifest().plugin;
+                CatalogEntry {
+                    id: p.id.clone(),
+                    name: p.name.clone(),
+                    version: p.version.to_string(),
+                    summary: p.summary.clone(),
+                    icon: p.icon.clone(),
+                    declared_tier: p.tier,
+                    tier: e.tier,
+                    category: p.category,
+                    connects_to: e.manifest().permissions.network.clone(),
+                    compatible: e.reason.is_none(),
+                    reason: e.reason.clone(),
+                    installed: e.installed,
+                }
+            })
+            .collect();
+        rows.sort_by(|a, b| {
+            a.tier
+                .rank()
+                .cmp(&b.tier.rank())
+                .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
+                .then_with(|| a.id.cmp(&b.id))
+        });
+        rows
+    }
+
+    pub fn manifest(&self, id: &str) -> Option<Manifest> {
+        self.with_entry(id, |e| e.manifest().clone()).ok()
+    }
+
+    pub fn is_installed(&self, id: &str) -> bool {
+        self.with_entry(id, |e| e.installed).unwrap_or(false)
+    }
+
+    /// Enables a plugin and calls `activate`. Installing twice is a no-op.
+    pub fn install(&self, id: &str) -> Result<(), UseError> {
+        let plugin = {
+            let plugins = self.inner.plugins.read().expect("plugins lock");
+            let e = find(&plugins, id)?;
+            if let Some(reason) = &e.reason {
+                return Err(UseError::Incompatible(reason.clone()));
+            }
+            if e.installed {
+                return Ok(());
+            }
+            e.plugin.clone()
+        };
+        plugin.activate(&self.host_for(id))?;
+        self.set_installed(id, true);
+        Ok(())
+    }
+
+    /// Calls `deactivate` and disables the plugin. Its objects stay.
+    pub fn uninstall(&self, id: &str) -> Result<(), UseError> {
+        let plugin = {
+            let plugins = self.inner.plugins.read().expect("plugins lock");
+            let e = find(&plugins, id)?;
+            if !e.installed {
+                return Ok(());
+            }
+            e.plugin.clone()
+        };
+        plugin.deactivate(&self.host_for(id));
+        self.set_installed(id, false);
+        Ok(())
+    }
+
+    /// Commands of installed plugins: `(plugin id, command)`.
+    pub fn commands(&self) -> Vec<(String, Command)> {
+        self.installed()
+            .into_iter()
+            .flat_map(|(id, p)| {
+                p.commands()
+                    .map(|c| c.list())
+                    .unwrap_or_default()
+                    .into_iter()
+                    .map(move |c| (id.clone(), c))
+            })
+            .collect()
+    }
+
+    pub fn run_command(
+        &self,
+        plugin_id: &str,
+        command_id: &str,
+    ) -> Result<CommandOutcome, UseError> {
+        let p = self.installed_plugin(plugin_id)?;
+        declared(&p, "command", command_id, |m| &m.contributes.commands)?;
+        let commands = p
+            .commands()
+            .ok_or_else(|| undeclared(plugin_id, "command", command_id))?;
+        Ok(commands.run(&self.host_for(plugin_id), command_id)?)
+    }
+
+    /// Status items of installed plugins; items not listed in `[contributes]` are dropped.
+    pub fn status_items(&self) -> Vec<(String, StatusItem)> {
+        let mut out = Vec::new();
+        for (id, p) in self.installed() {
+            let Some(bar) = p.status_bar() else { continue };
+            let allowed = &p.manifest().contributes.status_items;
+            for item in bar.items(&self.host_for(&id)) {
+                if allowed.contains(&item.id) {
+                    out.push((id.clone(), item));
+                }
+            }
+        }
+        out
+    }
+
+    /// Settings pages of installed plugins: `(plugin id, page id)`, in manifest order.
+    pub fn settings_pages(&self) -> Vec<(String, String)> {
+        self.installed()
+            .into_iter()
+            .filter(|(_, p)| p.settings().is_some())
+            .flat_map(|(id, p)| {
+                p.manifest()
+                    .contributes
+                    .settings_pages
+                    .clone()
+                    .into_iter()
+                    .map(move |page| (id.clone(), page))
+            })
+            .collect()
+    }
+
+    pub fn settings_page(&self, plugin_id: &str, page_id: &str) -> Result<SettingsPage, UseError> {
+        let p = self.installed_plugin(plugin_id)?;
+        declared(&p, "settings page", page_id, |m| {
+            &m.contributes.settings_pages
+        })?;
+        let s = p
+            .settings()
+            .ok_or_else(|| undeclared(plugin_id, "settings page", page_id))?;
+        Ok(s.page(&self.host_for(plugin_id), page_id)?)
+    }
+
+    pub fn setting_changed(
+        &self,
+        plugin_id: &str,
+        page_id: &str,
+        key: &str,
+        value: SettingValue,
+    ) -> Result<(), UseError> {
+        let p = self.installed_plugin(plugin_id)?;
+        declared(&p, "settings page", page_id, |m| {
+            &m.contributes.settings_pages
+        })?;
+        let s = p
+            .settings()
+            .ok_or_else(|| undeclared(plugin_id, "settings page", page_id))?;
+        Ok(s.on_change(&self.host_for(plugin_id), page_id, key, value)?)
+    }
+
+    pub fn panel_view(&self, plugin_id: &str, panel_id: &str) -> Result<PanelView, UseError> {
+        let p = self.installed_plugin(plugin_id)?;
+        declared(&p, "panel", panel_id, |m| &m.contributes.panels)?;
+        let panels = p
+            .panels()
+            .ok_or_else(|| undeclared(plugin_id, "panel", panel_id))?;
+        Ok(panels.view(&self.host_for(plugin_id), panel_id)?)
+    }
+
+    pub fn panel_event(&self, plugin_id: &str, event: PanelEvent) -> Result<(), UseError> {
+        let p = self.installed_plugin(plugin_id)?;
+        declared(&p, "panel", &event.panel_id, |m| &m.contributes.panels)?;
+        let panels = p
+            .panels()
+            .ok_or_else(|| undeclared(plugin_id, "panel", &event.panel_id))?;
+        Ok(panels.on_event(&self.host_for(plugin_id), event)?)
+    }
+
+    /// MCP tools of installed plugins, named `<slug>_<name>`.
+    pub fn mcp_tools(&self) -> Vec<RegisteredMcpTool> {
+        let mut out = Vec::new();
+        for (id, p) in self.installed() {
+            let Some(tools) = p.mcp_tools() else { continue };
+            let slug = mcp_slug(&id);
+            for tool in tools.list() {
+                out.push(RegisteredMcpTool::new(
+                    format!("{slug}_{}", tool.name),
+                    id.clone(),
+                    tool,
+                ));
+            }
+        }
+        out
+    }
+
+    /// Routes an MCP call by qualified name.
+    pub fn call_mcp(
+        &self,
+        qualified: &str,
+        args: serde_json::Value,
+    ) -> Result<serde_json::Value, UseError> {
+        let tool = self
+            .mcp_tools()
+            .into_iter()
+            .find(|t| t.qualified == qualified)
+            .ok_or_else(|| UseError::UnknownPlugin(qualified.to_string()))?;
+        let p = self.installed_plugin(&tool.plugin_id)?;
+        let tools = p
+            .mcp_tools()
+            .ok_or_else(|| undeclared(&tool.plugin_id, "MCP tool", &tool.tool.name))?;
+        Ok(tools.call(&self.host_for(&tool.plugin_id), &tool.tool.name, args)?)
+    }
+
+    /// The permission-checked [`Host`] a plugin gets.
+    pub fn host_for(&self, plugin_id: &str) -> PermissionedHost {
+        let manifest = self.manifest(plugin_id);
+        PermissionedHost {
+            plugin_id: plugin_id.to_string(),
+            permissions: manifest.map(|m| m.permissions).unwrap_or_default(),
+            registry: Arc::downgrade(&self.inner),
+        }
+    }
+
+    fn with_entry<T>(&self, id: &str, f: impl FnOnce(&Entry) -> T) -> Result<T, UseError> {
+        let plugins = self.inner.plugins.read().expect("plugins lock");
+        find(&plugins, id).map(f)
+    }
+
+    fn set_installed(&self, id: &str, on: bool) {
+        let mut plugins = self.inner.plugins.write().expect("plugins lock");
+        if let Some(e) = plugins.iter_mut().find(|e| e.manifest().plugin.id == id) {
+            e.installed = on;
+        }
+    }
+
+    fn installed(&self) -> Vec<(String, Arc<dyn Plugin>)> {
+        let plugins = self.inner.plugins.read().expect("plugins lock");
+        plugins
+            .iter()
+            .filter(|e| e.installed)
+            .map(|e| (e.manifest().plugin.id.clone(), e.plugin.clone()))
+            .collect()
+    }
+
+    fn installed_plugin(&self, id: &str) -> Result<Arc<dyn Plugin>, UseError> {
+        let plugins = self.inner.plugins.read().expect("plugins lock");
+        let e = find(&plugins, id)?;
+        if !e.installed {
+            return Err(UseError::NotInstalled(id.to_string()));
+        }
+        Ok(e.plugin.clone())
+    }
+}
+
+fn find<'a>(plugins: &'a [Entry], id: &str) -> Result<&'a Entry, UseError> {
+    plugins
+        .iter()
+        .find(|e| e.manifest().plugin.id == id)
+        .ok_or_else(|| UseError::UnknownPlugin(id.to_string()))
+}
+
+fn undeclared(plugin: &str, kind: &'static str, item: &str) -> UseError {
+    UseError::Undeclared {
+        plugin: plugin.to_string(),
+        kind,
+        item: item.to_string(),
+    }
+}
+
+fn declared(
+    p: &Arc<dyn Plugin>,
+    kind: &'static str,
+    item: &str,
+    list: impl Fn(&Manifest) -> &Vec<String>,
+) -> Result<(), UseError> {
+    if list(p.manifest()).iter().any(|i| i == item) {
+        Ok(())
+    } else {
+        Err(undeclared(&p.manifest().plugin.id, kind, item))
+    }
+}
+
+/// Register-time check: listed commands and MCP tools must be declared, and a plugin may not
+/// fill a seam its manifest declares nothing for. Panels, status items and settings pages are
+/// checked again on every call.
+fn check_declared(plugin: &dyn Plugin) -> Result<(), RegisterError> {
+    let m = plugin.manifest();
+    let id = &m.plugin.id;
+    let err = |kind: &'static str, item: &str| RegisterError::Undeclared {
+        plugin: id.clone(),
+        kind,
+        item: item.to_string(),
+    };
+    if let Some(c) = plugin.commands() {
+        for cmd in c.list() {
+            if !m.contributes.commands.contains(&cmd.id) {
+                return Err(err("command", &cmd.id));
+            }
+        }
+    }
+    if let Some(t) = plugin.mcp_tools() {
+        for tool in t.list() {
+            if !m.contributes.mcp_tools.contains(&tool.name) {
+                return Err(err("MCP tool", &tool.name));
+            }
+        }
+    }
+    if plugin.panels().is_some() && m.contributes.panels.is_empty() {
+        return Err(err("panel", "(any)"));
+    }
+    if plugin.status_bar().is_some() && m.contributes.status_items.is_empty() {
+        return Err(err("status item", "(any)"));
+    }
+    if plugin.settings().is_some() && m.contributes.settings_pages.is_empty() {
+        return Err(err("settings page", "(any)"));
+    }
+    Ok(())
+}
+
+/// The [`Host`] one plugin sees: the shell's backend behind that plugin's permissions.
+/// Setting, secret and panel ids are qualified as `<plugin-id>/<id>` before they reach the
+/// backend, so plugins can't read each other's settings.
+pub struct PermissionedHost {
+    plugin_id: String,
+    permissions: crate::Permissions,
+    registry: Weak<Inner>,
+}
+
+impl PermissionedHost {
+    fn inner(&self) -> Result<Arc<Inner>, HostError> {
+        self.registry
+            .upgrade()
+            .ok_or_else(|| HostError::Backend("Central is shutting down".into()))
+    }
+
+    fn backend(&self) -> Result<Arc<dyn Host>, HostError> {
+        Ok(self.inner()?.backend.read().expect("backend lock").clone())
+    }
+
+    fn qualify(&self, key: &str) -> String {
+        format!("{}/{key}", self.plugin_id)
+    }
+
+    fn denied(&self, what: &str) -> HostError {
+        HostError::NotPermitted(format!("{} {what}", self.plugin_id))
+    }
+
+    fn may_write(&self, type_key: &str) -> Result<(), HostError> {
+        if self.permissions.write_types.iter().any(|t| t == type_key) {
+            Ok(())
+        } else {
+            Err(self.denied(&format!("may not write `{type_key}` objects")))
+        }
+    }
+}
+
+impl Host for PermissionedHost {
+    fn query(&self, q: &ObjectQuery) -> Result<Vec<ObjectSnapshot>, HostError> {
+        let read = &self.permissions.read_types;
+        if read.is_empty() {
+            return Ok(Vec::new());
+        }
+        if let Some(t) = &q.type_key {
+            if !read.contains(t) {
+                return Ok(Vec::new());
+            }
+        }
+        let rows = self.backend()?.query(q)?;
+        Ok(rows
+            .into_iter()
+            .filter(|o| read.contains(&o.type_key))
+            .collect())
+    }
+
+    fn create_object(
+        &self,
+        space_id: &str,
+        type_key: &str,
+        props: BTreeMap<String, serde_json::Value>,
+    ) -> Result<String, HostError> {
+        self.may_write(type_key)?;
+        self.backend()?.create_object(space_id, type_key, props)
+    }
+
+    fn update_properties(
+        &self,
+        object_id: &str,
+        props: BTreeMap<String, serde_json::Value>,
+    ) -> Result<(), HostError> {
+        let backend = self.backend()?;
+        let type_key = backend
+            .object_type(object_id)?
+            .ok_or_else(|| HostError::NotFound(object_id.to_string()))?;
+        self.may_write(&type_key)?;
+        backend.update_properties(object_id, props)
+    }
+
+    fn object_type(&self, object_id: &str) -> Result<Option<String>, HostError> {
+        let backend = self.backend()?;
+        let t = backend.object_type(object_id)?;
+        Ok(t.filter(|t| {
+            self.permissions.read_types.contains(t) || self.permissions.write_types.contains(t)
+        }))
+    }
+
+    fn setting(&self, key: &str) -> Option<SettingValue> {
+        self.backend().ok()?.setting(&self.qualify(key))
+    }
+
+    fn secret(&self, key: &str) -> Result<Option<String>, HostError> {
+        if !self.permissions.secrets {
+            return Err(self.denied("may not read secrets"));
+        }
+        self.backend()?.secret(&self.qualify(key))
+    }
+
+    fn set_secret(&self, key: &str, value: &str) -> Result<(), HostError> {
+        if !self.permissions.secrets {
+            return Err(self.denied("may not store secrets"));
+        }
+        self.backend()?.set_secret(&self.qualify(key), value)
+    }
+
+    fn refresh(&self, seam: Seam) {
+        let seam = match seam {
+            Seam::Panel(p) => Seam::Panel(self.qualify(&p)),
+            Seam::Settings(p) => Seam::Settings(self.qualify(&p)),
+            other => other,
+        };
+        if let Ok(b) = self.backend() {
+            b.refresh(seam);
+        }
+    }
+
+    fn open_panel(&self, panel_id: &str) {
+        if let Ok(b) = self.backend() {
+            b.open_panel(&self.qualify(panel_id));
+        }
+    }
+
+    fn mcp_catalog(&self) -> Result<Vec<RegisteredMcpTool>, HostError> {
+        if !self.permissions.serve_mcp {
+            return Err(self.denied("may not read the MCP catalog"));
+        }
+        Ok(PluginHost {
+            inner: self.inner()?,
+        }
+        .mcp_tools())
+    }
+
+    fn call_mcp(
+        &self,
+        qualified: &str,
+        args: serde_json::Value,
+    ) -> Result<serde_json::Value, HostError> {
+        if !self.permissions.serve_mcp {
+            return Err(self.denied("may not call MCP tools"));
+        }
+        PluginHost {
+            inner: self.inner()?,
+        }
+        .call_mcp(qualified, args)
+        .map_err(|e| HostError::Backend(e.to_string()))
+    }
+}
+
+/// Backend used before the shell sets one.
+struct NoBackend;
+
+impl Host for NoBackend {
+    fn query(&self, _q: &ObjectQuery) -> Result<Vec<ObjectSnapshot>, HostError> {
+        Err(HostError::Unsupported)
+    }
+    fn create_object(
+        &self,
+        _: &str,
+        _: &str,
+        _: BTreeMap<String, serde_json::Value>,
+    ) -> Result<String, HostError> {
+        Err(HostError::Unsupported)
+    }
+    fn update_properties(
+        &self,
+        _: &str,
+        _: BTreeMap<String, serde_json::Value>,
+    ) -> Result<(), HostError> {
+        Err(HostError::Unsupported)
+    }
+    fn setting(&self, _key: &str) -> Option<SettingValue> {
+        None
+    }
+    fn secret(&self, _key: &str) -> Result<Option<String>, HostError> {
+        Err(HostError::Unsupported)
+    }
+    fn set_secret(&self, _key: &str, _value: &str) -> Result<(), HostError> {
+        Err(HostError::Unsupported)
+    }
+    fn refresh(&self, _seam: Seam) {}
+    fn open_panel(&self, _panel_id: &str) {}
+    fn mcp_catalog(&self) -> Result<Vec<RegisteredMcpTool>, HostError> {
+        Err(HostError::Unsupported)
+    }
+    fn call_mcp(&self, _: &str, _: serde_json::Value) -> Result<serde_json::Value, HostError> {
+        Err(HostError::Unsupported)
+    }
+}

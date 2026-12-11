@@ -22,7 +22,7 @@ fn eng_vlt_320_101_projection_rebuilds_identically() {
     }
     let query = ObjectQuery {
         space_id: space.to_string(),
-        object_type: Some(ObjectType::Task),
+        object_types: vec![ObjectType::Task],
         filters: vec![FilterPredicate {
             property_key: "status".into(),
             operator: FilterOperator::Eq,
@@ -110,8 +110,9 @@ fn eng_vlt_320_102_bad_signature_is_quarantined() {
     assert!(vault.get_object(&good.id).unwrap().is_some());
 }
 
+/// Dewey: `ENG.VLT.390.202.COR` (recoded from `ENG.VLT.320.201.COR`, which is the Added date property)
 #[test]
-fn eng_vlt_320_201_failed_projection_write_rolls_back_the_change() {
+fn eng_vlt_390_202_failed_projection_write_rolls_back_the_change() {
     let dir = tempdir().unwrap();
     let vault = VaultManager::init_or_load(dir.path()).unwrap();
     let space = "space-personal-vault";

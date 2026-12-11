@@ -36,8 +36,29 @@ TTS (Piper offline fallback) → 24 kHz PCM16 frames, with barge-in through a
 
 Default builds need neither cmake nor a GPU toolkit. `--features whisper`
 builds whisper.cpp through `whisper-rs-sys` and needs cmake, clang and the C++
-standard library headers (`libstdc++-14-dev` on Ubuntu 24.04). The GPU
-features only take effect together with `whisper` and are untested.
+standard library headers (`libstdc++-14-dev` on Ubuntu 24.04).
+
+### GPU acceleration (v0.0.2+)
+
+| Platform | Recommended build | Notes |
+|----------|-------------------|--------|
+| Linux + NVIDIA (e.g. Omarchy) | `--features whisper,cuda` | Needs CUDA toolkit in `PATH` / `LD_LIBRARY_PATH` at runtime |
+| Linux / Windows + Vulkan GPU | `--features whisper,vulkan` | Uses whisper-rs Vulkan backend |
+| macOS Apple Silicon | `--features whisper,metal` | Metal backend |
+| CI / cloud VM without GPU | `--features whisper` (default `cpu`) | CPU only; no GPU toolkit required |
+
+Only **one** GPU backend can be linked per binary (Cargo feature choice). Runtime env vars (also wired in `voice-server`):
+
+- `WHISPER_USE_GPU` — `auto` (default), `true`, or `false`. When auto/true and a GPU backend was compiled in, Whisper tries GPU first and **falls back to CPU** if the device or driver is missing.
+- `WHISPER_GPU_BACKEND` — optional check (`cpu` \| `cuda` \| `vulkan` \| `metal`) that the operator build matches the binary.
+- `WHISPER_GPU_DEVICE` — device index (default `0`).
+
+Example (NVIDIA workstation):
+
+```sh
+cargo build -p voice-server --release --features whisper,cuda
+WHISPER_MODEL_PATH=/path/to/ggml-base.en.bin WHISPER_USE_GPU=auto cargo run -p voice-server --features whisper,cuda
+```
 
 ## Silero VAD (`silero` feature)
 
