@@ -3380,15 +3380,13 @@ fn build_ui_properties_for_doc(
         }
         // Editor fields (description and the like) stay on the model for the
         // page, but aren't sidebar rows.
-        for key in ["description"] {
-            if seen.insert(key.to_string()) {
-                if let Some(value) = doc_property(doc, key) {
-                    let is_public = doc.public_properties.contains_key(key);
-                    let mut row =
-                        make_ui_property(vault, doc, key, value, is_public, space_objects);
-                    row.section = "editor".to_string();
-                    out.push(row);
-                }
+        let key = "description";
+        if seen.insert(key.to_string()) {
+            if let Some(value) = doc_property(doc, key) {
+                let is_public = doc.public_properties.contains_key(key);
+                let mut row = make_ui_property(vault, doc, key, value, is_public, space_objects);
+                row.section = "editor".to_string();
+                out.push(row);
             }
         }
     } else {

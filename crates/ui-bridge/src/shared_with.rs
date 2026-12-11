@@ -142,6 +142,7 @@ impl UiProperty {
             linked_objects: Vec::new(),
             picker_candidates: Vec::new(),
             allowed_types_csv: String::new(),
+            hover_tip: String::new(),
         }
     }
 }

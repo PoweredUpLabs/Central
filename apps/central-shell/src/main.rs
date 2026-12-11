@@ -89,6 +89,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         return central_shell::run_installed_surface(&data_dir);
     }
     let window = CentralShell::new()?;
+    central_shell::apply_shell_initial_window_size(&window);
     // Slint requires a platform before set_xdg_app_id; call after the first window.
     central_shell::apply_xdg_app_id();
 

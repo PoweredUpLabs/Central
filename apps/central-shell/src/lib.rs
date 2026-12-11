@@ -10,8 +10,13 @@ use ui_bridge::{
 
 pub mod build_info;
 pub mod dashboard;
+mod shell_window;
 
 slint::include_modules!();
+
+pub use shell_window::{
+    apply_shell_initial_window_size, SHELL_INITIAL_HEIGHT, SHELL_INITIAL_WIDTH,
+};
 
 mod editor_ui;
 mod marketplace_packs;
