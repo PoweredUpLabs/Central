@@ -210,7 +210,8 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.HST.010.002.DSK` Central surface & color tokens (`design-tokens.slint`) (📋) — prior evidence (unverified, was ✅): `apps/central-shell/ui/design-tokens.slint`
 - `SHL.HST.010.003.DSK` Typography & icon font loader (📋) — prior evidence (unverified, was 📋): N1; no in-app font loader yet
 - `SHL.HST.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar (📋)
-- `SHL.HST.030.001.WIN` Windows 11 native `.exe` build without WebView2 (📋) — prior evidence (unverified, was ✅): `.github/workflows/win11-shell.yml`
+- `SHL.HST.030.001.WIN` Windows 11 native `.exe` build without WebView2 (📋) — built locally via `scripts/release.sh windows`
+- `SHL.HST.030.002.WIN` Windows app folders: vault (`%APPDATA%\Central`), config, state, cache (`%LOCALAPPDATA%\Central\{config,state,cache}`) and crash reports (📋)
 
 **SHL.CHN — Zone 1: Channel Sidebar** (one sidebar for spaces and channels; 200px full, 64px slim icon rail, or hidden)
 
@@ -565,11 +566,15 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 - `ENG.QAH.010.101.BLD` Slint UI smoke harness & `@N-####` runner (📋)
 - `ENG.QAH.040.101.BLD` Voice STAGING manual checklist / QA doc (CNTRL-T-016) (📋)
+- `ENG.QAH.050.101.BLD` Release smoke test per OS: `docs/testing/release-smoke.md` plus automated `scripts/release.sh verify` (📋)
 
 **ENG.OPS**
 
 - `ENG.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate (📋)
 - `ENG.OPS.080.101.BLD` Plugin layout gate: `plugin.toml`, shell feature and registry line per `plugins/*` crate; core never depends on a plugin (📋)
+- `ENG.OPS.100.101.BLD` `scripts/release.sh` builds the Windows release files locally (native on Windows, or cross-compiled from Linux) into the same draft as the Linux files (📋)
+- `ENG.OPS.100.102.BLD` Windows installer: `packaging/windows/central.nsi` builds a per-user installer with a Start menu entry and an uninstaller that keeps the vault (📋)
+- `ENG.OPS.100.201.BLD` `scripts/release.sh promote` turns a smoke-tested batch into the production draft (0.1.0), byte for byte (📋)
 
 ### Status counts
 

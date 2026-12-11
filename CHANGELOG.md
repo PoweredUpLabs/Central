@@ -17,6 +17,19 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **Windows 11 build, NSIS installer, and 0.1.0 release pipeline** (`CNTRL-F-001`
+  / #133, branch `antigrav/cntrl-f-001-windows-release`). Static CRT
+  (`.cargo/config.toml` `+crt-static`), embedded icon and `VERSIONINFO`
+  (`packaging/windows/central.ico`, `central.rc`), parent-console attach for CLI
+  flags (`--version`, `--print-paths`), Windows app folders
+  (`%APPDATA%\Central` and `%LOCALAPPDATA%\Central\{config,state,cache}` with
+  crash reports on every OS), per-user NSIS installer (`packaging/windows/central.nsi`),
+  local `scripts/release.sh` steps (`windows`, `verify`, `upload`, `promote`,
+  `--no-windows`, `--with-ai`), and the per-OS release smoke checklist
+  (`docs/testing/release-smoke.md`). Dewey: `SHL.HST.030.001.WIN`,
+  `SHL.HST.030.002.WIN`, `ENG.OPS.100.101.BLD`, `ENG.OPS.100.102.BLD`,
+  `ENG.OPS.100.201.BLD`, `ENG.QAH.050.101.BLD`.
+
 - **Packs as plugin dependencies** (`CNTRL-F-043` / #217, branch
   `claude/project-thread-wxmg97`, [#256](https://github.com/PoweredUpLabs/Central/pull/256)). A plugin that lists type packs in
   `plugin.toml` (`[requires] packs`) gets an offer card on Install for the packs

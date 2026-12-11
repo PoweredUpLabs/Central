@@ -5,23 +5,24 @@ packaging files (or a stub README until it has some), and every release keeps
 its built files in a folder of the same name under `releases/<stamp>/`
 (see [`docs/releases.md`](../docs/releases.md)).
 
-| Folder | Platform | Dewey platform | Proposed Dewey code | Ships as | Status |
+| Folder | Platform | Dewey platform | Dewey code | Ships as | Status |
 | --- | --- | --- | --- | --- | --- |
-| [`arch/`](arch/) | Arch Linux / Omarchy | `LNX` | `ENG.OPS.060.101.LNX` | pacman package `central-desktop`, tarball, smoke-test binary | **Building** (`scripts/release.sh`) |
-| [`windows/`](windows/) | Windows 11 | `WIN` | `ENG.OPS.060.102.WIN` | `central-win11-vYY.MM.DDbX.exe`; installer later | **CI only** (Actions workflow) |
-| [`macos/`](macos/) | macOS | `MAC` | `ENG.OPS.060.103.MAC` | `Central.app` in a `.dmg` | Stub |
-| [`android/`](android/) | Android | `AND` | `ENG.OPS.060.104.AND` | `.apk` for testing, `.aab` for the Play Store | Stub |
-| [`ios/`](ios/) | iOS / iPadOS | `IOS` | `ENG.OPS.060.105.IOS` | `.ipa` through TestFlight | Stub |
-| [`docker/`](docker/) | Docker / NAS | `SVR` | `ENG.OPS.060.106.SVR` | `central-node` container image | Image builds from the root `Dockerfile`; not released yet |
-| [`web/`](web/) | Web app | `WEB` | `ENG.OPS.060.107.WEB` | Axum + Askama server, optional Slint Wasm islands | Stub |
+| [`arch/`](arch/) | Arch Linux / Omarchy | `LNX` | `ENG.OPS.020.203.BLD` | pacman package `central-desktop`, tarball, smoke-test binary | **Building** (`scripts/release.sh`) |
+| [`windows/`](windows/) | Windows 11 | `WIN` | `ENG.OPS.100.101.BLD`, `ENG.OPS.100.102.BLD` | `Central-<stamp>-INSTALL-win11-x64.exe` (NSIS), `PORTABLE` zip, `SMOKE` exe | **Installer and zip built locally** (`scripts/release.sh windows`) |
+| [`macos/`](macos/) | macOS | `MAC` | — (future) | `Central.app` in a `.dmg` | Stub |
+| [`android/`](android/) | Android | `AND` | — (future) | `.apk` for testing, `.aab` for the Play Store | Stub |
+| [`ios/`](ios/) | iOS / iPadOS | `IOS` | — (future) | `.ipa` through TestFlight | Stub |
+| [`docker/`](docker/) | Docker / NAS | `SVR` | — (future) | `central-node` container image | Image builds from the root `Dockerfile`; not released yet |
+| [`web/`](web/) | Web app | `WEB` | — (future) | Axum + Askama server, optional Slint Wasm islands | Stub |
 
 [`linux/`](linux/) is not a release target. It holds the desktop file and icons
 that every Linux package (today the Arch one) copies in.
 
-The Dewey codes are proposals under Dewey v4 (`docs/taxonomy/dewey-draft.md`):
-layer `ENG`, module `OPS` (DevOps & Docs), a new section `060` for release
-packaging, and the platform code from `docs/taxonomy/v4-platforms.yaml`. They are
-not in `docs/roadmap.md` yet, so they stay 📋 until a review adds them with a test.
+Release packaging codes live in layer `ENG`, module `OPS` (DevOps & Docs), with
+platform `BLD` per `docs/taxonomy/dewey-draft.md` §3.2 (`ENG.OPS.100.101.BLD`
+for local Windows release builds, `ENG.OPS.100.102.BLD` for the NSIS installer,
+`ENG.OPS.100.201.BLD` for production promotion, and `ENG.QAH.050.101.BLD` for
+the per-OS release smoke test).
 
 ## Adding a platform build
 

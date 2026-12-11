@@ -1,0 +1,33 @@
+Central @APP_VERSION@ for Windows 11 (x64)
+Release batch: @BATCH@
+
+Central is a local-first desktop app for notes, tasks, properties and queries.
+Everything you make is stored on this computer, in your Central vault.
+
+FIRST START: WINDOWS SMARTSCREEN
+  This build is not code-signed yet, so Windows SmartScreen may say
+  "Windows protected your PC". Click "More info", then "Run anyway".
+  Compare the file's SHA-256 with SHA256SUMS on the release page first:
+    Get-FileHash .\Central-@BATCH@-INSTALL-win11-x64.exe
+
+WHERE YOUR DATA LIVES
+  Vault:                  %APPDATA%\Central
+  Settings, state, cache: %LOCALAPPDATA%\Central\config, \state, \cache
+  Crash reports:          %LOCALAPPDATA%\Central\state\crash
+  Run "Central.exe --print-paths" in PowerShell to see the exact folders.
+
+VERSION
+  Run "Central.exe --version" in PowerShell. It prints:
+    central @APP_VERSION@ (batch @BATCH@)
+
+REMOVING CENTRAL
+  Installer: Settings > Apps > Installed apps > Central > Uninstall.
+  Portable zip: delete the unzipped Central folder.
+  Either way your vault in %APPDATA%\Central stays. Delete that folder yourself
+  only if you want to remove your data too.
+
+If the window stays blank or closes at once, start it from PowerShell with
+  $env:SLINT_BACKEND = "winit-software"; .\Central.exe
+and report which one worked.
+
+Source and issues: https://github.com/PoweredUpLabs/Central
