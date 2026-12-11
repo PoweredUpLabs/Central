@@ -1,7 +1,7 @@
 # Current focus — read this before you start
 
 > Handoff for any agent or person joining Central work. Last updated
-> 2026-12-03 (America/Denver). Update this file when the focus changes, and
+> 2026-12-10 (America/Denver). Update this file when the focus changes, and
 > add what you did to [`CHANGELOG.md`](../../CHANGELOG.md).
 >
 > Statements marked **(chat)** come from Powerline's decisions in the project
@@ -48,8 +48,11 @@ GitHub Releases, `scripts/release.sh`, `docs/releases.md`), #75
 
 ### Known follow-ups (left on purpose by those PRs)
 
-- #72: rail width is `200px` in code and `64px` in Figma, still open. The nine
-  proposed Dewey codes need Powerline's approval before the controls change.
+- #72: rail width closed (`CNTRL-B-004` / #127 /
+  [#188](https://github.com/PoweredUpLabs/Central/pull/188)). Code, docs and
+  tests are 200 / 64 / 0 for the channel sidebar and 200 / 0 for widgets.
+  Figma Staging page token is owner-only. The nine proposed Dewey codes need
+  Powerline's approval before the controls change.
 - #76: `scripts/release.sh` can't cut `vX.Y.Z` yet; the update notice ignores
   pre-release ordering; PKGBUILDs need `epoch=1`.
 - #77: `apps/central-shell/build.rs` still uses Slint's `material-dark` style
