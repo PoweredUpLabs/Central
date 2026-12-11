@@ -5,9 +5,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 const MVP_NEW_IDS: &[&str] = &[
-    "AGT.MCP.010.101.COR",
-    "AGT.MCP.010.201.COR",
-    "AGT.MCP.010.202.COR",
+    "AGT.CMD.010.501.MCP",
+    "AGT.CMD.010.101.MCP",
+    "AGT.CMD.010.201.MCP",
     "CVS.BLK.110.301.DSK",
     "CVS.BLK.110.302.DSK",
     "CVS.BLK.150.201.DSK",

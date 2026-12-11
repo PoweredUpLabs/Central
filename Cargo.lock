@@ -101,6 +101,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "ai-hub"
+version = "0.0.2"
+dependencies = [
+ "axum 0.7.9",
+ "chrono",
+ "db-core",
+ "http-body-util",
+ "local-api",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tower",
+ "tracing",
+ "ureq 2.12.1",
+]
+
+[[package]]
 name = "allocator-api2"
 version = "0.2.22"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1148,6 +1166,7 @@ dependencies = [
 name = "central-shell"
 version = "0.0.2"
 dependencies = [
+ "ai-hub",
  "arboard",
  "axum 0.8.9",
  "db-core",
