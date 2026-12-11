@@ -71,14 +71,10 @@ impl LocalRuntime for PluginLocalRuntimeAdapter {
     }
 
     fn start(&self) -> Result<(), LocalRuntimeError> {
-        self.inner
-            .start()
-            .map_err(|_| LocalRuntimeError::NotSupported)
+        self.inner.start().map_err(|_| LocalRuntimeError::NotSupported)
     }
 
     fn stop(&self) -> Result<(), LocalRuntimeError> {
-        self.inner
-            .stop()
-            .map_err(|_| LocalRuntimeError::NotSupported)
+        self.inner.stop().map_err(|_| LocalRuntimeError::NotSupported)
     }
 }

@@ -63,24 +63,25 @@ fn parse_anthropic_sse(body: &str) -> Result<Vec<ProviderEvent>, ProviderError> 
                     });
                 }
             }
-            Some("content_block_start") => {
-                if v.pointer("/content_block/type").and_then(|t| t.as_str()) == Some("tool_use") {
-                    let id = v
-                        .pointer("/content_block/id")
-                        .and_then(|x| x.as_str())
-                        .unwrap_or("tool")
-                        .to_string();
-                    let name = v
-                        .pointer("/content_block/name")
-                        .and_then(|x| x.as_str())
-                        .unwrap_or("")
-                        .to_string();
-                    events.push(ProviderEvent::ToolCall {
-                        id,
-                        name,
-                        arguments: json!({}),
-                    });
-                }
+            Some("content_block_start")
+                if v.pointer("/content_block/type").and_then(|t| t.as_str())
+                    == Some("tool_use") =>
+            {
+                let id = v
+                    .pointer("/content_block/id")
+                    .and_then(|x| x.as_str())
+                    .unwrap_or("tool")
+                    .to_string();
+                let name = v
+                    .pointer("/content_block/name")
+                    .and_then(|x| x.as_str())
+                    .unwrap_or("")
+                    .to_string();
+                events.push(ProviderEvent::ToolCall {
+                    id,
+                    name,
+                    arguments: json!({}),
+                });
             }
             _ => {}
         }

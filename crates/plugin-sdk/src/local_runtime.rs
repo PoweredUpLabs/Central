@@ -44,10 +44,10 @@ pub trait ContributedLocalRuntime: Send + Sync {
     fn health(&self) -> ContributedRuntimeHealth;
     fn list_models(&self) -> Result<Vec<ContributedModel>, String>;
     fn endpoint(&self) -> ContributedRuntimeEndpoint;
-    fn start(&self) -> Result<(), ()> {
-        Err(())
+    fn start(&self) -> Result<(), &'static str> {
+        Err("not supported")
     }
-    fn stop(&self) -> Result<(), ()> {
-        Err(())
+    fn stop(&self) -> Result<(), &'static str> {
+        Err("not supported")
     }
 }
