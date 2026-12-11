@@ -142,12 +142,17 @@ These live in `crates/db-core/tests/eng_ops_*.rs` and check the repo itself:
 
 ### Claiming issues
 
-So agents can see who has what and pick up free work:
+So agents can see who has what and pick up free work. Each agent has its own
+label: `claude` for Claude agents, and other agents use theirs the same way
+(for example `grok` for Grokbot).
 
-- **Before you start an issue**, check it. If it has the `claude` label, or an
+- **Before you start an issue**, check it. If it has an agent label, or an
   open PR or branch already names it, it's taken; pick another.
-- **When you take one**, add the `claude` label and comment with your branch name.
-- **If you drop it**, remove the label and say so in a comment.
+- **When you take one**, add your label and comment with your branch name.
+- **Keep the label from Doing through Done**, including after the PR merges and
+  the issue closes. Whoever finishes the issue keeps their label on it.
+- **Remove it only** if the issue goes back to To Do or you drop it, and say so
+  in a comment.
 
 ## 6. Dewey codes
 
