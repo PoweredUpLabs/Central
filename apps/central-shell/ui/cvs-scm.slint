@@ -4,12 +4,22 @@ import { CentralTokens } from "design-tokens.slint";
 import { UiSchemaProperty, UiTemplateCard } from "models.slint";
 import { PropertyDialog } from "schema/property-dialog.slint";
 import { OptionEditor, UiSchemaOption } from "schema/option-editor.slint";
-import { ContentModelScreen, UiContentModelRow } from "schema/content-model.slint";
 import {
     TypeEditSidebar, PropertyEditSidebar, TypeLayoutPreview, UiPreviewProperty
 } from "schema/type-edit-sidebar.slint";
 
-export { UiSchemaOption, UiContentModelRow, UiPreviewProperty }
+export struct UiContentModelRow {
+    id: string,
+    name: string,
+    detail: string,
+    object_count: int,
+    usage: string,
+    binned: bool,
+    format: string,
+    tier: string,
+}
+
+export { UiSchemaOption, UiPreviewProperty }
 
 export struct UiTypePropertyRow {
     id: string,
@@ -23,13 +33,13 @@ export global SchemaUiBridge {
     /// When true, SchemaWorkspace mounts Dewey probe controls. Leave false in
     /// the live shell so sprint harnesses keep unique accessible labels.
     in-out property <bool> harness_probes: false;
-    in-out property <bool> content_model_open: false;
     in-out property <bool> property_dialog_open: false;
     in-out property <bool> option_editor_open: false;
     in-out property <bool> type_delete_open: false;
     in-out property <bool> property_picker_open: false;
     in-out property <bool> property_context_open: false;
     in-out property <bool> editing_property: false;
+    in-out property <bool> default_type_picker_open: false;
     in-out property <string> space_id: "space-personal-vault";
     in-out property <string> selected_type_id: "";
     in-out property <string> selected_type_key: "";
@@ -74,9 +84,12 @@ export global SchemaUiBridge {
     // SHL.RSB.220.101 — editing-type sidebar and its preview canvas.
     in-out property <bool> type_editor_open: false;
     in-out property <bool> type_edit_locked: false;
+    in-out property <bool> type_edit_is_default: false;
     in-out property <string> type_edit_id: "";
     in-out property <string> type_edit_name: "";
     in-out property <string> type_edit_plural: "";
+    in-out property <string> type_edit_icon: "note";
+    in-out property <string> type_edit_error: "";
     in-out property <string> type_edit_layout: "basic";
     in-out property <string> type_edit_header_position: "left";
     in-out property <string> type_edit_properties_view: "line";
@@ -93,8 +106,11 @@ export global SchemaUiBridge {
     in-out property <string> property_edit_usage: "";
     in-out property <bool> property_edit_has_options: false;
     callback type-edit-rename(string);
+    callback type-edit-set-icon(string);
+    callback type-edit-delete();
     callback type-edit-set-layout(string, string, string, bool);
     callback type-edit-set-description-visible(bool);
+    callback set-default-type(string);
     callback property-edit-rename(string);
     callback property-edit-cycle-format();
 
@@ -739,26 +755,6 @@ export component SchemaWorkspace inherits Rectangle {
         }
     }
 
-    ContentModelScreen {
-        open <=> SchemaUiBridge.content_model_open;
-        types: SchemaUiBridge.content_types;
-        properties: SchemaUiBridge.content_properties;
-        default_type_id <=> SchemaUiBridge.default_type_id;
-        default_type_label <=> SchemaUiBridge.default_type_label;
-        types_summary <=> SchemaUiBridge.types_summary;
-        properties_summary <=> SchemaUiBridge.properties_summary;
-        usage_summary <=> SchemaUiBridge.usage_summary;
-        new-type => { SchemaUiBridge.new-type(); }
-        new-property => { SchemaUiBridge.new-property(); }
-        edit-type(id) => { SchemaUiBridge.edit-type(id); }
-        edit-property(id) => { SchemaUiBridge.edit-property(id); }
-        bin-type(id) => { SchemaUiBridge.bin-type(id); }
-        bin-property(id) => { SchemaUiBridge.bin-property(id); }
-        restore-item(id) => { SchemaUiBridge.restore-item(id); }
-        cycle-default-type => { SchemaUiBridge.cycle-default-type(); }
-        close => { SchemaUiBridge.content_model_open = false; }
-    }
-
     PropertyDialog {
         open <=> SchemaUiBridge.property_dialog_open;
         editing <=> SchemaUiBridge.editing_property;
@@ -1183,7 +1179,10 @@ export component TypeEditorScreen inherits Rectangle {
         TypeEditSidebar {
             type_name: SchemaUiBridge.type_edit_name;
             plural_name: SchemaUiBridge.type_edit_plural;
+            icon_token: SchemaUiBridge.type_edit_icon;
             locked: SchemaUiBridge.type_edit_locked;
+            is_default_type: SchemaUiBridge.type_edit_is_default;
+            error_message: SchemaUiBridge.type_edit_error;
             layout: SchemaUiBridge.type_edit_layout;
             header_position: SchemaUiBridge.type_edit_header_position;
             properties_view: SchemaUiBridge.type_edit_properties_view;
@@ -1191,6 +1190,8 @@ export component TypeEditorScreen inherits Rectangle {
             header_properties: SchemaUiBridge.type_edit_header_properties;
             close => { SchemaUiBridge.type_editor_open = false; }
             rename(text) => { SchemaUiBridge.type-edit-rename(text); }
+            set-icon(icon) => { SchemaUiBridge.type-edit-set-icon(icon); }
+            delete-type => { SchemaUiBridge.type-edit-delete(); }
             set-layout(l, h, v, f) => { SchemaUiBridge.type-edit-set-layout(l, h, v, f); }
             show_description: SchemaUiBridge.type_edit_description_visible;
             set-description-visible(visible) => { SchemaUiBridge.type-edit-set-description-visible(visible); }

@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use db_core::{LibraryPropertyDraft, ObjectType, PropertyFormat, SelectOptionPill, VaultManager};
-use schema_ui::{accessible_value, click_label, drive_schema_ui, wait_ms, SPACE};
+use schema_ui::{drive_schema_ui, wait_ms, SPACE};
 use slint::ComponentHandle;
 
 pub fn cvs_scm_230_101_property_library_screen() {
@@ -57,12 +57,12 @@ pub fn cvs_scm_230_101_property_library_screen() {
 
     let vault = Arc::new(Mutex::new(vault));
     drive_schema_ui(vault, |window| async move {
-        window
-            .global::<central_shell::SchemaUiBridge>()
-            .set_content_model_open(true);
+        let bridge = window.global::<central_shell::SchemaUiBridge>();
+        bridge.set_space_settings_open(true);
+        bridge.set_space_settings_page("properties".into());
+        bridge.invoke_refresh_content_model();
         wait_ms(Duration::from_millis(60)).await;
-        let _ = click_label(&window, "CVS.SCM.230.101.DSK").await;
-        let value = accessible_value(&window, "CVS.SCM.230.101.DSK")?;
+        let value = bridge.get_properties_summary().to_string();
         let expected = "format:select|options:Done#blue,Open#green|types:note,task|objects:Alpha,Beta|refreshed:true";
         if value != expected {
             return Err(format!("library value was {value}"));

@@ -17,6 +17,15 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **User types flow in Space settings** (`CNTRL-F-032` / #194, branch
+  `antigrav/cntrl-f-032-user-types`, open): retired the old `ContentModelScreen`
+  and routed Type library directly to Space settings > Object types; added the
+  Default type dropdown (`CVS.SCM.240.201.DSK`), Type icon picker
+  (`SHL.RSB.310.202.DSK`), and Delete type action (`SHL.RSB.220.202.DSK`,
+  hidden on System types, disabled on the Space default); New type now opens the
+  edit-type sidebar without featuring Status/Priority and auto-suffixes
+  duplicate keys; removed hardcoded `SPACE` in `schema_ui.rs` so Space settings
+  tracks the active Space.
 - **Agent provider layer MVP** (`CNTRL-F-014` / #140): unified `AgentProvider` /
   `ProviderRegistry` in `extensions/ai-hub/src/agent/` with cloud presets
   (OpenAI, Anthropic, Gemini, xAI, OpenRouter, Together, Fireworks, Groq,

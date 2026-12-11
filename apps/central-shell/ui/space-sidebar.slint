@@ -370,7 +370,8 @@ export component SpaceSidebar inherits Rectangle {
                     label: "Type library";
                     dewey: "CVS.SCM.010.001.DSK";
                     value: "open";
-                    selected: SchemaUiBridge.content_model_open;
+                    selected: SchemaUiBridge.space_settings_open
+                        && SchemaUiBridge.space_settings_page == "object_types";
                     clicked => {
                         SchemaUiBridge.open-content-model();
                     }

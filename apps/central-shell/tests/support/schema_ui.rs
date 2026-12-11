@@ -32,11 +32,6 @@ where
             window
                 .global::<central_shell::SchemaUiBridge>()
                 .set_harness_probes(true);
-            // Keep content model closed by default so Dewey probe controls on
-            // SchemaWorkspace stay clickable (overlays steal hit-testing).
-            window
-                .global::<central_shell::SchemaUiBridge>()
-                .set_content_model_open(false);
             window.show().map_err(|err| err.to_string())?;
             window
                 .window()

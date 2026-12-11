@@ -389,9 +389,17 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         |left, right| left.id == right.id,
     ));
 
+    let prev_space = bridge.get_active_space_id();
     bridge.set_active_space_id(SharedString::from(
         snapshot.sidebar.active_space_id.as_str(),
     ));
+    if prev_space.as_str() != snapshot.sidebar.active_space_id.as_str() {
+        let schema = window.global::<SchemaUiBridge>();
+        schema.set_space_id(SharedString::from(
+            snapshot.sidebar.active_space_id.as_str(),
+        ));
+        schema.invoke_refresh_content_model();
+    }
     if let Some(active_sp) = snapshot
         .ui_spaces
         .iter()

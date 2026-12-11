@@ -651,15 +651,8 @@ impl VaultManager {
             &format!("{trimmed}s"),
             LayoutType::Basic,
         )?;
-        let featured_ids: Vec<String> = ["status", "priority"]
-            .iter()
-            .filter_map(|k| {
-                self.property_object_by_key(space_id, k)
-                    .ok()
-                    .flatten()
-                    .map(|doc| doc.id)
-            })
-            .collect();
+        let actual_key = crate::model::type_key_of(&type_doc).unwrap_or(key);
+        let obj_type = ObjectType::Custom(actual_key);
         let hidden_ids: Vec<String> = ["links", "backlinks", "Links", "Backlinks"]
             .iter()
             .filter_map(|k| {
@@ -679,7 +672,7 @@ impl VaultManager {
             managed.set_property(
                 false,
                 "featured_properties",
-                PropertyValue::Objects(featured_ids.clone()),
+                PropertyValue::Objects(Vec::new()),
             )?;
             managed.set_property(
                 false,
@@ -700,7 +693,7 @@ impl VaultManager {
             properties_view: PropertiesViewMode::Line,
             full_width: false,
             template_ids: Vec::new(),
-            header_properties: vec!["status".to_string(), "priority".to_string()],
+            header_properties: Vec::new(),
             panel_properties: panel_props,
             hidden_properties: vec!["Links".to_string(), "Backlinks".to_string()],
         };

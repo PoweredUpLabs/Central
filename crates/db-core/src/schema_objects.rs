@@ -389,6 +389,19 @@ impl VaultManager {
             .find(|doc| type_key_of(doc).as_deref() == Some(key)))
     }
 
+    /// Change a User type's icon token. System types refuse icon changes.
+    pub fn set_type_icon(&self, type_id: &str, icon: &str) -> Result<ObjectDoc, VaultError> {
+        let icon = icon.trim();
+        if icon.is_empty() {
+            return Err(VaultError::InvalidInput("type icon cannot be empty".into()));
+        }
+        self.reject_locked_schema_change(type_id, crate::schema_tier::SchemaChange::LayoutChange)?;
+        self.apply_local(type_id, |managed| {
+            managed.set_property(false, "icon", PropertyValue::Text(icon.to_string()))?;
+            Ok(())
+        })
+    }
+
     pub fn create_type_object(
         &self,
         space_id: &str,
@@ -397,19 +410,20 @@ impl VaultManager {
         plural: &str,
         layout: LayoutType,
     ) -> Result<ObjectDoc, VaultError> {
-        let key = key.trim();
+        let base_key = key.trim();
         let name = name.trim();
-        if key.is_empty() || name.is_empty() {
+        if base_key.is_empty() || name.is_empty() {
             return Err(VaultError::InvalidInput(
                 "type key and name are required".into(),
             ));
         }
-        if self.type_object_by_key(space_id, key)?.is_some() {
-            return Err(VaultError::InvalidInput(format!(
-                "type key already exists: {key}"
-            )));
+        let mut key = base_key.to_string();
+        let mut suffix = 2u32;
+        while self.type_object_by_key(space_id, &key)?.is_some() {
+            key = format!("{base_key}_{suffix}");
+            suffix += 1;
         }
-        let id = type_object_id(space_id, key);
+        let id = type_object_id(space_id, &key);
         let plural = {
             let trimmed = plural.trim();
             if trimmed.is_empty() {

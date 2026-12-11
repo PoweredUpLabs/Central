@@ -45,7 +45,6 @@ const MVP_NEW_IDS: &[&str] = &[
     "CVS.SCM.110.202.DSK",
     "CVS.SCM.110.203.DSK",
     "CVS.SCM.220.301.DSK",
-    "CVS.SCM.240.101.DSK",
     "CVS.SCM.240.201.DSK",
     "ENG.CAS.220.301.COR",
     "ENG.CAS.220.302.COR",
