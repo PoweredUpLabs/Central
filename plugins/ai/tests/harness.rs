@@ -24,7 +24,7 @@ where
         window
             .global::<central_plugin_ai::agt_ui::AgtBridge>()
             .set_drawer_open(true);
-        central_plugin_ai::voice::app::wire_copilot_voice_bridge(&window);
+        central_plugin_ai::voice::app::wire_central_talk_voice_bridge(&window);
         test(window).await;
         slint::quit_event_loop().expect("quit");
     })

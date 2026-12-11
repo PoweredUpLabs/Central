@@ -55,9 +55,9 @@ export global AgtBridge {
     in-out property <string> context-object-id: "note-q3-budget";
     in-out property <string> context-title: "Q3 Budget";
     in-out property <string> context-type-name: "Note";
-    in-out property <string> copilot-draft: "Summarize this object";
-    in-out property <string> copilot-last: "";
-    in-out property <string> copilot-count: "0";
+    in-out property <string> central-talk-draft: "Summarize this object";
+    in-out property <string> central-talk-last: "";
+    in-out property <string> central-talk-count: "0";
 
     in-out property <string> voice-state: "idle";
     in-out property <string> voice-mode: "push-to-talk";
@@ -398,13 +398,13 @@ export global AgtBridge {
         self.drawer-open = !self.drawer-open;
     }
 
-    public function send-copilot() {
-        self.copilot-last = self.context-title + ": " + self.copilot-draft;
-        self.copilot-count = "1";
+    public function send-central-talk() {
+        self.central-talk-last = self.context-title + ": " + self.central-talk-draft;
+        self.central-talk-count = "1";
     }
 
-    public pure function copilot-value() -> string {
-        "grounded:" + self.context-title + "|last:" + self.copilot-last
+    public pure function central-talk-value() -> string {
+        "grounded:" + self.context-title + "|last:" + self.central-talk-last
     }
 
     public function pick-branch(index: int) {

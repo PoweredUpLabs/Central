@@ -11,10 +11,10 @@ pub fn agt_drw_150_301_voice_control_bar() {
         );
         assert_value_id(
             &window,
-            "AgtCopilotDrawer::voice-bar",
+            "AgtCentralTalkDrawer::voice-bar",
             "state:listening|mode:push-to-talk|muted:false|background:false",
         );
-        click_id(&window, "AgtCopilotDrawer::mute-btn").await;
+        click_id(&window, "AgtCentralTalkDrawer::mute-btn").await;
         central_plugin_ai::voice::app::voice_controller().apply_to(&bridge);
         assert!(bridge.get_voice_muted());
     });

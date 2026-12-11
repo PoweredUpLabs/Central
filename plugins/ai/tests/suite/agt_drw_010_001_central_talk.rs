@@ -1,8 +1,8 @@
-//! Dewey test `agt_drw_010_001_copilot_drawer_chrome`.
+//! Dewey test `agt_drw_010_001_central_talk_drawer_chrome`.
 
 include!("../harness.rs");
 
-pub fn agt_drw_010_001_copilot_drawer_chrome() {
+pub fn agt_drw_010_001_central_talk_drawer_chrome() {
     run(|window| async move {
         let open = labeled(&window, "AGT.DRW.010.001.DSK");
         assert_eq!(open.accessible_value().as_deref(), Some("open"));
@@ -11,7 +11,7 @@ pub fn agt_drw_010_001_copilot_drawer_chrome() {
             "open width {}",
             open.size().width
         );
-        click_id(&window, "AgtCopilotDrawer::drawer-toggle").await;
+        click_id(&window, "AgtCentralTalkDrawer::drawer-toggle").await;
         let collapsed = labeled(&window, "AGT.DRW.010.001.DSK");
         assert_eq!(collapsed.accessible_value().as_deref(), Some("collapsed"));
         assert!(

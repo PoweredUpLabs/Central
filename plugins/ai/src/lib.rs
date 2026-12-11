@@ -42,8 +42,8 @@ impl Plugin for AiPlugin {
 
     fn activate(&self, _host: &dyn Host) -> Result<(), PluginError> {
         voice::app::register_voice_grantees_stub();
-        let voice = voice::copilot_env::CopilotVoiceEnv::load();
-        voice::copilot_env::apply_to_process(&voice);
+        let voice = voice::central_talk_env::CentralTalkVoiceEnv::load();
+        voice::central_talk_env::apply_to_process(&voice);
         voice::ui::apply_voice_env_file_if_present();
         voice::ui::spawn_embedded_voice_if_enabled();
         Ok(())

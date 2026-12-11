@@ -320,7 +320,7 @@ export component CentralShell inherits Window {
             vertical-stretch: 1;
             spacing: 0px;
 
-            // ZONE 3: `TopBar` (44px fixed — breadcrumbs, search, +New, sync, share, Co-Pilot)
+            // ZONE 3: `TopBar` (44px fixed — breadcrumbs, search, +New, sync, share, Central Talk)
             topbar-host := Rectangle {
                 horizontal-stretch: 1;
                 // With both sidebars hidden, the top-left toggles sit on the canvas here.
@@ -727,7 +727,7 @@ export component CentralShell inherits Window {
                     CentralUiBridge.settings_modal_open = true;
                 }
                 open-plugin-status(plugin-id, item-id) => {
-                    PluginUiBridge.run-plugin-command(plugin-id, "copilot.open");
+                    PluginUiBridge.run-plugin-command(plugin-id, "central_talk.open");
                 }
                 open-updates => {
                     SettingsUiBridge.settings_tab = "updates";

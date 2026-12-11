@@ -2,7 +2,7 @@
 
 use std::sync::{Arc, RwLock};
 
-/// Conversation identifier for Co-Pilot audio routing.
+/// Conversation identifier for Central Talk audio routing.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ConversationId(pub String);
 

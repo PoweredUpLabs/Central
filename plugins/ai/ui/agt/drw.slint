@@ -1,7 +1,7 @@
 import { CentralTokens } from "../../../../apps/central-shell/ui/design-tokens.slint";
 import { AgtBridge } from "bridge.slint";
 
-export component AgtCopilotDrawer inherits Rectangle {
+export component AgtCentralTalkDrawer inherits Rectangle {
     width: AgtBridge.drawer-open ? CentralTokens.layout-inspector-drawer-width : 56px;
     clip: true;
     background: CentralTokens.color-bg-rail-outer;
@@ -100,7 +100,7 @@ export component AgtCopilotDrawer inherits Rectangle {
                     }
                 }
             }
-            copilot-chat := Rectangle {
+            central-talk-chat := Rectangle {
                 vertical-stretch: 1;
                 border-radius: CentralTokens.radius-lg;
                 background: CentralTokens.color-bg-surface-card;
@@ -108,7 +108,7 @@ export component AgtCopilotDrawer inherits Rectangle {
                 border-color: CentralTokens.color-border-subtle;
                 accessible-role: list;
                 accessible-label: "AGT.DRW.210.501.DSK";
-                accessible-value: AgtBridge.copilot-value();
+                accessible-value: AgtBridge.central-talk-value();
                 VerticalLayout {
                     padding: CentralTokens.spacing-md;
                     spacing: CentralTokens.spacing-sm;
@@ -137,14 +137,14 @@ export component AgtCopilotDrawer inherits Rectangle {
                             }
                         }
                     }
-                    if AgtBridge.copilot-count != "0": Text {
-                        text: AgtBridge.copilot-last;
+                    if AgtBridge.central-talk-count != "0": Text {
+                        text: AgtBridge.central-talk-last;
                         color: CentralTokens.color-text-primary;
                         font-size: CentralTokens.font-caption;
                         wrap: word-wrap;
                         vertical-stretch: 1;
                     }
-                    if AgtBridge.copilot-count == "0": Text {
+                    if AgtBridge.central-talk-count == "0": Text {
                         text: "Ask about the open object. The reply stays tied to that title.";
                         color: CentralTokens.color-text-secondary;
                         font-size: CentralTokens.font-caption;
@@ -256,14 +256,14 @@ export component AgtCopilotDrawer inherits Rectangle {
                     }
                     HorizontalLayout {
                         spacing: CentralTokens.spacing-sm;
-                        copilot-draft := TextInput {
+                        central-talk-draft := TextInput {
                             horizontal-stretch: 1;
-                            text <=> AgtBridge.copilot-draft;
+                            text <=> AgtBridge.central-talk-draft;
                             color: CentralTokens.color-text-primary;
                             font-size: CentralTokens.font-caption;
                             vertical-alignment: center;
                         }
-                        send-copilot := Rectangle {
+                        send-central-talk := Rectangle {
                             width: 64px;
                             height: 32px;
                             border-radius: CentralTokens.radius-sm;
@@ -278,7 +278,7 @@ export component AgtCopilotDrawer inherits Rectangle {
                             }
                             TouchArea {
                                 clicked => {
-                                    AgtBridge.send-copilot();
+                                    AgtBridge.send-central-talk();
                                 }
                             }
                         }

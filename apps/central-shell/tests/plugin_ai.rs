@@ -15,9 +15,10 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.as_slice() {
         [target, case]
-            if target == "shl_top_150_201" && case == "shl_top_150_201_copilot_drawer_toggle" =>
+            if target == "shl_top_150_201"
+                && case == "shl_top_150_201_central_talk_drawer_toggle" =>
         {
-            shl_top_150_201::shl_top_150_201_copilot_drawer_toggle()
+            shl_top_150_201::shl_top_150_201_central_talk_drawer_toggle()
         }
         [target, case]
             if target == "shl_chn_120_201" && case == "shl_chn_120_201_pepper_hq_pin" =>
