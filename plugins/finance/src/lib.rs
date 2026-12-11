@@ -4,6 +4,7 @@
 
 use central_plugin_sdk::{export_plugin, Manifest, Plugin};
 
+pub mod bank_sync;
 pub mod catalog;
 
 export_plugin!(Finance::default);

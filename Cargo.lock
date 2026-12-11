@@ -1169,6 +1169,7 @@ dependencies = [
  "central-plugin-sdk",
  "serde",
  "toml 0.8.2",
+ "ureq 2.12.1",
 ]
 
 [[package]]
