@@ -128,6 +128,9 @@ These live in `crates/db-core/tests/eng_ops_*.rs` and check the repo itself:
 - **Work item IDs**: `CNTRL-F-###` feature, `CNTRL-B-###` bug, `CNTRL-T-###`
   chore or task; numbers are never reused; regressions add `.2`, `.3`
   ([`docs/taxonomy/work-item-ids.md`](docs/taxonomy/work-item-ids.md)).
+  **Always** use `CNTRL-T-###`, `CNTRL-B-###`, or `CNTRL-F-###` when creating any
+  new GitHub issue (check existing issues/board for the highest number of that
+  kind and prefix the issue title with the next ID).
 - **Board**: GitHub Projects board "Central" (#1) is the source of truth.
   Statuses in use: Backlog → Design → To Do → Doing → Done (Canceled for
   dropped work). Review, Needs Attention and Blocked are not used for now;
@@ -143,12 +146,14 @@ These live in `crates/db-core/tests/eng_ops_*.rs` and check the repo itself:
 ### Claiming issues
 
 So agents can see who has what and pick up free work. Each agent has its own
-label: `claude` for Claude agents, and other agents use theirs the same way
-(for example `grok` for Grokbot).
+label: `claude` for Claude agents, `Antigrav` for Antigravity agents, `grok`
+for Grokbot, and other agents use theirs the same way.
 
-- **Before you start an issue**, check it. If it has an agent label, or an
-  open PR or branch already names it, it's taken; pick another.
-- **When you take one**, add your label and comment with your branch name.
+- **Before you start an issue**, check it. Never pull or start an issue that
+  already has another agent's label on it, or an open PR or branch that names
+  it; it's taken—pick another.
+- **When you take one**, always add your agent label (e.g. `Antigrav` for
+  Antigravity) and comment with your branch name.
 - **Keep the label from Doing through Done**, including after the PR merges and
   the issue closes. Whoever finishes the issue keeps their label on it.
 - **Remove it only** if the issue goes back to To Do or you drop it, and say so
