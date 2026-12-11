@@ -19,6 +19,8 @@ Docker container.
 
 **Private by design, extensible on demand.**
 
+Central is local first and you own all your data. Nothing outside gets in unless you allow it: when you add a third-party app or service, you choose which apps get access, to what, and what is shared and how.
+
 - **Local first.** Your data stays on your devices. Only trusted models touch it.
 - **Not built for Anytype, built better.** It looks and feels like Anytype, then goes further.
 - **Light core.** The main release ships only what it needs. Extra types, properties and tools come later as installable packs.
