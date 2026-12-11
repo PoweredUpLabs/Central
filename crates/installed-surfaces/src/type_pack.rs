@@ -17,6 +17,10 @@ use serde::{Deserialize, Serialize};
 /// First-party Media library pack (Book, Movie).
 pub const MEDIA_LIBRARY_PACK_ID: &str = "pack-media-library";
 const MEDIA_LIBRARY_JSON: &str = include_str!("../../../packs/pack-media-library/type-pack.json");
+/// First-party Freelance & 1099 Financial Ops pack (Time block, Invoice, Transaction,
+/// Receipt). Ledger, Billbot and Time Engine depend on it (`MKT.TPK.210.203.DSK`).
+pub const FREELANCE_OPS_PACK_ID: &str = "pack-freelance-ops";
+const FREELANCE_OPS_JSON: &str = include_str!("../../../packs/pack-freelance-ops/type-pack.json");
 
 /// One property a pack brings.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -89,9 +93,14 @@ pub fn media_library_pack() -> TypePack {
     TypePack::from_json(MEDIA_LIBRARY_JSON).expect("bundled media library pack is valid")
 }
 
+/// The first-party Freelance & 1099 Financial Ops pack.
+pub fn freelance_ops_pack() -> TypePack {
+    TypePack::from_json(FREELANCE_OPS_JSON).expect("bundled freelance ops pack is valid")
+}
+
 /// First-party type packs offered in the Marketplace Packs tab.
 pub fn first_party_type_packs() -> Vec<TypePack> {
-    vec![media_library_pack()]
+    vec![media_library_pack(), freelance_ops_pack()]
 }
 
 /// What one install did. Keys are type and property keys.

@@ -1,0 +1,13 @@
+{
+  "pack_id": "pack-freelance-ops",
+  "name": "Freelance & 1099 Financial Ops",
+  "version": "1.0.0",
+  "description": "Time blocks, invoices, transactions and receipts for freelance and 1099 work.",
+  "properties": [],
+  "types": [
+    { "name": "Time block", "properties": [] },
+    { "name": "Invoice", "properties": [] },
+    { "name": "Transaction", "properties": [] },
+    { "name": "Receipt", "properties": [] }
+  ]
+}

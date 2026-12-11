@@ -625,6 +625,7 @@ pub fn capability_manifest() -> ExtensionCapabilityManifest {
             ObjectType::Items,
         ],
         allowed_domains: vec!["127.0.0.1:31009".to_string()],
+        required_packs: Vec::new(),
         required_ucan_capabilities: vec![
             "connector/anytype-local".to_string(),
             "object/read".to_string(),

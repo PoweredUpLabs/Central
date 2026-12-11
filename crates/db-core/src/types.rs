@@ -1008,6 +1008,10 @@ pub struct ExtensionCapabilityManifest {
     pub allowed_emit_types: Vec<ObjectType>,
     pub allowed_domains: Vec<String>,
     pub required_ucan_capabilities: Vec<String>,
+    /// Dewey: `MKT.TPK.210.203.DSK` — type pack ids this tool needs in the Space.
+    /// Installing the tool offers to install any that are missing first.
+    #[serde(default)]
+    pub required_packs: Vec<String>,
 }
 
 /// UCAN ability granted to a Space member. Invite and leave use this, not an ACL role.

@@ -59,6 +59,7 @@ pub fn capability_manifest() -> ExtensionCapabilityManifest {
             "api.teller.io".to_string(),
             "production.plaid.com".to_string(),
         ],
+        required_packs: Vec::new(),
         required_ucan_capabilities: vec!["connector/net".to_string(), "object/write".to_string()],
     }
 }
