@@ -113,14 +113,21 @@ fn eng_vlt_300_201_system_items_are_locked_and_user_items_are_not() {
     vault.bin_type_object(&task.id, false).unwrap();
 
     // A property the user makes is User, not default, and fully editable.
+    let across = vault
+        .property_object_by_key(&space, "across")
+        .unwrap()
+        .expect("Across ships as a default User property (#198)");
+    assert_eq!(schema_tier(&across), Some(SchemaTier::User));
+    assert!(is_shipped_default(&across));
+    vault
+        .rename_property_object(&across.id, "Across links")
+        .unwrap();
+
     let mine = vault
-        .create_property_object(&space, "across", "Across", PropertyFormat::Objects)
+        .create_property_object(&space, "mood", "Mood", PropertyFormat::Select)
         .unwrap();
     assert_eq!(schema_tier(&mine), Some(SchemaTier::User));
     assert!(!is_shipped_default(&mine));
-    vault
-        .rename_property_object(&mine.id, "Across links")
-        .unwrap();
     vault.move_object_to_bin(&mine.id).unwrap();
 
     // Reopening keeps the tiers (the tier pass is idempotent and doesn't

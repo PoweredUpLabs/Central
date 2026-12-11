@@ -118,7 +118,7 @@ pub fn shl_rsb_320_205_description_switch_and_note_header() {
             if values.len() != 3 {
                 return Err(format!("expected 3 header chips, found {values:?}"));
             }
-            for prefix in ["parent=", "x=", "library="] {
+            for prefix in ["parent=", "across=", "library="] {
                 if !values.iter().any(|v| v.starts_with(prefix)) {
                     return Err(format!("no {prefix} chip in {values:?}"));
                 }

@@ -104,7 +104,7 @@ Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that
 | `ENG.VLT.320.286.COR` | Library | Select: the note's library code (100.1, 200.4); sorting by it keeps related notes together | #198 |
 | `SHL.RSB.320.205.DSK` | Description switch | Editing type sidebar: Show or Hide the description line for every object of the type; hiding keeps each object's text. Values `show`, `hide`, with `\|selected` on the chosen one | #198 |
 | `CVS.BLK.120.103.DSK` | Header property chip | One of the type's Header properties in the featured row after the type; a link opens its object, anything else opens the Properties sidebar. Value `key=shown value` | #198 |
-| `CVS.BLK.120.301.DSK` | Header property tip | Hover pop-up on Up (`parent`) and Across (`x`) chips. Value `key\|tip text` | #198 |
+| `CVS.BLK.120.301.DSK` | Header property tip | Hover pop-up on Up (`parent`) and Across (`across`) chips. Value `key\|tip text` | #198 |
 
 # Dewey codes for the Layout widget's type properties (#204)
 

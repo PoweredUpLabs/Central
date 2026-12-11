@@ -198,14 +198,13 @@ Every entry names its pull request or branch. "Open" means not merged into
   (OpenAI, Anthropic, Gemini, xAI, OpenRouter, Together, Fireworks, Groq,
   Mistral, Cohere, Perplexity, DeepSeek, Azure OpenAI, Hugging Face), local
   runtimes (Ollama, llama.cpp, LM Studio), and a plugin SDK runtime seam.
-- **A note's header: Description switch and Up, X, Library** (`CNTRL-F-035` /
-  #198, branch `claude/issue-198-27eee5`, open). The editing type sidebar has a
-  Description Show / Hide switch (`SHL.RSB.320.205.DSK`, proposed); hiding keeps
-  each object's text. Notes get Up, X and Library properties in their header
-  (`ENG.VLT.320.284`–`286.COR`, proposed), seeded in new spaces and added once to
-  existing vaults, and the featured row shows the type's Header properties after
-  the type (`CVS.BLK.120.103.DSK`, proposed). Their class (default, pack, or Up as
-  Parent from #196) waits on the owner.
+- **A note's header: Description switch and Up, Across, Library** (`CNTRL-F-035` /
+  #198, [#244](https://github.com/PoweredUpLabs/Central/pull/244)). The editing
+  type sidebar has a Description Show / Hide switch (`SHL.RSB.320.205.DSK`); hiding
+  keeps each object's text. Notes get Up (`parent`), Across (`across`) and Library
+  as default User properties in their header (`ENG.VLT.320.284`–`286.COR`), with
+  hover tips on Up and Across (`CVS.BLK.120.301.DSK`). Vaults that used the early
+  `up` / `x` keys migrate to `parent` / `across` on open.
 
 ### Fixed
 
