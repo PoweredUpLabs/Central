@@ -49,7 +49,7 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 | Screen ID | Screen | Also inside | Figma |
 |---|---|---|---|
 | `CVS.SCM.210.203.DSK` | Type library | CVS.SCM.210.201 (New type) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-4116) |
-| `CVS.SCM.410.101.DSK` | Type settings sidebar | CVS.SCM.210.202, 410.201, 410.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-4400) |
+| `SHL.RSB.220.101.DSK` | Editing type sidebar (was `CVS.SCM.410.101`, retired) | CVS.SCM.210.202, 410.201, 410.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-4400) |
 | `CVS.SCM.230.101.DSK` | Property library | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-4691) |
 | `CVS.SCM.220.201.DSK` | Template editor | CVS.SCM.220.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-4979) |
 
@@ -103,7 +103,7 @@ Twelve flow boards in the [Workflows section](https://www.figma.com/design/6VXAV
 |---|---|
 | First launch | CVS.DSH.210.101 → SHL.CHN.410.201 → SHL.CHN.410.203 → CVS.DSH.220.101 |
 | New Space | SHL.CHN.410.201 → SHL.CHN.210.201 → CVS.SHR.220.201 |
-| Create a type, then objects, then views | CVS.SCM.210.203 → 210.201 → 410.101 / 410.201 / 210.202 → 230.101 → CVS.QRY.210.201 → 220.201 |
+| Create a type, then objects, then views | CVS.SCM.210.203 → 210.201 → SHL.RSB.220.101 / CVS.SCM.410.201 / 210.202 → 230.101 → CVS.QRY.210.201 → 220.201 |
 | Create an object: type, then template | SHL.TOP.130.201 → CVS.BLK.400.201 → CVS.SCM.220.201 / 220.202 → CVS.BLK.010.001 |
 | Edit an object | CVS.BLK.010.001 → 210.303 → SHL.RSB.210.101 → CVS.BLK.410.001 → 160.101 |
 | Share, then revoke | SHL.TOP.140.401 → CVS.SHR.220.201 → 210.101 → 210.102 / 210.103 → 210.401 |

@@ -70,6 +70,7 @@ Sub-actions keep the existing convention: they share the code and are told apart
 | `SHL.RSB.210.201.DSK` | Edit a property value in the sidebar | | #201 |
 | `SHL.RSB.210.202.DSK` | Local section | | #202 |
 | `SHL.RSB.220.101.DSK` | Editing type sidebar | `CVS.SCM.210.202.DSK` | #203, #198 |
+| `SHL.RSB.220.201.DSK` | Cancel and Save the editing type sidebar | | #203 |
 | `SHL.RSB.310.201.DSK` | Type name and plural name | | #203 |
 | `SHL.RSB.320.001.DSK` | Layout widget | | #204 |
 | `SHL.RSB.320.201.DSK` | Layout | | #204 |

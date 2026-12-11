@@ -32,7 +32,7 @@ import {
     GraphCanvasView,
     ChannelChatView,
 } from "staging-layouts.slint";
-import { SchemaWorkspace, SchemaUiBridge, TypeEditorScreen, PropertyEditorScreen } from "cvs-scm.slint";
+import { SchemaWorkspace, SchemaUiBridge, TypeEditorScreen, PropertyEditorScreen, BoundTypeEditSidebar } from "cvs-scm.slint";
 import { SpaceSettingsWindow } from "space-settings.slint";
 import { ShareGrantDashboard } from "cvs-shr.slint";
 import { CopilotDrawer, ZoneTopbar } from "topbar.slint";
@@ -550,7 +550,7 @@ export component CentralShell inherits Window {
                                     CentralUiBridge.move_property_to_type(obj-id, key);
                                 }
                                 edit-type => {
-                                    SchemaUiBridge.edit-type(CentralUiBridge.active_object_type_id);
+                                    SchemaUiBridge.edit-type-beside(CentralUiBridge.active_object_type_id);
                                 }
                                 add-property-open <=> CentralUiBridge.add_property_popover_open;
                                 new-prop-name <=> CentralUiBridge.new_prop_name;
@@ -573,6 +573,12 @@ export component CentralShell inherits Window {
                                 edit-options(id) => {
                                     SchemaUiBridge.edit-options(id);
                                 }
+                            }
+                            // SHL.RSB.220.101 — the editing type sidebar takes the properties
+                            // sidebar's place; Save or Cancel brings it back.
+                            if !CentralUiBridge.version_history_open && CentralUiBridge.right_sidebar_mode == "edit-type" : BoundTypeEditSidebar {
+                                width: CentralTokens.layout-inspector-width;
+                                border-width: 0px;
                             }
                         }
                         }

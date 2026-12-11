@@ -57,6 +57,8 @@ mod shl_rsb_110_301;
 mod shl_rsb_210_101;
 #[path = "suite/shl_rsb_210_202.rs"]
 mod shl_rsb_210_202;
+#[path = "suite/shl_rsb_220.rs"]
+mod shl_rsb_220;
 #[path = "suite/shl_rsb_320.rs"]
 mod shl_rsb_320;
 #[path = "suite/shl_rsb_320_205.rs"]
@@ -663,12 +665,17 @@ fn dispatch(module: &str, test: &str) {
         ("shl_rsb_210_101", "shl_rsb_210_101_properties_sidebar") => {
             shl_rsb_210_101::shl_rsb_210_101_properties_sidebar()
         }
+        ("shl_rsb_220", "shl_rsb_220_101_editing_type_sidebar") => {
+            shl_rsb_220::shl_rsb_220_101_editing_type_sidebar()
+        }
+        ("shl_rsb_220", "shl_rsb_220_201_save_and_cancel") => {
+            shl_rsb_220::shl_rsb_220_201_save_and_cancel()
+        }
+        ("shl_rsb_220", "shl_rsb_310_201_type_names") => shl_rsb_220::shl_rsb_310_201_type_names(),
         ("shl_rsb_320", "shl_rsb_320_001_layout_widget") => {
             shl_rsb_320::shl_rsb_320_001_layout_widget()
         }
-        ("shl_rsb_320", "shl_rsb_320_201_layout_type") => {
-            shl_rsb_320::shl_rsb_320_201_layout_type()
-        }
+        ("shl_rsb_320", "shl_rsb_320_201_layout") => shl_rsb_320::shl_rsb_320_201_layout(),
         ("shl_rsb_320", "shl_rsb_320_202_header_position") => {
             shl_rsb_320::shl_rsb_320_202_header_position()
         }
@@ -1049,8 +1056,11 @@ const TESTS: &[(&str, &str)] = &[
         "shl_rsb_110_301_properties_toggle_and_ctrl_shift_r",
     ),
     ("shl_rsb_210_101", "shl_rsb_210_101_properties_sidebar"),
+    ("shl_rsb_220", "shl_rsb_220_101_editing_type_sidebar"),
+    ("shl_rsb_220", "shl_rsb_220_201_save_and_cancel"),
+    ("shl_rsb_220", "shl_rsb_310_201_type_names"),
     ("shl_rsb_320", "shl_rsb_320_001_layout_widget"),
-    ("shl_rsb_320", "shl_rsb_320_201_layout_type"),
+    ("shl_rsb_320", "shl_rsb_320_201_layout"),
     ("shl_rsb_320", "shl_rsb_320_202_header_position"),
     ("shl_rsb_320", "shl_rsb_320_203_properties_view"),
     ("shl_rsb_320", "shl_rsb_320_204_full_width"),

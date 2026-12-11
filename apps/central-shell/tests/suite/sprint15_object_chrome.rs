@@ -44,23 +44,6 @@ pub fn cvs_blk_140_001() {
     });
 }
 
-/// Dewey: `CVS.SCM.410.101.DSK`
-pub fn cvs_scm_410_101() {
-    run_test(|session| async move {
-        chrome(&session).set_focus_type(SharedString::from("note"));
-        chrome(&session).set_settings_draft(SharedString::from(
-            "singular=Page;plural=Pages;icon=article;layout=document;align=left;width=full;draw=line",
-        ));
-        show(&session);
-        let line = click(&session.window, "CVS.SCM.410.101.DSK").await?;
-        let expected = "singular:Page;plural:Pages;icon:article;layout:basic;align:left;width:full;draw:line";
-        if line != expected {
-            return Err(format!("type settings {line}"));
-        }
-        Ok(())
-    });
-}
-
 /// Dewey: `CVS.SCM.410.201.DSK`
 pub fn cvs_scm_410_201() {
     run_test(|session| async move {

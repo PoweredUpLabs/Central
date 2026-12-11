@@ -502,7 +502,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 - `CVS.BLK.140.001.DSK` Open an object in the layout its type recommends: document, note, task, profile, bookmark, query, collection, or media
 - `SHL.RSB.210.101.DSK` Properties sidebar: the object's properties with their values in the type's order (Header, then Properties panel), with an Edit type button (replaces the retired `CVS.BLK.130.101.DSK`; #201)
-- `CVS.SCM.410.101.DSK` Type-settings sidebar: singular and plural name, icon, layout, header alignment, full width, and how featured properties are drawn
+- `SHL.RSB.220.101.DSK` Editing type sidebar: Cancel and Save, type name and plural, Layout, Templates and Properties (replaces `CVS.SCM.410.101`, retired)
 - `CVS.SCM.410.201.DSK` In type settings, assign each property to featured, sidebar, files, or hidden
 - `CVS.SCM.410.202.DSK` Set the type’s default template and default view from the type-settings sidebar
 - `CVS.BLK.410.001.DSK` Top-right object menu; omit an action the object is not allowed to perform
