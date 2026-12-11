@@ -67,10 +67,11 @@ GitHub Releases, `scripts/release.sh`, `docs/releases.md`), #75
 
 - `v26.12.03b1` and `v26.12.02b3` are draft GitHub Releases (Linux only), not
   published. `v26.12.03b2` comes after #72 and #76 merge.
-- GitHub Actions is blocked by a billing problem, so PR checks don't start.
-  **Local checks on Deandra stand in for Actions** (`cargo test`, clippy, fmt),
-  with results posted on each PR **(chat)**. `staging` does not require
-  GitHub's checks to merge. The Windows build needs Actions and is on hold.
+- GitHub Actions is on again since the repo went public (Dec 11). PRs into
+  `staging` test the crates they changed; every push to `staging` and a nightly
+  run test the whole workspace on Ubuntu, and the Arch checks run weekly
+  (`docs/testing/local-checks.md`). `staging` does not require GitHub's checks
+  to merge. The Windows build runs on stamp tags or by hand.
 
 ## 3. Figma — do not overwrite
 
@@ -112,7 +113,7 @@ sizes) is made up.
 | Chat, sites, members, multiplayer and the Windows build are off the MVP but stay on the roadmap. | **(chat)** |
 | Work items go on Powerline's "Central Development Feature Map / Roadmap" board in their Anytype main workspace, using the **New task** template and the **Central** tag. | **(chat)**; the template and tag rule is in #77's `agent-mandate.md` change |
 | Public releases use SemVer from `0.1.0`; batch builds are nightly pre-releases. | #76 |
-| Local checks on Deandra replace GitHub Actions while billing is blocked. | **(chat)** |
+| GitHub Actions is back on (repo public): PRs test changed crates, `staging` pushes and a nightly run test everything; agents only pick up failed staging runs. | **(chat)** |
 
 ## 5. Where each source of truth lives
 

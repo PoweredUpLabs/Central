@@ -1,9 +1,28 @@
-# Local checks on Deandra
+# Checks: GitHub Actions and local runs
 
-GitHub Actions is **off for now**: the plan has no Actions minutes left, so no
-workflow runs on a push, a PR or a tag. Every workflow under `.github/workflows/`
-can still be started by hand (Actions → Run workflow) once minutes are back.
-Until then, checks and release builds run locally on **Deandra** (Arch / Omarchy).
+GitHub Actions is **on again** since the repo went public (December 11, 2026).
+The workflows under `.github/workflows/` share the work like this
+(`ENG.OPS.020.202.BLD`):
+
+| Workflow | Starts on | Runs |
+|---|---|---|
+| `pr-checks.yml` (*PR checks (changed crates)*) | every PR into `staging` | `cargo fmt --all --check`, the repo gate tests (`db-core` `eng_ops_010_101`, `eng_ops_020`, `eng_ops_080`), and the tests of the crates the PR changed (`scripts/ci/changed-crates.sh`) |
+| `cargo-test.yml` (*Cargo test (workspace)*) | every push to `staging`, nightly, by hand | the full suite: fmt, licences, every crate's tests and the central-shell UI tests, in two jobs (engines, shell) |
+| `omarchy.yml` | Mondays, `v*` stamp tags, by hand | the full suite inside Arch Linux, then a draft release for a stamp |
+| `win11-shell.yml` | `v*` stamp tags, by hand | the Windows 11 build |
+| `linux-release.yml` | by hand | the draft release with every platform's files |
+
+Linux runners are free for a public repo. To keep runs short, every workflow
+caches Cargo, a newer push cancels the run it replaces, and PRs test only what
+they changed. GitHub runs a schedule only from the default branch (`main`), so the
+nightly and Monday runs start once these files reach `main`; they then test
+`staging`.
+
+When a run fails, its job summary lists only the failing tests and their error
+output (or the first compile errors). Tests listed in
+`.github/omarchy-known-failures.txt` may fail; any other failure fails the run.
+An agent picks up a **failed** `staging` run from that summary; nobody runs the
+full suite just to look for failures.
 
 ## Until 0.1.0: component tests only
 
@@ -11,12 +30,15 @@ Until the MVP ships as 0.1.0, a pull request does **not** run the full workspace
 checks below. It runs `cargo fmt --all --check` and the component and unit tests
 of the crates it changed (for example `cargo test -p db-core`), pastes only the
 summary lines into the PR, and logs any failure that also happens on `staging` in
-issue #159 instead of fixing it. The full run below happens before cutting
-0.1.0; stricter rules come after the MVP. See `AGENTS.md` section 4.
+issue #159 instead of fixing it. `pr-checks.yml` runs the same set again on the
+PR, and `cargo-test.yml` runs the full suite once the PR is merged. Stricter rules
+come after the MVP. See `AGENTS.md` section 4.
 
-## Full checks (before cutting 0.1.0)
+## Full checks by hand
 
-Run these from a clean checkout of the branch:
+`cargo-test.yml` runs these on every push to `staging`. To run them on your own
+machine (Deandra, or any Linux box with the Slint libraries), from a clean
+checkout of the branch:
 
 ```bash
 cargo fmt --all --check
@@ -46,10 +68,4 @@ scripts/release.sh v26.12.03b1 --dry-run  # build and package, upload nothing
 ```
 
 The Windows 11 exe needs Windows or GitHub Actions, so releases cut on Deandra
-have no `.exe` until Actions is back.
-
-## Turning Actions back on
-
-Add the `push` / `pull_request` triggers back to `cargo-test.yml` and
-`omarchy.yml` (git history has them), and update the `ENG.OPS.020.202.BLD` test,
-which checks that no workflow starts on its own while Actions is off.
+have no `.exe`; `linux-release.yml` builds one.

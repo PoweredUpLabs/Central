@@ -1,10 +1,33 @@
 name: Cargo test (workspace)
 
-# GitHub Actions is off for now (no minutes left on the plan): checks and release
-# builds run locally on Deandra (docs/testing/local-checks.md). Only a manual
-# "Run workflow" starts this workflow; nothing runs on push, PR or tag.
+# Dewey: ENG.OPS.020.202.BLD
+#
+# The full workspace run: every crate's tests, split into engines and the shell so
+# neither job runs out of runner disk. It runs on every push to staging, every night,
+# and by hand (Actions -> Run workflow). Pull requests run only the crates they
+# changed (pr-checks.yml), as AGENTS.md section 4 asks until 0.1.0.
+#
+# GitHub only runs a schedule from the default branch (main), so the nightly run
+# starts once this file reaches main. It then tests staging, not main.
+# Tests listed in .github/omarchy-known-failures.txt may fail; any other failure
+# fails the run (scripts/ci/cargo-test-known-failures.sh).
 on:
+  push:
+    branches:
+      - staging
+  schedule:
+    - cron: "0 9 * * *"
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cargo-test-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
 
 jobs:
   engines:
@@ -13,6 +36,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'staging' || '' }}
 
       - name: Install Slint / graphics native deps
         run: |
@@ -35,8 +60,13 @@ jobs:
       - name: Disk free before engines
         run: df -h
 
+      - name: cargo fmt --all --check
+        run: cargo fmt --all --check
+
       - name: Install cargo-deny
-        run: cargo install cargo-deny --locked
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
 
       - name: cargo deny check licenses
         run: cargo deny check licenses
@@ -44,7 +74,9 @@ jobs:
       - name: Run engine crate tests
         env:
           SLINT_EMIT_DEBUG_INFO: "1"
-        run: cargo test --workspace --exclude central-shell --all-targets
+          SUMMARY_TITLE: engine crates
+        # cargo test --workspace --exclude central-shell --all-targets, known failures allowed
+        run: scripts/ci/cargo-test-known-failures.sh .github/omarchy-known-failures.txt -- --workspace --exclude central-shell --all-targets
 
       - name: Disk free after engines
         run: df -h
@@ -55,6 +87,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'staging' || '' }}
 
       - name: Install Slint / graphics native deps
         run: |
@@ -80,9 +114,13 @@ jobs:
       - name: Run central-shell tests
         env:
           SLINT_EMIT_DEBUG_INFO: "1"
+          SUMMARY_TITLE: central-shell (UI and end-to-end)
+          # One central-shell rustc needs ~7.5 GB; two at once can run a 16 GB
+          # runner out of memory, so build with two jobs.
+          CARGO_BUILD_JOBS: "2"
         # Grouped harnesses spawn one child process per case (Slint testing backend
         # allows only one init per process). Recorded after sprint-34 verification.
-        run: cargo test -p central-shell --all-targets
+        run: scripts/ci/cargo-test-known-failures.sh .github/omarchy-known-failures.txt -- -p central-shell --all-targets
 
       - name: Disk free after shell
         run: df -h

@@ -72,6 +72,64 @@ check_log() {
   return 0
 }
 
+# On GitHub Actions, write a short job summary: only the failing tests and their
+# error output (or the compile errors), so whoever picks up a red run reads that
+# instead of the whole log.
+write_summary() {
+  local log="$1" result="$2"
+  [[ -n "${GITHUB_STEP_SUMMARY:-}" ]] || return 0
+  local title="${SUMMARY_TITLE:-cargo test}"
+  local failed
+  failed="$(sed -n -E 's/^test (.+) \.\.\. FAILED$/\1/p' "$log" | sort -u)"
+  {
+    if [[ "$result" -eq 0 && -z "$failed" ]]; then
+      echo "### ${title}: passed"
+      grep -E '^test result:' "$log" | awk '{p+=$4; f+=$6} END {print p " passed, " f " failed"}'
+      return 0
+    fi
+    echo "### ${title}: failed"
+    if [[ -z "$failed" ]]; then
+      echo
+      echo "No test reported FAILED, so the build or a test binary broke. First errors:"
+      echo
+      echo '```'
+      grep -E -A6 '^error(\[E[0-9]+\])?:' "$log" | head -60
+      grep -E "process didn't exit successfully" "$log" | head -10
+      echo '```'
+      return 0
+    fi
+    echo
+    echo "Failing tests (known failures in .github/omarchy-known-failures.txt are allowed):"
+    echo
+    while IFS= read -r name; do
+      echo "- \`${name}\`"
+    done <<<"$failed"
+    echo
+    echo "<details><summary>Error output</summary>"
+    echo
+    echo '```'
+    while IFS= read -r name; do
+      echo "== ${name}"
+      # libtest prints a failure's output under "---- <name> stdout ----";
+      # the grouped shell harnesses print the panic just before "test <name> ... FAILED".
+      awk -v block="---- ${name} stdout ----" -v line="test ${name} ... FAILED" '
+        $0 == block {on=1; c=0; found=1; next}
+        on && (/^---- .* stdout ----$/ || /^failures:$/) {on=0}
+        on && c < 40 {print; c++; next}
+        found {next}
+        /^test .* \.\.\. (ok|FAILED|ignored)$/ {
+          if ($0 == line && n > 0) { for (i = 1; i <= n && i <= 25; i++) print buf[i]; found=1 }
+          n=0; skip=0; next
+        }
+        /^stack backtrace:$/ {skip=1; next}
+        !skip {buf[++n]=$0}
+      ' "$log"
+    done <<<"$failed"
+    echo '```'
+    echo "</details>"
+  } >>"$GITHUB_STEP_SUMMARY"
+}
+
 if [[ "${1:-}" == "--check" ]]; then
   [[ $# -eq 3 ]] || die "usage: $0 --check <known-list> <cargo-test-log>"
   [[ -f "$2" ]] || die "known list not found: $2"
@@ -94,3 +152,6 @@ trap 'rm -f "$log"' EXIT
 cargo test --no-fail-fast "$@" 2>&1 | tee "$log"
 status=${PIPESTATUS[0]}
 check_log "$known_file" "$log" "$status"
+result=$?
+write_summary "$log" "$result"
+exit "$result"

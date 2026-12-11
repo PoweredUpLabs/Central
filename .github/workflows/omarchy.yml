@@ -10,17 +10,27 @@ name: Omarchy (Arch Linux) checks and release
 # Checks: every run. Tests listed in .github/omarchy-known-failures.txt may fail; any other failure
 # fails the check (scripts/ci/cargo-test-known-failures.sh).
 #
-# Release, only after the checks pass: Actions → "Omarchy (Arch Linux) checks and
-# release" → Run workflow, with a stamp like v26.12.03b1 (tick "force" to replace the
-# files on an existing draft). It builds the tarball, the smoke-test binary and the
-# pacman package with scripts/release.sh and puts them in a DRAFT prerelease. It never
-# publishes, and a published stamp is never rebuilt (docs/versioning/versioning.md).
+# Release, only after the checks pass, in either of two ways:
+#   - Actions → "Omarchy (Arch Linux) checks and release" → Run workflow, with a stamp
+#     like v26.12.03b1 (tick "force" to replace the files on an existing draft), or
+#   - push a stamp tag: git tag v26.12.03b1 && git push origin v26.12.03b1
+# It builds the tarball, the smoke-test binary and the pacman package with
+# scripts/release.sh and puts them in a DRAFT prerelease. It never publishes. A tag that
+# belongs to an already published release (GitHub makes one when you press Publish) is
+# skipped, because a published stamp is never rebuilt (docs/versioning/versioning.md).
 # The Windows exe still comes from linux-release.yml.
 
-# GitHub Actions is off for now (no minutes left on the plan): checks and release
-# builds run locally on Deandra (docs/testing/local-checks.md). Only a manual
-# "Run workflow" starts this workflow; nothing runs on push, PR or tag.
+# Restored from before the billing pause (commit 5b16110), with one change to save
+# runner time: the Arch checks run every Monday on staging and on release tags,
+# not on every push and PR, because pr-checks.yml and cargo-test.yml already test
+# those on Ubuntu. GitHub only runs a schedule from the default branch (main), so the
+# Monday run starts once this file reaches main.
 on:
+  push:
+    tags:
+      - "v*"
+  schedule:
+    - cron: "0 10 * * 1"
   workflow_dispatch:
     inputs:
       stamp:
@@ -118,6 +128,8 @@ jobs:
           pacman -Syu --noconfirm --needed $ARCH_PACKAGES
 
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'staging' || '' }}
 
       - name: Install Rust toolchain from rust-toolchain.toml
         run: |

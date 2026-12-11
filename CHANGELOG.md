@@ -26,6 +26,16 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **GitHub Actions back on** (`CNTRL-T`, [#260](https://github.com/PoweredUpLabs/Central/pull/260),
+  `ENG.OPS.020.202.BLD`). The repo is public, so the workflows paused for billing
+  start on their own again: `pr-checks.yml` (new) tests only the crates a PR into
+  `staging` changed, plus fmt and the repo gate tests; `cargo-test.yml` runs the
+  full suite, central-shell UI tests included, on every push to `staging` and
+  nightly; `omarchy.yml` runs the Arch checks on Mondays and `v*` stamp tags;
+  `win11-shell.yml` builds on stamp tags. Each failed run's summary lists only the
+  failing tests and their errors. Fixed the four central-shell tests that failed
+  on `staging` (`shl_hst_070_004`, `shl_hst_096_202`, `eng_qah_020_201`,
+  `embedded_voice_serves_healthz`).
 - Bank sync in the finance plugin (CNTRL-F-044 / #212). `plugins/finance` connects a bank
   through SimpleFIN (paste a setup token) or Plaid with your own keys (Hosted Link), and books
   each transaction as a ledger entry on a BudgetAccount: outflows to `Expenses:Uncategorized`,

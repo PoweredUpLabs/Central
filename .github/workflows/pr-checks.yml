@@ -1,0 +1,97 @@
+name: PR checks (changed crates)
+
+# Dewey: ENG.OPS.020.202.BLD
+#
+# Until 0.1.0, a pull request into staging tests only the crates it changed
+# (AGENTS.md section 4, docs/testing/local-checks.md). This workflow runs
+# cargo fmt, the repo gate tests in db-core (they catch docs drift), and the tests
+# of every workspace crate the PR touched. The full workspace run happens on every
+# push to staging (cargo-test.yml). Tests listed in
+# .github/omarchy-known-failures.txt may fail; any other failure fails the check.
+on:
+  pull_request:
+    branches:
+      - staging
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  changed:
+    name: cargo test (changed crates)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Slint / graphics native deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
+            libxkbcommon-dev libssl-dev libpango1.0-dev \
+            libx11-dev libxcursor-dev libxrandr-dev libxi-dev \
+            libgl1-mesa-dev libfontconfig1-dev pkg-config
+
+      - name: Install Rust toolchain from rust-toolchain.toml
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.1"
+          components: rustfmt, clippy
+
+      - name: Cache Cargo registry and target
+        uses: Swatinem/rust-cache@v2
+        with:
+          # Reuse the cache the full staging run saves; don't save one per PR.
+          save-if: false
+
+      - name: cargo fmt --all --check
+        run: cargo fmt --all --check
+
+      - name: Find the crates this PR changed
+        id: crates
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || 'origin/staging' }}
+        run: |
+          crates="$(scripts/ci/changed-crates.sh "$BASE_SHA" HEAD | tr '\n' ' ')"
+          echo "crates=${crates% }" >> "$GITHUB_OUTPUT"
+          echo "Changed crates: ${crates:-none}"
+
+      - name: Repo gate tests (db-core eng_ops)
+        if: ${{ !contains(format(' {0} ', steps.crates.outputs.crates), ' db-core ') }}
+        env:
+          SUMMARY_TITLE: repo gate tests
+        # The repo gates AGENTS.md section 4 lists (Dewey docs, roadmap tests,
+        # workflows, plugin layout). eng_ops_050's 10k-object timing test is left to
+        # the full run, where it has the time.
+        run: |
+          scripts/ci/cargo-test-known-failures.sh .github/omarchy-known-failures.txt -- \
+            -p db-core --test eng_ops_010_101 --test eng_ops_020 --test eng_ops_080
+
+      - name: cargo test (changed crates)
+        if: ${{ steps.crates.outputs.crates != '' }}
+        env:
+          SLINT_EMIT_DEBUG_INFO: "1"
+          CRATES: ${{ steps.crates.outputs.crates }}
+          SUMMARY_TITLE: changed crates
+        run: |
+          args=()
+          for c in $CRATES; do
+            args+=(-p "$c")
+          done
+          # One central-shell rustc needs ~7.5 GB; build it with two jobs so a
+          # 16 GB runner doesn't run out of memory.
+          if [[ " $CRATES " == *" central-shell "* ]]; then
+            export CARGO_BUILD_JOBS=2
+          fi
+          scripts/ci/cargo-test-known-failures.sh .github/omarchy-known-failures.txt -- "${args[@]}" --all-targets

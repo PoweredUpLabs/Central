@@ -179,51 +179,134 @@ fn eng_ops_020_201_toolchain_file_is_pinned_and_used_by_workflows() {
 
 /// Dewey: `ENG.OPS.020.202.BLD`
 ///
-/// GitHub Actions is off for now (no minutes left), so checks run locally on Deandra
-/// (docs/testing/local-checks.md) and no workflow may start on its own.
+/// CI runs on GitHub Actions again (the repo is public). Workflows start only on the
+/// events below: a pull request into staging tests the crates it changed
+/// (pr-checks.yml), a push to staging and the nightly schedule run the full suite
+/// (cargo-test.yml), the Arch checks run weekly, and release builds start by hand or
+/// on a pushed v* stamp tag.
 #[test]
-fn eng_ops_020_202_workflows_start_only_by_hand() {
+fn eng_ops_020_202_workflows_start_on_staging_or_by_hand() {
     let root = workspace_root();
     let dir = root.join(".github/workflows");
-    let mut seen = 0;
+    let allowed = ["workflow_dispatch", "push", "pull_request", "schedule"];
+    let mut triggers_by_file = std::collections::BTreeMap::new();
     for entry in fs::read_dir(&dir).expect("read .github/workflows") {
         let path = entry.expect("dir entry").path();
         if path.extension().and_then(|e| e.to_str()) != Some("yml") {
             continue;
         }
-        seen += 1;
-        let rel = format!(
-            ".github/workflows/{}",
-            path.file_name().unwrap().to_string_lossy()
-        );
+        let name = path.file_name().unwrap().to_string_lossy().into_owned();
+        let rel = format!(".github/workflows/{name}");
         let body = read(&root, &rel);
         // The `on:` block runs from its line to the next top-level key.
         let mut in_on = false;
         let mut triggers = Vec::new();
+        let mut section = String::new();
         for line in body.lines() {
             if line.trim_start().starts_with('#') || line.trim().is_empty() {
                 continue;
             }
-            let top_level = !line.starts_with(' ');
-            if top_level {
+            if !line.starts_with(' ') {
                 in_on = line.trim_end() == "on:";
                 continue;
             }
-            if in_on && line.starts_with("  ") && !line.starts_with("   ") {
+            if !in_on {
+                continue;
+            }
+            if line.starts_with("  ") && !line.starts_with("   ") {
                 triggers.push(line.trim().trim_end_matches(':').to_string());
+                section.clear();
+                continue;
+            }
+            // push / pull_request may name only the staging branch, never tags.
+            let current = triggers.last().map(String::as_str);
+            if !matches!(current, Some("push") | Some("pull_request")) {
+                continue;
+            }
+            let item = line.trim();
+            if item.ends_with(':') {
+                section = item.trim_end_matches(':').to_string();
+                assert!(
+                    section == "branches" || (section == "tags" && current == Some("push")),
+                    "{rel} {current:?} may list only branches (and push tags)"
+                );
+                continue;
+            }
+            if let Some(value) = item.strip_prefix("- ") {
+                let value = value.trim_matches('"');
+                let ok = match section.as_str() {
+                    "branches" => value == "staging",
+                    "tags" => value == "v*",
+                    _ => false,
+                };
+                assert!(
+                    ok,
+                    "{rel} may start on staging or v* stamp tags only, got {value}"
+                );
             }
         }
-        assert_eq!(
-            triggers,
-            vec!["workflow_dispatch".to_string()],
-            "{rel} must start only by hand (workflow_dispatch) while Actions is off"
+        for t in &triggers {
+            assert!(
+                allowed.contains(&t.as_str()),
+                "{rel} starts on {t}; allowed: {allowed:?}"
+            );
+        }
+        assert!(
+            triggers.iter().any(|t| t == "workflow_dispatch"),
+            "{rel} must keep a manual Run workflow"
+        );
+        triggers_by_file.insert(name, triggers);
+    }
+    let get = |f: &str| {
+        triggers_by_file
+            .get(f)
+            .unwrap_or_else(|| panic!("missing .github/workflows/{f}"))
+            .clone()
+    };
+    assert_eq!(
+        get("linux-release.yml"),
+        vec!["workflow_dispatch".to_string()],
+        "linux-release.yml must start only by hand"
+    );
+    // Windows and Arch builds also start on a pushed v* stamp tag, as before the
+    // billing pause; their bodies are checked above to name no branch.
+    for tagged in ["win11-shell.yml", "omarchy.yml"] {
+        assert!(
+            !get(tagged).iter().any(|t| t == "pull_request"),
+            "{tagged} must not run on every pull request (pr-checks.yml does)"
+        );
+        let body = read(&root, &format!(".github/workflows/{tagged}"));
+        assert!(
+            !body.contains("branches:"),
+            "{tagged} must not run on every push (cargo-test.yml does)"
         );
     }
-    assert!(seen > 0, "no workflows found");
+    let full = get("cargo-test.yml");
+    assert!(
+        full.iter().any(|t| t == "push") && full.iter().any(|t| t == "schedule"),
+        "cargo-test.yml must run the full suite on push to staging and nightly"
+    );
+    assert!(
+        !full.iter().any(|t| t == "pull_request"),
+        "pull requests run only their changed crates (pr-checks.yml) until 0.1.0"
+    );
+    assert!(
+        get("pr-checks.yml").iter().any(|t| t == "pull_request"),
+        "pr-checks.yml must run on pull requests into staging"
+    );
+    let pr = read(&root, ".github/workflows/pr-checks.yml");
+    assert!(
+        pr.contains("scripts/ci/changed-crates.sh") && pr.contains("cargo fmt --all --check"),
+        "pr-checks.yml must test the changed crates and check formatting"
+    );
+    assert!(
+        root.join("scripts/ci/changed-crates.sh").is_file(),
+        "scripts/ci/changed-crates.sh must exist"
+    );
     let local = read(&root, "docs/testing/local-checks.md");
     assert!(
-        local.contains("Deandra") && local.contains("cargo fmt --all --check"),
-        "docs/testing/local-checks.md must say how to run the checks on Deandra"
+        local.contains("cargo fmt --all --check") && local.contains("pr-checks.yml"),
+        "docs/testing/local-checks.md must say how checks run locally and in CI"
     );
 }
 

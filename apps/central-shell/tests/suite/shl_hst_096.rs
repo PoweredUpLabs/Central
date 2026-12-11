@@ -110,8 +110,11 @@ pub fn shl_hst_096_202_update_notice_does_not_touch_vault() {
         meta_after.modified().ok(),
         "vault mtime must be unchanged"
     );
+    // Running ahead of the latest batch gives no notice. Both sides are batch stamps:
+    // a batch stamp against a plain SemVer is ranked by db_core::release_stamp
+    // (`release_is_newer("v26.12.02b2", "0.0.2")` is true, CNTRL-B-001).
     assert!(
-        check_update_notice("99.0.0", &vault, Some("26.12.02b2")).is_none(),
+        check_update_notice("26.12.05b1", &vault, Some("26.12.02b2")).is_none(),
         "running ahead of latest must not notice"
     );
 }
