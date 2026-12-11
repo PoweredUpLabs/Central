@@ -52,6 +52,7 @@ pub fn capability_manifest() -> ExtensionCapabilityManifest {
         allowed_read_types: vec![ObjectType::MediaFile, ObjectType::Project],
         allowed_emit_types: vec![ObjectType::MediaFile],
         allowed_domains: vec!["127.0.0.1:4455".to_string()],
+        required_packs: Vec::new(),
         required_ucan_capabilities: vec!["hw/media-ipc".to_string()],
     }
 }

@@ -56,6 +56,14 @@ export global MarketplaceState {
     callback install-pack(string);
     callback remove-pack(string);
 
+    // MKT.TPK.210.203 — a plugin's missing type packs, offered before it installs.
+    // Set by Rust: the plugin waiting on the offer and one "Pack name: Type, Type" line per
+    // missing pack. Cancel only clears the offer.
+    in-out property <string> plugin-offer-id: "";
+    in-out property <string> plugin-offer-packs: "";
+    callback confirm-plugin-install(string);
+    callback cancel-plugin-install();
+
     in-out property <[MktHub]> hubs: [
         {
             hub-id: "hub-custom",
@@ -95,6 +103,17 @@ export global MarketplaceState {
             version: "0.1.0",
             summary: "Book and Movie types with Author, Genre and Starred properties.",
             types: "Book, Movie",
+            views: "None",
+            templates: "None",
+            injected: false,
+            removable: true,
+        },
+        {
+            pack-id: "pack-freelance-ops",
+            name: "Freelance & 1099 Financial Ops",
+            version: "1.0.0",
+            summary: "Time block, Invoice, Transaction and Receipt types. Ledger, Billbot and Time Engine need it.",
+            types: "Time block, Invoice, Transaction, Receipt",
             views: "None",
             templates: "None",
             injected: false,

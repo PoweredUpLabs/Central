@@ -119,6 +119,7 @@ pub fn capability_manifest() -> ExtensionCapabilityManifest {
         allowed_read_types: vec![ObjectType::Transaction, ObjectType::Receipt],
         allowed_emit_types: vec![ObjectType::Transaction],
         allowed_domains: vec![],
+        required_packs: vec!["pack-freelance-ops".to_string()],
         required_ucan_capabilities: vec!["object/read".to_string(), "object/write".to_string()],
     }
 }
