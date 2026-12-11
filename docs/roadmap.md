@@ -217,6 +217,8 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 #### `AGT.RTR`
 
 - [ ] `AGT.RTR.210.201.COR` Route between local GGUF and cloud API <!-- prior evidence unverified (🧪): `DualInferenceRouter` + trait + Gemini URL validator + MockDualBackend; **no `llama-cpp-rs` / `rig-core` deps** -->
+- [ ] `AGT.RTR.210.202.COR` Agent provider layer (presets, adapters, registry) <!-- tests: agt_rtr_210_202_* in extensions/ai-hub -->
+- [ ] `AGT.RTR.210.203.COR` Local runtime plugins (Ollama, llama.cpp, LM Studio) <!-- tests: agt_rtr_210_203_* in extensions/ai-hub -->
 
 #### `AGT.ARB`
 

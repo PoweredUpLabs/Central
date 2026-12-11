@@ -15,6 +15,14 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+### Added
+
+- **Agent provider layer MVP** (`CNTRL-F-014` / #140): unified `AgentProvider` /
+  `ProviderRegistry` in `extensions/ai-hub/src/agent/` with cloud presets
+  (OpenAI, Anthropic, Gemini, xAI, OpenRouter, Together, Fireworks, Groq,
+  Mistral, Cohere, Perplexity, DeepSeek, Azure OpenAI, Hugging Face), local
+  runtimes (Ollama, llama.cpp, LM Studio), and a plugin SDK runtime seam.
+
 ### Fixed
 
 - **Channel rail width docs match code** (`CNTRL-B-004` / #127,

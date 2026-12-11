@@ -1,0 +1,26 @@
+//! Agent chat provider layer (`AGT.RTR.210.202.COR`, `AGT.RTR.210.203.COR`).
+//!
+//! One [`ProviderRegistry`] and one [`AgentProvider`] trait for cloud presets and local
+//! runtimes.
+
+pub mod anthropic;
+pub mod gemini;
+pub mod openai_compat;
+pub mod presets;
+pub mod provider;
+pub mod runtime;
+pub mod sse;
+
+pub use presets::{
+    all_cloud_presets, cloud_preset_by_id, validate_all_presets, AuthHeaderStyle, CloudPreset,
+    PresetValidationNote,
+};
+pub use provider::{
+    build_provider, AgentProvider, ProviderCapabilities, ProviderConnection, ProviderEntry,
+    ProviderEvent, ProviderKind, ProviderRegistry, ProviderRequest, ProviderStream, ProviderTier,
+    ProviderUsage, ProviderWire,
+};
+pub use runtime::{
+    LocalModel, LocalRuntime, LocalRuntimeEndpoint, LocalRuntimeError, LocalRuntimeHealth,
+    RuntimeRegistry,
+};
