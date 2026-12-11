@@ -128,6 +128,9 @@ These live in `crates/db-core/tests/eng_ops_*.rs` and check the repo itself:
 - **Work item IDs**: `CNTRL-F-###` feature, `CNTRL-B-###` bug, `CNTRL-T-###`
   chore or task; numbers are never reused; regressions add `.2`, `.3`
   ([`docs/taxonomy/work-item-ids.md`](docs/taxonomy/work-item-ids.md)).
+  **Always** use `CNTRL-T-###`, `CNTRL-B-###`, or `CNTRL-F-###` when creating any
+  new GitHub issue (check existing issues/board for the highest number of that
+  kind and prefix the issue title with the next ID).
 - **Board**: GitHub Projects board "Central" (#1) is the source of truth.
   Statuses in use: Backlog → Design → To Do → Doing → Done (Canceled for
   dropped work). Review, Needs Attention and Blocked are not used for now;
