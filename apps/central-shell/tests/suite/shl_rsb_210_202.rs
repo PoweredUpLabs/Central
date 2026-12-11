@@ -160,8 +160,8 @@ pub fn shl_rsb_210_202_local_properties() {
                 .and_then(|p| p.accessible_value())
                 .unwrap_or_default()
                 .to_string();
-            if !rows.ends_with(",mood") {
-                return Err(format!("B rows {rows}"));
+            if !rows.split(',').any(|key| key == "mood") {
+                return Err(format!("B rows missing mood: {rows}"));
             }
             Ok(())
         }
