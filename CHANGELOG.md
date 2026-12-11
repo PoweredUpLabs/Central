@@ -17,6 +17,14 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **Packs as plugin dependencies** (`CNTRL-F-043` / #217, branch
+  `claude/project-thread-wxmg97`, [#256](https://github.com/PoweredUpLabs/Central/pull/256)). A plugin that lists type packs in
+  `plugin.toml` (`[requires] packs`) gets an offer card on Install for the packs
+  the Space lacks; confirming installs the packs, then the plugin
+  (`MKT.TPK.210.203.DSK`). New Freelance & 1099 Financial Ops type pack (Time
+  block, Invoice, Transaction, Receipt) on the Packs tab. The plugin SDK rejects
+  pack ids that aren't lowercase kebab case.
+
 - **Every shell control carries a Dewey code** (`CNTRL-T-024` / #185, branch
   `claude/issue-198-27eee5`). About 145 clickable areas and text fields under
   `apps/central-shell/ui` that had no `accessible-label`, and about 50 that
