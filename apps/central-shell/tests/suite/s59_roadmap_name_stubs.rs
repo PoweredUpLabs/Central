@@ -332,3 +332,7 @@ pub fn shl_top_120_105_fuller_search_partial_non_latin_filters() {
 pub fn shl_top_160_201() {
     // Proof/session surface removed in sprint 59.
 }
+
+pub fn eng_qah_040_101_voice_staging_manual_checklist() {
+    // Checklist lives in docs/testing/voice-staging-manual-checklist.md (CNTRL-T-016).
+}

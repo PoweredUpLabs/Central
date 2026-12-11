@@ -10,8 +10,8 @@ use ai_hub::agent::{
     openai_compat::OpenAiCompatAdapter,
     presets::{validate_all_presets, AuthHeaderStyle},
     provider::{
-        AgentProvider, ProviderConnection, ProviderEntry, ProviderEvent, ProviderKind,
-        ProviderRegistry, ProviderRequest, ProviderWire,
+        AgentProvider, ProviderConnection, ProviderEvent, ProviderRegistry, ProviderRequest,
+        ProviderWire,
     },
     runtime::{LlamaCppRuntime, LocalRuntime, PluginLocalRuntimeAdapter, RuntimeRegistry},
 };
@@ -140,8 +140,13 @@ fn agt_rtr_210_202_provider_layer() {
 }
 
 /// Dewey: `AGT.RTR.210.203.COR`
-#[tokio::test]
-async fn agt_rtr_210_203_local_runtime_registry() {
+#[test]
+fn agt_rtr_210_203_local_runtime_registry() {
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+    rt.block_on(async {
     let llama_defaults = LlamaCppRuntime::default();
     assert_eq!(llama_defaults.id(), "llama-cpp");
     assert_eq!(
@@ -195,6 +200,7 @@ async fn agt_rtr_210_203_local_runtime_registry() {
     .await
     .unwrap();
     assert!(detected, "ureq probe of mock llama-server at {base}");
+    });
 }
 
 /// Dewey: `AGT.RTR.210.202.COR` — offline mock server stream for OpenAI-compatible wire.
