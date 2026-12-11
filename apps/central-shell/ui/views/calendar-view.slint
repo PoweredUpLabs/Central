@@ -39,6 +39,9 @@ export component CalendarView inherits VerticalLayout {
                     vertical-alignment: center;
                 }
                 TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.QRY.260.201.DSK";
+                    accessible-value: "bind:due_date";
                     clicked => { ViewsUiBridge.set_calendar_property("due_date"); }
                 }
             }

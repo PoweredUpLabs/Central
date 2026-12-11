@@ -1,9 +1,10 @@
 use crate::types::{
     BinEntry, ChannelPreferences, CollectionFiling, FilterOperator, FilterPredicate,
-    JoinedCommunityHub, LocalApiKey, LocalApiKeyAccess, ObjectChangeRevision, ObjectDoc, ObjectId,
-    ObjectType, ObjectTypeLayoutConfig, PropertyLibraryRecord, PropertyUsageRow, PropertyValue,
-    RegisteredProperty, RemovalHistoryEntry, SelectOptionPill, ShareGrant, SortOrder, SpaceConfig,
-    SpaceId, SpaceMember, UcanMemberCapability, ViewLayoutMode, ViewProperties, Visibility,
+    JoinedCommunityHub, LegacyViewMode, LocalApiKey, LocalApiKeyAccess, ObjectChangeRevision,
+    ObjectDoc, ObjectId, ObjectType, ObjectTypeLayoutConfig, PropertyLibraryRecord,
+    PropertyUsageRow, PropertyValue, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill,
+    ShareGrant, SortOrder, SpaceConfig, SpaceId, SpaceMember, UcanMemberCapability, ViewProperties,
+    Visibility,
 };
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
@@ -37,7 +38,7 @@ pub struct ViewQueryResult {
     pub execution_micros: u128,
 }
 
-/// Indexer migration that records `ViewLayoutMode::Gallery` (`CVS.QRY.240.201.DSK`).
+/// Indexer migration that records `LegacyViewMode::Gallery` (`CVS.QRY.240.201.DSK`).
 pub const GALLERY_LAYOUT_MIGRATION: &str = "cvs.qry.240.201.gallery";
 
 /// SQLite WAL Indexer & Dynamic View Query Engine.
@@ -151,24 +152,19 @@ impl SqliteIndexer {
         Ok(())
     }
 
-    pub fn saved_view_layout(&self, view_id: &str) -> Result<Option<ViewLayoutMode>, IndexerError> {
+    pub fn saved_view_layout(
+        &self,
+        view_id: &str,
+    ) -> Result<Option<crate::model::view::ViewLayout>, IndexerError> {
         if let Some(doc) = self.get_object(view_id)? {
             if let Some(PropertyValue::Select(slug) | PropertyValue::Text(slug)) =
                 doc.public_properties.get("layout_mode")
             {
-                return Ok(ViewLayoutMode::from_slug(slug));
+                return Ok(Some(crate::model::view::ViewLayout::from_legacy_slug(slug)));
             }
             let views = crate::model::query::read_views_from_doc(&doc);
             if let Some(view) = views.first() {
-                let slug = match view.layout {
-                    crate::model::view::ViewLayout::Kanban => "kanban",
-                    crate::model::view::ViewLayout::Gallery => "gallery",
-                    crate::model::view::ViewLayout::List => "table",
-                    crate::model::view::ViewLayout::Calendar => "timeline24h",
-                    crate::model::view::ViewLayout::Graph => "table",
-                    crate::model::view::ViewLayout::Grid => "table",
-                };
-                return Ok(ViewLayoutMode::from_slug(slug));
+                return Ok(Some(view.layout));
             }
         }
         if !self.table_exists("saved_views")? {
@@ -182,7 +178,9 @@ impl SqliteIndexer {
                 |row| row.get(0),
             )
             .optional()?;
-        Ok(slug.as_deref().and_then(ViewLayoutMode::from_slug))
+        Ok(slug
+            .as_deref()
+            .map(crate::model::view::ViewLayout::from_legacy_slug))
     }
 
     fn table_exists(&self, name: &str) -> Result<bool, IndexerError> {
@@ -904,7 +902,7 @@ impl SqliteIndexer {
                 .and_then(PropertyValue::as_text)
                 .unwrap_or("extension")
                 .to_string();
-            layout.layout_type = crate::model::values::layout_type_from_slug(layout_slug);
+            layout.layout = crate::model::values::object_layout_from_slug(layout_slug);
             layout.full_width = doc
                 .public_properties
                 .get("full_width")

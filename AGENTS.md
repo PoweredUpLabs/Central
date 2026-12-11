@@ -83,22 +83,29 @@ cargo test -p central-shell --test cvs_blk          # one shell test target
 `voice-core`'s `whisper` feature builds whisper.cpp and needs cmake, clang and
 C++ headers; default builds leave it off.
 
-**Local checks (required before asking for a merge).** GitHub Actions is off,
-so run these locally and paste each summary line into the PR
-([`docs/testing/local-checks.md`](docs/testing/local-checks.md)):
+### Testing until 0.1.0 (component tests only)
 
-```bash
-cargo fmt --all --check
-SLINT_EMIT_DEBUG_INFO=1 scripts/ci/cargo-test-known-failures.sh \
-  .github/omarchy-known-failures.txt -- --workspace --exclude central-shell --all-targets
-SLINT_EMIT_DEBUG_INFO=1 scripts/ci/cargo-test-known-failures.sh \
-  .github/omarchy-known-failures.txt -- -p central-shell --all-targets
-cargo deny check licenses   # needs cargo-deny
-```
+Until the MVP ships as 0.1.0, keep testing small and fast:
 
-A run passes when the script prints `no new failures`. Clippy lints are set at
-workspace level in `Cargo.toml`; new code should pass `cargo clippy -D warnings`.
-Slint UI tests need `SLINT_EMIT_DEBUG_INFO=1` for release-profile builds.
+- **Test only what you touched.** Each PR builds and runs the component and
+  unit tests of the crates it changed, for example `cargo test -p db-core` or
+  `cargo test -p central-shell --test cvs_blk`. Never run the full workspace
+  test run on a PR.
+- **Keep test output short.** Paste only the summary lines into the PR, not
+  whole logs.
+- **Known staging failures aren't yours to fix.** If a test fails on `staging`
+  too, leave it and log it in issue #159.
+- Still run `cargo fmt --all --check`. Full workspace checks also run on GitHub
+  Actions via `cargo-test.yml` and `omarchy.yml` for PRs into `staging`; you can
+  mirror them locally (see below).
+
+The full end-to-end and workspace run
+([`docs/testing/local-checks.md`](docs/testing/local-checks.md)) happens before
+cutting 0.1.0. Stricter testing rules come after the MVP.
+
+Clippy lints are set at workspace level in `Cargo.toml`; new code should pass
+`cargo clippy -D warnings`. Slint UI tests need `SLINT_EMIT_DEBUG_INFO=1` for
+release-profile builds.
 
 ### Repo gate tests (they fail on docs drift, not just code)
 
@@ -109,7 +116,8 @@ These live in `crates/db-core/tests/eng_ops_*.rs` and check the repo itself:
   `docs/testing/dewey-undocumented-allowlist.txt` may only shrink.
 - `eng_ops_020_102`: every roadmap ID has exactly one test.
   `docs/testing/id-test-exceptions.txt` lists the known gaps; don't hide new ones.
-- `eng_ops_020_202`: no workflow starts on its own while Actions is off.
+- `eng_ops_020_202`: `cargo-test.yml` and `omarchy.yml` gate PRs into `staging`;
+  other workflows stay `workflow_dispatch` only.
 - `eng_ops_080_101`: plugin layout. Plugins depend only on `central-plugin-sdk`;
   `docs/testing/plugin-core-deps-exceptions.txt` may only shrink.
 

@@ -347,7 +347,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `CVS.QRY.220.202.DSK` Kanban card move → status callback <!-- prior evidence unverified (✅): `MoveCardStatus` -->
 - `CVS.QRY.230.201.DSK` TimelineView 24-hour schedule grid <!-- prior evidence unverified (✅): n/a -->
 - `CVS.QRY.240.101.DSK` GalleryView visual card grid UI <!-- prior evidence unverified (🧪): gallery tab in `shell.slint` -->
-- `CVS.QRY.240.201.DSK` **Prerequisite:** add `ViewLayoutMode::Gallery` to `db-core` + indexer/migration <!-- prior evidence unverified (📋): **strict gate before Gallery → ✅**; no code in this PR -->
+- `CVS.QRY.240.201.DSK` **Prerequisite:** add `ViewLayout::Gallery` to `db-core` + indexer/migration <!-- prior evidence unverified (📋): **strict gate before Gallery → ✅**; no code in this PR -->
 - `CVS.QRY.240.102.DSK` Gallery CAS thumbnail binding (<20KB) <!-- prior evidence unverified (📋): depends on `.240.201` -->
 - `CVS.QRY.420.001.DSK` RadialClockPicker analog dial <!-- prior evidence unverified (🧪): hour/duration quick controls only; not full analog component -->
 
@@ -502,9 +502,11 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 - `CVS.BLK.140.001.DSK` Open an object in the layout its type recommends: document, note, task, profile, bookmark, query, collection, or media
 - `SHL.RSB.210.101.DSK` Properties sidebar: the object's properties with their values in the type's order (Header, then Properties panel), with an Edit type button (replaces the retired `CVS.BLK.130.101.DSK`; #201)
-- `CVS.SCM.410.101.DSK` Type-settings sidebar: singular and plural name, icon, layout, header alignment, full width, and how featured properties are drawn
+- `SHL.RSB.220.101.DSK` Editing type sidebar: Cancel and Save, type name and plural, Layout, Templates and Properties (replaces `CVS.SCM.410.101`, retired)
 - `CVS.SCM.410.201.DSK` In type settings, assign each property to featured, sidebar, files, or hidden
-- `CVS.SCM.410.202.DSK` Set the type’s default template and default view from the type-settings sidebar
+- `SHL.RSB.330.101.DSK` Templates widget cards in the editing type sidebar (#205)
+- `SHL.RSB.330.201.DSK` Templates widget plus adds a template (#205)
+- `SHL.RSB.330.202.DSK` Set the type's default template from the Templates widget, on Save (replaces `CVS.SCM.410.202`, retired; #205)
 - `CVS.BLK.410.001.DSK` Top-right object menu; omit an action the object is not allowed to perform
 - `CVS.BLK.410.202.DSK` Menu: open this object with a different layout
 - `CVS.BLK.410.203.DSK` Menu: duplicate the object, copying property values and the body; file bytes and saved views remain on the source

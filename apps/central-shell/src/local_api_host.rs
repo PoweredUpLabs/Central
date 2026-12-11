@@ -125,10 +125,14 @@ pub async fn maybe_start_on_login(
         bind: loopback_bind(port),
         enabled: true,
     };
-    #[cfg(feature = "ai")]
-    let started =
-        LocalApiServer::start_with_routes(vault.clone(), cfg, ai_hub::mcp::router(vault)).await;
-    #[cfg(not(feature = "ai"))]
+    #[cfg(feature = "plugin-ai")]
+    let started = LocalApiServer::start_with_routes(
+        vault.clone(),
+        cfg,
+        central_plugin_ai::mcp::router(vault),
+    )
+    .await;
+    #[cfg(not(feature = "plugin-ai"))]
     let started = LocalApiServer::start(vault, cfg).await;
     match started {
         Ok(server) => {
@@ -385,7 +389,8 @@ where
             let prefix = k.display_prefix();
             let scopes = k.effective_scopes();
             let has = |s: &str| scopes.iter().any(|x| x == s);
-            let tier = k.tier.unwrap_or(db_core::AiTier::Local);
+            // A key made before tiers counts as public remote (no private read).
+            let tier = k.tier.unwrap_or(db_core::AiTier::PublicRemote);
             SettingsApiKeyRow {
                 key_id: SharedString::from(k.key_id.clone()),
                 prefix: SharedString::from(prefix),

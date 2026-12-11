@@ -70,7 +70,7 @@ pub fn cvs_scm_210_110_object_types_user_first_system_locked() {
     let dir = tempfile::tempdir().expect("temp vault");
     let vault_mgr = VaultManager::init_or_load(dir.path()).expect("vault");
     let deal = vault_mgr
-        .create_type_object(SPACE, "deal", "Deal", "Deals", db_core::LayoutType::Basic)
+        .create_type_object(SPACE, "deal", "Deal", "Deals", db_core::ObjectLayout::Basic)
         .expect("type");
     let vault = Arc::new(Mutex::new(vault_mgr));
     let check = vault.clone();
@@ -117,7 +117,29 @@ pub fn cvs_scm_210_110_object_types_user_first_system_locked() {
             return Err("preview did not follow the new settings".into());
         }
 
-        // A System type opens locked.
+        // Icon picker saves on a User type (SHL.RSB.310.202.DSK).
+        bridge.invoke_type_edit_set_icon("star".into());
+        wait_ms(Duration::from_millis(40)).await;
+        if bridge.get_type_edit_icon() != "star" {
+            return Err(format!(
+                "icon did not update: {}",
+                bridge.get_type_edit_icon()
+            ));
+        }
+
+        // Delete on a User type opens the Keep / Bin objects dialog (SHL.RSB.220.202.DSK).
+        if visible_rows(&window, "SHL.RSB.220.202.DSK").is_empty() {
+            return Err("User type should show Delete type button".into());
+        }
+        bridge.invoke_type_edit_delete();
+        wait_ms(Duration::from_millis(40)).await;
+        if !bridge.get_type_delete_open() {
+            return Err("Delete type should open Keep / Bin objects dialog".into());
+        }
+        bridge.invoke_type_delete_cancel();
+        wait_ms(Duration::from_millis(20)).await;
+
+        // A System type opens locked and has no Delete button.
         bridge.set_type_editor_open(false);
         let system_id = values
             .iter()
@@ -129,6 +151,63 @@ pub fn cvs_scm_210_110_object_types_user_first_system_locked() {
         wait_ms(Duration::from_millis(80)).await;
         if !bridge.get_type_editor_open() || !bridge.get_type_edit_locked() {
             return Err("System type should open a locked sidebar".into());
+        }
+        if !visible_rows(&window, "SHL.RSB.220.202.DSK").is_empty() {
+            return Err("System type must not show Delete type button".into());
+        }
+
+        // New type opens the edit-type sidebar directly with no featured Status/Priority.
+        bridge.set_type_editor_open(false);
+        bridge.set_property_dialog_name("Recipe".into());
+        bridge.invoke_new_type();
+        wait_ms(Duration::from_millis(80)).await;
+        if !bridge.get_type_editor_open() || bridge.get_type_edit_name() != "Recipe" {
+            return Err("New type should open the edit-type sidebar for Recipe".into());
+        }
+        let recipe_id = bridge.get_type_edit_id().to_string();
+        {
+            let v = check.lock().unwrap();
+            let doc = v
+                .get_object(&recipe_id)
+                .map_err(|e| e.to_string())?
+                .ok_or("recipe missing")?;
+            let featured = db_core::model::type_featured_properties(&doc);
+            if !featured.is_empty() {
+                return Err(format!(
+                    "new type should not feature status/priority: {featured:?}"
+                ));
+            }
+        }
+
+        // Second Space lists its own types, not the first Space's.
+        let second_space_id = {
+            let v = check.lock().unwrap();
+            let sp = v.create_space("Studio", false).map_err(|e| e.to_string())?;
+            v.create_type_object(
+                &sp.space_id,
+                "client",
+                "Client",
+                "Clients",
+                db_core::ObjectLayout::Basic,
+            )
+            .map_err(|e| e.to_string())?;
+            sp.space_id
+        };
+        bridge.set_type_editor_open(false);
+        bridge.set_space_id(second_space_id.clone().into());
+        bridge.invoke_refresh_content_model();
+        wait_ms(Duration::from_millis(60)).await;
+        let second_values = model_values(&bridge.get_content_types());
+        if !second_values
+            .iter()
+            .any(|v| v.contains(&format!("{second_space_id}-type-client")))
+        {
+            return Err(format!("second space missing Client: {second_values:?}"));
+        }
+        if second_values.iter().any(|v| v.contains("-type-deal|")) {
+            return Err(format!(
+                "second space leaked first space type Deal: {second_values:?}"
+            ));
         }
         Ok(())
     });

@@ -18,8 +18,8 @@ same name in the local build output:
 
 ```text
 releases/vYY.MM.DDbX/
-├── arch/      Arch / Omarchy (see arch/README.md and friendly symlinks below)
-├── windows/   Windows 11 exe (GitHub Actions only for now)
+├── arch/      Arch / Omarchy (pacman package, portable tarball, smoke binary)
+├── windows/   Windows 11 (NSIS installer, portable zip, smoke exe)
 ├── macos/     not built yet
 ├── android/   not built yet
 ├── ios/       not built yet
@@ -44,9 +44,13 @@ Legacy names (`central-v…pkg.tar.zst`, `central-…-linux.tar.gz`, `central-li
 
 | Platform | File | Use |
 | --- | --- | --- |
-| Windows | `central-win11-vYY.MM.DDbX.exe` | Windows 11 build (only when built by GitHub Actions) |
+| Windows 11 | **`Central-vYY.MM.DDbX-INSTALL-win11-x64.exe`** | **INSTALL** — per-user NSIS installer (main download; Start menu, optional desktop shortcut, Apps & features uninstall; leaves vault untouched) |
+| Windows 11 | **`Central-vYY.MM.DDbX-PORTABLE-win11-x64.zip`** | **PORTABLE** zip (`Central/Central.exe`, `LICENSE`, `README.txt`) |
+| Windows 11 | **`Central-vYY.MM.DDbX-SMOKE-win11-x64.exe`** | **SMOKE** exe — standalone `Central.exe` for `verify` and quick checks |
 | macOS, Android, iOS, Docker, web | none yet | See each platform's README under `packaging/` |
-| All | `SHA256SUMS` | Checksums for the Arch files above |
+| All | `SHA256SUMS` | Checksums for every file on the release |
+
+With `--with-ai`, `scripts/release.sh` also produces `-ai` PORTABLE and SMOKE files for Linux and Windows (no `-ai` pacman package and no `-ai` Windows installer).
 
 The release notes name the exact commit it was built from.
 
@@ -55,45 +59,77 @@ The release notes name the exact commit it was built from.
 Pick the stamp first: new calendar day starts at `b1`, each implementation
 session is one batch, and a published stamp is never rebuilt.
 
-**On Deandra (Arch / Omarchy)**, from a clean checkout of the commit you want,
-pushed to GitHub:
+**On a single Linux host (Deandra, Arch / Omarchy)**, from a clean checkout of
+the commit you want, pushed to GitHub:
 
 ```bash
-scripts/release.sh v26.12.03b1
+scripts/release.sh v26.12.11b1
 ```
 
-It builds `central-shell`, makes the tarball, the smoke-test binary and the
-pacman package, writes everything to `releases/v26.12.03b1/<platform>/` (ignored by git),
-and creates the draft prerelease with `gh`. Options:
+It builds `central-shell` for Linux, packages the pacman archive, cross-compiles
+and packages the Windows 11 installer, zip and smoke exe (via `cargo-xwin` and
+`makensis`), runs `scripts/release.sh verify`, writes everything to
+`releases/v26.12.11b1/<platform>/` (ignored by git), and creates the draft
+prerelease with `gh`. Options:
 
-- `--force` replaces the files on an existing **draft** with this build (never a published one).
+- `--no-windows` skips the Windows step (use this for the split-host flow below).
 - `--no-pkg` skips the pacman package on a machine without `makepkg`.
-- `--dry-run` builds everything and uploads nothing.
+- `--with-ai` also builds `-ai` PORTABLE and SMOKE files for Linux and Windows.
+- `--force` replaces the files on an existing **draft** with this build (never a published one).
+- `--dry-run` builds, packages and runs `verify`, uploading nothing.
+- `--no-upload` builds and verifies locally but does not create or update the GitHub draft.
 
-**GitHub Actions is off for now** (no minutes left on the plan). Every workflow
-below starts only by hand (Run workflow), and releases are cut on Deandra with the
-command above. See [`testing/local-checks.md`](testing/local-checks.md).
+Draft upload needs the [GitHub CLI](https://cli.github.com/) (`gh`) on your PATH and an
+account that can write releases on this repository:
 
-**From GitHub Actions**: Actions → **Central release (draft)** → Run workflow,
-pick the branch (usually `staging`) and enter the stamp. It builds the same Linux
-files plus the Windows exe and creates the draft. It only runs while Actions is
-enabled for the account.
+```bash
+gh auth login
+gh auth status
+```
 
-**Arch / Omarchy only, from GitHub Actions**: the **Omarchy (Arch Linux) checks
-and release** workflow (`.github/workflows/omarchy.yml`, `ENG.OPS.020.204.BLD`)
-builds inside an `archlinux` container with pacman and makepkg, and never waits on
-the Windows job. Each run tests the workspace there first. Tests listed in
-`.github/omarchy-known-failures.txt` may fail; any other failure fails the check.
-To cut an Arch-only draft, Run workflow with a stamp. It runs the checks first, then `scripts/release.sh build`, `package` and `draft`,
-so the draft holds the tarball, the smoke-test binary, the pacman package and
-`SHA256SUMS`, without the Windows exe.
+If `gh` is missing or `gh auth status` fails, the script finishes the build and prints a
+short message instead of failing. Pass `--no-upload` when you want that skip on purpose.
 
-**Windows 11 build**: the *Windows 11 Slint Shell Build* workflow
-(`.github/workflows/win11-shell.yml`) runs only when started by hand (Actions →
-Run workflow). Windows runners use private-repo Actions minutes twice as fast as
-Linux. The draft release workflow still builds the Windows exe on its own.
+**Split-host flow (Linux + native Windows 11):**
+
+1. On the Linux host (Deandra), cut the Linux draft:
+   ```bash
+   scripts/release.sh v26.12.11b1 --no-windows
+   ```
+2. On the Windows 11 host (in Git Bash, checked out at the exact same commit):
+   ```bash
+   scripts/release.sh windows v26.12.11b1
+   scripts/release.sh verify  v26.12.11b1
+   ```
+   After `windows`, the script uploads the Windows artifacts to the existing Linux
+   draft when `gh auth status` succeeds (same rules as above). Use `--no-upload` on
+   `windows` if you need the old manual flow, then run `scripts/release.sh upload
+   v26.12.11b1` yourself after `verify`. `upload` refuses if the draft's target
+   commit does not equal local `HEAD`; otherwise it merges the Windows files and
+   rewrites `SHA256SUMS` and `NOTES.md` over every file on the draft.
+
+**Verify and promote:**
+
+- `scripts/release.sh verify <stamp>` runs automated checks on the staged files
+  (`SHA256SUMS`, Linux `--version`/`--print-paths`/`ldd`/`file`, Windows PE
+  headers/imports/icon, NSIS installer contents and `Central.exe` hash match,
+  and portable zip layout).
+- `scripts/release.sh promote v0.1.0 --build-stamp vYY.MM.DDbN` downloads the
+  smoke-tested batch, checks `SHA256SUMS` and that the batch's smoke binary
+  prints `central 0.1.0 (batch vYY.MM.DDbN)`, copies every file byte-for-byte
+  under `Central-v0.1.0-...` (never rebuilding), and creates a non-prerelease
+  draft tagged `v0.1.0+build.vYY.MM.DDbN`.
+
+**GitHub Actions is off for now** (no minutes left on the plan). Workflows under
+`.github/workflows/` stay dormant (`workflow_dispatch` only); releases are cut
+locally with `scripts/release.sh`. See [`testing/local-checks.md`](testing/local-checks.md).
 
 ## Test a release
+
+Run the full Windows 11 and Linux smoke checklists in
+[`testing/release-smoke.md`](testing/release-smoke.md).
+
+Quick Linux install check:
 
 ```bash
 # download the package from the draft (works for private repos and drafts)
@@ -123,3 +159,15 @@ When a release is published, bump `pkgver` and `sha256sums` in
 [`packaging/arch/RELEASE_CANDIDATE.md`](../packaging/arch/RELEASE_CANDIDATE.md) says.
 While the repository is private, `makepkg` on the `-bin` PKGBUILD cannot download
 the tarball by itself; use the `gh release download` steps above instead.
+
+## Production release checklist (0.1.0)
+
+1. Every issue marked "Blocks 0.1.0" is closed and #159's manual tests are ticked.
+2. A PR bumps the workspace `version` to `0.1.0` (`Cargo.toml`, `Cargo.lock`) and moves `CHANGELOG.md` `[Unreleased]` to `[0.1.0]`; merged to `staging` and pushed.
+3. On a clean checkout of that commit, the local checks in [`testing/local-checks.md`](testing/local-checks.md) print `no new failures`.
+4. Cut a candidate batch: `scripts/release.sh vYY.MM.DDbN` on one Linux host, or the split-host flow above. Add `--with-ai` if the AI plugin is included.
+5. Run [`testing/release-smoke.md`](testing/release-smoke.md) on Windows 11 and on Omarchy with files downloaded from that draft. Paste the ticked checklist into the draft's notes under "Smoke test".
+6. Anything fails: fix on `staging`, cut the next batch, repeat from step 3.
+7. Run `scripts/release.sh promote v0.1.0 --build-stamp vYY.MM.DDbN`.
+8. The owner reads the production draft and presses **Publish** (creates tag `v0.1.0+build.vYY.MM.DDbN`).
+9. After publishing: bump the workspace version to the next planned one, update `packaging/arch/*` per [`packaging/arch/RELEASE_CANDIDATE.md`](../packaging/arch/RELEASE_CANDIDATE.md), close #159, and fast-forward `main` to the 0.1.0 commit.

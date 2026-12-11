@@ -23,6 +23,7 @@ export component PropertyDialog inherits Rectangle {
         height: 100%;
         background: #000000A8;
 
+        // dewey-exempt: backdrop, a click outside closes what is in front
         TouchArea {
             width: parent.width;
             height: parent.height;
@@ -66,6 +67,8 @@ export component PropertyDialog inherits Rectangle {
                         padding-left: 10px;
                         padding-right: 10px;
                         TextInput {
+                            accessible-label: "CVS.SCM.110.201.DSK";
+                            accessible-value: "name";
                             horizontal-stretch: 1;
                             text <=> root.property_name;
                             color: CentralTokens.color-text-primary;
@@ -115,7 +118,7 @@ export component PropertyDialog inherits Rectangle {
                 if root.property_format == "objects" : VerticalLayout {
                     spacing: CentralTokens.spacing-xs;
                     Text {
-                        text: "Allowed types (comma separated keys)";
+                        text: "Allowed types (blank = Any type, or comma separated keys)";
                         color: CentralTokens.color-text-muted;
                         font-size: CentralTokens.font-caption;
                     }
@@ -129,6 +132,8 @@ export component PropertyDialog inherits Rectangle {
                             padding-left: 10px;
                             padding-right: 10px;
                             TextInput {
+                                accessible-label: "CVS.SCM.110.201.DSK";
+                                accessible-value: "allowed-types";
                                 horizontal-stretch: 1;
                                 text <=> root.allowed_types_csv;
                                 color: CentralTokens.color-text-primary;
@@ -155,6 +160,9 @@ export component PropertyDialog inherits Rectangle {
                             vertical-alignment: center;
                         }
                         TouchArea {
+                            accessible-role: button;
+                            accessible-label: "CVS.SCM.110.201.DSK";
+                            accessible-value: "cancel";
                             width: parent.width;
                             height: parent.height;
                             clicked => { root.cancel(); }
@@ -177,7 +185,8 @@ export component PropertyDialog inherits Rectangle {
                             width: parent.width;
                             height: parent.height;
                             accessible-role: button;
-                            accessible-label: "Save property dialog";
+                            accessible-label: "CVS.SCM.110.201.DSK";
+                            accessible-value: "save";
                             clicked => { root.save(); }
                         }
                     }

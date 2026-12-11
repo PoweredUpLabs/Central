@@ -48,7 +48,7 @@ pub fn cvs_blk_400_302_switch_refused_after_edit() {
         bridge.set_selected_template_id(SharedString::from(second_id.as_str()));
 
         // First switch while switch window is open should succeed.
-        click_label(&window, "CVS.BLK.400.302.DSK").await?;
+        click_label(&window, "CVS.BLK.400.302.DSK@switch").await?;
         wait_ms(Duration::from_millis(40)).await;
         let ok = bridge.get_last_result().to_string();
         if !ok.starts_with("switched:") {
@@ -58,7 +58,7 @@ pub fn cvs_blk_400_302_switch_refused_after_edit() {
         bridge.invoke_mark_user_edit();
         wait_ms(Duration::from_millis(20)).await;
 
-        click_label(&window, "CVS.BLK.400.302.DSK").await?;
+        click_label(&window, "CVS.BLK.400.302.DSK@switch").await?;
         wait_ms(Duration::from_millis(40)).await;
         let refused = bridge.get_last_result().to_string();
         let err = bridge.get_last_error().to_string();

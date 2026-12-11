@@ -26,7 +26,7 @@ fn eng_ops_040_201_crash_tests_are_in_ci_workflow() {
                 && body.contains("cargo test")),
         "engines job must run workspace tests that include db-core crash/disk-full cases"
     );
-    // While GitHub Actions is off, the same engines run is the local check on Deandra.
+    // The same engines run is available locally (docs/testing/local-checks.md).
     let local = fs::read_to_string(root.join("docs/testing/local-checks.md"))
         .expect("docs/testing/local-checks.md");
     assert!(

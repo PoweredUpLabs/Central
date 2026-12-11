@@ -25,6 +25,10 @@ mod cvs_dsh_310_103;
 mod cvs_dsh_310_104;
 #[path = "suite/cvs_dsh_310_105.rs"]
 mod cvs_dsh_310_105;
+#[path = "suite/cvs_shr_110_101.rs"]
+mod cvs_shr_110_101;
+#[path = "suite/cvs_shr_110_102.rs"]
+mod cvs_shr_110_102;
 #[path = "suite/cvs_shr_210_101.rs"]
 mod cvs_shr_210_101;
 #[path = "suite/cvs_shr_210_102.rs"]
@@ -39,6 +43,16 @@ mod cvs_shr_220_201;
 mod cvs_shr_220_202;
 #[path = "suite/cvs_shr_230_202.rs"]
 mod cvs_shr_230_202;
+#[path = "suite/cvs_shr_250_101.rs"]
+mod cvs_shr_250_101;
+#[path = "suite/cvs_shr_250_401.rs"]
+mod cvs_shr_250_401;
+#[path = "suite/cvs_shr_270_101.rs"]
+mod cvs_shr_270_101;
+#[path = "suite/cvs_shr_420_401.rs"]
+mod cvs_shr_420_401;
+#[path = "suite/cvs_shr_910_101.rs"]
+mod cvs_shr_910_101;
 #[path = "suite/shl_io_010.rs"]
 mod shl_io_010;
 #[path = "suite/shl_set_230_203.rs"]
@@ -160,6 +174,27 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_dsh_310_105", "cvs_dsh_310_105_file_backup_widget_counts") => {
             cvs_dsh_310_105::cvs_dsh_310_105_file_backup_widget_counts()
         }
+        ("cvs_shr_110_101", "cvs_shr_110_101_chip_counts_filter_by_kind") => {
+            cvs_shr_110_101::cvs_shr_110_101_chip_counts_filter_by_kind()
+        }
+        ("cvs_shr_110_102", "cvs_shr_110_102_grantee_cards") => {
+            cvs_shr_110_102::cvs_shr_110_102_grantee_cards()
+        }
+        ("cvs_shr_250_101", "cvs_shr_250_101_grantee_detail_opens") => {
+            cvs_shr_250_101::cvs_shr_250_101_grantee_detail_opens()
+        }
+        ("cvs_shr_250_401", "cvs_shr_250_401_detail_switches") => {
+            cvs_shr_250_401::cvs_shr_250_401_detail_switches()
+        }
+        ("cvs_shr_270_101", "cvs_shr_270_101_activity_lists_changes") => {
+            cvs_shr_270_101::cvs_shr_270_101_activity_lists_changes()
+        }
+        ("cvs_shr_420_401", "cvs_shr_420_401_confirm_before_big_switch_off") => {
+            cvs_shr_420_401::cvs_shr_420_401_confirm_before_big_switch_off()
+        }
+        ("cvs_shr_910_101", "cvs_shr_910_101_empty_state") => {
+            cvs_shr_910_101::cvs_shr_910_101_empty_state()
+        }
         ("cvs_shr_210_101", "cvs_shr_210_101_outbound_shared_objects_table") => {
             cvs_shr_210_101::cvs_shr_210_101_outbound_shared_objects_table()
         }
@@ -223,6 +258,19 @@ const TESTS: &[(&str, &str)] = &[
         "cvs_dsh_310_105",
         "cvs_dsh_310_105_file_backup_widget_counts",
     ),
+    (
+        "cvs_shr_110_101",
+        "cvs_shr_110_101_chip_counts_filter_by_kind",
+    ),
+    ("cvs_shr_110_102", "cvs_shr_110_102_grantee_cards"),
+    ("cvs_shr_250_101", "cvs_shr_250_101_grantee_detail_opens"),
+    ("cvs_shr_250_401", "cvs_shr_250_401_detail_switches"),
+    ("cvs_shr_270_101", "cvs_shr_270_101_activity_lists_changes"),
+    (
+        "cvs_shr_420_401",
+        "cvs_shr_420_401_confirm_before_big_switch_off",
+    ),
+    ("cvs_shr_910_101", "cvs_shr_910_101_empty_state"),
     (
         "cvs_shr_210_101",
         "cvs_shr_210_101_outbound_shared_objects_table",

@@ -35,6 +35,8 @@ export component CreateMenu inherits Rectangle {
                 padding-left: CentralTokens.spacing-sm;
                 padding-right: CentralTokens.spacing-sm;
                 TextInput {
+                    accessible-label: "SHL.SPC.110.301.DSK";
+                    accessible-value: "search";
                     horizontal-stretch: 1;
                     text: SidebarUiBridge.create_search;
                     color: CentralTokens.color-text-primary;
@@ -210,7 +212,8 @@ export component CreateMenu inherits Rectangle {
             }
             TouchArea {
                 accessible-role: button;
-                accessible-label: "Create blank default";
+                accessible-label: "SHL.SPC.220.204.DSK";
+                accessible-value: "blank:" + SidebarUiBridge.default_type_key;
                 clicked => {
                     SidebarUiBridge.create-object(SidebarUiBridge.default_type_key, "");
                 }

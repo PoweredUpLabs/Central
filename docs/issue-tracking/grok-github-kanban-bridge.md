@@ -9,7 +9,7 @@ GitHub Projects v2 is the **status source of truth**. Central’s in-app Kanban 
 
 | Surface | IDs |
 | --- | --- |
-| GitHub issue title | `CNTRL-{F,B,T}-### Short title` |
+| GitHub issue title | `CNTRL-{F,B,T}-### Short title` (legacy `CEN-` titles are normalized to `CNTRL-` in CLI exports) |
 | GitHub issue body | `## Dewey` (one code per line) → `## Work item` → narrative → `central-cursor-task: CT-###` |
 | Projects fields | **Status**, **Priority**, **Dewey Codes** (multiline text) |
 | Grok Build tracker | `CT-###` keys; status ids per [`status-vocabulary.md`](status-vocabulary.md) (`backlog`, `design`, `to-do`, …) |

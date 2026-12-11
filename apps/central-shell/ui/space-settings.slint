@@ -268,14 +268,98 @@ export component SpaceSettingsWindow inherits Rectangle {
                             title: "Removal history";
                             body: "The removal history for this space isn't built yet.";
                         }
-                        if SchemaUiBridge.space_settings_page == "object_types" : ModelList {
-                            title: "Object types";
-                            rows: SchemaUiBridge.content_types;
-                            is-type: true;
-                            dewey: "CVS.SCM.210.110.DSK";
-                            new-label: "New type";
-                            open(id) => { SchemaUiBridge.edit-type(id); }
-                            create => { SchemaUiBridge.new-type(); }
+                        if SchemaUiBridge.space_settings_page == "object_types" : VerticalLayout {
+                            spacing: CentralTokens.spacing-md;
+                            // CVS.SCM.240.201 — Space default type dropdown.
+                            HorizontalLayout {
+                                spacing: CentralTokens.spacing-sm;
+                                alignment: start;
+                                Text {
+                                    text: "Default type";
+                                    color: CentralTokens.color-text-secondary;
+                                    font-size: CentralTokens.font-body-sm;
+                                    vertical-alignment: center;
+                                }
+                                Rectangle {
+                                    height: 30px;
+                                    min-width: 160px;
+                                    border-radius: CentralTokens.radius-sm;
+                                    background: CentralTokens.color-bg-surface-elevated;
+                                    border-width: 1px;
+                                    border-color: CentralTokens.color-border-subtle;
+                                    HorizontalLayout {
+                                        padding-left: CentralTokens.spacing-sm;
+                                        padding-right: CentralTokens.spacing-sm;
+                                        spacing: CentralTokens.spacing-xs;
+                                        Text {
+                                            text: SchemaUiBridge.default_type_label != ""
+                                                ? SchemaUiBridge.default_type_label
+                                                : "Select type";
+                                            color: CentralTokens.color-text-primary;
+                                            font-size: CentralTokens.font-body-sm;
+                                            vertical-alignment: center;
+                                            horizontal-stretch: 1;
+                                        }
+                                        Text {
+                                            text: "▾";
+                                            color: CentralTokens.color-text-muted;
+                                            font-size: CentralTokens.font-caption;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                    TouchArea {
+                                        accessible-role: button;
+                                        accessible-label: "CVS.SCM.240.201.DSK";
+                                        accessible-value: SchemaUiBridge.default_type_id;
+                                        clicked => {
+                                            SchemaUiBridge.default_type_picker_open = !SchemaUiBridge.default_type_picker_open;
+                                        }
+                                    }
+                                }
+                            }
+                            if SchemaUiBridge.default_type_picker_open : Rectangle {
+                                border-radius: CentralTokens.radius-sm;
+                                background: CentralTokens.color-bg-surface-elevated;
+                                border-width: 1px;
+                                border-color: CentralTokens.color-border-strong;
+                                VerticalLayout {
+                                    padding: 4px;
+                                    spacing: 2px;
+                                    for row in SchemaUiBridge.content_types : Rectangle {
+                                        visible: !row.binned;
+                                        height: !row.binned ? 28px : 0px;
+                                        border-radius: CentralTokens.radius-xs;
+                                        background: row.id == SchemaUiBridge.default_type_id
+                                            ? CentralTokens.color-bg-surface-active
+                                            : (dt-touch.has-hover ? CentralTokens.color-bg-surface-card : transparent);
+                                        Text {
+                                            x: CentralTokens.spacing-sm;
+                                            text: row.name;
+                                            color: CentralTokens.color-text-primary;
+                                            font-size: CentralTokens.font-body-sm;
+                                            vertical-alignment: center;
+                                        }
+                                        dt-touch := TouchArea {
+                                            accessible-role: button;
+                                            accessible-label: "CVS.SCM.240.201.DSK";
+                                            accessible-value: "pick|" + row.id;
+                                            clicked => {
+                                                SchemaUiBridge.set-default-type(row.id);
+                                                SchemaUiBridge.default_type_picker_open = false;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            ModelList {
+                                title: "Object types";
+                                rows: SchemaUiBridge.content_types;
+                                is-type: true;
+                                dewey: "CVS.SCM.210.110.DSK";
+                                new-label: "New type";
+                                open(id) => { SchemaUiBridge.edit-type(id); }
+                                create => { SchemaUiBridge.new-type(); }
+                            }
                         }
                         if SchemaUiBridge.space_settings_page == "properties" : ModelList {
                             title: "Properties";

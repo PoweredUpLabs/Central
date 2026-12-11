@@ -1,0 +1,27 @@
+[plugin]
+id = "central-plugin-ai"
+name = "AI"
+version = "0.0.2"
+sdk = "0.1"
+tier = "central-verified"
+category = "productivity"
+summary = "Agent Hub, MCP, voice, and optional AI features."
+icon = "sparkles"
+license = "MIT OR Apache-2.0"
+
+[permissions]
+read_types = ["note", "agent", "conversation"]
+write_types = ["agent", "conversation"]
+network = []
+secrets = true
+serve_mcp = true
+
+[contributes]
+panels = []
+commands = []
+status_items = []
+settings_pages = []
+mcp_tools = []
+
+[requires]
+packs = []

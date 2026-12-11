@@ -39,16 +39,26 @@ pub fn cvs_scm_110_201_create_each_format() {
             bridge.set_property_dialog_format(slint::SharedString::from(*format));
             bridge.set_property_dialog_open(true);
             wait_ms(Duration::from_millis(30)).await;
-            click_label(&window, "Save property dialog").await?;
+            click_label(&window, "CVS.SCM.110.201.DSK@save").await?;
             wait_ms(Duration::from_millis(40)).await;
         }
 
+        // Objects property limited to two types ("Across" -> task, note).
         let bridge = window.global::<central_shell::SchemaUiBridge>();
+        bridge.set_editing_property(false);
+        bridge.set_property_dialog_name("Across".into());
+        bridge.set_property_dialog_format("objects".into());
+        bridge.set_property_allowed_types("task, note".into());
+        bridge.set_property_dialog_open(true);
+        wait_ms(Duration::from_millis(30)).await;
+        click_label(&window, "Save property dialog").await?;
+        wait_ms(Duration::from_millis(40)).await;
+
         bridge.set_editing_property(true);
         bridge.set_property_dialog_format(slint::SharedString::from("objects"));
         bridge.set_property_dialog_open(true);
         wait_ms(Duration::from_millis(30)).await;
-        let value = accessible_value(&window, "CVS.SCM.110.201.DSK")?;
+        let value = accessible_value(&window, "CVS.SCM.110.201.DSK@disabled:*")?;
         if !value.starts_with("disabled:") {
             return Err(format!("expected disabled format control, got {value}"));
         }
@@ -80,4 +90,33 @@ pub fn cvs_scm_110_201_create_each_format() {
                 .collect::<Vec<_>>()
         );
     }
+
+    let across = props
+        .iter()
+        .find(|doc| db_core::model::property_name_of(doc) == "Across")
+        .expect("Across property");
+    let task_obj = vault
+        .create_object(SPACE, db_core::ObjectType::Task, "T1", None)
+        .expect("task");
+    let note_obj = vault
+        .create_object(SPACE, db_core::ObjectType::Note, "N1", None)
+        .expect("note");
+    let proj_obj = vault
+        .create_object(SPACE, db_core::ObjectType::Project, "P1", None)
+        .expect("project");
+    vault
+        .validate_value(
+            &across.id,
+            &db_core::PropertyValue::Objects(vec![task_obj.id, note_obj.id]),
+        )
+        .expect("task and note should be allowed");
+    assert!(
+        vault
+            .validate_value(
+                &across.id,
+                &db_core::PropertyValue::Objects(vec![proj_obj.id])
+            )
+            .is_err(),
+        "project should be rejected by Across allowed_type_ids"
+    );
 }

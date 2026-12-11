@@ -42,7 +42,7 @@ pub fn remove_marketplace_pack(vault: &VaultManager, space_id: &str, pack_id: &s
 }
 
 /// Marks packs the Space already has as installed.
-fn mark_installed(window: &CentralShell, vault: &VaultManager) {
+pub(crate) fn mark_installed(window: &CentralShell, vault: &VaultManager) {
     let installed = installed_type_packs(vault, PERSONAL_SPACE).unwrap_or_default();
     let state = window.global::<MarketplaceState>();
     let packs = state.get_packs();

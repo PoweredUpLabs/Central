@@ -401,7 +401,7 @@ impl VaultManager {
 /// Dewey: `CVS.SCM.210.204.DSK`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TypeLayoutSettings {
-    pub layout: crate::types::LayoutType,
+    pub layout: crate::types::ObjectLayout,
     pub header_position: crate::types::HeaderPosition,
     pub properties_view: crate::types::PropertiesViewMode,
     pub full_width: bool,
@@ -432,7 +432,7 @@ impl VaultManager {
             return Ok(());
         }
         self.reject_locked_schema_change(type_id, SchemaChange::LayoutChange)?;
-        let layout = crate::model::values::layout_type_slug(&next.layout).to_string();
+        let layout = crate::model::values::object_layout_slug(&next.layout).to_string();
         let header = next.header_position.slug().to_string();
         let view = next.properties_view.slug().to_string();
         let full_width = next.full_width;
@@ -452,8 +452,10 @@ impl VaultManager {
 }
 
 impl VaultManager {
-    /// Give a property a new format. A System property is locked: refused.
-    /// Dewey: `CVS.SCM.230.201.DSK`.
+    /// A property's format is fixed once created, for both System and User
+    /// properties. Writing the same format back is a no-op; any other format
+    /// returns `VaultError::FormatFixed`.
+    /// Dewey: `CVS.SCM.230.201.DSK`, `ENG.VLT.230.202.COR`.
     pub fn set_property_object_format(
         &self,
         property_id: &str,
@@ -465,12 +467,7 @@ impl VaultManager {
         if &crate::model::property_format_of(&doc) == format {
             return Ok(());
         }
-        self.reject_locked_schema_doc(&doc, SchemaChange::FormatChange)?;
-        let value = crate::model::property_object::format_value(format);
-        self.apply_local(property_id, |managed| {
-            managed.set_property(false, "format", value.clone())?;
-            Ok(())
-        })?;
-        Ok(())
+        let key = crate::model::property_key_of(&doc).unwrap_or_else(|| property_id.to_string());
+        Err(VaultError::FormatFixed { key })
     }
 }

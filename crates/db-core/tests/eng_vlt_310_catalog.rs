@@ -212,7 +212,7 @@ fn eng_vlt_310_221_no_page_type() {
         .create_object(space, db_core::ObjectType::Page, "Old Page", None)
         .expect("legacy page obj");
     let legacy_page_type = vault
-        .create_type_object(space, "page", "Page", "Pages", db_core::LayoutType::Basic)
+        .create_type_object(space, "page", "Page", "Pages", db_core::ObjectLayout::Basic)
         .expect("legacy page type");
     vault.reconcile_schema_tiers(space).expect("reconcile");
 

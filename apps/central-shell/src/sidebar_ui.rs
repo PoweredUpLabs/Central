@@ -1,8 +1,8 @@
 //! Sprint 51 — wire `SidebarUiBridge` ↔ `UiIntent::Sidebar`.
 
 use crate::{
-    CentralShell, CentralUiBridge, SidebarUiBridge, UiSidebarLinkRow, UiSidebarTypeRow,
-    UiSidebarWidgetRow,
+    CentralShell, CentralUiBridge, SidebarUiBridge, UiSidebarLinkRow, UiSidebarSectionSlot,
+    UiSidebarTypeRow, UiSidebarWidgetRow,
 };
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use ui_bridge::{sidebar::SpaceHome, SidebarIntent, SidebarSession, UiIntent, UiViewportSnapshot};
@@ -36,6 +36,32 @@ pub fn publish_sidebar_session(window: &CentralShell, snapshot: &UiViewportSnaps
     bridge.set_drop_digest(SharedString::from(session.drop_digest.as_str()));
     bridge.set_default_type_key(SharedString::from(session.default_type_key.as_str()));
     bridge.set_last_error(SharedString::from(session.last_error.as_str()));
+    bridge.set_widgets_edit_open(session.widgets_edit_open);
+    bridge.set_sections_digest(SharedString::from(session.sections_digest.as_str()));
+    bridge.set_section_drag_armed(-1);
+    bridge.set_widget_drag_armed(-1);
+
+    let section_slots = session
+        .section_slots
+        .iter()
+        .map(|slot| UiSidebarSectionSlot {
+            id: SharedString::from(slot.id.as_str()),
+            title: SharedString::from(slot.title.as_str()),
+            visible: slot.visible,
+        })
+        .collect::<Vec<_>>();
+    bridge.set_section_slots(ModelRc::new(VecModel::from(section_slots)));
+
+    let hidden_sections = session
+        .hidden_sections
+        .iter()
+        .map(|slot| UiSidebarSectionSlot {
+            id: SharedString::from(slot.id.as_str()),
+            title: SharedString::from(slot.title.as_str()),
+            visible: slot.visible,
+        })
+        .collect::<Vec<_>>();
+    bridge.set_hidden_sections(ModelRc::new(VecModel::from(hidden_sections)));
 
     // Keep sprint-19 bridge properties in sync for rebound tests that still read them.
     let central = window.global::<CentralUiBridge>();
@@ -477,6 +503,54 @@ pub fn wire_sidebar_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Send
         bridge.on_remove_widget(move |widget_id| {
             let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::RemoveWidget {
                 id: widget_id.to_string(),
+            }));
+        });
+    }
+    {
+        let tx = intent_tx.clone();
+        let weak = window.as_weak();
+        bridge.on_toggle_widgets_edit(move || {
+            let open = weak
+                .upgrade()
+                .map(|win| !win.global::<SidebarUiBridge>().get_widgets_edit_open())
+                .unwrap_or(true);
+            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::SetWidgetsEditOpen {
+                open,
+            }));
+        });
+    }
+    {
+        let tx = intent_tx.clone();
+        bridge.on_close_widgets_edit(move || {
+            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::SetWidgetsEditOpen {
+                open: false,
+            }));
+        });
+    }
+    {
+        let tx = intent_tx.clone();
+        bridge.on_move_sidebar_section(move |source_id, target_id| {
+            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::MoveSidebarSection {
+                source_id: source_id.to_string(),
+                target_id: target_id.to_string(),
+            }));
+        });
+    }
+    {
+        let tx = intent_tx.clone();
+        bridge.on_set_section_hidden(move |section_id, hidden| {
+            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::SetSidebarSectionHidden {
+                section_id: section_id.to_string(),
+                hidden,
+            }));
+        });
+    }
+    {
+        let tx = intent_tx.clone();
+        bridge.on_move_sidebar_widget(move |source_id, target_id| {
+            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::MoveSidebarWidget {
+                source_id: source_id.to_string(),
+                target_id: target_id.to_string(),
             }));
         });
     }

@@ -75,6 +75,9 @@ export component ListView inherits VerticalLayout {
                     vertical-alignment: center;
                 }
                 TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.QRY.010.202.DSK";
+                    accessible-value: "new-row";
                     clicked => { ViewsUiBridge.create_row(); }
                 }
             }
@@ -163,6 +166,9 @@ export component ListView inherits VerticalLayout {
                     }
                 }
                 TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.QRY.250.101.DSK";
+                    accessible-value: "open-beside:" + card.id;
                     clicked => { ViewsUiBridge.open_beside(card.id); }
                 }
             }

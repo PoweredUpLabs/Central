@@ -210,7 +210,8 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.HST.010.002.DSK` Central surface & color tokens (`design-tokens.slint`) (📋) — prior evidence (unverified, was ✅): `apps/central-shell/ui/design-tokens.slint`
 - `SHL.HST.010.003.DSK` Typography & icon font loader (📋) — prior evidence (unverified, was 📋): N1; no in-app font loader yet
 - `SHL.HST.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar (📋)
-- `SHL.HST.030.001.WIN` Windows 11 native `.exe` build without WebView2 (📋) — prior evidence (unverified, was ✅): `.github/workflows/win11-shell.yml`
+- `SHL.HST.030.001.WIN` Windows 11 native `.exe` build without WebView2 (📋) — built locally via `scripts/release.sh windows`
+- `SHL.HST.030.002.WIN` Windows app folders: vault (`%APPDATA%\Central`), config, state, cache (`%LOCALAPPDATA%\Central\{config,state,cache}`) and crash reports (📋)
 
 **SHL.CHN — Zone 1: Channel Sidebar** (one sidebar for spaces and channels; 200px full, 64px slim icon rail, or hidden)
 
@@ -237,7 +238,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.SPC.230.101.DSK` Pinned Favorites list (📋)
 - `SHL.SPC.230.102.DSK` Saved Views nav links (📋)
 - `SHL.SPC.230.103.DSK` Installed Tool shortcut links (📋)
-- `SHL.SPC.230.105.DSK` Shared data sidebar link to the Shared Data ledger (`CVS.SHR`) (📋) — `space-sidebar.slint`; approved 2026-12-03. (`230.104` is per-member favorites on the later roadmap.)
+- `SHL.SPC.230.105.DSK` Shared data sidebar link: opens Settings › Privacy & sharing filtered to the Space (`CVS.SHR`) (📋) — `space-sidebar.slint`; approved 2026-12-03. (`230.104` is per-member favorites on the later roadmap.)
 - `SHL.SPC.240.201.DSK` Trash / Bin soft-delete list (📋)
 - `SHL.SPC.240.202.DSK` Restore from Bin (📋)
 - `SHL.SPC.240.203.DSK` Permanent purge from Bin (📋)
@@ -272,7 +273,20 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RSB`, not `CVS` (
 - `SHL.RSB.010.001.DSK` Zone 5 right sidebar frame beside the object page: 320px, one panel at a time, chosen by mode (`properties`, `edit-type`, `history`) (📋) — `ui/rsb/right-sidebar.slint`; #200
 - `SHL.RSB.110.301.DSK` Properties button (Lucide `info`) and Ctrl+Shift+R open and close the right sidebar; replaces the `CVS.BLK.130.101.DSK@panel:*` toggle (📋) — `ui/cvs-blk.slint`, `ui/topbar.slint`; #200
 - `SHL.RSB.210.101.DSK` Properties sidebar: title, Edit type button (value `edit-type`), and one row per property in the type's Header then Properties panel order; Hidden never shows; app-set values (Created by, dates) read-only (📋) — `ui/inspector.slint`; #201
+- `SHL.RSB.210.401.DSK` Shared with row: computed System property chips; value `Only you` or a summary; opens the popover (📋) — `ui/rsb/shared-with.slint`; #218, tests: `shl_rsb_210_401_*`
+- `SHL.RSB.410.401.DSK` Who can see this popover: one row per grantee with via, private rule and a switch; Person rows offer Move to a private Space (📋) — `ui/rsb/shared-with.slint`; #218, tests: `shl_rsb_410_401_*`
+- `SHL.RSB.210.202.DSK` Local section: properties on this object only, not on its type; collapsed when the sidebar opens; values `collapsed`/`expanded` (header), `hint`, `add` (plus), `to-type:<key>` (Add to type); group value `local:<keys>` — `ui/inspector.slint`; #202
+- `SHL.RSB.220.202.DSK` Delete type action in the edit-type sidebar (User types only; disabled for the Space default type) (📋) — `ui/schema/type-edit-sidebar.slint`; #194
+- `SHL.RSB.310.202.DSK` Type icon picker button beside Name and Plural in the edit-type sidebar (User types only) (📋) — `ui/schema/type-edit-sidebar.slint`; #194
 - ~~`CVS.BLK.130.101.DSK`~~ Properties sidebar — **retired** 2026-12-11, replaced by `SHL.RSB.210.101.DSK` (#201); not reused
+- `SHL.RSB.220.101.DSK` Editing type sidebar: Cancel and Save at the top, then type name and plural, Layout, Templates and Properties; opens from Edit type in the properties sidebar (in the frame's `edit-type` mode) and from the Types panel's Edit (value `edit:<type id>`); its value is `type:<id>;widgets:names,layout,templates,properties` (📋) — `ui/schema/type-edit-sidebar.slint`, `ui/cvs-scm.slint`; #203
+- `SHL.RSB.220.201.DSK` Cancel and Save the editing type sidebar's draft (values `cancel`, `save`; the × is `close` and cancels) (📋) — `ui/schema/type-edit-sidebar.slint`; #203
+- `SHL.RSB.310.201.DSK` Type name and plural name fields (description `name`, `plural`); a System type's name is read-only, its plural is not (📋) — `ui/schema/type-edit-sidebar.slint`; #203
+- ~~`CVS.SCM.410.101.DSK`~~ Type-settings sidebar — **retired** 2026-12-11, replaced by `SHL.RSB.220.101.DSK` (#203); not reused
+- `SHL.RSB.330.101.DSK` Templates widget cards: the type's templates in title order, each with its icon, name and the start of its body; the default card is outlined; a click opens the template in Zone 4 and keeps the sidebar and its draft (list value `cards:<ids>;default:<id>`, card value `<template id>`) (📋) — `ui/rsb/templates-widget.slint`; #205
+- `SHL.RSB.330.201.DSK` Plus adds a "New ‹type›" template and opens it; it is the default only when the type had none (value `add`) (📋) — `ui/rsb/templates-widget.slint`; #205
+- `SHL.RSB.330.202.DSK` Set the default template (value `<template id>`); waits for Save, can be changed but not cleared (📋) — `ui/rsb/templates-widget.slint`; #205
+- ~~`CVS.SCM.410.202.DSK`~~ Default template and view in type settings — **retired** 2026-12-11, replaced by `SHL.RSB.330.202.DSK` (#205); default view gets its own code when designed; not reused
 
 **SHL.SET — Settings & Vault Admin**
 
@@ -301,6 +315,7 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RSB`, not `CVS` (
 - `SHL.SET.070.008.DSK` Settings window · API keys (📋) — features: `SHL.SET.230.201`, `230.202`, `230.301`
 - `SHL.SET.070.009.DSK` Settings window · Shortcuts & help (📋) — features: `SHL.SET.800.301`, `260.101`
 - `SHL.SET.070.010.DSK` Settings window · Updates (📋) — feature: `SHL.SET.270.201`
+- `SHL.SET.070.012.DSK` Settings window · Privacy & sharing, the only sharing page (Simple, Table, Shared with you, Activity) (📋) — #218, features: `CVS.SHR.*`
 - `SHL.SET.410.001.DSK` Lock Central dialog · PIN (component `lock-central-dialog`) (📋) — feature: `SHL.SET.250.202`
 - `SHL.SET.410.002.DSK` Lock Central dialog · Password (component `lock-central-dialog`) (📋) — features: `SHL.SET.250.202`, `SHL.SET.250.305`
 
@@ -369,16 +384,23 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `CVS.QRY.220.205.DSK` A set's board shows one card per object in each column (📋)
 - `CVS.QRY.230.201.DSK` TimelineView 24-hour schedule grid (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `CVS.QRY.240.101.DSK` GalleryView visual card grid UI (📋) — prior evidence (unverified, was 🧪): gallery tab in `shell.slint`
-- `CVS.QRY.240.201.DSK` **Prerequisite:** add `ViewLayoutMode::Gallery` to `db-core` + indexer/migration (📋) — prior evidence (unverified, was 📋): **strict gate before Gallery → ✅**; no code in this PR
+- `CVS.QRY.240.201.DSK` **Prerequisite:** add `ViewLayout::Gallery` to `db-core` + indexer/migration (📋) — prior evidence (unverified, was 📋): **strict gate before Gallery → ✅**; no code in this PR
 - `CVS.QRY.240.102.DSK` Gallery CAS thumbnail binding (<20KB) (📋) — prior evidence (unverified, was 📋): depends on `.240.201`
 - `CVS.QRY.420.001.DSK` RadialClockPicker analog dial (📋) — prior evidence (unverified, was 🧪): hour/duration quick controls only; not full analog component
 
-**CVS.SHR — Shared Data Audit Dashboard**
+**CVS.SHR — Privacy & sharing (Settings page, #218; replaces the Shared Data canvas)**
 
-- `CVS.SHR.210.101.DSK` Outbound shared objects table (📋) — prior evidence (unverified, was 🧪): shared_data tab
-- `CVS.SHR.210.102.DSK` Inbound shared objects table (📋)
-- `CVS.SHR.210.103.DSK` Group grants by Space (generic labels) (📋) — prior evidence (unverified, was 🧪): (no path noted)
-- `CVS.SHR.210.401.DSK` 1-click Revoke Share (📋) — prior evidence (unverified, was ✅): `UiIntent::RevokeShareGrant`
+- `CVS.SHR.110.101.DSK` Chip row: a count per kind of grantee (People, Spaces, AI, Connectors, Plugins, Public); a chip filters the page (📋) — tests: `cvs_shr_110_101_*`
+- `CVS.SHR.110.102.DSK` Grantee cards: one card per kind, one row per grantee with tier, reach, private-properties rule and an on/off switch (📋) — tests: `cvs_shr_110_102_*`
+- `CVS.SHR.250.101.DSK` Grantee detail: every Space, type and object it can reach (📋) — tests: `cvs_shr_250_101_*`
+- `CVS.SHR.250.401.DSK` Grantee detail switches: private properties, one switch per grant, Turn off everything (📋) — tests: `cvs_shr_250_401_*`
+- `CVS.SHR.210.101.DSK` Table view: one row per object and grantee, search, On/Off/All, sort, 100 per page (📋) — tests: `cvs_shr_210_101_*`
+- `CVS.SHR.210.102.DSK` Shared with you: objects other Spaces shared in (📋) — tests: `cvs_shr_210_102_*`
+- `CVS.SHR.210.103.DSK` Table Group by Space (📋) — tests: `cvs_shr_210_103_*`
+- `CVS.SHR.210.401.DSK` Per-row switch: one object off at once, Undo toast for 5 seconds (📋) — tests: `cvs_shr_210_401_*`
+- `CVS.SHR.270.101.DSK` Activity: the access audit trail, newest first (📋) — tests: `cvs_shr_270_101_*`
+- `CVS.SHR.420.401.DSK` Confirm dialog before a big switch-off (📋) — tests: `cvs_shr_420_401_*`
+- `CVS.SHR.910.101.DSK` Empty state: "Only you can see your objects." (📋) — tests: `cvs_shr_910_101_*`
 
 **CVS.SCM — Schema, Types & Templates Manager**
 
@@ -388,6 +410,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `CVS.SCM.210.202.DSK` Property schema designer / type inspector (📋)
 - `CVS.SCM.220.201.DSK` Reusable Template (`system/template`) block-tree editor (📋)
 - `CVS.SCM.220.202.DSK` Apply template to new object (📋)
+- `CVS.SCM.230.210.DSK` Delete property, in the property detail sidebar (User properties only) (📋) — `type-edit-sidebar.slint` (#195)
 
 ### Layer 3: AGT — Pepper AI & Agent Spaces
 
@@ -499,7 +522,13 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **PLG.BNK**
 
+- `PLG.BNK.010.101.DSK` Bank sync provider registry and plugin.toml entries (📋)
+- `PLG.BNK.410.001.DSK` Connect a bank picker, one card per option with cost and data path (📋)
+- `PLG.BNK.410.201.DSK` SimpleFIN setup: paste setup token, claim, store access URL (📋)
+- `PLG.BNK.420.201.DSK` Plaid with your own keys: keys, Hosted Link, token exchange (📋)
+- `PLG.BNK.610.101.DSK` Scheduled and manual sync within provider limits (📋)
 - `PLG.BNK.610.201.DSK` Banking-Sync encrypted setup & ingestion (📋)
+- `PLG.BNK.610.401.DSK` Bank secrets live in the OS secret store, never in objects or sync (📋)
 
 **PLG.GML**
 
@@ -546,6 +575,12 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `ENG.VLT.390.208.COR` Schema migrations are numbered, run once in order, and a vault from a newer build refuses to open with a clear message (📋) — recoded from `ENG.VLT.320.202.COR`, which is the Album property in `docs/content-model/properties.md`
 - `ENG.VLT.390.209.COR` The vault is copied to a dated backup before the first migration of a launch (📋) — recoded from `ENG.VLT.320.203.COR`, which is the Allowed types property in `docs/content-model/properties.md`
 - `ENG.VLT.390.210.COR` Only one process can open a vault directory at a time (📋) — recoded from `ENG.VLT.320.204.COR`, which is the Aperture property in `docs/content-model/properties.md`
+- `ENG.VLT.420.201.COR` Access ledger: one row per grant, rebuilt from share grants, members, API keys and publishing, with per-object exclusions (📋) — #218, tests: `eng_vlt_420_201_*`
+- `ENG.VLT.420.101.COR` Permissions query over the ledger, owner only (📋) — #218, tests: `eng_vlt_420_101_*`
+- `ENG.VLT.420.401.COR` Every non-owner read checks the object, not only its Space; API keys never see private properties (📋) — #218, tests: `eng_vlt_420_401_*`
+- `ENG.VLT.420.402.COR` Switching a share off revokes its UCAN and sync refuses it (📋) — #218, tests: `eng_vlt_420_402_*`
+- `ENG.VLT.420.403.COR` Append-only access audit trail (📋) — #218, tests: `eng_vlt_420_403_*`
+- `ENG.VLT.320.289.COR` Shared with: computed System property read from the ledger, never stored (📋) — #218, tests: `eng_vlt_320_289_*`
 
 **ENG.SYN**
 
@@ -566,6 +601,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `ENG.XRT.010.102.COR` `crates/plugin-sdk` trust tier and category, effective tier (📋) — #213, tests: `eng_xrt_010_102_*`
 - `ENG.XRT.010.201.COR` `crates/plugin-sdk` seams, `Host` trait and host registry with permission checks (📋) — #213, tests: `eng_xrt_010_201_*`
 - `ENG.XRT.010.401.COR` `crates/plugin-sdk` SDK version compatibility (📋) — #213, tests: `eng_xrt_010_401_*`
+- `ENG.XRT.010.402.COR` Plugin host reads through the plugin grantee in the access ledger (`query_for_plugin`) (📋) — #218, tests: `eng_xrt_010_402_*`
 - `ENG.XRT.510.501.COR` `crates/plugin-sdk` MCP tool registry and routing for plugins (📋) — #213, tests: `eng_xrt_510_501_*`
 
 **ENG.SRV**
@@ -576,11 +612,16 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 - `ENG.QAH.010.101.BLD` Slint UI smoke harness & `@N-####` runner (📋)
 - `ENG.QAH.040.101.BLD` Voice STAGING manual checklist / QA doc (CNTRL-T-016) (📋)
+- `ENG.QAH.050.101.BLD` Release smoke test per OS: `docs/testing/release-smoke.md` plus automated `scripts/release.sh verify` (📋)
 
 **ENG.OPS**
 
 - `ENG.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate (📋)
+- `ENG.OPS.090.101.BLD` Gate: non-owner surfaces read objects only through the access check; nothing edits the access audit trail (📋) — #218, tests: `eng_ops_090_101_*`
 - `ENG.OPS.080.101.BLD` Plugin layout gate: `plugin.toml`, shell feature and registry line per `plugins/*` crate; core never depends on a plugin (📋)
+- `ENG.OPS.100.101.BLD` `scripts/release.sh` builds the Windows release files locally (native on Windows, or cross-compiled from Linux) into the same draft as the Linux files (📋)
+- `ENG.OPS.100.102.BLD` Windows installer: `packaging/windows/central.nsi` builds a per-user installer with a Start menu entry and an uninstaller that keeps the vault (📋)
+- `ENG.OPS.100.201.BLD` `scripts/release.sh promote` turns a smoke-tested batch into the production draft (0.1.0), byte for byte (📋)
 
 ### Status counts
 
@@ -634,7 +675,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | 2 | MKT tab codes | **`THB` / `TPK` / `TTL` / `TPL`** (distinct from layers) |
 | 3 | Reserved ranges | SSS **500–799** and FFF **600–999** accepted as written |
 | 4 | Bundled rows | Split now — one ID per feature with audited status |
-| 5 | Gallery | Stays **🧪**; prerequisite `CVS.QRY.240.201.DSK` (`ViewLayoutMode::Gallery` + migration) is **📋**; no code yet |
+| 5 | Gallery | Stays **🧪**; prerequisite `CVS.QRY.240.201.DSK` (`ViewLayout::Gallery` + migration) is **📋**; no code yet |
 | 6 | `AGT.RTR` | Stays **🧪** (platform **`COR`**) |
 | 7 | Server title | **Headless Docker / NAS Server Node** (no Ugreen) |
 | 8 | Grep regex | `\b[A-Z]{3}\.[A-Z]{3}\.\d{3}\.\d{3}\.[A-Z]{3}(?:-\d{3})?\b` |

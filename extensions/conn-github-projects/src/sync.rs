@@ -43,8 +43,7 @@ impl UnifiedKanbanItem {
             item.title
                 .split_whitespace()
                 .next()
-                .and_then(|h| crate::work_item::CntrlId::parse(h).ok())
-                .map(|id| id.display())
+                .and_then(crate::work_item::normalize_cntrl_token)
         });
         let title_short = item
             .title

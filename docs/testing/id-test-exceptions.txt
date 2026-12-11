@@ -37,7 +37,7 @@ SHL.TOP.120.101.DSK  # 2 matches: shl_top_120_101_command_and_i8_search, shl_top
 # Planned in the alpha roadmap (types and properties catalog, PR #79); tests come with each feature.
 ENG.VLT.310.232.COR  # zero matching tests (planned, alpha roadmap)
 MKT.TPK.210.202.DSK  # zero matching tests (planned, alpha roadmap)
-MKT.TPK.210.203.DSK  # zero matching tests (planned, alpha roadmap)
+MKT.TPK.210.203.DSK  # several matches: mkt_tpk_210_203_* cases in crates/installed-surfaces and apps/central-shell suite (issue #217)
 CVS.SCM.210.120.DSK  # covered by cvs_scm_210_110 UI test (preview follows settings)
 SHL.SET.080.001.DSK  # covered by cvs_scm_210_110 and cvs_scm_230_110 UI tests
 SHL.SET.080.101.DSK  # covered by cvs_scm_210_110 and cvs_scm_230_110 UI tests

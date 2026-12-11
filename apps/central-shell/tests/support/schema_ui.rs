@@ -32,11 +32,6 @@ where
             window
                 .global::<central_shell::SchemaUiBridge>()
                 .set_harness_probes(true);
-            // Keep content model closed by default so Dewey probe controls on
-            // SchemaWorkspace stay clickable (overlays steal hit-testing).
-            window
-                .global::<central_shell::SchemaUiBridge>()
-                .set_content_model_open(false);
             window.show().map_err(|err| err.to_string())?;
             window
                 .window()
@@ -60,7 +55,8 @@ where
 }
 
 pub fn find_label(window: &CentralShell, label: &str) -> Result<ElementHandle, String> {
-    let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
+    // Keys use the `dewey_select` grammar: `CODE@value`, `@prefix*`, `@!x`, `#role`.
+    let found: Vec<_> = dewey_select(window, label).into_iter().collect();
     if found.len() != 1 {
         return Err(format!("expected one {label}, found {}", found.len()));
     }
@@ -117,3 +113,5 @@ pub async fn wait_ms(duration: Duration) {
     })
     .await;
 }
+
+include!("dewey_select.rs");
