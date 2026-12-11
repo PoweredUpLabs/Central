@@ -19,7 +19,7 @@ its built files in a folder of the same name under `releases/<stamp>/`
 that every Linux package (today the Arch one) copies in.
 
 Release packaging codes live in layer `ENG`, module `OPS` (DevOps & Docs), with
-platform `BLD` per `docs/taxonomy/dewey-draft.md` §3.2 (`ENG.OPS.100.101.BLD`
+platform `BLD` per `docs/taxonomy/dewey.md` §3.2 (`ENG.OPS.100.101.BLD`
 for local Windows release builds, `ENG.OPS.100.102.BLD` for the NSIS installer,
 `ENG.OPS.100.201.BLD` for production promotion, and `ENG.QAH.050.101.BLD` for
 the per-OS release smoke test).

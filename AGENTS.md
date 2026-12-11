@@ -167,20 +167,23 @@ for Grokbot, and other agents use theirs the same way.
 - **Remove it only** if the issue goes back to To Do or you drop it, and say so
   in a comment.
 
-## 6. Dewey codes
+## 6. Dewey index (taxonomy)
 
-Every screen, component, feature, Slint control, test and Figma layer has an
-address `LLL.MMM.SSS.FFF.PPP`, for example `CVS.BLK.140.003.DSK`
-(layer, module, part, job, platform). Rules:
-[`docs/taxonomy/dewey-draft.md`](docs/taxonomy/dewey-draft.md) (v4, locked) and
-`docs/taxonomy/v4-*.yaml`. `docs/taxonomy/dewey.md` is the older 2-letter
-system, kept for history only.
+Every screen, component, feature, Slint control, test and Figma layer has a
+Dewey address `LLL.MMM.SSS.FFF.PPP`, for example `CVS.BLK.140.003.DSK`
+(layer, module, component slot, implementation slot, platform). **Narrative
+rules and the ID registry** live in [`docs/taxonomy/dewey.md`](docs/taxonomy/dewey.md)
+(v4, locked), with segment dictionaries in `docs/taxonomy/v4-*.yaml`
+([`docs/taxonomy/README.md`](docs/taxonomy/README.md)). The older 2-letter
+scheme is [`docs/taxonomy/dewey-v2-historical.md`](docs/taxonomy/dewey-v2-historical.md).
+`dewey-draft.md` and `dewey-index.md` are deprecated stubs redirecting to
+`dewey.md`. Proposals go in [`docs/taxonomy/dewey-proposed.md`](docs/taxonomy/dewey-proposed.md).
 
 - **Nobody invents a code.** A new code is proposed: write it in the issue's
   `## Dewey` block with `(proposed)` and in
   [`docs/taxonomy/dewey-proposed.md`](docs/taxonomy/dewey-proposed.md). It is
   used only after Powerline (the owner) approves it, then moves into
-  `dewey-draft.md`. Check `docs/`, `apps/`, `crates/` and open branches first so
+  `dewey.md`. Check `docs/`, `apps/`, `crates/` and open branches first so
   you don't reuse a slot. Uncoded items are marked `UNCODED · …` and listed in
   [`Design/design-process/findings.md`](Design/design-process/findings.md).
 - **Slint**: the interactive element carries the code as `accessible-label`
@@ -223,7 +226,7 @@ system, kept for history only.
 | What's in flight | [`docs/status/current-focus.md`](docs/status/current-focus.md) |
 | Agent rules (older, long form) | [`docs/rules/agent-mandate.md`](docs/rules/agent-mandate.md) |
 | Design system rule | [`docs/rules/design-system.md`](docs/rules/design-system.md) |
-| Dewey v4 registry | [`docs/taxonomy/dewey-draft.md`](docs/taxonomy/dewey-draft.md) |
+| Dewey v4 registry | [`docs/taxonomy/dewey.md`](docs/taxonomy/dewey.md) |
 | Roadmap and sprint plan | [`docs/roadmap.md`](docs/roadmap.md), [`docs/sprint-plan.md`](docs/sprint-plan.md) |
 | Work item template | [`docs/templates/work-item.md`](docs/templates/work-item.md) |
 | Tests and checks | [`docs/testing/`](docs/testing/) |

@@ -121,7 +121,7 @@ sizes) is made up.
 | Product architecture | [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md) |
 | Agent rules | [`docs/rules/agent-mandate.md`](../rules/agent-mandate.md) |
 | Design system rule | [`docs/rules/design-system.md`](../rules/design-system.md) |
-| Dewey v4 registry | [`docs/taxonomy/dewey-draft.md`](../taxonomy/dewey-draft.md) and `docs/taxonomy/v4-*.yaml` |
+| Dewey v4 registry | [`docs/taxonomy/dewey.md`](../taxonomy/dewey.md) and `docs/taxonomy/v4-*.yaml` |
 | Roadmap and sprint plan | [`docs/roadmap.md`](../roadmap.md), [`docs/sprint-plan.md`](../sprint-plan.md) |
 | Design process (Figma ↔ Dewey ↔ Slint) | [`Design/design-process/`](../../Design/design-process/) |
 | Versioning and releases | [`docs/versioning/versioning.md`](../versioning/versioning.md), [`docs/releases.md`](../releases.md) |

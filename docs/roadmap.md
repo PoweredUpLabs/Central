@@ -1,7 +1,7 @@
 # Central product roadmap
 
 > **Source of unfinished work.** Every ID in this file is **planned**. None are marked done.
-> The locked Dewey draft’s 143 IDs are all listed below, together with the harvested rows. Codes: [`docs/taxonomy/dewey-draft.md`](taxonomy/dewey-draft.md) (LOCKED).
+> The locked Dewey draft’s 143 IDs are all listed below, together with the harvested rows. Codes: [`docs/taxonomy/dewey.md`](taxonomy/dewey.md) (LOCKED).
 > Built-in types and properties (required, default, pack): [`docs/content-model/`](content-model/types.md) is the source of truth; its Alpha rows are listed under *Alpha release: built-in types and properties*.
 > Promoted inventory: [`docs/features.md`](features.md). That list stays empty until a Rust-native test passes and Joshua reviews the change.
 

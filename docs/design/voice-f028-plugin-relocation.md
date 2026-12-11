@@ -291,7 +291,7 @@ cargo test -p central-shell --features plugin-ai shl_top_150_201
 | --- | --- |
 | **Depends on** | Phases 5–7 |
 
-**Scope:** `eng_ops_080_102_*`, `PLG.AIX` in taxonomy, `scripts/release.sh --with-ai`, dewey-draft + roadmap rows, Figma screens.
+**Scope:** `eng_ops_080_102_*`, `PLG.AIX` in taxonomy, `scripts/release.sh --with-ai`, dewey-index + roadmap rows, Figma screens.
 
 **Tests**
 

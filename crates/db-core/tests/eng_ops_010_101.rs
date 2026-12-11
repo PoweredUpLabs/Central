@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-/// Owner-approved 2026-12-03 / 2026-12-04; moved into `dewey-draft.md` by CNTRL-T-006.
+/// Owner-approved 2026-12-03 / 2026-12-04; moved into `dewey.md` by CNTRL-T-006.
 const APPROVED_CNTRL_T_006_IDS: &[&str] = &[
     "SHL.CHN.130.201.DSK",
     "SHL.SPC.220.204.DSK",
@@ -23,7 +23,7 @@ const APPROVED_CNTRL_T_006_IDS: &[&str] = &[
 ];
 
 /// Codes behind the Dec 10 Figma components, owner-approved 2026-12-11; every one is in
-/// `dewey-draft.md` with its Figma component name (CNTRL-T-025). The withdrawn
+/// `dewey.md` with its Figma component name (CNTRL-T-025). The withdrawn
 /// block-menu code is left out on purpose.
 const APPROVED_CNTRL_T_025_IDS: &[&str] = &[
     "SHL.TOP.115.101.DSK",
@@ -542,14 +542,14 @@ fn eng_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
     }
 
     // CNTRL-T-006: the 14 owner-approved codes live in the draft tree.
-    let draft = read_doc(&root, "docs/taxonomy/dewey-draft.md");
+    let draft = read_doc(&root, "docs/taxonomy/dewey.md");
     for id in APPROVED_CNTRL_T_006_IDS {
-        assert_contains(&draft, id, "docs/taxonomy/dewey-draft.md");
+        assert_contains(&draft, id, "docs/taxonomy/dewey.md");
     }
 
     // CNTRL-T-025: the Dec 10 Figma component codes live in the draft tree.
     for id in APPROVED_CNTRL_T_025_IDS {
-        assert_contains(&draft, id, "docs/taxonomy/dewey-draft.md");
+        assert_contains(&draft, id, "docs/taxonomy/dewey.md");
     }
 
     // Catalog codes never move. Roadmap feature rows must not reuse them.
