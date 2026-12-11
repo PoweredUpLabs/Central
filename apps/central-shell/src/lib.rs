@@ -63,20 +63,6 @@ pub mod installed_ui;
 pub use installed_ui::{run_installed_surface, wire_installed_actions, Sprint14Host};
 
 pub mod shell_fonts;
-pub mod voice;
-pub mod voice_prefs;
-pub mod voice_status;
-pub mod voice_tray;
-pub mod voice_tray_icon;
-pub mod voice_ui;
-pub use voice::{
-    embedded_app_state, embedded_enabled, embedded_listen_addr, spawn_embedded_voice_if_enabled,
-    spawn_embedded_voice_server,
-};
-pub use voice_prefs::{apply_voice_env_file_if_present, load_voice_prefs, voice_env_path};
-pub use voice_tray::run_tray_application;
-pub use voice_ui::{run_voice_dashboard, run_voice_settings, run_voice_tray_popup};
-
 mod sprint16;
 pub use sprint16::wire_sprint16;
 

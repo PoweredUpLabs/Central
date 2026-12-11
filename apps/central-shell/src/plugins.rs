@@ -26,6 +26,8 @@ pub fn first_party() -> Vec<Box<dyn Plugin>> {
     out.push(central_plugin_hello::central_plugin());
     #[cfg(feature = "plugin-finance")]
     out.push(central_plugin_finance::central_plugin());
+    #[cfg(feature = "plugin-ai")]
+    out.push(central_plugin_ai::central_plugin());
     out
 }
 
