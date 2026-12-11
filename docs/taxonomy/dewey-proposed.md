@@ -221,6 +221,22 @@ the actions they perform, told apart from the channel rail by the `switcher:` pr
 each space `SHL.CHN.210.201.DSK@switcher:<space-id>` (description = space id, selected
 when active) and New space `SHL.CHN.410.201.DSK@switcher:new`.
 
+# Dewey codes for the bank setup modal (CNTRL-F-050)
+
+> **Status: approved by Powerline on 2026-12-11** (owner's word on the call: "Mark them
+> approved"), for #263. Each code moves into `dewey-draft.md` in the PR that first uses it.
+> From 2026-12-11 the owner also lets codes that Claude threads pick be marked approved the
+> same way; each still gets a row here first so no slot is reused.
+
+| Code | Part | What it covers | Why this slot |
+|---|---|---|---|
+| `CVS.PNL.030.001.DSK` | Plugin setup modal | Centred frame that dims the app behind it; value `<plugin-id>/<modal-id>;step:<n>` | `CVS.PNL` is plugin panels; `010` is the panel host and `030` is free for the modal host |
+| `CVS.PNL.030.201.DSK` | Setup modal footer | Back, Next, Cancel, Done (values `back`, `next`, `cancel`, `done`) | `2xx` is the write grain inside `030` |
+| `PLG.BNK.410.301.DSK` | Bank login handoff | Open the provider's login in the external browser and come back to the app | Third step of the `410` connect flow, after the picker (`001`) and provider setup (`201`) |
+| `PLG.BNK.410.401.DSK` | Map bank accounts | Map each bank account to a budget account (`Assets:` or `Liabilities:` path) | Last step of the `410` connect flow |
+| `PLG.BNK.510.101.DSK` | Connected banks list | Each connected bank with status and last sync, per-bank Sync and Disconnect | `510` is free; `101` is the list grain |
+| `PLG.BNK.510.201.DSK` | Add bank | Reopens the bank setup modal from the connected banks list | `201` is the list's add action |
+
 # Block action menu codes (CNTRL-T-023)
 
 > **Status: decided 2026-12-11 (Stella, recommended answer adopted).** No new code.
