@@ -15,6 +15,17 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+### Added
+
+- **A note's header: Description switch and Up, X, Library** (`CNTRL-F-035` /
+  #198, branch `claude/issue-198-27eee5`, open). The editing type sidebar has a
+  Description Show / Hide switch (`SHL.RSB.320.205.DSK`, proposed); hiding keeps
+  each object's text. Notes get Up, X and Library properties in their header
+  (`ENG.VLT.320.284`–`286.COR`, proposed), seeded in new spaces and added once to
+  existing vaults, and the featured row shows the type's Header properties after
+  the type (`CVS.BLK.120.103.DSK`, proposed). Their class (default, pack, or Up as
+  Parent from #196) waits on the owner.
+
 ### Fixed
 
 - **Channel rail width docs match code** (`CNTRL-B-004` / #127,

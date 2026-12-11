@@ -551,6 +551,10 @@ pub struct UiViewportSnapshot {
     /// The active object's type object id, for the sidebar's Edit type button.
     #[serde(default)]
     pub active_object_type_id: String,
+    /// Whether the active object's type shows Description under the title
+    /// (`ENG.VLT.320.220.COR`, CNTRL-F-035).
+    #[serde(default = "default_true")]
+    pub active_object_description_visible: bool,
     /// Saved versions of the open object, newest first (`CVS.BLK.160.101.DSK`).
     pub active_object_revisions: Vec<UiRevision>,
     pub active_object_blocks: Vec<UiBlock>,
@@ -657,6 +661,10 @@ pub struct UiViewportSnapshot {
     pub templates_session: templates::TemplatesSession,
 }
 
+fn default_true() -> bool {
+    true
+}
+
 fn default_settings_state() -> settings::SettingsState {
     settings::SettingsState::new(std::path::PathBuf::new())
 }
@@ -743,6 +751,7 @@ impl UiViewportSnapshot {
             active_object_properties: Vec::new(),
             active_object_property_rows: String::new(),
             active_object_type_id: String::new(),
+            active_object_description_visible: true,
             active_object_revisions: Vec::new(),
             active_object_blocks: Vec::new(),
             editor_undo: BTreeMap::new(),
@@ -1151,6 +1160,10 @@ impl UiViewportSnapshot {
                     .flatten()
                     .map(|t| t.id)
                     .unwrap_or_default();
+                self.active_object_description_visible = vault.type_description_visible_for_key(
+                    &doc.space_id,
+                    doc.object_type.canonical_name(),
+                );
                 self.active_object_revisions = build_ui_revisions(vault, &obj_id);
                 self.set_active_blocks_from_sm(&mut block_sm);
             } else {

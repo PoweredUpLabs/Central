@@ -47,6 +47,23 @@ pub fn cvs_blk_140_003_note_leads_with_title_then_body() {
             if !by_label(&window, "CVS.BLK.140.002.DSK").is_empty() {
                 return Err("a note shows a task checkbox".into());
             }
+            if !value.contains("description:shown") {
+                return Err(format!("description should show by default: {value}"));
+            }
+            // SHL.RSB.320.205 (#198): a type can hide the description line.
+            bridge.set_editor_description_visible(false);
+            slint::platform::update_timers_and_animations();
+            if !by_label(&window, "CVS.BLK.110.205.DSK").is_empty() {
+                return Err("a hidden description still shows".into());
+            }
+            let hidden = value_of(&by_label(&window, "CVS.BLK.140.003.DSK")[0]);
+            if !hidden.contains("description:hidden") {
+                return Err(format!(
+                    "note layout should say the description is hidden: {hidden}"
+                ));
+            }
+            bridge.set_editor_description_visible(true);
+            slint::platform::update_timers_and_animations();
 
             let title = by_label(&window, "CVS.BLK.110.201.DSK");
             if title.len() != 1 {
