@@ -9,4 +9,6 @@ Implementation-ready design documents for features that are too large for a GitH
 
 **Agent owner (spec + design):** Grok — see [Agent Hub / voice epic #169](https://github.com/PoweredUpLabs/Central/issues/169).
 
-**Draft PR:** [#283](https://github.com/PoweredUpLabs/Central/pull/283) (docs only, label `grok`).
+**Draft PR:** [#283](https://github.com/PoweredUpLabs/Central/pull/283) (docs only, label `Grokbot`).
+
+Phased PR order and per-phase test commands live in the two voice specs above (depth matches [#187](https://github.com/PoweredUpLabs/Central/issues/187) and [#144](https://github.com/PoweredUpLabs/Central/issues/144)).
