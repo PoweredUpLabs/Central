@@ -1,0 +1,34 @@
+// SHL.RSB.010.001.DSK — Zone 5, the right sidebar frame.
+// One frame beside the object page that shows exactly one panel at a time,
+// chosen by `mode`: "properties" (the object properties sidebar), "edit-type"
+// (the editing type sidebar) or "history" (version history). The panel is the
+// frame's child; the host picks it from the same mode.
+
+import { CentralTokens } from "../design-tokens.slint";
+
+export component RightSidebar inherits Rectangle {
+    in property <string> mode: "properties";
+
+    width: CentralTokens.layout-inspector-width;
+    horizontal-stretch: 0;
+    vertical-stretch: 1;
+    background: CentralTokens.color-bg-rail-outer;
+    accessible-role: groupbox;
+    accessible-label: "SHL.RSB.010.001.DSK";
+    accessible-value: "mode:" + root.mode;
+
+    // Clicks inside the frame stay in it.
+    TouchArea { }
+
+    HorizontalLayout {
+        @children
+    }
+
+    // Left hairline over the panel's own edge.
+    Rectangle {
+        x: 0;
+        width: 1px;
+        height: parent.height;
+        background: CentralTokens.color-border-subtle;
+    }
+}

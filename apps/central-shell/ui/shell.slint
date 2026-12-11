@@ -56,6 +56,7 @@ export { Sprint23Bridge, Sprint23Row } from "sprint-23.slint";
 import { Sprint18EditorBlocks } from "sprint-18-blocks.slint";
 import { ObjectInspector } from "inspector.slint";
 import { VersionHistoryPanel } from "editor/version-history.slint";
+import { RightSidebar } from "rsb/right-sidebar.slint";
 import { StatusBar } from "status-bar.slint";
 import { ImportExportSurface, ImportExportBridge } from "import-export.slint";
 export { ImportExportHost, ImportExportBridge } from "import-export.slint";
@@ -324,6 +325,7 @@ export component CentralShell inherits Window {
                     zone-topbar := ZoneTopbar {
                         horizontal-stretch: 1;
                         view-mode <=> CentralUiBridge.active_view_mode;
+                        toggle-right-sidebar => { CentralUiBridge.toggle-right-sidebar(); }
                         type-plural: CentralUiBridge.selected_type_plural;
                         breadcrumb-trail <=> CentralUiBridge.breadcrumb_trail;
                         breadcrumb-parent: CentralUiBridge.breadcrumb_parent;
@@ -513,49 +515,53 @@ export component CentralShell inherits Window {
                         }
                         }
 
-                        // Properties panel beside the page, as in Anytype.
-                        // Version history takes the panel's place while open (CVS.BLK.160.101.DSK).
-                        if CentralUiBridge.version_history_open : VersionHistoryPanel {
-                            object-id: CentralUiBridge.active_object.id;
-                            revisions: CentralUiBridge.active_object_revisions;
-                            selected-index <=> CentralUiBridge.selected_revision_index;
-                            close => { CentralUiBridge.version_history_open = false; }
-                            restore(obj-id, revision-id) => {
-                                CentralUiBridge.restore_object_revision(obj-id, revision-id);
-                                CentralUiBridge.selected_revision_index = 0;
+                        // SHL.RSB.010.001 — Zone 5, the right sidebar frame beside the page, as in
+                        // Anytype. It shows one panel, chosen by its mode: version history
+                        // (CVS.BLK.160.101.DSK) takes the properties sidebar's place while open.
+                        if CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open : RightSidebar {
+                            mode: CentralUiBridge.version_history_open ? "history" : CentralUiBridge.right_sidebar_mode;
+                            if CentralUiBridge.version_history_open : VersionHistoryPanel {
+                                object-id: CentralUiBridge.active_object.id;
+                                revisions: CentralUiBridge.active_object_revisions;
+                                selected-index <=> CentralUiBridge.selected_revision_index;
+                                close => { CentralUiBridge.version_history_open = false; }
+                                restore(obj-id, revision-id) => {
+                                    CentralUiBridge.restore_object_revision(obj-id, revision-id);
+                                    CentralUiBridge.selected_revision_index = 0;
+                                }
                             }
-                        }
-                        if CentralUiBridge.object_properties_open && !CentralUiBridge.version_history_open : ObjectInspector {
-                            active-object: CentralUiBridge.active_object;
-                            properties <=> CentralUiBridge.active_object_properties;
-                            space-name: CentralUiBridge.active_space_name;
-                            backlinks: [];
-                            show-locks: true;
-                            show-more: false;
-                            visibility-editable: false;
-                            add-property-open <=> CentralUiBridge.add_property_popover_open;
-                            new-prop-name <=> CentralUiBridge.new_prop_name;
-                            new-prop-type <=> CentralUiBridge.new_prop_type;
-                            update-property(obj-id, key, prop-type, value, is-public) => {
-                                CentralUiBridge.update_object_property(obj-id, key, prop-type, value, is-public);
-                            }
-                            add-property(obj-id, name, prop-type, value, is-public, save-schema) => {
-                                CentralUiBridge.add_property_to_object(obj-id, name, prop-type, value, is-public, save-schema);
-                            }
-                            link-property(obj-id, key, is-public) => {
-                                CentralUiBridge.link_property_target(obj-id, key, is-public);
-                            }
-                            open-object(obj-id) => {
-                                CentralUiBridge.open_object(obj-id);
-                            }
-                            toggle-visibility(obj-id, key) => {
-                                CentralUiBridge.toggle_property_visibility(obj-id, key);
-                            }
-                            create-option(obj-id, key, name, is-public) => {
-                                CentralUiBridge.create_select_option(obj-id, key, name, is-public);
-                            }
-                            edit-options(id) => {
-                                SchemaUiBridge.edit-options(id);
+                            if !CentralUiBridge.version_history_open && CentralUiBridge.right_sidebar_mode == "properties" : ObjectInspector {
+                                active-object: CentralUiBridge.active_object;
+                                properties <=> CentralUiBridge.active_object_properties;
+                                space-name: CentralUiBridge.active_space_name;
+                                backlinks: [];
+                                show-locks: true;
+                                show-more: false;
+                                visibility-editable: false;
+                                add-property-open <=> CentralUiBridge.add_property_popover_open;
+                                new-prop-name <=> CentralUiBridge.new_prop_name;
+                                new-prop-type <=> CentralUiBridge.new_prop_type;
+                                update-property(obj-id, key, prop-type, value, is-public) => {
+                                    CentralUiBridge.update_object_property(obj-id, key, prop-type, value, is-public);
+                                }
+                                add-property(obj-id, name, prop-type, value, is-public, save-schema) => {
+                                    CentralUiBridge.add_property_to_object(obj-id, name, prop-type, value, is-public, save-schema);
+                                }
+                                link-property(obj-id, key, is-public) => {
+                                    CentralUiBridge.link_property_target(obj-id, key, is-public);
+                                }
+                                open-object(obj-id) => {
+                                    CentralUiBridge.open_object(obj-id);
+                                }
+                                toggle-visibility(obj-id, key) => {
+                                    CentralUiBridge.toggle_property_visibility(obj-id, key);
+                                }
+                                create-option(obj-id, key, name, is-public) => {
+                                    CentralUiBridge.create_select_option(obj-id, key, name, is-public);
+                                }
+                                edit-options(id) => {
+                                    SchemaUiBridge.edit-options(id);
+                                }
                             }
                         }
                         }

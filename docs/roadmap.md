@@ -21,7 +21,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 ## IDs by layer / module
 
-### SHL — Shell Frame & Persistent Rails (Zones 1–3)
+### SHL — Shell Frame & Persistent Rails (Zones 1–3 and 5)
 
 #### `SHL.HST`
 
@@ -83,6 +83,11 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.TOP.140.301.DSK` The sync pill reflects live transport status for the current space <!-- sprint 54; tests: shl_top_140_301_*; not promoted pending Joshua review -->
 - [ ] `SHL.TOP.140.401.DSK` Share Object UCAN context trigger <!-- tests: shl_top_140_401_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.TOP.150.201.DSK` [🤖 Ask Pepper] Co-Pilot Drawer toggle (Cmd+J) <!-- tests: shl_top_150_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+
+#### `SHL.RSB`
+
+- [ ] `SHL.RSB.010.001.DSK` Zone 5 right sidebar frame beside the object page: 320px, one panel at a time (properties, edit type or version history) <!-- #200; tests: shl_rsb_010_001_*; not promoted pending Joshua review -->
+- [ ] `SHL.RSB.110.301.DSK` Properties button (Lucide info) and Ctrl+Shift+R open and close the right sidebar <!-- #200; tests: shl_rsb_110_301_*; not promoted pending Joshua review -->
 
 #### `SHL.ONB`
 

@@ -1,6 +1,6 @@
 //! Dewey: `CVS.BLK.160.101.DSK` (Version history panel) and `CVS.BLK.160.201.DSK`
 //! (Restore this version), in Anytype's layout (Figma page 6, frame 55:9739): the
-//! object menu opens a 300px panel in the properties panel's place, with the saved
+//! object menu opens a 320px panel in the properties panel's place, with the saved
 //! versions newest first under day headings, and Restore brings back an older one
 //! as a new change while every later version stays.
 
@@ -90,7 +90,7 @@ pub fn cvs_blk_160_101_version_history_panel() {
         let panel = one(&window, "CVS.BLK.160.101.DSK#groupbox");
         assert_eq!(panel.accessible_value().as_deref(), Some("panel:3"));
         assert!(
-            (panel.size().width - 300.0).abs() < 0.5,
+            (panel.size().width - 320.0).abs() < 0.5,
             "{:?}",
             panel.size()
         );
