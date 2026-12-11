@@ -21,6 +21,7 @@ ENG.CAS.210.202.COR  # zero matching tests
 ENG.CAS.220.101.COR  # zero matching tests
 ENG.CAS.220.201.COR  # zero matching tests
 ENG.CAS.220.202.COR  # zero matching tests
+ENG.QAH.040.101.BLD  # zero matching tests (docs-only voice STAGING checklist, CNTRL-T-016)
 ENG.SRV.010.201.SVR  # zero matching tests
 ENG.SRV.020.201.SVR  # zero matching tests
 ENG.SRV.020.202.SVR  # zero matching tests
