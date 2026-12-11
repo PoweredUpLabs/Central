@@ -15,6 +15,9 @@ export component ObjectTabStrip inherits Rectangle {
     height: 36px;
     background: CentralTokens.color-bg-rail-outer;
     border-radius: CentralTokens.radius-sm;
+    accessible-role: tab-list;
+    accessible-label: "SHL.TOP.115.101.DSK";
+    accessible-value: "strip";
 
     HorizontalLayout {
         padding-left: CentralTokens.spacing-sm;
@@ -60,6 +63,11 @@ export component ObjectTabStrip inherits Rectangle {
             }
 
             TouchArea {
+                accessible-role: tab;
+                accessible-label: "SHL.TOP.115.101.DSK";
+                accessible-value: "tab:" + item.id;
+                accessible-checked: item.id == root.active-id;
+                accessible-action-default => { root.open(item.id); }
                 clicked => { root.open(item.id); }
             }
 
@@ -76,6 +84,10 @@ export component ObjectTabStrip inherits Rectangle {
                     vertical-alignment: center;
                 }
                 TouchArea {
+                    accessible-role: button;
+                    accessible-label: "SHL.TOP.115.101.DSK";
+                    accessible-value: "close:" + item.id;
+                    accessible-action-default => { root.close(item.id); }
                     clicked => { root.close(item.id); }
                 }
             }

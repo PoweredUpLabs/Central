@@ -129,6 +129,9 @@ export component SpaceSidebar inherits Rectangle {
                 }
 
                 if CentralUiBridge.space_switcher_open : Rectangle {
+                    accessible-role: list;
+                    accessible-label: "SHL.SPC.410.101.DSK";
+                    accessible-value: "open";
                     background: CentralTokens.color-bg-surface-elevated;
                     border-radius: CentralTokens.radius-md;
                     border-width: 1px;
@@ -183,6 +186,15 @@ export component SpaceSidebar inherits Rectangle {
                             }
 
                             space-touch := TouchArea {
+                                accessible-role: button;
+                                accessible-label: "SHL.CHN.210.201.DSK";
+                                accessible-value: "switcher:" + sp.id;
+                                accessible-description: sp.id;
+                                accessible-item-selected: sp.is_active;
+                                accessible-action-default => {
+                                    CentralUiBridge.space_switcher_open = false;
+                                    CentralUiBridge.select_space(sp.id);
+                                }
                                 clicked => {
                                     CentralUiBridge.space_switcher_open = false;
                                     CentralUiBridge.select_space(sp.id);
@@ -193,6 +205,8 @@ export component SpaceSidebar inherits Rectangle {
                         NavRow {
                             icon: CentralIcons.add;
                             label: "New space";
+                            dewey: "SHL.CHN.410.201.DSK";
+                            value: "switcher:new";
                             clicked => {
                                 CentralUiBridge.space_switcher_open = false;
                                 CentralUiBridge.new_space_name = "";

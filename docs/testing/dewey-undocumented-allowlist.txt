@@ -4,11 +4,6 @@
 # document an ID (or stop using it in code) and delete its row. Do not add rows.
 # Format: one ID per line. Comments start with #.
 
-CVS.BLK.180.201.DSK
-CVS.BLK.180.202.DSK
-CVS.BLK.180.203.DSK
-CVS.BLK.180.204.DSK
-CVS.BLK.180.301.DSK
 CVS.QRY.120.201.DSK
 CVS.QRY.120.202.DSK
 CVS.QRY.120.203.DSK

@@ -129,6 +129,8 @@ mod shl_spc_260_301;
 mod shl_spc_270_201;
 #[path = "suite/shl_spc_320_201.rs"]
 mod shl_spc_320_201;
+#[path = "suite/shl_spc_410_101.rs"]
+mod shl_spc_410_101;
 #[path = "suite/shl_spc_dashboard_openers.rs"]
 mod shl_spc_dashboard_openers;
 #[path = "suite/shl_spc_sprint51.rs"]
@@ -143,6 +145,8 @@ mod shl_top_020_001_status_bar;
 mod shl_top_110_101;
 #[path = "suite/shl_top_110_102.rs"]
 mod shl_top_110_102;
+#[path = "suite/shl_top_115_101.rs"]
+mod shl_top_115_101;
 #[path = "suite/shl_top_120_101.rs"]
 mod shl_top_120_101;
 #[path = "suite/shl_top_120_102.rs"]
@@ -550,6 +554,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_spc_320_201", "shl_spc_320_201_space_conversation_entry") => {
             shl_spc_320_201::shl_spc_320_201_space_conversation_entry()
         }
+        ("shl_spc_410_101", "shl_spc_410_101_space_switcher_popover") => {
+            shl_spc_410_101::shl_spc_410_101_space_switcher_popover()
+        }
         (
             "regression_first_launch_wires_shell",
             "regression_first_launch_wires_shell_without_restart",
@@ -580,6 +587,9 @@ fn dispatch(module: &str, test: &str) {
         }
         ("shl_top_120_201", "shl_top_120_201_save_search_as_collection") => {
             shl_top_120_201::shl_top_120_201_save_search_as_collection()
+        }
+        ("shl_top_115_101", "shl_top_115_101_object_tab_strip") => {
+            shl_top_115_101::shl_top_115_101_object_tab_strip()
         }
         ("shl_top_120_301", "shl_top_120_301_ctrl_k_no_super") => {
             shl_top_120_301::shl_top_120_301_ctrl_k_no_super()
@@ -924,6 +934,7 @@ const TESTS: &[(&str, &str)] = &[
         "shl_spc_320_201",
         "shl_spc_320_201_space_conversation_entry",
     ),
+    ("shl_spc_410_101", "shl_spc_410_101_space_switcher_popover"),
     (
         "shl_text_input_appends",
         "text_fields_append_past_the_first_character",
@@ -954,6 +965,7 @@ const TESTS: &[(&str, &str)] = &[
         "shl_top_120_201",
         "shl_top_120_201_save_search_as_collection",
     ),
+    ("shl_top_115_101", "shl_top_115_101_object_tab_strip"),
     ("shl_top_120_301", "shl_top_120_301_ctrl_k_no_super"),
     ("shl_top_120_302", "shl_top_120_302_body_hit_opens_block"),
     (
