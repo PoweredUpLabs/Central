@@ -239,7 +239,9 @@ export component ObjectPageEditor inherits Flickable {
 
             column := VerticalLayout {
                 // SHL.RSB.320.204 — a 728px column, or the canvas's whole width.
-                width: CentralUiBridge.editor_full_width ? parent.width : min(728px, parent.width);
+                // Preferred width lets the layout shrink it on narrow canvases.
+                preferred-width: CentralUiBridge.editor_full_width ? 100000px : 728px;
+                max-width: CentralUiBridge.editor_full_width ? 100000px : 728px;
                 horizontal-stretch: 1;
                 padding-top: 40px;
                 spacing: 0px;
@@ -249,7 +251,7 @@ export component ObjectPageEditor inherits Flickable {
                 // right; SHL.RSB.320.203 draws the featured row as a line or a list.
                 VerticalLayout {
                     padding-left: 48px;
-                    padding-right: CentralUiBridge.editor_header_position == "left" ? 0px : 48px;
+                    padding-right: 48px;
                     spacing: 4px;
 
                     HorizontalLayout {
