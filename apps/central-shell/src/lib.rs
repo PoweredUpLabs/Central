@@ -38,7 +38,7 @@ pub use sidebar_ui::{publish_sidebar_session, wire_sidebar_ui};
 pub use sprint15::{bind_chrome_view, chrome_payload};
 pub use sprint17::{
     publish_calendar, publish_graph, publish_inline, publish_links, publish_list, publish_saved,
-    publish_sprint17, wire_graph_home, wire_inline_toggle, wire_saved_view,
+    wire_graph_home, wire_inline_toggle, wire_saved_view,
 };
 pub use sprint23::{publish_sprint23, wire_sprint23};
 pub use templates_ui::{

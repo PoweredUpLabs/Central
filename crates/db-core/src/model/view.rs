@@ -502,6 +502,7 @@ fn operator_to_condition(op: &FilterOperator) -> Condition {
         FilterOperator::Lt => Condition::Less,
         FilterOperator::Gte => Condition::GreaterOrEqual,
         FilterOperator::Lte => Condition::LessOrEqual,
+        FilterOperator::In => Condition::In,
     }
 }
 
@@ -522,6 +523,7 @@ pub fn filter_tree_is_sql_ready(tree: &FilterTree) -> bool {
                         | FilterValue::Number(_)
                         | FilterValue::Bool(_)
                         | FilterValue::Date(_)
+                        | FilterValue::Ids(_)
                 )
         }
     }
@@ -559,6 +561,7 @@ fn condition_to_operator(condition: Condition) -> Option<FilterOperator> {
         Condition::Less => Some(FilterOperator::Lt),
         Condition::GreaterOrEqual => Some(FilterOperator::Gte),
         Condition::LessOrEqual => Some(FilterOperator::Lte),
+        Condition::In => Some(FilterOperator::In),
         _ => None,
     }
 }

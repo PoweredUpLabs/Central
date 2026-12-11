@@ -4,7 +4,7 @@ use rusqlite::Connection;
 use std::collections::BTreeMap;
 
 use crate::crdt::ManagedDoc;
-use crate::indexer::{evaluate_predicate, IndexerError};
+use crate::indexer::IndexerError;
 use crate::store::changes::{self, load_change_records_for_object, load_snapshot};
 use crate::types::{
     FilterOperator, FilterPredicate, ObjectDoc, ObjectType, PropertyValue, QueryCapability,
@@ -207,6 +207,7 @@ pub fn query_page_sql(
         order_clauses.push("o.updated_at DESC".into());
         order_clauses.push("o.created_at DESC".into());
     }
+    order_clauses.push("o.id ASC".into());
 
     let where_sql = where_clauses.join(" AND ");
     let order_sql = order_clauses.join(", ");
@@ -251,14 +252,7 @@ pub fn query_page_sql(
         if !capability.allow_private_fields() {
             doc.private_properties.clear();
         }
-        // Memory-side filter for predicates not fully expressed in SQL.
-        if query
-            .filters
-            .iter()
-            .all(|pred| evaluate_predicate(&doc, pred))
-        {
-            rows.push(doc);
-        }
+        rows.push(doc);
     }
 
     Ok(QueryPage {
@@ -282,20 +276,20 @@ fn sql_value_expr(key: &str) -> String {
     match canonical_property_key(key) {
         "created_at" => "o.created_at".into(),
         "updated_at" => "o.updated_at".into(),
-        "due_date" => {
-            let path = json_prop_path(crate::DUE_DATE_KEY);
-            let legacy = json_prop_path(crate::DUE_DATE_LEGACY_KEY);
-            format!(
-                "COALESCE(json_extract(o.public_props_json, '{path}'), json_extract(o.private_props_json, '{path}'), json_extract(o.public_props_json, '{legacy}'), json_extract(o.private_props_json, '{legacy}'))"
-            )
-        }
-        other => {
-            let path = json_prop_path(other);
-            format!(
-                "COALESCE(json_extract(o.public_props_json, '{path}'), json_extract(o.private_props_json, '{path}'))"
-            )
-        }
+        "due_date" => coalesce_json_keys(&[crate::DUE_DATE_KEY, crate::DUE_DATE_LEGACY_KEY]),
+        "name" => coalesce_json_keys(&["title", "name"]),
+        other => coalesce_json_keys(&[other]),
     }
+}
+
+fn coalesce_json_keys(keys: &[&str]) -> String {
+    let mut parts = Vec::new();
+    for key in keys {
+        let path = json_prop_path_raw(key);
+        parts.push(format!("json_extract(o.public_props_json, '{path}')"));
+        parts.push(format!("json_extract(o.private_props_json, '{path}')"));
+    }
+    format!("COALESCE({})", parts.join(", "))
 }
 
 fn push_sql_filter(
@@ -333,8 +327,15 @@ fn push_sql_filter(
                         return;
                     }
                 }
+                if let Some(ids) = membership_ids(other) {
+                    push_membership_filter(where_clauses, params_vec, &expr, &ids, false);
+                    return;
+                }
                 let needle = property_sql_literal(other);
-                where_clauses.push(format!("{expr} = ?{idx}"));
+                where_clauses.push(format!(
+                    "({expr} = ?{idx} OR {membership})",
+                    membership = sql_membership(&expr, idx)
+                ));
                 params_vec.push(Box::new(needle));
             }
         },
@@ -358,9 +359,21 @@ fn push_sql_filter(
             }
         },
         FilterOperator::Contains => {
+            if let Some(ids) = membership_ids(&pred.value) {
+                push_membership_filter(where_clauses, params_vec, &expr, &ids, false);
+                return;
+            }
             let needle = property_sql_literal(&pred.value);
-            where_clauses.push(format!("instr(CAST({expr} AS TEXT), ?{idx}) > 0"));
+            where_clauses.push(format!(
+                "(instr(CAST({expr} AS TEXT), ?{idx}) > 0 OR {membership})",
+                membership = sql_membership(&expr, idx)
+            ));
             params_vec.push(Box::new(needle));
+        }
+        FilterOperator::In => {
+            let ids = membership_ids(&pred.value)
+                .unwrap_or_else(|| vec![property_sql_literal(&pred.value)]);
+            push_membership_filter(where_clauses, params_vec, &expr, &ids, false);
         }
         FilterOperator::Gt | FilterOperator::Gte | FilterOperator::Lt | FilterOperator::Lte => {
             let op = match pred.operator {
@@ -368,7 +381,10 @@ fn push_sql_filter(
                 FilterOperator::Gte => ">=",
                 FilterOperator::Lt => "<",
                 FilterOperator::Lte => "<=",
-                FilterOperator::Eq | FilterOperator::NotEq | FilterOperator::Contains => {
+                FilterOperator::Eq
+                | FilterOperator::NotEq
+                | FilterOperator::Contains
+                | FilterOperator::In => {
                     unreachable!("comparison arm")
                 }
             };
@@ -396,16 +412,13 @@ fn sql_sort_clause(key: &str, asc: bool) -> String {
     let expr = sql_value_expr(key);
     match canonical_property_key(key) {
         "created_at" | "updated_at" => format!("{expr} {dir}"),
-        "name" => format!(
-            "COALESCE(json_extract(o.public_props_json, '$.name.value'), json_extract(o.public_props_json, '$.title.value'), '') {dir}"
+        _ => format!(
+            "CASE WHEN {expr} IS NULL OR CAST({expr} AS TEXT) = '' THEN 1 ELSE 0 END, {expr} {dir}"
         ),
-        _ => format!("{expr} {dir}"),
     }
 }
 
-fn json_prop_path(key: &str) -> String {
-    // PropertyValue uses {kind, value}; extract the value field.
-    let key = canonical_property_key(key);
+fn json_prop_path_raw(key: &str) -> String {
     let safe: String = key
         .chars()
         .map(|c| {
@@ -417,6 +430,53 @@ fn json_prop_path(key: &str) -> String {
         })
         .collect();
     format!("$.{safe}.value")
+}
+
+fn membership_ids(value: &PropertyValue) -> Option<Vec<String>> {
+    match value {
+        PropertyValue::Objects(ids)
+        | PropertyValue::Files(ids)
+        | PropertyValue::MultiSelect(ids)
+            if !ids.is_empty() =>
+        {
+            Some(ids.clone())
+        }
+        _ => None,
+    }
+}
+
+fn sql_membership(expr: &str, idx: usize) -> String {
+    format!(
+        "EXISTS (SELECT 1 FROM json_each(CASE \
+            WHEN {expr} IS NULL THEN json('[]') \
+            WHEN json_valid({expr}) AND json_type({expr}) = 'array' THEN {expr} \
+            ELSE json_array({expr}) END) WHERE json_each.value = ?{idx})"
+    )
+}
+
+fn push_membership_filter(
+    where_clauses: &mut Vec<String>,
+    params_vec: &mut Vec<Box<dyn rusqlite::types::ToSql>>,
+    expr: &str,
+    ids: &[String],
+    negate: bool,
+) {
+    if ids.is_empty() {
+        where_clauses.push(if negate { "1=1".into() } else { "1=0".into() });
+        return;
+    }
+    let mut parts = Vec::new();
+    for id in ids {
+        let i = params_vec.len() + 1;
+        parts.push(sql_membership(expr, i));
+        params_vec.push(Box::new(id.clone()));
+    }
+    let clause = parts.join(" OR ");
+    if negate {
+        where_clauses.push(format!("NOT ({clause})"));
+    } else {
+        where_clauses.push(format!("({clause})"));
+    }
 }
 
 fn property_sql_literal(value: &PropertyValue) -> String {

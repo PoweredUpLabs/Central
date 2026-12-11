@@ -621,6 +621,8 @@ pub enum FilterOperator {
     Lt,
     Gte,
     Lte,
+    /// Membership: an Objects/MultiSelect property contains any of the given ids.
+    In,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

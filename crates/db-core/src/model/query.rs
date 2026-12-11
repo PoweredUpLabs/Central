@@ -170,14 +170,14 @@ impl VaultManager {
             }
             let page = self.query_page(&query, capability)?;
             docs = page.rows;
-            if !include_archived {
-                docs.retain(|doc| !is_archived(doc));
-            }
-            docs.retain(|doc| eval_filter_tree(doc, &view.filter, ctx));
             if sql_ready {
                 apply_manual_order(&mut docs, &view.manual_order);
                 total = page.total;
             } else {
+                if !include_archived {
+                    docs.retain(|doc| !is_archived(doc));
+                }
+                docs.retain(|doc| eval_filter_tree(doc, &view.filter, ctx));
                 sort_docs(&mut docs, &view.sorts);
                 apply_manual_order(&mut docs, &view.manual_order);
                 total = docs.len();
@@ -716,12 +716,14 @@ fn resolve_dynamic(value: &FilterValue, ctx: &ViewContext) -> FilterValue {
 }
 
 fn prop<'a>(doc: &'a ObjectDoc, key: &str) -> Option<&'a PropertyValue> {
-    crate::doc_property(doc, key).or_else(|| match key {
-        "due" | "due_at" => crate::doc_property(doc, crate::DUE_DATE_KEY),
-        "title" => crate::doc_property(doc, "name"),
-        "name" => crate::doc_property(doc, "title"),
-        _ => None,
-    })
+    match key {
+        "due" | "due_at" | "due_date" => crate::doc_property(doc, crate::DUE_DATE_KEY)
+            .or_else(|| crate::doc_property(doc, crate::DUE_DATE_LEGACY_KEY)),
+        "title" | "name" => {
+            crate::doc_property(doc, "title").or_else(|| crate::doc_property(doc, "name"))
+        }
+        other => crate::doc_property(doc, other),
+    }
 }
 
 fn is_empty(value: Option<&PropertyValue>) -> bool {
@@ -764,7 +766,9 @@ fn values_equal(actual: Option<&PropertyValue>, expected: &FilterValue, ctx: &Vi
                 || match actual {
                     PropertyValue::Object(id) => id == e,
                     PropertyValue::Select(s) => s == e,
-                    PropertyValue::MultiSelect(ids) => ids.iter().any(|id| id == e),
+                    PropertyValue::MultiSelect(ids)
+                    | PropertyValue::Objects(ids)
+                    | PropertyValue::Files(ids) => ids.iter().any(|id| id == e),
                     _ => false,
                 }
         }
@@ -800,8 +804,14 @@ fn text_contains(actual: Option<&PropertyValue>, expected: &FilterValue) -> bool
         };
     }
     match actual {
-        Some(PropertyValue::Text(t) | PropertyValue::Select(t)) => t.contains(needle),
-        Some(PropertyValue::MultiSelect(items)) => items.iter().any(|i| i.contains(needle)),
+        Some(PropertyValue::Text(t) | PropertyValue::Select(t) | PropertyValue::Object(t)) => {
+            t.contains(needle)
+        }
+        Some(
+            PropertyValue::MultiSelect(items)
+            | PropertyValue::Objects(items)
+            | PropertyValue::Files(items),
+        ) => items.iter().any(|i| i == needle || i.contains(needle)),
         _ => false,
     }
 }
@@ -818,7 +828,11 @@ fn value_in(actual: Option<&PropertyValue>, expected: &FilterValue) -> bool {
         Some(PropertyValue::Text(t) | PropertyValue::Select(t) | PropertyValue::Object(t)) => {
             ids.iter().any(|id| id == t)
         }
-        Some(PropertyValue::MultiSelect(items)) => items.iter().any(|i| ids.contains(i)),
+        Some(
+            PropertyValue::MultiSelect(items)
+            | PropertyValue::Objects(items)
+            | PropertyValue::Files(items),
+        ) => items.iter().any(|i| ids.contains(i)),
         _ => false,
     }
 }
@@ -829,7 +843,11 @@ fn all_in(actual: Option<&PropertyValue>, expected: &FilterValue) -> bool {
         _ => return false,
     };
     match actual {
-        Some(PropertyValue::MultiSelect(items)) => ids.iter().all(|id| items.contains(id)),
+        Some(
+            PropertyValue::MultiSelect(items)
+            | PropertyValue::Objects(items)
+            | PropertyValue::Files(items),
+        ) => ids.iter().all(|id| items.contains(id)),
         _ => false,
     }
 }

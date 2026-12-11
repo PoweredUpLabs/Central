@@ -344,6 +344,7 @@ fn predicate_label(predicate: &FilterPredicate) -> String {
         FilterOperator::Lt => "<",
         FilterOperator::Gte => ">=",
         FilterOperator::Lte => "<=",
+        FilterOperator::In => "in",
     };
     format!(
         "{}{operator}{}",

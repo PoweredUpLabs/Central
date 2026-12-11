@@ -615,6 +615,75 @@ mod tests {
         let titles: Vec<_> = page.rows.iter().map(|d| d.title().to_string()).collect();
         assert_eq!(titles, ["Early", "Late"]);
 
+        vault.update_object_title(&early.id, "Soonest").unwrap();
+        let renamed = vault
+            .query_page(
+                &ObjectQuery::in_space(space_id)
+                    .with_type(ObjectType::Task)
+                    .with_filters(vec![FilterPredicate {
+                        property_key: "name".to_string(),
+                        operator: FilterOperator::Eq,
+                        value: PropertyValue::Text("Soonest".into()),
+                    }]),
+                Some(&owner),
+            )
+            .unwrap();
+        assert_eq!(renamed.rows.len(), 1);
+        assert_eq!(renamed.rows[0].id, early.id);
+
+        let undated = vault
+            .create_object(space_id, ObjectType::Task, "No date", None)
+            .unwrap();
+        vault
+            .set_typed_property(&undated.id, "done", PropertyValue::Boolean(false), true)
+            .unwrap();
+        let sorted = vault
+            .query_page(
+                &ObjectQuery::in_space(space_id)
+                    .with_type(ObjectType::Task)
+                    .with_filters(vec![FilterPredicate {
+                        property_key: "done".to_string(),
+                        operator: FilterOperator::Eq,
+                        value: PropertyValue::Boolean(false),
+                    }])
+                    .with_sort(vec![("due_date".to_string(), true)]),
+                Some(&owner),
+            )
+            .unwrap();
+        let sorted_titles: Vec<_> = sorted.rows.iter().map(|d| d.title().to_string()).collect();
+        assert_eq!(sorted_titles, ["Soonest", "Late", "No date"]);
+
+        vault
+            .set_typed_property(
+                &late.id,
+                crate::DUE_DATE_LEGACY_KEY,
+                PropertyValue::DateTime(500),
+                true,
+            )
+            .unwrap();
+        vault
+            .set_typed_property(
+                &late.id,
+                "assignee",
+                PropertyValue::Objects(vec!["person-ada".into()]),
+                true,
+            )
+            .unwrap();
+        let objects_hit = vault
+            .query_page(
+                &ObjectQuery::in_space(space_id)
+                    .with_type(ObjectType::Task)
+                    .with_filters(vec![FilterPredicate {
+                        property_key: "assignee".to_string(),
+                        operator: FilterOperator::Contains,
+                        value: PropertyValue::Text("person-ada".into()),
+                    }]),
+                Some(&owner),
+            )
+            .unwrap();
+        assert_eq!(objects_hit.rows.len(), 1);
+        assert_eq!(objects_hit.rows[0].id, late.id);
+
         let mixed = vault
             .query_page(
                 &ObjectQuery::in_space(space_id)
@@ -624,7 +693,7 @@ mod tests {
             .unwrap();
         let mixed_titles: Vec<_> = mixed.rows.iter().map(|d| d.title().to_string()).collect();
         assert!(mixed_titles.iter().any(|t| t == "Scratch pad"));
-        assert!(mixed_titles.iter().any(|t| t == "Early"));
+        assert!(mixed_titles.iter().any(|t| t == "Soonest"));
 
         let query = vault
             .create_query_object(
@@ -660,7 +729,7 @@ mod tests {
             .query_view(&query.id, "view-grid", &ctx, 0, 50, Some(&owner))
             .unwrap();
         let titles: Vec<_> = result.rows.iter().map(|d| d.title().to_string()).collect();
-        assert_eq!(titles, ["Early", "Late"]);
+        assert_eq!(titles, ["Soonest", "Late", "No date"]);
     }
 
     /// Dewey: `ENG.VLT.220.101.COR` — owner capability sees Spaces and private fields.
