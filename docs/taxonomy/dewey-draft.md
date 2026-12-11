@@ -434,6 +434,9 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 - `AGT.DRW.010.001.DSK` Collapsible right-hand split drawer chrome (📋)
 - `AGT.DRW.210.501.DSK` Context-aware chat grounded on open ObjectDoc / View (📋)
+- `AGT.DRW.110.101.DSK` Focused-conversation audio badge (Central Talk) (🧪)
+- `AGT.DRW.150.301.DSK` Central Talk voice control bar (🧪)
+- `AGT.DRW.210.502.DSK` Central Talk voice turn loop UI (🧪)
 
 **AGT.RTR — Dual Inference Router (`crates/agent-pepper`)**
 
@@ -555,6 +558,8 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `PLG.AIX.010.101.COR` AI plugin manifest and registration (`plugins/ai`, `plugin.toml`) (🧪)
 - `PLG.AIX.610.103.COR` OpenAI-compatible remote speech-to-text (`POST /v1/audio/transcriptions`) (🧪) — `plugins/ai/src/voice/core/stt_openai.rs`; tests: `plg_aix_610_103_*`
 - `PLG.AIX.630.104.COR` OpenAI-compatible remote text-to-speech (`POST /v1/audio/speech`) (🧪) — `plugins/ai/src/voice/core/tts/openai.rs`; tests: `plg_aix_630_104_*`
+- `PLG.AIX.650.101.COR` Co-Pilot voice turn loop (STT → agent → TTS, no mic) (🧪) — `plugins/ai/src/voice/app/turn_loop.rs`; tests: `plg_aix_650_101_*`
+- `PLG.AIX.650.102.COR` Barge-in cancels in-flight reply (200 ms) (🧪) — tests: `plg_aix_650_102_*`
 
 ### Layer 8: HUB — Public Community Spaces / Hubs
 

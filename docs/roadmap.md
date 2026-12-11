@@ -229,6 +229,9 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 - [ ] `AGT.DRW.010.001.DSK` Collapsible right-hand split drawer chrome
 - [ ] `AGT.DRW.210.501.DSK` Context-aware chat grounded on open ObjectDoc / View
+- [x] `AGT.DRW.110.101.DSK` Focused-conversation audio badge (Central Talk)
+- [x] `AGT.DRW.150.301.DSK` Central Talk voice control bar
+- [x] `AGT.DRW.210.502.DSK` Central Talk voice turn loop UI
 
 #### `AGT.RTR`
 
@@ -349,6 +352,8 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 - [ ] `PLG.AIX.610.103.COR` OpenAI-compatible remote speech-to-text for Co-Pilot voice (#144) <!-- tests: plg_aix_610_103_* in plugins/ai -->
 - [ ] `PLG.AIX.630.104.COR` OpenAI-compatible remote text-to-speech for Co-Pilot voice (#144) <!-- tests: plg_aix_630_104_* in plugins/ai -->
+- [ ] `PLG.AIX.650.101.COR` Co-Pilot voice turn loop without microphone I/O (#144) <!-- tests: plg_aix_650_101_* in plugins/ai -->
+- [ ] `PLG.AIX.650.102.COR` Voice barge-in cancels reply mid-turn (#144) <!-- tests: plg_aix_650_102_* in plugins/ai -->
 
 ### HUB — Public Community Spaces / Hubs
 

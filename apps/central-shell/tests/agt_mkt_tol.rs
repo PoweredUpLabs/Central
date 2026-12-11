@@ -310,8 +310,8 @@ const TESTS: &[(&str, &str)] = &[
         "agt_cmd_310_201_local_gguf_model_manager",
     ),
     (
-        "agt_drw_010_001_copilot",
-        "agt_drw_010_001_copilot_drawer_chrome",
+        "agt_drw_010_001",
+        "agt_drw_010_001_central_talk_drawer_chrome",
     ),
     (
         "agt_drw_210_501_context",

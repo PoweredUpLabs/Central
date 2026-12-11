@@ -123,11 +123,11 @@ Sorted by name.
 | Track number | `ENG.VLT.320.278.COR` | pack | Number | User | Audio | Position on the album. | `audioAlbumTrackNumber` | Media files (proposed) | With pack |
 | Type | `ENG.VLT.320.279.COR` | system | Objects (Type) | User | Every object | The object's one type. | `type` | — | Alpha |
 | Type properties | `ENG.VLT.320.280.COR` | system | Objects (Property) | User | Type | The properties every object of the type gets, each placed as featured, sidebar, files or hidden. | `recommendedRelations`, `recommendedFeaturedRelations`, `recommendedHiddenRelations`, `recommendedFileRelations` | — | Alpha |
-| Up | `ENG.VLT.320.284.COR` | user (default) | Objects (one) | User | Note | The note this one sits under in a Zettelkasten, such as a map of content. Stored as `parent` (#196); shown in the header as Up (#198). | — | — | Alpha |
+| Up | `ENG.VLT.320.284.COR` | user (default) | Objects (one) | User | Note | The note or map one level up in a Zettelkasten. Stored as `parent`, the same key #196 uses for dependents; shown as **Up** in a note's header (#198). | — | — | Alpha |
 | URL | `ENG.VLT.320.281.COR` | user (default) | URL | User | Any type that adds it | A web address. | `url` | — | Later |
 | View definition | `ENG.VLT.320.282.COR` | system | Structured (app only) | User, through view controls | View | The view's layout, filters, sorts, columns and grouping, kept together. | — (Anytype keeps it inside the query or collection) | — | Alpha |
 | Width | `ENG.VLT.320.283.COR` | system | Number | App | Image | Width in pixels. | `widthInPixels` | — | Alpha |
-| X | `ENG.VLT.320.285.COR` | user (default) | Objects | User | Note | Related notes across the Zettelkasten, outside the Up line. Property key `x`; shown in the header as Across (#198). | — | — | Alpha |
+| Across | `ENG.VLT.320.285.COR` | user (default) | Objects | User | Note | Related notes across the Zettelkasten, outside the Up line. Stored as `across`; shown in a note's header (#198). | — | — | Alpha |
 
 ## Counts
 
@@ -142,7 +142,7 @@ Sorted by name.
 
 - **What links notes and tasks.** *Links* and *Backlinks* connect any two objects through their body or properties. *Linked projects* files a task or note under a project, and *Tasks* lists a project's tasks. *Assignee*, *Due date*, *Priority*, *Status* and *Done* carry the task itself.
 - **Every object** carries Name, Description, Icon, Type, Space, Layout, Featured properties, Snippet, Created date, Created by, Last modified date, Last modified by, Last opened date, Favorite, In bin, Links and Backlinks. This matches the set Anytype adds to every object, minus internal bookkeeping that Central keeps outside properties (object id, restriction flags, sync errors).
-- **Up, Across and Library (#198).** A note shows them in its header after the type. They ship as deletable default User properties; Up uses the `parent` key (#196) and Across is the display name for `x`. Vaults seeded with the interim `up` key are migrated to `parent` on open. Dewey codes `ENG.VLT.320.284`–`286` remain proposed in `docs/taxonomy/dewey-proposed.md`.
+- **Up, Across and Library (#198).** A note shows them in its header after the type. New spaces get them as default User properties (`parent`, `across`, `library`); existing vaults get them on open, and vaults that used the early `up` / `x` keys migrate to `parent` / `across`. Up reuses the `parent` property #196 uses for dependents. Dewey codes `ENG.VLT.320.284`–`286` remain proposed in `docs/taxonomy/dewey-proposed.md`.
 - **Tag is a User property, not System.** Anytype ships Tag on most types but doesn't lock it. The seed now installs it as a User property with the default flag (`ENG.VLT.300.201.COR`).
 - **Format is fixed once created.** Every property's format — System or User — is fixed at creation time and cannot be changed later (`ENG.VLT.230.202.COR`, #195).
 - **Hidden System plumbing rows.** Seventeen internal System properties (*Allowed types*, *Collection items*, *Default layout*, *Featured properties*, *Format*, *Hidden*, *Key*, *Maximum values*, *Member identity*, *Option color*, *Plural name*, *Query source*, *Snippet*, *Space*, *Target type*, *Type properties*, *View definition*) are seeded as locked property objects with `hidden = true` so they stay out of everyday property pickers and Space settings lists while still participating in locks and schema checks.

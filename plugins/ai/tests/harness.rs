@@ -21,6 +21,10 @@ where
             .window()
             .set_size(slint::LogicalSize::new(1440.0, 1080.0));
         window.show().expect("show pepper workspace");
+        window
+            .global::<central_plugin_ai::agt_ui::AgtBridge>()
+            .set_drawer_open(true);
+        central_plugin_ai::voice::app::wire_central_talk_voice_bridge(&window);
         test(window).await;
         slint::quit_event_loop().expect("quit");
     })
@@ -33,6 +37,17 @@ fn labeled(window: &AgtWorkspaceHost, label: &str) -> ElementHandle {
     let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
     assert_eq!(found.len(), 1, "{label} matched {}", found.len());
     found.into_iter().next().expect("label")
+}
+
+#[allow(dead_code)]
+fn assert_value_id(window: &AgtWorkspaceHost, id: &str, expected: &str) {
+    let found: Vec<_> = ElementHandle::find_by_element_id(window, id).collect();
+    assert_eq!(found.len(), 1, "{id} matched {}", found.len());
+    assert_eq!(
+        found[0].accessible_value().as_deref(),
+        Some(expected),
+        "{id}"
+    );
 }
 
 #[allow(dead_code)]
@@ -55,6 +70,24 @@ async fn click_id(window: &AgtWorkspaceHost, id: &str) {
     let found: Vec<_> = ElementHandle::find_by_element_id(window, id).collect();
     assert_eq!(found.len(), 1, "{id} matched {}", found.len());
     found[0].single_click(PointerEventButton::Left).await;
+}
+
+#[allow(dead_code)]
+#[allow(dead_code)]
+fn press_alt_v(window: &AgtWorkspaceHost) {
+    window.window().dispatch_event(WindowEvent::KeyPressed {
+        text: Key::Alt.into(),
+    });
+    let v = SharedString::from("v");
+    window
+        .window()
+        .dispatch_event(WindowEvent::KeyPressed { text: v.clone() });
+    window
+        .window()
+        .dispatch_event(WindowEvent::KeyReleased { text: v });
+    window.window().dispatch_event(WindowEvent::KeyReleased {
+        text: Key::Alt.into(),
+    });
 }
 
 #[allow(dead_code)]

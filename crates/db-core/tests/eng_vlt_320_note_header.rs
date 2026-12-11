@@ -1,7 +1,8 @@
 //! CNTRL-F-035 (#198): Note header — the Description switch per type and the
-//! Zettelkasten properties Up, X and Library featured on Note.
+//! Zettelkasten properties Up (`parent`), Across and Library featured on Note.
 
 use db_core::model::{property_is_system, read_id_list_prop, type_featured_properties};
+use db_core::note_header::{ZETTELKASTEN_ACROSS_KEY, ZETTELKASTEN_UP_KEY};
 use db_core::{
     FilterOperator, FilterPredicate, ObjectQuery, ObjectType, PropertyFormat, PropertySection,
     PropertyValue, QueryCapability, VaultManager,
@@ -80,10 +81,10 @@ fn eng_vlt_320_220_description_switch_per_type() {
     }
 }
 
-/// Dewey: `ENG.VLT.320.226.COR` — a new space's Note header features Up, X and
-/// Library after its own featured properties. They are User properties that
-/// ship with the app, Up holds one object, and all three can be set on a Note,
-/// filtered and sorted in a query.
+/// Dewey: `ENG.VLT.320.226.COR` — a new space's Note header features Up, Across
+/// and Library after its own featured properties. They are User properties that
+/// ship with the app, Up (`parent`) holds one object, and all three can be set
+/// on a Note, filtered and sorted in a query.
 #[test]
 fn eng_vlt_320_226_note_header_features_up_x_library() {
     let dir = tempdir().unwrap();
@@ -91,18 +92,18 @@ fn eng_vlt_320_226_note_header_features_up_x_library() {
     let note_type = vault.get_object(&note_type_id(&vault)).unwrap().unwrap();
     let featured = type_featured_properties(&note_type);
     let want = [
-        prop_id(&vault, "parent"),
-        prop_id(&vault, "x"),
+        prop_id(&vault, ZETTELKASTEN_UP_KEY),
+        prop_id(&vault, ZETTELKASTEN_ACROSS_KEY),
         prop_id(&vault, "library"),
     ];
     assert!(
         featured.ends_with(&want),
-        "Note header ends with Up, X, Library: {featured:?}"
+        "Note header ends with Up, Across, Library: {featured:?}"
     );
 
     for (key, name, format) in [
-        ("parent", "Up", PropertyFormat::Objects),
-        ("x", "Across", PropertyFormat::Objects),
+        (ZETTELKASTEN_UP_KEY, "Up", PropertyFormat::Objects),
+        (ZETTELKASTEN_ACROSS_KEY, "Across", PropertyFormat::Objects),
         ("library", "Library", PropertyFormat::Select),
     ] {
         let doc = vault.property_object_by_key(SPACE, key).unwrap().unwrap();
@@ -116,7 +117,7 @@ fn eng_vlt_320_226_note_header_features_up_x_library() {
         );
     }
     let up = vault
-        .property_object_by_key(SPACE, "parent")
+        .property_object_by_key(SPACE, ZETTELKASTEN_UP_KEY)
         .unwrap()
         .unwrap();
     assert_eq!(
@@ -153,7 +154,7 @@ fn eng_vlt_320_226_note_header_features_up_x_library() {
         vault
             .set_property_value(
                 &doc.id,
-                "parent",
+                ZETTELKASTEN_UP_KEY,
                 PropertyValue::Objects(vec![map.id.clone()]),
                 true,
             )
@@ -162,7 +163,7 @@ fn eng_vlt_320_226_note_header_features_up_x_library() {
     vault
         .set_property_value(
             &a.id,
-            "x",
+            ZETTELKASTEN_ACROSS_KEY,
             PropertyValue::Objects(vec![b.id.clone(), map.id.clone()]),
             true,
         )
@@ -188,7 +189,7 @@ fn eng_vlt_320_226_note_header_features_up_x_library() {
 
     let under_map = run(
         vec![FilterPredicate {
-            property_key: "parent".into(),
+            property_key: ZETTELKASTEN_UP_KEY.into(),
             operator: FilterOperator::In,
             value: PropertyValue::Objects(vec![map.id.clone()]),
         }],
@@ -202,13 +203,13 @@ fn eng_vlt_320_226_note_header_features_up_x_library() {
 
     let linked_to_b = run(
         vec![FilterPredicate {
-            property_key: "x".into(),
+            property_key: ZETTELKASTEN_ACROSS_KEY.into(),
             operator: FilterOperator::In,
             value: PropertyValue::Objects(vec![b.id.clone()]),
         }],
         Vec::new(),
     );
-    assert_eq!(linked_to_b, ["Alpha"], "filter by X");
+    assert_eq!(linked_to_b, ["Alpha"], "filter by Across");
 
     let coded = run(
         vec![FilterPredicate {
@@ -221,9 +222,71 @@ fn eng_vlt_320_226_note_header_features_up_x_library() {
     assert_eq!(coded, ["Alpha"], "filter by Library");
 }
 
+/// Vaults that opened under the early `up` / `x` keys migrate to `parent` / `across`.
+#[test]
+fn eng_vlt_320_227_legacy_up_x_migrates_to_parent_across() {
+    let dir = tempdir().unwrap();
+    let vault = VaultManager::init_or_load(dir.path()).unwrap();
+    let legacy_up = vault
+        .create_property_object(SPACE, "up", "Up", PropertyFormat::Objects)
+        .unwrap();
+    let legacy_x = vault
+        .create_property_object(SPACE, "x", "X", PropertyFormat::Objects)
+        .unwrap();
+    let type_id = note_type_id(&vault);
+    vault
+        .apply_local(&type_id, |managed| {
+            managed.set_property(
+                false,
+                "featured_properties",
+                PropertyValue::Objects(vec![legacy_up.id.clone(), legacy_x.id.clone()]),
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let map = vault
+        .create_object(SPACE, ObjectType::Note, "Map", None)
+        .unwrap();
+    let note = vault
+        .create_object(SPACE, ObjectType::Note, "Child", None)
+        .unwrap();
+    vault
+        .set_property_value(
+            &note.id,
+            "up",
+            PropertyValue::Objects(vec![map.id.clone()]),
+            true,
+        )
+        .unwrap();
+    vault
+        .set_property_value(
+            &note.id,
+            "x",
+            PropertyValue::Objects(vec![map.id.clone()]),
+            true,
+        )
+        .unwrap();
+
+    vault.ensure_zettelkasten_properties(SPACE).unwrap();
+
+    let doc = vault.get_object(&note.id).unwrap().unwrap();
+    assert_eq!(
+        doc.public_properties.get(ZETTELKASTEN_UP_KEY),
+        Some(&PropertyValue::Objects(vec![map.id.clone()]))
+    );
+    assert_eq!(
+        doc.public_properties.get(ZETTELKASTEN_ACROSS_KEY),
+        Some(&PropertyValue::Objects(vec![map.id]))
+    );
+    let note_type = vault.get_object(&type_id).unwrap().unwrap();
+    let featured = type_featured_properties(&note_type);
+    assert!(!featured.contains(&legacy_up.id));
+    assert!(featured.contains(&prop_id(&vault, ZETTELKASTEN_UP_KEY)));
+}
+
 /// Dewey: `ENG.VLT.320.280.COR` — a move between Header, Properties panel and
-/// Hidden is stored on the type and survives a restart; the one-time Up, X and
-/// Library migration never puts a moved property back in the header.
+/// Hidden is stored on the type and survives a restart; the one-time Up, Across
+/// and Library migration never puts a moved property back in the header.
 #[test]
 fn eng_vlt_320_280_type_property_moves_survive_restart() {
     let dir = tempdir().unwrap();
@@ -231,7 +294,7 @@ fn eng_vlt_320_280_type_property_moves_survive_restart() {
         let vault = VaultManager::init_or_load(dir.path()).unwrap();
         let note_type = note_type_id(&vault);
         let library = prop_id(&vault, "library");
-        let parent = prop_id(&vault, "parent");
+        let parent = prop_id(&vault, ZETTELKASTEN_UP_KEY);
         vault
             .attach_property_to_type_section(&note_type, &library, PropertySection::Hidden)
             .unwrap();
@@ -244,13 +307,13 @@ fn eng_vlt_320_280_type_property_moves_survive_restart() {
     vault.ensure_zettelkasten_properties(SPACE).unwrap();
     let doc = vault.get_object(&note_type).unwrap().unwrap();
     let featured = type_featured_properties(&doc);
-    let parent = prop_id(&vault, "parent");
+    let parent = prop_id(&vault, ZETTELKASTEN_UP_KEY);
     assert!(!featured.contains(&library), "Library stays hidden");
     assert!(!featured.contains(&parent), "Up stays in the panel");
     assert!(read_id_list_prop(&doc, "hidden_properties").contains(&library));
     assert!(read_id_list_prop(&doc, "panel_properties").contains(&parent));
     assert!(
-        featured.contains(&prop_id(&vault, "x")),
-        "X stays in the header"
+        featured.contains(&prop_id(&vault, ZETTELKASTEN_ACROSS_KEY)),
+        "Across stays in the header"
     );
 }

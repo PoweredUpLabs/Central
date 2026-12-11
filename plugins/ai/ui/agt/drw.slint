@@ -1,7 +1,7 @@
 import { CentralTokens } from "../../../../apps/central-shell/ui/design-tokens.slint";
 import { AgtBridge } from "bridge.slint";
 
-export component AgtCopilotDrawer inherits Rectangle {
+export component AgtCentralTalkDrawer inherits Rectangle {
     width: AgtBridge.drawer-open ? CentralTokens.layout-inspector-drawer-width : 56px;
     clip: true;
     background: CentralTokens.color-bg-rail-outer;
@@ -11,7 +11,43 @@ export component AgtCopilotDrawer inherits Rectangle {
     accessible-label: "AGT.DRW.010.001.DSK";
     accessible-value: AgtBridge.drawer-open ? "open" : "collapsed";
 
-    VerticalLayout {
+    function voice-border-color() -> color {
+        if AgtBridge.voice-muted || AgtBridge.voice-background {
+            return CentralTokens.color-border-subtle;
+        }
+        if AgtBridge.voice-state == "listening" {
+            return CentralTokens.color-accent-primary;
+        }
+        if AgtBridge.voice-state == "thinking" {
+            return CentralTokens.color-accent-warning;
+        }
+        if AgtBridge.voice-state == "speaking" {
+            return CentralTokens.color-accent-pepper-ai;
+        }
+        CentralTokens.color-border-subtle
+    }
+
+    drawer-focus := FocusScope {
+        width: 100%;
+        height: 100%;
+
+        key-pressed(event) => {
+            if event.modifiers.alt && ((event.text == "v") || (event.text == "V")) {
+                AgtBridge.voice-ptt-pressed();
+                accept
+            }
+            reject
+        }
+
+        key-released(event) => {
+            if event.modifiers.alt && ((event.text == "v") || (event.text == "V")) {
+                AgtBridge.voice-ptt-released();
+                accept
+            }
+            reject
+        }
+
+        VerticalLayout {
         padding: CentralTokens.spacing-sm;
         spacing: CentralTokens.spacing-sm;
         drawer-toggle := Rectangle {
@@ -36,13 +72,35 @@ export component AgtCopilotDrawer inherits Rectangle {
         if AgtBridge.drawer-open: VerticalLayout {
             spacing: CentralTokens.spacing-sm;
             vertical-stretch: 1;
-            Text {
-                text: "Co-Pilot";
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-h3;
-                font-weight: 700;
+            HorizontalLayout {
+                spacing: CentralTokens.spacing-sm;
+                Text {
+                    text: "Central Talk";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-h3;
+                    font-weight: 700;
+                    horizontal-stretch: 1;
+                }
+                focus-badge := Rectangle {
+                    min-width: 88px;
+                    height: 22px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: CentralTokens.color-bg-canvas;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-subtle;
+                    accessible-role: text;
+                    accessible-label: "AGT.DRW.110.101.DSK";
+                    accessible-value: AgtBridge.voice-focus-label;
+                    Text {
+                        text: AgtBridge.voice-focus-label;
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-caption;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
             }
-            copilot-chat := Rectangle {
+            central-talk-chat := Rectangle {
                 vertical-stretch: 1;
                 border-radius: CentralTokens.radius-lg;
                 background: CentralTokens.color-bg-surface-card;
@@ -50,7 +108,7 @@ export component AgtCopilotDrawer inherits Rectangle {
                 border-color: CentralTokens.color-border-subtle;
                 accessible-role: list;
                 accessible-label: "AGT.DRW.210.501.DSK";
-                accessible-value: AgtBridge.copilot-value();
+                accessible-value: AgtBridge.central-talk-value();
                 VerticalLayout {
                     padding: CentralTokens.spacing-md;
                     spacing: CentralTokens.spacing-sm;
@@ -79,30 +137,133 @@ export component AgtCopilotDrawer inherits Rectangle {
                             }
                         }
                     }
-                    if AgtBridge.copilot-count != "0": Text {
-                        text: AgtBridge.copilot-last;
+                    if AgtBridge.central-talk-count != "0": Text {
+                        text: AgtBridge.central-talk-last;
                         color: CentralTokens.color-text-primary;
                         font-size: CentralTokens.font-caption;
                         wrap: word-wrap;
                         vertical-stretch: 1;
                     }
-                    if AgtBridge.copilot-count == "0": Text {
+                    if AgtBridge.central-talk-count == "0": Text {
                         text: "Ask about the open object. The reply stays tied to that title.";
                         color: CentralTokens.color-text-secondary;
                         font-size: CentralTokens.font-caption;
                         wrap: word-wrap;
                         vertical-stretch: 1;
                     }
+                    voice-loop := Rectangle {
+                        accessible-role: region;
+                        accessible-label: "AGT.DRW.210.502.DSK";
+                        accessible-value: AgtBridge.voice-bar-value;
+                        VerticalLayout {
+                            spacing: CentralTokens.spacing-xs;
+                            voice-bar := Rectangle {
+                                min-height: 52px;
+                                border-radius: CentralTokens.radius-md;
+                                border-width: 2px;
+                                border-color: voice-border-color();
+                                background: AgtBridge.voice-muted || AgtBridge.voice-background
+                                    ? CentralTokens.color-bg-canvas
+                                    : CentralTokens.color-accent-primary-soft;
+                                accessible-role: region;
+                                accessible-label: "AGT.DRW.150.301.DSK";
+                                accessible-value: AgtBridge.voice-bar-value;
+                                HorizontalLayout {
+                                    padding: CentralTokens.spacing-sm;
+                                    spacing: CentralTokens.spacing-sm;
+                                    Text {
+                                        text: AgtBridge.voice-state == "listening" ? "●" : "○";
+                                        color: CentralTokens.color-accent-primary;
+                                        font-size: CentralTokens.font-body-sm;
+                                        vertical-alignment: center;
+                                    }
+                                    VerticalLayout {
+                                        spacing: 2px;
+                                        horizontal-stretch: 1;
+                                        Text {
+                                            text: AgtBridge.voice-status-line == "" ? AgtBridge.voice-state : AgtBridge.voice-status-line;
+                                            color: CentralTokens.color-text-primary;
+                                            font-size: CentralTokens.font-caption;
+                                            font-weight: 700;
+                                        }
+                                        Text {
+                                            text: AgtBridge.voice-mode == "push-to-talk" ? "Push-to-talk (Alt+V)" : "Hands-free";
+                                            color: CentralTokens.color-text-muted;
+                                            font-size: CentralTokens.font-caption;
+                                        }
+                                    }
+                                    mute-btn := Rectangle {
+                                        width: 56px;
+                                        height: 28px;
+                                        border-radius: CentralTokens.radius-sm;
+                                        background: CentralTokens.color-bg-surface-card;
+                                        Text {
+                                            text: "Mute";
+                                            color: CentralTokens.color-text-primary;
+                                            font-size: CentralTokens.font-caption;
+                                            horizontal-alignment: center;
+                                            vertical-alignment: center;
+                                        }
+                                        TouchArea {
+                                            accessible-role: button;
+                                            accessible-label: "AGT.DRW.150.301.DSK";
+                                            accessible-value: "mute";
+                                            clicked => { AgtBridge.voice-mute-toggle(); }
+                                        }
+                                    }
+                                    stop-btn := Rectangle {
+                                        width: 52px;
+                                        height: 28px;
+                                        border-radius: CentralTokens.radius-sm;
+                                        background: CentralTokens.color-bg-surface-card;
+                                        Text {
+                                            text: "Stop";
+                                            color: CentralTokens.color-text-primary;
+                                            font-size: CentralTokens.font-caption;
+                                            horizontal-alignment: center;
+                                            vertical-alignment: center;
+                                        }
+                                        TouchArea {
+                                            accessible-role: button;
+                                            accessible-label: "AGT.DRW.150.301.DSK";
+                                            accessible-value: "stop";
+                                            clicked => { AgtBridge.voice-stop(); }
+                                        }
+                                    }
+                                    if AgtBridge.voice-state == "thinking" || AgtBridge.voice-state == "speaking": Rectangle {
+                                        width: 72px;
+                                        height: 28px;
+                                        border-radius: CentralTokens.radius-sm;
+                                        background: CentralTokens.color-accent-pepper-ai;
+                                        Text {
+                                            text: "Interrupt";
+                                            color: CentralTokens.color-text-primary;
+                                            font-size: CentralTokens.font-caption;
+                                            font-weight: 700;
+                                            horizontal-alignment: center;
+                                            vertical-alignment: center;
+                                        }
+                                        TouchArea {
+                                            accessible-role: button;
+                                            accessible-label: "AGT.DRW.150.301.DSK";
+                                            accessible-value: "interrupt";
+                                            clicked => { AgtBridge.voice-interrupt(); }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                     HorizontalLayout {
                         spacing: CentralTokens.spacing-sm;
-                        copilot-draft := TextInput {
+                        central-talk-draft := TextInput {
                             horizontal-stretch: 1;
-                            text <=> AgtBridge.copilot-draft;
+                            text <=> AgtBridge.central-talk-draft;
                             color: CentralTokens.color-text-primary;
                             font-size: CentralTokens.font-caption;
                             vertical-alignment: center;
                         }
-                        send-copilot := Rectangle {
+                        send-central-talk := Rectangle {
                             width: 64px;
                             height: 32px;
                             border-radius: CentralTokens.radius-sm;
@@ -117,7 +278,7 @@ export component AgtCopilotDrawer inherits Rectangle {
                             }
                             TouchArea {
                                 clicked => {
-                                    AgtBridge.send-copilot();
+                                    AgtBridge.send-central-talk();
                                 }
                             }
                         }
@@ -125,5 +286,6 @@ export component AgtCopilotDrawer inherits Rectangle {
                 }
             }
         }
+    }
     }
 }

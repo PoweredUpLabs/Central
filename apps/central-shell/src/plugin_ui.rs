@@ -34,7 +34,7 @@ pub fn wire_plugin_ui(window: &CentralShell, runtime: &'static PluginRuntime) {
                             open_plugin_panel(&window, &plugin_for_then, panel);
                         }
                         #[cfg(feature = "plugin-ai")]
-                        update_copilot_toggle(&window, &plugin_for_then, &command_for_then);
+                        update_central_talk_toggle(&window, &plugin_for_then, &command_for_then);
                         sync_all(&window, runtime.host());
                     }
                 },
@@ -47,21 +47,24 @@ pub fn wire_plugin_ui(window: &CentralShell, runtime: &'static PluginRuntime) {
     {
         window
             .global::<PluginUiBridge>()
-            .on_toggle_copilot_shortcut(move || {
+            .on_toggle_central_talk_shortcut(move || {
                 let weak = weak.clone();
                 worker.run_then(
                     move |host| {
-                        host.run_command(AI_PLUGIN, central_plugin_ai::chrome::CMD_COPILOT_TOGGLE)
+                        host.run_command(
+                            AI_PLUGIN,
+                            central_plugin_ai::chrome::CMD_CENTRAL_TALK_TOGGLE,
+                        )
                     },
                     move |outcome| {
                         if let Some(window) = weak.upgrade() {
                             if let Ok(CommandOutcome::OpenPanel(panel)) = &outcome {
                                 open_plugin_panel(&window, AI_PLUGIN, panel);
                             }
-                            update_copilot_toggle(
+                            update_central_talk_toggle(
                                 &window,
                                 AI_PLUGIN,
-                                central_plugin_ai::chrome::CMD_COPILOT_TOGGLE,
+                                central_plugin_ai::chrome::CMD_CENTRAL_TALK_TOGGLE,
                             );
                             sync_all(&window, runtime.host());
                         }
@@ -73,7 +76,30 @@ pub fn wire_plugin_ui(window: &CentralShell, runtime: &'static PluginRuntime) {
     {
         window
             .global::<PluginUiBridge>()
-            .on_toggle_copilot_shortcut(|| {});
+            .on_toggle_central_talk_shortcut(|| {});
+    }
+
+    let weak = window.as_weak();
+    let worker = runtime.worker().clone();
+    #[cfg(feature = "plugin-ai")]
+    {
+        window
+            .global::<PluginUiBridge>()
+            .on_voice_ptt_toggle(move || {
+                let weak = weak.clone();
+                worker.run_then(
+                    move |host| {
+                        host.run_command(AI_PLUGIN, central_plugin_ai::chrome::CMD_VOICE_PTT_TOGGLE)
+                    },
+                    move |_outcome| {
+                        let _ = weak.upgrade();
+                    },
+                );
+            });
+    }
+    #[cfg(not(feature = "plugin-ai"))]
+    {
+        window.global::<PluginUiBridge>().on_voice_ptt_toggle(|| {});
     }
 
     let weak = window.as_weak();
@@ -123,24 +149,24 @@ pub fn migrate_legacy_ai_pref(runtime: &PluginRuntime, vault: &VaultManager) {
     }
 }
 
-fn update_copilot_toggle(window: &CentralShell, plugin_id: &str, command_id: &str) {
+fn update_central_talk_toggle(window: &CentralShell, plugin_id: &str, command_id: &str) {
     #[cfg(feature = "plugin-ai")]
     {
         if plugin_id != AI_PLUGIN {
             return;
         }
-        if command_id != central_plugin_ai::chrome::CMD_COPILOT_TOGGLE
-            && command_id != central_plugin_ai::chrome::CMD_COPILOT_OPEN
+        if command_id != central_plugin_ai::chrome::CMD_CENTRAL_TALK_TOGGLE
+            && command_id != central_plugin_ai::chrome::CMD_CENTRAL_TALK_OPEN
         {
             return;
         }
         let bridge = window.global::<PluginUiBridge>();
-        let open = if command_id == central_plugin_ai::chrome::CMD_COPILOT_OPEN {
+        let open = if command_id == central_plugin_ai::chrome::CMD_CENTRAL_TALK_OPEN {
             true
         } else {
-            !bridge.get_copilot_open()
+            !bridge.get_central_talk_open()
         };
-        bridge.set_copilot_open(open);
+        bridge.set_central_talk_open(open);
     }
     let _ = (window, plugin_id, command_id);
 }
@@ -151,9 +177,11 @@ fn open_plugin_panel(window: &CentralShell, plugin_id: &str, panel: &str) {
         return;
     }
     match panel {
-        p if p == central_plugin_ai::chrome::PANEL_COPILOT => {
-            central_plugin_ai::agt_ui::show_copilot_window();
-            window.global::<PluginUiBridge>().set_copilot_open(true);
+        p if p == central_plugin_ai::chrome::PANEL_CENTRAL_TALK => {
+            central_plugin_ai::agt_ui::show_central_talk_window();
+            window
+                .global::<PluginUiBridge>()
+                .set_central_talk_open(true);
         }
         p if p == central_plugin_ai::chrome::PANEL_HQ => {
             central_plugin_ai::agt_ui::show_pepper_hq()
@@ -167,7 +195,7 @@ fn open_plugin_panel(_window: &CentralShell, _plugin_id: &str, _panel: &str) {}
 
 pub fn sync_all(window: &CentralShell, host: &PluginHost) {
     let bridge = window.global::<PluginUiBridge>();
-    let copilot_open = bridge.get_copilot_open();
+    let central_talk_open = bridge.get_central_talk_open();
 
     let launchers: Vec<UiPluginTopbarBtn> = host
         .topbar_launchers()
@@ -178,11 +206,11 @@ pub fn sync_all(window: &CentralShell, host: &PluginHost) {
             label: item.label.clone().into(),
             dewey: item.dewey.clone().into(),
             checked: if plugin_id == AI_PLUGIN {
-                copilot_open
+                central_talk_open
             } else {
                 item.checked
             },
-            value: if plugin_id == AI_PLUGIN && copilot_open {
+            value: if plugin_id == AI_PLUGIN && central_talk_open {
                 "open".into()
             } else if plugin_id == AI_PLUGIN {
                 "closed".into()
@@ -211,7 +239,7 @@ pub fn sync_all(window: &CentralShell, host: &PluginHost) {
             let (value, clickable) = if plugin_id == AI_PLUGIN {
                 if !ai_on {
                     ("off", false)
-                } else if copilot_open {
+                } else if central_talk_open {
                     ("open", true)
                 } else {
                     ("idle", true)

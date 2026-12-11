@@ -12,13 +12,14 @@ use crate::agt_ui;
 use crate::assistant::{AssistantModelChoice, AI_ENABLED, MODEL_CHOICE_KEY};
 
 pub const CMD_PEPPER: &str = "pepper";
-pub const CMD_COPILOT_TOGGLE: &str = "copilot.toggle";
-pub const CMD_COPILOT_OPEN: &str = "copilot.open";
+pub const CMD_CENTRAL_TALK_TOGGLE: &str = "central_talk.toggle";
+pub const CMD_CENTRAL_TALK_OPEN: &str = "central_talk.open";
+pub const CMD_VOICE_PTT_TOGGLE: &str = "voice.ptt_toggle";
 pub const TOPBAR_ASK: &str = "SHL.TOP.150.201.DSK";
 pub const STATUS_PEPPER: &str = "SHL.TOP.150.101.DSK";
 pub const PIN_HQ: &str = "SHL.CHN.120.201.DSK";
 pub const PANEL_HQ: &str = "agt.hq";
-pub const PANEL_COPILOT: &str = "agt.copilot";
+pub const PANEL_CENTRAL_TALK: &str = "agt.central_talk";
 pub const SETTINGS_AI: &str = "ai.settings";
 pub const GATE_210_207: &str = "AGT.CMD.210.207.DSK";
 
@@ -29,7 +30,7 @@ pub struct AiChrome {
 
 #[derive(Default)]
 struct ChromeState {
-    copilot_open: bool,
+    central_talk_open: bool,
     active_pin: String,
 }
 
@@ -38,13 +39,13 @@ impl AiChrome {
         matches!(host.setting(AI_ENABLED), Some(SettingValue::Bool(true)))
     }
 
-    pub fn copilot_open(&self) -> bool {
-        self.state.lock().expect("ai chrome").copilot_open
+    pub fn central_talk_open(&self) -> bool {
+        self.state.lock().expect("ai chrome").central_talk_open
     }
 
-    fn set_copilot_open(&self, open: bool) {
-        self.state.lock().expect("ai chrome").copilot_open = open;
-        agt_ui::set_copilot_drawer_open(open);
+    fn set_central_talk_open(&self, open: bool) {
+        self.state.lock().expect("ai chrome").central_talk_open = open;
+        agt_ui::set_central_talk_drawer_open(open);
     }
 
     fn refresh_ai_surfaces(&self, host: &dyn Host) {
@@ -65,10 +66,10 @@ impl Topbar for AiChrome {
             "Ask Pepper",
             "sparkle",
             TOPBAR_ASK,
-            CMD_COPILOT_TOGGLE,
+            CMD_CENTRAL_TALK_TOGGLE,
         )
         .shortcut("Ctrl+J")
-        .toggle(self.copilot_open())]
+        .toggle(self.central_talk_open())]
     }
 }
 
@@ -88,14 +89,14 @@ impl StatusBar for AiChrome {
     fn items(&self, host: &dyn Host) -> Vec<StatusItem> {
         let text = if !self.ai_on(host) {
             "Pepper off"
-        } else if self.copilot_open() {
+        } else if self.central_talk_open() {
             "Pepper open"
         } else {
             "Pepper idle"
         };
         vec![StatusItem::new(STATUS_PEPPER, text, "sparkle")
             .dewey(STATUS_PEPPER)
-            .on_click(CMD_COPILOT_OPEN)]
+            .on_click(CMD_CENTRAL_TALK_OPEN)]
     }
 }
 
@@ -103,8 +104,9 @@ impl Commands for AiChrome {
     fn list(&self) -> Vec<Command> {
         vec![
             Command::new(CMD_PEPPER, "Ask Pepper", "sparkle"),
-            Command::new(CMD_COPILOT_TOGGLE, "Toggle Co-Pilot", "sparkle"),
-            Command::new(CMD_COPILOT_OPEN, "Open Co-Pilot", "sparkle"),
+            Command::new(CMD_CENTRAL_TALK_TOGGLE, "Toggle Central Talk", "sparkle"),
+            Command::new(CMD_CENTRAL_TALK_OPEN, "Open Central Talk", "sparkle"),
+            Command::new(CMD_VOICE_PTT_TOGGLE, "Voice listen toggle", "mic"),
         ]
     }
 
@@ -113,16 +115,20 @@ impl Commands for AiChrome {
             return Ok(CommandOutcome::Done);
         }
         match id {
-            CMD_PEPPER | CMD_COPILOT_TOGGLE => {
-                let open = !self.copilot_open();
-                self.set_copilot_open(open);
+            CMD_PEPPER | CMD_CENTRAL_TALK_TOGGLE => {
+                let open = !self.central_talk_open();
+                self.set_central_talk_open(open);
                 self.refresh_ai_surfaces(host);
-                Ok(CommandOutcome::OpenPanel(PANEL_COPILOT.into()))
+                Ok(CommandOutcome::OpenPanel(PANEL_CENTRAL_TALK.into()))
             }
-            CMD_COPILOT_OPEN => {
-                self.set_copilot_open(true);
+            CMD_CENTRAL_TALK_OPEN => {
+                self.set_central_talk_open(true);
                 self.refresh_ai_surfaces(host);
-                Ok(CommandOutcome::OpenPanel(PANEL_COPILOT.into()))
+                Ok(CommandOutcome::OpenPanel(PANEL_CENTRAL_TALK.into()))
+            }
+            CMD_VOICE_PTT_TOGGLE => {
+                crate::agt_ui::shell_voice_ptt_toggle();
+                Ok(CommandOutcome::Done)
             }
             _ => Err(PluginError::UnknownId(id.into())),
         }
@@ -133,7 +139,7 @@ impl Panels for AiChrome {
     fn view(&self, _host: &dyn Host, panel_id: &str) -> Result<PanelView, PluginError> {
         let title = match panel_id {
             PANEL_HQ => "Pepper HQ",
-            PANEL_COPILOT => "Ask Pepper",
+            PANEL_CENTRAL_TALK => "Ask Pepper",
             other => return Err(PluginError::UnknownId(other.into())),
         };
         Ok(PanelView::new(title).node(
@@ -148,7 +154,7 @@ impl Panels for AiChrome {
         if event.kind == EventKind::Pressed && event.node_id == "open" {
             match event.panel_id.as_str() {
                 PANEL_HQ => agt_ui::show_pepper_hq(),
-                PANEL_COPILOT => agt_ui::show_copilot_window(),
+                PANEL_CENTRAL_TALK => agt_ui::show_central_talk_window(),
                 _ => {}
             }
         }
@@ -166,6 +172,15 @@ impl Settings for AiChrome {
             Some(SettingValue::Text(t)) => AssistantModelChoice::parse(&t),
             _ => AssistantModelChoice::Local,
         };
+        let voice = crate::voice::central_talk_env::CentralTalkVoiceEnv::load();
+        let stt_key_set = host
+            .secret(crate::voice::central_talk_env::SECRET_STT_API_KEY)
+            .map(|v| v.is_some())
+            .unwrap_or(false);
+        let tts_key_set = host
+            .secret(crate::voice::central_talk_env::SECRET_TTS_API_KEY)
+            .map(|v| v.is_some())
+            .unwrap_or(false);
         Ok(SettingsPage::new(SETTINGS_AI, "AI")
             .field(
                 SettingField::new(
@@ -201,7 +216,63 @@ impl Settings for AiChrome {
                     SettingValue::Text("Run from Marketplace when AI is on".into()),
                 )
                 .help("Launches the voice settings window."),
+            )
+            .field(SettingField::new(
+                crate::voice::central_talk_env::KEY_STT_BASE_URL,
+                "STT base URL",
+                FieldKind::Text,
+                SettingValue::Text(voice.stt_base_url),
             ))
+            .field(SettingField::new(
+                crate::voice::central_talk_env::KEY_STT_MODEL,
+                "STT model",
+                FieldKind::Text,
+                SettingValue::Text(voice.stt_model),
+            ))
+            .field(SettingField::new(
+                crate::voice::central_talk_env::SECRET_STT_API_KEY,
+                "STT API key",
+                FieldKind::Secret,
+                SettingValue::Secret { set: stt_key_set },
+            ))
+            .field(SettingField::new(
+                crate::voice::central_talk_env::KEY_TTS_BASE_URL,
+                "TTS base URL",
+                FieldKind::Text,
+                SettingValue::Text(voice.tts_base_url),
+            ))
+            .field(SettingField::new(
+                crate::voice::central_talk_env::KEY_TTS_MODEL,
+                "TTS model",
+                FieldKind::Text,
+                SettingValue::Text(voice.tts_model),
+            ))
+            .field(SettingField::new(
+                crate::voice::central_talk_env::KEY_TTS_VOICE,
+                "TTS voice",
+                FieldKind::Text,
+                SettingValue::Text(voice.tts_voice),
+            ))
+            .field(SettingField::new(
+                crate::voice::central_talk_env::SECRET_TTS_API_KEY,
+                "TTS API key",
+                FieldKind::Secret,
+                SettingValue::Secret { set: tts_key_set },
+            ))
+            .field(SettingField::new(
+                crate::voice::central_talk_env::KEY_VOICE_MODE,
+                "Voice mode",
+                FieldKind::Select {
+                    options: vec!["push-to-talk".into(), "hands-free".into()],
+                },
+                SettingValue::Text(voice.voice_mode),
+            ))
+            .field(SettingField::new(
+                crate::voice::central_talk_env::KEY_VOICE_STOP_PHRASE,
+                "Stop phrase",
+                FieldKind::Text,
+                SettingValue::Text(voice.voice_stop_phrase),
+            )))
     }
 
     fn on_change(
@@ -209,7 +280,7 @@ impl Settings for AiChrome {
         host: &dyn Host,
         page_id: &str,
         key: &str,
-        _value: SettingValue,
+        value: SettingValue,
     ) -> Result<(), PluginError> {
         if page_id != SETTINGS_AI {
             return Err(PluginError::UnknownId(page_id.into()));
@@ -221,6 +292,38 @@ impl Settings for AiChrome {
             }
             "voice.settings" => {
                 crate::voice::ui::run_voice_settings().ok();
+            }
+            crate::voice::central_talk_env::KEY_STT_BASE_URL
+            | crate::voice::central_talk_env::KEY_STT_MODEL
+            | crate::voice::central_talk_env::KEY_TTS_BASE_URL
+            | crate::voice::central_talk_env::KEY_TTS_MODEL
+            | crate::voice::central_talk_env::KEY_TTS_VOICE
+            | crate::voice::central_talk_env::KEY_VOICE_MODE
+            | crate::voice::central_talk_env::KEY_VOICE_STOP_PHRASE => {
+                let SettingValue::Text(text) = value else {
+                    return Ok(());
+                };
+                let mut voice = crate::voice::central_talk_env::CentralTalkVoiceEnv::load();
+                match key {
+                    crate::voice::central_talk_env::KEY_STT_BASE_URL => voice.stt_base_url = text,
+                    crate::voice::central_talk_env::KEY_STT_MODEL => voice.stt_model = text,
+                    crate::voice::central_talk_env::KEY_TTS_BASE_URL => voice.tts_base_url = text,
+                    crate::voice::central_talk_env::KEY_TTS_MODEL => voice.tts_model = text,
+                    crate::voice::central_talk_env::KEY_TTS_VOICE => voice.tts_voice = text,
+                    crate::voice::central_talk_env::KEY_VOICE_MODE => voice.voice_mode = text,
+                    crate::voice::central_talk_env::KEY_VOICE_STOP_PHRASE => {
+                        voice.voice_stop_phrase = text;
+                    }
+                    _ => {}
+                }
+                crate::voice::central_talk_env::save(&voice).map_err(PluginError::msg)?;
+                crate::voice::central_talk_env::apply_to_process(&voice);
+                crate::voice::app::voice_controller()
+                    .reload_config(voice.voice_stop_phrase, voice.voice_mode);
+            }
+            crate::voice::central_talk_env::SECRET_STT_API_KEY
+            | crate::voice::central_talk_env::SECRET_TTS_API_KEY => {
+                self.refresh_ai_surfaces(host);
             }
             other => return Err(PluginError::UnknownId(other.into())),
         }
