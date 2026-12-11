@@ -706,8 +706,21 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 
 ### 8.1 Layout (index spec)
 
-- **Prefix legend** at top: LLL layer mnemonics, SSS facet bands (`1xx` chrome · `2xx` CRUD · `3xx` micro-UX · `4xx` menus), trailing **PPP** (`DSK`, `COR`).
-- **Tier tree (always expanded):** `tier · <LLL> (LLL)` → `group · <LLL>.<MMM>` with **prefix-strip** subheaders; no collapse UI — all LLL/MMM sections visible (t330u).
+- **Intro** (`93:12`): `Every library component by Dewey code (LLL.MMM.SSS.FFF.PPP — library rows usually .DSK), grouped by module. …`
+- **Prefix legend** (`131:24`, transparent background, white text) — mirror **one for one**:
+
+  | Line | Text |
+  | --- | --- |
+  | Title | `• PREFIX LEGEND (reference) · sync 2026-12-11` |
+  | Grammar | `Grammar: LLL.MMM.SSS.FFF.PPP` |
+  | LLL | `LLL: SHL Shell · CVS Canvas · AGT Agent · MKT Marketplace · TOL Tools · ENG Engineering` |
+  | SSS | `SSS (component role): 0xx frame/router · 1xx headers/toolbars · 2xx canvas/lists · 3xx cards/rows · 4xx modals/pickers` |
+  | FFF | `FFF (implementation layer): 0xx wireframe · 1xx read/query · 2xx write/CRUD · 3xx micro-UX · 4xx privacy/UCAN · 5xx agent/MCP` |
+  | PPP | `PPP (platform): DSK desktop shell · COR shared core · (see v4-platforms.yaml)` |
+
+  Row table stays **three columns** (full code, kit slug, library page) — **no** separate FFF column; fourth segment is visible only inside the monospace code string (`v4-fff.yaml`).
+
+- **Tier tree (always expanded):** `tier · <LLL> (LLL)` → `group · <LLL>.<MMM>` with **prefix-strip** subheaders; section breaks and header bullets (t334u); no collapse UI (t330u).
 - **Buckets drained:** Dec 11 proposed rows relocated into module groups; **Needs a code** drained (fills, merges, deferrals).
 
 ### 8.2 Approved / renamed Dec 11 (Figma canonical)
