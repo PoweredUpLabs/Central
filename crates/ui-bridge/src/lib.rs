@@ -561,7 +561,8 @@ pub struct UiViewportSnapshot {
     /// Full width lifts the object column's 728px cap.
     #[serde(default)]
     pub active_object_full_width: bool,
-    /// Description shows under the title unless the type hides it.
+    /// Whether the active object's type shows Description under the title
+    /// (`ENG.VLT.320.220.COR`, CNTRL-F-035).
     #[serde(default = "default_true")]
     pub active_object_description_visible: bool,
     /// Saved versions of the open object, newest first (`CVS.BLK.160.101.DSK`).
@@ -670,6 +671,10 @@ pub struct UiViewportSnapshot {
     pub templates_session: templates::TemplatesSession,
 }
 
+fn default_true() -> bool {
+    true
+}
+
 fn default_settings_state() -> settings::SettingsState {
     settings::SettingsState::new(std::path::PathBuf::new())
 }
@@ -682,12 +687,8 @@ fn default_properties_view() -> String {
     "line".to_string()
 }
 
-fn default_true() -> bool {
-    true
-}
-
 impl UiViewportSnapshot {
-    /// The open object's header settings from its type (`SHL.RSB.320.202`-`205`).
+    /// The open object's header settings from its type (`SHL.RSB.320.202`-`204`).
     /// Old `collapsible` and `hidden` views read as `line`.
     fn set_active_header_layout(&mut self, vault: &VaultManager) {
         self.reset_active_header_layout();
@@ -703,9 +704,6 @@ impl UiViewportSnapshot {
             }
             .to_string();
             self.active_object_full_width = settings.full_width;
-        }
-        if let Ok(visible) = vault.type_description_visible(&type_id) {
-            self.active_object_description_visible = visible;
         }
     }
 
@@ -1212,6 +1210,10 @@ impl UiViewportSnapshot {
                     .map(|t| t.id)
                     .unwrap_or_default();
                 self.set_active_header_layout(vault);
+                self.active_object_description_visible = vault.type_description_visible_for_key(
+                    &doc.space_id,
+                    doc.object_type.canonical_name(),
+                );
                 self.active_object_revisions = build_ui_revisions(vault, &obj_id);
                 self.set_active_blocks_from_sm(&mut block_sm);
             } else {

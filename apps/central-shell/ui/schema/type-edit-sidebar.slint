@@ -133,6 +133,8 @@ export component TypeLayoutPreview inherits Rectangle {
     in property <string> properties_view: "line";
     in property <bool> full_width: false;
     in property <[UiPreviewProperty]> header_properties;
+    // SHL.RSB.320.205 — Description under the title when the type shows it.
+    in property <bool> show_description: true;
 
     property <TextHorizontalAlignment> align: root.header_position == "center"
         ? TextHorizontalAlignment.center
@@ -207,6 +209,13 @@ export component TypeLayoutPreview inherits Rectangle {
                 }
             }
 
+            if root.show_description : Text {
+                text: "Add a description";
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-body-md;
+                horizontal-alignment: root.align;
+            }
+
             // Header properties: one row (Line) or a two-column grid (List).
             if root.properties_view != "list" : HorizontalLayout {
                 alignment: root.row-align;
@@ -263,11 +272,12 @@ export component TypeEditSidebar inherits SidebarFrame {
     in property <string> header_position: "left";
     in property <string> properties_view: "line";
     in property <bool> full_width;
-    in property <bool> description_visible: true;
     in property <[UiPreviewProperty]> header_properties;
+    // SHL.RSB.320.205 (proposed, #198) — Description under the title.
+    in property <bool> show_description: true;
     callback rename(string);
     callback set-layout(string, string, string, bool);
-    callback set-description(bool);
+    callback set-description-visible(bool);
 
     heading: root.locked ? "System type" : "Editing type";
     dewey: "SHL.RSB.220.101.DSK";
@@ -298,9 +308,9 @@ export component TypeEditSidebar inherits SidebarFrame {
         header_position: root.header_position;
         properties_view: root.properties_view;
         full_width: root.full_width;
-        description_visible: root.description_visible;
+        show_description: root.show_description;
         set-layout(l, h, v, f) => { root.set-layout(l, h, v, f); }
-        set-description(on) => { root.set-description(on); }
+        set-description-visible(on) => { root.set-description-visible(on); }
     }
 
     SectionTitle { text: "Header properties"; }

@@ -316,61 +316,7 @@ impl VaultManager {
         })?;
         Ok(())
     }
-
-    /// Whether objects of this type show Description under the title.
-    ///
-    /// Stored the Anytype way, with no flag of its own: Description shows unless it is
-    /// in the type's Hidden section. Dewey: `SHL.RSB.320.205.DSK`.
-    pub fn type_description_visible(&self, type_id: &str) -> Result<bool, VaultError> {
-        let doc = self
-            .get_object(type_id)?
-            .ok_or_else(|| VaultError::ObjectNotFound(type_id.into()))?;
-        let description_id = self
-            .property_object_by_key(&doc.space_id, DESCRIPTION_KEY)?
-            .map(|prop| prop.id);
-        Ok(
-            !crate::model::values::read_id_list_prop(&doc, "hidden_properties")
-                .iter()
-                .any(|id| id == DESCRIPTION_KEY || Some(id) == description_id.as_ref()),
-        )
-    }
-
-    /// Show or hide Description on every object of the type. On moves the Description
-    /// property into the type's Header section, off moves it into Hidden. Objects keep
-    /// their description text either way. A System type is locked: refused.
-    /// Dewey: `SHL.RSB.320.205.DSK`.
-    pub fn set_type_description_visible(
-        &self,
-        type_id: &str,
-        visible: bool,
-    ) -> Result<(), VaultError> {
-        if self.type_description_visible(type_id)? == visible {
-            return Ok(());
-        }
-        self.reject_locked_schema_change(type_id, SchemaChange::LayoutChange)?;
-        let doc = self
-            .get_object(type_id)?
-            .ok_or_else(|| VaultError::ObjectNotFound(type_id.into()))?;
-        let property = match self.property_object_by_key(&doc.space_id, DESCRIPTION_KEY)? {
-            Some(prop) => prop,
-            None => self.create_property_object(
-                &doc.space_id,
-                DESCRIPTION_KEY,
-                "Description",
-                crate::types::PropertyFormat::LongText,
-            )?,
-        };
-        let section = if visible {
-            crate::types::PropertySection::Header
-        } else {
-            crate::types::PropertySection::Hidden
-        };
-        self.attach_property_to_type_section(type_id, &property.id, section)
-    }
 }
-
-/// Key of the Description property (`ENG.VLT.320.220.COR`).
-const DESCRIPTION_KEY: &str = "description";
 
 impl VaultManager {
     /// Give a property a new format. A System property is locked: refused.

@@ -81,7 +81,7 @@ export global SchemaUiBridge {
     in-out property <string> type_edit_header_position: "left";
     in-out property <string> type_edit_properties_view: "line";
     in-out property <bool> type_edit_full_width: false;
-    // SHL.RSB.320.205 — Description shows on the type's objects (off = in Hidden).
+    // SHL.RSB.320.205 (proposed, #198) — the type shows Description under the title.
     in-out property <bool> type_edit_description_visible: true;
     in-out property <[UiPreviewProperty]> type_edit_header_properties;
     // CVS.SCM.230.101 — property detail sidebar.
@@ -94,7 +94,7 @@ export global SchemaUiBridge {
     in-out property <bool> property_edit_has_options: false;
     callback type-edit-rename(string);
     callback type-edit-set-layout(string, string, string, bool);
-    callback type-edit-set-description(bool);
+    callback type-edit-set-description-visible(bool);
     callback property-edit-rename(string);
     callback property-edit-cycle-format();
 
@@ -1177,6 +1177,7 @@ export component TypeEditorScreen inherits Rectangle {
             properties_view: SchemaUiBridge.type_edit_properties_view;
             full_width: SchemaUiBridge.type_edit_full_width;
             header_properties: SchemaUiBridge.type_edit_header_properties;
+            show_description: SchemaUiBridge.type_edit_description_visible;
             TouchArea { }
         }
         TypeEditSidebar {
@@ -1187,12 +1188,12 @@ export component TypeEditorScreen inherits Rectangle {
             header_position: SchemaUiBridge.type_edit_header_position;
             properties_view: SchemaUiBridge.type_edit_properties_view;
             full_width: SchemaUiBridge.type_edit_full_width;
-            description_visible: SchemaUiBridge.type_edit_description_visible;
             header_properties: SchemaUiBridge.type_edit_header_properties;
             close => { SchemaUiBridge.type_editor_open = false; }
             rename(text) => { SchemaUiBridge.type-edit-rename(text); }
             set-layout(l, h, v, f) => { SchemaUiBridge.type-edit-set-layout(l, h, v, f); }
-            set-description(on) => { SchemaUiBridge.type-edit-set-description(on); }
+            show_description: SchemaUiBridge.type_edit_description_visible;
+            set-description-visible(visible) => { SchemaUiBridge.type-edit-set-description-visible(visible); }
         }
     }
 }

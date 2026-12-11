@@ -19,11 +19,19 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 - **Layout widget in the editing-type sidebar** (`CNTRL-F-040` / #204, branch
   `claude/issue-204-layout-widget-n4t544`; open). The sidebar's layout controls
-  move into `ui/rsb/layout-widget.slint` (`SHL.RSB.320.001`), gain a Description
-  show or hide switch (`SHL.RSB.320.205`), and show Bookmark, Set and Collection
-  layouts read-only. The object page header now follows the type's header
-  position, properties view, full width and Description setting. Catalog rows
-  `ENG.VLT.320.231` (now Alpha), `320.285` Full width and `320.286` Properties view.
+  move into `ui/rsb/layout-widget.slint` (`SHL.RSB.320.001`, with #198's
+  Description switch inside it) and show Bookmark, Set and Collection layouts
+  read-only. The object page header now follows the type's header position,
+  properties view and full width. Catalog rows `ENG.VLT.320.231` (now Alpha),
+  and proposed `320.287` Full width and `320.288` Properties view.
+- **A note's header: Description switch and Up, X, Library** (`CNTRL-F-035` /
+  #198, branch `claude/issue-198-27eee5`, open). The editing type sidebar has a
+  Description Show / Hide switch (`SHL.RSB.320.205.DSK`, proposed); hiding keeps
+  each object's text. Notes get Up, X and Library properties in their header
+  (`ENG.VLT.320.284`–`286.COR`, proposed), seeded in new spaces and added once to
+  existing vaults, and the featured row shows the type's Header properties after
+  the type (`CVS.BLK.120.103.DSK`, proposed). Their class (default, pack, or Up as
+  Parent from #196) waits on the owner.
 
 ### Fixed
 

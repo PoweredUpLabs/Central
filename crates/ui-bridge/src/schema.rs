@@ -72,15 +72,15 @@ pub enum SchemaIntent {
         type_id: String,
         template_id: Option<String>,
     },
-    /// The Layout widget's five settings for a type (`SHL.RSB.320.201`-`205`). Applies
-    /// to every object of the type; an object with its own layout keeps it.
+    /// The Layout widget's four settings for a type (`SHL.RSB.320.201`-`204`). Applies
+    /// to every object of the type; an object with its own layout keeps it. The
+    /// Description switch (`SHL.RSB.320.205`) saves on its own.
     SetTypeLayout {
         type_id: String,
         layout: db_core::LayoutType,
         header_position: db_core::HeaderPosition,
         properties_view: db_core::PropertiesViewMode,
         full_width: bool,
-        description_visible: bool,
     },
 }
 
@@ -192,19 +192,15 @@ pub fn apply_schema_intent(vault: &VaultManager, intent: &SchemaIntent) -> Resul
             header_position,
             properties_view,
             full_width,
-            description_visible,
-        } => {
-            vault.set_type_layout_settings(
-                type_id,
-                &db_core::schema_tier::TypeLayoutSettings {
-                    layout: layout.clone(),
-                    header_position: header_position.clone(),
-                    properties_view: properties_view.clone(),
-                    full_width: *full_width,
-                },
-            )?;
-            vault.set_type_description_visible(type_id, *description_visible)
-        }
+        } => vault.set_type_layout_settings(
+            type_id,
+            &db_core::schema_tier::TypeLayoutSettings {
+                layout: layout.clone(),
+                header_position: header_position.clone(),
+                properties_view: properties_view.clone(),
+                full_width: *full_width,
+            },
+        ),
     }
 }
 

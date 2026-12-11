@@ -1,7 +1,8 @@
 //! Dewey: `SHL.RSB.320.*.DSK` — Layout widget in the editing-type sidebar (#204).
-//! One test per code: the widget frame, then its five controls. Each control is
+//! One test per code: the widget frame, then its four controls. Each control is
 //! clicked in the sidebar, and the open object's header (and an object opened
-//! afterwards) is checked on the object page.
+//! afterwards) is checked on the object page. The Description switch inside the
+//! widget (`SHL.RSB.320.205`) is tested in `shl_rsb_320_205.rs` (#198).
 
 #![allow(dead_code, unused_imports)]
 include!("support/cvs_blk_harness.rs");
@@ -166,7 +167,7 @@ pub fn shl_rsb_320_001_layout_widget() {
     run(|window, _vault, fx| async move {
         open_type_editor(&window, &fx.type_id).await?;
         let value = widget_value(&window)?;
-        let want = "layout:basic;header:left;view:line;width:normal;description:on";
+        let want = "layout:basic;header:left;view:line;width:normal;description:show";
         if value != want {
             return Err(format!("fresh type widget value {value:?}, want {want:?}"));
         }
@@ -291,53 +292,6 @@ pub fn shl_rsb_320_204_full_width() {
             return Err(format!(
                 "full width {full} (normal {normal}) is not over 728px"
             ));
-        }
-        Ok(())
-    });
-}
-
-pub fn shl_rsb_320_205_description_switch() {
-    run(|window, vault, fx| async move {
-        vault
-            .lock()
-            .unwrap()
-            .set_property_value(
-                &fx.first,
-                "description",
-                db_core::PropertyValue::Text("Hearty".into()),
-                true,
-            )
-            .map_err(|e| e.to_string())?;
-        open(&window, &vault, &fx.first);
-        wait(40).await;
-        visible(&window, "CVS.BLK.110.205.DSK")?;
-
-        open_type_editor(&window, &fx.type_id).await?;
-        pick(&window, "SHL.RSB.320.205.DSK", "off").await?;
-        close_type_editor(&window);
-        wait(40).await;
-        for id in [&fx.first, &fx.second] {
-            open(&window, &vault, id);
-            wait(40).await;
-            if by_label(&window, "CVS.BLK.110.205.DSK")
-                .iter()
-                .any(|h| h.size().height > 0.5)
-            {
-                return Err(format!("description shows on {id} when off"));
-            }
-        }
-
-        open_type_editor(&window, &fx.type_id).await?;
-        pick(&window, "SHL.RSB.320.205.DSK", "on").await?;
-        close_type_editor(&window);
-        open(&window, &vault, &fx.first);
-        wait(40).await;
-        let value = visible(&window, "CVS.BLK.110.205.DSK")?
-            .accessible_value()
-            .unwrap_or_default()
-            .to_string();
-        if value != "slots:1;text:Hearty" {
-            return Err(format!("description back on reads {value:?}"));
         }
         Ok(())
     });

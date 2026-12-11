@@ -7,7 +7,7 @@
 //   SHL.RSB.320.202.DSK  header position (Left, Center, Right)
 //   SHL.RSB.320.203.DSK  properties view (Line, List)
 //   SHL.RSB.320.204.DSK  full width
-//   SHL.RSB.320.205.DSK  description show or hide switch
+//   SHL.RSB.320.205.DSK  description switch (proposed, #198)
 //
 // The small controls below (Choice, SettingRow, Segments) are shared with the rest
 // of the editing-type sidebar.
@@ -78,9 +78,10 @@ export component LayoutWidget inherits VerticalLayout {
     in property <string> header_position: "left";
     in property <string> properties_view: "line";
     in property <bool> full_width;
-    in property <bool> description_visible: true;
+    // SHL.RSB.320.205 (proposed, #198) — Description under the title.
+    in property <bool> show_description: true;
     callback set-layout(/* layout */ string, /* header */ string, /* view */ string, /* full width */ bool);
-    callback set-description(/* visible */ bool);
+    callback set-description-visible(/* visible */ bool);
 
     // Bookmark, Set and Collection belong to their own types: shown, not changed.
     property <bool> fixed-layout: root.layout != "basic" && root.layout != "profile" && root.layout != "action";
@@ -92,7 +93,7 @@ export component LayoutWidget inherits VerticalLayout {
         + ";header:" + root.header_position
         + ";view:" + root.properties_view
         + ";width:" + (root.full_width ? "full" : "normal")
-        + ";description:" + (root.description_visible ? "on" : "off");
+        + ";description:" + (root.show_description ? "show" : "hide");
 
     Text {
         text: "Layout";
@@ -174,24 +175,25 @@ export component LayoutWidget inherits VerticalLayout {
         }
     }
 
+    // Shows or hides Description for every object of the type; hiding keeps each
+    // object's text. A header choice like the header properties, so a System type
+    // can change it too (Note carries Page's lock until #196). From #198.
     SettingRow {
         title: "Description";
         Segments {
             Choice {
                 label: "Show";
-                selected: root.description_visible;
-                enabled: !root.locked;
+                selected: root.show_description;
                 dewey: "SHL.RSB.320.205.DSK";
-                value: "on";
-                picked => { root.set-description(true); }
+                value: "show";
+                picked => { root.set-description-visible(true); }
             }
             Choice {
                 label: "Hide";
-                selected: !root.description_visible;
-                enabled: !root.locked;
+                selected: !root.show_description;
                 dewey: "SHL.RSB.320.205.DSK";
-                value: "off";
-                picked => { root.set-description(false); }
+                value: "hide";
+                picked => { root.set-description-visible(false); }
             }
         }
     }

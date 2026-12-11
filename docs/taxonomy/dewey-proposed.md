@@ -76,7 +76,6 @@ Sub-actions keep the existing convention: they share the code and are told apart
 | `SHL.RSB.320.202.DSK` | Header position | | #204 |
 | `SHL.RSB.320.203.DSK` | Properties view | | #204 |
 | `SHL.RSB.320.204.DSK` | Full width | | #204 |
-| `SHL.RSB.320.205.DSK` | Description show or hide | | #204 |
 | `SHL.RSB.330.201.DSK` | Templates widget | | #205 |
 | `SHL.RSB.340.001.DSK` | Properties widget | | #206 |
 | `SHL.RSB.340.101.DSK` | Header section | | #206 |
@@ -86,6 +85,36 @@ Sub-actions keep the existing convention: they share the code and are told apart
 | `SHL.RSB.340.301.DSK` | Drag a property between sections | | #206 |
 
 Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that moves each one renames its `accessible-label`, tests and docs together.
+
+# Dewey codes for a note's header (#198)
+
+> **Status: proposed 2026-12-11 for CNTRL-F-035 (#198), waiting on Powerline's OK.**
+> `ENG.VLT.320.284`–`286` are the next free property numbers in `properties.md`;
+> `SHL.RSB.320.205` follows the four Layout widget rows (#204); `CVS.BLK.120.103`
+> is the next free slot in the properties header (`120.101` is the inspector list,
+> `120.102` the older read-only featured row in `sprint-15-object-chrome.slint`).
+> Up, X and Library are seeded as default User properties until the owner picks
+> their class (default, pack, or Up becoming Parent from #196).
+
+| Proposed code | Control or property | What it covers | Issue |
+|---|---|---|---|
+| `ENG.VLT.320.284.COR` | Up | Objects (one): the note this one sits under in a Zettelkasten | #198 |
+| `ENG.VLT.320.285.COR` | X | Objects: related notes across the Zettelkasten | #198 |
+| `ENG.VLT.320.286.COR` | Library | Select: the note's library code (100.1, 200.4); sorting by it keeps related notes together | #198 |
+| `SHL.RSB.320.205.DSK` | Description switch | Editing type sidebar: Show or Hide the description line for every object of the type; hiding keeps each object's text. Values `show`, `hide`, with `\|selected` on the chosen one | #198 |
+| `CVS.BLK.120.103.DSK` | Header property chip | One of the type's Header properties in the featured row after the type; a link opens its object, anything else opens the Properties sidebar. Value `key=shown value` | #198 |
+
+# Dewey codes for the Layout widget's type properties (#204)
+
+> **Status: proposed 2026-12-11 for CNTRL-F-040 (#204), waiting on Powerline's OK.**
+> `ENG.VLT.320.287` and `288` are the next free property numbers in `properties.md`
+> after #198's `284`–`286`. Both are set by the Layout widget (`SHL.RSB.320.204`,
+> `320.203`) and stored on the type object.
+
+| Proposed code | Property | What it covers | Issue |
+|---|---|---|---|
+| `ENG.VLT.320.287.COR` | Full width | Checkbox on the type: objects use the canvas's whole width instead of the 728px column; stored as `full_width` | #204 |
+| `ENG.VLT.320.288.COR` | Properties view | Select on the type: the header's featured properties on one line or as a list; stored as `properties_view` | #204 |
 
 # Dewey code for the developer guide
 
@@ -125,8 +154,6 @@ Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that
 | `SHL.RSB.320.202.DSK` | Header position | Left, Center or Right |
 | `SHL.RSB.320.203.DSK` | Properties view | Line, or List (grid of two or more columns) |
 | `SHL.RSB.320.204.DSK` | Full width | Width switch |
-| `SHL.RSB.320.001.DSK` | `layout-widget` | Layout widget frame in the edit-type sidebar (`ui/rsb/layout-widget.slint`) |
-| `SHL.RSB.320.205.DSK` | Description show or hide | Hides or shows Description on every object of the type |
 | `SHL.RSB.340.101.DSK` | Header properties | Properties shown in the object header |
 
 # Plugin architecture (#213)

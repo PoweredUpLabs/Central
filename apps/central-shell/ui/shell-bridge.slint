@@ -371,6 +371,8 @@ export global CentralUiBridge {
     in-out property <string> editor_header_position: "left";
     in-out property <string> editor_properties_view: "line";
     in-out property <bool> editor_full_width: false;
+    // ENG.VLT.320.220 — false when the active object's type hides Description
+    // (CNTRL-F-035); the stored value is kept.
     in-out property <bool> editor_description_visible: true;
     in-out property <string> editor_find_hits: "";
     in-out property <string> editor_clipboard: "";

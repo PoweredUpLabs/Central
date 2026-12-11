@@ -1093,7 +1093,7 @@ fn tier_locked(doc: &db_core::ObjectDoc) -> bool {
 }
 
 /// Save the Layout widget's settings for the type in the editing-type sidebar
-/// (`SHL.RSB.320.201`-`205`) and redraw the sidebar, its preview and, when it is of
+/// (`SHL.RSB.320.201`-`204`) and redraw the sidebar, its preview and, when it is of
 /// this type, the open object's header.
 fn save_type_layout(
     window: &CentralShell,
@@ -1102,7 +1102,6 @@ fn save_type_layout(
     header: &str,
     view: &str,
     full_width: bool,
-    description_visible: bool,
 ) -> Result<(), VaultError> {
     let bridge = window.global::<SchemaUiBridge>();
     let id = bridge.get_type_edit_id().to_string();
@@ -1116,7 +1115,6 @@ fn save_type_layout(
             properties_view: db_core::PropertiesViewMode::from_slug(view)
                 .unwrap_or(db_core::PropertiesViewMode::Line),
             full_width,
-            description_visible,
         },
     )?;
     let doc = vault
@@ -1132,7 +1130,6 @@ fn save_type_layout(
             _ => "line",
         }));
         shell.set_editor_full_width(settings.full_width);
-        shell.set_editor_description_visible(vault.type_description_visible(&id)?);
     }
     Ok(())
 }
@@ -1236,7 +1233,6 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
         let (weak, vault) = (window.as_weak(), vault.clone());
         bridge.on_type_edit_set_layout(move |layout, header, view, full_width| {
             with(&weak, &vault, |window, vault| {
-                let bridge = window.global::<SchemaUiBridge>();
                 save_type_layout(
                     window,
                     vault,
@@ -1244,26 +1240,27 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
                     header.as_str(),
                     view.as_str(),
                     full_width,
-                    bridge.get_type_edit_description_visible(),
                 )
             });
         });
     }
     {
-        // SHL.RSB.320.205 — Description show or hide switch.
+        // SHL.RSB.320.205 (proposed, #198) — Description switch. Applies to every
+        // object of the type; an open object of that type updates in place.
         let (weak, vault) = (window.as_weak(), vault.clone());
-        bridge.on_type_edit_set_description(move |visible| {
+        bridge.on_type_edit_set_description_visible(move |visible| {
             with(&weak, &vault, |window, vault| {
                 let bridge = window.global::<SchemaUiBridge>();
-                save_type_layout(
-                    window,
-                    vault,
-                    bridge.get_type_edit_layout().as_str(),
-                    bridge.get_type_edit_header_position().as_str(),
-                    bridge.get_type_edit_properties_view().as_str(),
-                    bridge.get_type_edit_full_width(),
-                    visible,
-                )
+                let id = bridge.get_type_edit_id().to_string();
+                vault.set_type_description_visible(&id, visible)?;
+                let shell = window.global::<crate::CentralUiBridge>();
+                if shell.get_active_object_type_id().as_str() == id {
+                    shell.set_editor_description_visible(visible);
+                }
+                let doc = vault
+                    .get_object(&id)?
+                    .ok_or_else(|| VaultError::ObjectNotFound(id.clone()))?;
+                project_type_editor(window, vault, &doc)
             });
         });
     }

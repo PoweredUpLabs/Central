@@ -193,6 +193,7 @@ impl VaultManager {
         manager.ensure_account_space()?;
         manager.ensure_space_keys_for_all_spaces()?;
         manager.ensure_schema_objects_migrated()?;
+        manager.ensure_zettelkasten_migrated()?;
         manager.ensure_sprint23()?;
         crate::model::migrate39::run_data_migrations(&manager)?;
         for space in manager.indexer.list_spaces()? {
@@ -401,6 +402,8 @@ impl VaultManager {
             }
         }
 
+        // CNTRL-F-035 (#198): Up, X and Library on Note's header.
+        self.ensure_zettelkasten_properties(space_id)?;
         self.reconcile_schema_tiers(space_id)?;
         Ok(())
     }

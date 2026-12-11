@@ -1,7 +1,7 @@
 //! Type layout properties set by the Layout widget (#204): header alignment,
 //! full width and properties view are stored on the type object and survive
-//! reopening the vault. Also covers the Description switch, which moves the
-//! Description property between the type's Header and Hidden sections.
+//! reopening the vault. The Description switch has its own test (#198,
+//! `eng_vlt_320_note_header.rs`).
 
 use db_core::model::type_key_of;
 use db_core::schema_tier::TypeLayoutSettings;
@@ -60,9 +60,9 @@ fn eng_vlt_320_231_header_alignment_property() {
     }
 }
 
-/// Dewey: `ENG.VLT.320.285.COR`
+/// Dewey: `ENG.VLT.320.287.COR`
 #[test]
-fn eng_vlt_320_285_full_width_property() {
+fn eng_vlt_320_287_full_width_property() {
     let (dir, recipe) = vault_with_recipe();
     let on = save_and_reopen(&dir, &recipe, |s| s.full_width = true);
     assert!(on.full_width);
@@ -70,9 +70,9 @@ fn eng_vlt_320_285_full_width_property() {
     assert!(!off.full_width);
 }
 
-/// Dewey: `ENG.VLT.320.286.COR`
+/// Dewey: `ENG.VLT.320.288.COR`
 #[test]
-fn eng_vlt_320_286_properties_view_property() {
+fn eng_vlt_320_288_properties_view_property() {
     let (dir, recipe) = vault_with_recipe();
     {
         let vault = VaultManager::init_or_load(dir.path()).unwrap();
@@ -89,41 +89,4 @@ fn eng_vlt_320_286_properties_view_property() {
         s.properties_view = PropertiesViewMode::Line
     });
     assert_eq!(line.properties_view, PropertiesViewMode::Line);
-}
-
-#[test]
-fn description_switch_moves_description_between_header_and_hidden() {
-    let (dir, recipe) = vault_with_recipe();
-    {
-        let vault = VaultManager::init_or_load(dir.path()).unwrap();
-        assert!(vault.type_description_visible(&recipe).unwrap());
-        vault.set_type_description_visible(&recipe, false).unwrap();
-    }
-    let vault = VaultManager::init_or_load(dir.path()).unwrap();
-    assert!(
-        !vault.type_description_visible(&recipe).unwrap(),
-        "off survives reopening"
-    );
-    vault.set_type_description_visible(&recipe, true).unwrap();
-    assert!(vault.type_description_visible(&recipe).unwrap());
-    let config = vault
-        .layout_config_from_type_object(&vault.get_object(&recipe).unwrap().unwrap())
-        .unwrap();
-    assert!(config.header_properties.iter().any(|k| k == "description"));
-    assert!(!config.hidden_properties.iter().any(|k| k == "description"));
-}
-
-#[test]
-fn description_switch_is_refused_on_system_types() {
-    let dir = tempdir().unwrap();
-    let vault = VaultManager::init_or_load(dir.path()).unwrap();
-    vault.install_central_seed_library(SPACE).unwrap();
-    let page = vault
-        .type_objects(SPACE)
-        .unwrap()
-        .into_iter()
-        .find(|d| type_key_of(d).as_deref() == Some("page"))
-        .unwrap();
-    assert!(vault.set_type_description_visible(&page.id, false).is_err());
-    assert!(vault.type_description_visible(&page.id).unwrap());
 }
