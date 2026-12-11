@@ -49,7 +49,7 @@ pub fn shl_spc_210_202_new_agent_creates_system_agent() {
         window
             .global::<central_shell::CentralUiBridge>()
             .set_new_agent_name("Pepper".into());
-        let create = common::by_id(&window, "SpaceSidebar::create-space-agent");
+        let create = common::by_id(&window, "WidgetsRailSections::create-space-agent");
         assert_eq!(create.len(), 1, "create agent control");
         create[0].single_click(PointerEventButton::Left).await;
 

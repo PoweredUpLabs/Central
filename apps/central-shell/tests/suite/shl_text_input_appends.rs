@@ -82,6 +82,21 @@ fn find_one(window: &CentralShell, id: &str) -> Result<ElementHandle, String> {
         .ok_or_else(|| format!("missing {id}"))
 }
 
+/// Polls `read` until it contains `want`, for up to 3 s. A debug build under
+/// load can take longer than one fixed pause to round-trip an edit through the
+/// backend actor; a lost character still fails once the time runs out.
+async fn wait_for(read: &impl Fn() -> String, want: &str) -> String {
+    let mut seen = read();
+    for _ in 0..60 {
+        if seen.contains(want) {
+            break;
+        }
+        wait_ms(Duration::from_millis(50)).await;
+        seen = read();
+    }
+    seen
+}
+
 async fn type_two_and_expect(
     window: &CentralShell,
     input: &ElementHandle,
@@ -93,7 +108,7 @@ async fn type_two_and_expect(
     select_all(window);
     press(window, first);
     wait_ms(Duration::from_millis(400)).await;
-    let after_first = read();
+    let after_first = wait_for(&read, first).await;
     if !after_first.contains(first) {
         return Err(format!(
             "first character {first:?} was not stored, saw {after_first:?}"
@@ -101,8 +116,8 @@ async fn type_two_and_expect(
     }
     press(window, second);
     wait_ms(Duration::from_millis(400)).await;
-    let after_second = read();
     let expected = format!("{first}{second}");
+    let after_second = wait_for(&read, &expected).await;
     if after_second.contains(&expected) {
         Ok(())
     } else {
@@ -216,11 +231,17 @@ pub fn text_fields_append_past_the_first_character() {
             wait_ms(Duration::from_millis(400)).await;
             press(&window, "o");
             wait_ms(Duration::from_millis(400)).await;
-            let block_text = bridge
-                .get_active_object_blocks()
-                .row_data(0)
-                .map(|block| block.text.to_string())
-                .unwrap_or_default();
+            let block_text = wait_for(
+                &|| {
+                    bridge
+                        .get_active_object_blocks()
+                        .row_data(0)
+                        .map(|block| block.text.to_string())
+                        .unwrap_or_default()
+                },
+                "Yo",
+            )
+            .await;
             if !block_text.contains("Yo") {
                 return Err(format!("block text stayed {block_text:?}"));
             }

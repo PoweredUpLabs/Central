@@ -53,7 +53,8 @@ pub fn cvs_scm_410_101() {
         ));
         show(&session);
         let line = click(&session.window, "CVS.SCM.410.101.DSK").await?;
-        let expected = "singular:Page;plural:Pages;icon:article;layout:basic;align:left;width:full;draw:line";
+        let expected =
+            "singular:Page;plural:Pages;icon:article;layout:basic;align:left;width:full;draw:line";
         if line != expected {
             return Err(format!("type settings {line}"));
         }

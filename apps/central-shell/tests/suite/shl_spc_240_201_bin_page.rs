@@ -69,7 +69,9 @@ pub fn shl_spc_240_201_bin_page() {
         window.show().unwrap();
         window
             .window()
-            .set_size(slint::LogicalSize::new(1440.0, 900.0));
+            // Tall enough that the whole sidebar, with every widgets-rail
+            // section shown, fits without scrolling down to the Bin row.
+            .set_size(slint::LogicalSize::new(1440.0, 1600.0));
         let bridge = window.global::<central_shell::CentralUiBridge>();
         let sidebar = window.global::<central_shell::SidebarUiBridge>();
         let dash = window.global::<central_shell::CvsDsh>();

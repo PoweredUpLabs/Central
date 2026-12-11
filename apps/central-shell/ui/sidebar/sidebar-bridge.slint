@@ -71,7 +71,17 @@ export global SidebarUiBridge {
     in-out property <[UiSidebarLinkRow]> bin_rows: [];
     in-out property <[UiSidebarWidgetRow]> widgets: [];
     in-out property <[UiSidebarTypeRow]> visible_types: [];
-    in-out property <[UiSidebarSectionSlot]> section_slots: [];
+    // Default order matches db_core::SIDEBAR_WIDGET_SECTION_IDS, so the rail
+    // shows every section before the first vault bind replaces it.
+    in-out property <[UiSidebarSectionSlot]> section_slots: [
+        { id: "favorites", title: "Favorites", visible: true },
+        { id: "types", title: "Types", visible: true },
+        { id: "agents", title: "Agents", visible: true },
+        { id: "saved_views", title: "Saved views", visible: true },
+        { id: "tools", title: "Tools", visible: true },
+        { id: "recent", title: "Recent", visible: true },
+        { id: "widgets", title: "Widgets", visible: true },
+    ];
     in-out property <[UiSidebarSectionSlot]> hidden_sections: [];
 
     callback open-create-menu();
