@@ -70,3 +70,7 @@ tokio-tungstenite = { version = "0.30.0", default-features = true }
 [[test]]
 name = "agt"
 harness = false
+
+[[test]]
+name = "voice_openai"
+harness = true

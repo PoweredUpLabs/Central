@@ -10,7 +10,11 @@ use std::path::PathBuf;
 use crate::voice::core::llm::client::{LlmConfig, DEFAULT_LLM_BASE_URL};
 use crate::voice::core::session::input::InputConfig;
 use crate::voice::core::session::response::ResponseConfig;
+use crate::voice::core::stt_openai::{OpenAiSttConfig, DEFAULT_OPENAI_STT_MODEL};
 use crate::voice::core::tts::edge::DEFAULT_EDGE_VOICE;
+use crate::voice::core::tts::openai::{
+    OpenAiTtsConfig, DEFAULT_OPENAI_TTS_MODEL, DEFAULT_OPENAI_TTS_VOICE,
+};
 
 use crate::voice::server::protocol::Dialect;
 
@@ -120,6 +124,13 @@ pub struct ServerConfig {
     pub piper_bin: PathBuf,
     pub piper_model: Option<PathBuf>,
     pub piper_config: Option<PathBuf>,
+    pub openai_stt_base_url: Option<String>,
+    pub openai_stt_model: Option<String>,
+    pub openai_stt_api_key: Option<String>,
+    pub openai_tts_base_url: Option<String>,
+    pub openai_tts_model: Option<String>,
+    pub openai_tts_voice: Option<String>,
+    pub openai_tts_api_key: Option<String>,
     pub input: InputConfig,
     pub response: ResponseConfig,
 }
@@ -145,6 +156,13 @@ impl Default for ServerConfig {
             piper_bin: PathBuf::from("piper"),
             piper_model: None,
             piper_config: None,
+            openai_stt_base_url: None,
+            openai_stt_model: None,
+            openai_stt_api_key: None,
+            openai_tts_base_url: None,
+            openai_tts_model: None,
+            openai_tts_voice: None,
+            openai_tts_api_key: None,
             input: InputConfig::default(),
             response: ResponseConfig::default(),
         }
@@ -160,6 +178,34 @@ pub struct ConfigError {
 }
 
 impl ServerConfig {
+    pub fn openai_stt_config(&self) -> Option<OpenAiSttConfig> {
+        let base_url = self.openai_stt_base_url.as_ref()?;
+        Some(OpenAiSttConfig {
+            base_url: base_url.clone(),
+            model: self
+                .openai_stt_model
+                .clone()
+                .unwrap_or_else(|| DEFAULT_OPENAI_STT_MODEL.into()),
+            api_key: self.openai_stt_api_key.clone(),
+        })
+    }
+
+    pub fn openai_tts_config(&self) -> Option<OpenAiTtsConfig> {
+        let base_url = self.openai_tts_base_url.as_ref()?;
+        Some(OpenAiTtsConfig {
+            base_url: base_url.clone(),
+            model: self
+                .openai_tts_model
+                .clone()
+                .unwrap_or_else(|| DEFAULT_OPENAI_TTS_MODEL.into()),
+            voice: self
+                .openai_tts_voice
+                .clone()
+                .unwrap_or_else(|| DEFAULT_OPENAI_TTS_VOICE.into()),
+            api_key: self.openai_tts_api_key.clone(),
+        })
+    }
+
     pub fn from_env() -> Result<Self, ConfigError> {
         Self::from_lookup(|key| std::env::var(key).ok())
     }
@@ -259,6 +305,14 @@ impl ServerConfig {
         }
         config.piper_model = get("PIPER_MODEL_PATH").map(PathBuf::from);
         config.piper_config = get("PIPER_CONFIG_PATH").map(PathBuf::from);
+
+        config.openai_stt_base_url = get("STT_BASE_URL");
+        config.openai_stt_model = get("STT_MODEL");
+        config.openai_stt_api_key = get("STT_API_KEY");
+        config.openai_tts_base_url = get("TTS_BASE_URL");
+        config.openai_tts_model = get("TTS_MODEL");
+        config.openai_tts_voice = get("TTS_VOICE");
+        config.openai_tts_api_key = get("TTS_API_KEY");
 
         if let Some(v) = get("VAD_SILENCE_MS") {
             config.input.silence_ms = parse("VAD_SILENCE_MS", &v)?;

@@ -16,5 +16,6 @@ pub mod audio;
 pub mod llm;
 pub mod session;
 pub mod stt;
+pub mod stt_openai;
 pub mod tts;
 pub mod vad;
