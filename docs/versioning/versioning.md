@@ -73,19 +73,29 @@ SemVer (§0) with required build-metadata / notes pointing at the promoting batc
 The app version (SemVer, §1b) is what the app shows inside it (§0). The UI kit
 semver stays on its own track.
 
-Windows release files are named `central-win11-vYY.MM.DDbX.exe` (for example `central-win11-v26.10.24b1.exe`). Do not put `-shell` in release filenames.
-
-Linux release files:
+Windows release files:
 
 | Artifact | Name |
 | --- | --- |
-| Release tarball (CI / AUR `-bin`) | `central-YY.MM.DDbX-x86_64-linux.tar.gz` (contains `central`, `central.desktop`, `icons/central.svg`, `icons/central-256.png`, `LICENSE`) |
-| Plain binary (legacy / tooling) | `central-x86_64-linux` and smoke-test copies `central-linux-vYY.MM.DDbX` |
-| Pacman package (published copy) | `central-vYY.MM.DDbX-x86_64.pkg.tar.zst` |
+| Per-user NSIS installer (main download) | `Central-<stamp>-INSTALL-win11-x64.exe` |
+| Portable zip (`Central/Central.exe`, `LICENSE`, `README.txt`) | `Central-<stamp>-PORTABLE-win11-x64.zip` |
+| Smoke-test executable (no install) | `Central-<stamp>-SMOKE-win11-x64.exe` |
+
+Do not put `-shell` in release filenames.
+
+Linux (Arch / Omarchy) release files:
+
+| Artifact | Name |
+| --- | --- |
+| Pacman package (`central-desktop`) | `Central-<stamp>-INSTALL-pacman.pkg.tar.zst` |
+| Portable tarball (contains `central`, `central.desktop`, `icons/central.svg`, `icons/central-256.png`, `LICENSE`) | `Central-<stamp>-PORTABLE-tarball.tar.gz` |
+| Smoke-test binary (no install) | `Central-<stamp>-SMOKE-binary` |
 
 The Arch Linux / Omarchy packages live under [`packaging/arch/`](../../packaging/arch/) (`central-desktop`, `central-desktop-bin`, `central-desktop-git`). Decision D9: pacman package `central-desktop`, binary and Wayland app id `central`. Inside a pacman build the version is `epoch:YY.MM.DDbX-1` with **`epoch=1`**
-(see §1b). Staging batches keep date stamps as `pkgver`; production cuts use app
-SemVer as `pkgver` under the same epoch so upgrades order correctly.
+(see §1b). A promoted production release copies the tested batch's pacman package
+byte-for-byte, so it keeps its batch `pkgver` (`1:YY.MM.DDbX-1`) rather than
+rebuilding with SemVer `pkgver` (under one epoch, `1:0.1.0` would sort below
+every dated batch and pacman would treat it as a downgrade).
 
 Dewey IDs are not version strings and do not appear in artifact names or release labels.
 
@@ -165,12 +175,11 @@ pre-release labels alphabetically, and `beta` would sort before `nightly`.
 
 ### Promoting a batch to a public release
 
-1. Pick a tested build (for example `v26.12.03b3`).
-2. Cut the **production** release with SemVer on GitHub, for example
-   `scripts/release.sh draft v1.0.0 --channel production --build-stamp v26.12.03b3`.
-   The draft tag becomes `v1.0.0+build.v26.12.03b3` (canonical SemVer tag with
-   traceability). Release notes repeat the promoting batch stamp.
-3. Bump the workspace `version` to the next planned app version when appropriate.
+1. Pick a smoke-tested batch (for example `v26.12.11b1`) built after bumping the workspace version to the target SemVer.
+2. Promote it without rebuilding:
+   `scripts/release.sh promote v0.1.0 --build-stamp v26.12.11b1`.
+   The script downloads the batch files, verifies `SHA256SUMS` and the smoke binary's `--version`, copies every file byte-for-byte under `Central-v0.1.0-...`, and creates a non-prerelease draft tagged `v0.1.0+build.v26.12.11b1` with the traceability note.
+3. Bump the workspace `version` to the next planned app version after publishing.
 
 The **production** git tag is SemVer; the **build stamp** in metadata and notes
 ties it to the staging/dev batch that was tested. The app version is what people

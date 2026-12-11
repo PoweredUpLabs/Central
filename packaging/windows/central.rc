@@ -1,0 +1,38 @@
+// Central.exe resources (CNTRL-F-001 decision 6): icon and VERSIONINFO.
+// Compiled by apps/central-shell/build.rs through `embed-resource` only when the
+// target OS is Windows (native rc.exe, or llvm-rc under cargo-xwin). build.rs
+// passes CENTRAL_ICON_PATH, CENTRAL_VER_MAJOR/MINOR/PATCH, CENTRAL_VERSION_STR and
+// CENTRAL_BATCH_STR as macros, so the version always comes from Cargo.toml.
+
+#include <winver.h>
+
+1 ICON CENTRAL_ICON_PATH
+
+1 VERSIONINFO
+FILEVERSION     CENTRAL_VER_MAJOR, CENTRAL_VER_MINOR, CENTRAL_VER_PATCH, 0
+PRODUCTVERSION  CENTRAL_VER_MAJOR, CENTRAL_VER_MINOR, CENTRAL_VER_PATCH, 0
+FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
+FILEFLAGS       0x0L
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+FILESUBTYPE     VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName",      "PoweredUpLabs"
+            VALUE "FileDescription",  "Central"
+            VALUE "FileVersion",      CENTRAL_VERSION_STR
+            VALUE "InternalName",     "central-shell"
+            VALUE "OriginalFilename", "Central.exe"
+            VALUE "ProductName",      "Central"
+            VALUE "ProductVersion",   CENTRAL_VERSION_STR
+            VALUE "Comments",         CENTRAL_BATCH_STR
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END
