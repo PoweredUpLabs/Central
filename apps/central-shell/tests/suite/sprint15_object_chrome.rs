@@ -52,6 +52,11 @@ pub fn cvs_blk_130_101() {
         session
             .vault
             .borrow()
+            .set_object_property(&note, "status", "select", "Backlog", true)
+            .expect("status");
+        session
+            .vault
+            .borrow()
             .set_object_property(&note, "author", "text", "Ada", true)
             .expect("author");
         session

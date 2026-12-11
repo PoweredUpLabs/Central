@@ -96,6 +96,7 @@ export component ZoneTopbar inherits FocusScope {
     callback palette-open-selected(bool);
     callback palette-save-as-collection();
     callback open-network-settings();
+    callback create-default-object();
 
     property <bool> shortcut-mod: false;
     property <length> results-space: root.search-results == "" ? 0px : 40px;
@@ -123,6 +124,9 @@ export component ZoneTopbar inherits FocusScope {
             accept
         } else if (root.palette-open && (event.modifiers.alt) && (event.text == Key.Return)) {
             root.palette-open-selected(root.split-available);
+            accept
+        } else if ((event.modifiers.control || root.shortcut-mod) && ((event.text == "n") || (event.text == "N"))) {
+            root.create-default-object();
             accept
         } else if (root.ai-enabled && (event.modifiers.control || root.shortcut-mod) && ((event.text == "j") || (event.text == "J"))) {
             root.copilot-open = !root.copilot-open;

@@ -21,17 +21,17 @@ pub fn cvs_scm_410_203_type_adds_a_second_document_or_record_list() {
         prepare(&window, &vault_ui, SPACE, "CVS.SCM.410.203.DSK");
         assert_eq!(
             label_value(&window, "CVS.SCM.410.203.DSK"),
-            "type:Page / Note|surfaces:document:Body|active:Body"
+            "type:Note|surfaces:document:Body|active:Body"
         );
         click_label(&window, "CVS.SCM.410.203.DSK").await;
         assert_eq!(
             label_value(&window, "CVS.SCM.410.203.DSK"),
-            "type:Page / Note|surfaces:document:Body,document:Notes|active:Notes"
+            "type:Note|surfaces:document:Body,document:Notes|active:Notes"
         );
         click_label(&window, "CVS.SCM.410.203.DSK").await;
         assert_eq!(
             label_value(&window, "CVS.SCM.410.203.DSK"),
-            "type:Page / Note|surfaces:document:Body,document:Notes,record:Records|active:Records"
+            "type:Note|surfaces:document:Body,document:Notes,record:Records|active:Records"
         );
         let surfaces = vault_ui
             .borrow()

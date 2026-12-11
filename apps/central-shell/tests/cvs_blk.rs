@@ -25,6 +25,8 @@ mod cvs_blk_120_201_inline_property_value;
 mod cvs_blk_120_202_add_property_popover;
 #[path = "suite/cvs_blk_120_401_property_privacy_lock.rs"]
 mod cvs_blk_120_401_property_privacy_lock;
+#[path = "suite/cvs_blk_140_003.rs"]
+mod cvs_blk_140_003;
 #[path = "suite/cvs_blk_140_006.rs"]
 mod cvs_blk_140_006;
 #[path = "suite/cvs_blk_140_101.rs"]
@@ -186,6 +188,7 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_blk_110_203_type_badge_mutation", "cvs_blk_110_203_type_badge_mutation") => cvs_blk_110_203_type_badge_mutation::cvs_blk_110_203_type_badge_mutation(),
         ("cvs_blk_120_101_properties_header", "cvs_blk_120_101_properties_header") => cvs_blk_120_101_properties_header::cvs_blk_120_101_properties_header(),
         ("cvs_blk_120_201_inline_property_value", "cvs_blk_120_201_inline_property_value") => cvs_blk_120_201_inline_property_value::cvs_blk_120_201_inline_property_value(),
+        ("cvs_blk_140_003", "cvs_blk_140_003_note_leads_with_body_and_light_title") => cvs_blk_140_003::cvs_blk_140_003_note_leads_with_body_and_light_title(),
         ("cvs_blk_140_task_basics", "cvs_blk_140_002_task_done_checkbox") => cvs_blk_140_task_basics::cvs_blk_140_002_task_done_checkbox(),
         ("cvs_blk_140_task_basics", "cvs_blk_140_005_due_date_calendar") => cvs_blk_140_task_basics::cvs_blk_140_005_due_date_calendar(),
         ("cvs_blk_140_006", "cvs_blk_140_006_done_tasks_struck_everywhere") => cvs_blk_140_006::cvs_blk_140_006_done_tasks_struck_everywhere(),
@@ -248,18 +251,6 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_blk_sprint45", "cvs_blk_170_101_find_and_replace") => cvs_blk_sprint45::cvs_blk_170_101_find_and_replace(),
         ("cvs_blk_sprint45", "cvs_blk_demo_document_not_installed") => cvs_blk_sprint45::cvs_blk_demo_document_not_installed(),
         ("cvs_blk_sprint45", "cvs_blk_sprint45_gate_concurrent_typing") => cvs_blk_sprint45::cvs_blk_sprint45_gate_concurrent_typing(),
-
-
-
-
-
-
-
-
-
-
-
-
         ("cvs_blk_110_301", "cvs_blk_110_301_description_on_user_vault") => {
             cvs_blk_110_301::cvs_blk_110_301_description_on_user_vault()
         }
@@ -356,6 +347,10 @@ const TESTS: &[(&str, &str)] = &[
     (
         "cvs_blk_120_201_inline_property_value",
         "cvs_blk_120_201_inline_property_value",
+    ),
+    (
+        "cvs_blk_140_003",
+        "cvs_blk_140_003_note_leads_with_body_and_light_title",
     ),
     (
         "cvs_blk_140_task_basics",
