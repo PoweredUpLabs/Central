@@ -45,8 +45,9 @@ fn eng_vlt_390_201_property_write_appends_a_change() {
     assert_ne!(heads_before, heads_after);
 }
 
+/// Dewey: `ENG.VLT.390.203.COR` (recoded from `ENG.VLT.310.202.COR`, which is the Audio type)
 #[test]
-fn eng_vlt_310_202_heads_readable_without_loading_document() {
+fn eng_vlt_390_203_heads_readable_without_loading_document() {
     let (_dir, vault) = open_vault();
     let space = "space-personal-vault";
     let doc = vault
@@ -80,8 +81,9 @@ fn eng_vlt_310_202_heads_readable_without_loading_document() {
     assert_eq!(a, b);
 }
 
+/// Dewey: `ENG.VLT.390.204.COR` (recoded from `ENG.VLT.310.203.COR`, which is the Book type)
 #[test]
-fn eng_vlt_310_203_values_are_native_in_the_document() {
+fn eng_vlt_390_204_values_are_native_in_the_document() {
     let (_dir, vault) = open_vault();
     let space = "space-personal-vault";
     let doc = vault
@@ -120,8 +122,9 @@ fn secrets_path(data_dir: &std::path::Path) -> std::path::PathBuf {
     std::path::PathBuf::from(p)
 }
 
+/// Dewey: `ENG.VLT.390.205.COR` (recoded from `ENG.VLT.310.204.COR`, which is the Bookmark type)
 #[test]
-fn eng_vlt_310_204_two_replicas_converge() {
+fn eng_vlt_390_205_two_replicas_converge() {
     let dir_a = tempdir().unwrap();
     let dir_b = tempdir().unwrap();
 
@@ -205,8 +208,9 @@ fn eng_vlt_310_204_two_replicas_converge() {
     ));
 }
 
+/// Dewey: `ENG.VLT.390.206.COR` (recoded from `ENG.VLT.310.205.COR`, which is the Collection type)
 #[test]
-fn eng_vlt_310_205_history_survives_150_edits() {
+fn eng_vlt_390_206_history_survives_150_edits() {
     let dir_a = tempdir().unwrap();
     let dir_b = tempdir().unwrap();
     let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
@@ -250,8 +254,9 @@ fn eng_vlt_310_205_history_survives_150_edits() {
     assert_eq!(a.public_properties.get("n"), b.public_properties.get("n"));
 }
 
+/// Dewey: `ENG.VLT.390.207.COR` (recoded from `ENG.VLT.310.206.COR`, which is the Company type)
 #[test]
-fn eng_vlt_310_206_malformed_identity_is_an_error() {
+fn eng_vlt_390_207_malformed_identity_is_an_error() {
     let dir = tempdir().unwrap();
     let vault = VaultManager::init_or_load(dir.path()).unwrap();
     drop(vault);

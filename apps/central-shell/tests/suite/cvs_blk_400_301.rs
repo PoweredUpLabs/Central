@@ -10,7 +10,7 @@ use std::time::Duration;
 use db_core::VaultManager;
 use slint::{ComponentHandle, SharedString};
 use templates57::{
-    accessible_value, click_label, drive_templates_ui, set_shared, templates, wait_ms, SPACE,
+    click_label, drive_templates_ui, find_label, set_shared, templates, wait_ms, SPACE,
 };
 
 pub fn cvs_blk_400_301_locked_template_refuses_edits() {
@@ -41,12 +41,10 @@ pub fn cvs_blk_400_301_locked_template_refuses_edits() {
         bridge.invoke_refresh_picker();
         wait_ms(Duration::from_millis(40)).await;
 
-        click_label(&window, "CVS.BLK.400.301.DSK").await?;
+        click_label(&window, "CVS.BLK.400.301.DSK@toggle").await?;
         wait_ms(Duration::from_millis(40)).await;
-        let locked = accessible_value(&window, "CVS.BLK.400.301.DSK")?;
-        if locked != "locked:true" {
-            return Err(format!("expected locked:true, got {locked}"));
-        }
+        // The lock state text carries `locked:true` once the template is locked.
+        find_label(&window, "CVS.BLK.400.301.DSK@locked:true")?;
 
         bridge.set_editor_body(SharedString::from("changed"));
         bridge.invoke_save_editor_body();

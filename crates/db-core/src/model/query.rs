@@ -16,8 +16,8 @@ use crate::model::view::{
 use crate::sprint22::FilterGroup;
 use crate::sprint32::CalendarDay;
 use crate::types::{
-    Blake3Hash, FilterPredicate, ObjectDoc, ObjectType, PropertyValue, QueryCapability,
-    ViewLayoutMode, ViewProperties,
+    Blake3Hash, FilterPredicate, LegacyViewMode, ObjectDoc, ObjectType, PropertyValue,
+    QueryCapability, ViewProperties,
 };
 use crate::vault::{VaultError, VaultManager};
 
@@ -1131,12 +1131,7 @@ fn format_num(n: f64) -> String {
 
 /// Helpers used when re-backing legacy APIs onto object-stored views.
 pub fn view_props_to_def(view: &ViewProperties) -> ViewDef {
-    let layout = match view.layout_mode {
-        ViewLayoutMode::Kanban => ViewLayout::Kanban,
-        ViewLayoutMode::Gallery => ViewLayout::Gallery,
-        ViewLayoutMode::Timeline24h => ViewLayout::List,
-        _ => ViewLayout::Grid,
-    };
+    let layout = ViewLayout::from_legacy_slug(view.layout_mode.as_slug());
     let mut def = ViewDef::new(view.view_id.clone(), view.name.clone(), layout);
     def.filter = predicates_to_tree(&view.filters);
     def.sorts = view

@@ -1,10 +1,10 @@
 use crate::crdt::{CrdtError, ManagedDoc};
 use crate::indexer::{IndexerError, SqliteIndexer, ViewQueryResult};
 use crate::types::{
-    BinEntry, Blake3Hash, FilterPredicate, HeaderPosition, JoinedCommunityHub, LayoutType,
-    ObjectDoc, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PropertiesViewMode,
-    PropertyFormat, PropertyValue, QueryCapability, RegisteredProperty, SelectOptionPill,
-    ShareGrant, SpaceConfig, SpaceId, ViewLayoutMode, ViewProperties, Visibility,
+    BinEntry, Blake3Hash, FilterPredicate, HeaderPosition, JoinedCommunityHub, LegacyViewMode,
+    ObjectDoc, ObjectLayout, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig,
+    PropertiesViewMode, PropertyFormat, PropertyValue, QueryCapability, RegisteredProperty,
+    SelectOptionPill, ShareGrant, SpaceConfig, SpaceId, ViewProperties, Visibility,
 };
 use ed25519_dalek::SigningKey;
 use rand::rngs::OsRng;
@@ -55,6 +55,8 @@ pub enum VaultError {
     PortableFolder(String),
     #[error("{0}")]
     InvalidInput(String),
+    #[error("access denied: {0}")]
+    AccessDenied(String),
     #[error("property format is fixed after creation for {key}")]
     FormatFixed { key: String },
     #[error("property scope is fixed after creation for {key}")]
@@ -197,9 +199,13 @@ impl VaultManager {
         manager.ensure_sprint23()?;
         crate::model::migrate39::run_data_migrations(&manager)?;
         for space in manager.indexer.list_spaces()? {
+            if space.space_id != crate::store::account::ACCOUNT_SPACE_ID {
+                manager.ensure_missing_system_types(&space.space_id)?;
+            }
             manager.reconcile_schema_tiers(&space.space_id)?;
         }
         manager.ensure_search_index()?;
+        manager.reconcile_access_ledger()?;
 
         Ok(manager)
     }
@@ -281,233 +287,7 @@ impl VaultManager {
         };
         self.indexer.upsert_space(&cfg)?;
         self.register_space_keys(space_id, "Personal Vault")?;
-        self.seed_system_types_for_space(space_id)?;
-        Ok(())
-    }
-
-    pub fn seed_system_types_for_space(&self, space_id: &str) -> Result<(), VaultError> {
-        self.ensure_system_property_objects(space_id)?;
-        let system_types: &[(ObjectType, &str, &str, &str, LayoutType, &[&str])] = &[
-            (
-                ObjectType::Page,
-                "Page",
-                "Pages",
-                "home",
-                LayoutType::Basic,
-                &[],
-            ),
-            (
-                ObjectType::Note,
-                "Note",
-                "Notes",
-                "home",
-                LayoutType::Basic,
-                &["status", "tag"],
-            ),
-            (
-                ObjectType::Task,
-                "Task",
-                "Tasks",
-                "check_box",
-                LayoutType::Action,
-                &[
-                    "status",
-                    "priority",
-                    "due_date",
-                    "start_minute_24h",
-                    "duration_minutes",
-                ],
-            ),
-            (
-                ObjectType::Person,
-                "Person / Contact",
-                "Person / Contacts",
-                "person",
-                LayoutType::Profile,
-                &["email", "phone", "organization"],
-            ),
-            (
-                ObjectType::Project,
-                "Project",
-                "Projects",
-                "hub",
-                LayoutType::Basic,
-                &["status", "priority", "lead_person"],
-            ),
-            (
-                ObjectType::Invoice,
-                "Invoice",
-                "Invoices",
-                "star",
-                LayoutType::Basic,
-                &["status", "amount", "client"],
-            ),
-            (
-                ObjectType::Transaction,
-                "Financial Transaction",
-                "Financial Transactions",
-                "settings",
-                LayoutType::Basic,
-                &["status", "amount", "debit_account", "credit_account"],
-            ),
-            (
-                ObjectType::Agent,
-                "Agent",
-                "Agents",
-                "stars_filled",
-                LayoutType::Profile,
-                &["routing_preference", "temperature", "system_prompt"],
-            ),
-        ];
-
-        // Seed typed space-wide properties first so panel stubs do not lock
-        // `status` / `priority` in as Text before Select options exist.
-        self.seed_default_space_properties(space_id)?;
-
-        for (obj_type, singular, plural, icon, layout_type, panel_props) in system_types {
-            // Ensure panel property objects exist before the type references them.
-            for prop_key in *panel_props {
-                if self.property_object_by_key(space_id, prop_key)?.is_none() {
-                    let _ = self.create_property_object(
-                        space_id,
-                        prop_key,
-                        prop_key,
-                        PropertyFormat::Text,
-                    )?;
-                }
-            }
-            let header_properties = match obj_type {
-                ObjectType::Note | ObjectType::Page => Vec::new(),
-                _ => vec!["status".to_string(), "priority".to_string()],
-            };
-            let layout = ObjectTypeLayoutConfig {
-                object_type: obj_type.clone(),
-                singular_name: (*singular).to_string(),
-                plural_name: (*plural).to_string(),
-                icon_token: (*icon).to_string(),
-                category: ObjectTypeCategory::SystemType,
-                layout_type: layout_type.clone(),
-                header_position: HeaderPosition::Left,
-                properties_view: PropertiesViewMode::Line,
-                full_width: false,
-                template_ids: Vec::new(),
-                header_properties,
-                panel_properties: panel_props.iter().map(|s| (*s).to_string()).collect(),
-                hidden_properties: vec!["Links".to_string(), "Backlinks".to_string()],
-            };
-            let _ = self.seed_type_object_for_layout(space_id, &layout)?;
-            // Keep writing layouts while the side table still exists (pre-3802).
-            if self.indexer.schema_table_exists("type_layouts")? {
-                self.indexer.upsert_type_layout(space_id, &layout)?;
-            }
-        }
-
-        // CNTRL-F-035 (#198): Up, X and Library on Note's header.
-        self.ensure_zettelkasten_properties(space_id)?;
-        self.reconcile_schema_tiers(space_id)?;
-        Ok(())
-    }
-
-    fn seed_default_space_properties(&self, space_id: &str) -> Result<(), VaultError> {
-        // Seed standard space-wide property definitions (`status`, `priority`, …).
-        let default_props: &[(&str, &str, PropertyFormat, &[(&str, &str, &str)])] = &[
-            (
-                "status",
-                "Status",
-                PropertyFormat::Select,
-                crate::TASK_STATUS_OPTIONS,
-            ),
-            (
-                "priority",
-                "Priority",
-                PropertyFormat::Select,
-                &[
-                    ("opt-low", "Low", "blue"),
-                    ("opt-medium", "Medium", "purple"),
-                    ("opt-high", "High", "red"),
-                ],
-            ),
-            ("amount", "Amount", PropertyFormat::Number, &[]),
-            ("done", "Done", PropertyFormat::Checkbox, &[]),
-            ("due_date", "Due date", PropertyFormat::Date, &[]),
-            (
-                "related_object",
-                "Related Object",
-                PropertyFormat::Objects,
-                &[],
-            ),
-        ];
-
-        for (key, name, format, options) in default_props {
-            let prop = if let Some(existing) = self.property_object_by_key(space_id, key)? {
-                existing
-            } else {
-                let created =
-                    self.create_property_object(space_id, key, name, (*format).clone())?;
-                self.apply_local(&created.id, |managed| {
-                    managed.set_property(false, "is_system", PropertyValue::Boolean(true))?;
-                    Ok(())
-                })?
-            };
-            let mut seeded_ids = Vec::new();
-            for (index, (option_key, option_label, color)) in options.iter().enumerate() {
-                let option_id = format!("{}-{}", prop.id, option_key);
-                let exists = self.option_objects(&prop.id)?.iter().any(|doc| {
-                    doc.id == option_id || crate::model::option_name(doc) == *option_label
-                });
-                if !exists {
-                    let _ = self.create_option_object_with_id(
-                        &option_id,
-                        &prop.id,
-                        option_label,
-                        color,
-                        &format!("{index:04}"),
-                    )?;
-                } else if let Some(existing) = self.get_object(&option_id)? {
-                    if crate::model::option_name(&existing) != *option_label {
-                        let _ = self.apply_local(&option_id, |managed| {
-                            managed.set_property(
-                                false,
-                                "name",
-                                PropertyValue::Text((*option_label).to_string()),
-                            )?;
-                            managed.set_property(
-                                false,
-                                "title",
-                                PropertyValue::Text((*option_label).to_string()),
-                            )?;
-                            Ok(())
-                        });
-                    }
-                }
-                seeded_ids.push(option_id);
-            }
-            if *key == "status" && !seeded_ids.is_empty() {
-                let _ = self.reorder_option_objects(&prop.id, &seeded_ids);
-            }
-            if self.indexer.schema_table_exists("space_properties")? {
-                let pills: Vec<SelectOptionPill> = options
-                    .iter()
-                    .map(|(id, n, c)| SelectOptionPill {
-                        option_id: (*id).to_string(),
-                        name: (*n).to_string(),
-                        color_token: (*c).to_string(),
-                    })
-                    .collect();
-                self.indexer
-                    .upsert_registered_property(&RegisteredProperty {
-                        property_id: prop.id.clone(),
-                        space_id: space_id.to_string(),
-                        key: (*key).to_string(),
-                        name: (*name).to_string(),
-                        format: (*format).clone(),
-                        icon_token: "settings".to_string(),
-                        options: pills,
-                        is_system: true,
-                    })?;
-            }
-        }
-
+        self.install_central_seed_library(space_id)?;
         Ok(())
     }
 
@@ -549,7 +329,6 @@ impl VaultManager {
         };
         self.indexer.upsert_space(&cfg)?;
         self.register_space_keys(&space_id, name.trim())?;
-        self.seed_system_types_for_space(&space_id)?;
         self.install_central_seed_library(&space_id)?;
         self.ensure_space_conversation(&space_id)?;
         Ok(cfg)
@@ -649,7 +428,7 @@ impl VaultManager {
             &key,
             trimmed,
             &format!("{trimmed}s"),
-            LayoutType::Basic,
+            ObjectLayout::Basic,
         )?;
         let actual_key = crate::model::type_key_of(&type_doc).unwrap_or(key);
         let obj_type = ObjectType::Custom(actual_key);
@@ -688,7 +467,7 @@ impl VaultManager {
             plural_name: format!("{trimmed}s"),
             icon_token: "extension".to_string(),
             category: ObjectTypeCategory::MyType,
-            layout_type: LayoutType::Basic,
+            layout: ObjectLayout::Basic,
             header_position: HeaderPosition::Left,
             properties_view: PropertiesViewMode::Line,
             full_width: false,
@@ -706,6 +485,29 @@ impl VaultManager {
 
     /// Updates an existing ObjectType layout in a Space (name and/or panel properties).
     /// Dewey: `ENG.VLT.220.201.COR` (update path).
+    /// Sets a type's plural name (`SHL.RSB.310.201`). An empty plural saves as the
+    /// name plus "s". Allowed on System types too: only the name is locked (#191).
+    /// Returns the plural that was saved.
+    pub fn set_type_plural_name(&self, type_id: &str, plural: &str) -> Result<String, VaultError> {
+        let doc = self
+            .get_object(type_id)?
+            .ok_or_else(|| VaultError::ObjectNotFound(type_id.to_string()))?;
+        let trimmed = plural.trim();
+        let next = if trimmed.is_empty() {
+            format!("{}s", crate::model::type_object::type_name(&doc))
+        } else {
+            trimmed.to_string()
+        };
+        if crate::model::type_object::type_plural_name(&doc) != next {
+            let value = next.clone();
+            self.apply_local(type_id, |managed| {
+                managed.set_property(false, "plural_name", PropertyValue::Text(value))?;
+                Ok(())
+            })?;
+        }
+        Ok(next)
+    }
+
     pub fn update_object_type(
         &self,
         space_id: &str,
@@ -891,6 +693,13 @@ impl VaultManager {
                 Visibility::SharedSpace
             };
 
+        if matches!(
+            object_type,
+            ObjectType::Agent | ObjectType::Invoice | ObjectType::Transaction
+        ) {
+            let _ = self.ensure_type_object(space_id, &object_type)?;
+        }
+
         let mut managed = ManagedDoc::new(&obj_id, space_id, object_type.clone(), visibility)?;
         let clean_title = if title.trim().is_empty() {
             if matches!(object_type, ObjectType::Note) {
@@ -956,21 +765,17 @@ impl VaultManager {
                 if !managed.doc.public_properties.contains_key(prop_key)
                     && !managed.doc.private_properties.contains_key(prop_key)
                 {
-                    if prop_key == crate::DUE_DATE_KEY
-                        || matches!(
-                            panel_property_format(self, space_id, prop_key),
-                            Some(PropertyFormat::Date)
-                        )
-                    {
-                        // Date format, empty: omit a dummy Text("") so the stored
-                        // format stays Date once a day is picked.
-                        continue;
-                    }
-                    managed.set_property(
-                        false,
-                        prop_key.clone(),
-                        PropertyValue::Text(String::new()),
-                    )?;
+                    let format = panel_property_format(self, space_id, prop_key).or_else(|| {
+                        (prop_key == crate::DUE_DATE_KEY).then_some(PropertyFormat::Date)
+                    });
+                    let value = match format {
+                        Some(format) => match empty_panel_property_value(format) {
+                            Some(value) => value,
+                            None => continue,
+                        },
+                        None => PropertyValue::Text(String::new()),
+                    };
+                    managed.set_property(false, prop_key.clone(), value)?;
                 }
             }
         }
@@ -999,6 +804,42 @@ impl VaultManager {
 
     pub fn get_object(&self, object_id: &str) -> Result<Option<ObjectDoc>, VaultError> {
         Ok(self.indexer.get_object(object_id)?)
+    }
+
+    /// One object read for any caller that is not the owner (API key, UCAN, plugin).
+    ///
+    /// Checks the Space, the object scope and the private-property rule in one place.
+    /// `Ok(None)`: no such object. `Err(AccessDenied)`: outside the capability.
+    /// `write` asks for write access (the caller checks its own write scope too).
+    /// Dewey: `ENG.VLT.420.401.COR`.
+    pub fn get_object_with_capability(
+        &self,
+        object_id: &str,
+        capability: &QueryCapability,
+    ) -> Result<Option<ObjectDoc>, VaultError> {
+        let Some(mut doc) = self.indexer.get_object(object_id)? else {
+            return Ok(None);
+        };
+        if let QueryCapability::Grantee { grantee_key, .. } = capability {
+            return match self.check_access(grantee_key, object_id, false)? {
+                crate::access::AccessDecision::Allow { include_private } => {
+                    if !include_private {
+                        doc.private_properties.clear();
+                    }
+                    Ok(Some(doc))
+                }
+                crate::access::AccessDecision::Deny => {
+                    Err(VaultError::AccessDenied(object_id.to_string()))
+                }
+            };
+        }
+        if !capability.allows_space(&doc.space_id) || !capability.allows_object(&doc.id) {
+            return Err(VaultError::AccessDenied(object_id.to_string()));
+        }
+        if !capability.allow_private_fields() {
+            doc.private_properties.clear();
+        }
+        Ok(Some(doc))
     }
 
     /// Lists objects in a Space (optional type). Delegates to [`Self::query_objects`].
@@ -1064,6 +905,14 @@ impl VaultManager {
             return Err(VaultError::StampReadOnly);
         }
 
+        if matches!(
+            prop_type.trim().to_ascii_lowercase().as_str(),
+            // "relation" is the pre-rename name, still accepted from older callers.
+            "object" | "objects" | "relation"
+        ) {
+            return self.apply_object_property_edit(object_id, prop_key, value_str, is_public);
+        }
+
         let doc = self
             .indexer
             .get_object(object_id)?
@@ -1097,6 +946,12 @@ impl VaultManager {
         value: PropertyValue,
         is_public: bool,
     ) -> Result<ObjectDoc, VaultError> {
+        if key == crate::access::SHARED_WITH_KEY {
+            // Shared with is computed from the access ledger and never stored.
+            return Err(VaultError::InvalidInput(
+                "Shared with is set by Central and can't be edited".into(),
+            ));
+        }
         self.reject_locked_schema_write(object_id, key, Some(&value))?;
         let now = chrono::Utc::now().timestamp_millis();
         let author = self.public_key_hex.clone();
@@ -1193,7 +1048,22 @@ impl VaultManager {
             }
         }
 
-        let val = parse_property_value(prop_type, initial_value);
+        // "relation" is the pre-rename name, still accepted from older callers.
+        let val = match prop_type {
+            "object" | "relation" | "objects" => {
+                if initial_value.trim().is_empty() {
+                    PropertyValue::Objects(Vec::new())
+                } else {
+                    return self.apply_object_property_edit(
+                        object_id,
+                        &prop_key,
+                        initial_value,
+                        is_public,
+                    );
+                }
+            }
+            _ => parse_property_value(prop_type, initial_value),
+        };
         self.apply_local(object_id, |managed| {
             managed.set_property(!is_public, prop_key.clone(), val.clone())?;
             Ok(())
@@ -1346,7 +1216,7 @@ impl VaultManager {
         let shared_properties: Vec<String> = doc.public_properties.keys().cloned().collect();
         let now = chrono::Utc::now().timestamp_millis();
         let grant = ShareGrant {
-            grant_id: format!("grant-{}-{}", doc.id, target_space),
+            grant_id: format!("grant-{}-{}-{now}", doc.id, target_space),
             object_id: doc.id.clone(),
             source_space: doc.space_id.clone(),
             target_space: target_space.to_string(),
@@ -1360,12 +1230,15 @@ impl VaultManager {
             revoked_at: None,
         };
         self.indexer.upsert_share_grant(&grant)?;
+        self.reconcile_access_ledger()?;
         Ok(grant)
     }
 
     pub fn revoke_share_grant(&self, grant_id: &str) -> Result<bool, VaultError> {
         let now = chrono::Utc::now().timestamp_millis();
-        Ok(self.indexer.revoke_share_grant(grant_id, now)?)
+        let revoked = self.indexer.revoke_share_grant(grant_id, now)?;
+        self.reconcile_access_ledger()?;
+        Ok(revoked)
     }
 
     pub fn list_share_grants(&self, space_id: &SpaceId) -> Result<Vec<ShareGrant>, VaultError> {
@@ -1420,7 +1293,10 @@ impl VaultManager {
         Ok(self.indexer.has_schema_migration(id)?)
     }
 
-    pub fn saved_view_layout(&self, view_id: &str) -> Result<Option<ViewLayoutMode>, VaultError> {
+    pub fn saved_view_layout(
+        &self,
+        view_id: &str,
+    ) -> Result<Option<crate::model::view::ViewLayout>, VaultError> {
         Ok(self.indexer.saved_view_layout(view_id)?)
     }
 
@@ -1709,6 +1585,25 @@ pub(crate) fn slug_property_key(name: &str) -> String {
         "custom_field".to_string()
     } else {
         key
+    }
+}
+
+fn empty_panel_property_value(format: PropertyFormat) -> Option<PropertyValue> {
+    match format {
+        PropertyFormat::Date => None,
+        PropertyFormat::Objects => Some(PropertyValue::Objects(Vec::new())),
+        PropertyFormat::Checkbox => Some(PropertyValue::Boolean(false)),
+        PropertyFormat::Number => Some(PropertyValue::Number(0.0)),
+        PropertyFormat::Select => Some(PropertyValue::Select(String::new())),
+        PropertyFormat::MultiSelect => Some(PropertyValue::MultiSelect(Vec::new())),
+        PropertyFormat::FilesMedia => Some(PropertyValue::Files(Vec::new())),
+        PropertyFormat::Text
+        | PropertyFormat::Url
+        | PropertyFormat::Email
+        | PropertyFormat::Phone
+        | PropertyFormat::ShortText
+        | PropertyFormat::LongText
+        | PropertyFormat::Markdown => Some(PropertyValue::Text(String::new())),
     }
 }
 

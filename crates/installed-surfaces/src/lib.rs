@@ -5,7 +5,6 @@
 #![allow(dead_code, unused_imports)]
 
 mod anytype;
-mod banking;
 mod calendar;
 mod crm;
 mod error;
@@ -14,15 +13,12 @@ mod hub;
 mod journal;
 mod media;
 mod nfc;
+mod pack_deps;
 mod seal;
 mod space;
 mod type_pack;
 
 pub use anytype::{connect_anytype_mcp, spawn_anytype_fixture, AnytypeConnectReport};
-pub use banking::{
-    ingest_banking_feed, ingest_banking_sample, sample_banking_feed, BankIngestReport,
-    BANK_STATUS_LABEL,
-};
 pub use calendar::{
     sample_calendar_events, sync_calendar_sample, sync_google_calendar, CalendarSyncReport,
     CALENDAR_STATUS_LABEL,
@@ -45,10 +41,11 @@ pub use nfc::{
     issue_ntag_challenge, sign_member_tap, verify_local_member_tap, verify_ntag424_tap,
     VerifiedTap, NFC_STATUS_LABEL,
 };
+pub use pack_deps::{install_required_packs, missing_packs, RequiredPacksInstall};
 pub use seal::{open_connector_secret, seal_connector_secret, SealedSecret};
 pub use space::PERSONAL_SPACE;
 pub use type_pack::{
-    first_party_type_packs, install_type_pack, installed_type_packs, media_library_pack,
-    uninstall_type_pack, TypePack, TypePackInstall, TypePackOption, TypePackProperty,
-    TypePackRemoval, TypePackType, MEDIA_LIBRARY_PACK_ID,
+    first_party_type_packs, freelance_ops_pack, install_type_pack, installed_type_packs,
+    media_library_pack, uninstall_type_pack, TypePack, TypePackInstall, TypePackOption,
+    TypePackProperty, TypePackRemoval, TypePackType, FREELANCE_OPS_PACK_ID, MEDIA_LIBRARY_PACK_ID,
 };

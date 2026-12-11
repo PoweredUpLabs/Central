@@ -2,9 +2,9 @@
 
 use db_core::VaultManager;
 use installed_surfaces::{
-    connect_anytype_mcp, host_and_join_custom_hub, ingest_banking_sample, ingest_gmail_sample,
-    inject_journal_pack, inject_sovereign_crm, run_media_sample, sync_calendar_sample,
-    verify_local_member_tap, PERSONAL_SPACE,
+    connect_anytype_mcp, host_and_join_custom_hub, ingest_gmail_sample, inject_journal_pack,
+    inject_sovereign_crm, run_media_sample, sync_calendar_sample, verify_local_member_tap,
+    PERSONAL_SPACE,
 };
 use slint::ComponentHandle;
 use std::path::Path;
@@ -27,7 +27,6 @@ slint::slint! {
         in-out property <string> visible-panel <=> surface.visible-panel;
         in-out property <string> crm-status <=> surface.crm-status;
         in-out property <string> jrn-status <=> surface.jrn-status;
-        in-out property <string> bnk-status <=> surface.bnk-status;
         in-out property <string> gml-status <=> surface.gml-status;
         in-out property <string> gcl-status <=> surface.gcl-status;
         in-out property <string> nfc-status <=> surface.nfc-status;
@@ -41,7 +40,6 @@ slint::slint! {
 
         callback inject-crm <=> surface.inject-crm;
         callback inject-journal <=> surface.inject-journal;
-        callback ingest-bank <=> surface.ingest-bank;
         callback ingest-gmail <=> surface.ingest-gmail;
         callback sync-calendar <=> surface.sync-calendar;
         callback verify-nfc <=> surface.verify-nfc;
@@ -82,18 +80,6 @@ pub fn wire_installed_actions(
         };
         if let Some(host) = weak.upgrade() {
             host.set_jrn_status(status.into());
-        }
-    });
-
-    let weak = window.as_weak();
-    let vault_bank = vault.clone();
-    window.on_ingest_bank(move || {
-        let status = match ingest_banking_sample(&vault_bank, PERSONAL_SPACE) {
-            Ok(report) => report.status_label,
-            Err(error) => format!("error:{error}"),
-        };
-        if let Some(host) = weak.upgrade() {
-            host.set_bnk_status(status.into());
         }
     });
 

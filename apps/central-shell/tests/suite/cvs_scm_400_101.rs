@@ -31,9 +31,9 @@ pub fn cvs_scm_400_101_template_picker_lists_titles_and_default() {
     let vault = Arc::new(Mutex::new(vault));
     drive_templates_ui(vault, |window| async move {
         set_shared(&window, "task");
-        click_label(&window, "CVS.SCM.400.101.DSK").await?;
+        click_label(&window, "CVS.SCM.400.101.DSK@refresh").await?;
         wait_ms(Duration::from_millis(40)).await;
-        let value = accessible_value(&window, "CVS.SCM.400.101.DSK")?;
+        let value = accessible_value(&window, "CVS.SCM.400.101.DSK#list")?;
         if !value.contains("Standup") || !value.contains("Weekly") {
             return Err(format!("picker value was {value}"));
         }

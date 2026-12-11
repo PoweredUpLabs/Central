@@ -205,6 +205,16 @@ impl RevocationList {
     pub fn is_revoked(&self, token_cid: &str) -> bool {
         self.revoked_cids.contains(token_cid)
     }
+
+    /// Loads revoked token CIDs recorded elsewhere (the vault's
+    /// `VaultManager::revoked_ucan_cids`), so a revoke made in the app blocks sync too.
+    pub fn extend<I, S>(&mut self, cids: I)
+    where
+        I: IntoIterator<Item = S>,
+        S: Into<String>,
+    {
+        self.revoked_cids.extend(cids.into_iter().map(Into::into));
+    }
 }
 
 impl UcanToken {
@@ -385,6 +395,25 @@ impl SharedDataManager {
 
     pub fn revocations(&self) -> &RevocationList {
         &self.revocations
+    }
+
+    /// Applies revocations recorded in the vault: marks matching grants revoked
+    /// and drops their shared projections, so the next request is denied.
+    pub fn load_revocations<I, S>(&mut self, cids: I)
+    where
+        I: IntoIterator<Item = S>,
+        S: Into<String>,
+    {
+        self.revocations.extend(cids);
+        let now = chrono::Utc::now().timestamp_millis();
+        for grant in self.grants.values_mut() {
+            if !grant.revoked && self.revocations.is_revoked(&grant.ucan_token_cid) {
+                grant.revoked = true;
+                grant.revoked_at = Some(now);
+                self.shared_projections
+                    .remove(&(grant.target_space.clone(), grant.object_id.clone()));
+            }
+        }
     }
 
     pub fn store_local_object(&mut self, doc: ObjectDoc) {

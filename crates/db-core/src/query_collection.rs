@@ -436,6 +436,7 @@ impl VaultManager {
     }
 
     /// Thin shim: stores targets on the `links` Objects property so derived links refill.
+    /// Older vaults stored this as MultiSelect; those values are still read.
     pub fn set_object_links(
         &self,
         object_id: &str,
@@ -447,7 +448,7 @@ impl VaultManager {
         self.set_typed_property(
             object_id,
             LINKS,
-            PropertyValue::MultiSelect(dedupe_ids(target_ids)),
+            PropertyValue::Objects(dedupe_ids(target_ids)),
             true,
         )
     }
@@ -462,7 +463,7 @@ impl VaultManager {
         Ok(graph_from_docs(docs))
     }
 
-    /// Links and backlinks for the open object, resolved through [`Self::query_objects`].
+    /// Links and backlinks for the open object, read from the derived link table.
     pub fn object_link_panel(
         &self,
         object_id: &str,
@@ -482,18 +483,18 @@ impl VaultManager {
         let by_id: BTreeMap<&str, &ObjectDoc> =
             docs.iter().map(|doc| (doc.id.as_str(), doc)).collect();
         let mut links = Vec::new();
-        for target_id in outgoing_ids(focus) {
+        for target_id in self.links_of(object_id)? {
             if let Some(target) = by_id.get(target_id.as_str()) {
                 links.push((*target).clone());
             }
         }
         let mut backlinks = Vec::new();
-        for doc in &docs {
-            if doc.id == focus.id {
+        for source_id in self.backlinks_of(object_id)? {
+            if source_id == focus.id {
                 continue;
             }
-            if outgoing_ids(doc).iter().any(|target| target == &focus.id) {
-                backlinks.push(doc.clone());
+            if let Some(source) = by_id.get(source_id.as_str()) {
+                backlinks.push((*source).clone());
             }
         }
         backlinks
@@ -709,8 +710,12 @@ fn member_ids(doc: &ObjectDoc) -> Vec<String> {
 
 fn outgoing_ids(doc: &ObjectDoc) -> Vec<String> {
     let mut ids = Vec::new();
-    if let Some(PropertyValue::MultiSelect(values)) = property(doc, LINKS) {
-        ids.extend(values.clone());
+    match property(doc, LINKS) {
+        Some(PropertyValue::MultiSelect(values) | PropertyValue::Objects(values)) => {
+            ids.extend(values.clone());
+        }
+        Some(PropertyValue::Object(target)) if !target.is_empty() => ids.push(target.clone()),
+        _ => {}
     }
     let mut keys: Vec<&String> = doc
         .public_properties
@@ -723,10 +728,8 @@ fn outgoing_ids(doc: &ObjectDoc) -> Vec<String> {
         if key == LINKS {
             continue;
         }
-        if let Some(PropertyValue::Object(target)) = property(doc, key) {
-            if !target.is_empty() {
-                ids.push(target.clone());
-            }
+        if let Some(value) = property(doc, key) {
+            ids.extend(crate::library::linked_object_ids(value));
         }
     }
     dedupe_ids(&ids)

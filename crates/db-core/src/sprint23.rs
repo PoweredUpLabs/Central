@@ -2149,6 +2149,8 @@ fn messages_allowed(capability: &QueryCapability, conversation_id: &str) -> bool
             None => true,
             Some(ids) => ids.iter().any(|id| id == conversation_id),
         },
+        // Conversations are not in the access ledger yet: grantees see none.
+        QueryCapability::Grantee { .. } => false,
     }
 }
 

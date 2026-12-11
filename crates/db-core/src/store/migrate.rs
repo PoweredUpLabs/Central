@@ -3,6 +3,8 @@
 //! Sprint N uses migration numbers `N01`..=`N99`.
 //! Sprint 35: 3500..=3501. Sprint 38: 3801 (SQL) / 3802 (Rust). Sprint 39: 3901..=3903.
 //! 5901: `relations` index renamed to `property_links`.
+//! 6001: Agent Hub gate (key columns, `local_api_audit`).
+//! 6101: access ledger (`access_grants`, `access_exclusions`, `access_log`), #218.
 
 use rusqlite::Connection;
 use std::collections::hash_map::DefaultHasher;
@@ -14,7 +16,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use crate::vault::VaultError;
 
 /// Highest migration number this build knows how to apply.
-pub const LATEST_MIGRATION: i32 = 6001;
+pub const LATEST_MIGRATION: i32 = 6101;
 /// User-version after sprint 38 side tables are dropped (set by Rust migration; may lag 3903).
 pub const SCHEMA_OBJECTS_USER_VERSION: i32 = 3802;
 
@@ -443,6 +445,59 @@ CREATE TABLE IF NOT EXISTS local_api_audit (
 CREATE INDEX IF NOT EXISTS idx_local_api_audit_key ON local_api_audit(key_id, at);
 "#;
 
+/// Access ledger (#218, `ENG.VLT.420.201.COR`). Side tables: a projection rebuild
+/// clears only `objects`, so these survive it. `access_log` is append-only: triggers
+/// refuse any UPDATE or DELETE (`ENG.VLT.420.403.COR`).
+const MIGRATION_6101: &str = r#"
+CREATE TABLE IF NOT EXISTS access_grants (
+    grant_id TEXT PRIMARY KEY,
+    grantee_key TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    label TEXT NOT NULL,
+    tier TEXT,
+    scope_kind TEXT NOT NULL,
+    scope_id TEXT NOT NULL,
+    space_id TEXT NOT NULL DEFAULT '',
+    access TEXT NOT NULL,
+    include_private INTEGER NOT NULL DEFAULT 0,
+    source TEXT UNIQUE,
+    created_at INTEGER NOT NULL,
+    created_by TEXT NOT NULL,
+    revoked_at INTEGER,
+    revoked_by TEXT,
+    ucan_cid TEXT,
+    last_used_at INTEGER,
+    use_count INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_access_grants_grantee ON access_grants(grantee_key);
+CREATE INDEX IF NOT EXISTS idx_access_grants_space ON access_grants(space_id);
+CREATE INDEX IF NOT EXISTS idx_access_grants_scope ON access_grants(scope_kind, scope_id);
+
+CREATE TABLE IF NOT EXISTS access_exclusions (
+    grant_id TEXT NOT NULL,
+    object_id TEXT NOT NULL,
+    at INTEGER NOT NULL,
+    by TEXT NOT NULL,
+    PRIMARY KEY (grant_id, object_id)
+);
+
+CREATE TABLE IF NOT EXISTS access_log (
+    event_id TEXT PRIMARY KEY,
+    at INTEGER NOT NULL,
+    actor TEXT NOT NULL,
+    action TEXT NOT NULL,
+    grant_id TEXT,
+    grantee_key TEXT,
+    object_id TEXT,
+    detail_json TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_access_log_at ON access_log(at);
+CREATE TRIGGER IF NOT EXISTS access_log_append_only_u BEFORE UPDATE ON access_log
+BEGIN SELECT RAISE(ABORT, 'access_log is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS access_log_append_only_d BEFORE DELETE ON access_log
+BEGIN SELECT RAISE(ABORT, 'access_log is append-only'); END;
+"#;
+
 /// Ordered `(number, sql)` pairs. Each runs in its own transaction and then
 /// bumps `PRAGMA user_version`.
 pub fn migrations() -> &'static [(i32, &'static str)] {
@@ -457,6 +512,7 @@ pub fn migrations() -> &'static [(i32, &'static str)] {
         (5401, MIGRATION_5401),
         (5901, MIGRATION_5901),
         (6001, MIGRATION_6001),
+        (6101, MIGRATION_6101),
     ]
 }
 

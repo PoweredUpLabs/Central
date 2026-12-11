@@ -105,7 +105,7 @@ pub fn shl_spc_240_201_bin_page() {
             bin_row.absolute_position().x < 400.0,
             "Bin row is in the sidebar"
         );
-        let types = one(&window, "SHL.SPC.220.101.DSK");
+        let types = one(&window, "SHL.SPC.220.101.DSK@!toggle");
         assert!(bin_row.absolute_position().y > types.absolute_position().y);
         bin_row.single_click(PointerEventButton::Left).await;
         settle().await;

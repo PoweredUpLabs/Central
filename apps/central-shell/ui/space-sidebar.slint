@@ -6,11 +6,14 @@
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { CentralUiBridge } from "shell-bridge.slint";
+import { SettingsUiBridge } from "settings/vault.slint";
+import { SettingsPrivacyBridge } from "settings-privacy.slint";
 import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
-export { SidebarUiBridge, UiSidebarTypeRow, UiSidebarLinkRow, UiSidebarWidgetRow } from "sidebar/sidebar-bridge.slint";
+export { SidebarUiBridge, UiSidebarTypeRow, UiSidebarLinkRow, UiSidebarWidgetRow, UiSidebarSectionSlot } from "sidebar/sidebar-bridge.slint";
 import { CreateMenu } from "sidebar/create-menu.slint";
 import { SpaceHomePanel } from "sidebar/space-home.slint";
-import { WidgetBoard } from "sidebar/widget-board.slint";
+import { WidgetsRailSections } from "sidebar/widgets-rail-sections.slint";
+import { WidgetsEditPanel } from "sidebar/widgets-edit.slint";
 import { IconButton, NavRow, RowIcon, WidgetSection, EmptyNote } from "sidebar/rows.slint";
 import { SchemaUiBridge } from "cvs-scm.slint";
 import { CvsDsh } from "cvs-dsh.slint";
@@ -267,326 +270,33 @@ export component SpaceSidebar inherits Rectangle {
                     meta: CentralUiBridge.shared_data_badge_count > 0 ? "\{CentralUiBridge.shared_data_badge_count}" : "";
                     dewey: "SHL.SPC.230.105.DSK";
                     value: "open";
-                    selected: CentralUiBridge.active_view_tab == "shared_data";
                     tint: CentralTokens.color-privacy-shared-ucan;
+                    // Opens Settings › Privacy & sharing filtered to this Space (#218).
                     clicked => {
-                        CentralUiBridge.set_view_tab("shared_data");
+                        SettingsPrivacyBridge.open-for-space(CentralUiBridge.active_space_id);
+                        SettingsUiBridge.settings_tab = "privacy";
+                        CentralUiBridge.settings_modal_open = true;
                     }
                 }
             }
 
-            // ---- Favorites: space favorites, then the account favorites tree.
-            WidgetSection {
-                title: "Favorites";
-                dewey: "SHL.SPC.230.101.DSK";
-                value: CentralUiBridge.space_favorites_summary;
+            WidgetsEditPanel {}
+            WidgetsRailSections {}
 
-                if CentralUiBridge.space_favorites.length == 0 && CentralUiBridge.s19_favorites.length == 0 : EmptyNote {
-                    text: "Star an object to keep it here";
-                }
-
-                for fav in CentralUiBridge.space_favorites : NavRow {
-                    icon: CentralIcons.star;
-                    label: fav.title;
-                    done: fav.done;
-                    dewey: "SHL.SPC.230.101.DSK";
-                    value: "open:" + fav.id;
-                    clicked => {
-                        CentralUiBridge.active_view_mode = "object_editor";
-                        CentralUiBridge.open_object(fav.id);
-                    }
-                }
-
-                // Account favorites tree, synced across devices (separate from space pins).
-                Rectangle {
-                    height: account-tree.preferred-height;
-                    accessible-role: text;
-                    accessible-label: "SHL.CHN.230.201.DSK";
-                    accessible-value: CentralUiBridge.s19_favorites_value;
-
-                    account-tree := VerticalLayout {
-                        spacing: 1px;
-                        for node in CentralUiBridge.s19_favorites : NavRow {
-                            icon: node.detail == "folder" ? CentralIcons.chevron-down : CentralIcons.page;
-                            label: node.title;
-                            x: node.detail == "folder" ? 0px : CentralTokens.spacing-md;
-                            width: parent.width - self.x;
-                        }
+            NavRow {
+                icon: CentralIcons.tune;
+                label: SidebarUiBridge.widgets_edit_open ? "Done" : "Edit widgets";
+                dewey: "SHL.SPC.280.201.DSK";
+                value: SidebarUiBridge.widgets_edit_open ? "done" : "open";
+                selected: SidebarUiBridge.widgets_edit_open;
+                clicked => {
+                    if SidebarUiBridge.widgets_edit_open {
+                        SidebarUiBridge.close-widgets-edit();
+                    } else {
+                        SidebarUiBridge.toggle-widgets-edit();
                     }
                 }
             }
-
-            // ---- Object types.
-            WidgetSection {
-                title: "Types";
-                dewey: "SHL.SPC.220.101.DSK";
-                value: CentralUiBridge.space_type_counts;
-                aside: SidebarUiBridge.show_empty_types ? "Hide empty" : "Show empty";
-                aside-dewey: "SHL.SPC.220.203.DSK";
-                aside-value: SidebarUiBridge.types_digest;
-                aside-clicked => {
-                    SidebarUiBridge.toggle-show-empty-types();
-                }
-                can-add: true;
-                add-dewey: "SHL.SPC.220.202.DSK";
-                add-value: CentralUiBridge.new_type_modal_open ? "open" : "closed";
-                add => {
-                    CentralUiBridge.new_type_name = "";
-                    CentralUiBridge.new_type_props_csv = "Status, Priority, Notes";
-                    CentralUiBridge.new_type_modal_open = true;
-                }
-
-                Rectangle {
-                    height: 0px;
-                    accessible-role: text;
-                    accessible-label: "SHL.SPC.110.302.DSK";
-                    accessible-value: SidebarUiBridge.types_digest;
-                }
-
-                for kind in CentralUiBridge.object_types : NavRow {
-                    icon: CentralIcons.label;
-                    label: kind.plural_name;
-                    meta: "\{kind.object_count}";
-                    dewey: "SHL.SPC.220.201.DSK";
-                    value: kind.key;
-                    selected: kind.key == CentralUiBridge.selected_type_key
-                        && CentralUiBridge.active_view_mode == "query_view";
-                    clicked => {
-                        CentralUiBridge.selected_type_key = kind.key;
-                        CentralUiBridge.selected_type_name = kind.name;
-                        CentralUiBridge.selected_type_plural = kind.plural_name;
-                        CentralUiBridge.active_view_mode = "query_view";
-                        if CentralUiBridge.active_view_tab == "shared_data" {
-                            CentralUiBridge.active_view_tab = "table";
-                        }
-                        CentralUiBridge.select_type_set(kind.key);
-                    }
-                }
-
-                // CVS.SCM.010.001 — every type and its properties, from the sidebar as in
-                // Anytype (was a floating "Types" button over the canvas).
-                NavRow {
-                    icon: CentralIcons.widgets;
-                    label: "Type library";
-                    dewey: "CVS.SCM.010.001.DSK";
-                    value: "open";
-                    selected: SchemaUiBridge.space_settings_open
-                        && SchemaUiBridge.space_settings_page == "object_types";
-                    clicked => {
-                        SchemaUiBridge.open-content-model();
-                    }
-                }
-
-                // Optional type bundle from the marketplace (Meetings).
-                NavRow {
-                    icon: CentralIcons.extension;
-                    label: CentralUiBridge.s19_bundle_installed ? "Meetings types added" : "Add Meetings types";
-                    dewey: "CVS.SCM.250.201.DSK";
-                    value: CentralUiBridge.s19_bundle_value;
-                    tint: CentralTokens.color-text-muted;
-                    clicked => {
-                        CentralUiBridge.install_type_bundle("bundle-meetings");
-                    }
-                }
-            }
-
-            // ---- Agents.
-            WidgetSection {
-                title: "Agents";
-                dewey: "SHL.SPC.210.101.DSK";
-                value: CentralUiBridge.space_agents_summary;
-                can-add: true;
-                add-dewey: "SHL.SPC.210.202.DSK";
-                add-value: CentralUiBridge.new_agent_popover_open ? "open" : "closed";
-                add => {
-                    CentralUiBridge.new_agent_name = "";
-                    CentralUiBridge.new_agent_popover_open = !CentralUiBridge.new_agent_popover_open;
-                }
-
-                if CentralUiBridge.space_agents.length == 0 && !CentralUiBridge.new_agent_popover_open : EmptyNote {
-                    text: "No agents in this space";
-                }
-
-                for agent in CentralUiBridge.space_agents : NavRow {
-                    icon: CentralIcons.person;
-                    label: agent.title;
-                    meta: agent.detail;
-                    dewey: "SHL.SPC.210.201.DSK";
-                    value: agent.id;
-                    selected: CentralUiBridge.agent_chat_id == agent.id;
-                    clicked => {
-                        CentralUiBridge.agent_chat_id = agent.id;
-                        CentralUiBridge.active_view_mode = "agent_chat";
-                        CentralUiBridge.open_agent(agent.id);
-                    }
-                }
-
-                if CentralUiBridge.new_agent_popover_open : HorizontalLayout {
-                    spacing: CentralTokens.spacing-xs;
-                    padding-top: CentralTokens.spacing-2xs;
-                    Rectangle {
-                        height: 28px;
-                        horizontal-stretch: 1;
-                        border-radius: CentralTokens.radius-sm;
-                        background: CentralTokens.color-bg-canvas;
-                        border-width: 1px;
-                        border-color: CentralTokens.color-border-focus;
-                        HorizontalLayout {
-                            padding-left: CentralTokens.spacing-sm;
-                            padding-right: CentralTokens.spacing-sm;
-                            TextInput {
-                                horizontal-stretch: 1;
-                                text <=> CentralUiBridge.new_agent_name;
-                                color: CentralTokens.color-text-primary;
-                                font-size: CentralTokens.font-body-sm;
-                                vertical-alignment: center;
-                                accepted => {
-                                    if CentralUiBridge.new_agent_name != "" {
-                                        CentralUiBridge.create_agent(CentralUiBridge.new_agent_name);
-                                        CentralUiBridge.new_agent_popover_open = false;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    Rectangle {
-                        width: 48px;
-                        height: 28px;
-                        border-radius: CentralTokens.radius-sm;
-                        background: create-space-agent.has-hover
-                            ? CentralTokens.color-bg-surface-active
-                            : CentralTokens.color-bg-surface-elevated;
-                        Text {
-                            text: "Add";
-                            color: CentralTokens.color-text-primary;
-                            font-size: CentralTokens.font-caption;
-                            font-weight: 600;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-                        create-space-agent := TouchArea {
-                            accessible-role: button;
-                            accessible-label: "SHL.SPC.210.202.DSK";
-                            accessible-value: "create";
-                            clicked => {
-                                if CentralUiBridge.new_agent_name != "" {
-                                    CentralUiBridge.create_agent(CentralUiBridge.new_agent_name);
-                                    CentralUiBridge.new_agent_popover_open = false;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // ---- Saved views.
-            WidgetSection {
-                title: "Saved views";
-
-                if CentralUiBridge.space_saved_views.length == 0 : EmptyNote {
-                    text: "No saved views";
-                    accessible-role: text;
-                    accessible-label: "SHL.SPC.230.102.DSK";
-                    accessible-value: CentralUiBridge.space_saved_views_summary;
-                }
-                for saved in CentralUiBridge.space_saved_views : NavRow {
-                    icon: CentralIcons.widgets;
-                    label: saved.title;
-                    meta: saved.detail;
-                    dewey: "SHL.SPC.230.102.DSK";
-                    value: saved.id;
-                    selected: CentralUiBridge.active_saved_view_id == saved.id;
-                    clicked => {
-                        CentralUiBridge.active_saved_view_id = saved.id;
-                        CentralUiBridge.active_view_mode = "query_view";
-                        CentralUiBridge.active_view_tab = saved.detail;
-                        CentralUiBridge.open_saved_view(saved.id);
-                    }
-                }
-            }
-
-            // ---- Installed tools.
-            WidgetSection {
-                title: "Tools";
-
-                if CentralUiBridge.space_tools.length == 0 : EmptyNote {
-                    text: "No installed tools";
-                    accessible-role: text;
-                    accessible-label: "SHL.SPC.230.103.DSK";
-                    accessible-value: CentralUiBridge.space_tools_summary;
-                }
-                for tool in CentralUiBridge.space_tools : NavRow {
-                    icon: CentralIcons.extension;
-                    label: tool.title;
-                    meta: tool.detail;
-                    dewey: "SHL.SPC.230.103.DSK";
-                    value: tool.id;
-                    selected: CentralUiBridge.active_tool_id == tool.id;
-                    clicked => {
-                        CentralUiBridge.active_tool_id = tool.id;
-                        CentralUiBridge.active_view_mode = "tool";
-                        CentralUiBridge.open_tool(tool.id);
-                    }
-                }
-            }
-
-            // ---- Recently edited, with a star to favorite each one.
-            WidgetSection {
-                title: "Recent";
-
-                if CentralUiBridge.recent_objects.length == 0 : EmptyNote {
-                    text: "No objects yet";
-                }
-                for item in CentralUiBridge.recent_objects : Rectangle {
-                    height: 28px;
-                    border-radius: CentralTokens.radius-sm;
-                    background: CentralUiBridge.active_view_mode == "object_editor"
-                        && CentralUiBridge.active_object.id == item.id
-                        ? CentralTokens.color-bg-surface-active
-                        : (recent-touch.has-hover ? CentralTokens.color-bg-surface-card : transparent);
-
-                    HorizontalLayout {
-                        padding-left: CentralTokens.spacing-sm;
-                        padding-right: CentralTokens.spacing-2xs;
-                        spacing: CentralTokens.spacing-sm;
-                        RowIcon {
-                            source: CentralIcons.page;
-                        }
-                        Rectangle {
-                            horizontal-stretch: 1;
-                            StrikeTitle {
-                                width: 100%;
-                                height: 100%;
-                                text: item.title;
-                                done: item.is_done;
-                                text-color: CentralTokens.color-text-secondary;
-                                font-size: CentralTokens.font-body-sm;
-                                font-weight: 400;
-                            }
-                            recent-touch := TouchArea {
-                                accessible-role: button;
-                                accessible-label: "SHL.SPC.260.202.DSK";
-                                accessible-value: "open:" + item.id;
-                                clicked => {
-                                    CentralUiBridge.open_object(item.id);
-                                }
-                            }
-                        }
-                        IconButton {
-                            icon: CentralIcons.star;
-                            dewey: "SHL.SPC.230.101.DSK";
-                            value: "pin:" + item.id;
-                            clicked => {
-                                SidebarUiBridge.toggle-pin(item.id);
-                                CentralUiBridge.toggle_favorite(item.id);
-                            }
-                        }
-                    }
-                }
-            }
-
-            // ---- Widgets (board or compact links).
-            WidgetBoard {}
 
             // ---- Bin: opens the Bin page on the canvas, as in Anytype.
             NavRow {
@@ -605,6 +315,8 @@ export component SpaceSidebar inherits Rectangle {
             // ---- This space's settings: home page and delete.
             WidgetSection {
                 title: "Space";
+                dewey: "SHL.SPC.110.202.DSK";
+                value: "section";
                 open: false;
 
                 SpaceHomePanel {}
@@ -638,6 +350,8 @@ export component SpaceSidebar inherits Rectangle {
                             padding-left: CentralTokens.spacing-sm;
                             padding-right: CentralTokens.spacing-sm;
                             TextInput {
+                                accessible-label: "SHL.SPC.110.303.DSK";
+                                accessible-value: "confirm-name";
                                 horizontal-stretch: 1;
                                 text <=> SidebarUiBridge.delete_typed_name;
                                 color: CentralTokens.color-text-primary;

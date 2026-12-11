@@ -65,6 +65,14 @@ pub enum QueryCapability {
         /// When `Some`, only these object IDs may be returned (within allowed spaces).
         allowed_object_ids: Option<Vec<ObjectId>>,
     },
+    /// A grantee in the access ledger (API key, plugin, AI provider, connector),
+    /// resolved by [`crate::VaultManager::grantee_capability`] at call time. Object
+    /// and type scope and exclusions are applied in the query (`ENG.VLT.420.401.COR`).
+    Grantee {
+        grantee_key: String,
+        allowed_space_ids: Vec<SpaceId>,
+        allow_private_fields: bool,
+    },
 }
 
 impl QueryCapability {
@@ -77,6 +85,9 @@ impl QueryCapability {
             Self::Owner => true,
             Self::Ucan {
                 allowed_space_ids, ..
+            }
+            | Self::Grantee {
+                allowed_space_ids, ..
             } => allowed_space_ids.iter().any(|s| s == space_id),
         }
     }
@@ -85,6 +96,10 @@ impl QueryCapability {
         match self {
             Self::Owner => true,
             Self::Ucan {
+                allow_private_fields,
+                ..
+            }
+            | Self::Grantee {
                 allow_private_fields,
                 ..
             } => *allow_private_fields,
@@ -100,6 +115,8 @@ impl QueryCapability {
                 None => true,
                 Some(ids) => ids.iter().any(|id| id == object_id),
             },
+            // Checked against the ledger by the query and by `check_access`.
+            Self::Grantee { .. } => true,
         }
     }
 }
@@ -586,9 +603,11 @@ pub struct ShareGrant {
     pub revoked_at: Option<i64>,
 }
 
+/// Pre-sprint-39 saved views. New code uses [`crate::model::view::ViewLayout`].
+/// Removed when #212 and #213 step 8 move the remaining callers onto plugin panels.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum ViewLayoutMode {
+pub enum LegacyViewMode {
     Kanban,
     Table,
     Timeline24h,
@@ -599,7 +618,7 @@ pub enum ViewLayoutMode {
     RoadmapVoting,
 }
 
-impl ViewLayoutMode {
+impl LegacyViewMode {
     pub fn as_slug(&self) -> &'static str {
         match self {
             Self::Kanban => "kanban",
@@ -677,7 +696,7 @@ pub struct ViewProperties {
     pub view_id: ObjectId,
     pub name: String,
     pub space_id: SpaceId,
-    pub layout_mode: ViewLayoutMode,
+    pub layout_mode: LegacyViewMode,
     pub target_type: Option<ObjectType>,
     pub filters: Vec<FilterPredicate>,
     pub sorts: Vec<SortRule>,
@@ -760,19 +779,47 @@ impl SidebarViewMode {
     }
 }
 
-/// Object type layout. A user picks `Basic`, `Profile` or `Action`; `Bookmark`, `Set` and
-/// `Collection` belong to built-in types. The old `Note` layout is gone (owner, Dec 10:
-/// notes take an icon like any other page), so a stored `note` reads as `Basic`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+/// How an object opens when you view it. UI label: Layout.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum LayoutType {
+pub enum ObjectLayout {
     #[serde(alias = "note")]
     Basic,
     Profile,
-    Action,
+    #[serde(rename = "action", alias = "task", alias = "todo")]
+    Task,
     Bookmark,
     Set,
     Collection,
+}
+
+impl ObjectLayout {
+    /// Parses a stored type slug or legacy per-object chrome word.
+    pub fn parse(raw: &str) -> Option<Self> {
+        let slug = raw.trim().to_ascii_lowercase();
+        Some(match slug.as_str() {
+            "document" | "note" | "media" => Self::Basic,
+            "task" | "todo" | "action" => Self::Task,
+            "query" => Self::Set,
+            "profile" => Self::Profile,
+            "bookmark" => Self::Bookmark,
+            "collection" => Self::Collection,
+            "basic" => Self::Basic,
+            "set" => Self::Set,
+            _ => return None,
+        })
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Basic => "basic",
+            Self::Profile => "profile",
+            Self::Task => "action",
+            Self::Bookmark => "bookmark",
+            Self::Set => "set",
+            Self::Collection => "collection",
+        }
+    }
 }
 
 /// Where an object's header (title and header properties) sits: left, center or right.
@@ -907,7 +954,8 @@ pub struct ObjectTypeLayoutConfig {
     pub plural_name: String,
     pub icon_token: String,
     pub category: ObjectTypeCategory,
-    pub layout_type: LayoutType,
+    #[serde(rename = "layout_type")]
+    pub layout: ObjectLayout,
     pub header_position: HeaderPosition,
     pub properties_view: PropertiesViewMode,
     pub full_width: bool,
@@ -922,15 +970,15 @@ impl ObjectTypeLayoutConfig {
         let singular_name = object_type.display_name().to_string();
         let plural_name = object_type.plural_name();
         let category = object_type.category();
-        let layout_type = match object_type {
-            ObjectType::Task | ObjectType::Errand => LayoutType::Action,
+        let layout = match object_type {
+            ObjectType::Task | ObjectType::Errand => ObjectLayout::Task,
             ObjectType::Person | ObjectType::Human | ObjectType::Company | ObjectType::User => {
-                LayoutType::Profile
+                ObjectLayout::Profile
             }
-            ObjectType::Bookmark => LayoutType::Bookmark,
-            ObjectType::Query | ObjectType::View => LayoutType::Set,
-            ObjectType::Collection => LayoutType::Collection,
-            _ => LayoutType::Basic,
+            ObjectType::Bookmark => ObjectLayout::Bookmark,
+            ObjectType::Query | ObjectType::View => ObjectLayout::Set,
+            ObjectType::Collection => ObjectLayout::Collection,
+            _ => ObjectLayout::Basic,
         };
 
         Self {
@@ -939,7 +987,7 @@ impl ObjectTypeLayoutConfig {
             plural_name,
             icon_token: "icon-object-default".to_string(),
             category,
-            layout_type,
+            layout,
             header_position: HeaderPosition::Center,
             properties_view: PropertiesViewMode::Line,
             full_width: false,
@@ -979,6 +1027,12 @@ pub struct ChannelPreferences {
     pub homepage_object_id: ObjectId,
     pub homepage_object_title: String,
     pub sidebar_view_mode: SidebarViewMode,
+    /// Collapsible widget-rail sections (`favorites`, `types`, …), in display order.
+    #[serde(default)]
+    pub sidebar_section_order: Vec<String>,
+    /// Section ids hidden from the widgets rail until restored in Edit widgets.
+    #[serde(default)]
+    pub sidebar_section_hidden: Vec<String>,
     pub default_object_type: ObjectType,
     pub notifications_enabled: bool,
     pub remote_storage_relay: Option<String>,
@@ -1274,7 +1328,13 @@ impl LocalApiKey {
         self.token.starts_with(Self::HASH_PREFIX)
     }
 
-    /// Query capability derived from this key's space and access scopes.
+    /// Grantee key of this API key in the access ledger.
+    pub fn grantee_key(&self) -> String {
+        format!("key:{}", self.key_id)
+    }
+
+    /// Query capability derived from this key's space and access scopes (no
+    /// ledger). Local API routes use `VaultManager::grantee_capability` instead.
     pub fn query_capability(&self) -> QueryCapability {
         QueryCapability::Ucan {
             allowed_space_ids: self.space_ids.clone(),
@@ -1303,7 +1363,8 @@ impl LocalApiKey {
                 !write || matches!(self.access, LocalApiKeyAccess::ReadWrite)
             })
             .filter(|scope| {
-                **scope != SCOPE_PRIVATE_READ || self.tier.is_none_or(AiTier::may_read_private)
+                // A key with no tier (made before tiers) counts as public remote.
+                **scope != SCOPE_PRIVATE_READ || self.tier.is_some_and(AiTier::may_read_private)
             })
             .map(|s| s.to_string())
             .collect()

@@ -54,8 +54,8 @@ Sorted by name.
 | Cover | `ENG.VLT.320.213.COR` | system | Image or color | User | Every object | A banner image or color behind the header, with a focal position. | `coverId`, `coverType`, `coverX`, `coverY`, `coverScale` | — | Later |
 | Created by | `ENG.VLT.320.214.COR` | system | Objects (Space member) | App | Every object | The member who created the object. | `creator` | — | Alpha |
 | Created date | `ENG.VLT.320.215.COR` | system | Date | App | Every object | When the object was created. | `createdDate` | — | Alpha |
-| Default layout | `ENG.VLT.320.216.COR` | system | Select | User | Type | How new objects of this type open. | `recommendedLayout` | — | Alpha |
-| Default template | `ENG.VLT.320.217.COR` | system | Objects (Template) | User | Type | The template offered first when an object of this type is created. | `defaultTemplateId` | — | Later |
+| Default layout | `ENG.VLT.320.216.COR` | system | Select | User | Type | How new objects of this type open (`ObjectLayout` slug: `basic`, `profile`, `action`, …). | `recommendedLayout` | — | Alpha |
+| Default template | `ENG.VLT.320.217.COR` | system | Objects (Template) | User | Type | The template offered first when an object of this type is created. | `defaultTemplateId` | — | Alpha |
 | Default value | `ENG.VLT.320.218.COR` | system | Same as the property | User | Property | The value a new object starts with. | `relationDefaultValue` | — | Later |
 | Default view | `ENG.VLT.320.219.COR` | system | Select | User | Type | Which view opens when the type's list is opened. | `defaultViewType` | — | Later |
 | Description | `ENG.VLT.320.220.COR` | system | Long text | User | Every object | A short summary under the title. | `description` | — | Alpha |
@@ -68,8 +68,9 @@ Sorted by name.
 | File extension | `ENG.VLT.320.227.COR` | system | Short text | App | File, Image | The file's extension, such as pdf or png. | `fileExt` | — | Alpha |
 | Focal ratio | `ENG.VLT.320.228.COR` | pack | Number | App | Image | Focal ratio read from the photo. | `focalRatio` | Media files (proposed) | With pack |
 | Format | `ENG.VLT.320.229.COR` | system | Select | User, once | Property | The kind of value the property holds. It can't change after the property is created. | `relationFormat` | — | Alpha |
+| Full width | `ENG.VLT.320.287.COR` | system | Checkbox | User | Type | Objects of this type use the canvas's whole width instead of the 728px column. Set by the Layout widget (`SHL.RSB.320.204.DSK`); stored as `full_width` (#204; code proposed). | `layoutWidth` | — | Alpha |
 | Genre | `ENG.VLT.320.230.COR` | pack | Multi-select | User | Book, Movie | Kind of story or subject. | `genre` | `pack-media-library` | With pack |
-| Header alignment | `ENG.VLT.320.231.COR` | system | Select | User | Type | Left or centered header for objects of this type. | `layoutAlign` | — | Later |
+| Header alignment | `ENG.VLT.320.231.COR` | system | Select | User | Type | Left, centered or right header for objects of this type. Set by the Layout widget (`SHL.RSB.320.202.DSK`); stored as `header_position`. | `layoutAlign` | — | Alpha |
 | Height | `ENG.VLT.320.232.COR` | system | Number | App | Image | Height in pixels. | `heightInPixels` | — | Alpha |
 | Hidden | `ENG.VLT.320.233.COR` | system | Checkbox | App | Type, Property, Template | Keeps a definition out of everyday lists while it stays installed. | `isHidden` | — | Alpha |
 | Icon | `ENG.VLT.320.234.COR` | system | Icon (emoji or image) | User | Every object | The small picture shown beside the name. | `iconEmoji`, `iconImage`, `iconName`, `iconOption` | — | Alpha |
@@ -82,8 +83,8 @@ Sorted by name.
 | Last modified date | `ENG.VLT.320.241.COR` | system | Date | App | Every object | When the latest change was made. | `lastModifiedDate` | — | Alpha |
 | Last opened date | `ENG.VLT.320.242.COR` | system | Date | App | Every object | When the object was last opened on this account's devices. | `lastOpenedDate` | — | Alpha |
 | Last used date | `ENG.VLT.320.243.COR` | system | Date | App | Type | When the type was last picked, so pickers can list recent types first. | `lastUsedDate` | — | Later |
-| Layout | `ENG.VLT.320.244.COR` | system | Select | User | Every object | How this object opens; it starts from its type's default layout. | `layout` | — | Alpha |
-| Library | `ENG.VLT.320.286.COR` | user (default) | Select | User | Note | The note's library code in a Zettelkasten, such as 100.1; sorting by it keeps related notes together. Shown in a note's header (#198; class pending owner review). | — | — | Alpha |
+| Layout | `ENG.VLT.320.244.COR` | system | Select | User | Every object | How this object opens (`ObjectLayout`; same slugs as the type default). | `layout` | — | Alpha |
+| Library | `ENG.VLT.320.286.COR` | user (default) | Select | User | Note | The note's library code in a Zettelkasten, such as 100.1; sorting by it keeps related notes together. Shown in a note's header (#198). | — | — | Alpha |
 | Linked projects | `ENG.VLT.320.245.COR` | user (default) | Objects (Project) | User | Task, Note | The projects this task or note belongs to. | `linkedProjects` | — | Alpha |
 | Links | `ENG.VLT.320.246.COR` | system | Objects | App | Every object | Objects this one links to from its body or properties. | `links` | — | Alpha |
 | Lyrics | `ENG.VLT.320.247.COR` | pack | Long text | User | Audio | Words of the track. | `audioLyrics` | Media files (proposed) | With pack |
@@ -101,9 +102,11 @@ Sorted by name.
 | Plural name | `ENG.VLT.320.259.COR` | system | Short text | User | Type | The name used for lists, such as Tasks. | `pluralName` | — | Alpha |
 | Priority | `ENG.VLT.320.260.COR` | user (default) | Select | User | Task | How urgent the task is; ships with High, Medium and Low. | `priority` | — | Alpha |
 | Progress | `ENG.VLT.320.261.COR` | pack | Number | User | Goal | How far along the goal is, as a percent. | `progress` | Goals & planning (proposed) | With pack |
+| Properties view | `ENG.VLT.320.288.COR` | system | Select | User | Type | How the header's featured properties are drawn: Line (one row, dot-separated) or List (one per line). Older `collapsible` and `hidden` values read as Line. Set by the Layout widget (`SHL.RSB.320.203.DSK`); stored as `properties_view` (#204; code proposed). | — (Anytype has no stored key for this) | — | Alpha |
 | Query source | `ENG.VLT.320.262.COR` | system | Objects (Type, Property) | User | Query | The types and property rules the query watches. | `setOf` | — | Alpha |
 | Released year | `ENG.VLT.320.263.COR` | pack | Number | User | Audio | Year the track came out. | `releasedYear` | Media files (proposed) | With pack |
 | Routing preference | `ENG.VLT.320.264.COR` | system | Select | User | Agent | Whether the agent uses a local model, a remote one, or picks per task. | — | — | Later |
+| Shared with | `ENG.VLT.320.289.COR` | system | Structured (app only) | App | Every object | Who can reach this object (people, Spaces, AI, plugins, public pages), how, and whether they see private properties. Computed from the access ledger, never stored, and shown only to the owner. | — (Anytype keeps sharing in space invites) | — | Alpha |
 | Size | `ENG.VLT.320.265.COR` | system | Number | App | File, Image | File size in bytes. | `sizeInBytes` | — | Alpha |
 | Snippet | `ENG.VLT.320.266.COR` | system | Long text | App | Every object | A short preview of the body; it stands in for the title on a note without one. | `snippet` | — | Alpha |
 | Source | `ENG.VLT.320.267.COR` | user (default) | URL | User | Bookmark | The web address a bookmark points to. | `source` | — | Later |
@@ -120,29 +123,30 @@ Sorted by name.
 | Track number | `ENG.VLT.320.278.COR` | pack | Number | User | Audio | Position on the album. | `audioAlbumTrackNumber` | Media files (proposed) | With pack |
 | Type | `ENG.VLT.320.279.COR` | system | Objects (Type) | User | Every object | The object's one type. | `type` | — | Alpha |
 | Type properties | `ENG.VLT.320.280.COR` | system | Objects (Property) | User | Type | The properties every object of the type gets, each placed as featured, sidebar, files or hidden. | `recommendedRelations`, `recommendedFeaturedRelations`, `recommendedHiddenRelations`, `recommendedFileRelations` | — | Alpha |
-| Up | `ENG.VLT.320.284.COR` | user (default) | Objects (one) | User | Note | The note this one sits under in a Zettelkasten, such as a map of content. Shown in a note's header (#198; class pending owner review; may become Parent, #196). | — | — | Alpha |
+| Up | `ENG.VLT.320.284.COR` | user (default) | Objects (one) | User | Note | The note this one sits under in a Zettelkasten, such as a map of content. Stored as `parent` (#196); shown in the header as Up (#198). | — | — | Alpha |
 | URL | `ENG.VLT.320.281.COR` | user (default) | URL | User | Any type that adds it | A web address. | `url` | — | Later |
 | View definition | `ENG.VLT.320.282.COR` | system | Structured (app only) | User, through view controls | View | The view's layout, filters, sorts, columns and grouping, kept together. | — (Anytype keeps it inside the query or collection) | — | Alpha |
 | Width | `ENG.VLT.320.283.COR` | system | Number | App | Image | Width in pixels. | `widthInPixels` | — | Alpha |
-| X | `ENG.VLT.320.285.COR` | user (default) | Objects | User | Note | Related notes across the Zettelkasten, outside the Up line. Shown in a note's header (#198; class pending owner review). | — | — | Alpha |
+| X | `ENG.VLT.320.285.COR` | user (default) | Objects | User | Note | Related notes across the Zettelkasten, outside the Up line. Property key `x`; shown in the header as Across (#198). | — | — | Alpha |
 
 ## Counts
 
 | Class | Alpha | Later | With pack | Total |
 |---|---|---|---|---|
-| system | 37 | 16 | — | 53 |
+| system | 38 | 16 | — | 54 |
 | user (default) | 10 | 2 | — | 12 |
 | pack | — | — | 21 | 21 |
-| **Total** | **47** | **18** | **21** | **86** |
+| **Total** | **48** | **18** | **21** | **87** |
 
 ## Notes
 
 - **What links notes and tasks.** *Links* and *Backlinks* connect any two objects through their body or properties. *Linked projects* files a task or note under a project, and *Tasks* lists a project's tasks. *Assignee*, *Due date*, *Priority*, *Status* and *Done* carry the task itself.
 - **Every object** carries Name, Description, Icon, Type, Space, Layout, Featured properties, Snippet, Created date, Created by, Last modified date, Last modified by, Last opened date, Favorite, In bin, Links and Backlinks. This matches the set Anytype adds to every object, minus internal bookkeeping that Central keeps outside properties (object id, restriction flags, sync errors).
-- **Up, X and Library (#198, proposed).** A note shows them in its header after the type. New spaces get them as default User properties, and existing vaults get them once on open. Whether they stay default, move to a pack, or Up merges into Parent (#196) is the owner's call; the codes `ENG.VLT.320.284`–`286` are proposed in `docs/taxonomy/dewey-proposed.md`.
+- **Up, Across and Library (#198).** A note shows them in its header after the type. They ship as deletable default User properties; Up uses the `parent` key (#196) and Across is the display name for `x`. Vaults seeded with the interim `up` key are migrated to `parent` on open. Dewey codes `ENG.VLT.320.284`–`286` remain proposed in `docs/taxonomy/dewey-proposed.md`.
 - **Tag is a User property, not System.** Anytype ships Tag on most types but doesn't lock it. The seed now installs it as a User property with the default flag (`ENG.VLT.300.201.COR`).
+- **Hidden System plumbing rows.** Seventeen internal System properties (*Allowed types*, *Collection items*, *Default layout*, *Featured properties*, *Format*, *Hidden*, *Key*, *Maximum values*, *Member identity*, *Option color*, *Plural name*, *Query source*, *Snippet*, *Space*, *Target type*, *Type properties*, *View definition*) are seeded as locked property objects with `hidden = true` so they stay out of everyday property pickers and Space settings lists while still participating in locks and schema checks.
 - **Merged properties.** Where Anytype splits one idea across several keys (icon, cover, the four recommended-property lists, sync status), Central keeps one property and lists every Anytype key it covers.
-- **Left out on purpose.** Anytype's space-invite, sharing-limit, chat-internal, import-tracking and file-indexing keys are not listed. Central handles those through UCAN grants, the sync engine or the CAS store, not as object properties.
+- **Left out on purpose.** Anytype's space-invite, sharing-limit, chat-internal, import-tracking and file-indexing keys are not listed. Central handles those through UCAN grants, the sync engine or the CAS store, not as object properties. The one exception is *Shared with*: a computed System property that reads the access ledger (`ARCHITECTURE.md`, Access ledger) so the owner can see on any object who can reach it. It is never stored in the object and a write to it is refused.
 
 ## Sources
 
