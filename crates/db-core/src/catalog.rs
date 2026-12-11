@@ -695,9 +695,9 @@ pub fn property_seeds() -> Vec<PropertySeed> {
             max_values: Some(1),
         },
         PropertySeed {
-            key: "x",
+            key: "across",
             code: "ENG.VLT.320.285.COR",
-            name: "X",
+            name: "Across",
             format: PF::Objects,
             class: SeedClass::UserDefault,
             hidden: false,

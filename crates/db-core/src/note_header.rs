@@ -223,17 +223,30 @@ impl VaultManager {
         let Some(up_doc) = self.property_object_by_key(space_id, "up")? else {
             return Ok(());
         };
-        if self.property_object_by_key(space_id, PARENT_KEY)?.is_some() {
-            return Ok(());
-        }
         let up_id = up_doc.id.clone();
-        let parent =
-            self.create_property_object(space_id, PARENT_KEY, "Up", PropertyFormat::Objects)?;
-        self.apply_local(&parent.id, |managed| {
-            managed.set_property(false, DEFAULT_FLAG, PropertyValue::Boolean(true))?;
-            Ok(())
-        })?;
-        self.set_property_object_defaults(&parent.id, None, Some(1))?;
+        let parent = match self.property_object_by_key(space_id, PARENT_KEY)? {
+            Some(doc) => doc,
+            None => {
+                let created = self.create_property_object(
+                    space_id,
+                    PARENT_KEY,
+                    "Up",
+                    PropertyFormat::Objects,
+                )?;
+                self.apply_local(&created.id, |managed| {
+                    managed.set_property(false, DEFAULT_FLAG, PropertyValue::Boolean(true))?;
+                    Ok(())
+                })?;
+                self.set_property_object_defaults(&created.id, None, Some(1))?;
+                created
+            }
+        };
+        let parent_id = parent.id.clone();
+        if up_id != parent_id {
+            if let Some(note) = self.type_object_by_key(space_id, ZETTELKASTEN_TYPE_KEY)? {
+                self.rewrite_type_property_id(&note.id, &up_id, &parent_id)?;
+            }
+        }
         for doc in self.query_objects(space_id, None, &[], Some(&QueryCapability::owner()))? {
             let Some(value) = doc
                 .public_properties
@@ -242,30 +255,15 @@ impl VaultManager {
             else {
                 continue;
             };
+            if doc.public_properties.contains_key(PARENT_KEY)
+                || doc.private_properties.contains_key(PARENT_KEY)
+            {
+                continue;
+            }
             let is_public = doc.public_properties.contains_key("up");
             self.set_property_value(&doc.id, PARENT_KEY, value.clone(), is_public)?;
         }
-        if let Some(note) = self.type_object_by_key(space_id, ZETTELKASTEN_TYPE_KEY)? {
-            let parent_id = parent.id.clone();
-            self.apply_local(&note.id, |managed| {
-                for key in [
-                    "featured_properties",
-                    "panel_properties",
-                    "hidden_properties",
-                ] {
-                    let mut ids = read_id_list_prop(&managed.doc, key);
-                    if ids.contains(&up_id) {
-                        ids = ids
-                            .into_iter()
-                            .map(|id| if id == up_id { parent_id.clone() } else { id })
-                            .collect();
-                        managed.set_property(false, key, PropertyValue::Objects(ids))?;
-                    }
-                }
-                Ok(())
-            })?;
-        }
-        if up_doc.object_type == ObjectType::PropertyObject {
+        if up_doc.object_type == ObjectType::PropertyObject && up_id != parent_id {
             let _ = self.apply_local(&up_id, |managed| {
                 managed.set_property(false, "hidden", PropertyValue::Boolean(true))?;
                 Ok(())
