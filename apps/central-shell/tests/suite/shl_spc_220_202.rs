@@ -1,7 +1,9 @@
-//! Dewey: `SHL.SPC.220.202.DSK` — New Type popover creates a custom type.
+//! Dewey: `SHL.SPC.220.202.DSK` — New Type dialog creates a custom type.
 
 mod common;
 
+use common::sprint23::replace_text;
+use common::{click_label, labeled};
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 use std::cell::RefCell;
@@ -10,6 +12,9 @@ use std::rc::Rc;
 pub fn shl_spc_220_202_new_type_popover_creates_custom_type() {
     common::run_shell(|window| async move {
         let (_dir, vault) = common::personal_vault();
+        let snapshot = common::reload(&vault);
+        common::bind(&window, &snapshot);
+
         let vault = Rc::new(RefCell::new(vault));
         let vault_for_create = vault.clone();
         let weak = window.as_weak();
@@ -37,27 +42,20 @@ pub fn shl_spc_220_202_new_type_popover_creates_custom_type() {
                 }
             });
 
-        let button = common::labeled(&window, "SHL.SPC.220.202.DSK");
-        assert_eq!(button.len(), 1);
-        assert_eq!(
-            common::accessible_text(button[0].accessible_value()),
-            "closed"
-        );
-        button[0].single_click(PointerEventButton::Left).await;
+        let closed = labeled(&window, "SHL.SPC.220.202.DSK@closed");
+        assert_eq!(closed.len(), 1);
+        closed[0].single_click(PointerEventButton::Left).await;
 
         let bridge = window.global::<central_shell::CentralUiBridge>();
         assert!(bridge.get_new_type_modal_open());
-        let button = common::labeled(&window, "SHL.SPC.220.202.DSK");
-        assert_eq!(
-            common::accessible_text(button[0].accessible_value()),
-            "open"
-        );
-        bridge.set_new_type_name("Vendor".into());
-        bridge.set_new_type_props_csv("Status, Notes".into());
 
-        let save = common::by_id(&window, "CentralShell::save-custom-type");
-        assert_eq!(save.len(), 1);
-        save[0].single_click(PointerEventButton::Left).await;
+        let dialog = labeled(&window, "SHL.SPC.220.202.DSK@dialog");
+        assert_eq!(dialog.len(), 1, "modal frame");
+
+        replace_text(&window, "SHL.SPC.220.202.DSK@name", "Vendor").await;
+        replace_text(&window, "SHL.SPC.220.202.DSK@properties", "Status, Notes").await;
+
+        click_label(&window, "SHL.SPC.220.202.DSK@save").await;
 
         let bridge = window.global::<central_shell::CentralUiBridge>();
         assert!(!bridge.get_new_type_modal_open());
