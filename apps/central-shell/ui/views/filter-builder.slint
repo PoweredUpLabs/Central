@@ -91,7 +91,7 @@ export component FilterBuilder inherits VerticalLayout {
         clicked => { root.picking = root.picking == "value" ? "" : "value"; }
     }
     if root.picking == "value" : VerticalLayout {
-        for val in ["High", "Urgent", "Done", "Todo", "Today", "Tomorrow", "Yesterday", "true", "false"] : MenuItem {
+        for val in ["High", "Urgent", "Done", "To do", "Today", "Tomorrow", "Yesterday", "true", "false"] : MenuItem {
             label: val;
             indent: 16px;
             selected: ViewsUiBridge.draft_filter_value == val;

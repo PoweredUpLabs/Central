@@ -44,7 +44,12 @@ use contracts::{
     SortOrder, SortRule, SpaceId, SyncHealthState, TopBarContract, ViewLayoutMode, ViewProperties,
     Visibility,
 };
-use db_core::{ChromeView, FilterOperator, FilterPredicate, QueryCapability, VaultManager};
+use db_core::{
+    canonical_task_status_owned, display_property_key, doc_property,
+    object_is_done as vault_is_done, ChromeView, FilterOperator, FilterPredicate, QueryCapability,
+    VaultManager, DUE_DATE_KEY, TASK_STATUS_BACKLOG, TASK_STATUS_DESIGN, TASK_STATUS_DONE,
+    TASK_STATUS_IN_PROGRESS, TASK_STATUS_TODO,
+};
 pub use editor::{
     apply_editor_intent, detect_markdown_shortcut, ensure_editable_body, filter_slash,
     fulfill_pending_editor_ops, markdown_shortcut_kind, outline_to_ui_blocks, slash_catalog,
@@ -964,10 +969,7 @@ impl UiViewportSnapshot {
                 title: doc.title().to_string(),
                 object_type: doc.object_type.clone(),
                 icon_token: "check_box".to_string(),
-                is_completed: matches!(
-                    doc.public_properties.get("status"),
-                    Some(PropertyValue::Select(s)) if s == "Done"
-                ),
+                is_completed: vault_is_done(doc),
             })
             .collect();
 
@@ -995,7 +997,7 @@ impl UiViewportSnapshot {
                 filters.push(FilterPredicate {
                     property_key: "status".to_string(),
                     operator: FilterOperator::Eq,
-                    value: PropertyValue::Select(self.status_filter.clone()),
+                    value: PropertyValue::Select(canonical_task_status_owned(&self.status_filter)),
                 });
             }
             let query = db_core::ObjectQuery::in_space(&active_space_id)
@@ -1388,6 +1390,8 @@ impl UiViewportSnapshot {
                     }
                 }
             }
+            // Checklist lines (`BlockKind::TaskItem`) only flip `checked`. They
+            // are not Task objects and must not touch Done or Status.
             UiIntent::ToggleBlockTodo {
                 object_id,
                 block_id,
@@ -1504,7 +1508,9 @@ impl UiViewportSnapshot {
                     filters.push(FilterPredicate {
                         property_key: "status".to_string(),
                         operator: FilterOperator::Eq,
-                        value: PropertyValue::Select(self.status_filter.clone()),
+                        value: PropertyValue::Select(canonical_task_status_owned(
+                            &self.status_filter,
+                        )),
                     });
                 }
                 let view = ViewProperties {
@@ -2919,10 +2925,7 @@ fn template_block_preview(bytes: &[u8]) -> String {
 
 fn doc_to_ui_card(doc: &db_core::ObjectDoc) -> UiObjectCard {
     let title = doc.title().to_string();
-    let status = match doc.public_properties.get("status") {
-        Some(PropertyValue::Select(s)) | Some(PropertyValue::Text(s)) => s.clone(),
-        _ => "Backlog".to_string(),
-    };
+    let status = db_core::doc_status(doc);
     let priority = match doc.public_properties.get("priority") {
         Some(PropertyValue::Select(s)) | Some(PropertyValue::Text(s)) => s.clone(),
         _ => "Medium".to_string(),
@@ -2971,19 +2974,14 @@ fn doc_to_ui_card(doc: &db_core::ObjectDoc) -> UiObjectCard {
         duration_minutes,
         thumbnail_cid: String::new(),
         thumbnail_bytes: 0,
-        is_done: object_is_done(doc),
+        is_done: vault_is_done(doc),
     }
 }
 
 /// CVS.BLK.140.006 — true when the object's Done checkbox is ticked, whether the
 /// `done` property is kept public or private.
 pub fn object_is_done(doc: &db_core::ObjectDoc) -> bool {
-    matches!(
-        doc.public_properties
-            .get("done")
-            .or_else(|| doc.private_properties.get("done")),
-        Some(PropertyValue::Boolean(true))
-    )
+    vault_is_done(doc)
 }
 
 fn kanban_lane_defs(group_by: &str) -> Vec<(&'static str, &'static str)> {
@@ -2995,10 +2993,11 @@ fn kanban_lane_defs(group_by: &str) -> Vec<(&'static str, &'static str)> {
         ],
         "none" => vec![("All", "#14B8A6")],
         _ => vec![
-            ("Backlog", "#3B82F6"),
-            ("Todo", "#8B5CF6"),
-            ("In Progress", "#F59E0B"),
-            ("Done", "#22C55E"),
+            (TASK_STATUS_BACKLOG, "#3B82F6"),
+            (TASK_STATUS_DESIGN, "#A855F7"),
+            (TASK_STATUS_TODO, "#8B5CF6"),
+            (TASK_STATUS_IN_PROGRESS, "#F59E0B"),
+            (TASK_STATUS_DONE, "#22C55E"),
         ],
     }
 }
@@ -3047,17 +3046,85 @@ fn radial_clock_from_cards(
 
 fn build_ui_properties_for_doc(vault: &VaultManager, doc: &db_core::ObjectDoc) -> Vec<UiProperty> {
     let mut out = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
 
     for (k, v) in &doc.public_properties {
-        if k == "title" {
+        let Some(display_key) = display_property_key(doc, k) else {
             continue;
-        }
-        out.push(make_ui_property(vault, &doc.space_id, k, v, true));
+        };
+        seen.insert(display_key.to_string());
+        out.push(make_ui_property(vault, &doc.space_id, display_key, v, true));
     }
     for (k, v) in &doc.private_properties {
-        out.push(make_ui_property(vault, &doc.space_id, k, v, false));
+        let Some(display_key) = display_property_key(doc, k) else {
+            continue;
+        };
+        if !seen.insert(display_key.to_string()) {
+            continue;
+        }
+        out.push(make_ui_property(
+            vault,
+            &doc.space_id,
+            display_key,
+            v,
+            false,
+        ));
+    }
+
+    if let Ok(Some(layout)) = vault.get_type_layout_config(&doc.space_id, &doc.object_type) {
+        for key in &layout.panel_properties {
+            if !seen.insert(key.clone()) {
+                continue;
+            }
+            if key == DUE_DATE_KEY {
+                if let Some(legacy) = doc_property(doc, DUE_DATE_KEY) {
+                    out.push(make_ui_property(vault, &doc.space_id, key, legacy, true));
+                    continue;
+                }
+                out.push(empty_date_property(key));
+            }
+        }
+    } else if !seen.contains(DUE_DATE_KEY) && doc.object_type == ObjectType::Task {
+        if let Some(legacy) = doc_property(doc, DUE_DATE_KEY) {
+            out.push(make_ui_property(
+                vault,
+                &doc.space_id,
+                DUE_DATE_KEY,
+                legacy,
+                true,
+            ));
+        } else {
+            out.push(empty_date_property(DUE_DATE_KEY));
+        }
     }
     out
+}
+
+fn empty_date_property(key: &str) -> UiProperty {
+    let name = key
+        .split('_')
+        .map(|w| {
+            let mut chars = w.chars();
+            match chars.next() {
+                Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+                None => String::new(),
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ");
+    UiProperty {
+        key: key.to_string(),
+        name,
+        prop_type: "date".to_string(),
+        value: String::new(),
+        is_public: true,
+        target_object_id: String::new(),
+        target_object_title: String::new(),
+        property_id: String::new(),
+        value_color: String::new(),
+        options: Vec::new(),
+        option_names_key: String::new(),
+    }
 }
 
 /// Colours given to new options in turn, as Anytype does.
@@ -3160,7 +3227,16 @@ fn make_ui_property(
             String::new(),
             String::new(),
         ),
-        PropertyValue::Select(s) => ("select", s.clone(), String::new(), String::new()),
+        PropertyValue::Select(s) => (
+            "select",
+            if key == "status" {
+                canonical_task_status_owned(s)
+            } else {
+                s.clone()
+            },
+            String::new(),
+            String::new(),
+        ),
         PropertyValue::MultiSelect(items) => {
             ("select", items.join(", "), String::new(), String::new())
         }
@@ -3480,7 +3556,7 @@ mod tests {
             },
         );
         assert_eq!(snapshot.ui_query_objects.len(), 1);
-        assert_eq!(snapshot.ui_query_objects[0].status, "In Progress");
+        assert_eq!(snapshot.ui_query_objects[0].status, "In progress");
     }
 
     fn seed_two_tasks() -> (tempfile::TempDir, VaultManager, UiViewportSnapshot) {
@@ -3519,7 +3595,7 @@ mod tests {
         );
         assert_eq!(snapshot.ui_query_objects.len(), 1);
         assert_eq!(snapshot.ui_query_objects[0].title, "Bravo");
-        assert_eq!(snapshot.ui_query_objects[0].status, "Todo");
+        assert_eq!(snapshot.ui_query_objects[0].status, "To do");
         assert_eq!(snapshot.status_filter, "Todo");
 
         let space = "space-personal-vault";
@@ -3650,13 +3726,35 @@ mod tests {
     #[tokio::test]
     async fn cvs_blk_140_task_due_date_and_done_round_trip() {
         let (_dir, mut vault, mut snapshot) = seed_two_tasks();
-        let id = snapshot.ui_query_objects[0].id.clone();
+        let id = snapshot
+            .ui_query_objects
+            .iter()
+            .find(|card| card.title == "Alpha")
+            .expect("Alpha")
+            .id
+            .clone();
         snapshot.apply_intent_with_vault(
             &mut vault,
             &UiIntent::OpenObject {
                 object_id: id.clone(),
             },
         );
+        let created = vault.get_object(&id).unwrap().expect("task");
+        assert!(
+            !matches!(
+                created.public_properties.get("due_date"),
+                Some(db_core::PropertyValue::Text(_))
+            ),
+            "new due_date must not be Text(\"\")"
+        );
+        let empty_due = snapshot
+            .active_object_properties
+            .iter()
+            .find(|p| p.key == "due_date")
+            .expect("empty due_date row");
+        assert_eq!(empty_due.prop_type, "date");
+        assert_eq!(empty_due.value, "");
+
         for (key, prop_type, value, public) in [
             ("due_date", "date", "2026-12-10", true),
             ("done", "checkbox", "true", false),
@@ -3672,7 +3770,7 @@ mod tests {
                 },
             );
         }
-        let prop = |key: &str| {
+        let prop = |snapshot: &UiViewportSnapshot, key: &str| {
             snapshot
                 .active_object_properties
                 .iter()
@@ -3680,12 +3778,79 @@ mod tests {
                 .unwrap_or_else(|| panic!("no {key} property"))
                 .clone()
         };
-        let due = prop("due_date");
+        let due = prop(&snapshot, "due_date");
         assert_eq!(due.prop_type, "date");
         assert_eq!(due.value, "Dec 10, 2026");
-        let done = prop("done");
+        let stored = vault.get_object(&id).unwrap().expect("task");
+        assert!(
+            matches!(
+                stored.public_properties.get("due_date"),
+                Some(db_core::PropertyValue::DateTime(_))
+            ),
+            "stored due_date format must be Date, got {:?}",
+            stored.public_properties.get("due_date")
+        );
+        let done = prop(&snapshot, "done");
         assert_eq!(done.prop_type, "checkbox");
         assert_eq!(done.value, "true");
+        assert_eq!(prop(&snapshot, "status").value, "Done");
+        assert!(snapshot.active_object_card.as_ref().unwrap().is_done);
+        assert!(
+            snapshot
+                .sidebar
+                .recently_edited
+                .iter()
+                .find(|row| row.object_id == id)
+                .expect("sidebar row")
+                .is_completed
+        );
+
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::UpdateObjectProperty {
+                object_id: id.clone(),
+                prop_key: "done".to_string(),
+                prop_type: "checkbox".to_string(),
+                value: "false".to_string(),
+                is_public: false,
+            },
+        );
+        assert_eq!(prop(&snapshot, "status").value, "Backlog");
+        assert!(!snapshot.active_object_card.as_ref().unwrap().is_done);
+
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::UpdateObjectProperty {
+                object_id: id.clone(),
+                prop_key: "status".to_string(),
+                prop_type: "select".to_string(),
+                value: "Done".to_string(),
+                is_public: true,
+            },
+        );
+        assert_eq!(prop(&snapshot, "done").value, "true");
+        assert!(snapshot.active_object_card.as_ref().unwrap().is_done);
+
+        // A vault that still stores the old `due` key must show it as due_date.
+        let other = snapshot
+            .ui_query_objects
+            .iter()
+            .find(|card| card.id != id)
+            .expect("second task")
+            .id
+            .clone();
+        vault
+            .set_typed_property(
+                &other,
+                "due",
+                db_core::PropertyValue::DateTime(1_796_860_800_000),
+                true,
+            )
+            .unwrap();
+        snapshot.apply_intent_with_vault(&mut vault, &UiIntent::OpenObject { object_id: other });
+        let legacy = prop(&snapshot, "due_date");
+        assert_eq!(legacy.prop_type, "date");
+        assert_eq!(legacy.value, "Dec 10, 2026");
     }
 
     /// CVS.BLK.140.006 — ticking Done marks the task done on every card the
@@ -3791,6 +3956,7 @@ mod tests {
         );
         assert_eq!(snapshot.ui_query_objects.len(), 1);
         assert_eq!(snapshot.ui_query_objects[0].status, "Done");
+        assert!(snapshot.ui_query_objects[0].is_done);
     }
 
     #[tokio::test]

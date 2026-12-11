@@ -1245,7 +1245,12 @@ fn parse_cards(cards_json: &str) -> Vec<UiViewCard> {
                 priority: SharedString::from(
                     v.get("priority").and_then(|t| t.as_str()).unwrap_or(""),
                 ),
-                due: SharedString::from(v.get("due").and_then(|t| t.as_str()).unwrap_or("")),
+                due: SharedString::from(
+                    v.get("due_date")
+                        .or_else(|| v.get("due"))
+                        .and_then(|t| t.as_str())
+                        .unwrap_or(""),
+                ),
                 inline_a: SharedString::from(
                     v.get("inline_a").and_then(|t| t.as_str()).unwrap_or(""),
                 ),

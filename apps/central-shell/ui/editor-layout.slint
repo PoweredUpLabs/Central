@@ -25,7 +25,7 @@ export component EditorLayoutPreview inherits Window {
         title: "Central roadmap",
         type_key: "page",
         type_name: "Page",
-        status: "In Progress",
+        status: "In progress",
         priority: "Medium",
         updated_at_label: "2 min ago",
         summary_props: "",
@@ -34,14 +34,16 @@ export component EditorLayoutPreview inherits Window {
         duration_minutes: 0,
     };
     in-out property <[UiProperty]> properties: [
-        { key: "status", name: "Status", prop_type: "select", value: "In Progress", is_public: true,
-          value_color: "amber", option_names_key: "|todo|in progress|done|",
+        { key: "status", name: "Status", prop_type: "select", value: "In progress", is_public: true,
+          value_color: "amber", option_names_key: "|backlog|design|to do|in progress|done|",
           options: [
-              { id: "opt-todo", name: "Todo", color: "blue" },
-              { id: "opt-progress", name: "In Progress", color: "amber" },
+              { id: "opt-backlog", name: "Backlog", color: "blue" },
+              { id: "opt-design", name: "Design", color: "violet" },
+              { id: "opt-todo", name: "To do", color: "purple" },
+              { id: "opt-progress", name: "In progress", color: "amber" },
               { id: "opt-done", name: "Done", color: "green" },
           ] },
-        { key: "due", name: "Due date", prop_type: "date", value: "Dec 19, 2026", is_public: true },
+        { key: "due_date", name: "Due date", prop_type: "date", value: "Dec 19, 2026", is_public: true },
         { key: "reviewed", name: "Reviewed", prop_type: "checkbox", value: "false", is_public: true },
         { key: "spec", name: "Spec", prop_type: "object", value: "", is_public: true, target_object_id: "obj-kit", target_object_title: "Slint UI kit" },
     ];

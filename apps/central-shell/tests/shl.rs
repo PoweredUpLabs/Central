@@ -87,6 +87,8 @@ mod shl_spc_220_201;
 mod shl_spc_220_202;
 #[path = "suite/shl_spc_220_203.rs"]
 mod shl_spc_220_203;
+#[path = "suite/shl_spc_220_204.rs"]
+mod shl_spc_220_204;
 #[path = "suite/shl_spc_230_101.rs"]
 mod shl_spc_230_101;
 #[path = "suite/shl_spc_230_102.rs"]
@@ -475,6 +477,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_spc_220_203", "shl_spc_220_203_show_empty_types_toggle") => {
             shl_spc_220_203::shl_spc_220_203_show_empty_types_toggle()
         }
+        ("shl_spc_220_204", "shl_spc_220_204_new_object_creates_and_opens_task") => {
+            shl_spc_220_204::shl_spc_220_204_new_object_creates_and_opens_task()
+        }
         ("shl_spc_210_101", "shl_spc_210_101_agents_section_lists_system_agents") => {
             shl_spc_210_101::shl_spc_210_101_agents_section_lists_system_agents()
         }
@@ -826,6 +831,10 @@ const TESTS: &[(&str, &str)] = &[
     ("shl_spc_sprint51", "shl_spc_240_301_bin_bulk_actions"),
     ("shl_spc_sprint51", "shl_spc_110_303_delete_space_confirmed"),
     ("shl_spc_220_203", "shl_spc_220_203_show_empty_types_toggle"),
+    (
+        "shl_spc_220_204",
+        "shl_spc_220_204_new_object_creates_and_opens_task",
+    ),
     (
         "shl_spc_210_101",
         "shl_spc_210_101_agents_section_lists_system_agents",

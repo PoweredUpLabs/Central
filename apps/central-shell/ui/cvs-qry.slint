@@ -35,23 +35,36 @@ component QueryLane inherits Rectangle {
 
     function lane-accent(name: string) -> color {
         if (name == "Done") { return CentralTokens.color-label-green; }
-        if (name == "In Progress" || name == "High") { return CentralTokens.color-label-amber; }
-        if (name == "Todo" || name == "Medium") { return CentralTokens.color-label-violet; }
+        if (name == "In Progress" || name == "In progress" || name == "High") { return CentralTokens.color-label-amber; }
+        if (name == "Todo" || name == "To do" || name == "Medium") { return CentralTokens.color-label-violet; }
+        if (name == "Design") { return CentralTokens.color-label-violet; }
         if (name == "All") { return CentralTokens.color-label-teal; }
         CentralTokens.color-label-blue
     }
 
     function next-status(current: string) -> string {
-        if (current == "Backlog") { return "Todo"; }
-        if (current == "Todo") { return "In Progress"; }
-        if (current == "In Progress") { return "Done"; }
+        if (current == "Backlog") { return "Design"; }
+        if (current == "Design") { return "To do"; }
+        if (current == "Todo" || current == "To do") { return "In progress"; }
+        if (current == "In Progress" || current == "In progress") { return "Done"; }
         "Backlog"
+    }
+
+    function same-status(status: string, lane: string) -> bool {
+        if (status == lane) { return true; }
+        if ((status == "Todo" || status == "To do") && (lane == "Todo" || lane == "To do")) {
+            return true;
+        }
+        if ((status == "In Progress" || status == "In progress") && (lane == "In Progress" || lane == "In progress")) {
+            return true;
+        }
+        false
     }
 
     function shown(status: string, priority: string) -> bool {
         if (root.group-by == "none") { return true; }
         if (root.group-by == "priority") { return priority == root.lane; }
-        status == root.lane
+        root.same-status(status, root.lane)
     }
 
     VerticalLayout {
@@ -183,9 +196,10 @@ export component CvsQueryViews inherits Rectangle {
     }
 
     function next-status(current: string) -> string {
-        if (current == "Backlog") { return "Todo"; }
-        if (current == "Todo") { return "In Progress"; }
-        if (current == "In Progress") { return "Done"; }
+        if (current == "Backlog") { return "Design"; }
+        if (current == "Design") { return "To do"; }
+        if (current == "Todo" || current == "To do") { return "In progress"; }
+        if (current == "In Progress" || current == "In progress") { return "Done"; }
         "Backlog"
     }
 
@@ -206,8 +220,8 @@ export component CvsQueryViews inherits Rectangle {
             root.last-move = root.rows[0].id + "|" + root.next-status(root.rows[0].status);
             root.move-status(root.rows[0].id, root.next-status(root.rows[0].status));
         } else {
-            root.last-move = "|Todo";
-            root.move-status("", "Todo");
+            root.last-move = "|To do";
+            root.move-status("", "To do");
         }
     }
 
@@ -648,7 +662,7 @@ export component CvsQueryViews inherits Rectangle {
                     vertical-stretch: 1;
                     accessible-role: list;
                     accessible-label: "CVS.QRY.220.201.DSK";
-                    accessible-value: root.group-by == "priority" ? "Low|Medium|High" : root.group-by == "none" ? "All" : "Backlog|Todo|In Progress|Done";
+                    accessible-value: root.group-by == "priority" ? "Low|Medium|High" : root.group-by == "none" ? "All" : "Backlog|Design|To do|In progress|Done";
 
                     VerticalLayout {
                         spacing: CentralTokens.spacing-sm;
@@ -702,7 +716,7 @@ export component CvsQueryViews inherits Rectangle {
                         if root.group-by != "priority" && root.group-by != "none" : HorizontalLayout {
                             vertical-stretch: 1;
                             spacing: CentralTokens.spacing-sm;
-                            for lane in ["Backlog", "Todo", "In Progress", "Done"] : QueryLane {
+                            for lane in ["Backlog", "Design", "To do", "In progress", "Done"] : QueryLane {
                                 lane: lane;
                                 group-by: root.group-by;
                                 rows: root.rows;
@@ -1356,7 +1370,7 @@ export component CvsQueryViews inherits Rectangle {
                 dewey: "CVS.QRY.110.201.DSK";
                 value: root.status-filter;
             }
-            for st in ["All", "Backlog", "Todo", "In Progress", "Done"] : MenuItem {
+            for st in ["All", "Backlog", "Design", "To do", "In progress", "Done"] : MenuItem {
                 label: st == "All" ? "Any status" : st;
                 selected: root.status-filter == st;
                 dewey: "CVS.QRY.110.201.DSK";

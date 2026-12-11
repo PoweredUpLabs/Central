@@ -106,7 +106,7 @@ Sorted by name.
 | Source | `ENG.VLT.320.267.COR` | default | URL | User | Bookmark | The web address a bookmark points to. | `source` | — | Later |
 | Space | `ENG.VLT.320.268.COR` | required | Objects (Space) | App | Every object | The Space the object lives in. | `spaceId` | — | Alpha |
 | Starred | `ENG.VLT.320.269.COR` | pack | Checkbox | User | Book | Marks a favorite read. | `starred` | `pack-media-library` | With pack |
-| Status | `ENG.VLT.320.270.COR` | default | Select | User | Task | The task's stage, used for board columns; ships with To do, In progress and Done. | `status` | — | Alpha |
+| Status | `ENG.VLT.320.270.COR` | default | Select | User | Task | The task's stage, used for board columns; ships with Backlog, Design, To do, In progress and Done. Backlog is a rough draft, not a second To do. Ticking Done sets Status to Done; setting Status to Done ticks Done. | `status` | — | Alpha |
 | Sync status | `ENG.VLT.320.271.COR` | required | Select | App | Every object | Whether the object is synced, syncing or failed, and when it last synced. | `syncStatus`, `syncDate`, `syncError` | — | Later |
 | System prompt | `ENG.VLT.320.272.COR` | required | Long text | User | Agent | The agent's standing instructions. | — | — | Later |
 | Tag | `ENG.VLT.320.273.COR` | default | Multi-select | User | Note, Task, Project | Free labels for grouping and filtering. | `tag` | — | Alpha |

@@ -716,26 +716,12 @@ fn resolve_dynamic(value: &FilterValue, ctx: &ViewContext) -> FilterValue {
 }
 
 fn prop<'a>(doc: &'a ObjectDoc, key: &str) -> Option<&'a PropertyValue> {
-    let aliases: &[&str] = match key {
-        "due" | "due_at" | "due_date" => &["due_date", "due_at", "due"],
-        "title" | "name" => &["name", "title"],
-        other => {
-            return doc
-                .public_properties
-                .get(other)
-                .or_else(|| doc.private_properties.get(other));
-        }
-    };
-    for alias in aliases {
-        if let Some(value) = doc
-            .public_properties
-            .get(*alias)
-            .or_else(|| doc.private_properties.get(*alias))
-        {
-            return Some(value);
-        }
-    }
-    None
+    crate::doc_property(doc, key).or_else(|| match key {
+        "due" | "due_at" => crate::doc_property(doc, crate::DUE_DATE_KEY),
+        "title" => crate::doc_property(doc, "name"),
+        "name" => crate::doc_property(doc, "title"),
+        _ => None,
+    })
 }
 
 fn is_empty(value: Option<&PropertyValue>) -> bool {
@@ -995,6 +981,11 @@ fn build_groups(docs: &[ObjectDoc], view: &ViewDef) -> Vec<ViewGroup> {
                         _ => v.as_text().map(str::to_string),
                     })
                     .unwrap_or_else(|| "(empty)".into());
+                let key = if group_by == "status" {
+                    crate::canonical_task_status_owned(&key)
+                } else {
+                    key
+                };
                 if view.hidden_groups.iter().any(|g| g == &key) {
                     continue;
                 }

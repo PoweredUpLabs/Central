@@ -284,8 +284,8 @@ pub fn publish_sprint17(window: &CentralShell, vault: &VaultManager) -> Result<(
     if let Some(query) = queries.first() {
         let rows = vault.list_view(&query.id, Some(&owner))?;
         publish_list(window, &rows);
-        let days = vault.calendar_view(&query.id, "due", Some(&owner))?;
-        publish_calendar(window, "due", &days);
+        let days = vault.calendar_view(&query.id, db_core::DUE_DATE_KEY, Some(&owner))?;
+        publish_calendar(window, db_core::DUE_DATE_KEY, &days);
     }
     let graph = vault.link_graph(SPACE, Some(&owner))?;
     let is_home = vault.space_home_kind(SPACE)?.as_deref() == Some("graph");

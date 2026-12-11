@@ -1937,26 +1937,12 @@ fn decode_local_api_key(
 }
 
 fn lookup_property<'a>(doc: &'a ObjectDoc, key: &str) -> Option<&'a PropertyValue> {
-    let aliases: &[&str] = match key {
-        "due" | "due_at" | "due_date" => &["due_date", "due_at", "due"],
-        "title" | "name" => &["name", "title"],
-        other => {
-            return doc
-                .public_properties
-                .get(other)
-                .or_else(|| doc.private_properties.get(other));
-        }
-    };
-    for alias in aliases {
-        if let Some(value) = doc
-            .public_properties
-            .get(*alias)
-            .or_else(|| doc.private_properties.get(*alias))
-        {
-            return Some(value);
-        }
-    }
-    None
+    crate::doc_property(doc, key).or_else(|| match key {
+        "due" | "due_at" => crate::doc_property(doc, crate::DUE_DATE_KEY),
+        "title" => crate::doc_property(doc, "name"),
+        "name" => crate::doc_property(doc, "title"),
+        _ => None,
+    })
 }
 
 pub(crate) fn evaluate_predicate(doc: &ObjectDoc, predicate: &FilterPredicate) -> bool {
@@ -1970,8 +1956,26 @@ pub(crate) fn evaluate_predicate(doc: &ObjectDoc, predicate: &FilterPredicate) -
     };
 
     match predicate.operator {
-        FilterOperator::Eq => actual == &predicate.value,
-        FilterOperator::NotEq => actual != &predicate.value,
+        FilterOperator::Eq => {
+            if predicate.property_key == "status" {
+                match (actual.as_text(), predicate.value.as_text()) {
+                    (Some(left), Some(right)) => crate::status_values_eq(left, right),
+                    _ => actual == &predicate.value,
+                }
+            } else {
+                actual == &predicate.value
+            }
+        }
+        FilterOperator::NotEq => {
+            if predicate.property_key == "status" {
+                match (actual.as_text(), predicate.value.as_text()) {
+                    (Some(left), Some(right)) => !crate::status_values_eq(left, right),
+                    _ => actual != &predicate.value,
+                }
+            } else {
+                actual != &predicate.value
+            }
+        }
         FilterOperator::Contains => match (actual, &predicate.value) {
             (PropertyValue::Text(haystack), PropertyValue::Text(needle)) => {
                 haystack.contains(needle.as_str())

@@ -282,6 +282,13 @@ fn sql_value_expr(key: &str) -> String {
     match canonical_property_key(key) {
         "created_at" => "o.created_at".into(),
         "updated_at" => "o.updated_at".into(),
+        "due_date" => {
+            let path = json_prop_path(crate::DUE_DATE_KEY);
+            let legacy = json_prop_path(crate::DUE_DATE_LEGACY_KEY);
+            format!(
+                "COALESCE(json_extract(o.public_props_json, '{path}'), json_extract(o.private_props_json, '{path}'), json_extract(o.public_props_json, '{legacy}'), json_extract(o.private_props_json, '{legacy}'))"
+            )
+        }
         other => {
             let path = json_prop_path(other);
             format!(
@@ -313,6 +320,19 @@ fn push_sql_filter(
                 params_vec.push(Box::new(*ts));
             }
             other => {
+                if pred.property_key == "status" {
+                    let aliases = crate::status_storage_aliases(&property_sql_literal(other));
+                    if !aliases.is_empty() {
+                        let mut parts = Vec::new();
+                        for alias in aliases {
+                            let i = params_vec.len() + 1;
+                            parts.push(format!("{expr} = ?{i}"));
+                            params_vec.push(Box::new((*alias).to_string()));
+                        }
+                        where_clauses.push(format!("({})", parts.join(" OR ")));
+                        return;
+                    }
+                }
                 let needle = property_sql_literal(other);
                 where_clauses.push(format!("{expr} = ?{idx}"));
                 params_vec.push(Box::new(needle));
