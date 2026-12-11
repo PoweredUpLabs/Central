@@ -54,6 +54,8 @@ pub struct PrivacyFilter {
     pub kind: Option<GranteeKind>,
     /// Space filter (the Space sidebar's Shared data link).
     pub space_id: Option<String>,
+    /// One object (properties sidebar → Privacy & sharing).
+    pub object_id: Option<String>,
     pub text: String,
     /// Table sort column (see `AccessQuery::sort`).
     pub sort: String,
@@ -502,6 +504,7 @@ pub fn project_privacy(
                 &AccessQuery {
                     kinds: filter.kind.into_iter().collect(),
                     space_ids,
+                    object_ids: filter.object_id.clone().into_iter().collect(),
                     text: filter.text.clone(),
                     state: filter.state,
                     sort: if filter.group_by_space && filter.sort.is_empty() {

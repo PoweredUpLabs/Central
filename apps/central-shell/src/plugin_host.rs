@@ -174,39 +174,65 @@ fn split(qualified: &str) -> Result<(&str, &str), HostError> {
         .ok_or_else(|| HostError::NotFound(qualified.to_string()))
 }
 
+fn plugin_grantee_key(plugin_id: &str) -> String {
+    format!("plugin:{plugin_id}")
+}
+
+fn plugin_capability(vault: &VaultManager, plugin_id: &str) -> Result<QueryCapability, HostError> {
+    vault
+        .grantee_capability(&plugin_grantee_key(plugin_id))
+        .map_err(backend)
+}
+
+fn query_with_capability(
+    vault: &VaultManager,
+    q: &ObjectQuery,
+    cap: &QueryCapability,
+) -> Result<Vec<ObjectSnapshot>, HostError> {
+    let ty = q.type_key.as_deref().map(object_type);
+    let spaces = match &q.space_id {
+        Some(s) => vec![s.clone()],
+        None => vault
+            .list_spaces()
+            .map_err(backend)?
+            .into_iter()
+            .map(|s| s.space_id)
+            .collect(),
+    };
+    let mut out = Vec::new();
+    for space in spaces {
+        let docs = vault
+            .query_objects(&space, ty.as_ref(), &[], Some(cap))
+            .map_err(backend)?;
+        for doc in docs {
+            let snap = snapshot(&doc);
+            if q.filters
+                .iter()
+                .all(|(k, v)| snap.properties.get(k) == Some(v))
+            {
+                out.push(snap);
+            }
+            if q.limit.is_some_and(|n| out.len() >= n) {
+                return Ok(out);
+            }
+        }
+    }
+    Ok(out)
+}
+
 impl Host for ShellHost {
     fn query(&self, q: &ObjectQuery) -> Result<Vec<ObjectSnapshot>, HostError> {
+        self.with_vault(|vault| query_with_capability(vault, q, &QueryCapability::owner()))
+    }
+
+    fn query_for_plugin(
+        &self,
+        plugin_id: &str,
+        q: &ObjectQuery,
+    ) -> Result<Vec<ObjectSnapshot>, HostError> {
         self.with_vault(|vault| {
-            let ty = q.type_key.as_deref().map(object_type);
-            let spaces = match &q.space_id {
-                Some(s) => vec![s.clone()],
-                None => vault
-                    .list_spaces()
-                    .map_err(backend)?
-                    .into_iter()
-                    .map(|s| s.space_id)
-                    .collect(),
-            };
-            let cap = QueryCapability::owner();
-            let mut out = Vec::new();
-            for space in spaces {
-                let docs = vault
-                    .query_objects(&space, ty.as_ref(), &[], Some(&cap))
-                    .map_err(backend)?;
-                for doc in docs {
-                    let snap = snapshot(&doc);
-                    if q.filters
-                        .iter()
-                        .all(|(k, v)| snap.properties.get(k) == Some(v))
-                    {
-                        out.push(snap);
-                    }
-                    if q.limit.is_some_and(|n| out.len() >= n) {
-                        return Ok(out);
-                    }
-                }
-            }
-            Ok(out)
+            let cap = plugin_capability(vault, plugin_id)?;
+            query_with_capability(vault, q, &cap)
         })
     }
 
@@ -250,9 +276,22 @@ impl Host for ShellHost {
     }
 
     fn object_type(&self, object_id: &str) -> Result<Option<String>, HostError> {
+        self.object_type_for_plugin("", object_id)
+    }
+
+    fn object_type_for_plugin(
+        &self,
+        plugin_id: &str,
+        object_id: &str,
+    ) -> Result<Option<String>, HostError> {
         self.with_vault(|vault| {
+            let cap = if plugin_id.is_empty() {
+                QueryCapability::owner()
+            } else {
+                plugin_capability(vault, plugin_id)?
+            };
             Ok(vault
-                .get_object(object_id)
+                .get_object_with_capability(object_id, &cap)
                 .map_err(backend)?
                 .map(|d| d.object_type.canonical_name().to_string()))
         })

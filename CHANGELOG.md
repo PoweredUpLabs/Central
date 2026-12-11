@@ -26,6 +26,12 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **Plugin-scoped reads and Shared with inspector** (`CNTRL-F-046` / #218, branch
+  `grok/issue-218-remaining`): plugin host queries run through
+  `plugin:{id}` grantee checks (`ENG.XRT.010.402`), the properties sidebar shows
+  a Shared with row and popover from the access ledger (`SHL.RSB.210.401`,
+  `SHL.RSB.410.401`, `ENG.VLT.320.289`), and the Space sidebar Shared data link
+  opens Privacy & sharing filtered to that Space (`SHL.SPC.230.105`).
 - **Windows 11 build, NSIS installer, and 0.1.0 release pipeline** (`CNTRL-F-001`
   / #133, branch `antigrav/cntrl-f-001-windows-release`). Static CRT
   (`.cargo/config.toml` `+crt-static`), embedded icon and `VERSIONINFO`

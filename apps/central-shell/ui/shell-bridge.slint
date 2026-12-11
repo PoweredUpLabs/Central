@@ -16,6 +16,7 @@ import {
     UiSchemaProperty,
     UiTemplateCard,
     UiShareSpaceGroup,
+    UiSharedWithPopoverRow,
 } from "models.slint";
 import { UiSearchHit } from "topbar/search-palette.slint";
 
@@ -231,6 +232,8 @@ export global CentralUiBridge {
         thumbnail_bytes: 0,
     };
     in-out property <[UiProperty]> active_object_properties: [];
+    in-out property <bool> active_shared_with_popover_open: false;
+    in-out property <[UiSharedWithPopoverRow]> active_shared_with_rows: [];
     // SHL.RSB.210.101 Properties sidebar: row keys, Type first ("type,tag,status"),
     // and the active object's type object id for the Edit type button.
     in-out property <string> active_object_property_rows: "type";
@@ -356,6 +359,9 @@ export global CentralUiBridge {
     callback update_object_title(/* obj_id */ string, /* new_title */ string);
     callback change_object_type(/* obj_id */ string, /* new_type_key */ string);
     callback update_object_property(/* obj_id */ string, /* prop_key */ string, /* prop_type */ string, /* value */ string, /* is_public */ bool);
+    callback toggle_shared_with_row(/* grant_id */ string);
+    callback open_privacy_for_object();
+    callback move_shared_person(/* grantee_key */ string);
     // CVS.BLK.120.201.DSK select popover: add an option and give the object that value.
     callback create_select_option(/* obj_id */ string, /* prop_key */ string, /* name */ string, /* is_public */ bool);
     callback toggle_property_visibility(/* obj_id */ string, /* prop_key */ string);

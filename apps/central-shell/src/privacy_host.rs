@@ -320,8 +320,20 @@ where
         {
             let mut st = s.borrow_mut();
             st.filter.space_id = (!space_id.is_empty()).then(|| space_id.to_string());
+            st.filter.object_id = None;
             st.filter.detail = None;
             st.filter.page = 0;
+        }
+        refresh(&w, s);
+    });
+    on!(on_open_for_object, |s, w, object_id: SharedString| {
+        {
+            let mut st = s.borrow_mut();
+            st.filter.object_id = (!object_id.is_empty()).then(|| object_id.to_string());
+            st.filter.space_id = None;
+            st.filter.detail = None;
+            st.filter.page = 0;
+            st.filter.view = PrivacyView::Table;
         }
         refresh(&w, s);
     });

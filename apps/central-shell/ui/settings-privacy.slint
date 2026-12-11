@@ -5,7 +5,7 @@
 // fills it from the access ledger through `ui_bridge::privacy`.
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
-import { SettingsCard, SettingsRow, SettingsToggle, SettingsButton, SettingsSection, SettingsSegmented } from "settings/kit.slint";
+import { SettingsCard, SettingsRow, SettingsToggle, SettingsButton, SettingsSection, SettingsSegmented, SettingsPageTitle } from "settings/kit.slint";
 
 export struct PrivacyChipRow {
     kind: string,
@@ -125,6 +125,7 @@ export global SettingsPrivacyBridge {
     callback next-page();
     callback prev-page();
     callback open-for-space(string);
+    callback open-for-object(string);
     callback clear-space();
 }
 
@@ -707,7 +708,15 @@ export component SettingsPrivacyHost inherits Window {
         col := VerticalLayout {
             padding: CentralTokens.spacing-md;
             alignment: start;
-            SettingsPrivacySurface { }
+            VerticalLayout {
+                alignment: start;
+                spacing: CentralTokens.spacing-md;
+                accessible-role: groupbox;
+                accessible-label: "SHL.SET.070.012.DSK";
+                accessible-value: "Privacy & sharing";
+                SettingsPageTitle { text: "Privacy & sharing"; }
+                SettingsPrivacySurface { }
+            }
         }
     }
     SettingsPrivacyToast {
