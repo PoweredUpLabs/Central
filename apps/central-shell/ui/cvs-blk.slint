@@ -560,6 +560,29 @@ export component ObjectPageEditor inherits Flickable {
                                         }
                                     }
                                 }
+
+                                if chip-touch.has-hover && prop.hover_tip != "" : Rectangle {
+                                    y: parent.height + 4px;
+                                    width: tip-text.preferred-width + 16px;
+                                    height: tip-text.preferred-height + 12px;
+                                    border-radius: CentralTokens.radius-sm;
+                                    background: CentralTokens.color-bg-surface-elevated;
+                                    border-width: 1px;
+                                    border-color: CentralTokens.color-border-subtle;
+                                    accessible-role: text;
+                                    accessible-label: "CVS.BLK.120.301.DSK";
+                                    accessible-value: prop.key + "|" + prop.hover_tip;
+
+                                    tip-text := Text {
+                                        x: 8px;
+                                        y: 6px;
+                                        width: parent.width - 16px;
+                                        text: prop.hover_tip;
+                                        color: CentralTokens.color-text-secondary;
+                                        font-size: CentralTokens.font-body-sm;
+                                        wrap: word-wrap;
+                                    }
+                                }
                             }
                         }
 

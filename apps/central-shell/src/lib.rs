@@ -695,6 +695,7 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
                     .collect::<Vec<_>>(),
             )),
             allowed_types_csv: SharedString::from(p.allowed_types_csv.as_str()),
+            hover_tip: SharedString::from(p.hover_tip.as_str()),
         })
         .collect();
     // SHL.RSB.210.101 — the sidebar's row keys and the type for Edit type.
