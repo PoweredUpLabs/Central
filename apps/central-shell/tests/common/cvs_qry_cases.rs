@@ -233,7 +233,6 @@ pub async fn anytype_view_bar_layout() -> Result<(), String> {
 
     let row = [
         "CVS.QRY.010.001.DSK@tab:table",
-        "CVS.QRY.010.001.DSK@tab:shared_data",
         "CVS.QRY.010.201.DSK",
         "CVS.QRY.110.204.DSK@menu:filter",
         "CVS.QRY.120.201.DSK@menu:sort",
@@ -263,8 +262,8 @@ pub async fn anytype_view_bar_layout() -> Result<(), String> {
             return Err(format!("{kb} should sit right of {ka}"));
         }
     }
-    let (filter, new) = (&rects[3], &rects[6]);
-    if filter.0 - (rects[2].0 + rects[2].2) < 100.0 {
+    let (filter, new) = (&rects[2], &rects[5]);
+    if filter.0 - (rects[1].0 + rects[1].2) < 100.0 {
         return Err("filter, sort and view buttons should sit at the bar's right end".into());
     }
     let bar_bottom = rects[0].1 + rects[0].3;

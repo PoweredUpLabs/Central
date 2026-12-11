@@ -237,7 +237,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.SPC.230.101.DSK` Pinned Favorites list (📋)
 - `SHL.SPC.230.102.DSK` Saved Views nav links (📋)
 - `SHL.SPC.230.103.DSK` Installed Tool shortcut links (📋)
-- `SHL.SPC.230.105.DSK` Shared data sidebar link to the Shared Data ledger (`CVS.SHR`) (📋) — `space-sidebar.slint`; approved 2026-12-03. (`230.104` is per-member favorites on the later roadmap.)
+- `SHL.SPC.230.105.DSK` Shared data sidebar link: opens Settings › Privacy & sharing filtered to the Space (`CVS.SHR`) (📋) — `space-sidebar.slint`; approved 2026-12-03. (`230.104` is per-member favorites on the later roadmap.)
 - `SHL.SPC.240.201.DSK` Trash / Bin soft-delete list (📋)
 - `SHL.SPC.240.202.DSK` Restore from Bin (📋)
 - `SHL.SPC.240.203.DSK` Permanent purge from Bin (📋)
@@ -307,6 +307,7 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RSB`, not `CVS` (
 - `SHL.SET.070.008.DSK` Settings window · API keys (📋) — features: `SHL.SET.230.201`, `230.202`, `230.301`
 - `SHL.SET.070.009.DSK` Settings window · Shortcuts & help (📋) — features: `SHL.SET.800.301`, `260.101`
 - `SHL.SET.070.010.DSK` Settings window · Updates (📋) — feature: `SHL.SET.270.201`
+- `SHL.SET.070.012.DSK` Settings window · Privacy & sharing, the only sharing page (Simple, Table, Shared with you, Activity) (📋) — #218, features: `CVS.SHR.*`
 - `SHL.SET.410.001.DSK` Lock Central dialog · PIN (component `lock-central-dialog`) (📋) — feature: `SHL.SET.250.202`
 - `SHL.SET.410.002.DSK` Lock Central dialog · Password (component `lock-central-dialog`) (📋) — features: `SHL.SET.250.202`, `SHL.SET.250.305`
 
@@ -379,12 +380,19 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `CVS.QRY.240.102.DSK` Gallery CAS thumbnail binding (<20KB) (📋) — prior evidence (unverified, was 📋): depends on `.240.201`
 - `CVS.QRY.420.001.DSK` RadialClockPicker analog dial (📋) — prior evidence (unverified, was 🧪): hour/duration quick controls only; not full analog component
 
-**CVS.SHR — Shared Data Audit Dashboard**
+**CVS.SHR — Privacy & sharing (Settings page, #218; replaces the Shared Data canvas)**
 
-- `CVS.SHR.210.101.DSK` Outbound shared objects table (📋) — prior evidence (unverified, was 🧪): shared_data tab
-- `CVS.SHR.210.102.DSK` Inbound shared objects table (📋)
-- `CVS.SHR.210.103.DSK` Group grants by Space (generic labels) (📋) — prior evidence (unverified, was 🧪): (no path noted)
-- `CVS.SHR.210.401.DSK` 1-click Revoke Share (📋) — prior evidence (unverified, was ✅): `UiIntent::RevokeShareGrant`
+- `CVS.SHR.110.101.DSK` Chip row: a count per kind of grantee (People, Spaces, AI, Connectors, Plugins, Public); a chip filters the page (📋) — tests: `cvs_shr_110_101_*`
+- `CVS.SHR.110.102.DSK` Grantee cards: one card per kind, one row per grantee with tier, reach, private-properties rule and an on/off switch (📋) — tests: `cvs_shr_110_102_*`
+- `CVS.SHR.250.101.DSK` Grantee detail: every Space, type and object it can reach (📋) — tests: `cvs_shr_250_101_*`
+- `CVS.SHR.250.401.DSK` Grantee detail switches: private properties, one switch per grant, Turn off everything (📋) — tests: `cvs_shr_250_401_*`
+- `CVS.SHR.210.101.DSK` Table view: one row per object and grantee, search, On/Off/All, sort, 100 per page (📋) — tests: `cvs_shr_210_101_*`
+- `CVS.SHR.210.102.DSK` Shared with you: objects other Spaces shared in (📋) — tests: `cvs_shr_210_102_*`
+- `CVS.SHR.210.103.DSK` Table Group by Space (📋) — tests: `cvs_shr_210_103_*`
+- `CVS.SHR.210.401.DSK` Per-row switch: one object off at once, Undo toast for 5 seconds (📋) — tests: `cvs_shr_210_401_*`
+- `CVS.SHR.270.101.DSK` Activity: the access audit trail, newest first (📋) — tests: `cvs_shr_270_101_*`
+- `CVS.SHR.420.401.DSK` Confirm dialog before a big switch-off (📋) — tests: `cvs_shr_420_401_*`
+- `CVS.SHR.910.101.DSK` Empty state: "Only you can see your objects." (📋) — tests: `cvs_shr_910_101_*`
 
 **CVS.SCM — Schema, Types & Templates Manager**
 
@@ -550,6 +558,12 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `ENG.VLT.220.101.COR` Query objects by Space, type, and property filter from the SQLite projection — **only** query path for UI / HTTP / MCP; requires `QueryCapability` (owner full access, or verified UCAN scope; `None` → empty; no caller SQL) (📋) — tests: `eng_vlt_220_101_*` in `crates/db-core`
 - `ENG.VLT.390.201.COR` Every write to an object is recorded as a change on that object's document; no write edits the SQLite row alone (📋) — recoded from `ENG.VLT.310.201.COR`, which is the Agent type in `docs/content-model/types.md`
 - `ENG.VLT.390.202.COR` A change and its projection rows commit in one transaction (📋) — recoded from `ENG.VLT.320.201.COR`, which is the Added date property in `docs/content-model/properties.md`
+- `ENG.VLT.420.201.COR` Access ledger: one row per grant, rebuilt from share grants, members, API keys and publishing, with per-object exclusions (📋) — #218, tests: `eng_vlt_420_201_*`
+- `ENG.VLT.420.101.COR` Permissions query over the ledger, owner only (📋) — #218, tests: `eng_vlt_420_101_*`
+- `ENG.VLT.420.401.COR` Every non-owner read checks the object, not only its Space; API keys never see private properties (📋) — #218, tests: `eng_vlt_420_401_*`
+- `ENG.VLT.420.402.COR` Switching a share off revokes its UCAN and sync refuses it (📋) — #218, tests: `eng_vlt_420_402_*`
+- `ENG.VLT.420.403.COR` Append-only access audit trail (📋) — #218, tests: `eng_vlt_420_403_*`
+- `ENG.VLT.320.289.COR` Shared with: computed System property read from the ledger, never stored (📋) — #218, tests: `eng_vlt_320_289_*`
 
 **ENG.SYN**
 
@@ -584,6 +598,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 **ENG.OPS**
 
 - `ENG.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate (📋)
+- `ENG.OPS.090.101.BLD` Gate: non-owner surfaces read objects only through the access check; nothing edits the access audit trail (📋) — #218, tests: `eng_ops_090_101_*`
 - `ENG.OPS.080.101.BLD` Plugin layout gate: `plugin.toml`, shell feature and registry line per `plugins/*` crate; core never depends on a plugin (📋)
 
 ### Status counts

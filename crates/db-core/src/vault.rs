@@ -55,6 +55,8 @@ pub enum VaultError {
     PortableFolder(String),
     #[error("{0}")]
     InvalidInput(String),
+    #[error("access denied: {0}")]
+    AccessDenied(String),
     #[error("property format is fixed after creation for {key}")]
     FormatFixed { key: String },
     #[error("property scope is fixed after creation for {key}")]
@@ -200,6 +202,7 @@ impl VaultManager {
             manager.reconcile_schema_tiers(&space.space_id)?;
         }
         manager.ensure_search_index()?;
+        manager.reconcile_access_ledger()?;
 
         Ok(manager)
     }
@@ -1027,6 +1030,42 @@ impl VaultManager {
         Ok(self.indexer.get_object(object_id)?)
     }
 
+    /// One object read for any caller that is not the owner (API key, UCAN, plugin).
+    ///
+    /// Checks the Space, the object scope and the private-property rule in one place.
+    /// `Ok(None)`: no such object. `Err(AccessDenied)`: outside the capability.
+    /// `write` asks for write access (the caller checks its own write scope too).
+    /// Dewey: `ENG.VLT.420.401.COR`.
+    pub fn get_object_with_capability(
+        &self,
+        object_id: &str,
+        capability: &QueryCapability,
+    ) -> Result<Option<ObjectDoc>, VaultError> {
+        let Some(mut doc) = self.indexer.get_object(object_id)? else {
+            return Ok(None);
+        };
+        if let QueryCapability::Grantee { grantee_key, .. } = capability {
+            return match self.check_access(grantee_key, object_id, false)? {
+                crate::access::AccessDecision::Allow { include_private } => {
+                    if !include_private {
+                        doc.private_properties.clear();
+                    }
+                    Ok(Some(doc))
+                }
+                crate::access::AccessDecision::Deny => {
+                    Err(VaultError::AccessDenied(object_id.to_string()))
+                }
+            };
+        }
+        if !capability.allows_space(&doc.space_id) || !capability.allows_object(&doc.id) {
+            return Err(VaultError::AccessDenied(object_id.to_string()));
+        }
+        if !capability.allow_private_fields() {
+            doc.private_properties.clear();
+        }
+        Ok(Some(doc))
+    }
+
     /// Lists objects in a Space (optional type). Delegates to [`Self::query_objects`].
     pub fn list_space_objects(
         &self,
@@ -1131,6 +1170,12 @@ impl VaultManager {
         value: PropertyValue,
         is_public: bool,
     ) -> Result<ObjectDoc, VaultError> {
+        if key == crate::access::SHARED_WITH_KEY {
+            // Shared with is computed from the access ledger and never stored.
+            return Err(VaultError::InvalidInput(
+                "Shared with is set by Central and can't be edited".into(),
+            ));
+        }
         self.reject_locked_schema_write(object_id, key, Some(&value))?;
         let now = chrono::Utc::now().timestamp_millis();
         let author = self.public_key_hex.clone();
@@ -1395,7 +1440,7 @@ impl VaultManager {
         let shared_properties: Vec<String> = doc.public_properties.keys().cloned().collect();
         let now = chrono::Utc::now().timestamp_millis();
         let grant = ShareGrant {
-            grant_id: format!("grant-{}-{}", doc.id, target_space),
+            grant_id: format!("grant-{}-{}-{now}", doc.id, target_space),
             object_id: doc.id.clone(),
             source_space: doc.space_id.clone(),
             target_space: target_space.to_string(),
@@ -1409,12 +1454,15 @@ impl VaultManager {
             revoked_at: None,
         };
         self.indexer.upsert_share_grant(&grant)?;
+        self.reconcile_access_ledger()?;
         Ok(grant)
     }
 
     pub fn revoke_share_grant(&self, grant_id: &str) -> Result<bool, VaultError> {
         let now = chrono::Utc::now().timestamp_millis();
-        Ok(self.indexer.revoke_share_grant(grant_id, now)?)
+        let revoked = self.indexer.revoke_share_grant(grant_id, now)?;
+        self.reconcile_access_ledger()?;
+        Ok(revoked)
     }
 
     pub fn list_share_grants(&self, space_id: &SpaceId) -> Result<Vec<ShareGrant>, VaultError> {

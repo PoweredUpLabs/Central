@@ -179,10 +179,17 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `CVS.SHR`
 
-- [ ] `CVS.SHR.210.101.DSK` Outbound shared objects table <!-- tests: cvs_shr_210_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `CVS.SHR.210.102.DSK` Inbound shared objects table <!-- tests: cvs_shr_210_102_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `CVS.SHR.210.103.DSK` Group grants by Space (generic labels) <!-- tests: cvs_shr_210_103_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `CVS.SHR.210.401.DSK` 1-click Revoke Share <!-- tests: cvs_shr_210_401_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `CVS.SHR.210.101.DSK` Privacy & sharing Table view: one row per object and grantee, search, On/Off/All, sort, paging <!-- tests: cvs_shr_210_101_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.210.102.DSK` Privacy & sharing Shared with you: objects other Spaces shared in <!-- tests: cvs_shr_210_102_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.210.103.DSK` Privacy & sharing Table Group by Space <!-- tests: cvs_shr_210_103_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.210.401.DSK` Privacy & sharing per-row switch: one object off at once, with Undo <!-- tests: cvs_shr_210_401_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.110.101.DSK` Privacy & sharing chip row: a count per kind of grantee; a chip filters the page <!-- tests: cvs_shr_110_101_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.110.102.DSK` Privacy & sharing grantee cards: tier, reach, private-properties rule and a switch per grantee <!-- tests: cvs_shr_110_102_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.250.101.DSK` Privacy & sharing grantee detail opens and closes <!-- tests: cvs_shr_250_101_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.250.401.DSK` Privacy & sharing detail switches: private properties, one per grant, Turn off everything <!-- tests: cvs_shr_250_401_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.270.101.DSK` Privacy & sharing Activity lists the access audit trail, newest first <!-- tests: cvs_shr_270_101_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.420.401.DSK` Privacy & sharing asks before a big switch-off; Cancel changes nothing <!-- tests: cvs_shr_420_401_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.910.101.DSK` Privacy & sharing empty state: Only you can see your objects. <!-- tests: cvs_shr_910_101_* in apps/central-shell/tests; issue #218 -->
 
 #### `CVS.SCM`
 
@@ -375,6 +382,11 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.VLT.380.203.COR` A portable JSON bundle exports and re-imports a space including file bytes <!-- tests: eng_vlt_380_203_* in crates/db-core; sprint 55; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.380.204.COR` Export of a view exports the current result set only <!-- tests: eng_vlt_380_204_* in crates/db-core; sprint 55; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.380.101.COR` Bundle import refuses an unsupported manifest version with a clear error <!-- tests: eng_vlt_380_101_* in crates/db-core; sprint 55; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.420.401.COR` Every read or write by an API key, MCP client or member checks the object's own access, not only its Space; an API key never sees private properties <!-- tests: eng_vlt_420_401_* in crates/local-api; issue #218 -->
+- [ ] `ENG.VLT.420.402.COR` Switching a share off stops it at once: the grant's UCAN is revoked, sync refuses it and the shared copy is dropped <!-- tests: eng_vlt_420_402_* in crates/db-sync; issue #218 -->
+- [ ] `ENG.VLT.420.201.COR` Access ledger: one row per grant (person, Space, AI, connector, plugin, public page or Space), filled from share grants, members, API keys and publishing, with per-object exclusions <!-- tests: eng_vlt_420_201_* in crates/db-core; issue #218 -->
+- [ ] `ENG.VLT.420.101.COR` Permissions query: filter every grant by kind, tier, grantee, Space, type, object, access, private, state and text, grouped or flat, owner only <!-- tests: eng_vlt_420_101_* in crates/db-core; issue #218 -->
+- [ ] `ENG.VLT.420.403.COR` Every grant, switch-off, exclusion and refused attempt is written to an append-only audit trail <!-- tests: eng_vlt_420_403_* in crates/db-core; issue #218 -->
 
 #### `ENG.SYN`
 
@@ -458,6 +470,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.OPS.050.201.BLD` A vault fixture from the previous tagged release opens in this build <!-- sprint 58; tests: eng_ops_050_201_*; not promoted pending Joshua review -->
 - [ ] `ENG.OPS.050.202.BLD` Performance budgets for 10k objects, 10k-row paging and 2k-block typing are measured as tests <!-- sprint 58; tests: eng_ops_050_202_*; not promoted pending Joshua review -->
 - [ ] `ENG.OPS.050.101.BLD` The install doc names Omarchy, pacman/yay, XDG paths and the cloud-sync warning <!-- sprint 58; tests: eng_ops_050_101_*; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.090.101.BLD` Gate: non-owner surfaces read objects only through the access check, and nothing edits the access audit trail <!-- tests: eng_ops_090_101_* in crates/db-core; issue #218 -->
 
 
 ## Alpha release: built-in types and properties
@@ -534,6 +547,7 @@ An entry is done when a Space created by the alpha build has it, with the right 
 - [x] `ENG.VLT.320.231.COR` Header alignment property: left, centered or right, stored on the type (#204)
 - [x] `ENG.VLT.320.287.COR` Full width property, stored on the type (#204)
 - [x] `ENG.VLT.320.288.COR` Properties view property: line or list, stored on the type (#204)
+- [ ] `ENG.VLT.320.289.COR` Shared with property <!-- tests: eng_vlt_320_289_* in crates/db-core; computed, never stored; issue #218 -->
 
 #### Default properties
 

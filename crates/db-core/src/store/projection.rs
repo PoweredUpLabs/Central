@@ -185,6 +185,17 @@ pub fn query_page_sql(
     let mut params_vec: Vec<Box<dyn rusqlite::types::ToSql>> =
         vec![Box::new(query.space_id.clone())];
 
+    // Grantee: the ledger check is part of the same statement (no cache), so a
+    // switch takes effect on the next call (`ENG.VLT.420.401.COR`).
+    if let QueryCapability::Grantee { grantee_key, .. } = capability {
+        where_clauses.push(format!(
+            "EXISTS (SELECT 1 FROM access_grants g WHERE g.grantee_key = ?{} AND {})",
+            params_vec.len() + 1,
+            crate::access::covers_sql()
+        ));
+        params_vec.push(Box::new(grantee_key.clone()));
+    }
+
     if !query.object_types.is_empty() {
         let mut placeholders = Vec::with_capacity(query.object_types.len());
         for object_type in &query.object_types {
