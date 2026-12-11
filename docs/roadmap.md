@@ -59,6 +59,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.SPC.220.101.DSK` Object Types / Sets tree with live SQLite counts <!-- prior evidence unverified (✅): n/a -->
 - [ ] `SHL.SPC.220.201.DSK` Click Object Type → route Zone 4 to Query View <!-- prior evidence unverified (✅): n/a -->
 - [ ] `SHL.SPC.220.202.DSK` + New Type popover / custom type creation <!-- prior evidence unverified (✅): `UiIntent::CreateCustomType` -->
+- [ ] `SHL.SPC.220.204.DSK` Sidebar New object offers Task and opens the new task <!-- tests: shl_spc_220_204_*; not promoted pending Joshua review -->
 - [ ] `SHL.SPC.230.101.DSK` Pinned Favorites list
 - [ ] `SHL.SPC.230.102.DSK` Saved Views nav links
 - [ ] `SHL.SPC.230.103.DSK` Installed Tool shortcut links

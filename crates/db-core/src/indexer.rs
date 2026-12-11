@@ -1937,9 +1937,7 @@ fn decode_local_api_key(
 }
 
 fn lookup_property<'a>(doc: &'a ObjectDoc, key: &str) -> Option<&'a PropertyValue> {
-    doc.public_properties
-        .get(key)
-        .or_else(|| doc.private_properties.get(key))
+    crate::doc_property(doc, key)
 }
 
 pub(crate) fn evaluate_predicate(doc: &ObjectDoc, predicate: &FilterPredicate) -> bool {
@@ -1948,8 +1946,26 @@ pub(crate) fn evaluate_predicate(doc: &ObjectDoc, predicate: &FilterPredicate) -
     };
 
     match predicate.operator {
-        FilterOperator::Eq => actual == &predicate.value,
-        FilterOperator::NotEq => actual != &predicate.value,
+        FilterOperator::Eq => {
+            if predicate.property_key == "status" {
+                match (actual.as_text(), predicate.value.as_text()) {
+                    (Some(left), Some(right)) => crate::status_values_eq(left, right),
+                    _ => actual == &predicate.value,
+                }
+            } else {
+                actual == &predicate.value
+            }
+        }
+        FilterOperator::NotEq => {
+            if predicate.property_key == "status" {
+                match (actual.as_text(), predicate.value.as_text()) {
+                    (Some(left), Some(right)) => !crate::status_values_eq(left, right),
+                    _ => actual != &predicate.value,
+                }
+            } else {
+                actual != &predicate.value
+            }
+        }
         FilterOperator::Contains => match (actual, &predicate.value) {
             (PropertyValue::Text(haystack), PropertyValue::Text(needle)) => {
                 haystack.contains(needle.as_str())

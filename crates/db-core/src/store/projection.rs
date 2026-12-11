@@ -162,10 +162,34 @@ pub fn query_page_sql(
                 params_vec.push(Box::new(if *b { 1i64 } else { 0i64 }));
             }
             (FilterOperator::Eq, other) => {
+                if pred.property_key == "status" {
+                    let aliases = crate::status_storage_aliases(&property_sql_literal(other));
+                    if !aliases.is_empty() {
+                        let mut parts = Vec::new();
+                        for alias in aliases {
+                            let i = params_vec.len() + 1;
+                            parts.push(format!(
+                                "json_extract(o.public_props_json, '{path}') = ?{i}"
+                            ));
+                            params_vec.push(Box::new((*alias).to_string()));
+                        }
+                        where_clauses.push(format!("({})", parts.join(" OR ")));
+                        continue;
+                    }
+                }
                 let needle = property_sql_literal(other);
-                where_clauses.push(format!(
-                    "json_extract(o.public_props_json, '{path}') = ?{idx}"
-                ));
+                if pred.property_key == crate::DUE_DATE_KEY {
+                    let due_path = json_prop_path(crate::DUE_DATE_LEGACY_KEY);
+                    where_clauses.push(format!(
+                        "(json_extract(o.public_props_json, '{path}') = ?{idx} \
+                          OR (json_extract(o.public_props_json, '{path}') IS NULL \
+                              AND json_extract(o.public_props_json, '{due_path}') = ?{idx}))"
+                    ));
+                } else {
+                    where_clauses.push(format!(
+                        "json_extract(o.public_props_json, '{path}') = ?{idx}"
+                    ));
+                }
                 params_vec.push(Box::new(needle));
             }
             (FilterOperator::Gte, PropertyValue::Number(n)) => {

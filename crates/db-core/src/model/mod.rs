@@ -11,6 +11,7 @@ pub mod migrate39;
 pub mod option_object;
 pub mod property_object;
 pub mod query;
+pub mod task;
 pub mod type_object;
 pub mod values;
 pub mod view;
@@ -21,6 +22,13 @@ pub use member_object::{member_public_key, member_role, MEMBER_KIND};
 pub use option_object::{option_color, option_name, option_order, option_property_id, OPTION_KIND};
 pub use property_object::{
     property_format_of, property_is_system, property_key_of, property_name_of, PROPERTY_KIND,
+};
+pub use task::{
+    canonical_task_status, canonical_task_status_owned, display_property_key, doc_property,
+    doc_status, is_hidden_task_property, object_is_done, status_storage_aliases, status_values_eq,
+    DUE_DATE_KEY, DUE_DATE_LEGACY_KEY, STATUS_BEFORE_DONE_KEY, TASK_STATUS_BACKLOG,
+    TASK_STATUS_DESIGN, TASK_STATUS_DONE, TASK_STATUS_IN_PROGRESS, TASK_STATUS_OPTIONS,
+    TASK_STATUS_TODO,
 };
 pub use type_object::{
     type_featured_properties, type_full_width, type_icon, type_is_system, type_key_of,
