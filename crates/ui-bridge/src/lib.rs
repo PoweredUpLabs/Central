@@ -3779,7 +3779,7 @@ mod tests {
             .split(',')
             .filter(|s| !s.is_empty())
             .count();
-        assert_eq!(count_keys, 8, "{}", snapshot.space_type_counts);
+        assert_eq!(count_keys, 7, "{}", snapshot.space_type_counts);
         assert!(snapshot.ui_query_objects.is_empty());
     }
 

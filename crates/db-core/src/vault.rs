@@ -59,6 +59,8 @@ pub enum VaultError {
     FormatFixed { key: String },
     #[error("property scope is fixed after creation for {key}")]
     ScopeFixed { key: String },
+    #[error("type {key} is the space default type; pick another default before deleting it")]
+    DefaultTypeInUse { key: String },
     #[error("template stamp is read-only")]
     StampReadOnly,
     #[error("template version is not newer than the stamped version")]
@@ -574,8 +576,7 @@ impl VaultManager {
 
     pub fn resolve_type_from_key(&self, space_id: &str, type_key: &str) -> ObjectType {
         match type_key {
-            "note" | "page / note" => ObjectType::Note,
-            "page" => ObjectType::Page,
+            "note" | "page" | "page / note" => ObjectType::Note,
             "task" => ObjectType::Task,
             "person" | "contact" | "person / contact" => ObjectType::Person,
             "project" => ObjectType::Project,

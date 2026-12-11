@@ -17,6 +17,18 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **Note as sole base text type (no Page type) and New object row menu**
+  (`CNTRL-F-034` / #196, branch `antigrav/cntrl-f-034-note-base-type`, open):
+  removed the Page type from `catalog.rs` and `SYSTEM_TYPE_KEYS`; Note (`note`)
+  is a User default type with Basic layout and the Space default fallback;
+  `resolve_type_from_key` maps `page`, `note`, and `page / note` to
+  `ObjectType::Note`; `reconcile_schema_tiers` idempotently renames legacy
+  "Page / Note" to "Note" / "Notes", moves any `ObjectType::Page` objects to
+  `ObjectType::Note`, and bins any `"page"` type object; `bin_type_object`
+  refuses the Space default type with `VaultError::DefaultTypeInUse`; retired
+  the Sprint 23 wiki UI panels (`SHL.SPC.260.201`/`301`); and added the New
+  object menu row "⋯" menu (`SHL.SPC.420.101.DSK`) with **Set as default**
+  (`SHL.SPC.420.201.DSK`) and **Open type** (`SHL.SPC.420.202.DSK`).
 - **System properties and unified catalog seeding** (`CNTRL-F-031` / #193, branch
   `antigrav/cntrl-f-031-system-properties`): added all 47 Alpha property seeds
   to `crates/db-core/src/catalog.rs` matching `docs/content-model/properties.md`,

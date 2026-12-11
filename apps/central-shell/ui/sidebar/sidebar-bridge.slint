@@ -34,6 +34,7 @@ export global SidebarUiBridge {
     in-out property <string> create_result_id: "";
     in-out property <bool> create_used_template: false;
     in-out property <string> create_digest: "";
+    in-out property <string> create_row_menu_key: "";
     in-out property <bool> bin_open: false;
     in-out property <string> bin_selected_csv: "";
     in-out property <string> bin_digest: "count:0|titles:|selected:";
@@ -66,6 +67,7 @@ export global SidebarUiBridge {
     callback close-create-menu();
     callback set-create-search(/* query */ string);
     callback create-object(/* type_key */ string, /* template_id */ string);
+    callback set-default-type(/* type_key */ string);
     callback set-home(/* kind */ string, /* object_id */ string);
     callback cycle-home();
     callback toggle-show-empty-types();

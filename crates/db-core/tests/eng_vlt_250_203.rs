@@ -92,8 +92,8 @@ fn eng_vlt_250_203_central_seed_library() {
     let seeds = type_seeds();
     assert_eq!(
         doc_rows.len(),
-        14,
-        "expected 14 Alpha type object rows in types.md (all Alpha rows except Space)"
+        13,
+        "expected 13 Alpha type object rows in types.md (all Alpha rows except Space)"
     );
     assert_eq!(
         seeds.len(),
@@ -196,7 +196,6 @@ fn eng_vlt_250_203_central_seed_library() {
         "file",
         "image",
         "query",
-        "page",
         "note",
         "project",
         "task",

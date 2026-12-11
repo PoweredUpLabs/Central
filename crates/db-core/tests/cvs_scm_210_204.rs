@@ -28,7 +28,7 @@ fn cvs_scm_210_204_layout_settings_save_for_user_types_and_lock_for_system() {
             .clone()
     };
     let task = id_of("task");
-    let page = id_of("page");
+    let collection = id_of("collection");
 
     // Defaults: header on the left, properties in one line.
     let before = vault.type_layout_settings(&task).unwrap();
@@ -46,15 +46,19 @@ fn cvs_scm_210_204_layout_settings_save_for_user_types_and_lock_for_system() {
     assert_eq!(vault.type_layout_settings(&task).unwrap(), next);
 
     // System type: unchanged settings are a no-op; any change is refused.
-    let page_now = vault.type_layout_settings(&page).unwrap();
-    vault.set_type_layout_settings(&page, &page_now).unwrap();
-    let mut moved = page_now.clone();
+    let coll_now = vault.type_layout_settings(&collection).unwrap();
+    vault
+        .set_type_layout_settings(&collection, &coll_now)
+        .unwrap();
+    let mut moved = coll_now.clone();
     moved.header_position = HeaderPosition::Center;
     assert!(matches!(
-        vault.set_type_layout_settings(&page, &moved).unwrap_err(),
+        vault
+            .set_type_layout_settings(&collection, &moved)
+            .unwrap_err(),
         VaultError::SchemaLocked { .. }
     ));
-    assert_eq!(vault.type_layout_settings(&page).unwrap(), page_now);
+    assert_eq!(vault.type_layout_settings(&collection).unwrap(), coll_now);
 
     // Note is no longer a layout: the old slug reads as Basic.
     assert_eq!(layout_type_from_slug("note"), LayoutType::Basic);

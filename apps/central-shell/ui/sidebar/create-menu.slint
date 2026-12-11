@@ -1,6 +1,7 @@
 // Sprint 51 — create menu: search types, blank or default template.
 
-import { CentralTokens } from "../design-tokens.slint";
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { CentralUiBridge } from "../shell-bridge.slint";
 import { SidebarUiBridge, UiSidebarTypeRow } from "sidebar-bridge.slint";
 
 export component CreateMenu inherits Rectangle {
@@ -55,33 +56,142 @@ export component CreateMenu inherits Rectangle {
             accessible-value: SidebarUiBridge.default_type_key;
         }
 
-        for row[index] in SidebarUiBridge.create_types : Rectangle {
-            height: 26px;
-            border-radius: CentralTokens.radius-xs;
-            background: transparent;
-            HorizontalLayout {
-                padding-left: CentralTokens.spacing-xs;
-                padding-right: CentralTokens.spacing-xs;
-                alignment: space-between;
-                Text {
-                    text: row.name;
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-caption;
-                    vertical-alignment: center;
-                }
-                Text {
-                    text: row.empty ? "empty" : "\{row.count}";
-                    color: CentralTokens.color-text-muted;
-                    font-size: CentralTokens.font-caption;
-                    vertical-alignment: center;
+        for row[index] in SidebarUiBridge.create_types : VerticalLayout {
+            spacing: 2px;
+
+            Rectangle {
+                height: 26px;
+                border-radius: CentralTokens.radius-xs;
+                background: row-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+                HorizontalLayout {
+                    padding-left: CentralTokens.spacing-xs;
+                    padding-right: 2px;
+                    spacing: CentralTokens.spacing-xs;
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        background: transparent;
+                        HorizontalLayout {
+                            alignment: space-between;
+                            Text {
+                                text: row.name;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-caption;
+                                vertical-alignment: center;
+                            }
+                            HorizontalLayout {
+                                spacing: CentralTokens.spacing-xs;
+                                if row.key == SidebarUiBridge.default_type_key : Text {
+                                    text: "Default";
+                                    color: CentralTokens.color-accent-primary;
+                                    font-size: CentralTokens.font-caption;
+                                    vertical-alignment: center;
+                                }
+                                Text {
+                                    text: row.empty ? "empty" : "\{row.count}";
+                                    color: CentralTokens.color-text-muted;
+                                    font-size: CentralTokens.font-caption;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                        row-touch := TouchArea {
+                            accessible-role: button;
+                            accessible-label: row.key == "task" ? "SHL.SPC.220.204.DSK" : "Create type option";
+                            accessible-value: row.key;
+                            clicked => {
+                                SidebarUiBridge.create-object(row.key, "");
+                            }
+                        }
+                    }
+                    // SHL.SPC.420.101 — row "⋯" menu trigger.
+                    Rectangle {
+                        width: 22px;
+                        height: 22px;
+                        border-radius: CentralTokens.radius-xs;
+                        background: menu-touch.has-hover || SidebarUiBridge.create_row_menu_key == row.key
+                            ? CentralTokens.color-bg-surface-card
+                            : transparent;
+                        Image {
+                            source: CentralIcons.more-horiz;
+                            width: 14px;
+                            height: 14px;
+                            colorize: CentralTokens.color-text-muted;
+                        }
+                        menu-touch := TouchArea {
+                            accessible-role: button;
+                            accessible-label: "SHL.SPC.420.101.DSK";
+                            accessible-value: row.key;
+                            clicked => {
+                                SidebarUiBridge.create_row_menu_key =
+                                    SidebarUiBridge.create_row_menu_key == row.key ? "" : row.key;
+                            }
+                        }
+                    }
                 }
             }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: row.key == "task" ? "SHL.SPC.220.204.DSK" : "Create type option";
-                accessible-value: row.key;
-                clicked => {
-                    SidebarUiBridge.create-object(row.key, "");
+
+            if SidebarUiBridge.create_row_menu_key == row.key : Rectangle {
+                background: CentralTokens.color-bg-surface-card;
+                border-radius: CentralTokens.radius-xs;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-subtle;
+                VerticalLayout {
+                    padding: 4px;
+                    spacing: 2px;
+                    Rectangle {
+                        height: 24px;
+                        border-radius: CentralTokens.radius-xs;
+                        background: def-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+                        HorizontalLayout {
+                            padding-left: CentralTokens.spacing-xs;
+                            padding-right: CentralTokens.spacing-xs;
+                            alignment: space-between;
+                            Text {
+                                text: row.key == SidebarUiBridge.default_type_key
+                                    ? "Default"
+                                    : "Set as default";
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-caption;
+                                vertical-alignment: center;
+                            }
+                        }
+                        def-touch := TouchArea {
+                            accessible-role: button;
+                            accessible-label: "SHL.SPC.420.201.DSK";
+                            accessible-value: row.key;
+                            clicked => {
+                                SidebarUiBridge.set-default-type(row.key);
+                            }
+                        }
+                    }
+                    Rectangle {
+                        height: 24px;
+                        border-radius: CentralTokens.radius-xs;
+                        background: open-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+                        HorizontalLayout {
+                            padding-left: CentralTokens.spacing-xs;
+                            padding-right: CentralTokens.spacing-xs;
+                            Text {
+                                text: "Open type";
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-caption;
+                                vertical-alignment: center;
+                            }
+                        }
+                        open-touch := TouchArea {
+                            accessible-role: button;
+                            accessible-label: "SHL.SPC.420.202.DSK";
+                            accessible-value: row.key;
+                            clicked => {
+                                SidebarUiBridge.create_row_menu_key = "";
+                                SidebarUiBridge.create_menu_open = false;
+                                CentralUiBridge.selected_type_key = row.key;
+                                CentralUiBridge.selected_type_name = row.name;
+                                CentralUiBridge.active_view_mode = "query_view";
+                                SidebarUiBridge.select-type(row.key);
+                            }
+                        }
+                    }
                 }
             }
         }

@@ -188,7 +188,9 @@ pub fn wire_sidebar_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Send
         let weak = window.as_weak();
         bridge.on_open_create_menu(move || {
             if let Some(win) = weak.upgrade() {
-                win.global::<SidebarUiBridge>().set_create_menu_open(true);
+                let sb = win.global::<SidebarUiBridge>();
+                sb.set_create_row_menu_key(SharedString::new());
+                sb.set_create_menu_open(true);
             }
             let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::SetCreateSearch {
                 query: String::new(),
@@ -199,8 +201,36 @@ pub fn wire_sidebar_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Send
         let weak = window.as_weak();
         bridge.on_close_create_menu(move || {
             if let Some(win) = weak.upgrade() {
-                win.global::<SidebarUiBridge>().set_create_menu_open(false);
+                let sb = win.global::<SidebarUiBridge>();
+                sb.set_create_row_menu_key(SharedString::new());
+                sb.set_create_menu_open(false);
             }
+        });
+    }
+    {
+        let tx = intent_tx.clone();
+        let weak = window.as_weak();
+        bridge.on_set_default_type(move |type_key| {
+            let space_id = weak
+                .upgrade()
+                .map(|win| {
+                    let sb = win.global::<SidebarUiBridge>();
+                    sb.set_create_row_menu_key(SharedString::new());
+                    let sid = sb.get_space_id().to_string();
+                    if sid.is_empty() {
+                        win.global::<crate::CentralUiBridge>()
+                            .get_active_space_id()
+                            .to_string()
+                    } else {
+                        sid
+                    }
+                })
+                .filter(|s| !s.is_empty())
+                .unwrap_or_else(|| "space-personal-vault".into());
+            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::SetDefaultType {
+                space_id,
+                type_key: type_key.to_string(),
+            }));
         });
     }
     {

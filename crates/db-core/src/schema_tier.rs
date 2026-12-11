@@ -21,11 +21,9 @@ pub const DEFAULT_FLAG: &str = "is_default";
 
 /// Keys of System types that exist in code today (class `system` in `types.md`).
 ///
-/// `note` is the seeded "Page / Note" fallback type; it carries Page's lock until
-/// the Note/Page split (CNTRL-F-034) lands.
+/// Note (`note`) is a User type with the `is_default` flag; there is no Page type
+/// (`CNTRL-F-034`).
 pub const SYSTEM_TYPE_KEYS: &[&str] = &[
-    "page",
-    "note",
     "collection",
     "file",
     "image",
@@ -214,6 +212,7 @@ impl VaultManager {
         if space_id != crate::store::account::ACCOUNT_SPACE_ID {
             self.merge_legacy_property_aliases(space_id)?;
             self.ensure_system_property_objects(space_id)?;
+            self.migrate_page_to_note(space_id)?;
         }
         for doc in self.type_objects(space_id)? {
             let key = type_key_of(&doc).unwrap_or_default();
@@ -249,6 +248,59 @@ impl VaultManager {
                     }
                 }
             }
+        }
+        Ok(())
+    }
+
+    /// Idempotent migration for `CNTRL-F-034`:
+    /// - Rename a legacy "Page / Note" type object to "Note" / "Notes" (User default).
+    /// - Rewrite any `ObjectType::Page` objects in the Space to `ObjectType::Note`.
+    /// - Bin any separate `"page"` type object so no Page type remains active.
+    fn migrate_page_to_note(&self, space_id: &str) -> Result<(), VaultError> {
+        let mut has_note = false;
+        let mut page_type_id: Option<String> = None;
+        for doc in self.type_objects(space_id)? {
+            let key = type_key_of(&doc).unwrap_or_default();
+            if key == "note" {
+                has_note = true;
+                let name = crate::model::type_name(&doc);
+                if name.eq_ignore_ascii_case("page / note") {
+                    self.apply_local(&doc.id, |managed| {
+                        managed.set_property(false, "name", PropertyValue::Text("Note".into()))?;
+                        managed.set_property(false, "title", PropertyValue::Text("Note".into()))?;
+                        managed.set_property(
+                            false,
+                            "plural_name",
+                            PropertyValue::Text("Notes".into()),
+                        )?;
+                        managed.set_property(false, "is_system", PropertyValue::Boolean(false))?;
+                        managed.set_property(false, DEFAULT_FLAG, PropertyValue::Boolean(true))?;
+                        Ok(())
+                    })?;
+                }
+            } else if key == "page" {
+                page_type_id = Some(doc.id.clone());
+            }
+        }
+
+        // Move any existing Page objects over to Note without losing data.
+        let owner = crate::QueryCapability::owner();
+        let page_objects =
+            self.query_objects(space_id, Some(&ObjectType::Page), &[], Some(&owner))?;
+        if !page_objects.is_empty() && !has_note {
+            let _ = self.ensure_type_object(space_id, &ObjectType::Note);
+        }
+        for obj in page_objects {
+            self.change_object_type(&obj.id, ObjectType::Note)?;
+        }
+
+        if let Some(page_id) = page_type_id {
+            self.apply_local(&page_id, |managed| {
+                managed.set_property(false, "is_system", PropertyValue::Boolean(false))?;
+                Ok(())
+            })?;
+            let _ = self.uninstall_type(space_id, "page");
+            let _ = self.move_object_to_bin(&page_id);
         }
         Ok(())
     }
