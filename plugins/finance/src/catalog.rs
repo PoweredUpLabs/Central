@@ -110,6 +110,13 @@ mod tests {
             assert!(!p.allows_host("api.teller.io"), "{}", p.id);
         }
         assert!(!simplefin.allows_host("production.plaid.com"));
+        let plaid = provider("plaid-direct").unwrap();
+        assert!(plaid.available && simplefin.available);
+        assert!(plaid.allows_host("sandbox.plaid.com"));
+        assert!(plaid.allows_host("production.plaid.com"));
+        assert!(!plaid.allows_host("bridge.simplefin.org"));
+        assert_eq!(manifest.contributes.panels, ["bank.connect"]);
+        assert!(manifest.permissions.secrets);
         for host in &manifest.permissions.network {
             assert!(
                 list.iter().any(|p| p.allows_host(host)),

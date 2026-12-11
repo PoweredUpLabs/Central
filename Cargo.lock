@@ -1168,8 +1168,10 @@ dependencies = [
 name = "central-plugin-finance"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "central-plugin-sdk",
  "serde",
+ "serde_json",
  "toml 0.8.2",
  "ureq 2.12.1",
 ]
@@ -1484,16 +1486,6 @@ dependencies = [
  "tokio",
  "tracing",
  "uuid",
-]
-
-[[package]]
-name = "conn-banking-sync"
-version = "0.0.2"
-dependencies = [
- "db-core",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -2446,7 +2438,6 @@ dependencies = [
  "blake3",
  "chrono",
  "conn-anytype-mcp",
- "conn-banking-sync",
  "db-core",
  "db-sync",
  "ed25519-dalek",
@@ -4290,7 +4281,6 @@ version = "0.0.2"
 dependencies = [
  "blake3",
  "conn-anytype-mcp",
- "conn-banking-sync",
  "db-core",
  "ed25519-dalek",
  "hex",

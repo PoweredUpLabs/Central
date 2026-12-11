@@ -12,9 +12,12 @@ license = "MIT OR Apache-2.0"
 [permissions]
 read_types = ["system/connector", "budget_account", "transaction"]
 write_types = ["system/connector", "budget_account", "transaction"]
-network = ["simplefin.org"]
-secrets = false
+network = ["simplefin.org", "plaid.com"]
+secrets = true
 serve_mcp = false
+
+[contributes]
+panels = ["bank.connect"]
 
 [requires]
 packs = []
@@ -38,5 +41,5 @@ label = "Plaid with your own keys"
 cost = "Free on Plaid's Trial plan for up to 10 bank logins in the US and Canada, then Plaid's rates, billed to you by Plaid"
 cost_as_of = "2026-12-11"
 data_path = "Bank, then Plaid, then this device"
-allowed_hosts = []
-available = false
+allowed_hosts = ["plaid.com"]
+available = true

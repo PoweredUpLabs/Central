@@ -5,7 +5,6 @@
 #![allow(dead_code, unused_imports)]
 
 mod anytype;
-mod banking;
 mod calendar;
 mod crm;
 mod error;
@@ -19,10 +18,6 @@ mod space;
 mod type_pack;
 
 pub use anytype::{connect_anytype_mcp, spawn_anytype_fixture, AnytypeConnectReport};
-pub use banking::{
-    ingest_banking_feed, ingest_banking_sample, sample_banking_feed, BankIngestReport,
-    BANK_STATUS_LABEL,
-};
 pub use calendar::{
     sample_calendar_events, sync_calendar_sample, sync_google_calendar, CalendarSyncReport,
     CALENDAR_STATUS_LABEL,

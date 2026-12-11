@@ -19,7 +19,6 @@ members = [
     "crates/plugin-sdk",
     "plugins/*",
     "extensions/tool-ledger-finance",
-    "extensions/conn-banking-sync",
     "extensions/tool-billbot",
     "extensions/tool-time-engine",
     "extensions/tool-community-engine",
@@ -108,7 +107,6 @@ msedge-tts = "0.4.1"
 # needs cmake + clang + libstdc++ dev headers to build whisper.cpp.
 # silero-vad-rs 0.1.2 / ort omitted: ort-sys download-binaries needs a TLS feature.
 tool-ledger-finance = { path = "extensions/tool-ledger-finance" }
-conn-banking-sync = { path = "extensions/conn-banking-sync" }
 tool-billbot = { path = "extensions/tool-billbot" }
 tool-time-engine = { path = "extensions/tool-time-engine" }
 tool-community-engine = { path = "extensions/tool-community-engine" }

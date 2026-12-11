@@ -4,6 +4,15 @@
 //! Providers know nothing of objects or the UI, and the picker, scheduler and ingest code know
 //! nothing of providers, so a new option is one more `BankProvider`.
 
+pub mod ingest;
+pub mod plaid;
+pub mod schedule;
+pub mod secrets;
+pub mod service;
+pub mod simplefin;
+#[cfg(test)]
+pub(crate) mod test_host;
+
 use std::collections::VecDeque;
 use std::fmt;
 use std::sync::Mutex;
@@ -106,6 +115,8 @@ pub enum BankError {
     BadReply(String),
     /// The OS secret store failed.
     Secret(String),
+    /// Reading or writing vault objects failed.
+    Store(String),
 }
 
 impl fmt::Display for BankError {
@@ -139,6 +150,7 @@ impl fmt::Display for BankError {
                 write!(f, "The bank provider's reply was unreadable: {text}")
             }
             BankError::Secret(text) => write!(f, "The system secret store failed: {text}"),
+            BankError::Store(text) => write!(f, "Could not save bank data to your vault: {text}"),
         }
     }
 }
