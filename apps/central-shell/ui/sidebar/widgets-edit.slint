@@ -1,0 +1,120 @@
+// Edit widgets: manage visible widget-rail sections (`SHL.SPC.280.101.DSK`).
+
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { SidebarUiBridge } from "./sidebar-bridge.slint";
+import { IconButton } from "rows.slint";
+
+component SectionManageRow inherits Rectangle {
+    in property <int> row-index;
+    in property <string> section-id;
+    in property <string> title;
+    in property <bool> hidden-section: false;
+
+    height: 28px;
+    border-radius: CentralTokens.radius-sm;
+    background: touch.has-hover ? CentralTokens.color-bg-surface-card : transparent;
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-xs;
+        padding-right: CentralTokens.spacing-xs;
+        spacing: CentralTokens.spacing-xs;
+
+        Text {
+            text: root.title;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+
+        if !root.hidden-section : IconButton {
+            icon: CentralIcons.delete;
+            dewey: "SHL.SPC.280.101.DSK";
+            value: "hide:" + root.section-id;
+            clicked => {
+                SidebarUiBridge.set-section-hidden(root.section-id, true);
+            }
+        }
+        if root.hidden-section : Rectangle {
+            width: 52px;
+            height: 22px;
+            border-radius: CentralTokens.radius-xs;
+            background: add-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+            Text {
+                text: "Add";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            add-touch := TouchArea {
+                accessible-role: button;
+                accessible-label: "SHL.SPC.280.101.DSK";
+                accessible-value: "add:" + root.section-id;
+                clicked => {
+                    SidebarUiBridge.set-section-hidden(root.section-id, false);
+                }
+            }
+        }
+    }
+
+    touch := TouchArea {
+        width: 100%;
+        height: 100%;
+        accessible-role: list-item;
+        accessible-label: "SHL.SPC.280.101.DSK";
+        accessible-value: root.hidden-section ? "hidden:" + root.section-id : "row:" + root.title;
+        clicked => {
+            if !root.hidden-section {
+                if SidebarUiBridge.section_drag_armed >= 0
+                    && SidebarUiBridge.section_drag_armed != root.row-index {
+                    SidebarUiBridge.move-sidebar-section(
+                        SidebarUiBridge.section_slots[SidebarUiBridge.section_drag_armed].id,
+                        root.section-id,
+                    );
+                    SidebarUiBridge.section_drag_armed = -1;
+                } else {
+                    SidebarUiBridge.section_drag_armed = root.row-index;
+                }
+            }
+        }
+    }
+}
+
+export component WidgetsEditPanel inherits VerticalLayout {
+    visible: SidebarUiBridge.widgets_edit_open;
+    spacing: CentralTokens.spacing-xs;
+    padding-top: CentralTokens.spacing-xs;
+    accessible-role: list;
+    accessible-label: "SHL.SPC.280.101.DSK";
+    accessible-value: SidebarUiBridge.sections_digest;
+
+    Text {
+        text: "Manage sections";
+        color: CentralTokens.color-text-secondary;
+        font-size: CentralTokens.font-caption;
+        font-weight: 600;
+    }
+
+    for slot[index] in SidebarUiBridge.section_slots : SectionManageRow {
+        visible: slot.visible;
+        section-id: slot.id;
+        title: slot.title;
+        row-index: index;
+    }
+
+    if SidebarUiBridge.hidden_sections.length > 0 : Text {
+        text: "Hidden";
+        color: CentralTokens.color-text-muted;
+        font-size: CentralTokens.font-caption;
+        padding-top: CentralTokens.spacing-2xs;
+    }
+
+    for hidden in SidebarUiBridge.hidden_sections : SectionManageRow {
+        section-id: hidden.id;
+        title: hidden.title;
+        hidden-section: true;
+        row-index: -1;
+    }
+}

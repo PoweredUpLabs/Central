@@ -3,7 +3,8 @@
 //! Vault access stays on `VaultManager` query / mutation APIs (no direct SQLite).
 
 use db_core::{
-    ObjectType, PropertyValue, QueryCapability, SidebarWidgetKind, VaultError, VaultManager,
+    sidebar_widget_section_title, ObjectType, PropertyValue, QueryCapability, SidebarWidgetKind,
+    VaultError, VaultManager,
 };
 use editor_block::BlockTreeStateMachine;
 use serde::{Deserialize, Serialize};
@@ -213,10 +214,32 @@ pub enum SidebarIntent {
     CycleWidgetLayout {
         widget_id: String,
     },
+    SetWidgetsEditOpen {
+        open: bool,
+    },
+    MoveSidebarSection {
+        source_id: String,
+        target_id: String,
+    },
+    SetSidebarSectionHidden {
+        section_id: String,
+        hidden: bool,
+    },
+    MoveSidebarWidget {
+        source_id: String,
+        target_id: String,
+    },
 }
 
 /// Template id that `SidebarIntent::CreateObject` reads as "start blank" (CVS.SCM.400.102).
 pub const BLANK_TEMPLATE_ID: &str = "blank";
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SidebarSectionSlot {
+    pub id: String,
+    pub title: String,
+    pub visible: bool,
+}
 
 /// Reactive sidebar session projected into `SidebarUiBridge`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -246,6 +269,10 @@ pub struct SidebarSession {
     pub drop_digest: String,
     pub last_error: String,
     pub default_type_key: String,
+    pub widgets_edit_open: bool,
+    pub sections_digest: String,
+    pub section_slots: Vec<SidebarSectionSlot>,
+    pub hidden_sections: Vec<SidebarSectionSlot>,
 }
 
 impl SidebarSession {
@@ -300,6 +327,26 @@ impl SidebarSession {
         self.types_digest = types_digest(vault, space_id, self.show_empty_types);
         self.bin_digest = bin_digest(vault, space_id, &self.bin_selected_csv);
         refresh_widgets(self, vault, space_id);
+        self.sections_digest = vault
+            .sidebar_sections_summary(space_id)
+            .unwrap_or_else(|_| "order:|hidden:".to_string());
+        let slots = vault.sidebar_section_slots(space_id).unwrap_or_default();
+        let mut all_slots = Vec::new();
+        let mut hidden = Vec::new();
+        for (id, shown) in slots {
+            let title = sidebar_widget_section_title(&id).to_string();
+            let row = SidebarSectionSlot {
+                id: id.clone(),
+                title,
+                visible: shown,
+            };
+            if !shown {
+                hidden.push(row.clone());
+            }
+            all_slots.push(row);
+        }
+        self.section_slots = all_slots;
+        self.hidden_sections = hidden;
     }
 }
 
@@ -804,6 +851,47 @@ pub fn apply_sidebar_intent(
                 true,
             );
             session.opened_widget = format!("layout:{next}|stored:{current}");
+        }
+        SidebarIntent::SetWidgetsEditOpen { open } => {
+            session.widgets_edit_open = *open;
+        }
+        SidebarIntent::MoveSidebarSection {
+            source_id,
+            target_id,
+        } => {
+            vault.move_sidebar_section_before(&space_id, source_id, target_id)?;
+        }
+        SidebarIntent::SetSidebarSectionHidden { section_id, hidden } => {
+            vault.set_sidebar_section_hidden(&space_id, section_id, *hidden)?;
+        }
+        SidebarIntent::MoveSidebarWidget {
+            source_id,
+            target_id,
+        } => {
+            let widgets = vault.list_sidebar_widgets(&space_id)?;
+            if source_id == target_id {
+                session.refresh(vault, &space_id);
+                return Ok(());
+            }
+            let mut order: Vec<String> = widgets.iter().map(|w| w.id.clone()).collect();
+            if !order.iter().any(|id| id == source_id) || !order.iter().any(|id| id == target_id) {
+                session.refresh(vault, &space_id);
+                return Ok(());
+            }
+            order.retain(|id| id != source_id);
+            let insert_at = order
+                .iter()
+                .position(|id| id == target_id)
+                .unwrap_or(order.len());
+            order.insert(insert_at, source_id.clone());
+            apply_sidebar_intent(
+                vault,
+                session,
+                &SidebarIntent::ReorderWidgets { ordered: order },
+                active_object_id,
+            )?;
+            session.refresh(vault, &space_id);
+            return Ok(());
         }
     }
 

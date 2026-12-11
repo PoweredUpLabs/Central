@@ -18,7 +18,7 @@ pub fn cvs_scm_240_101_usage_counts() {
         .create_property_object(SPACE, "stage_tag", "Stage tag", PropertyFormat::Text)
         .expect("prop");
     let type_doc = vault_mgr
-        .create_type_object(SPACE, "deal", "Deal", "Deals", db_core::LayoutType::Basic)
+        .create_type_object(SPACE, "deal", "Deal", "Deals", db_core::ObjectLayout::Basic)
         .expect("type");
     vault_mgr
         .attach_property_to_type_section(&type_doc.id, &prop.id, db_core::PropertySection::Panel)

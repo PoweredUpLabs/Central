@@ -56,6 +56,12 @@ impl CntrlId {
     }
 }
 
+/// Parse a work-item token and return the canonical **`CNTRL-`** display form.
+/// Accepts legacy **`CEN-`** prefixes from pre-migration issues; exports always use `CNTRL-`.
+pub fn normalize_cntrl_token(s: &str) -> Option<String> {
+    CntrlId::parse(s).ok().map(|id| id.display())
+}
+
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum CntrlParseError {
     #[error("missing CNTRL- or CEN- prefix")]
@@ -94,5 +100,17 @@ mod tests {
         let (id, rest) = parse_title("CNTRL-F-008 Create notes").unwrap();
         assert_eq!(id.number, 8);
         assert_eq!(rest, "Create notes");
+    }
+
+    #[test]
+    fn legacy_cen_prefix_normalizes_to_cntrl_display() {
+        assert_eq!(
+            normalize_cntrl_token("CEN-T-002"),
+            Some("CNTRL-T-002".to_string())
+        );
+        assert_eq!(
+            normalize_cntrl_token("CNTRL-B-004"),
+            Some("CNTRL-B-004".to_string())
+        );
     }
 }

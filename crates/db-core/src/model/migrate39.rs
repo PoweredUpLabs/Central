@@ -5,7 +5,7 @@ use rusqlite::params;
 use crate::model::file_object;
 use crate::model::query::{ARCHIVED_KEY, MEMBERS_KEY, VIEWS_PROP_MIRROR};
 use crate::model::view::{ViewDef, ViewLayout};
-use crate::types::{Blake3Hash, ObjectType, PropertyValue, ViewLayoutMode, ViewProperties};
+use crate::types::{Blake3Hash, LegacyViewMode, ObjectType, PropertyValue, ViewProperties};
 use crate::vault::{VaultError, VaultManager};
 
 const FLAG_3901: &str = "data_3901";
@@ -145,11 +145,7 @@ fn migrate_3901_side_tables_into_objects(vault: &VaultManager) -> Result<(), Vau
                     None,
                 );
             }
-            let layout = match ViewLayoutMode::from_slug(&layout_mode) {
-                Some(ViewLayoutMode::Kanban) => ViewLayout::Kanban,
-                Some(ViewLayoutMode::Gallery) => ViewLayout::Gallery,
-                _ => ViewLayout::Grid,
-            };
+            let layout = ViewLayout::from_legacy_slug(&layout_mode);
             let mut def = ViewDef::new(&view_id, &name, layout);
             def.group_by = group_by;
             def.default_type_id = target_type;
@@ -177,8 +173,8 @@ fn migrate_3901_side_tables_into_objects(vault: &VaultManager) -> Result<(), Vau
                 view_id,
                 name,
                 space_id,
-                layout_mode: ViewLayoutMode::from_slug(&layout_mode)
-                    .unwrap_or(ViewLayoutMode::Table),
+                layout_mode: LegacyViewMode::from_slug(&layout_mode)
+                    .unwrap_or(LegacyViewMode::Table),
                 target_type: None,
                 filters: Vec::new(),
                 sorts: Vec::new(),

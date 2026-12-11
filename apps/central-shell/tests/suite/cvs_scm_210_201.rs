@@ -18,7 +18,7 @@ pub fn cvs_scm_210_201_custom_object_type_creation() {
             bridge.set_new_type_props_csv("Region, Notes".into());
         },
         |window| async move {
-            click_label(&window, "CVS.SCM.210.201.DSK").await?;
+            click_label(&window, "CVS.SCM.210.201.DSK@!new#button").await?;
             let bridge = window.global::<central_shell::CentralUiBridge>();
             let ready = wait_until(|| bridge.get_selected_type_key().as_str() == "vendor").await;
             if !ready {
@@ -31,7 +31,7 @@ pub fn cvs_scm_210_201_custom_object_type_creation() {
             if !summary.contains("region:text") || !summary.contains("notes:text") {
                 return Err(format!("schema summary was {summary}"));
             }
-            let value = accessible_value(&window, "CVS.SCM.210.201.DSK")?;
+            let value = accessible_value(&window, "CVS.SCM.210.201.DSK@!new#button")?;
             if value != "vendor" {
                 return Err(format!("create-type accessible value was {value}"));
             }

@@ -269,6 +269,7 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RSB`, not `CVS` (
 - `SHL.RSB.010.001.DSK` Zone 5 right sidebar frame beside the object page: 320px, one panel at a time, chosen by mode (`properties`, `edit-type`, `history`) (📋) — `ui/rsb/right-sidebar.slint`; #200
 - `SHL.RSB.110.301.DSK` Properties button (Lucide `info`) and Ctrl+Shift+R open and close the right sidebar; replaces the `CVS.BLK.130.101.DSK@panel:*` toggle (📋) — `ui/cvs-blk.slint`, `ui/topbar.slint`; #200
 - `SHL.RSB.210.101.DSK` Properties sidebar: title, Edit type button (value `edit-type`), and one row per property in the type's Header then Properties panel order; Hidden never shows; app-set values (Created by, dates) read-only (📋) — `ui/inspector.slint`; #201
+- `SHL.RSB.210.202.DSK` Local section: properties on this object only, not on its type; collapsed when the sidebar opens; values `collapsed`/`expanded` (header), `hint`, `add` (plus), `to-type:<key>` (Add to type); group value `local:<keys>` — `ui/inspector.slint`; #202
 - ~~`CVS.BLK.130.101.DSK`~~ Properties sidebar — **retired** 2026-12-11, replaced by `SHL.RSB.210.101.DSK` (#201); not reused
 
 **SHL.SET — Settings & Vault Admin**
@@ -366,7 +367,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `CVS.QRY.220.205.DSK` A set's board shows one card per object in each column (📋)
 - `CVS.QRY.230.201.DSK` TimelineView 24-hour schedule grid (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `CVS.QRY.240.101.DSK` GalleryView visual card grid UI (📋) — prior evidence (unverified, was 🧪): gallery tab in `shell.slint`
-- `CVS.QRY.240.201.DSK` **Prerequisite:** add `ViewLayoutMode::Gallery` to `db-core` + indexer/migration (📋) — prior evidence (unverified, was 📋): **strict gate before Gallery → ✅**; no code in this PR
+- `CVS.QRY.240.201.DSK` **Prerequisite:** add `ViewLayout::Gallery` to `db-core` + indexer/migration (📋) — prior evidence (unverified, was 📋): **strict gate before Gallery → ✅**; no code in this PR
 - `CVS.QRY.240.102.DSK` Gallery CAS thumbnail binding (<20KB) (📋) — prior evidence (unverified, was 📋): depends on `.240.201`
 - `CVS.QRY.420.001.DSK` RadialClockPicker analog dial (📋) — prior evidence (unverified, was 🧪): hour/duration quick controls only; not full analog component
 
@@ -623,7 +624,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | 2 | MKT tab codes | **`THB` / `TPK` / `TTL` / `TPL`** (distinct from layers) |
 | 3 | Reserved ranges | SSS **500–799** and FFF **600–999** accepted as written |
 | 4 | Bundled rows | Split now — one ID per feature with audited status |
-| 5 | Gallery | Stays **🧪**; prerequisite `CVS.QRY.240.201.DSK` (`ViewLayoutMode::Gallery` + migration) is **📋**; no code yet |
+| 5 | Gallery | Stays **🧪**; prerequisite `CVS.QRY.240.201.DSK` (`ViewLayout::Gallery` + migration) is **📋**; no code yet |
 | 6 | `AGT.RTR` | Stays **🧪** (platform **`COR`**) |
 | 7 | Server title | **Headless Docker / NAS Server Node** (no Ugreen) |
 | 8 | Grep regex | `\b[A-Z]{3}\.[A-Z]{3}\.\d{3}\.\d{3}\.[A-Z]{3}(?:-\d{3})?\b` |

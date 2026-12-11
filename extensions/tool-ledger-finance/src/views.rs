@@ -1,7 +1,7 @@
 use crate::schemas::AccountKind;
 use crate::{DoubleEntryPosting, LedgerError};
 use db_core::types::{
-    Blake3Hash, ObjectDoc, ObjectType, PropertyValue, SortOrder, SortRule, ViewLayoutMode,
+    Blake3Hash, LegacyViewMode, ObjectDoc, ObjectType, PropertyValue, SortOrder, SortRule,
     ViewProperties, Visibility,
 };
 
@@ -133,7 +133,7 @@ pub fn mount_double_entry_ledger(
             format!("tol-ldg-ledger:{space_id}"),
             "Double-entry ledger",
             space_id,
-            ViewLayoutMode::DoubleEntryLedger,
+            LegacyViewMode::DoubleEntryLedger,
             ObjectType::Transaction,
             vec![SortRule {
                 property_key: "posted_at".to_string(),
@@ -222,7 +222,7 @@ pub fn mount_receipt_inspector(
             format!("tol-ldg-receipt:{space_id}"),
             "Receipt inspector",
             space_id,
-            ViewLayoutMode::ReceiptInspector,
+            LegacyViewMode::ReceiptInspector,
             ObjectType::Receipt,
             Vec::new(),
         ),
@@ -285,7 +285,7 @@ fn mounted_view(
     view_id: String,
     name: &str,
     space_id: &str,
-    layout_mode: ViewLayoutMode,
+    layout_mode: LegacyViewMode,
     target_type: ObjectType,
     sorts: Vec<SortRule>,
 ) -> ViewProperties {

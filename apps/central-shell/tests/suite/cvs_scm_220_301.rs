@@ -35,9 +35,9 @@ pub fn cvs_scm_220_301_view_default_template_and_prefill() {
         bridge.set_view_owner_id(SharedString::from(SPACE));
         bridge.set_view_template_id(SharedString::from(template_id.as_str()));
         bridge.set_view_prefill(SharedString::from("empty"));
-        click_label(&window, "CVS.SCM.220.301.DSK").await?;
+        click_label(&window, "CVS.SCM.220.301.DSK#button").await?;
         wait_ms(Duration::from_millis(40)).await;
-        let value = accessible_value(&window, "CVS.SCM.220.301.DSK")?;
+        let value = accessible_value(&window, "CVS.SCM.220.301.DSK#button")?;
         if !value.contains(&template_id) || !value.contains("prefill:empty") {
             return Err(format!("view template digest was {value}"));
         }

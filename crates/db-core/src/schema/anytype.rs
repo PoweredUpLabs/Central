@@ -1,5 +1,5 @@
 use crate::types::{
-    HeaderPosition, LayoutType, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig,
+    HeaderPosition, ObjectLayout, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig,
     PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind, RegisteredProperty,
     SelectOptionPill, SpaceId, TypeSchema,
 };
@@ -97,7 +97,7 @@ pub fn default_book_layout_config() -> ObjectTypeLayoutConfig {
         plural_name: "Books".to_string(),
         icon_token: "icon-book-orange".to_string(),
         category: ObjectTypeCategory::MyType,
-        layout_type: LayoutType::Basic,
+        layout: ObjectLayout::Basic,
         header_position: HeaderPosition::Center,
         properties_view: PropertiesViewMode::Line,
         full_width: false,

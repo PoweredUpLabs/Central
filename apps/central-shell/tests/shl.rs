@@ -55,6 +55,8 @@ mod shl_rsb_010_001;
 mod shl_rsb_110_301;
 #[path = "suite/shl_rsb_210_101.rs"]
 mod shl_rsb_210_101;
+#[path = "suite/shl_rsb_210_202.rs"]
+mod shl_rsb_210_202;
 #[path = "suite/shl_rsb_320.rs"]
 mod shl_rsb_320;
 #[path = "suite/shl_rsb_320_205.rs"]
@@ -133,6 +135,10 @@ mod shl_spc_260_201;
 mod shl_spc_260_301;
 #[path = "suite/shl_spc_270_201.rs"]
 mod shl_spc_270_201;
+#[path = "suite/shl_spc_280_101.rs"]
+mod shl_spc_280_101;
+#[path = "suite/shl_spc_280_201.rs"]
+mod shl_spc_280_201;
 #[path = "suite/shl_spc_320_201.rs"]
 mod shl_spc_320_201;
 #[path = "suite/shl_spc_410_101.rs"]
@@ -557,6 +563,12 @@ fn dispatch(module: &str, test: &str) {
         ("shl_spc_270_201", "shl_spc_270_201_open_todays_journal_page") => {
             shl_spc_270_201::shl_spc_270_201_open_todays_journal_page()
         }
+        ("shl_spc_280_101", "shl_spc_280_101_manage_widgets_rail_sections") => {
+            shl_spc_280_101::shl_spc_280_101_manage_widgets_rail_sections()
+        }
+        ("shl_spc_280_201", "shl_spc_280_201_edit_widgets_control_opens_manage_sections") => {
+            shl_spc_280_201::shl_spc_280_201_edit_widgets_control_opens_manage_sections()
+        }
         ("shl_spc_320_201", "shl_spc_320_201_space_conversation_entry") => {
             shl_spc_320_201::shl_spc_320_201_space_conversation_entry()
         }
@@ -666,6 +678,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_rsb_320", "shl_rsb_320_204_full_width") => shl_rsb_320::shl_rsb_320_204_full_width(),
         ("shl_rsb_320_205", "shl_rsb_320_205_description_switch_and_note_header") => {
             shl_rsb_320_205::shl_rsb_320_205_description_switch_and_note_header()
+        }
+        ("shl_rsb_210_202", "shl_rsb_210_202_local_properties") => {
+            shl_rsb_210_202::shl_rsb_210_202_local_properties()
         }
         other => panic!("unhandled test {other:?}"),
     }
@@ -956,6 +971,14 @@ const TESTS: &[(&str, &str)] = &[
         "shl_spc_270_201_open_todays_journal_page",
     ),
     (
+        "shl_spc_280_101",
+        "shl_spc_280_101_manage_widgets_rail_sections",
+    ),
+    (
+        "shl_spc_280_201",
+        "shl_spc_280_201_edit_widgets_control_opens_manage_sections",
+    ),
+    (
         "shl_spc_320_201",
         "shl_spc_320_201_space_conversation_entry",
     ),
@@ -1035,4 +1058,5 @@ const TESTS: &[(&str, &str)] = &[
         "shl_rsb_320_205",
         "shl_rsb_320_205_description_switch_and_note_header",
     ),
+    ("shl_rsb_210_202", "shl_rsb_210_202_local_properties"),
 ];
