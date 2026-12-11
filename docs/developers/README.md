@@ -93,7 +93,7 @@ Every part of Central has an address: `LLL.MMM.SSS.FFF.PPP`, for example
 - `FFF` is the job (100s read, 200s write, 300s keys and drag…).
 - `PPP` is the platform (`DSK` desktop shell, `COR` shared core).
 
-The rules are in [`docs/taxonomy/dewey-draft.md`](../taxonomy/dewey-draft.md).
+The rules are in [`docs/taxonomy/dewey-index.md`](../taxonomy/dewey-index.md).
 New codes go to [`dewey-proposed.md`](../taxonomy/dewey-proposed.md) and need the
 owner's OK.
 

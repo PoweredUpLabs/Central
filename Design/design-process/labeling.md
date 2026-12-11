@@ -6,7 +6,7 @@
 ## The ID
 
 `<LLL>.<MMM>.<SSS>.<FFF>.<PPP>[-III]`, exactly as written in
-`docs/taxonomy/dewey-draft.md`. Always the full five parts, platform included
+`docs/taxonomy/dewey-index.md`. Always the full five parts, platform included
 (`.DSK`, `.MOB`, `.COR`, …). The shorthand `LLL.MMM.PPP` used by the older
 wireframe file is not valid.
 
@@ -46,4 +46,4 @@ accessible-label: "SHL.TOP.150.201.DSK"; // the same ID as the Figma layer
 2. Search the Figma file for the ID (layer search finds layer names) to see
    the intended design.
 3. `rg "<ID>" apps crates` finds the Slint and Rust code.
-4. `docs/taxonomy/dewey-draft.md` gives its status and evidence.
+4. `docs/taxonomy/dewey-index.md` gives its status and evidence.

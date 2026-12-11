@@ -25,10 +25,13 @@ GitHub issue rename and Projects setup: [`../issue-tracking/cntrl-prefix-and-boa
 Legacy open issues may still show **`CEN-`** until `scripts/cntrl-rename-issues.sh --apply` is run
 with a user `gh` token (see the issue-tracking doc).
 
-## Dewey codes (multi-value)
+## Dewey index (multi-value)
 
 Work items may touch **multiple** product surfaces. List every relevant code using v4 grammar
-`LLL.MMM.SSS.FFF.PPP` ([`dewey-draft.md`](dewey-draft.md)).
+`LLL.MMM.SSS.FFF.PPP` from the taxonomy **Dewey index**
+([`dewey-index.md`](dewey-index.md) · folder map [`README.md`](README.md)).
+Legend mnemonics for teaching segments: **layer (L)**, **module (M)**, **component (CCC)**,
+**implementation (III)**, **platform (P)** — see Dewey index §8.1 (Figma legend sync pending).
 
 - **Issue body:** `## Dewey` section first (one code per line), then `## Work item`, then the
   narrative. Optional footer `central-cursor-task: CT-###` links the Grok Build tracker.

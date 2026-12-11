@@ -2,7 +2,7 @@ schemaVersion: 1
 # Central pack / surface catalog (adapted from upstream grounded-rules manifest).
 # Not a runtime registry — documentation for Dewey + marketplace isolation habits.
 # Visibility aligns with db_core::Visibility (Private | SharedSpace | Public).
-# Addressing for new Features/Roadmap: Dewey v4 draft (dewey-draft.md), not APP.PP.AA.
+# Addressing for new Features/Roadmap: Dewey v4 draft (dewey-index.md), not APP.PP.AA.
 catalog:
   repo: PoweredUpLabs/Central
   productionBranch: main

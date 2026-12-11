@@ -1,6 +1,6 @@
 # Dewey address system (Central-adapted)
 
-> **SUPERSEDED for new work by Dewey v4 draft** — see [`dewey-draft.md`](dewey-draft.md)
+> **SUPERSEDED for new work by the Dewey index** — see [`dewey-index.md`](dewey-index.md)
 > and `v4-*.yaml` in this folder (`LLL.MMM.SSS.FFF.PPP`). This file remains as
 > historical 2-letter law until v4 is approved and Features/Roadmap are rewritten.
 >

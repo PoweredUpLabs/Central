@@ -18,7 +18,7 @@
    should point to `tokens.json` once it exists.
 3. **The old wireframe file uses a short code form.** Frames in
    `Central — v4 Dewey Wireframes` are named like `SHL.TOP.DSK`
-   (`LLL.MMM.PPP`). `dewey-draft.md` requires all five parts. The new file uses
+   (`LLL.MMM.PPP`). `dewey-index.md` requires all five parts. The new file uses
    full IDs only.
 4. **IDs can't be visible text in product UI.** `docs/testing/test-tags.md`
    keeps Dewey IDs out of visible copy, so in Figma they are layer names and
@@ -29,7 +29,7 @@
    Workflows section sits on Production and Dev / Staging is empty.
 6. **27 IDs in use are missing from the LOCKED registry.** These appear in
    `docs/roadmap.md`, `docs/sprint-plan.md` and the Slint / Rust code, but not
-   in `docs/taxonomy/dewey-draft.md`:
+   in `docs/taxonomy/dewey-index.md`:
    `CVS.BLK.130.101`, `150.101`, `160.101`, `400.201`, `410.001`;
    `CVS.QRY.250.101`, `250.103`, `260.201`, `260.202`, `270.101`, `270.202`;
    `CVS.SCM.210.203`, `230.101`, `400.101`, `400.102`, `410.101`, `410.201`, `410.202`;
@@ -58,7 +58,7 @@
 1. **Settings has no frame or entry code.** Answered 2026-12-03: Powerline
    left the code to Claude. Vault screens use `SHL.SET.010`–`060`, the
    Settings window is `SHL.SET.070` with one `FFF` per page, and the lock
-   dialogs are `SHL.SET.410` (see `dewey-draft.md` and section 11 of
+   dialogs are `SHL.SET.410` (see `dewey-index.md` and section 11 of
    `screen-inventory.md`). Still open: the password lock has no feature row.
    The vault key length is settled: 12 words (Powerline, 2026-12-03).
 2. **Empty states have no IDs.** The v4 SSS 900 band has no rows yet, so empty

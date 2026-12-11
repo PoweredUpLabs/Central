@@ -1,10 +1,10 @@
 # Dewey codes for the nine formerly uncoded shell controls
 
 > **Status: approved by Powerline on 2026-12-03, applied to the controls, and moved
-> into `dewey-draft.md` and `docs/sprint-plan.md` on 2026-12-10 (CNTRL-T-006).** These
-> nine controls had no fitting code in `dewey-draft.md` or `docs/sprint-plan.md`. Each
+> into `dewey-index.md` and `docs/sprint-plan.md` on 2026-12-10 (CNTRL-T-006).** These
+> nine controls had no fitting code in `dewey-index.md` or `docs/sprint-plan.md`. Each
 > proposal below follows the v4 grammar (`LLL.MMM.SSS.FFF.PPP`) and the `SSS` / `FFF`
-> matrices in `dewey-draft.md` §3.4, and none collides with a code already used in
+> matrices in `dewey-index.md` §3.4, and none collides with a code already used in
 > `docs/` or `apps/`.
 >
 > Each control's accessible-label is now its code. Historical proposal table kept below.
@@ -39,7 +39,7 @@ Sub-actions keep the existing convention: they share the code and are told apart
 # Dewey codes for the status bar
 
 > **Status: approved by Powerline on 2026-12-04, applied to the status bar
-> (`apps/central-shell/ui/status-bar.slint`), and moved into `dewey-draft.md` and
+> (`apps/central-shell/ui/status-bar.slint`), and moved into `dewey-index.md` and
 > `docs/sprint-plan.md` on 2026-12-10 (CNTRL-T-006).** Powerline chose
 > `SHL.SET.270.101.DSK` for the version, so a click opens Settings › Updates. The Team
 > Library component `shell-status-bar` (Figma node 29:403, 1180×24) has one coded part,
@@ -60,7 +60,7 @@ Sub-actions keep the existing convention: they share the code and are told apart
 
 # New module: SHL.RSB, right sidebar
 
-> **Status: proposed 2026-12-11, waiting on Powerline's OK.** Powerline (Dec 11): the properties sidebar and editing type sidebar don't live on the canvas, so they get their own right-sidebar module, not `CVS`. Replaces the Dec 10 `CVS.BLK.130.x` / `CVS.SCM.310.x` proposals, which were never used. On OK, add `- { code: RSB, name: Zone 5 Right Sidebar }` under `SHL` in `v4-modules.yaml`. Codes follow the `SSS` / `FFF` matrices in `dewey-draft.md` §3.4. The dynamic properties header under the title stays `CVS.BLK.120.101` (canvas).
+> **Status: proposed 2026-12-11, waiting on Powerline's OK.** Powerline (Dec 11): the properties sidebar and editing type sidebar don't live on the canvas, so they get their own right-sidebar module, not `CVS`. Replaces the Dec 10 `CVS.BLK.130.x` / `CVS.SCM.310.x` proposals, which were never used. On OK, add `- { code: RSB, name: Zone 5 Right Sidebar }` under `SHL` in `v4-modules.yaml`. Codes follow the `SSS` / `FFF` matrices in `dewey-index.md` §3.4. The dynamic properties header under the title stays `CVS.BLK.120.101` (canvas).
 
 | Proposed code | Control | Replaces | Issue |
 |---|---|---|---|
@@ -160,7 +160,7 @@ Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that
 
 # Plugin architecture (#213)
 
-> Approved Dec 11 (owner rule) for `CNTRL-F-045`. Each code moves into `dewey-draft.md` in the
+> Approved Dec 11 (owner rule) for `CNTRL-F-045`. Each code moves into `dewey-index.md` in the
 > PR that first uses it.
 
 | Code | Part | What it covers |
@@ -186,7 +186,7 @@ Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that
 # Dewey code for the object tab strip (CNTRL-T-021)
 
 > **Status: approved by Powerline on 2026-12-11 (owner rule), applied to
-> `apps/central-shell/ui/staging-layouts.slint` and moved into `dewey-draft.md`.** Team
+> `apps/central-shell/ui/staging-layouts.slint` and moved into `dewey-index.md`.** Team
 > Library components `object-tab-strip` and `object-tab`.
 
 | Code | Part | What it covers | Why this slot |
@@ -210,7 +210,7 @@ Parts share the code and differ by value: the strip `strip` (role `tab-list`), e
 # Dewey code for the space switcher popover (CNTRL-T-022)
 
 > **Status: approved by Powerline on 2026-12-11 (owner rule), applied to
-> `apps/central-shell/ui/space-sidebar.slint` and moved into `dewey-draft.md`.** Team
+> `apps/central-shell/ui/space-sidebar.slint` and moved into `dewey-index.md`.** Team
 > Library component `space-switcher-popover`.
 
 | Code | Part | What it covers | Why this slot |
@@ -225,7 +225,7 @@ when active) and New space `SHL.CHN.410.201.DSK@switcher:new`.
 # Dewey codes for the bank setup modal (CNTRL-F-050)
 
 > **Status: approved by Powerline on 2026-12-11** (owner's word on the call: "Mark them
-> approved"), for #263. Each code moves into `dewey-draft.md` in the PR that first uses it.
+> approved"), for #263. Each code moves into `dewey-index.md` in the PR that first uses it.
 > From 2026-12-11 the owner also lets codes that Claude threads pick be marked approved the
 > same way; each still gets a row here first so no slot is reused.
 
@@ -247,7 +247,7 @@ when active) and New space `SHL.CHN.410.201.DSK@switcher:new`.
   its `180` editor-tools siblings. The Team Library component `block-action-menu` now
   points at `CVS.BLK.180.203.DSK`. A withdrawn code stays out of the tree.
 - The Sprint 45 family (`CVS.BLK.180.201`, `180.202`, `180.203`, `180.204`, `180.301`)
-  moved from the undocumented allowlist into `dewey-draft.md`.
+  moved from the undocumented allowlist into `dewey-index.md`.
 - Every block's drag handle reports `CVS.BLK.180.203.DSK` with its block id as value; the
   open menu frame reports `open:<block-id>`.
 - Each menu item takes the code of the action it performs: Turn into
@@ -261,7 +261,7 @@ when active) and New space `SHL.CHN.410.201.DSK@switcher:new`.
 # Dewey registry refresh for the Dec 10 Figma components (CNTRL-T-025)
 
 > **Status: 2026-12-11. Every code below is approved (owner rule, Dec 11) and is in
-> `dewey-draft.md` with its Figma component name.** No new codes. Nine codes that were in
+> `dewey-index.md` with its Figma component name.** No new codes. Nine codes that were in
 > code and tests but not in the draft moved in, and the allowlist rows for
 > `CVS.QRY.120.201` to `120.203` were removed. `ENG.OPS.010.101.BLD` pins the batch as
 > `APPROVED_CNTRL_T_025_IDS`. The withdrawn block-menu code stays out of the draft and out

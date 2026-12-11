@@ -6,7 +6,7 @@
 
 ## Gate 0 — The Dewey row exists
 
-- The feature has a row in `docs/taxonomy/dewey-draft.md` (and the roadmap or
+- The feature has a row in `docs/taxonomy/dewey-index.md` (and the roadmap or
   sprint plan, if it is scheduled).
 - No row, no design. Add the row first, through the taxonomy process. A Figma
   frame or Slint control never mints its own ID.

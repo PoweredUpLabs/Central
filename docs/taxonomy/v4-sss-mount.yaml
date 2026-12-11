@@ -1,5 +1,5 @@
 # Dewey v4 — Installed-module SSS shell-mount matrix (TOL, PCK, PLG, HUB)
-# LOCKED with LLL.MMM.SSS.FFF.PPP grammar — see dewey-draft.md.
+# LOCKED with LLL.MMM.SSS.FFF.PPP grammar — see dewey-index.md.
 schemaVersion: 4
 segment: SSS
 appliesToLayers: [TOL, PCK, PLG, HUB]

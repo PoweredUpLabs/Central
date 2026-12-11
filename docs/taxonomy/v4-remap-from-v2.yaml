@@ -1,7 +1,7 @@
 # Dewey v4 — remaps
 # 1) From 2-letter seeds (APP.PP.AA.SSS.FFF)
 # 2) From prior front-platform v4 IDs (PPP.LLL.MMM.SSS.FFF) → trailing-platform
-# See dewey-draft.md. Brand hub/pack seeds intentionally omitted.
+# See dewey-index.md. Brand hub/pack seeds intentionally omitted.
 schemaVersion: 4
 oldScheme: "APP.PP.AA.SSS.FFF"
 priorV4Scheme: "PPP.LLL.MMM.SSS.FFF"

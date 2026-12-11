@@ -1,7 +1,7 @@
 # Central features (implemented)
 
 > **Promoted work only.** A Dewey ID is listed here only after a passing Rust-native test and Joshua’s review.
-> Codes: [`docs/taxonomy/dewey-draft.md`](taxonomy/dewey-draft.md) (LOCKED).
+> Codes: [`docs/taxonomy/dewey-index.md`](taxonomy/dewey-index.md) (LOCKED).
 > Unfinished work stays in [`docs/roadmap.md`](roadmap.md). This file does not copy the roadmap.
 > Tags: [`docs/testing/test-tags.md`](testing/test-tags.md).
 
