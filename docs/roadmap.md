@@ -168,10 +168,17 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `CVS.SHR`
 
-- [ ] `CVS.SHR.210.101.DSK` Outbound shared objects table <!-- tests: cvs_shr_210_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `CVS.SHR.210.102.DSK` Inbound shared objects table <!-- tests: cvs_shr_210_102_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `CVS.SHR.210.103.DSK` Group grants by Space (generic labels) <!-- tests: cvs_shr_210_103_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `CVS.SHR.210.401.DSK` 1-click Revoke Share <!-- tests: cvs_shr_210_401_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `CVS.SHR.210.101.DSK` Privacy & sharing Table view: one row per object and grantee, search, On/Off/All, sort, paging <!-- tests: cvs_shr_210_101_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.210.102.DSK` Privacy & sharing Shared with you: objects other Spaces shared in <!-- tests: cvs_shr_210_102_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.210.103.DSK` Privacy & sharing Table Group by Space <!-- tests: cvs_shr_210_103_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.210.401.DSK` Privacy & sharing per-row switch: one object off at once, with Undo <!-- tests: cvs_shr_210_401_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.110.101.DSK` Privacy & sharing chip row: a count per kind of grantee; a chip filters the page <!-- tests: cvs_shr_110_101_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.110.102.DSK` Privacy & sharing grantee cards: tier, reach, private-properties rule and a switch per grantee <!-- tests: cvs_shr_110_102_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.250.101.DSK` Privacy & sharing grantee detail opens and closes <!-- tests: cvs_shr_250_101_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.250.401.DSK` Privacy & sharing detail switches: private properties, one per grant, Turn off everything <!-- tests: cvs_shr_250_401_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.270.101.DSK` Privacy & sharing Activity lists the access audit trail, newest first <!-- tests: cvs_shr_270_101_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.420.401.DSK` Privacy & sharing asks before a big switch-off; Cancel changes nothing <!-- tests: cvs_shr_420_401_* in apps/central-shell/tests; issue #218 -->
+- [ ] `CVS.SHR.910.101.DSK` Privacy & sharing empty state: Only you can see your objects. <!-- tests: cvs_shr_910_101_* in apps/central-shell/tests; issue #218 -->
 
 #### `CVS.SCM`
 
