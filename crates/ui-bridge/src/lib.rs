@@ -1253,7 +1253,7 @@ impl UiViewportSnapshot {
                     }
                 }
 
-                self.active_object_card = Some(doc_to_ui_card(&doc));
+                self.active_object_card = Some(editor_card(&doc));
                 self.active_object_properties =
                     build_ui_properties_for_doc(vault, &doc, &all_space_objs);
                 self.active_object_property_rows =
@@ -1456,7 +1456,7 @@ impl UiViewportSnapshot {
                         let _ = vault.save_object_automerge_bytes(&doc.id, sm.to_automerge_bytes());
                     }
                     self.selected_type_key = doc.object_type.canonical_name().to_string();
-                    self.active_object_card = Some(doc_to_ui_card(&doc));
+                    self.active_object_card = Some(editor_card(&doc));
                     if doc.object_type == ObjectType::Query {
                         self.open_query_object(vault, &doc);
                     } else if initial_status.is_none() {
@@ -1468,7 +1468,7 @@ impl UiViewportSnapshot {
             UiIntent::OpenObject { object_id } => {
                 if let Ok(Some(doc)) = vault.get_object(object_id) {
                     self.selected_type_key = doc.object_type.canonical_name().to_string();
-                    self.active_object_card = Some(doc_to_ui_card(&doc));
+                    self.active_object_card = Some(editor_card(&doc));
                     if doc.object_type == ObjectType::Query {
                         self.open_query_object(vault, &doc);
                     } else {
@@ -1866,7 +1866,7 @@ impl UiViewportSnapshot {
                     if let Ok(doc) = vault.apply_template(&self.sidebar.active_space_id, &id, None)
                     {
                         self.selected_type_key = doc.object_type.canonical_name().to_string();
-                        self.active_object_card = Some(doc_to_ui_card(&doc));
+                        self.active_object_card = Some(editor_card(&doc));
                         self.active_view_mode_str = "object_editor".to_string();
                         self.selected_template_id = id;
                     }
@@ -2076,7 +2076,7 @@ impl UiViewportSnapshot {
                             {
                                 self.selected_type_key =
                                     doc.object_type.canonical_name().to_string();
-                                self.active_object_card = Some(doc_to_ui_card(&doc));
+                                self.active_object_card = Some(editor_card(&doc));
                                 self.active_view_mode_str = "object_editor".to_string();
                             }
                         }
@@ -2337,7 +2337,7 @@ impl UiViewportSnapshot {
                             vault.get_object(&self.sidebar_session.create_result_id)
                         {
                             self.selected_type_key = doc.object_type.canonical_name().to_string();
-                            self.active_object_card = Some(doc_to_ui_card(&doc));
+                            self.active_object_card = Some(editor_card(&doc));
                             if doc.object_type == ObjectType::Query {
                                 self.open_query_object(vault, &doc);
                             } else {
@@ -3135,12 +3135,31 @@ fn template_block_preview(bytes: &[u8]) -> String {
         .join("\n")
 }
 
+/// The card for the object open in the editor. The editor shows "Untitled" as a
+/// placeholder only, so the title field holds the stored name, which stays empty
+/// until the person types one (CNTRL-F-008).
+fn editor_card(doc: &db_core::ObjectDoc) -> UiObjectCard {
+    let mut card = doc_to_ui_card(doc);
+    card.title = doc.stored_title().to_string();
+    card
+}
+
 pub fn doc_to_ui_card(doc: &db_core::ObjectDoc) -> UiObjectCard {
     let title = doc.title().to_string();
-    let status = db_core::doc_status(doc);
+    // A note or page has no Status / Priority (CNTRL-F-008), so its card shows none
+    // instead of the task defaults, unless one was set on the object itself.
+    let has_property = |key: &str| {
+        doc.public_properties.contains_key(key) || doc.private_properties.contains_key(key)
+    };
+    let status = if has_property("status") || doc.object_type.property_applies("status") {
+        db_core::doc_status(doc)
+    } else {
+        String::new()
+    };
     let priority = match doc.public_properties.get("priority") {
         Some(PropertyValue::Select(s)) | Some(PropertyValue::Text(s)) => s.clone(),
-        _ => "Medium".to_string(),
+        _ if doc.object_type.property_applies("priority") => "Medium".to_string(),
+        _ => String::new(),
     };
     let start_minute_24h = match doc.public_properties.get("start_minute_24h") {
         Some(PropertyValue::Number(n)) => *n as i32,
