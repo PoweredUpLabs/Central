@@ -36,6 +36,7 @@ The shell's UI icons. Every icon here except the `voice-chat-tray*` files (Centr
 | `help_outline.svg` | `circle-help` |
 | `home.svg` | `house` |
 | `hub.svg` | `network` |
+| `info.svg` | `info` |
 | `label.svg` | `tag` |
 | `language.svg` | `globe` |
 | `left_panel.svg` | `panel-left` |

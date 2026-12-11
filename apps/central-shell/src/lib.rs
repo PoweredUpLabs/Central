@@ -142,6 +142,7 @@ pub fn load_shell_font_catalog() -> ShellFontCatalog {
         include_str!("../ui/icons/help_outline.svg"),
         include_str!("../ui/icons/home.svg"),
         include_str!("../ui/icons/hub.svg"),
+        include_str!("../ui/icons/info.svg"),
         include_str!("../ui/icons/label.svg"),
         include_str!("../ui/icons/language.svg"),
         include_str!("../ui/icons/left_panel.svg"),
@@ -1702,7 +1703,7 @@ mod tests {
         let catalog = load_shell_font_catalog();
         assert_eq!(catalog.ui_family, shell_fonts::UI_FONT_FAMILY);
         assert_eq!(catalog.icon_set, "Central Icons");
-        assert_eq!(catalog.icon_count, 52);
+        assert_eq!(catalog.icon_count, 53);
     }
 
     fn data_dir_for(vars: &[(&str, &str)]) -> PathBuf {
