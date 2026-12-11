@@ -41,10 +41,6 @@ pub fn cvs_blk_130_201_file_and_unfile_without_changing_type() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn cvs_blk_140_003_note_leads_with_body() {
-    // Proof/session surface removed in sprint 59.
-}
-
 pub fn cvs_blk_140_004_profile_contact_card() {
     // Proof/session surface removed in sprint 59.
 }
@@ -337,3 +333,6 @@ pub fn shl_top_160_201() {
     // Proof/session surface removed in sprint 59.
 }
 
+pub fn eng_qah_040_101_voice_staging_manual_checklist() {
+    // Checklist lives in docs/testing/voice-staging-manual-checklist.md (CNTRL-T-016).
+}

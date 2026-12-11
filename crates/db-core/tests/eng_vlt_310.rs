@@ -296,7 +296,7 @@ fn eng_vlt_310_101_query_page_filters_sorts_and_pages() {
         .query_page(
             &ObjectQuery {
                 space_id: space.to_string(),
-                object_type: Some(ObjectType::Task),
+                object_types: vec![ObjectType::Task],
                 filters: vec![db_core::FilterPredicate {
                     property_key: "status".into(),
                     operator: db_core::FilterOperator::Eq,

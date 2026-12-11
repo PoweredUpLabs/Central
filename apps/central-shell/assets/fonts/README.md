@@ -13,4 +13,4 @@ The upstream JetBrains Mono typeface is licensed under the **SIL Open Font Licen
 
 **Attribution:** JetBrains Mono © JetBrains; Nerd Fonts © Ryan McIntyre and contributors.
 
-Slint embeds this file via `import "../assets/fonts/JetBrainsMonoNerdFont-Regular.ttf"` in `ui/central-fonts.slint` (Slint 1.18). UI icons remain separate SVG Material Symbols under `ui/icons/`.
+Slint embeds this file via `import "../assets/fonts/JetBrainsMonoNerdFont-Regular.ttf"` in `ui/central-fonts.slint` (Slint 1.18). UI icons are separate SVGs under `ui/icons/` (Central Icons, from Lucide; see `ui/icons/README.md`).

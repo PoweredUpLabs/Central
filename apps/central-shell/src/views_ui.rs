@@ -16,6 +16,8 @@ pub fn publish_views_session(window: &CentralShell, session: &ViewsSession) {
     let bridge = window.global::<ViewsUiBridge>();
     bridge.set_owner_id(SharedString::from(session.owner_id.as_str()));
     bridge.set_active_view_id(SharedString::from(session.active_view_id.as_str()));
+    bridge.set_source_types_csv(SharedString::from(session.source_types_csv.as_str()));
+    bridge.set_needs_source(session.needs_source);
     bridge.set_layout(SharedString::from(session.layout.as_str()));
     bridge.set_search_text(SharedString::from(session.search_text.as_str()));
     bridge.set_filter_chips_label(SharedString::from(session.filter_chips.as_str()));
@@ -213,6 +215,23 @@ pub fn wire_views_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Sender
             let _ = tx.try_send(UiIntent::Views(ViewsIntent::OpenView {
                 owner_id: owner,
                 view_id: view_id.to_string(),
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, win| {
+        let weak = win.as_weak();
+        b.on_set_query_source(move |keys_csv| {
+            let owner = owner_of(&weak);
+            let type_keys: Vec<String> = keys_csv
+                .split(',')
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+                .collect();
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::SetQuerySource {
+                owner_id: owner,
+                type_keys,
             }));
         });
     });

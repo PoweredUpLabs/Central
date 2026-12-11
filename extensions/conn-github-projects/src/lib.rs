@@ -23,7 +23,7 @@ pub use issue_body::{
 };
 pub use pull_requests::{LinkedPullRequest, PullRequestLinkage};
 pub use sync::{format_task_display_id, parse_board_items, UnifiedKanbanItem};
-pub use work_item::{CntrlId, CntrlKind};
+pub use work_item::{normalize_cntrl_token, CntrlId, CntrlKind};
 
 /// Load fixture GraphQL `data` object from `central-github-kanban pull` or tests.
 pub fn load_project_fixture(bytes: &[u8]) -> Result<Vec<ProjectBoardItem>, serde_json::Error> {

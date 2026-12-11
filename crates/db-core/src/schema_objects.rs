@@ -1187,6 +1187,42 @@ impl VaultManager {
         Ok(())
     }
 
+    /// Keys of an object's properties that its type doesn't list in Header,
+    /// Properties panel or Hidden: the sidebar's Local section (#202). Editor
+    /// fields, app-set dates and values `create_object` seeds while they still
+    /// hold their seed are left out.
+    pub fn local_property_keys(&self, doc: &ObjectDoc) -> Result<Vec<String>, VaultError> {
+        let Some(layout) = self.get_type_layout_config(&doc.space_id, &doc.object_type)? else {
+            return Ok(Vec::new());
+        };
+        let listed: BTreeSet<&str> = layout
+            .header_properties
+            .iter()
+            .chain(&layout.panel_properties)
+            .chain(&layout.hidden_properties)
+            .map(String::as_str)
+            .collect();
+        let mut out = Vec::new();
+        for (stored, value) in doc
+            .public_properties
+            .iter()
+            .chain(doc.private_properties.iter())
+        {
+            let Some(key) = crate::model::display_property_key(doc, stored) else {
+                continue;
+            };
+            if listed.contains(key)
+                || is_local_excluded_key(key)
+                || is_seed_value(key, value)
+                || out.iter().any(|k: &String| k == key)
+            {
+                continue;
+            }
+            out.push(key.to_string());
+        }
+        Ok(out)
+    }
+
     /// Remove a property from a type's Header/Panel/Hidden lists without binning it.
     pub fn remove_property_from_type_object(
         &self,
@@ -1399,7 +1435,7 @@ impl VaultManager {
                 homepage_object_id: String::new(),
                 homepage_object_title: String::new(),
                 sidebar_view_mode: SidebarViewMode::Widgets,
-                default_object_type: ObjectType::Page,
+                default_object_type: ObjectType::Note,
                 notifications_enabled: true,
                 remote_storage_relay: None,
             });
@@ -1413,7 +1449,7 @@ impl VaultManager {
             .indexer
             .get_channel_preferences(space_id)?
             .map(|prefs| prefs.default_object_type)
-            .unwrap_or(ObjectType::Page))
+            .unwrap_or(ObjectType::Note))
     }
 
     /// Create an object using the space's default type (content model picker).
@@ -1586,5 +1622,79 @@ impl VaultManager {
             layout.layout_type.clone(),
         )?;
         self.apply_local(&created.id, apply_layout)
+    }
+}
+
+/// Editor fields and app-set properties: never a Local row.
+fn is_local_excluded_key(key: &str) -> bool {
+    matches!(
+        key,
+        "name"
+            | "title"
+            | "type"
+            | "description"
+            | "icon"
+            | "icon_color"
+            | "cover"
+            | "cover_color"
+            | "cover_image"
+            | "created_by"
+            | "created_date"
+            | "creation_date"
+            | "last_modified_by"
+            | "last_modified_date"
+            | "last_opened_date"
+    )
+}
+
+/// A value `create_object` seeds that still holds its seed.
+fn is_seed_value(key: &str, value: &PropertyValue) -> bool {
+    match (key, value) {
+        ("status", _) => true,
+        ("priority", PropertyValue::Select(v)) => v == "Medium",
+        ("done", PropertyValue::Boolean(b)) => !*b,
+        ("start_minute_24h", PropertyValue::Number(n)) => *n == 540.0,
+        ("duration_minutes", PropertyValue::Number(n)) => *n == 60.0,
+        ("amount", PropertyValue::Number(n)) => *n == 0.0,
+        ("email" | "phone", PropertyValue::Text(t)) => t.is_empty(),
+        ("routing_preference", PropertyValue::Select(v)) => v == "hybrid_local_first",
+        ("temperature", PropertyValue::Number(n)) => *n == 0.2,
+        _ => false,
+    }
+}
+
+#[cfg(test)]
+mod local_keys_tests {
+    use crate::{ObjectType, PropertyValue, VaultManager};
+
+    #[test]
+    fn local_property_keys_are_values_the_type_does_not_list() {
+        let dir = tempfile::tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let space = "space-personal-vault";
+        let a = vault
+            .create_object(space, ObjectType::Note, "A", None)
+            .unwrap();
+        assert_eq!(vault.local_property_keys(&a).unwrap(), Vec::<String>::new());
+        let a = vault
+            .add_property_to_object(&a.id, "Mood", "text", "", true, false)
+            .unwrap();
+        assert_eq!(
+            vault.local_property_keys(&a).unwrap(),
+            vec!["mood".to_string()]
+        );
+        let a = vault
+            .set_property_value(
+                &a.id,
+                "priority",
+                PropertyValue::Select("High".into()),
+                false,
+            )
+            .unwrap();
+        assert_eq!(
+            vault.local_property_keys(&a).unwrap(),
+            vec!["mood".to_string(), "priority".to_string()],
+            "a changed seeded value the type doesn't list is Local"
+        );
     }
 }

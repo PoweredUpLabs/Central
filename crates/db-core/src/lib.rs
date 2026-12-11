@@ -19,6 +19,7 @@ pub mod indexer;
 pub mod io;
 pub mod library;
 pub mod model;
+pub mod note_header;
 pub mod query_collection;
 pub mod release_stamp;
 pub mod schema;
@@ -482,6 +483,52 @@ mod tests {
         assert_eq!(doc.object_type, layout.object_type);
         assert_eq!(doc.title(), "Night One");
         assert!(vault.get_object(&doc.id).unwrap().is_some());
+
+        let note = vault
+            .create_object(space_id, ObjectType::Note, "", None)
+            .unwrap();
+        assert_eq!(note.object_type, ObjectType::Note);
+        assert_eq!(note.stored_title(), "");
+        assert_eq!(note.title(), "Untitled");
+        assert_eq!(
+            note.public_properties.get("title"),
+            Some(&PropertyValue::Text(String::new()))
+        );
+        assert!(!note.public_properties.contains_key("status"));
+        assert!(!note.public_properties.contains_key("priority"));
+        assert!(!note.public_properties.contains_key("done"));
+
+        let task = vault
+            .create_object(space_id, ObjectType::Task, "Ship typed DB", None)
+            .unwrap();
+        assert_eq!(
+            task.public_properties.get("status"),
+            Some(&PropertyValue::Select("Backlog".to_string()))
+        );
+        assert_eq!(
+            task.public_properties.get("priority"),
+            Some(&PropertyValue::Select("Medium".to_string()))
+        );
+
+        let project = vault
+            .create_object(space_id, ObjectType::Project, "Alpha", None)
+            .unwrap();
+        assert!(project.public_properties.contains_key("status"));
+        assert!(project.public_properties.contains_key("priority"));
+        let invoice = vault
+            .create_object(space_id, ObjectType::Invoice, "Inv-1", None)
+            .unwrap();
+        assert!(invoice.public_properties.contains_key("status"));
+
+        let note_id = note.id.clone();
+        drop(vault);
+        let reopened = VaultManager::init_or_load(dir.path()).unwrap();
+        let loaded = reopened.get_object(&note_id).unwrap().expect("note");
+        assert_eq!(loaded.object_type, ObjectType::Note);
+        assert_eq!(loaded.stored_title(), "");
+        assert!(!loaded.public_properties.contains_key("status"));
+        assert!(!loaded.public_properties.contains_key("priority"));
+        assert!(!loaded.public_properties.contains_key("done"));
     }
 
     /// Dewey: `ENG.VLT.220.203.COR`
@@ -558,6 +605,188 @@ mod tests {
         assert_eq!(todo_only.len(), 1);
         assert_eq!(todo_only[0].id, a.id);
         assert_eq!(todo_only[0].title(), "Alpha");
+
+        let mixed = vault
+            .query_page(
+                &ObjectQuery::in_space(space_id)
+                    .with_types(vec![ObjectType::Note, ObjectType::Task]),
+                Some(&owner),
+            )
+            .unwrap();
+        let mixed_titles: Vec<_> = mixed.rows.iter().map(|d| d.title().to_string()).collect();
+        assert!(mixed_titles.iter().any(|t| t == "Alpha"));
+        assert!(mixed_titles.iter().any(|t| t == "Beta"));
+        assert!(mixed_titles.iter().any(|t| t == "Scratch"));
+    }
+
+    /// Dewey: `ENG.VLT.220.101.COR` — several types, Done filter, Due date sort in SQL.
+    #[test]
+    fn eng_vlt_220_101_multi_type_done_filter_and_due_date_sort() {
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let space_id = "space-personal-vault";
+        let owner = QueryCapability::owner();
+
+        let late = vault
+            .create_object(space_id, ObjectType::Task, "Late", None)
+            .unwrap();
+        let early = vault
+            .create_object(space_id, ObjectType::Task, "Early", None)
+            .unwrap();
+        let done = vault
+            .create_object(space_id, ObjectType::Task, "Finished", None)
+            .unwrap();
+        let _note = vault
+            .create_object(space_id, ObjectType::Note, "Scratch pad", None)
+            .unwrap();
+
+        vault
+            .set_typed_property(&late.id, "done", PropertyValue::Boolean(false), true)
+            .unwrap();
+        vault
+            .set_typed_property(&early.id, "done", PropertyValue::Boolean(false), true)
+            .unwrap();
+        vault
+            .set_typed_property(&done.id, "done", PropertyValue::Boolean(true), true)
+            .unwrap();
+        vault
+            .set_typed_property(&late.id, "due_date", PropertyValue::DateTime(2_000), true)
+            .unwrap();
+        vault
+            .set_typed_property(&early.id, "due_date", PropertyValue::DateTime(1_000), true)
+            .unwrap();
+
+        let page = vault
+            .query_page(
+                &ObjectQuery::in_space(space_id)
+                    .with_type(ObjectType::Task)
+                    .with_filters(vec![FilterPredicate {
+                        property_key: "done".to_string(),
+                        operator: FilterOperator::Eq,
+                        value: PropertyValue::Boolean(false),
+                    }])
+                    .with_sort(vec![("due_date".to_string(), true)]),
+                Some(&owner),
+            )
+            .unwrap();
+        let titles: Vec<_> = page.rows.iter().map(|d| d.title().to_string()).collect();
+        assert_eq!(titles, ["Early", "Late"]);
+
+        vault.update_object_title(&early.id, "Soonest").unwrap();
+        let renamed = vault
+            .query_page(
+                &ObjectQuery::in_space(space_id)
+                    .with_type(ObjectType::Task)
+                    .with_filters(vec![FilterPredicate {
+                        property_key: "name".to_string(),
+                        operator: FilterOperator::Eq,
+                        value: PropertyValue::Text("Soonest".into()),
+                    }]),
+                Some(&owner),
+            )
+            .unwrap();
+        assert_eq!(renamed.rows.len(), 1);
+        assert_eq!(renamed.rows[0].id, early.id);
+
+        let undated = vault
+            .create_object(space_id, ObjectType::Task, "No date", None)
+            .unwrap();
+        vault
+            .set_typed_property(&undated.id, "done", PropertyValue::Boolean(false), true)
+            .unwrap();
+        let sorted = vault
+            .query_page(
+                &ObjectQuery::in_space(space_id)
+                    .with_type(ObjectType::Task)
+                    .with_filters(vec![FilterPredicate {
+                        property_key: "done".to_string(),
+                        operator: FilterOperator::Eq,
+                        value: PropertyValue::Boolean(false),
+                    }])
+                    .with_sort(vec![("due_date".to_string(), true)]),
+                Some(&owner),
+            )
+            .unwrap();
+        let sorted_titles: Vec<_> = sorted.rows.iter().map(|d| d.title().to_string()).collect();
+        assert_eq!(sorted_titles, ["Soonest", "Late", "No date"]);
+
+        vault
+            .set_typed_property(
+                &late.id,
+                crate::DUE_DATE_LEGACY_KEY,
+                PropertyValue::DateTime(500),
+                true,
+            )
+            .unwrap();
+        vault
+            .set_typed_property(
+                &late.id,
+                "assignee",
+                PropertyValue::Objects(vec!["person-ada".into()]),
+                true,
+            )
+            .unwrap();
+        let objects_hit = vault
+            .query_page(
+                &ObjectQuery::in_space(space_id)
+                    .with_type(ObjectType::Task)
+                    .with_filters(vec![FilterPredicate {
+                        property_key: "assignee".to_string(),
+                        operator: FilterOperator::Contains,
+                        value: PropertyValue::Text("person-ada".into()),
+                    }]),
+                Some(&owner),
+            )
+            .unwrap();
+        assert_eq!(objects_hit.rows.len(), 1);
+        assert_eq!(objects_hit.rows[0].id, late.id);
+
+        let mixed = vault
+            .query_page(
+                &ObjectQuery::in_space(space_id)
+                    .with_types(vec![ObjectType::Note, ObjectType::Task]),
+                Some(&owner),
+            )
+            .unwrap();
+        let mixed_titles: Vec<_> = mixed.rows.iter().map(|d| d.title().to_string()).collect();
+        assert!(mixed_titles.iter().any(|t| t == "Scratch pad"));
+        assert!(mixed_titles.iter().any(|t| t == "Soonest"));
+
+        let query = vault
+            .create_query_object(
+                space_id,
+                "Open work",
+                &QuerySource {
+                    types: vec![ObjectType::Task],
+                    properties: Vec::new(),
+                },
+            )
+            .unwrap();
+        let mut grid = vault.views_of(&query.id).unwrap();
+        let view = grid.iter_mut().find(|v| v.layout == ViewLayout::Grid);
+        assert!(view.is_some(), "new Query seeds a Grid view");
+        if let Some(view) = view {
+            view.filter = FilterTree::all(vec![FilterTree::Rule {
+                property_key: "done".into(),
+                condition: Condition::Equal,
+                value: FilterValue::Bool(false),
+            }]);
+            view.sorts = vec![ViewSortRule {
+                property_key: "due_date".into(),
+                descending: false,
+                empty_last: true,
+            }];
+            vault.save_view(&query.id, view).unwrap();
+        }
+
+        drop(vault);
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let ctx = ViewContext::now(0);
+        let result = vault
+            .query_view(&query.id, "view-grid", &ctx, 0, 50, Some(&owner))
+            .unwrap();
+        let titles: Vec<_> = result.rows.iter().map(|d| d.title().to_string()).collect();
+        assert_eq!(titles, ["Soonest", "Late", "No date"]);
     }
 
     /// Dewey: `ENG.VLT.220.101.COR` — owner capability sees Spaces and private fields.

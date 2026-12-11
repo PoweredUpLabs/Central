@@ -15,6 +15,9 @@ export component ObjectTabStrip inherits Rectangle {
     height: 36px;
     background: CentralTokens.color-bg-rail-outer;
     border-radius: CentralTokens.radius-sm;
+    accessible-role: tab-list;
+    accessible-label: "SHL.TOP.115.101.DSK";
+    accessible-value: "strip";
 
     HorizontalLayout {
         padding-left: CentralTokens.spacing-sm;
@@ -60,6 +63,11 @@ export component ObjectTabStrip inherits Rectangle {
             }
 
             TouchArea {
+                accessible-role: tab;
+                accessible-label: "SHL.TOP.115.101.DSK";
+                accessible-value: "tab:" + item.id;
+                accessible-checked: item.id == root.active-id;
+                accessible-action-default => { root.open(item.id); }
                 clicked => { root.open(item.id); }
             }
 
@@ -76,6 +84,10 @@ export component ObjectTabStrip inherits Rectangle {
                     vertical-alignment: center;
                 }
                 TouchArea {
+                    accessible-role: button;
+                    accessible-label: "SHL.TOP.115.101.DSK";
+                    accessible-value: "close:" + item.id;
+                    accessible-action-default => { root.close(item.id); }
                     clicked => { root.close(item.id); }
                 }
             }
@@ -126,6 +138,9 @@ export component CollectionListView inherits VerticalLayout {
                 }
             }
             TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.120.203.DSK";
+                accessible-value: "layout:list";
                 clicked => { root.pick-layout("list"); }
             }
         }
@@ -145,6 +160,9 @@ export component CollectionListView inherits VerticalLayout {
                 }
             }
             TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.120.203.DSK";
+                accessible-value: "layout:table";
                 clicked => { root.pick-layout("table"); }
             }
         }
@@ -245,6 +263,9 @@ export component CalendarMonthView inherits VerticalLayout {
                 vertical-alignment: center;
             }
             TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.260.201.DSK";
+                accessible-value: "prev";
                 clicked => { root.month-offset = root.month-offset - 1; }
             }
         }
@@ -268,6 +289,9 @@ export component CalendarMonthView inherits VerticalLayout {
                 vertical-alignment: center;
             }
             TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.260.201.DSK";
+                accessible-value: "next";
                 clicked => { root.month-offset = root.month-offset + 1; }
             }
         }
@@ -285,6 +309,9 @@ export component CalendarMonthView inherits VerticalLayout {
                 vertical-alignment: center;
             }
             TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.260.201.DSK";
+                accessible-value: "today";
                 clicked => { root.month-offset = 0; }
             }
         }
@@ -438,6 +465,9 @@ export component GraphCanvasView inherits VerticalLayout {
                 }
             }
             TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.270.101.DSK";
+                accessible-value: "mode:graph";
                 clicked => { root.mode = "graph"; }
             }
         }
@@ -466,6 +496,9 @@ export component GraphCanvasView inherits VerticalLayout {
                 }
             }
             TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.270.101.DSK";
+                accessible-value: "mode:flow";
                 clicked => { root.mode = "flow"; }
             }
         }

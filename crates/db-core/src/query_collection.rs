@@ -3,6 +3,7 @@
 //! Object lists are read only through [`crate::VaultManager::query_objects`].
 //! Device display choices are stored beside the vault, not on the view object.
 
+use crate::model::{query::SOURCE_TYPE_IDS_KEY, Summary, ViewColumn, ViewDef, ViewLayout};
 use crate::types::{
     FilterPredicate, ObjectDoc, ObjectType, PropertyValue, QueryCapability, SortRule,
 };
@@ -149,18 +150,64 @@ impl VaultManager {
         source: &QuerySource,
     ) -> Result<ObjectDoc, VaultError> {
         let doc = self.create_object(space_id, ObjectType::Query, title, None)?;
+        let doc = self.set_query_source(&doc.id, source)?;
+        self.ensure_query_default_views(&doc.id)?;
+        Ok(doc)
+    }
+
+    /// Writes Query source (`ENG.VLT.320.262.COR`) as types the query watches.
+    pub fn set_query_source(
+        &self,
+        query_id: &str,
+        source: &QuerySource,
+    ) -> Result<ObjectDoc, VaultError> {
+        let _ = self.require_object(query_id, &ObjectType::Query)?;
         let types_json = serde_json::to_string(&source.types)?;
-        let doc =
-            self.set_typed_property(&doc.id, SOURCE_TYPES, PropertyValue::Text(types_json), true)?;
+        let type_ids: Vec<String> = source
+            .types
+            .iter()
+            .map(|t| t.canonical_name().to_string())
+            .collect();
+        let doc = self.set_typed_property(
+            query_id,
+            SOURCE_TYPES,
+            PropertyValue::Text(types_json),
+            true,
+        )?;
+        let doc = self.set_typed_property(
+            query_id,
+            SOURCE_TYPE_IDS_KEY,
+            PropertyValue::MultiSelect(type_ids),
+            true,
+        )?;
         self.set_typed_property(
-            &doc.id,
+            query_id,
             SOURCE_PROPERTIES,
             PropertyValue::MultiSelect(dedupe_ids(&source.properties)),
             true,
-        )
+        )?;
+        let _ = doc;
+        self.ensure_query_default_views(query_id)?;
+        self.require_object(query_id, &ObjectType::Query)
     }
 
-    /// Evaluates a query by calling [`Self::query_objects`] for each source type.
+    /// Grid and List views with property columns, created once per Query.
+    pub fn ensure_query_default_views(&self, query_id: &str) -> Result<(), VaultError> {
+        let existing = self.views_of(query_id)?;
+        if !existing.is_empty() {
+            return Ok(());
+        }
+        let columns = default_query_columns();
+        let mut grid = ViewDef::new("view-grid", "Grid", ViewLayout::Grid);
+        grid.columns = columns.clone();
+        self.save_view(query_id, &grid)?;
+        let mut list = ViewDef::new("view-list", "List", ViewLayout::List);
+        list.columns = columns;
+        self.save_view(query_id, &list)?;
+        Ok(())
+    }
+
+    /// Evaluates a query with one [`Self::query_page`] over every source type.
     pub fn evaluate_query_object(
         &self,
         query_id: &str,
@@ -168,16 +215,13 @@ impl VaultManager {
     ) -> Result<QueryEvaluation, VaultError> {
         let doc = self.require_object(query_id, &ObjectType::Query)?;
         let source = load_source(&doc)?;
-        let mut objects = Vec::new();
-        let mut seen = BTreeSet::new();
-        for object_type in &source.types {
-            let rows = self.query_objects(&doc.space_id, Some(object_type), &[], capability)?;
-            for row in rows {
-                if seen.insert(row.id.clone()) {
-                    objects.push(row);
-                }
-            }
-        }
+        let objects = if source.types.is_empty() {
+            Vec::new()
+        } else {
+            let query = crate::store::projection::ObjectQuery::in_space(&doc.space_id)
+                .with_types(source.types.clone());
+            self.query_page(&query, capability)?.rows
+        };
         Ok(QueryEvaluation {
             query_id: doc.id,
             source,
@@ -392,6 +436,7 @@ impl VaultManager {
     }
 
     /// Thin shim: stores targets on the `links` Objects property so derived links refill.
+    /// Older vaults stored this as MultiSelect; those values are still read.
     pub fn set_object_links(
         &self,
         object_id: &str,
@@ -403,7 +448,7 @@ impl VaultManager {
         self.set_typed_property(
             object_id,
             LINKS,
-            PropertyValue::MultiSelect(dedupe_ids(target_ids)),
+            PropertyValue::Objects(dedupe_ids(target_ids)),
             true,
         )
     }
@@ -418,7 +463,7 @@ impl VaultManager {
         Ok(graph_from_docs(docs))
     }
 
-    /// Links and backlinks for the open object, resolved through [`Self::query_objects`].
+    /// Links and backlinks for the open object, read from the derived link table.
     pub fn object_link_panel(
         &self,
         object_id: &str,
@@ -438,18 +483,18 @@ impl VaultManager {
         let by_id: BTreeMap<&str, &ObjectDoc> =
             docs.iter().map(|doc| (doc.id.as_str(), doc)).collect();
         let mut links = Vec::new();
-        for target_id in outgoing_ids(focus) {
+        for target_id in self.links_of(object_id)? {
             if let Some(target) = by_id.get(target_id.as_str()) {
                 links.push((*target).clone());
             }
         }
         let mut backlinks = Vec::new();
-        for doc in &docs {
-            if doc.id == focus.id {
+        for source_id in self.backlinks_of(object_id)? {
+            if source_id == focus.id {
                 continue;
             }
-            if outgoing_ids(doc).iter().any(|target| target == &focus.id) {
-                backlinks.push(doc.clone());
+            if let Some(source) = by_id.get(source_id.as_str()) {
+                backlinks.push((*source).clone());
             }
         }
         backlinks
@@ -598,16 +643,39 @@ fn day_from_millis(millis: i64) -> Option<String> {
 }
 
 fn load_source(doc: &ObjectDoc) -> Result<QuerySource, VaultError> {
-    let types = match text_prop(doc, SOURCE_TYPES) {
-        Some(raw) if !raw.is_empty() => serde_json::from_str(raw)?,
+    let mut types = match text_prop(doc, SOURCE_TYPES) {
+        Some(raw) if !raw.is_empty() => serde_json::from_str(raw).unwrap_or_default(),
         _ => Vec::new(),
     };
+    if types.is_empty() {
+        if let Some(PropertyValue::MultiSelect(ids)) = property(doc, SOURCE_TYPE_IDS_KEY) {
+            types = ids
+                .iter()
+                .map(|name| {
+                    ObjectType::from_canonical_name(name)
+                        .unwrap_or_else(|| ObjectType::Custom(name.clone()))
+                })
+                .collect();
+        }
+    }
     let properties = match property(doc, SOURCE_PROPERTIES) {
         Some(PropertyValue::MultiSelect(values)) => values.clone(),
         Some(PropertyValue::Text(raw)) if !raw.is_empty() => serde_json::from_str(raw)?,
         _ => Vec::new(),
     };
     Ok(QuerySource { types, properties })
+}
+
+fn default_query_columns() -> Vec<ViewColumn> {
+    ["name", "status", "done", "due_date", "priority"]
+        .into_iter()
+        .map(|key| ViewColumn {
+            property_key: key.to_string(),
+            visible: true,
+            width: 160,
+            summary: Summary::None,
+        })
+        .collect()
 }
 
 fn shared_view_from_doc(doc: &ObjectDoc) -> Result<SavedViewRecord, VaultError> {
@@ -642,8 +710,12 @@ fn member_ids(doc: &ObjectDoc) -> Vec<String> {
 
 fn outgoing_ids(doc: &ObjectDoc) -> Vec<String> {
     let mut ids = Vec::new();
-    if let Some(PropertyValue::MultiSelect(values)) = property(doc, LINKS) {
-        ids.extend(values.clone());
+    match property(doc, LINKS) {
+        Some(PropertyValue::MultiSelect(values) | PropertyValue::Objects(values)) => {
+            ids.extend(values.clone());
+        }
+        Some(PropertyValue::Object(target)) if !target.is_empty() => ids.push(target.clone()),
+        _ => {}
     }
     let mut keys: Vec<&String> = doc
         .public_properties
@@ -656,10 +728,8 @@ fn outgoing_ids(doc: &ObjectDoc) -> Vec<String> {
         if key == LINKS {
             continue;
         }
-        if let Some(PropertyValue::Object(target)) = property(doc, key) {
-            if !target.is_empty() {
-                ids.push(target.clone());
-            }
+        if let Some(value) = property(doc, key) {
+            ids.extend(crate::library::linked_object_ids(value));
         }
     }
     dedupe_ids(&ids)

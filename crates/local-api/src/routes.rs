@@ -104,7 +104,7 @@ struct CreateObjectBody {
 }
 
 fn default_type() -> String {
-    "page".into()
+    "note".into()
 }
 
 async fn create_object(

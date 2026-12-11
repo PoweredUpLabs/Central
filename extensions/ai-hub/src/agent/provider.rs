@@ -1,0 +1,252 @@
+//! Unified provider trait and registry (`AGT.RTR.210.202.COR`).
+
+use std::sync::Arc;
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use thiserror::Error;
+
+use crate::agent::presets::{cloud_preset_by_id, CloudPreset};
+use crate::agent::runtime::{LocalRuntime, RuntimeRegistry};
+
+/// Wire format for HTTP adapters.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub enum ProviderWire {
+    OpenAiCompat,
+    Anthropic,
+    Gemini,
+}
+
+/// Tier names match the issue spec exactly.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub enum ProviderTier {
+    Local,
+    PrivateRemote,
+    PublicRemote,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ProviderKind {
+    CloudPreset,
+    LocalRuntime,
+    Custom,
+}
+
+/// One row in the provider card: cloud preset, detected local runtime, or custom URL.
+#[derive(Debug, Clone)]
+pub struct ProviderEntry {
+    pub id: String,
+    pub display_name: String,
+    pub wire: ProviderWire,
+    pub base_url: String,
+    pub tier: ProviderTier,
+    pub kind: ProviderKind,
+    pub requires_api_key: bool,
+    pub default_models: Vec<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ProviderConnection {
+    pub entry: ProviderEntry,
+    pub api_key: Option<String>,
+    pub model: String,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct ProviderCapabilities {
+    pub streaming: bool,
+    pub tools: bool,
+}
+
+#[derive(Debug, Clone)]
+pub struct ProviderRequest {
+    pub messages: Vec<ChatMessage>,
+    pub tools: Option<Vec<Value>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChatMessage {
+    pub role: String,
+    pub content: String,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct ProviderUsage {
+    pub input_tokens: Option<u64>,
+    pub output_tokens: Option<u64>,
+}
+
+#[derive(Debug, Clone)]
+#[non_exhaustive]
+pub enum ProviderEvent {
+    TextDelta(String),
+    ToolCall {
+        id: String,
+        name: String,
+        arguments: Value,
+    },
+    Done {
+        usage: ProviderUsage,
+    },
+    Error(String),
+    Cancelled,
+}
+
+pub struct ProviderStream {
+    pub events: std::vec::IntoIter<ProviderEvent>,
+}
+
+impl ProviderStream {
+    pub fn from_events(events: Vec<ProviderEvent>) -> Self {
+        Self {
+            events: events.into_iter(),
+        }
+    }
+
+    pub fn collect(mut self) -> Vec<ProviderEvent> {
+        self.events.by_ref().collect()
+    }
+}
+
+#[derive(Debug, Error)]
+pub enum ProviderError {
+    #[error("{0}")]
+    Message(String),
+    #[error("unsupported wire format")]
+    UnsupportedWire,
+}
+
+/// Streaming chat adapter (cloud or local endpoint).
+pub trait AgentProvider: Send + Sync {
+    fn wire(&self) -> ProviderWire;
+    fn capabilities(&self) -> ProviderCapabilities;
+    fn start(&self, request: ProviderRequest) -> Result<ProviderStream, ProviderError>;
+    fn cancel(&self);
+}
+
+/// Merges cloud presets with local runtimes for the provider card.
+#[derive(Default)]
+pub struct ProviderRegistry {
+    runtimes: RuntimeRegistry,
+}
+
+impl ProviderRegistry {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn with_builtins() -> Self {
+        let mut reg = Self::new();
+        reg.runtimes = RuntimeRegistry::with_builtins();
+        reg
+    }
+
+    pub fn runtime_registry_mut(&mut self) -> &mut RuntimeRegistry {
+        &mut self.runtimes
+    }
+
+    pub fn register_runtime(&mut self, runtime: Arc<dyn LocalRuntime>) {
+        self.runtimes.register(runtime);
+    }
+
+    pub fn entries(&self) -> Vec<ProviderEntry> {
+        let mut out: Vec<ProviderEntry> = crate::agent::presets::all_cloud_presets()
+            .iter()
+            .filter(|p| p.id != "custom")
+            .map(preset_to_entry)
+            .collect();
+        for rt in self.runtimes.all() {
+            if !rt.detect() {
+                continue;
+            }
+            let ep = rt.endpoint();
+            out.push(ProviderEntry {
+                id: format!("runtime:{}", rt.id()),
+                display_name: format!("{} (local)", rt.display_name()),
+                wire: ep.provider_api,
+                base_url: ep.base_url,
+                tier: ProviderTier::Local,
+                kind: ProviderKind::LocalRuntime,
+                requires_api_key: false,
+                default_models: rt
+                    .list_models()
+                    .unwrap_or_default()
+                    .into_iter()
+                    .map(|m| m.id)
+                    .collect(),
+            });
+        }
+        out.sort_by(|a, b| a.display_name.cmp(&b.display_name));
+        out
+    }
+
+    pub fn entry_for_preset(id: &str) -> Option<ProviderEntry> {
+        cloud_preset_by_id(id).map(preset_to_entry)
+    }
+}
+
+/// Builds a chat adapter for a connection (preset, runtime endpoint, or custom URL).
+pub fn build_provider(
+    connection: &ProviderConnection,
+) -> Result<Box<dyn AgentProvider>, ProviderError> {
+    use crate::agent::anthropic::AnthropicAdapter;
+    use crate::agent::gemini::GeminiAdapter;
+    use crate::agent::openai_compat::OpenAiCompatAdapter;
+    use crate::agent::presets::{cloud_preset_by_id, AuthHeaderStyle};
+
+    let preset_auth = if connection.entry.id.starts_with("runtime:") {
+        AuthHeaderStyle::Bearer
+    } else if let Some(p) = cloud_preset_by_id(&connection.entry.id) {
+        p.auth
+    } else {
+        AuthHeaderStyle::Bearer
+    };
+
+    match connection.entry.wire {
+        ProviderWire::OpenAiCompat => Ok(Box::new(OpenAiCompatAdapter::new(
+            &connection.entry.base_url,
+            connection.api_key.clone(),
+            &connection.model,
+            preset_auth,
+        ))),
+        ProviderWire::Anthropic => {
+            let key = connection
+                .api_key
+                .clone()
+                .ok_or_else(|| ProviderError::Message("Anthropic requires an API key".into()))?;
+            Ok(Box::new(AnthropicAdapter::new(
+                &connection.entry.base_url,
+                key,
+                &connection.model,
+            )))
+        }
+        ProviderWire::Gemini => {
+            let key = connection
+                .api_key
+                .clone()
+                .ok_or_else(|| ProviderError::Message("Gemini requires an API key".into()))?;
+            Ok(Box::new(GeminiAdapter::new(
+                &connection.entry.base_url,
+                key,
+                &connection.model,
+            )))
+        }
+        #[allow(unreachable_patterns)]
+        _ => Err(ProviderError::UnsupportedWire),
+    }
+}
+
+fn preset_to_entry(p: &CloudPreset) -> ProviderEntry {
+    ProviderEntry {
+        id: p.id.to_string(),
+        display_name: p.display_name.to_string(),
+        wire: p.wire,
+        base_url: p.base_url.to_string(),
+        tier: p.tier,
+        kind: ProviderKind::CloudPreset,
+        requires_api_key: p.requires_api_key,
+        default_models: p.default_models.iter().map(|s| (*s).to_string()).collect(),
+    }
+}

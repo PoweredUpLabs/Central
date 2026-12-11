@@ -89,6 +89,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.RSB.010.001.DSK` Zone 5 right sidebar frame beside the object page: 320px, one panel at a time (properties, edit type or version history) <!-- #200; tests: shl_rsb_010_001_*; not promoted pending Joshua review -->
 - [ ] `SHL.RSB.110.301.DSK` Properties button (Lucide info) and Ctrl+Shift+R open and close the right sidebar <!-- #200; tests: shl_rsb_110_301_*; not promoted pending Joshua review -->
 - [ ] `SHL.RSB.210.101.DSK` Properties sidebar: the object's properties with their values in the type's order (Header, then Properties panel; Hidden never shows), with an Edit type button; replaces the old object-page properties panel <!-- #201; tests: shl_rsb_210_101_*; not promoted pending Joshua review -->
+- [ ] `SHL.RSB.210.202.DSK` Local section: properties added to this object only, collapsed by default with a hint; Add to type moves one into the type's Properties panel <!-- #202; tests: shl_rsb_210_202_*; not promoted pending Joshua review -->
 
 #### `SHL.ONB`
 
@@ -224,6 +225,8 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 #### `AGT.RTR`
 
 - [ ] `AGT.RTR.210.201.COR` Route between local GGUF and cloud API <!-- prior evidence unverified (🧪): `DualInferenceRouter` + trait + Gemini URL validator + MockDualBackend; **no `llama-cpp-rs` / `rig-core` deps** -->
+- [ ] `AGT.RTR.210.202.COR` Agent provider layer (presets, adapters, registry) <!-- tests: agt_rtr_210_202_* in extensions/ai-hub -->
+- [ ] `AGT.RTR.210.203.COR` Local runtime plugins (Ollama, llama.cpp, LM Studio) <!-- tests: agt_rtr_210_203_* in extensions/ai-hub -->
 
 #### `AGT.ARB`
 
@@ -499,10 +502,10 @@ An entry is done when a Space created by the alpha build has it, with the right 
 - [ ] `ENG.VLT.320.214.COR` Created by property
 - [ ] `ENG.VLT.320.215.COR` Created date property
 - [ ] `ENG.VLT.320.216.COR` Default layout property
-- [ ] `ENG.VLT.320.220.COR` Description property
+- [ ] `ENG.VLT.320.220.COR` Description property <!-- #198; tests: eng_vlt_320_220_description_switch_per_type in crates/db-core/tests/eng_vlt_320_note_header.rs -->
 - [ ] `ENG.VLT.320.221.COR` Done property
 - [ ] `ENG.VLT.320.225.COR` Favorite property
-- [ ] `ENG.VLT.320.226.COR` Featured properties property
+- [ ] `ENG.VLT.320.226.COR` Featured properties property <!-- #198; tests: eng_vlt_320_226_note_header_features_up_x_library in crates/db-core/tests/eng_vlt_320_note_header.rs -->
 - [ ] `ENG.VLT.320.227.COR` File extension property
 - [ ] `ENG.VLT.320.229.COR` Format property
 - [ ] `ENG.VLT.320.232.COR` Height property
@@ -527,10 +530,13 @@ An entry is done when a Space created by the alpha build has it, with the right 
 - [ ] `ENG.VLT.320.268.COR` Space property
 - [ ] `ENG.VLT.320.274.COR` Target type property
 - [ ] `ENG.VLT.320.279.COR` Type property
-- [ ] `ENG.VLT.320.280.COR` Type properties property
+- [ ] `ENG.VLT.320.280.COR` Type properties property <!-- #198; tests: eng_vlt_320_280_type_property_moves_survive_restart in crates/db-core/tests/eng_vlt_320_note_header.rs -->
 - [ ] `ENG.VLT.320.282.COR` View definition property
 - [ ] `ENG.VLT.320.283.COR` Width property
-- [ ] `ENG.VLT.320.287.COR` Shared with property <!-- tests: eng_vlt_320_287_* in crates/db-core; computed, never stored; issue #218 -->
+- [x] `ENG.VLT.320.231.COR` Header alignment property: left, centered or right, stored on the type (#204)
+- [x] `ENG.VLT.320.287.COR` Full width property, stored on the type (#204)
+- [x] `ENG.VLT.320.288.COR` Properties view property: line or list, stored on the type (#204)
+- [ ] `ENG.VLT.320.289.COR` Shared with property <!-- tests: eng_vlt_320_289_* in crates/db-core; computed, never stored; issue #218 -->
 
 #### Default properties
 
@@ -902,4 +908,4 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 Status: **planned, after alpha.** The core release stays as light as possible. Anything a person might not need is classed `pack` in [`docs/content-model/types.md`](content-model/types.md) and [`docs/content-model/properties.md`](content-model/properties.md), with a suggested pack, and arrives through the marketplace instead of the default install. This section adds only the install behavior; the marketplace itself stays in the `MKT` rows above.
 
 - [ ] `MKT.TPK.210.202.DSK` Quick-add pack: install a bundle of types and properties for a use case in one step, reusing any the Space already has instead of adding duplicates <!-- issue #138; tests: mkt_tpk_210_202_* in crates/installed-surfaces and apps/central-shell; first pack: packs/pack-media-library; not promoted pending Powerline review -->
-- [ ] `MKT.TPK.210.203.DSK` A tool lists the type and property packs it depends on, and installing the tool offers to install them first
+- [ ] `MKT.TPK.210.203.DSK` A tool lists the type and property packs it depends on, and installing the tool offers to install them first <!-- issue #217; tests: mkt_tpk_210_203_* in crates/installed-surfaces and apps/central-shell; plugins name packs in plugin.toml [requires] packs; first pack: packs/pack-freelance-ops; first plugin dependency waits on plugins/tempo (CNTRL-F-049); not promoted pending Powerline review -->

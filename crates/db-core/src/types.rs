@@ -295,6 +295,23 @@ impl ObjectType {
         }
     }
 
+    /// Whether a built-in property's "Applies to" column in `properties.md` covers this type.
+    /// Unknown keys (custom / pack / type-layout extras) apply so callers can still seed them.
+    pub fn property_applies(&self, key: &str) -> bool {
+        match key {
+            "status" | "priority" => !matches!(self, Self::Note | Self::Page),
+            "done" | "due_date" | "assignee" => matches!(self, Self::Task),
+            "tag" => matches!(self, Self::Note | Self::Task | Self::Project),
+            "linked_projects" => matches!(self, Self::Task | Self::Note),
+            "email" | "phone" => matches!(self, Self::Person),
+            "source" => matches!(self, Self::Bookmark),
+            "routing_preference" | "temperature" | "system_prompt" => {
+                matches!(self, Self::Agent)
+            }
+            _ => true,
+        }
+    }
+
     /// Inverse of [`Self::canonical_name`] for built-in kinds (not `custom/…` wire keys).
     pub fn from_canonical_name(key: &str) -> Option<Self> {
         Some(match key {
@@ -495,13 +512,23 @@ impl ObjectDoc {
         }
     }
 
-    pub fn title(&self) -> &str {
+    /// Raw stored Name / title. Empty when the user has not typed one.
+    pub fn stored_title(&self) -> &str {
         self.public_properties
             .get("title")
             .or_else(|| self.public_properties.get("name"))
             .or_else(|| self.public_properties.get("full_name"))
             .and_then(PropertyValue::as_text)
-            .unwrap_or("Untitled")
+            .unwrap_or("")
+    }
+
+    pub fn title(&self) -> &str {
+        let stored = self.stored_title();
+        if stored.is_empty() {
+            "Untitled"
+        } else {
+            stored
+        }
     }
 
     /// Returns a projected copy suitable for sharing into a target space,
@@ -638,6 +665,8 @@ pub enum FilterOperator {
     Lt,
     Gte,
     Lte,
+    /// Membership: an Objects/MultiSelect property contains any of the given ids.
+    In,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

@@ -35,9 +35,9 @@ pub fn cvs_blk_110_302_cover_and_width_persist() {
         chrome.invoke_apply_header_chrome();
         wait_ms(Duration::from_millis(30)).await;
 
-        click_label(&window, "CVS.BLK.110.302.DSK").await?;
+        click_label(&window, "CVS.BLK.110.302.DSK@!apply#button").await?;
         wait_ms(Duration::from_millis(40)).await;
-        let value = accessible_value(&window, "CVS.BLK.110.302.DSK")?;
+        let value = accessible_value(&window, "CVS.BLK.110.302.DSK@!apply#button")?;
         if !value.contains("cover:hero.png@0.25,0.80")
             || !value.contains("icon:star")
             || !value.contains("width:full")

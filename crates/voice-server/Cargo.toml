@@ -1,6 +1,6 @@
 [package]
 name = "voice-server"
-version.workspace = true
+version = "0.0.2"
 edition.workspace = true
 license.workspace = true
 description = "Thin OpenAI-Realtime-compatible WebSocket server for hermes-talk (TALK_PROVIDER=local)."

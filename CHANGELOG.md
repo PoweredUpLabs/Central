@@ -15,6 +15,57 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+### Added
+
+- **Packs as plugin dependencies** (`CNTRL-F-043` / #217, branch
+  `claude/project-thread-wxmg97`, [#256](https://github.com/PoweredUpLabs/Central/pull/256)). A plugin that lists type packs in
+  `plugin.toml` (`[requires] packs`) gets an offer card on Install for the packs
+  the Space lacks; confirming installs the packs, then the plugin
+  (`MKT.TPK.210.203.DSK`). New Freelance & 1099 Financial Ops type pack (Time
+  block, Invoice, Transaction, Receipt) on the Packs tab. The plugin SDK rejects
+  pack ids that aren't lowercase kebab case.
+
+- **Every shell control carries a Dewey code** (`CNTRL-T-024` / #185, branch
+  `claude/issue-198-27eee5`). About 145 clickable areas and text fields under
+  `apps/central-shell/ui` that had no `accessible-label`, and about 50 that
+  used a phrase in its place, now carry their draft code, with sub-actions told apart by
+  `accessible-value`. `eng_ops_010_101` now fails on an uncoded control or a
+  phrase label; backdrops are marked `dewey-exempt`. The New Type dialog
+  (`SHL.SPC.220.202.DSK`) now looks like the New space dialog.
+
+- **Kanban exports use CNTRL- ids** (`PLG.GIT`, branch
+  `claude/issue-204-layout-widget-n4t544`, [#255](https://github.com/PoweredUpLabs/Central/pull/255),
+  supersedes #239). `conn-github-projects` reads legacy `CEN-` work item ids
+  and always exports `CNTRL-` (`normalize_cntrl_token`); the Grok id
+  `cancelled` maps to Canceled. The Canceled status itself was already on
+  `staging`.
+- **Link notes and tasks** (`CNTRL-F-010` / #131, branch
+  `claude/issue-204-layout-widget-n4t544`, [#254](https://github.com/PoweredUpLabs/Central/pull/254),
+  supersedes #209). Object properties show linked objects as chips in the
+  properties sidebar, with a search popover picker; backlinks show in the right
+  sidebar and the Links panel. Codes `CVS.SCM.230.201`, `230.207`, `230.101`,
+  `CVS.BLK.150.101`, `ENG.VLT.320.208`, `320.246`, `ENG.VLT.230.202`.
+- **Layout widget in the editing-type sidebar** (`CNTRL-F-040` / #204, branch
+  `claude/issue-204-layout-widget-n4t544`, [#247](https://github.com/PoweredUpLabs/Central/pull/247)). The sidebar's layout controls
+  move into `ui/rsb/layout-widget.slint` (`SHL.RSB.320.001`, with #198's
+  Description switch inside it) and show Bookmark, Set and Collection layouts
+  read-only. The object page header now follows the type's header position,
+  properties view and full width. Catalog rows `ENG.VLT.320.231` (now Alpha),
+  and proposed `320.287` Full width and `320.288` Properties view.
+- **Agent provider layer MVP** (`CNTRL-F-014` / #140): unified `AgentProvider` /
+  `ProviderRegistry` in `extensions/ai-hub/src/agent/` with cloud presets
+  (OpenAI, Anthropic, Gemini, xAI, OpenRouter, Together, Fireworks, Groq,
+  Mistral, Cohere, Perplexity, DeepSeek, Azure OpenAI, Hugging Face), local
+  runtimes (Ollama, llama.cpp, LM Studio), and a plugin SDK runtime seam.
+- **A note's header: Description switch and Up, X, Library** (`CNTRL-F-035` /
+  #198, branch `claude/issue-198-27eee5`, open). The editing type sidebar has a
+  Description Show / Hide switch (`SHL.RSB.320.205.DSK`, proposed); hiding keeps
+  each object's text. Notes get Up, X and Library properties in their header
+  (`ENG.VLT.320.284`–`286.COR`, proposed), seeded in new spaces and added once to
+  existing vaults, and the featured row shows the type's Header properties after
+  the type (`CVS.BLK.120.103.DSK`, proposed). Their class (default, pack, or Up as
+  Parent from #196) waits on the owner.
+
 ### Fixed
 
 - **Channel rail width docs match code** (`CNTRL-B-004` / #127,

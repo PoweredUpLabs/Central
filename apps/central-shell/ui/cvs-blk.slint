@@ -4,6 +4,7 @@
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { UiObjectCard, UiObjectType, UiProperty, UiBlock } from "models.slint";
 import { CentralUiBridge } from "shell-bridge.slint";
+import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
 import { SlashMenu, SlashMenuRow } from "editor/slash-menu.slint";
 import { MarksToolbar } from "editor/marks-toolbar.slint";
 import { BlockMenu } from "editor/block-menu.slint";
@@ -12,6 +13,7 @@ import { ColumnsBlock } from "editor/columns-block.slint";
 import { TocRail, TocEntry } from "editor/toc-rail.slint";
 import { LinkPicker, LinkPickerRow } from "editor/link-picker.slint";
 import { LinksPanel, LinksPanelRow } from "editor/links-panel.slint";
+// LinksPanelRow stays exported for older previews; the panel binds UiObjectCard.
 import { MediaBlock } from "editor/media-block.slint";
 import { BookmarkBlock } from "editor/bookmark-block.slint";
 import { InlineViewBlock } from "editor/inline-view.slint";
@@ -44,6 +46,11 @@ export component ObjectPageEditor inherits Flickable {
     in-out property <[UiBlock]> blocks: [];
     // CVS.BLK.140.002 — a task's Done checkbox; when ticked the title is struck through.
     in property <bool> task-done: false;
+    // CVS.BLK.140.003 — a note is title-first like Anytype's Page: title,
+    // description, properties, then body. Focus starts in the title.
+    property <bool> is-note: root.active-object.type-key == "note";
+    property <string> note-focus-for: root.active-object.id;
+    property <bool> shortcut-mod: false;
     in-out property <bool> type-picker-open: false;
     in-out property <bool> confirm-delete-open: false;
     in-out property <bool> add-property-open: false;
@@ -76,6 +83,9 @@ export component ObjectPageEditor inherits Flickable {
     in-out property <string> replace-text: "";
     in-out property <string> find-hits: "";
     in-out property <string> focused-block-id: "";
+    // Bumped when Enter should move the caret into the body even if the first
+    // block was already the focused-block-id.
+    in-out property <int> note-body-focus-seq: 0;
     in-out property <string> drop-indicator: "";
 
     // Sprint 48 chrome
@@ -84,8 +94,8 @@ export component ObjectPageEditor inherits Flickable {
     in-out property <string> toc-focus-id: "";
     in-out property <bool> links-panel-open: false;
     in-out property <string> links-panel-digest: "";
-    in-out property <[LinksPanelRow]> outgoing-links: [];
-    in-out property <[LinksPanelRow]> incoming-links: [];
+    in-out property <[UiObjectCard]> outgoing-links: [];
+    in-out property <[UiObjectCard]> incoming-links: [];
     in-out property <string> link-pick-target: "";
     in-out property <bool> link-picker-open: false;
     in-out property <string> link-picker-query: "";
@@ -105,7 +115,6 @@ export component ObjectPageEditor inherits Flickable {
     callback update-property(/* obj-id */ string, /* key */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool);
     callback toggle-visibility(/* obj-id */ string, /* key */ string);
     callback add-property(/* obj-id */ string, /* name */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool, /* save-schema */ bool);
-    callback link-property(/* obj-id */ string, /* key */ string, /* is-public */ bool);
     callback open-object(/* obj-id */ string);
     callback update-block-text(/* obj-id */ string, /* block-id */ string, /* text */ string);
     callback split-or-insert(/* after-block-id */ string);
@@ -129,6 +138,27 @@ export component ObjectPageEditor inherits Flickable {
         return ObjectIcons.source(token);
     }
 
+    changed note-focus-for => {
+        if root.is-note {
+            root.focused-block-id = "";
+            object-title-input.focus();
+        }
+    }
+
+    changed is-note => {
+        if root.is-note {
+            root.focused-block-id = "";
+            object-title-input.focus();
+        }
+    }
+
+    init => {
+        if root.is-note {
+            root.focused-block-id = "";
+            object-title-input.focus();
+        }
+    }
+
     // Anytype object page: a header row (properties panel toggle, object menu),
     // then one centred column with the icon, title, description, featured row and
     // the blocks. Per-block actions live in the block menu, opened from the
@@ -141,6 +171,15 @@ export component ObjectPageEditor inherits Flickable {
 
     // Zone 5 (SHL.RSB.010.001) is open in any mode, version history included.
     property <bool> sidebar-open: CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open;
+
+    // SHL.RSB.320.202 / 203 — header position and properties view from the type.
+    property <LayoutAlignment> header-row-align: CentralUiBridge.editor_header_position == "center"
+        ? LayoutAlignment.center
+        : (CentralUiBridge.editor_header_position == "right" ? LayoutAlignment.end : LayoutAlignment.start);
+    property <TextHorizontalAlignment> header-text-align: CentralUiBridge.editor_header_position == "center"
+        ? TextHorizontalAlignment.center
+        : (CentralUiBridge.editor_header_position == "right" ? TextHorizontalAlignment.right : TextHorizontalAlignment.left);
+    property <bool> featured-line: CentralUiBridge.editor_properties_view != "list";
 
     content-height: max(root.height, page.preferred-height);
 
@@ -199,16 +238,24 @@ export component ObjectPageEditor inherits Flickable {
             alignment: center;
 
             column := VerticalLayout {
-                max-width: 728px;
+                // SHL.RSB.320.204 — a 728px column, or the canvas's whole width.
+                // Preferred width lets the layout shrink it on narrow canvases.
+                preferred-width: CentralUiBridge.editor_full_width ? 100000px : 728px;
+                max-width: CentralUiBridge.editor_full_width ? 100000px : 728px;
                 horizontal-stretch: 1;
                 padding-top: 40px;
                 spacing: 0px;
 
                 // Icon, title, description and featured row sit 48px in, level with block text.
+                // SHL.RSB.320.202 — the type's header position puts them left, centred or
+                // right; SHL.RSB.320.203 draws the featured row as a line or a list.
                 VerticalLayout {
                     padding-left: 48px;
+                    padding-right: 48px;
                     spacing: 4px;
 
+                    HorizontalLayout {
+                    alignment: root.header-row-align;
                     icon-button := Rectangle {
                         width: 56px;
                         height: 56px;
@@ -244,6 +291,7 @@ export component ObjectPageEditor inherits Flickable {
                             }
                         }
                     }
+                    }
 
                     title-field := Rectangle {
                         property <string> title-for: root.active-object.id;
@@ -251,11 +299,18 @@ export component ObjectPageEditor inherits Flickable {
                         // CVS.BLK.140.002 — tasks get Anytype's checkbox before the title. It
                         // sits in the left margin so the title still lines up with the text.
                         property <bool> is-task: root.active-object.type-key == "task";
+                        property <bool> is-note: root.is-note;
                         property <length> text-x: 0px;
+                        property <length> title-size: 32px;
                         changed title-for => {
                             title-draft = root.active-object.title;
                         }
                         height: 48px;
+                        accessible-role: text;
+                        accessible-label: title-field.is-note ? "CVS.BLK.140.003.DSK" : "";
+                        accessible-value: title-field.is-note
+                            ? ("title-first|title:" + (title-draft == "" ? "placeholder" : "set") + "|description:" + (CentralUiBridge.editor_description_visible ? "shown" : "hidden") + "|focus:" + (root.focused-block-id == "" ? "title" : root.focused-block-id) + "|enter:body")
+                            : "";
 
                         if title-field.is-task : Rectangle {
                             x: -36px;
@@ -290,9 +345,11 @@ export component ObjectPageEditor inherits Flickable {
 
                         if title-draft == "" : Text {
                             x: title-field.text-x;
+                            width: parent.width - self.x;
+                            horizontal-alignment: root.header-text-align;
                             text: "Untitled";
                             color: CentralTokens.color-text-muted;
-                            font-size: 32px;
+                            font-size: title-field.title-size;
                             font-weight: 700;
                             vertical-alignment: center;
                         }
@@ -301,7 +358,7 @@ export component ObjectPageEditor inherits Flickable {
                         title-measure := Text {
                             visible: false;
                             text: title-draft;
-                            font-size: 32px;
+                            font-size: title-field.title-size;
                             font-weight: 700;
                         }
                         if title-field.is-task && root.task-done : Rectangle {
@@ -319,31 +376,65 @@ export component ObjectPageEditor inherits Flickable {
                             width: parent.width - self.x;
                             text <=> title-draft;
                             color: title-field.is-task && root.task-done ? CentralTokens.color-text-muted : CentralTokens.color-text-primary;
-                            font-size: 32px;
+                            font-size: title-field.title-size;
                             font-weight: 700;
                             vertical-alignment: center;
+                            horizontal-alignment: root.header-text-align;
                             accessible-role: text;
                             accessible-label: "CVS.BLK.110.201.DSK";
                             accessible-value: title-draft;
                             edited => {
                                 root.update-title(root.active-object.id, self.text);
                             }
+                            changed has-focus => {
+                                if self.has-focus && root.is-note {
+                                    root.focused-block-id = "";
+                                }
+                            }
+                            key-pressed(event) => {
+                                if event.text == Key.Control {
+                                    root.shortcut-mod = true;
+                                    reject
+                                } else if (event.modifiers.control || root.shortcut-mod) && (event.text == "n" || event.text == "N") {
+                                    SidebarUiBridge.create-object(SidebarUiBridge.default_type_key, "blank");
+                                    accept
+                                } else if root.is-note && event.text == Key.Return {
+                                    if root.blocks.length > 0 {
+                                        root.focused-block-id = root.blocks[0].id;
+                                        root.note-body-focus-seq = root.note-body-focus-seq + 1;
+                                    }
+                                    accept
+                                } else {
+                                    reject
+                                }
+                            }
+                            key-released(event) => {
+                                if event.text == Key.Control {
+                                    root.shortcut-mod = false;
+                                }
+                                reject
+                            }
                         }
                     }
 
-                    description-slot := Rectangle {
+                    // SHL.RSB.320.205.DSK: the type's Description switch hides this line
+                    // (the text is kept and comes back when the type shows it again).
+                    if CentralUiBridge.editor_description_visible : description-slot := Rectangle {
                         height: 24px;
 
                         if CentralUiBridge.editor_description == "" : Text {
                             x: 0;
+                            width: parent.width;
+                            horizontal-alignment: root.header-text-align;
                             text: "Add a description";
                             color: CentralTokens.color-text-muted;
                             font-size: CentralTokens.font-body-md;
                             vertical-alignment: center;
                         }
 
-                        description-input := TextInput {
+                        if CentralUiBridge.editor_description_visible : description-input := TextInput {
                             width: parent.width;
+                            horizontal-alignment: root.header-text-align;
                             text <=> CentralUiBridge.editor_description;
                             color: CentralTokens.color-text-secondary;
                             font-size: CentralTokens.font-body-md;
@@ -356,14 +447,32 @@ export component ObjectPageEditor inherits Flickable {
                                 root.update-description(root.active-object.id, self.text);
                                 root.emit-editor("description", root.active-object.id, self.text, "");
                             }
+                            key-pressed(event) => {
+                                if event.text == Key.Control {
+                                    root.shortcut-mod = true;
+                                    reject
+                                } else if (event.modifiers.control || root.shortcut-mod) && (event.text == "n" || event.text == "N") {
+                                    SidebarUiBridge.create-object(SidebarUiBridge.default_type_key, "blank");
+                                    accept
+                                } else {
+                                    reject
+                                }
+                            }
+                            key-released(event) => {
+                                if event.text == Key.Control {
+                                    root.shortcut-mod = false;
+                                }
+                                reject
+                            }
                         }
                     }
 
-                    // Featured row: the type, then when it was last changed.
+                    // Featured row: the type, then when it was last changed. In the List
+                    // view (SHL.RSB.320.203) each item takes its own line.
                     HorizontalLayout {
                         height: 28px;
                         spacing: 6px;
-                        alignment: start;
+                        alignment: root.header-row-align;
 
                         type-badge := Rectangle {
                             width: type-row.preferred-width + 12px;
@@ -406,11 +515,75 @@ export component ObjectPageEditor inherits Flickable {
                             }
                         }
 
-                        if root.active-object.updated-at-label != "" : Text {
+                        // CVS.BLK.120.103.DSK: the type's Header properties after the type
+                        // (a note's Up, X and Library). A link opens the object; any other
+                        // value opens the Properties sidebar, where it is edited.
+                        for prop in root.properties : HorizontalLayout {
+                            spacing: 6px;
+                            if prop.section == "header" : Text {
+                                text: "·";
+                                color: CentralTokens.color-text-muted;
+                                font-size: CentralTokens.font-body-sm;
+                                vertical-alignment: center;
+                            }
+                            if prop.section == "header" : Rectangle {
+                                property <string> shown: prop.target_object_title != ""
+                                    ? prop.target_object_title
+                                    : prop.value;
+                                width: chip-text.preferred-width + 12px;
+                                height: 24px;
+                                y: (parent.height - self.height) / 2;
+                                border-radius: CentralTokens.radius-sm;
+                                background: chip-touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+
+                                chip-text := Text {
+                                    x: 6px;
+                                    text: parent.shown != "" ? parent.shown : prop.name;
+                                    color: parent.shown != ""
+                                        ? CentralTokens.color-text-secondary
+                                        : CentralTokens.color-text-muted;
+                                    font-size: CentralTokens.font-body-sm;
+                                    vertical-alignment: center;
+                                }
+
+                                chip-touch := TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "CVS.BLK.120.103.DSK";
+                                    accessible-value: prop.key + "=" + parent.shown;
+                                    clicked => {
+                                        if prop.target_object_id != "" {
+                                            root.open-object(prop.target_object_id);
+                                        } else {
+                                            CentralUiBridge.version_history_open = false;
+                                            CentralUiBridge.right_sidebar_mode = "properties";
+                                            CentralUiBridge.object_properties_open = true;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if root.featured-line && root.active-object.updated-at-label != "" : Text {
                             text: "·  Updated \{root.active-object.updated-at-label}";
                             color: CentralTokens.color-text-muted;
                             font-size: CentralTokens.font-body-sm;
                             vertical-alignment: center;
+                            accessible-role: text;
+                            accessible-label: "SHL.RSB.320.203.DSK";
+                            accessible-value: "featured:updated|view:line";
+                        }
+                    }
+                    if !root.featured-line && root.active-object.updated-at-label != "" : HorizontalLayout {
+                        height: 28px;
+                        alignment: root.header-row-align;
+                        Text {
+                            text: "Updated \{root.active-object.updated-at-label}";
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-body-sm;
+                            vertical-alignment: center;
+                            accessible-role: text;
+                            accessible-label: "SHL.RSB.320.203.DSK";
+                            accessible-value: "featured:updated|view:list";
                         }
                     }
                 }
@@ -446,6 +619,8 @@ export component ObjectPageEditor inherits Flickable {
                         padding-right: CentralTokens.spacing-sm;
                         spacing: CentralTokens.spacing-xs;
                         TextInput {
+                            accessible-label: "CVS.BLK.170.101.DSK";
+                            accessible-value: "find-text";
                             width: 140px;
                             text <=> root.find-text;
                             color: CentralTokens.color-text-primary;
@@ -453,6 +628,8 @@ export component ObjectPageEditor inherits Flickable {
                             vertical-alignment: center;
                         }
                         TextInput {
+                            accessible-label: "CVS.BLK.170.101.DSK";
+                            accessible-value: "replace-text";
                             width: 140px;
                             text <=> root.replace-text;
                             color: CentralTokens.color-text-primary;
@@ -474,6 +651,9 @@ export component ObjectPageEditor inherits Flickable {
                                 vertical-alignment: center;
                             }
                             TouchArea {
+                                accessible-role: button;
+                                accessible-label: "CVS.BLK.170.101.DSK";
+                                accessible-value: "find";
                                 clicked => {
                                     root.emit-editor("find", root.find-text, "", "");
                                 }
@@ -494,6 +674,9 @@ export component ObjectPageEditor inherits Flickable {
                                 vertical-alignment: center;
                             }
                             TouchArea {
+                                accessible-role: button;
+                                accessible-label: "CVS.BLK.170.101.DSK";
+                                accessible-value: "replace";
                                 clicked => {
                                     root.emit-editor("replace", root.find-text, root.replace-text, "");
                                 }
@@ -592,6 +775,9 @@ export component ObjectPageEditor inherits Flickable {
                                     vertical-alignment: center;
                                 }
                                 TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "CVS.BLK.230.206.DSK";
+                                    accessible-value: "mention";
                                     clicked => {
                                         root.paste-link-choice = "mention";
                                         root.emit-editor("paste-link", root.focused-block-id, root.paste-link-url, "mention");
@@ -614,6 +800,9 @@ export component ObjectPageEditor inherits Flickable {
                                     vertical-alignment: center;
                                 }
                                 TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "CVS.BLK.230.206.DSK";
+                                    accessible-value: "bookmark";
                                     clicked => {
                                         root.paste-link-choice = "bookmark";
                                         root.emit-editor("paste-link", root.focused-block-id, root.paste-link-url, "bookmark");
@@ -636,6 +825,9 @@ export component ObjectPageEditor inherits Flickable {
                                     vertical-alignment: center;
                                 }
                                 TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "CVS.BLK.230.206.DSK";
+                                    accessible-value: "url";
                                     clicked => {
                                         root.paste-link-choice = "url";
                                         root.emit-editor("paste-link", root.focused-block-id, root.paste-link-url, "url");
@@ -658,6 +850,9 @@ export component ObjectPageEditor inherits Flickable {
                                     vertical-alignment: center;
                                 }
                                 TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "CVS.BLK.230.206.DSK";
+                                    accessible-value: "text";
                                     clicked => {
                                         root.paste-link-choice = "text";
                                         root.emit-editor("paste-link", root.focused-block-id, root.paste-link-url, "text");
@@ -722,8 +917,8 @@ export component ObjectPageEditor inherits Flickable {
                                     }
                                     plus-touch := TouchArea {
                                         accessible-role: button;
-                                        accessible-label: block.index == 0 ? "slash-plus" : "";
-                                        accessible-value: block.id;
+                                        accessible-label: "CVS.BLK.180.201.DSK";
+                                        accessible-value: "plus:" + block.id;
                                         clicked => {
                                             root.focused-block-id = block.id;
                                             root.slash-open = true;
@@ -748,7 +943,7 @@ export component ObjectPageEditor inherits Flickable {
                                     }
                                     handle-touch := TouchArea {
                                         accessible-role: button;
-                                        accessible-label: block.index == 0 ? "CVS.BLK.180.203.DSK" : "block-handle";
+                                        accessible-label: "CVS.BLK.180.203.DSK";
                                         accessible-value: block.id;
                                         clicked => {
                                             root.focused-block-id = block.id;
@@ -881,7 +1076,7 @@ export component ObjectPageEditor inherits Flickable {
                                         }
                                         TouchArea {
                                             accessible-role: checkbox;
-                                            accessible-label: "block-todo";
+                                            accessible-label: "CVS.BLK.210.201.DSK";
                                             accessible-value: block.checked ? "checked" : "unchecked";
                                             clicked => {
                                                 root.toggle-todo(block.id);
@@ -907,6 +1102,8 @@ export component ObjectPageEditor inherits Flickable {
                                     }
 
                                     block-text-input := TextInput {
+                                        property <string> focus-id: root.focused-block-id;
+                                        property <int> body-focus-seq: root.note-body-focus-seq;
                                         horizontal-stretch: 1;
                                         text <=> text-draft;
                                         color: block.block-type == "code"
@@ -921,6 +1118,16 @@ export component ObjectPageEditor inherits Flickable {
                                         accessible-role: text;
                                         accessible-label: block.index == 0 ? "CVS.BLK.210.301.DSK" : "CVS.BLK.180.301.DSK";
                                         accessible-value: text-draft;
+                                        changed focus-id => {
+                                            if root.is-note && block.id == root.focused-block-id {
+                                                self.focus();
+                                            }
+                                        }
+                                        changed body-focus-seq => {
+                                            if root.is-note && block.id == root.focused-block-id {
+                                                self.focus();
+                                            }
+                                        }
                                         edited => {
                                             root.focused-block-id = block.id;
                                             root.update-block-text(root.active-object.id, block.id, self.text);
@@ -1001,6 +1208,20 @@ export component ObjectPageEditor inherits Flickable {
                                                 root.emit-editor("mark", block.id, "underline", "true|0|\{self.text.character-count}");
                                                 return accept;
                                             }
+                                            if event.text == Key.Control {
+                                                root.shortcut-mod = true;
+                                                return reject;
+                                            }
+                                            if (event.modifiers.control || root.shortcut-mod) && (event.text == "n" || event.text == "N") {
+                                                SidebarUiBridge.create-object(SidebarUiBridge.default_type_key, "blank");
+                                                return accept;
+                                            }
+                                            reject
+                                        }
+                                        key-released(event) => {
+                                            if event.text == Key.Control {
+                                                root.shortcut-mod = false;
+                                            }
                                             reject
                                         }
                                     }
@@ -1046,8 +1267,8 @@ export component ObjectPageEditor inherits Flickable {
                         }
                         TouchArea {
                             accessible-role: button;
-                            accessible-label: "slash-plus";
-                            accessible-value: "empty";
+                            accessible-label: "CVS.BLK.180.201.DSK";
+                            accessible-value: "placeholder";
                             clicked => {
                                 root.slash-open = true;
                                 root.slash-query = "";
@@ -1090,6 +1311,7 @@ export component ObjectPageEditor inherits Flickable {
     }
 
     // Clicking anywhere outside an open menu closes it.
+    // dewey-exempt: backdrop, a click outside closes what is in front
     if root.object-menu-open || root.type-picker-open || root.icon-picker-open || root.block-menu-open : TouchArea {
         x: 0;
         y: 0;
@@ -1202,8 +1424,8 @@ export component ObjectPageEditor inherits Flickable {
             icon: CentralIcons.delete;
             has-icon: true;
             danger: true;
-            dewey: "object-menu:delete";
-            value: "ask";
+            dewey: "SHL.SPC.240.203.DSK";
+            value: "object:ask";
             clicked => { root.confirm-delete-open = true; }
         }
         if root.confirm-delete-open : MenuNote {
@@ -1212,8 +1434,8 @@ export component ObjectPageEditor inherits Flickable {
         if root.confirm-delete-open : MenuItem {
             label: "Delete for good";
             danger: true;
-            dewey: "object-menu:delete";
-            value: "confirm";
+            dewey: "SHL.SPC.240.203.DSK";
+            value: "object:confirm";
             clicked => {
                 root.confirm-delete-open = false;
                 root.object-menu-open = false;
@@ -1222,8 +1444,8 @@ export component ObjectPageEditor inherits Flickable {
         }
         if root.confirm-delete-open : MenuItem {
             label: "Cancel";
-            dewey: "object-menu:delete";
-            value: "cancel";
+            dewey: "SHL.SPC.240.203.DSK";
+            value: "object:cancel";
             clicked => { root.confirm-delete-open = false; }
         }
     }

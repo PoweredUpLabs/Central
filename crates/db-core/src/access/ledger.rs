@@ -798,7 +798,7 @@ impl VaultManager {
     }
 
     /// The computed **Shared with** System property for one object (owner only;
-    /// never stored in the object's document). `ENG.VLT.320.287.COR`.
+    /// never stored in the object's document). `ENG.VLT.320.289.COR`.
     pub fn shared_with(&self, object_id: &str) -> Result<Vec<SharedWithEntry>, VaultError> {
         let conn = self.access_conn();
         let mut stmt = sql(conn.prepare(&format!(

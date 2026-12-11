@@ -18,7 +18,11 @@ pub fn cvs_scm_210_202_property_schema_designer() {
             bridge.set_schema_property_format("number".into());
         },
         |window| async move {
-            click_label(&window, "CVS.SCM.210.202.DSK").await?;
+            click_label(
+                &window,
+                "CVS.SCM.210.202.DSK@!format-pick@!add-property@!picker:*#button",
+            )
+            .await?;
             let bridge = window.global::<central_shell::CentralUiBridge>();
             let ready = wait_until(|| {
                 bridge
@@ -33,7 +37,10 @@ pub fn cvs_scm_210_202_property_schema_designer() {
                     bridge.get_schema_property_summary()
                 ));
             }
-            let value = accessible_value(&window, "CVS.SCM.210.202.DSK")?;
+            let value = accessible_value(
+                &window,
+                "CVS.SCM.210.202.DSK@!format-pick@!add-property@!picker:*#button",
+            )?;
             if !value.contains("lane:number") {
                 return Err(format!("schema accessible value was {value}"));
             }

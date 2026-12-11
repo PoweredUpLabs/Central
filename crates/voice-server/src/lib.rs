@@ -97,6 +97,9 @@ impl Engines {
                 Some(path) => {
                     let mut whisper = WhisperConfig::new(path);
                     whisper.language = config.whisper_language.clone();
+                    whisper.use_gpu = config.whisper_use_gpu;
+                    whisper.gpu_backend_check = config.whisper_gpu_backend;
+                    whisper.gpu_device = config.whisper_gpu_device;
                     match WhisperStt::new(whisper) {
                         Ok(stt) => Arc::new(stt),
                         Err(e) => {

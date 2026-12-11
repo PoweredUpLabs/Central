@@ -215,6 +215,137 @@ pub fn cvs_blk_180_203_block_menu_actions() {
         1,
         "expected one quote after delete, got {after_del:?}"
     );
+
+    block_menu_ui_pass();
+}
+
+/// UI pass for `CVS.BLK.180.203.DSK`: open the menu from the second block's handle,
+/// then turn that block into a quote (`CVS.BLK.210.303.DSK@turn-into:quote`) and
+/// duplicate it (`CVS.BLK.210.315.DSK@<block-id>`).
+fn block_menu_ui_pass() {
+    use slint::platform::PointerEventButton;
+    use slint::ComponentHandle;
+    use std::cell::RefCell;
+    use std::rc::Rc;
+
+    let dir = tempfile::tempdir().unwrap();
+    let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
+    let (mut snapshot, object_id) = open_page(&mut vault);
+    let first = first_block_id(&snapshot);
+    apply(
+        &mut snapshot,
+        &mut vault,
+        &object_id,
+        EditorIntent::InsertAfter {
+            block_id: first.clone(),
+            kind: BlockKindV2::Paragraph,
+        },
+    );
+    let second = snapshot
+        .active_object_blocks
+        .iter()
+        .map(|b| b.id.clone())
+        .find(|id| id != &first)
+        .expect("second block");
+    let state = Rc::new(RefCell::new((vault, snapshot)));
+
+    crate::i_slint_backend_testing::init_integration_test_with_system_time();
+    let done = Rc::new(RefCell::new(false));
+    let done_flag = done.clone();
+    slint::spawn_local(async move {
+        let window = central_shell::CentralShell::new().expect("shell window");
+        window
+            .window()
+            .set_size(slint::LogicalSize::new(1680.0, 1200.0));
+        central_shell::bind_snapshot_to_slint(&window, &state.borrow().1);
+        window.show().unwrap();
+        let bridge = window.global::<central_shell::CentralUiBridge>();
+        bridge.set_active_view_mode("object_editor".into());
+        {
+            let weak = window.as_weak();
+            let state = state.clone();
+            let object_id = object_id.clone();
+            bridge.on_editor_intent(move |action, arg1, arg2, arg3| {
+                let window = weak.upgrade().unwrap();
+                let Some(intent) = central_shell::editor_intent_from_ui(
+                    &object_id,
+                    action.as_str(),
+                    arg1.as_str(),
+                    arg2.as_str(),
+                    arg3.as_str(),
+                ) else {
+                    return;
+                };
+                let mut guard = state.borrow_mut();
+                let (vault, snapshot) = &mut *guard;
+                snapshot.apply_intent_with_vault(vault, &intent);
+                central_shell::bind_snapshot_to_slint(&window, snapshot);
+            });
+        }
+
+        let one = |key: &str| {
+            let found = dewey_select(&window, key);
+            assert_eq!(found.len(), 1, "expected one {key}, found {}", found.len());
+            found.into_iter().next().unwrap()
+        };
+        assert_eq!(
+            dewey_select(&window, "CVS.BLK.180.203.DSK#button").len(),
+            2,
+            "a handle on each block"
+        );
+        one(&format!("CVS.BLK.180.203.DSK@{second}#button"))
+            .single_click(PointerEventButton::Left)
+            .await;
+        for item in [
+            "CVS.BLK.210.303.DSK@turn-into:heading1",
+            "CVS.BLK.210.303.DSK@turn-into:bulleted",
+            "CVS.BLK.210.313.DSK@block-color",
+            "CVS.BLK.210.313.DSK@block-background",
+            "CVS.BLK.210.308.DSK@copy-markdown",
+            "CVS.BLK.210.307.DSK@move-to",
+            "CVS.BLK.210.304.DSK@up",
+            "CVS.BLK.210.305.DSK",
+        ] {
+            one(item);
+        }
+        one(&format!("CVS.BLK.210.315.DSK@{second}"));
+        one("CVS.BLK.210.303.DSK@turn-into:quote")
+            .single_click(PointerEventButton::Left)
+            .await;
+        {
+            let guard = state.borrow();
+            let kinds = outline_kinds(&guard.0, &object_id);
+            assert_eq!(
+                kinds.iter().filter(|k| *k == "quote").count(),
+                1,
+                "second block turned into a quote: {kinds:?}"
+            );
+        }
+
+        one(&format!("CVS.BLK.180.203.DSK@{second}#button"))
+            .single_click(PointerEventButton::Left)
+            .await;
+        one(&format!("CVS.BLK.210.315.DSK@{second}"))
+            .single_click(PointerEventButton::Left)
+            .await;
+        {
+            let guard = state.borrow();
+            let kinds = outline_kinds(&guard.0, &object_id);
+            assert_eq!(
+                kinds.iter().filter(|k| *k == "quote").count(),
+                2,
+                "quote duplicated: {kinds:?}"
+            );
+        }
+        *done_flag.borrow_mut() = true;
+        let _ = slint::quit_event_loop();
+    })
+    .unwrap();
+    slint::run_event_loop().unwrap();
+    assert!(
+        *done.borrow(),
+        "block menu UI pass panicked before it finished"
+    );
 }
 
 /// Dewey: `CVS.BLK.180.204.DSK`
@@ -1023,3 +1154,5 @@ pub fn cvs_blk_170_101_find_and_replace() {
         .text;
     assert_eq!(text, "Beta meets Helo Central");
 }
+
+include!("support/dewey_select.rs");

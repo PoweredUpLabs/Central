@@ -28,7 +28,7 @@ pub fn shl_spc_220_201_click_type_routes_zone4_to_query_view() {
 
         let bridge = window.global::<central_shell::CentralUiBridge>();
         assert_eq!(bridge.get_selected_type_key().to_string(), "note");
-        assert_eq!(bridge.get_selected_type_name().to_string(), "Page / Note");
+        assert_eq!(bridge.get_selected_type_name().to_string(), "Note");
         assert_eq!(bridge.get_active_view_mode().to_string(), "query_view");
         assert_eq!(bridge.get_active_view_tab().to_string(), "table");
     });

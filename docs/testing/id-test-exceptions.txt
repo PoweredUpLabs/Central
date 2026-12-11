@@ -21,7 +21,6 @@ ENG.CAS.210.202.COR  # zero matching tests
 ENG.CAS.220.101.COR  # zero matching tests
 ENG.CAS.220.201.COR  # zero matching tests
 ENG.CAS.220.202.COR  # zero matching tests
-ENG.QAH.040.101.BLD  # zero matching tests (docs-only voice STAGING checklist, CNTRL-T-016)
 ENG.SRV.010.201.SVR  # zero matching tests
 ENG.SRV.020.201.SVR  # zero matching tests
 ENG.SRV.020.202.SVR  # zero matching tests
@@ -30,7 +29,7 @@ ENG.SYN.210.401.COR  # zero matching tests
 ENG.SYN.210.403.COR  # zero matching tests
 ENG.SYN.220.401.COR  # zero matching tests
 ENG.VLT.210.201.COR  # 2 matches: eng_vlt_210_201_automerge_compaction_after_mutation_threshold, eng_vlt_210_201_vault_bootstrap_sqlite_wal_and_personal_space
-ENG.VLT.220.101.COR  # 4 matches: eng_vlt_220_101_owner_scope_sees_private_fields, eng_vlt_220_101_private_fields_hidden_without_capability, eng_vlt_220_101_query_objects_by_space_type_and_property_filter, eng_vlt_220_101_restricted_space_returns_empty
+ENG.VLT.220.101.COR  # 5 matches: eng_vlt_220_101_owner_scope_sees_private_fields, eng_vlt_220_101_private_fields_hidden_without_capability, eng_vlt_220_101_query_objects_by_space_type_and_property_filter, eng_vlt_220_101_restricted_space_returns_empty, eng_vlt_220_101_multi_type_done_filter_and_due_date_sort
 SHL.HST.010.003.DSK  # 2 matches: shl_hst_010_003_font_catalog_embeds_icon_svgs, shl_hst_010_003_typography_and_icon_loader
 SHL.SET.250.202.DSK  # 2 matches: shl_set_250_202_numeric_pin_in_os_key_store, shl_set_250_202_pin_lives_in_os_key_store
 SHL.TOP.120.101.DSK  # 2 matches: shl_top_120_101_command_and_i8_search, shl_top_120_101_i8_ranks_closer_title
@@ -56,11 +55,9 @@ ENG.VLT.320.210.COR  # zero matching tests (planned, alpha roadmap)
 ENG.VLT.320.214.COR  # zero matching tests (planned, alpha roadmap)
 ENG.VLT.320.215.COR  # zero matching tests (planned, alpha roadmap)
 ENG.VLT.320.216.COR  # zero matching tests (planned, alpha roadmap)
-ENG.VLT.320.220.COR  # zero matching tests (planned, alpha roadmap)
 ENG.VLT.320.221.COR  # zero matching tests (planned, alpha roadmap)
 ENG.VLT.320.222.COR  # zero matching tests (planned, alpha roadmap)
 ENG.VLT.320.225.COR  # zero matching tests (planned, alpha roadmap)
-ENG.VLT.320.226.COR  # zero matching tests (planned, alpha roadmap)
 ENG.VLT.320.227.COR  # zero matching tests (planned, alpha roadmap)
 ENG.VLT.320.229.COR  # zero matching tests (planned, alpha roadmap)
 ENG.VLT.320.232.COR  # zero matching tests (planned, alpha roadmap)
@@ -90,11 +87,10 @@ ENG.VLT.320.273.COR  # zero matching tests (planned, alpha roadmap)
 ENG.VLT.320.274.COR  # zero matching tests (planned, alpha roadmap)
 ENG.VLT.320.275.COR  # zero matching tests (planned, alpha roadmap)
 ENG.VLT.320.279.COR  # zero matching tests (planned, alpha roadmap)
-ENG.VLT.320.280.COR  # zero matching tests (planned, alpha roadmap)
 ENG.VLT.320.282.COR  # zero matching tests (planned, alpha roadmap)
 ENG.VLT.320.283.COR  # zero matching tests (planned, alpha roadmap)
 MKT.TPK.210.202.DSK  # zero matching tests (planned, alpha roadmap)
-MKT.TPK.210.203.DSK  # zero matching tests (planned, alpha roadmap)
+MKT.TPK.210.203.DSK  # several matches: mkt_tpk_210_203_* cases in crates/installed-surfaces and apps/central-shell suite (issue #217)
 CVS.SCM.210.120.DSK  # covered by cvs_scm_210_110 UI test (preview follows settings)
 SHL.SET.080.001.DSK  # covered by cvs_scm_210_110 and cvs_scm_230_110 UI tests
 SHL.SET.080.101.DSK  # covered by cvs_scm_210_110 and cvs_scm_230_110 UI tests

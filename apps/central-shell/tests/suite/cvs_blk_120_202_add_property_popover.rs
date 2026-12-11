@@ -17,9 +17,9 @@ pub fn cvs_blk_120_202_add_property_popover() {
                     format!("{name}|{prop_type}|{value}|{is_public}|{save_schema}");
             },
         );
-        // Anytype layout: a ghost "Add property" row at the end of the panel opens a
-        // name field and a format list; Add creates it, public and saved to the type.
-        let found = by_label(&window, "CVS.BLK.120.202.DSK@closed");
+        // The plus on the sidebar's Local section (SHL.RSB.210.202) opens a name
+        // field and a format list; Add creates it on this object only (#202).
+        let found = by_label(&window, "SHL.RSB.210.202.DSK@add");
         if found.len() != 1 {
             *slot.borrow_mut() = format!("expected 1 add-property row, found {}", found.len());
         } else {
@@ -44,7 +44,7 @@ pub fn cvs_blk_120_202_add_property_popover() {
                             *slot.borrow_mut() = format!("expected Add, found {}", add.len());
                         } else {
                             add[0].single_click(PointerEventButton::Left).await;
-                            if added.borrow().as_str() != "Site|number||true|true" {
+                            if added.borrow().as_str() != "Site|number||true|false" {
                                 *slot.borrow_mut() =
                                     format!("add property callback {:?}", added.borrow());
                             } else if bridge.get_add_property_popover_open() {

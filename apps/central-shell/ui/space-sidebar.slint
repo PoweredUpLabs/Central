@@ -131,6 +131,9 @@ export component SpaceSidebar inherits Rectangle {
                 }
 
                 if CentralUiBridge.space_switcher_open : Rectangle {
+                    accessible-role: list;
+                    accessible-label: "SHL.SPC.410.101.DSK";
+                    accessible-value: "open";
                     background: CentralTokens.color-bg-surface-elevated;
                     border-radius: CentralTokens.radius-md;
                     border-width: 1px;
@@ -185,6 +188,15 @@ export component SpaceSidebar inherits Rectangle {
                             }
 
                             space-touch := TouchArea {
+                                accessible-role: button;
+                                accessible-label: "SHL.CHN.210.201.DSK";
+                                accessible-value: "switcher:" + sp.id;
+                                accessible-description: sp.id;
+                                accessible-item-selected: sp.is_active;
+                                accessible-action-default => {
+                                    CentralUiBridge.space_switcher_open = false;
+                                    CentralUiBridge.select_space(sp.id);
+                                }
                                 clicked => {
                                     CentralUiBridge.space_switcher_open = false;
                                     CentralUiBridge.select_space(sp.id);
@@ -195,6 +207,8 @@ export component SpaceSidebar inherits Rectangle {
                         NavRow {
                             icon: CentralIcons.add;
                             label: "New space";
+                            dewey: "SHL.CHN.410.201.DSK";
+                            value: "switcher:new";
                             clicked => {
                                 CentralUiBridge.space_switcher_open = false;
                                 CentralUiBridge.new_space_name = "";
@@ -421,6 +435,8 @@ export component SpaceSidebar inherits Rectangle {
                             padding-left: CentralTokens.spacing-sm;
                             padding-right: CentralTokens.spacing-sm;
                             TextInput {
+                                accessible-label: "SHL.SPC.210.202.DSK";
+                                accessible-value: "name";
                                 horizontal-stretch: 1;
                                 text <=> CentralUiBridge.new_agent_name;
                                 color: CentralTokens.color-text-primary;
@@ -468,6 +484,8 @@ export component SpaceSidebar inherits Rectangle {
             // ---- Saved views.
             WidgetSection {
                 title: "Saved views";
+                dewey: "SHL.SPC.230.102.DSK";
+                value: "section";
 
                 if CentralUiBridge.space_saved_views.length == 0 : EmptyNote {
                     text: "No saved views";
@@ -494,6 +512,8 @@ export component SpaceSidebar inherits Rectangle {
             // ---- Installed tools.
             WidgetSection {
                 title: "Tools";
+                dewey: "SHL.SPC.230.103.DSK";
+                value: "section";
 
                 if CentralUiBridge.space_tools.length == 0 : EmptyNote {
                     text: "No installed tools";
@@ -519,6 +539,8 @@ export component SpaceSidebar inherits Rectangle {
             // ---- Recently edited, with a star to favorite each one.
             WidgetSection {
                 title: "Recent";
+                dewey: "SHL.SPC.260.202.DSK";
+                value: "section";
 
                 if CentralUiBridge.recent_objects.length == 0 : EmptyNote {
                     text: "No objects yet";
@@ -591,6 +613,8 @@ export component SpaceSidebar inherits Rectangle {
             // ---- This space's settings: home page and delete.
             WidgetSection {
                 title: "Space";
+                dewey: "SHL.SPC.110.202.DSK";
+                value: "section";
                 open: false;
 
                 SpaceHomePanel {}
@@ -624,6 +648,8 @@ export component SpaceSidebar inherits Rectangle {
                             padding-left: CentralTokens.spacing-sm;
                             padding-right: CentralTokens.spacing-sm;
                             TextInput {
+                                accessible-label: "SHL.SPC.110.303.DSK";
+                                accessible-value: "confirm-name";
                                 horizontal-stretch: 1;
                                 text <=> SidebarUiBridge.delete_typed_name;
                                 color: CentralTokens.color-text-primary;

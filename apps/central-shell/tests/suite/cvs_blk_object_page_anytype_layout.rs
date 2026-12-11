@@ -54,14 +54,18 @@ pub fn cvs_blk_object_page_anytype_layout() {
                 "CVS.BLK.210.304.DSK",
                 "CVS.BLK.210.305.DSK",
                 "CVS.BLK.210.312.DSK",
-                "object-menu:delete",
+                "SHL.SPC.240.203.DSK",
             ] {
                 if !by_label(&window, gone).is_empty() {
                     return Err(format!("{gone} shows on the page without a menu open"));
                 }
             }
-            if by_label(&window, "block-handle").len() != 1 {
-                return Err("expected a drag handle on the second block".into());
+            // Every block has its drag handle, coded with its block id.
+            if by_label(&window, "CVS.BLK.180.203.DSK#button").len() != 2 {
+                return Err("expected a drag handle on each of the two blocks".into());
+            }
+            if by_label(&window, "CVS.BLK.180.203.DSK@b1#button").len() != 1 {
+                return Err("expected the second block's handle to report b1".into());
             }
 
             // The header toggle hides and shows the properties panel.
@@ -95,7 +99,7 @@ pub fn cvs_blk_object_page_anytype_layout() {
                 "CVS.BLK.220.301.DSK@menu",
                 "CVS.BLK.150.101.DSK",
                 "SHL.TOP.140.401.DSK@object:space-shared",
-                "object-menu:delete@ask",
+                "SHL.SPC.240.203.DSK@object:ask",
             ] {
                 one(item)?;
             }
@@ -115,19 +119,19 @@ pub fn cvs_blk_object_page_anytype_layout() {
             let deleted = Rc::new(RefCell::new(String::new()));
             let deleted_cb = deleted.clone();
             bridge.on_delete_object(move |id| *deleted_cb.borrow_mut() = id.to_string());
-            one("object-menu:delete@ask")?
+            one("SHL.SPC.240.203.DSK@object:ask")?
                 .single_click(PointerEventButton::Left)
                 .await;
-            one("object-menu:delete@cancel")?
+            one("SHL.SPC.240.203.DSK@object:cancel")?
                 .single_click(PointerEventButton::Left)
                 .await;
             if !deleted.borrow().is_empty() {
                 return Err("cancel deleted the object".into());
             }
-            one("object-menu:delete@ask")?
+            one("SHL.SPC.240.203.DSK@object:ask")?
                 .single_click(PointerEventButton::Left)
                 .await;
-            one("object-menu:delete@confirm")?
+            one("SHL.SPC.240.203.DSK@object:confirm")?
                 .single_click(PointerEventButton::Left)
                 .await;
             if deleted.borrow().as_str() != "obj-1" {

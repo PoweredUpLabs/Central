@@ -22,7 +22,7 @@ fn eng_vlt_320_101_projection_rebuilds_identically() {
     }
     let query = ObjectQuery {
         space_id: space.to_string(),
-        object_type: Some(ObjectType::Task),
+        object_types: vec![ObjectType::Task],
         filters: vec![FilterPredicate {
             property_key: "status".into(),
             operator: FilterOperator::Eq,

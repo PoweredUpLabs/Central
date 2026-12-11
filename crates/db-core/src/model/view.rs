@@ -502,6 +502,30 @@ fn operator_to_condition(op: &FilterOperator) -> Condition {
         FilterOperator::Lt => Condition::Less,
         FilterOperator::Gte => Condition::GreaterOrEqual,
         FilterOperator::Lte => Condition::LessOrEqual,
+        FilterOperator::In => Condition::In,
+    }
+}
+
+/// True when every clause can be pushed into [`crate::store::projection::query_page_sql`]
+/// as a conjunction of [`FilterPredicate`]s (no `Any`, relative dates, or dynamics).
+pub fn filter_tree_is_sql_ready(tree: &FilterTree) -> bool {
+    match tree {
+        FilterTree::All { children } => children.iter().all(filter_tree_is_sql_ready),
+        FilterTree::Any { children } => children.is_empty(),
+        FilterTree::Rule {
+            condition, value, ..
+        } => {
+            condition_to_operator(*condition).is_some()
+                && matches!(
+                    value,
+                    FilterValue::Text(_)
+                        | FilterValue::Select(_)
+                        | FilterValue::Number(_)
+                        | FilterValue::Bool(_)
+                        | FilterValue::Date(_)
+                        | FilterValue::Ids(_)
+                )
+        }
     }
 }
 
@@ -537,6 +561,7 @@ fn condition_to_operator(condition: Condition) -> Option<FilterOperator> {
         Condition::Less => Some(FilterOperator::Lt),
         Condition::GreaterOrEqual => Some(FilterOperator::Gte),
         Condition::LessOrEqual => Some(FilterOperator::Lte),
+        Condition::In => Some(FilterOperator::In),
         _ => None,
     }
 }

@@ -1,6 +1,6 @@
 //! Access ledger, permissions query, audit trail and the Shared with property (#218).
 //! Dewey: `ENG.VLT.420.201.COR`, `ENG.VLT.420.101.COR`, `ENG.VLT.420.403.COR`,
-//! `ENG.VLT.320.287.COR`.
+//! `ENG.VLT.320.289.COR`.
 
 use db_core::{
     AccessGroupBy, AccessLogFilter, AccessQuery, AccessState, GrantAccess, GrantScope, Grantee,
@@ -317,7 +317,7 @@ fn eng_vlt_420_403_audit_trail_is_append_only() {
 }
 
 #[test]
-fn eng_vlt_320_287_shared_with_is_computed() {
+fn eng_vlt_320_289_shared_with_is_computed() {
     let f = fixture();
     let v = &f.v;
     // Only you.

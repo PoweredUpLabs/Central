@@ -228,7 +228,7 @@ pub enum AccessDecision {
     Deny,
 }
 
-/// One entry of the computed **Shared with** System property (`ENG.VLT.320.287.COR`).
+/// One entry of the computed **Shared with** System property (`ENG.VLT.320.289.COR`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SharedWithEntry {
     pub grant_id: String,

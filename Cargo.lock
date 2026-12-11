@@ -105,6 +105,7 @@ name = "ai-hub"
 version = "0.0.2"
 dependencies = [
  "axum 0.7.9",
+ "central-plugin-sdk",
  "chrono",
  "db-core",
  "http-body-util",
@@ -112,6 +113,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
+ "thiserror 2.0.21",
  "tokio",
  "tower",
  "tracing",

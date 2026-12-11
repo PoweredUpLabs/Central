@@ -68,7 +68,7 @@ fn eng_syn_260_201_two_nodes_sync_over_iroh_locally() {
         let vault_b = rep_b.vault.lock().await;
         let q = ObjectQuery {
             space_id: space.into(),
-            object_type: Some(ObjectType::Note),
+            object_types: vec![ObjectType::Note],
             filters: vec![],
             sort: vec![("title".into(), true)],
             offset: 0,
@@ -208,7 +208,7 @@ fn sprint42_gate_two_vaults_ten_objects_each_way() {
 
         let q = ObjectQuery {
             space_id: space.into(),
-            object_type: Some(ObjectType::Note),
+            object_types: vec![ObjectType::Note],
             filters: vec![],
             sort: vec![("title".into(), true)],
             offset: 0,

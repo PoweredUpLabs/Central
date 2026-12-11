@@ -195,6 +195,7 @@ impl VaultManager {
         manager.ensure_account_space()?;
         manager.ensure_space_keys_for_all_spaces()?;
         manager.ensure_schema_objects_migrated()?;
+        manager.ensure_zettelkasten_migrated()?;
         manager.ensure_sprint23()?;
         crate::model::migrate39::run_data_migrations(&manager)?;
         for space in manager.indexer.list_spaces()? {
@@ -207,7 +208,7 @@ impl VaultManager {
     }
 
     /// Wipes the local SQLite database, WAL files, master identity, and Automerge binary store,
-    /// then re-bootstraps a fresh empty vault with Personal Vault and the 7 system types.
+    /// then re-bootstraps a fresh empty vault with Personal Vault and the system types.
     pub fn reset_vault(&mut self) -> Result<(), VaultError> {
         // Replace indexer with an in-memory connection first so SQLite file locks are released on Windows & Linux
         self.indexer = SqliteIndexer::open_in_memory()?;
@@ -291,9 +292,17 @@ impl VaultManager {
         self.ensure_system_property_objects(space_id)?;
         let system_types: &[(ObjectType, &str, &str, &str, LayoutType, &[&str])] = &[
             (
+                ObjectType::Page,
+                "Page",
+                "Pages",
+                "home",
+                LayoutType::Basic,
+                &[],
+            ),
+            (
                 ObjectType::Note,
-                "Page / Note",
-                "Pages / Notes",
+                "Note",
+                "Notes",
                 "home",
                 LayoutType::Basic,
                 &["status", "tag"],
@@ -370,6 +379,10 @@ impl VaultManager {
                     )?;
                 }
             }
+            let header_properties = match obj_type {
+                ObjectType::Note | ObjectType::Page => Vec::new(),
+                _ => vec!["status".to_string(), "priority".to_string()],
+            };
             let layout = ObjectTypeLayoutConfig {
                 object_type: obj_type.clone(),
                 singular_name: (*singular).to_string(),
@@ -381,7 +394,7 @@ impl VaultManager {
                 properties_view: PropertiesViewMode::Line,
                 full_width: false,
                 template_ids: Vec::new(),
-                header_properties: vec!["status".to_string(), "priority".to_string()],
+                header_properties,
                 panel_properties: panel_props.iter().map(|s| (*s).to_string()).collect(),
                 hidden_properties: vec!["Links".to_string(), "Backlinks".to_string()],
             };
@@ -392,6 +405,8 @@ impl VaultManager {
             }
         }
 
+        // CNTRL-F-035 (#198): Up, X and Library on Note's header.
+        self.ensure_zettelkasten_properties(space_id)?;
         self.reconcile_schema_tiers(space_id)?;
         Ok(())
     }
@@ -786,7 +801,8 @@ impl VaultManager {
 
     pub fn resolve_type_from_key(&self, space_id: &str, type_key: &str) -> ObjectType {
         match type_key {
-            "note" | "page" | "page / note" => ObjectType::Note,
+            "note" | "page / note" => ObjectType::Note,
+            "page" => ObjectType::Page,
             "task" => ObjectType::Task,
             "person" | "contact" | "person / contact" => ObjectType::Person,
             "project" => ObjectType::Project,
@@ -887,7 +903,11 @@ impl VaultManager {
 
         let mut managed = ManagedDoc::new(&obj_id, space_id, object_type.clone(), visibility)?;
         let clean_title = if title.trim().is_empty() {
-            format!("Untitled {}", object_type.display_name())
+            if matches!(object_type, ObjectType::Note) {
+                String::new()
+            } else {
+                format!("Untitled {}", object_type.display_name())
+            }
         } else {
             title.trim().to_string()
         };
@@ -896,12 +916,16 @@ impl VaultManager {
         let status = crate::canonical_task_status_owned(initial_status.unwrap_or("Backlog"));
         let start_done = object_type == ObjectType::Task
             && crate::status_values_eq(&status, crate::TASK_STATUS_DONE);
-        managed.set_property(false, "status", PropertyValue::Select(status))?;
-        managed.set_property(
-            false,
-            "priority",
-            PropertyValue::Select("Medium".to_string()),
-        )?;
+        if object_type.property_applies("status") {
+            managed.set_property(false, "status", PropertyValue::Select(status))?;
+        }
+        if object_type.property_applies("priority") {
+            managed.set_property(
+                false,
+                "priority",
+                PropertyValue::Select("Medium".to_string()),
+            )?;
+        }
 
         match &object_type {
             ObjectType::Task | ObjectType::TimeBlock => {
@@ -936,24 +960,23 @@ impl VaultManager {
                         continue;
                     }
                 }
+                if !object_type.property_applies(prop_key) {
+                    continue;
+                }
                 if !managed.doc.public_properties.contains_key(prop_key)
                     && !managed.doc.private_properties.contains_key(prop_key)
                 {
-                    if prop_key == crate::DUE_DATE_KEY
-                        || matches!(
-                            panel_property_format(self, space_id, prop_key),
-                            Some(PropertyFormat::Date)
-                        )
-                    {
-                        // Date format, empty: omit a dummy Text("") so the stored
-                        // format stays Date once a day is picked.
-                        continue;
-                    }
-                    managed.set_property(
-                        false,
-                        prop_key.clone(),
-                        PropertyValue::Text(String::new()),
-                    )?;
+                    let format = panel_property_format(self, space_id, prop_key).or_else(|| {
+                        (prop_key == crate::DUE_DATE_KEY).then_some(PropertyFormat::Date)
+                    });
+                    let value = match format {
+                        Some(format) => match empty_panel_property_value(format) {
+                            Some(value) => value,
+                            None => continue,
+                        },
+                        None => PropertyValue::Text(String::new()),
+                    };
+                    managed.set_property(false, prop_key.clone(), value)?;
                 }
             }
         }
@@ -1081,6 +1104,14 @@ impl VaultManager {
             || prop_key == crate::library::SOURCE_TEMPLATE_VERSION_KEY
         {
             return Err(VaultError::StampReadOnly);
+        }
+
+        if matches!(
+            prop_type.trim().to_ascii_lowercase().as_str(),
+            // "relation" is the pre-rename name, still accepted from older callers.
+            "object" | "objects" | "relation"
+        ) {
+            return self.apply_object_property_edit(object_id, prop_key, value_str, is_public);
         }
 
         let doc = self
@@ -1218,7 +1249,22 @@ impl VaultManager {
             }
         }
 
-        let val = parse_property_value(prop_type, initial_value);
+        // "relation" is the pre-rename name, still accepted from older callers.
+        let val = match prop_type {
+            "object" | "relation" | "objects" => {
+                if initial_value.trim().is_empty() {
+                    PropertyValue::Objects(Vec::new())
+                } else {
+                    return self.apply_object_property_edit(
+                        object_id,
+                        &prop_key,
+                        initial_value,
+                        is_public,
+                    );
+                }
+            }
+            _ => parse_property_value(prop_type, initial_value),
+        };
         self.apply_local(object_id, |managed| {
             managed.set_property(!is_public, prop_key.clone(), val.clone())?;
             Ok(())
@@ -1328,8 +1374,10 @@ impl VaultManager {
 
     /// Canonical typed-object query from the SQLite projection.
     ///
-    /// Filter by Space, optional type, and property predicates. Applies
-    /// [`QueryCapability`] scope before returning rows:
+    /// One-type wrapper around [`Self::query_page`]. Pass several types on
+    /// [`crate::store::projection::ObjectQuery::object_types`]. Filter by Space,
+    /// optional type, and property predicates. Applies [`QueryCapability`]
+    /// scope before returning rows:
     /// - `None` → empty (no capability)
     /// - [`QueryCapability::Owner`] → full local index (shell)
     /// - [`QueryCapability::Ucan`] → only allowed Spaces; private fields only if permitted
@@ -1735,6 +1783,25 @@ pub(crate) fn slug_property_key(name: &str) -> String {
         "custom_field".to_string()
     } else {
         key
+    }
+}
+
+fn empty_panel_property_value(format: PropertyFormat) -> Option<PropertyValue> {
+    match format {
+        PropertyFormat::Date => None,
+        PropertyFormat::Objects => Some(PropertyValue::Objects(Vec::new())),
+        PropertyFormat::Checkbox => Some(PropertyValue::Boolean(false)),
+        PropertyFormat::Number => Some(PropertyValue::Number(0.0)),
+        PropertyFormat::Select => Some(PropertyValue::Select(String::new())),
+        PropertyFormat::MultiSelect => Some(PropertyValue::MultiSelect(Vec::new())),
+        PropertyFormat::FilesMedia => Some(PropertyValue::Files(Vec::new())),
+        PropertyFormat::Text
+        | PropertyFormat::Url
+        | PropertyFormat::Email
+        | PropertyFormat::Phone
+        | PropertyFormat::ShortText
+        | PropertyFormat::LongText
+        | PropertyFormat::Markdown => Some(PropertyValue::Text(String::new())),
     }
 }
 

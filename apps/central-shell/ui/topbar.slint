@@ -98,6 +98,7 @@ export component ZoneTopbar inherits FocusScope {
     callback palette-open-selected(bool);
     callback palette-save-as-collection();
     callback open-network-settings();
+    callback create-default-object();
 
     property <bool> shortcut-mod: false;
     property <length> results-space: root.search-results == "" ? 0px : 40px;
@@ -129,6 +130,9 @@ export component ZoneTopbar inherits FocusScope {
         } else if (root.view-mode == "object_editor" && (event.modifiers.control || root.shortcut-mod) && event.modifiers.shift && ((event.text == "r") || (event.text == "R"))) {
             // SHL.RSB.110.301 — Ctrl+Shift+R opens and closes the object page's right sidebar.
             root.toggle-right-sidebar();
+            accept
+        } else if ((event.modifiers.control || root.shortcut-mod) && ((event.text == "n") || (event.text == "N"))) {
+            root.create-default-object();
             accept
         } else if (root.ai-enabled && (event.modifiers.control || root.shortcut-mod) && ((event.text == "j") || (event.text == "J"))) {
             root.copilot-open = !root.copilot-open;
@@ -432,6 +436,9 @@ export component ZoneTopbar inherits FocusScope {
             }
 
             TouchArea {
+                accessible-role: button;
+                accessible-label: "SHL.TOP.120.101.DSK";
+                accessible-value: "hit:" + root.search-hit-id;
                 width: 100%;
                 height: 100%;
                 clicked => {
@@ -470,6 +477,8 @@ export component ZoneTopbar inherits FocusScope {
                     border-color: CentralTokens.color-border-subtle;
 
                     TextInput {
+                        accessible-label: "SHL.TOP.140.401.DSK";
+                        accessible-value: "target";
                         width: 100%;
                         height: 100%;
                         text <=> root.share-target;
