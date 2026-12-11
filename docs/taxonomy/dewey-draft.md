@@ -412,6 +412,8 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 **AGT.RTR — Dual Inference Router (`crates/agent-pepper`)**
 
 - `AGT.RTR.210.201.COR` Route between local GGUF and cloud API (📋) — prior evidence (unverified, was 🧪): `DualInferenceRouter` + trait + Gemini URL validator + MockDualBackend; **no `llama-cpp-rs` / `rig-core` deps**
+- `AGT.RTR.210.202.COR` Agent provider layer — trait, presets, OpenAI-compatible / Anthropic / Gemini adapters (`extensions/ai-hub/src/agent/`) (🧪)
+- `AGT.RTR.210.203.COR` Local model runtime plugins — `LocalRuntime`, `RuntimeRegistry`, llama.cpp reference (`extensions/ai-hub/src/agent/runtime/`) (🧪)
 
 **AGT.ARB — CRDT Conflict Arbiter**
 

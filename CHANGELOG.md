@@ -17,6 +17,11 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **Agent provider layer MVP** (`CNTRL-F-014` / #140): unified `AgentProvider` /
+  `ProviderRegistry` in `extensions/ai-hub/src/agent/` with cloud presets
+  (OpenAI, Anthropic, Gemini, xAI, OpenRouter, Together, Fireworks, Groq,
+  Mistral, Cohere, Perplexity, DeepSeek, Azure OpenAI, Hugging Face), local
+  runtimes (Ollama, llama.cpp, LM Studio), and a plugin SDK runtime seam.
 - **A note's header: Description switch and Up, X, Library** (`CNTRL-F-035` /
   #198, branch `claude/issue-198-27eee5`, open). The editing type sidebar has a
   Description Show / Hide switch (`SHL.RSB.320.205.DSK`, proposed); hiding keeps

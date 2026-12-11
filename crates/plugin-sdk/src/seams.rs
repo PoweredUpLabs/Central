@@ -8,6 +8,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
+use crate::local_runtime::ContributedLocalRuntime;
 use crate::Manifest;
 
 /// What every plugin implements. Each seam is optional and `None` by default.
@@ -32,6 +33,10 @@ pub trait Plugin: Send + Sync {
         None
     }
     fn mcp_tools(&self) -> Option<&dyn McpTools> {
+        None
+    }
+    /// Optional loopback model runtime (CNTRL-F-014).
+    fn contributed_local_runtime(&self) -> Option<&dyn ContributedLocalRuntime> {
         None
     }
 }
