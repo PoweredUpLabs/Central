@@ -11,6 +11,14 @@ use serde::{Deserialize, Serialize};
 use vault_keys::{pin_verifier, store_account_phrase, Phrase, SealedFileStore, SecretStore};
 
 const ACCOUNT_SETTINGS_ID: &str = "account-settings";
+
+/// Default loopback port for the local API (matches `local_api::DEFAULT_PORT`).
+pub const LOCAL_API_DEFAULT_PORT: u16 = 47231;
+
+/// A saved port, if it is a whole number in 1024–65535.
+pub fn valid_local_api_port(raw: f64) -> Option<u16> {
+    (raw.fract() == 0.0 && (1024.0..=65535.0).contains(&raw)).then_some(raw as u16)
+}
 const PIN_SALT_SECRET: &str = "central.app.pin.salt";
 const PIN_VERIFIER_SECRET: &str = "central.app.pin.verifier";
 /// Which secret unlocks the app lock: `pin` or `password` (SHL.SET.250.202).
@@ -115,6 +123,11 @@ pub enum SettingsIntent {
     SetLocalApiEnabled {
         enabled: bool,
     },
+    /// `ENG.SRV.050.205.SVR` / `SHL.SET.230.203.DSK`: loopback port (1024–65535),
+    /// used on the next start of the local API.
+    SetLocalApiPort {
+        port: u16,
+    },
     StartLocalApi,
     StopLocalApi,
     RefreshLocalApiChallenge,
@@ -159,6 +172,7 @@ pub struct SettingsState {
     pub local_api_enabled: bool,
     pub local_api_running: bool,
     pub local_api_challenge: String,
+    pub local_api_port: u16,
 }
 
 impl SettingsState {
@@ -192,6 +206,7 @@ impl SettingsState {
             local_api_enabled: false,
             local_api_running: false,
             local_api_challenge: "0000".into(),
+            local_api_port: LOCAL_API_DEFAULT_PORT,
         }
     }
 }
@@ -300,6 +315,11 @@ fn read_account_settings(
             .and_then(PropertyValue::as_bool)
         {
             state.local_api_enabled = enabled;
+        }
+        if let Some(PropertyValue::Number(port)) = doc.public_properties.get("local_api_port") {
+            if let Some(port) = valid_local_api_port(*port) {
+                state.local_api_port = port;
+            }
         }
     }
     Ok(())
@@ -708,6 +728,24 @@ pub fn apply_settings_intent(
                     ACCOUNT_SETTINGS_ID,
                     "local_api_enabled",
                     PropertyValue::Boolean(*enabled),
+                    true,
+                )?;
+            }
+            Ok(None)
+        }
+        SettingsIntent::SetLocalApiPort { port } => {
+            let Some(port) = valid_local_api_port(f64::from(*port)) else {
+                return Err(SettingsError::Message(format!(
+                    "port must be between 1024 and 65535 (got {port})"
+                )));
+            };
+            state.local_api_port = port;
+            if let Some(vault) = vault {
+                ensure_account_settings(vault)?;
+                vault.set_property_value(
+                    ACCOUNT_SETTINGS_ID,
+                    "local_api_port",
+                    PropertyValue::Number(f64::from(port)),
                     true,
                 )?;
             }

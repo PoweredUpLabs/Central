@@ -177,7 +177,6 @@ fn layout_token(layout: &LayoutType) -> &'static str {
         LayoutType::Basic => "basic",
         LayoutType::Profile => "profile",
         LayoutType::Action => "action",
-        LayoutType::Note => "note",
         LayoutType::Bookmark => "bookmark",
         LayoutType::Set => "set",
         LayoutType::Collection => "collection",

@@ -981,8 +981,8 @@ impl VaultManager {
                 ObjectTypeCategory::MyType
             },
             layout_type: type_layout_of(doc),
-            header_position: HeaderPosition::Left,
-            properties_view: PropertiesViewMode::Line,
+            header_position: crate::model::type_object::type_header_position(doc),
+            properties_view: crate::model::type_object::type_properties_view(doc),
             full_width: type_full_width(doc),
             template_ids: read_string_prop(doc, "default_template_id")
                 .into_iter()
@@ -1230,6 +1230,11 @@ impl VaultManager {
         if name.is_empty() {
             return Err(VaultError::InvalidInput("property name is empty".into()));
         }
+        self.reject_locked_schema_write(
+            property_id,
+            "name",
+            Some(&PropertyValue::Text(name.to_string())),
+        )?;
         self.apply_local(property_id, |managed| {
             managed.set_property(false, "name", PropertyValue::Text(name.to_string()))?;
             managed.set_property(false, "title", PropertyValue::Text(name.to_string()))?;
@@ -1354,6 +1359,7 @@ impl VaultManager {
         let type_doc = self
             .get_object(type_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(type_id.to_string()))?;
+        self.reject_locked_schema_doc(&type_doc, crate::schema_tier::SchemaChange::Delete)?;
         let type_key = type_key_of(&type_doc).unwrap_or_else(|| type_doc.id.clone());
         if also_bin_objects {
             let object_type = self.resolve_type_from_key(&type_doc.space_id, &type_key);

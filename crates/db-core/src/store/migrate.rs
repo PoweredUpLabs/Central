@@ -14,7 +14,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use crate::vault::VaultError;
 
 /// Highest migration number this build knows how to apply.
-pub const LATEST_MIGRATION: i32 = 5901;
+pub const LATEST_MIGRATION: i32 = 6001;
 /// User-version after sprint 38 side tables are dropped (set by Rust migration; may lag 3903).
 pub const SCHEMA_OBJECTS_USER_VERSION: i32 = 3802;
 
@@ -425,6 +425,24 @@ CREATE INDEX IF NOT EXISTS idx_property_links_target
     ON property_links(target_id, space_id);
 "#;
 
+/// Agent Hub gate (CNTRL-F-013): each local API key carries the agent name it
+/// was paired for, its tier, named scopes and allowed types
+/// (`SHL.SET.230.203.DSK`), and every call is written to an audit log.
+/// The key columns are added by [`ensure_local_api_key_columns`] so a re-run
+/// (older `user_version` over a newer table) stays safe.
+const MIGRATION_6001: &str = r#"
+CREATE TABLE IF NOT EXISTS local_api_audit (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    at INTEGER NOT NULL,
+    key_id TEXT NOT NULL,
+    label TEXT,
+    action TEXT NOT NULL,
+    target TEXT,
+    outcome TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_local_api_audit_key ON local_api_audit(key_id, at);
+"#;
+
 /// Ordered `(number, sql)` pairs. Each runs in its own transaction and then
 /// bumps `PRAGMA user_version`.
 pub fn migrations() -> &'static [(i32, &'static str)] {
@@ -438,7 +456,30 @@ pub fn migrations() -> &'static [(i32, &'static str)] {
         (4201, MIGRATION_4201),
         (5401, MIGRATION_5401),
         (5901, MIGRATION_5901),
+        (6001, MIGRATION_6001),
     ]
+}
+
+/// Adds the Agent Hub gate columns to `local_api_keys` when missing.
+fn ensure_local_api_key_columns(conn: &Connection) -> Result<(), VaultError> {
+    let err = |e: rusqlite::Error| VaultError::InvalidInput(e.to_string());
+    let mut stmt = conn
+        .prepare("SELECT name FROM pragma_table_info('local_api_keys')")
+        .map_err(err)?;
+    let have: Vec<String> = stmt
+        .query_map([], |row| row.get(0))
+        .map_err(err)?
+        .collect::<Result<_, _>>()
+        .map_err(err)?;
+    for col in ["label", "tier", "scopes_json", "types_json"] {
+        if !have.iter().any(|c| c == col) {
+            conn.execute_batch(&format!(
+                "ALTER TABLE local_api_keys ADD COLUMN {col} TEXT;"
+            ))
+            .map_err(err)?;
+        }
+    }
+    Ok(())
 }
 
 /// Sets `PRAGMA user_version` after a Rust data migration finishes (e.g. 3802).
@@ -485,7 +526,9 @@ pub fn backup_vault_before_migration(
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_millis())
         .unwrap_or(0);
-    let dest = parent.join(format!("central-pre-migration-{tag}-{current_version}-{ms}"));
+    let dest = parent.join(format!(
+        "central-pre-migration-{tag}-{current_version}-{ms}"
+    ));
     copy_dir_recursive(vault_dir, &dest)?;
     prune_old_backups(parent, &tag, 2)?;
     Ok(dest)
@@ -555,6 +598,9 @@ pub fn run_migrations(conn: &Connection, vault_dir: Option<&Path>) -> Result<(),
         let tx = conn
             .unchecked_transaction()
             .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
+        if number == 6001 {
+            ensure_local_api_key_columns(&tx)?;
+        }
         tx.execute_batch(sql)
             .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
         tx.execute_batch(&format!("PRAGMA user_version = {number}"))

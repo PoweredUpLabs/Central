@@ -84,6 +84,8 @@ export component ZoneTopbar inherits FocusScope {
     in property <bool> split-available: false;
     in-out property <bool> network-settings-open: false;
 
+    // SHL.RSB.110.301 — Ctrl+Shift+R while the top bar has focus on an object page.
+    callback toggle-right-sidebar();
     callback search-submitted(string);
     callback go-back();
     callback go-forward();
@@ -127,6 +129,10 @@ export component ZoneTopbar inherits FocusScope {
             accept
         } else if ((event.modifiers.control || root.shortcut-mod) && ((event.text == "n") || (event.text == "N"))) {
             root.create-default-object();
+            accept
+        } else if (root.view-mode == "object_editor" && (event.modifiers.control || root.shortcut-mod) && event.modifiers.shift && ((event.text == "r") || (event.text == "R"))) {
+            // SHL.RSB.110.301 — Ctrl+Shift+R opens and closes the object page's right sidebar.
+            root.toggle-right-sidebar();
             accept
         } else if (root.ai-enabled && (event.modifiers.control || root.shortcut-mod) && ((event.text == "j") || (event.text == "J"))) {
             root.copilot-open = !root.copilot-open;

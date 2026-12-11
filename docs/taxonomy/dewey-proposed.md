@@ -57,3 +57,52 @@ Sub-actions keep the existing convention: they share the code and are told apart
 | `SHL.TOP.150.101.DSK` | Agent activity ("Pepper idle") | What Pepper is doing now: idle, thinking, running a task | `150` is Pepper (`150.201` opens the drawer); `1xx` read. |
 | `SHL.TOP.180.101.DSK` | Object stats ("412 words · 2 tasks open") | Counts for the open object | `180` is the next free group; `1xx` read. |
 | `SHL.SET.270.101.DSK` | Version ("v26.12.03b2") | The running build's version; a click opens Settings › Updates | Sits with Updates (`SHL.SET.270.201.DSK` is the new-version notice); `1xx` read. Chosen over `SHL.TOP.190.101.DSK` so the click belongs to Updates. |
+
+# Dewey codes for types and properties settings (epic #122)
+
+> Proposed Dec 10–11 for epic #122 and flagged to the owner. `SHL.RSB` (right sidebars) is a
+> proposed module, not yet in `v4-modules.yaml`; its codes match the Figma Team Library
+> component `type-edit-sidebar`.
+
+| Code | Part | What it covers |
+|---|---|---|
+| `SHL.SPC.120.201.DSK` | Settings button | Button beside the space name (top left) that opens space settings |
+| `SHL.SET.080.001.DSK` | `space-settings-window` | Space settings window: General, Notifications, Remote storage, Bin, Removal history, Content model |
+| `SHL.SET.080.101.DSK` | Nav row | One page in the space settings nav (value = page) |
+| `CVS.SCM.210.110.DSK` | Object types page | User types first, then System types with a lock |
+| `CVS.SCM.230.110.DSK` | Properties page | User properties first, then System properties with a lock |
+| `CVS.SCM.210.120.DSK` | `type-layout-preview` | Canvas preview of a type's layout beside the edit-type sidebar |
+| `CVS.SCM.210.204.DSK` | Layout settings | Saved layout, header position, properties view and width of a type |
+| `CVS.SCM.230.102.DSK` | Property name field | Name field in the property sidebar |
+| `SHL.RSB.220.101.DSK` | `type-edit-sidebar` | Edit-type sidebar (Anytype style) |
+| `SHL.RSB.310.201.DSK` | Type name and plural | Name fields in the edit-type sidebar |
+| `SHL.RSB.320.201.DSK` | Layout type | Basic, Profile or Action (Note layout removed) |
+| `SHL.RSB.320.202.DSK` | Header position | Left, Center or Right |
+| `SHL.RSB.320.203.DSK` | Properties view | Line, or List (grid of two or more columns) |
+| `SHL.RSB.320.204.DSK` | Full width | Width switch |
+| `SHL.RSB.340.101.DSK` | Header properties | Properties shown in the object header |
+
+# Plugin architecture (#213)
+
+> Approved Dec 11 (owner rule) for `CNTRL-F-045`. Each code moves into `dewey-draft.md` in the
+> PR that first uses it.
+
+| Code | Part | What it covers |
+|---|---|---|
+| `ENG.XRT.010.101.COR` | `plugin.toml` | Manifest parse and validation (`crates/plugin-sdk`) |
+| `ENG.XRT.010.102.COR` | Tier and category | Trust tier, category, effective tier |
+| `ENG.XRT.010.201.COR` | Seams and registry | `Plugin` and seam traits, `Host`, `PluginHost`, `PermissionedHost` |
+| `ENG.XRT.010.401.COR` | Compatibility | SDK SemVer check, "Needs plugin SDK x" |
+| `ENG.XRT.510.501.COR` | MCP registry | Plugin MCP tools listed as `<slug>_<name>` and routed |
+| `ENG.OPS.080.101.BLD` | Layout gate | `plugins/*` crates have `plugin.toml`, a shell feature and a registry line; core never depends on a plugin |
+| `CVS.PNL.010.001.DSK` | Plugin panel | Zone 4 panel host frame (value `<plugin-id>/<panel-id>`) |
+| `CVS.PNL.210.201.DSK` | Panel node event | Button, input, toggle or select in a plugin panel (`@<node-id>`) |
+| `SHL.TOP.020.101.DSK` | Plugin status item | Status bar slot for plugin items (`@<plugin-id>/<item-id>`) |
+| `SHL.TOP.120.202.DSK` | Plugin command | Ctrl+K "Commands" section row (value `<plugin-id>/<command-id>`) |
+| `SHL.SET.070.011.DSK` | Settings › Plugins nav | One plugin settings page in the nav (value `<plugin-id>/<page-id>`) |
+| `SHL.SET.290.201.DSK` | Plugin setting save | Saving one plugin setting field (value `<plugin-id>/<key>`) |
+| `MKT.TPL.110.101.DSK` | Category chips | Plugins tab category filter (value `chip:<category>`) |
+| `MKT.TPL.210.101.DSK` | Plugin list | Plugins in catalog order (tier, then name) |
+| `MKT.TPL.310.101.DSK` | Plugin card details | Tier badge, category, "Connects to" (`@<id>`) |
+| `MKT.TPL.910.101.DSK` | Empty and incompatible | "No plugins yet" or "Needs plugin SDK x" |
+| `MKT.TPL.210.201.DSK` | Install / Uninstall | Kept; now enables a compiled-in plugin |

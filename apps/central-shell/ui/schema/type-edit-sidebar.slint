@@ -1,0 +1,510 @@
+// SHL.RSB — right-hand edit sidebars for a type and a property (Anytype style),
+// and the canvas preview of a type's default object layout.
+//
+// Codes (Figma Team Library, Types page `type-edit-sidebar`):
+//   SHL.RSB.220.101.DSK  editing-type sidebar
+//   SHL.RSB.310.201.DSK  type name and plural
+//   SHL.RSB.320.201.DSK  layout type (Basic, Profile, Action)
+//   SHL.RSB.320.202.DSK  header position (Left, Center, Right)
+//   SHL.RSB.320.203.DSK  properties view (Line, List)
+//   SHL.RSB.320.204.DSK  full width
+//   SHL.RSB.340.101.DSK  header properties list
+//   CVS.SCM.210.120.DSK  layout preview canvas (proposed)
+//   CVS.SCM.230.101.DSK  property detail sidebar
+
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+
+export struct UiPreviewProperty {
+    name: string,
+    format: string,
+}
+
+// One choice in a small segmented control.
+component Choice inherits Rectangle {
+    in property <string> label;
+    in property <bool> selected;
+    in property <bool> enabled: true;
+    in property <string> dewey;
+    in property <string> value;
+    callback picked();
+
+    height: 28px;
+    horizontal-stretch: 1;
+    border-radius: CentralTokens.radius-xs;
+    background: root.selected
+        ? CentralTokens.color-bg-surface-active
+        : (touch.has-hover && root.enabled ? CentralTokens.color-bg-surface-card : transparent);
+
+    Text {
+        text: root.label;
+        color: root.selected ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+        font-size: CentralTokens.font-caption;
+        font-weight: root.selected ? 600 : 400;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.value + (root.selected ? "|selected" : "");
+        clicked => { root.picked(); }
+    }
+}
+
+component SettingRow inherits VerticalLayout {
+    in property <string> title;
+    spacing: CentralTokens.spacing-xs;
+    Text {
+        text: root.title;
+        color: CentralTokens.color-text-muted;
+        font-size: CentralTokens.font-caption;
+    }
+    @children
+}
+
+component Segments inherits Rectangle {
+    border-radius: CentralTokens.radius-sm;
+    background: CentralTokens.color-bg-canvas;
+    height: 32px;
+    HorizontalLayout {
+        padding: 2px;
+        spacing: 2px;
+        @children
+    }
+}
+
+component SectionTitle inherits Text {
+    color: CentralTokens.color-text-primary;
+    font-size: CentralTokens.font-body-sm;
+    font-weight: 600;
+}
+
+component LockNote inherits HorizontalLayout {
+    in property <string> text;
+    spacing: CentralTokens.spacing-xs;
+    Image {
+        source: CentralIcons.lock;
+        width: 14px;
+        height: 14px;
+        colorize: CentralTokens.color-text-muted;
+    }
+    Text {
+        text: root.text;
+        color: CentralTokens.color-text-muted;
+        font-size: CentralTokens.font-caption;
+        wrap: word-wrap;
+        horizontal-stretch: 1;
+    }
+}
+
+component SidebarFrame inherits Rectangle {
+    in property <string> heading;
+    in property <string> dewey;
+    in property <string> value;
+    callback close();
+
+    width: 320px;
+    background: CentralTokens.color-bg-surface-card;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    accessible-role: groupbox;
+    accessible-label: root.dewey;
+    accessible-value: root.value;
+
+    TouchArea { }
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-md;
+        alignment: start;
+
+        HorizontalLayout {
+            height: 28px;
+            Text {
+                text: root.heading;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-md;
+                font-weight: 700;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+            Rectangle {
+                width: 28px;
+                border-radius: CentralTokens.radius-xs;
+                background: close-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+                Text {
+                    text: "×";
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-body-md;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                close-touch := TouchArea {
+                    accessible-role: button;
+                    accessible-label: "Close";
+                    clicked => { root.close(); }
+                }
+            }
+        }
+
+        @children
+    }
+}
+
+component NameField inherits Rectangle {
+    in property <string> text;
+    in property <bool> locked;
+    in property <string> dewey;
+    callback edited(string);
+
+    height: 32px;
+    border-radius: CentralTokens.radius-sm;
+    background: CentralTokens.color-bg-canvas;
+    border-width: 1px;
+    border-color: input.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-border-subtle;
+
+    input := TextInput {
+        x: CentralTokens.spacing-sm;
+        width: parent.width - 2 * CentralTokens.spacing-sm;
+        height: parent.height;
+        text: root.text;
+        read-only: root.locked;
+        color: root.locked ? CentralTokens.color-text-muted : CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-body-sm;
+        vertical-alignment: center;
+        single-line: true;
+        accessible-role: text-input;
+        accessible-label: root.dewey;
+        accessible-value: self.text;
+        accepted => { root.edited(self.text); }
+    }
+}
+
+/// Canvas preview of a type's default object: title, header properties, body.
+/// Follows the layout (Basic, Profile, Action), header position and properties view.
+export component TypeLayoutPreview inherits Rectangle {
+    in property <string> type_name;
+    in property <string> layout: "basic";
+    in property <string> header_position: "left";
+    in property <string> properties_view: "line";
+    in property <bool> full_width: false;
+    in property <[UiPreviewProperty]> header_properties;
+
+    property <TextHorizontalAlignment> align: root.header_position == "center"
+        ? TextHorizontalAlignment.center
+        : (root.header_position == "right" ? TextHorizontalAlignment.right : TextHorizontalAlignment.left);
+    property <LayoutAlignment> row-align: root.header_position == "center"
+        ? LayoutAlignment.center
+        : (root.header_position == "right" ? LayoutAlignment.end : LayoutAlignment.start);
+
+    background: CentralTokens.color-bg-canvas;
+    accessible-role: groupbox;
+    accessible-label: "CVS.SCM.210.120.DSK";
+    accessible-value: root.layout + "|" + root.header_position + "|" + root.properties_view
+        + (root.full_width ? "|full" : "");
+
+    Rectangle {
+        width: root.full_width ? parent.width - 64px : Math.min(640px, parent.width - 64px);
+        x: (parent.width - self.width) / 2;
+        y: 48px;
+        height: parent.height - 96px;
+
+        VerticalLayout {
+            spacing: CentralTokens.spacing-md;
+            alignment: start;
+
+            // Icon: Basic has an emoji/icon square, Profile a round avatar, Action a checkbox.
+            HorizontalLayout {
+                alignment: root.row-align;
+                spacing: CentralTokens.spacing-sm;
+                if root.layout == "basic" : Rectangle {
+                    width: 56px;
+                    height: 56px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: CentralTokens.color-bg-surface-elevated;
+                    Image {
+                        source: CentralIcons.page;
+                        width: 28px;
+                        height: 28px;
+                        colorize: CentralTokens.color-text-muted;
+                    }
+                }
+                if root.layout == "profile" : Rectangle {
+                    width: 80px;
+                    height: 80px;
+                    border-radius: 40px;
+                    background: CentralTokens.color-bg-surface-elevated;
+                    Image {
+                        source: CentralIcons.person;
+                        width: 36px;
+                        height: 36px;
+                        colorize: CentralTokens.color-text-muted;
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                alignment: root.row-align;
+                spacing: CentralTokens.spacing-sm;
+                if root.layout == "action" : Rectangle {
+                    width: 24px;
+                    height: 24px;
+                    y: 6px;
+                    border-radius: CentralTokens.radius-xs;
+                    border-width: 2px;
+                    border-color: CentralTokens.color-text-muted;
+                }
+                Text {
+                    text: root.type_name == "" ? "Untitled" : "Untitled " + root.type_name;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-hero-title;
+                    font-weight: 700;
+                    horizontal-alignment: root.align;
+                }
+            }
+
+            // Header properties: one row (Line) or a two-column grid (List).
+            if root.properties_view != "list" : HorizontalLayout {
+                alignment: root.row-align;
+                spacing: CentralTokens.spacing-md;
+                for prop in root.header_properties : Text {
+                    text: prop.name;
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-body-sm;
+                }
+                if root.header_properties.length == 0 : Text {
+                    text: "No header properties";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-body-sm;
+                }
+            }
+            if root.properties_view == "list" : VerticalLayout {
+                spacing: CentralTokens.spacing-xs;
+                for prop[i] in root.header_properties : HorizontalLayout {
+                    spacing: CentralTokens.spacing-md;
+                    Text {
+                        width: 160px;
+                        text: prop.name;
+                        color: CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-body-sm;
+                    }
+                    Text {
+                        text: "Empty";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-body-sm;
+                        horizontal-stretch: 1;
+                    }
+                }
+            }
+
+            Rectangle { height: 1px; background: CentralTokens.color-border-subtle; }
+
+            // Body placeholder lines.
+            for w in [1.0, 0.92, 0.75, 0.6] : Rectangle {
+                height: 10px;
+                width: parent.width * w;
+                border-radius: 5px;
+                background: CentralTokens.color-bg-surface-elevated;
+            }
+        }
+    }
+}
+
+/// SHL.RSB.220.101 — editing-type sidebar. A System type opens read-only.
+export component TypeEditSidebar inherits SidebarFrame {
+    in property <string> type_name;
+    in property <string> plural_name;
+    in property <bool> locked;
+    in property <string> layout: "basic";
+    in property <string> header_position: "left";
+    in property <string> properties_view: "line";
+    in property <bool> full_width;
+    in property <[UiPreviewProperty]> header_properties;
+    callback rename(string);
+    callback set-layout(string, string, string, bool);
+
+    heading: root.locked ? "System type" : "Editing type";
+    dewey: "SHL.RSB.220.101.DSK";
+    value: root.locked ? "locked" : "editable";
+
+    if root.locked : LockNote {
+        text: "This is a System type. Its name and layout are locked.";
+    }
+
+    SettingRow {
+        title: "Name";
+        NameField {
+            text: root.type_name;
+            locked: root.locked;
+            dewey: "SHL.RSB.310.201.DSK";
+            edited(text) => { root.rename(text); }
+        }
+        Text {
+            text: "Plural: " + root.plural_name;
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+        }
+    }
+
+    SectionTitle { text: "Layout"; }
+
+    SettingRow {
+        title: "Layout type";
+        Segments {
+            for l in ["basic", "profile", "action"] : Choice {
+                label: l == "basic" ? "Basic" : (l == "profile" ? "Profile" : "Action");
+                selected: root.layout == l;
+                enabled: !root.locked;
+                dewey: "SHL.RSB.320.201.DSK";
+                value: l;
+                picked => { root.set-layout(l, root.header_position, root.properties_view, root.full_width); }
+            }
+        }
+    }
+
+    SettingRow {
+        title: "Header position";
+        Segments {
+            for h in ["left", "center", "right"] : Choice {
+                label: h == "left" ? "Left" : (h == "center" ? "Center" : "Right");
+                selected: root.header_position == h;
+                enabled: !root.locked;
+                dewey: "SHL.RSB.320.202.DSK";
+                value: h;
+                picked => { root.set-layout(root.layout, h, root.properties_view, root.full_width); }
+            }
+        }
+    }
+
+    SettingRow {
+        title: "Properties view";
+        Segments {
+            for v in ["line", "list"] : Choice {
+                label: v == "line" ? "Line" : "List";
+                selected: root.properties_view == v;
+                enabled: !root.locked;
+                dewey: "SHL.RSB.320.203.DSK";
+                value: v;
+                picked => { root.set-layout(root.layout, root.header_position, v, root.full_width); }
+            }
+        }
+    }
+
+    SettingRow {
+        title: "Width";
+        Segments {
+            Choice {
+                label: "Normal";
+                selected: !root.full_width;
+                enabled: !root.locked;
+                dewey: "SHL.RSB.320.204.DSK";
+                value: "normal";
+                picked => { root.set-layout(root.layout, root.header_position, root.properties_view, false); }
+            }
+            Choice {
+                label: "Full width";
+                selected: root.full_width;
+                enabled: !root.locked;
+                dewey: "SHL.RSB.320.204.DSK";
+                value: "full";
+                picked => { root.set-layout(root.layout, root.header_position, root.properties_view, true); }
+            }
+        }
+    }
+
+    SectionTitle { text: "Header properties"; }
+    VerticalLayout {
+        spacing: 2px;
+        accessible-role: list;
+        accessible-label: "SHL.RSB.340.101.DSK";
+        accessible-value: root.header_properties.length;
+        for prop in root.header_properties : Text {
+            text: prop.name + "  ·  " + prop.format;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+        }
+    }
+}
+
+/// CVS.SCM.230.101 — property detail sidebar. A System property opens read-only.
+export component PropertyEditSidebar inherits SidebarFrame {
+    in property <string> property_name;
+    in property <string> format_label;
+    in property <string> usage;
+    in property <bool> locked;
+    in property <bool> has_options;
+    callback rename(string);
+    callback cycle-format();
+    callback edit-options();
+
+    heading: root.locked ? "System property" : "Editing property";
+    dewey: "CVS.SCM.230.101.DSK";
+    value: root.locked ? "locked" : "editable";
+
+    if root.locked : LockNote {
+        text: "This is a System property. Its name and format are locked.";
+    }
+
+    SettingRow {
+        title: "Name";
+        NameField {
+            text: root.property_name;
+            locked: root.locked;
+            dewey: "CVS.SCM.230.102.DSK";
+            edited(text) => { root.rename(text); }
+        }
+    }
+
+    SettingRow {
+        title: "Format";
+        Rectangle {
+            height: 32px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-bg-canvas;
+            Text {
+                x: CentralTokens.spacing-sm;
+                text: root.format_label + (root.locked ? "" : "  (click to change)");
+                color: root.locked ? CentralTokens.color-text-muted : CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                enabled: !root.locked;
+                accessible-role: button;
+                accessible-label: "CVS.SCM.230.201.DSK";
+                accessible-value: root.format_label;
+                clicked => { root.cycle-format(); }
+            }
+        }
+    }
+
+    if root.has_options : Rectangle {
+        height: 32px;
+        border-radius: CentralTokens.radius-sm;
+        background: opt-touch.has-hover ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-elevated;
+        Text {
+            text: "Edit options";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        opt-touch := TouchArea {
+            accessible-role: button;
+            accessible-label: "CVS.SCM.230.209.DSK";
+            clicked => { root.edit-options(); }
+        }
+    }
+
+    SettingRow {
+        title: "Used in";
+        Text {
+            text: root.usage;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            wrap: word-wrap;
+        }
+    }
+}

@@ -3,7 +3,8 @@ include!("support/cvs_blk_harness.rs");
 
 /// The object page in the Anytype layout: one centred column (title, description,
 /// featured type row, blocks) with the properties panel beside it, and no
-/// per-row buttons. Dewey: `CVS.BLK.130.101.DSK`, `CVS.BLK.410.001.DSK`.
+/// per-row buttons. Dewey: `SHL.RSB.210.101.DSK`, `CVS.BLK.410.001.DSK`; the panel toggle is
+/// `SHL.RSB.110.301.DSK`.
 pub fn cvs_blk_object_page_anytype_layout() {
     let _guard = lock_slint();
     let failure = Rc::new(RefCell::new(String::new()));
@@ -34,7 +35,7 @@ pub fn cvs_blk_object_page_anytype_layout() {
             }
 
             // Properties panel to the right of the page, 320px wide.
-            let panel = by_label(&window, "CVS.BLK.130.101.DSK#groupbox");
+            let panel = by_label(&window, "SHL.RSB.210.101.DSK#groupbox");
             if panel.len() != 1 {
                 return Err(format!(
                     "expected 1 properties panel, found {}",
@@ -64,16 +65,16 @@ pub fn cvs_blk_object_page_anytype_layout() {
             }
 
             // The header toggle hides and shows the properties panel.
-            one("CVS.BLK.130.101.DSK@panel:open")?
+            one("SHL.RSB.110.301.DSK@panel:open")?
                 .single_click(PointerEventButton::Left)
                 .await;
             if bridge.get_object_properties_open() {
                 return Err("panel toggle did not close the panel".into());
             }
-            if !by_label(&window, "CVS.BLK.130.101.DSK#groupbox").is_empty() {
+            if !by_label(&window, "SHL.RSB.210.101.DSK#groupbox").is_empty() {
                 return Err("panel still shows after closing".into());
             }
-            one("CVS.BLK.130.101.DSK@panel:closed")?
+            one("SHL.RSB.110.301.DSK@panel:closed")?
                 .single_click(PointerEventButton::Left)
                 .await;
             if !bridge.get_object_properties_open() {
