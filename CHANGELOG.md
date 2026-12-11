@@ -17,6 +17,12 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **Kanban exports use CNTRL- ids** (`PLG.GIT`, branch
+  `claude/issue-204-layout-widget-n4t544`, [#255](https://github.com/PoweredUpLabs/Central/pull/255),
+  supersedes #239). `conn-github-projects` reads legacy `CEN-` work item ids
+  and always exports `CNTRL-` (`normalize_cntrl_token`); the Grok id
+  `cancelled` maps to Canceled. The Canceled status itself was already on
+  `staging`.
 - **Link notes and tasks** (`CNTRL-F-010` / #131, branch
   `claude/issue-204-layout-widget-n4t544`, [#254](https://github.com/PoweredUpLabs/Central/pull/254),
   supersedes #209). Object properties show linked objects as chips in the
