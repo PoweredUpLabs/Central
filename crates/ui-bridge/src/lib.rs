@@ -3736,7 +3736,8 @@ mod tests {
         assert!(snapshot.ui_spaces[0].is_private);
 
         // Empty types are hidden by default (sprint 51). The auto-selected type
-        // stays visible so the rail has a landing row; the count digest lists all seven.
+        // stays visible so the rail has a landing row; the count digest lists
+        // every seeded system type (Page is its own type, next to Note).
         assert!(
             !snapshot.sidebar_session.show_empty_types,
             "show_empty defaults off"
@@ -3758,7 +3759,7 @@ mod tests {
             .split(',')
             .filter(|s| !s.is_empty())
             .count();
-        assert_eq!(count_keys, 7, "{}", snapshot.space_type_counts);
+        assert_eq!(count_keys, 8, "{}", snapshot.space_type_counts);
         assert!(snapshot.ui_query_objects.is_empty());
     }
 

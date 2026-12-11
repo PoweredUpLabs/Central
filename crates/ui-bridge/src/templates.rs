@@ -226,7 +226,7 @@ pub fn refresh_picker(
         session.space_id.as_str()
     };
     let type_key = if session.type_key.is_empty() {
-        "page"
+        "note"
     } else {
         session.type_key.as_str()
     };

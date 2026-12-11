@@ -2,7 +2,9 @@
 //!
 //! Vault access stays on `VaultManager` query / mutation APIs (no direct SQLite).
 
-use db_core::{PropertyValue, QueryCapability, SidebarWidgetKind, VaultError, VaultManager};
+use db_core::{
+    ObjectType, PropertyValue, QueryCapability, SidebarWidgetKind, VaultError, VaultManager,
+};
 use editor_block::BlockTreeStateMachine;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -254,7 +256,7 @@ impl SidebarSession {
         self.default_type_key = vault
             .space_default_type(space_id)
             .map(|t| t.canonical_name().to_string())
-            .unwrap_or_else(|_| "page".to_string());
+            .unwrap_or_else(|_| "note".to_string());
         self.sidebar_mode = vault
             .sidebar_view_mode(space_id)
             .map(|m| m.as_token().to_string())
@@ -530,19 +532,24 @@ pub fn apply_sidebar_intent(
                         _ => None,
                     }
                 });
+            let obj_type = vault.resolve_type_from_key(&space_id, type_key);
+            let create_title = if matches!(obj_type, ObjectType::Note) {
+                String::new()
+            } else {
+                format!("Untitled {type_key}")
+            };
             let doc = if let Some(template_id) = template.as_deref() {
                 session.create_used_template = true;
                 session.create_template_id = template_id.to_string();
                 vault.create_object_from_type_template(
                     &space_id,
                     template_id,
-                    Some(&format!("Untitled {type_key}")),
+                    Some(create_title.as_str()),
                 )?
             } else {
                 session.create_used_template = false;
                 session.create_template_id.clear();
-                let obj_type = vault.resolve_type_from_key(&space_id, type_key);
-                vault.create_object(&space_id, obj_type, &format!("Untitled {type_key}"), None)?
+                vault.create_object(&space_id, obj_type, &create_title, None)?
             };
             session.create_result_id = doc.id.clone();
             session.create_type_key = type_key.to_string();

@@ -476,6 +476,52 @@ mod tests {
         assert_eq!(doc.object_type, layout.object_type);
         assert_eq!(doc.title(), "Night One");
         assert!(vault.get_object(&doc.id).unwrap().is_some());
+
+        let note = vault
+            .create_object(space_id, ObjectType::Note, "", None)
+            .unwrap();
+        assert_eq!(note.object_type, ObjectType::Note);
+        assert_eq!(note.stored_title(), "");
+        assert_eq!(note.title(), "Untitled");
+        assert_eq!(
+            note.public_properties.get("title"),
+            Some(&PropertyValue::Text(String::new()))
+        );
+        assert!(!note.public_properties.contains_key("status"));
+        assert!(!note.public_properties.contains_key("priority"));
+        assert!(!note.public_properties.contains_key("done"));
+
+        let task = vault
+            .create_object(space_id, ObjectType::Task, "Ship typed DB", None)
+            .unwrap();
+        assert_eq!(
+            task.public_properties.get("status"),
+            Some(&PropertyValue::Select("Backlog".to_string()))
+        );
+        assert_eq!(
+            task.public_properties.get("priority"),
+            Some(&PropertyValue::Select("Medium".to_string()))
+        );
+
+        let project = vault
+            .create_object(space_id, ObjectType::Project, "Alpha", None)
+            .unwrap();
+        assert!(project.public_properties.contains_key("status"));
+        assert!(project.public_properties.contains_key("priority"));
+        let invoice = vault
+            .create_object(space_id, ObjectType::Invoice, "Inv-1", None)
+            .unwrap();
+        assert!(invoice.public_properties.contains_key("status"));
+
+        let note_id = note.id.clone();
+        drop(vault);
+        let reopened = VaultManager::init_or_load(dir.path()).unwrap();
+        let loaded = reopened.get_object(&note_id).unwrap().expect("note");
+        assert_eq!(loaded.object_type, ObjectType::Note);
+        assert_eq!(loaded.stored_title(), "");
+        assert!(!loaded.public_properties.contains_key("status"));
+        assert!(!loaded.public_properties.contains_key("priority"));
+        assert!(!loaded.public_properties.contains_key("done"));
     }
 
     /// Dewey: `ENG.VLT.220.203.COR`

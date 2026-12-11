@@ -379,6 +379,9 @@ export component CentralShell inherits Window {
                                 CentralUiBridge.open_object(id);
                             }
                         }
+                        create-default-object => {
+                            SidebarUiBridge.create-object(SidebarUiBridge.default_type_key, "blank");
+                        }
                     }
                 }
 

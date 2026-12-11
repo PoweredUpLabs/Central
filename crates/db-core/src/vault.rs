@@ -204,7 +204,7 @@ impl VaultManager {
     }
 
     /// Wipes the local SQLite database, WAL files, master identity, and Automerge binary store,
-    /// then re-bootstraps a fresh empty vault with Personal Vault and the 7 system types.
+    /// then re-bootstraps a fresh empty vault with Personal Vault and the system types.
     pub fn reset_vault(&mut self) -> Result<(), VaultError> {
         // Replace indexer with an in-memory connection first so SQLite file locks are released on Windows & Linux
         self.indexer = SqliteIndexer::open_in_memory()?;
@@ -288,9 +288,17 @@ impl VaultManager {
         self.ensure_system_property_objects(space_id)?;
         let system_types: &[(ObjectType, &str, &str, &str, LayoutType, &[&str])] = &[
             (
+                ObjectType::Page,
+                "Page",
+                "Pages",
+                "home",
+                LayoutType::Basic,
+                &[],
+            ),
+            (
                 ObjectType::Note,
-                "Page / Note",
-                "Pages / Notes",
+                "Note",
+                "Notes",
                 "home",
                 LayoutType::Basic,
                 &["status", "tag"],
@@ -367,6 +375,10 @@ impl VaultManager {
                     )?;
                 }
             }
+            let header_properties = match obj_type {
+                ObjectType::Note | ObjectType::Page => Vec::new(),
+                _ => vec!["status".to_string(), "priority".to_string()],
+            };
             let layout = ObjectTypeLayoutConfig {
                 object_type: obj_type.clone(),
                 singular_name: (*singular).to_string(),
@@ -378,7 +390,7 @@ impl VaultManager {
                 properties_view: PropertiesViewMode::Line,
                 full_width: false,
                 template_ids: Vec::new(),
-                header_properties: vec!["status".to_string(), "priority".to_string()],
+                header_properties,
                 panel_properties: panel_props.iter().map(|s| (*s).to_string()).collect(),
                 hidden_properties: vec!["Links".to_string(), "Backlinks".to_string()],
             };
@@ -783,7 +795,8 @@ impl VaultManager {
 
     pub fn resolve_type_from_key(&self, space_id: &str, type_key: &str) -> ObjectType {
         match type_key {
-            "note" | "page" | "page / note" => ObjectType::Note,
+            "note" | "page / note" => ObjectType::Note,
+            "page" => ObjectType::Page,
             "task" => ObjectType::Task,
             "person" | "contact" | "person / contact" => ObjectType::Person,
             "project" => ObjectType::Project,
@@ -884,7 +897,11 @@ impl VaultManager {
 
         let mut managed = ManagedDoc::new(&obj_id, space_id, object_type.clone(), visibility)?;
         let clean_title = if title.trim().is_empty() {
-            format!("Untitled {}", object_type.display_name())
+            if matches!(object_type, ObjectType::Note) {
+                String::new()
+            } else {
+                format!("Untitled {}", object_type.display_name())
+            }
         } else {
             title.trim().to_string()
         };
@@ -893,12 +910,16 @@ impl VaultManager {
         let status = crate::canonical_task_status_owned(initial_status.unwrap_or("Backlog"));
         let start_done = object_type == ObjectType::Task
             && crate::status_values_eq(&status, crate::TASK_STATUS_DONE);
-        managed.set_property(false, "status", PropertyValue::Select(status))?;
-        managed.set_property(
-            false,
-            "priority",
-            PropertyValue::Select("Medium".to_string()),
-        )?;
+        if object_type.property_applies("status") {
+            managed.set_property(false, "status", PropertyValue::Select(status))?;
+        }
+        if object_type.property_applies("priority") {
+            managed.set_property(
+                false,
+                "priority",
+                PropertyValue::Select("Medium".to_string()),
+            )?;
+        }
 
         match &object_type {
             ObjectType::Task | ObjectType::TimeBlock => {
@@ -932,6 +953,9 @@ impl VaultManager {
                     if record.scope != crate::types::PropertyScope::Space {
                         continue;
                     }
+                }
+                if !object_type.property_applies(prop_key) {
+                    continue;
                 }
                 if !managed.doc.public_properties.contains_key(prop_key)
                     && !managed.doc.private_properties.contains_key(prop_key)
