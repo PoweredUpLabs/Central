@@ -317,7 +317,10 @@ export component TypeEditSidebar inherits SidebarFrame {
     in property <string> type_id;
     in property <string> type_name;
     in property <string> plural_name;
+    in property <string> icon_token: "extension";
     in property <bool> locked;
+    in property <bool> is_default_type: false;
+    in property <string> error_message: "";
     in property <string> layout: "basic";
     in property <string> header_position: "left";
     in property <string> properties_view: "line";
@@ -325,6 +328,7 @@ export component TypeEditSidebar inherits SidebarFrame {
     in property <[UiPreviewProperty]> header_properties;
     // SHL.RSB.320.205 (proposed, #198) — Description under the title.
     in property <bool> show_description: true;
+    in-out property <bool> icon_picker_open: false;
     // Why the last Save stopped, shown under the buttons.
     in property <string> error;
     // SHL.RSB.330 — the type's templates; `default_template` is the draft pick.
@@ -336,8 +340,10 @@ export component TypeEditSidebar inherits SidebarFrame {
     callback set-default-template(string);
     callback save(string, string);
     callback cancel();
+    callback set-icon(string);
     callback set-layout(string, string, string, bool);
     callback set-description-visible(bool);
+    callback delete-type();
 
     heading: root.locked ? "System type" : "Editing type";
     dewey: "SHL.RSB.220.101.DSK";
@@ -376,11 +382,72 @@ export component TypeEditSidebar inherits SidebarFrame {
 
     SettingRow {
         title: "Name";
-        name-field := NameField {
-            text: root.type_name;
-            locked: root.locked;
-            dewey: "SHL.RSB.310.201.DSK";
-            part: "name";
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-xs;
+            if !root.locked : Rectangle {
+                width: 32px;
+                height: 32px;
+                border-radius: CentralTokens.radius-sm;
+                background: icon-touch.has-hover
+                    ? CentralTokens.color-bg-surface-active
+                    : CentralTokens.color-bg-canvas;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-subtle;
+                Image {
+                    source: root.icon_token == "page" ? CentralIcons.page
+                        : (root.icon_token == "check_box" ? CentralIcons.check-box
+                        : (root.icon_token == "hub" ? CentralIcons.hub
+                        : (root.icon_token == "star" ? CentralIcons.star
+                        : (root.icon_token == "search" ? CentralIcons.search
+                        : (root.icon_token == "person" ? CentralIcons.person
+                        : (root.icon_token == "home" ? CentralIcons.home
+                        : (root.icon_token == "settings" ? CentralIcons.settings
+                        : CentralIcons.label)))))));
+                    width: 16px;
+                    height: 16px;
+                    colorize: CentralTokens.color-text-secondary;
+                }
+                icon-touch := TouchArea {
+                    accessible-role: button;
+                    accessible-label: "SHL.RSB.310.202.DSK";
+                    accessible-value: root.icon_token;
+                    clicked => { root.icon_picker_open = !root.icon_picker_open; }
+                }
+            }
+            name-field := NameField {
+                horizontal-stretch: 1;
+                text: root.type_name;
+                locked: root.locked;
+                dewey: "SHL.RSB.310.201.DSK";
+                part: "name";
+            }
+        }
+        if !root.locked && root.icon_picker_open : HorizontalLayout {
+            spacing: 4px;
+            for tok in ["page", "check_box", "hub", "star", "search", "person", "home", "label"] : Rectangle {
+                width: 28px;
+                height: 28px;
+                border-radius: CentralTokens.radius-xs;
+                background: root.icon_token == tok
+                    ? CentralTokens.color-bg-surface-active
+                    : CentralTokens.color-bg-canvas;
+                Text {
+                    text: tok == "page" ? "Pg" : (tok == "check_box" ? "Tk" : (tok == "hub" ? "Hb" : (tok == "star" ? "St" : (tok == "search" ? "Sr" : (tok == "person" ? "Pr" : (tok == "home" ? "Hm" : "Lb"))))));
+                    color: CentralTokens.color-text-secondary;
+                    font-size: 10px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "SHL.RSB.310.202.DSK";
+                    accessible-value: "pick|" + tok;
+                    clicked => {
+                        root.set-icon(tok);
+                        root.icon_picker_open = false;
+                    }
+                }
+            }
         }
     }
 
@@ -424,6 +491,34 @@ export component TypeEditSidebar inherits SidebarFrame {
             text: prop.name + "  ·  " + prop.format;
             color: CentralTokens.color-text-secondary;
             font-size: CentralTokens.font-caption;
+        }
+    }
+
+    // SHL.RSB.220.202 — Delete type (User types only; disabled for the Space default type).
+    if !root.locked : Rectangle {
+        height: 32px;
+        border-radius: CentralTokens.radius-sm;
+        background: del-touch.has-hover && !root.is_default_type
+            ? CentralTokens.color-bg-surface-active
+            : CentralTokens.color-bg-canvas;
+        border-width: 1px;
+        border-color: CentralTokens.color-border-subtle;
+        Text {
+            text: root.is_default_type ? "Default type (pick another to delete)" : "Delete type";
+            color: root.is_default_type
+                ? CentralTokens.color-text-muted
+                : CentralTokens.color-label-red;
+            font-size: CentralTokens.font-caption;
+            font-weight: 600;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        del-touch := TouchArea {
+            enabled: !root.is_default_type;
+            accessible-role: button;
+            accessible-label: "SHL.RSB.220.202.DSK";
+            accessible-value: root.is_default_type ? "disabled:default" : "delete";
+            clicked => { root.delete-type(); }
         }
     }
 }

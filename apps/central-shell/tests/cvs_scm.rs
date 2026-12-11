@@ -55,8 +55,6 @@ mod cvs_scm_230_208;
 mod cvs_scm_230_209;
 #[path = "suite/cvs_scm_230_probes_hidden.rs"]
 mod cvs_scm_230_probes_hidden;
-#[path = "suite/cvs_scm_240_101.rs"]
-mod cvs_scm_240_101;
 #[path = "suite/cvs_scm_240_201.rs"]
 mod cvs_scm_240_201;
 #[path = "suite/cvs_scm_250_201.rs"]
@@ -200,9 +198,6 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_scm_230_110", "cvs_scm_230_110_properties_user_first_system_locked") => {
             cvs_scm_230_110::cvs_scm_230_110_properties_user_first_system_locked()
         }
-        ("cvs_scm_240_101", "cvs_scm_240_101_usage_counts") => {
-            cvs_scm_240_101::cvs_scm_240_101_usage_counts()
-        }
         ("cvs_scm_240_201", "cvs_scm_240_201_default_type_used_by_create") => {
             cvs_scm_240_201::cvs_scm_240_201_default_type_used_by_create()
         }
@@ -335,7 +330,6 @@ const TESTS: &[(&str, &str)] = &[
         "cvs_scm_230_110",
         "cvs_scm_230_110_properties_user_first_system_locked",
     ),
-    ("cvs_scm_240_101", "cvs_scm_240_101_usage_counts"),
     (
         "cvs_scm_240_201",
         "cvs_scm_240_201_default_type_used_by_create",

@@ -35,20 +35,17 @@ pub fn cvs_scm_240_201_default_type_used_by_create() {
     let note_id = note_type.id.clone();
     drive_schema_ui(vault, move |window| async move {
         let bridge = window.global::<central_shell::SchemaUiBridge>();
-        bridge.set_content_model_open(true);
-        bridge.set_default_type_id(slint::SharedString::from(note_id.as_str()));
+        bridge.set_space_settings_open(true);
+        bridge.set_space_settings_page("object_types".into());
+        bridge.invoke_refresh_content_model();
+        wait_ms(Duration::from_millis(80)).await;
+        click_label(&window, "CVS.SCM.240.201.DSK").await?;
         wait_ms(Duration::from_millis(40)).await;
-        let value = accessible_value(&window, "CVS.SCM.240.201.DSK")?;
-        if value != note_id {
-            for _ in 0..20 {
-                click_label(&window, "CVS.SCM.240.201.DSK").await?;
-                wait_ms(Duration::from_millis(20)).await;
-                let value = accessible_value(&window, "CVS.SCM.240.201.DSK")?;
-                if value == note_id {
-                    break;
-                }
-            }
+        if !bridge.get_default_type_picker_open() {
+            return Err("default type dropdown did not open".into());
         }
+        bridge.invoke_set_default_type(slint::SharedString::from(note_id.as_str()));
+        wait_ms(Duration::from_millis(40)).await;
         let value = accessible_value(&window, "CVS.SCM.240.201.DSK")?;
         if value != note_id {
             return Err(format!("default type id was {value}, expected {note_id}"));

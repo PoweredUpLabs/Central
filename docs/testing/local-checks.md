@@ -1,9 +1,13 @@
-# Local checks on Deandra
+# Local checks and CI on PRs
 
-GitHub Actions is **off for now**: the plan has no Actions minutes left, so no
-workflow runs on a push, a PR or a tag. Every workflow under `.github/workflows/`
-can still be started by hand (Actions → Run workflow) once minutes are back.
-Until then, checks and release builds run locally on **Deandra** (Arch / Omarchy).
+Pull requests into **`staging`** run the **`cargo-test.yml`** (Ubuntu workspace)
+and **`omarchy.yml`** (Arch container) workflows on GitHub Actions. That pair is
+the CI gate for Omarchy/Linux changes. Release packaging workflows
+(`linux-release.yml`, and manual release paths in `omarchy.yml`) still start only
+from the Actions tab unless you push a stamp tag as those workflows describe.
+
+You can run the same checks locally on **Deandra** (Arch / Omarchy) before pushing
+or when debugging a failed Actions run.
 
 ## Until 0.1.0: component tests only
 
@@ -59,8 +63,3 @@ Windows build prerequisites (Visual Studio 2022 Build Tools, NSIS, 7-Zip, or
 `cargo-xwin` + `nsis` + `7zip` on Linux) and [`release-smoke.md`](release-smoke.md)
 for the pre-promotion smoke test.
 
-## Turning Actions back on
-
-Add the `push` / `pull_request` triggers back to `cargo-test.yml` and
-`omarchy.yml` (git history has them), and update the `ENG.OPS.020.202.BLD` test,
-which checks that no workflow starts on its own while Actions is off.

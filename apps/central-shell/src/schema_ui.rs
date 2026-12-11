@@ -25,7 +25,22 @@ use crate::{
     UiTemplateCard, UiTypePropertyRow,
 };
 
-const SPACE: &str = "space-personal-vault";
+fn active_space(window: &CentralShell) -> String {
+    let from_schema = window.global::<SchemaUiBridge>().get_space_id().to_string();
+    let from_shell = window
+        .global::<crate::CentralUiBridge>()
+        .get_active_space_id()
+        .to_string();
+    if !from_shell.is_empty() && from_shell != "space-personal-vault" {
+        from_shell
+    } else if !from_schema.is_empty() {
+        from_schema
+    } else if !from_shell.is_empty() {
+        from_shell
+    } else {
+        "space-personal-vault".to_string()
+    }
+}
 
 const FORMAT_CYCLE: &[&str] = &[
     "text",
@@ -81,19 +96,18 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
     }
 
     on_unit!(window, vault, on_open_content_model, |window, vault| {
-        window
-            .global::<SchemaUiBridge>()
-            .set_content_model_open(true);
+        let bridge = window.global::<SchemaUiBridge>();
+        bridge.set_space_settings_page(SharedString::from("object_types"));
+        bridge.set_space_settings_open(true);
         project(window, vault)
     });
     on_unit!(window, vault, on_refresh_content_model, project);
     wire_edit_sidebars(window, &vault);
 
     on_unit!(window, vault, on_new_type, |window, vault| {
-        let draft = window
-            .global::<SchemaUiBridge>()
-            .get_property_dialog_name()
-            .to_string();
+        let space_id = active_space(window);
+        let bridge = window.global::<SchemaUiBridge>();
+        let draft = bridge.get_property_dialog_name().to_string();
         let name = if draft.trim().is_empty() {
             "Untitled type".to_string()
         } else {
@@ -101,20 +115,21 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         };
         let key = slug(&name);
         let created = vault.create_type_object(
-            SPACE,
+            &space_id,
             &key,
             &name,
             &format!("{name}s"),
             ObjectLayout::Basic,
         )?;
-        let bridge = window.global::<SchemaUiBridge>();
-        bridge.set_selected_type_id(SharedString::from(created.id));
-        bridge.set_selected_type_key(SharedString::from(key));
+        let actual_key = type_key_of(&created).unwrap_or(key);
+        bridge.set_selected_type_id(SharedString::from(created.id.as_str()));
+        bridge.set_selected_type_key(SharedString::from(actual_key));
         bridge.set_selected_type_name(SharedString::from(name));
-        bridge.set_content_model_open(false);
-        window
-            .global::<crate::CentralUiBridge>()
-            .set_schema_panel_open(true);
+        bridge.set_type_edit_id(SharedString::from(created.id.as_str()));
+        bridge.set_space_settings_page(SharedString::from("object_types"));
+        bridge.set_space_settings_open(true);
+        project_type_editor(window, vault, &created)?;
+        bridge.set_type_editor_open(true);
         project(window, vault)
     });
 
@@ -208,9 +223,36 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
             });
     }
 
+    {
+        let vault = vault.clone();
+        let weak = window.as_weak();
+        window
+            .global::<SchemaUiBridge>()
+            .on_set_default_type(move |type_id| {
+                let Some(window) = weak.upgrade() else {
+                    return;
+                };
+                let space_id = active_space(&window);
+                let vault = vault.lock().expect("schema vault");
+                let bridge = window.global::<SchemaUiBridge>();
+                bridge.set_default_type_picker_open(false);
+                if let Err(err) = apply_schema_intent(
+                    &vault,
+                    &SchemaIntent::SetDefaultType {
+                        space_id,
+                        type_id: type_id.into(),
+                    },
+                ) {
+                    tracing::warn!("set default type: {err}");
+                }
+                let _ = project(&window, &vault);
+            });
+    }
+
     on_unit!(window, vault, on_cycle_default_type, |window, vault| {
+        let space_id = active_space(window);
         let bridge = window.global::<SchemaUiBridge>();
-        let types = content_model_type_rows(vault, SPACE)?;
+        let types = content_model_type_rows(vault, &space_id)?;
         let active: Vec<_> = types.into_iter().filter(|row| !row.binned).collect();
         if active.is_empty() {
             return Ok(());
@@ -224,7 +266,7 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         apply_schema_intent(
             vault,
             &SchemaIntent::SetDefaultType {
-                space_id: SPACE.into(),
+                space_id,
                 type_id: active[idx].id.clone(),
             },
         )?;
@@ -520,20 +562,19 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
     }
 
     on_unit!(window, vault, on_type_delete_keep, |window, vault| {
-        let id = window
-            .global::<SchemaUiBridge>()
-            .get_type_delete_id()
-            .to_string();
+        let bridge = window.global::<SchemaUiBridge>();
+        let id = bridge.get_type_delete_id().to_string();
         apply_schema_intent(
             vault,
             &SchemaIntent::BinType {
-                type_id: id,
+                type_id: id.clone(),
                 also_bin_objects: false,
             },
         )?;
-        window
-            .global::<SchemaUiBridge>()
-            .set_type_delete_open(false);
+        bridge.set_type_delete_open(false);
+        if bridge.get_type_edit_id().as_str() == id {
+            bridge.set_type_editor_open(false);
+        }
         project(window, vault)
     });
     on_unit!(
@@ -541,20 +582,19 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         vault,
         on_type_delete_bin_objects,
         |window, vault| {
-            let id = window
-                .global::<SchemaUiBridge>()
-                .get_type_delete_id()
-                .to_string();
+            let bridge = window.global::<SchemaUiBridge>();
+            let id = bridge.get_type_delete_id().to_string();
             apply_schema_intent(
                 vault,
                 &SchemaIntent::BinType {
-                    type_id: id,
+                    type_id: id.clone(),
                     also_bin_objects: true,
                 },
             )?;
-            window
-                .global::<SchemaUiBridge>()
-                .set_type_delete_open(false);
+            bridge.set_type_delete_open(false);
+            if bridge.get_type_edit_id().as_str() == id {
+                bridge.set_type_editor_open(false);
+            }
             project(window, vault)
         }
     );
@@ -570,6 +610,7 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         project(window, vault)
     });
     on_unit!(window, vault, on_apply_short_long_md, |window, vault| {
+        let space_id = active_space(window);
         for (name, format) in [
             ("Short body", PropertyFormat::ShortText),
             ("Long body", PropertyFormat::LongText),
@@ -578,7 +619,7 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
             apply_schema_intent(
                 vault,
                 &SchemaIntent::CreateProperty {
-                    space_id: SPACE.into(),
+                    space_id: space_id.clone(),
                     name: name.into(),
                     format,
                     allowed_type_ids: Vec::new(),
@@ -586,7 +627,7 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
             )?;
         }
         let summary = vault
-            .property_objects(SPACE)?
+            .property_objects(&space_id)?
             .into_iter()
             .filter_map(|doc| {
                 let fmt = property_format_of(&doc);
@@ -607,17 +648,18 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         project(window, vault)
     });
     on_unit!(window, vault, on_apply_link_picker, |window, vault| {
+        let space_id = active_space(window);
         apply_schema_intent(
             vault,
             &SchemaIntent::CreateProperty {
-                space_id: SPACE.into(),
+                space_id: space_id.clone(),
                 name: "Linked task".into(),
                 format: PropertyFormat::Objects,
-                allowed_type_ids: vec![format!("{SPACE}-type-task")],
+                allowed_type_ids: vec![format!("{space_id}-type-task")],
             },
         )?;
         let prop = vault
-            .property_objects(SPACE)?
+            .property_objects(&space_id)?
             .into_iter()
             .find(|doc| property_name_of(doc) == "Linked task")
             .ok_or_else(|| VaultError::ObjectNotFound("linked task".into()))?;
@@ -631,8 +673,9 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         project(window, vault)
     });
     on_unit!(window, vault, on_apply_defaults_probe, |window, vault| {
+        let space_id = active_space(window);
         let prop = vault.create_property_object(
-            SPACE,
+            &space_id,
             "lane_default",
             "Lane default",
             PropertyFormat::Select,
@@ -651,12 +694,13 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         project(window, vault)
     });
     on_unit!(window, vault, on_apply_template_label, |window, vault| {
+        let space_id = active_space(window);
         let mut content = BTreeMap::new();
         content.insert(
             TEMPLATE_LABEL_KEY.to_string(),
             PropertyValue::Text("Kickoff".into()),
         );
-        let _ = vault.create_type_template(SPACE, "task", "Labeled", content, false)?;
+        let _ = vault.create_type_template(&space_id, "task", "Labeled", content, false)?;
         window
             .global::<SchemaUiBridge>()
             .set_template_label_probe(SharedString::from("label:Kickoff"));
@@ -673,12 +717,13 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         vault,
         on_apply_collection_default,
         |window, vault| {
+            let space_id = active_space(window);
             let bridge = window.global::<SchemaUiBridge>();
             let type_id = bridge.get_selected_type_id().to_string();
             let type_key = bridge.get_selected_type_key().to_string();
             if !type_id.is_empty() {
                 let templates =
-                    vault.list_type_templates(SPACE, &type_key, &QueryCapability::owner())?;
+                    vault.list_type_templates(&space_id, &type_key, &QueryCapability::owner())?;
                 if let Some(first) = templates.first() {
                     apply_schema_intent(
                         vault,
@@ -702,9 +747,10 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         vault,
         on_apply_restore_hidden_type,
         |window, vault| {
-            let hidden = vault.list_type_library(SPACE, true)?;
+            let space_id = active_space(window);
+            let hidden = vault.list_type_library(&space_id, true)?;
             for record in hidden.into_iter().filter(|row| row.hidden) {
-                vault.restore_type(SPACE, &record.type_key)?;
+                vault.restore_type(&space_id, &record.type_key)?;
             }
             project(window, vault)
         }
@@ -712,6 +758,7 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
 }
 
 fn save_property_dialog(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError> {
+    let space_id = active_space(window);
     let bridge = window.global::<SchemaUiBridge>();
     let name = bridge.get_property_dialog_name().to_string();
     let format = parse_format_token(&bridge.get_property_dialog_format());
@@ -734,12 +781,12 @@ fn save_property_dialog(window: &CentralShell, vault: &VaultManager) -> Result<(
             .split(',')
             .map(str::trim)
             .filter(|s| !s.is_empty())
-            .map(|key| format!("{SPACE}-type-{key}"))
+            .map(|key| format!("{space_id}-type-{key}"))
             .collect::<Vec<_>>();
         apply_schema_intent(
             vault,
             &SchemaIntent::CreateProperty {
-                space_id: SPACE.into(),
+                space_id: space_id.clone(),
                 name: name.clone(),
                 format: format.clone(),
                 allowed_type_ids: allowed,
@@ -748,7 +795,7 @@ fn save_property_dialog(window: &CentralShell, vault: &VaultManager) -> Result<(
         let type_id = bridge.get_selected_type_id().to_string();
         if !type_id.is_empty() {
             if let Some(prop) = vault
-                .property_objects(SPACE)?
+                .property_objects(&space_id)?
                 .into_iter()
                 .find(|doc| property_name_of(doc) == name)
             {
@@ -771,6 +818,7 @@ fn save_property_dialog(window: &CentralShell, vault: &VaultManager) -> Result<(
 }
 
 fn apply_formats_probe(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError> {
+    let space_id = active_space(window);
     for format in [
         PropertyFormat::Url,
         PropertyFormat::Email,
@@ -788,11 +836,11 @@ fn apply_formats_probe(window: &CentralShell, vault: &VaultManager) -> Result<()
         apply_schema_intent(
             vault,
             &SchemaIntent::CreateProperty {
-                space_id: SPACE.into(),
+                space_id: space_id.clone(),
                 name,
                 format: format.clone(),
                 allowed_type_ids: if format == PropertyFormat::Objects {
-                    vec![format!("{SPACE}-type-task")]
+                    vec![format!("{space_id}-type-task")]
                 } else {
                     Vec::new()
                 },
@@ -800,7 +848,7 @@ fn apply_formats_probe(window: &CentralShell, vault: &VaultManager) -> Result<()
         )?;
     }
     let summary = vault
-        .property_objects(SPACE)?
+        .property_objects(&space_id)?
         .into_iter()
         .map(|doc| {
             format!(
@@ -1022,9 +1070,11 @@ fn open_option_editor(
 }
 
 fn project(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError> {
+    let space_id = active_space(window);
     let bridge = window.global::<SchemaUiBridge>();
-    let type_rows = content_model_type_rows(vault, SPACE)?;
-    let prop_rows = content_model_property_rows(vault, SPACE)?;
+    bridge.set_space_id(SharedString::from(space_id.as_str()));
+    let type_rows = content_model_type_rows(vault, &space_id)?;
+    let prop_rows = content_model_property_rows(vault, &space_id)?;
 
     let installed: Vec<String> = type_rows
         .iter()
@@ -1043,13 +1093,13 @@ fn project(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError
     )));
 
     // Prefer a user select property with options (property library screen).
-    let mut library_rows = vault.list_library_properties(SPACE, false)?;
+    let mut library_rows = vault.list_library_properties(&space_id, false)?;
     library_rows.retain(|row| {
         if row.options.is_empty() {
             return false;
         }
         vault
-            .property_object_by_key(SPACE, &row.key)
+            .property_object_by_key(&space_id, &row.key)
             .ok()
             .flatten()
             .map(|doc| {
@@ -1073,12 +1123,12 @@ fn project(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError
             .collect::<Vec<_>>()
             .join(",");
         let objects = vault
-            .objects_using_property(SPACE, &record.key, &QueryCapability::owner())?
+            .objects_using_property(&space_id, &record.key, &QueryCapability::owner())?
             .into_iter()
             .map(|doc| doc.title().to_string())
             .collect::<Vec<_>>()
             .join(",");
-        let mut object_props = vault.list_library_properties(SPACE, false)?;
+        let mut object_props = vault.list_library_properties(&space_id, false)?;
         object_props.retain(|row| row.format == PropertyFormat::Objects);
         object_props.sort_by(|left, right| left.name.cmp(&right.name));
         let object_prop_text = object_props
@@ -1129,12 +1179,22 @@ fn project(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError
         .join("|");
     bridge.set_usage_summary(SharedString::from(usage));
 
-    let default_type = vault.space_default_type(SPACE)?;
-    bridge.set_default_type_id(SharedString::from(format!(
-        "{SPACE}-type-{}",
-        default_type.canonical_name()
-    )));
-    bridge.set_default_type_label(SharedString::from(default_type.display_name()));
+    let default_type = vault.space_default_type(&space_id)?;
+    let default_key = default_type.canonical_name();
+    let default_fallback_id = format!("{space_id}-type-{default_key}");
+    let default_row = type_rows.iter().find(|row| {
+        row.id == default_fallback_id || row.detail.split(" · ").next() == Some(default_key)
+    });
+    bridge.set_default_type_id(SharedString::from(
+        default_row
+            .map(|row| row.id.as_str())
+            .unwrap_or(default_fallback_id.as_str()),
+    ));
+    bridge.set_default_type_label(SharedString::from(
+        default_row
+            .map(|row| row.name.as_str())
+            .unwrap_or_else(|| default_type.display_name()),
+    ));
 
     bridge.set_content_types(model_rows(
         type_rows
@@ -1205,7 +1265,7 @@ fn project(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError
                 .collect();
             bridge.set_picker_properties(model_rows(
                 vault
-                    .property_objects(SPACE)?
+                    .property_objects(&space_id)?
                     .into_iter()
                     .filter(|doc| !attached.contains(&doc.id))
                     .map(|doc| UiTypePropertyRow {
@@ -1219,7 +1279,7 @@ fn project(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError
 
             let type_key = type_key_of(&type_doc).unwrap_or_default();
             let templates =
-                vault.list_type_templates(SPACE, &type_key, &QueryCapability::owner())?;
+                vault.list_type_templates(&space_id, &type_key, &QueryCapability::owner())?;
             bridge.set_type_templates(model_rows(
                 templates
                     .into_iter()
@@ -1279,7 +1339,18 @@ fn project_type_editor(
 ) -> Result<(), VaultError> {
     let bridge = window.global::<SchemaUiBridge>();
     let settings = vault.type_layout_settings(&doc.id)?;
+    let default_type = vault.space_default_type(&doc.space_id)?;
+    let is_default = type_key_of(doc).as_deref() == Some(default_type.canonical_name());
+    let icon = doc
+        .public_properties
+        .get("icon")
+        .and_then(PropertyValue::as_text)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("note");
     bridge.set_type_edit_locked(tier_locked(doc));
+    bridge.set_type_edit_is_default(is_default);
+    bridge.set_type_edit_icon(SharedString::from(icon));
+    bridge.set_type_edit_error(SharedString::from(""));
     bridge.set_type_edit_name(SharedString::from(type_name(doc)));
     bridge.set_type_edit_plural(SharedString::from(db_core::model::type_plural_name(doc)));
     bridge.set_type_edit_layout(SharedString::from(
@@ -1314,9 +1385,10 @@ fn project_type_templates(
     vault: &VaultManager,
     doc: &db_core::ObjectDoc,
 ) -> Result<(), VaultError> {
+    let space_id = active_space(window);
     let bridge = window.global::<SchemaUiBridge>();
     let type_key = type_key_of(doc).unwrap_or_default();
-    let templates = vault.list_type_templates(SPACE, &type_key, &QueryCapability::owner())?;
+    let templates = vault.list_type_templates(&space_id, &type_key, &QueryCapability::owner())?;
     let ids: Vec<&str> = templates.iter().map(|t| t.id.as_str()).collect();
     bridge.set_type_edit_template_ids(SharedString::from(ids.join(",")));
     bridge.set_type_edit_templates(model_rows(
@@ -1343,11 +1415,12 @@ fn add_type_template(window: &CentralShell, vault: &VaultManager) -> Result<Stri
         .get_object(&type_id)?
         .ok_or_else(|| VaultError::ObjectNotFound(type_id.clone()))?;
     let type_key = type_key_of(&doc).unwrap_or_default();
+    let space_id = active_space(window);
     let first = vault
-        .list_type_templates(SPACE, &type_key, &QueryCapability::owner())?
+        .list_type_templates(&space_id, &type_key, &QueryCapability::owner())?
         .is_empty();
     let title = format!("New {}", type_name(&doc));
-    let made = vault.create_type_template(SPACE, &type_key, &title, Default::default(), first)?;
+    let made = vault.create_type_template(&space_id, &type_key, &title, Default::default(), first)?;
     if first {
         // Made default at once: the draft and the widget start from it.
         TYPE_DRAFT.with(|slot| {
@@ -1419,6 +1492,10 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
         let vault = vault.lock().expect("schema vault");
         if let Err(err) = body(&window, &vault) {
             tracing::warn!("edit sidebar: {err}");
+            let bridge = window.global::<SchemaUiBridge>();
+            if bridge.get_type_editor_open() {
+                bridge.set_type_edit_error(SharedString::from(err.to_string()));
+            }
         }
     }
     let bridge = window.global::<SchemaUiBridge>();
@@ -1462,6 +1539,34 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
         bridge.on_edit_type_beside(move |id| {
             with(&weak, &vault, |window, vault| {
                 open_type_editor_beside(window, vault, id.as_str())
+            });
+        });
+    }
+    {
+        let (weak, vault) = (window.as_weak(), vault.clone());
+        bridge.on_type_edit_set_icon(move |icon| {
+            with(&weak, &vault, |window, vault| {
+                let bridge = window.global::<SchemaUiBridge>();
+                let id = bridge.get_type_edit_id().to_string();
+                let doc = vault.set_type_icon(&id, icon.as_str())?;
+                project_type_editor(window, vault, &doc)?;
+                project(window, vault)
+            });
+        });
+    }
+    {
+        let (weak, vault) = (window.as_weak(), vault.clone());
+        bridge.on_type_edit_delete(move || {
+            with(&weak, &vault, |window, vault| {
+                let bridge = window.global::<SchemaUiBridge>();
+                let id = bridge.get_type_edit_id().to_string();
+                let doc = vault
+                    .get_object(&id)?
+                    .ok_or_else(|| VaultError::ObjectNotFound(id.clone()))?;
+                bridge.set_type_delete_id(SharedString::from(id));
+                bridge.set_type_delete_name(SharedString::from(type_name(&doc)));
+                bridge.set_type_delete_open(true);
+                Ok(())
             });
         });
     }
