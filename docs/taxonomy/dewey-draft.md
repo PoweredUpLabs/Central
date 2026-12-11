@@ -1,6 +1,8 @@
-# Dewey draft (renamed)
+# Dewey draft (deprecated)
 
-> **This file was renamed.** The canonical **Dewey index** taxonomy document is:
-> [`dewey-index.md`](dewey-index.md).
+> **Deprecated.** Former working-draft filename. The canonical **Dewey v4**
+> source of truth is [`dewey.md`](dewey.md).
 >
-> Update bookmarks and links to `docs/taxonomy/dewey-index.md`. Locked v4 grammar and ID registry live there; machine registries remain `v4-*.yaml` in this folder.
+> Update bookmarks and links to `docs/taxonomy/dewey.md`. Proposed codes awaiting
+> approval belong in [`dewey-proposed.md`](dewey-proposed.md) until promoted into
+> the registry in `dewey.md`.

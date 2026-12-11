@@ -29,7 +29,7 @@ with a user `gh` token (see the issue-tracking doc).
 
 Work items may touch **multiple** product surfaces. List every relevant code using v4 grammar
 `LLL.MMM.SSS.FFF.PPP` from the taxonomy **Dewey index**
-([`dewey-index.md`](dewey-index.md) · folder map [`README.md`](README.md)).
+([`dewey.md`](dewey.md) · folder map [`README.md`](README.md)).
 Legend mnemonics for teaching segments: **layer (L)**, **module (M)**, **component (CCC)**,
 **implementation (III)**, **platform (P)** — see Dewey index §8.1 (Figma legend sync pending).
 

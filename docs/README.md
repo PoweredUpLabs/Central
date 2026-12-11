@@ -20,7 +20,7 @@ This tree ingests governance patterns from
 | [`rules/`](rules/) | Agent mandate and design-language notes for this repo |
 | [`taxonomy/`](taxonomy/) | **Dewey taxonomy SoT** — index narrative, `v4-*.yaml` registries, work-item ID rules |
 | [`taxonomy/README.md`](taxonomy/README.md) | Taxonomy folder map (Dewey index vs YAML vs legacy) |
-| [`taxonomy/dewey-index.md`](taxonomy/dewey-index.md) | **Dewey index** — LOCKED v4 grammar + ID registry (statuses 📋 until tested) |
+| [`taxonomy/dewey.md`](taxonomy/dewey.md) | **Dewey index** — LOCKED v4 grammar + ID registry (statuses 📋 until tested) |
 | [`taxonomy/work-item-ids.md`](taxonomy/work-item-ids.md) | Board IDs for work items (`CNTRL-F` / `CNTRL-B` / `CNTRL-T`), Dewey field, regression suffix |
 | [`issue-tracking/cntrl-prefix-and-board.md`](issue-tracking/cntrl-prefix-and-board.md) | GitHub `CNTRL-` rename script, Projects v2 board, `gh` auth (`project` scope), `CT-` tracker keys |
 | [`taxonomy/v4-*.yaml`](taxonomy/) | **v4** machine registries (platforms, layers, modules, SSS, FFF, remap) |

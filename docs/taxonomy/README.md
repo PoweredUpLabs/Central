@@ -2,20 +2,27 @@
 
 Product features, UI surfaces, tests, and Figma library rows are addressed with **Dewey v4** grammar `LLL.MMM.SSS.FFF.PPP[-III]`. This folder is the **source of truth** for how those addresses are defined and registered.
 
-## Dewey index (narrative SoT)
+## Dewey documents
 
 | File | Role |
 | --- | --- |
-| [`dewey-index.md`](dewey-index.md) | **Canonical Dewey index** — locked grammar (§3), full ID registry (§4), Figma mirror spec (§8), decisions log. Human-readable taxonomy narrative. |
-| [`dewey-draft.md`](dewey-draft.md) | **Redirect stub** — former filename; use `dewey-index.md`. |
-| [`dewey-proposed.md`](dewey-proposed.md) | Proposed codes awaiting owner approval before promotion into the index. |
-| [`dewey.md`](dewey.md) | Superseded **v2** two-letter scheme (history only). |
+| [`dewey.md`](dewey.md) | **Canonical SoT** — locked grammar (§3), full ID registry (§4), Figma mirror spec (§8), decisions log. Human-readable taxonomy narrative. |
+| [`dewey-proposed.md`](dewey-proposed.md) | **Active proposal inbox** — new codes awaiting owner approval before promotion into `dewey.md` and living lists (`sprint-plan.md`, etc.). |
+| [`dewey-draft.md`](dewey-draft.md) | **Deprecated** redirect stub (former draft filename). |
+| [`dewey.md`](dewey.md) | **Deprecated** redirect stub (former index filename; removable after #308). |
+| [`dewey-v2-historical.md`](dewey-v2-historical.md) | Superseded **v2** two-letter scheme (`APP.PP.AA.SSS.FFF`) for history only. |
 
-Prefix **legend mnemonics** in the repo (target, t350u/t351u): **layer (L)**, **module (M)**, **component (CCC)**, **implementation (III)**, **platform (P)** — see `dewey-index.md` §8.1. Figma PREFIX LEGEND sync is **on hold** until Joshua unblocks ([#306](https://github.com/PoweredUpLabs/Central/issues/306)); on-file legend still uses LLL/MMM/SSS/FFF/PPP labels.
+### Proposal inbox policy
+
+1. **Nobody invents a code in `dewey.md` without approval.** Propose in the issue `## Dewey` block with `(proposed)` and add a row to **`dewey-proposed.md`**.
+2. After **Powerline** approves, move the code into **`dewey.md`** §4 (and update `v4-*.yaml` if a new segment slot is needed) in the same PR that first uses it.
+3. Promote to **Features / Roadmap** only on **passing Rust test + review** (see `dewey.md` promotion rule).
+
+Prefix **legend mnemonics** in the repo: **layer (L)**, **module (M)**, **component (CCC)**, **implementation (III)**, **platform (P)** — see `dewey.md` §8.1. Figma PREFIX LEGEND sync is **on hold** until Joshua unblocks ([#306](https://github.com/PoweredUpLabs/Central/issues/306)); on-file legend still uses LLL/MMM/SSS/FFF/PPP labels.
 
 ## Machine registries (`v4-*.yaml`)
 
-YAML files hold segment dictionaries and remap tables. **`segment:` keys** (`LLL`, `MMM`, `SSS`, `FFF`, `PPP`) are **locked** with the grammar — do not rename without an explicit owner flag.
+YAML files hold segment dictionaries and remap tables. **`segment:` keys** (`LLL`, `MMM`, `SSS`, `FFF`, `PPP`) are **locked** with the grammar — do not rename without an explicit owner flag. Header comments cite **`dewey.md`** as narrative SoT.
 
 | File | Contents |
 | --- | --- |
@@ -38,6 +45,6 @@ YAML files hold segment dictionaries and remap tables. **`segment:` keys** (`LLL
 
 ## Related docs (outside this folder)
 
-- [`../roadmap.md`](../roadmap.md), [`../features.md`](../features.md), [`../sprint-plan.md`](../sprint-plan.md) — generated / living lists keyed by Dewey IDs in the index
+- [`../roadmap.md`](../roadmap.md), [`../features.md`](../features.md), [`../sprint-plan.md`](../sprint-plan.md) — generated / living lists keyed by Dewey IDs in `dewey.md`
 - [`../../AGENTS.md`](../../AGENTS.md) §6 — agent rules for proposing and using codes
-- Store working canvas (when used): `docs/dewey-codes-draft.md` in the Project store mirrors repo `dewey-index.md`
+- Store working canvas (when used): `docs/dewey-codes-draft.md` in the Project store mirrors repo `dewey.md`

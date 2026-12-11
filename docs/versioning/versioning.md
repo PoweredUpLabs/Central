@@ -2,7 +2,7 @@
 
 > Adapted from upstream grounded-rules versioning constitution, then extended for
 > Dewey immutability and the shared Slint / Figma UI kit.
-> Related: [`ui-kit-changelog.md`](ui-kit-changelog.md) · [`../taxonomy/dewey-index.md`](../taxonomy/dewey-index.md).
+> Related: [`ui-kit-changelog.md`](ui-kit-changelog.md) · [`../taxonomy/dewey.md`](../taxonomy/dewey.md).
 
 Central uses **four orthogonal tracks**. Do not mix them.
 

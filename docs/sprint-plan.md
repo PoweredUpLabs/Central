@@ -2,7 +2,7 @@
 
 > **Promotion rule:** Roadmap → Features only after a **passing Rust test + Joshua’s review**.
 > Agents do not edit [`docs/features.md`](features.md). Leave the roadmap checkbox open.
-> Codes: [`docs/taxonomy/dewey-index.md`](taxonomy/dewey-index.md) (LOCKED).
+> Codes: [`docs/taxonomy/dewey.md`](taxonomy/dewey.md) (LOCKED).
 > Testing: [`docs/testing/workspace-qa.md`](testing/workspace-qa.md) · [`docs/testing/test-tags.md`](testing/test-tags.md).
 > Versions: [`docs/versioning/versioning.md`](versioning/versioning.md).
 > Stuck work: [`docs/powerline-review.md`](powerline-review.md).
