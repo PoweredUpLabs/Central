@@ -1,12 +1,13 @@
 # Dewey codes for the nine formerly uncoded shell controls
 
-> **Status: approved by Powerline on 2026-12-03 and applied to the controls (📋 until tested and reviewed, like every v4 ID).** These nine controls had no fitting code in
-> `dewey-draft.md` or `docs/sprint-plan.md`. Each proposal below follows the v4 grammar
-> (`LLL.MMM.SSS.FFF.PPP`) and the `SSS` / `FFF` matrices in `dewey-draft.md` §3.4, and
-> none collides with a code already used in `docs/` or `apps/`.
+> **Status: approved by Powerline on 2026-12-03, applied to the controls, and moved
+> into `dewey-draft.md` and `docs/sprint-plan.md` on 2026-12-10 (CNTRL-T-006).** These
+> nine controls had no fitting code in `dewey-draft.md` or `docs/sprint-plan.md`. Each
+> proposal below follows the v4 grammar (`LLL.MMM.SSS.FFF.PPP`) and the `SSS` / `FFF`
+> matrices in `dewey-draft.md` §3.4, and none collides with a code already used in
+> `docs/` or `apps/`.
 >
-> Each control's accessible-label is now its code. These IDs still need to move into the
-> code tree in `dewey-draft.md` / `docs/sprint-plan.md`.
+> Each control's accessible-label is now its code. Historical proposal table kept below.
 
 | Proposed code | Control (where) | What it covers | Why this slot |
 |---|---|---|---|
@@ -37,13 +38,13 @@ Sub-actions keep the existing convention: they share the code and are told apart
 
 # Dewey codes for the status bar
 
-> **Status: approved by Powerline on 2026-12-04 and applied to the status bar
-> (`apps/central-shell/ui/status-bar.slint`; 📋 until tested and reviewed, like every v4
-> ID). Powerline chose `SHL.SET.270.101.DSK` for the version, so a click opens
-> Settings › Updates.** The Team Library
-> component `shell-status-bar` (Figma node 29:403, 1180×24) has one coded part, Sync
-> status `SHL.TOP.140.101.DSK`, and four parts named `UNCODED`. None of the codes
-> below is used in `docs/`, `apps/` or `crates/`.
+> **Status: approved by Powerline on 2026-12-04, applied to the status bar
+> (`apps/central-shell/ui/status-bar.slint`), and moved into `dewey-draft.md` and
+> `docs/sprint-plan.md` on 2026-12-10 (CNTRL-T-006).** Powerline chose
+> `SHL.SET.270.101.DSK` for the version, so a click opens Settings › Updates. The Team
+> Library component `shell-status-bar` (Figma node 29:403, 1180×24) has one coded part,
+> Sync status `SHL.TOP.140.101.DSK`, and four parts named `UNCODED`. Historical proposal
+> table kept below.
 >
 > The whole bar goes in `SHL.TOP` (Zone 3), because the Figma component already puts its
 > sync status there, so every part of the bar is found under one module.

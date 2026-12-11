@@ -43,7 +43,7 @@ Sorted by name.
 | Aperture | `ENG.VLT.320.204.COR` | pack | Short text | App | Image | Camera aperture read from the photo. | `aperture` | Media files (proposed) | With pack |
 | Artist | `ENG.VLT.320.205.COR` | pack | Short text | User | Audio | Who performed the track. | `artist` | Media files (proposed) | With pack |
 | Assignee | `ENG.VLT.320.206.COR` | default | Objects (Space member, Person) | User | Task | Who is doing the task. | `assignee` | — | Alpha |
-| Author | `ENG.VLT.320.207.COR` | pack | Objects (Person) | User | Book | Who wrote it. | `author` | Media library (proposed) | With pack |
+| Author | `ENG.VLT.320.207.COR` | pack | Objects (Person) | User | Book | Who wrote it. | `author` | `pack-media-library` | With pack |
 | Backlinks | `ENG.VLT.320.208.COR` | required | Objects | App | Every object | Objects that link to this one. | `backlinks` | — | Alpha |
 | Camera | `ENG.VLT.320.209.COR` | pack | Short text | App | Image | Camera model read from the photo. | `camera` | Media files (proposed) | With pack |
 | Collection items | `ENG.VLT.320.210.COR` | required | Objects (ordered) | User | Collection | The objects in a collection, in their saved order. | — (Anytype keeps the list inside the collection) | — | Alpha |
@@ -66,7 +66,7 @@ Sorted by name.
 | File extension | `ENG.VLT.320.227.COR` | required | Short text | App | File, Image | The file's extension, such as pdf or png. | `fileExt` | — | Alpha |
 | Focal ratio | `ENG.VLT.320.228.COR` | pack | Number | App | Image | Focal ratio read from the photo. | `focalRatio` | Media files (proposed) | With pack |
 | Format | `ENG.VLT.320.229.COR` | required | Select | User, once | Property | The kind of value the property holds. It can't change after the property is created. | `relationFormat` | — | Alpha |
-| Genre | `ENG.VLT.320.230.COR` | pack | Multi-select | User | Book, Movie | Kind of story or subject. | `genre` | Media library (proposed) | With pack |
+| Genre | `ENG.VLT.320.230.COR` | pack | Multi-select | User | Book, Movie | Kind of story or subject. | `genre` | `pack-media-library` | With pack |
 | Header alignment | `ENG.VLT.320.231.COR` | required | Select | User | Type | Left or centered header for objects of this type. | `layoutAlign` | — | Later |
 | Height | `ENG.VLT.320.232.COR` | required | Number | App | Image | Height in pixels. | `heightInPixels` | — | Alpha |
 | Hidden | `ENG.VLT.320.233.COR` | required | Checkbox | App | Type, Property, Template | Keeps a definition out of everyday lists while it stays installed. | `isHidden` | — | Alpha |
@@ -105,7 +105,7 @@ Sorted by name.
 | Snippet | `ENG.VLT.320.266.COR` | required | Long text | App | Every object | A short preview of the body; it stands in for the title on a note without one. | `snippet` | — | Alpha |
 | Source | `ENG.VLT.320.267.COR` | default | URL | User | Bookmark | The web address a bookmark points to. | `source` | — | Later |
 | Space | `ENG.VLT.320.268.COR` | required | Objects (Space) | App | Every object | The Space the object lives in. | `spaceId` | — | Alpha |
-| Starred | `ENG.VLT.320.269.COR` | pack | Checkbox | User | Book | Marks a favorite read. | `starred` | Media library (proposed) | With pack |
+| Starred | `ENG.VLT.320.269.COR` | pack | Checkbox | User | Book | Marks a favorite read. | `starred` | `pack-media-library` | With pack |
 | Status | `ENG.VLT.320.270.COR` | default | Select | User | Task | The task's stage, used for board columns; ships with Backlog, Design, To do, In progress and Done. Backlog is a rough draft, not a second To do. Ticking Done sets Status to Done; setting Status to Done ticks Done. | `status` | — | Alpha |
 | Sync status | `ENG.VLT.320.271.COR` | required | Select | App | Every object | Whether the object is synced, syncing or failed, and when it last synced. | `syncStatus`, `syncDate`, `syncError` | — | Later |
 | System prompt | `ENG.VLT.320.272.COR` | required | Long text | User | Agent | The agent's standing instructions. | — | — | Later |

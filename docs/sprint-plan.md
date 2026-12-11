@@ -1073,6 +1073,29 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 
+## Documented shell controls (CNTRL-T-006)
+
+**IDs:** 14 (already on shipping controls; not a new sprint)
+
+Owner-approved on 2026-12-03 and 2026-12-04. Moved from `docs/taxonomy/dewey-proposed.md` into the code tree. Status stays 📋 until a passing Rust test plus review.
+
+**In scope.**
+
+- `SHL.CHN.130.201.DSK` Open settings (gear) in the channel sidebar
+- `SHL.SPC.220.204.DSK` New object of the type selected in Object Types
+- `SHL.SPC.230.105.DSK` Shared data sidebar link to the Shared Data ledger
+- `SHL.TOP.020.001.DSK` Status bar strip along the bottom of the canvas
+- `SHL.TOP.140.402.DSK` Vault privacy in the status bar
+- `SHL.TOP.150.101.DSK` Agent activity in the status bar
+- `SHL.TOP.180.101.DSK` Object stats in the status bar
+- `SHL.SET.270.101.DSK` Running build version in the status bar; a click opens Settings › Updates
+- `CVS.SCM.010.001.DSK` Schema & types panel frame and the Types button that opens it
+- `CVS.SCM.010.002.DSK` Templates and property library overlay frame and its close button
+- `CVS.BLK.010.002.DSK` Editor tools surface frame (reserved; Sprint 21 surface removed on staging)
+- `CVS.BLK.110.401.DSK` Object-level Private / Shared visibility toggle
+- `CVS.BLK.120.102.DSK` Featured properties row under the title
+- `CVS.BLK.210.201.DSK` To-do block checkbox marks the block done or not done
+
 ## Later — Wasm Playwright smoke (deferred)
 
 **Goal.** Browser smoke for the WebAssembly shell only.

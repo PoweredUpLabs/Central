@@ -19,6 +19,8 @@ export struct MktPack {
     views: string,
     templates: string,
     injected: bool,
+    // MKT.TPK.210.202 — type packs can be removed again.
+    removable: bool,
 }
 
 export struct MktListing {
@@ -36,6 +38,10 @@ export global MarketplaceState {
     in-out property <string> pack-preview-types: "";
     in-out property <string> pack-preview-views: "";
     in-out property <string> pack-preview-templates: "";
+    // MKT.TPK.210.202 — last install or remove result, set by Rust.
+    in-out property <string> pack-status: "";
+    callback install-pack(string);
+    callback remove-pack(string);
 
     in-out property <[MktHub]> hubs: [
         {
@@ -57,6 +63,7 @@ export global MarketplaceState {
             views: "Pipeline",
             templates: "Deal note",
             injected: false,
+            removable: false,
         },
         {
             pack-id: "pack-second-brain-journal",
@@ -67,6 +74,18 @@ export global MarketplaceState {
             views: "Daily journal",
             templates: "Morning page",
             injected: false,
+            removable: false,
+        },
+        {
+            pack-id: "pack-media-library",
+            name: "Media library",
+            version: "0.1.0",
+            summary: "Book and Movie types with Author, Genre and Starred properties.",
+            types: "Book, Movie",
+            views: "None",
+            templates: "None",
+            injected: false,
+            removable: true,
         },
     ];
 
