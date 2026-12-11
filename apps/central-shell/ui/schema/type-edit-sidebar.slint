@@ -12,22 +12,20 @@
 //   CVS.SCM.230.101.DSK  property detail sidebar
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
-import { Choice, SettingRow, Segments, LayoutWidget } from "../rsb/layout-widget.slint";
-import { TemplatesWidget } from "../rsb/templates-widget.slint";
-import { UiTemplateCard } from "../models.slint";
+import { SettingRow } from "../rsb/layout-widget.slint";
 
 export struct UiPreviewProperty {
     name: string,
     format: string,
 }
 
-component SectionTitle inherits Text {
+export component SectionTitle inherits Text {
     color: CentralTokens.color-text-primary;
     font-size: CentralTokens.font-body-sm;
     font-weight: 600;
 }
 
-component LockNote inherits HorizontalLayout {
+export component LockNote inherits HorizontalLayout {
     in property <string> text;
     spacing: CentralTokens.spacing-xs;
     Image {
@@ -45,7 +43,7 @@ component LockNote inherits HorizontalLayout {
     }
 }
 
-component SidebarFrame inherits Rectangle {
+export component SidebarFrame inherits Rectangle {
     in property <string> heading;
     in property <string> dewey;
     in property <string> value;
@@ -103,7 +101,7 @@ component SidebarFrame inherits Rectangle {
     }
 }
 
-component NameField inherits Rectangle {
+export component NameField inherits Rectangle {
     in property <string> text;
     in property <bool> locked;
     in property <string> dewey;
@@ -277,7 +275,7 @@ export component TypeLayoutPreview inherits Rectangle {
 }
 
 /// SHL.RSB.220.201 — Cancel or Save at the top of the editing-type sidebar.
-component DraftButton inherits Rectangle {
+export component DraftButton inherits Rectangle {
     in property <string> text;
     in property <string> action;
     in property <bool> primary;
@@ -308,218 +306,6 @@ component DraftButton inherits Rectangle {
         accessible-label: "SHL.RSB.220.201.DSK";
         accessible-value: root.action;
         clicked => { root.clicked(); }
-    }
-}
-
-/// SHL.RSB.220.101 — editing-type sidebar. Name and plural are a draft until
-/// Save; Cancel (or ×) drops it. A System type's name is read-only.
-export component TypeEditSidebar inherits SidebarFrame {
-    in property <string> type_id;
-    in property <string> type_name;
-    in property <string> plural_name;
-    in property <string> icon_token: "extension";
-    in property <bool> locked;
-    in property <bool> is_default_type: false;
-    in property <string> error_message: "";
-    in property <string> layout: "basic";
-    in property <string> header_position: "left";
-    in property <string> properties_view: "line";
-    in property <bool> full_width;
-    in property <[UiPreviewProperty]> header_properties;
-    // SHL.RSB.320.205 (proposed, #198) — Description under the title.
-    in property <bool> show_description: true;
-    in-out property <bool> icon_picker_open: false;
-    // Why the last Save stopped, shown under the buttons.
-    in property <string> error;
-    // SHL.RSB.330 — the type's templates; `default_template` is the draft pick.
-    in property <[UiTemplateCard]> templates;
-    in property <string> template_ids;
-    in property <string> default_template;
-    callback add-template();
-    callback open-template(string);
-    callback set-default-template(string);
-    callback save(string, string);
-    callback cancel();
-    callback set-icon(string);
-    callback set-layout(string, string, string, bool);
-    callback set-description-visible(bool);
-    callback delete-type();
-
-    heading: root.locked ? "System type" : "Editing type";
-    dewey: "SHL.RSB.220.101.DSK";
-    value: "type:" + root.type_id + ";widgets:names,layout,templates,properties"
-        + (root.locked ? ";locked" : "");
-    close-dewey: "SHL.RSB.220.201.DSK";
-    close => { root.cancel(); }
-
-    HorizontalLayout {
-        spacing: CentralTokens.spacing-sm;
-        DraftButton {
-            text: "Cancel";
-            action: "cancel";
-            clicked => { root.cancel(); }
-        }
-        Rectangle { horizontal-stretch: 1; }
-        DraftButton {
-            text: "Save";
-            action: "save";
-            primary: true;
-            enabled: name-field.value != "";
-            clicked => { root.save(name-field.value, plural-field.value); }
-        }
-    }
-
-    if root.error != "" : Text {
-        text: root.error;
-        color: CentralTokens.color-label-red;
-        font-size: CentralTokens.font-caption;
-        wrap: word-wrap;
-    }
-
-    if root.locked : LockNote {
-        text: "This is a System type. Its name and layout are locked; its plural can change.";
-    }
-
-    SettingRow {
-        title: "Name";
-        HorizontalLayout {
-            spacing: CentralTokens.spacing-xs;
-            if !root.locked : Rectangle {
-                width: 32px;
-                height: 32px;
-                border-radius: CentralTokens.radius-sm;
-                background: icon-touch.has-hover
-                    ? CentralTokens.color-bg-surface-active
-                    : CentralTokens.color-bg-canvas;
-                border-width: 1px;
-                border-color: CentralTokens.color-border-subtle;
-                Image {
-                    source: root.icon_token == "page" ? CentralIcons.page
-                        : (root.icon_token == "check_box" ? CentralIcons.check-box
-                        : (root.icon_token == "hub" ? CentralIcons.hub
-                        : (root.icon_token == "star" ? CentralIcons.star
-                        : (root.icon_token == "search" ? CentralIcons.search
-                        : (root.icon_token == "person" ? CentralIcons.person
-                        : (root.icon_token == "home" ? CentralIcons.home
-                        : (root.icon_token == "settings" ? CentralIcons.settings
-                        : CentralIcons.label)))))));
-                    width: 16px;
-                    height: 16px;
-                    colorize: CentralTokens.color-text-secondary;
-                }
-                icon-touch := TouchArea {
-                    accessible-role: button;
-                    accessible-label: "SHL.RSB.310.202.DSK";
-                    accessible-value: root.icon_token;
-                    clicked => { root.icon_picker_open = !root.icon_picker_open; }
-                }
-            }
-            name-field := NameField {
-                horizontal-stretch: 1;
-                text: root.type_name;
-                locked: root.locked;
-                dewey: "SHL.RSB.310.201.DSK";
-                part: "name";
-            }
-        }
-        if !root.locked && root.icon_picker_open : HorizontalLayout {
-            spacing: 4px;
-            for tok in ["page", "check_box", "hub", "star", "search", "person", "home", "label"] : Rectangle {
-                width: 28px;
-                height: 28px;
-                border-radius: CentralTokens.radius-xs;
-                background: root.icon_token == tok
-                    ? CentralTokens.color-bg-surface-active
-                    : CentralTokens.color-bg-canvas;
-                Text {
-                    text: tok == "page" ? "Pg" : (tok == "check_box" ? "Tk" : (tok == "hub" ? "Hb" : (tok == "star" ? "St" : (tok == "search" ? "Sr" : (tok == "person" ? "Pr" : (tok == "home" ? "Hm" : "Lb"))))));
-                    color: CentralTokens.color-text-secondary;
-                    font-size: 10px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "SHL.RSB.310.202.DSK";
-                    accessible-value: "pick|" + tok;
-                    clicked => {
-                        root.set-icon(tok);
-                        root.icon_picker_open = false;
-                    }
-                }
-            }
-        }
-    }
-
-    SettingRow {
-        title: "Plural name";
-        plural-field := NameField {
-            text: root.plural_name;
-            locked: false;
-            dewey: "SHL.RSB.310.201.DSK";
-            part: "plural";
-        }
-    }
-
-    LayoutWidget {
-        locked: root.locked;
-        layout: root.layout;
-        header_position: root.header_position;
-        properties_view: root.properties_view;
-        full_width: root.full_width;
-        show_description: root.show_description;
-        set-layout(l, h, v, f) => { root.set-layout(l, h, v, f); }
-        set-description-visible(on) => { root.set-description-visible(on); }
-    }
-
-    TemplatesWidget {
-        templates: root.templates;
-        template-ids: root.template_ids;
-        default-template: root.default_template;
-        add => { root.add-template(); }
-        open(id) => { root.open-template(id); }
-        set-default(id) => { root.set-default-template(id); }
-    }
-
-    SectionTitle { text: "Header properties"; }
-    VerticalLayout {
-        spacing: 2px;
-        accessible-role: list;
-        accessible-label: "SHL.RSB.340.101.DSK";
-        accessible-value: root.header_properties.length;
-        for prop in root.header_properties : Text {
-            text: prop.name + "  ·  " + prop.format;
-            color: CentralTokens.color-text-secondary;
-            font-size: CentralTokens.font-caption;
-        }
-    }
-
-    // SHL.RSB.220.202 — Delete type (User types only; disabled for the Space default type).
-    if !root.locked : Rectangle {
-        height: 32px;
-        border-radius: CentralTokens.radius-sm;
-        background: del-touch.has-hover && !root.is_default_type
-            ? CentralTokens.color-bg-surface-active
-            : CentralTokens.color-bg-canvas;
-        border-width: 1px;
-        border-color: CentralTokens.color-border-subtle;
-        Text {
-            text: root.is_default_type ? "Default type (pick another to delete)" : "Delete type";
-            color: root.is_default_type
-                ? CentralTokens.color-text-muted
-                : CentralTokens.color-label-red;
-            font-size: CentralTokens.font-caption;
-            font-weight: 600;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-        }
-        del-touch := TouchArea {
-            enabled: !root.is_default_type;
-            accessible-role: button;
-            accessible-label: "SHL.RSB.220.202.DSK";
-            accessible-value: root.is_default_type ? "disabled:default" : "delete";
-            clicked => { root.delete-type(); }
-        }
     }
 }
 
