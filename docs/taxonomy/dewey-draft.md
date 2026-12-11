@@ -713,10 +713,13 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
   | --- | --- |
   | Title | `• PREFIX LEGEND (reference) · sync 2026-12-11` |
   | Grammar | `Grammar: LLL.MMM.SSS.FFF.PPP` |
-  | LLL | `LLL: SHL Shell · CVS Canvas · AGT Agent · MKT Marketplace · TOL Tools · ENG Engineering` |
-  | SSS | `SSS (component role): 0xx frame/router · 1xx headers/toolbars · 2xx canvas/lists · 3xx cards/rows · 4xx modals/pickers` |
+  | LLL | `LLL (system layer): SHL Shell · CVS Canvas · AGT Agent · MKT Marketplace · TOL Tools · ENG Engineering (PCK · PLG · HUB in full grammar)` |
+  | MMM | `MMM (UI region / module): 3-letter zone or canvas mode — ▪ group headers here · v4-modules.yaml` |
+  | SSS | `SSS (component / shell mount): 0xx frame/router · 1xx headers/toolbars · 2xx canvas/lists · 3xx cards/rows · 4xx modals/pickers` |
   | FFF | `FFF (implementation layer): 0xx wireframe · 1xx read/query · 2xx write/CRUD · 3xx micro-UX · 4xx privacy/UCAN · 5xx agent/MCP` |
-  | PPP | `PPP (platform): DSK desktop shell · COR shared core · (see v4-platforms.yaml)` |
+  | PPP | `PPP (platform target): DSK desktop shell · COR shared core · (see v4-platforms.yaml · dewey-draft §3.2)` |
+  | Read | `Read a code: SSS = where it lives in UI · FFF = wireframe→behavior depth · PPP = trailing surface (usually .DSK on library rows)` |
+  | Find | `Find it: Library page column → team library page · slug → Central — Screens & Workflows · repo dewey-draft §4 + Slint/ui + Dewey tests` |
 
   Row table stays **three columns** (full code, kit slug, library page) — **no** separate FFF column; fourth segment is visible only inside the monospace code string (`v4-fff.yaml`).
 
