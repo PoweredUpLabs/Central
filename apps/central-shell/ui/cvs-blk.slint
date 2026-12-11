@@ -172,6 +172,15 @@ export component ObjectPageEditor inherits Flickable {
     // Zone 5 (SHL.RSB.010.001) is open in any mode, version history included.
     property <bool> sidebar-open: CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open;
 
+    // SHL.RSB.320.202 / 203 — header position and properties view from the type.
+    property <LayoutAlignment> header-row-align: CentralUiBridge.editor_header_position == "center"
+        ? LayoutAlignment.center
+        : (CentralUiBridge.editor_header_position == "right" ? LayoutAlignment.end : LayoutAlignment.start);
+    property <TextHorizontalAlignment> header-text-align: CentralUiBridge.editor_header_position == "center"
+        ? TextHorizontalAlignment.center
+        : (CentralUiBridge.editor_header_position == "right" ? TextHorizontalAlignment.right : TextHorizontalAlignment.left);
+    property <bool> featured-line: CentralUiBridge.editor_properties_view != "list";
+
     content-height: max(root.height, page.preferred-height);
 
     // SHL.RSB.110.301 — Ctrl+Shift+R anywhere on the object page, including while
@@ -229,16 +238,24 @@ export component ObjectPageEditor inherits Flickable {
             alignment: center;
 
             column := VerticalLayout {
-                max-width: 728px;
+                // SHL.RSB.320.204 — a 728px column, or the canvas's whole width.
+                // Preferred width lets the layout shrink it on narrow canvases.
+                preferred-width: CentralUiBridge.editor_full_width ? 100000px : 728px;
+                max-width: CentralUiBridge.editor_full_width ? 100000px : 728px;
                 horizontal-stretch: 1;
                 padding-top: 40px;
                 spacing: 0px;
 
                 // Icon, title, description and featured row sit 48px in, level with block text.
+                // SHL.RSB.320.202 — the type's header position puts them left, centred or
+                // right; SHL.RSB.320.203 draws the featured row as a line or a list.
                 VerticalLayout {
                     padding-left: 48px;
+                    padding-right: 48px;
                     spacing: 4px;
 
+                    HorizontalLayout {
+                    alignment: root.header-row-align;
                     icon-button := Rectangle {
                         width: 56px;
                         height: 56px;
@@ -273,6 +290,7 @@ export component ObjectPageEditor inherits Flickable {
                                 root.type-picker-open = false;
                             }
                         }
+                    }
                     }
 
                     title-field := Rectangle {
@@ -327,6 +345,8 @@ export component ObjectPageEditor inherits Flickable {
 
                         if title-draft == "" : Text {
                             x: title-field.text-x;
+                            width: parent.width - self.x;
+                            horizontal-alignment: root.header-text-align;
                             text: "Untitled";
                             color: CentralTokens.color-text-muted;
                             font-size: title-field.title-size;
@@ -359,6 +379,7 @@ export component ObjectPageEditor inherits Flickable {
                             font-size: title-field.title-size;
                             font-weight: 700;
                             vertical-alignment: center;
+                            horizontal-alignment: root.header-text-align;
                             accessible-role: text;
                             accessible-label: "CVS.BLK.110.201.DSK";
                             accessible-value: title-draft;
@@ -403,14 +424,17 @@ export component ObjectPageEditor inherits Flickable {
 
                         if CentralUiBridge.editor_description == "" : Text {
                             x: 0;
+                            width: parent.width;
+                            horizontal-alignment: root.header-text-align;
                             text: "Add a description";
                             color: CentralTokens.color-text-muted;
                             font-size: CentralTokens.font-body-md;
                             vertical-alignment: center;
                         }
 
-                        description-input := TextInput {
+                        if CentralUiBridge.editor_description_visible : description-input := TextInput {
                             width: parent.width;
+                            horizontal-alignment: root.header-text-align;
                             text <=> CentralUiBridge.editor_description;
                             color: CentralTokens.color-text-secondary;
                             font-size: CentralTokens.font-body-md;
@@ -443,11 +467,12 @@ export component ObjectPageEditor inherits Flickable {
                         }
                     }
 
-                    // Featured row: the type, then when it was last changed.
+                    // Featured row: the type, then when it was last changed. In the List
+                    // view (SHL.RSB.320.203) each item takes its own line.
                     HorizontalLayout {
                         height: 28px;
                         spacing: 6px;
-                        alignment: start;
+                        alignment: root.header-row-align;
 
                         type-badge := Rectangle {
                             width: type-row.preferred-width + 12px;
@@ -538,11 +563,27 @@ export component ObjectPageEditor inherits Flickable {
                             }
                         }
 
-                        if root.active-object.updated-at-label != "" : Text {
+                        if root.featured-line && root.active-object.updated-at-label != "" : Text {
                             text: "·  Updated \{root.active-object.updated-at-label}";
                             color: CentralTokens.color-text-muted;
                             font-size: CentralTokens.font-body-sm;
                             vertical-alignment: center;
+                            accessible-role: text;
+                            accessible-label: "SHL.RSB.320.203.DSK";
+                            accessible-value: "featured:updated|view:line";
+                        }
+                    }
+                    if !root.featured-line && root.active-object.updated-at-label != "" : HorizontalLayout {
+                        height: 28px;
+                        alignment: root.header-row-align;
+                        Text {
+                            text: "Updated \{root.active-object.updated-at-label}";
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-body-sm;
+                            vertical-alignment: center;
+                            accessible-role: text;
+                            accessible-label: "SHL.RSB.320.203.DSK";
+                            accessible-value: "featured:updated|view:list";
                         }
                     }
                 }

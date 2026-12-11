@@ -551,6 +551,16 @@ pub struct UiViewportSnapshot {
     /// The active object's type object id, for the sidebar's Edit type button.
     #[serde(default)]
     pub active_object_type_id: String,
+    /// The open object's header, from its type's Layout widget (`SHL.RSB.320`):
+    /// `left`, `center` or `right`.
+    #[serde(default = "default_header_position")]
+    pub active_object_header_position: String,
+    /// `line` (featured items on one row) or `list` (one per line).
+    #[serde(default = "default_properties_view")]
+    pub active_object_properties_view: String,
+    /// Full width lifts the object column's 728px cap.
+    #[serde(default)]
+    pub active_object_full_width: bool,
     /// Whether the active object's type shows Description under the title
     /// (`ENG.VLT.320.220.COR`, CNTRL-F-035).
     #[serde(default = "default_true")]
@@ -669,6 +679,42 @@ fn default_settings_state() -> settings::SettingsState {
     settings::SettingsState::new(std::path::PathBuf::new())
 }
 
+fn default_header_position() -> String {
+    "left".to_string()
+}
+
+fn default_properties_view() -> String {
+    "line".to_string()
+}
+
+impl UiViewportSnapshot {
+    /// The open object's header settings from its type (`SHL.RSB.320.202`-`204`).
+    /// Old `collapsible` and `hidden` views read as `line`.
+    fn set_active_header_layout(&mut self, vault: &VaultManager) {
+        self.reset_active_header_layout();
+        let type_id = self.active_object_type_id.clone();
+        if type_id.is_empty() {
+            return;
+        }
+        if let Ok(settings) = vault.type_layout_settings(&type_id) {
+            self.active_object_header_position = settings.header_position.slug().to_string();
+            self.active_object_properties_view = match settings.properties_view {
+                db_core::PropertiesViewMode::List => "list",
+                _ => "line",
+            }
+            .to_string();
+            self.active_object_full_width = settings.full_width;
+        }
+    }
+
+    fn reset_active_header_layout(&mut self) {
+        self.active_object_header_position = default_header_position();
+        self.active_object_properties_view = default_properties_view();
+        self.active_object_full_width = false;
+        self.active_object_description_visible = true;
+    }
+}
+
 impl UiViewportSnapshot {
     /// Builds a clean `UiViewportSnapshot` directly from a live `VaultManager` with zero hardcoded dummy rows.
     pub fn from_vault(vault: &VaultManager, active_space_id: &str) -> Self {
@@ -751,6 +797,9 @@ impl UiViewportSnapshot {
             active_object_properties: Vec::new(),
             active_object_property_rows: String::new(),
             active_object_type_id: String::new(),
+            active_object_header_position: default_header_position(),
+            active_object_properties_view: default_properties_view(),
+            active_object_full_width: false,
             active_object_description_visible: true,
             active_object_revisions: Vec::new(),
             active_object_blocks: Vec::new(),
@@ -1160,6 +1209,7 @@ impl UiViewportSnapshot {
                     .flatten()
                     .map(|t| t.id)
                     .unwrap_or_default();
+                self.set_active_header_layout(vault);
                 self.active_object_description_visible = vault.type_description_visible_for_key(
                     &doc.space_id,
                     doc.object_type.canonical_name(),
@@ -1171,6 +1221,7 @@ impl UiViewportSnapshot {
                 self.active_object_properties.clear();
                 self.active_object_property_rows.clear();
                 self.active_object_type_id.clear();
+                self.reset_active_header_layout();
                 self.active_object_revisions.clear();
                 self.clear_active_blocks();
                 self.active_view_mode_str = "query_view".to_string();
@@ -1699,6 +1750,7 @@ impl UiViewportSnapshot {
                     self.active_object_properties.clear();
                     self.active_object_property_rows.clear();
                     self.active_object_type_id.clear();
+                    self.reset_active_header_layout();
                     self.clear_active_blocks();
                     self.active_view_mode_str = "query_view".to_string();
                     self.active_view_tab = "table".to_string();

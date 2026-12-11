@@ -104,6 +104,18 @@ Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that
 | `SHL.RSB.320.205.DSK` | Description switch | Editing type sidebar: Show or Hide the description line for every object of the type; hiding keeps each object's text. Values `show`, `hide`, with `\|selected` on the chosen one | #198 |
 | `CVS.BLK.120.103.DSK` | Header property chip | One of the type's Header properties in the featured row after the type; a link opens its object, anything else opens the Properties sidebar. Value `key=shown value` | #198 |
 
+# Dewey codes for the Layout widget's type properties (#204)
+
+> **Status: proposed 2026-12-11 for CNTRL-F-040 (#204), waiting on Powerline's OK.**
+> `ENG.VLT.320.287` and `288` are the next free property numbers in `properties.md`
+> after #198's `284`–`286`. Both are set by the Layout widget (`SHL.RSB.320.204`,
+> `320.203`) and stored on the type object.
+
+| Proposed code | Property | What it covers | Issue |
+|---|---|---|---|
+| `ENG.VLT.320.287.COR` | Full width | Checkbox on the type: objects use the canvas's whole width instead of the 728px column; stored as `full_width` | #204 |
+| `ENG.VLT.320.288.COR` | Properties view | Select on the type: the header's featured properties on one line or as a list; stored as `properties_view` | #204 |
+
 # Dewey code for the developer guide
 
 > **Status: proposed 2026-12-11, waiting on Powerline's OK.** `ENG.OPS.060.x` is unused in `docs/` and `apps/`.
