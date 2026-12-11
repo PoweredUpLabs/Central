@@ -17,6 +17,8 @@ Docker container.
 
 ## 2. Philosophy
 
+**Private by design, extensible on demand.**
+
 - **Local first.** Your data stays on your devices. Only trusted models touch it.
 - **Not built for Anytype, built better.** It looks and feels like Anytype, then goes further.
 - **Light core.** The main release ships only what it needs. Extra types, properties and tools come later as installable packs.
