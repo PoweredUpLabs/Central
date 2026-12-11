@@ -30,7 +30,7 @@ items:
   - id: pepper
     appCode: PR
     name: Pepper
-    localPath: crates/agent-pepper
+    localPath: plugins/ai/src/agent/pepper
     platforms: [DT, MC]
     visibility: [Private]
     status: active

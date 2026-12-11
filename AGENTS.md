@@ -57,7 +57,7 @@ data model, guardrails; wins over the guide).
 | `crates/installed-surfaces` | First-party pack, plugin and hub surfaces | `src/lib.rs` |
 | `crates/local-api` | Loopback HTTP API (the MCP server mounts here from `ai-hub`) | `src/lib.rs` |
 | `crates/vault-keys` | Vault key hierarchy (12-word vault key, device keys) | `src/lib.rs` |
-| `crates/agent-pepper`, `crates/voice-core`, `crates/voice-server` | Pepper agent and voice pipeline (moving to the AI plugin crate) | [`crates/README.md`](crates/README.md) |
+| `plugins/ai/src/agent/pepper` (was `crates/agent-pepper`); voice in `plugins/ai` | Pepper agent and voice pipeline in the optional AI plugin | [`crates/README.md`](crates/README.md) |
 | `plugins/hello` | Example plugin; fills every seam once; not in release | `plugin.toml`, `src/lib.rs` |
 | `extensions/` | `tool-*` in-app tools, `conn-*` connectors, `hw-*` hardware, `ai-hub` | — |
 | `packs/` | Installable packs of types, views, templates | — |

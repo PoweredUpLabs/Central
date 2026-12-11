@@ -104,7 +104,6 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
 │   ├── storage-cas/
 │   ├── db-sync/
 │   ├── memory-vector/
-│   ├── agent-pepper/
 │   ├── ext-runtime/
 │   ├── editor-block/
 │   └── ui-bridge/

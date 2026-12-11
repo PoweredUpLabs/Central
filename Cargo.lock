@@ -61,23 +61,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "agent-pepper"
-version = "0.0.2"
-dependencies = [
- "async-trait",
- "chrono",
- "conn-anytype-mcp",
- "db-core",
- "memory-vector",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "uuid",
-]
-
-[[package]]
 name = "ahash"
 version = "0.8.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1170,17 +1153,20 @@ dependencies = [
 name = "central-plugin-ai"
 version = "0.0.2"
 dependencies = [
+ "async-trait",
  "axum 0.7.9",
  "axum 0.8.9",
  "base64 0.22.1",
  "central-plugin-sdk",
  "chrono",
+ "conn-anytype-mcp",
  "cpal",
  "db-core",
  "futures-util",
  "http-body-util",
  "i-slint-backend-testing",
  "local-api",
+ "memory-vector",
  "msedge-tts",
  "reqwest 0.13.5",
  "rubato",
@@ -1199,6 +1185,7 @@ dependencies = [
  "tracing-subscriber",
  "tray-icon",
  "ureq 2.12.1",
+ "uuid",
  "whisper-rs",
 ]
 

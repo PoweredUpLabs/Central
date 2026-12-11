@@ -58,7 +58,7 @@ The full stack, data model and guardrails are in
 | `crates/db-core` | Vault, objects, types, properties, queries | `ENG.VLT` |
 | `crates/db-sync`, `storage-cas`, `memory-vector`, `ext-runtime` | Sync, files, vectors, plugin host | `ENG.SYN`, `ENG.CAS`, `ENG.VEC`, `ENG.XRT` |
 | `crates/editor-block` | Block editor model | `CVS.BLK` |
-| `crates/agent-pepper`, `voice-*` | AI agent and voice (moving to the AI plugin crate, #187) | `AGT` |
+| `plugins/ai` (agent-pepper, voice) | AI agent and voice in the optional AI plugin (#187) | `AGT` |
 | `extensions/` | Tools (`tool-*`), connectors (`conn-*`), hardware bridges (`hw-*`) | `TOL`, `PLG` |
 | `packs/` | Installable packs of types, views and templates | `PCK` |
 | `docs/` | Governance, catalog, roadmap and tests ([`docs/README.md`](../README.md)) | `ENG.OPS` |

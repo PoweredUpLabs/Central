@@ -7,7 +7,6 @@ members = [
     "crates/storage-cas",
     "crates/db-sync",
     "crates/memory-vector",
-    "crates/agent-pepper",
     "crates/ext-runtime",
     "crates/editor-block",
     "crates/ui-bridge",
@@ -76,7 +75,6 @@ db-core = { path = "crates/db-core" }
 storage-cas = { path = "crates/storage-cas" }
 db-sync = { path = "crates/db-sync" }
 memory-vector = { path = "crates/memory-vector" }
-agent-pepper = { path = "crates/agent-pepper" }
 ext-runtime = { path = "crates/ext-runtime" }
 editor-block = { path = "crates/editor-block" }
 ui-bridge = { path = "crates/ui-bridge" }
