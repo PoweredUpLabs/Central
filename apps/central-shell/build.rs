@@ -14,9 +14,10 @@ fn main() {
         println!("cargo:rustc-env=SLINT_EMIT_DEBUG_INFO=1");
     }
 
-    // No Slint widget style. Chrome does not import std-widgets; if a style
-    // is required later, use fluent-dark (never Material).
+    // fluent-dark, never Material. ui/sprint-21-editor.slint imports `Palette`
+    // from std-widgets, so an unset style would follow the OS light/dark theme.
     let config = slint_build::CompilerConfiguration::new()
+        .with_style("fluent-dark".into())
         .with_debug_info(emit_debug)
         .embed_resources(slint_build::EmbedResourcesKind::EmbedFiles);
 

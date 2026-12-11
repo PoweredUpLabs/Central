@@ -18,9 +18,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 ### Changed
 
 - **Slint `material-dark` build style removed** (`CNTRL-T-004`).
-  `apps/central-shell/build.rs` no longer calls `with_style`. Chrome does not
-  import `std-widgets`, so no widget style is needed; if one is required later,
-  use `fluent-dark`. Follows #77, which left that leftover on purpose
+  `apps/central-shell/build.rs` now uses `fluent-dark`, because
+  `ui/sprint-21-editor.slint` imports `Palette` from `std-widgets` and an unset
+  style would follow the OS light/dark theme. Follows #77, which left that leftover on purpose
   (branch `cursor/cntrl-t-004-remove-material-dark-cf2b`,
   issue [#124](https://github.com/PoweredUpLabs/Central/issues/124)).
 - **App version is now `0.0.2`** (Powerline's choice). The Cargo workspace,

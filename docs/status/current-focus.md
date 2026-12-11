@@ -52,8 +52,8 @@ GitHub Releases, `scripts/release.sh`, `docs/releases.md`), #75
   proposed Dewey codes need Powerline's approval before the controls change.
 - #76: `scripts/release.sh` can't cut `vX.Y.Z` yet; the update notice ignores
   pre-release ordering; PKGBUILDs need `epoch=1`.
-- #77: the Slint `material-dark` build style is gone (`CNTRL-T-004` removed
-  `with_style` from `apps/central-shell/build.rs`). The 17 icons in `ui/icons`
+- #77: the Slint `material-dark` build style is gone (`CNTRL-T-004` switched
+  `apps/central-shell/build.rs` to `fluent-dark`). The 17 icons in `ui/icons`
   are Material Symbols placeholders until the Figma icon set is exported
   (`CNTRL-T-005`); #72 adds two Material comments.
 - `Design/design-process/README.md` still describes page 2 of the Figma file as
