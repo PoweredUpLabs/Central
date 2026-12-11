@@ -63,7 +63,7 @@ Sorted by name.
 | Bookmark | `ENG.VLT.310.204.COR` | user (default) | Bookmark | A saved web address that fetches a title, description and preview picture. Locked in Anytype; Central adds it after alpha. | `bookmark` | — | Later | `ObjectType::Bookmark` |
 | Collection | `ENG.VLT.310.205.COR` | system | Collection | A hand-picked, ordered list of objects of any type. | `collection` | — | Alpha | `ObjectType::Collection` |
 | Company | `ENG.VLT.310.206.COR` | pack | Page | An organization, client or vendor. | — (Anytype has only a Company property) | Sovereign CRM (`PCK.CRM`) | With pack | `ObjectType::Company` |
-| Connector | `ENG.VLT.310.207.COR` | system | System | A link to an outside service, such as mail or a calendar, installed from the marketplace. | — | — | Later | `ObjectType::Connector` |
+| Connector | `ENG.VLT.310.207.COR` | system | System | A link to an outside service, such as mail or a calendar, installed from the marketplace. Bank connections (finance plugin, #212) keep only the provider, the secret's name, status and sync counts; the bank secret itself is in the OS secret store, never a property. | — | — | Later | `ObjectType::Connector` |
 | Conversation | `ENG.VLT.310.208.COR` | system | Chat | The message thread that belongs to a Space. | `chatDerived` | — | Later | — |
 | Dashboard | `ENG.VLT.310.209.COR` | system | Dashboard | A Space's home board of widgets. | `dashboard` | — | Later | — |
 | Date | `ENG.VLT.310.210.COR` | system | Date | One calendar day that gathers every object dated that day. Locked in Anytype; Central adds it when days get their own pages. | `date` | — | Later | — |

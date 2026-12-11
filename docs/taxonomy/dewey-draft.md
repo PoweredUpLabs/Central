@@ -497,7 +497,13 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **PLG.BNK**
 
+- `PLG.BNK.010.101.DSK` Bank sync provider registry and plugin.toml entries (📋)
+- `PLG.BNK.410.001.DSK` Connect a bank picker, one card per option with cost and data path (📋)
+- `PLG.BNK.410.201.DSK` SimpleFIN setup: paste setup token, claim, store access URL (📋)
+- `PLG.BNK.420.201.DSK` Plaid with your own keys: keys, Hosted Link, token exchange (📋)
+- `PLG.BNK.610.101.DSK` Scheduled and manual sync within provider limits (📋)
 - `PLG.BNK.610.201.DSK` Banking-Sync encrypted setup & ingestion (📋)
+- `PLG.BNK.610.401.DSK` Bank secrets live in the OS secret store, never in objects or sync (📋)
 
 **PLG.GML**
 
