@@ -72,7 +72,7 @@ Sub-actions keep the existing convention: they share the code and are told apart
 | `SHL.RSB.220.101.DSK` | Editing type sidebar | `CVS.SCM.210.202.DSK` | #203, #198 |
 | `SHL.RSB.310.201.DSK` | Type name and plural name | | #203 |
 | `SHL.RSB.320.001.DSK` | Layout widget | | #204 |
-| `SHL.RSB.320.201.DSK` | Layout type | | #204 |
+| `SHL.RSB.320.201.DSK` | Layout | | #204 |
 | `SHL.RSB.320.202.DSK` | Header position | | #204 |
 | `SHL.RSB.320.203.DSK` | Properties view | | #204 |
 | `SHL.RSB.320.204.DSK` | Full width | | #204 |
@@ -150,7 +150,7 @@ Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that
 | `CVS.SCM.230.102.DSK` | Property name field | Name field in the property sidebar |
 | `SHL.RSB.220.101.DSK` | `type-edit-sidebar` | Edit-type sidebar (Anytype style) |
 | `SHL.RSB.310.201.DSK` | Type name and plural | Name fields in the edit-type sidebar |
-| `SHL.RSB.320.201.DSK` | Layout type | Basic, Profile or Action (Note layout removed) |
+| `SHL.RSB.320.201.DSK` | Layout | Basic, Profile or Task (Note layout removed) |
 | `SHL.RSB.320.202.DSK` | Header position | Left, Center or Right |
 | `SHL.RSB.320.203.DSK` | Properties view | Line, or List (grid of two or more columns) |
 | `SHL.RSB.320.204.DSK` | Full width | Width switch |

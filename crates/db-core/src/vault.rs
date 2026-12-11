@@ -1,10 +1,10 @@
 use crate::crdt::{CrdtError, ManagedDoc};
 use crate::indexer::{IndexerError, SqliteIndexer, ViewQueryResult};
 use crate::types::{
-    BinEntry, Blake3Hash, FilterPredicate, HeaderPosition, JoinedCommunityHub, LayoutType,
-    ObjectDoc, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PropertiesViewMode,
-    PropertyFormat, PropertyValue, QueryCapability, RegisteredProperty, SelectOptionPill,
-    ShareGrant, SpaceConfig, SpaceId, ViewLayoutMode, ViewProperties, Visibility,
+    BinEntry, Blake3Hash, FilterPredicate, HeaderPosition, JoinedCommunityHub, LegacyViewMode,
+    ObjectDoc, ObjectLayout, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig,
+    PropertiesViewMode, PropertyFormat, PropertyValue, QueryCapability, RegisteredProperty,
+    SelectOptionPill, ShareGrant, SpaceConfig, SpaceId, ViewProperties, Visibility,
 };
 use ed25519_dalek::SigningKey;
 use rand::rngs::OsRng;
@@ -287,13 +287,13 @@ impl VaultManager {
 
     pub fn seed_system_types_for_space(&self, space_id: &str) -> Result<(), VaultError> {
         self.ensure_system_property_objects(space_id)?;
-        let system_types: &[(ObjectType, &str, &str, &str, LayoutType, &[&str])] = &[
+        let system_types: &[(ObjectType, &str, &str, &str, ObjectLayout, &[&str])] = &[
             (
                 ObjectType::Page,
                 "Page",
                 "Pages",
                 "home",
-                LayoutType::Basic,
+                ObjectLayout::Basic,
                 &[],
             ),
             (
@@ -301,7 +301,7 @@ impl VaultManager {
                 "Note",
                 "Notes",
                 "home",
-                LayoutType::Basic,
+                ObjectLayout::Basic,
                 &["status", "tag"],
             ),
             (
@@ -309,7 +309,7 @@ impl VaultManager {
                 "Task",
                 "Tasks",
                 "check_box",
-                LayoutType::Action,
+                ObjectLayout::Task,
                 &[
                     "status",
                     "priority",
@@ -323,7 +323,7 @@ impl VaultManager {
                 "Person / Contact",
                 "Person / Contacts",
                 "person",
-                LayoutType::Profile,
+                ObjectLayout::Profile,
                 &["email", "phone", "organization"],
             ),
             (
@@ -331,7 +331,7 @@ impl VaultManager {
                 "Project",
                 "Projects",
                 "hub",
-                LayoutType::Basic,
+                ObjectLayout::Basic,
                 &["status", "priority", "lead_person"],
             ),
             (
@@ -339,7 +339,7 @@ impl VaultManager {
                 "Invoice",
                 "Invoices",
                 "star",
-                LayoutType::Basic,
+                ObjectLayout::Basic,
                 &["status", "amount", "client"],
             ),
             (
@@ -347,7 +347,7 @@ impl VaultManager {
                 "Financial Transaction",
                 "Financial Transactions",
                 "settings",
-                LayoutType::Basic,
+                ObjectLayout::Basic,
                 &["status", "amount", "debit_account", "credit_account"],
             ),
             (
@@ -355,7 +355,7 @@ impl VaultManager {
                 "Agent",
                 "Agents",
                 "stars_filled",
-                LayoutType::Profile,
+                ObjectLayout::Profile,
                 &["routing_preference", "temperature", "system_prompt"],
             ),
         ];
@@ -386,7 +386,7 @@ impl VaultManager {
                 plural_name: (*plural).to_string(),
                 icon_token: (*icon).to_string(),
                 category: ObjectTypeCategory::SystemType,
-                layout_type: layout_type.clone(),
+                layout: layout_type.clone(),
                 header_position: HeaderPosition::Left,
                 properties_view: PropertiesViewMode::Line,
                 full_width: false,
@@ -649,7 +649,7 @@ impl VaultManager {
             &key,
             trimmed,
             &format!("{trimmed}s"),
-            LayoutType::Basic,
+            ObjectLayout::Basic,
         )?;
         let featured_ids: Vec<String> = ["status", "priority"]
             .iter()
@@ -695,7 +695,7 @@ impl VaultManager {
             plural_name: format!("{trimmed}s"),
             icon_token: "extension".to_string(),
             category: ObjectTypeCategory::MyType,
-            layout_type: LayoutType::Basic,
+            layout: ObjectLayout::Basic,
             header_position: HeaderPosition::Left,
             properties_view: PropertiesViewMode::Line,
             full_width: false,
@@ -1446,7 +1446,10 @@ impl VaultManager {
         Ok(self.indexer.has_schema_migration(id)?)
     }
 
-    pub fn saved_view_layout(&self, view_id: &str) -> Result<Option<ViewLayoutMode>, VaultError> {
+    pub fn saved_view_layout(
+        &self,
+        view_id: &str,
+    ) -> Result<Option<crate::model::view::ViewLayout>, VaultError> {
         Ok(self.indexer.saved_view_layout(view_id)?)
     }
 

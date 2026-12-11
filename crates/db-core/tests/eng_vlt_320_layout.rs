@@ -5,7 +5,7 @@
 
 use db_core::model::type_key_of;
 use db_core::schema_tier::TypeLayoutSettings;
-use db_core::{HeaderPosition, LayoutType, PropertiesViewMode, VaultManager};
+use db_core::{HeaderPosition, ObjectLayout, PropertiesViewMode, VaultManager};
 use tempfile::{tempdir, TempDir};
 
 const SPACE: &str = "space-personal-vault";
@@ -15,7 +15,7 @@ fn vault_with_recipe() -> (TempDir, String) {
     let dir = tempdir().unwrap();
     let vault = VaultManager::init_or_load(dir.path()).unwrap();
     let recipe = vault
-        .create_type_object(SPACE, "recipe", "Recipe", "Recipes", LayoutType::Basic)
+        .create_type_object(SPACE, "recipe", "Recipe", "Recipes", ObjectLayout::Basic)
         .unwrap();
     assert_eq!(type_key_of(&recipe).as_deref(), Some("recipe"));
     (dir, recipe.id)

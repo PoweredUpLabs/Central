@@ -1,7 +1,7 @@
 //! Sprint 38 acceptance: ENG.VLT.330.*.COR — schema as objects.
 
 use db_core::{
-    LayoutType, LibraryPropertyDraft, ObjectQuery, ObjectType, PropertyFormat, PropertyValue,
+    LibraryPropertyDraft, ObjectLayout, ObjectQuery, ObjectType, PropertyFormat, PropertyValue,
     QueryCapability, VaultManager,
 };
 use rusqlite::Connection;
@@ -18,7 +18,7 @@ fn eng_vlt_330_201_type_is_an_object_and_rename_propagates() {
     let (_dir, vault) = open_vault();
     let space = "space-personal-vault";
     let created = vault
-        .create_type_object(space, "errand", "Errand", "Errands", LayoutType::Action)
+        .create_type_object(space, "errand", "Errand", "Errands", ObjectLayout::Task)
         .unwrap();
     let a = vault
         .create_object(space, ObjectType::Custom("errand".into()), "One", None)
@@ -361,7 +361,7 @@ fn eng_vlt_330_201_type_syncs_between_replicas() {
     let space = "space-personal-vault";
 
     let created = vault_a
-        .create_type_object(space, "ticket", "Ticket", "Tickets", LayoutType::Basic)
+        .create_type_object(space, "ticket", "Ticket", "Tickets", ObjectLayout::Basic)
         .unwrap();
     let prop = vault_a
         .create_property_object(space, "venue", "Venue", PropertyFormat::Text)

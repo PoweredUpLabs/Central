@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+/// How a view lays out its rows. UI label: Layout.
 pub enum ViewLayout {
     Grid,
     List,
@@ -16,6 +17,30 @@ pub enum ViewLayout {
     Kanban,
     Calendar,
     Graph,
+}
+
+impl ViewLayout {
+    /// Maps pre-sprint-39 `layout_mode` slugs and legacy query tabs onto the live layout model.
+    pub fn from_legacy_slug(slug: &str) -> Self {
+        match slug.trim().to_ascii_lowercase().as_str() {
+            "kanban" => Self::Kanban,
+            "gallery" => Self::Gallery,
+            "table" => Self::Grid,
+            "timeline" | "timeline24h" => Self::List,
+            "calendar" => Self::Calendar,
+            "graph" => Self::Graph,
+            _ => Self::Grid,
+        }
+    }
+
+    pub fn from_query_tab(tab: &str) -> Self {
+        match tab {
+            "kanban" => Self::Kanban,
+            "gallery" => Self::Gallery,
+            "timeline" => Self::List,
+            _ => Self::Grid,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

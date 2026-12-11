@@ -36,7 +36,7 @@ pub fn cvs_blk_140_001() {
         }
         show(&session);
         let catalog = click(&session.window, "CVS.BLK.140.001.DSK").await?;
-        let expected = "document:document,note:note,task:task,profile:profile,bookmark:bookmark,query:query,collection:collection,media:media";
+        let expected = "basic:basic,profile:profile,action:action,bookmark:bookmark,set:set,collection:collection";
         if catalog != expected {
             return Err(format!("layout catalog {catalog}"));
         }
@@ -53,7 +53,7 @@ pub fn cvs_scm_410_101() {
         ));
         show(&session);
         let line = click(&session.window, "CVS.SCM.410.101.DSK").await?;
-        let expected = "singular:Page;plural:Pages;icon:article;layout:document;align:left;width:full;draw:line";
+        let expected = "singular:Page;plural:Pages;icon:article;layout:basic;align:left;width:full;draw:line";
         if line != expected {
             return Err(format!("type settings {line}"));
         }
@@ -140,7 +140,7 @@ pub fn cvs_blk_410_202() {
         show(&session);
         click(&session.window, "CVS.BLK.410.001.DSK").await?;
         let line = click(&session.window, "CVS.BLK.410.202.DSK").await?;
-        if line != "recommended:note;active:media" {
+        if line != "recommended:basic;active:basic" {
             return Err(format!("layout override {line}"));
         }
         Ok(())

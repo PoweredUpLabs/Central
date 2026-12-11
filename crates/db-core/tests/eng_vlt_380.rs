@@ -1,7 +1,7 @@
 //! Sprint 55 — Import and export acceptance tests (`ENG.VLT.380.*.COR`).
 
 use db_core::{
-    Condition, ConflictPolicy, ExportScope, FilterTree, FilterValue, ImportOpts, LayoutType,
+    Condition, ConflictPolicy, ExportScope, FilterTree, FilterValue, ImportOpts, ObjectLayout,
     ObjectQuery, ObjectType, PropertyFormat, PropertyValue, QueryCapability, Summary, VaultManager,
     ViewColumn, ViewDef, ViewLayout, BUNDLE_FORMAT, BUNDLE_VERSION,
 };
@@ -147,7 +147,7 @@ fn eng_vlt_380_203_bundle_space_round_trip_with_file() {
             "specimen",
             "Specimen",
             "Specimens",
-            LayoutType::Basic,
+            ObjectLayout::Basic,
         )
         .unwrap();
     vault
