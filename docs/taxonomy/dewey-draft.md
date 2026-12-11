@@ -566,6 +566,9 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `ENG.VLT.390.205.COR` Two replicas that edit one object converge after exchanging changes; a clash on one property shows as a multi-value conflict (📋) — recoded from `ENG.VLT.310.204.COR`, which is the Bookmark type in `docs/content-model/types.md`
 - `ENG.VLT.390.206.COR` Saving keeps history, so a replica holding older history still merges (📋) — recoded from `ENG.VLT.310.205.COR`, which is the Collection type in `docs/content-model/types.md`
 - `ENG.VLT.390.207.COR` A malformed identity key file is an error, never a fallback key (📋) — recoded from `ENG.VLT.310.206.COR`, which is the Company type in `docs/content-model/types.md`
+- `ENG.VLT.390.208.COR` Schema migrations are numbered, run once in order, and a vault from a newer build refuses to open with a clear message (📋) — recoded from `ENG.VLT.320.202.COR`, which is the Album property in `docs/content-model/properties.md`
+- `ENG.VLT.390.209.COR` The vault is copied to a dated backup before the first migration of a launch (📋) — recoded from `ENG.VLT.320.203.COR`, which is the Allowed types property in `docs/content-model/properties.md`
+- `ENG.VLT.390.210.COR` Only one process can open a vault directory at a time (📋) — recoded from `ENG.VLT.320.204.COR`, which is the Aperture property in `docs/content-model/properties.md`
 - `ENG.VLT.420.201.COR` Access ledger: one row per grant, rebuilt from share grants, members, API keys and publishing, with per-object exclusions (📋) — #218, tests: `eng_vlt_420_201_*`
 - `ENG.VLT.420.101.COR` Permissions query over the ledger, owner only (📋) — #218, tests: `eng_vlt_420_101_*`
 - `ENG.VLT.420.401.COR` Every non-owner read checks the object, not only its Space; API keys never see private properties (📋) — #218, tests: `eng_vlt_420_401_*`

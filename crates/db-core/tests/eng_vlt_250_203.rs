@@ -1,14 +1,51 @@
 //! Dewey: `ENG.VLT.250.203.COR` — Central seed library for a new Space.
 
-use db_core::catalog::{type_seeds, SeedClass};
-use db_core::model::{property_key_of, type_is_hidden, type_key_of};
+use db_core::catalog::{property_seeds, type_seeds, SeedClass};
+use db_core::model::{
+    property_key_of, property_name_of, read_id_list_prop, type_is_hidden, type_key_of,
+};
 use db_core::{
     FilterOperator, FilterPredicate, ObjectLayout, ObjectType, PropertyValue, QueryCapability,
-    VaultManager, CENTRAL_SYSTEM_PROPERTY_NAMES,
+    VaultManager,
 };
 use std::collections::BTreeSet;
 
 const TYPES_MD: &str = include_str!("../../../docs/content-model/types.md");
+const PROPERTIES_MD: &str = include_str!("../../../docs/content-model/properties.md");
+
+/// Parse Alpha `system` and `user (default)` rows from `docs/content-model/properties.md`,
+/// returning `(code, name, SeedClass)` tuples.
+fn parse_alpha_property_rows(md: &str) -> Vec<(String, String, SeedClass)> {
+    let mut rows = Vec::new();
+    for line in md.lines() {
+        let trimmed = line.trim();
+        if !trimmed.starts_with('|') {
+            continue;
+        }
+        let cols: Vec<&str> = trimmed
+            .trim_matches('|')
+            .split('|')
+            .map(str::trim)
+            .collect();
+        if cols.len() < 10 {
+            continue;
+        }
+        let name = cols[0];
+        let code = cols[1].trim_matches('`');
+        let class_str = cols[2];
+        let target = cols[9];
+        if !code.starts_with("ENG.VLT.320.") || target != "Alpha" {
+            continue;
+        }
+        let class = match class_str {
+            "system" => SeedClass::System,
+            "user (default)" => SeedClass::UserDefault,
+            other => panic!("unexpected Alpha property class `{other}` for `{name}` ({code})"),
+        };
+        rows.push((code.to_string(), name.to_string(), class));
+    }
+    rows
+}
 
 /// Parse Alpha `system` and `user (default)` rows from `docs/content-model/types.md`,
 /// returning `(code, name, SeedClass)` tuples (excluding `Space`, which is a `SpaceConfig`).
@@ -190,15 +227,106 @@ fn eng_vlt_250_203_central_seed_library() {
         .unwrap()
         .is_some());
 
-    // 6. System properties and query capability still work as before.
-    let properties = vault.list_registered_properties(&space.space_id).unwrap();
-    for expected in CENTRAL_SYSTEM_PROPERTY_NAMES {
-        let property = properties
+    // 6. Docs (`properties.md`) and `catalog::property_seeds()` cannot drift;
+    //    both Personal Vault and a new Space hold the exact catalog properties once each,
+    //    with no duplicate keys, no lowercase System names, and no off-catalog defaults.
+    let prop_doc_rows = parse_alpha_property_rows(PROPERTIES_MD);
+    let prop_seeds = property_seeds();
+    assert_eq!(
+        prop_seeds.len(),
+        prop_doc_rows.len(),
+        "catalog::property_seeds() count drifted from docs/content-model/properties.md"
+    );
+    for (code, name, class) in &prop_doc_rows {
+        let seed = prop_seeds
             .iter()
-            .find(|property| property.name == *expected)
-            .unwrap_or_else(|| panic!("missing system property {expected}"));
-        assert!(property.is_system, "{expected} should be a system property");
+            .find(|s| s.code == code.as_str())
+            .unwrap_or_else(|| {
+                panic!("properties.md Alpha row `{name}` ({code}) missing from catalog.rs")
+            });
+        assert_eq!(seed.name, name.as_str(), "property name drift for {code}");
+        assert_eq!(seed.class, *class, "property class drift for {code}");
     }
+    for seed in &prop_seeds {
+        assert!(
+            prop_doc_rows.iter().any(|(code, _, _)| code == seed.code),
+            "catalog.rs seeds property `{}` ({}) not listed as Alpha in properties.md",
+            seed.name,
+            seed.code
+        );
+    }
+
+    let expected_prop_keys: BTreeSet<String> =
+        prop_seeds.iter().map(|s| s.key.to_string()).collect();
+    assert_eq!(
+        expected_prop_keys.len(),
+        prop_seeds.len(),
+        "duplicate property keys in catalog::property_seeds()"
+    );
+    for sp in ["space-personal-vault", space.space_id.as_str()] {
+        let prop_docs = vault.property_objects(sp).unwrap();
+        let mut seen = BTreeSet::new();
+        for doc in &prop_docs {
+            let key = property_key_of(doc).expect("property key");
+            assert!(
+                seen.insert(key.clone()),
+                "duplicate property key `{key}` in `{sp}`"
+            );
+            if let Some(seed) = prop_seeds.iter().find(|s| s.key == key.as_str()) {
+                if matches!(seed.class, SeedClass::System) {
+                    let name = property_name_of(doc);
+                    assert_eq!(
+                        name, seed.name,
+                        "System property `{key}` in `{sp}` must have catalog name `{}` (got `{name}`)",
+                        seed.name
+                    );
+                }
+            }
+        }
+        assert_eq!(
+            seen, expected_prop_keys,
+            "property keys in `{sp}` must match catalog::property_seeds()"
+        );
+        for off_catalog in ["amount", "related_object"] {
+            assert!(
+                !seen.contains(off_catalog),
+                "off-catalog property `{off_catalog}` should not be seeded in `{sp}`"
+            );
+        }
+    }
+
+    // Assignee, Linked projects and Tasks exist and carry their allowed_type_ids.
+    let assignee = vault
+        .property_object_by_key(&space.space_id, "assignee")
+        .unwrap()
+        .expect("assignee");
+    let assignee_allowed = read_id_list_prop(&assignee, "allowed_type_ids");
+    assert!(
+        assignee_allowed
+            .iter()
+            .any(|id| id.ends_with("-type-system/member")),
+        "Assignee should allow system/member: {assignee_allowed:?}"
+    );
+    let linked_projects = vault
+        .property_object_by_key(&space.space_id, "linked_projects")
+        .unwrap()
+        .expect("linked_projects");
+    assert!(
+        read_id_list_prop(&linked_projects, "allowed_type_ids")
+            .iter()
+            .any(|id| id.ends_with("-type-project")),
+        "Linked projects should allow project"
+    );
+    let tasks_prop = vault
+        .property_object_by_key(&space.space_id, "tasks")
+        .unwrap()
+        .expect("tasks");
+    assert!(
+        read_id_list_prop(&tasks_prop, "allowed_type_ids")
+            .iter()
+            .any(|id| id.ends_with("-type-task")),
+        "Tasks should allow task"
+    );
 
     let page = vault
         .create_object(&space.space_id, ObjectType::Page, "Trip", None)

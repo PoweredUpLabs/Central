@@ -370,9 +370,9 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.VLT.320.101.COR` The SQLite projection can be dropped and rebuilt from the change log with the same query results <!-- tests: eng_vlt_320_101_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.320.102.COR` An integrity check at open quarantines a corrupt row or a change with a bad signature and names the objects affected <!-- tests: eng_vlt_320_102_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.390.202.COR` A change and its projection rows commit in one transaction <!-- tests: eng_vlt_390_202_* in crates/db-core; recoded from ENG.VLT.320.201.COR (Added date property in docs/content-model/properties.md); not promoted pending Joshua review -->
-- [ ] `ENG.VLT.320.202.COR` Schema migrations are numbered, run once in order, and a vault from a newer build refuses to open with a clear message <!-- tests: eng_vlt_320_202_* in crates/db-core; not promoted pending Joshua review -->
-- [ ] `ENG.VLT.320.203.COR` The vault is copied to a dated backup before the first migration of a launch <!-- tests: eng_vlt_320_203_* in crates/db-core; not promoted pending Joshua review -->
-- [ ] `ENG.VLT.320.204.COR` Only one process can open a vault directory at a time <!-- tests: eng_vlt_320_204_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `ENG.VLT.390.208.COR` Schema migrations are numbered, run once in order, and a vault from a newer build refuses to open with a clear message <!-- tests: eng_vlt_390_208_* in crates/db-core; recoded from ENG.VLT.320.202.COR (Album property in docs/content-model/properties.md); not promoted pending Joshua review -->
+- [ ] `ENG.VLT.390.209.COR` The vault is copied to a dated backup before the first migration of a launch <!-- tests: eng_vlt_390_209_* in crates/db-core; recoded from ENG.VLT.320.203.COR (Allowed types property in docs/content-model/properties.md); not promoted pending Joshua review -->
+- [ ] `ENG.VLT.390.210.COR` Only one process can open a vault directory at a time <!-- tests: eng_vlt_390_210_* in crates/db-core; recoded from ENG.VLT.320.204.COR (Aperture property in docs/content-model/properties.md); not promoted pending Joshua review -->
 - [ ] `ENG.VLT.320.401.COR` Change payloads are sealed at rest with the space read key; the projection is the only readable copy on disk <!-- tests: eng_vlt_320_401_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.320.402.COR` The vault's identity comes from the 12-word phrase, and no secret key is written to the vault folder <!-- tests: eng_vlt_320_402_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.360.201.COR` After a hard kill, every change that committed is present and integrity check passes <!-- tests: eng_vlt_360_201_* in crates/db-core; not promoted pending Joshua review -->
@@ -515,44 +515,44 @@ An entry is done when a Space created by the alpha build has it, with the right 
 
 #### Required properties
 
-- [ ] `ENG.VLT.320.203.COR` Allowed types property
-- [ ] `ENG.VLT.320.208.COR` Backlinks property
-- [ ] `ENG.VLT.320.210.COR` Collection items property
-- [ ] `ENG.VLT.320.214.COR` Created by property
-- [ ] `ENG.VLT.320.215.COR` Created date property
-- [ ] `ENG.VLT.320.216.COR` Default layout property
+- [x] `ENG.VLT.320.203.COR` Allowed types property
+- [x] `ENG.VLT.320.208.COR` Backlinks property
+- [x] `ENG.VLT.320.210.COR` Collection items property
+- [x] `ENG.VLT.320.214.COR` Created by property
+- [x] `ENG.VLT.320.215.COR` Created date property
+- [x] `ENG.VLT.320.216.COR` Default layout property
 - [ ] `ENG.VLT.320.217.COR` Default template property: stored on the type object; new objects of the type start from it <!-- #205; tests: eng_vlt_320_217_default_template_property in crates/db-core/tests/eng_vlt_320_217.rs -->
-- [ ] `ENG.VLT.320.220.COR` Description property <!-- #198; tests: eng_vlt_320_220_description_switch_per_type in crates/db-core/tests/eng_vlt_320_note_header.rs -->
-- [ ] `ENG.VLT.320.221.COR` Done property
-- [ ] `ENG.VLT.320.225.COR` Favorite property
-- [ ] `ENG.VLT.320.226.COR` Featured properties property <!-- #198; tests: eng_vlt_320_226_note_header_features_up_x_library in crates/db-core/tests/eng_vlt_320_note_header.rs -->
-- [ ] `ENG.VLT.320.227.COR` File extension property
-- [ ] `ENG.VLT.320.229.COR` Format property
-- [ ] `ENG.VLT.320.232.COR` Height property
-- [ ] `ENG.VLT.320.233.COR` Hidden property
-- [ ] `ENG.VLT.320.234.COR` Icon property
-- [ ] `ENG.VLT.320.235.COR` In bin property
-- [ ] `ENG.VLT.320.239.COR` Key property
-- [ ] `ENG.VLT.320.240.COR` Last modified by property
-- [ ] `ENG.VLT.320.241.COR` Last modified date property
-- [ ] `ENG.VLT.320.242.COR` Last opened date property
-- [ ] `ENG.VLT.320.244.COR` Layout property
-- [ ] `ENG.VLT.320.246.COR` Links property
-- [ ] `ENG.VLT.320.248.COR` Maximum values property
-- [ ] `ENG.VLT.320.249.COR` Member identity property
-- [ ] `ENG.VLT.320.251.COR` MIME type property
-- [ ] `ENG.VLT.320.254.COR` Name property
-- [ ] `ENG.VLT.320.255.COR` Option color property
-- [ ] `ENG.VLT.320.259.COR` Plural name property
-- [ ] `ENG.VLT.320.262.COR` Query source property
-- [ ] `ENG.VLT.320.265.COR` Size property
-- [ ] `ENG.VLT.320.266.COR` Snippet property
-- [ ] `ENG.VLT.320.268.COR` Space property
-- [ ] `ENG.VLT.320.274.COR` Target type property
-- [ ] `ENG.VLT.320.279.COR` Type property
-- [ ] `ENG.VLT.320.280.COR` Type properties property <!-- #198; tests: eng_vlt_320_280_type_property_moves_survive_restart in crates/db-core/tests/eng_vlt_320_note_header.rs -->
-- [ ] `ENG.VLT.320.282.COR` View definition property
-- [ ] `ENG.VLT.320.283.COR` Width property
+- [x] `ENG.VLT.320.220.COR` Description property <!-- #198; tests: eng_vlt_320_220_description_switch_per_type in crates/db-core/tests/eng_vlt_320_note_header.rs -->
+- [x] `ENG.VLT.320.221.COR` Done property
+- [x] `ENG.VLT.320.225.COR` Favorite property
+- [x] `ENG.VLT.320.226.COR` Featured properties property <!-- #198; tests: eng_vlt_320_226_note_header_features_up_x_library in crates/db-core/tests/eng_vlt_320_note_header.rs -->
+- [x] `ENG.VLT.320.227.COR` File extension property
+- [x] `ENG.VLT.320.229.COR` Format property
+- [x] `ENG.VLT.320.232.COR` Height property
+- [x] `ENG.VLT.320.233.COR` Hidden property
+- [x] `ENG.VLT.320.234.COR` Icon property
+- [x] `ENG.VLT.320.235.COR` In bin property
+- [x] `ENG.VLT.320.239.COR` Key property
+- [x] `ENG.VLT.320.240.COR` Last modified by property
+- [x] `ENG.VLT.320.241.COR` Last modified date property
+- [x] `ENG.VLT.320.242.COR` Last opened date property
+- [x] `ENG.VLT.320.244.COR` Layout property
+- [x] `ENG.VLT.320.246.COR` Links property
+- [x] `ENG.VLT.320.248.COR` Maximum values property
+- [x] `ENG.VLT.320.249.COR` Member identity property
+- [x] `ENG.VLT.320.251.COR` MIME type property
+- [x] `ENG.VLT.320.254.COR` Name property
+- [x] `ENG.VLT.320.255.COR` Option color property
+- [x] `ENG.VLT.320.259.COR` Plural name property
+- [x] `ENG.VLT.320.262.COR` Query source property
+- [x] `ENG.VLT.320.265.COR` Size property
+- [x] `ENG.VLT.320.266.COR` Snippet property
+- [x] `ENG.VLT.320.268.COR` Space property
+- [x] `ENG.VLT.320.274.COR` Target type property
+- [x] `ENG.VLT.320.279.COR` Type property
+- [x] `ENG.VLT.320.280.COR` Type properties property <!-- #198; tests: eng_vlt_320_280_type_property_moves_survive_restart in crates/db-core/tests/eng_vlt_320_note_header.rs -->
+- [x] `ENG.VLT.320.282.COR` View definition property
+- [x] `ENG.VLT.320.283.COR` Width property
 - [x] `ENG.VLT.320.231.COR` Header alignment property: left, centered or right, stored on the type (#204)
 - [x] `ENG.VLT.320.287.COR` Full width property, stored on the type (#204)
 - [x] `ENG.VLT.320.288.COR` Properties view property: line or list, stored on the type (#204)
@@ -560,13 +560,13 @@ An entry is done when a Space created by the alpha build has it, with the right 
 
 #### Default properties
 
-- [ ] `ENG.VLT.320.206.COR` Assignee property
-- [ ] `ENG.VLT.320.222.COR` Due date property
-- [ ] `ENG.VLT.320.245.COR` Linked projects property
-- [ ] `ENG.VLT.320.260.COR` Priority property
-- [ ] `ENG.VLT.320.270.COR` Status property
-- [ ] `ENG.VLT.320.273.COR` Tag property
-- [ ] `ENG.VLT.320.275.COR` Tasks property
+- [x] `ENG.VLT.320.206.COR` Assignee property
+- [x] `ENG.VLT.320.222.COR` Due date property
+- [x] `ENG.VLT.320.245.COR` Linked projects property
+- [x] `ENG.VLT.320.260.COR` Priority property
+- [x] `ENG.VLT.320.270.COR` Status property
+- [x] `ENG.VLT.320.273.COR` Tag property
+- [x] `ENG.VLT.320.275.COR` Tasks property
 
 ## Future sprints — harvested behavior
 

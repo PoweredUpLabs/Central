@@ -27,6 +27,10 @@ pub fn property_is_system(doc: &ObjectDoc) -> bool {
     read_bool_prop(doc, "is_system")
 }
 
+pub fn property_is_hidden(doc: &ObjectDoc) -> bool {
+    read_bool_prop(doc, "hidden")
+}
+
 pub fn format_value(format: &PropertyFormat) -> PropertyValue {
     PropertyValue::Text(property_format_slug(format).to_string())
 }
