@@ -11,11 +11,17 @@ pub(crate) fn openai_models_url(base: &str) -> String {
 pub(crate) fn probe_models(
     agent: &ureq::Agent,
     base_url: &str,
-) -> (bool, LocalRuntimeHealth, Result<Vec<LocalModel>, LocalRuntimeError>) {
+) -> (
+    bool,
+    LocalRuntimeHealth,
+    Result<Vec<LocalModel>, LocalRuntimeError>,
+) {
     let url = openai_models_url(base_url);
     match agent.get(&url).call() {
         Ok(resp) if resp.status() == 200 => {
-            let body = resp.into_string().map_err(|e| LocalRuntimeError::Http(e.to_string()));
+            let body = resp
+                .into_string()
+                .map_err(|e| LocalRuntimeError::Http(e.to_string()));
             match body {
                 Ok(text) => match parse_models_json(&text) {
                     Ok(models) => (true, LocalRuntimeHealth::Healthy, Ok(models)),
@@ -69,5 +75,10 @@ pub(crate) fn default_agent() -> ureq::Agent {
 
 #[allow(dead_code)]
 pub(crate) fn _openai_adapter_for_runtime(base: &str) -> OpenAiCompatAdapter {
-    OpenAiCompatAdapter::new(base, None, "local", crate::agent::presets::AuthHeaderStyle::Bearer)
+    OpenAiCompatAdapter::new(
+        base,
+        None,
+        "local",
+        crate::agent::presets::AuthHeaderStyle::Bearer,
+    )
 }

@@ -676,9 +676,7 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     bridge.set_active_object_property_rows(SharedString::from(
         snapshot.active_object_property_rows.as_str(),
     ));
-    bridge.set_active_object_type_id(SharedString::from(
-        snapshot.active_object_type_id.as_str(),
-    ));
+    bridge.set_active_object_type_id(SharedString::from(snapshot.active_object_type_id.as_str()));
     // CVS.BLK.140.005 — the calendar's "today".
     let (year, month, day) = db_core::local_today_ymd();
     bridge.set_today_year(year);

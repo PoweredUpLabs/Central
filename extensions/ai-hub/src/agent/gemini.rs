@@ -18,7 +18,11 @@ pub struct GeminiAdapter {
 }
 
 impl GeminiAdapter {
-    pub fn new(base_url: impl Into<String>, api_key: impl Into<String>, model: impl Into<String>) -> Self {
+    pub fn new(
+        base_url: impl Into<String>,
+        api_key: impl Into<String>,
+        model: impl Into<String>,
+    ) -> Self {
         Self {
             base_url: base_url.into(),
             api_key: api_key.into(),
@@ -67,7 +71,12 @@ impl AgentProvider for GeminiAdapter {
         if self.cancelled.load(Ordering::Relaxed) {
             return Ok(ProviderStream::from_events(vec![ProviderEvent::Cancelled]));
         }
-        let _ = (&self.base_url, &self.api_key, &self.model, request.messages.len());
+        let _ = (
+            &self.base_url,
+            &self.api_key,
+            &self.model,
+            request.messages.len(),
+        );
         Ok(ProviderStream::from_events(vec![ProviderEvent::Done {
             usage: Default::default(),
         }]))

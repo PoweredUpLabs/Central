@@ -4,8 +4,11 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 
 use ai_hub::agent::{
-    anthropic::AnthropicAdapter, build_provider, gemini::GeminiAdapter,
-    openai_compat::OpenAiCompatAdapter, presets::{validate_all_presets, AuthHeaderStyle},
+    anthropic::AnthropicAdapter,
+    build_provider,
+    gemini::GeminiAdapter,
+    openai_compat::OpenAiCompatAdapter,
+    presets::{validate_all_presets, AuthHeaderStyle},
     provider::{
         AgentProvider, ProviderConnection, ProviderEntry, ProviderEvent, ProviderKind,
         ProviderRegistry, ProviderRequest, ProviderWire,
@@ -104,7 +107,9 @@ fn agt_rtr_210_202_provider_layer() {
         "{\"usage\":{\"prompt_tokens\":1,\"completion_tokens\":2}}\n\n"
     );
     let events = OpenAiCompatAdapter::parse_fixture_sse(openai_fixture).unwrap();
-    assert!(events.iter().any(|e| matches!(e, ProviderEvent::TextDelta(s) if s == "Hi")));
+    assert!(events
+        .iter()
+        .any(|e| matches!(e, ProviderEvent::TextDelta(s) if s == "Hi")));
 
     let anthropic_fixture = concat!(
         "data: ",
@@ -113,19 +118,15 @@ fn agt_rtr_210_202_provider_layer() {
         "{\"type\":\"message_delta\",\"usage\":{\"input_tokens\":3,\"output_tokens\":4}}\n\n"
     );
     let a_events = AnthropicAdapter::parse_fixture_sse(anthropic_fixture).unwrap();
-    assert!(
-        a_events
-            .iter()
-            .any(|e| matches!(e, ProviderEvent::TextDelta(s) if s == "Yo"))
-    );
+    assert!(a_events
+        .iter()
+        .any(|e| matches!(e, ProviderEvent::TextDelta(s) if s == "Yo")));
 
     let gemini_fixture = "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"Hey\"}]}}]}";
     let g_events = GeminiAdapter::parse_fixture_lines(gemini_fixture).unwrap();
-    assert!(
-        g_events
-            .iter()
-            .any(|e| matches!(e, ProviderEvent::TextDelta(s) if s == "Hey"))
-    );
+    assert!(g_events
+        .iter()
+        .any(|e| matches!(e, ProviderEvent::TextDelta(s) if s == "Hey")));
 
     let entry = ProviderRegistry::entry_for_preset("openai").expect("openai preset");
     assert_eq!(entry.wire, ProviderWire::OpenAiCompat);
@@ -210,14 +211,10 @@ async fn agt_rtr_210_202_openai_compat_mock_http() {
         }],
         tools: None,
     };
-    let events = tokio::task::spawn_blocking(move || {
-        adapter.start(request).unwrap().collect()
-    })
-    .await
-    .unwrap();
-    assert!(
-        events
-            .iter()
-            .any(|e| matches!(e, ProviderEvent::TextDelta(s) if s == "stream"))
-    );
+    let events = tokio::task::spawn_blocking(move || adapter.start(request).unwrap().collect())
+        .await
+        .unwrap();
+    assert!(events
+        .iter()
+        .any(|e| matches!(e, ProviderEvent::TextDelta(s) if s == "stream")));
 }

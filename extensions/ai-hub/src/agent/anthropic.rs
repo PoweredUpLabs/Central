@@ -19,7 +19,11 @@ pub struct AnthropicAdapter {
 }
 
 impl AnthropicAdapter {
-    pub fn new(base_url: impl Into<String>, api_key: impl Into<String>, model: impl Into<String>) -> Self {
+    pub fn new(
+        base_url: impl Into<String>,
+        api_key: impl Into<String>,
+        model: impl Into<String>,
+    ) -> Self {
         Self {
             base_url: base_url.into(),
             api_key: api_key.into(),
@@ -45,10 +49,7 @@ fn parse_anthropic_sse(body: &str) -> Result<Vec<ProviderEvent>, ProviderError> 
             serde_json::from_str(&data).map_err(|e| ProviderError::Message(e.to_string()))?;
         match v.get("type").and_then(|t| t.as_str()) {
             Some("content_block_delta") => {
-                if let Some(text) = v
-                    .pointer("/delta/text")
-                    .and_then(|t| t.as_str())
-                {
+                if let Some(text) = v.pointer("/delta/text").and_then(|t| t.as_str()) {
                     events.push(ProviderEvent::TextDelta(text.to_string()));
                 }
             }
@@ -84,7 +85,10 @@ fn parse_anthropic_sse(body: &str) -> Result<Vec<ProviderEvent>, ProviderError> 
             _ => {}
         }
     }
-    if !events.iter().any(|e| matches!(e, ProviderEvent::Done { .. })) {
+    if !events
+        .iter()
+        .any(|e| matches!(e, ProviderEvent::Done { .. }))
+    {
         events.push(ProviderEvent::Done {
             usage: Default::default(),
         });
@@ -109,11 +113,7 @@ impl AgentProvider for AnthropicAdapter {
             return Ok(ProviderStream::from_events(vec![ProviderEvent::Cancelled]));
         }
         let _ = messages_url(&self.base_url);
-        let _ = (
-            &self.api_key,
-            &self.model,
-            request.messages.len(),
-        );
+        let _ = (&self.api_key, &self.model, request.messages.len());
         // MVP: HTTP streaming wiring follows in post-0.1.0; fixture parsing is tested offline.
         Ok(ProviderStream::from_events(vec![ProviderEvent::Done {
             usage: Default::default(),

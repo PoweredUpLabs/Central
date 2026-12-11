@@ -46,7 +46,10 @@ impl OpenAiCompatAdapter {
         format!("{base}/chat/completions")
     }
 
-    pub fn start_streaming_http(&self, request: ProviderRequest) -> Result<Vec<ProviderEvent>, ProviderError> {
+    pub fn start_streaming_http(
+        &self,
+        request: ProviderRequest,
+    ) -> Result<Vec<ProviderEvent>, ProviderError> {
         let body = json!({
             "model": self.model,
             "stream": true,

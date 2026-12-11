@@ -262,7 +262,9 @@ pub fn validate_all_presets() -> Vec<PresetValidationNote> {
                 message: "id and display_name must be non-empty".into(),
             });
         }
-        if preset.id != "custom" && preset.id != "azure-openai" && !is_https_or_loopback(preset.base_url)
+        if preset.id != "custom"
+            && preset.id != "azure-openai"
+            && !is_https_or_loopback(preset.base_url)
         {
             notes.push(PresetValidationNote {
                 preset_id: preset.id,
