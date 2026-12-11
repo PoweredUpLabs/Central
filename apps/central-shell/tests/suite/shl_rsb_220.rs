@@ -114,6 +114,15 @@ fn names(vault: &Arc<Mutex<VaultManager>>, id: &str) -> (String, String) {
     (type_name(&doc), type_plural_name(&doc))
 }
 
+/// A seeded System type (`collection` after CNTRL-F-034 made `note` a User type).
+fn system_type_id(vault: &VaultManager) -> Result<String, String> {
+    vault
+        .type_object_by_key(SPACE, "collection")
+        .map_err(|e| e.to_string())?
+        .map(|doc| doc.id)
+        .ok_or_else(|| "no Collection system type".into())
+}
+
 fn run<F, Fut>(body: F)
 where
     F: FnOnce(CentralShell, Arc<Mutex<VaultManager>>, Fixture) -> Fut + 'static,
@@ -244,23 +253,18 @@ pub fn shl_rsb_220_201_save_and_cancel() {
 
         // A System type refuses a rename: the message shows, nothing changes and
         // the sidebar stays open.
-        let note = vault
-            .lock()
-            .unwrap()
-            .type_object_by_key(SPACE, "note")
-            .map_err(|e| e.to_string())?
-            .ok_or("no Note type")?
-            .id;
+        let collection = system_type_id(&vault.lock().unwrap())?;
+        let before = names(&vault, &collection).0;
         schema.set_space_settings_open(true);
-        schema.invoke_edit_type(note.as_str().into());
+        schema.invoke_edit_type(collection.as_str().into());
         schema.set_space_settings_open(false);
         wait(40).await;
-        schema.invoke_type_edit_save("Notebook".into(), "Notebooks".into());
+        schema.invoke_type_edit_save("Renamed collection".into(), "".into());
         wait(20).await;
         if schema.get_type_edit_error().is_empty() || !schema.get_type_editor_open() {
             return Err("refused Save should show a message and stay open".into());
         }
-        if names(&vault, &note).0 != "Note" {
+        if names(&vault, &collection).0 != before {
             return Err("System type was renamed".into());
         }
         Ok(())
@@ -271,16 +275,11 @@ pub fn shl_rsb_220_201_save_and_cancel() {
 /// saves; an empty plural on "Dish" saves as "Dishs".
 pub fn shl_rsb_310_201_type_names() {
     run(|window, vault, fx| async move {
-        let note = vault
-            .lock()
-            .unwrap()
-            .type_object_by_key(SPACE, "note")
-            .map_err(|e| e.to_string())?
-            .ok_or("no Note type")?
-            .id;
+        let collection = system_type_id(&vault.lock().unwrap())?;
+        let before_name = names(&vault, &collection).0;
         let schema = window.global::<central_shell::SchemaUiBridge>();
         schema.set_space_settings_open(true);
-        schema.invoke_edit_type(note.as_str().into());
+        schema.invoke_edit_type(collection.as_str().into());
         schema.set_space_settings_open(false);
         wait(40).await;
         if field(&window, "name")?.accessible_read_only() != Some(true) {
@@ -289,11 +288,11 @@ pub fn shl_rsb_310_201_type_names() {
         if field(&window, "plural")?.accessible_read_only() == Some(true) {
             return Err("System type plural should be editable".into());
         }
-        field(&window, "plural")?.set_accessible_value("Notebooks");
+        field(&window, "plural")?.set_accessible_value("Collections edited");
         wait(20).await;
         click(&window, "SHL.RSB.220.201.DSK@save").await?;
-        if names(&vault, &note) != ("Note".into(), "Notebooks".into()) {
-            return Err(format!("Note names {:?}", names(&vault, &note)));
+        if names(&vault, &collection) != (before_name.clone(), "Collections edited".into()) {
+            return Err(format!("Collection names {:?}", names(&vault, &collection)));
         }
 
         open(&window, &vault, &fx.soup);

@@ -192,19 +192,21 @@ mod tests {
     #[test]
     fn system_type_refuses_rename_but_takes_plural() {
         let (_d, vault, _) = vault();
-        let note = vault.type_object_by_key(SPACE, "note").unwrap().unwrap();
-        let draft = TypeDraft::load(&vault, &note.id).unwrap();
+        let collection = vault
+            .type_object_by_key(SPACE, "collection")
+            .unwrap()
+            .expect("collection system type");
+        assert!(db_core::model::type_is_system(&collection));
+        let draft = TypeDraft::load(&vault, &collection.id).unwrap();
         let err = apply_in_order(&vault, &draft.save_intents("Memo", "").unwrap());
-        if db_core::model::type_is_system(&note) {
-            assert!(err.is_err(), "System type renamed");
-            assert_eq!(names(&vault, &note.id).0, draft.name);
-        }
+        assert!(err.is_err(), "System type renamed");
+        assert_eq!(names(&vault, &collection.id).0, draft.name);
         apply_in_order(
             &vault,
-            &draft.save_intents(&draft.name, "Many notes").unwrap(),
+            &draft.save_intents(&draft.name, "Many collections").unwrap(),
         )
         .unwrap();
-        assert_eq!(names(&vault, &note.id).1, "Many notes");
+        assert_eq!(names(&vault, &collection.id).1, "Many collections");
     }
 
     #[test]
