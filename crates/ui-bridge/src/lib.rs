@@ -1127,7 +1127,11 @@ impl UiViewportSnapshot {
                     }
                 }
 
-                self.active_object_card = Some(doc_to_ui_card(&doc));
+                let mut card = doc_to_ui_card(&doc);
+                // The editor shows "Untitled" as a placeholder only; the field holds
+                // the stored name, which is empty until the person types one.
+                card.title = doc.stored_title().to_string();
+                self.active_object_card = Some(card);
                 self.active_object_properties = build_ui_properties_for_doc(vault, &doc);
                 self.active_object_property_rows =
                     property_rows_key(&self.active_object_properties);
@@ -2919,10 +2923,20 @@ fn template_block_preview(bytes: &[u8]) -> String {
 
 fn doc_to_ui_card(doc: &db_core::ObjectDoc) -> UiObjectCard {
     let title = doc.title().to_string();
-    let status = db_core::doc_status(doc);
+    // A note or page has no Status / Priority (CNTRL-F-008), so its card shows none
+    // instead of the task defaults, unless one was set on the object itself.
+    let has_property = |key: &str| {
+        doc.public_properties.contains_key(key) || doc.private_properties.contains_key(key)
+    };
+    let status = if has_property("status") || doc.object_type.property_applies("status") {
+        db_core::doc_status(doc)
+    } else {
+        String::new()
+    };
     let priority = match doc.public_properties.get("priority") {
         Some(PropertyValue::Select(s)) | Some(PropertyValue::Text(s)) => s.clone(),
-        _ => "Medium".to_string(),
+        _ if doc.object_type.property_applies("priority") => "Medium".to_string(),
+        _ => String::new(),
     };
     let start_minute_24h = match doc.public_properties.get("start_minute_24h") {
         Some(PropertyValue::Number(n)) => *n as i32,

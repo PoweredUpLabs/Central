@@ -94,7 +94,7 @@ export component EditorLayoutPreview inherits Window {
                     HorizontalLayout {
                         padding-left: 46px;
                         Text {
-                            text: root.active-object.title;
+                            text: root.active-object.title == "" ? "Untitled" : root.active-object.title;
                             color: CentralTokens.color-text-primary;
                             font-size: CentralTokens.font-hero-title;
                             font-weight: 700;
