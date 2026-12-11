@@ -1,0 +1,212 @@
+# AGENTS.md
+
+Shared start-up guide for every coding agent working on Central (Claude Code,
+Codex, Cursor, Copilot, Grok and people). Read this first; it is short on
+purpose and links to the docs that own each topic. When this file and a linked
+doc disagree, the linked doc wins, and this file should be fixed.
+
+## 1. What Central is
+
+Central is a local-first personal hub ("everything and everything else" PKM).
+One app and one vault on hardware the owner controls replace outside apps
+(Anytype, budgeting, CRM, invoicing, mail, calendar). It looks and feels like
+Anytype: dark, quiet, object-first. Everything is an **object** in a **space**,
+typed by a **type**, with **properties**, shown through **views**, extended by
+**packs**, **tools**, **connectors** and **plugins**.
+
+- **Rust only.** One Cargo workspace. No TypeScript, Node, Python daemons,
+  Electron, WebView or Flutter in the product.
+- **Slint** for all UI (desktop now, WebAssembly later), with Central's own
+  components and icons. No Material Design, no `std-widgets` in new UI, no
+  second UI kit ([`docs/rules/design-system.md`](docs/rules/design-system.md)).
+- **AI is optional.** All AI lives in the optional plugin crate
+  `extensions/ai-hub` (feature `ai`, #187). Nothing AI goes into core.
+- **Light core.** New types and properties default to `pack`, not core.
+
+Deeper reading: [`docs/developers/README.md`](docs/developers/README.md)
+(developer guide), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (stack,
+data model, guardrails; wins over the guide).
+
+## 2. Before you start
+
+1. Branch from `staging` (or from an open PR's branch if your work depends on it).
+2. Read [`docs/status/current-focus.md`](docs/status/current-focus.md) and the
+   top of [`CHANGELOG.md`](CHANGELOG.md), then list open PRs. If an open PR
+   already changes the file you need, build on it or wait; don't redo it.
+3. Read the issue. A To Do issue follows
+   [`docs/templates/work-item.md`](docs/templates/work-item.md) and should be
+   finishable from the issue alone. Its `## Dewey` block lists the codes you touch.
+4. Find code by Dewey code: `git grep "CVS.BLK.140.003"` (section 6).
+
+## 3. Repo map
+
+| Path | Purpose | Start at |
+|---|---|---|
+| `apps/central-shell` | Desktop app. Slint UI in `ui/`, Rust that drives it in `src/` | `src/main.rs`, `src/lib.rs`, `ui/central.slint`, `ui/shell.slint` |
+| `apps/central-shell/ui/design-tokens.slint` | `CentralTokens`: the only source of colours, sizes, type | — |
+| `apps/central-shell/ui/{rsb,topbar,sidebar,views,editor,settings,…}` | UI by area (`rsb` = right sidebar) | — |
+| `apps/server-node` | Headless sync node for a NAS or Docker (sealed store, iroh peer, HTTP) | `src/main.rs`, `Dockerfile` |
+| `crates/db-core` | Vault, objects, types, properties, queries (SQLite index + Automerge docs). Also holds the repo-wide `eng_ops_*` gate tests | `src/lib.rs`, `src/schema/`, `tests/` |
+| `crates/ui-bridge` | Turns vault data into Slint models | `src/lib.rs`, `src/contracts.rs` |
+| `crates/editor-block` | Block editor model | `src/lib.rs` |
+| `crates/storage-cas` | BLAKE3 content-addressed file storage | `src/lib.rs` |
+| `crates/db-sync` | iroh P2P sync, UCAN share grants | `src/lib.rs` |
+| `crates/memory-vector` | Vector memory | `src/lib.rs` |
+| `crates/ext-runtime` | Plugin host (Wasm via wasmtime, or native IPC) | `src/lib.rs` |
+| `crates/plugin-sdk` | `central-plugin-sdk`: manifest, tiers, seams, registry | [`README.md`](crates/plugin-sdk/README.md) |
+| `crates/installed-surfaces` | First-party pack, plugin and hub surfaces | `src/lib.rs` |
+| `crates/local-api` | Loopback HTTP API (the MCP server mounts here from `ai-hub`) | `src/lib.rs` |
+| `crates/vault-keys` | Vault key hierarchy (12-word vault key, device keys) | `src/lib.rs` |
+| `crates/agent-pepper`, `crates/voice-core`, `crates/voice-server` | Pepper agent and voice pipeline (moving to the AI plugin crate) | [`crates/README.md`](crates/README.md) |
+| `plugins/hello` | Example plugin; fills every seam once; not in release | `plugin.toml`, `src/lib.rs` |
+| `extensions/` | `tool-*` in-app tools, `conn-*` connectors, `hw-*` hardware, `ai-hub` | — |
+| `packs/` | Installable packs of types, views, templates | — |
+| `docs/` | Governance, taxonomy, roadmap, tests ([`docs/README.md`](docs/README.md)) | — |
+| `Design/design-process/` | Figma ↔ Dewey ↔ Slint process, findings | [`README.md`](Design/design-process/README.md) |
+| `packaging/`, `scripts/release.sh` | Arch, Linux, Docker, other packaging; release builds | [`docs/releases.md`](docs/releases.md) |
+
+`docs/taxonomy/v4-modules.yaml` gives the `localPath` for each Dewey module.
+
+## 4. Build, run, test
+
+Toolchain is pinned in `rust-toolchain.toml` (1.100.1, with rustfmt and clippy).
+
+```bash
+cargo build -p central-shell            # desktop app
+cargo run -p central-shell              # run it
+cargo run -p central-shell --features ai           # with the optional AI crate
+cargo run -p central-shell --features plugin-hello # with the example plugin
+cargo test -p db-core                   # one crate
+cargo test -p central-shell --test cvs_blk          # one shell test target
+```
+
+`voice-core`'s `whisper` feature builds whisper.cpp and needs cmake, clang and
+C++ headers; default builds leave it off.
+
+**Local checks (required before asking for a merge).** GitHub Actions is off,
+so run these locally and paste each summary line into the PR
+([`docs/testing/local-checks.md`](docs/testing/local-checks.md)):
+
+```bash
+cargo fmt --all --check
+SLINT_EMIT_DEBUG_INFO=1 scripts/ci/cargo-test-known-failures.sh \
+  .github/omarchy-known-failures.txt -- --workspace --exclude central-shell --all-targets
+SLINT_EMIT_DEBUG_INFO=1 scripts/ci/cargo-test-known-failures.sh \
+  .github/omarchy-known-failures.txt -- -p central-shell --all-targets
+cargo deny check licenses   # needs cargo-deny
+```
+
+A run passes when the script prints `no new failures`. Clippy lints are set at
+workspace level in `Cargo.toml`; new code should pass `cargo clippy -D warnings`.
+Slint UI tests need `SLINT_EMIT_DEBUG_INFO=1` for release-profile builds.
+
+### Repo gate tests (they fail on docs drift, not just code)
+
+These live in `crates/db-core/tests/eng_ops_*.rs` and check the repo itself:
+
+- `eng_ops_010_101`: every Dewey ID used in `apps/`, `crates/`, `extensions/`
+  is documented in `docs/taxonomy/`, `docs/roadmap.md` or `docs/sprint-plan.md`.
+  `docs/testing/dewey-undocumented-allowlist.txt` may only shrink.
+- `eng_ops_020_102`: every roadmap ID has exactly one test.
+  `docs/testing/id-test-exceptions.txt` lists the known gaps; don't hide new ones.
+- `eng_ops_020_202`: no workflow starts on its own while Actions is off.
+- `eng_ops_080_101`: plugin layout. Plugins depend only on `central-plugin-sdk`;
+  `docs/testing/plugin-core-deps-exceptions.txt` may only shrink.
+
+## 5. Branches, PRs and the board
+
+- **Work goes to `staging`.** Branch from `staging`, open the PR against
+  `staging`. Never push to `main` (release only). Don't force-push or rebase
+  someone else's branch.
+- **0.1.0 is the MVP.** Until it ships, finished work merges into `staging`
+  quickly; bug testing and fixes follow on `staging`.
+- **Merge conflicts: `staging` wins.** Resolve toward what's on `staging`. If
+  that would drop real feature work, stop and say so in the PR instead.
+- **PR title** starts with the work item ID: `CNTRL-F-008 Create notes`.
+  **PR body**: a *Before:* paragraph, an *After:* paragraph, a short *How*, the
+  local-check summary lines, then `Closes #N`. Name Dewey codes you touched.
+- **Work item IDs**: `CNTRL-F-###` feature, `CNTRL-B-###` bug, `CNTRL-T-###`
+  chore or task; numbers are never reused; regressions add `.2`, `.3`
+  ([`docs/taxonomy/work-item-ids.md`](docs/taxonomy/work-item-ids.md)).
+- **Board**: GitHub Projects board "Central" (#1) is the source of truth.
+  Statuses in use: Backlog → Design → To Do → Doing → Done (Canceled for
+  dropped work). Review, Needs Attention and Blocked are not used for now;
+  testing happens in the MVP test pass
+  ([`docs/issue-tracking/status-vocabulary.md`](docs/issue-tracking/status-vocabulary.md)).
+- **Issue #159** (`CNTRL-T-019`) is the master manual test plan and the
+  tech-debt list up to 0.1.0. When you merge an MVP feature, add its manual test
+  block there. When you take a shortcut, add it under *Tech debt (to 0.1.0)*.
+- **When you finish**, add an entry under `[Unreleased]` in `CHANGELOG.md`
+  naming your PR, and update `docs/status/current-focus.md` if what's in flight
+  changed.
+
+### Claiming issues
+
+So agents can see who has what and pick up free work:
+
+- **Before you start an issue**, check it. If it has the `claude` label, or an
+  open PR or branch already names it, it's taken; pick another.
+- **When you take one**, add the `claude` label and comment with your branch name.
+- **If you drop it**, remove the label and say so in a comment.
+
+## 6. Dewey codes
+
+Every screen, component, feature, Slint control, test and Figma layer has an
+address `LLL.MMM.SSS.FFF.PPP`, for example `CVS.BLK.140.003.DSK`
+(layer, module, part, job, platform). Rules:
+[`docs/taxonomy/dewey-draft.md`](docs/taxonomy/dewey-draft.md) (v4, locked) and
+`docs/taxonomy/v4-*.yaml`. `docs/taxonomy/dewey.md` is the older 2-letter
+system, kept for history only.
+
+- **Nobody invents a code.** A new code is proposed: write it in the issue's
+  `## Dewey` block with `(proposed)` and in
+  [`docs/taxonomy/dewey-proposed.md`](docs/taxonomy/dewey-proposed.md). It is
+  used only after Powerline (the owner) approves it, then moves into
+  `dewey-draft.md`. Check `docs/`, `apps/`, `crates/` and open branches first so
+  you don't reuse a slot. Uncoded items are marked `UNCODED · …` and listed in
+  [`Design/design-process/findings.md`](Design/design-process/findings.md).
+- **Slint**: the interactive element carries the code as `accessible-label`
+  (never in visible text); sub-actions share the code and differ by
+  `accessible-value`.
+- **Tests**: named by code in snake case (`cvs_blk_140_003_…`), in
+  `apps/central-shell/tests/suite/` or the crate's `tests/`, with a
+  `/// Dewey: \`…\`` doc line. **One test per Dewey ID**: extend the existing
+  test instead of adding a second
+  ([`docs/testing/test-tags.md`](docs/testing/test-tags.md)).
+- **Source-of-truth order**: GitHub docs, then Figma, then Slint. Components are
+  designed in the Figma "Central — Team Library" file, named by Dewey code, and
+  built in Slint from `CentralTokens` only. When Figma and the docs disagree,
+  fix Figma and log it in `findings.md`.
+
+## 7. Conventions
+
+- **Say "property", never "relation"** in code, UI text, Dewey titles, docs and
+  Figma. A property linking objects is an *object property*
+  (`PropertyFormat::Objects`). "Relation" survives only in legacy read paths.
+- **Types and properties**: when you add, change or depend on one, update
+  [`docs/content-model/types.md`](docs/content-model/types.md) or
+  [`properties.md`](docs/content-model/properties.md) in the same PR. Each
+  entry is `required`, `default` or `pack`; new entries default to `pack`.
+- **UI** matches Anytype's look and behaviour, with no Anytype logos, icons or
+  brand assets. Usable first, pretty second. Tests for an old UI you replace are
+  dropped or rewritten in the same PR.
+- **Plugins** are one crate under `plugins/` with a `plugin.toml`, depending only
+  on `central-plugin-sdk`; one shell feature per first-party plugin.
+- **Secrets**: never commit API keys or vault keys. `.env` is ignored.
+- **Versions**: app SemVer is in the workspace `Cargo.toml`; build stamps are
+  `vYY.MM.DDbN` ([`docs/versioning/versioning.md`](docs/versioning/versioning.md)).
+
+## 8. Where things live
+
+| Topic | Doc |
+|---|---|
+| Architecture and guardrails | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
+| Developer guide | [`docs/developers/README.md`](docs/developers/README.md) |
+| What's in flight | [`docs/status/current-focus.md`](docs/status/current-focus.md) |
+| Agent rules (older, long form) | [`docs/rules/agent-mandate.md`](docs/rules/agent-mandate.md) |
+| Design system rule | [`docs/rules/design-system.md`](docs/rules/design-system.md) |
+| Dewey v4 registry | [`docs/taxonomy/dewey-draft.md`](docs/taxonomy/dewey-draft.md) |
+| Roadmap and sprint plan | [`docs/roadmap.md`](docs/roadmap.md), [`docs/sprint-plan.md`](docs/sprint-plan.md) |
+| Work item template | [`docs/templates/work-item.md`](docs/templates/work-item.md) |
+| Tests and checks | [`docs/testing/`](docs/testing/) |
+| Releases | [`docs/releases.md`](docs/releases.md) |
