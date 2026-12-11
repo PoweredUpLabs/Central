@@ -1,0 +1,78 @@
+//! Grouped AGT UI tests for the AI plugin (`plugins/ai/ui/agt/`).
+
+#[path = "suite/agt_arb_410_501_conflict.rs"]
+mod agt_arb_410_501_conflict;
+#[path = "suite/agt_cmd_210_201_multi.rs"]
+mod agt_cmd_210_201_multi;
+#[path = "suite/agt_cmd_210_202_background.rs"]
+mod agt_cmd_210_202_background;
+#[path = "suite/agt_cmd_210_203_procedural.rs"]
+mod agt_cmd_210_203_procedural;
+#[path = "suite/agt_cmd_310_201_local.rs"]
+mod agt_cmd_310_201_local;
+#[path = "suite/agt_drw_010_001_copilot.rs"]
+mod agt_drw_010_001_copilot;
+#[path = "suite/agt_drw_210_501_context.rs"]
+mod agt_drw_210_501_context;
+#[path = "suite/agt_obj_110_401_system.rs"]
+mod agt_obj_110_401_system;
+#[path = "suite/agt_obj_110_402_temperature.rs"]
+mod agt_obj_110_402_temperature;
+#[path = "suite/agt_obj_110_403_scoped.rs"]
+mod agt_obj_110_403_scoped;
+#[path = "suite/agt_obj_110_404_mcp.rs"]
+mod agt_obj_110_404_mcp;
+#[path = "suite/agt_obj_210_501_persistent.rs"]
+mod agt_obj_210_501_persistent;
+#[path = "suite/agt_obj_210_502_agent.rs"]
+mod agt_obj_210_502_agent;
+
+fn main() {
+    let (target, case): (Option<String>, Option<String>) = match std::env::args().skip(1).collect::<Vec<_>>() {
+        args if args.len() >= 2 => (Some(args[0].clone()), Some(args[1].clone())),
+        args if args.len() == 1 => (Some(args[0].clone()), None),
+        _ => (None, None),
+    };
+    match (target.as_deref(), case.as_deref()) {
+        (Some("agt_arb_410_501"), Some("agt_arb_410_501_conflict_pick_winner_card")) => {
+            agt_arb_410_501_conflict::agt_arb_410_501_conflict_pick_winner_card()
+        }
+        (Some("agt_cmd_210_201"), Some("agt_cmd_210_201_multi_agent_command_center")) => {
+            agt_cmd_210_201_multi::agt_cmd_210_201_multi_agent_command_center()
+        }
+        (Some("agt_cmd_210_202"), Some("agt_cmd_210_202_background_task_monitor")) => {
+            agt_cmd_210_202_background::agt_cmd_210_202_background_task_monitor()
+        }
+        (Some("agt_cmd_210_203"), Some("agt_cmd_210_203_procedural_memory_browser")) => {
+            agt_cmd_210_203_procedural::agt_cmd_210_203_procedural_memory_browser()
+        }
+        (Some("agt_cmd_310_201"), Some("agt_cmd_310_201_local_gguf_model_manager")) => {
+            agt_cmd_310_201_local::agt_cmd_310_201_local_gguf_model_manager()
+        }
+        (Some("agt_drw_010_001_copilot"), Some("agt_drw_010_001_copilot_drawer_chrome")) => {
+            agt_drw_010_001_copilot::agt_drw_010_001_copilot_drawer_chrome()
+        }
+        (Some("agt_drw_210_501"), Some("agt_drw_210_501_context_aware_chat")) => {
+            agt_drw_210_501_context::agt_drw_210_501_context_aware_chat()
+        }
+        (Some("agt_obj_110_401"), Some("agt_obj_110_401_system_prompt_editor")) => {
+            agt_obj_110_401_system::agt_obj_110_401_system_prompt_editor()
+        }
+        (Some("agt_obj_110_402"), Some("agt_obj_110_402_temperature_and_routing")) => {
+            agt_obj_110_402_temperature::agt_obj_110_402_temperature_and_routing()
+        }
+        (Some("agt_obj_110_403"), Some("agt_obj_110_403_scoped_space_memory_lock")) => {
+            agt_obj_110_403_scoped::agt_obj_110_403_scoped_space_memory_lock()
+        }
+        (Some("agt_obj_110_404"), Some("agt_obj_110_404_mcp_tool_grant_checkboxes")) => {
+            agt_obj_110_404_mcp::agt_obj_110_404_mcp_tool_grant_checkboxes()
+        }
+        (Some("agt_obj_210_501"), Some("agt_obj_210_501_persistent_conversation_thread")) => {
+            agt_obj_210_501_persistent::agt_obj_210_501_persistent_conversation_thread()
+        }
+        (Some("agt_obj_210_502"), Some("agt_obj_210_502_agent_to_agent_query_hooks")) => {
+            agt_obj_210_502_agent::agt_obj_210_502_agent_to_agent_query_hooks()
+        }
+        (target, case) => panic!("unknown AGT test {target:?}::{case:?}"),
+    }
+}

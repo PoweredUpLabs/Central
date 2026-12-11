@@ -1,0 +1,81 @@
+// Plugin contribution slots (`SHL.HST.120.101.DSK`) — filled from the plugin registry.
+
+import { CentralTokens, CentralIcons } from "design-tokens.slint";
+
+export struct UiPluginTopbarBtn {
+    plugin-id: string,
+    command-id: string,
+    label: string,
+    dewey: string,
+    checked: bool,
+    value: string,
+}
+
+export struct UiPluginStatusItem {
+    plugin-id: string,
+    item-id: string,
+    dewey: string,
+    value: string,
+    text: string,
+    clickable: bool,
+}
+
+export struct UiPluginChannelPin {
+    plugin-id: string,
+    pin-id: string,
+    dewey: string,
+    pin-key: string,
+    label: string,
+    selected: bool,
+}
+
+export global PluginUiBridge {
+    in-out property <[UiPluginTopbarBtn]> topbar-launchers: [];
+    in-out property <[UiPluginStatusItem]> status-items: [];
+    in-out property <[UiPluginChannelPin]> channel-pins: [];
+    in-out property <bool> copilot-open: false;
+
+    callback run-plugin-command(string, string);
+    callback activate-channel-pin(string, string);
+    callback toggle-copilot-shortcut();
+}
+
+export component PluginTopbarLauncher inherits Rectangle {
+    in property <UiPluginTopbarBtn> item;
+
+    width: row.preferred-width;
+    height: 32px;
+    border-radius: CentralTokens.radius-md;
+    background: root.item.checked || touch.has-hover ? CentralTokens.color-bg-surface-card : transparent;
+
+    row := HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 12px;
+        spacing: 6px;
+
+        Image {
+            source: CentralIcons.line-sparkle;
+            colorize: CentralTokens.color-text-secondary;
+            width: 16px;
+            height: 16px;
+            y: (parent.height - self.height) / 2;
+        }
+        Text {
+            text: root.item.label;
+            color: CentralTokens.color-text-primary;
+            font-size: 13px;
+            vertical-alignment: center;
+        }
+    }
+
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-checkable: true;
+        accessible-checked: root.item.checked;
+        accessible-label: root.item.dewey;
+        accessible-value: root.item.value;
+        clicked => {
+            PluginUiBridge.run-plugin-command(root.item.plugin-id, root.item.command-id);
+        }
+    }
+}

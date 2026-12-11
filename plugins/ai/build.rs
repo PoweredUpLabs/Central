@@ -10,6 +10,7 @@ fn main() {
         .expect("repo root");
     println!("cargo:rustc-env=SLINT_INCLUDE_PATH={}", repo_root.display());
     println!("cargo:rerun-if-changed=ui/voice/");
+    println!("cargo:rerun-if-changed=ui/agt/");
     println!("cargo:rerun-if-changed=../../apps/central-shell/ui/design-tokens.slint");
     println!("cargo:rerun-if-changed=../../apps/central-shell/ui/central-fonts.slint");
 }

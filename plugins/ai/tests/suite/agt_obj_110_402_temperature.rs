@@ -1,6 +1,6 @@
 //! Dewey test `agt_obj_110_402_temperature_and_routing`.
 
-include!("agt/harness.rs");
+include!("../harness.rs");
 
 pub fn agt_obj_110_402_temperature_and_routing() {
     run(|window| async move {

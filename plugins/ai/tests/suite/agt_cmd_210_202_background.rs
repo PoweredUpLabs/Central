@@ -1,6 +1,6 @@
 //! Dewey test `agt_cmd_210_202_background_task_monitor`.
 
-include!("agt/harness.rs");
+include!("../harness.rs");
 
 pub fn agt_cmd_210_202_background_task_monitor() {
     run(|window| async move {

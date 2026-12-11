@@ -1156,6 +1156,7 @@ dependencies = [
  "db-core",
  "futures-util",
  "http-body-util",
+ "i-slint-backend-testing",
  "local-api",
  "msedge-tts",
  "reqwest 0.13.5",

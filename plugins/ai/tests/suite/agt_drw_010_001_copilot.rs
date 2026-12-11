@@ -1,6 +1,6 @@
 //! Dewey test `agt_drw_010_001_copilot_drawer_chrome`.
 
-include!("agt/harness.rs");
+include!("../harness.rs");
 
 pub fn agt_drw_010_001_copilot_drawer_chrome() {
     run(|window| async move {

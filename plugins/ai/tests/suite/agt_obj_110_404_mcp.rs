@@ -1,6 +1,6 @@
 //! Dewey test `agt_obj_110_404_mcp_tool_grant_checkboxes`.
 
-include!("agt/harness.rs");
+include!("../harness.rs");
 
 pub fn agt_obj_110_404_mcp_tool_grant_checkboxes() {
     run(|window| async move {

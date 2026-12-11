@@ -17,6 +17,13 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Changed
 
+- **Pepper UI in AI plugin** (`CNTRL-F-053` step 6 / #282, branch
+  `grok/issue-282-step6`): `ui/agt` and assistant logic move to `plugins/ai`;
+  shell plugin slots for top bar, status, and channel pins; core drops embedded
+  Pepper chrome and `sprint33` vault prefs.
+
+### Changed
+
 - **AI plugin scaffold and voice relocation** (`CNTRL-F-053` / #282, branch
   `grok/issue-282-ai-plugin`): `extensions/ai-hub` → `plugins/ai`
   (`central-plugin-ai`); voice stack and shell voice UI under

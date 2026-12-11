@@ -34,7 +34,9 @@ import {
 } from "staging-layouts.slint";
 import { SchemaWorkspace, SchemaUiBridge, TypeEditorScreen, PropertyEditorScreen, BoundTypeEditSidebar } from "cvs-scm.slint";
 import { SpaceSettingsWindow } from "space-settings.slint";
-import { CopilotDrawer, ZoneTopbar } from "topbar.slint";
+import { ZoneTopbar } from "topbar.slint";
+import { PluginUiBridge } from "plugin-slots.slint";
+export { PluginUiBridge, UiPluginTopbarBtn, UiPluginStatusItem, UiPluginChannelPin } from "plugin-slots.slint";
 import { Sprint15ObjectChrome, Sprint15Chrome } from "sprint-15-object-chrome.slint";
 export { Sprint15Chrome } from "sprint-15-object-chrome.slint";
 import { CvsDashboard, CvsDsh } from "cvs-dsh.slint";
@@ -173,7 +175,7 @@ export component CentralShell inherits Window {
             collapsed <=> CentralUiBridge.channels_rail_collapsed;
             hidden <=> CentralUiBridge.channels_rail_hidden;
             active-pin <=> CentralUiBridge.channels_active_pin;
-            ai-enabled: CentralUiBridge.ai_enabled;
+            channel-pins: PluginUiBridge.channel-pins;
             spaces: CentralUiBridge.spaces;
             hubs: CentralUiBridge.community_hubs;
             filter-query <=> CentralUiBridge.space_filter_query;
@@ -354,8 +356,7 @@ export component CentralShell inherits Window {
                         share-target <=> CentralUiBridge.share_target_space;
                         share-trigger <=> CentralUiBridge.share_trigger_label;
                         active-object-id: CentralUiBridge.active_object.id;
-                        copilot-open <=> CentralUiBridge.copilot_drawer_open;
-                        ai-enabled: CentralUiBridge.ai_enabled;
+                        plugin-launchers: PluginUiBridge.topbar-launchers;
                         can-back: CentralUiBridge.nav_can_back;
                         can-forward: CentralUiBridge.nav_can_forward;
                         settings-open <=> CentralUiBridge.settings_modal_open;
@@ -712,22 +713,22 @@ export component CentralShell inherits Window {
                     }
                 }
 
-                if CentralUiBridge.copilot_drawer_open && CentralUiBridge.ai_enabled : copilot-drawer := CopilotDrawer { }
             }
             // SHL.TOP.020.001 — status bar along the bottom of the canvas.
             if root.width >= 760px : StatusBar {
                 sync-tone: CentralUiBridge.sync_tone;
                 sync-label: CentralUiBridge.sync_status_label;
                 vault-private: CentralUiBridge.active_space_is_private;
-                ai-enabled: CentralUiBridge.ai_enabled;
-                pepper-open: CentralUiBridge.copilot_drawer_open;
+                plugin-status: PluginUiBridge.status-items;
                 object-stats: CentralUiBridge.active_view_mode == "object_editor" ? CentralUiBridge.status_object_stats : "";
                 version: SettingsUiBridge.app_version;
                 open-sync-settings => {
                     SettingsUiBridge.settings_tab = "vault";
                     CentralUiBridge.settings_modal_open = true;
                 }
-                open-pepper => { CentralUiBridge.copilot_drawer_open = true; }
+                open-plugin-status(plugin-id, item-id) => {
+                    PluginUiBridge.run-plugin-command(plugin-id, "copilot.open");
+                }
                 open-updates => {
                     SettingsUiBridge.settings_tab = "updates";
                     CentralUiBridge.settings_modal_open = true;

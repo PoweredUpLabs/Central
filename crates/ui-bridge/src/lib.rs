@@ -810,7 +810,6 @@ impl UiViewportSnapshot {
                 sync_health: SyncHealthState::SyncedUpToDate { connected_peers: 1 },
                 active_conflicts: Vec::new(),
                 search_query: String::new(),
-                pepper_drawer_open: false,
             },
             channel_preferences: None,
             home_dashboard: None,

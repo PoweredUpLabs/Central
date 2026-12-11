@@ -2,7 +2,7 @@
 
 use db_core::{ManagedDoc, ObjectType, PropertyValue, Visibility};
 
-include!("agt/harness.rs");
+include!("../harness.rs");
 
 pub fn agt_arb_410_501_conflict_pick_winner_card() {
     run(|window| async move {
@@ -44,7 +44,7 @@ pub fn agt_arb_410_501_conflict_pick_winner_card() {
             .collect();
         assert_eq!(branches.len(), 2);
 
-        let bridge = window.global::<central_shell::AgtBridge>();
+        let bridge = window.global::<central_plugin_ai::agt_ui::AgtBridge>();
         bridge.set_conflict_object_id(conflicts[0].object_id.clone().into());
         bridge.set_conflict_property(conflicts[0].property_key.clone().into());
         bridge.set_conflict_branch_0(branches[0].clone().into());

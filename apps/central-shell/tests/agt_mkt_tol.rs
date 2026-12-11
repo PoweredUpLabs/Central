@@ -5,36 +5,6 @@
 #[path = "suite/_slint_backend_shim.rs"]
 mod i_slint_backend_testing;
 
-#[path = "suite/agt_arb_410_501_conflict.rs"]
-mod agt_arb_410_501_conflict;
-#[path = "suite/agt_cmd_210_201_multi.rs"]
-mod agt_cmd_210_201_multi;
-#[path = "suite/agt_cmd_210_202_background.rs"]
-mod agt_cmd_210_202_background;
-#[path = "suite/agt_cmd_210_203_procedural.rs"]
-mod agt_cmd_210_203_procedural;
-#[path = "suite/agt_cmd_210_207.rs"]
-mod agt_cmd_210_207;
-#[path = "suite/agt_cmd_310_201_local.rs"]
-mod agt_cmd_310_201_local;
-#[path = "suite/agt_drw_010_001_copilot.rs"]
-mod agt_drw_010_001_copilot;
-#[path = "suite/agt_drw_210_501_context.rs"]
-mod agt_drw_210_501_context;
-#[path = "suite/agt_obj_110_401_system.rs"]
-mod agt_obj_110_401_system;
-#[path = "suite/agt_obj_110_402_temperature.rs"]
-mod agt_obj_110_402_temperature;
-#[path = "suite/agt_obj_110_403_scoped.rs"]
-mod agt_obj_110_403_scoped;
-#[path = "suite/agt_obj_110_404_mcp.rs"]
-mod agt_obj_110_404_mcp;
-#[path = "suite/agt_obj_210_501_persistent.rs"]
-mod agt_obj_210_501_persistent;
-#[path = "suite/agt_obj_210_502_agent.rs"]
-mod agt_obj_210_502_agent;
-#[path = "suite/agt_obj_210_503.rs"]
-mod agt_obj_210_503;
 #[path = "suite/hub_cus_010_401.rs"]
 mod hub_cus_010_401;
 #[path = "suite/mkt_str_010_001.rs"]
@@ -196,51 +166,6 @@ fn main() -> ExitCode {
 
 fn dispatch(module: &str, test: &str) {
     match (module, test) {
-        ("agt_arb_410_501_conflict", "agt_arb_410_501_conflict_pick_winner_card") => {
-            agt_arb_410_501_conflict::agt_arb_410_501_conflict_pick_winner_card()
-        }
-        ("agt_cmd_210_201_multi", "agt_cmd_210_201_multi_agent_command_center") => {
-            agt_cmd_210_201_multi::agt_cmd_210_201_multi_agent_command_center()
-        }
-        ("agt_cmd_210_202_background", "agt_cmd_210_202_background_task_monitor") => {
-            agt_cmd_210_202_background::agt_cmd_210_202_background_task_monitor()
-        }
-        ("agt_cmd_210_203_procedural", "agt_cmd_210_203_procedural_memory_browser") => {
-            agt_cmd_210_203_procedural::agt_cmd_210_203_procedural_memory_browser()
-        }
-        ("agt_cmd_210_207", "agt_cmd_210_207_ai_surfaces_absent_until_turned_on") => {
-            agt_cmd_210_207::agt_cmd_210_207_ai_surfaces_absent_until_turned_on()
-        }
-        ("agt_cmd_310_201_local", "agt_cmd_310_201_local_gguf_model_manager") => {
-            agt_cmd_310_201_local::agt_cmd_310_201_local_gguf_model_manager()
-        }
-        ("agt_drw_010_001_copilot", "agt_drw_010_001_copilot_drawer_chrome") => {
-            agt_drw_010_001_copilot::agt_drw_010_001_copilot_drawer_chrome()
-        }
-        ("agt_drw_210_501_context", "agt_drw_210_501_context_aware_chat") => {
-            agt_drw_210_501_context::agt_drw_210_501_context_aware_chat()
-        }
-        ("agt_obj_110_401_system", "agt_obj_110_401_system_prompt_editor") => {
-            agt_obj_110_401_system::agt_obj_110_401_system_prompt_editor()
-        }
-        ("agt_obj_110_402_temperature", "agt_obj_110_402_temperature_and_routing") => {
-            agt_obj_110_402_temperature::agt_obj_110_402_temperature_and_routing()
-        }
-        ("agt_obj_110_403_scoped", "agt_obj_110_403_scoped_space_memory_lock") => {
-            agt_obj_110_403_scoped::agt_obj_110_403_scoped_space_memory_lock()
-        }
-        ("agt_obj_110_404_mcp", "agt_obj_110_404_mcp_tool_grant_checkboxes") => {
-            agt_obj_110_404_mcp::agt_obj_110_404_mcp_tool_grant_checkboxes()
-        }
-        ("agt_obj_210_501_persistent", "agt_obj_210_501_persistent_conversation_thread") => {
-            agt_obj_210_501_persistent::agt_obj_210_501_persistent_conversation_thread()
-        }
-        ("agt_obj_210_502_agent", "agt_obj_210_502_agent_to_agent_query_hooks") => {
-            agt_obj_210_502_agent::agt_obj_210_502_agent_to_agent_query_hooks()
-        }
-        ("agt_obj_210_503", "agt_obj_210_503_create_and_bulk_edit_in_invited_space") => {
-            agt_obj_210_503::agt_obj_210_503_create_and_bulk_edit_in_invited_space()
-        }
         ("hub_cus_010_401", "hub_cus_010_401_custom_hub_join_host") => {
             hub_cus_010_401::hub_cus_010_401_custom_hub_join_host()
         }

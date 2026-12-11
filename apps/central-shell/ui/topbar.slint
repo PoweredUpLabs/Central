@@ -5,6 +5,7 @@
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { UiSearchHit } from "topbar/search-palette.slint";
 import { SyncPill } from "topbar/sync-pill.slint";
+import { PluginTopbarLauncher, PluginUiBridge, UiPluginTopbarBtn } from "plugin-slots.slint";
 
 export { UiSearchHit }
 
@@ -64,9 +65,7 @@ export component ZoneTopbar inherits FocusScope {
     in-out property <string> share-target;
     in-out property <string> share-trigger;
     in property <string> active-object-id;
-    in-out property <bool> copilot-open;
-    // Sprint 33 — Ask Pepper stays absent until the owner turns AI on.
-    in property <bool> ai-enabled: false;
+    in property <[UiPluginTopbarBtn]> plugin-launchers: [];
     in property <bool> can-back;
     in property <bool> can-forward;
     in-out property <bool> settings-open;
@@ -134,8 +133,8 @@ export component ZoneTopbar inherits FocusScope {
         } else if ((event.modifiers.control || root.shortcut-mod) && ((event.text == "n") || (event.text == "N"))) {
             root.create-default-object();
             accept
-        } else if (root.ai-enabled && (event.modifiers.control || root.shortcut-mod) && ((event.text == "j") || (event.text == "J"))) {
-            root.copilot-open = !root.copilot-open;
+        } else if (root.plugin-launchers.length > 0 && (event.modifiers.control || root.shortcut-mod) && ((event.text == "j") || (event.text == "J"))) {
+            PluginUiBridge.toggle-copilot-shortcut();
             accept
         } else {
             reject
@@ -337,42 +336,9 @@ export component ZoneTopbar inherits FocusScope {
                     clicked => { root.share-open = !root.share-open; }
                 }
 
-                // SHL.TOP.150.201 — Ask Pepper, a ghost button, only once AI is on.
-                if root.ai-enabled : Rectangle {
-                    width: pepper-row.preferred-width;
-                    height: 32px;
+                for launcher[index] in root.plugin-launchers : PluginTopbarLauncher {
                     y: (CentralTokens.layout-topbar-height - self.height) / 2;
-                    border-radius: CentralTokens.radius-md;
-                    background: root.copilot-open || pepper-touch.has-hover ? CentralTokens.color-bg-surface-card : transparent;
-
-                    pepper-row := HorizontalLayout {
-                        padding-left: 10px;
-                        padding-right: 12px;
-                        spacing: 6px;
-
-                        Image {
-                            source: CentralIcons.line-sparkle;
-                            colorize: CentralTokens.color-text-secondary;
-                            width: 16px;
-                            height: 16px;
-                            y: (parent.height - self.height) / 2;
-                        }
-                        Text {
-                            text: "Ask Pepper";
-                            color: CentralTokens.color-text-primary;
-                            font-size: 13px;
-                            vertical-alignment: center;
-                        }
-                    }
-
-                    pepper-touch := TouchArea {
-                        accessible-role: button;
-                        accessible-checkable: true;
-                        accessible-checked: root.copilot-open;
-                        accessible-label: "SHL.TOP.150.201.DSK";
-                        accessible-value: root.copilot-open ? "open" : "closed";
-                        clicked => { root.copilot-open = !root.copilot-open; }
-                    }
+                    item: launcher;
                 }
 
                 // SHL.TOP.130.201 — the one primary button: New.
@@ -522,31 +488,3 @@ export component ZoneTopbar inherits FocusScope {
     }
 }
 
-export component CopilotDrawer inherits Rectangle {
-    width: 320px;
-    horizontal-stretch: 0;
-    vertical-stretch: 1;
-    background: CentralTokens.color-bg-rail-inner;
-    border-width: 1px;
-    border-color: CentralTokens.color-border-subtle;
-    border-radius: CentralTokens.radius-lg;
-
-    VerticalLayout {
-        padding: CentralTokens.spacing-lg;
-        spacing: CentralTokens.spacing-sm;
-
-        Text {
-            text: "Ask Pepper";
-            color: CentralTokens.color-text-primary;
-            font-size: CentralTokens.font-h3;
-            font-weight: 700;
-        }
-
-        Text {
-            text: "Co-Pilot is ready for this object. Close it with the top bar toggle or Ctrl+J.";
-            color: CentralTokens.color-text-secondary;
-            font-size: CentralTokens.font-body-sm;
-            wrap: word-wrap;
-        }
-    }
-}

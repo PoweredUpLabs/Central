@@ -17,10 +17,12 @@ secrets = true
 serve_mcp = true
 
 [contributes]
-panels = []
-commands = []
-status_items = []
-settings_pages = []
+panels = ["agt.hq", "agt.copilot"]
+commands = ["pepper", "copilot.toggle", "copilot.open"]
+topbar_launchers = ["SHL.TOP.150.201.DSK"]
+status_items = ["SHL.TOP.150.101.DSK"]
+channel_pins = ["SHL.CHN.120.201.DSK"]
+settings_pages = ["ai.settings"]
 mcp_tools = []
 
 [requires]

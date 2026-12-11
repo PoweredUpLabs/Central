@@ -379,17 +379,6 @@ export component SettingsWindow inherits Rectangle {
                                 ? CentralUiBridge.ui_font_family + "|" + CentralUiBridge.icon_font_family + "|" + CentralUiBridge.icon_count
                                 : "unloaded";
                         }
-                        SettingsRow {
-                            divider: true;
-                            title: "Pepper";
-                            description: "Let Pepper answer questions and suggest edits while you write. Off until you turn it on.";
-                            SettingsToggle {
-                                on: CentralUiBridge.ai_enabled;
-                                code: "AGT.CMD.210.207.DSK";
-                                value: CentralUiBridge.ai_enabled ? "ai:on" : "ai:off";
-                                toggled => { CentralUiBridge.ai_enabled = !CentralUiBridge.ai_enabled; }
-                            }
-                        }
                     }
                 }
 
@@ -702,13 +691,6 @@ export component SettingsWindow inherits Rectangle {
                             description: "Ctrl F works too.";
                             SettingsKey { key: "Ctrl"; }
                             SettingsKey { key: "K"; }
-                        }
-                        SettingsRow {
-                            divider: true;
-                            title: "Ask Pepper";
-                            description: "Works once Pepper is on in Editor settings.";
-                            SettingsKey { key: "Ctrl"; }
-                            SettingsKey { key: "J"; }
                         }
                         SettingsRow {
                             divider: true;

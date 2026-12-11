@@ -35,10 +35,26 @@ pub trait Plugin: Send + Sync {
     fn mcp_tools(&self) -> Option<&dyn McpTools> {
         None
     }
+    fn topbar(&self) -> Option<&dyn Topbar> {
+        None
+    }
+    fn channel_rail(&self) -> Option<&dyn ChannelRail> {
+        None
+    }
     /// Optional loopback model runtime (CNTRL-F-014).
     fn contributed_local_runtime(&self) -> Option<&dyn ContributedLocalRuntime> {
         None
     }
+}
+
+/// Top bar launcher buttons (`SHL.HST.120.101.DSK`).
+pub trait Topbar: Send + Sync {
+    fn launchers(&self, host: &dyn Host) -> Vec<TopbarLauncher>;
+}
+
+/// Channel rail pin below the command center (`SHL.CHN.120.201.DSK`).
+pub trait ChannelRail: Send + Sync {
+    fn pins(&self, host: &dyn Host) -> Vec<ChannelPinItem>;
 }
 
 /// Canvas (Zone 4) panels.
@@ -147,6 +163,8 @@ pub enum Seam {
     StatusBar,
     Commands,
     Settings(String),
+    Topbar,
+    ChannelRail,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error, Serialize, Deserialize)]
@@ -318,6 +336,8 @@ pub enum CommandOutcome {
 #[non_exhaustive]
 pub struct StatusItem {
     pub id: String,
+    /// Dewey `accessible-label`; when empty the shell uses [`Self::id`].
+    pub dewey: String,
     pub text: String,
     pub icon: String,
     pub tone: Tone,
@@ -329,11 +349,16 @@ impl StatusItem {
     pub fn new(id: impl Into<String>, text: impl Into<String>, icon: impl Into<String>) -> Self {
         Self {
             id: id.into(),
+            dewey: String::new(),
             text: text.into(),
             icon: icon.into(),
             tone: Tone::Neutral,
             command: None,
         }
+    }
+    pub fn dewey(mut self, code: impl Into<String>) -> Self {
+        self.dewey = code.into();
+        self
     }
     pub fn tone(mut self, tone: Tone) -> Self {
         self.tone = tone;
@@ -342,6 +367,79 @@ impl StatusItem {
     pub fn on_click(mut self, command: impl Into<String>) -> Self {
         self.command = Some(command.into());
         self
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct TopbarLauncher {
+    pub id: String,
+    pub label: String,
+    pub icon: String,
+    pub dewey: String,
+    pub command: String,
+    pub shortcut: Option<String>,
+    pub checkable: bool,
+    pub checked: bool,
+}
+
+impl TopbarLauncher {
+    pub fn new(
+        id: impl Into<String>,
+        label: impl Into<String>,
+        icon: impl Into<String>,
+        dewey: impl Into<String>,
+        command: impl Into<String>,
+    ) -> Self {
+        Self {
+            id: id.into(),
+            label: label.into(),
+            icon: icon.into(),
+            dewey: dewey.into(),
+            command: command.into(),
+            shortcut: None,
+            checkable: false,
+            checked: false,
+        }
+    }
+    pub fn shortcut(mut self, keys: impl Into<String>) -> Self {
+        self.shortcut = Some(keys.into());
+        self
+    }
+    pub fn toggle(mut self, checked: bool) -> Self {
+        self.checkable = true;
+        self.checked = checked;
+        self
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct ChannelPinItem {
+    pub id: String,
+    pub dewey: String,
+    pub pin_key: String,
+    pub label: String,
+    pub icon: String,
+    pub selected: bool,
+}
+
+impl ChannelPinItem {
+    pub fn new(
+        id: impl Into<String>,
+        dewey: impl Into<String>,
+        pin_key: impl Into<String>,
+        label: impl Into<String>,
+        icon: impl Into<String>,
+    ) -> Self {
+        Self {
+            id: id.into(),
+            dewey: dewey.into(),
+            pin_key: pin_key.into(),
+            label: label.into(),
+            icon: icon.into(),
+            selected: false,
+        }
     }
 }
 

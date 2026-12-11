@@ -1,6 +1,6 @@
 //! Dewey test `agt_cmd_210_203_procedural_memory_browser`.
 
-include!("agt/harness.rs");
+include!("../harness.rs");
 
 pub fn agt_cmd_210_203_procedural_memory_browser() {
     run(|window| async move {

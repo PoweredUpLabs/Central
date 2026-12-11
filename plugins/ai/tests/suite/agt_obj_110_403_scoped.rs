@@ -1,6 +1,6 @@
 //! Dewey test `agt_obj_110_403_scoped_space_memory_lock`.
 
-include!("agt/harness.rs");
+include!("../harness.rs");
 
 pub fn agt_obj_110_403_scoped_space_memory_lock() {
     run(|window| async move {

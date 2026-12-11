@@ -7,6 +7,7 @@
 // (docs/taxonomy/dewey-proposed.md).
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
+import { UiPluginStatusItem } from "plugin-slots.slint";
 
 component StatusItem inherits Rectangle {
     in property <string> text;
@@ -66,14 +67,13 @@ export component StatusBar inherits Rectangle {
     in property <string> sync-tone: "offline";
     in property <string> sync-label: "";
     in property <bool> vault-private: true;
-    in property <bool> ai-enabled: false;
-    in property <bool> pepper-open: false;
+    in property <[UiPluginStatusItem]> plugin-status: [];
     // "412 words · 2 tasks open" for the open object; empty elsewhere.
     in property <string> object-stats: "";
     in property <string> version: "";
 
     callback open-sync-settings();
-    callback open-pepper();
+    callback open-plugin-status(string, string);
     callback open-updates();
 
     property <string> sync-word: root.sync-tone == "offline" ? "Offline"
@@ -130,15 +130,15 @@ export component StatusBar inherits Rectangle {
 
         Rectangle { horizontal-stretch: 1; }
 
-        StatusItem {
+        for item[index] in root.plugin-status : StatusItem {
             has-icon: true;
             icon: CentralIcons.line-sparkle;
-            icon-color: root.ai-enabled ? CentralTokens.color-accent-secondary : CentralTokens.color-text-muted;
-            text: !root.ai-enabled ? "Pepper off" : root.pepper-open ? "Pepper open" : "Pepper idle";
-            clickable: root.ai-enabled;
-            dewey: "SHL.TOP.150.101.DSK";
-            value: !root.ai-enabled ? "off" : root.pepper-open ? "open" : "idle";
-            clicked => { root.open-pepper(); }
+            icon-color: item.clickable ? CentralTokens.color-accent-secondary : CentralTokens.color-text-muted;
+            text: item.text;
+            clickable: item.clickable;
+            dewey: item.dewey;
+            value: item.value;
+            clicked => { root.open-plugin-status(item.plugin-id, item.item-id); }
         }
 
         if root.object-stats != "" : StatusItem {
