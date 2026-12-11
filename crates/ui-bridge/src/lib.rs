@@ -6,6 +6,7 @@ pub mod privacy;
 pub mod schema;
 pub mod search;
 pub mod settings;
+pub mod shared_with;
 pub mod sidebar;
 pub mod templates;
 pub mod type_draft;
@@ -27,6 +28,10 @@ pub use settings::{
     advance_idle_for_test, apply_settings_intent, clamp_auto_lock_secs, refresh_from_vault,
     refuses_non_local_dials, valid_local_api_port, vault_exists, DeviceRow, NetworkMode,
     SettingsError, SettingsIntent, SettingsState, LOCAL_API_DEFAULT_PORT, MIN_AUTO_LOCK_SECS,
+};
+pub use shared_with::{
+    append_shared_with_sidebar_row, project_shared_with_popover, refresh_active_shared_with,
+    shared_with_summary, UiSharedWithPopoverRow,
 };
 pub use sidebar::{
     apply_sidebar_intent, SidebarIntent, SidebarSession, SpaceHome as SidebarSpaceHome, WidgetKind,
@@ -53,8 +58,8 @@ use db_core::model::view::ViewLayout;
 use db_core::{
     canonical_task_status_owned, display_property_key, doc_property,
     object_is_done as vault_is_done, ChromeView, FilterOperator, FilterPredicate, QueryCapability,
-    VaultManager, DUE_DATE_KEY, TASK_STATUS_BACKLOG, TASK_STATUS_DESIGN, TASK_STATUS_DONE,
-    TASK_STATUS_IN_PROGRESS, TASK_STATUS_TODO,
+    VaultManager, DUE_DATE_KEY, SHARED_WITH_KEY, TASK_STATUS_BACKLOG, TASK_STATUS_DESIGN,
+    TASK_STATUS_DONE, TASK_STATUS_IN_PROGRESS, TASK_STATUS_TODO,
 };
 pub use editor::{
     apply_editor_intent, detect_markdown_shortcut, ensure_editable_body, filter_slash,
@@ -481,6 +486,11 @@ pub enum UiIntent {
     RevokeShareGrant {
         grant_id: String,
     },
+    /// Exclude or restore one object for a grantee (`SHL.RSB.410.401.DSK`).
+    ToggleSharedWithGrant {
+        object_id: String,
+        grant_id: String,
+    },
     SaveTypeSchema {
         type_key: String,
         property_name: String,
@@ -603,6 +613,11 @@ pub struct UiViewportSnapshot {
     /// Incoming backlinks for the open object (`CVS.BLK.150.101.DSK`).
     #[serde(default)]
     pub active_object_backlinks: Vec<UiObjectCard>,
+    /// "Who can see this" popover rows (`SHL.RSB.410.401.DSK`).
+    #[serde(default)]
+    pub active_shared_with_rows: Vec<UiSharedWithPopoverRow>,
+    #[serde(default)]
+    pub active_shared_with_popover_open: bool,
     /// Saved versions of the open object, newest first (`CVS.BLK.160.101.DSK`).
     pub active_object_revisions: Vec<UiRevision>,
     pub active_object_blocks: Vec<UiBlock>,
@@ -842,6 +857,8 @@ impl UiViewportSnapshot {
             active_object_description_visible: true,
             active_object_links: Vec::new(),
             active_object_backlinks: Vec::new(),
+            active_shared_with_rows: Vec::new(),
+            active_shared_with_popover_open: false,
             active_object_revisions: Vec::new(),
             active_object_blocks: Vec::new(),
             editor_undo: BTreeMap::new(),
@@ -1246,6 +1263,7 @@ impl UiViewportSnapshot {
                 self.active_object_property_rows =
                     property_rows_key(&self.active_object_properties);
                 self.active_object_local_rows = local_rows_key(&self.active_object_properties);
+                refresh_active_shared_with(self, vault);
                 self.active_object_type_id = vault
                     .type_object_by_key(&doc.space_id, doc.object_type.canonical_name())
                     .ok()
@@ -1265,6 +1283,8 @@ impl UiViewportSnapshot {
                 self.active_object_properties.clear();
                 self.active_object_property_rows.clear();
                 self.active_object_local_rows.clear();
+                self.active_shared_with_rows.clear();
+                self.active_shared_with_popover_open = false;
                 self.active_object_type_id.clear();
                 self.reset_active_header_layout();
                 self.active_object_links.clear();
@@ -1766,6 +1786,31 @@ impl UiViewportSnapshot {
             UiIntent::RevokeShareGrant { grant_id } => {
                 let _ = vault.revoke_share_grant(grant_id);
                 self.selected_grant_id.clear();
+            }
+            UiIntent::ToggleSharedWithGrant {
+                object_id,
+                grant_id,
+            } => {
+                let on = vault
+                    .shared_with(object_id)
+                    .ok()
+                    .and_then(|entries| {
+                        entries
+                            .into_iter()
+                            .find(|e| e.grant_id == *grant_id)
+                            .map(|e| {
+                                matches!(
+                                    vault.check_access(&e.grantee_key, object_id, false),
+                                    Ok(db_core::AccessDecision::Allow { .. })
+                                )
+                            })
+                    })
+                    .unwrap_or(false);
+                if on {
+                    let _ = vault.exclude_object(grant_id, object_id);
+                } else {
+                    let _ = vault.restore_object(grant_id, object_id);
+                }
             }
             UiIntent::SaveTypeSchema {
                 type_key,
@@ -3369,6 +3414,9 @@ fn build_ui_properties_for_doc(
         let mut row = empty_date_property(DUE_DATE_KEY);
         row.section = "object".to_string();
         out.push(row);
+    }
+    if !seen.contains(SHARED_WITH_KEY) {
+        append_shared_with_sidebar_row(vault, &doc.id, &mut out);
     }
     out
 }

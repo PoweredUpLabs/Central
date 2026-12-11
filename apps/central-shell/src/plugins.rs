@@ -13,7 +13,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 use central_plugin_sdk::registry::{PluginHost, UseError};
 use central_plugin_sdk::{semver::Version, Plugin, SettingValue, TierProof, SDK_VERSION};
-use db_core::VaultManager;
+use db_core::{GrantAccess, GrantScope, Grantee, GranteeKind, VaultManager};
 use serde::{Deserialize, Serialize};
 
 use crate::plugin_host::{os_secret_store, OsSecretStore, PluginWorker, ShellHost, UiRequest};
@@ -157,6 +157,20 @@ impl PluginRuntime {
 
     pub fn connect_vault(&self, vault: Arc<Mutex<VaultManager>>) {
         self.backend.set_vault(vault);
+        let installed: Vec<String> = self
+            .prefs
+            .lock()
+            .expect("plugin prefs")
+            .installed
+            .iter()
+            .filter(|(_, on)| **on)
+            .map(|(id, _)| id.clone())
+            .collect();
+        for id in installed {
+            if let Err(e) = self.sync_plugin_grants(&id, true) {
+                tracing::warn!("plugin {id} grants not synced: {e}");
+            }
+        }
     }
 
     pub fn on_ui_request(&self, listener: impl Fn(UiRequest) + Send + Sync + 'static) {
@@ -165,13 +179,55 @@ impl PluginRuntime {
 
     pub fn install(&self, id: &str) -> Result<(), UseError> {
         self.host.install(id)?;
+        self.sync_plugin_grants(id, true)?;
         self.set_installed(id, true);
         Ok(())
     }
 
     pub fn uninstall(&self, id: &str) -> Result<(), UseError> {
         self.host.uninstall(id)?;
+        self.sync_plugin_grants(id, false)?;
         self.set_installed(id, false);
+        Ok(())
+    }
+
+    /// Registers the plugin grantee and type-wide read grants from `[permissions] read_types`.
+    fn sync_plugin_grants(&self, plugin_id: &str, install: bool) -> Result<(), UseError> {
+        let vault = self.backend.connected_vault().ok_or_else(|| {
+            UseError::Plugin(central_plugin_sdk::PluginError::msg("vault not open"))
+        })?;
+        let manifest = self
+            .host
+            .manifest(plugin_id)
+            .ok_or_else(|| UseError::UnknownPlugin(plugin_id.to_string()))?;
+        let grantee_key = format!("plugin:{plugin_id}");
+        let mut vault = vault
+            .lock()
+            .map_err(|_| UseError::Plugin(central_plugin_sdk::PluginError::msg("vault lock")))?;
+        let _ = vault.revoke_grantee(&grantee_key);
+        if !install {
+            return Ok(());
+        }
+        let grantee = Grantee {
+            key: grantee_key.clone(),
+            kind: GranteeKind::Plugin,
+            label: manifest.plugin.name.clone(),
+            tier: None,
+        };
+        for type_key in &manifest.permissions.read_types {
+            for space in vault.list_spaces().map_err(vault_err)? {
+                vault
+                    .grant_access(
+                        &grantee,
+                        &GrantScope::Type {
+                            space_id: Some(space.space_id.clone()),
+                            type_key: type_key.clone(),
+                        },
+                        GrantAccess::Read,
+                    )
+                    .map_err(vault_err)?;
+            }
+        }
         Ok(())
     }
 
@@ -237,6 +293,10 @@ impl PluginRuntime {
             tracing::warn!("could not save {}: {e}", self.prefs_path.display());
         }
     }
+}
+
+fn vault_err(e: db_core::VaultError) -> UseError {
+    UseError::Plugin(central_plugin_sdk::PluginError::msg(e.to_string()))
 }
 
 static RUNTIME: OnceLock<PluginRuntime> = OnceLock::new();

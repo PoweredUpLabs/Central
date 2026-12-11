@@ -6,8 +6,9 @@
 // Callbacks mirror ObjectPageEditor so the shell can wire both to the same handlers.
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
-import { UiObjectCard, UiProperty } from "models.slint";
+import { UiObjectCard, UiProperty, UiSharedWithPopoverRow } from "models.slint";
 import { IconButton, PropertyLabel, PropertyRow, ObjectRow, CentralGlyphs } from "primitives.slint";
+import { SharedWithSidebarRow, SharedWithPopover } from "rsb/shared-with.slint";
 
 // SHL.RSB.210.101.DSK@edit-type: opens the editing type sidebar for the object's type.
 component EditTypeButton inherits Rectangle {
@@ -93,6 +94,8 @@ export component ObjectInspector inherits Rectangle {
     in-out property <string> new-prop-name: "";
     in-out property <string> new-prop-type: "text";
     in-out property <bool> type-picking: false;
+    in-out property <bool> shared-with-open: false;
+    in property <[UiSharedWithPopoverRow]> shared-with-rows: [];
 
     callback update-property(/* obj-id */ string, /* key */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool);
     callback add-property(/* obj-id */ string, /* name */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool, /* save-schema */ bool);
@@ -104,6 +107,9 @@ export component ObjectInspector inherits Rectangle {
     callback edit-type();
     callback move-to-type(/* obj-id */ string, /* key */ string);
     callback toggle-visibility(/* obj-id */ string, /* key */ string);
+    callback toggle-shared-with-row(/* grant-id */ string);
+    callback open-privacy-for-object();
+    callback move-shared-person(/* grantee-key */ string);
 
     width: CentralTokens.layout-inspector-width;
     horizontal-stretch: 0;
@@ -115,6 +121,16 @@ export component ObjectInspector inherits Rectangle {
     // sit under the properties; menu CVS.BLK.410.001.DSK.
     accessible-label: "SHL.RSB.210.101.DSK";
     accessible-value: "rows:" + root.rows-key;
+
+    SharedWithPopover {
+        object-id: root.active-object.id;
+        open <=> root.shared-with-open;
+        rows: root.shared-with-rows;
+        close => { root.shared-with-open = false; }
+        toggle-row(grant-id) => { root.toggle-shared-with-row(grant-id); }
+        open-privacy => { root.open-privacy-for-object(); }
+        move-private-space(key) => { root.move-shared-person(key); }
+    }
 
     // Left hairline (border-subtle), per the design.
     Rectangle {
@@ -223,7 +239,11 @@ export component ObjectInspector inherits Rectangle {
 
                         VerticalLayout {
                         for prop in root.properties : VerticalLayout {
-                            if prop.key != "icon" && prop.key != "icon_color" && prop.section != "local" && prop.section != "editor" : PropertyRow {
+                            if prop.key == "shared_with" : SharedWithSidebarRow {
+                                summary: prop.value;
+                                open-popover => { root.shared-with-open = true; }
+                            }
+                            if prop.key != "icon" && prop.key != "icon_color" && prop.key != "shared_with" && prop.section != "local" && prop.section != "editor" : PropertyRow {
                                 property: prop;
                                 read-only: prop.read_only;
                                 show-lock: root.show-locks;

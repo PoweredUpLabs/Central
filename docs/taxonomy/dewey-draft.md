@@ -269,6 +269,8 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RSB`, not `CVS` (
 - `SHL.RSB.010.001.DSK` Zone 5 right sidebar frame beside the object page: 320px, one panel at a time, chosen by mode (`properties`, `edit-type`, `history`) (📋) — `ui/rsb/right-sidebar.slint`; #200
 - `SHL.RSB.110.301.DSK` Properties button (Lucide `info`) and Ctrl+Shift+R open and close the right sidebar; replaces the `CVS.BLK.130.101.DSK@panel:*` toggle (📋) — `ui/cvs-blk.slint`, `ui/topbar.slint`; #200
 - `SHL.RSB.210.101.DSK` Properties sidebar: title, Edit type button (value `edit-type`), and one row per property in the type's Header then Properties panel order; Hidden never shows; app-set values (Created by, dates) read-only (📋) — `ui/inspector.slint`; #201
+- `SHL.RSB.210.401.DSK` Shared with row: computed System property chips; value `Only you` or a summary; opens the popover (📋) — `ui/rsb/shared-with.slint`; #218, tests: `shl_rsb_210_401_*`
+- `SHL.RSB.410.401.DSK` Who can see this popover: one row per grantee with via, private rule and a switch; Person rows offer Move to a private Space (📋) — `ui/rsb/shared-with.slint`; #218, tests: `shl_rsb_410_401_*`
 - `SHL.RSB.210.202.DSK` Local section: properties on this object only, not on its type; collapsed when the sidebar opens; values `collapsed`/`expanded` (header), `hint`, `add` (plus), `to-type:<key>` (Add to type); group value `local:<keys>` — `ui/inspector.slint`; #202
 - ~~`CVS.BLK.130.101.DSK`~~ Properties sidebar — **retired** 2026-12-11, replaced by `SHL.RSB.210.101.DSK` (#201); not reused
 - `SHL.RSB.220.101.DSK` Editing type sidebar: Cancel and Save at the top, then type name and plural, Layout, Templates and Properties; opens from Edit type in the properties sidebar (in the frame's `edit-type` mode) and from the Types panel's Edit (value `edit:<type id>`); its value is `type:<id>;widgets:names,layout,templates,properties` (📋) — `ui/schema/type-edit-sidebar.slint`, `ui/cvs-scm.slint`; #203
@@ -584,6 +586,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `ENG.XRT.010.102.COR` `crates/plugin-sdk` trust tier and category, effective tier (📋) — #213, tests: `eng_xrt_010_102_*`
 - `ENG.XRT.010.201.COR` `crates/plugin-sdk` seams, `Host` trait and host registry with permission checks (📋) — #213, tests: `eng_xrt_010_201_*`
 - `ENG.XRT.010.401.COR` `crates/plugin-sdk` SDK version compatibility (📋) — #213, tests: `eng_xrt_010_401_*`
+- `ENG.XRT.010.402.COR` Plugin host reads through the plugin grantee in the access ledger (`query_for_plugin`) (📋) — #218, tests: `eng_xrt_010_402_*`
 - `ENG.XRT.510.501.COR` `crates/plugin-sdk` MCP tool registry and routing for plugins (📋) — #213, tests: `eng_xrt_510_501_*`
 
 **ENG.SRV**

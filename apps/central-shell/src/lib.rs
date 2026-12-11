@@ -743,6 +743,22 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         slint_backlinks,
         |left, right| left.id == right.id,
     ));
+    let shared_with_rows: Vec<UiSharedWithPopoverRow> = snapshot
+        .active_shared_with_rows
+        .iter()
+        .map(|r| UiSharedWithPopoverRow {
+            grant_id: SharedString::from(r.grant_id.as_str()),
+            grantee_key: SharedString::from(r.grantee_key.as_str()),
+            label: SharedString::from(r.label.as_str()),
+            kind: SharedString::from(r.kind.as_str()),
+            via: SharedString::from(r.via.as_str()),
+            private: SharedString::from(r.private.as_str()),
+            on: r.on,
+            switchable: r.switchable,
+        })
+        .collect();
+    bridge.set_active_shared_with_rows(ModelRc::new(VecModel::from(shared_with_rows)));
+    bridge.set_active_shared_with_popover_open(snapshot.active_shared_with_popover_open);
     bridge.set_links_panel_digest(SharedString::from(snapshot.links_panel_digest.as_str()));
     // CVS.BLK.160.101 — Version history rows, newest first.
     let revisions: Vec<UiRevision> = snapshot
@@ -1117,6 +1133,31 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
             object_id: obj_id.to_string(),
             prop_key: prop_key.to_string(),
         });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    let weak_inspector = window.as_weak();
+    bridge.on_toggle_shared_with_row(move |grant_id| {
+        let Some(win) = weak_inspector.upgrade() else {
+            return;
+        };
+        let obj_id = win
+            .global::<CentralUiBridge>()
+            .get_active_object()
+            .id
+            .to_string();
+        let _ = tx.try_send(UiIntent::ToggleSharedWithGrant {
+            object_id: obj_id,
+            grant_id: grant_id.to_string(),
+        });
+    });
+
+    bridge.on_open_privacy_for_object(|| {
+        // Handled in Slint: opens Settings › Privacy & sharing on the Table tab.
+    });
+
+    bridge.on_move_shared_person(|_| {
+        // Person rows: move to a private Space (#159 tech debt — no flow yet).
     });
 
     let tx = ui_handle.intent_tx.clone();

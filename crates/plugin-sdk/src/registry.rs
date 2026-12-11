@@ -534,7 +534,7 @@ impl Host for PermissionedHost {
                 return Ok(Vec::new());
             }
         }
-        let rows = self.backend()?.query(q)?;
+        let rows = self.backend()?.query_for_plugin(&self.plugin_id, q)?;
         Ok(rows
             .into_iter()
             .filter(|o| read.contains(&o.type_key))
@@ -558,7 +558,7 @@ impl Host for PermissionedHost {
     ) -> Result<(), HostError> {
         let backend = self.backend()?;
         let type_key = backend
-            .object_type(object_id)?
+            .object_type_for_plugin(&self.plugin_id, object_id)?
             .ok_or_else(|| HostError::NotFound(object_id.to_string()))?;
         self.may_write(&type_key)?;
         backend.update_properties(object_id, props)
@@ -566,7 +566,7 @@ impl Host for PermissionedHost {
 
     fn object_type(&self, object_id: &str) -> Result<Option<String>, HostError> {
         let backend = self.backend()?;
-        let t = backend.object_type(object_id)?;
+        let t = backend.object_type_for_plugin(&self.plugin_id, object_id)?;
         Ok(t.filter(|t| {
             self.permissions.read_types.contains(t) || self.permissions.write_types.contains(t)
         }))

@@ -26,6 +26,12 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **Plugin-scoped reads and Shared with inspector** (`CNTRL-F-046` / #218, branch
+  `grok/issue-218-remaining`): plugin host queries run through
+  `plugin:{id}` grantee checks (`ENG.XRT.010.402`), the properties sidebar shows
+  a Shared with row and popover from the access ledger (`SHL.RSB.210.401`,
+  `SHL.RSB.410.401`, `ENG.VLT.320.289`), and the Space sidebar Shared data link
+  opens Privacy & sharing filtered to that Space (`SHL.SPC.230.105`).
 - **Templates widget in the editing type sidebar** (`CNTRL-F-041` / #205, branch
   `claude/issue-198-27eee5`): the type's templates as cards with the start of
   each body (`SHL.RSB.330.101`), a plus that adds and opens "New ‹type›"

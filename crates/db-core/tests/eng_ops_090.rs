@@ -27,9 +27,10 @@ fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
 fn eng_ops_090_101_non_owner_reads_go_through_access_check() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let mut gated = Vec::new();
-    for dir in ["crates/local-api/src", "extensions/ai-hub/src"] {
-        rust_files(&root.join(dir), &mut gated);
+    for entry in ["crates/local-api/src", "extensions/ai-hub/src"] {
+        rust_files(&root.join(entry), &mut gated);
     }
+    gated.push(root.join("apps/central-shell/src/plugin_host.rs"));
     assert!(!gated.is_empty(), "no non-owner sources found");
     let mut bad = Vec::new();
     for file in &gated {

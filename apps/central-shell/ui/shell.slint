@@ -540,6 +540,8 @@ export component CentralShell inherits Window {
                             if !CentralUiBridge.version_history_open && CentralUiBridge.right_sidebar_mode == "properties" : ObjectInspector {
                                 active-object: CentralUiBridge.active_object;
                                 properties <=> CentralUiBridge.active_object_properties;
+                                shared-with-open <=> CentralUiBridge.active_shared_with_popover_open;
+                                shared-with-rows: CentralUiBridge.active_shared_with_rows;
                                 space-name: CentralUiBridge.active_space_name;
                                 backlinks: CentralUiBridge.active_object_backlinks;
                                 show-locks: true;
@@ -567,6 +569,19 @@ export component CentralShell inherits Window {
                                 }
                                 toggle-visibility(obj-id, key) => {
                                     CentralUiBridge.toggle_property_visibility(obj-id, key);
+                                }
+                                toggle-shared-with-row(grant-id) => {
+                                    CentralUiBridge.toggle_shared_with_row(grant-id);
+                                }
+                                open-privacy-for-object() => {
+                                    SettingsPrivacyBridge.open-for-object(CentralUiBridge.active_object.id);
+                                    SettingsPrivacyBridge.set-view("table");
+                                    SettingsUiBridge.settings_tab = "privacy";
+                                    CentralUiBridge.settings_modal_open = true;
+                                    CentralUiBridge.active_shared_with_popover_open = false;
+                                }
+                                move-shared-person(key) => {
+                                    CentralUiBridge.move_shared_person(key);
                                 }
                                 create-option(obj-id, key, name, is-public) => {
                                     CentralUiBridge.create_select_option(obj-id, key, name, is-public);
