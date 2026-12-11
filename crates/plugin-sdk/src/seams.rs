@@ -587,6 +587,46 @@ pub enum SettingValue {
 
 // ---- MCP ------------------------------------------------------------------------------------
 
+/// What a tool does to the world. The policy gate (#141) decides on this.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum EffectClass {
+    /// Reads Central data.
+    Read,
+    /// Changes Central data (inside Central).
+    Write,
+    /// Leaves Central: mail, HTTP, outside MCP.
+    Outside,
+    /// Deletes outside Central.
+    OutsideDelete,
+    /// Spends or moves money.
+    Money,
+}
+
+impl EffectClass {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Read => "read",
+            Self::Write => "write",
+            Self::Outside => "outside",
+            Self::OutsideDelete => "outside_delete",
+            Self::Money => "money",
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<Self> {
+        match s {
+            "read" => Some(Self::Read),
+            "write" => Some(Self::Write),
+            "outside" => Some(Self::Outside),
+            "outside_delete" => Some(Self::OutsideDelete),
+            "money" => Some(Self::Money),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct McpTool {
@@ -595,6 +635,9 @@ pub struct McpTool {
     pub description: String,
     /// JSON Schema of the arguments.
     pub input_schema: serde_json::Value,
+    /// `None` is gated as [`EffectClass::Outside`].
+    #[serde(default)]
+    pub effect: Option<EffectClass>,
 }
 
 impl McpTool {
@@ -609,7 +652,17 @@ impl McpTool {
             title: title.into(),
             description: description.into(),
             input_schema,
+            effect: None,
         }
+    }
+
+    pub fn with_effect(mut self, effect: EffectClass) -> Self {
+        self.effect = Some(effect);
+        self
+    }
+
+    pub fn effective_effect(&self) -> EffectClass {
+        self.effect.unwrap_or(EffectClass::Outside)
     }
 }
 

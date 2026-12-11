@@ -4,13 +4,19 @@
 use std::io::Write;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use axum::body::Body;
 use axum::http::Request;
 use axum::Router;
-use central_plugin_ai::mcp::{self, McpServer, PROTOCOL_VERSION, TOOLS};
+use central_plugin_ai::mcp::{self, McpRegistry, McpServer, PROTOCOL_VERSION, TOOLS};
+use central_plugin_sdk::registry::PluginHost;
+use central_plugin_sdk::{
+    sdk_version, EffectClass, Host, Manifest, McpTool, McpTools, Plugin, PluginError,
+    RegisteredMcpTool, TierProof,
+};
 use db_core::{
     AiTier, LocalApiKey, LocalApiKeyAccess, LocalApiKeyGrant, ObjectType, PropertyFormat,
     PropertyValue, VaultManager, SCOPE_OBJECTS_READ, SCOPE_OBJECTS_WRITE, SCOPE_TASKS_WRITE,
@@ -65,6 +71,118 @@ fn full_key(vault: &Arc<Mutex<VaultManager>>, space: &str) -> LocalApiKey {
 
 fn app(vault: &Arc<Mutex<VaultManager>>) -> Router {
     test_router(vault.clone(), AuthState::new()).merge(mcp::router(vault.clone()))
+}
+
+fn mcp_app(vault: &Arc<Mutex<VaultManager>>, registry: Arc<dyn McpRegistry>) -> Router {
+    let server = McpServer::with_registry(vault.clone(), registry);
+    test_router(vault.clone(), AuthState::new()).merge(mcp::http::router_for(server))
+}
+
+struct RegistryFake {
+    manifest: Manifest,
+    calls: Arc<AtomicUsize>,
+}
+
+impl RegistryFake {
+    fn manifest(id: &str, tools: &[&str]) -> Manifest {
+        let mcp_tools = tools
+            .iter()
+            .map(|t| format!("\"{t}\""))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let toml = format!(
+            "[plugin]\nid = \"{id}\"\nname = \"{id}\"\nversion = \"0.1.0\"\nsdk = \"0.1\"\n\
+             [permissions]\nserve_mcp = false\n[contributes]\nmcp_tools = [{mcp_tools}]\n"
+        );
+        Manifest::from_toml(&toml).unwrap().0
+    }
+}
+
+impl Plugin for RegistryFake {
+    fn manifest(&self) -> &Manifest {
+        &self.manifest
+    }
+    fn mcp_tools(&self) -> Option<&dyn McpTools> {
+        Some(self)
+    }
+}
+
+impl McpTools for RegistryFake {
+    fn list(&self) -> Vec<McpTool> {
+        vec![
+            McpTool::new(
+                "do_write",
+                "Do write",
+                "Counts a write.",
+                json!({"type": "object"}),
+            )
+            .with_effect(EffectClass::Write),
+            McpTool::new("ping", "Ping", "Outside ping.", json!({"type": "object"})),
+        ]
+    }
+    fn call(&self, _host: &dyn Host, name: &str, _args: Value) -> Result<Value, PluginError> {
+        match name {
+            "do_write" | "ping" => {
+                self.calls.fetch_add(1, Ordering::SeqCst);
+                Ok(json!({"ok": true}))
+            }
+            other => Err(PluginError::msg(format!("unknown tool {other}"))),
+        }
+    }
+}
+
+struct AiServeMcp {
+    manifest: Manifest,
+}
+
+impl Plugin for AiServeMcp {
+    fn manifest(&self) -> &Manifest {
+        &self.manifest
+    }
+}
+
+fn registry_host() -> (Arc<PluginHost>, Arc<AtomicUsize>) {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let host = Arc::new(PluginHost::new(sdk_version()));
+    host.register(
+        Box::new(RegistryFake {
+            manifest: RegistryFake::manifest("central-plugin-tooly", &["do_write", "ping"]),
+            calls: calls.clone(),
+        }),
+        TierProof::FirstPartyBuild,
+    )
+    .unwrap();
+    let ai_toml =
+        "[plugin]\nid = \"central-plugin-ai\"\nname = \"ai\"\nversion = \"0.1.0\"\nsdk = \"0.1\"\n\
+        [permissions]\nserve_mcp = true\n[contributes]\nmcp_tools = []\n";
+    host.register(
+        Box::new(AiServeMcp {
+            manifest: Manifest::from_toml(ai_toml).unwrap().0,
+        }),
+        TierProof::FirstPartyBuild,
+    )
+    .unwrap();
+    host.install("central-plugin-tooly").unwrap();
+    host.install("central-plugin-ai").unwrap();
+    (host, calls)
+}
+
+struct HostCatalog(Arc<PluginHost>);
+
+impl McpRegistry for HostCatalog {
+    fn catalog(&self) -> Vec<RegisteredMcpTool> {
+        self.0
+            .host_for("central-plugin-ai")
+            .mcp_catalog()
+            .unwrap_or_default()
+    }
+
+    fn call(&self, qualified: &str, args: Value) -> Result<Value, String> {
+        self.0
+            .host_for("central-plugin-ai")
+            .call_mcp(qualified, args)
+            .map_err(|e| e.to_string())
+    }
 }
 
 async fn post(app: &Router, token: Option<&str>, body: &Value) -> (u16, Value) {
@@ -156,6 +274,39 @@ fn agt_cmd_010_501_initialize_and_tool_list() {
             assert_eq!(schema["additionalProperties"], false, "{t}");
         }
         assert_eq!(TOOLS.len(), 13);
+
+        let (phost, _calls) = registry_host();
+        let reg_app = mcp_app(&vault, Arc::new(HostCatalog(phost.clone())));
+        let (_, list_reg) = post(
+            &reg_app,
+            Some(&key.token),
+            &json!({"jsonrpc":"2.0","id":3,"method":"tools/list"}),
+        )
+        .await;
+        let reg_tools = list_reg["result"]["tools"].as_array().unwrap();
+        assert_eq!(reg_tools.len(), 15);
+        assert_eq!(reg_tools[13]["name"], "tooly_do_write");
+        assert_eq!(
+            reg_tools[13]["_meta"]["central/effect"].as_str(),
+            Some("write")
+        );
+        assert_eq!(reg_tools[14]["name"], "tooly_ping");
+        assert_eq!(
+            reg_tools[14]["_meta"]["central/effect"].as_str(),
+            Some("outside")
+        );
+
+        phost.uninstall("central-plugin-tooly").unwrap();
+        let (_, list_after) = post(
+            &reg_app,
+            Some(&key.token),
+            &json!({"jsonrpc":"2.0","id":4,"method":"tools/list"}),
+        )
+        .await;
+        assert_eq!(
+            list_after["result"]["tools"].as_array().unwrap().len(),
+            13
+        );
     });
 }
 
@@ -409,6 +560,35 @@ fn agt_cmd_010_401_gate_refuses_and_changes_nothing() {
         )
         .await;
         assert_eq!(res["isError"], true, "outside target: {res}");
+
+        let (phost, calls) = registry_host();
+        let reg_app = mcp_app(&vault, Arc::new(HostCatalog(phost)));
+        let (_, v) = post(
+            &reg_app,
+            Some(&cloud.token),
+            &call(10, "tooly_do_write", json!({})),
+        )
+        .await;
+        assert_eq!(v["error"]["code"], mcp::codes::FORBIDDEN, "{v}");
+        let (_, v) = post(
+            &reg_app,
+            Some(&key.token),
+            &call(11, "tooly_ping", json!({})),
+        )
+        .await;
+        assert_eq!(v["error"]["code"], mcp::codes::FORBIDDEN, "{v}");
+        assert_eq!(calls.load(Ordering::SeqCst), 0, "registry tools did not run");
+        let audit_reg = vault.lock().unwrap().list_local_api_audit(50).unwrap();
+        assert!(
+            audit_reg
+                .iter()
+                .any(|e| e.action == "tooly_do_write" && e.outcome == "denied")
+        );
+        assert!(
+            audit_reg
+                .iter()
+                .any(|e| e.action == "tooly_ping" && e.outcome == "denied")
+        );
 
         // Revoked key.
         vault.lock().unwrap().revoke_local_api_key(&key.key_id).unwrap();

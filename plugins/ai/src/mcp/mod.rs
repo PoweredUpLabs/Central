@@ -11,6 +11,7 @@
 
 pub mod bridge;
 pub mod http;
+pub mod registry;
 pub mod schema;
 pub mod tools;
 
@@ -18,10 +19,14 @@ use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use db_core::{LocalApiAuditEntry, LocalApiKey, VaultManager};
+use central_plugin_sdk::EffectClass;
+use db_core::{
+    LocalApiAuditEntry, LocalApiKey, VaultManager, SCOPE_OBJECTS_READ, SCOPE_OBJECTS_WRITE,
+};
 use serde_json::{json, Value};
 
 pub use http::router;
+pub use registry::{HostRegistry, McpRegistry};
 pub use schema::{tool_names, ToolDef, ToolEffect, TOOLS};
 
 /// MCP protocol revision this server speaks.
@@ -58,14 +63,20 @@ pub struct McpServer {
     vault: Arc<Mutex<VaultManager>>,
     limiter: Arc<Mutex<HashMap<String, VecDeque<Instant>>>>,
     calls_per_minute: usize,
+    registry: Arc<dyn McpRegistry>,
 }
 
 impl McpServer {
     pub fn new(vault: Arc<Mutex<VaultManager>>) -> Self {
+        Self::with_registry(vault, Arc::new(HostRegistry))
+    }
+
+    pub fn with_registry(vault: Arc<Mutex<VaultManager>>, registry: Arc<dyn McpRegistry>) -> Self {
         Self {
             vault,
             limiter: Arc::new(Mutex::new(HashMap::new())),
             calls_per_minute: DEFAULT_CALLS_PER_MINUTE,
+            registry,
         }
     }
 
@@ -116,7 +127,7 @@ impl McpServer {
         let reply = match method {
             "initialize" => ok(id, initialize_result()),
             "ping" => ok(id, json!({})),
-            "tools/list" => ok(id, tools::list()),
+            "tools/list" => ok(id, tools::list(&self.registry.catalog())),
             "tools/call" => self.call_tool(id, &key, &params),
             other => error(
                 id,
@@ -197,34 +208,90 @@ impl McpServer {
                 ),
             );
         }
-        let Some(def) = schema::tool(name) else {
+        if let Some(def) = schema::tool(name) {
+            if let Err(msg) = schema::validate_arguments(def, &args) {
+                audit("error");
+                return error(id, codes::INVALID_PARAMS, &msg);
+            }
+            if !key.has_scope(def.scope) {
+                audit("denied");
+                return error(
+                    id,
+                    codes::FORBIDDEN,
+                    &format!("this key lacks the {} scope needed for {name}", def.scope),
+                );
+            }
+            return match tools::call(&vault, key, def, &args) {
+                Ok(value) => {
+                    audit("ok");
+                    ok(id, tool_result(value, false))
+                }
+                Err((status, msg)) => {
+                    let refused = status == axum::http::StatusCode::FORBIDDEN
+                        || status == axum::http::StatusCode::UNAUTHORIZED;
+                    audit(if refused { "denied" } else { "error" });
+                    ok(id, tool_result(json!({ "error": msg }), true))
+                }
+            };
+        }
+
+        let Some(reg) = self
+            .registry
+            .catalog()
+            .into_iter()
+            .find(|t| t.qualified == name)
+        else {
             audit("error");
             return error(id, codes::INVALID_PARAMS, &format!("unknown tool: {name}"));
         };
-        if let Err(msg) = schema::validate_arguments(def, &args) {
+        if let Err(msg) = schema::validate_arguments_for(&reg.tool.input_schema, name, &args) {
             audit("error");
             return error(id, codes::INVALID_PARAMS, &msg);
         }
-        if !key.has_scope(def.scope) {
+        if let Err(msg) = registry_tool_allowed(key, reg.tool.effective_effect(), name) {
             audit("denied");
-            return error(
-                id,
-                codes::FORBIDDEN,
-                &format!("this key lacks the {} scope needed for {name}", def.scope),
-            );
+            return error(id, codes::FORBIDDEN, &msg);
         }
-        match tools::call(&vault, key, def, &args) {
+        match self.registry.call(name, args.clone()) {
             Ok(value) => {
                 audit("ok");
                 ok(id, tool_result(value, false))
             }
-            Err((status, msg)) => {
-                let refused = status == axum::http::StatusCode::FORBIDDEN
-                    || status == axum::http::StatusCode::UNAUTHORIZED;
-                audit(if refused { "denied" } else { "error" });
+            Err(msg) => {
+                audit("error");
                 ok(id, tool_result(json!({ "error": msg }), true))
             }
         }
+    }
+}
+
+const OUTSIDE_TOOL_MSG: &str =
+    "this tool leaves Central; API keys cannot call it until the approval gate (#141) exists";
+
+fn registry_tool_allowed(key: &LocalApiKey, effect: EffectClass, name: &str) -> Result<(), String> {
+    match effect {
+        EffectClass::Read => {
+            if key.has_scope(SCOPE_OBJECTS_READ) {
+                Ok(())
+            } else {
+                Err(format!(
+                    "this key lacks the {SCOPE_OBJECTS_READ} scope needed for {name}"
+                ))
+            }
+        }
+        EffectClass::Write => {
+            if key.has_scope(SCOPE_OBJECTS_WRITE) {
+                Ok(())
+            } else {
+                Err(format!(
+                    "this key lacks the {SCOPE_OBJECTS_WRITE} scope needed for {name}"
+                ))
+            }
+        }
+        EffectClass::Outside | EffectClass::OutsideDelete | EffectClass::Money => {
+            Err(OUTSIDE_TOOL_MSG.into())
+        }
+        _ => Err(OUTSIDE_TOOL_MSG.into()),
     }
 }
 

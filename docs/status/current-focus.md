@@ -29,9 +29,10 @@ work or wait for it to merge.
 
 ## 2. Where things were left
 
-**2026-12-11:** F-028 phase 3 (#297 / CNTRL-F-054) moves `agent-pepper` and
-`memory-vector` into `plugins/ai` (`pepper.rs` + `src/memory/`). Unblocks
-Agent Hub (#141) and type relocation (#299).
+**2026-12-11:** F-028 phase 4 (#298 / CNTRL-F-055) adds MCP `EffectClass` on plugin tools and
+exposes registry tools on the AI plugin MCP server. Phase 3 (#297 / CNTRL-F-054) moved
+`agent-pepper` and `memory-vector` into `plugins/ai`. Unblocks Agent Hub (#141) and type
+relocation (#299).
 
 ### Earlier snapshot (2026-12-03)
 

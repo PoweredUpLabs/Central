@@ -37,7 +37,8 @@ impl McpTools for Tooly {
             "Greet",
             "Says hello to a name.",
             json!({"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]}),
-        )]
+        )
+        .with_effect(EffectClass::Write)]
     }
     fn call(
         &self,
@@ -68,7 +69,28 @@ fn eng_xrt_510_501_mcp_registry_routes_and_guards() {
     let tools = host.mcp_tools();
     assert_eq!(tools.len(), 1);
     assert_eq!(tools[0].qualified, "hello_greet");
+    assert_eq!(tools[0].tool.effect, Some(EffectClass::Write));
+    assert_eq!(tools[0].tool.effective_effect(), EffectClass::Write);
     assert_eq!(tools[0].tool.input_schema["required"], json!(["name"]));
+
+    let legacy: McpTool = serde_json::from_value(json!({
+        "name": "legacy",
+        "title": "Legacy",
+        "description": "No effect field.",
+        "input_schema": {"type": "object"},
+    }))
+    .unwrap();
+    assert_eq!(legacy.effect, None);
+    assert_eq!(legacy.effective_effect(), EffectClass::Outside);
+
+    let fresh = McpTool::new(
+        "fresh",
+        "Fresh",
+        "Still outside by default.",
+        json!({"type": "object"}),
+    );
+    assert_eq!(fresh.effect, None);
+    assert_eq!(fresh.effective_effect(), EffectClass::Outside);
     assert_eq!(
         host.call_mcp("hello_greet", json!({"name": "Ada"}))
             .unwrap(),
