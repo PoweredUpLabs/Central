@@ -1435,7 +1435,8 @@ fn add_type_template(window: &CentralShell, vault: &VaultManager) -> Result<Stri
         .list_type_templates(&space_id, &type_key, &QueryCapability::owner())?
         .is_empty();
     let title = format!("New {}", type_name(&doc));
-    let made = vault.create_type_template(&space_id, &type_key, &title, Default::default(), first)?;
+    let made =
+        vault.create_type_template(&space_id, &type_key, &title, Default::default(), first)?;
     if first {
         // Made default at once: the draft and the widget start from it.
         TYPE_DRAFT.with(|slot| {

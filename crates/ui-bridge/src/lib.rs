@@ -3828,7 +3828,7 @@ fn make_ui_property(
 fn header_property_hover_tip(key: &str) -> Option<&'static str> {
     match key {
         "parent" => Some("The note one level up, such as a map of content"),
-        "x" => Some("A related note outside the Up line"),
+        "across" => Some("A related note outside the Up line"),
         _ => None,
     }
 }
