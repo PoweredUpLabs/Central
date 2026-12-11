@@ -772,7 +772,7 @@ export component ObjectRow inherits Rectangle {
 
     touch := TouchArea {
         accessible-role: button;
-        accessible-label: root.dewey != "" ? root.dewey : "object-row";
+        accessible-label: root.dewey;
         accessible-value: root.object.title;
         mouse-cursor: pointer;
         clicked => {

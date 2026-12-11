@@ -17,6 +17,14 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **Every shell control carries a Dewey code** (`CNTRL-T-024` / #185, branch
+  `claude/issue-198-27eee5`). About 145 clickable areas and text fields under
+  `apps/central-shell/ui` that had no `accessible-label`, and about 50 that
+  used a phrase in its place, now carry their draft code, with sub-actions told apart by
+  `accessible-value`. `eng_ops_010_101` now fails on an uncoded control or a
+  phrase label; backdrops are marked `dewey-exempt`. The New Type dialog
+  (`SHL.SPC.220.202.DSK`) now looks like the New space dialog.
+
 - **A note's header: Description switch and Up, X, Library** (`CNTRL-F-035` /
   #198, branch `claude/issue-198-27eee5`, open). The editing type sidebar has a
   Description Show / Hide switch (`SHL.RSB.320.205.DSK`, proposed); hiding keeps

@@ -125,7 +125,8 @@ fn wire_header_chrome(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
 }
 
 pub fn find_label(window: &CentralShell, label: &str) -> Result<ElementHandle, String> {
-    let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
+    // Keys use the `dewey_select` grammar: `CODE@value`, `@prefix*`, `@!x`, `#role`.
+    let found: Vec<_> = dewey_select(window, label).into_iter().collect();
     if found.len() != 1 {
         return Err(format!("expected one {label}, found {}", found.len()));
     }
@@ -189,3 +190,5 @@ pub fn set_shared(window: &CentralShell, type_key: &str) {
     bridge.set_space_id(SharedString::from(SPACE));
     bridge.set_type_key(SharedString::from(type_key));
 }
+
+include!("dewey_select.rs");

@@ -578,6 +578,8 @@ export component ObjectPageEditor inherits Flickable {
                         padding-right: CentralTokens.spacing-sm;
                         spacing: CentralTokens.spacing-xs;
                         TextInput {
+                            accessible-label: "CVS.BLK.170.101.DSK";
+                            accessible-value: "find-text";
                             width: 140px;
                             text <=> root.find-text;
                             color: CentralTokens.color-text-primary;
@@ -585,6 +587,8 @@ export component ObjectPageEditor inherits Flickable {
                             vertical-alignment: center;
                         }
                         TextInput {
+                            accessible-label: "CVS.BLK.170.101.DSK";
+                            accessible-value: "replace-text";
                             width: 140px;
                             text <=> root.replace-text;
                             color: CentralTokens.color-text-primary;
@@ -606,6 +610,9 @@ export component ObjectPageEditor inherits Flickable {
                                 vertical-alignment: center;
                             }
                             TouchArea {
+                                accessible-role: button;
+                                accessible-label: "CVS.BLK.170.101.DSK";
+                                accessible-value: "find";
                                 clicked => {
                                     root.emit-editor("find", root.find-text, "", "");
                                 }
@@ -626,6 +633,9 @@ export component ObjectPageEditor inherits Flickable {
                                 vertical-alignment: center;
                             }
                             TouchArea {
+                                accessible-role: button;
+                                accessible-label: "CVS.BLK.170.101.DSK";
+                                accessible-value: "replace";
                                 clicked => {
                                     root.emit-editor("replace", root.find-text, root.replace-text, "");
                                 }
@@ -724,6 +734,9 @@ export component ObjectPageEditor inherits Flickable {
                                     vertical-alignment: center;
                                 }
                                 TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "CVS.BLK.230.206.DSK";
+                                    accessible-value: "mention";
                                     clicked => {
                                         root.paste-link-choice = "mention";
                                         root.emit-editor("paste-link", root.focused-block-id, root.paste-link-url, "mention");
@@ -746,6 +759,9 @@ export component ObjectPageEditor inherits Flickable {
                                     vertical-alignment: center;
                                 }
                                 TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "CVS.BLK.230.206.DSK";
+                                    accessible-value: "bookmark";
                                     clicked => {
                                         root.paste-link-choice = "bookmark";
                                         root.emit-editor("paste-link", root.focused-block-id, root.paste-link-url, "bookmark");
@@ -768,6 +784,9 @@ export component ObjectPageEditor inherits Flickable {
                                     vertical-alignment: center;
                                 }
                                 TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "CVS.BLK.230.206.DSK";
+                                    accessible-value: "url";
                                     clicked => {
                                         root.paste-link-choice = "url";
                                         root.emit-editor("paste-link", root.focused-block-id, root.paste-link-url, "url");
@@ -790,6 +809,9 @@ export component ObjectPageEditor inherits Flickable {
                                     vertical-alignment: center;
                                 }
                                 TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "CVS.BLK.230.206.DSK";
+                                    accessible-value: "text";
                                     clicked => {
                                         root.paste-link-choice = "text";
                                         root.emit-editor("paste-link", root.focused-block-id, root.paste-link-url, "text");
@@ -854,8 +876,8 @@ export component ObjectPageEditor inherits Flickable {
                                     }
                                     plus-touch := TouchArea {
                                         accessible-role: button;
-                                        accessible-label: block.index == 0 ? "slash-plus" : "";
-                                        accessible-value: block.id;
+                                        accessible-label: "CVS.BLK.180.201.DSK";
+                                        accessible-value: "plus:" + block.id;
                                         clicked => {
                                             root.focused-block-id = block.id;
                                             root.slash-open = true;
@@ -1013,7 +1035,7 @@ export component ObjectPageEditor inherits Flickable {
                                         }
                                         TouchArea {
                                             accessible-role: checkbox;
-                                            accessible-label: "block-todo";
+                                            accessible-label: "CVS.BLK.210.201.DSK";
                                             accessible-value: block.checked ? "checked" : "unchecked";
                                             clicked => {
                                                 root.toggle-todo(block.id);
@@ -1204,8 +1226,8 @@ export component ObjectPageEditor inherits Flickable {
                         }
                         TouchArea {
                             accessible-role: button;
-                            accessible-label: "slash-plus";
-                            accessible-value: "empty";
+                            accessible-label: "CVS.BLK.180.201.DSK";
+                            accessible-value: "placeholder";
                             clicked => {
                                 root.slash-open = true;
                                 root.slash-query = "";
@@ -1248,6 +1270,7 @@ export component ObjectPageEditor inherits Flickable {
     }
 
     // Clicking anywhere outside an open menu closes it.
+    // dewey-exempt: backdrop, a click outside closes what is in front
     if root.object-menu-open || root.type-picker-open || root.icon-picker-open || root.block-menu-open : TouchArea {
         x: 0;
         y: 0;
@@ -1360,8 +1383,8 @@ export component ObjectPageEditor inherits Flickable {
             icon: CentralIcons.delete;
             has-icon: true;
             danger: true;
-            dewey: "object-menu:delete";
-            value: "ask";
+            dewey: "SHL.SPC.240.203.DSK";
+            value: "object:ask";
             clicked => { root.confirm-delete-open = true; }
         }
         if root.confirm-delete-open : MenuNote {
@@ -1370,8 +1393,8 @@ export component ObjectPageEditor inherits Flickable {
         if root.confirm-delete-open : MenuItem {
             label: "Delete for good";
             danger: true;
-            dewey: "object-menu:delete";
-            value: "confirm";
+            dewey: "SHL.SPC.240.203.DSK";
+            value: "object:confirm";
             clicked => {
                 root.confirm-delete-open = false;
                 root.object-menu-open = false;
@@ -1380,8 +1403,8 @@ export component ObjectPageEditor inherits Flickable {
         }
         if root.confirm-delete-open : MenuItem {
             label: "Cancel";
-            dewey: "object-menu:delete";
-            value: "cancel";
+            dewey: "SHL.SPC.240.203.DSK";
+            value: "object:cancel";
             clicked => { root.confirm-delete-open = false; }
         }
     }

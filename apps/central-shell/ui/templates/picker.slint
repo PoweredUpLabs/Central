@@ -61,7 +61,7 @@ export component TemplatePicker inherits Rectangle {
     border-width: 1px;
     border-color: CentralTokens.color-border-subtle;
     accessible-role: list;
-    accessible-label: "Template picker list";
+    accessible-label: "CVS.SCM.400.101.DSK";
     accessible-value: TemplatesUiBridge.picker_digest;
 
     VerticalLayout {
@@ -111,7 +111,7 @@ export component TemplatePicker inherits Rectangle {
             }
             TouchArea {
                 accessible-role: button;
-                accessible-label: index == 0 ? "CVS.SCM.400.102.DSK" : "Template picker row";
+                accessible-label: index == 0 ? "CVS.SCM.400.102.DSK" : "CVS.SCM.400.101.DSK";
                 accessible-value: row.editable
                     ? row.id
                     : "blank:" + row.id;
@@ -135,7 +135,7 @@ export component TemplatePicker inherits Rectangle {
             TouchArea {
                 accessible-role: button;
                 accessible-label: "CVS.SCM.400.101.DSK";
-                accessible-value: TemplatesUiBridge.picker_digest;
+                accessible-value: "titles";
                 clicked => { TemplatesUiBridge.refresh-picker(); }
             }
         }
@@ -154,8 +154,8 @@ export component TemplatePicker inherits Rectangle {
             }
             TouchArea {
                 accessible-role: button;
-                accessible-label: "Refresh template picker";
-                accessible-value: TemplatesUiBridge.picker_digest;
+                accessible-label: "CVS.SCM.400.101.DSK";
+                accessible-value: "refresh";
                 clicked => { TemplatesUiBridge.refresh-picker(); }
             }
         }

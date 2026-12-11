@@ -27,6 +27,8 @@ Prefer putting `accessible-role` / `accessible-label` on the interactive `TouchA
 | One primary control | Prefer a single interactive element per ID (entry control) |
 | Human text | Visible `text:` stays user-facing; do **not** put the Dewey ID in visible copy |
 | `@dewey` comments | Deferred to a later sprint — tags are `accessible-label` / test names only for now |
+| Every control | Every clickable `TouchArea` and every `TextInput` under `ui/` carries a Dewey `accessible-label` (with an `accessible-role`), on itself or on its parent element. `eng_ops_010_101` fails on one without, and on a phrase used as a label (`"Bin type " + id`). A backdrop that only closes what is in front takes `// dewey-exempt: <reason>` on the line above (#185) |
+| Shared codes | Controls of one feature share its code and differ by `accessible-value`. Tests pick one with the `dewey_select` grammar: `CODE@value`, `CODE@prefix*`, `CODE@!a@!b*` (drop those), `CODE#role` |
 
 ## Engines (non-UI crates)
 
