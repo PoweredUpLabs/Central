@@ -234,6 +234,8 @@ export global CentralUiBridge {
     // SHL.RSB.210.101 Properties sidebar: row keys, Type first ("type,tag,status"),
     // and the active object's type object id for the Edit type button.
     in-out property <string> active_object_property_rows: "type";
+    // SHL.RSB.210.202 — the Local section's keys, comma-separated.
+    in-out property <string> active_object_local_rows: "";
     in-out property <string> active_object_type_id: "";
     in-out property <[UiObjectCard]> active_object_links: [];
     in-out property <[UiObjectCard]> active_object_backlinks: [];
@@ -357,6 +359,8 @@ export global CentralUiBridge {
     // CVS.BLK.120.201.DSK select popover: add an option and give the object that value.
     callback create_select_option(/* obj_id */ string, /* prop_key */ string, /* name */ string, /* is_public */ bool);
     callback toggle_property_visibility(/* obj_id */ string, /* prop_key */ string);
+    // SHL.RSB.210.202 — a Local row's "Add to type".
+    callback move_property_to_type(/* obj_id */ string, /* prop_key */ string);
     callback add_property_to_object(/* obj_id */ string, /* prop_name */ string, /* prop_type */ string, /* value */ string, /* is_public */ bool, /* save_to_schema */ bool);
 
     callback update_block_text(/* obj_id */ string, /* block_id */ string, /* new_text */ string);
