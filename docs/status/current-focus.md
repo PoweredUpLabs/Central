@@ -1,7 +1,7 @@
 # Current focus — read this before you start
 
 > Handoff for any agent or person joining Central work. Last updated
-> 2026-12-10 (America/Denver). Update this file when the focus changes, and
+> 2026-12-11 (UTC). Update this file when the focus changes, and
 > add what you did to [`CHANGELOG.md`](../../CHANGELOG.md).
 >
 > Statements marked **(chat)** come from Powerline's decisions in the project
@@ -27,7 +27,13 @@ The aim right now is a staging test build Powerline can install and look at
 whether one of the open PRs below already changes it, and branch from that
 work or wait for it to merge.
 
-## 2. Where things were left (2026-12-03)
+## 2. Where things were left
+
+**2026-12-11:** F-028 phase 3 (#297 / CNTRL-F-054) moves `agent-pepper` and
+`memory-vector` into `plugins/ai` (`pepper.rs` + `src/memory/`). Unblocks
+Agent Hub (#141) and type relocation (#299).
+
+### Earlier snapshot (2026-12-03)
 
 **Later on 2026-12-03:** #72, #76, #77, #78, #79, #80, #81 and #82 are merged into
 `staging`, and the architecture doc is now [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md).

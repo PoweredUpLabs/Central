@@ -438,7 +438,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `AGT.DRW.150.301.DSK` Central Talk voice control bar (🧪)
 - `AGT.DRW.210.502.DSK` Central Talk voice turn loop UI (🧪)
 
-**AGT.RTR — Dual Inference Router (`crates/agent-pepper`)**
+**AGT.RTR — Dual Inference Router (`plugins/ai/src/agent/pepper.rs`)**
 
 - `AGT.RTR.210.201.COR` Route between local GGUF and cloud API (📋) — prior evidence (unverified, was 🧪): `DualInferenceRouter` + trait + Gemini URL validator + MockDualBackend; **no `llama-cpp-rs` / `rig-core` deps**
 - `AGT.RTR.210.202.COR` Agent provider layer — trait, presets, OpenAI-compatible / Anthropic / Gemini adapters (`extensions/ai-hub/src/agent/`) (🧪)
@@ -603,7 +603,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **ENG.VEC**
 
-- `ENG.VEC.210.101.COR` `crates/memory-vector` i8 quantized SIMD search (📋) — prior evidence (unverified, was ✅): (no path noted)
+- `ENG.VEC.210.101.COR` `plugins/ai/src/memory` i8 quantized SIMD search (📋) — prior evidence (unverified, was ✅): (no path noted)
 
 **ENG.XRT**
 

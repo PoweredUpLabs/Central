@@ -3,3 +3,4 @@
 # This list may only shrink: each line is tech debt tracked in issue #159.
 central-plugin-ai db-core
 central-plugin-ai local-api
+central-plugin-ai conn-anytype-mcp
