@@ -26,6 +26,26 @@ Every entry names its pull request or branch. "Open" means not merged into
   old bank code in core (`extensions/conn-banking-sync`, `installed-surfaces` banking and its
   sample panel) is removed. Codes `PLG.BNK.410.001`, `410.201`, `420.201`, `610.101`,
   `610.201`, `610.401`.
+- **Widgets rail: Edit widgets / manage sections** (`CNTRL-F-047` / #233). Edit widgets
+  (`SHL.SPC.280.201.DSK`) opens manage-sections (`SHL.SPC.280.101.DSK`) to reorder, hide,
+  and restore widget-rail sections; widget rows can be reordered and removed in edit mode.
+  Section order persists in Space channel preferences.
+
+- **Packs as plugin dependencies** (`CNTRL-F-043` / #217, branch
+  `claude/project-thread-wxmg97`, [#256](https://github.com/PoweredUpLabs/Central/pull/256)). A plugin that lists type packs in
+  `plugin.toml` (`[requires] packs`) gets an offer card on Install for the packs
+  the Space lacks; confirming installs the packs, then the plugin
+  (`MKT.TPK.210.203.DSK`). New Freelance & 1099 Financial Ops type pack (Time
+  block, Invoice, Transaction, Receipt) on the Packs tab. The plugin SDK rejects
+  pack ids that aren't lowercase kebab case.
+
+- **Every shell control carries a Dewey code** (`CNTRL-T-024` / #185, branch
+  `claude/issue-198-27eee5`). About 145 clickable areas and text fields under
+  `apps/central-shell/ui` that had no `accessible-label`, and about 50 that
+  used a phrase in its place, now carry their draft code, with sub-actions told apart by
+  `accessible-value`. `eng_ops_010_101` now fails on an uncoded control or a
+  phrase label; backdrops are marked `dewey-exempt`. The New Type dialog
+  (`SHL.SPC.220.202.DSK`) now looks like the New space dialog.
 
 - **Kanban exports use CNTRL- ids** (`PLG.GIT`, branch
   `claude/issue-204-layout-widget-n4t544`, [#255](https://github.com/PoweredUpLabs/Central/pull/255),

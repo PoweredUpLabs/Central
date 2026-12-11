@@ -402,9 +402,9 @@ pub async fn gallery_thumbnail_slot() -> Result<(), String> {
 pub async fn radial_clock() -> Result<(), String> {
     let window = open_shell()?;
     click_id(&window, "CvsQueryViews::qry-tab-timeline").await?;
-    expect_value(&window, "CVS.QRY.420.001.DSK", "540")?;
+    expect_value(&window, "CVS.QRY.420.001.DSK#slider", "540")?;
     click_id(&window, "CvsQueryViews::qry-clock-hour-6").await?;
-    expect_value(&window, "CVS.QRY.420.001.DSK", "360")?;
+    expect_value(&window, "CVS.QRY.420.001.DSK#slider", "360")?;
     let minute = window
         .global::<central_shell::CentralUiBridge>()
         .get_clock_minute_24h();

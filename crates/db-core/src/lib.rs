@@ -109,7 +109,8 @@ pub use store::{
     ACCOUNT_SPACE_ID, BACKUP_MANIFEST_VERSION, MANIFEST_FILE,
 };
 pub use surfaces::{
-    FavoriteNode, SidebarWidget, SidebarWidgetKind, ACCOUNT_FAVORITES_SPACE, MEETINGS_BUNDLE_ID,
+    sidebar_widget_section_title, FavoriteNode, SidebarWidget, SidebarWidgetKind,
+    ACCOUNT_FAVORITES_SPACE, MEETINGS_BUNDLE_ID, SIDEBAR_WIDGET_SECTION_IDS,
 };
 pub use templates_ops::{
     Cover, ObjectChromeFields, Prefill, FULL_WIDTH_KEY, TEMPLATE_LOCKED_KEY,

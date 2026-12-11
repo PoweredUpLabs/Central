@@ -81,8 +81,8 @@ pub fn cvs_scm_230_101_property_library_screen() {
             .global::<central_shell::SchemaUiBridge>()
             .set_content_model_open(true);
         wait_ms(Duration::from_millis(60)).await;
-        let _ = click_label(&window, "CVS.SCM.230.101.DSK").await;
-        let value = accessible_value(&window, "CVS.SCM.230.101.DSK")?;
+        let _ = click_label(&window, "CVS.SCM.230.101.DSK@format:*").await;
+        let value = accessible_value(&window, "CVS.SCM.230.101.DSK@format:*")?;
         let expected_prefix = "format:select|options:Done#blue,Open#green|types:note,task|objects:Alpha,Beta|refreshed:true";
         if !value.starts_with(expected_prefix) {
             return Err(format!("library value was {value}"));

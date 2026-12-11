@@ -480,7 +480,7 @@ export component ObjectPickerPopover inherits Rectangle {
                         font-size: CentralTokens.font-body-sm;
                         vertical-alignment: center;
                         accessible-role: text-input;
-                        accessible-label: "object-picker-search";
+                        accessible-label: "CVS.SCM.230.207.DSK";
                         accessible-value: "search:" + root.query;
                     }
 
@@ -533,8 +533,8 @@ export component ObjectPickerPopover inherits Rectangle {
 
                 row-touch := TouchArea {
                     accessible-role: button;
-                    accessible-label: "object-pick:" + row.id;
-                    accessible-value: row.type-key + ":" + row.title;
+                    accessible-label: "CVS.SCM.230.207.DSK";
+                    accessible-value: "pick:" + row.id;
                     mouse-cursor: pointer;
                     clicked => {
                         root.pick(row.id);
@@ -996,7 +996,7 @@ export component ObjectRow inherits Rectangle {
 
     touch := TouchArea {
         accessible-role: button;
-        accessible-label: root.dewey != "" ? root.dewey : "object-row";
+        accessible-label: root.dewey;
         accessible-value: root.object.title;
         mouse-cursor: pointer;
         clicked => {

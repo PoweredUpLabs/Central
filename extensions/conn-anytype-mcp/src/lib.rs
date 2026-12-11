@@ -429,6 +429,8 @@ impl AnytypeLocalClient {
             homepage_object_id: space_dto.homepage_object_id.clone(),
             homepage_object_title: "Home".to_string(),
             sidebar_view_mode: space_dto.sidebar_view_mode,
+            sidebar_section_order: Vec::new(),
+            sidebar_section_hidden: Vec::new(),
             default_object_type: map_anytype_type_key(&space_dto.default_object_type),
             notifications_enabled: true,
             remote_storage_relay: None,

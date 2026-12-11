@@ -979,6 +979,12 @@ pub struct ChannelPreferences {
     pub homepage_object_id: ObjectId,
     pub homepage_object_title: String,
     pub sidebar_view_mode: SidebarViewMode,
+    /// Collapsible widget-rail sections (`favorites`, `types`, …), in display order.
+    #[serde(default)]
+    pub sidebar_section_order: Vec<String>,
+    /// Section ids hidden from the widgets rail until restored in Edit widgets.
+    #[serde(default)]
+    pub sidebar_section_hidden: Vec<String>,
     pub default_object_type: ObjectType,
     pub notifications_enabled: bool,
     pub remote_storage_relay: Option<String>,

@@ -89,6 +89,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.RSB.010.001.DSK` Zone 5 right sidebar frame beside the object page: 320px, one panel at a time (properties, edit type or version history) <!-- #200; tests: shl_rsb_010_001_*; not promoted pending Joshua review -->
 - [ ] `SHL.RSB.110.301.DSK` Properties button (Lucide info) and Ctrl+Shift+R open and close the right sidebar <!-- #200; tests: shl_rsb_110_301_*; not promoted pending Joshua review -->
 - [ ] `SHL.RSB.210.101.DSK` Properties sidebar: the object's properties with their values in the type's order (Header, then Properties panel; Hidden never shows), with an Edit type button; replaces the old object-page properties panel <!-- #201; tests: shl_rsb_210_101_*; not promoted pending Joshua review -->
+- [ ] `SHL.RSB.210.202.DSK` Local section: properties added to this object only, collapsed by default with a hint; Add to type moves one into the type's Properties panel <!-- #202; tests: shl_rsb_210_202_*; not promoted pending Joshua review -->
 
 #### `SHL.ONB`
 
@@ -691,6 +692,8 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `SHL.SPC.110.202.DSK` Choose the Space home: a widget board, the link graph, or one object
 - [ ] `SHL.SPC.250.202.DSK` A new type appears as a sidebar widget that can be removed or hidden while the type remains, and a list widget shows a capped number of rows
 - [ ] `SHL.SPC.250.203.DSK` Drag sidebar entries to reorder them
+- [ ] `SHL.SPC.280.101.DSK` Manage widgets-rail sections: reorder, hide, and restore <!-- tests: shl_spc_280_101_* in apps/central-shell -->
+- [ ] `SHL.SPC.280.201.DSK` Edit widgets control on the widgets sidebar <!-- tests: shl_spc_280_201_* in apps/central-shell -->
 - [ ] `SHL.SPC.260.201.DSK` Create a folder in the wiki tree
 - [ ] `SHL.SPC.260.301.DSK` Drag a wiki page to a new parent or a new position among its siblings
 - [ ] `SHL.SPC.270.201.DSK` Open today’s journal page, creating that day’s page when it is missing
@@ -899,4 +902,4 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 Status: **planned, after alpha.** The core release stays as light as possible. Anything a person might not need is classed `pack` in [`docs/content-model/types.md`](content-model/types.md) and [`docs/content-model/properties.md`](content-model/properties.md), with a suggested pack, and arrives through the marketplace instead of the default install. This section adds only the install behavior; the marketplace itself stays in the `MKT` rows above.
 
 - [ ] `MKT.TPK.210.202.DSK` Quick-add pack: install a bundle of types and properties for a use case in one step, reusing any the Space already has instead of adding duplicates <!-- issue #138; tests: mkt_tpk_210_202_* in crates/installed-surfaces and apps/central-shell; first pack: packs/pack-media-library; not promoted pending Powerline review -->
-- [ ] `MKT.TPK.210.203.DSK` A tool lists the type and property packs it depends on, and installing the tool offers to install them first
+- [ ] `MKT.TPK.210.203.DSK` A tool lists the type and property packs it depends on, and installing the tool offers to install them first <!-- issue #217; tests: mkt_tpk_210_203_* in crates/installed-surfaces and apps/central-shell; plugins name packs in plugin.toml [requires] packs; first pack: packs/pack-freelance-ops; first plugin dependency waits on plugins/tempo (CNTRL-F-049); not promoted pending Powerline review -->

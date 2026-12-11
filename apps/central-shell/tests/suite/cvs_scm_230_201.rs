@@ -13,7 +13,7 @@ use db_core::{
     model::property_format_of, LibraryPropertyDraft, ObjectType, PropertyFormat, PropertyValue,
     VaultManager,
 };
-use i_slint_backend_testing::ElementHandle;
+use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use schema_ui::{wait_ms, SPACE};
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
@@ -212,7 +212,11 @@ pub fn cvs_scm_230_201_property_formats() {
                 .single_click(PointerEventButton::Left)
                 .await;
             wait_ms(Duration::from_millis(40)).await;
-            let picker = by_label(&window, "CVS.SCM.230.207.DSK");
+            // The picker list itself; its search field and rows share the code.
+            let picker: Vec<_> = by_label(&window, "CVS.SCM.230.207.DSK")
+                .into_iter()
+                .filter(|el| el.accessible_role() == Some(AccessibleRole::List))
+                .collect();
             if picker.len() != 1 {
                 return Err(format!("picker count {}", picker.len()));
             }
@@ -221,8 +225,11 @@ pub fn cvs_scm_230_201_property_formats() {
                 return Err(format!("picker was {picker_value}"));
             }
 
-            ElementHandle::find_by_accessible_label(&window, &format!("object-pick:{alpha_pick}"))
-                .next()
+            by_label(&window, "CVS.SCM.230.207.DSK")
+                .into_iter()
+                .find(|el| {
+                    el.accessible_value().unwrap_or_default() == format!("pick:{alpha_pick}")
+                })
                 .ok_or_else(|| format!("missing pick {alpha_pick}"))?
                 .single_click(PointerEventButton::Left)
                 .await;
@@ -234,8 +241,9 @@ pub fn cvs_scm_230_201_property_formats() {
                 .single_click(PointerEventButton::Left)
                 .await;
             wait_ms(Duration::from_millis(40)).await;
-            ElementHandle::find_by_accessible_label(&window, &format!("object-pick:{beta_pick}"))
-                .next()
+            by_label(&window, "CVS.SCM.230.207.DSK")
+                .into_iter()
+                .find(|el| el.accessible_value().unwrap_or_default() == format!("pick:{beta_pick}"))
                 .ok_or_else(|| format!("missing pick {beta_pick}"))?
                 .single_click(PointerEventButton::Left)
                 .await;

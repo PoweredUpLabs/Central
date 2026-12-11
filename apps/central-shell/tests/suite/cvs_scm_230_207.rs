@@ -10,7 +10,7 @@ use std::time::Duration;
 
 use central_shell::{bind_snapshot_to_slint, CentralShell};
 use db_core::{LibraryPropertyDraft, ObjectType, PropertyFormat, VaultManager};
-use i_slint_backend_testing::ElementHandle;
+use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use schema_ui::{wait_ms, SPACE};
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
@@ -117,8 +117,11 @@ pub fn cvs_scm_230_207_link_picker_types_and_condition() {
             add.single_click(PointerEventButton::Left).await;
             wait_ms(Duration::from_millis(40)).await;
 
+            // The picker list itself; its search field and rows share the code.
             let picker: Vec<_> =
-                ElementHandle::find_by_accessible_label(&window, "CVS.SCM.230.207.DSK").collect();
+                ElementHandle::find_by_accessible_label(&window, "CVS.SCM.230.207.DSK")
+                    .filter(|el| el.accessible_role() == Some(AccessibleRole::List))
+                    .collect();
             if picker.len() != 1 {
                 return Err(format!("picker count {}", picker.len()));
             }
@@ -126,12 +129,8 @@ pub fn cvs_scm_230_207_link_picker_types_and_condition() {
             if !value.contains("format:objects") || !value.contains("types:task") {
                 return Err(format!("link picker was {value}"));
             }
-            if ElementHandle::find_by_accessible_label(
-                &window,
-                &format!("object-pick:{project_id}"),
-            )
-            .next()
-            .is_some()
+            if ElementHandle::find_by_accessible_label(&window, "CVS.SCM.230.207.DSK")
+                .any(|el| el.accessible_value().unwrap_or_default() == format!("pick:{project_id}"))
             {
                 return Err("project offered in task-only picker".into());
             }

@@ -91,8 +91,8 @@ pub fn editor_layout_preview_inspector_and_blocks() {
                 .single_click(PointerEventButton::Left)
                 .await;
 
-            // Add property: open, name it, add.
-            with_value(&window, "CVS.BLK.120.202.DSK", "closed")?
+            // Add property from the Local section's plus: open, name it, add.
+            with_value(&window, "SHL.RSB.210.202.DSK", "add")?
                 .single_click(PointerEventButton::Left)
                 .await;
             ElementHandle::find_by_accessible_label(&window, "CVS.BLK.120.202.DSK")

@@ -63,6 +63,19 @@ fn eng_xrt_010_101_manifest_parses_and_validates() {
         );
     }
 
+    // 3b. Required pack ids must be lowercase kebab case too (`MKT.TPK.210.203.DSK`).
+    let packs = HELLO.replace("packs = []", "packs = [\"Bad_Pack\"]");
+    assert_ne!(packs, HELLO);
+    assert_eq!(
+        parse(&packs).unwrap_err(),
+        ManifestError::BadPackId("Bad_Pack".into())
+    );
+    let ok = HELLO.replace("packs = []", "packs = [\"pack-freelance-ops\"]");
+    assert_eq!(
+        parse(&ok).expect("good pack id").0.requires.packs,
+        vec!["pack-freelance-ops"]
+    );
+
     // 4. Duplicate contribution ids are refused.
     let dup = HELLO.replace(
         "status_items = [\"hello.status\"]",

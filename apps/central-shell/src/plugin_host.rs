@@ -129,6 +129,11 @@ impl ShellHost {
         *self.vault.lock().expect("plugin vault") = Some(vault);
     }
 
+    /// The connected vault, if any (`MKT.TPK.210.203.DSK` checks a plugin's packs in it).
+    pub fn connected_vault(&self) -> Option<Arc<Mutex<VaultManager>>> {
+        self.vault.lock().expect("plugin vault").clone()
+    }
+
     pub fn set_listener(&self, listener: impl Fn(UiRequest) + Send + Sync + 'static) {
         *self.listener.lock().expect("plugin listener") = Some(Arc::new(listener));
     }
