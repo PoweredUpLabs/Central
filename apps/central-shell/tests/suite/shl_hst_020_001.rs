@@ -1,15 +1,60 @@
-//! Dewey: `SHL.HST.020.001.MOB` — adaptive mobile bottom navigation.
+//! Dewey: `SHL.HST.020.001` — elastic desktop resize + adaptive mobile bottom navigation.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
+
+fn near(actual: f32, expected: f32) -> bool {
+    (actual - expected).abs() < 2.0
+}
 
 pub fn shl_hst_020_001_mobile_bottom_navigation() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
         let window = central_shell::CentralShell::new().expect("shell window");
+        central_shell::apply_shell_initial_window_size(&window);
         window.show().unwrap();
+
+        let contract: Vec<_> =
+            ElementHandle::find_by_accessible_label(&window, "SHL.HST.020.001.DSK").collect();
+        assert_eq!(contract.len(), 1, "desktop resize contract marker");
+        assert_eq!(
+            contract[0].accessible_value().as_deref(),
+            Some("elastic:min360x480")
+        );
+
+        // Default first-show size is a hint only; the window must grow past it (no Slint max cap).
+        window
+            .window()
+            .set_size(slint::LogicalSize::new(2560.0, 1440.0));
+        slint::platform::update_timers_and_animations();
+        let win_size = window
+            .window()
+            .size()
+            .to_logical(window.window().scale_factor());
+        assert!(
+            win_size.width >= 2550.0 && win_size.height >= 1430.0,
+            "window stuck below ultra-wide size: {win_size:?}"
+        );
+        let frame: Vec<_> =
+            ElementHandle::find_by_accessible_label(&window, "SHL.HST.010.001.DSK").collect();
+        assert_eq!(frame.len(), 1);
+        assert!(
+            near(frame[0].size().width, win_size.width),
+            "shell frame width {} vs window {}",
+            frame[0].size().width,
+            win_size.width
+        );
+        assert!(
+            near(frame[0].size().height, win_size.height),
+            "shell frame height {} vs window {}",
+            frame[0].size().height,
+            win_size.height
+        );
+
+        central_shell::apply_shell_initial_window_size(&window);
+        slint::platform::update_timers_and_animations();
 
         let hidden: Vec<_> =
             ElementHandle::find_by_accessible_label(&window, "SHL.HST.020.001.MOB").collect();

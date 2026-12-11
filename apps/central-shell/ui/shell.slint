@@ -122,8 +122,6 @@ export component CentralShell inherits Window {
     }
 
     title: "Central";
-    preferred-width: 1680px;
-    preferred-height: 920px;
     min-width: 360px;
     min-height: 480px;
     background: CentralTokens.color-bg-canvas;
@@ -139,6 +137,14 @@ export component CentralShell inherits Window {
 
     public function focus-topbar() {
         zone-topbar.grab-shortcut-focus();
+    }
+
+    resize-contract-marker := Rectangle {
+        width: 0px;
+        height: 0px;
+        accessible-role: text;
+        accessible-label: "SHL.HST.020.001.DSK";
+        accessible-value: "elastic:min360x480";
     }
 
     shell-frame := Rectangle {

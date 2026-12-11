@@ -15,6 +15,13 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+### Fixed
+
+- **Elastic desktop shell resize** (`CNTRL-B-007` / #277, branch
+  `grok/issue-277-elastic-resize`): drop `preferred-width` / `preferred-height` on
+  `CentralShell` (Win32 winit max-inner-size cap), apply 1680×920 initial size from
+  Rust, document the window-sizing contract for shipping and future platforms.
+
 ### Changed
 
 - **ViewLayout and ObjectLayout naming** (`CNTRL-T-029` / #232, branch

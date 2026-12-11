@@ -113,7 +113,13 @@ export global CentralTokens {
     out property <length> radius-xl: 16px;    // Corner/Large
     out property <length> radius-full: 999px; // Corner/Full
 
-    // 7. 4-Zone Windows 11 Shell Geometry
+    // 7. 4-Zone desktop shell geometry (`SHL.HST.020.001.DSK`)
+    // Initial window size only — applied from Rust (`apply_shell_initial_window_size`);
+    // do not set `preferred-*` on `CentralShell` (Win32 treats it as a resize cap).
+    out property <length> shell-default-width: 1680px;
+    out property <length> shell-default-height: 920px;
+
+    // Zone layout
     // Channel sidebar (Zone 1): full 200px, slim 64px icon rail, or hidden (0px).
     out property <length> layout-channels-rail-width: 200px;
     out property <length> layout-channels-rail-slim-width: 64px;
