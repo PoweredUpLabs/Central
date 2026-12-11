@@ -10,6 +10,8 @@ export struct UiContentModelRow {
     usage: string,
     binned: bool,
     format: string,
+    // "system" (locked) or "user".
+    tier: string,
 }
 
 export component ContentModelScreen inherits Rectangle {

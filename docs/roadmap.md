@@ -446,7 +446,7 @@ An entry is done when a Space created by the alpha build has it, with the right 
 
 #### Engine rule
 
-- [ ] `ENG.VLT.300.201.COR` Required types and properties refuse delete, rename and format changes; default ones accept all three; pack ones follow default rules once installed
+- [x] `ENG.VLT.300.201.COR` System types and properties refuse delete, rename and format changes; User ones (including the pre-installed ones with the hidden default flag) accept all three
 
 #### Required types
 
@@ -798,6 +798,11 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 - [ ] `CVS.SCM.260.201.DSK` A property can be limited to one collection instead of the whole space
 - [ ] `CVS.SCM.260.202.DSK` Reuse a property, template, or view definition in another space the same owner already belongs to
 - [ ] `CVS.SCM.260.203.DSK` One collection is the object's primary face in search and in the graph
+- [x] `CVS.SCM.210.110.DSK` Space settings > Content model > Object types lists User types first, then System types with a lock (epic #122)
+- [x] `CVS.SCM.230.110.DSK` Space settings > Content model > Properties lists User properties first, then System properties with a lock (epic #122)
+- [x] `CVS.SCM.210.204.DSK` Edit-type sidebar saves layout (Basic, Profile, Action), header position (left, center, right), properties view (line, list) and width; System types refuse changes (epic #122)
+- [x] `CVS.SCM.210.120.DSK` Layout preview canvas beside the edit-type sidebar follows layout, header position and properties view (epic #122)
+- [x] `SHL.SET.080.001.DSK` Space settings window opened from the button beside the space name (`SHL.SPC.120.201.DSK`), with nav rows `SHL.SET.080.101.DSK` (epic #122)
 - [ ] `CVS.BLK.150.201.DSK` Link two objects from the menu or the graph without inserting a block
 - [ ] `SHL.TOP.120.201.DSK` Save the current search as a new or existing collection
 

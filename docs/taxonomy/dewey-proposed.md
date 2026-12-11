@@ -57,3 +57,27 @@ Sub-actions keep the existing convention: they share the code and are told apart
 | `SHL.TOP.150.101.DSK` | Agent activity ("Pepper idle") | What Pepper is doing now: idle, thinking, running a task | `150` is Pepper (`150.201` opens the drawer); `1xx` read. |
 | `SHL.TOP.180.101.DSK` | Object stats ("412 words · 2 tasks open") | Counts for the open object | `180` is the next free group; `1xx` read. |
 | `SHL.SET.270.101.DSK` | Version ("v26.12.03b2") | The running build's version; a click opens Settings › Updates | Sits with Updates (`SHL.SET.270.201.DSK` is the new-version notice); `1xx` read. Chosen over `SHL.TOP.190.101.DSK` so the click belongs to Updates. |
+
+# Dewey codes for types and properties settings (epic #122)
+
+> Proposed Dec 10–11 for epic #122 and flagged to the owner. `SHL.RSB` (right sidebars) is a
+> proposed module, not yet in `v4-modules.yaml`; its codes match the Figma Team Library
+> component `type-edit-sidebar`.
+
+| Code | Part | What it covers |
+|---|---|---|
+| `SHL.SPC.120.201.DSK` | Settings button | Button beside the space name (top left) that opens space settings |
+| `SHL.SET.080.001.DSK` | `space-settings-window` | Space settings window: General, Notifications, Remote storage, Bin, Removal history, Content model |
+| `SHL.SET.080.101.DSK` | Nav row | One page in the space settings nav (value = page) |
+| `CVS.SCM.210.110.DSK` | Object types page | User types first, then System types with a lock |
+| `CVS.SCM.230.110.DSK` | Properties page | User properties first, then System properties with a lock |
+| `CVS.SCM.210.120.DSK` | `type-layout-preview` | Canvas preview of a type's layout beside the edit-type sidebar |
+| `CVS.SCM.210.204.DSK` | Layout settings | Saved layout, header position, properties view and width of a type |
+| `CVS.SCM.230.102.DSK` | Property name field | Name field in the property sidebar |
+| `SHL.RSB.220.101.DSK` | `type-edit-sidebar` | Edit-type sidebar (Anytype style) |
+| `SHL.RSB.310.201.DSK` | Type name and plural | Name fields in the edit-type sidebar |
+| `SHL.RSB.320.201.DSK` | Layout type | Basic, Profile or Action (Note layout removed) |
+| `SHL.RSB.320.202.DSK` | Header position | Left, Center or Right |
+| `SHL.RSB.320.203.DSK` | Properties view | Line, or List (grid of two or more columns) |
+| `SHL.RSB.320.204.DSK` | Full width | Width switch |
+| `SHL.RSB.340.101.DSK` | Header properties | Properties shown in the object header |
