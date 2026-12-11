@@ -80,4 +80,16 @@ fn eng_vlt_230_202_shared_property_format_fixed_after_creation() {
             "{object_type:?} should share stage"
         );
     }
+
+    // Direct property-object format write also refuses a User property format change.
+    vault
+        .set_property_object_format(&created.property_id, &PropertyFormat::Select)
+        .expect("writing the same format back is a no-op");
+    match vault
+        .set_property_object_format(&created.property_id, &PropertyFormat::Number)
+        .expect_err("user property format must stay fixed")
+    {
+        VaultError::FormatFixed { key } => assert_eq!(key, "stage"),
+        other => panic!("expected FormatFixed, got {other}"),
+    }
 }

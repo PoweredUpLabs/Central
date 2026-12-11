@@ -387,6 +387,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `CVS.SCM.210.202.DSK` Property schema designer / type inspector (📋)
 - `CVS.SCM.220.201.DSK` Reusable Template (`system/template`) block-tree editor (📋)
 - `CVS.SCM.220.202.DSK` Apply template to new object (📋)
+- `CVS.SCM.230.210.DSK` Delete property, in the property detail sidebar (User properties only) (📋) — `type-edit-sidebar.slint` (#195)
 
 ### Layer 3: AGT — Pepper AI & Agent Spaces
 

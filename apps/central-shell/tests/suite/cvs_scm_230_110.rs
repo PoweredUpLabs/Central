@@ -20,7 +20,14 @@ pub fn cvs_scm_230_110_properties_user_first_system_locked() {
     let stage = vault_mgr
         .create_property_object(SPACE, "stage", "Stage", PropertyFormat::Text)
         .expect("prop");
+    let task = vault_mgr
+        .create_object(SPACE, db_core::ObjectType::Task, "Launch", None)
+        .expect("task");
+    vault_mgr
+        .set_object_property(&task.id, "stage", "text", "Alpha", true)
+        .expect("set stage");
     let vault = Arc::new(Mutex::new(vault_mgr));
+    let check = vault.clone();
     drive_schema_ui(vault, move |window| async move {
         let bridge = window.global::<central_shell::SchemaUiBridge>();
         bridge.set_space_settings_open(true);
@@ -38,6 +45,60 @@ pub fn cvs_scm_230_110_properties_user_first_system_locked() {
             return Err("Stage should open an editable property sidebar".into());
         }
 
+        // Format is fixed even for User properties: attempting to cycle keeps it unchanged and surfaces an error.
+        let user_fmt = bridge.get_property_edit_format().to_string();
+        bridge.invoke_property_edit_cycle_format();
+        wait_ms(Duration::from_millis(40)).await;
+        if bridge.get_property_edit_format() != user_fmt.as_str() {
+            return Err("User property format changed".into());
+        }
+        if bridge.get_property_edit_error().is_empty() {
+            return Err("expected FormatFixed error message in property sidebar".into());
+        }
+
+        // User property shows Delete property (CVS.SCM.230.210.DSK) and asks before binning.
+        if crate::cvs_scm_210_110::visible_rows(&window, "CVS.SCM.230.210.DSK").is_empty() {
+            return Err("User property should show Delete property button".into());
+        }
+        bridge.invoke_property_edit_delete();
+        wait_ms(Duration::from_millis(40)).await;
+        if !bridge.get_property_delete_open() {
+            return Err("Delete property should open confirm dialog".into());
+        }
+        bridge.invoke_property_delete_confirm();
+        wait_ms(Duration::from_millis(60)).await;
+        if bridge.get_property_delete_open() || bridge.get_property_editor_open() {
+            return Err("confirming delete should close dialog and sidebar".into());
+        }
+        {
+            let v = check.lock().unwrap();
+            let rows =
+                ui_bridge::content_model_property_rows(&v, SPACE).map_err(|e| e.to_string())?;
+            if !rows.iter().any(|r| r.id == stage.id && r.binned) {
+                return Err("Stage should be in the bin after confirm".into());
+            }
+            // Restoring from the bin brings the property back with stored values intact.
+            ui_bridge::apply_schema_intent(
+                &v,
+                &ui_bridge::SchemaIntent::RestoreSchemaItem {
+                    id: stage.id.clone(),
+                },
+            )
+            .map_err(|e| e.to_string())?;
+            let restored_task = v
+                .get_object(&task.id)
+                .map_err(|e| e.to_string())?
+                .ok_or("task missing")?;
+            if restored_task
+                .public_properties
+                .get("stage")
+                .and_then(db_core::PropertyValue::as_text)
+                != Some("Alpha")
+            {
+                return Err("stored value did not survive property bin and restore".into());
+            }
+        }
+
         bridge.set_property_editor_open(false);
         let system_id = values
             .iter()
@@ -49,6 +110,9 @@ pub fn cvs_scm_230_110_properties_user_first_system_locked() {
         wait_ms(Duration::from_millis(80)).await;
         if !bridge.get_property_editor_open() || !bridge.get_property_edit_locked() {
             return Err("System property should open a locked sidebar".into());
+        }
+        if !crate::cvs_scm_210_110::visible_rows(&window, "CVS.SCM.230.210.DSK").is_empty() {
+            return Err("System property must not show Delete property button".into());
         }
         let format = bridge.get_property_edit_format().to_string();
         bridge.invoke_property_edit_cycle_format();

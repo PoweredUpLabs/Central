@@ -17,6 +17,14 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **User properties flow in Space settings** (`CNTRL-F-033` / #195, branch
+  `antigrav/cntrl-f-033-user-properties`, open): made every property's format
+  fixed once created (`set_property_object_format` returns `FormatFixed` for
+  both System and User properties; `PropertyEditSidebar` shows format as
+  read-only text); added User-only **Delete property** (`CVS.SCM.230.210.DSK`)
+  with a confirmation dialog that keeps stored values on bin/restore; opened the
+  new property's sidebar after `save_property_dialog` from Space settings; and
+  resolved Objects allowed types against the active Space's non-hidden types.
 - **User types flow in Space settings** (`CNTRL-F-032` / #194, branch
   `antigrav/cntrl-f-032-user-types`, open): retired the old `ContentModelScreen`
   and routed Type library directly to Space settings > Object types; added the
