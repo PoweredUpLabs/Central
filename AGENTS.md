@@ -83,22 +83,28 @@ cargo test -p central-shell --test cvs_blk          # one shell test target
 `voice-core`'s `whisper` feature builds whisper.cpp and needs cmake, clang and
 C++ headers; default builds leave it off.
 
-**Local checks (required before asking for a merge).** GitHub Actions is off,
-so run these locally and paste each summary line into the PR
-([`docs/testing/local-checks.md`](docs/testing/local-checks.md)):
+### Testing until 0.1.0 (component tests only)
 
-```bash
-cargo fmt --all --check
-SLINT_EMIT_DEBUG_INFO=1 scripts/ci/cargo-test-known-failures.sh \
-  .github/omarchy-known-failures.txt -- --workspace --exclude central-shell --all-targets
-SLINT_EMIT_DEBUG_INFO=1 scripts/ci/cargo-test-known-failures.sh \
-  .github/omarchy-known-failures.txt -- -p central-shell --all-targets
-cargo deny check licenses   # needs cargo-deny
-```
+Until the MVP ships as 0.1.0, keep testing small and fast:
 
-A run passes when the script prints `no new failures`. Clippy lints are set at
-workspace level in `Cargo.toml`; new code should pass `cargo clippy -D warnings`.
-Slint UI tests need `SLINT_EMIT_DEBUG_INFO=1` for release-profile builds.
+- **Test only what you touched.** Each PR builds and runs the component and
+  unit tests of the crates it changed, for example `cargo test -p db-core` or
+  `cargo test -p central-shell --test cvs_blk`. Never run the full workspace
+  test run on a PR.
+- **Keep test output short.** Paste only the summary lines into the PR, not
+  whole logs.
+- **Known staging failures aren't yours to fix.** If a test fails on `staging`
+  too, leave it and log it in issue #159.
+- Still run `cargo fmt --all --check`. GitHub Actions is off, so all checks run
+  locally.
+
+The full end-to-end and workspace run
+([`docs/testing/local-checks.md`](docs/testing/local-checks.md)) happens before
+cutting 0.1.0. Stricter testing rules come after the MVP.
+
+Clippy lints are set at workspace level in `Cargo.toml`; new code should pass
+`cargo clippy -D warnings`. Slint UI tests need `SLINT_EMIT_DEBUG_INFO=1` for
+release-profile builds.
 
 ### Repo gate tests (they fail on docs drift, not just code)
 
