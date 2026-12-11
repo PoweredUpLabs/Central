@@ -122,6 +122,14 @@ debug = "line-tables-only"
 [profile.dev.package."*"]
 debug = false
 
+# CNTRL-F-001 (#133): Slint compiles ui/central.slint into a ~36 MB generated Rust
+# module. On Windows MSVC (rustc 1.100.1), release opt-level = 3 aborts inside LLVM
+# (0xc0000409, STATUS_STACK_BUFFER_OVERRUN) on central-shell. Keeping central-shell at
+# opt-level = 1 lets every dependency stay at full opt-level = 3 while central-shell
+# links cleanly under ~1 GB RAM.
+[profile.release.package.central-shell]
+opt-level = 1
+
 [workspace.lints.clippy]
 # Pre-existing findings that fire under the sprint-34 pin (1.100.1).
 # Kept as allows so `cargo clippy -D warnings` can gate new code without

@@ -72,10 +72,84 @@ fn home_dir(env: &dyn Fn(&str) -> Option<String>) -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("."))
 }
 
+/// Which directory layout [`app_dirs_for`] resolves.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HostOs {
+    /// XDG Base Directory layout (Linux, Omarchy, other Unix).
+    Unix,
+    /// Windows known folders (`SHL.HST.030.002.WIN`).
+    Windows,
+}
+
+impl HostOs {
+    /// The layout for the OS this binary was built for.
+    pub fn current() -> Self {
+        if cfg!(windows) {
+            HostOs::Windows
+        } else {
+            HostOs::Unix
+        }
+    }
+}
+
+/// Folder name under the Windows known folders (`%APPDATA%\Central`, `%LOCALAPPDATA%\Central`).
+pub const WINDOWS_DIR_NAME: &str = "Central";
+
+/// Resolve Central's directories for the running OS from an injectable environment map.
+///
+/// Unix: XDG layout ([`app_dirs_for`] with [`HostOs::Unix`]). Windows: known folders
+/// ([`HostOs::Windows`]).
+pub fn app_dirs(env: &dyn Fn(&str) -> Option<String>) -> AppDirs {
+    app_dirs_for(HostOs::current(), env)
+}
+
+/// Resolve Central's directories for `os` from an injectable environment map.
+///
+/// A pure function of (OS, env), so the Windows layout is tested on Linux and the
+/// XDG layout on Windows.
+pub fn app_dirs_for(os: HostOs, env: &dyn Fn(&str) -> Option<String>) -> AppDirs {
+    match os {
+        HostOs::Unix => xdg_app_dirs(env),
+        HostOs::Windows => windows_app_dirs(env),
+    }
+}
+
+/// `SHL.HST.030.002.WIN`: vault root in the roaming profile (`%APPDATA%\Central`, the
+/// existing vault location); config, state and cache in the local profile
+/// (`%LOCALAPPDATA%\Central\config`, `\state`, `\cache`); no runtime dir.
+///
+/// When `APPDATA` or `LOCALAPPDATA` is missing, falls back to the default folders
+/// under `USERPROFILE` (`AppData\Roaming`, `AppData\Local`), then to the temp folder,
+/// never to the working folder.
+fn windows_app_dirs(env: &dyn Fn(&str) -> Option<String>) -> AppDirs {
+    let profile = || {
+        env_nonempty(env, "USERPROFILE")
+            .map(|p| win_join(&p, "AppData"))
+            .or_else(|| env_nonempty(env, "TEMP"))
+            .unwrap_or_else(|| std::env::temp_dir().to_string_lossy().into_owned())
+    };
+    let roaming = env_nonempty(env, "APPDATA").unwrap_or_else(|| win_join(&profile(), "Roaming"));
+    let local = env_nonempty(env, "LOCALAPPDATA").unwrap_or_else(|| win_join(&profile(), "Local"));
+    let local_root = win_join(&local, WINDOWS_DIR_NAME);
+    AppDirs {
+        data: PathBuf::from(win_join(&roaming, WINDOWS_DIR_NAME)),
+        config: PathBuf::from(win_join(&local_root, "config")),
+        state: PathBuf::from(win_join(&local_root, "state")),
+        cache: PathBuf::from(win_join(&local_root, "cache")),
+        runtime: None,
+    }
+}
+
+/// Join with `\` whatever OS runs the code, so the Windows layout reads the same in
+/// tests on Linux as on Windows.
+fn win_join(base: &str, child: &str) -> String {
+    format!("{}\\{child}", base.trim_end_matches(['\\', '/']))
+}
+
 /// Resolve Central's XDG directories from an injectable environment map.
 ///
 /// Empty or relative `XDG_*` values are ignored (XDG Base Directory Spec).
-pub fn app_dirs(env: &dyn Fn(&str) -> Option<String>) -> AppDirs {
+fn xdg_app_dirs(env: &dyn Fn(&str) -> Option<String>) -> AppDirs {
     let home = home_dir(env);
     let data = absolute_dir(env, "XDG_DATA_HOME")
         .unwrap_or_else(|| home.join(".local").join("share"))
@@ -623,7 +697,7 @@ mod tests {
     #[test]
     fn xdg_dirs_default_under_home() {
         let env = env_map(&[("HOME", "/home/joshua")]);
-        let dirs = app_dirs(&env);
+        let dirs = app_dirs_for(HostOs::Unix, &env);
         assert_eq!(
             dirs.data,
             PathBuf::from("/home/joshua/.local/share/central")
@@ -648,7 +722,7 @@ mod tests {
             ("XDG_CACHE_HOME", "/xdg/cache"),
             ("XDG_RUNTIME_DIR", "/run/user/1000"),
         ]);
-        let dirs = app_dirs(&env);
+        let dirs = app_dirs_for(HostOs::Unix, &env);
         assert_eq!(dirs.data, PathBuf::from("/xdg/data/central"));
         assert_eq!(dirs.config, PathBuf::from("/xdg/config/central"));
         assert_eq!(dirs.state, PathBuf::from("/xdg/state/central"));
@@ -663,7 +737,7 @@ mod tests {
             ("XDG_DATA_HOME", "relative/data"),
             ("XDG_CACHE_HOME", "./cache"),
         ]);
-        let dirs = app_dirs(&env);
+        let dirs = app_dirs_for(HostOs::Unix, &env);
         assert_eq!(
             dirs.data,
             PathBuf::from("/home/joshua/.local/share/central")

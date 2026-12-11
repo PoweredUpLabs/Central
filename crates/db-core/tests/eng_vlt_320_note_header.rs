@@ -91,7 +91,7 @@ fn eng_vlt_320_226_note_header_features_up_x_library() {
     let note_type = vault.get_object(&note_type_id(&vault)).unwrap().unwrap();
     let featured = type_featured_properties(&note_type);
     let want = [
-        prop_id(&vault, "up"),
+        prop_id(&vault, "parent"),
         prop_id(&vault, "x"),
         prop_id(&vault, "library"),
     ];
@@ -101,8 +101,8 @@ fn eng_vlt_320_226_note_header_features_up_x_library() {
     );
 
     for (key, name, format) in [
-        ("up", "Up", PropertyFormat::Objects),
-        ("x", "X", PropertyFormat::Objects),
+        ("parent", "Up", PropertyFormat::Objects),
+        ("x", "Across", PropertyFormat::Objects),
         ("library", "Library", PropertyFormat::Select),
     ] {
         let doc = vault.property_object_by_key(SPACE, key).unwrap().unwrap();
@@ -115,7 +115,10 @@ fn eng_vlt_320_226_note_header_features_up_x_library() {
             "{key} ships as a default"
         );
     }
-    let up = vault.property_object_by_key(SPACE, "up").unwrap().unwrap();
+    let up = vault
+        .property_object_by_key(SPACE, "parent")
+        .unwrap()
+        .unwrap();
     assert_eq!(
         up.public_properties.get("max_values"),
         Some(&PropertyValue::Text("1".into()))
@@ -150,7 +153,7 @@ fn eng_vlt_320_226_note_header_features_up_x_library() {
         vault
             .set_property_value(
                 &doc.id,
-                "up",
+                "parent",
                 PropertyValue::Objects(vec![map.id.clone()]),
                 true,
             )
@@ -185,7 +188,7 @@ fn eng_vlt_320_226_note_header_features_up_x_library() {
 
     let under_map = run(
         vec![FilterPredicate {
-            property_key: "up".into(),
+            property_key: "parent".into(),
             operator: FilterOperator::In,
             value: PropertyValue::Objects(vec![map.id.clone()]),
         }],
@@ -228,12 +231,12 @@ fn eng_vlt_320_280_type_property_moves_survive_restart() {
         let vault = VaultManager::init_or_load(dir.path()).unwrap();
         let note_type = note_type_id(&vault);
         let library = prop_id(&vault, "library");
-        let up = prop_id(&vault, "up");
+        let parent = prop_id(&vault, "parent");
         vault
             .attach_property_to_type_section(&note_type, &library, PropertySection::Hidden)
             .unwrap();
         vault
-            .attach_property_to_type_section(&note_type, &up, PropertySection::Panel)
+            .attach_property_to_type_section(&note_type, &parent, PropertySection::Panel)
             .unwrap();
         (note_type, library)
     };
@@ -241,11 +244,11 @@ fn eng_vlt_320_280_type_property_moves_survive_restart() {
     vault.ensure_zettelkasten_properties(SPACE).unwrap();
     let doc = vault.get_object(&note_type).unwrap().unwrap();
     let featured = type_featured_properties(&doc);
-    let up = prop_id(&vault, "up");
+    let parent = prop_id(&vault, "parent");
     assert!(!featured.contains(&library), "Library stays hidden");
-    assert!(!featured.contains(&up), "Up stays in the panel");
+    assert!(!featured.contains(&parent), "Up stays in the panel");
     assert!(read_id_list_prop(&doc, "hidden_properties").contains(&library));
-    assert!(read_id_list_prop(&doc, "panel_properties").contains(&up));
+    assert!(read_id_list_prop(&doc, "panel_properties").contains(&parent));
     assert!(
         featured.contains(&prop_id(&vault, "x")),
         "X stays in the header"

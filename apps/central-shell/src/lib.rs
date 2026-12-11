@@ -99,12 +99,12 @@ pub use privacy_host::{
 
 pub mod host_linux;
 pub use host_linux::{
-    app_dirs, check_update_notice, install_panic_report, load_appearance_prefs, load_omarchy_theme,
-    map_omarchy_colors_toml, migrate_legacy_data_dir, omarchy_theme_path, pick_backend,
-    pick_file_via_portal, resolve_startup_theme, save_appearance_prefs, save_file_via_portal,
-    set_omarchy_theme_follow, version_is_newer, write_update_notice_state, AppDirs,
-    AppearancePrefs, Backend, MappedTheme, UpdateNotice, APP_ID, CENTRAL_DARK_ACCENT,
-    CENTRAL_DARK_BG, CENTRAL_DARK_FG,
+    app_dirs, app_dirs_for, check_update_notice, install_panic_report, load_appearance_prefs,
+    load_omarchy_theme, map_omarchy_colors_toml, migrate_legacy_data_dir, omarchy_theme_path,
+    pick_backend, pick_file_via_portal, resolve_startup_theme, save_appearance_prefs,
+    save_file_via_portal, set_omarchy_theme_follow, version_is_newer, write_update_notice_state,
+    AppDirs, AppearancePrefs, Backend, HostOs, MappedTheme, UpdateNotice, APP_ID,
+    CENTRAL_DARK_ACCENT, CENTRAL_DARK_BG, CENTRAL_DARK_FG,
 };
 
 pub mod host_cli;
@@ -257,12 +257,12 @@ fn vault_data_dir_from_env(
         return PathBuf::from(custom);
     }
     if cfg!(windows) {
-        if let Some(appdata) = var("APPDATA") {
-            return PathBuf::from(appdata).join("Central");
-        }
-        return PathBuf::from("./central-vault-data");
+        // `%APPDATA%\Central` (SHL.HST.030.002.WIN); never a path relative to the working folder.
+        return host_linux::app_dirs_for(host_linux::HostOs::Windows, &|key| env(key)).data;
     }
-    host_linux::app_dirs(&|key| env(key)).data.join("vault")
+    host_linux::app_dirs_for(host_linux::HostOs::Unix, &|key| env(key))
+        .data
+        .join("vault")
 }
 
 fn to_slint_link(link: &ui_bridge::UiNavLink) -> UiNavLink {
@@ -695,6 +695,7 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
                     .collect::<Vec<_>>(),
             )),
             allowed_types_csv: SharedString::from(p.allowed_types_csv.as_str()),
+            hover_tip: SharedString::from(p.hover_tip.as_str()),
         })
         .collect();
     // SHL.RSB.210.101 — the sidebar's row keys and the type for Edit type.

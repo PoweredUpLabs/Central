@@ -30,6 +30,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.HST.010.003.DSK` Typography & icon font loader <!-- tests: shl_hst_010_003_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.HST.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar <!-- tests: shl_hst_020_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.HST.030.001.WIN` Windows 11 native `.exe` build without WebView2 <!-- tests: shl_hst_030_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.HST.030.002.WIN` Windows app folders: vault, config, state, cache and crash reports <!-- tests: shl_hst_030_002_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.HST.096.201.LNX` Optional Omarchy theme following maps the current theme into Central tokens and can be turned off <!-- sprint 58; tests: shl_hst_096_201_*; not promoted pending Joshua review -->
 - [ ] `SHL.HST.096.202.LNX` An update notice tells the user a newer package exists without writing files into the vault <!-- sprint 58; tests: shl_hst_096_202_*; not promoted pending Joshua review -->
 - [ ] `SHL.HST.096.101.LNX` No shortcut binding uses the Super key <!-- sprint 58; tests: shl_hst_096_101_*; not promoted pending Joshua review -->
@@ -148,6 +149,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `CVS.BLK.400.301.DSK` A locked template cannot be edited until unlocked <!-- sprint 57; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.400.302.DSK` Switching template is refused after the first user edit on the object <!-- sprint 57; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.120.101.DSK` Dynamic properties header <!-- tests: cvs_blk_120_101_properties_header in apps/central-shell/tests/suite/cvs_blk_120_101_properties_header.rs; not promoted pending Joshua review -->
+- [ ] `CVS.BLK.120.301.DSK` Hover tips on Up and Across header chips (#198) <!-- ui/cvs-blk.slint -->
 - [ ] `CVS.BLK.120.201.DSK` Inline property value editing <!-- tests: cvs_blk_120_201_inline_property_value in apps/central-shell/tests/cvs_blk_120_201_inline_property_value.rs; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.120.202.DSK` + Add Property schema popover <!-- tests: cvs_blk_120_202_add_property_popover in apps/central-shell/tests/cvs_blk_120_202_add_property_popover.rs; not promoted pending Joshua review -->
 - [ ] `CVS.BLK.120.401.DSK` Per-property privacy lock toggle <!-- tests: cvs_blk_120_401_property_privacy_lock in apps/central-shell/tests/cvs_blk_120_401_property_privacy_lock.rs; not promoted pending Joshua review -->
@@ -458,6 +460,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.QAH.030.202.BLD` No shell code opens a vault under a sprintNN subdirectory <!-- sprint 59; tests: eng_qah_030_202_*; not promoted pending Joshua review -->
 - [ ] `ENG.QAH.030.101.BLD` Every MVP roadmap ID has exactly one passing test whose name contains the ID <!-- sprint 59; tests: eng_qah_030_101_*; not promoted pending Joshua review -->
 - [ ] `ENG.QAH.040.101.BLD` Voice STAGING manual checklist / QA doc (CNTRL-T-016) <!-- docs: docs/testing/voice-staging-manual-checklist.md; not promoted pending Joshua review -->
+- [ ] `ENG.QAH.050.101.BLD` Release smoke test per OS: `docs/testing/release-smoke.md` plus `scripts/release.sh verify` <!-- tests: eng_qah_050_101_* in crates/db-core/tests; not promoted pending Joshua review -->
 
 #### `ENG.OPS`
 
@@ -473,6 +476,9 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.OPS.050.201.BLD` A vault fixture from the previous tagged release opens in this build <!-- sprint 58; tests: eng_ops_050_201_*; not promoted pending Joshua review -->
 - [ ] `ENG.OPS.050.202.BLD` Performance budgets for 10k objects, 10k-row paging and 2k-block typing are measured as tests <!-- sprint 58; tests: eng_ops_050_202_*; not promoted pending Joshua review -->
 - [ ] `ENG.OPS.050.101.BLD` The install doc names Omarchy, pacman/yay, XDG paths and the cloud-sync warning <!-- sprint 58; tests: eng_ops_050_101_*; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.100.101.BLD` `scripts/release.sh` builds the Windows release files locally (native or cross-compiled) into the same draft as Linux <!-- tests: eng_ops_100_101_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.100.102.BLD` Windows per-user NSIS installer (`packaging/windows/central.nsi`) with Start menu entry and vault-preserving uninstall <!-- tests: eng_ops_100_102_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `ENG.OPS.100.201.BLD` `scripts/release.sh promote` turns a smoke-tested batch into the production draft byte for byte <!-- tests: eng_ops_100_201_* in crates/db-core/tests; not promoted pending Joshua review -->
 - [ ] `ENG.OPS.090.101.BLD` Gate: non-owner surfaces read objects only through the access check, and nothing edits the access audit trail <!-- tests: eng_ops_090_101_* in crates/db-core; issue #218 -->
 
 

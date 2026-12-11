@@ -146,6 +146,9 @@ pub struct UiProperty {
     /// Object properties: allowed type keys, comma-separated; empty means any type.
     #[serde(default)]
     pub allowed_types_csv: String,
+    /// Header chip hover copy (`CVS.BLK.120.301.DSK`); empty when there is no tip.
+    #[serde(default)]
+    pub hover_tip: String,
 }
 
 /// One linked object in an Objects-format property (chip or picker row).
@@ -3612,6 +3615,7 @@ fn empty_date_property(key: &str) -> UiProperty {
         linked_objects: Vec::new(),
         picker_candidates: Vec::new(),
         allowed_types_csv: String::new(),
+        hover_tip: String::new(),
     }
 }
 
@@ -3810,6 +3814,18 @@ fn make_ui_property(
         linked_objects,
         picker_candidates,
         allowed_types_csv,
+        hover_tip: header_property_hover_tip(key)
+            .unwrap_or_default()
+            .to_string(),
+    }
+}
+
+/// Zettelkasten header chips (#198, `CVS.BLK.120.301.DSK`).
+fn header_property_hover_tip(key: &str) -> Option<&'static str> {
+    match key {
+        "parent" => Some("The note one level up, such as a map of content"),
+        "x" => Some("A related note outside the Up line"),
+        _ => None,
     }
 }
 

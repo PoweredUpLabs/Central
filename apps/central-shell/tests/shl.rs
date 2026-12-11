@@ -35,6 +35,8 @@ mod shl_hst_010_003;
 mod shl_hst_020_001;
 #[path = "suite/shl_hst_030_001.rs"]
 mod shl_hst_030_001;
+#[path = "suite/shl_hst_030_002.rs"]
+mod shl_hst_030_002;
 #[path = "suite/shl_hst_070_003.rs"]
 mod shl_hst_070_003;
 #[path = "suite/shl_hst_070_005.rs"]
@@ -336,6 +338,9 @@ fn dispatch(module: &str, test: &str) {
         }
         ("shl_hst_030_001", "shl_hst_030_001_win11_native_exe_without_webview2") => {
             shl_hst_030_001::shl_hst_030_001_win11_native_exe_without_webview2()
+        }
+        ("shl_hst_030_002", "shl_hst_030_002_windows_app_dirs") => {
+            shl_hst_030_002::shl_hst_030_002_windows_app_dirs()
         }
         ("shl_hst_410_201", "shl_hst_410_201_link_opens_space_object_block_file_or_member") => {
             shl_hst_410_201::shl_hst_410_201_link_opens_space_object_block_file_or_member()
@@ -769,6 +774,7 @@ const TESTS: &[(&str, &str)] = &[
         "shl_hst_030_001",
         "shl_hst_030_001_win11_native_exe_without_webview2",
     ),
+    ("shl_hst_030_002", "shl_hst_030_002_windows_app_dirs"),
     (
         "shl_hst_410_201",
         "shl_hst_410_201_link_opens_space_object_block_file_or_member",
