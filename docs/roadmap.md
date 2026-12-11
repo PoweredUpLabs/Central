@@ -685,6 +685,8 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `SHL.SPC.110.202.DSK` Choose the Space home: a widget board, the link graph, or one object
 - [ ] `SHL.SPC.250.202.DSK` A new type appears as a sidebar widget that can be removed or hidden while the type remains, and a list widget shows a capped number of rows
 - [ ] `SHL.SPC.250.203.DSK` Drag sidebar entries to reorder them
+- [ ] `SHL.SPC.280.101.DSK` Manage widgets-rail sections: reorder, hide, and restore <!-- tests: shl_spc_280_101_* in apps/central-shell -->
+- [ ] `SHL.SPC.280.201.DSK` Edit widgets control on the widgets sidebar <!-- tests: shl_spc_280_201_* in apps/central-shell -->
 - [ ] `SHL.SPC.260.201.DSK` Create a folder in the wiki tree
 - [ ] `SHL.SPC.260.301.DSK` Drag a wiki page to a new parent or a new position among its siblings
 - [ ] `SHL.SPC.270.201.DSK` Open today’s journal page, creating that day’s page when it is missing

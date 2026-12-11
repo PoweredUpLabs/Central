@@ -133,6 +133,10 @@ mod shl_spc_260_201;
 mod shl_spc_260_301;
 #[path = "suite/shl_spc_270_201.rs"]
 mod shl_spc_270_201;
+#[path = "suite/shl_spc_280_101.rs"]
+mod shl_spc_280_101;
+#[path = "suite/shl_spc_280_201.rs"]
+mod shl_spc_280_201;
 #[path = "suite/shl_spc_320_201.rs"]
 mod shl_spc_320_201;
 #[path = "suite/shl_spc_410_101.rs"]
@@ -557,6 +561,12 @@ fn dispatch(module: &str, test: &str) {
         ("shl_spc_270_201", "shl_spc_270_201_open_todays_journal_page") => {
             shl_spc_270_201::shl_spc_270_201_open_todays_journal_page()
         }
+        ("shl_spc_280_101", "shl_spc_280_101_manage_widgets_rail_sections") => {
+            shl_spc_280_101::shl_spc_280_101_manage_widgets_rail_sections()
+        }
+        ("shl_spc_280_201", "shl_spc_280_201_edit_widgets_control_opens_manage_sections") => {
+            shl_spc_280_201::shl_spc_280_201_edit_widgets_control_opens_manage_sections()
+        }
         ("shl_spc_320_201", "shl_spc_320_201_space_conversation_entry") => {
             shl_spc_320_201::shl_spc_320_201_space_conversation_entry()
         }
@@ -954,6 +964,14 @@ const TESTS: &[(&str, &str)] = &[
     (
         "shl_spc_270_201",
         "shl_spc_270_201_open_todays_journal_page",
+    ),
+    (
+        "shl_spc_280_101",
+        "shl_spc_280_101_manage_widgets_rail_sections",
+    ),
+    (
+        "shl_spc_280_201",
+        "shl_spc_280_201_edit_widgets_control_opens_manage_sections",
     ),
     (
         "shl_spc_320_201",

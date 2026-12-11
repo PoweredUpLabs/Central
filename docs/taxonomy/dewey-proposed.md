@@ -195,6 +195,16 @@ Parts share the code and differ by value: the strip `strip` (role `tab-list`), e
 `tab:<object-id>` (role `tab`, checked when active), each × `close:<object-id>` (role
 `button`). The dead ‹ › arrows are not labelled; if wired they take `SHL.TOP.110.102.DSK`.
 
+# Dewey codes for widgets-rail edit flow (CNTRL-F-047)
+
+> **Status: proposed in #233 (2026-12-11).** Team Library targets: `widgets-edit-control`,
+> `widgets-manage-sections`. Used in Slint pending Powerline approval.
+
+| Code | Part | What it covers | Why this slot |
+|---|---|---|---|
+| `SHL.SPC.280.201.DSK` | `widgets-edit-control` | Edit widgets / Done on the widgets sidebar | `280` is widgets-rail chrome; `201` is the primary edit entry, like other sidebar actions |
+| `SHL.SPC.280.101.DSK` | `widgets-manage-sections` | Reorder, hide, and add back widget-rail sections | `101` is the manage/list pattern inside `280` |
+
 # Dewey code for the space switcher popover (CNTRL-T-022)
 
 > **Status: approved by Powerline on 2026-12-11 (owner rule), applied to
