@@ -60,8 +60,12 @@ pub fn cvs_blk_object_page_anytype_layout() {
                     return Err(format!("{gone} shows on the page without a menu open"));
                 }
             }
-            if by_label(&window, "block-handle").len() != 1 {
-                return Err("expected a drag handle on the second block".into());
+            // Every block has its drag handle, coded with its block id.
+            if by_label(&window, "CVS.BLK.180.203.DSK#button").len() != 2 {
+                return Err("expected a drag handle on each of the two blocks".into());
+            }
+            if by_label(&window, "CVS.BLK.180.203.DSK@b1#button").len() != 1 {
+                return Err("expected the second block's handle to report b1".into());
             }
 
             // The header toggle hides and shows the properties panel.

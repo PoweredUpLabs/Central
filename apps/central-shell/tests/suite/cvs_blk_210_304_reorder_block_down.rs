@@ -23,7 +23,7 @@ pub fn cvs_blk_210_304_reorder_block_down() {
         }
         // Anytype layout: per-block actions live in the block menu, opened from the
         // drag handle in the gutter (CVS.BLK.180.203.DSK), not as buttons on the row.
-        let handle = by_label(&window, "CVS.BLK.180.203.DSK#button");
+        let handle = by_label(&window, "CVS.BLK.180.203.DSK@b0#button");
         if handle.len() != 1 {
             *slot.borrow_mut() = format!("expected 1 block handle, found {}", handle.len());
         } else {

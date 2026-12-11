@@ -106,3 +106,52 @@ Sub-actions keep the existing convention: they share the code and are told apart
 | `MKT.TPL.310.101.DSK` | Plugin card details | Tier badge, category, "Connects to" (`@<id>`) |
 | `MKT.TPL.910.101.DSK` | Empty and incompatible | "No plugins yet" or "Needs plugin SDK x" |
 | `MKT.TPL.210.201.DSK` | Install / Uninstall | Kept; now enables a compiled-in plugin |
+
+# Dewey code for the object tab strip (CNTRL-T-021)
+
+> **Status: approved by Powerline on 2026-12-11 (owner rule), applied to
+> `apps/central-shell/ui/staging-layouts.slint` and moved into `dewey-draft.md`.** Team
+> Library components `object-tab-strip` and `object-tab`.
+
+| Code | Part | What it covers | Why this slot |
+|---|---|---|---|
+| `SHL.TOP.115.101.DSK` | `object-tab-strip`, `object-tab` | The strip of open objects above the object page, each tab and its close button | Chrome that belongs with the topbar's history controls (`110.102` back and forward); `115` is free inside the `1xx` headers and toolbars range. Kept in `SHL.TOP` though it sits in Zone 4, where Anytype draws the same strip. |
+
+Parts share the code and differ by value: the strip `strip` (role `tab-list`), each tab
+`tab:<object-id>` (role `tab`, checked when active), each × `close:<object-id>` (role
+`button`). The dead ‹ › arrows are not labelled; if wired they take `SHL.TOP.110.102.DSK`.
+
+# Dewey code for the space switcher popover (CNTRL-T-022)
+
+> **Status: approved by Powerline on 2026-12-11 (owner rule), applied to
+> `apps/central-shell/ui/space-sidebar.slint` and moved into `dewey-draft.md`.** Team
+> Library component `space-switcher-popover`.
+
+| Code | Part | What it covers | Why this slot |
+|---|---|---|---|
+| `SHL.SPC.410.101.DSK` | `space-switcher-popover` | The popover of spaces that opens from the widgets sidebar header | Popover inside the widgets sidebar; `4xx` is modals, popovers and pickers, and `410` is free. |
+
+The header that opens it stays `SHL.SPC.010.001.DSK@switch`. Rows reuse the codes of
+the actions they perform, told apart from the channel rail by the `switcher:` prefix:
+each space `SHL.CHN.210.201.DSK@switcher:<space-id>` (description = space id, selected
+when active) and New space `SHL.CHN.410.201.DSK@switcher:new`.
+
+# Block action menu codes (CNTRL-T-023)
+
+> **Status: decided 2026-12-11 (Stella, recommended answer adopted).** No new code.
+
+- `CVS.BLK.430.001.DSK` is **withdrawn** in favour of the shipped
+  `CVS.BLK.180.203.DSK`. The menu shipped under `180.203` with Sprint 45 and belongs with
+  its `180` editor-tools siblings. The Team Library component `block-action-menu` now
+  points at `CVS.BLK.180.203.DSK`. A withdrawn code stays out of the tree.
+- The Sprint 45 family (`CVS.BLK.180.201`, `180.202`, `180.203`, `180.204`, `180.301`)
+  moved from the undocumented allowlist into `dewey-draft.md`.
+- Every block's drag handle reports `CVS.BLK.180.203.DSK` with its block id as value; the
+  open menu frame reports `open:<block-id>`.
+- Each menu item takes the code of the action it performs: Turn into
+  `CVS.BLK.210.303.DSK@turn-into:<kind>`, Color and Background
+  `CVS.BLK.210.313.DSK@block-color|block-background`, Duplicate
+  `CVS.BLK.210.315.DSK@<block-id>`, Copy as Markdown `CVS.BLK.210.308.DSK@copy-markdown`,
+  Move to object `CVS.BLK.210.307.DSK@move-to`, Move up and down
+  `CVS.BLK.210.304.DSK@up|down`, Indent `CVS.BLK.210.312.DSK`, Delete
+  `CVS.BLK.210.305.DSK`.

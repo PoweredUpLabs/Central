@@ -241,6 +241,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.SPC.240.201.DSK` Trash / Bin soft-delete list (📋)
 - `SHL.SPC.240.202.DSK` Restore from Bin (📋)
 - `SHL.SPC.240.203.DSK` Permanent purge from Bin (📋)
+- `SHL.SPC.410.101.DSK` Space switcher popover opened from the widgets sidebar header (component `space-switcher-popover`) (📋) — `space-sidebar.slint`; approved 2026-12-11 (CNTRL-T-022)
 
 **SHL.TOP — Zone 3: Topbar**
 
@@ -248,6 +249,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.TOP.020.001.DSK` Status bar strip along the bottom of the canvas (📋) — `status-bar.slint`; approved 2026-12-04
 - `SHL.TOP.110.101.DSK` Breadcrumb trail display (📋) — prior evidence (unverified, was 🧪): `breadcrumb_trail` property
 - `SHL.TOP.110.102.DSK` Back / forward navigation stack (📋)
+- `SHL.TOP.115.101.DSK` Object tab strip and its tabs above the object page (components `object-tab-strip`, `object-tab`) (📋) — `staging-layouts.slint`; approved 2026-12-11 (CNTRL-T-021)
 - `SHL.TOP.120.101.DSK` Global command & i8 semantic vector search bar (📋)
 - `SHL.TOP.120.401.DSK` Search window "Create note" row: makes a note named after the query (📋)
 - `SHL.TOP.130.201.DSK` Primary + New Object button (📋) — prior evidence (unverified, was ✅): `UiIntent::CreateObject`
@@ -329,6 +331,11 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `CVS.BLK.140.002.DSK` Task Done checkbox before the title; a done task's title is struck through (📋)
 - `CVS.BLK.140.006.DSK` A done task is struck through and muted wherever its title shows: query table, board, timeline, gallery, list and month calendar; a set's grid, list, gallery, board and calendar day; sidebar Recent and Favorites; dashboard Pinned and Today; links; Ctrl+K search (📋)
 - `CVS.BLK.140.005.DSK` Date property calendar: month grid, Today, Tomorrow and Clear; saves a real date shown as "Dec 10, 2026" (📋)
+- `CVS.BLK.180.201.DSK` Slash menu: filter and insert a block kind (📋) — `editor/slash-menu.slint`; Sprint 45, documented 2026-12-11 (CNTRL-T-023)
+- `CVS.BLK.180.202.DSK` Markdown shortcuts while typing (`#`, `-`, `>`, `[]`) (📋) — Sprint 45, documented 2026-12-11 (CNTRL-T-023)
+- `CVS.BLK.180.203.DSK` Block action menu and the drag handle on every block that opens it (component `block-action-menu`) (📋) — `editor/block-menu.slint`; Sprint 45, documented 2026-12-11 (CNTRL-T-023)
+- `CVS.BLK.180.204.DSK` Marks toolbar on a text selection (📋) — `editor/marks-toolbar.slint`; Sprint 45, documented 2026-12-11 (CNTRL-T-023)
+- `CVS.BLK.180.301.DSK` Keys across nested lists (Enter, Tab, Shift+Tab, Backspace) (📋) — `cvs-blk.slint`; Sprint 45, documented 2026-12-11 (CNTRL-T-023)
 - `CVS.BLK.210.201.DSK` To-do block checkbox marks the block done or not done (📋) — `blocks.slint`; approved 2026-12-03
 - `CVS.BLK.210.301.DSK` Enter key → split / insert block (📋) — prior evidence (unverified, was ✅): `split_or_insert_block` / `editor-block::split_or_insert_after`
 - `CVS.BLK.210.302.DSK` Backspace at offset 0 → merge into previous block (📋) — prior evidence (unverified, was 🧪): `MergeEditorBlock` + `editor-block::merge` exist; **not wired in `central-shell`**
@@ -557,10 +564,10 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 | Status | Count |
 |---|---|
-| 📋 | **183** |
+| 📋 | **190** |
 | ✅ | **0** (reset — awaiting tests) |
 | 🧪 | **0** (reset — awaiting tests) |
-| **Total IDs** | **183** |
+| **Total IDs** | **190** |
 
 
 ---
