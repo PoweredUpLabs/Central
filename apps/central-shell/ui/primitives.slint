@@ -541,6 +541,8 @@ export component PropertyLabel inherits HorizontalLayout {
 export component PropertyRow inherits VerticalLayout {
     in property <UiProperty> property;
     in property <bool> read-only: false;
+    // SHL.RSB.210.101: an empty row's prompt by format ("Add link", "Select date").
+    property <string> empty-prompt: root.property.placeholder != "" ? root.property.placeholder : "Empty";
     in property <bool> show-lock: false;
     in-out property <bool> picking: false;
     callback update-value(/* key */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool);
@@ -622,7 +624,7 @@ export component PropertyRow inherits VerticalLayout {
                 spacing: 6px;
 
                 if root.property.prop-type == "select" : TagPill {
-                    text: root.property.value == "" ? "Empty" : root.property.value;
+                    text: root.property.value == "" ? root.empty-prompt : root.property.value;
                     bg: root.property.value == "" ? transparent : CentralGlyphs.token-bg(root.property.value-color);
                     fg: root.property.value == "" ? CentralTokens.color-text-muted : CentralGlyphs.token-fg(root.property.value-color);
                 }
@@ -641,7 +643,8 @@ export component PropertyRow inherits VerticalLayout {
                 }
 
                 if root.property.prop-type == "object" : Text {
-                    text: root.property.target-object-title != "" ? root.property.target-object-title : "Link object";
+                    text: root.property.target-object-title != "" ? root.property.target-object-title
+                        : (root.property.placeholder != "" ? root.property.placeholder : "Link object");
                     color: root.property.target-object-title != ""
                         ? CentralTokens.color-text-primary
                         : CentralTokens.color-text-muted;
@@ -678,7 +681,7 @@ export component PropertyRow inherits VerticalLayout {
             if root.value-draft == "" && !value-input.has-focus && value-input.visible : Text {
                 x: 6px;
                 height: parent.height;
-                text: "Empty";
+                text: root.empty-prompt;
                 color: CentralTokens.color-text-muted;
                 font-size: CentralTokens.font-body-sm;
                 vertical-alignment: center;

@@ -115,6 +115,17 @@ pub struct UiProperty {
     /// Select only: every option name, lower case, each between `|` marks
     /// ("|todo|done|"), so the popover can tell an exact match from a new name.
     pub option_names_key: String,
+    /// Where the row sits in the Properties sidebar (`SHL.RSB.210.101.DSK`):
+    /// `"header"` and `"panel"` follow the type's sections, `"object"` is a
+    /// value the type doesn't list.
+    #[serde(default)]
+    pub section: String,
+    /// App-set values (Created by, the dates) show as text with no editor.
+    #[serde(default)]
+    pub read_only: bool,
+    /// What an empty row shows, by format ("Select options", "Add link", ...).
+    #[serde(default)]
+    pub placeholder: String,
 }
 
 /// One option of a select property (an option object in the vault).
@@ -533,6 +544,13 @@ pub struct UiViewportSnapshot {
     pub selected_template_id: String,
     pub active_object_card: Option<UiObjectCard>,
     pub active_object_properties: Vec<UiProperty>,
+    /// Properties sidebar row keys, Type first ("type,tag,status"), for
+    /// `SHL.RSB.210.101.DSK`'s accessible value.
+    #[serde(default)]
+    pub active_object_property_rows: String,
+    /// The active object's type object id, for the sidebar's Edit type button.
+    #[serde(default)]
+    pub active_object_type_id: String,
     /// Saved versions of the open object, newest first (`CVS.BLK.160.101.DSK`).
     pub active_object_revisions: Vec<UiRevision>,
     pub active_object_blocks: Vec<UiBlock>,
@@ -723,6 +741,8 @@ impl UiViewportSnapshot {
             selected_template_id: String::new(),
             active_object_card: None,
             active_object_properties: Vec::new(),
+            active_object_property_rows: String::new(),
+            active_object_type_id: String::new(),
             active_object_revisions: Vec::new(),
             active_object_blocks: Vec::new(),
             editor_undo: BTreeMap::new(),
@@ -1109,11 +1129,21 @@ impl UiViewportSnapshot {
 
                 self.active_object_card = Some(doc_to_ui_card(&doc));
                 self.active_object_properties = build_ui_properties_for_doc(vault, &doc);
+                self.active_object_property_rows =
+                    property_rows_key(&self.active_object_properties);
+                self.active_object_type_id = vault
+                    .type_object_by_key(&doc.space_id, doc.object_type.canonical_name())
+                    .ok()
+                    .flatten()
+                    .map(|t| t.id)
+                    .unwrap_or_default();
                 self.active_object_revisions = build_ui_revisions(vault, &obj_id);
                 self.set_active_blocks_from_sm(&mut block_sm);
             } else {
                 self.active_object_card = None;
                 self.active_object_properties.clear();
+                self.active_object_property_rows.clear();
+                self.active_object_type_id.clear();
                 self.active_object_revisions.clear();
                 self.clear_active_blocks();
                 self.active_view_mode_str = "query_view".to_string();
@@ -1631,6 +1661,8 @@ impl UiViewportSnapshot {
                     self.selected_type_key = "task".to_string();
                     self.active_object_card = None;
                     self.active_object_properties.clear();
+                    self.active_object_property_rows.clear();
+                    self.active_object_type_id.clear();
                     self.clear_active_blocks();
                     self.active_view_mode_str = "query_view".to_string();
                     self.active_view_tab = "table".to_string();
@@ -3006,60 +3038,193 @@ fn radial_clock_from_cards(
     }
 }
 
+/// Properties set by the app, read-only to the user (`docs/content-model/properties.md`,
+/// "Set by" App). They show in the sidebar only where the type lists them.
+const APP_SET_PROPERTY_KEYS: &[&str] = &[
+    "created_by",
+    "created_date",
+    "creation_date",
+    "last_modified_by",
+    "last_modified_date",
+    "last_opened_date",
+];
+
+fn is_app_set_property(key: &str) -> bool {
+    APP_SET_PROPERTY_KEYS.contains(&key)
+}
+
+/// Values `create_object` seeds on every object. On a user type they show only
+/// where the type lists them (#201); built-in types keep showing them.
+const SEEDED_PROPERTY_KEYS: &[&str] = &[
+    "priority",
+    "done",
+    "start_minute_24h",
+    "duration_minutes",
+    "amount",
+    "email",
+    "phone",
+    "routing_preference",
+    "temperature",
+];
+
+/// Keys that are never their own sidebar row (title and type show elsewhere).
+fn is_non_row_key(key: &str) -> bool {
+    matches!(key, "name" | "title" | "type")
+}
+
+/// Properties sidebar rows (`SHL.RSB.210.101.DSK`): the type's Header section,
+/// then its Properties panel, each in the type's order; Hidden never shows.
+/// Values the type doesn't list follow as `"object"` rows.
 fn build_ui_properties_for_doc(vault: &VaultManager, doc: &db_core::ObjectDoc) -> Vec<UiProperty> {
     let mut out = Vec::new();
     let mut seen = std::collections::BTreeSet::new();
+    let layout = vault
+        .get_type_layout_config(&doc.space_id, &doc.object_type)
+        .ok()
+        .flatten();
 
-    for (k, v) in &doc.public_properties {
-        let Some(display_key) = display_property_key(doc, k) else {
-            continue;
-        };
-        seen.insert(display_key.to_string());
-        out.push(make_ui_property(vault, &doc.space_id, display_key, v, true));
-    }
-    for (k, v) in &doc.private_properties {
-        let Some(display_key) = display_property_key(doc, k) else {
-            continue;
-        };
-        if !seen.insert(display_key.to_string()) {
-            continue;
+    if let Some(layout) = &layout {
+        for key in &layout.hidden_properties {
+            seen.insert(key.clone());
         }
-        out.push(make_ui_property(
-            vault,
-            &doc.space_id,
-            display_key,
-            v,
-            false,
-        ));
-    }
-
-    if let Ok(Some(layout)) = vault.get_type_layout_config(&doc.space_id, &doc.object_type) {
-        for key in &layout.panel_properties {
-            if !seen.insert(key.clone()) {
-                continue;
-            }
-            if key == DUE_DATE_KEY {
-                if let Some(legacy) = doc_property(doc, DUE_DATE_KEY) {
-                    out.push(make_ui_property(vault, &doc.space_id, key, legacy, true));
+        for (section, keys) in [
+            ("header", &layout.header_properties),
+            ("panel", &layout.panel_properties),
+        ] {
+            for key in keys {
+                if !seen.insert(key.clone()) || key == "type" || key == "title" {
                     continue;
                 }
-                out.push(empty_date_property(key));
+                let mut row = type_property_row(vault, doc, key);
+                row.section = section.to_string();
+                out.push(row);
             }
         }
-    } else if !seen.contains(DUE_DATE_KEY) && doc.object_type == ObjectType::Task {
-        if let Some(legacy) = doc_property(doc, DUE_DATE_KEY) {
-            out.push(make_ui_property(
-                vault,
-                &doc.space_id,
-                DUE_DATE_KEY,
-                legacy,
-                true,
-            ));
-        } else {
-            out.push(empty_date_property(DUE_DATE_KEY));
+    }
+
+    let custom_type = layout.is_some() && matches!(doc.object_type, ObjectType::Custom(_));
+    let values = doc
+        .public_properties
+        .iter()
+        .map(|(k, v)| (k, v, true))
+        .chain(doc.private_properties.iter().map(|(k, v)| (k, v, false)));
+    for (k, v, is_public) in values {
+        let Some(display_key) = display_property_key(doc, k) else {
+            continue;
+        };
+        if is_app_set_property(display_key)
+            || is_non_row_key(display_key)
+            || (custom_type && SEEDED_PROPERTY_KEYS.contains(&display_key))
+            || !seen.insert(display_key.to_string())
+        {
+            continue;
         }
+        let mut row = make_ui_property(vault, &doc.space_id, display_key, v, is_public);
+        row.section = "object".to_string();
+        out.push(row);
+    }
+
+    if layout.is_none() && !seen.contains(DUE_DATE_KEY) && doc.object_type == ObjectType::Task {
+        let mut row = empty_date_property(DUE_DATE_KEY);
+        row.section = "object".to_string();
+        out.push(row);
     }
     out
+}
+
+/// One row for a property the type lists: the object's value, or an empty
+/// row shaped by the property's format.
+fn type_property_row(vault: &VaultManager, doc: &db_core::ObjectDoc, key: &str) -> UiProperty {
+    let read_only = is_app_set_property(key);
+    let format = vault
+        .property_object_by_key(&doc.space_id, key)
+        .ok()
+        .flatten()
+        .map(|p| db_core::model::property_format_of(&p));
+    let placeholder =
+        format
+            .as_ref()
+            .map(empty_prompt_for_format)
+            .unwrap_or(if key == DUE_DATE_KEY {
+                "Select date"
+            } else {
+                "Empty"
+            });
+    if let Some(value) = doc_property(doc, key) {
+        let is_public = doc.public_properties.contains_key(key)
+            || (key == DUE_DATE_KEY
+                && doc
+                    .public_properties
+                    .contains_key(db_core::model::DUE_DATE_LEGACY_KEY));
+        let mut row = make_ui_property(vault, &doc.space_id, key, value, is_public);
+        row.read_only = read_only;
+        row.placeholder = placeholder.to_string();
+        // A blank seeded value keeps the property's own control.
+        if row.value.is_empty() && row.prop_type == "text" {
+            if let Some(format) = &format {
+                row.prop_type = ui_prop_type_for_format(format).to_string();
+            }
+        }
+        return row;
+    }
+    let format = format.unwrap_or(if key == DUE_DATE_KEY {
+        db_core::PropertyFormat::Date
+    } else {
+        db_core::PropertyFormat::Text
+    });
+    let mut row = empty_date_property(key);
+    row.prop_type = ui_prop_type_for_format(&format).to_string();
+    row.placeholder = placeholder.to_string();
+    row.read_only = read_only;
+    if row.prop_type == "select" {
+        let (property_id, value_color, options, names_key) =
+            select_options(vault, &doc.space_id, key, "");
+        row.property_id = property_id;
+        row.value_color = value_color;
+        row.options = options;
+        row.option_names_key = names_key;
+    }
+    row
+}
+
+fn ui_prop_type_for_format(format: &db_core::PropertyFormat) -> &'static str {
+    use db_core::PropertyFormat as F;
+    match format {
+        F::Number => "number",
+        F::Select | F::MultiSelect => "select",
+        F::Date => "date",
+        F::Checkbox => "checkbox",
+        F::Objects => "object",
+        _ => "text",
+    }
+}
+
+/// Empty-row prompt by format (#201, design decision 2).
+fn empty_prompt_for_format(format: &db_core::PropertyFormat) -> &'static str {
+    use db_core::PropertyFormat as F;
+    match format {
+        F::Objects => "Select objects",
+        F::Select | F::MultiSelect => "Select options",
+        F::Url => "Add link",
+        F::Date => "Select date",
+        F::Email => "Add email",
+        F::Phone => "Add phone",
+        F::FilesMedia => "Add files",
+        F::Checkbox => "",
+        _ => "Empty",
+    }
+}
+
+/// `type,<key>,<key>,…`: the sidebar's rows, Type first; icon keys are editor chrome.
+fn property_rows_key(rows: &[UiProperty]) -> String {
+    std::iter::once("type")
+        .chain(
+            rows.iter()
+                .map(|p| p.key.as_str())
+                .filter(|k| *k != "icon" && *k != "icon_color"),
+        )
+        .collect::<Vec<_>>()
+        .join(",")
 }
 
 fn empty_date_property(key: &str) -> UiProperty {
@@ -3086,6 +3251,9 @@ fn empty_date_property(key: &str) -> UiProperty {
         value_color: String::new(),
         options: Vec::new(),
         option_names_key: String::new(),
+        section: String::new(),
+        read_only: false,
+        placeholder: "Select date".to_string(),
     }
 }
 
@@ -3255,6 +3423,9 @@ fn make_ui_property(
         value_color,
         options,
         option_names_key,
+        section: String::new(),
+        read_only: false,
+        placeholder: String::new(),
     }
 }
 
@@ -3396,6 +3567,125 @@ mod tests {
     use super::*;
     use db_core::ObjectType;
     use tempfile::tempdir;
+
+    /// Properties sidebar rows follow the type: Header then Properties panel,
+    /// Hidden never, app-set dates only where listed (#201).
+    #[test]
+    fn ui_properties_follow_type_sections() {
+        use db_core::{LayoutType, PropertyFormat, PropertySection, PropertyValue};
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let space = "space-personal-vault";
+        let ty = vault
+            .create_type_object(space, "fixture", "Fixture", "", LayoutType::Basic)
+            .unwrap();
+        let mut prop_id = |key: &str, name: &str, format: PropertyFormat| match vault
+            .property_object_by_key(space, key)
+            .unwrap()
+        {
+            Some(doc) => doc.id,
+            None => {
+                vault
+                    .create_property_object(space, key, name, format)
+                    .unwrap()
+                    .id
+            }
+        };
+        let sections = [
+            (
+                "tag",
+                "Tag",
+                PropertyFormat::MultiSelect,
+                PropertySection::Header,
+            ),
+            (
+                "status",
+                "Status",
+                PropertyFormat::Select,
+                PropertySection::Header,
+            ),
+            (
+                "assignee",
+                "Assignee",
+                PropertyFormat::Objects,
+                PropertySection::Panel,
+            ),
+            ("url", "URL", PropertyFormat::Url, PropertySection::Panel),
+            (
+                "due_date",
+                "Due date",
+                PropertyFormat::Date,
+                PropertySection::Panel,
+            ),
+            (
+                "done",
+                "Done",
+                PropertyFormat::Checkbox,
+                PropertySection::Hidden,
+            ),
+        ];
+        let ids: Vec<(String, PropertySection)> = sections
+            .into_iter()
+            .map(|(key, name, format, section)| (prop_id(key, name, format), section))
+            .collect();
+        for (id, section) in ids {
+            vault
+                .attach_property_to_type_section(&ty.id, &id, section)
+                .unwrap();
+        }
+        let obj = vault
+            .create_object(
+                space,
+                ObjectType::Custom("fixture".into()),
+                "Fixture one",
+                None,
+            )
+            .unwrap();
+        vault
+            .set_property_value(
+                &obj.id,
+                "tag",
+                PropertyValue::MultiSelect(vec!["Home".into()]),
+                true,
+            )
+            .unwrap();
+        let doc = vault
+            .set_property_value(&obj.id, "done", PropertyValue::Boolean(true), true)
+            .unwrap();
+
+        let rows = build_ui_properties_for_doc(&vault, &doc);
+        assert_eq!(
+            property_rows_key(&rows),
+            "type,tag,status,assignee,url,due_date"
+        );
+        let sections: Vec<&str> = rows.iter().map(|r| r.section.as_str()).collect();
+        assert_eq!(sections, ["header", "header", "panel", "panel", "panel"]);
+        assert_eq!(rows[0].value, "Home");
+        let prompts: Vec<&str> = rows.iter().map(|r| r.placeholder.as_str()).collect();
+        assert_eq!(
+            prompts[1..],
+            [
+                "Select options",
+                "Select objects",
+                "Add link",
+                "Select date"
+            ]
+        );
+        assert!(rows.iter().all(|r| !r.read_only));
+
+        // An app-set date shows read-only once the type lists it.
+        let created = prop_id("created_date", "Created date", PropertyFormat::Date);
+        vault
+            .attach_property_to_type_section(&ty.id, &created, PropertySection::Panel)
+            .unwrap();
+        let rows = build_ui_properties_for_doc(&vault, &doc);
+        let row = rows
+            .iter()
+            .find(|r| r.key == "created_date")
+            .expect("created date row");
+        assert!(row.read_only);
+        assert!(!row.value.is_empty());
+    }
 
     #[tokio::test]
     async fn test_clean_vault_snapshot_has_personal_vault_and_seven_system_types() {

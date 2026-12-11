@@ -32,7 +32,7 @@ pub fn shl_rsb_010_001_right_sidebar_frame() {
             if f.accessible_value().as_deref() != Some("mode:properties") {
                 return Err(format!("frame value {:?}", f.accessible_value()));
             }
-            if by_label(&window, "CVS.BLK.130.101.DSK#groupbox").len() != 1
+            if by_label(&window, "SHL.RSB.210.101.DSK#groupbox").len() != 1
                 || !by_label(&window, "CVS.BLK.160.101.DSK#groupbox").is_empty()
             {
                 return Err("properties mode should show the properties panel only".into());
@@ -51,7 +51,7 @@ pub fn shl_rsb_010_001_right_sidebar_frame() {
                 return Err(format!("frame width with history {}", f.size().width));
             }
             if by_label(&window, "CVS.BLK.160.101.DSK#groupbox").len() != 1
-                || !by_label(&window, "CVS.BLK.130.101.DSK#groupbox").is_empty()
+                || !by_label(&window, "SHL.RSB.210.101.DSK#groupbox").is_empty()
             {
                 return Err("history mode should show the history panel only".into());
             }
