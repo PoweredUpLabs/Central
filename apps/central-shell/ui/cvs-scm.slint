@@ -1248,6 +1248,7 @@ export component PropertyEditorScreen inherits Rectangle {
         height: 100%;
         background: #000000A8;
         z: 30;
+        // dewey-exempt: backdrop, a click outside closes what is in front
         TouchArea {
             clicked => { SchemaUiBridge.property-delete-cancel(); }
         }
@@ -1292,6 +1293,9 @@ export component PropertyEditorScreen inherits Rectangle {
                             vertical-alignment: center;
                         }
                         TouchArea {
+                            accessible-role: button;
+                            accessible-label: "CVS.SCM.230.210.DSK";
+                            accessible-value: "cancel";
                             clicked => { SchemaUiBridge.property-delete-cancel(); }
                         }
                     }

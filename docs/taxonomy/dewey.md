@@ -209,7 +209,9 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.HST.010.001.DSK` Base 4-zone Slint window frame & splitter geometry (📋) — prior evidence (unverified, was ✅): `apps/central-shell/ui/shell.slint` Zones 1–4
 - `SHL.HST.010.002.DSK` Central surface & color tokens (`design-tokens.slint`) (📋) — prior evidence (unverified, was ✅): `apps/central-shell/ui/design-tokens.slint`
 - `SHL.HST.010.003.DSK` Typography & icon font loader (📋) — prior evidence (unverified, was 📋): N1; no in-app font loader yet
+- `SHL.HST.020.001.DSK` Desktop shell elastic resize contract (min 360×480) marker (📋) — `shell.slint` `resize-contract-marker`; tests: `shl_hst_020_001_*`
 - `SHL.HST.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar (📋)
+- `SHL.HST.120.101.DSK` Plugin top bar, status, channel-pin, and space-section slots (📋) — `plugin-slots.slint`, `plugin_ui.rs`
 - `SHL.HST.030.001.WIN` Windows 11 native `.exe` build without WebView2 (📋) — built locally via `scripts/release.sh windows`
 - `SHL.HST.030.002.WIN` Windows app folders: vault (`%APPDATA%\Central`), config, state, cache (`%LOCALAPPDATA%\Central\{config,state,cache}`) and crash reports (📋)
 
@@ -560,6 +562,9 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `PLG.AIX.630.104.COR` OpenAI-compatible remote text-to-speech (`POST /v1/audio/speech`) (🧪) — `plugins/ai/src/voice/core/tts/openai.rs`; tests: `plg_aix_630_104_*`
 - `PLG.AIX.650.101.COR` Central Talk voice turn loop (STT → agent → TTS, no mic) (🧪) — `plugins/ai/src/voice/app/turn_loop.rs`; tests: `plg_aix_650_101_*`
 - `PLG.AIX.650.102.COR` Barge-in cancels in-flight reply (200 ms) (🧪) — tests: `plg_aix_650_102_*`
+- `PLG.AIX.650.103.COR` Voice grantees read STT/TTS enablement from plugin host (🧪) — tests: `plg_aix_650_103_*`
+- `PLG.AIX.650.104.COR` Live voice turn loop against mock STT/TTS HTTP (🧪) — tests: `plg_aix_650_104_*`
+- `PLG.AIX.650.105.COR` Live turn blocked when host disables STT grantee (🧪) — tests: `plg_aix_650_105_*`
 
 ### Layer 8: HUB — Public Community Spaces / Hubs
 
