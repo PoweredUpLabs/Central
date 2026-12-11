@@ -14,11 +14,57 @@ use crate::vault::VaultError;
 #[derive(Debug, Clone)]
 pub struct ObjectQuery {
     pub space_id: String,
-    pub object_type: Option<ObjectType>,
+    /// Types to include. Empty means every type in the space (the legacy
+    /// `query_objects(..., None, ...)` wrapper).
+    pub object_types: Vec<ObjectType>,
     pub filters: Vec<FilterPredicate>,
+    /// `(property_key, ascending)`. Applied in SQL by [`query_page_sql`].
     pub sort: Vec<(String, bool)>,
     pub offset: usize,
     pub limit: usize,
+}
+
+impl ObjectQuery {
+    pub fn in_space(space_id: impl Into<String>) -> Self {
+        Self {
+            space_id: space_id.into(),
+            object_types: Vec::new(),
+            filters: Vec::new(),
+            sort: Vec::new(),
+            offset: 0,
+            limit: usize::MAX / 4,
+        }
+    }
+
+    pub fn with_type(mut self, object_type: ObjectType) -> Self {
+        self.object_types = vec![object_type];
+        self
+    }
+
+    pub fn with_types(mut self, object_types: impl Into<Vec<ObjectType>>) -> Self {
+        self.object_types = object_types.into();
+        self
+    }
+
+    pub fn with_filters(mut self, filters: Vec<FilterPredicate>) -> Self {
+        self.filters = filters;
+        self
+    }
+
+    pub fn with_sort(mut self, sort: Vec<(String, bool)>) -> Self {
+        self.sort = sort;
+        self
+    }
+
+    pub fn with_page(mut self, offset: usize, limit: usize) -> Self {
+        self.offset = offset;
+        self.limit = limit;
+        self
+    }
+
+    pub fn type_filter_active(&self) -> bool {
+        !self.object_types.is_empty()
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -139,72 +185,23 @@ pub fn query_page_sql(
     let mut params_vec: Vec<Box<dyn rusqlite::types::ToSql>> =
         vec![Box::new(query.space_id.clone())];
 
-    if let Some(object_type) = &query.object_type {
-        let type_json = serde_json::to_string(object_type).map_err(VaultError::Json)?;
-        where_clauses.push(format!("o.object_type = ?{}", params_vec.len() + 1));
-        params_vec.push(Box::new(type_json));
+    if !query.object_types.is_empty() {
+        let mut placeholders = Vec::with_capacity(query.object_types.len());
+        for object_type in &query.object_types {
+            let type_json = serde_json::to_string(object_type).map_err(VaultError::Json)?;
+            placeholders.push(format!("?{}", params_vec.len() + 1));
+            params_vec.push(Box::new(type_json));
+        }
+        where_clauses.push(format!("o.object_type IN ({})", placeholders.join(", ")));
     }
 
     for pred in &query.filters {
-        let path = json_prop_path(&pred.property_key);
-        let idx = params_vec.len() + 1;
-        match (&pred.operator, &pred.value) {
-            (FilterOperator::Eq, PropertyValue::Number(n)) => {
-                where_clauses.push(format!(
-                    "CAST(json_extract(o.public_props_json, '{path}') AS REAL) = ?{idx}"
-                ));
-                params_vec.push(Box::new(*n));
-            }
-            (FilterOperator::Eq, PropertyValue::Boolean(b)) => {
-                where_clauses.push(format!(
-                    "json_extract(o.public_props_json, '{path}') = ?{idx}"
-                ));
-                params_vec.push(Box::new(if *b { 1i64 } else { 0i64 }));
-            }
-            (FilterOperator::Eq, other) => {
-                let needle = property_sql_literal(other);
-                where_clauses.push(format!(
-                    "json_extract(o.public_props_json, '{path}') = ?{idx}"
-                ));
-                params_vec.push(Box::new(needle));
-            }
-            (FilterOperator::Gte, PropertyValue::Number(n)) => {
-                where_clauses.push(format!(
-                    "CAST(json_extract(o.public_props_json, '{path}') AS REAL) >= ?{idx}"
-                ));
-                params_vec.push(Box::new(*n));
-            }
-            (FilterOperator::Lte, PropertyValue::Number(n)) => {
-                where_clauses.push(format!(
-                    "CAST(json_extract(o.public_props_json, '{path}') AS REAL) <= ?{idx}"
-                ));
-                params_vec.push(Box::new(*n));
-            }
-            (FilterOperator::Gt, PropertyValue::Number(n)) => {
-                where_clauses.push(format!(
-                    "CAST(json_extract(o.public_props_json, '{path}') AS REAL) > ?{idx}"
-                ));
-                params_vec.push(Box::new(*n));
-            }
-            (FilterOperator::Lt, PropertyValue::Number(n)) => {
-                where_clauses.push(format!(
-                    "CAST(json_extract(o.public_props_json, '{path}') AS REAL) < ?{idx}"
-                ));
-                params_vec.push(Box::new(*n));
-            }
-            _ => {
-                // Unsupported combo in SQL — filtered in memory after fetch.
-            }
-        }
+        push_sql_filter(&mut where_clauses, &mut params_vec, pred);
     }
 
     let mut order_clauses = Vec::new();
     for (key, asc) in &query.sort {
-        let path = json_prop_path(key);
-        let dir = if *asc { "ASC" } else { "DESC" };
-        order_clauses.push(format!(
-            "CAST(json_extract(o.public_props_json, '{path}') AS REAL) {dir}"
-        ));
+        order_clauses.push(sql_sort_clause(key, *asc));
     }
     if order_clauses.is_empty() {
         order_clauses.push("o.updated_at DESC".into());
@@ -270,8 +267,125 @@ pub fn query_page_sql(
     })
 }
 
+/// Alias keys used in views (`due`) onto the stored property (`due_date`).
+pub fn canonical_property_key(key: &str) -> &str {
+    match key {
+        "due" | "due_at" => "due_date",
+        "title" => "name",
+        "created" | "created_date" => "created_at",
+        "modified" | "last_modified_date" => "updated_at",
+        other => other,
+    }
+}
+
+fn sql_value_expr(key: &str) -> String {
+    match canonical_property_key(key) {
+        "created_at" => "o.created_at".into(),
+        "updated_at" => "o.updated_at".into(),
+        other => {
+            let path = json_prop_path(other);
+            format!(
+                "COALESCE(json_extract(o.public_props_json, '{path}'), json_extract(o.private_props_json, '{path}'))"
+            )
+        }
+    }
+}
+
+fn push_sql_filter(
+    where_clauses: &mut Vec<String>,
+    params_vec: &mut Vec<Box<dyn rusqlite::types::ToSql>>,
+    pred: &FilterPredicate,
+) {
+    let expr = sql_value_expr(&pred.property_key);
+    let idx = params_vec.len() + 1;
+    match pred.operator {
+        FilterOperator::Eq => match &pred.value {
+            PropertyValue::Number(n) => {
+                where_clauses.push(format!("CAST({expr} AS REAL) = ?{idx}"));
+                params_vec.push(Box::new(*n));
+            }
+            PropertyValue::Boolean(b) => {
+                where_clauses.push(format!("COALESCE(CAST({expr} AS INTEGER), 0) = ?{idx}"));
+                params_vec.push(Box::new(if *b { 1i64 } else { 0i64 }));
+            }
+            PropertyValue::DateTime(ts) => {
+                where_clauses.push(format!("CAST({expr} AS INTEGER) = ?{idx}"));
+                params_vec.push(Box::new(*ts));
+            }
+            other => {
+                let needle = property_sql_literal(other);
+                where_clauses.push(format!("{expr} = ?{idx}"));
+                params_vec.push(Box::new(needle));
+            }
+        },
+        FilterOperator::NotEq => match &pred.value {
+            PropertyValue::Number(n) => {
+                where_clauses.push(format!("CAST({expr} AS REAL) != ?{idx}"));
+                params_vec.push(Box::new(*n));
+            }
+            PropertyValue::Boolean(b) => {
+                where_clauses.push(format!("COALESCE(CAST({expr} AS INTEGER), 0) != ?{idx}"));
+                params_vec.push(Box::new(if *b { 1i64 } else { 0i64 }));
+            }
+            PropertyValue::DateTime(ts) => {
+                where_clauses.push(format!("CAST({expr} AS INTEGER) != ?{idx}"));
+                params_vec.push(Box::new(*ts));
+            }
+            other => {
+                let needle = property_sql_literal(other);
+                where_clauses.push(format!("COALESCE({expr}, '') != ?{idx}"));
+                params_vec.push(Box::new(needle));
+            }
+        },
+        FilterOperator::Contains => {
+            let needle = property_sql_literal(&pred.value);
+            where_clauses.push(format!("instr(CAST({expr} AS TEXT), ?{idx}) > 0"));
+            params_vec.push(Box::new(needle));
+        }
+        FilterOperator::Gt | FilterOperator::Gte | FilterOperator::Lt | FilterOperator::Lte => {
+            let op = match pred.operator {
+                FilterOperator::Gt => ">",
+                FilterOperator::Gte => ">=",
+                FilterOperator::Lt => "<",
+                FilterOperator::Lte => "<=",
+                FilterOperator::Eq | FilterOperator::NotEq | FilterOperator::Contains => {
+                    unreachable!("comparison arm")
+                }
+            };
+            match &pred.value {
+                PropertyValue::Number(n) => {
+                    where_clauses.push(format!("CAST({expr} AS REAL) {op} ?{idx}"));
+                    params_vec.push(Box::new(*n));
+                }
+                PropertyValue::DateTime(ts) => {
+                    where_clauses.push(format!("CAST({expr} AS INTEGER) {op} ?{idx}"));
+                    params_vec.push(Box::new(*ts));
+                }
+                other => {
+                    let needle = property_sql_literal(other);
+                    where_clauses.push(format!("{expr} {op} ?{idx}"));
+                    params_vec.push(Box::new(needle));
+                }
+            }
+        }
+    }
+}
+
+fn sql_sort_clause(key: &str, asc: bool) -> String {
+    let dir = if asc { "ASC" } else { "DESC" };
+    let expr = sql_value_expr(key);
+    match canonical_property_key(key) {
+        "created_at" | "updated_at" => format!("{expr} {dir}"),
+        "name" => format!(
+            "COALESCE(json_extract(o.public_props_json, '$.name.value'), json_extract(o.public_props_json, '$.title.value'), '') {dir}"
+        ),
+        _ => format!("{expr} {dir}"),
+    }
+}
+
 fn json_prop_path(key: &str) -> String {
     // PropertyValue uses {kind, value}; extract the value field.
+    let key = canonical_property_key(key);
     let safe: String = key
         .chars()
         .map(|c| {

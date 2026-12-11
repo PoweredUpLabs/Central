@@ -137,29 +137,79 @@ impl VaultManager {
             .find(|v| v.id == view_id)
             .ok_or_else(|| VaultError::ObjectNotFound(view_id.to_string()))?;
 
-        let mut docs = self.resolve_view_source(&owner, capability)?;
         let include_archived = filter_asks_for_archived(&view.filter);
-        if !include_archived {
-            docs.retain(|doc| !is_archived(doc));
+        let sql_ready = crate::model::view::filter_tree_is_sql_ready(&view.filter);
+        let mut docs;
+        let total;
+        if matches!(owner.object_type, ObjectType::Query) {
+            let types = self.source_types_for_owner(&owner)?;
+            if types.is_empty() {
+                return Ok(ViewResult {
+                    rows: Vec::new(),
+                    total: 0,
+                    groups: Vec::new(),
+                    summaries: compute_summaries(&[], &view.columns),
+                });
+            }
+            let filters = if sql_ready {
+                crate::model::view::tree_to_predicates(&view.filter)
+            } else {
+                Vec::new()
+            };
+            let sort: Vec<(String, bool)> = view
+                .sorts
+                .iter()
+                .map(|rule| (rule.property_key.clone(), !rule.descending))
+                .collect();
+            let mut query = crate::store::projection::ObjectQuery::in_space(&owner.space_id)
+                .with_types(types)
+                .with_filters(filters)
+                .with_sort(sort);
+            if sql_ready {
+                query = query.with_page(offset, limit);
+            }
+            let page = self.query_page(&query, capability)?;
+            docs = page.rows;
+            if !include_archived {
+                docs.retain(|doc| !is_archived(doc));
+            }
+            docs.retain(|doc| eval_filter_tree(doc, &view.filter, ctx));
+            if sql_ready {
+                apply_manual_order(&mut docs, &view.manual_order);
+                total = page.total;
+            } else {
+                sort_docs(&mut docs, &view.sorts);
+                apply_manual_order(&mut docs, &view.manual_order);
+                total = docs.len();
+                let end = offset.saturating_add(limit).min(docs.len());
+                docs = if offset >= docs.len() {
+                    Vec::new()
+                } else {
+                    docs[offset..end].to_vec()
+                };
+            }
+        } else {
+            docs = self.resolve_view_source(&owner, capability)?;
+            if !include_archived {
+                docs.retain(|doc| !is_archived(doc));
+            }
+            docs.retain(|doc| eval_filter_tree(doc, &view.filter, ctx));
+            sort_docs(&mut docs, &view.sorts);
+            apply_manual_order(&mut docs, &view.manual_order);
+            total = docs.len();
+            let end = offset.saturating_add(limit).min(docs.len());
+            docs = if offset >= docs.len() {
+                Vec::new()
+            } else {
+                docs[offset..end].to_vec()
+            };
         }
-        docs.retain(|doc| eval_filter_tree(doc, &view.filter, ctx));
 
-        sort_docs(&mut docs, &view.sorts);
-        apply_manual_order(&mut docs, &view.manual_order);
-
-        let total = docs.len();
         let summaries = compute_summaries(&docs, &view.columns);
         let groups = build_groups(&docs, &view);
 
-        let end = offset.saturating_add(limit).min(docs.len());
-        let rows = if offset >= docs.len() {
-            Vec::new()
-        } else {
-            docs[offset..end].to_vec()
-        };
-
         Ok(ViewResult {
-            rows,
+            rows: docs,
             total,
             groups,
             summaries,
@@ -381,43 +431,32 @@ impl VaultManager {
         links::refill_links_for_object(self.indexer.connection(), doc)
     }
 
-    fn resolve_view_source(
-        &self,
-        owner: &ObjectDoc,
-        capability: Option<&QueryCapability>,
-    ) -> Result<Vec<ObjectDoc>, VaultError> {
+    fn source_types_for_owner(&self, owner: &ObjectDoc) -> Result<Vec<ObjectType>, VaultError> {
         match &owner.object_type {
-            ObjectType::Collection => self.collection_members(&owner.id, capability),
+            ObjectType::Collection => Ok(Vec::new()),
             ObjectType::Query => {
-                let mut eval = self.evaluate_query_object(&owner.id, capability)?;
-                // Prefer new source_* keys when present.
                 if let Some(PropertyValue::MultiSelect(type_ids)) =
                     owner.public_properties.get(SOURCE_TYPE_IDS_KEY)
                 {
                     if !type_ids.is_empty() {
-                        let mut objects = Vec::new();
-                        let mut seen = BTreeSet::new();
-                        for type_name in type_ids {
-                            let object_type = ObjectType::from_canonical_name(type_name)
-                                .unwrap_or_else(|| ObjectType::Custom(type_name.clone()));
-                            for row in self.query_objects(
-                                &owner.space_id,
-                                Some(&object_type),
-                                &[],
-                                capability,
-                            )? {
-                                if seen.insert(row.id.clone()) {
-                                    objects.push(row);
-                                }
-                            }
-                        }
-                        eval.objects = objects;
+                        return Ok(type_ids
+                            .iter()
+                            .map(|type_name| {
+                                ObjectType::from_canonical_name(type_name)
+                                    .unwrap_or_else(|| ObjectType::Custom(type_name.clone()))
+                            })
+                            .collect());
                     }
                 }
-                Ok(eval.objects)
+                if let Some(PropertyValue::Text(raw)) = owner.public_properties.get("source_types")
+                {
+                    if let Ok(types) = serde_json::from_str::<Vec<ObjectType>>(raw) {
+                        return Ok(types);
+                    }
+                }
+                Ok(Vec::new())
             }
             ObjectType::View => {
-                // A standalone view object: use target_type / filters stored historically.
                 let target = owner
                     .public_properties
                     .get("target_type")
@@ -426,12 +465,27 @@ impl VaultManager {
                         ObjectType::from_canonical_name(name)
                             .unwrap_or_else(|| ObjectType::Custom(name.to_string()))
                     });
-                self.query_objects(&owner.space_id, target.as_ref(), &[], capability)
+                Ok(target.into_iter().collect())
             }
-            other => {
-                // Type owner: objects of that type in the same space.
-                self.query_objects(&owner.space_id, Some(other), &[], capability)
+            other => Ok(vec![other.clone()]),
+        }
+    }
+
+    fn resolve_view_source(
+        &self,
+        owner: &ObjectDoc,
+        capability: Option<&QueryCapability>,
+    ) -> Result<Vec<ObjectDoc>, VaultError> {
+        match &owner.object_type {
+            ObjectType::Collection => self.collection_members(&owner.id, capability),
+            ObjectType::Query => Ok(self.evaluate_query_object(&owner.id, capability)?.objects),
+            ObjectType::View => {
+                let types = self.source_types_for_owner(owner)?;
+                let query = crate::store::projection::ObjectQuery::in_space(&owner.space_id)
+                    .with_types(types);
+                Ok(self.query_page(&query, capability)?.rows)
             }
+            other => self.query_objects(&owner.space_id, Some(other), &[], capability),
         }
     }
 }
@@ -662,9 +716,26 @@ fn resolve_dynamic(value: &FilterValue, ctx: &ViewContext) -> FilterValue {
 }
 
 fn prop<'a>(doc: &'a ObjectDoc, key: &str) -> Option<&'a PropertyValue> {
-    doc.public_properties
-        .get(key)
-        .or_else(|| doc.private_properties.get(key))
+    let aliases: &[&str] = match key {
+        "due" | "due_at" | "due_date" => &["due_date", "due_at", "due"],
+        "title" | "name" => &["name", "title"],
+        other => {
+            return doc
+                .public_properties
+                .get(other)
+                .or_else(|| doc.private_properties.get(other));
+        }
+    };
+    for alias in aliases {
+        if let Some(value) = doc
+            .public_properties
+            .get(*alias)
+            .or_else(|| doc.private_properties.get(*alias))
+        {
+            return Some(value);
+        }
+    }
+    None
 }
 
 fn is_empty(value: Option<&PropertyValue>) -> bool {
@@ -712,6 +783,7 @@ fn values_equal(actual: Option<&PropertyValue>, expected: &FilterValue, ctx: &Vi
                 }
         }
         (None, FilterValue::None) => true,
+        (None, FilterValue::Bool(false)) => true,
         _ => false,
     }
 }

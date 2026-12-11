@@ -122,7 +122,7 @@ fn eng_ops_050_202_budgets_print_and_ceiling() {
         .query_page(
             &ObjectQuery {
                 space_id: space.to_string(),
-                object_type: Some(ObjectType::Note),
+                object_types: vec![ObjectType::Note],
                 filters: vec![],
                 sort: vec![],
                 offset: 0,

@@ -1937,14 +1937,36 @@ fn decode_local_api_key(
 }
 
 fn lookup_property<'a>(doc: &'a ObjectDoc, key: &str) -> Option<&'a PropertyValue> {
-    doc.public_properties
-        .get(key)
-        .or_else(|| doc.private_properties.get(key))
+    let aliases: &[&str] = match key {
+        "due" | "due_at" | "due_date" => &["due_date", "due_at", "due"],
+        "title" | "name" => &["name", "title"],
+        other => {
+            return doc
+                .public_properties
+                .get(other)
+                .or_else(|| doc.private_properties.get(other));
+        }
+    };
+    for alias in aliases {
+        if let Some(value) = doc
+            .public_properties
+            .get(*alias)
+            .or_else(|| doc.private_properties.get(*alias))
+        {
+            return Some(value);
+        }
+    }
+    None
 }
 
 pub(crate) fn evaluate_predicate(doc: &ObjectDoc, predicate: &FilterPredicate) -> bool {
     let Some(actual) = lookup_property(doc, &predicate.property_key) else {
-        return false;
+        // Unchecked Done (and any other missing boolean false) matches "is false".
+        return matches!(
+            (&predicate.operator, &predicate.value),
+            (FilterOperator::Eq, PropertyValue::Boolean(false))
+                | (FilterOperator::NotEq, PropertyValue::Boolean(true))
+        );
     };
 
     match predicate.operator {

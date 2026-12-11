@@ -276,7 +276,8 @@ pub fn wire_graph_home(window: &CentralShell, vault: Rc<RefCell<VaultManager>>, 
         });
 }
 
-/// Fills the sprint 17 surface from the open vault. Empty spaces leave the labels in place.
+/// Fills the sprint 17 surface from an explicit vault. Not mounted in navigation;
+/// tests that need the demo panel call this after `show_sprint17`.
 pub fn publish_sprint17(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError> {
     let owner = QueryCapability::owner();
     let queries = vault.query_objects(SPACE, Some(&ObjectType::Query), &[], Some(&owner))?;

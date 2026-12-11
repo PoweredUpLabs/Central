@@ -303,6 +303,11 @@ pub enum ViewsIntent {
         source_id: String,
         target_id: String,
     },
+    /// Query source (`ENG.VLT.320.262.COR`): Note, Task, or both.
+    SetQuerySource {
+        owner_id: String,
+        type_keys: Vec<String>,
+    },
     /// CVS.QRY.270.201 — the settings panel's Forces sliders, each 0–100.
     SetGraphForces {
         link_distance: i32,
@@ -373,6 +378,12 @@ pub struct ViewsSession {
     /// so every row, card and board column strikes their titles through.
     #[serde(default)]
     pub done_ids_csv: String,
+    /// Canonical type keys the Query watches (`ENG.VLT.320.262.COR`).
+    #[serde(default)]
+    pub source_types_csv: String,
+    /// True when a Query has no source types yet (Anytype source picker).
+    #[serde(default)]
+    pub needs_source: bool,
 }
 
 impl ViewsSession {
@@ -916,6 +927,29 @@ pub fn apply_views_intent(
             )?;
             refresh_session(vault, session)?;
         }
+        ViewsIntent::SetQuerySource {
+            owner_id,
+            type_keys,
+        } => {
+            let types: Vec<ObjectType> = type_keys
+                .iter()
+                .filter(|key| !key.trim().is_empty())
+                .map(|key| {
+                    ObjectType::from_canonical_name(key)
+                        .unwrap_or_else(|| ObjectType::Custom(key.clone()))
+                })
+                .collect();
+            vault.set_query_source(
+                owner_id,
+                &db_core::QuerySource {
+                    types,
+                    properties: Vec::new(),
+                },
+            )?;
+            session.owner_id = owner_id.clone();
+            session.active_view_id.clear();
+            refresh_session(vault, session)?;
+        }
     }
     Ok(())
 }
@@ -947,6 +981,28 @@ pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Resu
     session.views_json = serde_json::to_string(&views).unwrap_or_else(|_| "[]".into());
     if let Some(owner) = vault.get_object(&session.owner_id)? {
         session.space_id = owner.space_id;
+        if owner.object_type == ObjectType::Query {
+            let source = vault
+                .evaluate_query_object(&owner.id, Some(&QueryCapability::owner()))
+                .map(|eval| eval.source)
+                .unwrap_or(db_core::QuerySource {
+                    types: Vec::new(),
+                    properties: Vec::new(),
+                });
+            session.source_types_csv = source
+                .types
+                .iter()
+                .map(|t| t.canonical_name().to_string())
+                .collect::<Vec<_>>()
+                .join(",");
+            session.needs_source = source.types.is_empty();
+        } else {
+            session.source_types_csv.clear();
+            session.needs_source = false;
+        }
+    } else {
+        session.needs_source = false;
+        session.source_types_csv.clear();
     }
     let Some(active) = views.iter().find(|v| v.id == session.active_view_id) else {
         session.empty = true;

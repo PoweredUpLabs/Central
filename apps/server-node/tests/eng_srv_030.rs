@@ -90,7 +90,7 @@ fn eng_srv_030_201_data_survives_restart() {
             .query_page(
                 &ObjectQuery {
                     space_id: space.into(),
-                    object_type: Some(ObjectType::Note),
+                    object_types: vec![ObjectType::Note],
                     filters: vec![],
                     sort: vec![],
                     offset: 0,

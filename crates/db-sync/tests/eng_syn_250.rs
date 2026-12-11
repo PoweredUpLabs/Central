@@ -192,7 +192,7 @@ fn eng_syn_250_204_interrupted_sync_resumes() {
             .query_page(
                 &db_core::ObjectQuery {
                     space_id: space.into(),
-                    object_type: Some(ObjectType::Note),
+                    object_types: vec![ObjectType::Note],
                     filters: vec![],
                     sort: vec![],
                     offset: 0,
@@ -205,7 +205,7 @@ fn eng_syn_250_204_interrupted_sync_resumes() {
             .query_page(
                 &db_core::ObjectQuery {
                     space_id: space.into(),
-                    object_type: Some(ObjectType::Note),
+                    object_types: vec![ObjectType::Note],
                     filters: vec![],
                     sort: vec![],
                     offset: 0,

@@ -333,7 +333,8 @@ pub fn parse_project_response(data: &Value) -> Option<(String, String, Vec<Proje
                 if name.eq_ignore_ascii_case("Priority") {
                     priority = field.get("number").and_then(|v| v.as_i64());
                 }
-                if name.eq_ignore_ascii_case("Dewey Codes") || name.eq_ignore_ascii_case("Dewey Code")
+                if name.eq_ignore_ascii_case("Dewey Codes")
+                    || name.eq_ignore_ascii_case("Dewey Code")
                 {
                     if let Some(text) = field.get("text").and_then(|v| v.as_str()) {
                         dewey_codes_field = text.to_string();
@@ -348,7 +349,10 @@ pub fn parse_project_response(data: &Value) -> Option<(String, String, Vec<Proje
             .unwrap_or("");
         let is_pr = typename == "PullRequest";
         let is_issue = typename == "Issue"
-            || (typename.is_empty() && content.get("number").is_some() && content.get("state").is_some() && !content.get("isDraft").is_some());
+            || (typename.is_empty()
+                && content.get("number").is_some()
+                && content.get("state").is_some()
+                && !content.get("isDraft").is_some());
 
         let mut linked_pull_requests = Vec::new();
         let (
@@ -369,7 +373,10 @@ pub fn parse_project_response(data: &Value) -> Option<(String, String, Vec<Proje
                 None,
                 None,
                 Some(pr_num),
-                content.get("isDraft").and_then(|v| v.as_bool()).unwrap_or(false),
+                content
+                    .get("isDraft")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(false),
                 parse_pull_request_closing_issues(content),
                 content
                     .get("title")
@@ -396,10 +403,7 @@ pub fn parse_project_response(data: &Value) -> Option<(String, String, Vec<Proje
             linked_pull_requests = parse_issue_linked_pull_requests(content);
             (
                 Some(content.get("number")?.as_u64()? as u32),
-                content
-                    .get("id")
-                    .and_then(|v| v.as_str())
-                    .map(String::from),
+                content.get("id").and_then(|v| v.as_str()).map(String::from),
                 None,
                 false,
                 Vec::new(),

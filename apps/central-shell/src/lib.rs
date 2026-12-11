@@ -836,10 +836,6 @@ pub fn wire_live_vault(
         wire_settings_ui(window, vault);
         return;
     }
-    {
-        let vault = vault.lock().expect("vault");
-        let _ = publish_sprint17(window, &vault);
-    }
     let (ui_handle, backend_handle) = ui_bridge::create_ui_bridge_channels(128);
     let initial_snapshot = spawn_backend_bridge_actor(vault.clone(), backend_handle);
     bind_snapshot_to_slint(window, &initial_snapshot);

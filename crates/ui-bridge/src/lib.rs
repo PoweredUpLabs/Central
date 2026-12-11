@@ -972,27 +972,41 @@ impl UiViewportSnapshot {
             .collect();
 
         // Canonical typed-object query (`ENG.VLT.220.101.COR`) — do not open SQLite here.
-        let target_type = vault.resolve_type_from_key(&active_space_id, &self.selected_type_key);
-        let mut filters = Vec::new();
-        if self.status_filter != "All" && !self.status_filter.trim().is_empty() {
-            filters.push(FilterPredicate {
-                property_key: "status".to_string(),
-                operator: FilterOperator::Eq,
-                value: PropertyValue::Select(self.status_filter.clone()),
-            });
-        }
-
-        let mut query_rows: Vec<db_core::ObjectDoc> = vault
-            .query_objects(&active_space_id, Some(&target_type), &filters, Some(&owner))
-            .unwrap_or_default();
-        query_rows.sort_by(|a, b| {
-            let ord = a.updated_at.cmp(&b.updated_at).then(a.id.cmp(&b.id));
-            if self.sort_descending {
-                ord.reverse()
-            } else {
-                ord
+        let query_rows: Vec<db_core::ObjectDoc> = if !self.views_session.owner_id.is_empty() {
+            let _ = views::refresh_session(vault, &mut self.views_session);
+            let ids: Vec<&str> = self
+                .views_session
+                .row_ids_csv
+                .split(',')
+                .filter(|id| !id.is_empty())
+                .collect();
+            let mut rows = Vec::with_capacity(ids.len());
+            for id in ids {
+                if let Ok(Some(doc)) = vault.get_object(id) {
+                    rows.push(doc);
+                }
             }
-        });
+            rows
+        } else {
+            let target_type =
+                vault.resolve_type_from_key(&active_space_id, &self.selected_type_key);
+            let mut filters = Vec::new();
+            if self.status_filter != "All" && !self.status_filter.trim().is_empty() {
+                filters.push(FilterPredicate {
+                    property_key: "status".to_string(),
+                    operator: FilterOperator::Eq,
+                    value: PropertyValue::Select(self.status_filter.clone()),
+                });
+            }
+            let query = db_core::ObjectQuery::in_space(&active_space_id)
+                .with_type(target_type)
+                .with_filters(filters)
+                .with_sort(vec![("updated_at".to_string(), !self.sort_descending)]);
+            vault
+                .query_page(&query, Some(&owner))
+                .map(|page| page.rows)
+                .unwrap_or_default()
+        };
 
         self.gallery_thumb_cid.clear();
         self.gallery_thumb_bytes = 0;
@@ -1187,6 +1201,9 @@ impl UiViewportSnapshot {
                 self.selected_type_key = type_key.clone();
                 self.active_object_card = None;
                 self.active_view_mode_str = "query_view".to_string();
+                self.views_session.owner_id.clear();
+                self.views_session.active_view_id.clear();
+                self.views_session.needs_source = false;
                 if self.active_view_tab == "shared_data" {
                     self.active_view_tab = "table".to_string();
                 }
@@ -1242,6 +1259,8 @@ impl UiViewportSnapshot {
                     if doc.object_type == ObjectType::Agent {
                         self.active_agent_id = doc.id.clone();
                         self.active_view_mode_str = "agent_chat".to_string();
+                    } else if doc.object_type == ObjectType::Query {
+                        self.open_query_object(vault, &doc);
                     } else if initial_status.is_none() {
                         // Only switch to object_editor automatically if created via global "+ New Object"
                         self.active_view_mode_str = "object_editor".to_string();
@@ -1252,7 +1271,11 @@ impl UiViewportSnapshot {
                 if let Ok(Some(doc)) = vault.get_object(object_id) {
                     self.selected_type_key = doc.object_type.canonical_name().to_string();
                     self.active_object_card = Some(doc_to_ui_card(&doc));
-                    self.active_view_mode_str = "object_editor".to_string();
+                    if doc.object_type == ObjectType::Query {
+                        self.open_query_object(vault, &doc);
+                    } else {
+                        self.active_view_mode_str = "object_editor".to_string();
+                    }
                 }
             }
             UiIntent::DeleteObject { object_id } => {
@@ -2085,7 +2108,11 @@ impl UiViewportSnapshot {
                         {
                             self.selected_type_key = doc.object_type.canonical_name().to_string();
                             self.active_object_card = Some(doc_to_ui_card(&doc));
-                            self.active_view_mode_str = "object_editor".to_string();
+                            if doc.object_type == ObjectType::Query {
+                                self.open_query_object(vault, &doc);
+                            } else {
+                                self.active_view_mode_str = "object_editor".to_string();
+                            }
                         }
                     }
                 }
@@ -2112,6 +2139,17 @@ impl UiViewportSnapshot {
         self.object_chrome = vault.object_chrome_view(&self.sidebar.active_space_id);
         self.sidebar_session
             .refresh(vault, &self.sidebar.active_space_id);
+    }
+
+    fn open_query_object(&mut self, vault: &mut VaultManager, doc: &db_core::ObjectDoc) {
+        self.active_view_mode_str = "query_view".to_string();
+        self.views_session.owner_id = doc.id.clone();
+        self.views_session.active_view_id.clear();
+        self.views_session.offset = 0;
+        let _ = vault.ensure_query_default_views(&doc.id);
+        if let Err(err) = views::refresh_session(vault, &mut self.views_session) {
+            self.views_session.last_error = err.to_string();
+        }
     }
 
     fn sync_space_rail(
@@ -3483,6 +3521,97 @@ mod tests {
         assert_eq!(snapshot.ui_query_objects[0].title, "Bravo");
         assert_eq!(snapshot.ui_query_objects[0].status, "Todo");
         assert_eq!(snapshot.status_filter, "Todo");
+
+        let space = "space-personal-vault";
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::SetViewFilter {
+                status_filter: "All".to_string(),
+                sort_descending: true,
+            },
+        );
+        let alpha_id = snapshot
+            .ui_query_objects
+            .iter()
+            .find(|c| c.title == "Alpha")
+            .expect("Alpha")
+            .id
+            .clone();
+        let query = vault
+            .create_query_object(
+                space,
+                "Work",
+                &db_core::QuerySource {
+                    types: vec![ObjectType::Task],
+                    properties: Vec::new(),
+                },
+            )
+            .unwrap();
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::OpenObject {
+                object_id: query.id.clone(),
+            },
+        );
+        assert_eq!(snapshot.views_session.owner_id, query.id);
+        assert_eq!(snapshot.active_view_mode_str, "query_view");
+        assert!(!snapshot.views_session.needs_source);
+        assert!(snapshot.views_session.source_types_csv.contains("task"));
+
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::Views(views::ViewsIntent::SetQuerySource {
+                owner_id: query.id.clone(),
+                type_keys: vec!["note".into(), "task".into()],
+            }),
+        );
+        assert!(snapshot.views_session.source_types_csv.contains("note"));
+        assert!(snapshot.views_session.source_types_csv.contains("task"));
+
+        let view_id = snapshot.views_session.active_view_id.clone();
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::Views(views::ViewsIntent::SetFilter {
+                owner_id: query.id.clone(),
+                view_id: view_id.clone(),
+                filter: db_core::FilterTree::all(vec![db_core::FilterTree::Rule {
+                    property_key: "done".into(),
+                    condition: db_core::Condition::Equal,
+                    value: db_core::FilterValue::Bool(false),
+                }]),
+            }),
+        );
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::Views(views::ViewsIntent::SetSorts {
+                owner_id: query.id.clone(),
+                view_id: view_id.clone(),
+                sorts: vec![db_core::ViewSortRule {
+                    property_key: "due_date".into(),
+                    descending: false,
+                    empty_last: true,
+                }],
+            }),
+        );
+
+        vault
+            .set_typed_property(
+                &alpha_id,
+                "done",
+                db_core::PropertyValue::Boolean(true),
+                true,
+            )
+            .unwrap();
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::SetViewTab {
+                view_tab: "table".to_string(),
+            },
+        );
+        assert!(
+            snapshot.ui_query_objects.iter().all(|c| c.title != "Alpha"),
+            "editing a matching object updates the Query list without reopening it"
+        );
     }
 
     #[tokio::test]

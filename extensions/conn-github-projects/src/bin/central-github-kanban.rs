@@ -73,8 +73,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         Commands::Reconcile { github, grok, out } => {
             let gh_data: serde_json::Value = serde_json::from_str(&fs::read_to_string(github)?)?;
             let (_, _, board) = parse_project_response(&gh_data).unwrap_or_default();
-            let grok_tasks: Vec<GrokTaskExport> =
-                serde_json::from_str(&fs::read_to_string(grok)?)?;
+            let grok_tasks: Vec<GrokTaskExport> = serde_json::from_str(&fs::read_to_string(grok)?)?;
             let rows = reconcile_board_with_grok(&board, &grok_tasks);
             fs::write(&out, serde_json::to_string_pretty(&rows)?)?;
             info!(rows = rows.len(), path = %out.display(), "wrote reconcile report");

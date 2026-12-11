@@ -144,11 +144,15 @@ pub async fn status_filter_bar() -> Result<(), String> {
         .global::<central_shell::CentralUiBridge>()
         .get_status_filter()
         .to_string();
-    if status == "Done" {
-        Ok(())
-    } else {
-        Err(format!("status filter stayed {status:?}"))
+    if status != "Done" {
+        return Err(format!("status filter stayed {status:?}"));
     }
+    window
+        .global::<central_shell::ViewsUiBridge>()
+        .set_needs_source(true);
+    expect_value(&window, "ENG.VLT.320.262.COR@task", "task")?;
+    click_sel(&window, "ENG.VLT.320.262.COR@note,task").await?;
+    Ok(())
 }
 
 /// Newest / oldest first lives in the Sort menu.
