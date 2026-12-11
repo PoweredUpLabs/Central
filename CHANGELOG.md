@@ -25,6 +25,18 @@ Every entry names its pull request or branch. "Open" means not merged into
   phrase label; backdrops are marked `dewey-exempt`. The New Type dialog
   (`SHL.SPC.220.202.DSK`) now looks like the New space dialog.
 
+- **Layout widget in the editing-type sidebar** (`CNTRL-F-040` / #204, branch
+  `claude/issue-204-layout-widget-n4t544`, [#247](https://github.com/PoweredUpLabs/Central/pull/247)). The sidebar's layout controls
+  move into `ui/rsb/layout-widget.slint` (`SHL.RSB.320.001`, with #198's
+  Description switch inside it) and show Bookmark, Set and Collection layouts
+  read-only. The object page header now follows the type's header position,
+  properties view and full width. Catalog rows `ENG.VLT.320.231` (now Alpha),
+  and proposed `320.287` Full width and `320.288` Properties view.
+- **Agent provider layer MVP** (`CNTRL-F-014` / #140): unified `AgentProvider` /
+  `ProviderRegistry` in `extensions/ai-hub/src/agent/` with cloud presets
+  (OpenAI, Anthropic, Gemini, xAI, OpenRouter, Together, Fireworks, Groq,
+  Mistral, Cohere, Perplexity, DeepSeek, Azure OpenAI, Hugging Face), local
+  runtimes (Ollama, llama.cpp, LM Studio), and a plugin SDK runtime seam.
 - **A note's header: Description switch and Up, X, Library** (`CNTRL-F-035` /
   #198, branch `claude/issue-198-27eee5`, open). The editing type sidebar has a
   Description Show / Hide switch (`SHL.RSB.320.205.DSK`, proposed); hiding keeps

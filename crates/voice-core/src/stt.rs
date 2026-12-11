@@ -107,12 +107,15 @@ impl SttBackend {
 
 /// Parse `WHISPER_GPU_DEVICE` (non-negative integer).
 pub fn parse_whisper_gpu_device(raw: &str) -> Result<i32, SttConfigError> {
-    let value: i32 = raw.trim().parse::<i32>().map_err(
-        |e: std::num::ParseIntError| SttConfigError::InvalidGpuDevice {
-            value: raw.to_string(),
-            reason: e.to_string(),
-        },
-    )?;
+    let value: i32 = raw
+        .trim()
+        .parse::<i32>()
+        .map_err(
+            |e: std::num::ParseIntError| SttConfigError::InvalidGpuDevice {
+                value: raw.to_string(),
+                reason: e.to_string(),
+            },
+        )?;
     if value < 0 {
         return Err(SttConfigError::InvalidGpuDevice {
             value: raw.to_string(),

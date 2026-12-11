@@ -217,6 +217,8 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 #### `AGT.RTR`
 
 - [ ] `AGT.RTR.210.201.COR` Route between local GGUF and cloud API <!-- prior evidence unverified (🧪): `DualInferenceRouter` + trait + Gemini URL validator + MockDualBackend; **no `llama-cpp-rs` / `rig-core` deps** -->
+- [ ] `AGT.RTR.210.202.COR` Agent provider layer (presets, adapters, registry) <!-- tests: agt_rtr_210_202_* in extensions/ai-hub -->
+- [ ] `AGT.RTR.210.203.COR` Local runtime plugins (Ollama, llama.cpp, LM Studio) <!-- tests: agt_rtr_210_203_* in extensions/ai-hub -->
 
 #### `AGT.ARB`
 
@@ -517,6 +519,9 @@ An entry is done when a Space created by the alpha build has it, with the right 
 - [ ] `ENG.VLT.320.280.COR` Type properties property <!-- #198; tests: eng_vlt_320_280_type_property_moves_survive_restart in crates/db-core/tests/eng_vlt_320_note_header.rs -->
 - [ ] `ENG.VLT.320.282.COR` View definition property
 - [ ] `ENG.VLT.320.283.COR` Width property
+- [x] `ENG.VLT.320.231.COR` Header alignment property: left, centered or right, stored on the type (#204)
+- [x] `ENG.VLT.320.287.COR` Full width property, stored on the type (#204)
+- [x] `ENG.VLT.320.288.COR` Properties view property: line or list, stored on the type (#204)
 
 #### Default properties
 

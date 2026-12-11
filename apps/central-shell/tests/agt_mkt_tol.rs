@@ -47,12 +47,12 @@ mod mkt_thb_210_201;
 mod mkt_tpk_210_201;
 #[path = "suite/mkt_tpk_210_202.rs"]
 mod mkt_tpk_210_202;
-#[path = "suite/mkt_tpl_210_201.rs"]
-mod mkt_tpl_210_201;
 #[path = "suite/mkt_tpl_110_101.rs"]
 mod mkt_tpl_110_101;
 #[path = "suite/mkt_tpl_210_101.rs"]
 mod mkt_tpl_210_101;
+#[path = "suite/mkt_tpl_210_201.rs"]
+mod mkt_tpl_210_201;
 #[path = "suite/mkt_tpl_310_101.rs"]
 mod mkt_tpl_310_101;
 #[path = "suite/mkt_tpl_910_101.rs"]
@@ -262,10 +262,18 @@ fn dispatch(module: &str, test: &str) {
         ("mkt_tpl_210_201", "mkt_tpl_210_201_install_plugins") => {
             mkt_tpl_210_201::mkt_tpl_210_201_install_plugins()
         }
-        ("mkt_tpl_110_101", "mkt_tpl_110_101_category_chips") => mkt_tpl_110_101::mkt_tpl_110_101_category_chips(),
-        ("mkt_tpl_210_101", "mkt_tpl_210_101_plugin_order") => mkt_tpl_210_101::mkt_tpl_210_101_plugin_order(),
-        ("mkt_tpl_310_101", "mkt_tpl_310_101_plugin_card") => mkt_tpl_310_101::mkt_tpl_310_101_plugin_card(),
-        ("mkt_tpl_910_101", "mkt_tpl_910_101_empty_and_incompatible") => mkt_tpl_910_101::mkt_tpl_910_101_empty_and_incompatible(),
+        ("mkt_tpl_110_101", "mkt_tpl_110_101_category_chips") => {
+            mkt_tpl_110_101::mkt_tpl_110_101_category_chips()
+        }
+        ("mkt_tpl_210_101", "mkt_tpl_210_101_plugin_order") => {
+            mkt_tpl_210_101::mkt_tpl_210_101_plugin_order()
+        }
+        ("mkt_tpl_310_101", "mkt_tpl_310_101_plugin_card") => {
+            mkt_tpl_310_101::mkt_tpl_310_101_plugin_card()
+        }
+        ("mkt_tpl_910_101", "mkt_tpl_910_101_empty_and_incompatible") => {
+            mkt_tpl_910_101::mkt_tpl_910_101_empty_and_incompatible()
+        }
         ("pck_crm_110_201", "pck_crm_110_201_sovereign_crm_pack_injection") => {
             pck_crm_110_201::pck_crm_110_201_sovereign_crm_pack_injection()
         }

@@ -7,4 +7,5 @@
 //!   mounted on the loopback local API at `POST /mcp`, plus the `central-mcp`
 //!   stdio bridge binary.
 
+pub mod agent;
 pub mod mcp;
