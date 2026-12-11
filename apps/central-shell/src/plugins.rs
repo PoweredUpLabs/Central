@@ -16,7 +16,7 @@ use central_plugin_sdk::{semver::Version, Plugin, SettingValue, TierProof, SDK_V
 use db_core::VaultManager;
 use serde::{Deserialize, Serialize};
 
-use crate::plugin_host::{PluginWorker, ShellHost, UiRequest};
+use crate::plugin_host::{os_secret_store, OsSecretStore, PluginWorker, ShellHost, UiRequest};
 
 /// Every first-party plugin built into this binary.
 #[allow(unused_mut)]
@@ -24,6 +24,8 @@ pub fn first_party() -> Vec<Box<dyn Plugin>> {
     let mut out: Vec<Box<dyn Plugin>> = Vec::new();
     #[cfg(feature = "plugin-hello")]
     out.push(central_plugin_hello::central_plugin());
+    #[cfg(feature = "plugin-finance")]
+    out.push(central_plugin_finance::central_plugin());
     out
 }
 
@@ -88,9 +90,22 @@ impl PluginRuntime {
     /// Registers `plugins` as first-party builds and re-activates the ones `plugins.toml` marks
     /// installed. A plugin that fails to register or activate is logged and skipped.
     pub fn start(config_dir: &Path, plugins: Vec<Box<dyn Plugin>>) -> Self {
+        Self::start_with(config_dir, plugins, None)
+    }
+
+    /// Like [`Self::start`], with plugin secrets in `secrets` (an OS secret store) instead of
+    /// the vault seal.
+    pub fn start_with(
+        config_dir: &Path,
+        plugins: Vec<Box<dyn Plugin>>,
+        secrets: Option<OsSecretStore>,
+    ) -> Self {
         let prefs_path = prefs_path(config_dir);
         let prefs = Arc::new(Mutex::new(PluginPrefs::load(&prefs_path)));
         let backend = Arc::new(ShellHost::new(prefs.clone()));
+        if let Some(store) = secrets {
+            backend.set_secret_store(store);
+        }
         let sdk = Version::parse(SDK_VERSION).expect("SDK version is SemVer");
         let host = PluginHost::new(sdk);
         host.set_backend(backend.clone());
@@ -231,7 +246,7 @@ static RUNTIME: OnceLock<PluginRuntime> = OnceLock::new();
 pub fn runtime() -> &'static PluginRuntime {
     RUNTIME.get_or_init(|| {
         let dirs = crate::app_dirs(&|key| std::env::var(key).ok());
-        PluginRuntime::start(&dirs.config, first_party())
+        PluginRuntime::start_with(&dirs.config, first_party(), os_secret_store())
     })
 }
 
@@ -239,6 +254,7 @@ pub fn runtime() -> &'static PluginRuntime {
 mod tests {
     use super::*;
     use central_plugin_sdk::{Host, ObjectQuery};
+    use db_core::QueryCapability;
 
     fn hello() -> Vec<Box<dyn Plugin>> {
         vec![central_plugin_hello::central_plugin()]
@@ -322,5 +338,43 @@ mod tests {
         );
         let body = std::fs::read_to_string(prefs_path(&dir.path().join("config"))).unwrap();
         assert!(!body.contains("s3cret"), "{body}");
+    }
+
+    #[test]
+    fn os_secret_store_keeps_plugin_secrets_out_of_the_vault() {
+        let dir = tempfile::tempdir().unwrap();
+        let vault = Arc::new(Mutex::new(
+            VaultManager::init_or_load(&dir.path().join("vault")).unwrap(),
+        ));
+        let store = Arc::new(vault_keys::MemoryStore::new());
+        let rt =
+            PluginRuntime::start_with(&dir.path().join("config"), hello(), Some(store.clone()));
+        rt.connect_vault(vault.clone());
+        let key = format!("{HELLO}/token");
+        rt.backend().set_secret(&key, "s3cret-os").unwrap();
+        assert_eq!(
+            rt.backend().secret(&key).unwrap().as_deref(),
+            Some("s3cret-os")
+        );
+        let name = format!("central.plugin.{HELLO}.token");
+        assert_eq!(
+            vault_keys::SecretStore::get(store.as_ref(), &name).unwrap(),
+            Some(b"s3cret-os".to_vec())
+        );
+        // Nothing went into the vault: no secrets object exists.
+        let v = vault.lock().unwrap();
+        for space in v.list_spaces().unwrap() {
+            let docs = v
+                .query_objects(&space.space_id, None, &[], Some(&QueryCapability::owner()))
+                .unwrap();
+            assert!(
+                docs.iter().all(|d| d.title() != HELLO),
+                "secret object made"
+            );
+        }
+        drop(v);
+        // An empty value deletes it from the store.
+        rt.backend().set_secret(&key, "").unwrap();
+        assert_eq!(rt.backend().secret(&key).unwrap(), None);
     }
 }

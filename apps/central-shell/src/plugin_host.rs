@@ -16,6 +16,7 @@ use central_plugin_sdk::{
 };
 use db_core::{ObjectDoc, ObjectType, PropertyValue, QueryCapability, VaultManager};
 use installed_surfaces::{open_connector_secret, seal_connector_secret, SealedSecret};
+use vault_keys::SecretStore;
 
 use crate::plugins::PluginPrefs;
 
@@ -36,12 +37,35 @@ pub enum UiRequest {
 
 type Listener = Arc<dyn Fn(UiRequest) + Send + Sync>;
 
-/// The shell's [`Host`]: vault reads and writes, settings from `plugins.toml`, secrets sealed in
-/// the vault, and UI requests passed to a listener.
+/// An OS secret store plugins' secrets go to instead of the vault.
+pub type OsSecretStore = Arc<dyn SecretStore + Send + Sync>;
+
+/// The OS secret store for this platform: Secret Service on Linux. Other platforms have none
+/// yet and keep the vault seal (#159 tech debt).
+pub fn os_secret_store() -> Option<OsSecretStore> {
+    #[cfg(target_os = "linux")]
+    {
+        Some(Arc::new(vault_keys::SecretServiceStore::new()))
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        None
+    }
+}
+
+/// The OS store's name for a plugin secret.
+fn os_secret_name(plugin: &str, key: &str) -> String {
+    format!("central.plugin.{plugin}.{key}")
+}
+
+/// The shell's [`Host`]: vault reads and writes, settings from `plugins.toml`, secrets in the OS
+/// secret store (or, where there is none, sealed in the vault), and UI requests passed to a
+/// listener.
 pub struct ShellHost {
     vault: Mutex<Option<Arc<Mutex<VaultManager>>>>,
     prefs: Arc<Mutex<PluginPrefs>>,
     listener: Mutex<Option<Listener>>,
+    secrets: Mutex<Option<OsSecretStore>>,
 }
 
 impl ShellHost {
@@ -50,7 +74,54 @@ impl ShellHost {
             vault: Mutex::new(None),
             prefs,
             listener: Mutex::new(None),
+            secrets: Mutex::new(None),
         }
+    }
+
+    /// Sends plugin secrets to an OS secret store from now on, so none is written into an
+    /// object property (#212 decision 5).
+    pub fn set_secret_store(&self, store: OsSecretStore) {
+        *self.secrets.lock().expect("plugin secret store") = Some(store);
+    }
+
+    fn secret_store(&self) -> Option<OsSecretStore> {
+        self.secrets.lock().expect("plugin secret store").clone()
+    }
+
+    /// Where there is no OS store: seals the secret into the plugin's Connector object.
+    fn set_vault_secret(&self, plugin: &str, short: &str, value: &str) -> Result<(), HostError> {
+        self.with_vault(|vault| {
+            let id = match secret_object(vault, plugin)? {
+                Some(doc) => doc.id,
+                None => {
+                    let doc = vault
+                        .create_object(PERSONAL_SPACE, ObjectType::Connector, plugin, None)
+                        .map_err(backend)?;
+                    vault
+                        .set_object_property(
+                            &doc.id,
+                            "surface_key",
+                            "text",
+                            &format!("{SECRET_OBJECT_PREFIX}{plugin}"),
+                            true,
+                        )
+                        .map_err(backend)?;
+                    doc.id
+                }
+            };
+            // An empty value clears the secret.
+            let packed = if value.is_empty() {
+                String::new()
+            } else {
+                seal_connector_secret(vault.public_key_hex(), SECRET_PURPOSE, value)
+                    .map_err(backend)?
+                    .pack()
+            };
+            vault
+                .set_object_property(&id, &secret_prop(short), "text", &packed, false)
+                .map_err(backend)?;
+            Ok(())
+        })
     }
 
     /// Connects the open vault. Before this, vault calls fail with `Unsupported`.
@@ -198,6 +269,13 @@ impl Host for ShellHost {
 
     fn secret(&self, key: &str) -> Result<Option<String>, HostError> {
         let (plugin, key) = split(key)?;
+        if let Some(store) = self.secret_store() {
+            return store
+                .get(&os_secret_name(plugin, key))
+                .map_err(backend)?
+                .map(|bytes| String::from_utf8(bytes).map_err(backend))
+                .transpose();
+        }
         self.with_vault(|vault| {
             let Some(doc) = secret_object(vault, plugin)? else {
                 return Ok(None);
@@ -218,38 +296,16 @@ impl Host for ShellHost {
 
     fn set_secret(&self, key: &str, value: &str) -> Result<(), HostError> {
         let (plugin, short) = split(key)?;
-        self.with_vault(|vault| {
-            let id = match secret_object(vault, plugin)? {
-                Some(doc) => doc.id,
-                None => {
-                    let doc = vault
-                        .create_object(PERSONAL_SPACE, ObjectType::Connector, plugin, None)
-                        .map_err(backend)?;
-                    vault
-                        .set_object_property(
-                            &doc.id,
-                            "surface_key",
-                            "text",
-                            &format!("{SECRET_OBJECT_PREFIX}{plugin}"),
-                            true,
-                        )
-                        .map_err(backend)?;
-                    doc.id
-                }
-            };
-            // An empty value clears the secret.
-            let packed = if value.is_empty() {
-                String::new()
+        if let Some(store) = self.secret_store() {
+            let name = os_secret_name(plugin, short);
+            if value.is_empty() {
+                store.delete(&name).map_err(backend)?;
             } else {
-                seal_connector_secret(vault.public_key_hex(), SECRET_PURPOSE, value)
-                    .map_err(backend)?
-                    .pack()
-            };
-            vault
-                .set_object_property(&id, &secret_prop(short), "text", &packed, false)
-                .map_err(backend)?;
-            Ok(())
-        })?;
+                store.put(&name, value.as_bytes()).map_err(backend)?;
+            }
+        } else {
+            self.set_vault_secret(plugin, short, value)?;
+        }
         self.prefs.lock().expect("plugin prefs").set_setting(
             plugin,
             short,

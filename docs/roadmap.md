@@ -303,7 +303,13 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `PLG.BNK`
 
-- [ ] `PLG.BNK.610.201.DSK` Banking-Sync encrypted setup & ingestion <!-- tests: plg_bnk_610_201_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `PLG.BNK.010.101.DSK` Bank sync provider registry and plugin.toml entries <!-- tests: plg_bnk_010_101_* in plugins/finance (#212) -->
+- [ ] `PLG.BNK.410.001.DSK` Connect a bank picker, one card per option with cost and data path <!-- tests: plg_bnk_410_001_* in plugins/finance (#212) -->
+- [ ] `PLG.BNK.410.201.DSK` SimpleFIN setup: paste setup token, claim, store access URL <!-- tests: plg_bnk_410_201_* in plugins/finance (#212) -->
+- [ ] `PLG.BNK.420.201.DSK` Plaid with your own keys: keys, Hosted Link, token exchange <!-- tests: plg_bnk_420_201_* in plugins/finance (#212) -->
+- [ ] `PLG.BNK.610.101.DSK` Scheduled and manual sync within provider limits <!-- tests: plg_bnk_610_101_* in plugins/finance (#212) -->
+- [ ] `PLG.BNK.610.201.DSK` Banking-Sync encrypted setup & ingestion <!-- tests: plg_bnk_610_201_* in plugins/finance (#212); moved from core -->
+- [ ] `PLG.BNK.610.401.DSK` Bank secrets live in the OS secret store, never in objects or sync <!-- tests: plg_bnk_610_401_* in plugins/finance (#212) -->
 
 #### `PLG.GML`
 

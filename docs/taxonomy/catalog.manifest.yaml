@@ -70,10 +70,10 @@ items:
     visibility: [Private]
     status: reserved
 
-  - id: conn-banking-sync
+  - id: central-plugin-finance
     appCode: BK
-    name: Banking sync connector
-    localPath: extensions/conn-banking-sync
+    name: Finance plugin (bank sync)
+    localPath: plugins/finance
     visibility: [Private]
     status: reserved
 
