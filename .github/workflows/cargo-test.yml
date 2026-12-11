@@ -1,9 +1,16 @@
 name: Cargo test (workspace)
 
-# GitHub Actions is off for now (no minutes left on the plan): checks and release
-# builds run locally on Deandra (docs/testing/local-checks.md). Only a manual
-# "Run workflow" starts this workflow; nothing runs on push, PR or tag.
+# Dewey: ENG.OPS.020.202.BLD (Ubuntu workspace tests; pairs with omarchy.yml on PRs)
 on:
+  push:
+    branches:
+      - staging
+      - main
+      - "v*"
+      - "cursor/**"
+  pull_request:
+    branches:
+      - staging
   workflow_dispatch:
 
 jobs:
