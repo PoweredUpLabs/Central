@@ -15,6 +15,14 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+### Changed
+
+- **CNTRL-F-054 / #297** (`grok/issue-297-pepper-memory-plugin`): Moved Pepper agent
+  runtime (`crates/agent-pepper`) and vector memory (`crates/memory-vector`) into
+  `central-plugin-ai` as `src/agent/pepper.rs` and `src/memory/`; core shell no
+  longer lists those workspace crates. Tech debt: `central-plugin-ai conn-anytype-mcp`
+  added to `plugin-core-deps-exceptions.txt` (logged in #159).
+
 ### Added
 
 - **Central Talk live voice pipeline** (`CNTRL-F-018` / #144, branch

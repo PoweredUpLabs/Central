@@ -21,7 +21,7 @@ apps:
   - code: PR
     name: Pepper
     role: agent
-    localPath: crates/agent-pepper
+    localPath: plugins/ai/src/agent/pepper.rs
     note: "system/agent runtime, MCP tool registry, local/cloud inference routing. Alias LU."
 
   - code: DB

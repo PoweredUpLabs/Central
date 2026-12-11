@@ -432,7 +432,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `ENG.VEC`
 
-- [ ] `ENG.VEC.210.101.COR` `crates/memory-vector` i8 quantized SIMD search <!-- tests: eng_vec_210_101_* in crates/memory-vector; not promoted pending Joshua review -->
+- [ ] `ENG.VEC.210.101.COR` `plugins/ai/src/memory` i8 quantized SIMD search <!-- tests: eng_vec_210_101_* in central-plugin-ai; not promoted pending Joshua review -->
 
 #### `ENG.XRT`
 

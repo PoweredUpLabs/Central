@@ -12,6 +12,7 @@ pub mod agt_ui;
 pub mod assistant;
 pub mod chrome;
 pub mod mcp;
+pub mod memory;
 pub mod voice;
 
 use chrome::AiChrome;

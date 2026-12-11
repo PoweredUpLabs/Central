@@ -69,7 +69,7 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
    * Generate a `<20KB` JPEG/WebP thumbnail on ingestion.
    * Sync CID + thumbnail; fetch full blobs on-demand over `iroh` P2P.
 2. **Automated CRDT Compaction (`crates/db-core`):** Squash Automerge history after 100 mutations (or on close/milestone).
-3. **Scalar Quantized Vector Store (`crates/memory-vector`):** 768-d `f32` → `i8` embeddings; Space-scoped similarity search.
+3. **Scalar Quantized Vector Store (`plugins/ai/src/memory`):** 768-d `f32` → `i8` embeddings; Space-scoped similarity search (optional AI plugin).
 
 ---
 
@@ -103,13 +103,12 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
 │   ├── db-core/                       # Automerge, rusqlite WAL indexer, VaultManager
 │   ├── storage-cas/
 │   ├── db-sync/
-│   ├── memory-vector/
-│   ├── agent-pepper/
 │   ├── ext-runtime/
 │   ├── editor-block/
 │   └── ui-bridge/
 │
 ├── extensions/                        # Tools, connectors, hardware IPC
+├── plugins/                           # Optional native plugins (e.g. `ai` — Pepper, vector memory, voice)
 └── packs/                             # Marketplace pack manifests
 ```
 

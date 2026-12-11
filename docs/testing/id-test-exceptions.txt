@@ -3,7 +3,7 @@
 # Maintained for ENG.OPS.020.102.BLD (sprint 34). List exceptions; do not hide them.
 # Matching uses LLL_MMM_SSS_FFF (platform suffix optional), per docs/testing/test-tags.md.
 
-AGT.RTR.210.201.COR  # zero matching tests
+AGT.RTR.210.201.COR  # zero matching tests (async #[tokio::test] in pepper.rs; eng_ops_020 only scans `fn`/`pub fn`)
 CVS.BLK.210.302.DSK  # 2 matches: cvs_blk_210_302_backspace_merges_into_previous, cvs_blk_210_302_backspace_merges_previous_block
 CVS.BLK.210.304.DSK  # 2 matches: cvs_blk_210_304_reorder_block_down, cvs_blk_210_304_reorder_up_and_down
 CVS.BLK.210.305.DSK  # 2 matches: cvs_blk_210_305_delete_empty_or_selected_block, cvs_blk_210_305_delete_selected_block
