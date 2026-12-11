@@ -775,13 +775,26 @@ fn save_property_dialog(window: &CentralShell, vault: &VaultManager) -> Result<(
             open_option_editor(window, vault, &id)?;
         }
     } else {
+        let non_hidden_types = content_model_type_rows(vault, &space_id)?;
         let allowed = bridge
             .get_property_allowed_types()
             .to_string()
             .split(',')
             .map(str::trim)
             .filter(|s| !s.is_empty())
-            .map(|key| format!("{space_id}-type-{key}"))
+            .filter_map(|token| {
+                let lower = token.to_lowercase();
+                non_hidden_types
+                    .iter()
+                    .find(|row| {
+                        !row.binned
+                            && (row.id == token
+                                || row.detail.split(" · ").next() == Some(lower.as_str())
+                                || row.name.to_lowercase() == lower)
+                    })
+                    .map(|row| row.id.clone())
+                    .or_else(|| Some(format!("{space_id}-type-{lower}")))
+            })
             .collect::<Vec<_>>();
         apply_schema_intent(
             vault,
@@ -792,13 +805,13 @@ fn save_property_dialog(window: &CentralShell, vault: &VaultManager) -> Result<(
                 allowed_type_ids: allowed,
             },
         )?;
+        let created = vault
+            .property_objects(&space_id)?
+            .into_iter()
+            .find(|doc| property_name_of(doc) == name);
         let type_id = bridge.get_selected_type_id().to_string();
-        if !type_id.is_empty() {
-            if let Some(prop) = vault
-                .property_objects(&space_id)?
-                .into_iter()
-                .find(|doc| property_name_of(doc) == name)
-            {
+        if let Some(prop) = created {
+            if !type_id.is_empty() {
                 apply_schema_intent(
                     vault,
                     &SchemaIntent::AttachPropertyToType {
@@ -810,6 +823,8 @@ fn save_property_dialog(window: &CentralShell, vault: &VaultManager) -> Result<(
                 if matches!(format, PropertyFormat::Select | PropertyFormat::MultiSelect) {
                     open_option_editor(window, vault, &prop.id)?;
                 }
+            } else if bridge.get_space_settings_open() {
+                open_property_editor(window, vault, &prop.id)?;
             }
         }
     }
@@ -1454,6 +1469,7 @@ fn project_property_editor(
     let bridge = window.global::<SchemaUiBridge>();
     let format = property_format_of(doc);
     bridge.set_property_edit_locked(tier_locked(doc));
+    bridge.set_property_edit_error(SharedString::from(""));
     bridge.set_property_edit_name(SharedString::from(property_name_of(doc)));
     bridge.set_property_edit_format(SharedString::from(format_token(&format)));
     bridge.set_property_edit_has_options(matches!(
@@ -1495,6 +1511,9 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
             let bridge = window.global::<SchemaUiBridge>();
             if bridge.get_type_editor_open() {
                 bridge.set_type_edit_error(SharedString::from(err.to_string()));
+            }
+            if bridge.get_property_editor_open() {
+                bridge.set_property_edit_error(SharedString::from(err.to_string()));
             }
         }
     }
@@ -1636,6 +1655,45 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
                 project_property_editor(window, vault, &doc)?;
                 project(window, vault)
             });
+        });
+    }
+    {
+        let (weak, vault) = (window.as_weak(), vault.clone());
+        bridge.on_property_edit_delete(move || {
+            with(&weak, &vault, |window, vault| {
+                let bridge = window.global::<SchemaUiBridge>();
+                let id = bridge.get_property_edit_id().to_string();
+                let doc = vault
+                    .get_object(&id)?
+                    .ok_or_else(|| VaultError::ObjectNotFound(id.clone()))?;
+                bridge.set_property_delete_id(SharedString::from(id));
+                bridge.set_property_delete_name(SharedString::from(property_name_of(&doc)));
+                bridge.set_property_delete_open(true);
+                Ok(())
+            });
+        });
+    }
+    {
+        let (weak, vault) = (window.as_weak(), vault.clone());
+        bridge.on_property_delete_confirm(move || {
+            with(&weak, &vault, |window, vault| {
+                let bridge = window.global::<SchemaUiBridge>();
+                let id = bridge.get_property_delete_id().to_string();
+                apply_schema_intent(vault, &SchemaIntent::BinProperty { property_id: id })?;
+                bridge.set_property_delete_open(false);
+                bridge.set_property_editor_open(false);
+                project(window, vault)
+            });
+        });
+    }
+    {
+        let weak = window.as_weak();
+        bridge.on_property_delete_cancel(move || {
+            if let Some(window) = weak.upgrade() {
+                window
+                    .global::<SchemaUiBridge>()
+                    .set_property_delete_open(false);
+            }
         });
     }
 }

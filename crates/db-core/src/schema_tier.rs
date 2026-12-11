@@ -400,8 +400,10 @@ impl VaultManager {
 }
 
 impl VaultManager {
-    /// Give a property a new format. A System property is locked: refused.
-    /// Dewey: `CVS.SCM.230.201.DSK`.
+    /// A property's format is fixed once created, for both System and User
+    /// properties. Writing the same format back is a no-op; any other format
+    /// returns `VaultError::FormatFixed`.
+    /// Dewey: `CVS.SCM.230.201.DSK`, `ENG.VLT.230.202.COR`.
     pub fn set_property_object_format(
         &self,
         property_id: &str,
@@ -413,12 +415,7 @@ impl VaultManager {
         if &crate::model::property_format_of(&doc) == format {
             return Ok(());
         }
-        self.reject_locked_schema_doc(&doc, SchemaChange::FormatChange)?;
-        let value = crate::model::property_object::format_value(format);
-        self.apply_local(property_id, |managed| {
-            managed.set_property(false, "format", value.clone())?;
-            Ok(())
-        })?;
-        Ok(())
+        let key = crate::model::property_key_of(&doc).unwrap_or_else(|| property_id.to_string());
+        Err(VaultError::FormatFixed { key })
     }
 }

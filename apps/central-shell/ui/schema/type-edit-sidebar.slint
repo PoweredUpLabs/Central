@@ -530,9 +530,11 @@ export component PropertyEditSidebar inherits SidebarFrame {
     in property <string> usage;
     in property <bool> locked;
     in property <bool> has_options;
+    in property <string> error_message: "";
     callback rename(string);
     callback cycle-format();
     callback edit-options();
+    callback delete-property();
 
     heading: root.locked ? "System property" : "Editing property";
     dewey: "CVS.SCM.230.101.DSK";
@@ -541,6 +543,9 @@ export component PropertyEditSidebar inherits SidebarFrame {
 
     if root.locked : LockNote {
         text: "This is a System property. Its name and format are locked.";
+    }
+    if root.error_message != "" : LockNote {
+        text: root.error_message;
     }
 
     SettingRow {
@@ -561,17 +566,13 @@ export component PropertyEditSidebar inherits SidebarFrame {
             background: CentralTokens.color-bg-canvas;
             Text {
                 x: CentralTokens.spacing-sm;
-                text: root.format_label + (root.locked ? "" : "  (click to change)");
-                color: root.locked ? CentralTokens.color-text-muted : CentralTokens.color-text-primary;
+                text: root.format_label;
+                color: CentralTokens.color-text-muted;
                 font-size: CentralTokens.font-body-sm;
                 vertical-alignment: center;
-            }
-            TouchArea {
-                enabled: !root.locked;
-                accessible-role: button;
+                accessible-role: text;
                 accessible-label: "CVS.SCM.230.201.DSK";
                 accessible-value: root.format_label;
-                clicked => { root.cycle-format(); }
             }
         }
     }
@@ -601,6 +602,30 @@ export component PropertyEditSidebar inherits SidebarFrame {
             color: CentralTokens.color-text-secondary;
             font-size: CentralTokens.font-caption;
             wrap: word-wrap;
+        }
+    }
+
+    if !root.locked : Rectangle {
+        height: 32px;
+        border-radius: CentralTokens.radius-sm;
+        background: prop-del-touch.has-hover
+            ? CentralTokens.color-bg-surface-active
+            : CentralTokens.color-bg-surface-elevated;
+        border-width: 1px;
+        border-color: CentralTokens.color-status-danger-revoke;
+        Text {
+            text: "Delete property";
+            color: CentralTokens.color-status-danger-revoke;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 600;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        prop-del-touch := TouchArea {
+            accessible-role: button;
+            accessible-label: "CVS.SCM.230.210.DSK";
+            accessible-value: "delete";
+            clicked => { root.delete-property(); }
         }
     }
 }

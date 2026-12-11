@@ -72,7 +72,7 @@ fn cvs_scm_210_204_layout_settings_save_for_user_types_and_lock_for_system() {
         Some(PropertiesViewMode::List)
     );
 
-    // Property format: System properties keep theirs; User ones can change.
+    // Property format is fixed once created for every property (System and User).
     let props = vault.property_objects(&space).unwrap();
     let prop_id = |key: &str| {
         props
@@ -86,9 +86,15 @@ fn cvs_scm_210_204_layout_settings_save_for_user_types_and_lock_for_system() {
         vault
             .set_property_object_format(&prop_id("done"), &PropertyFormat::Text)
             .unwrap_err(),
-        VaultError::SchemaLocked { .. }
+        VaultError::FormatFixed { .. }
+    ));
+    assert!(matches!(
+        vault
+            .set_property_object_format(&prop_id("priority"), &PropertyFormat::Text)
+            .unwrap_err(),
+        VaultError::FormatFixed { .. }
     ));
     vault
-        .set_property_object_format(&prop_id("priority"), &PropertyFormat::Text)
+        .set_property_object_format(&prop_id("priority"), &PropertyFormat::Select)
         .unwrap();
 }
