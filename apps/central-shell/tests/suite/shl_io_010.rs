@@ -55,8 +55,7 @@ pub fn shl_io_010_201_import_summary_ui() {
         assert_eq!(run.len(), 1, "import Run button");
         run[0].single_click(PointerEventButton::Left).await;
 
-        let summary: Vec<_> =
-            pick(&window, "SHL.IO.010.201.DSK#text");
+        let summary: Vec<_> = pick(&window, "SHL.IO.010.201.DSK#text");
         assert_eq!(summary.len(), 1);
         let value = summary[0]
             .accessible_value()
@@ -111,18 +110,15 @@ pub fn shl_io_010_202_export_scope_ui() {
         bridge.set_mode(SharedString::from("export"));
         slint::platform::update_timers_and_animations();
 
-        let export_mode: Vec<_> =
-            pick(&window, "SHL.IO.010.202.DSK@mode");
+        let export_mode: Vec<_> = pick(&window, "SHL.IO.010.202.DSK@mode");
         assert_eq!(export_mode.len(), 1);
         export_mode[0].single_click(PointerEventButton::Left).await;
 
-        let space_scope: Vec<_> =
-            pick(&window, "SHL.IO.010.202.DSK@scope:space");
+        let space_scope: Vec<_> = pick(&window, "SHL.IO.010.202.DSK@scope:space");
         assert_eq!(space_scope.len(), 1, "space scope chip");
         space_scope[0].single_click(PointerEventButton::Left).await;
 
-        let bundle_format: Vec<_> =
-            pick(&window, "SHL.IO.010.202.DSK@format:bundle");
+        let bundle_format: Vec<_> = pick(&window, "SHL.IO.010.202.DSK@format:bundle");
         assert_eq!(bundle_format.len(), 1, "bundle format chip");
         bundle_format[0]
             .single_click(PointerEventButton::Left)
@@ -131,8 +127,7 @@ pub fn shl_io_010_202_export_scope_ui() {
         assert_eq!(bridge.get_export_scope().as_str(), "space");
         assert_eq!(bridge.get_export_format().as_str(), "bundle");
 
-        let status: Vec<_> =
-            pick(&window, "SHL.IO.010.202.DSK#text");
+        let status: Vec<_> = pick(&window, "SHL.IO.010.202.DSK#text");
         assert_eq!(status.len(), 1);
         assert_eq!(
             status[0].accessible_value().as_deref(),

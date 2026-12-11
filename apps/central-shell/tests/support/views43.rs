@@ -200,7 +200,8 @@ pub fn menu_button(menu: &str) -> (&'static str, &'static str) {
 
 fn bar_button(window: &CentralShell, menu: &str) -> Result<ElementHandle, String> {
     let (label, value) = menu_button(menu);
-    dewey_find(window, label).into_iter()
+    dewey_find(window, label)
+        .into_iter()
         .find(|h| h.accessible_value().unwrap_or_default() == value)
         .ok_or_else(|| format!("missing view-bar button {label}@{value}"))
 }
@@ -247,12 +248,14 @@ fn is_bar_button(handle: &ElementHandle) -> bool {
 }
 
 pub fn find_label(window: &CentralShell, label: &str) -> Result<ElementHandle, String> {
-    let mut found: Vec<_> = dewey_find(window, label).into_iter()
+    let mut found: Vec<_> = dewey_find(window, label)
+        .into_iter()
         .filter(|h| !is_bar_button(h))
         .collect();
     if found.is_empty() {
         show_menu_for_read(window, label);
-        found = dewey_find(window, label).into_iter()
+        found = dewey_find(window, label)
+            .into_iter()
             .filter(|h| !is_bar_button(h))
             .collect();
     }

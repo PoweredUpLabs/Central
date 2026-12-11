@@ -246,7 +246,11 @@ fn unlabelled_slint_controls(root: &Path) -> Vec<String> {
             let Ok(text) = fs::read_to_string(&path) else {
                 continue;
             };
-            let rel = path.strip_prefix(root).unwrap_or(&path).display().to_string();
+            let rel = path
+                .strip_prefix(root)
+                .unwrap_or(&path)
+                .display()
+                .to_string();
             let lines: Vec<&str> = text.lines().collect();
             let code: Vec<String> = lines.iter().map(|l| slint_code_only(l)).collect();
             let opens = |s: &str| s.matches('{').count() as i32;
@@ -276,8 +280,8 @@ fn unlabelled_slint_controls(root: &Path) -> Vec<String> {
                 if trimmed.starts_with("component ") || trimmed.starts_with("export component ") {
                     continue;
                 }
-                let mut words = line
-                    .split(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '_'));
+                let mut words =
+                    line.split(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '_'));
                 let is_input = line.contains('{') && words.clone().any(|w| w == "TextInput");
                 let is_touch = line.contains('{') && words.any(|w| w == "TouchArea");
                 if !is_touch && !is_input {
@@ -297,7 +301,11 @@ fn unlabelled_slint_controls(root: &Path) -> Vec<String> {
                 let mut handler = false;
                 let mut labelled = false;
                 'body: for (k, body) in code.iter().enumerate().skip(idx) {
-                    let segment = if k == idx { &body[start..] } else { body.as_str() };
+                    let segment = if k == idx {
+                        &body[start..]
+                    } else {
+                        body.as_str()
+                    };
                     let line_depth = depth;
                     let mut closed = false;
                     for (j, c) in segment.char_indices() {

@@ -62,7 +62,10 @@ pub fn shl_spc_220_202_new_type_popover_creates_custom_type() {
         let props = common::labeled(&window, "SHL.SPC.220.202.DSK@properties");
         assert_eq!(props.len(), 1, "properties field");
         props[0].set_accessible_value("Status, Notes");
-        assert_eq!(common::label_count(&window, "SHL.SPC.220.202.DSK@cancel#button"), 1);
+        assert_eq!(
+            common::label_count(&window, "SHL.SPC.220.202.DSK@cancel#button"),
+            1
+        );
 
         let save = common::labeled(&window, "SHL.SPC.220.202.DSK@save#button");
         assert_eq!(save.len(), 1);
