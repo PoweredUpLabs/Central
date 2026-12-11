@@ -24,7 +24,7 @@ export component LinkPicker inherits Rectangle {
     border-width: 1px;
     border-color: CentralTokens.color-accent-primary;
     accessible-role: list;
-    accessible-label: "link-picker";
+    accessible-label: "CVS.BLK.230.202.DSK";
     accessible-value: open ? ("open:" + query + "|" + style) : "closed";
 
     VerticalLayout {
@@ -45,6 +45,8 @@ export component LinkPicker inherits Rectangle {
             HorizontalLayout {
                 padding-left: CentralTokens.spacing-xs;
                 TextInput {
+                    accessible-label: "CVS.BLK.230.202.DSK";
+                    accessible-value: "query";
                     horizontal-stretch: 1;
                     text <=> query;
                     color: CentralTokens.color-text-primary;
@@ -71,7 +73,7 @@ export component LinkPicker inherits Rectangle {
                     horizontal-alignment: center;
                     vertical-alignment: center;
                 }
-                TouchArea { clicked => { root.style = "card"; } }
+                TouchArea { accessible-role: button; accessible-label: "CVS.BLK.230.202.DSK"; accessible-value: "style:card"; clicked => { root.style = "card"; } }
             }
             Rectangle {
                 width: 64px;
@@ -88,7 +90,7 @@ export component LinkPicker inherits Rectangle {
                     horizontal-alignment: center;
                     vertical-alignment: center;
                 }
-                TouchArea { clicked => { root.style = "text"; } }
+                TouchArea { accessible-role: button; accessible-label: "CVS.BLK.230.202.DSK"; accessible-value: "style:text"; clicked => { root.style = "text"; } }
             }
             Rectangle {
                 width: 64px;
@@ -105,7 +107,7 @@ export component LinkPicker inherits Rectangle {
                     horizontal-alignment: center;
                     vertical-alignment: center;
                 }
-                TouchArea { clicked => { root.style = "mention"; } }
+                TouchArea { accessible-role: button; accessible-label: "CVS.BLK.230.202.DSK"; accessible-value: "style:mention"; clicked => { root.style = "mention"; } }
             }
         }
 
@@ -134,7 +136,8 @@ export component LinkPicker inherits Rectangle {
             }
             TouchArea {
                 accessible-role: button;
-                accessible-label: "link-pick:" + row.id;
+                accessible-label: "CVS.BLK.230.202.DSK";
+                accessible-value: "pick:" + row.id;
                 clicked => {
                     root.pick(row.id, root.style);
                     root.open = false;

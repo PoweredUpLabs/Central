@@ -1,7 +1,8 @@
 // Finds UI elements by Dewey code. Several controls of one feature share a
 // code, so a key can narrow the match: `CODE@value` keeps the element whose
 // accessible-value is exactly `value`, `CODE@prefix*` keeps values that start
-// with `prefix`, `CODE@!value` or `CODE@!prefix*` drops those matches, and
+// with `prefix`, `CODE@!value` or `CODE@!prefix*` drops those matches (chain
+// several as `CODE@!a@!b*`), and
 // `CODE#role` keeps one accessible role (for example `#button`). A bare `CODE`
 // returns every element with that code.
 #[allow(dead_code)]
@@ -27,16 +28,16 @@ pub fn dewey_select(
         })
         .filter(|element| match value {
             Some(want) => {
-                let (negate, want) = match want.strip_prefix('!') {
-                    Some(rest) => (true, rest),
-                    None => (false, want),
-                };
                 let have = element.accessible_value().unwrap_or_default();
-                let hit = match want.strip_suffix('*') {
+                let matches = |want: &str| match want.strip_suffix('*') {
                     Some(prefix) => have.starts_with(prefix),
                     None => have.as_str() == want,
                 };
-                hit != negate
+                match want.strip_prefix('!') {
+                    // `@!a@!b*` drops every listed value.
+                    Some(rest) => !rest.split("@!").any(matches),
+                    None => matches(want),
+                }
             }
             None => true,
         })

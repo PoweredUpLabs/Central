@@ -23,8 +23,12 @@ pub fn shl_hst_020_001_mobile_bottom_navigation() {
             .set_size(slint::LogicalSize::new(390.0, 844.0));
         let bridge = window.global::<central_shell::CentralUiBridge>();
 
-        let nav: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.HST.020.001.MOB").collect();
+        // The bar itself; its four buttons share the code with a tab name as value.
+        let nav: Vec<_> = ElementHandle::find_by_accessible_label(&window, "SHL.HST.020.001.MOB")
+            .filter(|e| {
+                e.accessible_role() != Some(i_slint_backend_testing::AccessibleRole::Button)
+            })
+            .collect();
         assert_eq!(nav.len(), 1, "mobile bottom nav should appear");
         let value = nav[0].accessible_value().unwrap().to_string();
         assert!(value.contains("home|spaces|search|settings"), "{value}");

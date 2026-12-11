@@ -216,6 +216,9 @@ export component SchemaWorkspace inherits Rectangle {
                                 vertical-alignment: center;
                             }
                             TouchArea {
+                                accessible-role: button;
+                                accessible-label: "CVS.SCM.010.001.DSK";
+                                accessible-value: "close";
                                 width: parent.width;
                                 height: parent.height;
                                 clicked => { root.open = false; }
@@ -252,6 +255,8 @@ export component SchemaWorkspace inherits Rectangle {
                                 padding-left: 10px;
                                 padding-right: 10px;
                                 TextInput {
+                                    accessible-label: "CVS.SCM.210.201.DSK";
+                                    accessible-value: "name";
                                     horizontal-stretch: 1;
                                     text <=> root.type_name;
                                     color: CentralTokens.color-text-primary;
@@ -275,6 +280,8 @@ export component SchemaWorkspace inherits Rectangle {
                                 padding-left: 10px;
                                 padding-right: 10px;
                                 TextInput {
+                                    accessible-label: "CVS.SCM.210.201.DSK";
+                                    accessible-value: "properties";
                                     horizontal-stretch: 1;
                                     text <=> root.type_props_csv;
                                     color: CentralTokens.color-text-primary;
@@ -353,6 +360,8 @@ export component SchemaWorkspace inherits Rectangle {
                                     padding-left: 10px;
                                     padding-right: 10px;
                                     TextInput {
+                                        accessible-label: "CVS.SCM.210.202.DSK";
+                                        accessible-value: "property-name";
                                         horizontal-stretch: 1;
                                         text <=> root.property_name;
                                         color: CentralTokens.color-text-primary;
@@ -375,6 +384,9 @@ export component SchemaWorkspace inherits Rectangle {
                                     vertical-alignment: center;
                                 }
                                 TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "CVS.SCM.210.202.DSK";
+                                    accessible-value: "format-pick";
                                     width: parent.width;
                                     height: parent.height;
                                     clicked => {
@@ -445,6 +457,9 @@ export component SchemaWorkspace inherits Rectangle {
                                 }
                             }
                             TouchArea {
+                                accessible-role: button;
+                                accessible-label: "CVS.SCM.410.201.DSK";
+                                accessible-value: "header:" + prop.id;
                                 width: parent.width;
                                 height: parent.height;
                                 clicked => {
@@ -475,6 +490,9 @@ export component SchemaWorkspace inherits Rectangle {
                                 }
                             }
                             TouchArea {
+                                accessible-role: button;
+                                accessible-label: "CVS.SCM.410.201.DSK";
+                                accessible-value: "panel:" + prop.id;
                                 width: parent.width;
                                 height: parent.height;
                                 clicked => {
@@ -505,6 +523,9 @@ export component SchemaWorkspace inherits Rectangle {
                                 }
                             }
                             TouchArea {
+                                accessible-role: button;
+                                accessible-label: "CVS.SCM.410.201.DSK";
+                                accessible-value: "hidden:" + prop.id;
                                 width: parent.width;
                                 height: parent.height;
                                 clicked => {
@@ -531,7 +552,8 @@ export component SchemaWorkspace inherits Rectangle {
                                 width: parent.width;
                                 height: parent.height;
                                 accessible-role: button;
-                                accessible-label: "Add property to type";
+                                accessible-label: "CVS.SCM.210.202.DSK";
+                                accessible-value: "add-property";
                                 clicked => {
                                     SchemaUiBridge.property_picker_open = true;
                                 }
@@ -578,7 +600,8 @@ export component SchemaWorkspace inherits Rectangle {
                                         width: parent.width;
                                         height: parent.height;
                                         accessible-role: button;
-                                        accessible-label: "Set default template " + card.id;
+                                        accessible-label: "CVS.SCM.410.202.DSK";
+                                        accessible-value: "default:" + card.id;
                                         clicked => {
                                             SchemaUiBridge.set-default-template(card.id);
                                         }
@@ -612,6 +635,8 @@ export component SchemaWorkspace inherits Rectangle {
                                 padding-left: 10px;
                                 padding-right: 10px;
                                 TextInput {
+                                    accessible-label: "CVS.SCM.220.201.DSK";
+                                    accessible-value: "name";
                                     horizontal-stretch: 1;
                                     text <=> root.template_name;
                                     color: CentralTokens.color-text-primary;
@@ -630,6 +655,8 @@ export component SchemaWorkspace inherits Rectangle {
                                 padding-left: 10px;
                                 padding-right: 10px;
                                 TextInput {
+                                    accessible-label: "CVS.SCM.220.201.DSK";
+                                    accessible-value: "target";
                                     horizontal-stretch: 1;
                                     text <=> root.template_target;
                                     color: CentralTokens.color-text-primary;
@@ -647,6 +674,8 @@ export component SchemaWorkspace inherits Rectangle {
                             HorizontalLayout {
                                 padding: CentralTokens.spacing-sm;
                                 TextInput {
+                                    accessible-label: "CVS.SCM.220.201.DSK";
+                                    accessible-value: "blocks";
                                     horizontal-stretch: 1;
                                     text <=> root.template_blocks;
                                     color: CentralTokens.color-text-primary;
@@ -700,6 +729,9 @@ export component SchemaWorkspace inherits Rectangle {
                                 }
                             }
                             TouchArea {
+                                accessible-role: button;
+                                accessible-label: "CVS.SCM.220.201.DSK";
+                                accessible-value: "select:" + card.id;
                                 width: parent.width;
                                 height: parent.height;
                                 clicked => {
@@ -822,6 +854,9 @@ export component SchemaWorkspace inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.SCM.210.202.DSK";
+                        accessible-value: "picker:new";
                         width: parent.width;
                         height: parent.height;
                         clicked => {
@@ -842,6 +877,9 @@ export component SchemaWorkspace inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.SCM.210.202.DSK";
+                        accessible-value: "picker:attach:" + prop.id;
                         width: parent.width;
                         height: parent.height;
                         clicked => {
@@ -861,6 +899,9 @@ export component SchemaWorkspace inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.SCM.210.202.DSK";
+                        accessible-value: "picker:cancel";
                         width: parent.width;
                         height: parent.height;
                         clicked => { SchemaUiBridge.property_picker_open = false; }
@@ -926,6 +967,9 @@ export component SchemaWorkspace inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.SCM.110.203.DSK";
+                        accessible-value: "bin";
                         width: parent.width;
                         height: parent.height;
                         clicked => {
@@ -946,6 +990,9 @@ export component SchemaWorkspace inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.SCM.110.203.DSK";
+                        accessible-value: "hidden";
                         width: parent.width;
                         height: parent.height;
                         clicked => {
@@ -963,6 +1010,9 @@ export component SchemaWorkspace inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.SCM.110.203.DSK";
+                        accessible-value: "cancel";
                         width: parent.width;
                         height: parent.height;
                         clicked => { SchemaUiBridge.property_context_open = false; }
@@ -1039,7 +1089,8 @@ export component SchemaWorkspace inherits Rectangle {
                             width: parent.width;
                             height: parent.height;
                             accessible-role: button;
-                            accessible-label: "Type delete bin objects";
+                            accessible-label: "CVS.SCM.110.202.DSK";
+                            accessible-value: "bin-objects";
                             clicked => { SchemaUiBridge.type-delete-bin-objects(); }
                         }
                     }
@@ -1053,6 +1104,9 @@ export component SchemaWorkspace inherits Rectangle {
                         vertical-alignment: center;
                     }
                     TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.SCM.110.202.DSK";
+                        accessible-value: "cancel";
                         width: parent.width;
                         height: parent.height;
                         clicked => { SchemaUiBridge.type-delete-cancel(); }
@@ -1145,6 +1199,7 @@ export component TypeEditorScreen inherits Rectangle {
     height: 100%;
     background: #00000060;
 
+    // dewey-exempt: backdrop, a click outside closes what is in front
     TouchArea {
         clicked => { SchemaUiBridge.type_editor_open = false; }
     }
@@ -1185,6 +1240,7 @@ export component PropertyEditorScreen inherits Rectangle {
     height: 100%;
     background: #00000040;
 
+    // dewey-exempt: backdrop, a click outside closes what is in front
     TouchArea {
         clicked => { SchemaUiBridge.property_editor_open = false; }
     }

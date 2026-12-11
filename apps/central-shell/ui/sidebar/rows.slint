@@ -163,6 +163,9 @@ export component WidgetSection inherits VerticalLayout {
             }
 
             heading-touch := TouchArea {
+                accessible-role: button;
+                accessible-label: root.dewey;
+                accessible-value: "toggle";
                 clicked => {
                     root.open = !root.open;
                 }
