@@ -17,6 +17,7 @@ members = [
     "crates/voice-core",
     "crates/voice-server",
     "crates/plugin-sdk",
+    "plugins/*",
     "extensions/tool-ledger-finance",
     "extensions/conn-banking-sync",
     "extensions/tool-billbot",
@@ -88,6 +89,7 @@ local-api = { path = "crates/local-api" }
 vault-keys = { path = "crates/vault-keys" }
 voice-core = { path = "crates/voice-core" }
 central-plugin-sdk = { path = "crates/plugin-sdk", version = "0.1.0" }
+central-plugin-hello = { path = "plugins/hello" }
 
 # poweredup-voice scaffolding (latest crates.io as of 2026-12-08).
 # Shared crates already in this table (tokio, serde, tracing, base64, thiserror)

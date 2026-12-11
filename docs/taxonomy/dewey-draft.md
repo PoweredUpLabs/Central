@@ -538,6 +538,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 **ENG.OPS**
 
 - `ENG.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate (📋)
+- `ENG.OPS.080.101.BLD` Plugin layout gate: `plugin.toml`, shell feature and registry line per `plugins/*` crate; core never depends on a plugin (📋)
 
 ### Status counts
 

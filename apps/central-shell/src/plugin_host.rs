@@ -1,0 +1,394 @@
+//! `ShellHost`: the shell's side of the plugin [`Host`] (`ENG.XRT.010.201.COR`), and the plugin
+//! worker thread (#213 decision 13).
+//!
+//! The registry in `central-plugin-sdk` checks each plugin's permissions first, so every call
+//! here is already allowed. Setting, secret and panel ids arrive qualified as
+//! `<plugin-id>/<key>`.
+
+use std::collections::BTreeMap;
+use std::sync::mpsc;
+use std::sync::{Arc, Mutex};
+
+use central_plugin_sdk::{
+    registry::PluginHost,
+    serde_json::{self, json, Value},
+    Host, HostError, ObjectQuery, ObjectSnapshot, RegisteredMcpTool, Seam, SettingValue,
+};
+use db_core::{ObjectDoc, ObjectType, PropertyValue, QueryCapability, VaultManager};
+use installed_surfaces::{open_connector_secret, seal_connector_secret, SealedSecret};
+
+use crate::plugins::PluginPrefs;
+
+/// Purpose string for plugin secrets in the vault seal.
+const SECRET_PURPOSE: &str = "central.plugin.secret";
+/// `surface_key` prefix of the connector object that holds one plugin's sealed secrets.
+const SECRET_OBJECT_PREFIX: &str = "plugin.secrets.";
+const PERSONAL_SPACE: &str = installed_surfaces::PERSONAL_SPACE;
+
+/// What a plugin asked the UI to do. The shell's listener runs on whatever thread the plugin
+/// call ran on; it posts to the Slint loop itself.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum UiRequest {
+    Refresh(Seam),
+    /// Qualified panel id `<plugin-id>/<panel-id>`.
+    OpenPanel(String),
+}
+
+type Listener = Arc<dyn Fn(UiRequest) + Send + Sync>;
+
+/// The shell's [`Host`]: vault reads and writes, settings from `plugins.toml`, secrets sealed in
+/// the vault, and UI requests passed to a listener.
+pub struct ShellHost {
+    vault: Mutex<Option<Arc<Mutex<VaultManager>>>>,
+    prefs: Arc<Mutex<PluginPrefs>>,
+    listener: Mutex<Option<Listener>>,
+}
+
+impl ShellHost {
+    pub fn new(prefs: Arc<Mutex<PluginPrefs>>) -> Self {
+        Self {
+            vault: Mutex::new(None),
+            prefs,
+            listener: Mutex::new(None),
+        }
+    }
+
+    /// Connects the open vault. Before this, vault calls fail with `Unsupported`.
+    pub fn set_vault(&self, vault: Arc<Mutex<VaultManager>>) {
+        *self.vault.lock().expect("plugin vault") = Some(vault);
+    }
+
+    pub fn set_listener(&self, listener: impl Fn(UiRequest) + Send + Sync + 'static) {
+        *self.listener.lock().expect("plugin listener") = Some(Arc::new(listener));
+    }
+
+    fn vault(&self) -> Result<Arc<Mutex<VaultManager>>, HostError> {
+        self.vault
+            .lock()
+            .expect("plugin vault")
+            .clone()
+            .ok_or(HostError::Unsupported)
+    }
+
+    fn with_vault<T>(
+        &self,
+        f: impl FnOnce(&VaultManager) -> Result<T, HostError>,
+    ) -> Result<T, HostError> {
+        let vault = self.vault()?;
+        let vault = vault.lock().map_err(|_| backend("vault lock poisoned"))?;
+        f(&vault)
+    }
+
+    fn notify(&self, request: UiRequest) {
+        let listener = self.listener.lock().expect("plugin listener").clone();
+        if let Some(listener) = listener {
+            listener(request);
+        }
+    }
+}
+
+fn backend(e: impl ToString) -> HostError {
+    HostError::Backend(e.to_string())
+}
+
+/// Splits `<plugin-id>/<key>`.
+fn split(qualified: &str) -> Result<(&str, &str), HostError> {
+    qualified
+        .split_once('/')
+        .ok_or_else(|| HostError::NotFound(qualified.to_string()))
+}
+
+impl Host for ShellHost {
+    fn query(&self, q: &ObjectQuery) -> Result<Vec<ObjectSnapshot>, HostError> {
+        self.with_vault(|vault| {
+            let ty = q.type_key.as_deref().map(object_type);
+            let spaces = match &q.space_id {
+                Some(s) => vec![s.clone()],
+                None => vault
+                    .list_spaces()
+                    .map_err(backend)?
+                    .into_iter()
+                    .map(|s| s.space_id)
+                    .collect(),
+            };
+            let cap = QueryCapability::owner();
+            let mut out = Vec::new();
+            for space in spaces {
+                let docs = vault
+                    .query_objects(&space, ty.as_ref(), &[], Some(&cap))
+                    .map_err(backend)?;
+                for doc in docs {
+                    let snap = snapshot(&doc);
+                    if q.filters
+                        .iter()
+                        .all(|(k, v)| snap.properties.get(k) == Some(v))
+                    {
+                        out.push(snap);
+                    }
+                    if q.limit.is_some_and(|n| out.len() >= n) {
+                        return Ok(out);
+                    }
+                }
+            }
+            Ok(out)
+        })
+    }
+
+    fn create_object(
+        &self,
+        space_id: &str,
+        type_key: &str,
+        mut props: BTreeMap<String, Value>,
+    ) -> Result<String, HostError> {
+        self.with_vault(|vault| {
+            let title = match props.remove("title") {
+                Some(Value::String(t)) => t,
+                Some(other) => other.to_string(),
+                None => String::new(),
+            };
+            let doc = vault
+                .create_object(space_id, object_type(type_key), &title, None)
+                .map_err(backend)?;
+            for (key, value) in &props {
+                vault
+                    .set_property_value(&doc.id, key, value_to_property(value), true)
+                    .map_err(backend)?;
+            }
+            Ok(doc.id)
+        })
+    }
+
+    fn update_properties(
+        &self,
+        object_id: &str,
+        props: BTreeMap<String, Value>,
+    ) -> Result<(), HostError> {
+        self.with_vault(|vault| {
+            for (key, value) in &props {
+                vault
+                    .set_property_value(object_id, key, value_to_property(value), true)
+                    .map_err(backend)?;
+            }
+            Ok(())
+        })
+    }
+
+    fn object_type(&self, object_id: &str) -> Result<Option<String>, HostError> {
+        self.with_vault(|vault| {
+            Ok(vault
+                .get_object(object_id)
+                .map_err(backend)?
+                .map(|d| d.object_type.canonical_name().to_string()))
+        })
+    }
+
+    fn setting(&self, key: &str) -> Option<SettingValue> {
+        let (plugin, key) = split(key).ok()?;
+        self.prefs
+            .lock()
+            .expect("plugin prefs")
+            .setting(plugin, key)
+            .cloned()
+    }
+
+    fn secret(&self, key: &str) -> Result<Option<String>, HostError> {
+        let (plugin, key) = split(key)?;
+        self.with_vault(|vault| {
+            let Some(doc) = secret_object(vault, plugin)? else {
+                return Ok(None);
+            };
+            let Some(packed) = doc
+                .private_properties
+                .get(&secret_prop(key))
+                .and_then(PropertyValue::as_text)
+            else {
+                return Ok(None);
+            };
+            let sealed = SealedSecret::unpack(packed).map_err(backend)?;
+            open_connector_secret(vault.public_key_hex(), SECRET_PURPOSE, &sealed)
+                .map(Some)
+                .map_err(backend)
+        })
+    }
+
+    fn set_secret(&self, key: &str, value: &str) -> Result<(), HostError> {
+        let (plugin, short) = split(key)?;
+        self.with_vault(|vault| {
+            let id = match secret_object(vault, plugin)? {
+                Some(doc) => doc.id,
+                None => {
+                    let doc = vault
+                        .create_object(PERSONAL_SPACE, ObjectType::Connector, plugin, None)
+                        .map_err(backend)?;
+                    vault
+                        .set_object_property(
+                            &doc.id,
+                            "surface_key",
+                            "text",
+                            &format!("{SECRET_OBJECT_PREFIX}{plugin}"),
+                            true,
+                        )
+                        .map_err(backend)?;
+                    doc.id
+                }
+            };
+            // An empty value clears the secret.
+            let packed = if value.is_empty() {
+                String::new()
+            } else {
+                seal_connector_secret(vault.public_key_hex(), SECRET_PURPOSE, value)
+                    .map_err(backend)?
+                    .pack()
+            };
+            vault
+                .set_object_property(&id, &secret_prop(short), "text", &packed, false)
+                .map_err(backend)?;
+            Ok(())
+        })?;
+        self.prefs.lock().expect("plugin prefs").set_setting(
+            plugin,
+            short,
+            SettingValue::Secret {
+                set: !value.is_empty(),
+            },
+        );
+        Ok(())
+    }
+
+    fn refresh(&self, seam: Seam) {
+        self.notify(UiRequest::Refresh(seam));
+    }
+
+    fn open_panel(&self, panel_id: &str) {
+        self.notify(UiRequest::OpenPanel(panel_id.to_string()));
+    }
+
+    // The registry answers MCP calls itself; they never reach the shell.
+    fn mcp_catalog(&self) -> Result<Vec<RegisteredMcpTool>, HostError> {
+        Err(HostError::Unsupported)
+    }
+
+    fn call_mcp(&self, _qualified: &str, _args: Value) -> Result<Value, HostError> {
+        Err(HostError::Unsupported)
+    }
+}
+
+fn secret_prop(key: &str) -> String {
+    format!("secret.{key}")
+}
+
+fn secret_object(vault: &VaultManager, plugin: &str) -> Result<Option<ObjectDoc>, HostError> {
+    let surface = format!("{SECRET_OBJECT_PREFIX}{plugin}");
+    let docs = vault
+        .query_objects(
+            PERSONAL_SPACE,
+            Some(&ObjectType::Connector),
+            &[],
+            Some(&QueryCapability::owner()),
+        )
+        .map_err(backend)?;
+    Ok(docs.into_iter().find(|d| {
+        d.public_properties
+            .get("surface_key")
+            .and_then(PropertyValue::as_text)
+            == Some(surface.as_str())
+    }))
+}
+
+fn object_type(key: &str) -> ObjectType {
+    ObjectType::from_canonical_name(key).unwrap_or_else(|| ObjectType::Custom(key.to_string()))
+}
+
+/// Public properties only: plugins never see private ones.
+fn snapshot(doc: &ObjectDoc) -> ObjectSnapshot {
+    let mut snap = ObjectSnapshot::new(
+        doc.id.clone(),
+        doc.space_id.clone(),
+        doc.object_type.canonical_name(),
+        doc.title(),
+    );
+    snap.properties = doc
+        .public_properties
+        .iter()
+        .map(|(k, v)| (k.clone(), property_to_json(v)))
+        .collect();
+    snap
+}
+
+// Same mapping as `local-api/src/routes.rs`.
+fn property_to_json(value: &PropertyValue) -> Value {
+    match value {
+        PropertyValue::Text(t)
+        | PropertyValue::Select(t)
+        | PropertyValue::Url(t)
+        | PropertyValue::Email(t)
+        | PropertyValue::Phone(t)
+        | PropertyValue::Object(t) => json!(t),
+        PropertyValue::Number(n) => json!(n),
+        PropertyValue::Boolean(b) => json!(b),
+        PropertyValue::DateTime(d) => json!(d),
+        PropertyValue::MultiSelect(items)
+        | PropertyValue::Objects(items)
+        | PropertyValue::Files(items) => json!(items),
+        PropertyValue::CidAttachment(cid) => json!(cid.to_string()),
+        PropertyValue::MultiValueConflict(items) => {
+            json!(items.iter().map(property_to_json).collect::<Vec<_>>())
+        }
+    }
+}
+
+fn value_to_property(value: &Value) -> PropertyValue {
+    match value {
+        Value::Bool(b) => PropertyValue::Boolean(*b),
+        Value::Number(n) => PropertyValue::Number(n.as_f64().unwrap_or(0.0)),
+        Value::String(s) => PropertyValue::Text(s.clone()),
+        Value::Array(items) => PropertyValue::MultiSelect(
+            items
+                .iter()
+                .filter_map(|v| v.as_str().map(str::to_string))
+                .collect(),
+        ),
+        other => PropertyValue::Text(serde_json::to_string(other).unwrap_or_default()),
+    }
+}
+
+type Job = Box<dyn FnOnce(&PluginHost) + Send>;
+
+/// One background thread that runs every plugin call, so a slow plugin never freezes the
+/// window. Results go back to the UI with `slint::invoke_from_event_loop`.
+#[derive(Clone)]
+pub struct PluginWorker {
+    tx: mpsc::Sender<Job>,
+}
+
+impl PluginWorker {
+    pub fn spawn(host: PluginHost) -> Self {
+        let (tx, rx) = mpsc::channel::<Job>();
+        std::thread::Builder::new()
+            .name("central-plugins".into())
+            .spawn(move || {
+                for job in rx {
+                    job(&host);
+                }
+            })
+            .expect("spawn plugin worker");
+        Self { tx }
+    }
+
+    /// Runs `job` on the worker thread.
+    pub fn run(&self, job: impl FnOnce(&PluginHost) + Send + 'static) {
+        let _ = self.tx.send(Box::new(job));
+    }
+
+    /// Runs `job` on the worker thread, then `then` with its result on the Slint UI thread.
+    pub fn run_then<T: Send + 'static>(
+        &self,
+        job: impl FnOnce(&PluginHost) -> T + Send + 'static,
+        then: impl FnOnce(T) + Send + 'static,
+    ) {
+        self.run(move |host| {
+            let out = job(host);
+            let _ = slint::invoke_from_event_loop(move || then(out));
+        });
+    }
+}
