@@ -36,14 +36,14 @@ use contracts::{
     BlockEditorCanvasContract, BreadcrumbSegment, ChannelPreferencesContract, ChannelSpaceRailItem,
     ChannelUserProfileFooter, ChannelsRailContract, DoubleEntryLedgerContract,
     ExtensionLibraryContract, HeaderPosition, HomeDashboardContract, KanbanBoardContract,
-    KanbanCardContract, KanbanColumnContract, LayoutType, ObjectId, ObjectType,
+    KanbanCardContract, KanbanColumnContract, LegacyViewMode, ObjectId, ObjectLayout, ObjectType,
     ObjectTypeEditorContract, PropertiesViewMode, PropertyFormat, PropertyRegistryContract,
     PropertyValue, RadialClockPickerContract, SelectOptionPill, ShareDirection,
     SharedDataDashboardContract, SharedGrantRowContract, SidebarAgentItem, SidebarContract,
     SidebarObjectLinkItem, SidebarSpaceItem, SidebarTypeTreeNode, SidebarViewItem, SidebarViewMode,
-    SortOrder, SortRule, SpaceId, SyncHealthState, TopBarContract, ViewLayoutMode, ViewProperties,
-    Visibility,
+    SortOrder, SortRule, SpaceId, SyncHealthState, TopBarContract, ViewProperties, Visibility,
 };
+use db_core::model::view::ViewLayout;
 use db_core::{
     canonical_task_status_owned, display_property_key, doc_property,
     object_is_done as vault_is_done, ChromeView, FilterOperator, FilterPredicate, QueryCapability,
@@ -366,7 +366,7 @@ pub enum UiIntent {
         space_id: SpaceId,
         object_type: ObjectType,
         plural_name: String,
-        layout_type: LayoutType,
+        layout_type: ObjectLayout,
         header_position: HeaderPosition,
         properties_view: PropertiesViewMode,
         full_width: bool,
@@ -704,7 +704,7 @@ impl UiViewportSnapshot {
             },
             top_bar: TopBarContract {
                 breadcrumbs: Vec::new(),
-                active_view_mode: ViewLayoutMode::Table,
+                active_view_mode: ViewLayout::Grid,
                 sync_health: SyncHealthState::SyncedUpToDate { connected_peers: 1 },
                 active_conflicts: Vec::new(),
                 search_query: String::new(),
@@ -1206,7 +1206,7 @@ impl UiViewportSnapshot {
             }
         }
         self.top_bar.breadcrumbs = crumbs;
-        self.top_bar.active_view_mode = ViewLayoutMode::from_query_tab(&self.active_view_tab);
+        self.top_bar.active_view_mode = ViewLayout::from_query_tab(&self.active_view_tab);
 
         let saved_views = vault
             .query_objects(
@@ -1560,7 +1560,7 @@ impl UiViewportSnapshot {
                     view_id: String::new(),
                     name: format!("{} view", self.selected_type_name),
                     space_id,
-                    layout_mode: ViewLayoutMode::from_query_tab(&self.active_view_tab),
+                    layout_mode: LegacyViewMode::from_query_tab(&self.active_view_tab),
                     target_type: Some(target),
                     filters,
                     sorts: vec![SortRule {
@@ -2580,15 +2580,15 @@ fn view_tab_for_layout(layout: &str) -> &'static str {
     }
 }
 
-fn layout_mode_from_tab(tab: &str) -> ViewLayoutMode {
+fn layout_mode_from_tab(tab: &str) -> LegacyViewMode {
     match tab {
-        "kanban" => ViewLayoutMode::Kanban,
-        "timeline" => ViewLayoutMode::Timeline24h,
-        "double_entry_ledger" => ViewLayoutMode::DoubleEntryLedger,
-        "receipt_inspector" => ViewLayoutMode::ReceiptInspector,
-        "invoice_preview" => ViewLayoutMode::InvoicePreview,
-        "roadmap_voting" => ViewLayoutMode::RoadmapVoting,
-        _ => ViewLayoutMode::Table,
+        "kanban" => LegacyViewMode::Kanban,
+        "timeline" => LegacyViewMode::Timeline24h,
+        "double_entry_ledger" => LegacyViewMode::DoubleEntryLedger,
+        "receipt_inspector" => LegacyViewMode::ReceiptInspector,
+        "invoice_preview" => LegacyViewMode::InvoicePreview,
+        "roadmap_voting" => LegacyViewMode::RoadmapVoting,
+        _ => LegacyViewMode::Table,
     }
 }
 
@@ -3623,12 +3623,12 @@ mod tests {
     /// Hidden never, app-set dates only where listed (#201).
     #[test]
     fn ui_properties_follow_type_sections() {
-        use db_core::{LayoutType, PropertyFormat, PropertySection, PropertyValue};
+        use db_core::{ObjectLayout, PropertyFormat, PropertySection, PropertyValue};
         let dir = tempdir().unwrap();
         let vault = VaultManager::init_or_load(dir.path()).unwrap();
         let space = "space-personal-vault";
         let ty = vault
-            .create_type_object(space, "fixture", "Fixture", "", LayoutType::Basic)
+            .create_type_object(space, "fixture", "Fixture", "", ObjectLayout::Basic)
             .unwrap();
         let mut prop_id = |key: &str, name: &str, format: PropertyFormat| match vault
             .property_object_by_key(space, key)
@@ -4273,7 +4273,7 @@ mod tests {
             },
         );
         snapshot.apply_intent_with_vault(&mut vault, &UiIntent::CreateSavedView);
-        assert_eq!(snapshot.top_bar.active_view_mode, ViewLayoutMode::Gallery);
+        assert_eq!(snapshot.top_bar.active_view_mode, ViewLayout::Gallery);
         assert!(snapshot.saved_view_count >= 1);
         let owner = QueryCapability::owner();
         let views = vault
@@ -4293,7 +4293,7 @@ mod tests {
         let view_id = views[0].id.clone();
         assert_eq!(
             vault.saved_view_layout(&view_id).unwrap(),
-            Some(ViewLayoutMode::Gallery)
+            Some(ViewLayout::Gallery)
         );
     }
 

@@ -118,14 +118,14 @@ pub use templates_ops::{
 pub use types::{
     AgentProperties, AiTier, BinEntry, Blake3Hash, ChannelPreferences, CollectionFiling,
     DisplayFormat, ExtensionCapabilityManifest, FilterOperator, FilterPredicate, HeaderPosition,
-    InferenceRoutePreference, JoinedCommunityHub, LayoutType, LibraryPropertyDraft,
+    InferenceRoutePreference, JoinedCommunityHub, LegacyViewMode, LibraryPropertyDraft,
     LocalApiAuditEntry, LocalApiKey, LocalApiKeyAccess, LocalApiKeyGrant, ObjectChangeRevision,
-    ObjectDoc, ObjectId, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PackManifest,
-    PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind, PropertyLibraryRecord,
-    PropertyScope, PropertySection, PropertyUsage, PropertyUsageRow, PropertyValue,
-    QueryCapability, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill, ShareGrant,
-    SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, SpaceMember, TemplateSchema,
-    TemplateStamp, TypeLibraryRecord, TypeSchema, UcanMemberCapability, ViewLayoutMode,
+    ObjectDoc, ObjectId, ObjectLayout, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig,
+    PackManifest, PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind,
+    PropertyLibraryRecord, PropertyScope, PropertySection, PropertyUsage, PropertyUsageRow,
+    PropertyValue, QueryCapability, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill,
+    ShareGrant, SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, SpaceMember,
+    TemplateSchema, TemplateStamp, TypeLibraryRecord, TypeSchema, UcanMemberCapability,
     ViewProperties, Visibility, LOCAL_API_SCOPES, SCOPE_OBJECTS_READ, SCOPE_OBJECTS_WRITE,
     SCOPE_PRIVATE_READ, SCOPE_TASKS_WRITE, SOURCE_TEMPLATE_ID_KEY, SOURCE_TEMPLATE_VERSION_KEY,
     SYSTEM_ROLE_KEY, TEMPLATE_COLLECTION_ROLE, TEMPLATE_VERSION_KEY,
@@ -284,7 +284,7 @@ mod tests {
             view_id: "view-kanban-main".to_string(),
             name: "Active Sprint Kanban".to_string(),
             space_id: "space-personal".to_string(),
-            layout_mode: ViewLayoutMode::Kanban,
+            layout_mode: LegacyViewMode::Kanban,
             target_type: Some(ObjectType::Task),
             filters: vec![FilterPredicate {
                 property_key: "priority_score".to_string(),
@@ -330,7 +330,7 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(loaded_layout.plural_name, "Books");
-        assert_eq!(loaded_layout.layout_type, LayoutType::Basic);
+        assert_eq!(loaded_layout.layout, ObjectLayout::Basic);
         assert_eq!(loaded_layout.header_position, HeaderPosition::Center);
         assert_eq!(loaded_layout.properties_view, PropertiesViewMode::Line);
         assert_eq!(

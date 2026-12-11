@@ -7,6 +7,10 @@
 > two files; when they disagree with code, these files win and the code gets an
 > issue.
 
+## Layout names
+
+Central uses two layout names in code and docs, and the UI says **Layout** in both places. **`ViewLayout`** is how a view lays out its rows (Grid, List, Gallery, Kanban, Calendar, Graph). **`ObjectLayout`** is how an object opens (Basic, Profile, Task, Bookmark, Set, Collection). Stored type JSON still uses the `layout_type` key; the checkbox layout is stored as the slug `action`.
+
 ## Classes
 
 People see **two tiers** only: System and User (owner decision, Dec 10, issue #122). This matches Anytype, where Note and Task ship pre-installed but belong to the user.
@@ -108,7 +112,7 @@ Sorted by name.
 
 - **Notes and tasks for alpha.** Note, Task and Project ship pre-installed as User types (default flag). They are linked by the properties *Linked projects*, *Tasks*, *Links* and *Backlinks* (see [`properties.md`](properties.md)). Query, Collection and View are System so the alpha query views (table, board, timeline) have something to save.
 - **Differences from Anytype.** Anytype locks Bookmark, Date, Chat and Discussion and treats audio and video as built-in file kinds. Central keeps alpha smaller: Bookmark and Date come later, audio and video stay plain Files until the media pack is installed. Anytype has no View, Agent, Connector, Pack or Share grant type; Central needs them for saved views, Pepper, the marketplace and UCAN sharing.
-- **Layouts.** Only Basic, Profile and Action are offered (plus the System-only Set, Collection and Bookmark). The edit-type sidebar also sets header position (left, center, right) and properties view (line, or list as a grid of two or more columns); see `CVS.SCM.210.204.DSK`.
+- **Layouts.** User types pick Basic, Profile or Task (`ObjectLayout`; stored as `basic`, `profile` or `action`). System types may also use Set, Collection or Bookmark. The edit-type sidebar sets Layout together with header position (left, center, right) and properties view (line, or list as a grid of two or more columns); see `CVS.SCM.210.204.DSK`.
 - **Seed library.** `ENG.VLT.250.203.COR` (new Space seed) currently seeds Page, Note, Task, Profile, Bookmark, File, Image, Audio, Video, Query and Collection. When that seed is next changed, it should install exactly the Alpha rows here.
 - **Owner's custom types.** `Efforts`, `Errand`, `Items`, `Human`, `Document`, `Expense`, `User` and `MediaFile` in `ObjectType` are the owner's own types or older aliases (`Human` and `User` map to Person or Space member, `MediaFile` to File). They are not built-ins and are left out on purpose.
 

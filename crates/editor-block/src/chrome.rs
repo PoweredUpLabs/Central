@@ -8,7 +8,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use automerge::{transaction::Transactable, AutoCommit};
-use db_core::{ObjectType, QueryCapability, VaultManager};
+use db_core::{ObjectLayout, ObjectType, QueryCapability, VaultManager};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -154,15 +154,6 @@ pub enum PreviewPhase {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum PageLayout {
-    Document,
-    Note,
-    Task,
-    Profile,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
 pub enum TaskBucket {
     Unset,
     Inbox,
@@ -210,7 +201,7 @@ pub struct ObjectPage {
     pub title: String,
     pub type_key: String,
     pub description: String,
-    pub layout: PageLayout,
+    pub layout: ObjectLayout,
     pub cover: CoverKind,
     pub task_done: bool,
     pub bucket: TaskBucket,
@@ -368,8 +359,8 @@ impl ChromeWorkspace {
             "preview" => self.advance_preview(),
             "cover" => self.cycle_cover(),
             "strike" => self.complete_task(),
-            "note" => self.use_layout(PageLayout::Note),
-            "profile" => self.use_layout(PageLayout::Profile),
+            "note" => self.use_layout(ObjectLayout::Basic),
+            "profile" => self.use_layout(ObjectLayout::Profile),
             "task" => self.cycle_bucket(),
             "diff" => self.show_diff(),
             "link" => self.copy_block_link(),
@@ -385,10 +376,10 @@ impl ChromeWorkspace {
         let page = self.open();
         let layout = layout_label(page.layout);
         let (lead, weight_name, title_weight) = match page.layout {
-            PageLayout::Note => ("body", "light", 400),
-            PageLayout::Document | PageLayout::Task | PageLayout::Profile => {
+            ObjectLayout::Basic | ObjectLayout::Task | ObjectLayout::Profile => {
                 ("title", "regular", 700)
             }
+            _ => ("title", "regular", 700),
         };
         let featured = page
             .featured
@@ -697,13 +688,13 @@ impl ChromeWorkspace {
     fn complete_task(&mut self) {
         self.edit(|ws| {
             ws.with_open(|page| {
-                page.layout = PageLayout::Task;
+                page.layout = ObjectLayout::Task;
                 page.task_done = true;
             });
         });
     }
 
-    fn use_layout(&mut self, layout: PageLayout) {
+    fn use_layout(&mut self, layout: ObjectLayout) {
         self.edit(|ws| {
             ws.with_open(|page| page.layout = layout);
         });
@@ -712,7 +703,7 @@ impl ChromeWorkspace {
     fn cycle_bucket(&mut self) {
         self.edit(|ws| {
             ws.with_open(|page| {
-                page.layout = PageLayout::Task;
+                page.layout = ObjectLayout::Task;
                 if page.planned_day.is_empty() {
                     page.planned_day = "2026-10-24".into();
                 }
@@ -1120,7 +1111,7 @@ fn edited_page() -> ObjectPage {
         title: "Ship marks".into(),
         type_key: "task".into(),
         description: "Marks notes".into(),
-        layout: PageLayout::Task,
+        layout: ObjectLayout::Task,
         cover: CoverKind::None,
         task_done: false,
         bucket: TaskBucket::Unset,
@@ -1182,7 +1173,7 @@ fn fresh_page() -> ObjectPage {
         title: "Untitled".into(),
         type_key: "page".into(),
         description: String::new(),
-        layout: PageLayout::Document,
+        layout: ObjectLayout::Basic,
         cover: CoverKind::None,
         task_done: false,
         bucket: TaskBucket::Unset,
@@ -1489,13 +1480,8 @@ fn span_kind(style: &SpanStyle) -> Option<MarkKind> {
     }
 }
 
-fn layout_label(layout: PageLayout) -> &'static str {
-    match layout {
-        PageLayout::Document => "document",
-        PageLayout::Note => "note",
-        PageLayout::Task => "task",
-        PageLayout::Profile => "profile",
-    }
+fn layout_label(layout: ObjectLayout) -> &'static str {
+    layout.as_str()
 }
 
 fn bucket_label(bucket: TaskBucket) -> &'static str {

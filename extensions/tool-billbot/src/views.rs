@@ -1,5 +1,5 @@
 use db_core::types::{
-    ObjectDoc, ObjectType, PropertyValue, ViewLayoutMode, ViewProperties, Visibility,
+    LegacyViewMode, ObjectDoc, ObjectType, PropertyValue, ViewProperties, Visibility,
 };
 
 pub fn format_cents(cents: i64) -> String {
@@ -118,7 +118,7 @@ pub fn mount_invoice_preview(space_id: &str, invoices: &[ObjectDoc]) -> MountedI
             view_id: format!("tol-bil-invoices:{space_id}"),
             name: "Invoice preview".to_string(),
             space_id: space_id.to_string(),
-            layout_mode: ViewLayoutMode::InvoicePreview,
+            layout_mode: LegacyViewMode::InvoicePreview,
             target_type: Some(ObjectType::Invoice),
             filters: Vec::new(),
             sorts: Vec::new(),

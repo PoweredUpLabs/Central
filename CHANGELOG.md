@@ -15,6 +15,15 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+### Changed
+
+- **ViewLayout and ObjectLayout naming** (`CNTRL-T-029` / #232, branch
+  `cursor/viewlayout-objectlayout-naming-19e4`): `LayoutType` → `ObjectLayout`
+  (checkbox layout is `Task`, stored as `action`), `ViewLayoutMode` →
+  `LegacyViewMode`, merged Sprint 15 per-object chrome into `ObjectLayout`,
+  `saved_view_layout` returns `ViewLayout`, and the type sidebar shows one
+  Layout section (Basic, Profile, Task).
+
 ### Added
 
 - **Agent provider layer MVP** (`CNTRL-F-014` / #140): unified `AgentProvider` /

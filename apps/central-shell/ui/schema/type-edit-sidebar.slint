@@ -4,7 +4,7 @@
 // Codes (Figma Team Library, Types page `type-edit-sidebar`):
 //   SHL.RSB.220.101.DSK  editing-type sidebar
 //   SHL.RSB.310.201.DSK  type name and plural
-//   SHL.RSB.320.201.DSK  layout type (Basic, Profile, Action)
+//   SHL.RSB.320.201.DSK  Layout (Basic, Profile, Task)
 //   SHL.RSB.320.202.DSK  header position (Left, Center, Right)
 //   SHL.RSB.320.203.DSK  properties view (Line, List)
 //   SHL.RSB.320.204.DSK  full width
@@ -363,17 +363,14 @@ export component TypeEditSidebar inherits SidebarFrame {
 
     SectionTitle { text: "Layout"; }
 
-    SettingRow {
-        title: "Layout type";
-        Segments {
-            for l in ["basic", "profile", "action"] : Choice {
-                label: l == "basic" ? "Basic" : (l == "profile" ? "Profile" : "Action");
-                selected: root.layout == l;
-                enabled: !root.locked;
-                dewey: "SHL.RSB.320.201.DSK";
-                value: l;
-                picked => { root.set-layout(l, root.header_position, root.properties_view, root.full_width); }
-            }
+    Segments {
+        for l in ["basic", "profile", "action"] : Choice {
+            label: l == "basic" ? "Basic" : (l == "profile" ? "Profile" : "Task");
+            selected: root.layout == l;
+            enabled: !root.locked;
+            dewey: "SHL.RSB.320.201.DSK";
+            value: l;
+            picked => { root.set-layout(l, root.header_position, root.properties_view, root.full_width); }
         }
     }
 

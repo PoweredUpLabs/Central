@@ -4,7 +4,7 @@
 //! List and filter reads go through [`VaultManager::query_objects`].
 
 use crate::types::{
-    ChannelPreferences, FilterOperator, FilterPredicate, HeaderPosition, LayoutType, ObjectDoc,
+    ChannelPreferences, FilterOperator, FilterPredicate, HeaderPosition, ObjectDoc, ObjectLayout,
     ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PropertiesViewMode, PropertyFormat,
     PropertyValue, QueryCapability, RegisteredProperty, SidebarViewMode,
 };
@@ -172,14 +172,14 @@ fn is_ordinary_page(object_type: &ObjectType) -> bool {
     matches!(object_type, ObjectType::Page | ObjectType::Note)
 }
 
-fn layout_token(layout: &LayoutType) -> &'static str {
+fn layout_token(layout: &ObjectLayout) -> &'static str {
     match layout {
-        LayoutType::Basic => "basic",
-        LayoutType::Profile => "profile",
-        LayoutType::Action => "action",
-        LayoutType::Bookmark => "bookmark",
-        LayoutType::Set => "set",
-        LayoutType::Collection => "collection",
+        ObjectLayout::Basic => "basic",
+        ObjectLayout::Profile => "profile",
+        ObjectLayout::Task => "action",
+        ObjectLayout::Bookmark => "bookmark",
+        ObjectLayout::Set => "set",
+        ObjectLayout::Collection => "collection",
     }
 }
 
@@ -379,7 +379,7 @@ impl VaultManager {
                 format!(
                     "type_default:{}:{}",
                     object_type.canonical_name(),
-                    layout_token(&layout.layout_type)
+                    layout_token(&layout.layout)
                 )
             }
         };
@@ -1043,7 +1043,7 @@ impl VaultManager {
         layout.plural_name = format!("{}s", ty.name);
         layout.icon_token = "extension".to_string();
         layout.category = ObjectTypeCategory::MyType;
-        layout.layout_type = LayoutType::Basic;
+        layout.layout = ObjectLayout::Basic;
         layout.header_position = HeaderPosition::Left;
         layout.properties_view = PropertiesViewMode::Line;
         layout.panel_properties = ty

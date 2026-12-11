@@ -23,7 +23,7 @@ pub fn cvs_scm_110_203_remove_from_type_keeps_values() {
             "widget",
             "Widget",
             "Widgets",
-            db_core::LayoutType::Basic,
+            db_core::ObjectLayout::Basic,
         )
         .expect("type");
     let prop = vault_mgr

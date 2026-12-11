@@ -5,7 +5,7 @@ use crate::space::{
     PERSONAL_SPACE,
 };
 use db_core::{
-    LayoutType, ObjectType, PackManifest, PropertyDefinition, PropertyKind, PropertyValue,
+    ObjectLayout, ObjectType, PackManifest, PropertyDefinition, PropertyKind, PropertyValue,
     TemplateSchema, TypeSchema, VaultError, VaultManager,
 };
 use std::collections::BTreeMap;
@@ -79,7 +79,7 @@ pub fn inject_journal_pack(
         "journal_entry",
         "Journal entry",
         "Journal entries",
-        LayoutType::Basic,
+        ObjectLayout::Basic,
         &["journal_template"],
         &["title", "journal_template", "entry_body", "journal_mood"],
     );

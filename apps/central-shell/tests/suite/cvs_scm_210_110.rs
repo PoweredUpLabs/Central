@@ -70,7 +70,7 @@ pub fn cvs_scm_210_110_object_types_user_first_system_locked() {
     let dir = tempfile::tempdir().expect("temp vault");
     let vault_mgr = VaultManager::init_or_load(dir.path()).expect("vault");
     let deal = vault_mgr
-        .create_type_object(SPACE, "deal", "Deal", "Deals", db_core::LayoutType::Basic)
+        .create_type_object(SPACE, "deal", "Deal", "Deals", db_core::ObjectLayout::Basic)
         .expect("type");
     let vault = Arc::new(Mutex::new(vault_mgr));
     let check = vault.clone();
