@@ -137,10 +137,7 @@ pub fn apply_privacy_intent(
         PrivacyIntent::RestoreGrantee { grantee_key } => {
             let mut n = 0;
             let mut refused = None;
-            for grant in vault
-                .list_access_grants(Some(grantee_key))
-                .map_err(err)?
-            {
+            for grant in vault.list_access_grants(Some(grantee_key)).map_err(err)? {
                 if grant.is_active() {
                     continue;
                 }
@@ -168,10 +165,13 @@ pub fn apply_privacy_intent(
                 .ok_or("That grant no longer exists.")?;
             vault.exclude_object(grant_id, object_id).map_err(err)?;
             let undo = match grant.scope {
-                GrantScope::Object { .. } => can_restore(grant.grantee.kind, grant.source.as_deref())
-                    .then(|| PrivacyIntent::RestoreGrant {
-                        grant_id: grant_id.clone(),
-                    }),
+                GrantScope::Object { .. } => {
+                    can_restore(grant.grantee.kind, grant.source.as_deref()).then(|| {
+                        PrivacyIntent::RestoreGrant {
+                            grant_id: grant_id.clone(),
+                        }
+                    })
+                }
                 _ => Some(PrivacyIntent::RestoreObject {
                     grant_id: grant_id.clone(),
                     object_id: object_id.clone(),
@@ -420,9 +420,7 @@ pub fn project_privacy(
                 GrantScope::Space { space_id } | GrantScope::Object { space_id, .. } => {
                     space_id == space
                 }
-                GrantScope::Type { space_id, .. } => {
-                    space_id.as_deref().is_none_or(|s| s == space)
-                }
+                GrantScope::Type { space_id, .. } => space_id.as_deref().is_none_or(|s| s == space),
             };
             if !in_space {
                 continue;
@@ -457,7 +455,11 @@ pub fn project_privacy(
         a.kind
             .cmp(&b.kind)
             .then(tier_rank(a.tier).cmp(&tier_rank(b.tier)))
-            .then(a.grantee_label.to_lowercase().cmp(&b.grantee_label.to_lowercase()))
+            .then(
+                a.grantee_label
+                    .to_lowercase()
+                    .cmp(&b.grantee_label.to_lowercase()),
+            )
     });
 
     let mut projection = PrivacyProjection {
@@ -571,10 +573,7 @@ fn detail_row(vault: &VaultManager, g: &db_core::AccessGrant) -> PrivacyDetailRo
     };
     let (scope, title) = match &g.scope {
         GrantScope::Space { space_id } => ("Space", space_name(space_id)),
-        GrantScope::Type {
-            space_id,
-            type_key,
-        } => (
+        GrantScope::Type { space_id, type_key } => (
             "Type",
             match space_id {
                 Some(s) => format!("{type_key} in {}", space_name(s)),
@@ -758,7 +757,11 @@ mod tests {
         let claude = p.grantees.iter().find(|g| g.label == "Claude").unwrap();
         assert_eq!(claude.tier, "Public remote");
         assert_eq!(claude.private_line, "Private properties: never");
-        assert!(claude.reach.starts_with("Sees 1 Space · "), "{}", claude.reach);
+        assert!(
+            claude.reach.starts_with("Sees 1 Space · "),
+            "{}",
+            claude.reach
+        );
 
         let table = project_privacy(
             &vault,
@@ -792,7 +795,10 @@ mod tests {
             },
         )
         .unwrap();
-        assert!(!again.table.iter().any(|r| r.object_id == note && r.on && r.grantee == "Claude"));
+        assert!(!again
+            .table
+            .iter()
+            .any(|r| r.object_id == note && r.on && r.grantee == "Claude"));
         apply_privacy_intent(&vault, &undo).unwrap();
 
         // Turning off the whole grantee asks first.

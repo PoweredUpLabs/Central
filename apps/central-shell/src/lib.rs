@@ -88,10 +88,10 @@ mod io_ui;
 pub use io_ui::{wire_import_export, wire_import_export_host, wire_import_export_shell};
 
 pub mod local_api_host;
-pub mod privacy_host;
 pub mod marketplace_plugins;
 pub mod plugin_host;
 pub mod plugins;
+pub mod privacy_host;
 pub use local_api_host::{maybe_start_on_login, wire_settings_api_host, wire_settings_api_shell};
 pub use privacy_host::{
     wire_settings_privacy_host, wire_settings_privacy_host_empty, wire_settings_privacy_shell,
@@ -644,9 +644,7 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     bridge.set_active_object_property_rows(SharedString::from(
         snapshot.active_object_property_rows.as_str(),
     ));
-    bridge.set_active_object_type_id(SharedString::from(
-        snapshot.active_object_type_id.as_str(),
-    ));
+    bridge.set_active_object_type_id(SharedString::from(snapshot.active_object_type_id.as_str()));
     // CVS.BLK.140.005 — the calendar's "today".
     let (year, month, day) = db_core::local_today_ymd();
     bridge.set_today_year(year);
