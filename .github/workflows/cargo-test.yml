@@ -1,16 +1,21 @@
 name: Cargo test (workspace)
 
+# Dewey: ENG.OPS.020.202.BLD (Ubuntu workspace tests; pairs with omarchy.yml on PRs)
 on:
   push:
     branches:
+      - staging
       - main
+      - "v*"
       - "cursor/**"
   pull_request:
+    branches:
+      - staging
   workflow_dispatch:
 
 jobs:
-  cargo-test:
-    name: cargo test --workspace
+  engines:
+    name: cargo test (engines)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -23,16 +28,68 @@ jobs:
             libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
             libxkbcommon-dev libssl-dev libpango1.0-dev \
             libx11-dev libxcursor-dev libxrandr-dev libxi-dev \
-            libgl1-mesa-dev libfontconfig1-dev
+            libgl1-mesa-dev libfontconfig1-dev pkg-config
 
-      - name: Install Rust stable toolchain
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust toolchain from rust-toolchain.toml
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.1"
+          components: rustfmt, clippy
 
       - name: Cache Cargo registry and target
         uses: Swatinem/rust-cache@v2
 
-      - name: Run workspace Rust tests
+      - name: Disk free before engines
+        run: df -h
+
+      - name: Install cargo-deny
+        run: cargo install cargo-deny --locked
+
+      - name: cargo deny check licenses
+        run: cargo deny check licenses
+
+      - name: Run engine crate tests
         env:
-          # Required for Slint ElementHandle / accessible-label UI tests.
           SLINT_EMIT_DEBUG_INFO: "1"
-        run: cargo test --workspace --all-targets
+        run: cargo test --workspace --exclude central-shell --all-targets
+
+      - name: Disk free after engines
+        run: df -h
+
+  shell:
+    name: cargo test (central-shell)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Slint / graphics native deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
+            libxkbcommon-dev libssl-dev libpango1.0-dev \
+            libx11-dev libxcursor-dev libxrandr-dev libxi-dev \
+            libgl1-mesa-dev libfontconfig1-dev pkg-config
+
+      - name: Install Rust toolchain from rust-toolchain.toml
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.1"
+          components: rustfmt, clippy
+
+      - name: Cache Cargo registry and target
+        uses: Swatinem/rust-cache@v2
+
+      - name: Disk free before shell
+        run: df -h
+
+      - name: Run central-shell tests
+        env:
+          SLINT_EMIT_DEBUG_INFO: "1"
+        # Grouped harnesses spawn one child process per case (Slint testing backend
+        # allows only one init per process). Recorded after sprint-34 verification.
+        run: cargo test -p central-shell --all-targets
+
+      - name: Disk free after shell
+        run: df -h
