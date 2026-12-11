@@ -55,7 +55,7 @@ Sorted by name.
 |---|---|---|---|---|---|---|---|---|
 | Agent | `ENG.VLT.310.201.COR` | system | Agent chat | An AI helper scoped to one Space, with its own instructions, model choice and tool grants. Locked once AI ships; hidden until the user turns AI on. | — | — | Later | `ObjectType::Agent` |
 | Audio | `ENG.VLT.310.202.COR` | pack | File | A sound file with a player and track details. Until the pack is installed, audio is kept as a File. | `audio` | Media files (proposed) | With pack | `ObjectType::Audio` |
-| Book | `ENG.VLT.310.203.COR` | pack | Page | A book to read or already read, with author and status. | `book` | Media library (proposed) | With pack | `ObjectType::Book` |
+| Book | `ENG.VLT.310.203.COR` | pack | Page | A book to read or already read, with author and status. | `book` | `pack-media-library` | With pack | `ObjectType::Book` |
 | Bookmark | `ENG.VLT.310.204.COR` | user (default) | Bookmark | A saved web address that fetches a title, description and preview picture. Locked in Anytype; Central adds it after alpha. | `bookmark` | — | Later | `ObjectType::Bookmark` |
 | Collection | `ENG.VLT.310.205.COR` | system | Collection | A hand-picked, ordered list of objects of any type. | `collection` | — | Alpha | `ObjectType::Collection` |
 | Company | `ENG.VLT.310.206.COR` | pack | Page | An organization, client or vendor. | — (Anytype has only a Company property) | Sovereign CRM (`PCK.CRM`) | With pack | `ObjectType::Company` |
@@ -70,7 +70,7 @@ Sorted by name.
 | Image | `ENG.VLT.310.215.COR` | system | File | A picture, used for icons, covers and attachments. | `image` | — | Alpha | `ObjectType::Image` |
 | Invoice | `ENG.VLT.310.216.COR` | pack | Page | A bill sent to a client. | — | `pack-freelance-ops` | With pack | `ObjectType::Invoice` |
 | Journal entry | `ENG.VLT.310.217.COR` | pack | Page | A dated personal entry with an optional mood. | `diaryEntry` | Second-Brain Journal (`PCK.JRN`) | With pack | — |
-| Movie | `ENG.VLT.310.218.COR` | pack | Page | A film to watch or already watched. | `movie` | Media library (proposed) | With pack | `ObjectType::Movie` |
+| Movie | `ENG.VLT.310.218.COR` | pack | Page | A film to watch or already watched. | `movie` | `pack-media-library` | With pack | `ObjectType::Movie` |
 | Note | `ENG.VLT.310.219.COR` | user (default) | Page | A quick piece of writing that leads with the body; the title is optional. Uses the Basic layout (the Note layout was removed Dec 10 so notes can take an icon; stored `note` layouts read as Basic). Today the seed makes one "Page / Note" type under the `note` key, which carries Page's System lock until the Note/Page split (#196). | `note` | — | Alpha | `ObjectType::Note` |
 | Pack | `ENG.VLT.310.220.COR` | system | System | A record of an installed marketplace bundle and what it added, so it can be updated or removed. | — | — | Later | `ObjectType::Pack` |
 | Page | `ENG.VLT.310.221.COR` | system | Page | The plain object every other type builds on, and the type used when none is picked. | `page` | — | Alpha | `ObjectType::Page` |

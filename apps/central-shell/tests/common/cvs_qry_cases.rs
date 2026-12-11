@@ -348,7 +348,7 @@ pub async fn kanban_columns() -> Result<(), String> {
         .accessible_value()
         .map(|text| text.to_string())
         .unwrap_or_default();
-    if value != "Backlog|Todo|In Progress|Done" {
+    if value != "Backlog|Design|To do|In progress|Done" {
         return Err(format!("kanban lanes were {value:?}"));
     }
     if board.size().width > 100.0 {
@@ -362,7 +362,7 @@ pub async fn kanban_move_status() -> Result<(), String> {
     let window = open_shell()?;
     click_id(&window, "CvsQueryViews::qry-tab-kanban").await?;
     click_id(&window, "CvsQueryViews::qry-move-card").await?;
-    expect_value(&window, "CVS.QRY.220.202.DSK", "|Todo")
+    expect_value(&window, "CVS.QRY.220.202.DSK", "|To do")
 }
 
 pub async fn timeline_grid() -> Result<(), String> {

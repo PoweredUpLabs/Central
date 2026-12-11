@@ -59,6 +59,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.SPC.220.101.DSK` Object Types / Sets tree with live SQLite counts <!-- prior evidence unverified (✅): n/a -->
 - [ ] `SHL.SPC.220.201.DSK` Click Object Type → route Zone 4 to Query View <!-- prior evidence unverified (✅): n/a -->
 - [ ] `SHL.SPC.220.202.DSK` + New Type popover / custom type creation <!-- prior evidence unverified (✅): `UiIntent::CreateCustomType` -->
+- [ ] `SHL.SPC.220.204.DSK` Sidebar New object offers Task and opens the new task <!-- tests: shl_spc_220_204_*; not promoted pending Joshua review -->
 - [ ] `SHL.SPC.230.101.DSK` Pinned Favorites list
 - [ ] `SHL.SPC.230.102.DSK` Saved Views nav links
 - [ ] `SHL.SPC.230.103.DSK` Installed Tool shortcut links
@@ -877,5 +878,5 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 
 Status: **planned, after alpha.** The core release stays as light as possible. Anything a person might not need is classed `pack` in [`docs/content-model/types.md`](content-model/types.md) and [`docs/content-model/properties.md`](content-model/properties.md), with a suggested pack, and arrives through the marketplace instead of the default install. This section adds only the install behavior; the marketplace itself stays in the `MKT` rows above.
 
-- [ ] `MKT.TPK.210.202.DSK` Quick-add pack: install a bundle of types and properties for a use case in one step, reusing any the Space already has instead of adding duplicates
+- [ ] `MKT.TPK.210.202.DSK` Quick-add pack: install a bundle of types and properties for a use case in one step, reusing any the Space already has instead of adding duplicates <!-- issue #138; tests: mkt_tpk_210_202_* in crates/installed-surfaces and apps/central-shell; first pack: packs/pack-media-library; not promoted pending Powerline review -->
 - [ ] `MKT.TPK.210.203.DSK` A tool lists the type and property packs it depends on, and installing the tool offers to install them first

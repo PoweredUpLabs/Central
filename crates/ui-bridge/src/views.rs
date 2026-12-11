@@ -6,7 +6,8 @@
 use db_core::{
     CalendarDay, Condition, FilterTree, FilterValue, ObjectDoc, ObjectType, PropertyValue,
     QueryCapability, RelativeDate, Summary, VaultError, VaultManager, ViewColumn, ViewContext,
-    ViewDef, ViewLayout, ViewResult, ViewSortRule,
+    ViewDef, ViewLayout, ViewResult, ViewSortRule, DUE_DATE_KEY, TASK_STATUS_BACKLOG,
+    TASK_STATUS_DESIGN, TASK_STATUS_DONE, TASK_STATUS_IN_PROGRESS, TASK_STATUS_TODO,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -664,7 +665,7 @@ pub fn apply_views_intent(
                     view.group_by = Some("status".into());
                 }
                 if matches!(layout, ViewLayout::Calendar) && view.date_property.is_none() {
-                    view.date_property = Some("due".into());
+                    view.date_property = Some(DUE_DATE_KEY.into());
                 }
             })?;
             session.owner_id = owner_id.clone();
@@ -813,7 +814,7 @@ pub fn apply_views_intent(
                 .find(|v| v.id == view_id)
                 .cloned()
                 .ok_or_else(|| VaultError::ObjectNotFound(view_id.clone()))?;
-            let prop_key = view.date_property.as_deref().unwrap_or("due");
+            let prop_key = view.date_property.as_deref().unwrap_or(DUE_DATE_KEY);
             let ms = day_to_millis(new_day.as_str()).unwrap_or(0);
             vault.set_typed_property(object_id, prop_key, PropertyValue::DateTime(ms), true)?;
             refresh_session(vault, session)?;
@@ -840,7 +841,7 @@ pub fn apply_views_intent(
                 .unwrap_or_else(|| ObjectType::Custom(type_key.to_string()));
             let created = vault.create_object(&space_id, object_type, "Untitled", None)?;
             apply_filter_defaults(vault, &created.id, &view.filter)?;
-            let prop_key = view.date_property.as_deref().unwrap_or("due");
+            let prop_key = view.date_property.as_deref().unwrap_or(DUE_DATE_KEY);
             let ms = day_to_millis(day.as_str()).unwrap_or(0);
             vault.set_typed_property(&created.id, prop_key, PropertyValue::DateTime(ms), true)?;
             session.calendar_open_day = day.as_str().to_string();
@@ -986,7 +987,10 @@ pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Resu
         .clone()
         .or_else(|| active.cover_property.clone())
         .unwrap_or_default();
-    session.calendar_date_property = active.date_property.clone().unwrap_or_else(|| "due".into());
+    session.calendar_date_property = active
+        .date_property
+        .clone()
+        .unwrap_or_else(|| DUE_DATE_KEY.into());
     if session.calendar_month.is_empty() {
         session.calendar_month = chrono::Utc::now().format("%Y-%m").to_string();
     }
@@ -1295,9 +1299,7 @@ fn publish_day_list(
 }
 
 fn prop_text(doc: &ObjectDoc, key: &str) -> String {
-    doc.public_properties
-        .get(key)
-        .or_else(|| doc.private_properties.get(key))
+    db_core::doc_property(doc, key)
         .map(property_value_as_edit_text)
         .unwrap_or_default()
 }
@@ -1307,7 +1309,13 @@ fn publish_groups(result: &ViewResult, view: &ViewDef, opts: &ViewUiOpts) -> Str
         view.hidden_groups.iter().map(String::as_str).collect();
     let mut keys: Vec<String> = result.groups.iter().map(|g| g.key.clone()).collect();
     // Keep known statuses visible even when empty (unless hidden).
-    for status in ["Backlog", "Todo", "In Progress", "Done", "Urgent"] {
+    for status in [
+        TASK_STATUS_BACKLOG,
+        TASK_STATUS_DESIGN,
+        TASK_STATUS_TODO,
+        TASK_STATUS_IN_PROGRESS,
+        TASK_STATUS_DONE,
+    ] {
         if !keys.iter().any(|k| k == status) && !hidden.contains(status) {
             keys.push(status.to_string());
         }
@@ -1342,12 +1350,13 @@ fn publish_groups(result: &ViewResult, view: &ViewDef, opts: &ViewUiOpts) -> Str
 }
 
 fn default_group_color(key: &str) -> &'static str {
-    match key {
-        "Done" => "green",
-        "In Progress" => "amber",
-        "Todo" => "blue",
+    match db_core::canonical_task_status(key) {
+        TASK_STATUS_DONE => "green",
+        TASK_STATUS_IN_PROGRESS => "amber",
+        TASK_STATUS_TODO => "blue",
+        TASK_STATUS_DESIGN => "violet",
         "Urgent" => "red",
-        "Backlog" => "violet",
+        TASK_STATUS_BACKLOG => "violet",
         _ => {
             let idx = key
                 .bytes()
@@ -1367,9 +1376,9 @@ fn publish_cards(rows: &[ObjectDoc], view: &ViewDef, opts: &ViewUiOpts) -> Strin
             prop_text(doc, cover_key)
         };
         let description = prop_text(doc, "description");
-        let status = prop_text(doc, "status");
+        let status = db_core::canonical_task_status_owned(&prop_text(doc, "status"));
         let priority = prop_text(doc, "priority");
-        let due = prop_text(doc, view.date_property.as_deref().unwrap_or("due"));
+        let due = prop_text(doc, view.date_property.as_deref().unwrap_or(DUE_DATE_KEY));
         out.push(serde_json::json!({
             "id": doc.id,
             "title": doc.title(),

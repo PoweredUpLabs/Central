@@ -1,0 +1,32 @@
+{
+  "pack_id": "pack-media-library",
+  "name": "Media library",
+  "version": "0.1.0",
+  "description": "Books and movies to read or watch, with author, genre and a favorite mark.",
+  "properties": [
+    { "name": "Author", "format": "objects" },
+    {
+      "name": "Genre",
+      "format": "multi_select",
+      "options": [
+        { "name": "Fiction", "color": "color-label-blue" },
+        { "name": "Non-fiction", "color": "color-label-green" },
+        { "name": "Documentary", "color": "color-label-amber" }
+      ]
+    },
+    { "name": "Starred", "format": "checkbox" },
+    {
+      "name": "Status",
+      "format": "select",
+      "options": [
+        { "name": "To do", "color": "color-label-gray" },
+        { "name": "In progress", "color": "color-label-blue" },
+        { "name": "Done", "color": "color-label-green" }
+      ]
+    }
+  ],
+  "types": [
+    { "name": "Book", "properties": ["Author", "Genre", "Starred", "Status"] },
+    { "name": "Movie", "properties": ["Genre", "Status"] }
+  ]
+}

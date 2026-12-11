@@ -2020,9 +2020,7 @@ fn write_options(
 }
 
 fn prop<'a>(doc: &'a ObjectDoc, key: &str) -> Option<&'a PropertyValue> {
-    doc.public_properties
-        .get(key)
-        .or_else(|| doc.private_properties.get(key))
+    crate::doc_property(doc, key)
 }
 
 fn text_of<'a>(doc: &'a ObjectDoc, key: &str) -> Option<&'a str> {

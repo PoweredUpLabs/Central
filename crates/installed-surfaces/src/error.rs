@@ -35,4 +35,6 @@ pub enum InstalledSurfaceError {
     EmptyHubName,
     #[error("custom hub relay is empty")]
     EmptyHubRelay,
+    #[error("{0}")]
+    Invalid(String),
 }

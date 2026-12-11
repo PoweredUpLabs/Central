@@ -61,6 +61,12 @@ pub fn cvs_qry_220_202_kanban_move_status() {
                     doc.public_properties.get("status")
                 ));
             }
+            if doc.public_properties.get("done") != Some(&PropertyValue::Boolean(true)) {
+                return Err(format!(
+                    "moving to Done must tick Done, got {:?}",
+                    doc.public_properties.get("done")
+                ));
+            }
             Ok(())
         },
     );

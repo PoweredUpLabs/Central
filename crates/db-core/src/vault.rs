@@ -400,12 +400,7 @@ impl VaultManager {
                 "status",
                 "Status",
                 PropertyFormat::Select,
-                &[
-                    ("opt-backlog", "Backlog", "blue"),
-                    ("opt-todo", "Todo", "purple"),
-                    ("opt-in-progress", "In Progress", "red"),
-                    ("opt-done", "Done", "green"),
-                ],
+                crate::TASK_STATUS_OPTIONS,
             ),
             (
                 "priority",
@@ -419,6 +414,7 @@ impl VaultManager {
             ),
             ("amount", "Amount", PropertyFormat::Number, &[]),
             ("done", "Done", PropertyFormat::Checkbox, &[]),
+            ("due_date", "Due date", PropertyFormat::Date, &[]),
             (
                 "related_object",
                 "Related Object",
@@ -438,7 +434,8 @@ impl VaultManager {
                     Ok(())
                 })?
             };
-            for (option_key, option_label, color) in *options {
+            let mut seeded_ids = Vec::new();
+            for (index, (option_key, option_label, color)) in options.iter().enumerate() {
                 let option_id = format!("{}-{}", prop.id, option_key);
                 let exists = self.option_objects(&prop.id)?.iter().any(|doc| {
                     doc.id == option_id || crate::model::option_name(doc) == *option_label
@@ -449,9 +446,29 @@ impl VaultManager {
                         &prop.id,
                         option_label,
                         color,
-                        &format!("a{}", option_label.len()),
+                        &format!("{index:04}"),
                     )?;
+                } else if let Some(existing) = self.get_object(&option_id)? {
+                    if crate::model::option_name(&existing) != *option_label {
+                        let _ = self.apply_local(&option_id, |managed| {
+                            managed.set_property(
+                                false,
+                                "name",
+                                PropertyValue::Text((*option_label).to_string()),
+                            )?;
+                            managed.set_property(
+                                false,
+                                "title",
+                                PropertyValue::Text((*option_label).to_string()),
+                            )?;
+                            Ok(())
+                        });
+                    }
                 }
+                seeded_ids.push(option_id);
+            }
+            if *key == "status" && !seeded_ids.is_empty() {
+                let _ = self.reorder_option_objects(&prop.id, &seeded_ids);
             }
             if self.indexer.schema_table_exists("space_properties")? {
                 let pills: Vec<SelectOptionPill> = options
@@ -873,11 +890,10 @@ impl VaultManager {
         };
 
         managed.set_property(false, "title", PropertyValue::Text(clean_title))?;
-        managed.set_property(
-            false,
-            "status",
-            PropertyValue::Select(initial_status.unwrap_or("Backlog").to_string()),
-        )?;
+        let status = crate::canonical_task_status_owned(initial_status.unwrap_or("Backlog"));
+        let start_done = object_type == ObjectType::Task
+            && crate::status_values_eq(&status, crate::TASK_STATUS_DONE);
+        managed.set_property(false, "status", PropertyValue::Select(status))?;
         managed.set_property(
             false,
             "priority",
@@ -886,7 +902,7 @@ impl VaultManager {
 
         match &object_type {
             ObjectType::Task | ObjectType::TimeBlock => {
-                managed.set_property(false, "done", PropertyValue::Boolean(false))?;
+                managed.set_property(false, "done", PropertyValue::Boolean(start_done))?;
                 managed.set_property(false, "start_minute_24h", PropertyValue::Number(540.0))?;
                 managed.set_property(false, "duration_minutes", PropertyValue::Number(60.0))?;
             }
@@ -920,6 +936,16 @@ impl VaultManager {
                 if !managed.doc.public_properties.contains_key(prop_key)
                     && !managed.doc.private_properties.contains_key(prop_key)
                 {
+                    if prop_key == crate::DUE_DATE_KEY
+                        || matches!(
+                            panel_property_format(self, space_id, prop_key),
+                            Some(PropertyFormat::Date)
+                        )
+                    {
+                        // Date format, empty: omit a dummy Text("") so the stored
+                        // format stays Date once a day is picked.
+                        continue;
+                    }
                     managed.set_property(
                         false,
                         prop_key.clone(),
@@ -1028,12 +1054,12 @@ impl VaultManager {
             .get(prop_key)
             .cloned()
             .or_else(|| doc.private_properties.get(prop_key).cloned());
-        let typed_val = parse_property_value(prop_type, value_str);
+        let typed_val = typed_status_value(prop_key, parse_property_value(prop_type, value_str));
         self.reject_locked_schema_write(object_id, prop_key, Some(&typed_val))?;
         let summary =
             crate::sprint20::readable_property_change(prop_key, previous.as_ref(), &typed_val);
         let doc = self.apply_local(object_id, |managed| {
-            managed.set_property(!is_public, prop_key.to_string(), typed_val.clone())?;
+            apply_property_write(managed, !is_public, prop_key, typed_val.clone())?;
             Ok(())
         })?;
         self.append_object_history(&doc, &summary)?;
@@ -1054,8 +1080,9 @@ impl VaultManager {
         self.reject_locked_schema_write(object_id, key, Some(&value))?;
         let now = chrono::Utc::now().timestamp_millis();
         let author = self.public_key_hex.clone();
+        let value = typed_status_value(key, value);
         let doc = self.apply_local(object_id, |managed| {
-            managed.set_property(!is_public, key.to_string(), value.clone())?;
+            apply_property_write(managed, !is_public, key, value.clone())?;
             managed.set_property(false, "last_modified_date", PropertyValue::DateTime(now))?;
             managed.set_property(
                 false,
@@ -1591,10 +1618,11 @@ impl VaultManager {
             .get(prop_key)
             .cloned()
             .or_else(|| doc.private_properties.get(prop_key).cloned());
+        let value = typed_status_value(prop_key, value);
         let summary =
             crate::sprint20::readable_property_change(prop_key, previous.as_ref(), &value);
         let doc = self.apply_local(object_id, |managed| {
-            managed.set_property(!is_public, prop_key.to_string(), value.clone())?;
+            apply_property_write(managed, !is_public, prop_key, value.clone())?;
             Ok(())
         })?;
         self.append_object_history(&doc, &summary)?;
@@ -1660,6 +1688,150 @@ pub(crate) fn slug_property_key(name: &str) -> String {
     } else {
         key
     }
+}
+
+fn panel_property_format(
+    vault: &VaultManager,
+    space_id: &str,
+    prop_key: &str,
+) -> Option<PropertyFormat> {
+    if let Ok(Some(record)) = vault.library_property(space_id, prop_key) {
+        return Some(record.format);
+    }
+    vault
+        .property_object_by_key(space_id, prop_key)
+        .ok()
+        .flatten()
+        .map(|doc| crate::model::property_format_of(&doc))
+}
+
+fn typed_status_value(prop_key: &str, value: PropertyValue) -> PropertyValue {
+    if prop_key != "status" {
+        return value;
+    }
+    match value {
+        PropertyValue::Select(s) | PropertyValue::Text(s) => {
+            PropertyValue::Select(crate::canonical_task_status_owned(&s))
+        }
+        other => other,
+    }
+}
+
+fn current_status_label(managed: &ManagedDoc) -> String {
+    match managed
+        .doc
+        .public_properties
+        .get("status")
+        .or_else(|| managed.doc.private_properties.get("status"))
+    {
+        Some(PropertyValue::Select(s) | PropertyValue::Text(s)) => {
+            crate::canonical_task_status_owned(s)
+        }
+        _ => crate::TASK_STATUS_BACKLOG.to_string(),
+    }
+}
+
+fn current_done(managed: &ManagedDoc) -> bool {
+    matches!(
+        managed
+            .doc
+            .public_properties
+            .get("done")
+            .or_else(|| managed.doc.private_properties.get("done")),
+        Some(PropertyValue::Boolean(true))
+    )
+}
+
+fn previous_status_label(managed: &ManagedDoc) -> Option<String> {
+    match managed
+        .doc
+        .private_properties
+        .get(crate::STATUS_BEFORE_DONE_KEY)
+        .or_else(|| {
+            managed
+                .doc
+                .public_properties
+                .get(crate::STATUS_BEFORE_DONE_KEY)
+        }) {
+        Some(PropertyValue::Select(s) | PropertyValue::Text(s)) if !s.trim().is_empty() => {
+            let mapped = crate::canonical_task_status_owned(s);
+            if mapped == crate::TASK_STATUS_DONE {
+                None
+            } else {
+                Some(mapped)
+            }
+        }
+        _ => None,
+    }
+}
+
+/// Task objects keep Done and Status in agreement. Checklist block lines are
+/// not objects and must not call this.
+fn sync_task_done_and_status(
+    managed: &mut ManagedDoc,
+    prop_key: &str,
+    previous_status: &str,
+) -> Result<(), crate::crdt::CrdtError> {
+    if managed.doc.object_type != ObjectType::Task {
+        return Ok(());
+    }
+    match prop_key {
+        "done" => {
+            if current_done(managed) {
+                if previous_status != crate::TASK_STATUS_DONE {
+                    managed.set_property(
+                        true,
+                        crate::STATUS_BEFORE_DONE_KEY,
+                        PropertyValue::Select(previous_status.to_string()),
+                    )?;
+                }
+                managed.set_property(
+                    false,
+                    "status",
+                    PropertyValue::Select(crate::TASK_STATUS_DONE.to_string()),
+                )?;
+            } else {
+                let restored = previous_status_label(managed)
+                    .filter(|s| s != crate::TASK_STATUS_DONE)
+                    .unwrap_or_else(|| crate::TASK_STATUS_TODO.to_string());
+                managed.set_property(false, "status", PropertyValue::Select(restored))?;
+                managed.set_property(
+                    true,
+                    crate::STATUS_BEFORE_DONE_KEY,
+                    PropertyValue::Text(String::new()),
+                )?;
+            }
+        }
+        "status" => {
+            let status = current_status_label(managed);
+            if status == crate::TASK_STATUS_DONE {
+                if previous_status != crate::TASK_STATUS_DONE {
+                    managed.set_property(
+                        true,
+                        crate::STATUS_BEFORE_DONE_KEY,
+                        PropertyValue::Select(previous_status.to_string()),
+                    )?;
+                }
+                managed.set_property(false, "done", PropertyValue::Boolean(true))?;
+            } else {
+                managed.set_property(false, "done", PropertyValue::Boolean(false))?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+fn apply_property_write(
+    managed: &mut ManagedDoc,
+    is_private: bool,
+    prop_key: &str,
+    value: PropertyValue,
+) -> Result<(), crate::crdt::CrdtError> {
+    let previous_status = current_status_label(managed);
+    managed.set_property(is_private, prop_key.to_string(), value)?;
+    sync_task_done_and_status(managed, prop_key, &previous_status)?;
+    Ok(())
 }
 
 fn property_format_from_token(token: &str) -> PropertyFormat {

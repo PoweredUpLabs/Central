@@ -43,7 +43,7 @@ pub fn cvs_qry_220_201_kanban_columns() {
                 return Err("layout not kanban".into());
             }
             let label = accessible_value(&window, "CVS.QRY.220.201.DSK")?;
-            for status in ["Todo", "Done", "Backlog", "In Progress"] {
+            for status in ["To do", "Done", "Backlog", "In progress", "Design"] {
                 if !label.contains(status) {
                     return Err(format!("missing column {status} in {label}"));
                 }

@@ -662,9 +662,7 @@ fn resolve_dynamic(value: &FilterValue, ctx: &ViewContext) -> FilterValue {
 }
 
 fn prop<'a>(doc: &'a ObjectDoc, key: &str) -> Option<&'a PropertyValue> {
-    doc.public_properties
-        .get(key)
-        .or_else(|| doc.private_properties.get(key))
+    crate::doc_property(doc, key)
 }
 
 fn is_empty(value: Option<&PropertyValue>) -> bool {
@@ -923,6 +921,11 @@ fn build_groups(docs: &[ObjectDoc], view: &ViewDef) -> Vec<ViewGroup> {
                         _ => v.as_text().map(str::to_string),
                     })
                     .unwrap_or_else(|| "(empty)".into());
+                let key = if group_by == "status" {
+                    crate::canonical_task_status_owned(&key)
+                } else {
+                    key
+                };
                 if view.hidden_groups.iter().any(|g| g == &key) {
                     continue;
                 }

@@ -14,6 +14,7 @@ pub mod dashboard;
 slint::include_modules!();
 
 mod editor_ui;
+mod marketplace_packs;
 mod object_chrome_ui;
 mod sidebar_ui;
 mod sprint15;
@@ -29,6 +30,7 @@ pub use views_ui::{apply_and_publish, mark_graph_near, publish_views_session, wi
 
 pub use editor_block::collection_titles;
 pub use editor_ui::{editor_intent_from_ui, install_editor_defaults, slash_row_count};
+pub use marketplace_packs::wire_marketplace_packs;
 pub use object_chrome_ui::{
     bind_chrome_and_templates, bind_object_chrome_view, wire_object_chrome_ui,
 };
@@ -849,6 +851,7 @@ pub fn wire_live_vault(
     wire_import_export_shell(window, vault.clone());
     wire_settings_api_shell(window, vault.clone());
     // SHL.TOP.120.101 / 120.201: top bar search and Ctrl+K run full-text search.
+    wire_marketplace_packs(window, vault.clone());
     wire_topbar_search(vault);
     wire_tol_tools(window);
 }
