@@ -458,6 +458,9 @@ export component CentralShell inherits Window {
                         object-icon <=> CentralUiBridge.active_object_icon;
                         object-icon-color <=> CentralUiBridge.active_object_icon_color;
                         task-done: CentralUiBridge.active_object_done;
+                        outgoing-links: CentralUiBridge.active_object_links;
+                        incoming-links: CentralUiBridge.active_object_backlinks;
+                        links-panel-digest: CentralUiBridge.links_panel_digest;
                         toggle-done(obj-id, done) => {
                             CentralUiBridge.update_object_property(obj-id, "done", "checkbox", done ? "true" : "false", false);
                         }
@@ -476,9 +479,6 @@ export component CentralShell inherits Window {
                         }
                         add-property(obj-id, name, prop-type, value, is-public, save-schema) => {
                             CentralUiBridge.add_property_to_object(obj-id, name, prop-type, value, is-public, save-schema);
-                        }
-                        link-property(obj-id, key, is-public) => {
-                            CentralUiBridge.link_property_target(obj-id, key, is-public);
                         }
                         open-object(obj-id) => {
                             CentralUiBridge.open_object(obj-id);
@@ -528,7 +528,7 @@ export component CentralShell inherits Window {
                             active-object: CentralUiBridge.active_object;
                             properties <=> CentralUiBridge.active_object_properties;
                             space-name: CentralUiBridge.active_space_name;
-                            backlinks: [];
+                            backlinks: CentralUiBridge.active_object_backlinks;
                             show-locks: true;
                             show-more: false;
                             visibility-editable: false;
@@ -540,9 +540,6 @@ export component CentralShell inherits Window {
                             }
                             add-property(obj-id, name, prop-type, value, is-public, save-schema) => {
                                 CentralUiBridge.add_property_to_object(obj-id, name, prop-type, value, is-public, save-schema);
-                            }
-                            link-property(obj-id, key, is-public) => {
-                                CentralUiBridge.link_property_target(obj-id, key, is-public);
                             }
                             open-object(obj-id) => {
                                 CentralUiBridge.open_object(obj-id);

@@ -928,21 +928,17 @@ impl VaultManager {
                 if !managed.doc.public_properties.contains_key(prop_key)
                     && !managed.doc.private_properties.contains_key(prop_key)
                 {
-                    if prop_key == crate::DUE_DATE_KEY
-                        || matches!(
-                            panel_property_format(self, space_id, prop_key),
-                            Some(PropertyFormat::Date)
-                        )
-                    {
-                        // Date format, empty: omit a dummy Text("") so the stored
-                        // format stays Date once a day is picked.
-                        continue;
-                    }
-                    managed.set_property(
-                        false,
-                        prop_key.clone(),
-                        PropertyValue::Text(String::new()),
-                    )?;
+                    let format = panel_property_format(self, space_id, prop_key).or_else(|| {
+                        (prop_key == crate::DUE_DATE_KEY).then_some(PropertyFormat::Date)
+                    });
+                    let value = match format {
+                        Some(format) => match empty_panel_property_value(format) {
+                            Some(value) => value,
+                            None => continue,
+                        },
+                        None => PropertyValue::Text(String::new()),
+                    };
+                    managed.set_property(false, prop_key.clone(), value)?;
                 }
             }
         }
@@ -1029,6 +1025,14 @@ impl VaultManager {
             || prop_key == crate::library::SOURCE_TEMPLATE_VERSION_KEY
         {
             return Err(VaultError::StampReadOnly);
+        }
+
+        if matches!(
+            prop_type.trim().to_ascii_lowercase().as_str(),
+            // "relation" is the pre-rename name, still accepted from older callers.
+            "object" | "objects" | "relation"
+        ) {
+            return self.apply_object_property_edit(object_id, prop_key, value_str, is_public);
         }
 
         let doc = self
@@ -1158,7 +1162,22 @@ impl VaultManager {
             }
         }
 
-        let val = parse_property_value(prop_type, initial_value);
+        // "relation" is the pre-rename name, still accepted from older callers.
+        let val = match prop_type {
+            "object" | "relation" | "objects" => {
+                if initial_value.trim().is_empty() {
+                    PropertyValue::Objects(Vec::new())
+                } else {
+                    return self.apply_object_property_edit(
+                        object_id,
+                        &prop_key,
+                        initial_value,
+                        is_public,
+                    );
+                }
+            }
+            _ => parse_property_value(prop_type, initial_value),
+        };
         self.apply_local(object_id, |managed| {
             managed.set_property(!is_public, prop_key.clone(), val.clone())?;
             Ok(())
@@ -1668,6 +1687,25 @@ pub(crate) fn slug_property_key(name: &str) -> String {
         "custom_field".to_string()
     } else {
         key
+    }
+}
+
+fn empty_panel_property_value(format: PropertyFormat) -> Option<PropertyValue> {
+    match format {
+        PropertyFormat::Date => None,
+        PropertyFormat::Objects => Some(PropertyValue::Objects(Vec::new())),
+        PropertyFormat::Checkbox => Some(PropertyValue::Boolean(false)),
+        PropertyFormat::Number => Some(PropertyValue::Number(0.0)),
+        PropertyFormat::Select => Some(PropertyValue::Select(String::new())),
+        PropertyFormat::MultiSelect => Some(PropertyValue::MultiSelect(Vec::new())),
+        PropertyFormat::FilesMedia => Some(PropertyValue::Files(Vec::new())),
+        PropertyFormat::Text
+        | PropertyFormat::Url
+        | PropertyFormat::Email
+        | PropertyFormat::Phone
+        | PropertyFormat::ShortText
+        | PropertyFormat::LongText
+        | PropertyFormat::Markdown => Some(PropertyValue::Text(String::new())),
     }
 }
 

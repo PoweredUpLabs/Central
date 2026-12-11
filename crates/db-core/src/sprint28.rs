@@ -1590,17 +1590,23 @@ fn graph_edges(docs: &[ObjectDoc]) -> Vec<GraphEdgeFace> {
     let mut seen = BTreeSet::new();
     let mut edges = Vec::new();
     for doc in docs {
-        if let Some(PropertyValue::MultiSelect(targets)) = prop(doc, LINKS) {
-            for target_id in targets {
+        match prop(doc, LINKS) {
+            Some(PropertyValue::MultiSelect(targets) | PropertyValue::Objects(targets)) => {
+                for target_id in targets {
+                    push_edge(&mut edges, &mut seen, &ids, &doc.id, target_id, "link");
+                }
+            }
+            Some(PropertyValue::Object(target_id)) => {
                 push_edge(&mut edges, &mut seen, &ids, &doc.id, target_id, "link");
             }
+            _ => {}
         }
         for (key, value) in &doc.public_properties {
             if key == LINKS {
                 continue;
             }
-            if let PropertyValue::Object(target_id) = value {
-                push_edge(&mut edges, &mut seen, &ids, &doc.id, target_id, "property");
+            for target_id in crate::library::linked_object_ids(value) {
+                push_edge(&mut edges, &mut seen, &ids, &doc.id, &target_id, "property");
             }
         }
     }
@@ -1914,7 +1920,8 @@ fn block_count(doc: &ObjectDoc) -> usize {
 
 fn link_ids(doc: &ObjectDoc) -> Vec<String> {
     match prop(doc, LINKS) {
-        Some(PropertyValue::MultiSelect(values)) => values.clone(),
+        Some(PropertyValue::MultiSelect(values) | PropertyValue::Objects(values)) => values.clone(),
+        Some(PropertyValue::Object(id)) if !id.is_empty() => vec![id.clone()],
         _ => Vec::new(),
     }
 }

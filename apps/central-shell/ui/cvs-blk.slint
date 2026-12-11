@@ -12,6 +12,7 @@ import { ColumnsBlock } from "editor/columns-block.slint";
 import { TocRail, TocEntry } from "editor/toc-rail.slint";
 import { LinkPicker, LinkPickerRow } from "editor/link-picker.slint";
 import { LinksPanel, LinksPanelRow } from "editor/links-panel.slint";
+// LinksPanelRow stays exported for older previews; the panel binds UiObjectCard.
 import { MediaBlock } from "editor/media-block.slint";
 import { BookmarkBlock } from "editor/bookmark-block.slint";
 import { InlineViewBlock } from "editor/inline-view.slint";
@@ -84,8 +85,8 @@ export component ObjectPageEditor inherits Flickable {
     in-out property <string> toc-focus-id: "";
     in-out property <bool> links-panel-open: false;
     in-out property <string> links-panel-digest: "";
-    in-out property <[LinksPanelRow]> outgoing-links: [];
-    in-out property <[LinksPanelRow]> incoming-links: [];
+    in-out property <[UiObjectCard]> outgoing-links: [];
+    in-out property <[UiObjectCard]> incoming-links: [];
     in-out property <string> link-pick-target: "";
     in-out property <bool> link-picker-open: false;
     in-out property <string> link-picker-query: "";
@@ -105,7 +106,6 @@ export component ObjectPageEditor inherits Flickable {
     callback update-property(/* obj-id */ string, /* key */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool);
     callback toggle-visibility(/* obj-id */ string, /* key */ string);
     callback add-property(/* obj-id */ string, /* name */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool, /* save-schema */ bool);
-    callback link-property(/* obj-id */ string, /* key */ string, /* is-public */ bool);
     callback open-object(/* obj-id */ string);
     callback update-block-text(/* obj-id */ string, /* block-id */ string, /* text */ string);
     callback split-or-insert(/* after-block-id */ string);

@@ -75,8 +75,8 @@ pub fn editor_layout_preview_inspector_and_blocks() {
             with_prefix(&window, "CVS.BLK.120.201.DSK", "reviewed=")?
                 .single_click(PointerEventButton::Left)
                 .await;
-            // An object property opens its target.
-            with_prefix(&window, "CVS.BLK.120.201.DSK", "spec=")?
+            // An object-property chip opens its target (CVS.SCM.230.201.DSK).
+            with_value(&window, "CVS.SCM.230.201.DSK", "Slint UI kit")?
                 .single_click(PointerEventButton::Left)
                 .await;
 
