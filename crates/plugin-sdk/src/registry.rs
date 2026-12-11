@@ -11,9 +11,9 @@ use semver::Version;
 
 use crate::{
     effective_tier, is_compatible, mcp_slug, sdk_label, Category, ChannelPinItem, Command,
-    CommandOutcome, Host, HostError, Manifest, ObjectQuery, ObjectSnapshot, PanelEvent, PanelView,
-    Plugin, PluginError, RegisteredMcpTool, Seam, SettingValue, SettingsPage, StatusItem, Tier,
-    TierProof, TopbarLauncher, FIRST_PARTY_PREFIX,
+    CommandOutcome, ContributedGrantee, Host, HostError, Manifest, ObjectQuery, ObjectSnapshot,
+    PanelEvent, PanelView, Plugin, PluginError, RegisteredMcpTool, Seam, SettingValue,
+    SettingsPage, StatusItem, Tier, TierProof, TopbarLauncher, FIRST_PARTY_PREFIX,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -667,6 +667,15 @@ impl Host for PermissionedHost {
         .call_mcp(qualified, args)
         .map_err(|e| HostError::Backend(e.to_string()))
     }
+
+    fn ensure_contributed_grantee(&self, grantee: ContributedGrantee) -> Result<(), HostError> {
+        self.backend()?
+            .ensure_contributed_grantee_for_plugin(&self.plugin_id, grantee)
+    }
+
+    fn contributed_grantee_enabled(&self, key: &str) -> Result<bool, HostError> {
+        self.backend()?.contributed_grantee_enabled(key)
+    }
 }
 
 /// Backend used before the shell sets one.
@@ -706,6 +715,9 @@ impl Host for NoBackend {
         Err(HostError::Unsupported)
     }
     fn call_mcp(&self, _: &str, _: serde_json::Value) -> Result<serde_json::Value, HostError> {
+        Err(HostError::Unsupported)
+    }
+    fn contributed_grantee_enabled(&self, _: &str) -> Result<bool, HostError> {
         Err(HostError::Unsupported)
     }
 }

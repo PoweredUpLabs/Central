@@ -298,6 +298,17 @@ impl VaultManager {
         scope: &GrantScope,
         access: GrantAccess,
     ) -> Result<AccessGrant, VaultError> {
+        self.grant_access_with_source(grantee, scope, access, None)
+    }
+
+    /// Like [`Self::grant_access`], with an optional provenance label (`plugin:…/grantee:…`, etc.).
+    pub fn grant_access_with_source(
+        &self,
+        grantee: &Grantee,
+        scope: &GrantScope,
+        access: GrantAccess,
+        source: Option<&str>,
+    ) -> Result<AccessGrant, VaultError> {
         if grantee.key.trim().is_empty() {
             return Err(VaultError::InvalidInput("a grantee needs a key".into()));
         }
@@ -321,7 +332,7 @@ impl VaultManager {
         sql(self.access_conn().execute(
             "INSERT INTO access_grants (grant_id, grantee_key, kind, label, tier, scope_kind,
                 scope_id, space_id, access, include_private, source, created_at, created_by)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, NULL, ?11, 'owner')",
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, 'owner')",
             params![
                 grant_id,
                 grantee.key,
@@ -333,6 +344,7 @@ impl VaultManager {
                 space_id,
                 access.as_str(),
                 i64::from(include_private),
+                source,
                 at,
             ],
         ))?;

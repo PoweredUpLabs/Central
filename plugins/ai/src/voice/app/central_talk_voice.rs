@@ -8,7 +8,8 @@ use crate::agt_ui::{AgtBridge, AgtCentralTalkHost, AgtWorkspaceHost};
 use crate::voice::app::audio_focus::{AudioFocus, ConversationId};
 use crate::voice::app::grantees::VoiceGrantees;
 use crate::voice::app::hotkey::PttAction;
-use crate::voice::app::turn_loop::{TurnLoop, TurnLoopConfig, TurnPhase};
+use crate::voice::app::pcm_buffer::ListenPcmBuffer;
+use crate::voice::app::turn_loop::{TurnLoop, TurnLoopConfig, TurnPhase, TurnResult};
 
 /// STUB(#140): persist turns as Conversation messages in the vault.
 pub trait ConversationTurnSink: Send + Sync {
@@ -61,7 +62,8 @@ struct Inner {
 pub struct CentralTalkVoiceController {
     inner: Mutex<Inner>,
     focus: AudioFocus,
-    sink: Arc<dyn ConversationTurnSink>,
+    sink: Mutex<Arc<dyn ConversationTurnSink>>,
+    listen_pcm: ListenPcmBuffer,
 }
 
 impl CentralTalkVoiceController {
@@ -74,7 +76,49 @@ impl CentralTalkVoiceController {
                 ..Inner::default()
             }),
             focus: AudioFocus::new(),
-            sink,
+            sink: Mutex::new(sink),
+            listen_pcm: ListenPcmBuffer::new(),
+        }
+    }
+
+    pub fn set_sink(&self, sink: Arc<dyn ConversationTurnSink>) {
+        *self.sink.lock().expect("voice sink") = sink;
+    }
+
+    pub fn listen_pcm(&self) -> ListenPcmBuffer {
+        self.listen_pcm.clone()
+    }
+
+    pub fn conversation_id(&self) -> String {
+        self.inner.lock().expect("voice").conversation_id.clone()
+    }
+
+    pub fn is_background(&self) -> bool {
+        self.inner.lock().expect("voice").background
+    }
+
+    pub fn apply_error(&self, message: &str) {
+        let mut g = self.inner.lock().expect("voice");
+        g.phase = TurnPhase::Idle;
+        g.status_line = message.to_string();
+        g.ptt_active = false;
+    }
+
+    pub fn complete_turn(&self, turn: &TurnResult) {
+        let conversation_id = self.inner.lock().expect("voice").conversation_id.clone();
+        self.sink.lock().expect("voice sink").record_turn(
+            &turn.user_text,
+            &turn.assistant_text,
+            &conversation_id,
+        );
+        let mut g = self.inner.lock().expect("voice");
+        g.phase = TurnPhase::Idle;
+        g.ptt_active = false;
+        g.status_line.clear();
+        if let Some(reason) = &turn.tts_skipped_reason {
+            if !reason.is_empty() {
+                g.status_line = reason.clone();
+            }
         }
     }
 
@@ -135,8 +179,12 @@ impl CentralTalkVoiceController {
         if g.muted {
             return;
         }
+        let mut run_live_turn = false;
         match action {
             PttAction::Press if g.mode.as_str() == "push-to-talk" => {
+                drop(g);
+                self.listen_pcm.clear();
+                let mut g = self.inner.lock().expect("voice");
                 g.ptt_active = true;
                 g.phase = TurnPhase::Listening;
                 g.status_line = "Listening…".into();
@@ -145,8 +193,20 @@ impl CentralTalkVoiceController {
                 g.ptt_active = false;
                 g.phase = TurnPhase::Thinking;
                 g.status_line = "Thinking…".into();
+                run_live_turn = true;
             }
             _ => {}
+        }
+        if run_live_turn
+            && crate::voice::app::host_ctx::plugin_host().is_some()
+            && tokio::runtime::Handle::try_current().is_ok()
+        {
+            let ctrl = voice_controller();
+            crate::voice::app::live_turn::spawn_live_turn_on_ptt_release(
+                ctrl,
+                self.focus.clone(),
+                self.listen_pcm.clone(),
+            );
         }
     }
 
@@ -183,12 +243,18 @@ impl CentralTalkVoiceController {
     }
 
     pub fn grantees(&self) -> VoiceGrantees {
-        VoiceGrantees::all_enabled()
+        crate::voice::app::host_ctx::with_ai_host(|host| {
+            VoiceGrantees::from_host(host).unwrap_or(VoiceGrantees::all_enabled())
+        })
+        .unwrap_or(VoiceGrantees::all_enabled())
     }
 
     pub fn record_mock_turn(&self, user: &str, assistant: &str) {
         let id = self.inner.lock().expect("voice").conversation_id.clone();
-        self.sink.record_turn(user, assistant, &id);
+        self.sink
+            .lock()
+            .expect("voice sink")
+            .record_turn(user, assistant, &id);
         let mut g = self.inner.lock().expect("voice");
         g.phase = TurnPhase::Idle;
         g.status_line.clear();
@@ -284,10 +350,4 @@ where
             ctrl_ptt.apply_to(&b);
         }
     });
-}
-
-/// STUB(#218): register `ai:voice-stt` / `ai:voice-tts` on Privacy & sharing when the seam ships.
-pub fn register_voice_grantees_stub() {
-    let _catalog = crate::voice::app::grantees::voice_grantee_catalog();
-    tracing::debug!("STUB(#218): voice grantees not registered with Privacy UI yet");
 }

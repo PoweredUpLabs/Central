@@ -12,9 +12,13 @@ use std::sync::{Arc, Mutex};
 use central_plugin_sdk::{
     registry::PluginHost,
     serde_json::{self, json, Value},
-    Host, HostError, ObjectQuery, ObjectSnapshot, RegisteredMcpTool, Seam, SettingValue,
+    ContributedGrantee, Host, HostError, ObjectQuery, ObjectSnapshot, RegisteredMcpTool, Seam,
+    SettingValue,
 };
-use db_core::{ObjectDoc, ObjectType, PropertyValue, QueryCapability, VaultManager};
+use db_core::{
+    GrantAccess, GrantScope, Grantee, GranteeKind, ObjectDoc, ObjectType, PropertyValue,
+    QueryCapability, Tier, VaultManager,
+};
 use installed_surfaces::{open_connector_secret, seal_connector_secret, SealedSecret};
 use vault_keys::SecretStore;
 
@@ -370,6 +374,63 @@ impl Host for ShellHost {
 
     fn call_mcp(&self, _qualified: &str, _args: Value) -> Result<Value, HostError> {
         Err(HostError::Unsupported)
+    }
+
+    fn ensure_contributed_grantee_for_plugin(
+        &self,
+        plugin_id: &str,
+        contributed: ContributedGrantee,
+    ) -> Result<(), HostError> {
+        self.with_vault(|vault| {
+            let tier = Tier::parse(&contributed.tier)
+                .ok_or_else(|| backend(format!("unknown grantee tier `{}`", contributed.tier)))?;
+            let grantee = Grantee {
+                key: contributed.key.clone(),
+                kind: GranteeKind::Ai,
+                label: contributed.label,
+                tier: Some(tier),
+            };
+            let source = format!("plugin:{plugin_id}/grantee:{}", contributed.key);
+            let spaces = vault.list_spaces().map_err(backend)?;
+            for space in spaces {
+                let space_id = space.space_id;
+                let already = vault
+                    .list_access_grants(Some(&grantee.key))
+                    .map_err(backend)?
+                    .into_iter()
+                    .any(|g| {
+                        g.is_active()
+                            && matches!(
+                                &g.scope,
+                                GrantScope::Space { space_id: sid } if sid == &space_id
+                            )
+                    });
+                if already {
+                    continue;
+                }
+                vault
+                    .grant_access_with_source(
+                        &grantee,
+                        &GrantScope::Space {
+                            space_id: space_id.clone(),
+                        },
+                        GrantAccess::Read,
+                        Some(&source),
+                    )
+                    .map_err(backend)?;
+            }
+            Ok(())
+        })
+    }
+
+    fn contributed_grantee_enabled(&self, key: &str) -> Result<bool, HostError> {
+        self.with_vault(|vault| {
+            Ok(vault
+                .list_access_grants(Some(key))
+                .map_err(backend)?
+                .into_iter()
+                .any(|g| g.is_active()))
+        })
     }
 }
 

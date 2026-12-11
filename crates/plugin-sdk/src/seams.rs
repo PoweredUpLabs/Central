@@ -153,6 +153,48 @@ pub trait Host: Send + Sync {
         let _ = plugin_id;
         self.object_type(object_id)
     }
+
+    /// Register a contributed grantee on the Privacy & sharing ledger (#218).
+    fn ensure_contributed_grantee(&self, grantee: ContributedGrantee) -> Result<(), HostError> {
+        let _ = grantee;
+        Ok(())
+    }
+
+    /// Whether the grantee still has an active ledger grant (defaults to enabled).
+    fn contributed_grantee_enabled(&self, key: &str) -> Result<bool, HostError> {
+        let _ = key;
+        Ok(true)
+    }
+
+    /// Shell backend: register a plugin-contributed grantee (`plugin_id` from the permissioned host).
+    fn ensure_contributed_grantee_for_plugin(
+        &self,
+        plugin_id: &str,
+        grantee: ContributedGrantee,
+    ) -> Result<(), HostError> {
+        let _ = (plugin_id, grantee);
+        Ok(())
+    }
+}
+
+/// A grantee row a plugin contributes to Privacy & sharing (`ENG.XRT.010.402.COR`, #218).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct ContributedGrantee {
+    pub key: String,
+    pub label: String,
+    /// `local`, `private-remote`, or `public-remote`.
+    pub tier: String,
+}
+
+impl ContributedGrantee {
+    pub fn new(key: impl Into<String>, label: impl Into<String>, tier: impl Into<String>) -> Self {
+        Self {
+            key: key.into(),
+            label: label.into(),
+            tier: tier.into(),
+        }
+    }
 }
 
 /// A seam to re-read.
