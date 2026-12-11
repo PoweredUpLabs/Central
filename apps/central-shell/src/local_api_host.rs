@@ -125,10 +125,14 @@ pub async fn maybe_start_on_login(
         bind: loopback_bind(port),
         enabled: true,
     };
-    #[cfg(feature = "ai")]
-    let started =
-        LocalApiServer::start_with_routes(vault.clone(), cfg, ai_hub::mcp::router(vault)).await;
-    #[cfg(not(feature = "ai"))]
+    #[cfg(feature = "plugin-ai")]
+    let started = LocalApiServer::start_with_routes(
+        vault.clone(),
+        cfg,
+        central_plugin_ai::mcp::router(vault),
+    )
+    .await;
+    #[cfg(not(feature = "plugin-ai"))]
     let started = LocalApiServer::start(vault, cfg).await;
     match started {
         Ok(server) => {

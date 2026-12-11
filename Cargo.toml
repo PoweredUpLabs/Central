@@ -14,8 +14,6 @@ members = [
     "crates/installed-surfaces",
     "crates/vault-keys",
     "crates/local-api",
-    "crates/voice-core",
-    "crates/voice-server",
     "crates/plugin-sdk",
     "plugins/*",
     "extensions/tool-ledger-finance",
@@ -26,7 +24,6 @@ members = [
     "extensions/hw-media-automation",
     "extensions/conn-anytype-mcp",
     "extensions/conn-github-projects",
-    "extensions/ai-hub",
 ]
 
 [workspace.package]
@@ -86,7 +83,6 @@ ui-bridge = { path = "crates/ui-bridge" }
 installed-surfaces = { path = "crates/installed-surfaces" }
 local-api = { path = "crates/local-api" }
 vault-keys = { path = "crates/vault-keys" }
-voice-core = { path = "crates/voice-core" }
 central-plugin-sdk = { path = "crates/plugin-sdk", version = "0.1.0" }
 central-plugin-hello = { path = "plugins/hello" }
 central-plugin-finance = { path = "plugins/finance" }
@@ -114,7 +110,7 @@ hw-solana-nfc = { path = "extensions/hw-solana-nfc" }
 hw-media-automation = { path = "extensions/hw-media-automation" }
 conn-anytype-mcp = { path = "extensions/conn-anytype-mcp" }
 conn-github-projects = { path = "extensions/conn-github-projects" }
-ai-hub = { path = "extensions/ai-hub" }
+central-plugin-ai = { path = "plugins/ai" }
 
 [profile.test]
 debug = "line-tables-only"

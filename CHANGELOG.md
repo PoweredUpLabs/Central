@@ -15,6 +15,14 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+### Changed
+
+- **AI plugin scaffold and voice relocation** (`CNTRL-F-053` / #282, branch
+  `grok/issue-282-ai-plugin`): `extensions/ai-hub` → `plugins/ai`
+  (`central-plugin-ai`); voice stack and shell voice UI under
+  `plugins/ai/src/voice/`; core shell drops `voice-server` and embedded voice
+  spawn; `plugin-ai` feature replaces `ai`.
+
 ### Fixed
 
 - **Elastic desktop shell resize** (`CNTRL-B-007` / #277, branch
