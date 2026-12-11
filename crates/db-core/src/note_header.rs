@@ -6,11 +6,16 @@
 //! `ENG.VLT.320.284.COR` Up, `ENG.VLT.320.285.COR` X and `ENG.VLT.320.286.COR`
 //! Library (see `docs/taxonomy/dewey-proposed.md`).
 
-use crate::model::property_object::property_key_of;
+use crate::model::property_object::{property_key_of, property_name_of};
 use crate::model::type_object::{type_featured_properties, type_panel_properties};
 use crate::model::values::{read_bool_prop, read_id_list_prop};
-use crate::types::{PropertyFormat, PropertyValue};
+use crate::schema_tier::DEFAULT_FLAG;
+use crate::sprint32::PARENT_KEY;
+use crate::types::{ObjectType, PropertyFormat, PropertyValue, QueryCapability};
 use crate::vault::{VaultError, VaultManager};
+
+/// Cross-link property key; shown in the UI as "Across".
+pub const ACROSS_KEY: &str = "x";
 
 /// Type-object field that says whether objects of the type show Description
 /// under the title. Unset reads as shown. Hiding it keeps the stored value.
@@ -34,14 +39,14 @@ pub struct ZettelkastenProperty {
 pub fn zettelkasten_properties() -> [ZettelkastenProperty; 3] {
     [
         ZettelkastenProperty {
-            key: "up",
+            key: PARENT_KEY,
             name: "Up",
             format: PropertyFormat::Objects,
             max_values: Some(1),
         },
         ZettelkastenProperty {
-            key: "x",
-            name: "X",
+            key: ACROSS_KEY,
+            name: "Across",
             format: PropertyFormat::Objects,
             max_values: None,
         },
@@ -101,10 +106,19 @@ impl VaultManager {
     /// put any that Note doesn't list yet at the end of Note's header.
     /// Safe to run again: existing properties and placements are kept.
     pub fn ensure_zettelkasten_properties(&self, space_id: &str) -> Result<(), VaultError> {
+        self.migrate_legacy_up_property(space_id)?;
         let mut ids = Vec::new();
         for spec in zettelkasten_properties() {
             let doc = match self.property_object_by_key(space_id, spec.key)? {
-                Some(doc) => doc,
+                Some(doc) => {
+                    if spec.key == ACROSS_KEY && property_name_of(&doc) == "X" {
+                        self.rename_property_object(&doc.id, "Across")?;
+                        self.get_object(&doc.id)?
+                            .ok_or_else(|| VaultError::ObjectNotFound(doc.id.clone()))?
+                    } else {
+                        doc
+                    }
+                }
                 None => {
                     let doc = self.create_property_object(
                         space_id,
@@ -113,11 +127,7 @@ impl VaultManager {
                         spec.format.clone(),
                     )?;
                     self.apply_local(&doc.id, |managed| {
-                        managed.set_property(
-                            false,
-                            crate::schema_tier::DEFAULT_FLAG,
-                            PropertyValue::Boolean(true),
-                        )?;
+                        managed.set_property(false, DEFAULT_FLAG, PropertyValue::Boolean(true))?;
                         Ok(())
                     })?;
                     if spec.max_values.is_some() {
@@ -177,6 +187,62 @@ impl VaultManager {
                 rusqlite::params![ZETTELKASTEN_MIGRATION, applied_at],
             )
             .map_err(|e| VaultError::Indexer(e.into()))?;
+        Ok(())
+    }
+
+    /// #244 seeded `up`; owner handoff (#198) uses the shared `parent` key (#196).
+    fn migrate_legacy_up_property(&self, space_id: &str) -> Result<(), VaultError> {
+        let Some(up_doc) = self.property_object_by_key(space_id, "up")? else {
+            return Ok(());
+        };
+        if self.property_object_by_key(space_id, PARENT_KEY)?.is_some() {
+            return Ok(());
+        }
+        let up_id = up_doc.id.clone();
+        let parent =
+            self.create_property_object(space_id, PARENT_KEY, "Up", PropertyFormat::Objects)?;
+        self.apply_local(&parent.id, |managed| {
+            managed.set_property(false, DEFAULT_FLAG, PropertyValue::Boolean(true))?;
+            Ok(())
+        })?;
+        self.set_property_object_defaults(&parent.id, None, Some(1))?;
+        for doc in self.query_objects(space_id, None, &[], Some(&QueryCapability::owner()))? {
+            let Some(value) = doc
+                .public_properties
+                .get("up")
+                .or_else(|| doc.private_properties.get("up"))
+            else {
+                continue;
+            };
+            let is_public = doc.public_properties.contains_key("up");
+            self.set_property_value(&doc.id, PARENT_KEY, value.clone(), is_public)?;
+        }
+        if let Some(note) = self.type_object_by_key(space_id, ZETTELKASTEN_TYPE_KEY)? {
+            let parent_id = parent.id.clone();
+            self.apply_local(&note.id, |managed| {
+                for key in [
+                    "featured_properties",
+                    "panel_properties",
+                    "hidden_properties",
+                ] {
+                    let mut ids = read_id_list_prop(&managed.doc, key);
+                    if ids.contains(&up_id) {
+                        ids = ids
+                            .into_iter()
+                            .map(|id| if id == up_id { parent_id.clone() } else { id })
+                            .collect();
+                        managed.set_property(false, key, PropertyValue::Objects(ids))?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        if up_doc.object_type == ObjectType::PropertyObject {
+            let _ = self.apply_local(&up_id, |managed| {
+                managed.set_property(false, "hidden", PropertyValue::Boolean(true))?;
+                Ok(())
+            });
+        }
         Ok(())
     }
 }
