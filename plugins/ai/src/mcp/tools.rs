@@ -1,8 +1,9 @@
 //! Tool calls over the shared `*_for_key` helpers in `local-api`, so MCP and
 //! HTTP return the same rows for the same key.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 
+use central_plugin_sdk::RegisteredMcpTool;
 use db_core::{LocalApiKey, VaultManager};
 use local_api::routes;
 use serde_json::{json, Value};
@@ -114,7 +115,20 @@ pub fn call(vault: &VaultManager, key: &LocalApiKey, def: &ToolDef, args: &Value
     }
 }
 
-/// `tools/list` result.
-pub fn list() -> Value {
-    json!({ "tools": schema::TOOLS.iter().map(ToolDef::list_entry).collect::<Vec<_>>() })
+/// `tools/list` result: built-ins first, then plugin registry tools.
+pub fn list(registry: &[RegisteredMcpTool]) -> Value {
+    let builtin_names: HashSet<&str> = schema::TOOLS.iter().map(|t| t.name).collect();
+    let mut tools: Vec<Value> = schema::TOOLS.iter().map(ToolDef::list_entry).collect();
+    for reg in registry {
+        if builtin_names.contains(reg.qualified.as_str()) {
+            tracing::warn!(
+                qualified = %reg.qualified,
+                plugin = %reg.plugin_id,
+                "registry MCP tool name collides with a built-in; skipping"
+            );
+            continue;
+        }
+        tools.push(schema::registry_list_entry(reg));
+    }
+    json!({ "tools": tools })
 }

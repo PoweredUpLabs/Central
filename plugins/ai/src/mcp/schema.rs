@@ -1,13 +1,10 @@
 //! Tool definitions with JSON input schemas (`AGT.CMD.010.501.MCP`).
 
+use central_plugin_sdk::{EffectClass, RegisteredMcpTool};
 use serde_json::{json, Map, Value};
 
 /// Effect a tool has. The approval gate (CNTRL-F-015) builds on this.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ToolEffect {
-    Read,
-    Write,
-}
+pub type ToolEffect = EffectClass;
 
 /// One MCP tool.
 #[derive(Debug, Clone)]
@@ -33,11 +30,36 @@ impl ToolDef {
             "inputSchema": self.input_schema(),
             "annotations": {
                 "readOnlyHint": self.effect == ToolEffect::Read,
-                "destructiveHint": false,
-                "openWorldHint": false,
+                "destructiveHint": self.effect == ToolEffect::OutsideDelete,
+                "openWorldHint": matches!(
+                    self.effect,
+                    ToolEffect::Outside | ToolEffect::OutsideDelete | ToolEffect::Money
+                ),
             },
         })
     }
+}
+
+/// Tool entry for a plugin-registered MCP tool in `tools/list`.
+pub fn registry_list_entry(reg: &RegisteredMcpTool) -> Value {
+    let effect = reg.tool.effective_effect();
+    json!({
+        "name": reg.qualified,
+        "description": reg.tool.description,
+        "inputSchema": reg.tool.input_schema,
+        "annotations": {
+            "readOnlyHint": effect == EffectClass::Read,
+            "destructiveHint": effect == EffectClass::OutsideDelete,
+            "openWorldHint": matches!(
+                effect,
+                EffectClass::Outside | EffectClass::OutsideDelete | EffectClass::Money
+            ),
+        },
+        "_meta": {
+            "central/effect": effect.as_str(),
+            "central/plugin": reg.plugin_id,
+        },
+    })
 }
 
 fn object_schema(properties: Value, required: &[&str]) -> Value {
@@ -240,7 +262,11 @@ pub fn tool_names() -> Vec<&'static str> {
 /// Check arguments against a tool's schema: object, required keys present,
 /// no unknown keys, and simple type checks. Returns a readable message.
 pub fn validate_arguments(def: &ToolDef, args: &Value) -> Result<(), String> {
-    let schema = def.input_schema();
+    validate_arguments_for(&def.input_schema(), def.name, args)
+}
+
+/// Like [`validate_arguments`] but takes a raw JSON schema (plugin registry tools).
+pub fn validate_arguments_for(schema: &Value, tool: &str, args: &Value) -> Result<(), String> {
     let empty = Map::new();
     let obj = match args {
         Value::Object(map) => map,
@@ -251,9 +277,10 @@ pub fn validate_arguments(def: &ToolDef, args: &Value) -> Result<(), String> {
         .as_object()
         .cloned()
         .unwrap_or_default();
+    let reject_unknown = schema.get("additionalProperties") == Some(&json!(false));
     for key in obj.keys() {
-        if !props.contains_key(key) {
-            return Err(format!("unknown argument {key:?} for {}", def.name));
+        if !props.contains_key(key) && reject_unknown {
+            return Err(format!("unknown argument {key:?} for {tool}"));
         }
     }
     for req in schema["required"].as_array().into_iter().flatten() {
@@ -263,7 +290,9 @@ pub fn validate_arguments(def: &ToolDef, args: &Value) -> Result<(), String> {
         }
     }
     for (key, value) in obj {
-        let expected = props[key]["type"].as_str().unwrap_or("");
+        let Some(expected) = props.get(key).and_then(|p| p["type"].as_str()) else {
+            continue;
+        };
         let ok = match expected {
             "string" => value.is_string(),
             "boolean" => value.is_boolean(),

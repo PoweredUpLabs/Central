@@ -15,6 +15,12 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+### Added
+
+- **CNTRL-F-055 / #298** (`grok/issue-298-mcp-effect-classes`): SDK `EffectClass` on MCP tools;
+  AI plugin MCP server lists and runs plugin registry tools behind the same key gate, rate limit
+  and audit as built-ins.
+
 ### Changed
 
 - **CNTRL-F-054 / #297** (`grok/issue-297-pepper-memory-plugin`): Moved Pepper agent

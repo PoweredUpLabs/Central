@@ -9,3 +9,11 @@ central_plugin_sdk::export_plugin!(MyPlugin::new);
 ```
 
 See `docs/developers/plugins.md` in the Central repository for the full guide.
+
+## MCP tools
+
+Each [`McpTool`] may set an [`EffectClass`] (`Read`, `Write`, `Outside`, `OutsideDelete`,
+`Money`) with [`McpTool::with_effect`]. Omitted or `None` is treated as `Outside`
+([`McpTool::effective_effect`]). The AI plugin's MCP server exposes registry tools and
+maps `Read` / `Write` to API-key scopes; other classes are refused to keys until the
+approval gate lands (#141).
