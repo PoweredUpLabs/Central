@@ -32,7 +32,8 @@ import {
     GraphCanvasView,
     ChannelChatView,
 } from "staging-layouts.slint";
-import { SchemaWorkspace, SchemaUiBridge } from "cvs-scm.slint";
+import { SchemaWorkspace, SchemaUiBridge, TypeEditorScreen, PropertyEditorScreen } from "cvs-scm.slint";
+import { SpaceSettingsWindow } from "space-settings.slint";
 import { ShareGrantDashboard } from "cvs-shr.slint";
 import { CopilotDrawer, ZoneTopbar } from "topbar.slint";
 import { Sprint15ObjectChrome, Sprint15Chrome } from "sprint-15-object-chrome.slint";
@@ -1250,6 +1251,11 @@ export component CentralShell inherits Window {
             CentralUiBridge.select_template(template_id);
         }
     }
+
+    // SHL.SET.080 — space settings; the type and property editors open over it.
+    if SchemaUiBridge.space_settings_open : SpaceSettingsWindow { }
+    if SchemaUiBridge.type_editor_open : TypeEditorScreen { }
+    if SchemaUiBridge.property_editor_open : PropertyEditorScreen { }
 
     if Sprint15Chrome.open : Sprint15ObjectChrome {
         x: root.width - self.width;

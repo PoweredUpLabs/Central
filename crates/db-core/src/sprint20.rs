@@ -67,14 +67,14 @@ fn central_seed_specs() -> Vec<SeedSpec> {
             singular: "Page",
             plural: "Pages",
             icon: "home",
-            layout: LayoutType::Note,
+            layout: LayoutType::Basic,
         },
         SeedSpec {
             object_type: ObjectType::Note,
             singular: "Note",
             plural: "Notes",
             icon: "home",
-            layout: LayoutType::Note,
+            layout: LayoutType::Basic,
         },
         SeedSpec {
             object_type: ObjectType::Task,

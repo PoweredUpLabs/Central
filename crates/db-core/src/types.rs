@@ -731,34 +731,80 @@ impl SidebarViewMode {
     }
 }
 
-/// Anytype Object Type Layout (`Basic`, `Profile`, `Action`, `Note`, `Bookmark`, `Set`, `Collection`).
+/// Object type layout. A user picks `Basic`, `Profile` or `Action`; `Bookmark`, `Set` and
+/// `Collection` belong to built-in types. The old `Note` layout is gone (owner, Dec 10:
+/// notes take an icon like any other page), so a stored `note` reads as `Basic`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum LayoutType {
+    #[serde(alias = "note")]
     Basic,
     Profile,
     Action,
-    Note,
     Bookmark,
     Set,
     Collection,
 }
 
-/// Anytype Object Type Header alignment (`Center` vs `Left` in Screenshot 03).
+/// Where an object's header (title and header properties) sits: left, center or right.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum HeaderPosition {
     Center,
     Left,
+    Right,
 }
 
-/// Anytype Object Type Properties display mode (`Line`, `Collapsible`, `Hidden` in Screenshot 03).
+impl HeaderPosition {
+    pub fn slug(&self) -> &'static str {
+        match self {
+            Self::Left => "left",
+            Self::Center => "center",
+            Self::Right => "right",
+        }
+    }
+
+    pub fn from_slug(slug: &str) -> Option<Self> {
+        match slug {
+            "left" => Some(Self::Left),
+            "center" => Some(Self::Center),
+            "right" => Some(Self::Right),
+            _ => None,
+        }
+    }
+}
+
+/// How header properties are drawn: `Line` (one horizontal row, the default) or `List`
+/// (a grid of two or more columns). `Collapsible` and `Hidden` are older values kept so
+/// stored configs still read.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PropertiesViewMode {
     Line,
+    List,
     Collapsible,
     Hidden,
+}
+
+impl PropertiesViewMode {
+    pub fn slug(&self) -> &'static str {
+        match self {
+            Self::Line => "line",
+            Self::List => "list",
+            Self::Collapsible => "collapsible",
+            Self::Hidden => "hidden",
+        }
+    }
+
+    pub fn from_slug(slug: &str) -> Option<Self> {
+        match slug {
+            "line" => Some(Self::Line),
+            "list" => Some(Self::List),
+            "collapsible" => Some(Self::Collapsible),
+            "hidden" => Some(Self::Hidden),
+            _ => None,
+        }
+    }
 }
 
 /// Anytype 1:1 Property Format (`Text`, `Number`, `Select`, `MultiSelect`, `Date`, `FilesMedia`, `Checkbox`, `Url`, `Email`, `Phone`, `Objects`).
@@ -852,7 +898,6 @@ impl ObjectTypeLayoutConfig {
             ObjectType::Person | ObjectType::Human | ObjectType::Company | ObjectType::User => {
                 LayoutType::Profile
             }
-            ObjectType::Note => LayoutType::Note,
             ObjectType::Bookmark => LayoutType::Bookmark,
             ObjectType::Query | ObjectType::View => LayoutType::Set,
             ObjectType::Collection => LayoutType::Collection,

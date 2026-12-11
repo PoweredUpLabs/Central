@@ -981,8 +981,8 @@ impl VaultManager {
                 ObjectTypeCategory::MyType
             },
             layout_type: type_layout_of(doc),
-            header_position: HeaderPosition::Left,
-            properties_view: PropertiesViewMode::Line,
+            header_position: crate::model::type_object::type_header_position(doc),
+            properties_view: crate::model::type_object::type_properties_view(doc),
             full_width: type_full_width(doc),
             template_ids: read_string_prop(doc, "default_template_id")
                 .into_iter()

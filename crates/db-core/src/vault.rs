@@ -292,7 +292,7 @@ impl VaultManager {
                 "Page / Note",
                 "Pages / Notes",
                 "home",
-                LayoutType::Note,
+                LayoutType::Basic,
                 &["status", "tag"],
             ),
             (

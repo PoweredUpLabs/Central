@@ -86,6 +86,9 @@ export component SpaceSidebar inherits Rectangle {
                             source: CentralIcons.chevron-down;
                             tint: CentralTokens.color-text-muted;
                         }
+
+                        // Room for the settings button, which sits over the row.
+                        Rectangle { width: 24px; }
                     }
 
                     switch-touch := TouchArea {
@@ -94,6 +97,33 @@ export component SpaceSidebar inherits Rectangle {
                         accessible-value: "switch";
                         clicked => {
                             CentralUiBridge.space_switcher_open = !CentralUiBridge.space_switcher_open;
+                        }
+                    }
+
+                    // SHL.SPC.120.201 — space settings, beside the space name (Anytype).
+                    Rectangle {
+                        x: parent.width - self.width - CentralTokens.spacing-xs;
+                        y: (parent.height - self.height) / 2;
+                        width: 24px;
+                        height: 24px;
+                        border-radius: CentralTokens.radius-xs;
+                        background: settings-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+                        Image {
+                            source: CentralIcons.settings;
+                            width: 14px;
+                            height: 14px;
+                            colorize: CentralTokens.color-text-muted;
+                        }
+                        settings-touch := TouchArea {
+                            accessible-role: button;
+                            accessible-label: "SHL.SPC.120.201.DSK";
+                            accessible-value: SchemaUiBridge.space_settings_open ? "open" : "closed";
+                            clicked => {
+                                CentralUiBridge.space_switcher_open = false;
+                                SchemaUiBridge.space_settings_page = "general";
+                                SchemaUiBridge.space_settings_open = true;
+                                SchemaUiBridge.refresh-content-model();
+                            }
                         }
                     }
                 }

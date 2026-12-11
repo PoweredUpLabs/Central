@@ -102,6 +102,7 @@ pub enum SchemaChange {
     Delete,
     Rename,
     FormatChange,
+    LayoutChange,
     TierChange,
 }
 
@@ -111,6 +112,7 @@ impl SchemaChange {
             Self::Delete => "deleted",
             Self::Rename => "renamed",
             Self::FormatChange => "given a new format",
+            Self::LayoutChange => "given a new layout",
             Self::TierChange => "moved out of System",
         }
     }
@@ -122,6 +124,9 @@ fn locked_change_for_key(key: &str) -> Option<SchemaChange> {
     match key {
         "name" | "title" | "key" => Some(SchemaChange::Rename),
         "format" => Some(SchemaChange::FormatChange),
+        "layout" | "header_position" | "properties_view" | "full_width" => {
+            Some(SchemaChange::LayoutChange)
+        }
         "is_system" | DEFAULT_FLAG => Some(SchemaChange::TierChange),
         _ => None,
     }
@@ -198,6 +203,22 @@ impl VaultManager {
                 }
             }
         }
+        // Writing the same layout setting back changes nothing.
+        if change == SchemaChange::LayoutChange {
+            let same = match value {
+                Some(PropertyValue::Text(next)) => {
+                    crate::model::values::read_string_prop(&doc, prop_key).as_deref()
+                        == Some(next.as_str())
+                }
+                Some(PropertyValue::Boolean(next)) => {
+                    crate::model::values::read_bool_prop(&doc, prop_key) == *next
+                }
+                _ => false,
+            };
+            if same {
+                return Ok(());
+            }
+        }
         self.reject_locked_schema_doc(&doc, change)
     }
 
@@ -237,6 +258,84 @@ impl VaultManager {
         self.apply_local(&doc.id, |managed| {
             managed.set_property(false, "is_system", PropertyValue::Boolean(want_system))?;
             managed.set_property(false, DEFAULT_FLAG, PropertyValue::Boolean(want_default))?;
+            Ok(())
+        })?;
+        Ok(())
+    }
+}
+
+/// Layout settings a person can change from the edit-type sidebar.
+/// Dewey: `CVS.SCM.210.204.DSK`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TypeLayoutSettings {
+    pub layout: crate::types::LayoutType,
+    pub header_position: crate::types::HeaderPosition,
+    pub properties_view: crate::types::PropertiesViewMode,
+    pub full_width: bool,
+}
+
+impl VaultManager {
+    /// Layout settings stored on a type object.
+    pub fn type_layout_settings(&self, type_id: &str) -> Result<TypeLayoutSettings, VaultError> {
+        let doc = self
+            .get_object(type_id)?
+            .ok_or_else(|| VaultError::ObjectNotFound(type_id.into()))?;
+        Ok(TypeLayoutSettings {
+            layout: crate::model::type_object::type_layout_of(&doc),
+            header_position: crate::model::type_object::type_header_position(&doc),
+            properties_view: crate::model::type_object::type_properties_view(&doc),
+            full_width: crate::model::type_object::type_full_width(&doc),
+        })
+    }
+
+    /// Save a type's layout settings. A System type is locked: any change is refused.
+    pub fn set_type_layout_settings(
+        &self,
+        type_id: &str,
+        next: &TypeLayoutSettings,
+    ) -> Result<(), VaultError> {
+        let current = self.type_layout_settings(type_id)?;
+        if &current == next {
+            return Ok(());
+        }
+        self.reject_locked_schema_change(type_id, SchemaChange::LayoutChange)?;
+        let layout = crate::model::values::layout_type_slug(&next.layout).to_string();
+        let header = next.header_position.slug().to_string();
+        let view = next.properties_view.slug().to_string();
+        let full_width = next.full_width;
+        self.apply_local(type_id, |managed| {
+            managed.set_property(false, "layout", PropertyValue::Text(layout.clone()))?;
+            managed.set_property(
+                false,
+                "header_position",
+                PropertyValue::Text(header.clone()),
+            )?;
+            managed.set_property(false, "properties_view", PropertyValue::Text(view.clone()))?;
+            managed.set_property(false, "full_width", PropertyValue::Boolean(full_width))?;
+            Ok(())
+        })?;
+        Ok(())
+    }
+}
+
+impl VaultManager {
+    /// Give a property a new format. A System property is locked: refused.
+    /// Dewey: `CVS.SCM.230.201.DSK`.
+    pub fn set_property_object_format(
+        &self,
+        property_id: &str,
+        format: &crate::types::PropertyFormat,
+    ) -> Result<(), VaultError> {
+        let doc = self
+            .get_object(property_id)?
+            .ok_or_else(|| VaultError::ObjectNotFound(property_id.into()))?;
+        if &crate::model::property_format_of(&doc) == format {
+            return Ok(());
+        }
+        self.reject_locked_schema_doc(&doc, SchemaChange::FormatChange)?;
+        let value = crate::model::property_object::format_value(format);
+        self.apply_local(property_id, |managed| {
+            managed.set_property(false, "format", value.clone())?;
             Ok(())
         })?;
         Ok(())
