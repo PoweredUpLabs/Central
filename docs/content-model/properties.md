@@ -68,8 +68,9 @@ Sorted by name.
 | File extension | `ENG.VLT.320.227.COR` | system | Short text | App | File, Image | The file's extension, such as pdf or png. | `fileExt` | — | Alpha |
 | Focal ratio | `ENG.VLT.320.228.COR` | pack | Number | App | Image | Focal ratio read from the photo. | `focalRatio` | Media files (proposed) | With pack |
 | Format | `ENG.VLT.320.229.COR` | system | Select | User, once | Property | The kind of value the property holds. It can't change after the property is created. | `relationFormat` | — | Alpha |
+| Full width | `ENG.VLT.320.287.COR` | system | Checkbox | User | Type | Objects of this type use the canvas's whole width instead of the 728px column. Set by the Layout widget (`SHL.RSB.320.204.DSK`); stored as `full_width` (#204; code proposed). | `layoutWidth` | — | Alpha |
 | Genre | `ENG.VLT.320.230.COR` | pack | Multi-select | User | Book, Movie | Kind of story or subject. | `genre` | `pack-media-library` | With pack |
-| Header alignment | `ENG.VLT.320.231.COR` | system | Select | User | Type | Left or centered header for objects of this type. | `layoutAlign` | — | Later |
+| Header alignment | `ENG.VLT.320.231.COR` | system | Select | User | Type | Left, centered or right header for objects of this type. Set by the Layout widget (`SHL.RSB.320.202.DSK`); stored as `header_position`. | `layoutAlign` | — | Alpha |
 | Height | `ENG.VLT.320.232.COR` | system | Number | App | Image | Height in pixels. | `heightInPixels` | — | Alpha |
 | Hidden | `ENG.VLT.320.233.COR` | system | Checkbox | App | Type, Property, Template | Keeps a definition out of everyday lists while it stays installed. | `isHidden` | — | Alpha |
 | Icon | `ENG.VLT.320.234.COR` | system | Icon (emoji or image) | User | Every object | The small picture shown beside the name. | `iconEmoji`, `iconImage`, `iconName`, `iconOption` | — | Alpha |
@@ -101,6 +102,7 @@ Sorted by name.
 | Plural name | `ENG.VLT.320.259.COR` | system | Short text | User | Type | The name used for lists, such as Tasks. | `pluralName` | — | Alpha |
 | Priority | `ENG.VLT.320.260.COR` | user (default) | Select | User | Task | How urgent the task is; ships with High, Medium and Low. | `priority` | — | Alpha |
 | Progress | `ENG.VLT.320.261.COR` | pack | Number | User | Goal | How far along the goal is, as a percent. | `progress` | Goals & planning (proposed) | With pack |
+| Properties view | `ENG.VLT.320.288.COR` | system | Select | User | Type | How the header's featured properties are drawn: Line (one row, dot-separated) or List (one per line). Older `collapsible` and `hidden` values read as Line. Set by the Layout widget (`SHL.RSB.320.203.DSK`); stored as `properties_view` (#204; code proposed). | — (Anytype has no stored key for this) | — | Alpha |
 | Query source | `ENG.VLT.320.262.COR` | system | Objects (Type, Property) | User | Query | The types and property rules the query watches. | `setOf` | — | Alpha |
 | Released year | `ENG.VLT.320.263.COR` | pack | Number | User | Audio | Year the track came out. | `releasedYear` | Media files (proposed) | With pack |
 | Routing preference | `ENG.VLT.320.264.COR` | system | Select | User | Agent | Whether the agent uses a local model, a remote one, or picks per task. | — | — | Later |

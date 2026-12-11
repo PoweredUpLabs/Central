@@ -18,6 +18,7 @@ pub enum KanbanStatus {
     Doing,
     Review,
     Done,
+    /// Terminal state: dropped or obsolete; distinct from [`Done`].
     Canceled,
 }
 
@@ -64,6 +65,7 @@ pub fn from_github_status(label: &str) -> KanbanStatus {
         _ if n.contains("block") => KanbanStatus::Blocked,
         _ if n.contains("design") => KanbanStatus::Design,
         _ if n.contains("review") => KanbanStatus::Review,
+        _ if n.contains("cancel") => KanbanStatus::Canceled,
         _ if n.contains("done") => KanbanStatus::Done,
         _ if n.contains("doing") || n.contains("progress") => KanbanStatus::Doing,
         _ => KanbanStatus::Backlog,
@@ -106,6 +108,7 @@ pub fn from_grok_status_id(id: &str) -> KanbanStatus {
         "queued" | "unstarted" => KanbanStatus::Backlog,
         "in-progress" => KanbanStatus::Doing,
         "for-review" => KanbanStatus::Review,
+        "canceled" | "cancelled" => KanbanStatus::Canceled,
         _ => KanbanStatus::Backlog,
     }
 }

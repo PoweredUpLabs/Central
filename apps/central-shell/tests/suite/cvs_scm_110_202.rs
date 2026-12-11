@@ -54,14 +54,14 @@ pub fn cvs_scm_110_202_type_delete_keep_or_bin() {
         bridge.set_type_delete_name(slint::SharedString::from("Keep Type"));
         bridge.set_type_delete_open(true);
         wait_ms(Duration::from_millis(30)).await;
-        click_label(&window, "CVS.SCM.110.202.DSK").await?;
+        click_label(&window, "CVS.SCM.110.202.DSK@keep").await?;
         wait_ms(Duration::from_millis(40)).await;
 
         bridge.set_type_delete_id(slint::SharedString::from(bin_type_id));
         bridge.set_type_delete_name(slint::SharedString::from("Bin Type"));
         bridge.set_type_delete_open(true);
         wait_ms(Duration::from_millis(30)).await;
-        click_label(&window, "Type delete bin objects").await?;
+        click_label(&window, "CVS.SCM.110.202.DSK@bin-objects").await?;
         wait_ms(Duration::from_millis(40)).await;
         Ok(())
     });

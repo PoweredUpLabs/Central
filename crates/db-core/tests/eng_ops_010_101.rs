@@ -212,6 +212,236 @@ fn load_undocumented_allowlist(root: &Path) -> BTreeSet<String> {
     ids
 }
 
+/// UI trees outside `CentralShell` that the coded-controls check skips: separate
+/// windows (`voice/`, `installed/action.slint`, the AI workspace in `agt/`) and
+/// `blocks.slint`, which only the `EditorLayoutPreview` root uses.
+const UNCHECKED_UI_PATHS: &[&str] = &["voice/", "agt/", "blocks.slint", "installed/action.slint"];
+
+/// Blank out comments and the braces inside string literals so brace matching
+/// sees only Slint structure. Offsets and line breaks are kept.
+fn slint_structure(src: &str) -> Vec<u8> {
+    let bytes = src.as_bytes();
+    let mut out = bytes.to_vec();
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i..].starts_with(b"//") {
+            while i < bytes.len() && bytes[i] != b'\n' {
+                out[i] = b' ';
+                i += 1;
+            }
+        } else if bytes[i..].starts_with(b"/*") {
+            while i < bytes.len() && !bytes[i..].starts_with(b"*/") {
+                if bytes[i] != b'\n' {
+                    out[i] = b' ';
+                }
+                i += 1;
+            }
+            for _ in 0..2 {
+                if i < bytes.len() {
+                    out[i] = b' ';
+                    i += 1;
+                }
+            }
+        } else if bytes[i] == b'"' {
+            i += 1;
+            while i < bytes.len() && bytes[i] != b'"' {
+                if bytes[i] == b'\\' {
+                    i += 1;
+                } else if bytes[i] == b'{' || bytes[i] == b'}' {
+                    out[i] = b' ';
+                }
+                i += 1;
+            }
+            i += 1;
+        } else {
+            i += 1;
+        }
+    }
+    out
+}
+
+/// The text of a block with its nested blocks removed: the element's own
+/// properties and handlers, not its children's.
+fn direct_text(body: &[u8]) -> String {
+    let mut depth = 0usize;
+    let mut out = Vec::new();
+    for &b in body {
+        match b {
+            b'{' => depth += 1,
+            b'}' => depth = depth.saturating_sub(1),
+            _ if depth == 0 => out.push(b),
+            _ => {}
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// The expression bound to `name:` in an element's own properties, if any.
+fn bound_expression<'a>(direct: &'a str, name: &str) -> Option<&'a str> {
+    let mut from = 0;
+    while let Some(pos) = direct[from..].find(name) {
+        let start = from + pos;
+        let before_ok = start == 0
+            || !direct.as_bytes()[start - 1].is_ascii_alphanumeric()
+                && direct.as_bytes()[start - 1] != b'-';
+        let rest = direct[start + name.len()..].trim_start();
+        if before_ok && rest.starts_with(':') && !rest.starts_with(":=") {
+            let expr = &rest[1..];
+            return Some(expr.split(';').next().unwrap_or("").trim());
+        }
+        from = start + name.len();
+    }
+    None
+}
+
+fn string_literals(expr: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut chars = expr.chars();
+    while let Some(c) = chars.next() {
+        if c == '"' {
+            let mut lit = String::new();
+            while let Some(c) = chars.next() {
+                match c {
+                    '\\' => {
+                        chars.next();
+                    }
+                    '"' => break,
+                    _ => lit.push(c),
+                }
+            }
+            out.push(lit);
+        }
+    }
+    out
+}
+
+/// A label literal must be a Dewey code (or a code with a legacy suffix), never
+/// a phrase such as `run-import` or `Save property dialog`.
+fn is_phrase_label(lit: &str) -> bool {
+    let mut chars = lit.chars();
+    match (chars.next(), chars.next()) {
+        (Some(a), _) if a.is_ascii_lowercase() => true,
+        (Some(a), Some(b)) if a.is_ascii_uppercase() && b.is_ascii_lowercase() => true,
+        _ => false,
+    }
+}
+
+fn slint_files(dir: &Path, out: &mut Vec<PathBuf>) {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            slint_files(&path, out);
+        } else if path.extension().and_then(|s| s.to_str()) == Some("slint") {
+            out.push(path);
+        }
+    }
+}
+
+/// Every `TouchArea` with a click, move or pointer handler and every `TextInput`
+/// in the shell UI carries a Dewey `accessible-label`, on itself or its parent
+/// element, unless the line above says `// dewey-exempt: <reason>`. Label and
+/// `dewey:` literals are codes, never phrases.
+fn uncoded_slint_controls(root: &Path) -> Vec<String> {
+    let ui = root.join("apps/central-shell/ui");
+    let mut files = Vec::new();
+    slint_files(&ui, &mut files);
+    files.sort();
+    let mut problems = Vec::new();
+    for path in files {
+        let rel = path
+            .strip_prefix(&ui)
+            .unwrap_or(&path)
+            .to_string_lossy()
+            .replace('\\', "/");
+        if UNCHECKED_UI_PATHS.iter().any(|p| rel.starts_with(p)) {
+            continue;
+        }
+        let Ok(src) = fs::read_to_string(&path) else {
+            continue;
+        };
+        let lines: Vec<&str> = src.lines().collect();
+        let s = slint_structure(&src);
+        let line_of = |offset: usize| s[..offset].iter().filter(|&&b| b == b'\n').count();
+        // (element name, offset of its `{`, is an element)
+        let mut stack: Vec<(String, usize, bool)> = Vec::new();
+        for i in 0..s.len() {
+            match s[i] {
+                b'{' => {
+                    let pre = String::from_utf8_lossy(&s[i.saturating_sub(160)..i]);
+                    let pre = pre.trim_end();
+                    let name: String = pre
+                        .chars()
+                        .rev()
+                        .take_while(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-')
+                        .collect::<Vec<_>>()
+                        .into_iter()
+                        .rev()
+                        .collect();
+                    let before = pre[..pre.len() - name.len()].trim_end();
+                    let is_element = name.starts_with(|c: char| c.is_ascii_uppercase())
+                        && !before.ends_with("=>");
+                    stack.push((name, i, is_element));
+                }
+                b'}' => {
+                    let Some((name, start, is_element)) = stack.pop() else {
+                        continue;
+                    };
+                    if !is_element || (name != "TouchArea" && name != "TextInput") {
+                        continue;
+                    }
+                    let own = direct_text(&s[start + 1..i]);
+                    if name == "TouchArea"
+                        && !own.contains("clicked")
+                        && !own.contains("moved")
+                        && !own.contains("pointer-event")
+                    {
+                        continue;
+                    }
+                    let decl = line_of(start);
+                    if decl > 0
+                        && lines
+                            .get(decl - 1)
+                            .is_some_and(|l| l.contains("dewey-exempt:"))
+                    {
+                        continue;
+                    }
+                    let mut label = bound_expression(&own, "accessible-label").map(str::to_string);
+                    if label.is_none() {
+                        if let Some((_, parent, _)) = stack.iter().rev().find(|f| f.2) {
+                            let parent_own = direct_text(&s[parent + 1..i]);
+                            label = bound_expression(&parent_own, "accessible-label")
+                                .map(str::to_string);
+                        }
+                    }
+                    if label.is_none() {
+                        problems.push(format!("{rel}:{} {name} has no Dewey label", decl + 1));
+                    }
+                }
+                _ => {}
+            }
+        }
+        for (idx, line) in src.lines().enumerate() {
+            for key in ["accessible-label", "dewey"] {
+                let Some(expr) = bound_expression(line, key) else {
+                    continue;
+                };
+                for lit in string_literals(expr) {
+                    if is_phrase_label(&lit) {
+                        problems.push(format!(
+                            "{rel}:{} {key} uses \"{lit}\"; use a Dewey code and accessible-value",
+                            idx + 1
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    problems
+}
+
 /// Dewey: `ENG.OPS.010.101.BLD`
 #[test]
 fn eng_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
@@ -382,5 +612,14 @@ fn eng_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
         stale_allowlist.is_empty(),
         "docs/testing/dewey-undocumented-allowlist.txt may only shrink; remove IDs that are now \
          documented or unused: {stale_allowlist:?}"
+    );
+
+    // CNTRL-T-024: every clickable or typeable control in the shell reports a code.
+    let uncoded = uncoded_slint_controls(&root);
+    assert!(
+        uncoded.is_empty(),
+        "shell controls without a Dewey accessible-label (label them, or mark a backdrop \
+         with `// dewey-exempt: <reason>` on the line above):\n{}",
+        uncoded.join("\n")
     );
 }

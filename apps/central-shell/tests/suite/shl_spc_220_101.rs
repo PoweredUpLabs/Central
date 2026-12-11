@@ -22,7 +22,7 @@ pub fn shl_spc_220_101_type_tree_shows_live_sqlite_counts() {
         );
         common::bind(&window, &snapshot);
 
-        let tree = common::labeled(&window, "SHL.SPC.220.101.DSK");
+        let tree = common::labeled(&window, "SHL.SPC.220.101.DSK@!toggle");
         assert_eq!(tree.len(), 1);
         let counts = common::accessible_text(tree[0].accessible_value());
         assert_eq!(counts, snapshot.space_type_counts);

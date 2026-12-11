@@ -138,6 +138,9 @@ export component CollectionListView inherits VerticalLayout {
                 }
             }
             TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.120.203.DSK";
+                accessible-value: "layout:list";
                 clicked => { root.pick-layout("list"); }
             }
         }
@@ -157,6 +160,9 @@ export component CollectionListView inherits VerticalLayout {
                 }
             }
             TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.120.203.DSK";
+                accessible-value: "layout:table";
                 clicked => { root.pick-layout("table"); }
             }
         }
@@ -257,6 +263,9 @@ export component CalendarMonthView inherits VerticalLayout {
                 vertical-alignment: center;
             }
             TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.260.201.DSK";
+                accessible-value: "prev";
                 clicked => { root.month-offset = root.month-offset - 1; }
             }
         }
@@ -280,6 +289,9 @@ export component CalendarMonthView inherits VerticalLayout {
                 vertical-alignment: center;
             }
             TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.260.201.DSK";
+                accessible-value: "next";
                 clicked => { root.month-offset = root.month-offset + 1; }
             }
         }
@@ -297,6 +309,9 @@ export component CalendarMonthView inherits VerticalLayout {
                 vertical-alignment: center;
             }
             TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.260.201.DSK";
+                accessible-value: "today";
                 clicked => { root.month-offset = 0; }
             }
         }
@@ -450,6 +465,9 @@ export component GraphCanvasView inherits VerticalLayout {
                 }
             }
             TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.270.101.DSK";
+                accessible-value: "mode:graph";
                 clicked => { root.mode = "graph"; }
             }
         }
@@ -478,6 +496,9 @@ export component GraphCanvasView inherits VerticalLayout {
                 }
             }
             TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.270.101.DSK";
+                accessible-value: "mode:flow";
                 clicked => { root.mode = "flow"; }
             }
         }

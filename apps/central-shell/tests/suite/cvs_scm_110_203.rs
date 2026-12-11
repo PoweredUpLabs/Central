@@ -48,13 +48,15 @@ pub fn cvs_scm_110_203_remove_from_type_keeps_values() {
     let vault_after = vault.clone();
     let type_id = type_doc.id.clone();
     let prop_id = prop.id.clone();
+    // The Remove from type row carries the property id; Bin, Hidden and Cancel share the code.
+    let remove_key = format!("CVS.SCM.110.203.DSK@{prop_id}");
     drive_schema_ui(vault, move |window| async move {
         let bridge = window.global::<central_shell::SchemaUiBridge>();
         bridge.set_selected_type_id(slint::SharedString::from(type_id));
         bridge.set_context_property_id(slint::SharedString::from(prop_id));
         bridge.set_property_context_open(true);
         wait_ms(Duration::from_millis(30)).await;
-        click_label(&window, "CVS.SCM.110.203.DSK").await?;
+        click_label(&window, &remove_key).await?;
         wait_ms(Duration::from_millis(40)).await;
         Ok(())
     });

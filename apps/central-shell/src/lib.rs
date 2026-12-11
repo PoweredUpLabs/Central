@@ -670,6 +670,27 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
             section: SharedString::from(p.section.as_str()),
             read_only: p.read_only,
             placeholder: SharedString::from(p.placeholder.as_str()),
+            linked_objects: ModelRc::new(VecModel::from(
+                p.linked_objects
+                    .iter()
+                    .map(|chip| UiObjectChip {
+                        id: SharedString::from(chip.id.as_str()),
+                        title: SharedString::from(chip.title.as_str()),
+                        type_key: SharedString::from(chip.type_key.as_str()),
+                    })
+                    .collect::<Vec<_>>(),
+            )),
+            picker_candidates: ModelRc::new(VecModel::from(
+                p.picker_candidates
+                    .iter()
+                    .map(|chip| UiObjectChip {
+                        id: SharedString::from(chip.id.as_str()),
+                        title: SharedString::from(chip.title.as_str()),
+                        type_key: SharedString::from(chip.type_key.as_str()),
+                    })
+                    .collect::<Vec<_>>(),
+            )),
+            allowed_types_csv: SharedString::from(p.allowed_types_csv.as_str()),
         })
         .collect();
     // SHL.RSB.210.101 — the sidebar's row keys and the type for Edit type.
@@ -679,6 +700,9 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     bridge.set_active_object_type_id(SharedString::from(snapshot.active_object_type_id.as_str()));
     // ENG.VLT.320.220 — the type's Description switch (CNTRL-F-035).
     bridge.set_editor_description_visible(snapshot.active_object_description_visible);
+    bridge.set_active_object_local_rows(SharedString::from(
+        snapshot.active_object_local_rows.as_str(),
+    ));
     // CVS.BLK.140.005 — the calendar's "today".
     let (year, month, day) = db_core::local_today_ymd();
     bridge.set_today_year(year);
@@ -695,6 +719,27 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         slint_props,
         |left, right| left.key == right.key,
     ));
+    let slint_links: Vec<UiObjectCard> = snapshot
+        .active_object_links
+        .iter()
+        .map(to_slint_card)
+        .collect();
+    bridge.set_active_object_links(sync_rows(
+        bridge.get_active_object_links(),
+        slint_links,
+        |left, right| left.id == right.id,
+    ));
+    let slint_backlinks: Vec<UiObjectCard> = snapshot
+        .active_object_backlinks
+        .iter()
+        .map(to_slint_card)
+        .collect();
+    bridge.set_active_object_backlinks(sync_rows(
+        bridge.get_active_object_backlinks(),
+        slint_backlinks,
+        |left, right| left.id == right.id,
+    ));
+    bridge.set_links_panel_digest(SharedString::from(snapshot.links_panel_digest.as_str()));
     // CVS.BLK.160.101 — Version history rows, newest first.
     let revisions: Vec<UiRevision> = snapshot
         .active_object_revisions
@@ -734,6 +779,13 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
             .map(|p| p.value.as_str())
             .unwrap_or(""),
     ));
+    bridge.set_editor_header_position(SharedString::from(
+        snapshot.active_object_header_position.as_str(),
+    ));
+    bridge.set_editor_properties_view(SharedString::from(
+        snapshot.active_object_properties_view.as_str(),
+    ));
+    bridge.set_editor_full_width(snapshot.active_object_full_width);
     bridge.set_editor_find_hits(SharedString::from(snapshot.editor_find_hits.as_str()));
     bridge.set_editor_clipboard(SharedString::from(snapshot.editor_clipboard.as_str()));
     bridge.set_status_object_stats(SharedString::from(object_stats_label(
@@ -1063,6 +1115,14 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
     });
 
     let tx = ui_handle.intent_tx.clone();
+    bridge.on_move_property_to_type(move |obj_id, prop_key| {
+        let _ = tx.try_send(UiIntent::MovePropertyToType {
+            object_id: obj_id.to_string(),
+            prop_key: prop_key.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
     bridge.on_add_property_to_object(
         move |obj_id, prop_name, prop_type, value, is_public, save_to_schema| {
             let _ = tx.try_send(UiIntent::AddPropertyToObject {
@@ -1075,34 +1135,6 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
             });
         },
     );
-
-    let weak_for_rel = window.as_weak();
-    let tx = ui_handle.intent_tx.clone();
-    bridge.on_link_property_target(move |obj_id, prop_key, is_public| {
-        let target_id = if let Some(win) = weak_for_rel.upgrade() {
-            let b = win.global::<CentralUiBridge>();
-            let recents = b.get_recent_objects();
-            let mut found = String::new();
-            for i in 0..recents.row_count() {
-                if let Some(card) = recents.row_data(i) {
-                    if card.id != obj_id {
-                        found = card.id.to_string();
-                        break;
-                    }
-                }
-            }
-            found
-        } else {
-            String::new()
-        };
-        let _ = tx.try_send(UiIntent::UpdateObjectProperty {
-            object_id: obj_id.to_string(),
-            prop_key: prop_key.to_string(),
-            prop_type: "object".to_string(),
-            value: target_id,
-            is_public,
-        });
-    });
 
     let tx = ui_handle.intent_tx.clone();
     bridge.on_update_block_text(move |obj_id, block_id, new_text| {

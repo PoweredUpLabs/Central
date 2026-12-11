@@ -19,7 +19,7 @@ pub fn shl_spc_230_102_saved_view_nav_opens_layout() {
         assert_eq!(snapshot.ui_space_saved_views[0].detail, "kanban");
         common::bind(&window, &snapshot);
 
-        let links = common::labeled(&window, "SHL.SPC.230.102.DSK");
+        let links = common::labeled(&window, "SHL.SPC.230.102.DSK@!section@!toggle");
         assert_eq!(links.len(), 1);
         assert_eq!(
             common::accessible_text(links[0].accessible_value()),

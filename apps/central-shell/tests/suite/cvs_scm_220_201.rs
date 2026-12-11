@@ -19,11 +19,11 @@ pub fn cvs_scm_220_201_template_block_tree_editor() {
             bridge.set_template_blocks("/h1 Agenda | /todo Bring notes".into());
         },
         |window| async move {
-            let draft = accessible_value(&window, "CVS.SCM.220.201.DSK")?;
+            let draft = accessible_value(&window, "CVS.SCM.220.201.DSK@!select:*#button")?;
             if draft != "/h1 Agenda | /todo Bring notes" {
                 return Err(format!("template editor value was {draft}"));
             }
-            click_label(&window, "CVS.SCM.220.201.DSK").await?;
+            click_label(&window, "CVS.SCM.220.201.DSK@!select:*#button").await?;
             let bridge = window.global::<central_shell::CentralUiBridge>();
             let ready = wait_until(|| {
                 let templates = bridge.get_templates();

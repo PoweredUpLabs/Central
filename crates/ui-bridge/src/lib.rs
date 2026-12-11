@@ -126,6 +126,23 @@ pub struct UiProperty {
     /// What an empty row shows, by format ("Select options", "Add link", ...).
     #[serde(default)]
     pub placeholder: String,
+    /// Object properties: linked targets shown as chips (`CVS.SCM.230.201.DSK`).
+    #[serde(default)]
+    pub linked_objects: Vec<UiObjectChip>,
+    /// Object properties: search hits for the picker (`CVS.SCM.230.207.DSK`).
+    #[serde(default)]
+    pub picker_candidates: Vec<UiObjectChip>,
+    /// Object properties: allowed type keys, comma-separated; empty means any type.
+    #[serde(default)]
+    pub allowed_types_csv: String,
+}
+
+/// One linked object in an Objects-format property (chip or picker row).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UiObjectChip {
+    pub id: String,
+    pub title: String,
+    pub type_key: String,
 }
 
 /// One option of a select property (an option object in the vault).
@@ -279,6 +296,12 @@ pub enum UiIntent {
         is_public: bool,
     },
     TogglePropertyVisibility {
+        object_id: ObjectId,
+        prop_key: String,
+    },
+    /// Local row's "Add to type" (`SHL.RSB.210.202.DSK@to-type:<key>`): attach the
+    /// property to the end of the object's type Properties panel.
+    MovePropertyToType {
         object_id: ObjectId,
         prop_key: String,
     },
@@ -548,13 +571,32 @@ pub struct UiViewportSnapshot {
     /// `SHL.RSB.210.101.DSK`'s accessible value.
     #[serde(default)]
     pub active_object_property_rows: String,
+    /// Local section keys (`SHL.RSB.210.202.DSK`), comma-separated.
+    #[serde(default)]
+    pub active_object_local_rows: String,
     /// The active object's type object id, for the sidebar's Edit type button.
     #[serde(default)]
     pub active_object_type_id: String,
+    /// The open object's header, from its type's Layout widget (`SHL.RSB.320`):
+    /// `left`, `center` or `right`.
+    #[serde(default = "default_header_position")]
+    pub active_object_header_position: String,
+    /// `line` (featured items on one row) or `list` (one per line).
+    #[serde(default = "default_properties_view")]
+    pub active_object_properties_view: String,
+    /// Full width lifts the object column's 728px cap.
+    #[serde(default)]
+    pub active_object_full_width: bool,
     /// Whether the active object's type shows Description under the title
     /// (`ENG.VLT.320.220.COR`, CNTRL-F-035).
     #[serde(default = "default_true")]
     pub active_object_description_visible: bool,
+    /// Outgoing links for the open object (`CVS.BLK.150.101.DSK`).
+    #[serde(default)]
+    pub active_object_links: Vec<UiObjectCard>,
+    /// Incoming backlinks for the open object (`CVS.BLK.150.101.DSK`).
+    #[serde(default)]
+    pub active_object_backlinks: Vec<UiObjectCard>,
     /// Saved versions of the open object, newest first (`CVS.BLK.160.101.DSK`).
     pub active_object_revisions: Vec<UiRevision>,
     pub active_object_blocks: Vec<UiBlock>,
@@ -669,6 +711,42 @@ fn default_settings_state() -> settings::SettingsState {
     settings::SettingsState::new(std::path::PathBuf::new())
 }
 
+fn default_header_position() -> String {
+    "left".to_string()
+}
+
+fn default_properties_view() -> String {
+    "line".to_string()
+}
+
+impl UiViewportSnapshot {
+    /// The open object's header settings from its type (`SHL.RSB.320.202`-`204`).
+    /// Old `collapsible` and `hidden` views read as `line`.
+    fn set_active_header_layout(&mut self, vault: &VaultManager) {
+        self.reset_active_header_layout();
+        let type_id = self.active_object_type_id.clone();
+        if type_id.is_empty() {
+            return;
+        }
+        if let Ok(settings) = vault.type_layout_settings(&type_id) {
+            self.active_object_header_position = settings.header_position.slug().to_string();
+            self.active_object_properties_view = match settings.properties_view {
+                db_core::PropertiesViewMode::List => "list",
+                _ => "line",
+            }
+            .to_string();
+            self.active_object_full_width = settings.full_width;
+        }
+    }
+
+    fn reset_active_header_layout(&mut self) {
+        self.active_object_header_position = default_header_position();
+        self.active_object_properties_view = default_properties_view();
+        self.active_object_full_width = false;
+        self.active_object_description_visible = true;
+    }
+}
+
 impl UiViewportSnapshot {
     /// Builds a clean `UiViewportSnapshot` directly from a live `VaultManager` with zero hardcoded dummy rows.
     pub fn from_vault(vault: &VaultManager, active_space_id: &str) -> Self {
@@ -750,8 +828,14 @@ impl UiViewportSnapshot {
             active_object_card: None,
             active_object_properties: Vec::new(),
             active_object_property_rows: String::new(),
+            active_object_local_rows: String::new(),
             active_object_type_id: String::new(),
+            active_object_header_position: default_header_position(),
+            active_object_properties_view: default_properties_view(),
+            active_object_full_width: false,
             active_object_description_visible: true,
+            active_object_links: Vec::new(),
+            active_object_backlinks: Vec::new(),
             active_object_revisions: Vec::new(),
             active_object_blocks: Vec::new(),
             editor_undo: BTreeMap::new(),
@@ -1151,26 +1235,34 @@ impl UiViewportSnapshot {
                 }
 
                 self.active_object_card = Some(doc_to_ui_card(&doc));
-                self.active_object_properties = build_ui_properties_for_doc(vault, &doc);
+                self.active_object_properties =
+                    build_ui_properties_for_doc(vault, &doc, &all_space_objs);
                 self.active_object_property_rows =
                     property_rows_key(&self.active_object_properties);
+                self.active_object_local_rows = local_rows_key(&self.active_object_properties);
                 self.active_object_type_id = vault
                     .type_object_by_key(&doc.space_id, doc.object_type.canonical_name())
                     .ok()
                     .flatten()
                     .map(|t| t.id)
                     .unwrap_or_default();
+                self.set_active_header_layout(vault);
                 self.active_object_description_visible = vault.type_description_visible_for_key(
                     &doc.space_id,
                     doc.object_type.canonical_name(),
                 );
                 self.active_object_revisions = build_ui_revisions(vault, &obj_id);
+                self.fill_object_links(vault, &obj_id, &all_space_objs);
                 self.set_active_blocks_from_sm(&mut block_sm);
             } else {
                 self.active_object_card = None;
                 self.active_object_properties.clear();
                 self.active_object_property_rows.clear();
+                self.active_object_local_rows.clear();
                 self.active_object_type_id.clear();
+                self.reset_active_header_layout();
+                self.active_object_links.clear();
+                self.active_object_backlinks.clear();
                 self.active_object_revisions.clear();
                 self.clear_active_blocks();
                 self.active_view_mode_str = "query_view".to_string();
@@ -1222,6 +1314,48 @@ impl UiViewportSnapshot {
         }
         self.sync_sprint19(vault);
         self.sync_sprint24(vault);
+    }
+
+    fn fill_object_links(
+        &mut self,
+        vault: &VaultManager,
+        object_id: &str,
+        space_docs: &[db_core::ObjectDoc],
+    ) {
+        let by_id: BTreeMap<&str, &db_core::ObjectDoc> = space_docs
+            .iter()
+            .map(|doc| (doc.id.as_str(), doc))
+            .collect();
+        let links = vault.links_of(object_id).unwrap_or_default();
+        let backlinks = vault.backlinks_of(object_id).unwrap_or_default();
+        let link_docs: Vec<&db_core::ObjectDoc> = links
+            .iter()
+            .filter_map(|id| by_id.get(id.as_str()).copied())
+            .collect();
+        let mut back_docs: Vec<&db_core::ObjectDoc> = backlinks
+            .iter()
+            .filter(|id| id.as_str() != object_id)
+            .filter_map(|id| by_id.get(id.as_str()).copied())
+            .collect();
+        back_docs.sort_by(|left, right| {
+            left.title()
+                .cmp(&right.title())
+                .then(left.id.cmp(&right.id))
+        });
+        let link_titles = link_docs
+            .iter()
+            .map(|d| d.title().to_string())
+            .collect::<Vec<_>>()
+            .join(",");
+        let backlink_titles = back_docs
+            .iter()
+            .map(|d| d.title().to_string())
+            .collect::<Vec<_>>()
+            .join(",");
+        self.links_panel_digest =
+            format!("object:{object_id}|links:{link_titles}|backlinks:{backlink_titles}");
+        self.active_object_links = link_docs.into_iter().map(doc_to_ui_card).collect();
+        self.active_object_backlinks = back_docs.into_iter().map(doc_to_ui_card).collect();
     }
 
     /// Executes a `UiIntent` against the persistent `VaultManager` (SQLite WAL + Automerge `.am` files)
@@ -1365,6 +1499,12 @@ impl UiViewportSnapshot {
                 prop_key,
             } => {
                 let _ = vault.toggle_property_visibility(object_id, prop_key);
+            }
+            UiIntent::MovePropertyToType {
+                object_id,
+                prop_key,
+            } => {
+                let _ = move_property_to_type(vault, object_id, prop_key);
             }
             UiIntent::AddPropertyToObject {
                 object_id,
@@ -1698,7 +1838,10 @@ impl UiViewportSnapshot {
                     self.active_object_card = None;
                     self.active_object_properties.clear();
                     self.active_object_property_rows.clear();
+                    self.active_object_local_rows.clear();
+                    self.active_object_local_rows.clear();
                     self.active_object_type_id.clear();
+                    self.reset_active_header_layout();
                     self.clear_active_blocks();
                     self.active_view_mode_str = "query_view".to_string();
                     self.active_view_tab = "table".to_string();
@@ -2078,16 +2221,18 @@ impl UiViewportSnapshot {
                             // Merge mention / link targets into the Objects links property.
                             if !link_targets.is_empty() {
                                 if let Ok(Some(fresh)) = vault.get_object(object_id) {
-                                    let mut targets = fresh
-                                        .public_properties
-                                        .get("links")
-                                        .and_then(|v| match v {
-                                            db_core::PropertyValue::MultiSelect(ids) => {
-                                                Some(ids.clone())
-                                            }
-                                            _ => None,
-                                        })
-                                        .unwrap_or_default();
+                                    let mut targets = match fresh.public_properties.get("links") {
+                                        Some(
+                                            db_core::PropertyValue::MultiSelect(ids)
+                                            | db_core::PropertyValue::Objects(ids),
+                                        ) => ids.clone(),
+                                        Some(db_core::PropertyValue::Object(id))
+                                            if !id.is_empty() =>
+                                        {
+                                            vec![id.clone()]
+                                        }
+                                        _ => Vec::new(),
+                                    };
                                     for t in &link_targets {
                                         if !targets.iter().any(|x| x == t) {
                                             targets.push(t.clone());
@@ -3104,20 +3249,6 @@ fn is_app_set_property(key: &str) -> bool {
     APP_SET_PROPERTY_KEYS.contains(&key)
 }
 
-/// Values `create_object` seeds on every object. On a user type they show only
-/// where the type lists them (#201); built-in types keep showing them.
-const SEEDED_PROPERTY_KEYS: &[&str] = &[
-    "priority",
-    "done",
-    "start_minute_24h",
-    "duration_minutes",
-    "amount",
-    "email",
-    "phone",
-    "routing_preference",
-    "temperature",
-];
-
 /// Keys that are never their own sidebar row (title and type show elsewhere).
 fn is_non_row_key(key: &str) -> bool {
     matches!(key, "name" | "title" | "type")
@@ -3126,7 +3257,11 @@ fn is_non_row_key(key: &str) -> bool {
 /// Properties sidebar rows (`SHL.RSB.210.101.DSK`): the type's Header section,
 /// then its Properties panel, each in the type's order; Hidden never shows.
 /// Values the type doesn't list follow as `"object"` rows.
-fn build_ui_properties_for_doc(vault: &VaultManager, doc: &db_core::ObjectDoc) -> Vec<UiProperty> {
+fn build_ui_properties_for_doc(
+    vault: &VaultManager,
+    doc: &db_core::ObjectDoc,
+    space_objects: &[db_core::ObjectDoc],
+) -> Vec<UiProperty> {
     let mut out = Vec::new();
     let mut seen = std::collections::BTreeSet::new();
     let layout = vault
@@ -3146,33 +3281,59 @@ fn build_ui_properties_for_doc(vault: &VaultManager, doc: &db_core::ObjectDoc) -
                 if !seen.insert(key.clone()) || key == "type" || key == "title" {
                     continue;
                 }
-                let mut row = type_property_row(vault, doc, key);
+                let mut row = type_property_row(vault, doc, key, space_objects);
                 row.section = section.to_string();
                 out.push(row);
             }
         }
     }
 
-    let custom_type = layout.is_some() && matches!(doc.object_type, ObjectType::Custom(_));
-    let values = doc
-        .public_properties
-        .iter()
-        .map(|(k, v)| (k, v, true))
-        .chain(doc.private_properties.iter().map(|(k, v)| (k, v, false)));
-    for (k, v, is_public) in values {
-        let Some(display_key) = display_property_key(doc, k) else {
-            continue;
-        };
-        if is_app_set_property(display_key)
-            || is_non_row_key(display_key)
-            || (custom_type && SEEDED_PROPERTY_KEYS.contains(&display_key))
-            || !seen.insert(display_key.to_string())
-        {
-            continue;
+    if layout.is_some() {
+        // Local (#202): values this object has that its type doesn't list.
+        for key in vault.local_property_keys(doc).unwrap_or_default() {
+            if !seen.insert(key.clone()) {
+                continue;
+            }
+            if let Some(value) = doc_property(doc, &key) {
+                let is_public = doc.public_properties.contains_key(&key);
+                let mut row = make_ui_property(vault, doc, &key, value, is_public, space_objects);
+                row.section = "local".to_string();
+                out.push(row);
+            }
         }
-        let mut row = make_ui_property(vault, &doc.space_id, display_key, v, is_public);
-        row.section = "object".to_string();
-        out.push(row);
+        // Editor fields (description and the like) stay on the model for the
+        // page, but aren't sidebar rows.
+        for key in ["description"] {
+            if seen.insert(key.to_string()) {
+                if let Some(value) = doc_property(doc, key) {
+                    let is_public = doc.public_properties.contains_key(key);
+                    let mut row =
+                        make_ui_property(vault, doc, key, value, is_public, space_objects);
+                    row.section = "editor".to_string();
+                    out.push(row);
+                }
+            }
+        }
+    } else {
+        let values = doc
+            .public_properties
+            .iter()
+            .map(|(k, v)| (k, v, true))
+            .chain(doc.private_properties.iter().map(|(k, v)| (k, v, false)));
+        for (k, v, is_public) in values {
+            let Some(display_key) = display_property_key(doc, k) else {
+                continue;
+            };
+            if is_app_set_property(display_key)
+                || is_non_row_key(display_key)
+                || !seen.insert(display_key.to_string())
+            {
+                continue;
+            }
+            let mut row = make_ui_property(vault, doc, display_key, v, is_public, space_objects);
+            row.section = "object".to_string();
+            out.push(row);
+        }
     }
 
     if layout.is_none() && !seen.contains(DUE_DATE_KEY) && doc.object_type == ObjectType::Task {
@@ -3185,7 +3346,12 @@ fn build_ui_properties_for_doc(vault: &VaultManager, doc: &db_core::ObjectDoc) -
 
 /// One row for a property the type lists: the object's value, or an empty
 /// row shaped by the property's format.
-fn type_property_row(vault: &VaultManager, doc: &db_core::ObjectDoc, key: &str) -> UiProperty {
+fn type_property_row(
+    vault: &VaultManager,
+    doc: &db_core::ObjectDoc,
+    key: &str,
+    space_objects: &[db_core::ObjectDoc],
+) -> UiProperty {
     let read_only = is_app_set_property(key);
     let format = vault
         .property_object_by_key(&doc.space_id, key)
@@ -3207,7 +3373,7 @@ fn type_property_row(vault: &VaultManager, doc: &db_core::ObjectDoc, key: &str) 
                 && doc
                     .public_properties
                     .contains_key(db_core::model::DUE_DATE_LEGACY_KEY));
-        let mut row = make_ui_property(vault, &doc.space_id, key, value, is_public);
+        let mut row = make_ui_property(vault, doc, key, value, is_public, space_objects);
         row.read_only = read_only;
         row.placeholder = placeholder.to_string();
         // A blank seeded value keeps the property's own control.
@@ -3216,6 +3382,13 @@ fn type_property_row(vault: &VaultManager, doc: &db_core::ObjectDoc, key: &str) 
                 row.prop_type = ui_prop_type_for_format(format).to_string();
             }
         }
+        return row;
+    }
+    // CVS.SCM.230.201 — an empty object property still gets its chips row and picker.
+    if matches!(format, Some(db_core::PropertyFormat::Objects)) {
+        let mut row = empty_object_property(vault, doc, key, space_objects);
+        row.placeholder = placeholder.to_string();
+        row.read_only = read_only;
         return row;
     }
     let format = format.unwrap_or(if key == DUE_DATE_KEY {
@@ -3267,10 +3440,64 @@ fn empty_prompt_for_format(format: &db_core::PropertyFormat) -> &'static str {
 }
 
 /// `type,<key>,<key>,…`: the sidebar's rows, Type first; icon keys are editor chrome.
+fn local_rows_key(rows: &[UiProperty]) -> String {
+    rows.iter()
+        .filter(|r| r.section == "local")
+        .map(|r| r.key.as_str())
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
+/// Attach an object's Local property to the end of its type's Properties panel.
+fn move_property_to_type(
+    vault: &VaultManager,
+    object_id: &str,
+    prop_key: &str,
+) -> Result<(), db_core::VaultError> {
+    let Some(doc) = vault.get_object(object_id)? else {
+        return Ok(());
+    };
+    let Some(ty) = vault.type_object_by_key(&doc.space_id, doc.object_type.canonical_name())?
+    else {
+        return Ok(());
+    };
+    let property = match vault.property_object_by_key(&doc.space_id, prop_key)? {
+        Some(p) => p,
+        None => {
+            let format = doc_property(&doc, prop_key)
+                .map(format_for_value)
+                .unwrap_or(db_core::PropertyFormat::Text);
+            let name = vault
+                .library_property(&doc.space_id, prop_key)
+                .ok()
+                .flatten()
+                .map(|r| r.name)
+                .filter(|n| !n.is_empty())
+                .unwrap_or_else(|| prop_key.to_string());
+            vault.create_property_object(&doc.space_id, prop_key, &name, format)?
+        }
+    };
+    vault.attach_property_to_type_section(&ty.id, &property.id, db_core::PropertySection::Panel)
+}
+
+fn format_for_value(value: &db_core::PropertyValue) -> db_core::PropertyFormat {
+    use db_core::{PropertyFormat as F, PropertyValue as V};
+    match value {
+        V::Number(_) => F::Number,
+        V::Boolean(_) => F::Checkbox,
+        V::Select(_) => F::Select,
+        V::MultiSelect(_) => F::MultiSelect,
+        V::DateTime(_) => F::Date,
+        V::Objects(_) => F::Objects,
+        _ => F::Text,
+    }
+}
+
 fn property_rows_key(rows: &[UiProperty]) -> String {
     std::iter::once("type")
         .chain(
             rows.iter()
+                .filter(|p| p.section != "local")
                 .map(|p| p.key.as_str())
                 .filter(|k| *k != "icon" && *k != "icon_color"),
         )
@@ -3305,7 +3532,26 @@ fn empty_date_property(key: &str) -> UiProperty {
         section: String::new(),
         read_only: false,
         placeholder: "Select date".to_string(),
+        linked_objects: Vec::new(),
+        picker_candidates: Vec::new(),
+        allowed_types_csv: String::new(),
     }
+}
+
+fn empty_object_property(
+    vault: &VaultManager,
+    source: &db_core::ObjectDoc,
+    key: &str,
+    space_objects: &[db_core::ObjectDoc],
+) -> UiProperty {
+    make_ui_property(
+        vault,
+        source,
+        key,
+        &PropertyValue::Objects(Vec::new()),
+        true,
+        space_objects,
+    )
 }
 
 /// Colours given to new options in turn, as Anytype does.
@@ -3388,11 +3634,16 @@ fn select_options(
 
 fn make_ui_property(
     vault: &VaultManager,
-    space_id: &str,
+    source: &db_core::ObjectDoc,
     key: &str,
     val: &PropertyValue,
     is_public: bool,
+    space_objects: &[db_core::ObjectDoc],
 ) -> UiProperty {
+    let space_id = source.space_id.as_str();
+    let mut linked_objects = Vec::new();
+    let mut picker_candidates = Vec::new();
+    let mut allowed_types_csv = String::new();
     let (prop_type, value_str, rel_id, rel_title) = match val {
         PropertyValue::Text(s) => ("text", s.clone(), String::new(), String::new()),
         PropertyValue::Number(n) => ("number", format!("{n}"), String::new(), String::new()),
@@ -3421,20 +3672,21 @@ fn make_ui_property(
         PropertyValue::MultiSelect(items) => {
             ("select", items.join(", "), String::new(), String::new())
         }
-        PropertyValue::Object(target_id) => {
-            let target_title = vault
-                .get_object(target_id)
-                .ok()
-                .flatten()
-                .map(|d| d.title().to_string())
-                .unwrap_or_else(|| {
-                    if target_id.is_empty() {
-                        "Click to link object…".to_string()
-                    } else {
-                        target_id.clone()
-                    }
-                });
-            ("object", target_id.clone(), target_id.clone(), target_title)
+        PropertyValue::Object(_) | PropertyValue::Objects(_) => {
+            let ids = db_core::library::linked_object_ids(val);
+            linked_objects = ids
+                .iter()
+                .map(|id| object_chip_for(vault, space_objects, id))
+                .collect();
+            let (allowed, candidates) = object_picker_for(vault, source, key, space_objects, &ids);
+            allowed_types_csv = allowed;
+            picker_candidates = candidates;
+            let first_id = ids.first().cloned().unwrap_or_default();
+            let first_title = linked_objects
+                .first()
+                .map(|chip| chip.title.clone())
+                .unwrap_or_default();
+            ("object", ids.join(", "), first_id, first_title)
         }
         other => (
             "text",
@@ -3444,17 +3696,18 @@ fn make_ui_property(
         ),
     };
 
-    let display_name = key
-        .split('_')
-        .map(|w| {
-            let mut chars = w.chars();
-            match chars.next() {
-                Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
-                None => String::new(),
-            }
-        })
-        .collect::<Vec<_>>()
-        .join(" ");
+    let display_name = library_property_name(vault, space_id, key).unwrap_or_else(|| {
+        key.split('_')
+            .map(|w| {
+                let mut chars = w.chars();
+                match chars.next() {
+                    Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+                    None => String::new(),
+                }
+            })
+            .collect::<Vec<_>>()
+            .join(" ")
+    });
 
     let (property_id, value_color, options, option_names_key) = if prop_type == "select" {
         select_options(vault, space_id, key, &value_str)
@@ -3477,7 +3730,95 @@ fn make_ui_property(
         section: String::new(),
         read_only: false,
         placeholder: String::new(),
+        linked_objects,
+        picker_candidates,
+        allowed_types_csv,
     }
+}
+
+fn library_property_name(vault: &VaultManager, space_id: &str, key: &str) -> Option<String> {
+    vault
+        .library_property(space_id, key)
+        .ok()
+        .flatten()
+        .map(|record| record.name)
+        .filter(|name| !name.trim().is_empty())
+}
+
+fn object_chip_for(
+    vault: &VaultManager,
+    space_objects: &[db_core::ObjectDoc],
+    id: &str,
+) -> UiObjectChip {
+    if let Some(doc) = space_objects.iter().find(|doc| doc.id == id) {
+        return chip_from_doc(doc);
+    }
+    vault
+        .get_object(id)
+        .ok()
+        .flatten()
+        .map(|doc| chip_from_doc(&doc))
+        .unwrap_or_else(|| UiObjectChip {
+            id: id.to_string(),
+            title: "Untitled".to_string(),
+            type_key: String::new(),
+        })
+}
+
+fn chip_from_doc(doc: &db_core::ObjectDoc) -> UiObjectChip {
+    let title = doc.title().to_string();
+    UiObjectChip {
+        id: doc.id.clone(),
+        title: if title.trim().is_empty() {
+            "Untitled".to_string()
+        } else {
+            title
+        },
+        type_key: doc.object_type.canonical_name().to_string(),
+    }
+}
+
+fn allowed_type_token(allowed: &str) -> &str {
+    allowed.rsplit("-type-").next().unwrap_or(allowed)
+}
+
+fn object_picker_for(
+    vault: &VaultManager,
+    source: &db_core::ObjectDoc,
+    key: &str,
+    space_objects: &[db_core::ObjectDoc],
+    linked_ids: &[String],
+) -> (String, Vec<UiObjectChip>) {
+    let allowed = vault
+        .library_property(&source.space_id, key)
+        .ok()
+        .flatten()
+        .map(|record| record.allowed_type_keys)
+        .unwrap_or_default();
+    let allowed_csv = allowed
+        .iter()
+        .map(|key| allowed_type_token(key).to_string())
+        .collect::<Vec<_>>()
+        .join(",");
+    let mut candidates: Vec<UiObjectChip> = space_objects
+        .iter()
+        .filter(|doc| doc.id != source.id)
+        .filter(|doc| !linked_ids.iter().any(|id| id == &doc.id))
+        .filter(|doc| {
+            allowed.is_empty()
+                || allowed
+                    .iter()
+                    .any(|key| allowed_type_token(key) == doc.object_type.canonical_name())
+        })
+        .map(chip_from_doc)
+        .collect();
+    candidates.sort_by(|left, right| {
+        left.title
+            .to_lowercase()
+            .cmp(&right.title.to_lowercase())
+            .then(left.id.cmp(&right.id))
+    });
+    (allowed_csv, candidates)
 }
 
 fn format_prop_value(val: &PropertyValue) -> String {
@@ -3704,7 +4045,7 @@ mod tests {
             .set_property_value(&obj.id, "done", PropertyValue::Boolean(true), true)
             .unwrap();
 
-        let rows = build_ui_properties_for_doc(&vault, &doc);
+        let rows = build_ui_properties_for_doc(&vault, &doc, &[]);
         assert_eq!(
             property_rows_key(&rows),
             "type,tag,status,assignee,url,due_date"
@@ -3729,7 +4070,7 @@ mod tests {
         vault
             .attach_property_to_type_section(&ty.id, &created, PropertySection::Panel)
             .unwrap();
-        let rows = build_ui_properties_for_doc(&vault, &doc);
+        let rows = build_ui_properties_for_doc(&vault, &doc, &[]);
         let row = rows
             .iter()
             .find(|r| r.key == "created_date")
