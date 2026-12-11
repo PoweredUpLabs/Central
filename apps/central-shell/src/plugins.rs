@@ -174,6 +174,9 @@ impl PluginRuntime {
             if let Err(e) = self.sync_plugin_grants(&id, true) {
                 tracing::warn!("plugin {id} grants not synced: {e}");
             }
+            if let Err(e) = self.host.refresh_type_registration(&id) {
+                tracing::warn!("plugin {id} types not synced: {e}");
+            }
         }
     }
 

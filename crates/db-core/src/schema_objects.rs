@@ -1743,7 +1743,6 @@ impl VaultManager {
             return self.seed_type_from_catalog(space_id, &seed);
         }
         let (singular, plural, icon, layout) = match object_type {
-            ObjectType::Agent => ("Agent", "Agents", "stars_filled", ObjectLayout::Profile),
             ObjectType::Invoice => ("Invoice", "Invoices", "star", ObjectLayout::Basic),
             ObjectType::Transaction => (
                 "Transaction",
@@ -2019,8 +2018,6 @@ fn is_seed_value(key: &str, value: &PropertyValue) -> bool {
         ("duration_minutes", PropertyValue::Number(n)) => *n == 60.0,
         ("amount", PropertyValue::Number(n)) => *n == 0.0,
         ("email" | "phone", PropertyValue::Text(t)) => t.is_empty(),
-        ("routing_preference", PropertyValue::Select(v)) => v == "hybrid_local_first",
-        ("temperature", PropertyValue::Number(n)) => *n == 0.2,
         _ => false,
     }
 }

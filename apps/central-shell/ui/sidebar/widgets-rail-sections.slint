@@ -1,6 +1,7 @@
 // Collapsible widgets-rail sections (order from `SidebarUiBridge.section_slots`).
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { CentralUiBridge } from "../shell-bridge.slint";
+import { PluginUiBridge } from "../plugin-slots.slint";
 import { SidebarUiBridge } from "sidebar-bridge.slint";
 import { IconButton, NavRow, RowIcon, WidgetSection, EmptyNote } from "rows.slint";
 import { SchemaUiBridge } from "../cvs-scm.slint";
@@ -132,98 +133,93 @@ export component WidgetsRailSections inherits VerticalLayout {
                         }
 
         }
-        if slot.id == "agents" : VerticalLayout {
+        for plugin-section in PluginUiBridge.space-sections : VerticalLayout {
+            visible: plugin-section.section-id == slot.id;
             spacing: 0px;
-                        WidgetSection {
-                            title: "Agents";
-                            dewey: "SHL.SPC.210.101.DSK";
-                            value: CentralUiBridge.space_agents_summary;
-                            can-add: true;
-                            add-dewey: "SHL.SPC.210.202.DSK";
-                            add-value: CentralUiBridge.new_agent_popover_open ? "open" : "closed";
-                            add => {
-                                CentralUiBridge.new_agent_name = "";
-                                CentralUiBridge.new_agent_popover_open = !CentralUiBridge.new_agent_popover_open;
-                            }
+            WidgetSection {
+                title: plugin-section.title;
+                dewey: plugin-section.header-dewey;
+                value: plugin-section.summary;
+                can-add: true;
+                add-dewey: plugin-section.add-dewey;
+                add-value: plugin-section.create-open ? "open" : "closed";
+                add => {
+                    PluginUiBridge.toggle-space-section-create(plugin-section.plugin-id, plugin-section.section-id);
+                }
 
-                            if CentralUiBridge.space_agents.length == 0 && !CentralUiBridge.new_agent_popover_open : EmptyNote {
-                                text: "No agents in this space";
-                            }
+                if plugin-section.rows.length == 0 && !plugin-section.create-open : EmptyNote {
+                    text: "No agents in this space";
+                }
 
-                            for agent in CentralUiBridge.space_agents : NavRow {
-                                icon: CentralIcons.person;
-                                label: agent.title;
-                                meta: agent.detail;
-                                dewey: "SHL.SPC.210.201.DSK";
-                                value: agent.id;
-                                selected: CentralUiBridge.agent_chat_id == agent.id;
-                                clicked => {
-                                    CentralUiBridge.agent_chat_id = agent.id;
-                                    CentralUiBridge.active_view_mode = "agent_chat";
-                                    CentralUiBridge.open_agent(agent.id);
-                                }
-                            }
+                for row in plugin-section.rows : NavRow {
+                    icon: CentralIcons.person;
+                    label: row.title;
+                    meta: row.detail;
+                    dewey: plugin-section.row-dewey;
+                    value: row.object-id;
+                    selected: plugin-section.active-row-id == row.object-id;
+                    clicked => {
+                        PluginUiBridge.open-space-section-row(plugin-section.plugin-id, plugin-section.section-id, row.object-id);
+                    }
+                }
 
-                            if CentralUiBridge.new_agent_popover_open : HorizontalLayout {
-                                spacing: CentralTokens.spacing-xs;
-                                padding-top: CentralTokens.spacing-2xs;
-                                Rectangle {
-                                    height: 28px;
-                                    horizontal-stretch: 1;
-                                    border-radius: CentralTokens.radius-sm;
-                                    background: CentralTokens.color-bg-canvas;
-                                    border-width: 1px;
-                                    border-color: CentralTokens.color-border-focus;
-                                    HorizontalLayout {
-                                        padding-left: CentralTokens.spacing-sm;
-                                        padding-right: CentralTokens.spacing-sm;
-                                        TextInput {
-                                            accessible-label: "SHL.SPC.210.202.DSK";
-                                            accessible-value: "name";
-                                            horizontal-stretch: 1;
-                                            text <=> CentralUiBridge.new_agent_name;
-                                            color: CentralTokens.color-text-primary;
-                                            font-size: CentralTokens.font-body-sm;
-                                            vertical-alignment: center;
-                                            accepted => {
-                                                if CentralUiBridge.new_agent_name != "" {
-                                                    CentralUiBridge.create_agent(CentralUiBridge.new_agent_name);
-                                                    CentralUiBridge.new_agent_popover_open = false;
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                                Rectangle {
-                                    width: 48px;
-                                    height: 28px;
-                                    border-radius: CentralTokens.radius-sm;
-                                    background: create-space-agent.has-hover
-                                        ? CentralTokens.color-bg-surface-active
-                                        : CentralTokens.color-bg-surface-elevated;
-                                    Text {
-                                        text: "Add";
-                                        color: CentralTokens.color-text-primary;
-                                        font-size: CentralTokens.font-caption;
-                                        font-weight: 600;
-                                        horizontal-alignment: center;
-                                        vertical-alignment: center;
-                                    }
-                                    create-space-agent := TouchArea {
-                                        accessible-role: button;
-                                        accessible-label: "SHL.SPC.210.202.DSK";
-                                        accessible-value: "create";
-                                        clicked => {
-                                            if CentralUiBridge.new_agent_name != "" {
-                                                CentralUiBridge.create_agent(CentralUiBridge.new_agent_name);
-                                                CentralUiBridge.new_agent_popover_open = false;
-                                            }
-                                        }
+                if plugin-section.create-open : HorizontalLayout {
+                    spacing: CentralTokens.spacing-xs;
+                    padding-top: CentralTokens.spacing-2xs;
+                    Rectangle {
+                        height: 28px;
+                        horizontal-stretch: 1;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-bg-canvas;
+                        border-width: 1px;
+                        border-color: CentralTokens.color-border-focus;
+                        HorizontalLayout {
+                            padding-left: CentralTokens.spacing-sm;
+                            padding-right: CentralTokens.spacing-sm;
+                            TextInput {
+                                accessible-label: plugin-section.add-dewey;
+                                accessible-value: "name";
+                                horizontal-stretch: 1;
+                                text <=> plugin-section.new-name;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-sm;
+                                vertical-alignment: center;
+                                accepted => {
+                                    if plugin-section.new-name != "" {
+                                        PluginUiBridge.create-space-section-row(plugin-section.plugin-id, plugin-section.section-id, plugin-section.new-name);
                                     }
                                 }
                             }
                         }
-
+                    }
+                    Rectangle {
+                        width: 48px;
+                        height: 28px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: create-space-row.has-hover
+                            ? CentralTokens.color-bg-surface-active
+                            : CentralTokens.color-bg-surface-elevated;
+                        Text {
+                            text: "Add";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 600;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        create-space-row := TouchArea {
+                            accessible-role: button;
+                            accessible-label: plugin-section.add-dewey;
+                            accessible-value: "create";
+                            clicked => {
+                                if plugin-section.new-name != "" {
+                                    PluginUiBridge.create-space-section-row(plugin-section.plugin-id, plugin-section.section-id, plugin-section.new-name);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
         if slot.id == "saved_views" : VerticalLayout {
             spacing: 0px;

@@ -165,6 +165,9 @@ pub struct Contributes {
     pub channel_pins: Vec<String>,
     pub settings_pages: Vec<String>,
     pub mcp_tools: Vec<String>,
+    pub types: Vec<String>,
+    pub type_properties: Vec<String>,
+    pub space_sections: Vec<String>,
 }
 
 /// The `[requires]` table.
@@ -316,6 +319,9 @@ impl Manifest {
             channel_pins: c.opt_list("channel_pins")?,
             settings_pages: c.opt_list("settings_pages")?,
             mcp_tools: c.opt_list("mcp_tools")?,
+            types: c.opt_list("types")?,
+            type_properties: c.opt_list("type_properties")?,
+            space_sections: c.opt_list("space_sections")?,
         };
         c.finish(&[
             "panels",
@@ -325,6 +331,9 @@ impl Manifest {
             "channel_pins",
             "settings_pages",
             "mcp_tools",
+            "types",
+            "type_properties",
+            "space_sections",
         ]);
         check_duplicates(&contributes)?;
 

@@ -95,12 +95,6 @@ mod shl_spc_010_201;
 mod shl_spc_110_201;
 #[path = "suite/shl_spc_110_202.rs"]
 mod shl_spc_110_202;
-#[path = "suite/shl_spc_210_101.rs"]
-mod shl_spc_210_101;
-#[path = "suite/shl_spc_210_201.rs"]
-mod shl_spc_210_201;
-#[path = "suite/shl_spc_210_202.rs"]
-mod shl_spc_210_202;
 #[path = "suite/shl_spc_220_101.rs"]
 mod shl_spc_220_101;
 #[path = "suite/shl_spc_220_201.rs"]
@@ -515,15 +509,6 @@ fn dispatch(module: &str, test: &str) {
         }
         ("shl_spc_220_204", "shl_spc_220_204_new_object_creates_and_opens_task") => {
             shl_spc_220_204::shl_spc_220_204_new_object_creates_and_opens_task()
-        }
-        ("shl_spc_210_101", "shl_spc_210_101_agents_section_lists_system_agents") => {
-            shl_spc_210_101::shl_spc_210_101_agents_section_lists_system_agents()
-        }
-        ("shl_spc_210_201", "shl_spc_210_201_click_agent_opens_agent_chat") => {
-            shl_spc_210_201::shl_spc_210_201_click_agent_opens_agent_chat()
-        }
-        ("shl_spc_210_202", "shl_spc_210_202_new_agent_creates_system_agent") => {
-            shl_spc_210_202::shl_spc_210_202_new_agent_creates_system_agent()
         }
         ("shl_spc_220_101", "shl_spc_220_101_type_tree_shows_live_sqlite_counts") => {
             shl_spc_220_101::shl_spc_220_101_type_tree_shows_live_sqlite_counts()
@@ -942,18 +927,6 @@ const TESTS: &[(&str, &str)] = &[
     (
         "shl_spc_220_204",
         "shl_spc_220_204_new_object_creates_and_opens_task",
-    ),
-    (
-        "shl_spc_210_101",
-        "shl_spc_210_101_agents_section_lists_system_agents",
-    ),
-    (
-        "shl_spc_210_201",
-        "shl_spc_210_201_click_agent_opens_agent_chat",
-    ),
-    (
-        "shl_spc_210_202",
-        "shl_spc_210_202_new_agent_creates_system_agent",
     ),
     (
         "shl_spc_220_101",

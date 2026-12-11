@@ -8,8 +8,21 @@ use slint::{ComponentHandle, ModelRc, VecModel};
 use crate::plugin_host::UiRequest;
 use crate::plugins::PluginRuntime;
 use crate::{
-    CentralShell, PluginUiBridge, UiPluginChannelPin, UiPluginStatusItem, UiPluginTopbarBtn,
+    CentralShell, PluginUiBridge, UiPluginChannelPin, UiPluginSpaceRow, UiPluginSpaceSection,
+    UiPluginStatusItem, UiPluginTopbarBtn,
 };
+use std::collections::BTreeMap;
+use std::sync::{LazyLock, Mutex};
+
+#[derive(Default, Clone)]
+struct SpaceSectionUiState {
+    create_open: bool,
+    new_name: String,
+    active_row: String,
+}
+
+static SPACE_SECTION_UI: LazyLock<Mutex<BTreeMap<(String, String), SpaceSectionUiState>>> =
+    LazyLock::new(|| Mutex::new(BTreeMap::new()));
 
 const AI_PLUGIN: &str = "central-plugin-ai";
 
@@ -123,13 +136,150 @@ pub fn wire_plugin_ui(window: &CentralShell, runtime: &'static PluginRuntime) {
         UiRequest::Refresh(Seam::Topbar)
         | UiRequest::Refresh(Seam::StatusBar)
         | UiRequest::Refresh(Seam::ChannelRail)
+        | UiRequest::Refresh(Seam::SpaceSection(_))
         | UiRequest::Refresh(Seam::Settings(_)) => {
             if let Some(window) = weak.upgrade() {
+                let space_id = window
+                    .global::<crate::CentralUiBridge>()
+                    .get_active_space_id()
+                    .to_string();
                 sync_all(&window, runtime.host());
+                sync_space_sections(&window, runtime.host(), &space_id);
             }
         }
         _ => {}
     });
+
+    let worker = runtime.worker().clone();
+    let weak = window.as_weak();
+    window
+        .global::<PluginUiBridge>()
+        .on_toggle_space_section_create(move |plugin_id, section_id| {
+            let key = (plugin_id.to_string(), section_id.to_string());
+            let mut state = SPACE_SECTION_UI.lock().expect("space section ui");
+            let entry = state.entry(key).or_default();
+            entry.create_open = !entry.create_open;
+            if entry.create_open {
+                entry.new_name.clear();
+            }
+            if let Some(window) = weak.upgrade() {
+                let space_id = window
+                    .global::<crate::CentralUiBridge>()
+                    .get_active_space_id()
+                    .to_string();
+                sync_space_sections(&window, runtime.host(), &space_id);
+            }
+        });
+
+    window.global::<PluginUiBridge>().on_set_space_section_name(
+        move |plugin_id, section_id, name| {
+            let key = (plugin_id.to_string(), section_id.to_string());
+            SPACE_SECTION_UI
+                .lock()
+                .expect("space section ui")
+                .entry(key)
+                .or_default()
+                .new_name = name.to_string();
+        },
+    );
+
+    let worker = runtime.worker().clone();
+    let weak = window.as_weak();
+    window
+        .global::<PluginUiBridge>()
+        .on_create_space_section_row(move |plugin_id, section_id, name| {
+            let plugin_id = plugin_id.to_string();
+            let section_id = section_id.to_string();
+            let name = name.to_string();
+            let space_id = weak
+                .upgrade()
+                .map(|w| {
+                    w.global::<crate::CentralUiBridge>()
+                        .get_active_space_id()
+                        .to_string()
+                })
+                .unwrap_or_else(|| "space-personal-vault".into());
+            let weak = weak.clone();
+            let plugin_for_host = plugin_id.clone();
+            let name_for_host = name.clone();
+            let plugin_for_ui = plugin_id.clone();
+            let section_for_ui = section_id.clone();
+            worker.run_then(
+                move |host| host.space_section_create(&plugin_for_host, &space_id, &name_for_host),
+                move |result| {
+                    if let Some(window) = weak.upgrade() {
+                        if let Ok(object_id) = result {
+                            let key = (plugin_for_ui.clone(), section_for_ui.clone());
+                            if let Some(entry) = SPACE_SECTION_UI
+                                .lock()
+                                .expect("space section ui")
+                                .get_mut(&key)
+                            {
+                                entry.create_open = false;
+                                entry.new_name.clear();
+                                entry.active_row = object_id.clone();
+                            }
+                            if plugin_for_ui == AI_PLUGIN && section_for_ui == "agents" {
+                                if let Some(vault) = runtime.backend().connected_vault() {
+                                    if let Ok(vault) = vault.lock() {
+                                        crate::focus_agent_chat(&window, &vault, &object_id);
+                                    }
+                                }
+                            }
+                        }
+                        let space_id = window
+                            .global::<crate::CentralUiBridge>()
+                            .get_active_space_id()
+                            .to_string();
+                        sync_space_sections(&window, runtime.host(), &space_id);
+                    }
+                },
+            );
+        });
+
+    let worker = runtime.worker().clone();
+    let weak = window.as_weak();
+    window.global::<PluginUiBridge>().on_open_space_section_row(
+        move |plugin_id, section_id, object_id| {
+            let plugin_id = plugin_id.to_string();
+            let section_id = section_id.to_string();
+            let object_id = object_id.to_string();
+            {
+                let key = (plugin_id.clone(), section_id.clone());
+                SPACE_SECTION_UI
+                    .lock()
+                    .expect("space section ui")
+                    .entry(key)
+                    .or_default()
+                    .active_row = object_id.clone();
+            }
+            let weak = weak.clone();
+            let plugin_for_host = plugin_id.clone();
+            let object_for_host = object_id.clone();
+            let object_for_ui = object_id.clone();
+            let plugin_for_panel = plugin_id.clone();
+            worker.run_then(
+                move |host| host.space_section_open(&plugin_for_host, &object_for_host),
+                move |_result| {
+                    if let Some(window) = weak.upgrade() {
+                        if plugin_for_panel == AI_PLUGIN {
+                            if let Some(vault) = runtime.backend().connected_vault() {
+                                if let Ok(vault) = vault.lock() {
+                                    crate::focus_agent_chat(&window, &vault, &object_for_ui);
+                                }
+                            }
+                        }
+                        open_plugin_panel(&window, &plugin_for_panel, "agt.hq");
+                        let space_id = window
+                            .global::<crate::CentralUiBridge>()
+                            .get_active_space_id()
+                            .to_string();
+                        sync_space_sections(&window, runtime.host(), &space_id);
+                    }
+                },
+            );
+        },
+    );
 }
 
 pub fn migrate_legacy_ai_pref(runtime: &PluginRuntime, vault: &VaultManager) {
@@ -192,6 +342,45 @@ fn open_plugin_panel(window: &CentralShell, plugin_id: &str, panel: &str) {
 
 #[cfg(not(feature = "plugin-ai"))]
 fn open_plugin_panel(_window: &CentralShell, _plugin_id: &str, _panel: &str) {}
+
+pub fn sync_space_sections(window: &CentralShell, host: &PluginHost, space_id: &str) {
+    let ui = SPACE_SECTION_UI.lock().expect("space section ui");
+    let sections: Vec<UiPluginSpaceSection> = host
+        .space_sections(space_id)
+        .into_iter()
+        .map(
+            |(plugin_id, section_id, title, header, row, add, summary, rows)| {
+                let key = (plugin_id.clone(), section_id.clone());
+                let state = ui.get(&key).cloned().unwrap_or_default();
+                UiPluginSpaceSection {
+                    plugin_id: plugin_id.into(),
+                    section_id: section_id.into(),
+                    title: title.into(),
+                    header_dewey: header.into(),
+                    row_dewey: row.into(),
+                    add_dewey: add.into(),
+                    summary: summary.into(),
+                    rows: ModelRc::new(VecModel::from(
+                        rows.into_iter()
+                            .map(|row| UiPluginSpaceRow {
+                                object_id: row.object_id.into(),
+                                title: row.title.into(),
+                                detail: row.detail.into(),
+                            })
+                            .collect::<Vec<_>>(),
+                    )),
+                    create_open: state.create_open,
+                    new_name: state.new_name.clone().into(),
+                    active_row_id: state.active_row.clone().into(),
+                }
+            },
+        )
+        .collect();
+    drop(ui);
+    window
+        .global::<PluginUiBridge>()
+        .set_space_sections(ModelRc::new(VecModel::from(sections)));
+}
 
 pub fn sync_all(window: &CentralShell, host: &PluginHost) {
     let bridge = window.global::<PluginUiBridge>();
@@ -276,4 +465,10 @@ pub fn sync_all(window: &CentralShell, host: &PluginHost) {
         })
         .collect();
     bridge.set_channel_pins(ModelRc::new(VecModel::from(pins)));
+
+    let space_id = window
+        .global::<crate::CentralUiBridge>()
+        .get_active_space_id()
+        .to_string();
+    sync_space_sections(window, host, &space_id);
 }

@@ -105,7 +105,7 @@ Sorted by name.
 | Properties view | `ENG.VLT.320.288.COR` | system | Select | User | Type | How the header's featured properties are drawn: Line (one row, dot-separated) or List (one per line). Older `collapsible` and `hidden` values read as Line. Set by the Layout widget (`SHL.RSB.320.203.DSK`); stored as `properties_view` (#204; code proposed). | — (Anytype has no stored key for this) | — | Alpha |
 | Query source | `ENG.VLT.320.262.COR` | system | Objects (Type, Property) | User | Query | The types and property rules the query watches. | `setOf` | — | Alpha |
 | Released year | `ENG.VLT.320.263.COR` | pack | Number | User | Audio | Year the track came out. | `releasedYear` | Media files (proposed) | With pack |
-| Routing preference | `ENG.VLT.320.264.COR` | system | Select | User | Agent | Whether the agent uses a local model, a remote one, or picks per task. | — | — | Later |
+| Routing preference | `ENG.VLT.320.264.COR` | pack | Select | User | Agent | Whether the agent uses a local model, a remote one, or picks per task. | — | AI plugin (`plugins/ai`) | With pack |
 | Shared with | `ENG.VLT.320.289.COR` | system | Structured (app only) | App | Every object | Who can reach this object (people, Spaces, AI, plugins, public pages), how, and whether they see private properties. Computed from the access ledger, never stored, and shown only to the owner. | — (Anytype keeps sharing in space invites) | — | Alpha |
 | Size | `ENG.VLT.320.265.COR` | system | Number | App | File, Image | File size in bytes. | `sizeInBytes` | — | Alpha |
 | Snippet | `ENG.VLT.320.266.COR` | system | Long text | App | Every object | A short preview of the body; it stands in for the title on a note without one. | `snippet` | — | Alpha |
@@ -114,11 +114,11 @@ Sorted by name.
 | Starred | `ENG.VLT.320.269.COR` | pack | Checkbox | User | Book | Marks a favorite read. | `starred` | `pack-media-library` | With pack |
 | Status | `ENG.VLT.320.270.COR` | user (default) | Select | User | Task | The task's stage, used for board columns; ships with Backlog, Design, To do, In progress and Done. Backlog is a rough draft, not a second To do. Ticking Done sets Status to Done; setting Status to Done ticks Done. | `status` | — | Alpha |
 | Sync status | `ENG.VLT.320.271.COR` | system | Select | App | Every object | Whether the object is synced, syncing or failed, and when it last synced. | `syncStatus`, `syncDate`, `syncError` | — | Later |
-| System prompt | `ENG.VLT.320.272.COR` | system | Long text | User | Agent | The agent's standing instructions. | — | — | Later |
+| System prompt | `ENG.VLT.320.272.COR` | pack | Long text | User | Agent | The agent's standing instructions. | — | AI plugin (`plugins/ai`) | With pack |
 | Tag | `ENG.VLT.320.273.COR` | user (default) | Multi-select | User | Note, Task, Project | Free labels for grouping and filtering. | `tag` | — | Alpha |
 | Target type | `ENG.VLT.320.274.COR` | system | Objects (Type) | User | Template | The type a template makes. | `targetObjectType` | — | Alpha |
 | Tasks | `ENG.VLT.320.275.COR` | user (default) | Objects (Task) | User | Project | The tasks that belong to the project. | `tasks` | — | Alpha |
-| Temperature | `ENG.VLT.320.276.COR` | system | Number | User | Agent | How varied the agent's answers are. | — | — | Later |
+| Temperature | `ENG.VLT.320.276.COR` | pack | Number | User | Agent | How varied the agent's answers are. | — | AI plugin (`plugins/ai`) | With pack |
 | Template version | `ENG.VLT.320.277.COR` | system | Number | App | Template, objects made from one | Which version of a template an object came from. | `revision` | — | Later |
 | Track number | `ENG.VLT.320.278.COR` | pack | Number | User | Audio | Position on the album. | `audioAlbumTrackNumber` | Media files (proposed) | With pack |
 | Type | `ENG.VLT.320.279.COR` | system | Objects (Type) | User | Every object | The object's one type. | `type` | — | Alpha |
@@ -133,10 +133,10 @@ Sorted by name.
 
 | Class | Alpha | Later | With pack | Total |
 |---|---|---|---|---|
-| system | 38 | 16 | — | 54 |
+| system | 38 | 13 | — | 51 |
 | user (default) | 10 | 2 | — | 12 |
-| pack | — | — | 21 | 21 |
-| **Total** | **48** | **18** | **21** | **87** |
+| pack | — | — | 24 | 24 |
+| **Total** | **48** | **15** | **24** | **87** |
 
 ## Notes
 

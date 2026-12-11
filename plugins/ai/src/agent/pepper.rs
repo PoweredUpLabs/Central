@@ -1,10 +1,10 @@
+use crate::agent::types::{AgentProperties, InferenceRoutePreference};
 use crate::memory::{QuantizedVectorStore, VectorSearchMatch};
 use async_trait::async_trait;
 use conn_anytype_mcp::{
     AnytypeConnectorError, AnytypeImportSummary, AnytypeLocalClient, AnytypeMcpToolCall,
     AnytypeMcpToolOutcome, AnytypeObjectDto, AnytypePropertyDto, AnytypeSpaceDto, AnytypeTypeDto,
 };
-use db_core::types::{AgentProperties, InferenceRoutePreference};
 use db_core::{
     ConflictNotification, ObjectDoc, ObjectId, ObjectType, PropertyValue, SpaceId, SqliteIndexer,
     Visibility,
@@ -865,9 +865,9 @@ pub fn build_conflict_resolution_prompt(conflict: &ConflictNotification) -> Stri
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::agent::types::{AgentProperties, InferenceRoutePreference};
     use crate::memory::DEFAULT_EMBEDDING_DIM;
     use conn_anytype_mcp::{spawn_mock_anytype_server, MockAnytypeServerState};
-    use db_core::types::{AgentProperties, InferenceRoutePreference};
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     struct MockDualBackend;

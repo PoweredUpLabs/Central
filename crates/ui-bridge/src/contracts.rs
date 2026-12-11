@@ -1,12 +1,12 @@
 use db_core::model::view::ViewLayout;
 pub use db_core::types::{
-    AgentProperties, BinEntry, Blake3Hash, ChannelPreferences, ExtensionCapabilityManifest,
-    FilterOperator, FilterPredicate, HeaderPosition, InferenceRoutePreference, JoinedCommunityHub,
-    LegacyViewMode, ObjectDoc, ObjectId, ObjectLayout, ObjectType, ObjectTypeCategory,
-    ObjectTypeLayoutConfig, PackManifest, PropertiesViewMode, PropertyDefinition, PropertyFormat,
-    PropertyKind, PropertyUsageRow, PropertyValue, RegisteredProperty, RemovalHistoryEntry,
-    SelectOptionPill, ShareGrant, SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId,
-    TemplateSchema, TypeSchema, ViewProperties, Visibility,
+    BinEntry, Blake3Hash, ChannelPreferences, ExtensionCapabilityManifest, FilterOperator,
+    FilterPredicate, HeaderPosition, JoinedCommunityHub, LegacyViewMode, ObjectDoc, ObjectId,
+    ObjectLayout, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PackManifest,
+    PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind, PropertyUsageRow,
+    PropertyValue, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill, ShareGrant,
+    SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, TemplateSchema, TypeSchema,
+    ViewProperties, Visibility,
 };
 use editor_block::{BlockKind, BlockNode};
 use serde::{Deserialize, Serialize};
@@ -68,14 +68,6 @@ pub struct SidebarViewItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct SidebarAgentItem {
-    pub agent_id: ObjectId,
-    pub name: String,
-    pub status_label: String,
-    pub routing_badge: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SidebarPinnedWidgetCard {
     pub widget_id: String,
     pub target_object_id: ObjectId,
@@ -113,7 +105,6 @@ pub struct SidebarContract {
     pub types_tree: Vec<SidebarTypeTreeNode>,
     pub views: Vec<SidebarViewItem>,
     pub pinned_objects: Vec<ObjectId>,
-    pub agents: Vec<SidebarAgentItem>,
     pub bin_item_count: u32,
     pub shared_data_badge_count: u32,
     pub marketplace_updates_count: u32,
