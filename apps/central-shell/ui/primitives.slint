@@ -4,7 +4,7 @@
 // CentralTokens only; no hard-coded colours.
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
-import { UiObjectCard, UiProperty, UiPropertyOption } from "models.slint";
+import { UiObjectCard, UiProperty, UiPropertyOption, UiObjectChip } from "models.slint";
 import { CentralUiBridge } from "shell-bridge.slint";
 import { DatePickerCard } from "editor/date-picker.slint";
 import { StrikeTitle } from "strike-title.slint";
@@ -422,6 +422,133 @@ export component SelectValuePopover inherits Rectangle {
     }
 }
 
+// Anytype-style object picker: search by name, limited to the property's allowed types.
+export component ObjectPickerPopover inherits Rectangle {
+    in property <UiProperty> property;
+    in-out property <string> query: "";
+    callback pick(/* obj-id */ string);
+
+    property <string> needle: root.query.to-lowercase();
+
+    pure function shows(title: string) -> bool {
+        return root.needle == "" || title.to-lowercase().replace-all(root.needle, "") != title.to-lowercase();
+    }
+
+    width: 280px;
+    border-radius: CentralTokens.radius-lg;
+    background: CentralTokens.color-bg-surface-card;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    drop-shadow-blur: 24px;
+    drop-shadow-offset-y: 8px;
+    drop-shadow-color: #00000066;
+    accessible-role: list;
+    accessible-label: "CVS.SCM.230.207.DSK";
+    accessible-value: "format:objects|types:" + (root.property.allowed_types_csv == "" ? "any" : root.property.allowed_types_csv) + "|query:" + root.query;
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 4px;
+
+        Rectangle {
+            height: 32px;
+            border-radius: CentralTokens.radius-md;
+            background: CentralTokens.color-bg-rail-inner;
+
+            HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 10px;
+                spacing: 8px;
+
+                Image {
+                    width: 16px;
+                    height: 16px;
+                    y: (parent.height - self.height) / 2;
+                    source: CentralIcons.line-search;
+                    colorize: CentralTokens.color-text-muted;
+                }
+
+                Rectangle {
+                    horizontal-stretch: 1;
+
+                    search-input := TextInput {
+                        width: 100%;
+                        height: 100%;
+                        text <=> root.query;
+                        single-line: true;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-sm;
+                        vertical-alignment: center;
+                        accessible-role: text-input;
+                        accessible-label: "object-picker-search";
+                        accessible-value: "search:" + root.query;
+                    }
+
+                    if root.query == "" : Text {
+                        text: "Search objects";
+                        color: CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-body-sm;
+                        vertical-alignment: center;
+                        height: parent.height;
+                    }
+                }
+            }
+        }
+
+        for row in root.property.picker_candidates : VerticalLayout {
+            if root.shows(row.title) : Rectangle {
+                height: 32px;
+                border-radius: CentralTokens.radius-sm;
+                background: row-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+
+                HorizontalLayout {
+                    padding-left: 6px;
+                    padding-right: 6px;
+                    spacing: 8px;
+
+                    Image {
+                        width: 14px;
+                        height: 14px;
+                        y: (parent.height - self.height) / 2;
+                        source: CentralGlyphs.for-type(row.type-key);
+                        colorize: CentralTokens.color-text-secondary;
+                    }
+
+                    Text {
+                        horizontal-stretch: 1;
+                        text: row.title;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-sm;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+
+                    Text {
+                        text: row.type-key;
+                        color: CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-caption;
+                        vertical-alignment: center;
+                    }
+                }
+
+                row-touch := TouchArea {
+                    accessible-role: button;
+                    accessible-label: "object-pick:" + row.id;
+                    accessible-value: row.type-key + ":" + row.title;
+                    mouse-cursor: pointer;
+                    clicked => {
+                        root.pick(row.id);
+                    }
+                }
+            }
+        }
+    }
+
+    init => {
+        search-input.focus();
+    }
+}
+
 // 22px round avatar with initials.
 export component Avatar inherits Rectangle {
     in property <string> initials;
@@ -547,7 +674,6 @@ export component PropertyRow inherits VerticalLayout {
     in-out property <bool> picking: false;
     callback update-value(/* key */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool);
     callback open-property-target(/* obj-id */ string);
-    callback link-property(/* key */ string, /* is-public */ bool);
     callback toggle-lock(/* key */ string);
     callback create-option(/* key */ string, /* name */ string, /* is-public */ bool);
     callback edit-options(/* property-id */ string);
@@ -601,15 +727,10 @@ export component PropertyRow inherits VerticalLayout {
                 clicked => {
                     if root.property.prop-type == "checkbox" {
                         root.update-value(root.property.key, "checkbox", root.property.value == "true" ? "false" : "true", root.property.is-public);
-                    } else if root.property.prop-type == "select" || root.property.prop-type == "date" {
+                    } else if root.property.prop-type == "select" || root.property.prop-type == "date" || root.property.prop-type == "object" {
                         // CVS.BLK.140.005 — a date opens Anytype's calendar under the row.
+                        // CVS.SCM.230.207 — an object property opens the object picker.
                         root.picking = !root.picking;
-                    } else if root.property.prop-type == "object" {
-                        if root.property.target-object-id != "" {
-                            root.open-property-target(root.property.target-object-id);
-                        } else {
-                            root.link-property(root.property.key, root.property.is-public);
-                        }
                     } else {
                         value-input.focus();
                     }
@@ -642,15 +763,107 @@ export component PropertyRow inherits VerticalLayout {
                     }
                 }
 
-                if root.property.prop-type == "object" : Text {
-                    text: root.property.target-object-title != "" ? root.property.target-object-title
-                        : (root.property.placeholder != "" ? root.property.placeholder : "Link object");
-                    color: root.property.target-object-title != ""
-                        ? CentralTokens.color-text-primary
-                        : CentralTokens.color-text-muted;
-                    font-size: CentralTokens.font-body-sm;
-                    vertical-alignment: center;
-                    overflow: elide;
+                if root.property.prop-type == "object" : HorizontalLayout {
+                    spacing: 4px;
+
+                    for chip in root.property.linked_objects : Rectangle {
+                        height: 22px;
+                        y: (parent.height - self.height) / 2;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-bg-surface-elevated;
+
+                        HorizontalLayout {
+                            padding-left: 4px;
+                            padding-right: 2px;
+                            spacing: 4px;
+
+                            Image {
+                                width: 12px;
+                                height: 12px;
+                                y: (parent.height - self.height) / 2;
+                                source: CentralGlyphs.for-type(chip.type-key);
+                                colorize: CentralTokens.color-text-secondary;
+                            }
+
+                            Rectangle {
+                                Text {
+                                    text: chip.title;
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: CentralTokens.font-caption;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                }
+
+                                TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "CVS.SCM.230.201.DSK";
+                                    accessible-value: chip.title;
+                                    mouse-cursor: pointer;
+                                    clicked => {
+                                        root.open-property-target(chip.id);
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                width: 16px;
+                                height: 16px;
+                                y: (parent.height - self.height) / 2;
+
+                                Text {
+                                    text: "×";
+                                    color: CentralTokens.color-text-muted;
+                                    font-size: 12px;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+
+                                TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "CVS.SCM.230.201.DSK";
+                                    accessible-value: "remove:" + chip.id;
+                                    mouse-cursor: pointer;
+                                    clicked => {
+                                        root.update-value(root.property.key, "object", "-" + chip.id, root.property.is-public);
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if root.property.linked_objects.length == 0 : Text {
+                        text: root.property.placeholder != "" ? root.property.placeholder : "Link object";
+                        color: CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-body-sm;
+                        vertical-alignment: center;
+                    }
+
+                    Rectangle {
+                        width: 22px;
+                        height: 22px;
+                        y: (parent.height - self.height) / 2;
+                        border-radius: CentralTokens.radius-sm;
+                        background: add-object-touch.has-hover ? CentralTokens.color-bg-rail-inner : transparent;
+
+                        Text {
+                            text: "+";
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-body-sm;
+                            font-weight: 600;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+
+                        add-object-touch := TouchArea {
+                            accessible-role: button;
+                            accessible-label: "CVS.SCM.230.201.DSK";
+                            accessible-value: "add:" + root.property.key;
+                            mouse-cursor: pointer;
+                            clicked => {
+                                root.picking = true;
+                            }
+                        }
+                    }
                 }
 
                 value-input := TextInput {
@@ -754,6 +967,17 @@ export component PropertyRow inherits VerticalLayout {
             edit-options(id) => {
                 root.picking = false;
                 root.edit-options(id);
+            }
+        }
+    }
+
+    if root.picking && root.property.prop-type == "object" : HorizontalLayout {
+        alignment: start;
+        padding-top: CentralTokens.spacing-xs;
+        ObjectPickerPopover {
+            property: root.property;
+            pick(id) => {
+                root.update-value(root.property.key, "object", id, root.property.is-public);
             }
         }
     }
