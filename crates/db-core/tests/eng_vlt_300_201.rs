@@ -18,7 +18,7 @@ fn eng_vlt_300_201_system_items_are_locked_and_user_items_are_not() {
     let space = vault.list_spaces().unwrap()[0].space_id.clone();
     vault.install_central_seed_library(&space).unwrap();
 
-    // Seed tiers: Page is System; Task ships as User with the default flag.
+    // Seed tiers: Collection is System; Note and Task ship as User with the default flag.
     let types = vault.type_objects(&space).unwrap();
     let by_key = |key: &str| {
         types
@@ -27,9 +27,12 @@ fn eng_vlt_300_201_system_items_are_locked_and_user_items_are_not() {
             .unwrap_or_else(|| panic!("type {key}"))
             .clone()
     };
-    let page = by_key("page");
-    assert_eq!(schema_tier(&page), Some(SchemaTier::System));
-    assert!(!is_shipped_default(&page));
+    let collection = by_key("collection");
+    assert_eq!(schema_tier(&collection), Some(SchemaTier::System));
+    assert!(!is_shipped_default(&collection));
+    let note = by_key("note");
+    assert_eq!(schema_tier(&note), Some(SchemaTier::User));
+    assert!(is_shipped_default(&note));
     let task = by_key("task");
     assert_eq!(schema_tier(&task), Some(SchemaTier::User));
     assert!(is_shipped_default(&task));
@@ -51,21 +54,29 @@ fn eng_vlt_300_201_system_items_are_locked_and_user_items_are_not() {
     }
 
     // System type: delete, rename and hide are refused; nothing changes.
-    assert!(locked(vault.move_object_to_bin(&page.id).unwrap_err()));
-    assert!(locked(vault.delete_object(&page.id).unwrap_err()));
-    assert!(locked(vault.bin_type_object(&page.id, false).unwrap_err()));
-    assert!(locked(vault.uninstall_type(&space, "page").unwrap_err()));
+    assert!(locked(
+        vault.move_object_to_bin(&collection.id).unwrap_err()
+    ));
+    assert!(locked(vault.delete_object(&collection.id).unwrap_err()));
+    assert!(locked(
+        vault.bin_type_object(&collection.id, false).unwrap_err()
+    ));
+    assert!(locked(
+        vault.uninstall_type(&space, "collection").unwrap_err()
+    ));
     assert!(locked(
         vault
-            .update_object_type(&space, "page", Some("Folder"), None)
+            .update_object_type(&space, "collection", Some("Folder"), None)
             .unwrap_err()
     ));
     assert!(locked(
-        vault.update_object_title(&page.id, "Folder").unwrap_err()
+        vault
+            .update_object_title(&collection.id, "Folder")
+            .unwrap_err()
     ));
     assert_eq!(
-        vault.get_object(&page.id).unwrap().unwrap().title(),
-        page.title()
+        vault.get_object(&collection.id).unwrap().unwrap().title(),
+        collection.title()
     );
 
     // System property: rename, format change, delete and tier flip are refused.
@@ -118,8 +129,8 @@ fn eng_vlt_300_201_system_items_are_locked_and_user_items_are_not() {
     let vault = VaultManager::init_or_load(dir.path()).unwrap();
     let mine = vault.get_object(&mine.id).unwrap().unwrap();
     assert!(!is_shipped_default(&mine));
-    let page = vault.get_object(&page.id).unwrap().unwrap();
-    assert_eq!(schema_tier(&page), Some(SchemaTier::System));
+    let collection = vault.get_object(&collection.id).unwrap().unwrap();
+    assert_eq!(schema_tier(&collection), Some(SchemaTier::System));
 
     // Legacy alias merge (CNTRL-F-031): simulate an older staging vault that had
     // alias property objects (`created`, `modified`, `modified_by`, `last_opened`)

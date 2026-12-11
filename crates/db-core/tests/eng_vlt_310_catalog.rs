@@ -139,3 +139,96 @@ fn eng_vlt_310_238_type_type() {
 fn eng_vlt_310_240_view_type() {
     assert_seeded_type("system/view", "ENG.VLT.310.240.COR");
 }
+
+/// Dewey: `ENG.VLT.310.219.COR`
+#[test]
+fn eng_vlt_310_219_note_type() {
+    assert_seeded_type("note", "ENG.VLT.310.219.COR");
+
+    let dir = tempfile::tempdir().expect("tempdir");
+    let vault = VaultManager::init_or_load(dir.path()).expect("init_or_load");
+    let space = "space-personal-vault";
+
+    // Note is the Space default type and cannot be deleted until another default is picked.
+    assert_eq!(
+        vault.space_default_type(space).expect("default"),
+        db_core::ObjectType::Note
+    );
+    let note_type = vault
+        .type_object_by_key(space, "note")
+        .expect("lookup")
+        .expect("note type");
+    assert!(matches!(
+        vault.bin_type_object(&note_type.id, false).unwrap_err(),
+        db_core::VaultError::DefaultTypeInUse { ref key } if key == "note"
+    ));
+
+    // A legacy "Page / Note" type renames to "Note" / "Notes" on reconcile.
+    vault
+        .update_object_type(space, "note", Some("Page / Note"), None)
+        .expect("simulate legacy name");
+    vault.reconcile_schema_tiers(space).expect("reconcile");
+    let after = vault
+        .type_object_by_key(space, "note")
+        .expect("lookup")
+        .expect("note type");
+    assert_eq!(type_name(&after), "Note");
+    assert_eq!(type_plural_name(&after), "Notes");
+    assert_eq!(schema_tier(&after), Some(SchemaTier::User));
+    assert!(is_shipped_default(&after));
+}
+
+/// Dewey: `ENG.VLT.310.221.COR`
+#[test]
+fn eng_vlt_310_221_no_page_type() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let vault = VaultManager::init_or_load(dir.path()).expect("init_or_load");
+    let space = "space-personal-vault";
+
+    // No Page type exists in a fresh Space, and legacy slugs resolve to Note.
+    assert!(
+        vault
+            .type_object_by_key(space, "page")
+            .expect("lookup")
+            .is_none(),
+        "Page type must not be seeded"
+    );
+    assert_eq!(
+        vault.resolve_type_from_key(space, "page"),
+        db_core::ObjectType::Note
+    );
+    assert_eq!(
+        vault.resolve_type_from_key(space, "note"),
+        db_core::ObjectType::Note
+    );
+    assert_eq!(
+        vault.resolve_type_from_key(space, "page / note"),
+        db_core::ObjectType::Note
+    );
+
+    // If a vault has a legacy Page object and a separate Page type, reconcile moves
+    // the object to Note and bins the Page type without losing data.
+    let legacy_page_obj = vault
+        .create_object(space, db_core::ObjectType::Page, "Old Page", None)
+        .expect("legacy page obj");
+    let legacy_page_type = vault
+        .create_type_object(space, "page", "Page", "Pages", db_core::ObjectLayout::Basic)
+        .expect("legacy page type");
+    vault.reconcile_schema_tiers(space).expect("reconcile");
+
+    let migrated = vault
+        .get_object(&legacy_page_obj.id)
+        .expect("get")
+        .expect("migrated obj");
+    assert_eq!(migrated.object_type, db_core::ObjectType::Note);
+    assert_eq!(migrated.title(), "Old Page");
+    assert!(
+        !vault
+            .list_type_library(space, false)
+            .expect("library")
+            .iter()
+            .any(|row| row.type_key == "page"),
+        "legacy Page type should be binned/hidden after reconcile (id={})",
+        legacy_page_type.id
+    );
+}

@@ -1549,12 +1549,17 @@ impl VaultManager {
     }
 
     /// Bin a type. When `also_bin_objects`, archive every object of that type too.
+    /// Refuses the Space's current default type (`VaultError::DefaultTypeInUse`).
     pub fn bin_type_object(&self, type_id: &str, also_bin_objects: bool) -> Result<(), VaultError> {
         let type_doc = self
             .get_object(type_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(type_id.to_string()))?;
         self.reject_locked_schema_doc(&type_doc, crate::schema_tier::SchemaChange::Delete)?;
         let type_key = type_key_of(&type_doc).unwrap_or_else(|| type_doc.id.clone());
+        let default_type = self.space_default_type(&type_doc.space_id)?;
+        if type_key == default_type.canonical_name() {
+            return Err(VaultError::DefaultTypeInUse { key: type_key });
+        }
         if also_bin_objects {
             let object_type = self.resolve_type_from_key(&type_doc.space_id, &type_key);
             let owner = QueryCapability::owner();
@@ -1605,11 +1610,15 @@ impl VaultManager {
     }
 
     pub fn space_default_type(&self, space_id: &str) -> Result<ObjectType, VaultError> {
-        Ok(self
+        let resolved = self
             .indexer
             .get_channel_preferences(space_id)?
             .map(|prefs| prefs.default_object_type)
-            .unwrap_or(ObjectType::Note))
+            .unwrap_or(ObjectType::Note);
+        Ok(match resolved {
+            ObjectType::Page => ObjectType::Note,
+            other => other,
+        })
     }
 
     /// Create an object using the space's default type (content model picker).

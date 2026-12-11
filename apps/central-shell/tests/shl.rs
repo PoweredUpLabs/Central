@@ -155,6 +155,12 @@ mod shl_spc_280_201;
 mod shl_spc_320_201;
 #[path = "suite/shl_spc_410_101.rs"]
 mod shl_spc_410_101;
+#[path = "suite/shl_spc_420_101.rs"]
+mod shl_spc_420_101;
+#[path = "suite/shl_spc_420_201.rs"]
+mod shl_spc_420_201;
+#[path = "suite/shl_spc_420_202.rs"]
+mod shl_spc_420_202;
 #[path = "suite/shl_spc_dashboard_openers.rs"]
 mod shl_spc_dashboard_openers;
 #[path = "suite/shl_spc_sprint51.rs"]
@@ -588,6 +594,15 @@ fn dispatch(module: &str, test: &str) {
         ("shl_spc_410_101", "shl_spc_410_101_space_switcher_popover") => {
             shl_spc_410_101::shl_spc_410_101_space_switcher_popover()
         }
+        ("shl_spc_420_101", "shl_spc_420_101_create_menu_row_actions") => {
+            shl_spc_420_101::shl_spc_420_101_create_menu_row_actions()
+        }
+        ("shl_spc_420_201", "shl_spc_420_201_set_default_type_and_create") => {
+            shl_spc_420_201::shl_spc_420_201_set_default_type_and_create()
+        }
+        ("shl_spc_420_202", "shl_spc_420_202_open_type_page") => {
+            shl_spc_420_202::shl_spc_420_202_open_type_page()
+        }
         (
             "regression_first_launch_wires_shell",
             "regression_first_launch_wires_shell_without_restart",
@@ -1020,6 +1035,12 @@ const TESTS: &[(&str, &str)] = &[
         "shl_spc_320_201_space_conversation_entry",
     ),
     ("shl_spc_410_101", "shl_spc_410_101_space_switcher_popover"),
+    ("shl_spc_420_101", "shl_spc_420_101_create_menu_row_actions"),
+    (
+        "shl_spc_420_201",
+        "shl_spc_420_201_set_default_type_and_create",
+    ),
+    ("shl_spc_420_202", "shl_spc_420_202_open_type_page"),
     (
         "shl_text_input_appends",
         "text_fields_append_past_the_first_character",

@@ -244,6 +244,9 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.SPC.240.203.DSK` Permanent purge from Bin (📋)
 - `SHL.SPC.260.202.DSK` Recently opened stays on this device; recently edited can include the whole space or only the current member (component `widgets-sidebar`, row) (📋) — `space-sidebar.slint`; test is still a name stub; approved 2026-12-11 (CNTRL-T-025)
 - `SHL.SPC.410.101.DSK` Space switcher popover opened from the widgets sidebar header (component `space-switcher-popover`) (📋) — `space-sidebar.slint`; approved 2026-12-11 (CNTRL-T-022)
+- `SHL.SPC.420.101.DSK` New object menu row "⋯" trigger (📋) — `sidebar/create-menu.slint` (#196)
+- `SHL.SPC.420.201.DSK` Set as default action in the New object menu row menu (📋) — `sidebar/create-menu.slint` (#196)
+- `SHL.SPC.420.202.DSK` Open type action in the New object menu row menu (opens type page via `SHL.SPC.220.201`) (📋) — `sidebar/create-menu.slint` (#196)
 
 **SHL.TOP — Zone 3: Topbar**
 

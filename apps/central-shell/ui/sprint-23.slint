@@ -375,35 +375,6 @@ export component Sprint23Chrome inherits Rectangle {
                 }
             }
 
-            if Sprint23Bridge.panel == "SHL.SPC.260.201.DSK" : ActionCard {
-                dewey: "SHL.SPC.260.201.DSK";
-                caption: "Wiki folder";
-                summary: Sprint23Bridge.folder-summary;
-                activate => {
-                    Sprint23Bridge.create-folder();
-                }
-            }
-
-            if Sprint23Bridge.panel == "SHL.SPC.260.301.DSK" : VerticalLayout {
-                spacing: CentralTokens.spacing-xs;
-
-                ActionCard {
-                    dewey: "SHL.SPC.260.301.DSK";
-                    caption: "Wiki";
-                    summary: Sprint23Bridge.wiki-summary;
-                    activate => { }
-                }
-
-                for row[index] in Sprint23Bridge.wiki-rows : DragHit {
-                    row-index: index;
-                    dewey: "SHL.SPC.260.301.DSK";
-                    title: row.title;
-                    commit(source, target) => {
-                        Sprint23Bridge.commit-wiki(source, target);
-                    }
-                }
-            }
-
             if Sprint23Bridge.panel == "SHL.SPC.270.201.DSK" : ActionCard {
                 dewey: "SHL.SPC.270.201.DSK";
                 caption: "Journal";

@@ -75,9 +75,8 @@ Sorted by name.
 | Invoice | `ENG.VLT.310.216.COR` | pack | Page | A bill sent to a client. | — | [`pack-freelance-ops`](../../packs/pack-freelance-ops/type-pack.json) (Packs tab, or with a plugin that needs it) | With pack | `ObjectType::Invoice` |
 | Journal entry | `ENG.VLT.310.217.COR` | pack | Page | A dated personal entry with an optional mood. | `diaryEntry` | Second-Brain Journal (`PCK.JRN`) | With pack | — |
 | Movie | `ENG.VLT.310.218.COR` | pack | Page | A film to watch or already watched. | `movie` | `pack-media-library` | With pack | `ObjectType::Movie` |
-| Note | `ENG.VLT.310.219.COR` | user (default) | Page | A quick piece of writing that leads with the body; the title is optional. Uses the Basic layout (the Note layout was removed Dec 10 so notes can take an icon; stored `note` layouts read as Basic). Today the seed makes one "Page / Note" type under the `note` key, which carries Page's System lock until the Note/Page split (#196). | `note` | — | Alpha | `ObjectType::Note` |
+| Note | `ENG.VLT.310.219.COR` | user (default) | Page | The plain base text type and the fallback when no type is picked. Uses the Basic layout (title, description and properties above the body). There is no Page type (#196); stored `page` slugs resolve to Note. | `note` | — | Alpha | `ObjectType::Note` |
 | Pack | `ENG.VLT.310.220.COR` | system | System | A record of an installed marketplace bundle and what it added, so it can be updated or removed. | — | — | Later | `ObjectType::Pack` |
-| Page | `ENG.VLT.310.221.COR` | system | Page | The plain object every other type builds on, and the type used when none is picked. | `page` | — | Alpha | `ObjectType::Page` |
 | Person | `ENG.VLT.310.222.COR` | pack | Profile | Someone you work with or know, with email, phone and company. | `contact` | Sovereign CRM (`PCK.CRM`) | With pack | `ObjectType::Person` |
 | Profile | `ENG.VLT.310.223.COR` | system | Profile | The owner's own card: display name and picture. | `profile` (shown as Human) | — | Later | seed `profile` |
 | Project | `ENG.VLT.310.224.COR` | user (default) | Page | A body of work that groups related tasks and notes. | `project` | — | Alpha | `ObjectType::Project` |
@@ -103,17 +102,17 @@ Sorted by name.
 
 | Class | Alpha | Later | With pack | Total |
 |---|---|---|---|---|
-| system | 12 | 9 | — | 21 |
+| system | 11 | 9 | — | 20 |
 | user (default) | 3 | 1 | — | 4 |
 | pack | — | — | 16 | 16 |
-| **Total** | **15** | **10** | **16** | **41** |
+| **Total** | **14** | **10** | **16** | **40** |
 
 ## Notes
 
 - **Notes and tasks for alpha.** Note, Task and Project ship pre-installed as User types (default flag). They are linked by the properties *Linked projects*, *Tasks*, *Links* and *Backlinks* (see [`properties.md`](properties.md)). Query, Collection and View are System so the alpha query views (table, board, timeline) have something to save.
 - **Differences from Anytype.** Anytype locks Bookmark, Date, Chat and Discussion and treats audio and video as built-in file kinds. Central keeps alpha smaller: Bookmark and Date come later, audio and video stay plain Files until the media pack is installed. Anytype has no View, Agent, Connector, Pack or Share grant type; Central needs them for saved views, Pepper, the marketplace and UCAN sharing.
 - **Layouts.** User types pick Basic, Profile or Task (`ObjectLayout`; stored as `basic`, `profile` or `action`). System-only Set, Collection and Bookmark show read-only in the Layout widget (`SHL.RSB.320`). The widget also sets header position (left, center, right), properties view (line, or list), full width, and whether Description shows; see `CVS.SCM.210.204.DSK`. Description is shown or hidden by a flag on the type (#198); each object keeps its text.
-- **Seed library.** `ENG.VLT.250.203.COR` (`install_central_seed_library`, driven by `crates/db-core/src/catalog.rs`) seeds every Space — including the first-run Personal Vault — with the 14 Alpha type objects listed here (all Alpha rows except `Space`, which is a `SpaceConfig` record). `eng_vlt_250_203` checks this table against `catalog.rs`.
+- **Seed library.** `ENG.VLT.250.203.COR` (`install_central_seed_library`, driven by `crates/db-core/src/catalog.rs`) seeds every Space — including the first-run Personal Vault — with the 13 Alpha type objects listed here (all Alpha rows except `Space`, which is a `SpaceConfig` record). `eng_vlt_250_203` checks this table against `catalog.rs`.
 - **Owner's custom types.** `Efforts`, `Errand`, `Items`, `Human`, `Document`, `Expense`, `User` and `MediaFile` in `ObjectType` are the owner's own types or older aliases (`Human` and `User` map to Person or Space member, `MediaFile` to File). They are not built-ins and are left out on purpose.
 
 ## Sources

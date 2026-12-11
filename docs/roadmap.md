@@ -497,7 +497,7 @@ An entry is done when a Space created by the alpha build has it, with the right 
 - [x] `ENG.VLT.310.205.COR` Collection type
 - [x] `ENG.VLT.310.213.COR` File type
 - [x] `ENG.VLT.310.215.COR` Image type
-- [ ] `ENG.VLT.310.221.COR` Page type
+- [x] `ENG.VLT.310.221.COR` Page type 🗄 (retired in #196; Note is the sole base text type)
 - [x] `ENG.VLT.310.225.COR` Property type
 - [x] `ENG.VLT.310.226.COR` Property option type
 - [x] `ENG.VLT.310.227.COR` Query type
@@ -509,7 +509,7 @@ An entry is done when a Space created by the alpha build has it, with the right 
 
 #### Default types
 
-- [ ] `ENG.VLT.310.219.COR` Note type
+- [x] `ENG.VLT.310.219.COR` Note type
 - [x] `ENG.VLT.310.224.COR` Project type
 - [x] `ENG.VLT.310.234.COR` Task type
 
@@ -634,7 +634,7 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `SHL.SPC.320.201.DSK` Space conversation entry on the Space sidebar
 - [ ] `CVS.BLK.260.201.DSK` Conversation layout with messages, authors, and mark-as-read
 - [ ] `ENG.VLT.250.201.COR` Journal collection: one page per calendar day; when two devices create the same day, the lowest id is the page shown
-- [ ] `ENG.VLT.250.202.COR` Wiki tree on ordinary pages: parent, order, and a folder flag
+- [ ] `ENG.VLT.250.202.COR` Wiki tree on ordinary pages: parent, order, and a folder flag 🗄 (retired in #196; hierarchy is Up #198)
 - [ ] `CVS.SCM.250.201.DSK` Optional type bundles install when the user asks, and a second device adopts the same definitions
 
 ### Suggested sprint 20 — Seeds, files, members, history, and keys
@@ -720,8 +720,8 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `SHL.SPC.250.203.DSK` Drag sidebar entries to reorder them
 - [ ] `SHL.SPC.280.101.DSK` Manage widgets-rail sections: reorder, hide, and restore <!-- tests: shl_spc_280_101_* in apps/central-shell -->
 - [ ] `SHL.SPC.280.201.DSK` Edit widgets control on the widgets sidebar <!-- tests: shl_spc_280_201_* in apps/central-shell -->
-- [ ] `SHL.SPC.260.201.DSK` Create a folder in the wiki tree
-- [ ] `SHL.SPC.260.301.DSK` Drag a wiki page to a new parent or a new position among its siblings
+- [ ] `SHL.SPC.260.201.DSK` Create a folder in the wiki tree 🗄 (retired in #196; hierarchy is Up #198)
+- [ ] `SHL.SPC.260.301.DSK` Drag a wiki page to a new parent or a new position among its siblings 🗄 (retired in #196; hierarchy is Up #198)
 - [ ] `SHL.SPC.270.201.DSK` Open today’s journal page, creating that day’s page when it is missing
 - [ ] `SHL.SPC.240.204.DSK` Restore or purge several bin items in one action
 - [ ] `SHL.CHN.410.202.DSK` Delete a Space after the user types its name

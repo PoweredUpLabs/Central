@@ -48,8 +48,20 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **Note as sole base text type (no Page type) and New object row menu**
+  (`CNTRL-F-034` / #196, branch `antigrav/cntrl-f-034-note-base-type`):
+  removed the Page type from `catalog.rs` and `SYSTEM_TYPE_KEYS`; Note (`note`)
+  is a User default type with Basic layout and the Space default fallback;
+  `resolve_type_from_key` maps `page`, `note`, and `page / note` to
+  `ObjectType::Note`; `reconcile_schema_tiers` idempotently renames legacy
+  "Page / Note" to "Note" / "Notes", moves any `ObjectType::Page` objects to
+  `ObjectType::Note`, and bins any `"page"` type object; `bin_type_object`
+  refuses the Space default type with `VaultError::DefaultTypeInUse`; retired
+  the Sprint 23 wiki UI panels (`SHL.SPC.260.201`/`301`); and added the New
+  object menu row "⋯" menu (`SHL.SPC.420.101.DSK`) with **Set as default**
+  (`SHL.SPC.420.201.DSK`) and **Open type** (`SHL.SPC.420.202.DSK`).
 - **User properties flow in Space settings** (`CNTRL-F-033` / #195, branch
-  `antigrav/cntrl-f-033-user-properties`, open): made every property's format
+  `antigrav/cntrl-f-033-user-properties`): made every property's format
   fixed once created (`set_property_object_format` returns `FormatFixed` for
   both System and User properties; `PropertyEditSidebar` shows format as
   read-only text); added User-only **Delete property** (`CVS.SCM.230.210.DSK`)

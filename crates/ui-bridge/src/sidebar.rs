@@ -149,6 +149,10 @@ pub enum SidebarIntent {
         space_id: String,
         home: SpaceHome,
     },
+    SetDefaultType {
+        space_id: String,
+        type_key: String,
+    },
     CreateObject {
         type_id: String,
         template_id: Option<String>,
@@ -537,6 +541,20 @@ pub fn apply_sidebar_intent(
         SidebarIntent::SetHome { space_id, home } => {
             write_home(vault, space_id, home)?;
             session.home_label = home.label(vault);
+        }
+        SidebarIntent::SetDefaultType { space_id, type_key } => {
+            let target_space = if space_id.is_empty() {
+                session.space_id.as_str()
+            } else {
+                space_id.as_str()
+            };
+            if let Some(type_doc) = vault.type_object_by_key(target_space, type_key)? {
+                vault.set_space_default_type(target_space, &type_doc.id)?;
+                session.default_type_key = vault
+                    .space_default_type(target_space)?
+                    .canonical_name()
+                    .to_string();
+            }
         }
         SidebarIntent::CreateObject {
             type_id,
