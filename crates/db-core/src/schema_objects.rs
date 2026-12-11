@@ -18,11 +18,11 @@ use crate::model::type_object::{
     type_key_of, type_layout_of, type_name, type_panel_properties, type_plural_name, TYPE_KIND,
 };
 use crate::model::values::{
-    layout_type_slug, property_format_slug, read_bool_prop, read_id_list_prop, read_string_prop,
+    object_layout_slug, property_format_slug, read_bool_prop, read_id_list_prop, read_string_prop,
     SYSTEM_PROPERTY_SPECS,
 };
 use crate::types::{
-    ChannelPreferences, HeaderPosition, LayoutType, ObjectDoc, ObjectId, ObjectType,
+    ChannelPreferences, HeaderPosition, ObjectDoc, ObjectId, ObjectLayout, ObjectType,
     ObjectTypeCategory, ObjectTypeLayoutConfig, PropertiesViewMode, PropertyFormat,
     PropertyLibraryRecord, PropertyScope, PropertySection, PropertyUsage, PropertyValue,
     QueryCapability, RegisteredProperty, SelectOptionPill, SidebarViewMode, SpaceMember,
@@ -131,7 +131,7 @@ impl VaultManager {
                     &key,
                     &layout.singular_name,
                     &layout.plural_name,
-                    layout.layout_type.clone(),
+                    layout.layout.clone(),
                 )?;
                 let featured: Vec<String> = layout
                     .header_properties
@@ -395,7 +395,7 @@ impl VaultManager {
         key: &str,
         name: &str,
         plural: &str,
-        layout: LayoutType,
+        layout: ObjectLayout,
     ) -> Result<ObjectDoc, VaultError> {
         let key = key.trim();
         let name = name.trim();
@@ -980,7 +980,7 @@ impl VaultManager {
             } else {
                 ObjectTypeCategory::MyType
             },
-            layout_type: type_layout_of(doc),
+            layout: type_layout_of(doc),
             header_position: crate::model::type_object::type_header_position(doc),
             properties_view: crate::model::type_object::type_properties_view(doc),
             full_width: type_full_width(doc),
@@ -1435,6 +1435,8 @@ impl VaultManager {
                 homepage_object_id: String::new(),
                 homepage_object_title: String::new(),
                 sidebar_view_mode: SidebarViewMode::Widgets,
+                sidebar_section_order: Vec::new(),
+                sidebar_section_hidden: Vec::new(),
                 default_object_type: ObjectType::Note,
                 notifications_enabled: true,
                 remote_storage_relay: None,
@@ -1607,7 +1609,7 @@ impl VaultManager {
                 "hidden_properties",
                 PropertyValue::Objects(hidden.clone()),
             )?;
-            let _ = layout_type_slug(&layout.layout_type);
+            let _ = object_layout_slug(&layout.layout);
             Ok(())
         };
         if let Some(existing) = self.type_object_by_key(space_id, &key)? {
@@ -1619,7 +1621,7 @@ impl VaultManager {
             &key,
             &layout.singular_name,
             &layout.plural_name,
-            layout.layout_type.clone(),
+            layout.layout.clone(),
         )?;
         self.apply_local(&created.id, apply_layout)
     }

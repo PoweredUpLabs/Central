@@ -15,7 +15,44 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+### Changed
+
+- **ViewLayout and ObjectLayout naming** (`CNTRL-T-029` / #232, branch
+  `cursor/viewlayout-objectlayout-naming-19e4`): `LayoutType` → `ObjectLayout`
+  (checkbox layout is `Task`, stored as `action`), `ViewLayoutMode` →
+  `LegacyViewMode`, merged Sprint 15 per-object chrome into `ObjectLayout`,
+  `saved_view_layout` returns `ViewLayout`, and the type sidebar shows one
+  Layout section (Basic, Profile, Task).
+
 ### Added
+
+- **Templates widget in the editing type sidebar** (`CNTRL-F-041` / #205, branch
+  `claude/issue-198-27eee5`): the type's templates as cards with the start of
+  each body (`SHL.RSB.330.101`), a plus that adds and opens "New ‹type›"
+  (`330.201`), and a default pick that waits for Save (`330.202`). The Default
+  template property (`ENG.VLT.320.217`) is read from the type object first.
+  Retires `CVS.SCM.410.202` and the Zone 4 template list.
+- Bank sync in the finance plugin (CNTRL-F-044 / #212). `plugins/finance` connects a bank
+  through SimpleFIN (paste a setup token) or Plaid with your own keys (Hosted Link), and books
+  each transaction as a ledger entry on a BudgetAccount: outflows to `Expenses:Uncategorized`,
+  inflows to `Income:Uncategorized`, no floats, deduped per account. Sync runs on Sync now and
+  at most 6 calls a day per connection over a 90-day window. Bank secrets go to the OS secret
+  store (Secret Service on Linux) through the plugin host, never into object properties. The
+  old bank code in core (`extensions/conn-banking-sync`, `installed-surfaces` banking and its
+  sample panel) is removed. Codes `PLG.BNK.410.001`, `410.201`, `420.201`, `610.101`,
+  `610.201`, `610.401`.
+- **Editing type sidebar** (`CNTRL-F-039` / #203, branch
+  `claude/project-thread-wxmg97`, [#262](https://github.com/PoweredUpLabs/Central/pull/262)). Edit type in the properties
+  sidebar now shows the editing type sidebar in its place (`SHL.RSB.220.101.DSK`);
+  the Types panel's Edit opens the same sidebar with its preview. Name and plural
+  are a draft until Save; Cancel, × or a click outside drops them and puts back
+  any Layout or Description change (`SHL.RSB.220.201.DSK`). A System type's name
+  is read-only and its plural can change (`SHL.RSB.310.201.DSK`). The old Sprint
+  15 "Type settings" row and `CVS.SCM.410.101.DSK` are retired.
+- **Widgets rail: Edit widgets / manage sections** (`CNTRL-F-047` / #233). Edit widgets
+  (`SHL.SPC.280.201.DSK`) opens manage-sections (`SHL.SPC.280.101.DSK`) to reorder, hide,
+  and restore widget-rail sections; widget rows can be reordered and removed in edit mode.
+  Section order persists in Space channel preferences.
 
 - **Packs as plugin dependencies** (`CNTRL-F-043` / #217, branch
   `claude/project-thread-wxmg97`, [#256](https://github.com/PoweredUpLabs/Central/pull/256)). A plugin that lists type packs in

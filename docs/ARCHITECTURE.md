@@ -23,8 +23,8 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
 ### 1. Core Taxonomy
 
 * **`Object`:** The atomic CRDT document (backed by `automerge`) signed by the author's Ed25519 private key.
-* **`Type`:** Schema definition defining required/optional properties and which types its object properties may link to.
-* **`View`:** A saved visual query object (`system/view`) specifying layout mode (`Kanban`, `Table`, `Timeline24h`, `DoubleEntryLedger`, `ReceiptInspector`, `InvoicePreview`, `RoadmapVoting`), filter AST predicates, sorting, and grouping rules.
+* **`Type`:** Schema definition defining required/optional properties, which types its object properties may link to, and a default **Layout** (`ObjectLayout`: how objects of that type open; UI label "Layout").
+* **`View`:** A saved visual query object (`system/view`) with a **Layout** (`ViewLayout`: Grid, List, Gallery, Kanban, Calendar, Graph; Schedule and Timeline when shipped) plus filter AST predicates, sorting, and grouping rules. Older saved views still carry a legacy `layout_mode` slug; `ViewLayout::from_legacy_slug` maps it onto `ViewLayout`. Plugin canvases such as ledger and receipt inspectors are not view layouts.
 * **`Space`:** A cryptographically isolated vault partition governed by UCAN capability tokens. Fresh vaults seed a private **Personal Vault** Space; users create additional Spaces/channels as needed.
 * **`Agent`:** A first-class object (`system/agent`) holding system prompts, model routing preferences (local vs. cloud), temperature, MCP tool grants, scoped memory Space IDs, and links to active conversation thread objects. Opening an Agent object opens a chat with its context; objects and other agents can query it directly. **Pepper** is the built-in agent runtime.
 * **`Tool`:** A discrete, executable capability (compiled to `.wasm` or native IPC binary) exposed to the user UI and the AI Agent via Model Context Protocol (MCP) schemas.

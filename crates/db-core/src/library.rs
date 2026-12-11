@@ -231,12 +231,26 @@ impl VaultManager {
         space_id: &str,
         type_key: &str,
     ) -> Result<Option<String>, VaultError> {
+        // Dewey: `ENG.VLT.320.217.COR` — the type object's Default template property is
+        // the one store; the old `type_installs` row is read only when it has none.
+        if let Some(type_doc) = self.type_object_by_key(space_id, type_key)? {
+            if let Some(id) = type_doc
+                .public_properties
+                .get("default_template_id")
+                .and_then(PropertyValue::as_text)
+                .filter(|id| !id.is_empty())
+            {
+                return Ok(Some(id.to_string()));
+            }
+        }
         let canonical = self
             .resolve_type_from_key(space_id, type_key)
             .canonical_name()
             .to_string();
         let row = self.indexer.get_type_install(space_id, &canonical)?;
-        Ok(row.and_then(|(_, template_id)| template_id))
+        Ok(row
+            .and_then(|(_, template_id)| template_id)
+            .filter(|id| !id.is_empty()))
     }
 
     /// Dewey: `CVS.SCM.220.203.DSK` — stamp the source template id and version on a new object.

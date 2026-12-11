@@ -54,8 +54,8 @@ Sorted by name.
 | Cover | `ENG.VLT.320.213.COR` | system | Image or color | User | Every object | A banner image or color behind the header, with a focal position. | `coverId`, `coverType`, `coverX`, `coverY`, `coverScale` | — | Later |
 | Created by | `ENG.VLT.320.214.COR` | system | Objects (Space member) | App | Every object | The member who created the object. | `creator` | — | Alpha |
 | Created date | `ENG.VLT.320.215.COR` | system | Date | App | Every object | When the object was created. | `createdDate` | — | Alpha |
-| Default layout | `ENG.VLT.320.216.COR` | system | Select | User | Type | How new objects of this type open. | `recommendedLayout` | — | Alpha |
-| Default template | `ENG.VLT.320.217.COR` | system | Objects (Template) | User | Type | The template offered first when an object of this type is created. | `defaultTemplateId` | — | Later |
+| Default layout | `ENG.VLT.320.216.COR` | system | Select | User | Type | How new objects of this type open (`ObjectLayout` slug: `basic`, `profile`, `action`, …). | `recommendedLayout` | — | Alpha |
+| Default template | `ENG.VLT.320.217.COR` | system | Objects (Template) | User | Type | The template offered first when an object of this type is created. | `defaultTemplateId` | — | Alpha |
 | Default value | `ENG.VLT.320.218.COR` | system | Same as the property | User | Property | The value a new object starts with. | `relationDefaultValue` | — | Later |
 | Default view | `ENG.VLT.320.219.COR` | system | Select | User | Type | Which view opens when the type's list is opened. | `defaultViewType` | — | Later |
 | Description | `ENG.VLT.320.220.COR` | system | Long text | User | Every object | A short summary under the title. | `description` | — | Alpha |
@@ -83,7 +83,7 @@ Sorted by name.
 | Last modified date | `ENG.VLT.320.241.COR` | system | Date | App | Every object | When the latest change was made. | `lastModifiedDate` | — | Alpha |
 | Last opened date | `ENG.VLT.320.242.COR` | system | Date | App | Every object | When the object was last opened on this account's devices. | `lastOpenedDate` | — | Alpha |
 | Last used date | `ENG.VLT.320.243.COR` | system | Date | App | Type | When the type was last picked, so pickers can list recent types first. | `lastUsedDate` | — | Later |
-| Layout | `ENG.VLT.320.244.COR` | system | Select | User | Every object | How this object opens; it starts from its type's default layout. | `layout` | — | Alpha |
+| Layout | `ENG.VLT.320.244.COR` | system | Select | User | Every object | How this object opens (`ObjectLayout`; same slugs as the type default). | `layout` | — | Alpha |
 | Library | `ENG.VLT.320.286.COR` | user (default) | Select | User | Note | The note's library code in a Zettelkasten, such as 100.1; sorting by it keeps related notes together. Shown in a note's header (#198; class pending owner review). | — | — | Alpha |
 | Linked projects | `ENG.VLT.320.245.COR` | user (default) | Objects (Project) | User | Task, Note | The projects this task or note belongs to. | `linkedProjects` | — | Alpha |
 | Links | `ENG.VLT.320.246.COR` | system | Objects | App | Every object | Objects this one links to from its body or properties. | `links` | — | Alpha |

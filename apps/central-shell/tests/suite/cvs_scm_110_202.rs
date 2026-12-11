@@ -20,7 +20,7 @@ pub fn cvs_scm_110_202_type_delete_keep_or_bin() {
             "keep_type",
             "Keep Type",
             "Keep Types",
-            db_core::LayoutType::Basic,
+            db_core::ObjectLayout::Basic,
         )
         .expect("type");
     let keep_obj = vault_mgr
@@ -37,7 +37,7 @@ pub fn cvs_scm_110_202_type_delete_keep_or_bin() {
             "bin_type",
             "Bin Type",
             "Bin Types",
-            db_core::LayoutType::Basic,
+            db_core::ObjectLayout::Basic,
         )
         .expect("type");
     let bin_obj = vault_mgr

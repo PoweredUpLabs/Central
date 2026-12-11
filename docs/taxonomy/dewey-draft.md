@@ -271,6 +271,14 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RSB`, not `CVS` (
 - `SHL.RSB.210.101.DSK` Properties sidebar: title, Edit type button (value `edit-type`), and one row per property in the type's Header then Properties panel order; Hidden never shows; app-set values (Created by, dates) read-only (📋) — `ui/inspector.slint`; #201
 - `SHL.RSB.210.202.DSK` Local section: properties on this object only, not on its type; collapsed when the sidebar opens; values `collapsed`/`expanded` (header), `hint`, `add` (plus), `to-type:<key>` (Add to type); group value `local:<keys>` — `ui/inspector.slint`; #202
 - ~~`CVS.BLK.130.101.DSK`~~ Properties sidebar — **retired** 2026-12-11, replaced by `SHL.RSB.210.101.DSK` (#201); not reused
+- `SHL.RSB.220.101.DSK` Editing type sidebar: Cancel and Save at the top, then type name and plural, Layout, Templates and Properties; opens from Edit type in the properties sidebar (in the frame's `edit-type` mode) and from the Types panel's Edit (value `edit:<type id>`); its value is `type:<id>;widgets:names,layout,templates,properties` (📋) — `ui/schema/type-edit-sidebar.slint`, `ui/cvs-scm.slint`; #203
+- `SHL.RSB.220.201.DSK` Cancel and Save the editing type sidebar's draft (values `cancel`, `save`; the × is `close` and cancels) (📋) — `ui/schema/type-edit-sidebar.slint`; #203
+- `SHL.RSB.310.201.DSK` Type name and plural name fields (description `name`, `plural`); a System type's name is read-only, its plural is not (📋) — `ui/schema/type-edit-sidebar.slint`; #203
+- ~~`CVS.SCM.410.101.DSK`~~ Type-settings sidebar — **retired** 2026-12-11, replaced by `SHL.RSB.220.101.DSK` (#203); not reused
+- `SHL.RSB.330.101.DSK` Templates widget cards: the type's templates in title order, each with its icon, name and the start of its body; the default card is outlined; a click opens the template in Zone 4 and keeps the sidebar and its draft (list value `cards:<ids>;default:<id>`, card value `<template id>`) (📋) — `ui/rsb/templates-widget.slint`; #205
+- `SHL.RSB.330.201.DSK` Plus adds a "New ‹type›" template and opens it; it is the default only when the type had none (value `add`) (📋) — `ui/rsb/templates-widget.slint`; #205
+- `SHL.RSB.330.202.DSK` Set the default template (value `<template id>`); waits for Save, can be changed but not cleared (📋) — `ui/rsb/templates-widget.slint`; #205
+- ~~`CVS.SCM.410.202.DSK`~~ Default template and view in type settings — **retired** 2026-12-11, replaced by `SHL.RSB.330.202.DSK` (#205); default view gets its own code when designed; not reused
 
 **SHL.SET — Settings & Vault Admin**
 
@@ -368,7 +376,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `CVS.QRY.220.205.DSK` A set's board shows one card per object in each column (📋)
 - `CVS.QRY.230.201.DSK` TimelineView 24-hour schedule grid (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `CVS.QRY.240.101.DSK` GalleryView visual card grid UI (📋) — prior evidence (unverified, was 🧪): gallery tab in `shell.slint`
-- `CVS.QRY.240.201.DSK` **Prerequisite:** add `ViewLayoutMode::Gallery` to `db-core` + indexer/migration (📋) — prior evidence (unverified, was 📋): **strict gate before Gallery → ✅**; no code in this PR
+- `CVS.QRY.240.201.DSK` **Prerequisite:** add `ViewLayout::Gallery` to `db-core` + indexer/migration (📋) — prior evidence (unverified, was 📋): **strict gate before Gallery → ✅**; no code in this PR
 - `CVS.QRY.240.102.DSK` Gallery CAS thumbnail binding (<20KB) (📋) — prior evidence (unverified, was 📋): depends on `.240.201`
 - `CVS.QRY.420.001.DSK` RadialClockPicker analog dial (📋) — prior evidence (unverified, was 🧪): hour/duration quick controls only; not full analog component
 
@@ -505,7 +513,13 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **PLG.BNK**
 
+- `PLG.BNK.010.101.DSK` Bank sync provider registry and plugin.toml entries (📋)
+- `PLG.BNK.410.001.DSK` Connect a bank picker, one card per option with cost and data path (📋)
+- `PLG.BNK.410.201.DSK` SimpleFIN setup: paste setup token, claim, store access URL (📋)
+- `PLG.BNK.420.201.DSK` Plaid with your own keys: keys, Hosted Link, token exchange (📋)
+- `PLG.BNK.610.101.DSK` Scheduled and manual sync within provider limits (📋)
 - `PLG.BNK.610.201.DSK` Banking-Sync encrypted setup & ingestion (📋)
+- `PLG.BNK.610.401.DSK` Bank secrets live in the OS secret store, never in objects or sync (📋)
 
 **PLG.GML**
 
@@ -639,7 +653,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | 2 | MKT tab codes | **`THB` / `TPK` / `TTL` / `TPL`** (distinct from layers) |
 | 3 | Reserved ranges | SSS **500–799** and FFF **600–999** accepted as written |
 | 4 | Bundled rows | Split now — one ID per feature with audited status |
-| 5 | Gallery | Stays **🧪**; prerequisite `CVS.QRY.240.201.DSK` (`ViewLayoutMode::Gallery` + migration) is **📋**; no code yet |
+| 5 | Gallery | Stays **🧪**; prerequisite `CVS.QRY.240.201.DSK` (`ViewLayout::Gallery` + migration) is **📋**; no code yet |
 | 6 | `AGT.RTR` | Stays **🧪** (platform **`COR`**) |
 | 7 | Server title | **Headless Docker / NAS Server Node** (no Ugreen) |
 | 8 | Grep regex | `\b[A-Z]{3}\.[A-Z]{3}\.\d{3}\.\d{3}\.[A-Z]{3}(?:-\d{3})?\b` |

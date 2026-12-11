@@ -2,10 +2,10 @@
 //! Space folders, UCAN members, local API keys, and relay pointer updates.
 
 use crate::types::{
-    Blake3Hash, FilterPredicate, HeaderPosition, LayoutType, LocalApiKey, LocalApiKeyAccess,
-    ObjectChangeRevision, ObjectDoc, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig,
-    PropertiesViewMode, PropertyFormat, PropertyValue, QueryCapability, RegisteredProperty,
-    SpaceConfig, SpaceMember, UcanMemberCapability,
+    Blake3Hash, FilterPredicate, HeaderPosition, LocalApiKey, LocalApiKeyAccess,
+    ObjectChangeRevision, ObjectDoc, ObjectLayout, ObjectType, ObjectTypeCategory,
+    ObjectTypeLayoutConfig, PropertiesViewMode, PropertyFormat, PropertyValue, QueryCapability,
+    RegisteredProperty, SpaceConfig, SpaceMember, UcanMemberCapability,
 };
 use crate::vault::{VaultError, VaultManager};
 use ed25519_dalek::Signer;
@@ -51,7 +51,7 @@ struct SeedSpec {
     singular: &'static str,
     plural: &'static str,
     icon: &'static str,
-    layout: LayoutType,
+    layout: ObjectLayout,
 }
 
 struct SystemPropertySpec {
@@ -67,77 +67,77 @@ fn central_seed_specs() -> Vec<SeedSpec> {
             singular: "Page",
             plural: "Pages",
             icon: "home",
-            layout: LayoutType::Basic,
+            layout: ObjectLayout::Basic,
         },
         SeedSpec {
             object_type: ObjectType::Note,
             singular: "Note",
             plural: "Notes",
             icon: "home",
-            layout: LayoutType::Basic,
+            layout: ObjectLayout::Basic,
         },
         SeedSpec {
             object_type: ObjectType::Task,
             singular: "Task",
             plural: "Tasks",
             icon: "check_box",
-            layout: LayoutType::Action,
+            layout: ObjectLayout::Task,
         },
         SeedSpec {
             object_type: ObjectType::Custom("profile".to_string()),
             singular: "Profile",
             plural: "Profiles",
             icon: "person",
-            layout: LayoutType::Profile,
+            layout: ObjectLayout::Profile,
         },
         SeedSpec {
             object_type: ObjectType::Bookmark,
             singular: "Bookmark",
             plural: "Bookmarks",
             icon: "star",
-            layout: LayoutType::Bookmark,
+            layout: ObjectLayout::Bookmark,
         },
         SeedSpec {
             object_type: ObjectType::File,
             singular: "File",
             plural: "Files",
             icon: "extension",
-            layout: LayoutType::Basic,
+            layout: ObjectLayout::Basic,
         },
         SeedSpec {
             object_type: ObjectType::Image,
             singular: "Image",
             plural: "Images",
             icon: "star",
-            layout: LayoutType::Basic,
+            layout: ObjectLayout::Basic,
         },
         SeedSpec {
             object_type: ObjectType::Audio,
             singular: "Audio",
             plural: "Audio",
             icon: "notifications",
-            layout: LayoutType::Basic,
+            layout: ObjectLayout::Basic,
         },
         SeedSpec {
             object_type: ObjectType::Video,
             singular: "Video",
             plural: "Videos",
             icon: "notifications",
-            layout: LayoutType::Basic,
+            layout: ObjectLayout::Basic,
         },
         SeedSpec {
             object_type: ObjectType::Query,
             singular: "Query",
             plural: "Queries",
             icon: "search",
-            layout: LayoutType::Set,
+            layout: ObjectLayout::Set,
         },
         SeedSpec {
             object_type: ObjectType::Collection,
             singular: "Collection",
             plural: "Collections",
             icon: "hub",
-            layout: LayoutType::Collection,
+            layout: ObjectLayout::Collection,
         },
     ]
 }
@@ -323,7 +323,7 @@ impl VaultManager {
                 plural_name: spec.plural.to_string(),
                 icon_token: spec.icon.to_string(),
                 category: ObjectTypeCategory::SystemType,
-                layout_type: spec.layout,
+                layout: spec.layout,
                 header_position: HeaderPosition::Left,
                 properties_view: PropertiesViewMode::Line,
                 full_width: false,

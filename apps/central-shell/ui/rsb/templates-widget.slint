@@ -1,0 +1,150 @@
+// SHL.RSB.330 — Templates widget in the editing-type sidebar (#205, CNTRL-F-041).
+//
+// The type's templates as cards. Codes:
+//   SHL.RSB.330.101.DSK  template cards (list value `cards:<ids>;default:<id>`;
+//                        a card's value is its template id, a click opens it)
+//   SHL.RSB.330.201.DSK  plus adds a template
+//   SHL.RSB.330.202.DSK  set the default template (value is the template id);
+//                        the pick waits for the sidebar's Save
+
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { UiTemplateCard } from "../models.slint";
+
+component TemplateCard inherits Rectangle {
+    in property <UiTemplateCard> card;
+    in property <bool> is-default;
+    callback open();
+    callback make-default();
+
+    min-height: 64px;
+    border-radius: CentralTokens.radius-md;
+    background: open-touch.has-hover ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-canvas;
+    border-width: root.is-default ? 2px : 1px;
+    border-color: root.is-default ? CentralTokens.color-accent-primary : CentralTokens.color-border-subtle;
+
+    open-touch := TouchArea {
+        accessible-role: button;
+        accessible-label: "SHL.RSB.330.101.DSK";
+        accessible-value: root.card.id;
+        accessible-description: root.card.name + (root.card.block_preview == "" ? "" : "\n" + root.card.block_preview);
+        clicked => { root.open(); }
+    }
+
+    HorizontalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-sm;
+        Image {
+            source: CentralIcons.page;
+            width: 16px;
+            height: 16px;
+            y: 2px;
+            colorize: CentralTokens.color-text-muted;
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 2px;
+            alignment: start;
+            Text {
+                text: root.card.name;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                font-weight: 600;
+                overflow: elide;
+            }
+            if root.card.block_preview != "" : Text {
+                text: root.card.block_preview;
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                wrap: word-wrap;
+                overflow: elide;
+                max-height: 44px;
+            }
+        }
+        if root.is-default : Text {
+            text: "Default";
+            color: CentralTokens.color-accent-primary;
+            font-size: CentralTokens.font-caption;
+            font-weight: 600;
+        }
+        if !root.is-default : Rectangle {
+            width: 76px;
+            height: 22px;
+            border-radius: CentralTokens.radius-xs;
+            background: default-touch.has-hover ? CentralTokens.color-bg-surface-card : transparent;
+            Text {
+                text: "Set default";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            default-touch := TouchArea {
+                accessible-role: button;
+                accessible-label: "SHL.RSB.330.202.DSK";
+                accessible-value: root.card.id;
+                clicked => { root.make-default(); }
+            }
+        }
+    }
+}
+
+/// SHL.RSB.330 — Templates widget. Adding or opening a template acts at once; the
+/// default pick (`default-template`) is part of the sidebar's draft.
+export component TemplatesWidget inherits VerticalLayout {
+    in property <[UiTemplateCard]> templates;
+    // Comma-separated ids in card order, for the list's value.
+    in property <string> template-ids;
+    in property <string> default-template;
+    callback add();
+    callback open(/* template id */ string);
+    callback set-default(/* template id */ string);
+
+    spacing: CentralTokens.spacing-sm;
+
+    HorizontalLayout {
+        height: 24px;
+        Text {
+            text: "Templates";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 600;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+        Rectangle {
+            width: 24px;
+            border-radius: CentralTokens.radius-xs;
+            background: add-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+            Image {
+                source: CentralIcons.add;
+                width: 16px;
+                height: 16px;
+                colorize: CentralTokens.color-text-secondary;
+            }
+            add-touch := TouchArea {
+                accessible-role: button;
+                accessible-label: "SHL.RSB.330.201.DSK";
+                accessible-value: "add";
+                clicked => { root.add(); }
+            }
+        }
+    }
+
+    VerticalLayout {
+        spacing: CentralTokens.spacing-xs;
+        accessible-role: list;
+        accessible-label: "SHL.RSB.330.101.DSK";
+        accessible-value: "cards:" + root.template-ids + ";default:" + root.default-template;
+        for card in root.templates : TemplateCard {
+            card: card;
+            is-default: card.id == root.default-template;
+            open => { root.open(card.id); }
+            make-default => { root.set-default(card.id); }
+        }
+        if root.templates.length == 0 : Text {
+            text: "No templates yet. Press + to add one.";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+        }
+    }
+}

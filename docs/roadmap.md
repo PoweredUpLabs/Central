@@ -90,6 +90,10 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.RSB.110.301.DSK` Properties button (Lucide info) and Ctrl+Shift+R open and close the right sidebar <!-- #200; tests: shl_rsb_110_301_*; not promoted pending Joshua review -->
 - [ ] `SHL.RSB.210.101.DSK` Properties sidebar: the object's properties with their values in the type's order (Header, then Properties panel; Hidden never shows), with an Edit type button; replaces the old object-page properties panel <!-- #201; tests: shl_rsb_210_101_*; not promoted pending Joshua review -->
 - [ ] `SHL.RSB.210.202.DSK` Local section: properties added to this object only, collapsed by default with a hint; Add to type moves one into the type's Properties panel <!-- #202; tests: shl_rsb_210_202_*; not promoted pending Joshua review -->
+- [ ] `SHL.RSB.220.101.DSK` Editing type sidebar: Cancel and Save, type name and plural, Layout, Templates and Properties (replaces `CVS.SCM.410.101`, retired) <!-- #203; tests: shl_rsb_220_101_*; not promoted pending Joshua review -->
+- [ ] `SHL.RSB.330.101.DSK` Templates widget: the type's templates as cards with the start of each body; the default is outlined; a click opens one beside the sidebar <!-- #205; tests: shl_rsb_330_101_*; not promoted pending Joshua review -->
+- [ ] `SHL.RSB.330.201.DSK` Templates widget plus adds a template for the type <!-- #205; tests: shl_rsb_330_201_*; not promoted pending Joshua review -->
+- [ ] `SHL.RSB.330.202.DSK` Set the type's default template from the Templates widget; applies on Save (replaces `CVS.SCM.410.202`, retired) <!-- #205; tests: shl_rsb_330_202_*; not promoted pending Joshua review -->
 
 #### `SHL.ONB`
 
@@ -165,7 +169,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `CVS.QRY.220.301.DSK` Kanban column menu: hide a group, colour a group, and restore hidden groups <!-- sprint 47; not promoted pending Joshua review -->
 - [ ] `CVS.QRY.230.201.DSK` TimelineView 24-hour schedule grid <!-- prior evidence unverified (✅): n/a -->
 - [ ] `CVS.QRY.240.101.DSK` GalleryView visual card grid UI <!-- prior evidence unverified (🧪): gallery tab in `shell.slint` -->
-- [ ] `CVS.QRY.240.201.DSK` **Prerequisite:** add `ViewLayoutMode::Gallery` to `db-core` + indexer/migration <!-- prior evidence unverified (📋): **strict gate before Gallery → ✅**; no code in this PR -->
+- [ ] `CVS.QRY.240.201.DSK` **Prerequisite:** add `ViewLayout::Gallery` to `db-core` + indexer/migration <!-- prior evidence unverified (📋): **strict gate before Gallery → ✅**; no code in this PR -->
 - [ ] `CVS.QRY.240.102.DSK` Gallery CAS thumbnail binding (<20KB) <!-- prior evidence unverified (📋): depends on `.240.201` -->
 - [ ] `CVS.QRY.240.301.DSK` Gallery cards honour size, cover property, fit or fill, and icon visibility <!-- sprint 47; not promoted pending Joshua review -->
 - [ ] `CVS.QRY.250.301.DSK` List view switches between compact and regular row styles <!-- sprint 47; not promoted pending Joshua review -->
@@ -309,7 +313,13 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `PLG.BNK`
 
-- [ ] `PLG.BNK.610.201.DSK` Banking-Sync encrypted setup & ingestion <!-- tests: plg_bnk_610_201_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `PLG.BNK.010.101.DSK` Bank sync provider registry and plugin.toml entries <!-- tests: plg_bnk_010_101_* in plugins/finance (#212) -->
+- [ ] `PLG.BNK.410.001.DSK` Connect a bank picker, one card per option with cost and data path <!-- tests: plg_bnk_410_001_* in plugins/finance (#212) -->
+- [ ] `PLG.BNK.410.201.DSK` SimpleFIN setup: paste setup token, claim, store access URL <!-- tests: plg_bnk_410_201_* in plugins/finance (#212) -->
+- [ ] `PLG.BNK.420.201.DSK` Plaid with your own keys: keys, Hosted Link, token exchange <!-- tests: plg_bnk_420_201_* in plugins/finance (#212) -->
+- [ ] `PLG.BNK.610.101.DSK` Scheduled and manual sync within provider limits <!-- tests: plg_bnk_610_101_* in plugins/finance (#212) -->
+- [ ] `PLG.BNK.610.201.DSK` Banking-Sync encrypted setup & ingestion <!-- tests: plg_bnk_610_201_* in plugins/finance (#212); moved from core -->
+- [ ] `PLG.BNK.610.401.DSK` Bank secrets live in the OS secret store, never in objects or sync <!-- tests: plg_bnk_610_401_* in plugins/finance (#212) -->
 
 #### `PLG.GML`
 
@@ -502,6 +512,7 @@ An entry is done when a Space created by the alpha build has it, with the right 
 - [ ] `ENG.VLT.320.214.COR` Created by property
 - [ ] `ENG.VLT.320.215.COR` Created date property
 - [ ] `ENG.VLT.320.216.COR` Default layout property
+- [ ] `ENG.VLT.320.217.COR` Default template property: stored on the type object; new objects of the type start from it <!-- #205; tests: eng_vlt_320_217_default_template_property in crates/db-core/tests/eng_vlt_320_217.rs -->
 - [ ] `ENG.VLT.320.220.COR` Description property <!-- #198; tests: eng_vlt_320_220_description_switch_per_type in crates/db-core/tests/eng_vlt_320_note_header.rs -->
 - [ ] `ENG.VLT.320.221.COR` Done property
 - [ ] `ENG.VLT.320.225.COR` Favorite property
@@ -563,9 +574,7 @@ The object menu calls existing rows where the behavior is already listed: change
 ### Suggested sprint 15 — Object chrome
 
 - [ ] `CVS.BLK.140.001.DSK` Open an object in the layout its type recommends: document, note, task, profile, bookmark, query, collection, or media
-- [ ] `CVS.SCM.410.101.DSK` Type-settings sidebar: singular and plural name, icon, layout, header alignment, full width, and how featured properties are drawn
 - [ ] `CVS.SCM.410.201.DSK` In type settings, assign each property to featured, sidebar, files, or hidden
-- [ ] `CVS.SCM.410.202.DSK` Set the type’s default template and default view from the type-settings sidebar
 - [ ] `CVS.BLK.410.001.DSK` Top-right object menu; omit an action the object is not allowed to perform
 - [ ] `CVS.BLK.410.202.DSK` Menu: open this object with a different layout
 - [ ] `CVS.BLK.410.203.DSK` Menu: duplicate the object, copying property values and the body; file bytes and saved views remain on the source
@@ -700,6 +709,8 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `SHL.SPC.110.202.DSK` Choose the Space home: a widget board, the link graph, or one object
 - [ ] `SHL.SPC.250.202.DSK` A new type appears as a sidebar widget that can be removed or hidden while the type remains, and a list widget shows a capped number of rows
 - [ ] `SHL.SPC.250.203.DSK` Drag sidebar entries to reorder them
+- [ ] `SHL.SPC.280.101.DSK` Manage widgets-rail sections: reorder, hide, and restore <!-- tests: shl_spc_280_101_* in apps/central-shell -->
+- [ ] `SHL.SPC.280.201.DSK` Edit widgets control on the widgets sidebar <!-- tests: shl_spc_280_201_* in apps/central-shell -->
 - [ ] `SHL.SPC.260.201.DSK` Create a folder in the wiki tree
 - [ ] `SHL.SPC.260.301.DSK` Drag a wiki page to a new parent or a new position among its siblings
 - [ ] `SHL.SPC.270.201.DSK` Open today’s journal page, creating that day’s page when it is missing
