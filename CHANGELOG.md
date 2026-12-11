@@ -26,6 +26,12 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **Templates widget in the editing type sidebar** (`CNTRL-F-041` / #205, branch
+  `claude/issue-198-27eee5`): the type's templates as cards with the start of
+  each body (`SHL.RSB.330.101`), a plus that adds and opens "New ‹type›"
+  (`330.201`), and a default pick that waits for Save (`330.202`). The Default
+  template property (`ENG.VLT.320.217`) is read from the type object first.
+  Retires `CVS.SCM.410.202` and the Zone 4 template list.
 - Bank sync in the finance plugin (CNTRL-F-044 / #212). `plugins/finance` connects a bank
   through SimpleFIN (paste a setup token) or Plaid with your own keys (Hosted Link), and books
   each transaction as a ledger entry on a BudgetAccount: outflows to `Expenses:Uncategorized`,

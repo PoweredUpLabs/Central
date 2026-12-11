@@ -95,7 +95,6 @@ fn dispatch(module: &str, test: &str) {
     match (module, test) {
         ("sprint15_object_chrome", "cvs_blk_140_001") => sprint15_object_chrome::cvs_blk_140_001(),
         ("sprint15_object_chrome", "cvs_scm_410_201") => sprint15_object_chrome::cvs_scm_410_201(),
-        ("sprint15_object_chrome", "cvs_scm_410_202") => sprint15_object_chrome::cvs_scm_410_202(),
         ("sprint15_object_chrome", "cvs_blk_410_001") => sprint15_object_chrome::cvs_blk_410_001(),
         ("sprint15_object_chrome", "cvs_blk_410_202") => sprint15_object_chrome::cvs_blk_410_202(),
         ("sprint15_object_chrome", "cvs_blk_410_203") => sprint15_object_chrome::cvs_blk_410_203(),
@@ -110,7 +109,6 @@ fn dispatch(module: &str, test: &str) {
 const TESTS: &[(&str, &str)] = &[
     ("sprint15_object_chrome", "cvs_blk_140_001"),
     ("sprint15_object_chrome", "cvs_scm_410_201"),
-    ("sprint15_object_chrome", "cvs_scm_410_202"),
     ("sprint15_object_chrome", "cvs_blk_410_001"),
     ("sprint15_object_chrome", "cvs_blk_410_202"),
     ("sprint15_object_chrome", "cvs_blk_410_203"),

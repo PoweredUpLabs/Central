@@ -63,6 +63,8 @@ mod shl_rsb_220;
 mod shl_rsb_320;
 #[path = "suite/shl_rsb_320_205.rs"]
 mod shl_rsb_320_205;
+#[path = "suite/shl_rsb_330.rs"]
+mod shl_rsb_330;
 #[path = "suite/shl_set_010_vault_screens.rs"]
 mod shl_set_010_vault_screens;
 #[path = "suite/shl_set_070_settings_window.rs"]
@@ -676,6 +678,15 @@ fn dispatch(module: &str, test: &str) {
             shl_rsb_320::shl_rsb_320_001_layout_widget()
         }
         ("shl_rsb_320", "shl_rsb_320_201_layout") => shl_rsb_320::shl_rsb_320_201_layout(),
+        ("shl_rsb_330", "shl_rsb_330_101_template_cards") => {
+            shl_rsb_330::shl_rsb_330_101_template_cards()
+        }
+        ("shl_rsb_330", "shl_rsb_330_201_add_template") => {
+            shl_rsb_330::shl_rsb_330_201_add_template()
+        }
+        ("shl_rsb_330", "shl_rsb_330_202_set_default_template") => {
+            shl_rsb_330::shl_rsb_330_202_set_default_template()
+        }
         ("shl_rsb_320", "shl_rsb_320_202_header_position") => {
             shl_rsb_320::shl_rsb_320_202_header_position()
         }
@@ -1061,6 +1072,9 @@ const TESTS: &[(&str, &str)] = &[
     ("shl_rsb_220", "shl_rsb_310_201_type_names"),
     ("shl_rsb_320", "shl_rsb_320_001_layout_widget"),
     ("shl_rsb_320", "shl_rsb_320_201_layout"),
+    ("shl_rsb_330", "shl_rsb_330_101_template_cards"),
+    ("shl_rsb_330", "shl_rsb_330_202_set_default_template"),
+    ("shl_rsb_330", "shl_rsb_330_201_add_template"),
     ("shl_rsb_320", "shl_rsb_320_202_header_position"),
     ("shl_rsb_320", "shl_rsb_320_203_properties_view"),
     ("shl_rsb_320", "shl_rsb_320_204_full_width"),

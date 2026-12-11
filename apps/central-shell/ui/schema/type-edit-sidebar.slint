@@ -6,12 +6,15 @@
 //   SHL.RSB.220.201.DSK  Cancel and Save (values `cancel`, `save`; the × is `close`)
 //   SHL.RSB.310.201.DSK  type name and plural (description `name`, `plural`)
 //   SHL.RSB.320.*        Layout widget (`../rsb/layout-widget.slint`)
+//   SHL.RSB.330.*        Templates widget (`../rsb/templates-widget.slint`)
 //   SHL.RSB.340.101.DSK  header properties list
 //   CVS.SCM.210.120.DSK  layout preview canvas (proposed)
 //   CVS.SCM.230.101.DSK  property detail sidebar
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { Choice, SettingRow, Segments, LayoutWidget } from "../rsb/layout-widget.slint";
+import { TemplatesWidget } from "../rsb/templates-widget.slint";
+import { UiTemplateCard } from "../models.slint";
 
 export struct UiPreviewProperty {
     name: string,
@@ -324,6 +327,13 @@ export component TypeEditSidebar inherits SidebarFrame {
     in property <bool> show_description: true;
     // Why the last Save stopped, shown under the buttons.
     in property <string> error;
+    // SHL.RSB.330 — the type's templates; `default_template` is the draft pick.
+    in property <[UiTemplateCard]> templates;
+    in property <string> template_ids;
+    in property <string> default_template;
+    callback add-template();
+    callback open-template(string);
+    callback set-default-template(string);
     callback save(string, string);
     callback cancel();
     callback set-layout(string, string, string, bool);
@@ -395,7 +405,14 @@ export component TypeEditSidebar inherits SidebarFrame {
         set-description-visible(on) => { root.set-description-visible(on); }
     }
 
-    // Templates widget slot (#205).
+    TemplatesWidget {
+        templates: root.templates;
+        template-ids: root.template_ids;
+        default-template: root.default_template;
+        add => { root.add-template(); }
+        open(id) => { root.open-template(id); }
+        set-default(id) => { root.set-default-template(id); }
+    }
 
     SectionTitle { text: "Header properties"; }
     VerticalLayout {

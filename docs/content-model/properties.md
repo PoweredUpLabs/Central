@@ -55,7 +55,7 @@ Sorted by name.
 | Created by | `ENG.VLT.320.214.COR` | system | Objects (Space member) | App | Every object | The member who created the object. | `creator` | — | Alpha |
 | Created date | `ENG.VLT.320.215.COR` | system | Date | App | Every object | When the object was created. | `createdDate` | — | Alpha |
 | Default layout | `ENG.VLT.320.216.COR` | system | Select | User | Type | How new objects of this type open (`ObjectLayout` slug: `basic`, `profile`, `action`, …). | `recommendedLayout` | — | Alpha |
-| Default template | `ENG.VLT.320.217.COR` | system | Objects (Template) | User | Type | The template offered first when an object of this type is created. | `defaultTemplateId` | — | Later |
+| Default template | `ENG.VLT.320.217.COR` | system | Objects (Template) | User | Type | The template offered first when an object of this type is created. | `defaultTemplateId` | — | Alpha |
 | Default value | `ENG.VLT.320.218.COR` | system | Same as the property | User | Property | The value a new object starts with. | `relationDefaultValue` | — | Later |
 | Default view | `ENG.VLT.320.219.COR` | system | Select | User | Type | Which view opens when the type's list is opened. | `defaultViewType` | — | Later |
 | Description | `ENG.VLT.320.220.COR` | system | Long text | User | Every object | A short summary under the title. | `description` | — | Alpha |

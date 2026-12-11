@@ -3100,6 +3100,29 @@ fn template_block_bytes(raw: &str) -> Vec<u8> {
     machine.to_automerge_bytes()
 }
 
+/// SHL.RSB.330.101 — the start of a template's body for its card: the `body` property
+/// when it has one, otherwise its blocks. At most three non-empty lines.
+pub fn template_card_preview(doc: &db_core::ObjectDoc) -> String {
+    let text = doc
+        .public_properties
+        .get("body")
+        .and_then(db_core::PropertyValue::as_text)
+        .map(str::to_string)
+        .filter(|body| !body.trim().is_empty())
+        .unwrap_or_else(|| template_block_preview(&doc.automerge_bytes));
+    let lines: Vec<&str> = text
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .take(3)
+        .collect();
+    let mut out = lines.join("\n");
+    if out.chars().count() > 140 {
+        out = out.chars().take(139).collect::<String>() + "…";
+    }
+    out
+}
+
 fn template_block_preview(bytes: &[u8]) -> String {
     let Ok(machine) = BlockTreeStateMachine::from_automerge_bytes(bytes) else {
         return String::new();
