@@ -45,6 +45,8 @@ mod mkt_str_110_101;
 mod mkt_thb_210_201;
 #[path = "suite/mkt_tpk_210_201.rs"]
 mod mkt_tpk_210_201;
+#[path = "suite/mkt_tpk_210_202.rs"]
+mod mkt_tpk_210_202;
 #[path = "suite/mkt_tpl_210_201.rs"]
 mod mkt_tpl_210_201;
 #[path = "suite/mkt_ttl_210_201.rs"]
@@ -248,6 +250,9 @@ fn dispatch(module: &str, test: &str) {
         ("mkt_tpk_210_201", "mkt_tpk_210_201_preview_inject_pack_templates") => {
             mkt_tpk_210_201::mkt_tpk_210_201_preview_inject_pack_templates()
         }
+        ("mkt_tpk_210_202", "mkt_tpk_210_202_install_and_remove_type_pack") => {
+            mkt_tpk_210_202::mkt_tpk_210_202_install_and_remove_type_pack()
+        }
         ("mkt_tpl_210_201", "mkt_tpl_210_201_install_plugins") => {
             mkt_tpl_210_201::mkt_tpl_210_201_install_plugins()
         }
@@ -416,6 +421,10 @@ const TESTS: &[(&str, &str)] = &[
     (
         "mkt_tpk_210_201",
         "mkt_tpk_210_201_preview_inject_pack_templates",
+    ),
+    (
+        "mkt_tpk_210_202",
+        "mkt_tpk_210_202_install_and_remove_type_pack",
     ),
     ("mkt_tpl_210_201", "mkt_tpl_210_201_install_plugins"),
     ("mkt_ttl_210_201", "mkt_ttl_210_201_install_uninstall_tools"),
