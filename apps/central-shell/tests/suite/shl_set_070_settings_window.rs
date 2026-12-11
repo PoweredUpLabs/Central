@@ -105,9 +105,12 @@ pub fn shl_set_070_001_settings_window_pages() {
                 .single_click(PointerEventButton::Left)
                 .await;
             assert_eq!(settings.get_settings_tab(), page);
-            assert_eq!(
-                one(&window, code).accessible_value().as_deref(),
-                Some(title)
+            // Privacy & sharing's view tabs share the page code, so look for the page.
+            assert!(
+                found(&window, code)
+                    .iter()
+                    .any(|e| e.accessible_value().as_deref() == Some(title)),
+                "{code} shows {title}"
             );
             assert_eq!(
                 one(&window, &format!("{code}-nav")).accessible_checked(),
