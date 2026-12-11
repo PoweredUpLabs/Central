@@ -73,7 +73,7 @@ pub use schema::{
     builtin_schemas, SchemaRegistry, SchemaValidationError,
 };
 pub use search::{SearchHit as FtsSearchHit, SearchOpts};
-pub use sprint20::{CENTRAL_SPACE_FOLDER_FORMAT, CENTRAL_SYSTEM_PROPERTY_NAMES};
+pub use sprint20::CENTRAL_SPACE_FOLDER_FORMAT;
 pub use sprint22::ViewCreateDefaults;
 pub use sprint24::{
     FrontierAuthor, FrontierChange, ImportFailure, ImportReport, ImportSource, ObjectFileEntry,

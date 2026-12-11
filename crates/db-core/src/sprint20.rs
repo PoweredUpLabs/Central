@@ -16,82 +16,7 @@ use std::path::Path;
 
 pub const CENTRAL_SPACE_FOLDER_FORMAT: &str = "central-space-folder";
 
-/// System (locked) properties the Central seed installs. Tag ships too, as a
-/// User property with the hidden default flag (`ENG.VLT.300.201.COR`).
-pub const CENTRAL_SYSTEM_PROPERTY_NAMES: &[&str] = &[
-    "name",
-    "description",
-    "created",
-    "modified",
-    "created by",
-    "modified by",
-    "last opened",
-    "links",
-    "backlinks",
-];
-
 const FORBIDDEN_SEED_MARKERS: &[&str] = &["subterra", "axiom", "obsidian", "notion"];
-
-struct SystemPropertySpec {
-    key: &'static str,
-    name: &'static str,
-    format: PropertyFormat,
-}
-
-fn central_system_properties() -> Vec<SystemPropertySpec> {
-    vec![
-        SystemPropertySpec {
-            key: "name",
-            name: "name",
-            format: PropertyFormat::Text,
-        },
-        SystemPropertySpec {
-            key: "description",
-            name: "description",
-            format: PropertyFormat::Text,
-        },
-        SystemPropertySpec {
-            key: "created",
-            name: "created",
-            format: PropertyFormat::Date,
-        },
-        SystemPropertySpec {
-            key: "modified",
-            name: "modified",
-            format: PropertyFormat::Date,
-        },
-        SystemPropertySpec {
-            key: "created_by",
-            name: "created by",
-            format: PropertyFormat::Text,
-        },
-        SystemPropertySpec {
-            key: "modified_by",
-            name: "modified by",
-            format: PropertyFormat::Text,
-        },
-        SystemPropertySpec {
-            key: "last_opened",
-            name: "last opened",
-            format: PropertyFormat::Date,
-        },
-        SystemPropertySpec {
-            key: "links",
-            name: "links",
-            format: PropertyFormat::Objects,
-        },
-        SystemPropertySpec {
-            key: "backlinks",
-            name: "backlinks",
-            format: PropertyFormat::Objects,
-        },
-        SystemPropertySpec {
-            key: "tag",
-            name: "tag",
-            format: PropertyFormat::MultiSelect,
-        },
-    ]
-}
 
 pub fn readable_property_change(
     key: &str,
@@ -155,54 +80,31 @@ impl VaultManager {
             }
         }
 
-        self.ensure_system_property_objects(space_id)?;
-        let system_props = central_system_properties();
-        for prop in &system_props {
-            let property =
-                if let Some(existing) = self.property_object_by_key(space_id, prop.key)? {
-                    self.apply_local(&existing.id, |managed| {
-                        managed.set_property(
-                            false,
-                            "name",
-                            PropertyValue::Text(prop.name.to_string()),
-                        )?;
-                        managed.set_property(
-                            false,
-                            "title",
-                            PropertyValue::Text(prop.name.to_string()),
-                        )?;
-                        managed.set_property(false, "is_system", PropertyValue::Boolean(true))?;
-                        Ok(())
-                    })?
-                } else {
-                    let created = self.create_property_object(
-                        space_id,
-                        prop.key,
-                        prop.name,
-                        prop.format.clone(),
-                    )?;
-                    self.apply_local(&created.id, |managed| {
-                        managed.set_property(false, "is_system", PropertyValue::Boolean(true))?;
-                        Ok(())
-                    })?
-                };
-            let _ = property;
+        for prop in crate::catalog::property_seeds() {
+            let doc = self.seed_property_from_catalog(space_id, &prop)?;
             if self.indexer.schema_table_exists("space_properties")? {
+                let pills: Vec<crate::types::SelectOptionPill> = prop
+                    .options
+                    .iter()
+                    .map(|(id, n, c)| crate::types::SelectOptionPill {
+                        option_id: (*id).to_string(),
+                        name: (*n).to_string(),
+                        color_token: (*c).to_string(),
+                    })
+                    .collect();
                 self.indexer
                     .upsert_registered_property(&RegisteredProperty {
-                        property_id: format!("{space_id}-prop-{}", prop.key),
+                        property_id: doc.id,
                         space_id: space_id.to_string(),
                         key: prop.key.to_string(),
                         name: prop.name.to_string(),
                         format: prop.format.clone(),
                         icon_token: "settings".to_string(),
-                        options: Vec::new(),
-                        is_system: true,
+                        options: pills,
+                        is_system: matches!(prop.class, crate::catalog::SeedClass::System),
                     })?;
             }
         }
-
-        self.seed_default_space_properties(space_id)?;
 
         for seed in &seeds {
             let _ = self.seed_type_from_catalog(space_id, seed)?;

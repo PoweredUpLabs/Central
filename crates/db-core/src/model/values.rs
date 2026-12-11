@@ -17,29 +17,6 @@ pub const SYSTEM_PROPERTY_KEYS: &[&str] = &[
     "tag",
 ];
 
-/// `(key, display name, format)` for seeding system property objects.
-pub const SYSTEM_PROPERTY_SPECS: &[(&str, &str, PropertyFormat)] = &[
-    ("name", "Name", PropertyFormat::Text),
-    ("description", "Description", PropertyFormat::Text),
-    ("type", "Type", PropertyFormat::Objects),
-    ("created_date", "Created date", PropertyFormat::Date),
-    ("created_by", "Created by", PropertyFormat::Objects),
-    (
-        "last_modified_date",
-        "Last modified date",
-        PropertyFormat::Date,
-    ),
-    (
-        "last_modified_by",
-        "Last modified by",
-        PropertyFormat::Objects,
-    ),
-    ("last_opened_date", "Last opened date", PropertyFormat::Date),
-    ("links", "Links", PropertyFormat::Objects),
-    ("backlinks", "Backlinks", PropertyFormat::Objects),
-    ("tag", "Tag", PropertyFormat::MultiSelect),
-];
-
 pub fn read_string_prop(doc: &ObjectDoc, key: &str) -> Option<String> {
     doc.public_properties
         .get(key)

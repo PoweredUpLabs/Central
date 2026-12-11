@@ -133,8 +133,9 @@ fn eng_vlt_390_202_failed_projection_write_rolls_back_the_change() {
     let _ = conn;
 }
 
+/// Dewey: `ENG.VLT.390.208.COR` (recoded from `ENG.VLT.320.202.COR`, which is the Album property)
 #[test]
-fn eng_vlt_320_202_newer_vault_refuses_to_open() {
+fn eng_vlt_390_208_newer_vault_refuses_to_open() {
     let dir = tempdir().unwrap();
     let vault = VaultManager::init_or_load(dir.path()).unwrap();
     drop(vault);
@@ -151,8 +152,9 @@ fn eng_vlt_320_202_newer_vault_refuses_to_open() {
     }
 }
 
+/// Dewey: `ENG.VLT.390.209.COR` (recoded from `ENG.VLT.320.203.COR`, which is the Allowed types property)
 #[test]
-fn eng_vlt_320_203_backup_made_before_migration() {
+fn eng_vlt_390_209_backup_made_before_migration() {
     let parent = tempdir().unwrap();
     let vault_dir = parent.path().join("vault");
     std::fs::create_dir_all(&vault_dir).unwrap();
@@ -190,8 +192,9 @@ fn eng_vlt_320_203_backup_made_before_migration() {
     assert!(found, "expected pre-migration backup directory");
 }
 
+/// Dewey: `ENG.VLT.390.210.COR` (recoded from `ENG.VLT.320.204.COR`, which is the Aperture property)
 #[test]
-fn eng_vlt_320_204_second_open_is_refused() {
+fn eng_vlt_390_210_second_open_is_refused() {
     let dir = tempdir().unwrap();
     let _first = VaultManager::init_or_load(dir.path()).unwrap();
     match VaultManager::init_or_load(dir.path()) {
@@ -203,7 +206,7 @@ fn eng_vlt_320_204_second_open_is_refused() {
     }
 }
 
-/// Supports Dewey `ENG.VLT.320.202.COR` (one test per roadmap ID carries the code).
+/// Supports Dewey `ENG.VLT.390.208.COR` (one test per roadmap ID carries the code).
 /// Relations are properties now: a vault from before migration 5901 keeps its
 /// object-property links after the `relations` index becomes `property_links`.
 #[test]
@@ -256,7 +259,7 @@ fn migration_5901_relations_index_becomes_property_links() {
     assert_eq!(index, 1);
 }
 
-/// Supports Dewey `ENG.VLT.320.202.COR`. Values and definitions saved as
+/// Supports Dewey `ENG.VLT.390.208.COR`. Values and definitions saved as
 /// `"relation"` before the rename still load, as object properties.
 #[test]
 fn migration_5901_relation_values_load_as_object_properties() {

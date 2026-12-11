@@ -19,7 +19,6 @@ use crate::model::type_object::{
 };
 use crate::model::values::{
     layout_type_slug, property_format_slug, read_bool_prop, read_id_list_prop, read_string_prop,
-    SYSTEM_PROPERTY_SPECS,
 };
 use crate::types::{
     ChannelPreferences, HeaderPosition, LayoutType, ObjectDoc, ObjectId, ObjectType,
@@ -248,10 +247,8 @@ impl VaultManager {
                         .as_ref()
                         .map(|row| row.scope)
                         .unwrap_or(PropertyScope::Space);
-                    let is_system = reg.is_system
-                        || SYSTEM_PROPERTY_SPECS
-                            .iter()
-                            .any(|(sys_key, _, _)| *sys_key == key);
+                    let is_system =
+                        reg.is_system || crate::catalog::is_catalog_system_property_key(&key);
                     let allowed_keys = lib
                         .as_ref()
                         .map(|row| row.allowed_type_keys.clone())
@@ -345,17 +342,162 @@ impl VaultManager {
     }
 
     pub fn ensure_system_property_objects(&self, space_id: &str) -> Result<(), VaultError> {
-        for (key, name, format) in SYSTEM_PROPERTY_SPECS {
-            if self.property_object_by_key(space_id, key)?.is_some() {
+        for seed in crate::catalog::property_seeds() {
+            if !matches!(seed.class, crate::catalog::SeedClass::System) {
                 continue;
             }
-            let created = self.create_property_object(space_id, key, name, (*format).clone())?;
-            self.apply_local(&created.id, |managed| {
-                managed.set_property(false, "is_system", PropertyValue::Boolean(true))?;
-                Ok(())
-            })?;
+            if self.property_object_by_key(space_id, seed.key)?.is_none() {
+                let _ = self.seed_property_from_catalog(space_id, &seed)?;
+            }
         }
         Ok(())
+    }
+
+    /// Returns true if the property object for `key` exists and has `hidden = true`.
+    pub fn property_is_hidden_key(&self, space_id: &str, key: &str) -> bool {
+        self.property_object_by_key(space_id, key)
+            .ok()
+            .flatten()
+            .is_some_and(|doc| crate::model::property_is_hidden(&doc))
+    }
+
+    /// Internal-only purge used by `reconcile_schema_tiers` to remove merged legacy alias
+    /// property objects without weakening the public System lock.
+    pub(crate) fn purge_property_object_internal(
+        &self,
+        property_id: &str,
+    ) -> Result<(), VaultError> {
+        let conn = self.indexer.connection();
+        for (table, col) in [
+            ("bin_entries", "object_id"),
+            ("objects", "id"),
+            ("changes", "object_id"),
+            ("snapshots", "object_id"),
+            ("object_heads", "object_id"),
+            ("space_properties", "property_id"),
+        ] {
+            if self.indexer.schema_table_exists(table)? {
+                let sql = format!("DELETE FROM {table} WHERE {col} = ?1");
+                conn.execute(&sql, [property_id])
+                    .map_err(|e| VaultError::Indexer(e.into()))?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Seed one property from `catalog::property_seeds()`.
+    pub(crate) fn seed_property_from_catalog(
+        &self,
+        space_id: &str,
+        seed: &crate::catalog::PropertySeed,
+    ) -> Result<ObjectDoc, VaultError> {
+        let is_system = matches!(seed.class, crate::catalog::SeedClass::System);
+        let is_default = !is_system && matches!(seed.class, crate::catalog::SeedClass::UserDefault);
+        let allowed_ids: Vec<String> = seed
+            .allowed_types
+            .iter()
+            .map(|k| type_object_id(space_id, k))
+            .collect();
+
+        let prop = if let Some(existing) = self.property_object_by_key(space_id, seed.key)? {
+            self.apply_local(&existing.id, |managed| {
+                if is_system {
+                    managed.set_property(
+                        false,
+                        "name",
+                        PropertyValue::Text(seed.name.to_string()),
+                    )?;
+                    managed.set_property(
+                        false,
+                        "title",
+                        PropertyValue::Text(seed.name.to_string()),
+                    )?;
+                    managed.set_property(false, "format", format_value(&seed.format))?;
+                }
+                managed.set_property(false, "is_system", PropertyValue::Boolean(is_system))?;
+                managed.set_property(
+                    false,
+                    crate::schema_tier::DEFAULT_FLAG,
+                    PropertyValue::Boolean(is_default),
+                )?;
+                managed.set_property(false, "hidden", PropertyValue::Boolean(seed.hidden))?;
+                if !allowed_ids.is_empty()
+                    && crate::model::read_id_list_prop(&existing, "allowed_type_ids").is_empty()
+                {
+                    managed.set_property(
+                        false,
+                        "allowed_type_ids",
+                        PropertyValue::Objects(allowed_ids.clone()),
+                    )?;
+                }
+                Ok(())
+            })?
+        } else {
+            let created =
+                self.create_property_object(space_id, seed.key, seed.name, seed.format.clone())?;
+            let updated = self.apply_local(&created.id, |managed| {
+                managed.set_property(false, "is_system", PropertyValue::Boolean(is_system))?;
+                managed.set_property(
+                    false,
+                    crate::schema_tier::DEFAULT_FLAG,
+                    PropertyValue::Boolean(is_default),
+                )?;
+                managed.set_property(false, "hidden", PropertyValue::Boolean(seed.hidden))?;
+                if !allowed_ids.is_empty() {
+                    managed.set_property(
+                        false,
+                        "allowed_type_ids",
+                        PropertyValue::Objects(allowed_ids.clone()),
+                    )?;
+                }
+                Ok(())
+            })?;
+            if let Some(max_val) = seed.max_values {
+                let _ = self.set_property_object_defaults(&updated.id, None, Some(max_val));
+            }
+            updated
+        };
+
+        if !seed.options.is_empty() {
+            let mut seeded_ids = Vec::new();
+            for (index, (option_key, option_label, color)) in seed.options.iter().enumerate() {
+                let option_id = format!("{}-{}", prop.id, option_key);
+                let exists = self.option_objects(&prop.id)?.iter().any(|doc| {
+                    doc.id == option_id || crate::model::option_name(doc) == *option_label
+                });
+                if !exists {
+                    let _ = self.create_option_object_with_id(
+                        &option_id,
+                        &prop.id,
+                        option_label,
+                        color,
+                        &format!("{index:04}"),
+                    )?;
+                } else if let Some(existing) = self.get_object(&option_id)? {
+                    if crate::model::option_name(&existing) != *option_label {
+                        let _ = self.apply_local(&option_id, |managed| {
+                            managed.set_property(
+                                false,
+                                "name",
+                                PropertyValue::Text((*option_label).to_string()),
+                            )?;
+                            managed.set_property(
+                                false,
+                                "title",
+                                PropertyValue::Text((*option_label).to_string()),
+                            )?;
+                            Ok(())
+                        });
+                    }
+                }
+                seeded_ids.push(option_id);
+            }
+            if seed.key == "status" && !seeded_ids.is_empty() {
+                let _ = self.reorder_option_objects(&prop.id, &seeded_ids);
+            }
+        }
+
+        Ok(prop)
     }
 
     pub fn type_objects(&self, space_id: &str) -> Result<Vec<ObjectDoc>, VaultError> {
@@ -512,6 +654,7 @@ impl VaultManager {
             ("format".to_string(), format_value(&format)),
             prop_text("scope", PropertyScope::Space.as_str()),
             prop_bool("is_system", false),
+            prop_bool("hidden", false),
         ] {
             managed.set_property(false, k, v)?;
         }

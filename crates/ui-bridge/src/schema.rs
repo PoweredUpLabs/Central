@@ -263,6 +263,9 @@ pub fn content_model_property_rows(
 ) -> Result<Vec<SchemaListRow>, VaultError> {
     let mut rows = Vec::new();
     for record in vault.list_library_properties(space_id, true)? {
+        if vault.property_is_hidden_key(space_id, &record.key) {
+            continue;
+        }
         let usage = vault.property_usage(&record.property_id)?;
         let type_names: Vec<String> = usage
             .type_ids

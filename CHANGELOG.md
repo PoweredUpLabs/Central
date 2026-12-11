@@ -17,6 +17,17 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **System properties and unified catalog seeding** (`CNTRL-F-031` / #193, branch
+  `antigrav/cntrl-f-031-system-properties`): added all 47 Alpha property seeds
+  to `crates/db-core/src/catalog.rs` matching `docs/content-model/properties.md`,
+  deleted the three legacy property seed lists (`SYSTEM_PROPERTY_SPECS`,
+  `central_system_properties` / `CENTRAL_SYSTEM_PROPERTY_NAMES`,
+  `seed_default_space_properties`), derived `is_system_property_key` from the
+  catalog, added `hidden` flag filtering for 17 internal plumbing System
+  properties, added System property rename and legacy alias merging
+  (`created`/`modified`/`modified_by`/`last_opened`) in `reconcile_schema_tiers`,
+  recoded colliding Sprint 35 engine rows `ENG.VLT.320.202`–`204` →
+  `390.208`–`210`, and added 41 catalog tests in `eng_vlt_320_catalog.rs`.
 - **System types and unified new-Space seed** (`CNTRL-F-030` / #192, branch
   `antigrav/cntrl-f-030-system-types`): added canonical `crates/db-core/src/catalog.rs`
   for the 14 Alpha type objects matching `docs/content-model/types.md`, unified
