@@ -1435,6 +1435,8 @@ impl VaultManager {
                 homepage_object_id: String::new(),
                 homepage_object_title: String::new(),
                 sidebar_view_mode: SidebarViewMode::Widgets,
+                sidebar_section_order: Vec::new(),
+                sidebar_section_hidden: Vec::new(),
                 default_object_type: ObjectType::Note,
                 notifications_enabled: true,
                 remote_storage_relay: None,

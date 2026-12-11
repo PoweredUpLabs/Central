@@ -17,6 +17,11 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **Widgets rail: Edit widgets / manage sections** (`CNTRL-F-047` / #233). Edit widgets
+  (`SHL.SPC.280.201.DSK`) opens manage-sections (`SHL.SPC.280.101.DSK`) to reorder, hide,
+  and restore widget-rail sections; widget rows can be reordered and removed in edit mode.
+  Section order persists in Space channel preferences.
+
 - **Packs as plugin dependencies** (`CNTRL-F-043` / #217, branch
   `claude/project-thread-wxmg97`, [#256](https://github.com/PoweredUpLabs/Central/pull/256)). A plugin that lists type packs in
   `plugin.toml` (`[requires] packs`) gets an offer card on Install for the packs
