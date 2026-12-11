@@ -697,3 +697,52 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | 13 | Former 95% `DSK` | `DSK` = desktop shell/screens only; not shared crates |
 
 **Locked:** codes + promotion rule + trailing-platform grammar. Statuses reset to 📋. Sprint plan owns test-driven promotion.
+
+---
+
+## 8. Figma Dewey index mirror (CNTRL-T-032 / #306)
+
+**Canonical UI inventory:** Figma team library `NBPi6LZ9HKe2En69WBqo7N` → **Getting started** → **Dewey index** (`93:10`). Repo rows below mirror **approved** index strings as of **2026-12-11** (Antigravity qualification + Joshua Figma implementation). Behavior/test IDs on `staging` (e.g. calendar drag `CVS.QRY.260.202`, timeline sort `CVS.QRY.280.201–202`) stay distinct from **UI** rows where the design split them.
+
+### 8.1 Layout (index spec)
+
+- **Prefix legend** at top: LLL layer mnemonics, SSS facet bands (`1xx` chrome · `2xx` CRUD · `3xx` micro-UX · `4xx` menus), trailing **PPP** (`DSK`, `COR`).
+- **Tier tree:** `tier · <LLL> (LLL)` → `group · <LLL>.<MMM>` with **prefix-strip** subheaders; collapsible headers marked with ▼ in Figma text (variant components optional).
+- **Buckets drained:** Dec 11 proposed rows relocated into module groups; **Needs a code** drained (fills, merges, deferrals).
+
+### 8.2 Approved / renamed Dec 11 (Figma canonical)
+
+| Kit / description | Code |
+|---|---|
+| central-menu-button | `SHL.TOP.100.101.DSK` |
+| central-menu | `SHL.TOP.410.101.DSK` |
+| window-menu cluster | `SHL.TOP.410.102.DSK` |
+| shell-tab (pill) | `SHL.TOP.115.102.DSK` |
+| shell-tab-bar (full width) | `SHL.TOP.115.103.DSK` (renamed off overloaded `115.101`) |
+| Settings › Appearance › Tab bar | `SHL.SET.210.207.DSK` |
+| view-layout-picker | `CVS.QRY.010.002.DSK` |
+| schedule-view | `CVS.QRY.230.201.DSK` |
+| calendar-week-view (UI) | `CVS.QRY.260.204.DSK` |
+| timeline-view Gantt (UI) | `CVS.QRY.280.203.DSK` |
+| timeline-bar (UI) | `CVS.QRY.280.204.DSK` |
+| header-property-tip | `CVS.BLK.120.301.DSK` |
+| object-description | `CVS.BLK.110.205.DSK` |
+| object-page Title-first | `CVS.BLK.140.003.DSK` |
+| text-block / heading-block | `CVS.BLK.210.102.DSK` / `CVS.BLK.210.103.DSK` |
+| code / quote / divider blocks | `CVS.BLK.210.201.DSK` / `.210.202` / `.210.203` |
+| widgets-sidebar / widgets-rail | `SHL.SPC.260.201.DSK` (single merged row) |
+| widget edit band | `SHL.SPC.260.401–404.DSK` |
+| widget · Space links | `SHL.SPC.110.203.DSK` |
+| New object (rail) + `420` create cluster | `SHL.SPC.120.202.DSK`, `SHL.SPC.420.101–204`, `420.301`, `420.401.DSK` |
+| type page Templates button | `CVS.SCM.410.104.DSK` |
+| tempo-widget / tempo-bar | `TOL.TIM.310.101.DSK`, `TOL.TIM.150.101.DSK` |
+
+**Retired (index only):** `SHL.SPC.420.302.DSK` (type filter chips), `SHL.TOP.130.201.DSK` (top bar + New).
+
+### 8.3 Deferred design atoms (`SHL.HST.011.xxx.DSK`)
+
+Primitives without composite surface codes are reserved in Figma under **`group · SHL.HST`** as `SHL.HST.011.001` … `011.027.DSK` (buttons, fields, menu atoms, branding marks, etc.). Owner decision pending: whether atoms receive permanent Dewey IDs or only composites do ([#306](https://github.com/PoweredUpLabs/Central/issues/306)).
+
+### 8.4 Repo follow-up (not automatic)
+
+When sprint/YAML catches up: wiki folder vs widgets rail on `SHL.SPC.260.201`, Space home `110.202` vs widget links `110.203`, and behavior vs UI splits on calendar/timeline — see Figma qualification doc `dewey-index-design-antigrav-2026-12-11.md` §7.
