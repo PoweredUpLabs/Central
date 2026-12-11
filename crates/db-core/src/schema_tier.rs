@@ -1,0 +1,343 @@
+//! System and User tiers for types and properties.
+//!
+//! Dewey: `ENG.VLT.300.201.COR`.
+//!
+//! People see two tiers only:
+//! - **System**: the app needs it to run. Locked: no delete, rename or format change.
+//! - **User**: everything else, deletable and renamable.
+//!
+//! `is_default` is a hidden backend flag on User types and properties that ship
+//! pre-installed in a new Space (Anytype's "pre-installed" model). It is never a
+//! third tier in the UI. Source of truth: `docs/content-model/types.md` and
+//! `properties.md` (class `system`).
+
+use crate::model::values::read_bool_prop;
+use crate::model::{property_is_system, property_key_of, type_is_system, type_key_of};
+use crate::types::{ObjectDoc, ObjectType, PropertyValue};
+use crate::vault::{VaultError, VaultManager};
+
+/// Stored flag: a User type or property that ships pre-installed.
+pub const DEFAULT_FLAG: &str = "is_default";
+
+/// Keys of System types that exist in code today (class `system` in `types.md`).
+///
+/// `note` is the seeded "Page / Note" fallback type; it carries Page's lock until
+/// the Note/Page split (CNTRL-F-034) lands.
+pub const SYSTEM_TYPE_KEYS: &[&str] = &[
+    "page",
+    "note",
+    "collection",
+    "file",
+    "image",
+    "query",
+    "system/agent",
+    "system/connector",
+    "system/member",
+    "system/option",
+    "system/pack",
+    "system/property",
+    "system/share_grant",
+    "system/template",
+    "system/type",
+    "system/view",
+];
+
+/// Keys of System properties seeded today (class `system` in `properties.md`),
+/// including the older seed aliases (`created`, `modified`, …).
+pub const SYSTEM_PROPERTY_KEYS_LOCKED: &[&str] = &[
+    "name",
+    "description",
+    "type",
+    "created_date",
+    "created",
+    "created_by",
+    "last_modified_date",
+    "modified",
+    "last_modified_by",
+    "modified_by",
+    "last_opened_date",
+    "last_opened",
+    "links",
+    "backlinks",
+    "done",
+];
+
+pub fn is_system_type_key(key: &str) -> bool {
+    SYSTEM_TYPE_KEYS.contains(&key)
+}
+
+pub fn is_system_property_key(key: &str) -> bool {
+    SYSTEM_PROPERTY_KEYS_LOCKED.contains(&key)
+}
+
+/// The two tiers people see.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SchemaTier {
+    System,
+    User,
+}
+
+/// Tier of a type or property object; `None` for any other object.
+pub fn schema_tier(doc: &ObjectDoc) -> Option<SchemaTier> {
+    let system = match doc.object_type {
+        ObjectType::TypeObject => type_is_system(doc),
+        ObjectType::PropertyObject => property_is_system(doc),
+        _ => return None,
+    };
+    Some(if system {
+        SchemaTier::System
+    } else {
+        SchemaTier::User
+    })
+}
+
+/// Hidden flag: a User type or property that shipped pre-installed.
+pub fn is_shipped_default(doc: &ObjectDoc) -> bool {
+    read_bool_prop(doc, DEFAULT_FLAG)
+}
+
+/// A change that System types and properties refuse.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SchemaChange {
+    Delete,
+    Rename,
+    FormatChange,
+    LayoutChange,
+    TierChange,
+}
+
+impl SchemaChange {
+    fn verb(self) -> &'static str {
+        match self {
+            Self::Delete => "deleted",
+            Self::Rename => "renamed",
+            Self::FormatChange => "given a new format",
+            Self::LayoutChange => "given a new layout",
+            Self::TierChange => "moved out of System",
+        }
+    }
+}
+
+/// Property keys on a type or property object that a generic write would
+/// treat as a locked change.
+fn locked_change_for_key(key: &str) -> Option<SchemaChange> {
+    match key {
+        "name" | "title" | "key" => Some(SchemaChange::Rename),
+        "format" => Some(SchemaChange::FormatChange),
+        "layout" | "header_position" | "properties_view" | "full_width" => {
+            Some(SchemaChange::LayoutChange)
+        }
+        "is_system" | DEFAULT_FLAG => Some(SchemaChange::TierChange),
+        _ => None,
+    }
+}
+
+fn item_label(doc: &ObjectDoc) -> String {
+    let kind = if doc.object_type == ObjectType::TypeObject {
+        "type"
+    } else {
+        "property"
+    };
+    format!("{} {kind}", doc.title())
+}
+
+impl VaultManager {
+    /// The one lock check. Refuses `change` on a System type or property.
+    pub fn reject_locked_schema_change(
+        &self,
+        object_id: &str,
+        change: SchemaChange,
+    ) -> Result<(), VaultError> {
+        let Some(doc) = self.get_object(object_id)? else {
+            return Ok(());
+        };
+        self.reject_locked_schema_doc(&doc, change)
+    }
+
+    pub(crate) fn reject_locked_schema_doc(
+        &self,
+        doc: &ObjectDoc,
+        change: SchemaChange,
+    ) -> Result<(), VaultError> {
+        if schema_tier(doc) == Some(SchemaTier::System) {
+            return Err(VaultError::SchemaLocked {
+                item: item_label(doc),
+                change: change.verb(),
+            });
+        }
+        Ok(())
+    }
+
+    /// Generic property writes on a type or property object: refuse renames,
+    /// format changes and tier flips on System items. Tier flags can't be
+    /// written through the generic path on any schema item.
+    pub(crate) fn reject_locked_schema_write(
+        &self,
+        object_id: &str,
+        prop_key: &str,
+        value: Option<&PropertyValue>,
+    ) -> Result<(), VaultError> {
+        let Some(change) = locked_change_for_key(prop_key) else {
+            return Ok(());
+        };
+        let Some(doc) = self.get_object(object_id)? else {
+            return Ok(());
+        };
+        let Some(tier) = schema_tier(&doc) else {
+            return Ok(());
+        };
+        if change == SchemaChange::TierChange {
+            return Err(VaultError::SchemaLocked {
+                item: item_label(&doc),
+                change: "moved between System and User",
+            });
+        }
+        if tier == SchemaTier::User {
+            return Ok(());
+        }
+        // Writing the same name back is not a rename.
+        if change == SchemaChange::Rename {
+            if let Some(PropertyValue::Text(next)) = value {
+                if next.trim() == doc.title().trim() {
+                    return Ok(());
+                }
+            }
+        }
+        // Writing the same layout setting back changes nothing.
+        if change == SchemaChange::LayoutChange {
+            let same = match value {
+                Some(PropertyValue::Text(next)) => {
+                    crate::model::values::read_string_prop(&doc, prop_key).as_deref()
+                        == Some(next.as_str())
+                }
+                Some(PropertyValue::Boolean(next)) => {
+                    crate::model::values::read_bool_prop(&doc, prop_key) == *next
+                }
+                _ => false,
+            };
+            if same {
+                return Ok(());
+            }
+        }
+        self.reject_locked_schema_doc(&doc, change)
+    }
+
+    /// Bring a Space's type and property objects in line with the two tiers:
+    /// known System keys are locked; anything else still flagged System was
+    /// shipped by an older seed, so it becomes a User item with the default flag.
+    /// Items people made (never flagged System) are left alone.
+    pub fn reconcile_schema_tiers(&self, space_id: &str) -> Result<(), VaultError> {
+        for doc in self.type_objects(space_id)? {
+            let key = type_key_of(&doc).unwrap_or_default();
+            self.reconcile_one(&doc, is_system_type_key(&key), type_is_system(&doc))?;
+        }
+        for doc in self.property_objects(space_id)? {
+            let key = property_key_of(&doc).unwrap_or_default();
+            self.reconcile_one(&doc, is_system_property_key(&key), property_is_system(&doc))?;
+        }
+        Ok(())
+    }
+
+    fn reconcile_one(
+        &self,
+        doc: &ObjectDoc,
+        should_be_system: bool,
+        is_system: bool,
+    ) -> Result<(), VaultError> {
+        let is_default = is_shipped_default(doc);
+        let (want_system, want_default) = if should_be_system {
+            (true, false)
+        } else if is_system || is_default {
+            (false, true)
+        } else {
+            return Ok(());
+        };
+        if want_system == is_system && want_default == is_default {
+            return Ok(());
+        }
+        self.apply_local(&doc.id, |managed| {
+            managed.set_property(false, "is_system", PropertyValue::Boolean(want_system))?;
+            managed.set_property(false, DEFAULT_FLAG, PropertyValue::Boolean(want_default))?;
+            Ok(())
+        })?;
+        Ok(())
+    }
+}
+
+/// Layout settings a person can change from the edit-type sidebar.
+/// Dewey: `CVS.SCM.210.204.DSK`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TypeLayoutSettings {
+    pub layout: crate::types::LayoutType,
+    pub header_position: crate::types::HeaderPosition,
+    pub properties_view: crate::types::PropertiesViewMode,
+    pub full_width: bool,
+}
+
+impl VaultManager {
+    /// Layout settings stored on a type object.
+    pub fn type_layout_settings(&self, type_id: &str) -> Result<TypeLayoutSettings, VaultError> {
+        let doc = self
+            .get_object(type_id)?
+            .ok_or_else(|| VaultError::ObjectNotFound(type_id.into()))?;
+        Ok(TypeLayoutSettings {
+            layout: crate::model::type_object::type_layout_of(&doc),
+            header_position: crate::model::type_object::type_header_position(&doc),
+            properties_view: crate::model::type_object::type_properties_view(&doc),
+            full_width: crate::model::type_object::type_full_width(&doc),
+        })
+    }
+
+    /// Save a type's layout settings. A System type is locked: any change is refused.
+    pub fn set_type_layout_settings(
+        &self,
+        type_id: &str,
+        next: &TypeLayoutSettings,
+    ) -> Result<(), VaultError> {
+        let current = self.type_layout_settings(type_id)?;
+        if &current == next {
+            return Ok(());
+        }
+        self.reject_locked_schema_change(type_id, SchemaChange::LayoutChange)?;
+        let layout = crate::model::values::layout_type_slug(&next.layout).to_string();
+        let header = next.header_position.slug().to_string();
+        let view = next.properties_view.slug().to_string();
+        let full_width = next.full_width;
+        self.apply_local(type_id, |managed| {
+            managed.set_property(false, "layout", PropertyValue::Text(layout.clone()))?;
+            managed.set_property(
+                false,
+                "header_position",
+                PropertyValue::Text(header.clone()),
+            )?;
+            managed.set_property(false, "properties_view", PropertyValue::Text(view.clone()))?;
+            managed.set_property(false, "full_width", PropertyValue::Boolean(full_width))?;
+            Ok(())
+        })?;
+        Ok(())
+    }
+}
+
+impl VaultManager {
+    /// Give a property a new format. A System property is locked: refused.
+    /// Dewey: `CVS.SCM.230.201.DSK`.
+    pub fn set_property_object_format(
+        &self,
+        property_id: &str,
+        format: &crate::types::PropertyFormat,
+    ) -> Result<(), VaultError> {
+        let doc = self
+            .get_object(property_id)?
+            .ok_or_else(|| VaultError::ObjectNotFound(property_id.into()))?;
+        if &crate::model::property_format_of(&doc) == format {
+            return Ok(());
+        }
+        self.reject_locked_schema_doc(&doc, SchemaChange::FormatChange)?;
+        let value = crate::model::property_object::format_value(format);
+        self.apply_local(property_id, |managed| {
+            managed.set_property(false, "format", value.clone())?;
+            Ok(())
+        })?;
+        Ok(())
+    }
+}

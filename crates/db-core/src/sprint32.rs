@@ -922,6 +922,11 @@ impl VaultManager {
         type_key: &str,
         disposition: DependentDisposition,
     ) -> Result<Vec<String>, VaultError> {
+        if let Some(type_doc) =
+            self.type_object_by_key(space_id, resolve_type_key(type_key).canonical_name())?
+        {
+            self.reject_locked_schema_doc(&type_doc, crate::schema_tier::SchemaChange::Delete)?;
+        }
         let object_type = resolve_type_key(type_key);
         let dependents = self.query_objects(
             space_id,
