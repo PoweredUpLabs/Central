@@ -82,6 +82,19 @@ pub enum SchemaIntent {
         properties_view: db_core::PropertiesViewMode,
         full_width: bool,
     },
+    /// Type name and plural (`SHL.RSB.310.201`). `None` leaves that one alone. Renaming
+    /// changes the name, never the key; a System type refuses a new name. The plural
+    /// is written after the name, since a rename resets it to the name plus "s".
+    UpdateTypeNames {
+        type_id: String,
+        name: Option<String>,
+        plural: Option<String>,
+    },
+    /// The Description switch (`SHL.RSB.320.205`) as an intent, so Cancel can undo it.
+    SetTypeDescriptionVisible {
+        type_id: String,
+        visible: bool,
+    },
 }
 
 /// Eleven Anytype property formats offered in the create dialog.
@@ -201,6 +214,26 @@ pub fn apply_schema_intent(vault: &VaultManager, intent: &SchemaIntent) -> Resul
                 full_width: *full_width,
             },
         ),
+        SchemaIntent::UpdateTypeNames {
+            type_id,
+            name,
+            plural,
+        } => {
+            let doc = vault
+                .get_object(type_id)?
+                .ok_or_else(|| VaultError::ObjectNotFound(type_id.clone()))?;
+            if let Some(name) = name {
+                let key = db_core::model::type_key_of(&doc).unwrap_or_else(|| doc.id.clone());
+                vault.update_object_type(doc.space_id.as_str(), &key, Some(name), None)?;
+            }
+            if let Some(plural) = plural {
+                vault.set_type_plural_name(type_id, plural)?;
+            }
+            Ok(())
+        }
+        SchemaIntent::SetTypeDescriptionVisible { type_id, visible } => {
+            vault.set_type_description_visible(type_id, *visible)
+        }
     }
 }
 

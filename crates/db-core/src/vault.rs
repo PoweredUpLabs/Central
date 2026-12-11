@@ -713,6 +713,29 @@ impl VaultManager {
 
     /// Updates an existing ObjectType layout in a Space (name and/or panel properties).
     /// Dewey: `ENG.VLT.220.201.COR` (update path).
+    /// Sets a type's plural name (`SHL.RSB.310.201`). An empty plural saves as the
+    /// name plus "s". Allowed on System types too: only the name is locked (#191).
+    /// Returns the plural that was saved.
+    pub fn set_type_plural_name(&self, type_id: &str, plural: &str) -> Result<String, VaultError> {
+        let doc = self
+            .get_object(type_id)?
+            .ok_or_else(|| VaultError::ObjectNotFound(type_id.to_string()))?;
+        let trimmed = plural.trim();
+        let next = if trimmed.is_empty() {
+            format!("{}s", crate::model::type_object::type_name(&doc))
+        } else {
+            trimmed.to_string()
+        };
+        if crate::model::type_object::type_plural_name(&doc) != next {
+            let value = next.clone();
+            self.apply_local(type_id, |managed| {
+                managed.set_property(false, "plural_name", PropertyValue::Text(value))?;
+                Ok(())
+            })?;
+        }
+        Ok(next)
+    }
+
     pub fn update_object_type(
         &self,
         space_id: &str,

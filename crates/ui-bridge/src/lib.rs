@@ -7,6 +7,7 @@ pub mod search;
 pub mod settings;
 pub mod sidebar;
 pub mod templates;
+pub mod type_draft;
 pub mod views;
 
 pub use io::{apply_io_intent, IoBridgeError, IoIntent, IoState};

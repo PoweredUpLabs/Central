@@ -17,6 +17,14 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **Editing type sidebar** (`CNTRL-F-039` / #203, branch
+  `claude/project-thread-wxmg97`, PR to follow). Edit type in the properties
+  sidebar now shows the editing type sidebar in its place (`SHL.RSB.220.101.DSK`);
+  the Types panel's Edit opens the same sidebar with its preview. Name and plural
+  are a draft until Save; Cancel, × or a click outside drops them and puts back
+  any Layout or Description change (`SHL.RSB.220.201.DSK`). A System type's name
+  is read-only and its plural can change (`SHL.RSB.310.201.DSK`). The old Sprint
+  15 "Type settings" row and `CVS.SCM.410.101.DSK` are retired.
 - **Packs as plugin dependencies** (`CNTRL-F-043` / #217, branch
   `claude/project-thread-wxmg97`, [#256](https://github.com/PoweredUpLabs/Central/pull/256)). A plugin that lists type packs in
   `plugin.toml` (`[requires] packs`) gets an offer card on Install for the packs
