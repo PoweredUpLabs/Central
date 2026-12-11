@@ -1,7 +1,7 @@
 //! Canonical GitHub issue body (`## Dewey` first, then `## Work item`).
 
 use crate::dewey::normalize_dewey_codes;
-use crate::work_item::CntrlId;
+use crate::work_item::{normalize_cntrl_token, CntrlId};
 
 pub const SECTION_DEWEY: &str = "## Dewey";
 pub const SECTION_WORK_ITEM: &str = "## Work item";
@@ -62,13 +62,8 @@ pub fn parse_issue_body(body: &str) -> CanonicalIssueBody {
                 if trimmed.is_empty() {
                     section = Some("narrative");
                 } else if cntrl_id.is_none() {
-                    cntrl_id = Some(
-                        trimmed
-                            .split_whitespace()
-                            .next()
-                            .unwrap_or(trimmed)
-                            .to_string(),
-                    );
+                    let token = trimmed.split_whitespace().next().unwrap_or(trimmed);
+                    cntrl_id = normalize_cntrl_token(token).or_else(|| Some(token.to_string()));
                 }
             }
             _ => narrative_lines.push(line),
@@ -77,7 +72,7 @@ pub fn parse_issue_body(body: &str) -> CanonicalIssueBody {
 
     CanonicalIssueBody {
         dewey_codes: normalize_dewey_codes(dewey_codes),
-        cntrl_id,
+        cntrl_id: cntrl_id.and_then(|id| normalize_cntrl_token(&id).or(Some(id))),
         narrative: narrative_lines.join("\n").trim().to_string(),
         cursor_task_key,
     }

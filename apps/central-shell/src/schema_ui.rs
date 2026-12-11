@@ -959,8 +959,37 @@ fn project(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError
             .map(|doc| doc.title().to_string())
             .collect::<Vec<_>>()
             .join(",");
+        let mut object_props = vault.list_library_properties(SPACE, false)?;
+        object_props.retain(|row| row.format == PropertyFormat::Objects);
+        object_props.sort_by(|left, right| left.name.cmp(&right.name));
+        let object_prop_text = object_props
+            .iter()
+            .map(|row| {
+                let types = if row.allowed_type_keys.is_empty() {
+                    "any".to_string()
+                } else {
+                    row.allowed_type_keys
+                        .iter()
+                        .map(|key| {
+                            key.rsplit("-type-")
+                                .next()
+                                .unwrap_or(key.as_str())
+                                .to_string()
+                        })
+                        .collect::<Vec<_>>()
+                        .join(",")
+                };
+                format!("{}#{types}", row.name)
+            })
+            .collect::<Vec<_>>()
+            .join(",");
+        let object_suffix = if object_prop_text.is_empty() {
+            String::new()
+        } else {
+            format!("|object-props:{object_prop_text}")
+        };
         bridge.set_properties_summary(SharedString::from(format!(
-            "format:{}|options:{}|types:{}|objects:{}|refreshed:true",
+            "format:{}|options:{}|types:{}|objects:{}|refreshed:true{object_suffix}",
             format_token(&record.format),
             option_text,
             record.used_by_types.join(","),

@@ -18,8 +18,10 @@ for format, Dewey field, and regression suffix rules.
 
 ### Migration from `CEN-`
 
-Open issues may still use the legacy **`CEN-`** prefix from the early board naming.
-Renaming is a one-time GitHub write operation (titles plus `CEN-` → `CNTRL-` references in bodies).
+GitHub open issues **#114–#145** use **`CNTRL-`** titles on board **Central** #1 (Dec 2026).
+The connector (`conn-github-projects`) still **reads** legacy `CEN-` tokens but **exports** canonical `CNTRL-` ids.
+
+If any straggler issue titles still show `CEN-`, run `./scripts/cntrl-rename-issues.sh --apply` (titles plus `CEN-` → `CNTRL-` references in bodies).
 
 **Do not use** a read-only or GitHub App installation token for edits or Projects —
 those tokens cannot run `gh issue edit` or `gh project item-add` with your user Projects.
