@@ -31,11 +31,11 @@ fn fixture(vault: &VaultManager) -> String {
     vault
         .set_property_value(
             &alpha.id,
-            "up",
+            "parent",
             PropertyValue::Objects(vec![map.id.clone()]),
             true,
         )
-        .expect("up");
+        .expect("parent");
     vault
         .set_property_value(
             &alpha.id,
@@ -118,7 +118,7 @@ pub fn shl_rsb_320_205_description_switch_and_note_header() {
             if values.len() != 3 {
                 return Err(format!("expected 3 header chips, found {values:?}"));
             }
-            for prefix in ["up=", "x=", "library="] {
+            for prefix in ["parent=", "x=", "library="] {
                 if !values.iter().any(|v| v.starts_with(prefix)) {
                     return Err(format!("no {prefix} chip in {values:?}"));
                 }
@@ -126,8 +126,8 @@ pub fn shl_rsb_320_205_description_switch_and_note_header() {
             if !values.iter().any(|v| v == "library=100.1") {
                 return Err(format!("library chip should show 100.1: {values:?}"));
             }
-            if values.iter().any(|v| v == "up=") {
-                return Err(format!("up chip should show its note: {values:?}"));
+            if values.iter().any(|v| v == "parent=") {
+                return Err(format!("Up chip should show its note: {values:?}"));
             }
 
             // A chip without a link opens the Properties sidebar.

@@ -1,0 +1,149 @@
+// SHL.RSB.210.401.DSK — Shared with row in the properties sidebar.
+// SHL.RSB.410.401.DSK — "Who can see this" popover.
+
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { UiSharedWithPopoverRow } from "../models.slint";
+import { PropertyLabel } from "../primitives.slint";
+
+export component SharedWithSidebarRow inherits Rectangle {
+    in property <string> summary;
+    callback open-popover();
+
+    min-height: 26px;
+
+    HorizontalLayout {
+        spacing: CentralTokens.spacing-sm;
+        padding-top: CentralTokens.spacing-2xs;
+        padding-bottom: CentralTokens.spacing-2xs;
+
+        PropertyLabel {
+            icon: CentralIcons.lucide-shield;
+            label: "Shared with";
+        }
+
+        touch := TouchArea {
+            horizontal-stretch: 1;
+            accessible-role: button;
+            accessible-label: "SHL.RSB.210.401.DSK";
+            accessible-value: root.summary;
+            mouse-cursor: pointer;
+            clicked => { root.open-popover(); }
+
+            Text {
+                text: root.summary;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+        }
+    }
+}
+
+export component SharedWithPopover inherits Rectangle {
+    in property <string> object-id;
+    in-out property <bool> open;
+    in property <[UiSharedWithPopoverRow]> rows: [];
+
+    callback close();
+    callback toggle-row(string);
+    callback open-privacy();
+    callback move-private-space(string);
+
+    width: 100%;
+    height: 100%;
+    visible: root.open;
+    accessible-role: groupbox;
+    accessible-label: "SHL.RSB.410.401.DSK";
+    accessible-value: root.open ? "open" : "closed";
+
+    TouchArea {
+        clicked => { root.close(); }
+    }
+
+    Rectangle {
+        x: parent.width - self.width - 12px;
+        y: 48px;
+        width: 300px;
+        border-radius: CentralTokens.radius-md;
+        background: CentralTokens.color-bg-surface-elevated;
+        border-width: 1px;
+        border-color: CentralTokens.color-border-subtle;
+
+        VerticalLayout {
+            padding: CentralTokens.spacing-md;
+            spacing: CentralTokens.spacing-sm;
+
+            Text {
+                text: "Who can see this";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-md;
+                font-weight: 600;
+            }
+
+            Flickable {
+                height: 240px;
+
+                VerticalLayout {
+                    for r in root.rows : Rectangle {
+                        min-height: 40px;
+                        accessible-role: list-item;
+                        accessible-label: "SHL.RSB.410.401.DSK";
+                        accessible-value: "row:" + r.grantee_key + ":" + r.label + ":" + r.via + ":" + (r.on ? "on" : "off");
+
+                        VerticalLayout {
+                            spacing: 2px;
+                            Text {
+                                text: r.label;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-sm;
+                            }
+                            Text {
+                                text: r.via + " · Private: " + r.private;
+                                color: CentralTokens.color-text-muted;
+                                font-size: CentralTokens.font-caption;
+                            }
+                            if r.switchable : HorizontalLayout {
+                                Text {
+                                    text: r.on ? "On" : "Off";
+                                    color: CentralTokens.color-text-secondary;
+                                    font-size: CentralTokens.font-caption;
+                                }
+                                TouchArea {
+                                    accessible-role: switch;
+                                    accessible-label: "SHL.RSB.410.401.DSK";
+                                    accessible-value: "switch:" + r.grant_id;
+                                    accessible-checked: r.on;
+                                    clicked => { root.toggle-row(r.grant_id); }
+                                }
+                            }
+                            if !r.switchable && r.kind == "person" : TouchArea {
+                                accessible-role: button;
+                                accessible-label: "SHL.RSB.410.401.DSK";
+                                accessible-value: "move:" + r.grantee_key;
+                                clicked => { root.move-private-space(r.grantee_key); }
+                                Text {
+                                    text: "Move to a private Space";
+                                    color: CentralTokens.color-accent-primary;
+                                    font-size: CentralTokens.font-caption;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "SHL.RSB.410.401.DSK";
+                accessible-value: "open-privacy";
+                clicked => { root.open-privacy(); }
+                Text {
+                    text: "Open in Privacy & sharing";
+                    color: CentralTokens.color-accent-primary;
+                    font-size: CentralTokens.font-body-sm;
+                }
+            }
+        }
+    }
+}

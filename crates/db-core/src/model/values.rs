@@ -1,6 +1,6 @@
 //! Shared property-value helpers and system property seed specs.
 
-use crate::types::{LayoutType, ObjectDoc, ObjectId, PropertyFormat, PropertyValue};
+use crate::types::{ObjectDoc, ObjectId, ObjectLayout, PropertyFormat, PropertyValue};
 
 /// Stable keys for system properties every object answers (`ENG.VLT.330.101.COR`).
 pub const SYSTEM_PROPERTY_KEYS: &[&str] = &[
@@ -97,26 +97,12 @@ pub fn property_format_token(token: &str) -> PropertyFormat {
     }
 }
 
-pub fn layout_type_slug(layout: &LayoutType) -> &'static str {
-    match layout {
-        LayoutType::Basic => "basic",
-        LayoutType::Profile => "profile",
-        LayoutType::Action => "action",
-        LayoutType::Bookmark => "bookmark",
-        LayoutType::Set => "set",
-        LayoutType::Collection => "collection",
-    }
+pub fn object_layout_slug(layout: &ObjectLayout) -> &'static str {
+    layout.as_str()
 }
 
-pub fn layout_type_from_slug(slug: &str) -> LayoutType {
-    match slug {
-        "profile" => LayoutType::Profile,
-        "action" => LayoutType::Action,
-        "bookmark" => LayoutType::Bookmark,
-        "set" => LayoutType::Set,
-        "collection" => LayoutType::Collection,
-        _ => LayoutType::Basic,
-    }
+pub fn object_layout_from_slug(slug: &str) -> ObjectLayout {
+    ObjectLayout::parse(slug).unwrap_or(ObjectLayout::Basic)
 }
 
 /// Read compatibility: a single `Object(id)` → `Objects([id])`; option name → option id when resolved.

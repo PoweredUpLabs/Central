@@ -349,7 +349,7 @@ impl VaultManager {
 /// Dewey: `CVS.SCM.210.204.DSK`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TypeLayoutSettings {
-    pub layout: crate::types::LayoutType,
+    pub layout: crate::types::ObjectLayout,
     pub header_position: crate::types::HeaderPosition,
     pub properties_view: crate::types::PropertiesViewMode,
     pub full_width: bool,
@@ -380,7 +380,7 @@ impl VaultManager {
             return Ok(());
         }
         self.reject_locked_schema_change(type_id, SchemaChange::LayoutChange)?;
-        let layout = crate::model::values::layout_type_slug(&next.layout).to_string();
+        let layout = crate::model::values::object_layout_slug(&next.layout).to_string();
         let header = next.header_position.slug().to_string();
         let view = next.properties_view.slug().to_string();
         let full_width = next.full_width;

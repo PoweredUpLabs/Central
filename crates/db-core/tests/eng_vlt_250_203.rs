@@ -5,7 +5,7 @@ use db_core::model::{
     property_key_of, property_name_of, read_id_list_prop, type_is_hidden, type_key_of,
 };
 use db_core::{
-    FilterOperator, FilterPredicate, LayoutType, ObjectType, PropertyValue, QueryCapability,
+    FilterOperator, FilterPredicate, ObjectLayout, ObjectType, PropertyValue, QueryCapability,
     VaultManager,
 };
 use std::collections::BTreeSet;
@@ -364,7 +364,7 @@ fn eng_vlt_250_203_central_seed_library() {
                 "person",
                 "Person / Contact",
                 "People",
-                LayoutType::Profile,
+                ObjectLayout::Profile,
             )
             .unwrap();
         let _ = v

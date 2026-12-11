@@ -223,6 +223,7 @@ export component BinPage inherits Rectangle {
     // Empty bin asks first, as in Anytype.
     if root.confirm-empty : Rectangle {
         background: #00000080;
+        // dewey-exempt: backdrop, a click outside closes what is in front
         TouchArea { clicked => { root.confirm-empty = false; } }
         Rectangle {
             width: min(400px, parent.width - 32px);

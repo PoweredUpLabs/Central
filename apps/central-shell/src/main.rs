@@ -11,11 +11,19 @@ use tracing::info;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    // CNTRL-F-001 decision 7: the release exe is a GUI app, so CLI flags would print
+    // nowhere. With any flag, attach to the parent console first; a double-click
+    // (no flags) still opens no console window.
+    #[cfg(windows)]
+    if !args.is_empty() {
+        attach_parent_console();
+    }
+
     tracing_subscriber::fmt::init();
     central_shell::apply_voice_env_file_if_present();
     central_shell::spawn_embedded_voice_if_enabled();
 
-    let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|a| a == "--voice-dashboard") {
         return central_shell::run_voice_dashboard();
     }
@@ -38,10 +46,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let forward_link = cli.forward_link.clone();
 
+    // Crash reports on every OS (SHL.HST.030.002.WIN on Windows: %LOCALAPPDATA%\Central\state\crash).
+    let host_dirs = central_shell::app_dirs(&|key| std::env::var(key).ok());
+    central_shell::install_panic_report(&host_dirs);
+
     #[cfg(unix)]
     let linux_dirs = {
-        let dirs = central_shell::app_dirs(&|key| std::env::var(key).ok());
-        central_shell::install_panic_report(&dirs);
+        let dirs = host_dirs.clone();
         if let Ok(home) = std::env::var("HOME") {
             match central_shell::migrate_legacy_data_dir(&dirs, std::path::Path::new(&home)) {
                 Ok(true) => info!(
@@ -64,6 +75,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     #[cfg(not(unix))]
     {
+        // No single-instance lock on Windows in 0.1.0 (CNTRL-F-001 decision 9): a second
+        // launch fails on the vault lock and exits.
         let _ = &forward_link;
     }
 
@@ -76,6 +89,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         return central_shell::run_installed_surface(&data_dir);
     }
     let window = CentralShell::new()?;
+    central_shell::apply_shell_initial_window_size(&window);
     // Slint requires a platform before set_xdg_app_id; call after the first window.
     central_shell::apply_xdg_app_id();
 
@@ -203,4 +217,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     window.run()?;
     Ok(())
+}
+
+/// Attach to the console of the shell that started Central (PowerShell, cmd), so
+/// `Central.exe --version` and `--print-paths` print there. No-op when there is no
+/// parent console (Explorer, Start menu).
+#[cfg(windows)]
+fn attach_parent_console() {
+    use windows_sys::Win32::System::Console::{AttachConsole, ATTACH_PARENT_PROCESS};
+    // SAFETY: plain Win32 call with a constant argument, made once at startup before
+    // anything writes to stdout or stderr.
+    unsafe {
+        AttachConsole(ATTACH_PARENT_PROCESS);
+    }
 }

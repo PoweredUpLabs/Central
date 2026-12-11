@@ -115,6 +115,28 @@ pub trait Host: Send + Sync {
         qualified: &str,
         args: serde_json::Value,
     ) -> Result<serde_json::Value, HostError>;
+
+    /// Object reads for an installed plugin, scoped to that plugin's grantee in
+    /// the access ledger (`ENG.XRT.010.402.COR`). Defaults to [`Self::query`] on
+    /// test backends that don't model grants.
+    fn query_for_plugin(
+        &self,
+        plugin_id: &str,
+        q: &ObjectQuery,
+    ) -> Result<Vec<ObjectSnapshot>, HostError> {
+        let _ = plugin_id;
+        self.query(q)
+    }
+
+    /// Type lookup for a plugin-scoped object read (`ENG.XRT.010.402.COR`).
+    fn object_type_for_plugin(
+        &self,
+        plugin_id: &str,
+        object_id: &str,
+    ) -> Result<Option<String>, HostError> {
+        let _ = plugin_id;
+        self.object_type(object_id)
+    }
 }
 
 /// A seam to re-read.

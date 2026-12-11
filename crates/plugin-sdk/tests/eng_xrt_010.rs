@@ -63,6 +63,19 @@ fn eng_xrt_010_101_manifest_parses_and_validates() {
         );
     }
 
+    // 3b. Required pack ids must be lowercase kebab case too (`MKT.TPK.210.203.DSK`).
+    let packs = HELLO.replace("packs = []", "packs = [\"Bad_Pack\"]");
+    assert_ne!(packs, HELLO);
+    assert_eq!(
+        parse(&packs).unwrap_err(),
+        ManifestError::BadPackId("Bad_Pack".into())
+    );
+    let ok = HELLO.replace("packs = []", "packs = [\"pack-freelance-ops\"]");
+    assert_eq!(
+        parse(&ok).expect("good pack id").0.requires.packs,
+        vec!["pack-freelance-ops"]
+    );
+
     // 4. Duplicate contribution ids are refused.
     let dup = HELLO.replace(
         "status_items = [\"hello.status\"]",
@@ -592,6 +605,141 @@ mod host {
                 "open central-plugin-alpha/hello.panel",
                 "secret acme-writer/token"
             ]
+        );
+    }
+
+    /// Dewey: `ENG.XRT.010.402.COR` — plugin reads go through the caller's plugin id.
+    #[derive(Default)]
+    struct PluginLedgerBackend {
+        hidden: Mutex<BTreeMap<String, Vec<String>>>,
+        plugin_queries: Mutex<Vec<String>>,
+    }
+
+    impl Host for PluginLedgerBackend {
+        fn query_for_plugin(
+            &self,
+            plugin_id: &str,
+            q: &ObjectQuery,
+        ) -> Result<Vec<ObjectSnapshot>, HostError> {
+            self.plugin_queries
+                .lock()
+                .unwrap()
+                .push(plugin_id.to_string());
+            let hidden = self
+                .hidden
+                .lock()
+                .unwrap()
+                .get(plugin_id)
+                .cloned()
+                .unwrap_or_default();
+            let mut rows = vec![
+                ObjectSnapshot::new("n1", "s", "note", "Trip plans"),
+                ObjectSnapshot::new("n2", "s", "note", "Other"),
+            ];
+            if let Some(t) = &q.type_key {
+                rows.retain(|o| o.type_key == *t);
+            }
+            rows.retain(|o| !hidden.contains(&o.id));
+            Ok(rows)
+        }
+
+        fn query(&self, _: &ObjectQuery) -> Result<Vec<ObjectSnapshot>, HostError> {
+            Err(HostError::Backend(
+                "direct owner query not for plugins".into(),
+            ))
+        }
+
+        fn create_object(
+            &self,
+            _: &str,
+            _: &str,
+            _: BTreeMap<String, serde_json::Value>,
+        ) -> Result<String, HostError> {
+            Err(HostError::Unsupported)
+        }
+
+        fn update_properties(
+            &self,
+            _: &str,
+            _: BTreeMap<String, serde_json::Value>,
+        ) -> Result<(), HostError> {
+            Ok(())
+        }
+
+        fn object_type_for_plugin(
+            &self,
+            plugin_id: &str,
+            object_id: &str,
+        ) -> Result<Option<String>, HostError> {
+            let _ = plugin_id;
+            Ok(Some(
+                if object_id.starts_with('n') {
+                    "note"
+                } else {
+                    "task"
+                }
+                .into(),
+            ))
+        }
+
+        fn setting(&self, _: &str) -> Option<SettingValue> {
+            None
+        }
+
+        fn secret(&self, _: &str) -> Result<Option<String>, HostError> {
+            Ok(None)
+        }
+
+        fn set_secret(&self, _: &str, _: &str) -> Result<(), HostError> {
+            Ok(())
+        }
+
+        fn refresh(&self, _: Seam) {}
+
+        fn open_panel(&self, _: &str) {}
+
+        fn mcp_catalog(&self) -> Result<Vec<RegisteredMcpTool>, HostError> {
+            Ok(vec![])
+        }
+
+        fn call_mcp(&self, _: &str, _: serde_json::Value) -> Result<serde_json::Value, HostError> {
+            Ok(serde_json::Value::Null)
+        }
+    }
+
+    #[test]
+    fn eng_xrt_010_402_plugin_reads_use_plugin_grantee() {
+        use std::collections::BTreeMap;
+
+        let host = PluginHost::new(v("0.1.4"));
+        let backend = Arc::new(PluginLedgerBackend::default());
+        host.set_backend(backend.clone());
+        let plugin = Fixture::new(&manifest(
+            "central-plugin-reader",
+            "Reader",
+            "central-verified",
+            "misc",
+        ));
+        host.register(Box::new(plugin), TierProof::FirstPartyBuild)
+            .unwrap();
+        host.install("central-plugin-reader").unwrap();
+        // One object is excluded for this plugin, as if switched off on Privacy & sharing.
+        backend
+            .hidden
+            .lock()
+            .unwrap()
+            .insert("central-plugin-reader".to_string(), vec!["n1".to_string()]);
+        let h = host.host_for("central-plugin-reader");
+        let ids: Vec<_> = h
+            .query(&ObjectQuery::of_type("note"))
+            .unwrap()
+            .into_iter()
+            .map(|o| o.id)
+            .collect();
+        assert_eq!(ids, vec!["n2".to_string()]);
+        assert_eq!(
+            *backend.plugin_queries.lock().unwrap(),
+            vec!["central-plugin-reader"]
         );
     }
 }

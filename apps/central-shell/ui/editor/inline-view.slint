@@ -66,6 +66,9 @@ export component InlineViewBlock inherits Rectangle {
                     vertical-alignment: center;
                 }
                 TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.BLK.220.201.DSK";
+                    accessible-value: "layout:list";
                     clicked => {
                         root.layout = "list";
                         root.update-local("list", root.local-columns);
@@ -85,6 +88,9 @@ export component InlineViewBlock inherits Rectangle {
                     vertical-alignment: center;
                 }
                 TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.BLK.220.201.DSK";
+                    accessible-value: "layout:gallery";
                     clicked => {
                         root.layout = "gallery";
                         root.update-local("gallery", root.local-columns);
@@ -104,6 +110,9 @@ export component InlineViewBlock inherits Rectangle {
                     vertical-alignment: center;
                 }
                 TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.BLK.220.201.DSK";
+                    accessible-value: "layout:kanban";
                     clicked => {
                         root.layout = "kanban";
                         root.update-local("kanban", root.local-columns);

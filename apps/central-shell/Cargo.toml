@@ -25,6 +25,7 @@ default = []
 talk-tray = ["tray-icon"]
 # One feature per first-party plugin (ENG.OPS.080.101). Hello is the example; release leaves it out.
 plugin-hello = ["dep:central-plugin-hello"]
+plugin-finance = ["dep:central-plugin-finance"]
 # Optional AI plugin crate (#187): MCP server for outside agents on the local API.
 ai = ["dep:ai-hub"]
 
@@ -52,6 +53,7 @@ axum = { version = "0.8.9", features = ["ws", "json", "macros"] }
 tray-icon = { version = "0.21", optional = true }
 central-plugin-sdk = { workspace = true, features = ["host"] }
 central-plugin-hello = { workspace = true, optional = true }
+central-plugin-finance = { workspace = true, optional = true }
 
 # Linux: portal file dialogs (sprint 37). Other hosts keep rfd's native backend.
 [target.'cfg(target_os = "linux")'.dependencies]
@@ -59,6 +61,10 @@ rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "t
 
 [target.'cfg(not(target_os = "linux"))'.dependencies]
 rfd = { version = "0.15" }
+
+# Windows: attach the parent console for CLI flags (CNTRL-F-001 decision 7).
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_System_Console"] }
 
 [dev-dependencies]
 tempfile.workspace = true
@@ -74,6 +80,8 @@ arboard = { version = "3.4", default-features = false, features = ["wayland-data
 
 [build-dependencies]
 slint-build.workspace = true
+# Exe icon and VERSIONINFO on Windows targets (CNTRL-F-001 decision 6).
+embed-resource = "3"
 
 [[test]]
 name = "shl"

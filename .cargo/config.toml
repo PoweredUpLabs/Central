@@ -1,0 +1,5 @@
+# CNTRL-F-001 (#133), decision 2: link the C runtime statically on Windows so
+# Central.exe needs no Visual C++ Redistributable and runs on a clean Windows 11.
+# Applies to native MSVC builds and to `cargo xwin build` from Linux alike.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

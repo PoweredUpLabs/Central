@@ -13,6 +13,7 @@
     clippy::unnecessary_get_then_check
 )]
 
+pub mod access;
 pub mod catalog;
 pub mod crdt;
 pub mod indexer;
@@ -44,6 +45,11 @@ pub mod templates_ops;
 pub mod types;
 pub mod vault;
 
+pub use access::{
+    AccessDecision, AccessEvent, AccessGrant, AccessGroupBy, AccessLogFilter, AccessPage,
+    AccessQuery, AccessRow, AccessState, GrantAccess, GrantScope, Grantee, GranteeKind,
+    PrivateRule, SharedWithEntry, Tier, SHARED_WITH_KEY,
+};
 pub use catalog::{type_seeds, SeedClass, TypeSeed};
 pub use crdt::{ConflictNotification, CrdtError, ManagedDoc, COMPACTION_MUTATION_THRESHOLD};
 pub use indexer::{
@@ -109,7 +115,8 @@ pub use store::{
     ACCOUNT_SPACE_ID, BACKUP_MANIFEST_VERSION, MANIFEST_FILE,
 };
 pub use surfaces::{
-    FavoriteNode, SidebarWidget, SidebarWidgetKind, ACCOUNT_FAVORITES_SPACE, MEETINGS_BUNDLE_ID,
+    sidebar_widget_section_title, FavoriteNode, SidebarWidget, SidebarWidgetKind,
+    ACCOUNT_FAVORITES_SPACE, MEETINGS_BUNDLE_ID, SIDEBAR_WIDGET_SECTION_IDS,
 };
 pub use templates_ops::{
     Cover, ObjectChromeFields, Prefill, FULL_WIDTH_KEY, TEMPLATE_LOCKED_KEY,
@@ -118,14 +125,14 @@ pub use templates_ops::{
 pub use types::{
     AgentProperties, AiTier, BinEntry, Blake3Hash, ChannelPreferences, CollectionFiling,
     DisplayFormat, ExtensionCapabilityManifest, FilterOperator, FilterPredicate, HeaderPosition,
-    InferenceRoutePreference, JoinedCommunityHub, LayoutType, LibraryPropertyDraft,
+    InferenceRoutePreference, JoinedCommunityHub, LegacyViewMode, LibraryPropertyDraft,
     LocalApiAuditEntry, LocalApiKey, LocalApiKeyAccess, LocalApiKeyGrant, ObjectChangeRevision,
-    ObjectDoc, ObjectId, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PackManifest,
-    PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind, PropertyLibraryRecord,
-    PropertyScope, PropertySection, PropertyUsage, PropertyUsageRow, PropertyValue,
-    QueryCapability, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill, ShareGrant,
-    SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, SpaceMember, TemplateSchema,
-    TemplateStamp, TypeLibraryRecord, TypeSchema, UcanMemberCapability, ViewLayoutMode,
+    ObjectDoc, ObjectId, ObjectLayout, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig,
+    PackManifest, PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind,
+    PropertyLibraryRecord, PropertyScope, PropertySection, PropertyUsage, PropertyUsageRow,
+    PropertyValue, QueryCapability, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill,
+    ShareGrant, SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, SpaceMember,
+    TemplateSchema, TemplateStamp, TypeLibraryRecord, TypeSchema, UcanMemberCapability,
     ViewProperties, Visibility, LOCAL_API_SCOPES, SCOPE_OBJECTS_READ, SCOPE_OBJECTS_WRITE,
     SCOPE_PRIVATE_READ, SCOPE_TASKS_WRITE, SOURCE_TEMPLATE_ID_KEY, SOURCE_TEMPLATE_VERSION_KEY,
     SYSTEM_ROLE_KEY, TEMPLATE_COLLECTION_ROLE, TEMPLATE_VERSION_KEY,
@@ -284,7 +291,7 @@ mod tests {
             view_id: "view-kanban-main".to_string(),
             name: "Active Sprint Kanban".to_string(),
             space_id: "space-personal".to_string(),
-            layout_mode: ViewLayoutMode::Kanban,
+            layout_mode: LegacyViewMode::Kanban,
             target_type: Some(ObjectType::Task),
             filters: vec![FilterPredicate {
                 property_key: "priority_score".to_string(),
@@ -330,7 +337,7 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(loaded_layout.plural_name, "Books");
-        assert_eq!(loaded_layout.layout_type, LayoutType::Basic);
+        assert_eq!(loaded_layout.layout, ObjectLayout::Basic);
         assert_eq!(loaded_layout.header_position, HeaderPosition::Center);
         assert_eq!(loaded_layout.properties_view, PropertiesViewMode::Line);
         assert_eq!(

@@ -1,7 +1,8 @@
 //! Sprint 37 — Linux host on Omarchy (`SHL.HST.070/080/090/900.*.LNX`).
 
 use central_shell::host_linux::{
-    app_dirs, migrate_legacy_data_dir, pick_backend, write_crash_report, AppDirs, Backend, APP_ID,
+    app_dirs_for, migrate_legacy_data_dir, pick_backend, write_crash_report, AppDirs, Backend,
+    HostOs, APP_ID,
 };
 use std::collections::HashMap;
 use std::fs;
@@ -127,7 +128,7 @@ pub fn shl_hst_080_201_xdg_dirs_honour_overrides() {
     // acceptance case is also valid when the suite runs on Windows CI hosts.
     // unset → defaults under HOME
     let unset = env_map(&[("HOME", "/home/joshua")]);
-    let dirs = app_dirs(&unset);
+    let dirs = app_dirs_for(HostOs::Unix, &unset);
     assert_eq!(
         dirs.data,
         PathBuf::from("/home/joshua/.local/share/central")
@@ -148,7 +149,7 @@ pub fn shl_hst_080_201_xdg_dirs_honour_overrides() {
         ("XDG_CACHE_HOME", "/xdg/cache"),
         ("XDG_RUNTIME_DIR", "/run/user/1000"),
     ]);
-    let dirs = app_dirs(&set);
+    let dirs = app_dirs_for(HostOs::Unix, &set);
     assert_eq!(dirs.data, PathBuf::from("/xdg/data/central"));
     assert_eq!(dirs.config, PathBuf::from("/xdg/config/central"));
     assert_eq!(dirs.state, PathBuf::from("/xdg/state/central"));
@@ -161,7 +162,7 @@ pub fn shl_hst_080_201_xdg_dirs_honour_overrides() {
         ("XDG_DATA_HOME", "  "),
         ("XDG_CONFIG_HOME", ""),
     ]);
-    let dirs = app_dirs(&empty);
+    let dirs = app_dirs_for(HostOs::Unix, &empty);
     assert_eq!(
         dirs.data,
         PathBuf::from("/home/joshua/.local/share/central")
@@ -174,7 +175,7 @@ pub fn shl_hst_080_201_xdg_dirs_honour_overrides() {
         ("XDG_DATA_HOME", "relative/data"),
         ("XDG_CACHE_HOME", "./cache"),
     ]);
-    let dirs = app_dirs(&relative);
+    let dirs = app_dirs_for(HostOs::Unix, &relative);
     assert_eq!(
         dirs.data,
         PathBuf::from("/home/joshua/.local/share/central")

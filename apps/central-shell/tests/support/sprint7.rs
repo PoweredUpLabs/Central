@@ -220,10 +220,4 @@ pub fn open_schema(window: &CentralShell) {
         .set_schema_panel_open(true);
 }
 
-pub fn show_share_dashboard(window: &CentralShell) {
-    window
-        .global::<central_shell::CentralUiBridge>()
-        .set_active_view_tab("shared_data".into());
-}
-
 include!("dewey_select.rs");

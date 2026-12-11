@@ -73,6 +73,8 @@ export component BookmarkBlock inherits Rectangle {
         }
 
         if preview-state == "empty" || preview-state == "working" : TextInput {
+            accessible-label: "CVS.BLK.240.202.DSK";
+            accessible-value: "url";
             text <=> url;
             color: CentralTokens.color-text-primary;
             font-size: 12px;
@@ -119,7 +121,7 @@ export component BookmarkBlock inherits Rectangle {
                         horizontal-alignment: center;
                         vertical-alignment: center;
                     }
-                    TouchArea { clicked => { root.keep(true); } }
+                    TouchArea { accessible-role: button; accessible-label: "CVS.BLK.240.303.DSK"; accessible-value: "keep-image"; clicked => { root.keep(true); } }
                 }
                 Rectangle {
                     width: 72px;
@@ -133,7 +135,7 @@ export component BookmarkBlock inherits Rectangle {
                         horizontal-alignment: center;
                         vertical-alignment: center;
                     }
-                    TouchArea { clicked => { root.keep(false); } }
+                    TouchArea { accessible-role: button; accessible-label: "CVS.BLK.240.303.DSK"; accessible-value: "keep-text"; clicked => { root.keep(false); } }
                 }
                 Rectangle {
                     width: 52px;
@@ -147,7 +149,7 @@ export component BookmarkBlock inherits Rectangle {
                         horizontal-alignment: center;
                         vertical-alignment: center;
                     }
-                    TouchArea { clicked => { root.skip(); } }
+                    TouchArea { accessible-role: button; accessible-label: "CVS.BLK.240.303.DSK"; accessible-value: "skip"; clicked => { root.skip(); } }
                 }
             }
         }

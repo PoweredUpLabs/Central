@@ -10,8 +10,13 @@ use ui_bridge::{
 
 pub mod build_info;
 pub mod dashboard;
+mod shell_window;
 
 slint::include_modules!();
+
+pub use shell_window::{
+    apply_shell_initial_window_size, SHELL_INITIAL_HEIGHT, SHELL_INITIAL_WIDTH,
+};
 
 mod editor_ui;
 mod marketplace_packs;
@@ -91,16 +96,20 @@ pub mod local_api_host;
 pub mod marketplace_plugins;
 pub mod plugin_host;
 pub mod plugins;
+pub mod privacy_host;
 pub use local_api_host::{maybe_start_on_login, wire_settings_api_host, wire_settings_api_shell};
+pub use privacy_host::{
+    wire_settings_privacy_host, wire_settings_privacy_host_empty, wire_settings_privacy_shell,
+};
 
 pub mod host_linux;
 pub use host_linux::{
-    app_dirs, check_update_notice, install_panic_report, load_appearance_prefs, load_omarchy_theme,
-    map_omarchy_colors_toml, migrate_legacy_data_dir, omarchy_theme_path, pick_backend,
-    pick_file_via_portal, resolve_startup_theme, save_appearance_prefs, save_file_via_portal,
-    set_omarchy_theme_follow, version_is_newer, write_update_notice_state, AppDirs,
-    AppearancePrefs, Backend, MappedTheme, UpdateNotice, APP_ID, CENTRAL_DARK_ACCENT,
-    CENTRAL_DARK_BG, CENTRAL_DARK_FG,
+    app_dirs, app_dirs_for, check_update_notice, install_panic_report, load_appearance_prefs,
+    load_omarchy_theme, map_omarchy_colors_toml, migrate_legacy_data_dir, omarchy_theme_path,
+    pick_backend, pick_file_via_portal, resolve_startup_theme, save_appearance_prefs,
+    save_file_via_portal, set_omarchy_theme_follow, version_is_newer, write_update_notice_state,
+    AppDirs, AppearancePrefs, Backend, HostOs, MappedTheme, UpdateNotice, APP_ID,
+    CENTRAL_DARK_ACCENT, CENTRAL_DARK_BG, CENTRAL_DARK_FG,
 };
 
 pub mod host_cli;
@@ -253,12 +262,12 @@ fn vault_data_dir_from_env(
         return PathBuf::from(custom);
     }
     if cfg!(windows) {
-        if let Some(appdata) = var("APPDATA") {
-            return PathBuf::from(appdata).join("Central");
-        }
-        return PathBuf::from("./central-vault-data");
+        // `%APPDATA%\Central` (SHL.HST.030.002.WIN); never a path relative to the working folder.
+        return host_linux::app_dirs_for(host_linux::HostOs::Windows, &|key| env(key)).data;
     }
-    host_linux::app_dirs(&|key| env(key)).data.join("vault")
+    host_linux::app_dirs_for(host_linux::HostOs::Unix, &|key| env(key))
+        .data
+        .join("vault")
 }
 
 fn to_slint_link(link: &ui_bridge::UiNavLink) -> UiNavLink {
@@ -670,6 +679,28 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
             section: SharedString::from(p.section.as_str()),
             read_only: p.read_only,
             placeholder: SharedString::from(p.placeholder.as_str()),
+            linked_objects: ModelRc::new(VecModel::from(
+                p.linked_objects
+                    .iter()
+                    .map(|chip| UiObjectChip {
+                        id: SharedString::from(chip.id.as_str()),
+                        title: SharedString::from(chip.title.as_str()),
+                        type_key: SharedString::from(chip.type_key.as_str()),
+                    })
+                    .collect::<Vec<_>>(),
+            )),
+            picker_candidates: ModelRc::new(VecModel::from(
+                p.picker_candidates
+                    .iter()
+                    .map(|chip| UiObjectChip {
+                        id: SharedString::from(chip.id.as_str()),
+                        title: SharedString::from(chip.title.as_str()),
+                        type_key: SharedString::from(chip.type_key.as_str()),
+                    })
+                    .collect::<Vec<_>>(),
+            )),
+            allowed_types_csv: SharedString::from(p.allowed_types_csv.as_str()),
+            hover_tip: SharedString::from(p.hover_tip.as_str()),
         })
         .collect();
     // SHL.RSB.210.101 — the sidebar's row keys and the type for Edit type.
@@ -679,6 +710,9 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     bridge.set_active_object_type_id(SharedString::from(snapshot.active_object_type_id.as_str()));
     // ENG.VLT.320.220 — the type's Description switch (CNTRL-F-035).
     bridge.set_editor_description_visible(snapshot.active_object_description_visible);
+    bridge.set_active_object_local_rows(SharedString::from(
+        snapshot.active_object_local_rows.as_str(),
+    ));
     // CVS.BLK.140.005 — the calendar's "today".
     let (year, month, day) = db_core::local_today_ymd();
     bridge.set_today_year(year);
@@ -695,6 +729,43 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         slint_props,
         |left, right| left.key == right.key,
     ));
+    let slint_links: Vec<UiObjectCard> = snapshot
+        .active_object_links
+        .iter()
+        .map(to_slint_card)
+        .collect();
+    bridge.set_active_object_links(sync_rows(
+        bridge.get_active_object_links(),
+        slint_links,
+        |left, right| left.id == right.id,
+    ));
+    let slint_backlinks: Vec<UiObjectCard> = snapshot
+        .active_object_backlinks
+        .iter()
+        .map(to_slint_card)
+        .collect();
+    bridge.set_active_object_backlinks(sync_rows(
+        bridge.get_active_object_backlinks(),
+        slint_backlinks,
+        |left, right| left.id == right.id,
+    ));
+    let shared_with_rows: Vec<UiSharedWithPopoverRow> = snapshot
+        .active_shared_with_rows
+        .iter()
+        .map(|r| UiSharedWithPopoverRow {
+            grant_id: SharedString::from(r.grant_id.as_str()),
+            grantee_key: SharedString::from(r.grantee_key.as_str()),
+            label: SharedString::from(r.label.as_str()),
+            kind: SharedString::from(r.kind.as_str()),
+            via: SharedString::from(r.via.as_str()),
+            private: SharedString::from(r.private.as_str()),
+            on: r.on,
+            switchable: r.switchable,
+        })
+        .collect();
+    bridge.set_active_shared_with_rows(ModelRc::new(VecModel::from(shared_with_rows)));
+    bridge.set_active_shared_with_popover_open(snapshot.active_shared_with_popover_open);
+    bridge.set_links_panel_digest(SharedString::from(snapshot.links_panel_digest.as_str()));
     // CVS.BLK.160.101 — Version history rows, newest first.
     let revisions: Vec<UiRevision> = snapshot
         .active_object_revisions
@@ -734,6 +805,13 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
             .map(|p| p.value.as_str())
             .unwrap_or(""),
     ));
+    bridge.set_editor_header_position(SharedString::from(
+        snapshot.active_object_header_position.as_str(),
+    ));
+    bridge.set_editor_properties_view(SharedString::from(
+        snapshot.active_object_properties_view.as_str(),
+    ));
+    bridge.set_editor_full_width(snapshot.active_object_full_width);
     bridge.set_editor_find_hits(SharedString::from(snapshot.editor_find_hits.as_str()));
     bridge.set_editor_clipboard(SharedString::from(snapshot.editor_clipboard.as_str()));
     bridge.set_status_object_stats(SharedString::from(object_stats_label(
@@ -895,6 +973,7 @@ pub fn wire_live_vault(
     wire_settings_ui(window, vault.clone());
     wire_import_export_shell(window, vault.clone());
     wire_settings_api_shell(window, vault.clone());
+    wire_settings_privacy_shell(window, vault.clone());
     // SHL.TOP.120.101 / 120.201: top bar search and Ctrl+K run full-text search.
     wire_marketplace_packs(window, vault.clone());
     // ENG.XRT.010.201.COR: plugins read and write this vault through `ShellHost`.
@@ -1063,6 +1142,39 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
     });
 
     let tx = ui_handle.intent_tx.clone();
+    let weak_inspector = window.as_weak();
+    bridge.on_toggle_shared_with_row(move |grant_id| {
+        let Some(win) = weak_inspector.upgrade() else {
+            return;
+        };
+        let obj_id = win
+            .global::<CentralUiBridge>()
+            .get_active_object()
+            .id
+            .to_string();
+        let _ = tx.try_send(UiIntent::ToggleSharedWithGrant {
+            object_id: obj_id,
+            grant_id: grant_id.to_string(),
+        });
+    });
+
+    bridge.on_open_privacy_for_object(|| {
+        // Handled in Slint: opens Settings › Privacy & sharing on the Table tab.
+    });
+
+    bridge.on_move_shared_person(|_| {
+        // Person rows: move to a private Space (#159 tech debt — no flow yet).
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_move_property_to_type(move |obj_id, prop_key| {
+        let _ = tx.try_send(UiIntent::MovePropertyToType {
+            object_id: obj_id.to_string(),
+            prop_key: prop_key.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
     bridge.on_add_property_to_object(
         move |obj_id, prop_name, prop_type, value, is_public, save_to_schema| {
             let _ = tx.try_send(UiIntent::AddPropertyToObject {
@@ -1075,34 +1187,6 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
             });
         },
     );
-
-    let weak_for_rel = window.as_weak();
-    let tx = ui_handle.intent_tx.clone();
-    bridge.on_link_property_target(move |obj_id, prop_key, is_public| {
-        let target_id = if let Some(win) = weak_for_rel.upgrade() {
-            let b = win.global::<CentralUiBridge>();
-            let recents = b.get_recent_objects();
-            let mut found = String::new();
-            for i in 0..recents.row_count() {
-                if let Some(card) = recents.row_data(i) {
-                    if card.id != obj_id {
-                        found = card.id.to_string();
-                        break;
-                    }
-                }
-            }
-            found
-        } else {
-            String::new()
-        };
-        let _ = tx.try_send(UiIntent::UpdateObjectProperty {
-            object_id: obj_id.to_string(),
-            prop_key: prop_key.to_string(),
-            prop_type: "object".to_string(),
-            value: target_id,
-            is_public,
-        });
-    });
 
     let tx = ui_handle.intent_tx.clone();
     bridge.on_update_block_text(move |obj_id, block_id, new_text| {

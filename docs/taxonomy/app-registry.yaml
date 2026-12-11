@@ -81,8 +81,8 @@ apps:
   - code: BK
     name: Banking
     role: connector
-    localPath: extensions/conn-banking-sync
-    note: "SimpleFIN / bank feed connector. Alias BS. BK is Banking, not Blocks."
+    localPath: plugins/finance
+    note: "Bank sync in the finance plugin: SimpleFIN, or Plaid with your own keys (#212). Alias BS. BK is Banking, not Blocks."
 
   - code: OS
     name: Open Sort (intent)

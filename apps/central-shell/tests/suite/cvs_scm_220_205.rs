@@ -30,7 +30,7 @@ pub fn cvs_scm_220_205_template_label() {
         bridge.set_inherited_name(SharedString::from("New task"));
         bridge.invoke_save_editor_label();
         wait_ms(Duration::from_millis(40)).await;
-        let value = accessible_value(&window, "CVS.SCM.220.205.DSK")?;
+        let value = accessible_value(&window, "CVS.SCM.220.205.DSK@label:*")?;
         if value != "label:Kickoff" {
             return Err(format!("template label probe was {value}"));
         }

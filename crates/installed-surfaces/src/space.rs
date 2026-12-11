@@ -1,8 +1,8 @@
 use crate::error::InstalledSurfaceError;
 use db_core::{
-    HeaderPosition, LayoutType, ObjectDoc, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig,
-    PropertiesViewMode, PropertyFormat, PropertyValue, QueryCapability, RegisteredProperty,
-    SelectOptionPill, SpaceConfig, VaultError, VaultManager,
+    HeaderPosition, ObjectDoc, ObjectLayout, ObjectType, ObjectTypeCategory,
+    ObjectTypeLayoutConfig, PropertiesViewMode, PropertyFormat, PropertyValue, QueryCapability,
+    RegisteredProperty, SelectOptionPill, SpaceConfig, VaultError, VaultManager,
 };
 use std::collections::BTreeMap;
 
@@ -173,7 +173,7 @@ pub fn basic_layout(
     key: &str,
     singular: &str,
     plural: &str,
-    layout_type: LayoutType,
+    layout: ObjectLayout,
     header: &[&str],
     panel: &[&str],
 ) -> ObjectTypeLayoutConfig {
@@ -183,7 +183,7 @@ pub fn basic_layout(
         plural_name: plural.to_string(),
         icon_token: "extension".to_string(),
         category: ObjectTypeCategory::MyType,
-        layout_type,
+        layout,
         header_position: HeaderPosition::Left,
         properties_view: PropertiesViewMode::Line,
         full_width: false,

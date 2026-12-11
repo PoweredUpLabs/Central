@@ -15,7 +15,7 @@ pub fn shl_spc_210_101_agents_section_lists_system_agents() {
         assert!(snapshot.space_agents_summary.contains("Pepper"));
         common::bind(&window, &snapshot);
 
-        let section = common::labeled(&window, "SHL.SPC.210.101.DSK");
+        let section = common::labeled(&window, "SHL.SPC.210.101.DSK@!toggle");
         assert_eq!(section.len(), 1);
         let summary = common::accessible_text(section[0].accessible_value());
         assert_eq!(summary, snapshot.space_agents_summary);
