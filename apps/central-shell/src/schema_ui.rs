@@ -934,10 +934,13 @@ fn project(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError
             .ok()
             .flatten()
             .map(|doc| {
+                // Skip System and shipped (default-flag) properties so the
+                // summary follows one the person made.
                 !doc.public_properties
                     .get("is_system")
                     .and_then(db_core::PropertyValue::as_bool)
                     .unwrap_or(false)
+                    && !db_core::schema_tier::is_shipped_default(&doc)
             })
             .unwrap_or(true)
     });
