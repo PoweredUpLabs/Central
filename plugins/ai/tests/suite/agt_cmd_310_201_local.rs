@@ -1,6 +1,6 @@
 //! Dewey test `agt_cmd_310_201_local_gguf_model_manager`.
 
-include!("agt/harness.rs");
+include!("../harness.rs");
 
 pub fn agt_cmd_310_201_local_gguf_model_manager() {
     run(|window| async move {

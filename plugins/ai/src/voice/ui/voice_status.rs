@@ -9,28 +9,46 @@ use slint::SharedString;
 use super::voice::embedded_app_state;
 
 pub async fn fetch_voice_status_http(addr: SocketAddr) -> Result<Value, String> {
-    let mut stream = tokio::net::TcpStream::connect(addr)
-        .await
-        .map_err(|e| format!("connect {addr}: {e}"))?;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::time::{sleep, Duration};
+
     let host = addr.ip().to_string();
     let request =
         format!("GET /v1/voice/status HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n");
-    use tokio::io::{AsyncReadExt, AsyncWriteExt};
-    stream
-        .write_all(request.as_bytes())
-        .await
-        .map_err(|e| e.to_string())?;
-    let mut buf = Vec::new();
-    stream
-        .read_to_end(&mut buf)
-        .await
-        .map_err(|e| e.to_string())?;
-    let text = String::from_utf8_lossy(&buf);
-    let body = text
-        .split("\r\n\r\n")
-        .nth(1)
-        .ok_or_else(|| "missing HTTP body".to_string())?;
-    serde_json::from_str(body.trim()).map_err(|e| format!("invalid JSON: {e}"))
+
+    let mut last_err = String::from("no attempts");
+    for attempt in 0..12 {
+        if attempt > 0 {
+            sleep(Duration::from_millis(25 * attempt)).await;
+        }
+        let mut stream = match tokio::net::TcpStream::connect(addr).await {
+            Ok(s) => s,
+            Err(e) => {
+                last_err = format!("connect {addr}: {e}");
+                continue;
+            }
+        };
+        if stream.write_all(request.as_bytes()).await.is_err() {
+            last_err = "write failed".into();
+            continue;
+        }
+        let mut buf = Vec::new();
+        match stream.read_to_end(&mut buf).await {
+            Ok(_) => {
+                let text = String::from_utf8_lossy(&buf);
+                if let Some(body) = text.split("\r\n\r\n").nth(1) {
+                    match serde_json::from_str::<Value>(body.trim()) {
+                        Ok(json) => return Ok(json),
+                        Err(e) => last_err = format!("invalid JSON: {e}"),
+                    }
+                } else {
+                    last_err = "missing HTTP body".into();
+                }
+            }
+            Err(e) => last_err = e.to_string(),
+        }
+    }
+    Err(last_err)
 }
 
 pub fn fetch_voice_status_json(addr: Option<SocketAddr>) -> Result<Value, String> {

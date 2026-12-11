@@ -144,7 +144,7 @@ pub struct ConflictBannerModel {
     pub object_id: ObjectId,
     pub property_key: String,
     pub branch_summaries: Vec<String>,
-    pub pepper_suggestion: String,
+    pub suggestion: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -154,7 +154,6 @@ pub struct TopBarContract {
     pub sync_health: SyncHealthState,
     pub active_conflicts: Vec<ConflictBannerModel>,
     pub search_query: String,
-    pub pepper_drawer_open: bool,
 }
 
 // ============================================================================

@@ -160,7 +160,9 @@ pub struct Permissions {
 pub struct Contributes {
     pub panels: Vec<String>,
     pub commands: Vec<String>,
+    pub topbar_launchers: Vec<String>,
     pub status_items: Vec<String>,
+    pub channel_pins: Vec<String>,
     pub settings_pages: Vec<String>,
     pub mcp_tools: Vec<String>,
 }
@@ -309,14 +311,18 @@ impl Manifest {
         let contributes = Contributes {
             panels: c.opt_list("panels")?,
             commands: c.opt_list("commands")?,
+            topbar_launchers: c.opt_list("topbar_launchers")?,
             status_items: c.opt_list("status_items")?,
+            channel_pins: c.opt_list("channel_pins")?,
             settings_pages: c.opt_list("settings_pages")?,
             mcp_tools: c.opt_list("mcp_tools")?,
         };
         c.finish(&[
             "panels",
             "commands",
+            "topbar_launchers",
             "status_items",
+            "channel_pins",
             "settings_pages",
             "mcp_tools",
         ]);
@@ -431,7 +437,9 @@ fn check_duplicates(c: &Contributes) -> Result<(), ManifestError> {
         .panels
         .iter()
         .chain(&c.commands)
+        .chain(&c.topbar_launchers)
         .chain(&c.status_items)
+        .chain(&c.channel_pins)
         .chain(&c.settings_pages)
     {
         if !seen.insert(id.as_str()) {

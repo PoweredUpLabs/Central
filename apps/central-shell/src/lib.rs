@@ -81,6 +81,7 @@ pub use io_ui::{wire_import_export, wire_import_export_host, wire_import_export_
 pub mod local_api_host;
 pub mod marketplace_plugins;
 pub mod plugin_host;
+pub mod plugin_ui;
 pub mod plugins;
 pub mod privacy_host;
 pub use local_api_host::{maybe_start_on_login, wire_settings_api_host, wire_settings_api_shell};
@@ -974,6 +975,8 @@ pub fn wire_live_vault(
     plugins::runtime().connect_vault(vault.clone());
     // MKT.TPL.210.101: the Plugins tab lists the registry.
     marketplace_plugins::wire_marketplace_plugins(window, plugins::runtime());
+    plugin_ui::wire_plugin_ui(window, plugins::runtime());
+    plugin_ui::migrate_legacy_ai_pref(plugins::runtime(), &vault.lock().expect("vault"));
     wire_topbar_search(vault);
     wire_tol_tools(window);
 }

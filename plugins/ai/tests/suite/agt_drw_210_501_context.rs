@@ -1,10 +1,10 @@
 //! Dewey test `agt_drw_210_501_context_aware_chat`.
 
-include!("agt/harness.rs");
+include!("../harness.rs");
 
 pub fn agt_drw_210_501_context_aware_chat() {
     run(|window| async move {
-        let bridge = window.global::<central_shell::AgtBridge>();
+        let bridge = window.global::<central_plugin_ai::agt_ui::AgtBridge>();
         bridge.set_context_title("Launch Plan".into());
         bridge.set_context_type_name("Page".into());
         bridge.set_context_object_id("page-launch".into());

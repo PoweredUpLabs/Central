@@ -11,8 +11,6 @@ mod regression_first_launch_wires_shell;
 mod shl_chn_010_001;
 #[path = "suite/shl_chn_110_201.rs"]
 mod shl_chn_110_201;
-#[path = "suite/shl_chn_120_201.rs"]
-mod shl_chn_120_201;
 #[path = "suite/shl_chn_210_101.rs"]
 mod shl_chn_210_101;
 #[path = "suite/shl_chn_210_201.rs"]
@@ -201,8 +199,6 @@ mod shl_top_140_202;
 mod shl_top_140_301;
 #[path = "suite/shl_top_140_401.rs"]
 mod shl_top_140_401;
-#[path = "suite/shl_top_150_201.rs"]
-mod shl_top_150_201;
 #[path = "suite/shl_top_160_101.rs"]
 mod shl_top_160_101;
 #[path = "suite/shl_top_170_101.rs"]
@@ -301,9 +297,6 @@ fn dispatch(module: &str, test: &str) {
         }
         ("shl_chn_110_201", "shl_chn_110_201_command_center_pin") => {
             shl_chn_110_201::shl_chn_110_201_command_center_pin()
-        }
-        ("shl_chn_120_201", "shl_chn_120_201_pepper_hq_pin") => {
-            shl_chn_120_201::shl_chn_120_201_pepper_hq_pin()
         }
         ("shl_chn_210_101", "shl_chn_210_101_spaces_list_bound_to_vec_model") => {
             shl_chn_210_101::shl_chn_210_101_spaces_list_bound_to_vec_model()
@@ -662,9 +655,6 @@ fn dispatch(module: &str, test: &str) {
         ("shl_top_140_401", "shl_top_140_401_share_ucan_trigger") => {
             shl_top_140_401::shl_top_140_401_share_ucan_trigger()
         }
-        ("shl_top_150_201", "shl_top_150_201_copilot_drawer_toggle") => {
-            shl_top_150_201::shl_top_150_201_copilot_drawer_toggle()
-        }
         (
             "shl_top_160_101",
             "shl_top_160_101_long_running_work_shows_progress_and_can_be_cancelled",
@@ -735,7 +725,6 @@ const TESTS: &[(&str, &str)] = &[
         "shl_chn_010_001_rail_surface_right_border_and_collapse",
     ),
     ("shl_chn_110_201", "shl_chn_110_201_command_center_pin"),
-    ("shl_chn_120_201", "shl_chn_120_201_pepper_hq_pin"),
     (
         "shl_chn_210_101",
         "shl_chn_210_101_spaces_list_bound_to_vec_model",
@@ -1082,7 +1071,6 @@ const TESTS: &[(&str, &str)] = &[
     ),
     ("shl_top_140_202", "shl_top_140_202_sync_the_open_space_now"),
     ("shl_top_140_401", "shl_top_140_401_share_ucan_trigger"),
-    ("shl_top_150_201", "shl_top_150_201_copilot_drawer_toggle"),
     (
         "shl_top_160_101",
         "shl_top_160_101_long_running_work_shows_progress_and_can_be_cancelled",

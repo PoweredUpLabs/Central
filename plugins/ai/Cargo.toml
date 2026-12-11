@@ -61,7 +61,12 @@ slint.workspace = true
 slint-build.workspace = true
 
 [dev-dependencies]
+i-slint-backend-testing.workspace = true
 http-body-util.workspace = true
 tempfile.workspace = true
 tower.workspace = true
 tokio-tungstenite = { version = "0.30.0", default-features = true }
+
+[[test]]
+name = "agt"
+harness = false

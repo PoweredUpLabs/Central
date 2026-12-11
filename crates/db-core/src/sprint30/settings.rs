@@ -5,7 +5,6 @@ pub const SYSTEM_SHORTCUTS: &[(&str, &str)] = &[
     ("search", "Ctrl+K"),
     ("new-object", "Ctrl+N"),
     ("help", "Ctrl+/"),
-    ("copilot", "Ctrl+J"),
 ];
 
 /// Shown when enabling local-only mode.

@@ -22,7 +22,6 @@ pub struct TopbarDocument {
 pub enum TopbarQuery {
     NewObject,
     Share,
-    Pepper,
     Back,
     Forward,
     Hit {
@@ -81,7 +80,6 @@ pub fn run_topbar_query(query: &str, docs: &[TopbarDocument]) -> TopbarQuery {
     match trimmed.to_ascii_lowercase().as_str() {
         "new" | "/new" | ">new" => return TopbarQuery::NewObject,
         "share" | "/share" | ">share" => return TopbarQuery::Share,
-        "pepper" | "/pepper" | ">pepper" => return TopbarQuery::Pepper,
         "back" | "/back" => return TopbarQuery::Back,
         "forward" | "/forward" => return TopbarQuery::Forward,
         _ => {}
@@ -284,11 +282,6 @@ fn apply_topbar_query(
             bridge.set_share_context_open(true);
             bridge.set_search_hit_id(SharedString::from(""));
             bridge.set_search_results_label(SharedString::from("Share object"));
-        }
-        TopbarQuery::Pepper => {
-            bridge.set_copilot_drawer_open(!bridge.get_copilot_drawer_open());
-            bridge.set_search_hit_id(SharedString::from(""));
-            bridge.set_search_results_label(SharedString::from("Ask Pepper"));
         }
         TopbarQuery::Back => {
             let _ = go_back(window, intents);
@@ -733,7 +726,6 @@ mod tests {
         ];
         assert_eq!(run_topbar_query("new", &docs), TopbarQuery::NewObject);
         assert_eq!(run_topbar_query("share", &docs), TopbarQuery::Share);
-        assert_eq!(run_topbar_query("pepper", &docs), TopbarQuery::Pepper);
         assert_eq!(
             run_topbar_query("vault", &docs),
             TopbarQuery::Hit {

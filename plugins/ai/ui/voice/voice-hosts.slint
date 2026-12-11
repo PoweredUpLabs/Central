@@ -1,0 +1,30 @@
+import { CentralTokens } from "../../../../apps/central-shell/ui/design-tokens.slint";
+import { CentralFonts } from "../../../../apps/central-shell/ui/central-fonts.slint";
+import { VoiceDashboardSurface, VoiceDashBridge } from "voice-dashboard.slint";
+import { VoiceSettingsSurface, VoiceSettingsBridge } from "voice-settings.slint";
+import { VoiceTrayPopup, VoiceTrayBridge } from "voice-tray-popup.slint";
+
+export { VoiceDashBridge, VoiceSettingsBridge, VoiceTrayBridge }
+
+export component VoiceDashboardHost inherits Window {
+    title: "Central Talk — Voice dashboard";
+    preferred-width: 720px;
+    preferred-height: 900px;
+    min-width: 400px;
+    min-height: 480px;
+    background: CentralTokens.color-bg-canvas;
+    default-font-family: CentralFonts.ui-family;
+    default-font-size: CentralTokens.font-body-md;
+    dashboard := VoiceDashboardSurface { width: 100%; height: 100%; }
+}
+
+export component VoiceSettingsHost inherits Window {
+    title: "Central Talk — Voice settings";
+    preferred-width: 520px;
+    preferred-height: 640px;
+    background: CentralTokens.color-bg-canvas;
+    default-font-family: CentralFonts.ui-family;
+    settings := VoiceSettingsSurface { width: 100%; height: 100%; }
+}
+
+export component VoiceTrayHost inherits VoiceTrayPopup {}

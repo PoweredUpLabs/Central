@@ -1,6 +1,6 @@
 //! Dewey test `agt_obj_110_401_system_prompt_editor`.
 
-include!("agt/harness.rs");
+include!("../harness.rs");
 
 pub fn agt_obj_110_401_system_prompt_editor() {
     run(|window| async move {

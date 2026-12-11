@@ -10,10 +10,10 @@ use std::sync::{Arc, RwLock, Weak};
 use semver::Version;
 
 use crate::{
-    effective_tier, is_compatible, mcp_slug, sdk_label, Category, Command, CommandOutcome, Host,
-    HostError, Manifest, ObjectQuery, ObjectSnapshot, PanelEvent, PanelView, Plugin, PluginError,
-    RegisteredMcpTool, Seam, SettingValue, SettingsPage, StatusItem, Tier, TierProof,
-    FIRST_PARTY_PREFIX,
+    effective_tier, is_compatible, mcp_slug, sdk_label, Category, ChannelPinItem, Command,
+    CommandOutcome, Host, HostError, Manifest, ObjectQuery, ObjectSnapshot, PanelEvent, PanelView,
+    Plugin, PluginError, RegisteredMcpTool, Seam, SettingValue, SettingsPage, StatusItem, Tier,
+    TierProof, TopbarLauncher, FIRST_PARTY_PREFIX,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -283,6 +283,36 @@ impl PluginHost {
         out
     }
 
+    pub fn topbar_launchers(&self) -> Vec<(String, TopbarLauncher)> {
+        let mut out = Vec::new();
+        for (id, p) in self.installed() {
+            let Some(bar) = p.topbar() else { continue };
+            let allowed = &p.manifest().contributes.topbar_launchers;
+            for item in bar.launchers(&self.host_for(&id)) {
+                if allowed.contains(&item.id) {
+                    out.push((id.clone(), item));
+                }
+            }
+        }
+        out
+    }
+
+    pub fn channel_pins(&self) -> Vec<(String, ChannelPinItem)> {
+        let mut out = Vec::new();
+        for (id, p) in self.installed() {
+            let Some(rail) = p.channel_rail() else {
+                continue;
+            };
+            let allowed = &p.manifest().contributes.channel_pins;
+            for item in rail.pins(&self.host_for(&id)) {
+                if allowed.contains(&item.id) {
+                    out.push((id.clone(), item));
+                }
+            }
+        }
+        out
+    }
+
     /// Settings pages of installed plugins: `(plugin id, page id)`, in manifest order.
     pub fn settings_pages(&self) -> Vec<(String, String)> {
         self.installed()
@@ -482,6 +512,12 @@ fn check_declared(plugin: &dyn Plugin) -> Result<(), RegisterError> {
     }
     if plugin.settings().is_some() && m.contributes.settings_pages.is_empty() {
         return Err(err("settings page", "(any)"));
+    }
+    if plugin.topbar().is_some() && m.contributes.topbar_launchers.is_empty() {
+        return Err(err("topbar launcher", "(any)"));
+    }
+    if plugin.channel_rail().is_some() && m.contributes.channel_pins.is_empty() {
+        return Err(err("channel pin", "(any)"));
     }
     Ok(())
 }

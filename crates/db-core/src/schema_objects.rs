@@ -1736,9 +1736,12 @@ impl VaultManager {
         let (singular, plural, icon, layout) = match object_type {
             ObjectType::Agent => ("Agent", "Agents", "stars_filled", ObjectLayout::Profile),
             ObjectType::Invoice => ("Invoice", "Invoices", "star", ObjectLayout::Basic),
-            ObjectType::Transaction => {
-                ("Transaction", "Transactions", "settings", ObjectLayout::Basic)
-            }
+            ObjectType::Transaction => (
+                "Transaction",
+                "Transactions",
+                "settings",
+                ObjectLayout::Basic,
+            ),
             ObjectType::Person => ("Person", "People", "person", ObjectLayout::Profile),
             other => {
                 let name = other.display_name();

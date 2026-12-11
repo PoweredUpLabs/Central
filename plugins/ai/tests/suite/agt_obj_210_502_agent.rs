@@ -1,6 +1,6 @@
 //! Dewey test `agt_obj_210_502_agent_to_agent_query_hooks`.
 
-include!("agt/harness.rs");
+include!("../harness.rs");
 
 pub fn agt_obj_210_502_agent_to_agent_query_hooks() {
     run(|window| async move {

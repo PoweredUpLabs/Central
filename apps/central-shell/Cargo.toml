@@ -68,7 +68,14 @@ vault-keys.workspace = true
 tool-ledger-finance.workspace = true
 tool-billbot.workspace = true
 central-plugin-hello.workspace = true
+central-plugin-ai = { workspace = true }
+
 arboard = { version = "3.4", default-features = false, features = ["wayland-data-control"] }
+
+[[test]]
+name = "plugin_ai"
+harness = false
+required-features = ["plugin-ai"]
 
 [build-dependencies]
 slint-build.workspace = true

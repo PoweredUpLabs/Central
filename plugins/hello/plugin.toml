@@ -19,7 +19,9 @@ serve_mcp = false
 [contributes]
 panels = ["hello.panel"]
 commands = ["hello.open", "hello.greet"]
+topbar_launchers = []
 status_items = ["hello.status"]
+channel_pins = []
 settings_pages = ["hello.settings"]
 mcp_tools = ["greet"]
 

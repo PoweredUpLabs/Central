@@ -1,6 +1,6 @@
 //! Dewey test `agt_obj_210_501_persistent_conversation_thread`.
 
-include!("agt/harness.rs");
+include!("../harness.rs");
 
 pub fn agt_obj_210_501_persistent_conversation_thread() {
     run(|window| async move {
