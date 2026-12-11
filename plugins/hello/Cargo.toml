@@ -1,0 +1,16 @@
+[package]
+name = "central-plugin-hello"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Example Central plugin that fills every seam."
+publish = false
+
+[dependencies]
+central-plugin-sdk = { workspace = true }
+
+[dev-dependencies]
+central-plugin-sdk = { workspace = true, features = ["host"] }
+
+[lints]
+workspace = true

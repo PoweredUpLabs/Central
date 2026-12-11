@@ -9,36 +9,29 @@ import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { UiObjectCard, UiProperty } from "models.slint";
 import { IconButton, PropertyLabel, PropertyRow, ObjectRow, CentralGlyphs } from "primitives.slint";
 
-component InspectorTab inherits Rectangle {
-    in property <string> label;
-    in property <bool> active;
-    in property <string> dewey;
+// SHL.RSB.210.101.DSK@edit-type: opens the editing type sidebar for the object's type.
+component EditTypeButton inherits Rectangle {
     callback clicked();
 
-    width: tab-text.preferred-width;
+    width: label.preferred-width + 2 * CentralTokens.spacing-sm;
+    height: 26px;
+    border-radius: CentralTokens.radius-sm;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    background: touch.has-hover ? CentralTokens.color-bg-rail-inner : transparent;
 
-    tab-text := Text {
-        height: parent.height;
-        text: root.label;
-        color: root.active ? CentralTokens.color-text-primary
-            : touch.has-hover ? CentralTokens.color-text-secondary
-            : CentralTokens.color-text-muted;
+    label := Text {
+        text: "Edit type";
+        color: CentralTokens.color-text-secondary;
         font-size: CentralTokens.font-body-sm;
-        font-weight: 500;
+        horizontal-alignment: center;
         vertical-alignment: center;
     }
 
-    if root.active : Rectangle {
-        y: parent.height - self.height;
-        width: parent.width;
-        height: 2px;
-        background: CentralTokens.color-accent-primary;
-    }
-
     touch := TouchArea {
-        accessible-role: tab;
-        accessible-label: root.dewey;
-        accessible-value: root.label;
+        accessible-role: button;
+        accessible-label: "SHL.RSB.210.101.DSK";
+        accessible-value: "edit-type";
         mouse-cursor: pointer;
         clicked => {
             root.clicked();
@@ -87,6 +80,8 @@ export component ObjectInspector inherits Rectangle {
     // hide the panel's own "More" (the page header has the object menu), and show
     // the object's visibility read-only until it has a write path.
     in property <bool> show-locks: false;
+    // Row keys, Type first ("type,tag,status"), from the bridge.
+    in property <string> rows-key: "type";
     in property <bool> show-more: true;
     in property <bool> visibility-editable: true;
     in-out property <bool> add-property-open: false;
@@ -102,6 +97,7 @@ export component ObjectInspector inherits Rectangle {
     callback toggle-object-visibility(/* obj-id */ string);
     callback open-object(/* obj-id */ string);
     callback more-clicked();
+    callback edit-type();
     callback toggle-visibility(/* obj-id */ string, /* key */ string);
 
     width: CentralTokens.layout-inspector-width;
@@ -109,10 +105,11 @@ export component ObjectInspector inherits Rectangle {
     vertical-stretch: 1;
     background: CentralTokens.color-bg-rail-outer;
     accessible-role: groupbox;
-    // CVS.BLK.130.101.DSK Properties sidebar. Backlinks CVS.BLK.150.101.DSK sit
-    // under the properties; menu CVS.BLK.410.001.DSK.
-    accessible-label: "CVS.BLK.130.101.DSK";
-    accessible-value: "properties:\{root.properties.length}";
+    // SHL.RSB.210.101.DSK Properties sidebar: rows in the type's Header then
+    // Properties panel order (Hidden never shows). Backlinks CVS.BLK.150.101.DSK
+    // sit under the properties; menu CVS.BLK.410.001.DSK.
+    accessible-label: "SHL.RSB.210.101.DSK";
+    accessible-value: "rows:" + root.rows-key;
 
     // Left hairline (border-subtle), per the design.
     Rectangle {
@@ -126,20 +123,27 @@ export component ObjectInspector inherits Rectangle {
         padding-left: CentralTokens.spacing-lg;
         padding-right: CentralTokens.spacing-lg;
 
-        tabs := Rectangle {
+        header := Rectangle {
             height: CentralTokens.layout-topbar-height;
 
             HorizontalLayout {
                 spacing: 18px;
 
-                InspectorTab {
-                    label: "Properties";
-                    dewey: "CVS.BLK.130.101.DSK";
-                    active: true;
+                Text {
+                    text: "Properties";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-md;
+                    font-weight: 600;
+                    vertical-alignment: center;
                 }
 
                 Rectangle {
                     horizontal-stretch: 1;
+                }
+
+                EditTypeButton {
+                    y: (parent.height - self.height) / 2;
+                    clicked => { root.edit-type(); }
                 }
 
                 if root.show-more : IconButton {
@@ -216,6 +220,7 @@ export component ObjectInspector inherits Rectangle {
                         for prop in root.properties : VerticalLayout {
                             if prop.key != "icon" && prop.key != "icon_color" : PropertyRow {
                                 property: prop;
+                                read-only: prop.read_only;
                                 show-lock: root.show-locks;
                                 toggle-lock(key) => {
                                     root.toggle-visibility(root.active-object.id, key);

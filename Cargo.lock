@@ -1163,6 +1163,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "central-plugin-hello"
+version = "0.1.0"
+dependencies = [
+ "central-plugin-sdk",
+]
+
+[[package]]
 name = "central-plugin-sdk"
 version = "0.1.0"
 dependencies = [
@@ -1180,6 +1187,8 @@ dependencies = [
  "ai-hub",
  "arboard",
  "axum 0.8.9",
+ "central-plugin-hello",
+ "central-plugin-sdk",
  "db-core",
  "editor-block",
  "i-slint-backend-testing",

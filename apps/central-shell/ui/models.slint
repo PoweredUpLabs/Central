@@ -52,6 +52,11 @@ export struct UiProperty {
     value_color: string,
     options: [UiPropertyOption],
     option_names_key: string,
+    // SHL.RSB.210.101: "header" | "panel" | "object" (type section the row comes from),
+    // app-set rows (Created by, dates) shown as text, and an empty row's prompt.
+    section: string,
+    read_only: bool,
+    placeholder: string,
 }
 
 // One saved version of the open object (CVS.BLK.160.101.DSK). `day_label` is set

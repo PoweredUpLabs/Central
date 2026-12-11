@@ -49,6 +49,12 @@ mod shl_hst_097;
 mod shl_hst_410_201;
 #[path = "suite/shl_hst_lnx.rs"]
 mod shl_hst_lnx;
+#[path = "suite/shl_rsb_010_001.rs"]
+mod shl_rsb_010_001;
+#[path = "suite/shl_rsb_110_301.rs"]
+mod shl_rsb_110_301;
+#[path = "suite/shl_rsb_210_101.rs"]
+mod shl_rsb_210_101;
 #[path = "suite/shl_set_010_vault_screens.rs"]
 mod shl_set_010_vault_screens;
 #[path = "suite/shl_set_070_settings_window.rs"]
@@ -622,6 +628,15 @@ fn dispatch(module: &str, test: &str) {
         ("shl_top_170_101", "shl_top_170_101_notice_clears_when_any_owner_device_reads_it") => {
             shl_top_170_101::shl_top_170_101_notice_clears_when_any_owner_device_reads_it()
         }
+        ("shl_rsb_010_001", "shl_rsb_010_001_right_sidebar_frame") => {
+            shl_rsb_010_001::shl_rsb_010_001_right_sidebar_frame()
+        }
+        ("shl_rsb_110_301", "shl_rsb_110_301_properties_toggle_and_ctrl_shift_r") => {
+            shl_rsb_110_301::shl_rsb_110_301_properties_toggle_and_ctrl_shift_r()
+        }
+        ("shl_rsb_210_101", "shl_rsb_210_101_properties_sidebar") => {
+            shl_rsb_210_101::shl_rsb_210_101_properties_sidebar()
+        }
         other => panic!("unhandled test {other:?}"),
     }
 }
@@ -973,4 +988,10 @@ const TESTS: &[(&str, &str)] = &[
         "shl_top_170_101",
         "shl_top_170_101_notice_clears_when_any_owner_device_reads_it",
     ),
+    ("shl_rsb_010_001", "shl_rsb_010_001_right_sidebar_frame"),
+    (
+        "shl_rsb_110_301",
+        "shl_rsb_110_301_properties_toggle_and_ctrl_shift_r",
+    ),
+    ("shl_rsb_210_101", "shl_rsb_210_101_properties_sidebar"),
 ];

@@ -21,7 +21,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 ## IDs by layer / module
 
-### SHL — Shell Frame & Persistent Rails (Zones 1–3)
+### SHL — Shell Frame & Persistent Rails (Zones 1–3 and 5)
 
 #### `SHL.HST`
 
@@ -83,6 +83,12 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.TOP.140.301.DSK` The sync pill reflects live transport status for the current space <!-- sprint 54; tests: shl_top_140_301_*; not promoted pending Joshua review -->
 - [ ] `SHL.TOP.140.401.DSK` Share Object UCAN context trigger <!-- tests: shl_top_140_401_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.TOP.150.201.DSK` [🤖 Ask Pepper] Co-Pilot Drawer toggle (Cmd+J) <!-- tests: shl_top_150_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+
+#### `SHL.RSB`
+
+- [ ] `SHL.RSB.010.001.DSK` Zone 5 right sidebar frame beside the object page: 320px, one panel at a time (properties, edit type or version history) <!-- #200; tests: shl_rsb_010_001_*; not promoted pending Joshua review -->
+- [ ] `SHL.RSB.110.301.DSK` Properties button (Lucide info) and Ctrl+Shift+R open and close the right sidebar <!-- #200; tests: shl_rsb_110_301_*; not promoted pending Joshua review -->
+- [ ] `SHL.RSB.210.101.DSK` Properties sidebar: the object's properties with their values in the type's order (Header, then Properties panel; Hidden never shows), with an Edit type button; replaces the old object-page properties panel <!-- #201; tests: shl_rsb_210_101_*; not promoted pending Joshua review -->
 
 #### `SHL.ONB`
 
@@ -240,11 +246,15 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `MKT.TTL`
 
-- [ ] `MKT.TTL.210.201.DSK` Tab 3: install / uninstall in-shell Tools
+- Retired in #213: folded into `MKT.TPL.110.101` (Tools chip)
 
 #### `MKT.TPL`
 
-- [ ] `MKT.TPL.210.201.DSK` Tab 4: install Plugins / connectors
+- [x] `MKT.TPL.110.101.DSK` Category chips
+- [x] `MKT.TPL.210.101.DSK` Plugin list order
+- [x] `MKT.TPL.210.201.DSK` Install / uninstall plugins
+- [x] `MKT.TPL.310.101.DSK` Plugin card
+- [x] `MKT.TPL.910.101.DSK` Empty and incompatible
 
 ### TOL — Installed Tools
 
@@ -547,7 +557,6 @@ The object menu calls existing rows where the behavior is already listed: change
 ### Suggested sprint 15 — Object chrome
 
 - [ ] `CVS.BLK.140.001.DSK` Open an object in the layout its type recommends: document, note, task, profile, bookmark, query, collection, or media
-- [ ] `CVS.BLK.130.101.DSK` Properties sidebar for regular properties, grouped by the object’s type and by each collection it is filed under, separate from the featured header row
 - [ ] `CVS.SCM.410.101.DSK` Type-settings sidebar: singular and plural name, icon, layout, header alignment, full width, and how featured properties are drawn
 - [ ] `CVS.SCM.410.201.DSK` In type settings, assign each property to featured, sidebar, files, or hidden
 - [ ] `CVS.SCM.410.202.DSK` Set the type’s default template and default view from the type-settings sidebar

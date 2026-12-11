@@ -89,6 +89,9 @@ pub use io_ui::{wire_import_export, wire_import_export_host, wire_import_export_
 
 pub mod local_api_host;
 pub mod privacy_host;
+pub mod marketplace_plugins;
+pub mod plugin_host;
+pub mod plugins;
 pub use local_api_host::{maybe_start_on_login, wire_settings_api_host, wire_settings_api_shell};
 pub use privacy_host::{
     wire_settings_privacy_host, wire_settings_privacy_host_empty, wire_settings_privacy_shell,
@@ -302,7 +305,7 @@ pub fn object_stats_label(blocks: &[ui_bridge::UiBlock]) -> String {
     label
 }
 
-/// CVS.BLK.130.101 — whether the older 360px object chrome overlay should be open
+/// Whether the older 360px object chrome overlay should be open
 /// after a snapshot. The object page now docks Anytype's 320px properties panel
 /// beside the text, so the overlay no longer opens by itself when an object opens:
 /// it stays as it was left while the same object is open, closes when another
@@ -632,8 +635,18 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
                     .collect::<Vec<_>>(),
             )),
             option_names_key: SharedString::from(p.option_names_key.as_str()),
+            section: SharedString::from(p.section.as_str()),
+            read_only: p.read_only,
+            placeholder: SharedString::from(p.placeholder.as_str()),
         })
         .collect();
+    // SHL.RSB.210.101 — the sidebar's row keys and the type for Edit type.
+    bridge.set_active_object_property_rows(SharedString::from(
+        snapshot.active_object_property_rows.as_str(),
+    ));
+    bridge.set_active_object_type_id(SharedString::from(
+        snapshot.active_object_type_id.as_str(),
+    ));
     // CVS.BLK.140.005 — the calendar's "today".
     let (year, month, day) = db_core::local_today_ymd();
     bridge.set_today_year(year);
@@ -857,6 +870,10 @@ pub fn wire_live_vault(
     wire_settings_privacy_shell(window, vault.clone());
     // SHL.TOP.120.101 / 120.201: top bar search and Ctrl+K run full-text search.
     wire_marketplace_packs(window, vault.clone());
+    // ENG.XRT.010.201.COR: plugins read and write this vault through `ShellHost`.
+    plugins::runtime().connect_vault(vault.clone());
+    // MKT.TPL.210.101: the Plugins tab lists the registry.
+    marketplace_plugins::wire_marketplace_plugins(window, plugins::runtime());
     wire_topbar_search(vault);
     wire_tol_tools(window);
 }
@@ -1609,7 +1626,7 @@ mod tests {
         assert_eq!(texts, vec!["Hello".to_string(), "world".to_string()]);
     }
 
-    /// Dewey: `CVS.BLK.130.101` — the old object chrome overlay never opens by itself
+    /// The old object chrome overlay never opens by itself
     /// over the docked properties panel, and closes when the view or object changes.
     #[test]
     fn regression_object_chrome_panel_can_close() {

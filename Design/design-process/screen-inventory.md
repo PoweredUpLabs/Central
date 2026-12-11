@@ -27,7 +27,7 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 |---|---|---|---|
 | `CVS.BLK.010.001.DSK` | Object editor | Editor body: CVS.BLK.110.201–203, 120.101, 120.201–202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1021) |
 | `CVS.BLK.210.303.DSK` | Slash menu | Editor body, plus TOL.BIL.350.201 (`/invoice`) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1318) |
-| `CVS.BLK.130.101.DSK` | Properties and backlinks | Editor body, plus CVS.BLK.150.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1641) |
+| `SHL.RSB.210.101.DSK` (was `CVS.BLK.130.101.DSK`) | Properties and backlinks | Editor body, plus CVS.BLK.150.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1641) |
 | `CVS.BLK.410.001.DSK` | Object menu | Editor body, plus CVS.BLK.160.101, CVS.SHR.410.401, SHL.HST.040.203 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1980) |
 | `CVS.BLK.400.201.DSK` | New object: type, then template | Editor body, plus CVS.SCM.400.101–102 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-2306) |
 | `CVS.BLK.160.101.DSK` | Version history | Editor body | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-2670) |
@@ -105,11 +105,11 @@ Twelve flow boards in the [Workflows section](https://www.figma.com/design/6VXAV
 | New Space | SHL.CHN.410.201 → SHL.CHN.210.201 → CVS.SHR.220.201 |
 | Create a type, then objects, then views | CVS.SCM.210.203 → 210.201 → 410.101 / 410.201 / 210.202 → 230.101 → CVS.QRY.210.201 → 220.201 |
 | Create an object: type, then template | SHL.TOP.130.201 → CVS.BLK.400.201 → CVS.SCM.220.201 / 220.202 → CVS.BLK.010.001 |
-| Edit an object | CVS.BLK.010.001 → 210.303 → 130.101 → 410.001 → 160.101 |
+| Edit an object | CVS.BLK.010.001 → 210.303 → SHL.RSB.210.101 → CVS.BLK.410.001 → 160.101 |
 | Share, then revoke | SHL.TOP.140.401 → CVS.SHR.220.201 → 210.101 → 210.102 / 210.103 → 210.401 |
 | Ask Pepper three ways | SHL.TOP.150.201 + AGT.DRW.010.001 · SHL.SPC.210.201 + AGT.OBJ.210.501 · SHL.CHN.120.201 + AGT.CMD.210.201–203 · AGT.CMD.310.201 + AGT.RTR.210.201.COR |
 | Dashboards and widgets | CVS.DSH.210.101 → 220.101 → TOL.LDG.310.101 / TOL.BIL.310.101 |
-| Install from the marketplace | MKT.STR.010.001 → 110.101 → MKT.TTL.210.201 → SHL.SPC.230.103 → TOL.LDG.210.201 |
+| Install from the marketplace | MKT.STR.010.001 → MKT.TPL.110.101 → MKT.TPL.210.201 → SHL.SPC.230.103 → TOL.LDG.210.201 |
 | Conflict resolution | SHL.TOP.140.101 → AGT.ARB.410.501 → CVS.BLK.010.001 |
 | Delete, restore or purge | CVS.BLK.410.001 → SHL.SPC.240.201 → 240.202 / 240.203 |
 | Settings and the vault | Settings (UNCODED) → SHL.SET.210.201 / 210.202 → 220.101 / 220.202 → 230.201 / 240.101 → 220.201 |

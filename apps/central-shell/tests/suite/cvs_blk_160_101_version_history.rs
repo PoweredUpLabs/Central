@@ -1,6 +1,6 @@
 //! Dewey: `CVS.BLK.160.101.DSK` (Version history panel) and `CVS.BLK.160.201.DSK`
 //! (Restore this version), in Anytype's layout (Figma page 6, frame 55:9739): the
-//! object menu opens a 300px panel in the properties panel's place, with the saved
+//! object menu opens a 320px panel in the properties panel's place, with the saved
 //! versions newest first under day headings, and Restore brings back an older one
 //! as a new change while every later version stays.
 
@@ -77,7 +77,7 @@ pub fn cvs_blk_160_101_version_history_panel() {
 
         // Closed: the properties panel shows, with no History tab left on it.
         assert!(label(&window, "CVS.BLK.160.101.DSK#groupbox").is_empty());
-        one(&window, "CVS.BLK.130.101.DSK#groupbox");
+        one(&window, "SHL.RSB.210.101.DSK#groupbox");
         assert!(label(&window, "CVS.BLK.160.101.DSK@History").is_empty());
 
         // The object menu's Version history opens the panel in the properties panel's place.
@@ -90,11 +90,11 @@ pub fn cvs_blk_160_101_version_history_panel() {
         let panel = one(&window, "CVS.BLK.160.101.DSK#groupbox");
         assert_eq!(panel.accessible_value().as_deref(), Some("panel:3"));
         assert!(
-            (panel.size().width - 300.0).abs() < 0.5,
+            (panel.size().width - 320.0).abs() < 0.5,
             "{:?}",
             panel.size()
         );
-        assert!(label(&window, "CVS.BLK.130.101.DSK#groupbox").is_empty());
+        assert!(label(&window, "SHL.RSB.210.101.DSK#groupbox").is_empty());
         let title = one(&window, "CVS.BLK.110.201.DSK");
         assert!(panel.absolute_position().x >= title.absolute_position().x + title.size().width);
 
@@ -172,7 +172,7 @@ pub fn cvs_blk_160_101_version_history_panel() {
             .await;
         assert!(!bridge.get_version_history_open());
         assert!(label(&window, "CVS.BLK.160.101.DSK#groupbox").is_empty());
-        one(&window, "CVS.BLK.130.101.DSK#groupbox");
+        one(&window, "SHL.RSB.210.101.DSK#groupbox");
     });
 }
 

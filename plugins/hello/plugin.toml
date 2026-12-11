@@ -1,0 +1,27 @@
+[plugin]
+id = "central-plugin-hello"
+name = "Hello"
+version = "0.1.0"
+sdk = "0.1"
+tier = "central-verified"
+category = "misc"
+summary = "Example plugin that shows every seam."
+icon = "hand"
+license = "MIT OR Apache-2.0"
+
+[permissions]
+read_types = ["note"]
+write_types = []
+network = []
+secrets = false
+serve_mcp = false
+
+[contributes]
+panels = ["hello.panel"]
+commands = ["hello.open", "hello.greet"]
+status_items = ["hello.status"]
+settings_pages = ["hello.settings"]
+mcp_tools = ["greet"]
+
+[requires]
+packs = []
