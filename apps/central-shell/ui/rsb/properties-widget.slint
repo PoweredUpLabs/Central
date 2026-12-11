@@ -1,0 +1,290 @@
+// SHL.RSB.340 — Properties widget in the editing-type sidebar (#206, CNTRL-F-042).
+//
+//   SHL.RSB.340.001.DSK  widget frame
+//   SHL.RSB.340.101.DSK  Header section list
+//   SHL.RSB.340.102.DSK  Properties panel section list
+//   SHL.RSB.340.103.DSK  Hidden section list
+//   SHL.RSB.340.104.DSK  Found in objects section
+//   SHL.RSB.340.201.DSK  add, found-add, remove (values `add:…`, `found:…`, `remove:…`)
+//   SHL.RSB.340.301.DSK  drag between sections / reorder (value `drag:…`)
+
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { CentralGlyphs } from "../primitives.slint";
+import { UiTypePropertyRow } from "../models.slint";
+
+component PropertyRow inherits Rectangle {
+    in property <UiTypePropertyRow> property-row;
+    in property <int> row-index;
+    in property <string> section-key;
+    in property <string> drag-armed-id;
+    in property <string> drag-from-section;
+    callback arm-drag(string, string);
+    callback drop-on(string, string, int);
+    callback menu-action(string, string);
+
+    min-height: 32px;
+    border-radius: CentralTokens.radius-xs;
+    background: touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+
+    HorizontalLayout {
+        padding-left: 4px;
+        padding-right: 4px;
+        spacing: CentralTokens.spacing-xs;
+        Rectangle {
+            width: 20px;
+            Image {
+                source: CentralIcons.drag;
+                width: 14px;
+                height: 14px;
+                colorize: CentralTokens.color-text-muted;
+                vertical-alignment: center;
+            }
+            handle-touch := TouchArea {
+                accessible-role: button;
+                accessible-label: "SHL.RSB.340.301.DSK";
+                accessible-value: "drag:" + root.property-row.id;
+                clicked => {
+                    if root.drag-armed-id != "" && root.drag-armed-id != root.property-row.id {
+                        root.drop-on(root.drag-armed-id, root.section-key, root.row-index);
+                    } else {
+                        root.arm-drag(root.property-row.id, root.section-key);
+                    }
+                }
+            }
+        }
+        Image {
+            source: CentralGlyphs.for-property(root.property-row.key, root.property-row.format);
+            width: 14px;
+            height: 14px;
+            colorize: CentralTokens.color-text-muted;
+        }
+        Text {
+            text: root.property-row.name;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            horizontal-stretch: 1;
+            overflow: elide;
+            vertical-alignment: center;
+        }
+        menu-touch := TouchArea {
+            width: 24px;
+            accessible-role: button;
+            accessible-label: "SHL.RSB.340.301.DSK";
+            accessible-value: "menu:" + root.property-row.id;
+            clicked => {
+                root.menu-action(root.property-row.id, "hidden");
+            }
+        }
+        Text {
+            text: "⋯";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            vertical-alignment: center;
+        }
+    }
+
+    touch := TouchArea {
+        width: 100%;
+        height: 100%;
+        clicked => {
+            if root.drag-armed-id != "" && root.drag-armed-id != root.property-row.id {
+                root.drop-on(root.drag-armed-id, root.section-key, root.row-index + 1);
+            }
+        }
+    }
+}
+
+component PropertySectionBlock inherits VerticalLayout {
+    in property <string> title;
+    in property <string> section-key;
+    in property <string> list-dewey;
+    in property <string> list-value;
+    in property <[UiTypePropertyRow]> rows;
+    in property <string> drag-armed-id;
+    in property <string> drag-from-section;
+    callback arm-drag(string, string);
+    callback drop-on(string, string, int);
+    callback menu-action(string, string);
+
+    spacing: 2px;
+    Text {
+        text: root.title;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-body-sm;
+        font-weight: 600;
+    }
+    VerticalLayout {
+        spacing: 2px;
+        accessible-role: list;
+        accessible-label: root.list-dewey;
+        accessible-value: root.list-value;
+        for row[i] in root.rows : PropertyRow {
+            property-row: row;
+            row-index: i;
+            section-key: root.section-key;
+            drag-armed-id: root.drag-armed-id;
+            drag-from-section: root.drag-from-section;
+            arm-drag(id, section) => { root.arm-drag(id, section); }
+            drop-on(id, section, index) => { root.drop-on(id, section, index); }
+            menu-action(id, action) => { root.menu-action(id, action); }
+        }
+    }
+}
+
+/// SHL.RSB.340.001 — Properties widget. Edits are draft until the sidebar saves.
+export component PropertiesWidget inherits Rectangle {
+    in property <string> widget-value: "";
+    in property <[UiTypePropertyRow]> header_rows;
+    in property <[UiTypePropertyRow]> panel_rows;
+    in property <[UiTypePropertyRow]> hidden_rows;
+    in property <[UiTypePropertyRow]> found_rows;
+    in property <string> header_value: "";
+    in property <string> panel_value: "";
+    in property <string> hidden_value: "";
+    in property <string> found_value: "";
+    in property <bool> show_found: true;
+    in property <string> drag-armed-id: "";
+    in property <string> drag-from-section: "";
+    in property <bool> picker-open: false;
+
+    callback arm-drag(string, string);
+    callback drop-on(string, string, int);
+    callback menu-action(string, string);
+    callback add-property();
+    callback found-add(string);
+    callback remove-property(string);
+    callback move-to-header(string);
+    callback move-to-panel(string);
+    callback move-up(string);
+    callback move-down(string);
+
+    accessible-role: groupbox;
+    accessible-label: "SHL.RSB.340.001.DSK";
+    accessible-value: root.widget-value;
+
+    VerticalLayout {
+    padding-top: 0px;
+    spacing: CentralTokens.spacing-sm;
+
+    HorizontalLayout {
+        height: 24px;
+        Text {
+            text: "Properties";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 600;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+        Rectangle {
+            width: 24px;
+            border-radius: CentralTokens.radius-xs;
+            background: add-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+            Image {
+                source: CentralIcons.add;
+                width: 16px;
+                height: 16px;
+                colorize: CentralTokens.color-text-secondary;
+            }
+            add-touch := TouchArea {
+                accessible-role: button;
+                accessible-label: "SHL.RSB.340.201.DSK";
+                accessible-value: "add:";
+                clicked => { root.add-property(); }
+            }
+        }
+    }
+
+    PropertySectionBlock {
+        title: "Header";
+        section-key: "header";
+        list-dewey: "SHL.RSB.340.101.DSK";
+        list-value: root.header_value;
+        rows: root.header_rows;
+        drag-armed-id: root.drag-armed-id;
+        drag-from-section: root.drag-from-section;
+        arm-drag(id, section) => { root.arm-drag(id, section); }
+        drop-on(id, section, index) => { root.drop-on(id, section, index); }
+        menu-action(id, action) => { root.menu-action(id, action); }
+    }
+
+    PropertySectionBlock {
+        title: "Properties panel";
+        section-key: "panel";
+        list-dewey: "SHL.RSB.340.102.DSK";
+        list-value: root.panel_value;
+        rows: root.panel_rows;
+        drag-armed-id: root.drag-armed-id;
+        drag-from-section: root.drag-from-section;
+        arm-drag(id, section) => { root.arm-drag(id, section); }
+        drop-on(id, section, index) => { root.drop-on(id, section, index); }
+        menu-action(id, action) => { root.menu-action(id, action); }
+    }
+
+    PropertySectionBlock {
+        title: "Hidden";
+        section-key: "hidden";
+        list-dewey: "SHL.RSB.340.103.DSK";
+        list-value: root.hidden_value;
+        rows: root.hidden_rows;
+        drag-armed-id: root.drag-armed-id;
+        drag-from-section: root.drag-from-section;
+        arm-drag(id, section) => { root.arm-drag(id, section); }
+        drop-on(id, section, index) => { root.drop-on(id, section, index); }
+        menu-action(id, action) => { root.menu-action(id, action); }
+    }
+
+    if root.show_found && root.found_rows.length > 0 : VerticalLayout {
+        spacing: 2px;
+        Text {
+            text: "Found in objects";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 600;
+        }
+        Text {
+            text: "These properties exist in some objects but aren't part of the type. Add them to make them appear in all objects of this type.";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            wrap: word-wrap;
+        }
+        VerticalLayout {
+            spacing: 2px;
+            accessible-role: list;
+            accessible-label: "SHL.RSB.340.104.DSK";
+            accessible-value: root.found_value;
+            for row in root.found_rows : HorizontalLayout {
+                spacing: CentralTokens.spacing-xs;
+                Image {
+                    source: CentralGlyphs.for-property(row.key, row.format);
+                    width: 14px;
+                    height: 14px;
+                    colorize: CentralTokens.color-text-muted;
+                }
+                Text {
+                    text: row.name;
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-caption;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                }
+                Rectangle {
+                    width: 24px;
+                    found-touch := TouchArea {
+                        accessible-role: button;
+                        accessible-label: "SHL.RSB.340.201.DSK";
+                        accessible-value: "found:" + row.key;
+                        clicked => { root.found-add(row.key); }
+                    }
+                    Image {
+                        source: CentralIcons.add;
+                        width: 14px;
+                        height: 14px;
+                        colorize: CentralTokens.color-text-secondary;
+                    }
+                }
+            }
+        }
+    }
+    }
+}

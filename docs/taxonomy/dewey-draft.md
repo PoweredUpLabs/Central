@@ -287,6 +287,14 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RSB`, not `CVS` (
 - `SHL.RSB.330.201.DSK` Plus adds a "New ‹type›" template and opens it; it is the default only when the type had none (value `add`) (📋) — `ui/rsb/templates-widget.slint`; #205
 - `SHL.RSB.330.202.DSK` Set the default template (value `<template id>`); waits for Save, can be changed but not cleared (📋) — `ui/rsb/templates-widget.slint`; #205
 - ~~`CVS.SCM.410.202.DSK`~~ Default template and view in type settings — **retired** 2026-12-11, replaced by `SHL.RSB.330.202.DSK` (#205); default view gets its own code when designed; not reused
+- `SHL.RSB.340.001.DSK` Properties widget frame in the editing type sidebar (value `sections:header,panel,hidden` or `,found`) (📋) — `ui/rsb/properties-widget.slint`; #206
+- `SHL.RSB.340.101.DSK` Header section property list (value `header:<keys>`) (📋) — `ui/rsb/properties-widget.slint`; #206
+- `SHL.RSB.340.102.DSK` Properties panel section list (value `panel:<keys>`) (📋) — `ui/rsb/properties-widget.slint`; #206
+- `SHL.RSB.340.103.DSK` Hidden section list (value `hidden:<keys>`) (📋) — `ui/rsb/properties-widget.slint`; #206
+- `SHL.RSB.340.104.DSK` Found in objects section (value `found:<keys>`; hidden when empty) (📋) — `ui/rsb/properties-widget.slint`; #206
+- `SHL.RSB.340.201.DSK` Add, found-add, or remove a property on the type (values `add:`, `found:<key>`, `remove:<key>`) (📋) — `ui/rsb/properties-widget.slint`; #206
+- `SHL.RSB.340.301.DSK` Drag or menu-move a property between sections (value `drag:<property id>`) (📋) — `ui/rsb/properties-widget.slint`; #206
+- ~~`CVS.SCM.410.201.DSK`~~ In type settings, assign each property to featured, sidebar, files, or hidden — **retired** 2026-12-11, replaced by `SHL.RSB.340.*` (#206); not reused
 
 **SHL.SET — Settings & Vault Admin**
 

@@ -10,6 +10,7 @@ pub mod shared_with;
 pub mod sidebar;
 pub mod templates;
 pub mod type_draft;
+pub mod type_property_draft;
 pub mod views;
 
 pub use io::{apply_io_intent, IoBridgeError, IoIntent, IoState};
@@ -41,6 +42,7 @@ pub use templates::{
     apply_template_intent, chrome_digest, refresh_editor, refresh_picker, view_defaults_digest,
     Cover, Prefill, TemplateIntent, TemplatePickerRow, TemplatesSession,
 };
+pub use type_property_draft::TypePropertyDraft;
 pub use views::{BatchMode, CardSize, CoverFit, ListStyle, ViewsIntent, ViewsSession};
 
 use contracts::{
@@ -3561,7 +3563,12 @@ fn move_property_to_type(
             vault.create_property_object(&doc.space_id, prop_key, &name, format)?
         }
     };
-    vault.attach_property_to_type_section(&ty.id, &property.id, db_core::PropertySection::Panel)
+    vault.attach_property_to_type_section(
+        &ty.id,
+        &property.id,
+        db_core::PropertySection::Panel,
+        None,
+    )
 }
 
 fn format_for_value(value: &db_core::PropertyValue) -> db_core::PropertyFormat {
@@ -4119,7 +4126,7 @@ mod tests {
             .collect();
         for (id, section) in ids {
             vault
-                .attach_property_to_type_section(&ty.id, &id, section)
+                .attach_property_to_type_section(&ty.id, &id, section, None)
                 .unwrap();
         }
         let obj = vault
@@ -4165,7 +4172,7 @@ mod tests {
         // An app-set date shows read-only once the type lists it.
         let created = prop_id("created_date", "Created date", PropertyFormat::Date);
         vault
-            .attach_property_to_type_section(&ty.id, &created, PropertySection::Panel)
+            .attach_property_to_type_section(&ty.id, &created, PropertySection::Panel, None)
             .unwrap();
         let rows = build_ui_properties_for_doc(&vault, &doc, &[]);
         let row = rows

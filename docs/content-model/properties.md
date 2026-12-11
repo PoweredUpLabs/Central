@@ -122,7 +122,7 @@ Sorted by name.
 | Template version | `ENG.VLT.320.277.COR` | system | Number | App | Template, objects made from one | Which version of a template an object came from. | `revision` | — | Later |
 | Track number | `ENG.VLT.320.278.COR` | pack | Number | User | Audio | Position on the album. | `audioAlbumTrackNumber` | Media files (proposed) | With pack |
 | Type | `ENG.VLT.320.279.COR` | system | Objects (Type) | User | Every object | The object's one type. | `type` | — | Alpha |
-| Type properties | `ENG.VLT.320.280.COR` | system | Objects (Property) | User | Type | The properties every object of the type gets, each placed as featured, sidebar, files or hidden. | `recommendedRelations`, `recommendedFeaturedRelations`, `recommendedHiddenRelations`, `recommendedFileRelations` | — | Alpha |
+| Type properties | `ENG.VLT.320.280.COR` | system | Objects (Property) | User | Type | The properties every object of the type gets, each placed in Header (featured), Properties panel (sidebar), files or hidden. | `recommendedRelations`, `recommendedFeaturedRelations`, `recommendedHiddenRelations`, `recommendedFileRelations` | — | Alpha |
 | Up | `ENG.VLT.320.284.COR` | user (default) | Objects (one) | User | Note | The note or map one level up in a Zettelkasten. Stored as `parent`, the same key #196 uses for dependents; shown as **Up** in a note's header (#198). | — | — | Alpha |
 | URL | `ENG.VLT.320.281.COR` | user (default) | URL | User | Any type that adds it | A web address. | `url` | — | Later |
 | View definition | `ENG.VLT.320.282.COR` | system | Structured (app only) | User, through view controls | View | The view's layout, filters, sorts, columns and grouping, kept together. | — (Anytype keeps it inside the query or collection) | — | Alpha |
