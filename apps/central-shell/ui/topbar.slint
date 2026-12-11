@@ -131,6 +131,9 @@ export component ZoneTopbar inherits FocusScope {
             // SHL.RSB.110.301 — Ctrl+Shift+R opens and closes the object page's right sidebar.
             root.toggle-right-sidebar();
             accept
+        } else if ((event.modifiers.control || root.shortcut-mod) && ((event.text == "n") || (event.text == "N"))) {
+            root.create-default-object();
+            accept
         } else if (root.ai-enabled && (event.modifiers.control || root.shortcut-mod) && ((event.text == "j") || (event.text == "J"))) {
             root.copilot-open = !root.copilot-open;
             accept
