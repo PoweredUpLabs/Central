@@ -488,10 +488,10 @@ An entry is done when a Space created by the alpha build has it, with the right 
 - [ ] `ENG.VLT.320.214.COR` Created by property
 - [ ] `ENG.VLT.320.215.COR` Created date property
 - [ ] `ENG.VLT.320.216.COR` Default layout property
-- [ ] `ENG.VLT.320.220.COR` Description property
+- [ ] `ENG.VLT.320.220.COR` Description property <!-- #198; tests: eng_vlt_320_220_description_switch_per_type in crates/db-core/tests/eng_vlt_320_note_header.rs -->
 - [ ] `ENG.VLT.320.221.COR` Done property
 - [ ] `ENG.VLT.320.225.COR` Favorite property
-- [ ] `ENG.VLT.320.226.COR` Featured properties property
+- [ ] `ENG.VLT.320.226.COR` Featured properties property <!-- #198; tests: eng_vlt_320_226_note_header_features_up_x_library in crates/db-core/tests/eng_vlt_320_note_header.rs -->
 - [ ] `ENG.VLT.320.227.COR` File extension property
 - [ ] `ENG.VLT.320.229.COR` Format property
 - [ ] `ENG.VLT.320.232.COR` Height property
@@ -516,7 +516,7 @@ An entry is done when a Space created by the alpha build has it, with the right 
 - [ ] `ENG.VLT.320.268.COR` Space property
 - [ ] `ENG.VLT.320.274.COR` Target type property
 - [ ] `ENG.VLT.320.279.COR` Type property
-- [ ] `ENG.VLT.320.280.COR` Type properties property
+- [ ] `ENG.VLT.320.280.COR` Type properties property <!-- #198; tests: eng_vlt_320_280_type_property_moves_survive_restart in crates/db-core/tests/eng_vlt_320_note_header.rs -->
 - [ ] `ENG.VLT.320.282.COR` View definition property
 - [ ] `ENG.VLT.320.283.COR` Width property
 

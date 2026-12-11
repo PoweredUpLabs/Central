@@ -55,6 +55,8 @@ mod shl_rsb_010_001;
 mod shl_rsb_110_301;
 #[path = "suite/shl_rsb_210_101.rs"]
 mod shl_rsb_210_101;
+#[path = "suite/shl_rsb_320_205.rs"]
+mod shl_rsb_320_205;
 #[path = "suite/shl_set_010_vault_screens.rs"]
 mod shl_set_010_vault_screens;
 #[path = "suite/shl_set_070_settings_window.rs"]
@@ -647,6 +649,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_rsb_210_101", "shl_rsb_210_101_properties_sidebar") => {
             shl_rsb_210_101::shl_rsb_210_101_properties_sidebar()
         }
+        ("shl_rsb_320_205", "shl_rsb_320_205_description_switch_and_note_header") => {
+            shl_rsb_320_205::shl_rsb_320_205_description_switch_and_note_header()
+        }
         other => panic!("unhandled test {other:?}"),
     }
 }
@@ -1006,4 +1011,8 @@ const TESTS: &[(&str, &str)] = &[
         "shl_rsb_110_301_properties_toggle_and_ctrl_shift_r",
     ),
     ("shl_rsb_210_101", "shl_rsb_210_101_properties_sidebar"),
+    (
+        "shl_rsb_320_205",
+        "shl_rsb_320_205_description_switch_and_note_header",
+    ),
 ];

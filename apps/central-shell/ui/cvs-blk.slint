@@ -291,7 +291,7 @@ export component ObjectPageEditor inherits Flickable {
                         accessible-role: text;
                         accessible-label: title-field.is-note ? "CVS.BLK.140.003.DSK" : "";
                         accessible-value: title-field.is-note
-                            ? ("title-first|title:" + (title-draft == "" ? "placeholder" : "set") + "|description|focus:" + (root.focused-block-id == "" ? "title" : root.focused-block-id) + "|enter:body")
+                            ? ("title-first|title:" + (title-draft == "" ? "placeholder" : "set") + "|description:" + (CentralUiBridge.editor_description_visible ? "shown" : "hidden") + "|focus:" + (root.focused-block-id == "" ? "title" : root.focused-block-id) + "|enter:body")
                             : "";
 
                         if title-field.is-task : Rectangle {
@@ -396,7 +396,9 @@ export component ObjectPageEditor inherits Flickable {
                         }
                     }
 
-                    description-slot := Rectangle {
+                    // SHL.RSB.320.205.DSK: the type's Description switch hides this line
+                    // (the text is kept and comes back when the type shows it again).
+                    if CentralUiBridge.editor_description_visible : description-slot := Rectangle {
                         height: 24px;
 
                         if CentralUiBridge.editor_description == "" : Text {
@@ -484,6 +486,54 @@ export component ObjectPageEditor inherits Flickable {
                                 clicked => {
                                     root.type-picker-open = !root.type-picker-open;
                                     root.icon-picker-open = false;
+                                }
+                            }
+                        }
+
+                        // CVS.BLK.120.103.DSK: the type's Header properties after the type
+                        // (a note's Up, X and Library). A link opens the object; any other
+                        // value opens the Properties sidebar, where it is edited.
+                        for prop in root.properties : HorizontalLayout {
+                            spacing: 6px;
+                            if prop.section == "header" : Text {
+                                text: "·";
+                                color: CentralTokens.color-text-muted;
+                                font-size: CentralTokens.font-body-sm;
+                                vertical-alignment: center;
+                            }
+                            if prop.section == "header" : Rectangle {
+                                property <string> shown: prop.target_object_title != ""
+                                    ? prop.target_object_title
+                                    : prop.value;
+                                width: chip-text.preferred-width + 12px;
+                                height: 24px;
+                                y: (parent.height - self.height) / 2;
+                                border-radius: CentralTokens.radius-sm;
+                                background: chip-touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+
+                                chip-text := Text {
+                                    x: 6px;
+                                    text: parent.shown != "" ? parent.shown : prop.name;
+                                    color: parent.shown != ""
+                                        ? CentralTokens.color-text-secondary
+                                        : CentralTokens.color-text-muted;
+                                    font-size: CentralTokens.font-body-sm;
+                                    vertical-alignment: center;
+                                }
+
+                                chip-touch := TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "CVS.BLK.120.103.DSK";
+                                    accessible-value: prop.key + "=" + parent.shown;
+                                    clicked => {
+                                        if prop.target_object_id != "" {
+                                            root.open-object(prop.target_object_id);
+                                        } else {
+                                            CentralUiBridge.version_history_open = false;
+                                            CentralUiBridge.right_sidebar_mode = "properties";
+                                            CentralUiBridge.object_properties_open = true;
+                                        }
+                                    }
                                 }
                             }
                         }

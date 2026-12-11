@@ -86,6 +86,24 @@ Sub-actions keep the existing convention: they share the code and are told apart
 
 Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that moves each one renames its `accessible-label`, tests and docs together.
 
+# Dewey codes for a note's header (#198)
+
+> **Status: proposed 2026-12-11 for CNTRL-F-035 (#198), waiting on Powerline's OK.**
+> `ENG.VLT.320.284`–`286` are the next free property numbers in `properties.md`;
+> `SHL.RSB.320.205` follows the four Layout widget rows (#204); `CVS.BLK.120.103`
+> is the next free slot in the properties header (`120.101` is the inspector list,
+> `120.102` the older read-only featured row in `sprint-15-object-chrome.slint`).
+> Up, X and Library are seeded as default User properties until the owner picks
+> their class (default, pack, or Up becoming Parent from #196).
+
+| Proposed code | Control or property | What it covers | Issue |
+|---|---|---|---|
+| `ENG.VLT.320.284.COR` | Up | Objects (one): the note this one sits under in a Zettelkasten | #198 |
+| `ENG.VLT.320.285.COR` | X | Objects: related notes across the Zettelkasten | #198 |
+| `ENG.VLT.320.286.COR` | Library | Select: the note's library code (100.1, 200.4); sorting by it keeps related notes together | #198 |
+| `SHL.RSB.320.205.DSK` | Description switch | Editing type sidebar: Show or Hide the description line for every object of the type; hiding keeps each object's text. Values `show`, `hide`, with `\|selected` on the chosen one | #198 |
+| `CVS.BLK.120.103.DSK` | Header property chip | One of the type's Header properties in the featured row after the type; a link opens its object, anything else opens the Properties sidebar. Value `key=shown value` | #198 |
+
 # Dewey code for the developer guide
 
 > **Status: proposed 2026-12-11, waiting on Powerline's OK.** `ENG.OPS.060.x` is unused in `docs/` and `apps/`.

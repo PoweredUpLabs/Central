@@ -367,6 +367,9 @@ export global CentralUiBridge {
     callback editor_intent(/* action */ string, /* arg1 */ string, /* arg2 */ string, /* arg3 */ string);
     in-out property <bool> marks_toolbar_open: false;
     in-out property <string> editor_description: "";
+    // ENG.VLT.320.220 — false when the active object's type hides Description
+    // (CNTRL-F-035); the stored value is kept.
+    in-out property <bool> editor_description_visible: true;
     in-out property <string> editor_find_hits: "";
     in-out property <string> editor_clipboard: "";
     in-out property <string> slash_query: "";

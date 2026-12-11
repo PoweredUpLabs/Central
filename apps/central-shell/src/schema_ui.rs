@@ -1108,6 +1108,7 @@ fn project_type_editor(
     bridge.set_type_edit_header_position(SharedString::from(settings.header_position.slug()));
     bridge.set_type_edit_properties_view(SharedString::from(settings.properties_view.slug()));
     bridge.set_type_edit_full_width(settings.full_width);
+    bridge.set_type_edit_description_visible(vault.type_description_visible(&doc.id)?);
     let header: Vec<UiPreviewProperty> = type_featured_properties(doc)
         .into_iter()
         .filter_map(|id| vault.get_object(&id).ok().flatten())
@@ -1201,6 +1202,26 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
                     full_width,
                 };
                 vault.set_type_layout_settings(&id, &next)?;
+                let doc = vault
+                    .get_object(&id)?
+                    .ok_or_else(|| VaultError::ObjectNotFound(id.clone()))?;
+                project_type_editor(window, vault, &doc)
+            });
+        });
+    }
+    {
+        // SHL.RSB.320.205 (proposed, #198) — Description switch. Applies to every
+        // object of the type; an open object of that type updates in place.
+        let (weak, vault) = (window.as_weak(), vault.clone());
+        bridge.on_type_edit_set_description_visible(move |visible| {
+            with(&weak, &vault, |window, vault| {
+                let bridge = window.global::<SchemaUiBridge>();
+                let id = bridge.get_type_edit_id().to_string();
+                vault.set_type_description_visible(&id, visible)?;
+                let shell = window.global::<crate::CentralUiBridge>();
+                if shell.get_active_object_type_id().as_str() == id {
+                    shell.set_editor_description_visible(visible);
+                }
                 let doc = vault
                     .get_object(&id)?
                     .ok_or_else(|| VaultError::ObjectNotFound(id.clone()))?;

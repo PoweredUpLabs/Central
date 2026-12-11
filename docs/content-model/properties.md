@@ -83,6 +83,7 @@ Sorted by name.
 | Last opened date | `ENG.VLT.320.242.COR` | system | Date | App | Every object | When the object was last opened on this account's devices. | `lastOpenedDate` | — | Alpha |
 | Last used date | `ENG.VLT.320.243.COR` | system | Date | App | Type | When the type was last picked, so pickers can list recent types first. | `lastUsedDate` | — | Later |
 | Layout | `ENG.VLT.320.244.COR` | system | Select | User | Every object | How this object opens; it starts from its type's default layout. | `layout` | — | Alpha |
+| Library | `ENG.VLT.320.286.COR` | user (default) | Select | User | Note | The note's library code in a Zettelkasten, such as 100.1; sorting by it keeps related notes together. Shown in a note's header (#198; class pending owner review). | — | — | Alpha |
 | Linked projects | `ENG.VLT.320.245.COR` | user (default) | Objects (Project) | User | Task, Note | The projects this task or note belongs to. | `linkedProjects` | — | Alpha |
 | Links | `ENG.VLT.320.246.COR` | system | Objects | App | Every object | Objects this one links to from its body or properties. | `links` | — | Alpha |
 | Lyrics | `ENG.VLT.320.247.COR` | pack | Long text | User | Audio | Words of the track. | `audioLyrics` | Media files (proposed) | With pack |
@@ -119,23 +120,26 @@ Sorted by name.
 | Track number | `ENG.VLT.320.278.COR` | pack | Number | User | Audio | Position on the album. | `audioAlbumTrackNumber` | Media files (proposed) | With pack |
 | Type | `ENG.VLT.320.279.COR` | system | Objects (Type) | User | Every object | The object's one type. | `type` | — | Alpha |
 | Type properties | `ENG.VLT.320.280.COR` | system | Objects (Property) | User | Type | The properties every object of the type gets, each placed as featured, sidebar, files or hidden. | `recommendedRelations`, `recommendedFeaturedRelations`, `recommendedHiddenRelations`, `recommendedFileRelations` | — | Alpha |
+| Up | `ENG.VLT.320.284.COR` | user (default) | Objects (one) | User | Note | The note this one sits under in a Zettelkasten, such as a map of content. Shown in a note's header (#198; class pending owner review; may become Parent, #196). | — | — | Alpha |
 | URL | `ENG.VLT.320.281.COR` | user (default) | URL | User | Any type that adds it | A web address. | `url` | — | Later |
 | View definition | `ENG.VLT.320.282.COR` | system | Structured (app only) | User, through view controls | View | The view's layout, filters, sorts, columns and grouping, kept together. | — (Anytype keeps it inside the query or collection) | — | Alpha |
 | Width | `ENG.VLT.320.283.COR` | system | Number | App | Image | Width in pixels. | `widthInPixels` | — | Alpha |
+| X | `ENG.VLT.320.285.COR` | user (default) | Objects | User | Note | Related notes across the Zettelkasten, outside the Up line. Shown in a note's header (#198; class pending owner review). | — | — | Alpha |
 
 ## Counts
 
 | Class | Alpha | Later | With pack | Total |
 |---|---|---|---|---|
 | system | 37 | 16 | — | 53 |
-| user (default) | 7 | 2 | — | 9 |
+| user (default) | 10 | 2 | — | 12 |
 | pack | — | — | 21 | 21 |
-| **Total** | **44** | **18** | **21** | **83** |
+| **Total** | **47** | **18** | **21** | **86** |
 
 ## Notes
 
 - **What links notes and tasks.** *Links* and *Backlinks* connect any two objects through their body or properties. *Linked projects* files a task or note under a project, and *Tasks* lists a project's tasks. *Assignee*, *Due date*, *Priority*, *Status* and *Done* carry the task itself.
 - **Every object** carries Name, Description, Icon, Type, Space, Layout, Featured properties, Snippet, Created date, Created by, Last modified date, Last modified by, Last opened date, Favorite, In bin, Links and Backlinks. This matches the set Anytype adds to every object, minus internal bookkeeping that Central keeps outside properties (object id, restriction flags, sync errors).
+- **Up, X and Library (#198, proposed).** A note shows them in its header after the type. New spaces get them as default User properties, and existing vaults get them once on open. Whether they stay default, move to a pack, or Up merges into Parent (#196) is the owner's call; the codes `ENG.VLT.320.284`–`286` are proposed in `docs/taxonomy/dewey-proposed.md`.
 - **Tag is a User property, not System.** Anytype ships Tag on most types but doesn't lock it. The seed now installs it as a User property with the default flag (`ENG.VLT.300.201.COR`).
 - **Merged properties.** Where Anytype splits one idea across several keys (icon, cover, the four recommended-property lists, sync status), Central keeps one property and lists every Anytype key it covers.
 - **Left out on purpose.** Anytype's space-invite, sharing-limit, chat-internal, import-tracking and file-indexing keys are not listed. Central handles those through UCAN grants, the sync engine or the CAS store, not as object properties.
