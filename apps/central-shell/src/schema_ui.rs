@@ -9,7 +9,7 @@ use db_core::{
         option_color, option_name, property_format_of, property_name_of, read_id_list_prop,
         type_featured_properties, type_key_of, type_name, type_panel_properties,
     },
-    LayoutType, PropertyFormat, PropertySection, PropertyValue, QueryCapability, VaultError,
+    ObjectLayout, PropertyFormat, PropertySection, PropertyValue, QueryCapability, VaultError,
     VaultManager, BLANK_TEMPLATE_START, TEMPLATE_LABEL_KEY,
 };
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
@@ -100,8 +100,13 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
             draft
         };
         let key = slug(&name);
-        let created =
-            vault.create_type_object(SPACE, &key, &name, &format!("{name}s"), LayoutType::Basic)?;
+        let created = vault.create_type_object(
+            SPACE,
+            &key,
+            &name,
+            &format!("{name}s"),
+            ObjectLayout::Basic,
+        )?;
         let bridge = window.global::<SchemaUiBridge>();
         bridge.set_selected_type_id(SharedString::from(created.id));
         bridge.set_selected_type_key(SharedString::from(key));
@@ -1248,7 +1253,7 @@ fn save_type_layout(
         vault,
         &SchemaIntent::SetTypeLayout {
             type_id: id.clone(),
-            layout: db_core::model::values::layout_type_from_slug(layout),
+            layout: db_core::model::values::object_layout_from_slug(layout),
             header_position: db_core::HeaderPosition::from_slug(header)
                 .unwrap_or(db_core::HeaderPosition::Left),
             properties_view: db_core::PropertiesViewMode::from_slug(view)
@@ -1274,7 +1279,7 @@ fn project_type_editor(
     bridge.set_type_edit_name(SharedString::from(type_name(doc)));
     bridge.set_type_edit_plural(SharedString::from(db_core::model::type_plural_name(doc)));
     bridge.set_type_edit_layout(SharedString::from(
-        db_core::model::values::layout_type_slug(&settings.layout),
+        db_core::model::values::object_layout_slug(&settings.layout),
     ));
     bridge.set_type_edit_header_position(SharedString::from(settings.header_position.slug()));
     bridge.set_type_edit_properties_view(SharedString::from(settings.properties_view.slug()));

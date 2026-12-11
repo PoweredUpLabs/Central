@@ -5,7 +5,7 @@ use crate::space::{
     PERSONAL_SPACE,
 };
 use db_core::{
-    LayoutType, ObjectDoc, ObjectType, PackManifest, PropertyDefinition, PropertyKind,
+    ObjectDoc, ObjectLayout, ObjectType, PackManifest, PropertyDefinition, PropertyKind,
     PropertyValue, SchemaRegistry, TypeSchema, VaultManager, Visibility,
 };
 
@@ -50,7 +50,7 @@ pub fn crm_pack_manifest(space_id: &str) -> PackManifest {
             view_id: "view-sovereign-crm-pipeline".to_string(),
             name: "CRM Pipeline".to_string(),
             space_id: space_id.to_string(),
-            layout_mode: db_core::ViewLayoutMode::Kanban,
+            layout_mode: db_core::LegacyViewMode::Kanban,
             target_type: Some(ObjectType::Custom("crm_deal".to_string())),
             filters: Vec::new(),
             sorts: Vec::new(),
@@ -71,7 +71,7 @@ pub fn inject_sovereign_crm(
         "crm_account",
         "Account",
         "Accounts",
-        LayoutType::Profile,
+        ObjectLayout::Profile,
         &["name"],
         &["name", "domain", "owner"],
     );
@@ -89,7 +89,7 @@ pub fn inject_sovereign_crm(
         "crm_deal",
         "Deal",
         "Deals",
-        LayoutType::Action,
+        ObjectLayout::Task,
         &["pipeline_stage"],
         &["title", "pipeline_stage", "amount", "account_id"],
     );

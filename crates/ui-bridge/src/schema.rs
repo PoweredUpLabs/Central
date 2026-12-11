@@ -77,7 +77,7 @@ pub enum SchemaIntent {
     /// Description switch (`SHL.RSB.320.205`) saves on its own.
     SetTypeLayout {
         type_id: String,
-        layout: db_core::LayoutType,
+        layout: db_core::ObjectLayout,
         header_position: db_core::HeaderPosition,
         properties_view: db_core::PropertiesViewMode,
         full_width: bool,

@@ -1,6 +1,6 @@
 use db_core::schema::{SchemaRegistry, SchemaValidationError};
 use db_core::types::{
-    ObjectType, PropertyKind, PropertyValue, SortOrder, SpaceConfig, ViewLayoutMode, Visibility,
+    LegacyViewMode, ObjectType, PropertyKind, PropertyValue, SortOrder, SpaceConfig, Visibility,
 };
 use tool_ledger_finance::{
     activate_ledger_in_space, budget_account_object, budget_account_type, format_cents,
@@ -189,7 +189,7 @@ fn tol_ldg_210_201_mount_double_entry_ledger() {
         2_000,
     );
     let mounted = mount_double_entry_ledger("space-personal-vault", &[older, newer]).unwrap();
-    assert_eq!(mounted.view.layout_mode, ViewLayoutMode::DoubleEntryLedger);
+    assert_eq!(mounted.view.layout_mode, LegacyViewMode::DoubleEntryLedger);
     assert_eq!(mounted.view.view_id, "tol-ldg-ledger:space-personal-vault");
     assert_eq!(mounted.view.space_id, "space-personal-vault");
     assert_eq!(mounted.view.target_type, Some(ObjectType::Transaction));
@@ -252,7 +252,7 @@ fn tol_ldg_220_201_mount_receipt_inspector() {
         "b3receiptscan",
     );
     let mounted = mount_receipt_inspector("space-personal-vault", &receipt).unwrap();
-    assert_eq!(mounted.view.layout_mode, ViewLayoutMode::ReceiptInspector);
+    assert_eq!(mounted.view.layout_mode, LegacyViewMode::ReceiptInspector);
     assert_eq!(mounted.view.view_id, "tol-ldg-receipt:space-personal-vault");
     assert_eq!(mounted.receipt_id, "receipt-northwind");
     assert_eq!(mounted.total_label, "$48.20");

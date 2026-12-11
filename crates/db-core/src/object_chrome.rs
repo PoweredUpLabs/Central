@@ -2,98 +2,13 @@
 //! History restore appends a new revision. It does not update an older row.
 
 use super::{IndexerError, QueryCapability, VaultError, VaultManager};
-use crate::types::{ObjectDoc, ObjectType, PropertyValue};
+use crate::types::{ObjectDoc, ObjectLayout, ObjectType, ObjectTypeLayoutConfig, PropertyValue};
 use rusqlite::{params, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 const SPACE_PERSONAL: &str = "space-personal-vault";
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ObjectLayout {
-    Document,
-    Note,
-    Task,
-    Profile,
-    Bookmark,
-    Query,
-    Collection,
-    Media,
-}
-
-impl ObjectLayout {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Document => "document",
-            Self::Note => "note",
-            Self::Task => "task",
-            Self::Profile => "profile",
-            Self::Bookmark => "bookmark",
-            Self::Query => "query",
-            Self::Collection => "collection",
-            Self::Media => "media",
-        }
-    }
-
-    pub fn parse(raw: &str) -> Option<Self> {
-        match raw.trim().to_ascii_lowercase().as_str() {
-            "document" => Some(Self::Document),
-            "note" => Some(Self::Note),
-            "task" => Some(Self::Task),
-            "profile" => Some(Self::Profile),
-            "bookmark" => Some(Self::Bookmark),
-            "query" => Some(Self::Query),
-            "collection" => Some(Self::Collection),
-            "media" => Some(Self::Media),
-            _ => None,
-        }
-    }
-}
-
-pub fn recommended_layout(object_type: &ObjectType) -> ObjectLayout {
-    match object_type {
-        ObjectType::Document
-        | ObjectType::Page
-        | ObjectType::Book
-        | ObjectType::Project
-        | ObjectType::Recipe
-        | ObjectType::Goal
-        | ObjectType::Items
-        | ObjectType::Efforts
-        | ObjectType::Expense
-        | ObjectType::Invoice
-        | ObjectType::Transaction
-        | ObjectType::Receipt
-        | ObjectType::EventTicket
-        | ObjectType::ShowLog
-        | ObjectType::VotingTopic
-        | ObjectType::Agent
-        | ObjectType::Template
-        | ObjectType::Connector
-        | ObjectType::Pack
-        | ObjectType::ShareGrant
-        | ObjectType::Custom(_) => ObjectLayout::Document,
-        ObjectType::Note => ObjectLayout::Note,
-        ObjectType::Task | ObjectType::Errand | ObjectType::TimeBlock => ObjectLayout::Task,
-        ObjectType::Person | ObjectType::Human | ObjectType::Company | ObjectType::User => {
-            ObjectLayout::Profile
-        }
-        ObjectType::Bookmark => ObjectLayout::Bookmark,
-        ObjectType::Query | ObjectType::View => ObjectLayout::Query,
-        ObjectType::Collection => ObjectLayout::Collection,
-        ObjectType::MediaFile
-        | ObjectType::File
-        | ObjectType::Image
-        | ObjectType::Audio
-        | ObjectType::Video
-        | ObjectType::Movie => ObjectLayout::Media,
-        ObjectType::TypeObject
-        | ObjectType::PropertyObject
-        | ObjectType::OptionObject
-        | ObjectType::MemberObject => ObjectLayout::Document,
-    }
-}
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 struct TypeChromeSettings {
@@ -824,7 +739,7 @@ impl VaultManager {
                 return layout;
             }
         }
-        recommended_layout(&doc.object_type)
+        ObjectTypeLayoutConfig::default_for(doc.object_type.clone()).layout
     }
 
     fn active_layout(&self, space_id: &str, doc: &ObjectDoc) -> ObjectLayout {
@@ -1050,7 +965,10 @@ impl VaultManager {
             singular_name: resolved.display_name().to_string(),
             plural_name: resolved.plural_name(),
             icon_token: "star".to_string(),
-            layout: recommended_layout(&resolved).as_str().to_string(),
+            layout: ObjectTypeLayoutConfig::default_for(resolved.clone())
+                .layout
+                .as_str()
+                .to_string(),
             header_alignment: "left".to_string(),
             full_width: false,
             featured_draw: "line".to_string(),
@@ -1360,15 +1278,13 @@ fn snapshot_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<SnapshotEvent> {
 
 fn layout_catalog(docs: &[ObjectDoc], recommend: impl Fn(&ObjectDoc) -> ObjectLayout) -> String {
     let present: BTreeSet<&str> = docs.iter().map(|doc| recommend(doc).as_str()).collect();
-    const ORDER: [&str; 8] = [
-        "document",
-        "note",
-        "task",
+    const ORDER: [&str; 6] = [
+        "basic",
         "profile",
+        "action",
         "bookmark",
-        "query",
+        "set",
         "collection",
-        "media",
     ];
     ORDER
         .iter()

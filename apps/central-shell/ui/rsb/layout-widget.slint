@@ -2,7 +2,7 @@
 //
 // Sets how every object of the type opens. Codes:
 //   SHL.RSB.320.001.DSK  the widget frame (value sums up all five settings)
-//   SHL.RSB.320.201.DSK  layout type (Basic, Profile, Action; Bookmark, Set and
+//   SHL.RSB.320.201.DSK  Layout choices (Basic, Profile, Task; Bookmark, Set and
 //                        Collection show read-only)
 //   SHL.RSB.320.202.DSK  header position (Left, Center, Right)
 //   SHL.RSB.320.203.DSK  properties view (Line, List)
@@ -102,26 +102,23 @@ export component LayoutWidget inherits VerticalLayout {
         font-weight: 600;
     }
 
-    SettingRow {
-        title: "Layout type";
-        if !root.fixed-layout : Segments {
-            for l in ["basic", "profile", "action"] : Choice {
-                label: l == "basic" ? "Basic" : (l == "profile" ? "Profile" : "Action");
-                selected: root.layout == l;
-                enabled: !root.locked;
-                dewey: "SHL.RSB.320.201.DSK";
-                value: l;
-                picked => { root.set-layout(l, root.header_position, root.properties_view, root.full_width); }
-            }
+    if !root.fixed-layout : Segments {
+        for l in ["basic", "profile", "action"] : Choice {
+            label: l == "basic" ? "Basic" : (l == "profile" ? "Profile" : "Task");
+            selected: root.layout == l;
+            enabled: !root.locked;
+            dewey: "SHL.RSB.320.201.DSK";
+            value: l;
+            picked => { root.set-layout(l, root.header_position, root.properties_view, root.full_width); }
         }
-        if root.fixed-layout : Segments {
-            Choice {
-                label: root.layout == "bookmark" ? "Bookmark" : (root.layout == "set" ? "Set" : "Collection");
-                selected: true;
-                enabled: false;
-                dewey: "SHL.RSB.320.201.DSK";
-                value: root.layout + "|fixed";
-            }
+    }
+    if root.fixed-layout : Segments {
+        Choice {
+            label: root.layout == "bookmark" ? "Bookmark" : (root.layout == "set" ? "Set" : "Collection");
+            selected: true;
+            enabled: false;
+            dewey: "SHL.RSB.320.201.DSK";
+            value: root.layout + "|fixed";
         }
     }
 

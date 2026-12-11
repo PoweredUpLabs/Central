@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use central_shell::{bind_snapshot_to_slint, wire_schema_ui, CentralShell};
 use db_core::{
-    LayoutType, ObjectType, PropertyFormat, PropertySection, PropertyValue, VaultManager,
+    ObjectLayout, ObjectType, PropertyFormat, PropertySection, PropertyValue, VaultManager,
 };
 use ui_bridge::{UiIntent, UiViewportSnapshot};
 
@@ -17,7 +17,7 @@ const SPACE: &str = "space-personal-vault";
 
 fn fixture(vault: &VaultManager) -> (String, String) {
     let ty = vault
-        .create_type_object(SPACE, "fixture", "Fixture", "", LayoutType::Basic)
+        .create_type_object(SPACE, "fixture", "Fixture", "", ObjectLayout::Basic)
         .expect("fixture type");
     let sections = [
         (

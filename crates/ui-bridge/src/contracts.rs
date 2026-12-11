@@ -1,11 +1,12 @@
+use db_core::model::view::ViewLayout;
 pub use db_core::types::{
     AgentProperties, BinEntry, Blake3Hash, ChannelPreferences, ExtensionCapabilityManifest,
     FilterOperator, FilterPredicate, HeaderPosition, InferenceRoutePreference, JoinedCommunityHub,
-    LayoutType, ObjectDoc, ObjectId, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig,
-    PackManifest, PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind,
-    PropertyUsageRow, PropertyValue, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill,
-    ShareGrant, SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, TemplateSchema,
-    TypeSchema, ViewLayoutMode, ViewProperties, Visibility,
+    LegacyViewMode, ObjectDoc, ObjectId, ObjectLayout, ObjectType, ObjectTypeCategory,
+    ObjectTypeLayoutConfig, PackManifest, PropertiesViewMode, PropertyDefinition, PropertyFormat,
+    PropertyKind, PropertyUsageRow, PropertyValue, RegisteredProperty, RemovalHistoryEntry,
+    SelectOptionPill, ShareGrant, SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId,
+    TemplateSchema, TypeSchema, ViewProperties, Visibility,
 };
 use editor_block::{BlockKind, BlockNode};
 use serde::{Deserialize, Serialize};
@@ -61,7 +62,7 @@ pub struct SidebarSpaceItem {
 pub struct SidebarViewItem {
     pub view_id: ObjectId,
     pub title: String,
-    pub layout_mode: ViewLayoutMode,
+    pub layout_mode: LegacyViewMode,
     pub badge_count: u32,
     pub is_pinned: bool,
 }
@@ -149,7 +150,7 @@ pub struct ConflictBannerModel {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TopBarContract {
     pub breadcrumbs: Vec<BreadcrumbSegment>,
-    pub active_view_mode: ViewLayoutMode,
+    pub active_view_mode: ViewLayout,
     pub sync_health: SyncHealthState,
     pub active_conflicts: Vec<ConflictBannerModel>,
     pub search_query: String,

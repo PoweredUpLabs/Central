@@ -15,6 +15,15 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+### Changed
+
+- **ViewLayout and ObjectLayout naming** (`CNTRL-T-029` / #232, branch
+  `cursor/viewlayout-objectlayout-naming-19e4`): `LayoutType` → `ObjectLayout`
+  (checkbox layout is `Task`, stored as `action`), `ViewLayoutMode` →
+  `LegacyViewMode`, merged Sprint 15 per-object chrome into `ObjectLayout`,
+  `saved_view_layout` returns `ViewLayout`, and the type sidebar shows one
+  Layout section (Basic, Profile, Task).
+
 ### Added
 
 - **Editing type sidebar** (`CNTRL-F-039` / #203, branch
@@ -25,6 +34,11 @@ Every entry names its pull request or branch. "Open" means not merged into
   any Layout or Description change (`SHL.RSB.220.201.DSK`). A System type's name
   is read-only and its plural can change (`SHL.RSB.310.201.DSK`). The old Sprint
   15 "Type settings" row and `CVS.SCM.410.101.DSK` are retired.
+- **Widgets rail: Edit widgets / manage sections** (`CNTRL-F-047` / #233). Edit widgets
+  (`SHL.SPC.280.201.DSK`) opens manage-sections (`SHL.SPC.280.101.DSK`) to reorder, hide,
+  and restore widget-rail sections; widget rows can be reordered and removed in edit mode.
+  Section order persists in Space channel preferences.
+
 - **Packs as plugin dependencies** (`CNTRL-F-043` / #217, branch
   `claude/project-thread-wxmg97`, [#256](https://github.com/PoweredUpLabs/Central/pull/256)). A plugin that lists type packs in
   `plugin.toml` (`[requires] packs`) gets an offer card on Install for the packs
