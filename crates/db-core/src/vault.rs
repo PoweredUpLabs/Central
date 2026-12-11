@@ -694,10 +694,7 @@ impl VaultManager {
                 Visibility::SharedSpace
             };
 
-        if matches!(
-            object_type,
-            ObjectType::Agent | ObjectType::Invoice | ObjectType::Transaction
-        ) {
+        if matches!(object_type, ObjectType::Invoice | ObjectType::Transaction) {
             let _ = self.ensure_type_object(space_id, &object_type)?;
         }
 
@@ -740,14 +737,6 @@ impl VaultManager {
                 managed.set_property(false, "email", PropertyValue::Text(String::new()))?;
                 // Phone defaults to private vault property!
                 managed.set_property(true, "phone", PropertyValue::Text(String::new()))?;
-            }
-            ObjectType::Agent => {
-                managed.set_property(
-                    false,
-                    "routing_preference",
-                    PropertyValue::Select("hybrid_local_first".to_string()),
-                )?;
-                managed.set_property(false, "temperature", PropertyValue::Number(0.2))?;
             }
             _ => {}
         }

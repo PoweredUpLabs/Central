@@ -217,14 +217,7 @@ fn eng_vlt_250_203_central_seed_library() {
         .unwrap()
         .is_some());
 
-    let agent = vault
-        .create_object(&space.space_id, ObjectType::Agent, "Helper", None)
-        .unwrap();
-    assert_eq!(agent.object_type, ObjectType::Agent);
-    assert!(vault
-        .type_object_by_key(&space.space_id, "system/agent")
-        .unwrap()
-        .is_some());
+    // Agent type objects are registered by the AI plugin, not core seeding (#299).
 
     // 6. Docs (`properties.md`) and `catalog::property_seeds()` cannot drift;
     //    both Personal Vault and a new Space hold the exact catalog properties once each,

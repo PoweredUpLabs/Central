@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-056 (#299): Agent type and sidebar section move to the AI plugin (`TypeRegistration`, `SpaceSection` seams, `PLG.AIX.110.201.COR`).
+
 ### Added
 
 - **CNTRL-F-055 / #298** (`grok/issue-298-mcp-effect-classes`): SDK `EffectClass` on MCP tools;

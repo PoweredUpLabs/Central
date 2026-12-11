@@ -73,6 +73,10 @@ tower.workspace = true
 tokio-tungstenite = { version = "0.30.0", default-features = true }
 
 [[test]]
+name = "plg_aix_110_201"
+harness = true
+
+[[test]]
 name = "agt"
 harness = false
 

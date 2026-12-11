@@ -1,8 +1,9 @@
 //! Central's optional AI plugin crate (`PLG.AIX`, CNTRL-F-028 / #187).
 
+use agent::registration::{AgentTypeRegistration, AgentsSpaceSection};
 use central_plugin_sdk::{
     export_plugin, ChannelRail, Commands, Host, Manifest, Panels, Plugin, PluginError,
-    SettingValue, Settings, StatusBar, Topbar,
+    SettingValue, Settings, SpaceSection, StatusBar, Topbar, TypeRegistration,
 };
 
 export_plugin!(AiPlugin::default);
@@ -68,6 +69,14 @@ impl Plugin for AiPlugin {
     }
     fn panels(&self) -> Option<&dyn Panels> {
         Some(&self.chrome)
+    }
+
+    fn type_registration(&self) -> Option<&dyn TypeRegistration> {
+        Some(&AgentTypeRegistration)
+    }
+
+    fn space_section(&self) -> Option<&dyn SpaceSection> {
+        Some(&AgentsSpaceSection)
     }
 }
 
