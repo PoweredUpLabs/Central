@@ -8,6 +8,7 @@ modules:
     - { code: CHN, name: Zone 1 Channels Rail }
     - { code: SPC, name: Zone 2 Space Sidebar }
     - { code: TOP, name: Zone 3 Topbar }
+    - { code: RSB, name: Zone 5 Right Sidebar }
     - { code: SET, name: Settings & Vault Admin }
   CVS:
     - { code: DSH, name: Dashboard Canvas }
