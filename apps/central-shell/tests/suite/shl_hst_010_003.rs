@@ -39,14 +39,14 @@ pub fn shl_hst_010_003_typography_and_icon_loader() {
 
         fonts[0].single_click(PointerEventButton::Left).await;
         let loaded = loader[0].accessible_value().unwrap().to_string();
-        assert_eq!(loaded, "JetBrainsMono NF|Material Symbols|17");
+        assert_eq!(loaded, "JetBrainsMono NF|Central Icons|52");
         assert_eq!(bridge.get_ui_font_family().as_str(), "JetBrainsMono NF");
         assert!(bridge.get_fonts_loaded());
 
         fonts[1].single_click(PointerEventButton::Left).await;
         assert_eq!(
             loader[0].accessible_value().as_deref(),
-            Some("monospace|Material Symbols|17")
+            Some("monospace|Central Icons|52")
         );
         assert_eq!(bridge.get_ui_font_family().as_str(), "monospace");
         assert_eq!(fonts[1].accessible_checked(), Some(true));
