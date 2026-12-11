@@ -91,8 +91,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             &central_shell::build_info::running_release_identity(),
             &data_dir,
             None,
-        )
-        {
+        ) {
             settings.set_update_latest(notice.latest_version.clone().into());
             match central_shell::write_update_notice_state(&dirs, &notice) {
                 Ok(path) => info!(

@@ -25,10 +25,7 @@ pub struct LinkedPullRequest {
 }
 
 impl LinkedPullRequest {
-    pub fn from_pull_request_value(
-        pr: &Value,
-        linkage: PullRequestLinkage,
-    ) -> Option<Self> {
+    pub fn from_pull_request_value(pr: &Value, linkage: PullRequestLinkage) -> Option<Self> {
         let number = pr.get("number")?.as_u64()? as u32;
         Some(Self {
             number,
@@ -145,7 +142,11 @@ pub fn attach_on_board_pull_requests(items: &mut [crate::graphql::ProjectBoardIt
             if !closes.contains(&issue_num) {
                 continue;
             }
-            if !item.linked_pull_requests.iter().any(|p| p.number == *pr_num) {
+            if !item
+                .linked_pull_requests
+                .iter()
+                .any(|p| p.number == *pr_num)
+            {
                 item.linked_pull_requests.push(linked.clone());
             }
         }
@@ -153,7 +154,8 @@ pub fn attach_on_board_pull_requests(items: &mut [crate::graphql::ProjectBoardIt
 
     for item in items.iter_mut() {
         item.linked_pull_requests.sort_by_key(|p| p.number);
-        item.linked_pull_requests.dedup_by(|a, b| a.number == b.number);
+        item.linked_pull_requests
+            .dedup_by(|a, b| a.number == b.number);
     }
 }
 
