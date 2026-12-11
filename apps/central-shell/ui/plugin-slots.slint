@@ -33,11 +33,11 @@ export global PluginUiBridge {
     in-out property <[UiPluginTopbarBtn]> topbar-launchers: [];
     in-out property <[UiPluginStatusItem]> status-items: [];
     in-out property <[UiPluginChannelPin]> channel-pins: [];
-    in-out property <bool> copilot-open: false;
+    in-out property <bool> central-talk-open: false;
 
     callback run-plugin-command(string, string);
     callback activate-channel-pin(string, string);
-    callback toggle-copilot-shortcut();
+    callback toggle-central-talk-shortcut();
     callback voice-ptt-toggle();
 }
 

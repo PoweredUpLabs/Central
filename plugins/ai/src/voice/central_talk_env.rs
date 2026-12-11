@@ -17,7 +17,7 @@ pub const SECRET_STT_API_KEY: &str = "voice.stt.api_key";
 pub const SECRET_TTS_API_KEY: &str = "voice.tts.api_key";
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct CopilotVoiceEnv {
+pub struct CentralTalkVoiceEnv {
     pub stt_base_url: String,
     pub stt_model: String,
     pub tts_base_url: String,
@@ -27,17 +27,17 @@ pub struct CopilotVoiceEnv {
     pub voice_stop_phrase: String,
 }
 
-impl CopilotVoiceEnv {
+impl CentralTalkVoiceEnv {
     pub fn load() -> Self {
         load_from(&voice_env_path())
     }
 }
 
-pub fn load_from(path: &Path) -> CopilotVoiceEnv {
-    let mut env = CopilotVoiceEnv {
+pub fn load_from(path: &Path) -> CentralTalkVoiceEnv {
+    let mut env = CentralTalkVoiceEnv {
         voice_mode: "push-to-talk".into(),
         voice_stop_phrase: "stop".into(),
-        ..CopilotVoiceEnv::default()
+        ..CentralTalkVoiceEnv::default()
     };
     let Ok(text) = fs::read_to_string(path) else {
         return env;
@@ -65,7 +65,7 @@ pub fn load_from(path: &Path) -> CopilotVoiceEnv {
     env
 }
 
-pub fn save(env: &CopilotVoiceEnv) -> Result<(), String> {
+pub fn save(env: &CentralTalkVoiceEnv) -> Result<(), String> {
     let path = voice_env_path();
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|e| e.to_string())?;
@@ -91,7 +91,7 @@ pub fn save(env: &CopilotVoiceEnv) -> Result<(), String> {
     Ok(())
 }
 
-pub fn apply_to_process(env: &CopilotVoiceEnv) {
+pub fn apply_to_process(env: &CentralTalkVoiceEnv) {
     for (key, value) in [
         (KEY_STT_BASE_URL, &env.stt_base_url),
         (KEY_STT_MODEL, &env.stt_model),

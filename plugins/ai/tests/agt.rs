@@ -10,8 +10,8 @@ mod agt_cmd_210_202_background;
 mod agt_cmd_210_203_procedural;
 #[path = "suite/agt_cmd_310_201_local.rs"]
 mod agt_cmd_310_201_local;
-#[path = "suite/agt_drw_010_001_copilot.rs"]
-mod agt_drw_010_001_copilot;
+#[path = "suite/agt_drw_010_001_central_talk.rs"]
+mod agt_drw_010_001_central_talk;
 #[path = "suite/agt_drw_110_101_focus_badge.rs"]
 mod agt_drw_110_101_focus_badge;
 #[path = "suite/agt_drw_150_301_voice_bar.rs"]
@@ -56,8 +56,8 @@ fn main() {
         (Some("agt_cmd_310_201"), Some("agt_cmd_310_201_local_gguf_model_manager")) => {
             agt_cmd_310_201_local::agt_cmd_310_201_local_gguf_model_manager()
         }
-        (Some("agt_drw_010_001_copilot"), Some("agt_drw_010_001_copilot_drawer_chrome")) => {
-            agt_drw_010_001_copilot::agt_drw_010_001_copilot_drawer_chrome()
+        (Some("agt_drw_010_001"), Some("agt_drw_010_001_central_talk_drawer_chrome")) => {
+            agt_drw_010_001_central_talk::agt_drw_010_001_central_talk_drawer_chrome()
         }
         (Some("agt_drw_210_501"), Some("agt_drw_210_501_context_aware_chat")) => {
             agt_drw_210_501_context::agt_drw_210_501_context_aware_chat()

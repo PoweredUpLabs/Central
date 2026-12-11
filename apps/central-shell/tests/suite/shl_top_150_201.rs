@@ -21,7 +21,7 @@ fn press(window: &central_shell::CentralShell, text: SharedString, release: bool
     }
 }
 
-pub fn shl_top_150_201_copilot_drawer_toggle() {
+pub fn shl_top_150_201_central_talk_drawer_toggle() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {

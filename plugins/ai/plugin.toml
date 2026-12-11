@@ -17,8 +17,8 @@ secrets = true
 serve_mcp = true
 
 [contributes]
-panels = ["agt.hq", "agt.copilot"]
-commands = ["pepper", "copilot.toggle", "copilot.open"]
+panels = ["agt.hq", "agt.central_talk"]
+commands = ["pepper", "central_talk.toggle", "central_talk.open"]
 topbar_launchers = ["SHL.TOP.150.201.DSK"]
 status_items = ["SHL.TOP.150.101.DSK"]
 channel_pins = ["SHL.CHN.120.201.DSK"]

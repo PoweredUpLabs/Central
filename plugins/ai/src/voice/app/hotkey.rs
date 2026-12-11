@@ -1,6 +1,6 @@
-//! Co-Pilot push-to-talk (`Alt+V`) and shell toggle routing.
+//! Central Talk push-to-talk (`Alt+V`) and shell toggle routing.
 
-/// What a shortcut should do in the focused Co-Pilot window.
+/// What a shortcut should do in the focused Central Talk window.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PttAction {
     None,

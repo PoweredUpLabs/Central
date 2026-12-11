@@ -33,4 +33,4 @@ SLINT_EMIT_DEBUG_INFO=1 cargo test -p central-plugin-ai --test agt -- agt_drw_21
 cargo test -p central-plugin-ai --test voice_app
 ```
 
-Design spec: [`docs/design/voice-f018-copilot-tts-stt.md`](../../docs/design/voice-f018-copilot-tts-stt.md).
+Design spec: [`docs/design/voice-f018-central-talk-tts-stt.md`](../../docs/design/voice-f018-central-talk-tts-stt.md).

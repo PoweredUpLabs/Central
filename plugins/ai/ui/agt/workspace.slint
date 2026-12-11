@@ -3,7 +3,7 @@ import { CentralFonts } from "../../../../apps/central-shell/ui/central-fonts.sl
 import { AgtBridge } from "bridge.slint";
 import { AgtCommandCenter } from "cmd.slint";
 import { AgtObjectView } from "obj.slint";
-import { AgtCopilotDrawer } from "drw.slint";
+import { AgtCentralTalkDrawer } from "drw.slint";
 import { AgtConflictCard } from "arb.slint";
 
 export { AgtBridge }
@@ -49,11 +49,11 @@ export component AgtWorkspaceHost inherits Window {
         AgtObjectView {
             width: 420px;
         }
-        AgtCopilotDrawer { }
+        AgtCentralTalkDrawer { }
     }
 }
 
-export component AgtCopilotHost inherits Window {
+export component AgtCentralTalkHost inherits Window {
     title: "Central — Ask Pepper";
     preferred-width: 380px;
     preferred-height: 720px;
@@ -64,7 +64,7 @@ export component AgtCopilotHost inherits Window {
 
     VerticalLayout {
         padding: CentralTokens.spacing-md;
-        AgtCopilotDrawer {
+        AgtCentralTalkDrawer {
             width: 100%;
             height: 100%;
         }

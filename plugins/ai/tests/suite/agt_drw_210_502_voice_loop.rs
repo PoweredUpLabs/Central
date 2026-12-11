@@ -23,7 +23,7 @@ pub fn agt_drw_210_502_voice_turn_loop_ui() {
         ctrl.on_ptt(PttAction::Release);
         ctrl.apply_to(&bridge);
         assert_eq!(bridge.get_voice_state(), "thinking");
-        click_id(&window, "AgtCopilotDrawer::stop-btn").await;
+        click_id(&window, "AgtCentralTalkDrawer::stop-btn").await;
         central_plugin_ai::voice::app::voice_controller().apply_to(&bridge);
         assert_eq!(bridge.get_voice_state(), "idle");
     });

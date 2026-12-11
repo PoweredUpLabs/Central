@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex};
 
 use slint::ComponentHandle;
 
-use crate::agt_ui::{AgtBridge, AgtCopilotHost, AgtWorkspaceHost};
+use crate::agt_ui::{AgtBridge, AgtCentralTalkHost, AgtWorkspaceHost};
 use crate::voice::app::audio_focus::{AudioFocus, ConversationId};
 use crate::voice::app::grantees::VoiceGrantees;
 use crate::voice::app::hotkey::PttAction;
@@ -30,16 +30,16 @@ impl ConversationTurnSink for StubConversationSink {
 }
 
 #[derive(Debug, Clone)]
-pub struct CopilotVoiceConfig {
+pub struct CentralTalkVoiceConfig {
     pub conversation_id: String,
     pub stop_phrase: String,
     pub mode: String,
 }
 
-impl Default for CopilotVoiceConfig {
+impl Default for CentralTalkVoiceConfig {
     fn default() -> Self {
         Self {
-            conversation_id: "copilot-default".into(),
+            conversation_id: "central-talk-default".into(),
             stop_phrase: "stop".into(),
             mode: "push-to-talk".into(),
         }
@@ -58,14 +58,14 @@ struct Inner {
     mode: String,
 }
 
-pub struct CopilotVoiceController {
+pub struct CentralTalkVoiceController {
     inner: Mutex<Inner>,
     focus: AudioFocus,
     sink: Arc<dyn ConversationTurnSink>,
 }
 
-impl CopilotVoiceController {
-    pub fn new(config: CopilotVoiceConfig, sink: Arc<dyn ConversationTurnSink>) -> Self {
+impl CentralTalkVoiceController {
+    pub fn new(config: CentralTalkVoiceConfig, sink: Arc<dyn ConversationTurnSink>) -> Self {
         Self {
             inner: Mutex::new(Inner {
                 conversation_id: config.conversation_id,
@@ -86,7 +86,7 @@ impl CopilotVoiceController {
 
     pub fn default_shared() -> Arc<Self> {
         Arc::new(Self::new(
-            CopilotVoiceConfig::default(),
+            CentralTalkVoiceConfig::default(),
             Arc::new(StubConversationSink),
         ))
     }
@@ -204,28 +204,28 @@ impl CopilotVoiceController {
 }
 
 thread_local! {
-    static VOICE: std::cell::RefCell<Option<Arc<CopilotVoiceController>>> =
+    static VOICE: std::cell::RefCell<Option<Arc<CentralTalkVoiceController>>> =
         const { std::cell::RefCell::new(None) };
 }
 
-pub fn voice_controller() -> Arc<CopilotVoiceController> {
+pub fn voice_controller() -> Arc<CentralTalkVoiceController> {
     VOICE.with(|slot| {
         if slot.borrow().is_none() {
-            *slot.borrow_mut() = Some(CopilotVoiceController::default_shared());
+            *slot.borrow_mut() = Some(CentralTalkVoiceController::default_shared());
         }
         slot.borrow().clone().expect("voice controller")
     })
 }
 
-pub fn wire_copilot_voice_bridge(window: &AgtWorkspaceHost) {
-    wire_copilot_voice_bridge_generic(window);
+pub fn wire_central_talk_voice_bridge(window: &AgtWorkspaceHost) {
+    wire_central_talk_voice_bridge_generic(window);
 }
 
-pub fn wire_copilot_voice_bridge_copilot(window: &AgtCopilotHost) {
-    wire_copilot_voice_bridge_generic(window);
+pub fn wire_central_talk_voice_bridge_host(window: &AgtCentralTalkHost) {
+    wire_central_talk_voice_bridge_generic(window);
 }
 
-fn wire_copilot_voice_bridge_generic<W>(window: &W)
+fn wire_central_talk_voice_bridge_generic<W>(window: &W)
 where
     W: ComponentHandle + 'static,
     for<'a> AgtBridge<'a>: slint::Global<'a, W>,

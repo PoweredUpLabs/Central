@@ -1,4 +1,4 @@
-// Central zone 3 top bar — breadcrumbs, search palette, +New, sync, share, Co-Pilot.
+// Central zone 3 top bar — breadcrumbs, search palette, +New, sync, share, Central Talk.
 // Surfaces come from CentralTokens. Included by shell.slint.
 // Sprint 54 owns this file plus ui/topbar/*.slint.
 
@@ -134,7 +134,7 @@ export component ZoneTopbar inherits FocusScope {
             root.create-default-object();
             accept
         } else if (root.plugin-launchers.length > 0 && (event.modifiers.control || root.shortcut-mod) && ((event.text == "j") || (event.text == "J"))) {
-            PluginUiBridge.toggle-copilot-shortcut();
+            PluginUiBridge.toggle-central-talk-shortcut();
             accept
         } else if event.modifiers.alt && ((event.text == "v") || (event.text == "V")) {
             PluginUiBridge.voice-ptt-toggle();

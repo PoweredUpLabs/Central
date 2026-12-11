@@ -1,4 +1,4 @@
-# CNTRL-F-018 — Voice in the app (Co-Pilot STT/TTS)
+# CNTRL-F-018 — Voice in the app (Central Talk STT/TTS)
 
 **Work item:** [CNTRL-F-018 / #144](https://github.com/PoweredUpLabs/Central/issues/144)  
 **Epic:** [CNTRL-F-022 / #169](https://github.com/PoweredUpLabs/Central/issues/169)  
@@ -7,11 +7,11 @@
 
 ## Architecture overview
 
-In-app voice is a **plugin-only** turn loop in the AI plugin Co-Pilot window. The owner speaks to the focused Conversation; audio is captured locally, segmented with VAD, transcribed, handed to **`AgentProvider`** (#140), and the reply is split into sentences and spoken through TTS. Only one Conversation holds **audio focus** at a time.
+In-app voice is a **plugin-only** turn loop in the AI plugin Central Talk window. The owner speaks to the focused Conversation; audio is captured locally, segmented with VAD, transcribed, handed to **`AgentProvider`** (#140), and the reply is split into sentences and spoken through TTS. Only one Conversation holds **audio focus** at a time.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│ plugins/ai/ui/agt/drw.slint (Co-Pilot window)                    │
+│ plugins/ai/ui/agt/drw.slint (Central Talk window)                    │
 │  AGT.DRW.110.101 focus badge │ AGT.DRW.150.301 voice bar       │
 │  AGT.DRW.210.502 turn loop UI                                  │
 └───────────────────────────┬─────────────────────────────────────┘
@@ -51,7 +51,7 @@ InputPipeline  SpeechToText  AgentProvider  split_sentences  TtsEngine
 | `plugins/ai/src/voice/app/audio_focus.rs` | Single focused Conversation ID |
 | `plugins/ai/src/voice/app/capture.rs` / `playback.rs` | `cpal` (feature `mic` on plugin; `libasound2-dev` on Linux AI builds) |
 | `plugins/ai/src/voice/app/turn_loop.rs` | Wires `InputPipeline`, STT, agent, splitter, TTS, barge-in |
-| `plugins/ai/src/voice/app/hotkey.rs` | `Alt+V` PTT in Co-Pilot; toggle routing via #187 shortcut seam |
+| `plugins/ai/src/voice/app/hotkey.rs` | `Alt+V` PTT in Central Talk; toggle routing via #187 shortcut seam |
 | `plugins/ai/ui/agt/drw.slint` | Five Figma states: Idle, Listening, Thinking, Speaking, Muted/Background |
 | AI plugin settings rows (#213) | STT/TTS URL, model, voice, mode, stop phrase |
 
@@ -61,7 +61,7 @@ Reused from relocated `voice-core`: `InputPipeline`, `BargeInPolicy` (200 ms), `
 
 | Blocker | Why |
 | --- | --- |
-| [#282](https://github.com/PoweredUpLabs/Central/issues/282) **F-028 steps 5–6** | Code home `plugins/ai/src/voice/`, Co-Pilot window, settings seam |
+| [#282](https://github.com/PoweredUpLabs/Central/issues/282) **F-028 steps 5–6** | Code home `plugins/ai/src/voice/`, Central Talk window, settings seam |
 | [#213](https://github.com/PoweredUpLabs/Central/issues/213) step 6 | Plugin settings page + `Host` secrets |
 | [#218](https://github.com/PoweredUpLabs/Central/issues/218) step 5 | Plugin-registered STT/TTS grantees |
 | [#140](https://github.com/PoweredUpLabs/Central/issues/140) | `AgentProvider`, Conversation messages, private-content flag for TTS |
@@ -143,18 +143,18 @@ cargo test -p central-plugin-ai voice_app
 
 ---
 
-### Phase C — `cpal`, hotkeys, Co-Pilot UI
+### Phase C — `cpal`, hotkeys, Central Talk UI
 
 | Field | Value |
 | --- | --- |
-| **PR title** | `CNTRL-F-018 phase C: mic, voice bar, Co-Pilot UI` |
+| **PR title** | `CNTRL-F-018 phase C: mic, voice bar, Central Talk UI` |
 | **Depends on** | Phase B; F-028 phase 6 (`plugins/ai/ui/agt/drw.slint`) |
 | **Blocks** | Phase D (settings polish) |
 
 **Scope**
 
 - `capture.rs` / `playback.rs` with `cpal` behind plugin feature `mic`.
-- `hotkey.rs`: `Alt+V` PTT in Co-Pilot; toggle via shell shortcut routing when implemented.
+- `hotkey.rs`: `Alt+V` PTT in Central Talk; toggle via shell shortcut routing when implemented.
 - `drw.slint`: `AGT.DRW.210.502`, `150.301`, `110.101` with Figma states and Lucide icons.
 - Grouped UI binary `plugins/ai/tests/agt.rs`.
 
@@ -206,7 +206,7 @@ SLINT_EMIT_DEBUG_INFO=1 cargo test -p central-shell --features plugin-ai --all-t
 
 **How to verify (acceptance)**
 
-- Speaches (or compatible) STT+TTS: ask in Co-Pilot, hear answer.
+- Speaches (or compatible) STT+TTS: ask in Central Talk, hear answer.
 - Barge-in > 200 ms, Stop, stop phrase, Mute, PTT and hands-free per #144 criteria.
 - Grantees on Privacy & sharing; disable shows clear message next turn.
 - `cargo tree -p central-shell -e normal | grep -cE 'cpal|central-plugin-ai'` → `0` without `--features plugin-ai`.
@@ -215,7 +215,7 @@ SLINT_EMIT_DEBUG_INFO=1 cargo test -p central-shell --features plugin-ai --all-t
 
 ## Acceptance criteria
 
-- [ ] With speaches (or any OpenAI-compatible STT/TTS), owner asks in Co-Pilot and hears a spoken answer.
+- [ ] With speaches (or any OpenAI-compatible STT/TTS), owner asks in Central Talk and hears a spoken answer.
 - [ ] Barge-in > 200 ms during Thinking/Speaking cancels TTS; bar shows Listening.
 - [ ] Stop, stop phrase (`VOICE_STOP_PHRASE`, default `"stop"`), and `Alt+V` behave per mode (PTT vs hands-free).
 - [ ] Two conversations: only focused plays audio; other shows “Silent (background)”.
