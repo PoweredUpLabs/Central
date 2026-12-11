@@ -229,7 +229,7 @@ fn default_channel_preferences(space_id: &str) -> ChannelPreferences {
         homepage_object_id: String::new(),
         homepage_object_title: String::new(),
         sidebar_view_mode: SidebarViewMode::Widgets,
-        default_object_type: ObjectType::Page,
+        default_object_type: ObjectType::Note,
         notifications_enabled: true,
         remote_storage_relay: None,
     }

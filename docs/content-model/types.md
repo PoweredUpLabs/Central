@@ -65,9 +65,9 @@ Sorted by name.
 | Invoice | `ENG.VLT.310.216.COR` | pack | Page | A bill sent to a client. | — | `pack-freelance-ops` | With pack | `ObjectType::Invoice` |
 | Journal entry | `ENG.VLT.310.217.COR` | pack | Page | A dated personal entry with an optional mood. | `diaryEntry` | Second-Brain Journal (`PCK.JRN`) | With pack | — |
 | Movie | `ENG.VLT.310.218.COR` | pack | Page | A film to watch or already watched. | `movie` | `pack-media-library` | With pack | `ObjectType::Movie` |
-| Note | `ENG.VLT.310.219.COR` | default | Note | A quick piece of writing that leads with the body; the title is optional. | `note` | — | Alpha | `ObjectType::Note` |
+| Note | `ENG.VLT.310.219.COR` | default | Note | The base text type, like Anytype's Page: title, description and properties at the top, then the body. The type used when none is picked. | `note` | — | Alpha | `ObjectType::Note` |
 | Pack | `ENG.VLT.310.220.COR` | required | System | A record of an installed marketplace bundle and what it added, so it can be updated or removed. | — | — | Later | `ObjectType::Pack` |
-| Page | `ENG.VLT.310.221.COR` | required | Page | The plain object every other type builds on, and the type used when none is picked. | `page` | — | Alpha | `ObjectType::Page` |
+| Page | `ENG.VLT.310.221.COR` | required | Page | The plain object every other type builds on. | `page` | — | Alpha | `ObjectType::Page` |
 | Person | `ENG.VLT.310.222.COR` | pack | Profile | Someone you work with or know, with email, phone and company. | `contact` | Sovereign CRM (`PCK.CRM`) | With pack | `ObjectType::Person` |
 | Profile | `ENG.VLT.310.223.COR` | required | Profile | The owner's own card: display name and picture. | `profile` (shown as Human) | — | Later | seed `profile` |
 | Project | `ENG.VLT.310.224.COR` | default | Page | A body of work that groups related tasks and notes. | `project` | — | Alpha | `ObjectType::Project` |

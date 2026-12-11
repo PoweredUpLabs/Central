@@ -188,7 +188,7 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_blk_110_203_type_badge_mutation", "cvs_blk_110_203_type_badge_mutation") => cvs_blk_110_203_type_badge_mutation::cvs_blk_110_203_type_badge_mutation(),
         ("cvs_blk_120_101_properties_header", "cvs_blk_120_101_properties_header") => cvs_blk_120_101_properties_header::cvs_blk_120_101_properties_header(),
         ("cvs_blk_120_201_inline_property_value", "cvs_blk_120_201_inline_property_value") => cvs_blk_120_201_inline_property_value::cvs_blk_120_201_inline_property_value(),
-        ("cvs_blk_140_003", "cvs_blk_140_003_note_leads_with_body_and_light_title") => cvs_blk_140_003::cvs_blk_140_003_note_leads_with_body_and_light_title(),
+        ("cvs_blk_140_003", "cvs_blk_140_003_note_leads_with_title_then_body") => cvs_blk_140_003::cvs_blk_140_003_note_leads_with_title_then_body(),
         ("cvs_blk_140_task_basics", "cvs_blk_140_002_task_done_checkbox") => cvs_blk_140_task_basics::cvs_blk_140_002_task_done_checkbox(),
         ("cvs_blk_140_task_basics", "cvs_blk_140_005_due_date_calendar") => cvs_blk_140_task_basics::cvs_blk_140_005_due_date_calendar(),
         ("cvs_blk_140_006", "cvs_blk_140_006_done_tasks_struck_everywhere") => cvs_blk_140_006::cvs_blk_140_006_done_tasks_struck_everywhere(),
@@ -350,7 +350,7 @@ const TESTS: &[(&str, &str)] = &[
     ),
     (
         "cvs_blk_140_003",
-        "cvs_blk_140_003_note_leads_with_body_and_light_title",
+        "cvs_blk_140_003_note_leads_with_title_then_body",
     ),
     (
         "cvs_blk_140_task_basics",

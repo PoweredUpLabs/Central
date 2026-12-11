@@ -30,7 +30,6 @@ pub fn shl_top_130_201_new_object_button() {
             .set_size(slint::LogicalSize::new(1680.0, 920.0));
         let bridge = window.global::<central_shell::CentralUiBridge>();
         let sidebar = window.global::<central_shell::SidebarUiBridge>();
-        sidebar.set_default_type_key("note".into());
         let created: Rc<RefCell<Vec<(String, String)>>> = Rc::default();
         let log = Rc::clone(&created);
         sidebar.on_create_object(move |type_key, template_id| {

@@ -1,4 +1,4 @@
-//! Dewey: `CVS.BLK.140.003.DSK` — a note leads with the body and keeps a light title.
+//! Dewey: `CVS.BLK.140.003.DSK` — a note is title-first, like Anytype's Page.
 
 #![allow(dead_code, unused_imports)]
 include!("support/cvs_blk_harness.rs");
@@ -7,9 +7,10 @@ fn value_of(element: &ElementHandle) -> String {
     element.accessible_value().unwrap_or_default().to_string()
 }
 
-/// Dewey: `CVS.BLK.140.003.DSK` — like Anytype, a Note opens with a light optional
-/// title and the caret in the first paragraph. Pages keep the heavier title.
-pub fn cvs_blk_140_003_note_leads_with_body_and_light_title() {
+/// Dewey: `CVS.BLK.140.003.DSK` — a Note opens with the title ("Untitled"
+/// placeholder), description and properties above the body. The caret starts
+/// in the title; Enter moves to the body. Pages keep the same chrome.
+pub fn cvs_blk_140_003_note_leads_with_title_then_body() {
     let _guard = lock_slint();
     let failure = Rc::new(RefCell::new(String::new()));
     let slot = failure.clone();
@@ -32,11 +33,17 @@ pub fn cvs_blk_140_003_note_leads_with_body_and_light_title() {
                 ));
             }
             let value = value_of(&markers[0]);
-            if !value.contains("body-first") || !value.contains("title:placeholder") {
+            if !value.contains("title-first") || !value.contains("title:placeholder") {
                 return Err(format!("note layout {value}"));
             }
-            if !value.contains("light") || !value.contains("focus:b0") {
-                return Err(format!("note should focus the first paragraph: {value}"));
+            if !value.contains("description") || !value.contains("focus:title") {
+                return Err(format!("note should focus the title: {value}"));
+            }
+            if !value.contains("enter:body") {
+                return Err(format!("note should move Enter to the body: {value}"));
+            }
+            if by_label(&window, "CVS.BLK.110.205.DSK").is_empty() {
+                return Err("a note hides the description".into());
             }
             if !by_label(&window, "CVS.BLK.140.002.DSK").is_empty() {
                 return Err("a note shows a task checkbox".into());

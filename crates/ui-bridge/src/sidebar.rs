@@ -256,7 +256,7 @@ impl SidebarSession {
         self.default_type_key = vault
             .space_default_type(space_id)
             .map(|t| t.canonical_name().to_string())
-            .unwrap_or_else(|_| "page".to_string());
+            .unwrap_or_else(|_| "note".to_string());
         self.sidebar_mode = vault
             .sidebar_view_mode(space_id)
             .map(|m| m.as_token().to_string())

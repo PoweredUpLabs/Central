@@ -44,7 +44,8 @@ export component ObjectPageEditor inherits Flickable {
     in-out property <[UiBlock]> blocks: [];
     // CVS.BLK.140.002 — a task's Done checkbox; when ticked the title is struck through.
     in property <bool> task-done: false;
-    // CVS.BLK.140.003 — a note leads with the body and keeps a light optional title.
+    // CVS.BLK.140.003 — a note is title-first like Anytype's Page: title,
+    // description, properties, then body. Focus starts in the title.
     property <bool> is-note: root.active-object.type-key == "note";
     property <string> note-focus-for: root.active-object.id;
     in-out property <bool> type-picker-open: false;
@@ -133,20 +134,23 @@ export component ObjectPageEditor inherits Flickable {
     }
 
     changed note-focus-for => {
-        if root.is-note && root.blocks.length > 0 {
-            root.focused-block-id = root.blocks[0].id;
+        if root.is-note {
+            root.focused-block-id = "";
+            object-title-input.focus();
         }
     }
 
     changed is-note => {
-        if root.is-note && root.blocks.length > 0 {
-            root.focused-block-id = root.blocks[0].id;
+        if root.is-note {
+            root.focused-block-id = "";
+            object-title-input.focus();
         }
     }
 
     init => {
-        if root.is-note && root.blocks.length > 0 {
-            root.focused-block-id = root.blocks[0].id;
+        if root.is-note {
+            root.focused-block-id = "";
+            object-title-input.focus();
         }
     }
 
@@ -200,7 +204,7 @@ export component ObjectPageEditor inherits Flickable {
             column := VerticalLayout {
                 max-width: 728px;
                 horizontal-stretch: 1;
-                padding-top: root.is-note ? 16px : 40px;
+                padding-top: 40px;
                 spacing: 0px;
 
                 // Icon, title, description and featured row sit 48px in, level with block text.
@@ -208,7 +212,7 @@ export component ObjectPageEditor inherits Flickable {
                     padding-left: 48px;
                     spacing: 4px;
 
-                    if !root.is-note : icon-button := Rectangle {
+                    icon-button := Rectangle {
                         width: 56px;
                         height: 56px;
                         border-radius: CentralTokens.radius-md;
@@ -252,15 +256,15 @@ export component ObjectPageEditor inherits Flickable {
                         property <bool> is-task: root.active-object.type-key == "task";
                         property <bool> is-note: root.is-note;
                         property <length> text-x: 0px;
-                        property <length> title-size: title-field.is-note ? 20px : 32px;
+                        property <length> title-size: 32px;
                         changed title-for => {
                             title-draft = root.active-object.title;
                         }
-                        height: title-field.is-note ? 32px : 48px;
+                        height: 48px;
                         accessible-role: text;
                         accessible-label: title-field.is-note ? "CVS.BLK.140.003.DSK" : "";
                         accessible-value: title-field.is-note
-                            ? ("body-first|title:" + (title-draft == "" ? "placeholder" : "set") + "|light|focus:" + root.focused-block-id)
+                            ? ("title-first|title:" + (title-draft == "" ? "placeholder" : "set") + "|description|focus:title|enter:body")
                             : "";
 
                         if title-field.is-task : Rectangle {
@@ -299,7 +303,7 @@ export component ObjectPageEditor inherits Flickable {
                             text: "Untitled";
                             color: CentralTokens.color-text-muted;
                             font-size: title-field.title-size;
-                            font-weight: title-field.is-note ? 500 : 700;
+                            font-weight: 700;
                             vertical-alignment: center;
                         }
 
@@ -308,7 +312,7 @@ export component ObjectPageEditor inherits Flickable {
                             visible: false;
                             text: title-draft;
                             font-size: title-field.title-size;
-                            font-weight: title-field.is-note ? 500 : 700;
+                            font-weight: 700;
                         }
                         if title-field.is-task && root.task-done : Rectangle {
                             x: title-field.text-x;
@@ -326,7 +330,7 @@ export component ObjectPageEditor inherits Flickable {
                             text <=> title-draft;
                             color: title-field.is-task && root.task-done ? CentralTokens.color-text-muted : CentralTokens.color-text-primary;
                             font-size: title-field.title-size;
-                            font-weight: title-field.is-note ? 500 : 700;
+                            font-weight: 700;
                             vertical-alignment: center;
                             accessible-role: text;
                             accessible-label: "CVS.BLK.110.201.DSK";
@@ -334,10 +338,20 @@ export component ObjectPageEditor inherits Flickable {
                             edited => {
                                 root.update-title(root.active-object.id, self.text);
                             }
+                            key-pressed(event) => {
+                                if root.is-note && event.text == Key.Return {
+                                    if root.blocks.length > 0 {
+                                        root.focused-block-id = root.blocks[0].id;
+                                    }
+                                    accept
+                                } else {
+                                    reject
+                                }
+                            }
                         }
                     }
 
-                    if !root.is-note : description-slot := Rectangle {
+                    description-slot := Rectangle {
                         height: 24px;
 
                         if CentralUiBridge.editor_description == "" : Text {
@@ -928,12 +942,6 @@ export component ObjectPageEditor inherits Flickable {
                                         accessible-role: text;
                                         accessible-label: block.index == 0 ? "CVS.BLK.210.301.DSK" : "CVS.BLK.180.301.DSK";
                                         accessible-value: text-draft;
-                                        init => {
-                                            if root.is-note && block.index == 0 {
-                                                self.focus();
-                                                root.focused-block-id = block.id;
-                                            }
-                                        }
                                         changed focus-id => {
                                             if root.is-note && block.id == root.focused-block-id {
                                                 self.focus();

@@ -1393,7 +1393,7 @@ impl VaultManager {
                 homepage_object_id: String::new(),
                 homepage_object_title: String::new(),
                 sidebar_view_mode: SidebarViewMode::Widgets,
-                default_object_type: ObjectType::Page,
+                default_object_type: ObjectType::Note,
                 notifications_enabled: true,
                 remote_storage_relay: None,
             });
@@ -1407,7 +1407,7 @@ impl VaultManager {
             .indexer
             .get_channel_preferences(space_id)?
             .map(|prefs| prefs.default_object_type)
-            .unwrap_or(ObjectType::Page))
+            .unwrap_or(ObjectType::Note))
     }
 
     /// Create an object using the space's default type (content model picker).

@@ -88,7 +88,7 @@ impl McpService {
                 let object_type = arguments
                     .get("object_type")
                     .and_then(Value::as_str)
-                    .unwrap_or("page");
+                    .unwrap_or("note");
                 let title = arguments.get("title").and_then(Value::as_str).unwrap_or("");
                 routes::create_object_for_key(&vault, &key, space_id, object_type, title)
             }
