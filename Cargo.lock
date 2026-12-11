@@ -1163,6 +1163,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "central-plugin-finance"
+version = "0.1.0"
+dependencies = [
+ "central-plugin-sdk",
+ "serde",
+ "toml 0.8.2",
+]
+
+[[package]]
 name = "central-plugin-hello"
 version = "0.1.0"
 dependencies = [
@@ -1187,6 +1196,7 @@ dependencies = [
  "ai-hub",
  "arboard",
  "axum 0.8.9",
+ "central-plugin-finance",
  "central-plugin-hello",
  "central-plugin-sdk",
  "db-core",

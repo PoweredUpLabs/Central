@@ -1,0 +1,42 @@
+[plugin]
+id = "central-plugin-finance"
+name = "Finance"
+version = "0.1.0"
+sdk = "0.1"
+tier = "central-verified"
+category = "finance"
+summary = "Bank sync for your ledger: SimpleFIN, or Plaid with your own keys."
+icon = "landmark"
+license = "MIT OR Apache-2.0"
+
+[permissions]
+read_types = ["system/connector", "budget_account", "transaction"]
+write_types = ["system/connector", "budget_account", "transaction"]
+network = ["simplefin.org"]
+secrets = false
+serve_mcp = false
+
+[requires]
+packs = []
+
+# Bank sync options (PLG.BNK.010.101.DSK). One table per option in the Connect a bank picker.
+# `cost` and `data_path` are shown exactly as written, with "as of <cost_as_of>". Prices change
+# without a release, so update the date with the text. A host matches an `allowed_hosts` entry
+# when it equals it or ends with `.<entry>`.
+[[bank_sync.providers]]
+id = "simplefin"
+label = "SimpleFIN"
+cost = "$1.50 a month or $15 a year, paid to SimpleFIN, up to 25 institutions"
+cost_as_of = "2026-12-11"
+data_path = "Bank, then MX, then SimpleFIN Bridge (DigitalOcean), then this device"
+allowed_hosts = ["simplefin.org"]
+available = true
+
+[[bank_sync.providers]]
+id = "plaid-direct"
+label = "Plaid with your own keys"
+cost = "Free on Plaid's Trial plan for up to 10 bank logins in the US and Canada, then Plaid's rates, billed to you by Plaid"
+cost_as_of = "2026-12-11"
+data_path = "Bank, then Plaid, then this device"
+allowed_hosts = []
+available = false

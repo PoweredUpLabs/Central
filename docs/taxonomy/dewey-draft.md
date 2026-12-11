@@ -478,6 +478,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **PLG.BNK**
 
+- `PLG.BNK.010.101.DSK` Bank sync provider registry and plugin.toml entries (📋)
 - `PLG.BNK.610.201.DSK` Banking-Sync encrypted setup & ingestion (📋)
 
 **PLG.GML**

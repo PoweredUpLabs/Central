@@ -299,6 +299,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `PLG.BNK`
 
+- [ ] `PLG.BNK.010.101.DSK` Bank sync provider registry and plugin.toml entries <!-- tests: plg_bnk_010_101_* in plugins/finance (#212) -->
 - [ ] `PLG.BNK.610.201.DSK` Banking-Sync encrypted setup & ingestion <!-- tests: plg_bnk_610_201_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
 
 #### `PLG.GML`
