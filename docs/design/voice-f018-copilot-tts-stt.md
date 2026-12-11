@@ -26,7 +26,7 @@ InputPipeline  SpeechToText  AgentProvider  split_sentences  TtsEngine
 (voice/core)   (610.103/Whisper) (#140)      (640.102)        (630.104/Edge/Piper)
 ```
 
-**Not in scope here:** `voice-server` `/v1/realtime` (hermes-talk / PR #146), tray, dashboard — they remain as today until [CNTRL-F-028](../issues/187) step 5 moves them under `plugins/ai/`.
+**Not in scope here:** `voice-server` `/v1/realtime` (hermes-talk / PR #146), tray, dashboard — they remain as today until [CNTRL-F-028 / #187](https://github.com/PoweredUpLabs/Central/issues/187) step 5 moves them under `plugins/ai/`.
 
 ## API surfaces
 

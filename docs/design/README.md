@@ -8,3 +8,5 @@ Implementation-ready design documents for features that are too large for a GitH
 | [voice-f028-plugin-relocation.md](voice-f028-plugin-relocation.md) | CNTRL-F-053 ([#282](https://github.com/PoweredUpLabs/Central/issues/282); implements closed [#187](https://github.com/PoweredUpLabs/Central/issues/187)) | [#169](https://github.com/PoweredUpLabs/Central/issues/169) |
 
 **Agent owner (spec + design):** Grok — see [Agent Hub / voice epic #169](https://github.com/PoweredUpLabs/Central/issues/169).
+
+**Draft PR:** [#283](https://github.com/PoweredUpLabs/Central/pull/283) (docs only, label `grok`).
