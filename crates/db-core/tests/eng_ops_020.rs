@@ -108,6 +108,7 @@ fn collect_test_fn_names(root: &Path) -> Vec<String> {
     walk(&root.join("apps"));
     walk(&root.join("crates"));
     walk(&root.join("extensions"));
+    walk(&root.join("plugins"));
     names.sort();
     names.dedup();
     names
