@@ -708,18 +708,18 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 
 - **Headers:** main title (`93:11`) `Taxonomy`; metadata subheader `Dewey index tag` → `Dewey index · CNTRL-T-032 · v2 flat` (t356u).
 - **Intro** (`93:12`): `Every library component by Dewey code (LLL.MMM.SSS.FFF.PPP — library rows usually .DSK), grouped by module. Each component also shows its code beside its title on its page. Add a row here whenever a component is added or recoded.`
-- **Prefix legend** (`131:24`, transparent background, white text) — Figma **synced 1:1** with table below (t356u; codes on rows remain `LLL.MMM.SSS.FFF.PPP`):
+- **Prefix legend** (`131:24`, transparent background, white text; paired rows use **22px** gap between code and word in Figma auto-layout) — Figma **synced 1:1** with table below (t364u; codes on rows remain `LLL.MMM.SSS.FFF.PPP`):
 
   | Line | Text |
   | --- | --- |
-  | Title | `• PREFIX LEGEND (reference) · sync 2026-12-11 · t351u` |
-  | Grammar | `Grammar: L.M.CCC.III.P (Dewey IDs use LLL.MMM.SSS.FFF.PPP slots)` |
-  | layer | `layer (L): SHL Shell · CVS Canvas · AGT Agent · MKT Marketplace · TOL Tools · ENG Engineering (PCK · PLG · HUB in full grammar)` |
-  | module | `module (M): 3-letter zone or canvas mode — ▪ group headers here · v4-modules.yaml` |
-  | component | `component (CCC): 0xx frame/router · 1xx headers/toolbars · 2xx canvas/lists · 3xx cards/rows · 4xx modals/pickers` |
-  | implementation | `implementation (III): 0xx wireframe · 1xx read/query · 2xx write/CRUD · 3xx micro-UX · 4xx privacy/UCAN · 5xx agent/MCP` |
-  | platform | `platform (P): DSK desktop shell · COR shared core · (see v4-platforms.yaml · dewey §3.2)` |
-  | Read | `Read a code: component (CCC) = where it lives in UI · implementation (III) = wireframe→behavior depth · platform (P) = trailing surface (usually .DSK on library rows)` |
+  | Title | `• PREFIX LEGEND (reference) · sync 2026-12-11 · t364u` |
+  | Grammar | `Grammar:    LLL.MMM.SSS.FFF.PPP    (pedagogy: LLL·MMM·CCC·III·PPP)` |
+  | LLL | `LLL  layer — SHL Shell · CVS Canvas · AGT Agent · MKT Marketplace · TOL Tools · ENG Engineering (PCK · PLG · HUB in full grammar)` |
+  | MMM | `MMM  module — 3-letter zone or canvas mode — ▪ group headers here · v4-modules.yaml` |
+  | CCC | `CCC  component — 0xx frame/router · 1xx headers/toolbars · 2xx canvas/lists · 3xx cards/rows · 4xx modals/pickers (SSS slot in Dewey IDs)` |
+  | III | `III  implementation — 0xx wireframe · 1xx read/query · 2xx write/CRUD · 3xx micro-UX · 4xx privacy/UCAN · 5xx agent/MCP (FFF slot in Dewey IDs)` |
+  | PPP | `PPP  platform — DSK desktop shell · COR shared core · (see v4-platforms.yaml · dewey §3.2)` |
+  | Read | `Read a code:    CCC  component — where in UI · III  implementation — wireframe→behavior · PPP  platform — trailing surface (usually .DSK)` |
   | Find | `Find it: Library page column → team library page · slug → Central — Screens & Workflows · repo dewey §4 + Slint/ui + Dewey tests` |
 
   Row table stays **three columns** (full code, kit slug, library page) — **no** separate FFF column; fourth segment is visible only inside the monospace code string (`v4-fff.yaml`).
