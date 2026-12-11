@@ -253,8 +253,14 @@ impl VaultManager {
         let object_title = title
             .map(str::trim)
             .filter(|value| !value.is_empty())
-            .unwrap_or_else(|| template.title())
-            .to_string();
+            .map(|value| value.to_string())
+            .unwrap_or_else(|| {
+                if matches!(template.object_type, ObjectType::Note) {
+                    String::new()
+                } else {
+                    template.title().to_string()
+                }
+            });
         let mut created =
             self.create_object(space_id, template.object_type.clone(), &object_title, None)?;
         copy_template_body(&template, &mut created);

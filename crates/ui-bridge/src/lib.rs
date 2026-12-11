@@ -2886,7 +2886,7 @@ fn template_block_preview(bytes: &[u8]) -> String {
 }
 
 fn doc_to_ui_card(doc: &db_core::ObjectDoc) -> UiObjectCard {
-    let title = doc.stored_title().to_string();
+    let title = doc.title().to_string();
     let status = db_core::doc_status(doc);
     let priority = match doc.public_properties.get("priority") {
         Some(PropertyValue::Select(s)) | Some(PropertyValue::Text(s)) => s.clone(),

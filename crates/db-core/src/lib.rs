@@ -499,6 +499,16 @@ mod tests {
             Some(&PropertyValue::Select("Medium".to_string()))
         );
 
+        let project = vault
+            .create_object(space_id, ObjectType::Project, "Alpha", None)
+            .unwrap();
+        assert!(project.public_properties.contains_key("status"));
+        assert!(project.public_properties.contains_key("priority"));
+        let invoice = vault
+            .create_object(space_id, ObjectType::Invoice, "Inv-1", None)
+            .unwrap();
+        assert!(invoice.public_properties.contains_key("status"));
+
         let note_id = note.id.clone();
         drop(vault);
         let reopened = VaultManager::init_or_load(dir.path()).unwrap();

@@ -4,6 +4,7 @@
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { UiObjectCard, UiObjectType, UiProperty, UiBlock } from "models.slint";
 import { CentralUiBridge } from "shell-bridge.slint";
+import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
 import { SlashMenu, SlashMenuRow } from "editor/slash-menu.slint";
 import { MarksToolbar } from "editor/marks-toolbar.slint";
 import { BlockMenu } from "editor/block-menu.slint";
@@ -48,6 +49,7 @@ export component ObjectPageEditor inherits Flickable {
     // description, properties, then body. Focus starts in the title.
     property <bool> is-note: root.active-object.type-key == "note";
     property <string> note-focus-for: root.active-object.id;
+    property <bool> shortcut-mod: false;
     in-out property <bool> type-picker-open: false;
     in-out property <bool> confirm-delete-open: false;
     in-out property <bool> add-property-open: false;
@@ -80,6 +82,9 @@ export component ObjectPageEditor inherits Flickable {
     in-out property <string> replace-text: "";
     in-out property <string> find-hits: "";
     in-out property <string> focused-block-id: "";
+    // Bumped when Enter should move the caret into the body even if the first
+    // block was already the focused-block-id.
+    in-out property <int> note-body-focus-seq: 0;
     in-out property <string> drop-indicator: "";
 
     // Sprint 48 chrome
@@ -264,7 +269,7 @@ export component ObjectPageEditor inherits Flickable {
                         accessible-role: text;
                         accessible-label: title-field.is-note ? "CVS.BLK.140.003.DSK" : "";
                         accessible-value: title-field.is-note
-                            ? ("title-first|title:" + (title-draft == "" ? "placeholder" : "set") + "|description|focus:title|enter:body")
+                            ? ("title-first|title:" + (title-draft == "" ? "placeholder" : "set") + "|description|focus:" + (root.focused-block-id == "" ? "title" : root.focused-block-id) + "|enter:body")
                             : "";
 
                         if title-field.is-task : Rectangle {
@@ -338,15 +343,33 @@ export component ObjectPageEditor inherits Flickable {
                             edited => {
                                 root.update-title(root.active-object.id, self.text);
                             }
+                            changed has-focus => {
+                                if self.has-focus && root.is-note {
+                                    root.focused-block-id = "";
+                                }
+                            }
                             key-pressed(event) => {
-                                if root.is-note && event.text == Key.Return {
+                                if event.text == Key.Control {
+                                    root.shortcut-mod = true;
+                                    reject
+                                } else if (event.modifiers.control || root.shortcut-mod) && (event.text == "n" || event.text == "N") {
+                                    SidebarUiBridge.create-object(SidebarUiBridge.default_type_key, "blank");
+                                    accept
+                                } else if root.is-note && event.text == Key.Return {
                                     if root.blocks.length > 0 {
                                         root.focused-block-id = root.blocks[0].id;
+                                        root.note-body-focus-seq = root.note-body-focus-seq + 1;
                                     }
                                     accept
                                 } else {
                                     reject
                                 }
+                            }
+                            key-released(event) => {
+                                if event.text == Key.Control {
+                                    root.shortcut-mod = false;
+                                }
+                                reject
                             }
                         }
                     }
@@ -375,6 +398,23 @@ export component ObjectPageEditor inherits Flickable {
                                 root.description-text = self.text;
                                 root.update-description(root.active-object.id, self.text);
                                 root.emit-editor("description", root.active-object.id, self.text, "");
+                            }
+                            key-pressed(event) => {
+                                if event.text == Key.Control {
+                                    root.shortcut-mod = true;
+                                    reject
+                                } else if (event.modifiers.control || root.shortcut-mod) && (event.text == "n" || event.text == "N") {
+                                    SidebarUiBridge.create-object(SidebarUiBridge.default_type_key, "blank");
+                                    accept
+                                } else {
+                                    reject
+                                }
+                            }
+                            key-released(event) => {
+                                if event.text == Key.Control {
+                                    root.shortcut-mod = false;
+                                }
+                                reject
                             }
                         }
                     }
@@ -928,6 +968,7 @@ export component ObjectPageEditor inherits Flickable {
 
                                     block-text-input := TextInput {
                                         property <string> focus-id: root.focused-block-id;
+                                        property <int> body-focus-seq: root.note-body-focus-seq;
                                         horizontal-stretch: 1;
                                         text <=> text-draft;
                                         color: block.block-type == "code"
@@ -943,6 +984,11 @@ export component ObjectPageEditor inherits Flickable {
                                         accessible-label: block.index == 0 ? "CVS.BLK.210.301.DSK" : "CVS.BLK.180.301.DSK";
                                         accessible-value: text-draft;
                                         changed focus-id => {
+                                            if root.is-note && block.id == root.focused-block-id {
+                                                self.focus();
+                                            }
+                                        }
+                                        changed body-focus-seq => {
                                             if root.is-note && block.id == root.focused-block-id {
                                                 self.focus();
                                             }
@@ -1026,6 +1072,20 @@ export component ObjectPageEditor inherits Flickable {
                                             if event.modifiers.control && (event.text == "u" || event.text == "U") {
                                                 root.emit-editor("mark", block.id, "underline", "true|0|\{self.text.character-count}");
                                                 return accept;
+                                            }
+                                            if event.text == Key.Control {
+                                                root.shortcut-mod = true;
+                                                return reject;
+                                            }
+                                            if (event.modifiers.control || root.shortcut-mod) && (event.text == "n" || event.text == "N") {
+                                                SidebarUiBridge.create-object(SidebarUiBridge.default_type_key, "blank");
+                                                return accept;
+                                            }
+                                            reject
+                                        }
+                                        key-released(event) => {
+                                            if event.text == Key.Control {
+                                                root.shortcut-mod = false;
                                             }
                                             reject
                                         }

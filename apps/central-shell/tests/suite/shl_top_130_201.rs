@@ -57,7 +57,18 @@ pub fn shl_top_130_201_new_object_button() {
             ElementHandle::find_by_accessible_label(&window, "CVS.BLK.400.201.DSK").collect();
         assert!(dialog.is_empty(), "the dialog closed");
 
-        window.invoke_focus_topbar();
+        // Ctrl+N must work with the caret in the editor (the top bar is a sibling).
+        bridge.set_active_view_mode("object_editor".into());
+        let mut note = bridge.get_active_object();
+        note.type_key = "note".into();
+        note.type_name = "Note".into();
+        bridge.set_active_object(note);
+        slint::platform::update_timers_and_animations();
+        let title: Vec<_> =
+            ElementHandle::find_by_accessible_label(&window, "CVS.BLK.110.201.DSK").collect();
+        assert_eq!(title.len(), 1, "note title field");
+        title[0].single_click(PointerEventButton::Left).await;
+
         let control: SharedString = Key::Control.into();
         press(&window, control.clone(), false);
         press(&window, SharedString::from("n"), true);

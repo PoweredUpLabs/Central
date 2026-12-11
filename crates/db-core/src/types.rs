@@ -282,9 +282,8 @@ impl ObjectType {
     /// Unknown keys (custom / pack / type-layout extras) apply so callers can still seed them.
     pub fn property_applies(&self, key: &str) -> bool {
         match key {
-            "status" | "priority" | "done" | "due_date" | "assignee" => {
-                matches!(self, Self::Task)
-            }
+            "status" | "priority" => !matches!(self, Self::Note | Self::Page),
+            "done" | "due_date" | "assignee" => matches!(self, Self::Task),
             "tag" => matches!(self, Self::Note | Self::Task | Self::Project),
             "linked_projects" => matches!(self, Self::Task | Self::Note),
             "email" | "phone" => matches!(self, Self::Person),
