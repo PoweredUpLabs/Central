@@ -77,7 +77,7 @@ pub fn cvs_blk_160_101_version_history_panel() {
 
         // Closed: the properties panel shows, with no History tab left on it.
         assert!(label(&window, "CVS.BLK.160.101.DSK#groupbox").is_empty());
-        one(&window, "CVS.BLK.130.101.DSK#groupbox");
+        one(&window, "SHL.RSB.210.101.DSK#groupbox");
         assert!(label(&window, "CVS.BLK.160.101.DSK@History").is_empty());
 
         // The object menu's Version history opens the panel in the properties panel's place.
@@ -94,7 +94,7 @@ pub fn cvs_blk_160_101_version_history_panel() {
             "{:?}",
             panel.size()
         );
-        assert!(label(&window, "CVS.BLK.130.101.DSK#groupbox").is_empty());
+        assert!(label(&window, "SHL.RSB.210.101.DSK#groupbox").is_empty());
         let title = one(&window, "CVS.BLK.110.201.DSK");
         assert!(panel.absolute_position().x >= title.absolute_position().x + title.size().width);
 
@@ -172,7 +172,7 @@ pub fn cvs_blk_160_101_version_history_panel() {
             .await;
         assert!(!bridge.get_version_history_open());
         assert!(label(&window, "CVS.BLK.160.101.DSK#groupbox").is_empty());
-        one(&window, "CVS.BLK.130.101.DSK#groupbox");
+        one(&window, "SHL.RSB.210.101.DSK#groupbox");
     });
 }
 

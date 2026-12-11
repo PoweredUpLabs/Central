@@ -44,66 +44,6 @@ pub fn cvs_blk_140_001() {
     });
 }
 
-/// Dewey: `CVS.BLK.130.101.DSK`
-pub fn cvs_blk_130_101() {
-    run_test(|session| async move {
-        let note = create(&session, ObjectType::Note, "Field note");
-        let reading = create(&session, ObjectType::Collection, "Reading");
-        session
-            .vault
-            .borrow()
-            .set_object_property(&note, "author", "text", "Ada", true)
-            .expect("author");
-        session
-            .vault
-            .borrow()
-            .set_object_property(&note, "attachment", "text", "file.pdf", true)
-            .expect("file");
-        session
-            .vault
-            .borrow()
-            .set_object_property(&note, "secret", "text", "nope", false)
-            .expect("secret");
-        session.vault.borrow().apply_object_chrome(
-            SPACE,
-            "assign-zones",
-            r#"{"type_key":"note","draft":"status=featured,author=sidebar,attachment=files,secret=hidden"}"#,
-        ).expect("zones");
-        session
-            .vault
-            .borrow()
-            .file_under_collection(SPACE, &note, &reading)
-            .expect("file");
-        session
-            .vault
-            .borrow()
-            .set_collection_property(&note, &reading, "genre", "Essay")
-            .expect("genre");
-        focus(&session, &note);
-        paint(&session);
-        show(&session);
-        let sidebar = click(&session.window, "CVS.BLK.130.101.DSK").await?;
-        let featured = value(&session.window, "CVS.BLK.120.102.DSK")?;
-        if !sidebar.contains("type:Note:author=Ada")
-            || !sidebar.contains("collection:Reading:genre=Essay")
-        {
-            return Err(format!("sidebar {sidebar}"));
-        }
-        if sidebar.contains("status")
-            || sidebar.contains("attachment")
-            || sidebar.contains("secret")
-        {
-            return Err(format!(
-                "sidebar included a non-sidebar property: {sidebar}"
-            ));
-        }
-        if !featured.contains("status=Backlog") || featured.contains("author=") {
-            return Err(format!("featured header {featured}"));
-        }
-        Ok(())
-    });
-}
-
 /// Dewey: `CVS.SCM.410.101.DSK`
 pub fn cvs_scm_410_101() {
     run_test(|session| async move {

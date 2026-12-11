@@ -230,6 +230,10 @@ export global CentralUiBridge {
         thumbnail_bytes: 0,
     };
     in-out property <[UiProperty]> active_object_properties: [];
+    // SHL.RSB.210.101 Properties sidebar: row keys, Type first ("type,tag,status"),
+    // and the active object's type object id for the Edit type button.
+    in-out property <string> active_object_property_rows: "type";
+    in-out property <string> active_object_type_id: "";
     in-out property <[UiBlock]> active_object_blocks: [];
     in-out property <string> sprint18_prose: "";
     in-out property <string> sprint18_table: "";

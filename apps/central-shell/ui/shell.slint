@@ -538,6 +538,10 @@ export component CentralShell inherits Window {
                                 show-locks: true;
                                 show-more: false;
                                 visibility-editable: false;
+                                rows-key: CentralUiBridge.active_object_property_rows;
+                                edit-type => {
+                                    SchemaUiBridge.edit-type(CentralUiBridge.active_object_type_id);
+                                }
                                 add-property-open <=> CentralUiBridge.add_property_popover_open;
                                 new-prop-name <=> CentralUiBridge.new_prop_name;
                                 new-prop-type <=> CentralUiBridge.new_prop_type;

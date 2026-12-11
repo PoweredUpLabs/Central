@@ -300,7 +300,7 @@ pub fn object_stats_label(blocks: &[ui_bridge::UiBlock]) -> String {
     label
 }
 
-/// CVS.BLK.130.101 — whether the older 360px object chrome overlay should be open
+/// Whether the older 360px object chrome overlay should be open
 /// after a snapshot. The object page now docks Anytype's 320px properties panel
 /// beside the text, so the overlay no longer opens by itself when an object opens:
 /// it stays as it was left while the same object is open, closes when another
@@ -630,8 +630,18 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
                     .collect::<Vec<_>>(),
             )),
             option_names_key: SharedString::from(p.option_names_key.as_str()),
+            section: SharedString::from(p.section.as_str()),
+            read_only: p.read_only,
+            placeholder: SharedString::from(p.placeholder.as_str()),
         })
         .collect();
+    // SHL.RSB.210.101 — the sidebar's row keys and the type for Edit type.
+    bridge.set_active_object_property_rows(SharedString::from(
+        snapshot.active_object_property_rows.as_str(),
+    ));
+    bridge.set_active_object_type_id(SharedString::from(
+        snapshot.active_object_type_id.as_str(),
+    ));
     // CVS.BLK.140.005 — the calendar's "today".
     let (year, month, day) = db_core::local_today_ymd();
     bridge.set_today_year(year);
@@ -1608,7 +1618,7 @@ mod tests {
         assert_eq!(texts, vec!["Hello".to_string(), "world".to_string()]);
     }
 
-    /// Dewey: `CVS.BLK.130.101` — the old object chrome overlay never opens by itself
+    /// The old object chrome overlay never opens by itself
     /// over the docked properties panel, and closes when the view or object changes.
     #[test]
     fn regression_object_chrome_panel_can_close() {

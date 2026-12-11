@@ -66,12 +66,6 @@ pub fn shl_rsb_110_301_properties_toggle_and_ctrl_shift_r() {
                 Ok(())
             };
 
-            if !by_label(&window, "CVS.BLK.130.101.DSK@panel:open").is_empty()
-                || !by_label(&window, "CVS.BLK.130.101.DSK@panel:closed").is_empty()
-            {
-                return Err("the old CVS.BLK.130.101 toggle is still on the page".into());
-            }
-
             // Click closes and reopens.
             expect(true, "start")?;
             toggle()?.single_click(PointerEventButton::Left).await;
