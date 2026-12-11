@@ -676,9 +676,7 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     bridge.set_active_object_property_rows(SharedString::from(
         snapshot.active_object_property_rows.as_str(),
     ));
-    bridge.set_active_object_type_id(SharedString::from(
-        snapshot.active_object_type_id.as_str(),
-    ));
+    bridge.set_active_object_type_id(SharedString::from(snapshot.active_object_type_id.as_str()));
     // CVS.BLK.140.005 — the calendar's "today".
     let (year, month, day) = db_core::local_today_ymd();
     bridge.set_today_year(year);
@@ -734,6 +732,14 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
             .map(|p| p.value.as_str())
             .unwrap_or(""),
     ));
+    bridge.set_editor_header_position(SharedString::from(
+        snapshot.active_object_header_position.as_str(),
+    ));
+    bridge.set_editor_properties_view(SharedString::from(
+        snapshot.active_object_properties_view.as_str(),
+    ));
+    bridge.set_editor_full_width(snapshot.active_object_full_width);
+    bridge.set_editor_description_visible(snapshot.active_object_description_visible);
     bridge.set_editor_find_hits(SharedString::from(snapshot.editor_find_hits.as_str()));
     bridge.set_editor_clipboard(SharedString::from(snapshot.editor_clipboard.as_str()));
     bridge.set_status_object_stats(SharedString::from(object_stats_label(

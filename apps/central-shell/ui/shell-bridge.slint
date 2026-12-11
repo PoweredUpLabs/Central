@@ -367,6 +367,11 @@ export global CentralUiBridge {
     callback editor_intent(/* action */ string, /* arg1 */ string, /* arg2 */ string, /* arg3 */ string);
     in-out property <bool> marks_toolbar_open: false;
     in-out property <string> editor_description: "";
+    // SHL.RSB.320 — the open object's header, set by its type's Layout widget.
+    in-out property <string> editor_header_position: "left";
+    in-out property <string> editor_properties_view: "line";
+    in-out property <bool> editor_full_width: false;
+    in-out property <bool> editor_description_visible: true;
     in-out property <string> editor_find_hits: "";
     in-out property <string> editor_clipboard: "";
     in-out property <string> slash_query: "";

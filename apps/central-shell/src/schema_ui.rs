@@ -1092,6 +1092,51 @@ fn tier_locked(doc: &db_core::ObjectDoc) -> bool {
     db_core::schema_tier::schema_tier(doc) == Some(db_core::schema_tier::SchemaTier::System)
 }
 
+/// Save the Layout widget's settings for the type in the editing-type sidebar
+/// (`SHL.RSB.320.201`-`205`) and redraw the sidebar, its preview and, when it is of
+/// this type, the open object's header.
+fn save_type_layout(
+    window: &CentralShell,
+    vault: &VaultManager,
+    layout: &str,
+    header: &str,
+    view: &str,
+    full_width: bool,
+    description_visible: bool,
+) -> Result<(), VaultError> {
+    let bridge = window.global::<SchemaUiBridge>();
+    let id = bridge.get_type_edit_id().to_string();
+    apply_schema_intent(
+        vault,
+        &SchemaIntent::SetTypeLayout {
+            type_id: id.clone(),
+            layout: db_core::model::values::layout_type_from_slug(layout),
+            header_position: db_core::HeaderPosition::from_slug(header)
+                .unwrap_or(db_core::HeaderPosition::Left),
+            properties_view: db_core::PropertiesViewMode::from_slug(view)
+                .unwrap_or(db_core::PropertiesViewMode::Line),
+            full_width,
+            description_visible,
+        },
+    )?;
+    let doc = vault
+        .get_object(&id)?
+        .ok_or_else(|| VaultError::ObjectNotFound(id.clone()))?;
+    project_type_editor(window, vault, &doc)?;
+    let shell = window.global::<crate::CentralUiBridge>();
+    if shell.get_active_object_type_id().as_str() == id {
+        let settings = vault.type_layout_settings(&id)?;
+        shell.set_editor_header_position(SharedString::from(settings.header_position.slug()));
+        shell.set_editor_properties_view(SharedString::from(match settings.properties_view {
+            db_core::PropertiesViewMode::List => "list",
+            _ => "line",
+        }));
+        shell.set_editor_full_width(settings.full_width);
+        shell.set_editor_description_visible(vault.type_description_visible(&id)?);
+    }
+    Ok(())
+}
+
 fn project_type_editor(
     window: &CentralShell,
     vault: &VaultManager,
@@ -1108,6 +1153,7 @@ fn project_type_editor(
     bridge.set_type_edit_header_position(SharedString::from(settings.header_position.slug()));
     bridge.set_type_edit_properties_view(SharedString::from(settings.properties_view.slug()));
     bridge.set_type_edit_full_width(settings.full_width);
+    bridge.set_type_edit_description_visible(vault.type_description_visible(&doc.id)?);
     let header: Vec<UiPreviewProperty> = type_featured_properties(doc)
         .into_iter()
         .filter_map(|id| vault.get_object(&id).ok().flatten())
@@ -1191,20 +1237,33 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
         bridge.on_type_edit_set_layout(move |layout, header, view, full_width| {
             with(&weak, &vault, |window, vault| {
                 let bridge = window.global::<SchemaUiBridge>();
-                let id = bridge.get_type_edit_id().to_string();
-                let next = db_core::schema_tier::TypeLayoutSettings {
-                    layout: db_core::model::values::layout_type_from_slug(layout.as_str()),
-                    header_position: db_core::HeaderPosition::from_slug(header.as_str())
-                        .unwrap_or(db_core::HeaderPosition::Left),
-                    properties_view: db_core::PropertiesViewMode::from_slug(view.as_str())
-                        .unwrap_or(db_core::PropertiesViewMode::Line),
+                save_type_layout(
+                    window,
+                    vault,
+                    layout.as_str(),
+                    header.as_str(),
+                    view.as_str(),
                     full_width,
-                };
-                vault.set_type_layout_settings(&id, &next)?;
-                let doc = vault
-                    .get_object(&id)?
-                    .ok_or_else(|| VaultError::ObjectNotFound(id.clone()))?;
-                project_type_editor(window, vault, &doc)
+                    bridge.get_type_edit_description_visible(),
+                )
+            });
+        });
+    }
+    {
+        // SHL.RSB.320.205 — Description show or hide switch.
+        let (weak, vault) = (window.as_weak(), vault.clone());
+        bridge.on_type_edit_set_description(move |visible| {
+            with(&weak, &vault, |window, vault| {
+                let bridge = window.global::<SchemaUiBridge>();
+                save_type_layout(
+                    window,
+                    vault,
+                    bridge.get_type_edit_layout().as_str(),
+                    bridge.get_type_edit_header_position().as_str(),
+                    bridge.get_type_edit_properties_view().as_str(),
+                    bridge.get_type_edit_full_width(),
+                    visible,
+                )
             });
         });
     }

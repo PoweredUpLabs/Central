@@ -269,6 +269,12 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RSB`, not `CVS` (
 - `SHL.RSB.010.001.DSK` Zone 5 right sidebar frame beside the object page: 320px, one panel at a time, chosen by mode (`properties`, `edit-type`, `history`) (📋) — `ui/rsb/right-sidebar.slint`; #200
 - `SHL.RSB.110.301.DSK` Properties button (Lucide `info`) and Ctrl+Shift+R open and close the right sidebar; replaces the `CVS.BLK.130.101.DSK@panel:*` toggle (📋) — `ui/cvs-blk.slint`, `ui/topbar.slint`; #200
 - `SHL.RSB.210.101.DSK` Properties sidebar: title, Edit type button (value `edit-type`), and one row per property in the type's Header then Properties panel order; Hidden never shows; app-set values (Created by, dates) read-only (📋) — `ui/inspector.slint`; #201
+- `SHL.RSB.320.001.DSK` Layout widget in the editing-type sidebar; value `layout:…;header:…;view:…;width:…;description:…` (📋) — `ui/rsb/layout-widget.slint`; #204
+- `SHL.RSB.320.201.DSK` Layout type: Basic, Profile, Action; Bookmark, Set and Collection show read-only (value `<layout>|fixed`) (📋) — `ui/rsb/layout-widget.slint`; #204
+- `SHL.RSB.320.202.DSK` Header position: Left, Center, Right; the object page header follows (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #204
+- `SHL.RSB.320.203.DSK` Properties view: Line or List; the object page's featured row follows (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #204
+- `SHL.RSB.320.204.DSK` Full width: Normal (728px column) or Full width (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #204
+- `SHL.RSB.320.205.DSK` Description show or hide: moves Description between the type's Header and Hidden sections; objects keep their text (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #204
 - ~~`CVS.BLK.130.101.DSK`~~ Properties sidebar — **retired** 2026-12-11, replaced by `SHL.RSB.210.101.DSK` (#201); not reused
 
 **SHL.SET — Settings & Vault Admin**

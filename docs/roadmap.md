@@ -517,6 +517,9 @@ An entry is done when a Space created by the alpha build has it, with the right 
 - [ ] `ENG.VLT.320.280.COR` Type properties property
 - [ ] `ENG.VLT.320.282.COR` View definition property
 - [ ] `ENG.VLT.320.283.COR` Width property
+- [x] `ENG.VLT.320.231.COR` Header alignment property: left, centered or right, stored on the type (#204)
+- [x] `ENG.VLT.320.285.COR` Full width property, stored on the type (#204)
+- [x] `ENG.VLT.320.286.COR` Properties view property: line or list, stored on the type (#204)
 
 #### Default properties
 

@@ -1,0 +1,198 @@
+// SHL.RSB.320 — Layout widget in the editing-type sidebar (#204, CNTRL-F-040).
+//
+// Sets how every object of the type opens. Codes:
+//   SHL.RSB.320.001.DSK  the widget frame (value sums up all five settings)
+//   SHL.RSB.320.201.DSK  layout type (Basic, Profile, Action; Bookmark, Set and
+//                        Collection show read-only)
+//   SHL.RSB.320.202.DSK  header position (Left, Center, Right)
+//   SHL.RSB.320.203.DSK  properties view (Line, List)
+//   SHL.RSB.320.204.DSK  full width
+//   SHL.RSB.320.205.DSK  description show or hide switch
+//
+// The small controls below (Choice, SettingRow, Segments) are shared with the rest
+// of the editing-type sidebar.
+
+import { CentralTokens } from "../design-tokens.slint";
+
+// One choice in a small segmented control.
+export component Choice inherits Rectangle {
+    in property <string> label;
+    in property <bool> selected;
+    in property <bool> enabled: true;
+    in property <string> dewey;
+    in property <string> value;
+    callback picked();
+
+    height: 28px;
+    horizontal-stretch: 1;
+    border-radius: CentralTokens.radius-xs;
+    background: root.selected
+        ? CentralTokens.color-bg-surface-active
+        : (touch.has-hover && root.enabled ? CentralTokens.color-bg-surface-card : transparent);
+
+    Text {
+        text: root.label;
+        color: root.selected ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+        font-size: CentralTokens.font-caption;
+        font-weight: root.selected ? 600 : 400;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.value + (root.selected ? "|selected" : "");
+        clicked => { root.picked(); }
+    }
+}
+
+export component SettingRow inherits VerticalLayout {
+    in property <string> title;
+    spacing: CentralTokens.spacing-xs;
+    Text {
+        text: root.title;
+        color: CentralTokens.color-text-muted;
+        font-size: CentralTokens.font-caption;
+    }
+    @children
+}
+
+export component Segments inherits Rectangle {
+    border-radius: CentralTokens.radius-sm;
+    background: CentralTokens.color-bg-canvas;
+    height: 32px;
+    HorizontalLayout {
+        padding: 2px;
+        spacing: 2px;
+        @children
+    }
+}
+
+/// SHL.RSB.320.001 — Layout widget. Each control calls back at once; the sidebar
+/// decides when the change is saved.
+export component LayoutWidget inherits VerticalLayout {
+    in property <bool> locked;
+    in property <string> layout: "basic";
+    in property <string> header_position: "left";
+    in property <string> properties_view: "line";
+    in property <bool> full_width;
+    in property <bool> description_visible: true;
+    callback set-layout(/* layout */ string, /* header */ string, /* view */ string, /* full width */ bool);
+    callback set-description(/* visible */ bool);
+
+    // Bookmark, Set and Collection belong to their own types: shown, not changed.
+    property <bool> fixed-layout: root.layout != "basic" && root.layout != "profile" && root.layout != "action";
+
+    spacing: CentralTokens.spacing-md;
+    accessible-role: groupbox;
+    accessible-label: "SHL.RSB.320.001.DSK";
+    accessible-value: "layout:" + root.layout
+        + ";header:" + root.header_position
+        + ";view:" + root.properties_view
+        + ";width:" + (root.full_width ? "full" : "normal")
+        + ";description:" + (root.description_visible ? "on" : "off");
+
+    Text {
+        text: "Layout";
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-body-sm;
+        font-weight: 600;
+    }
+
+    SettingRow {
+        title: "Layout type";
+        if !root.fixed-layout : Segments {
+            for l in ["basic", "profile", "action"] : Choice {
+                label: l == "basic" ? "Basic" : (l == "profile" ? "Profile" : "Action");
+                selected: root.layout == l;
+                enabled: !root.locked;
+                dewey: "SHL.RSB.320.201.DSK";
+                value: l;
+                picked => { root.set-layout(l, root.header_position, root.properties_view, root.full_width); }
+            }
+        }
+        if root.fixed-layout : Segments {
+            Choice {
+                label: root.layout == "bookmark" ? "Bookmark" : (root.layout == "set" ? "Set" : "Collection");
+                selected: true;
+                enabled: false;
+                dewey: "SHL.RSB.320.201.DSK";
+                value: root.layout + "|fixed";
+            }
+        }
+    }
+
+    SettingRow {
+        title: "Header position";
+        Segments {
+            for h in ["left", "center", "right"] : Choice {
+                label: h == "left" ? "Left" : (h == "center" ? "Center" : "Right");
+                selected: root.header_position == h;
+                enabled: !root.locked;
+                dewey: "SHL.RSB.320.202.DSK";
+                value: h;
+                picked => { root.set-layout(root.layout, h, root.properties_view, root.full_width); }
+            }
+        }
+    }
+
+    SettingRow {
+        title: "Properties view";
+        Segments {
+            for v in ["line", "list"] : Choice {
+                label: v == "line" ? "Line" : "List";
+                selected: root.properties_view == v;
+                enabled: !root.locked;
+                dewey: "SHL.RSB.320.203.DSK";
+                value: v;
+                picked => { root.set-layout(root.layout, root.header_position, v, root.full_width); }
+            }
+        }
+    }
+
+    SettingRow {
+        title: "Width";
+        Segments {
+            Choice {
+                label: "Normal";
+                selected: !root.full_width;
+                enabled: !root.locked;
+                dewey: "SHL.RSB.320.204.DSK";
+                value: "normal";
+                picked => { root.set-layout(root.layout, root.header_position, root.properties_view, false); }
+            }
+            Choice {
+                label: "Full width";
+                selected: root.full_width;
+                enabled: !root.locked;
+                dewey: "SHL.RSB.320.204.DSK";
+                value: "full";
+                picked => { root.set-layout(root.layout, root.header_position, root.properties_view, true); }
+            }
+        }
+    }
+
+    SettingRow {
+        title: "Description";
+        Segments {
+            Choice {
+                label: "Show";
+                selected: root.description_visible;
+                enabled: !root.locked;
+                dewey: "SHL.RSB.320.205.DSK";
+                value: "on";
+                picked => { root.set-description(true); }
+            }
+            Choice {
+                label: "Hide";
+                selected: !root.description_visible;
+                enabled: !root.locked;
+                dewey: "SHL.RSB.320.205.DSK";
+                value: "off";
+                picked => { root.set-description(false); }
+            }
+        }
+    }
+}

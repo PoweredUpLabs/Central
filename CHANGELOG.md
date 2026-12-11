@@ -15,6 +15,16 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+### Added
+
+- **Layout widget in the editing-type sidebar** (`CNTRL-F-040` / #204, branch
+  `claude/issue-204-layout-widget-n4t544`; open). The sidebar's layout controls
+  move into `ui/rsb/layout-widget.slint` (`SHL.RSB.320.001`), gain a Description
+  show or hide switch (`SHL.RSB.320.205`), and show Bookmark, Set and Collection
+  layouts read-only. The object page header now follows the type's header
+  position, properties view, full width and Description setting. Catalog rows
+  `ENG.VLT.320.231` (now Alpha), `320.285` Full width and `320.286` Properties view.
+
 ### Fixed
 
 - **Channel rail width docs match code** (`CNTRL-B-004` / #127,

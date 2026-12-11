@@ -76,6 +76,7 @@ Sub-actions keep the existing convention: they share the code and are told apart
 | `SHL.RSB.320.202.DSK` | Header position | | #204 |
 | `SHL.RSB.320.203.DSK` | Properties view | | #204 |
 | `SHL.RSB.320.204.DSK` | Full width | | #204 |
+| `SHL.RSB.320.205.DSK` | Description show or hide | | #204 |
 | `SHL.RSB.330.201.DSK` | Templates widget | | #205 |
 | `SHL.RSB.340.001.DSK` | Properties widget | | #206 |
 | `SHL.RSB.340.101.DSK` | Header section | | #206 |
@@ -124,6 +125,8 @@ Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that
 | `SHL.RSB.320.202.DSK` | Header position | Left, Center or Right |
 | `SHL.RSB.320.203.DSK` | Properties view | Line, or List (grid of two or more columns) |
 | `SHL.RSB.320.204.DSK` | Full width | Width switch |
+| `SHL.RSB.320.001.DSK` | `layout-widget` | Layout widget frame in the edit-type sidebar (`ui/rsb/layout-widget.slint`) |
+| `SHL.RSB.320.205.DSK` | Description show or hide | Hides or shows Description on every object of the type |
 | `SHL.RSB.340.101.DSK` | Header properties | Properties shown in the object header |
 
 # Plugin architecture (#213)
