@@ -290,6 +290,9 @@ pub fn content_model_type_rows(
 ) -> Result<Vec<SchemaListRow>, VaultError> {
     let mut rows = Vec::new();
     for record in vault.list_type_library(space_id, true)? {
+        if vault.type_is_hidden_key(space_id, &record.type_key) {
+            continue;
+        }
         let type_id = format!("{space_id}-type-{}", record.type_key);
         let count = vault.type_object_count(space_id, &record.type_key)? as i32;
         let tier = tier_slug(

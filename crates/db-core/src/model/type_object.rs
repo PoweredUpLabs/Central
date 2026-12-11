@@ -65,6 +65,10 @@ pub fn type_is_system(doc: &ObjectDoc) -> bool {
     read_bool_prop(doc, "is_system")
 }
 
+pub fn type_is_hidden(doc: &ObjectDoc) -> bool {
+    read_bool_prop(doc, "hidden")
+}
+
 pub fn layout_value(layout: &ObjectLayout) -> PropertyValue {
     PropertyValue::Text(object_layout_slug(layout).to_string())
 }

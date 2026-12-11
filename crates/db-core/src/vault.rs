@@ -199,6 +199,9 @@ impl VaultManager {
         manager.ensure_sprint23()?;
         crate::model::migrate39::run_data_migrations(&manager)?;
         for space in manager.indexer.list_spaces()? {
+            if space.space_id != crate::store::account::ACCOUNT_SPACE_ID {
+                manager.ensure_missing_system_types(&space.space_id)?;
+            }
             manager.reconcile_schema_tiers(&space.space_id)?;
         }
         manager.ensure_search_index()?;
@@ -284,134 +287,11 @@ impl VaultManager {
         };
         self.indexer.upsert_space(&cfg)?;
         self.register_space_keys(space_id, "Personal Vault")?;
-        self.seed_system_types_for_space(space_id)?;
+        self.install_central_seed_library(space_id)?;
         Ok(())
     }
 
-    pub fn seed_system_types_for_space(&self, space_id: &str) -> Result<(), VaultError> {
-        self.ensure_system_property_objects(space_id)?;
-        let system_types: &[(ObjectType, &str, &str, &str, ObjectLayout, &[&str])] = &[
-            (
-                ObjectType::Page,
-                "Page",
-                "Pages",
-                "home",
-                ObjectLayout::Basic,
-                &[],
-            ),
-            (
-                ObjectType::Note,
-                "Note",
-                "Notes",
-                "home",
-                ObjectLayout::Basic,
-                &["status", "tag"],
-            ),
-            (
-                ObjectType::Task,
-                "Task",
-                "Tasks",
-                "check_box",
-                ObjectLayout::Task,
-                &[
-                    "status",
-                    "priority",
-                    "due_date",
-                    "start_minute_24h",
-                    "duration_minutes",
-                ],
-            ),
-            (
-                ObjectType::Person,
-                "Person / Contact",
-                "Person / Contacts",
-                "person",
-                ObjectLayout::Profile,
-                &["email", "phone", "organization"],
-            ),
-            (
-                ObjectType::Project,
-                "Project",
-                "Projects",
-                "hub",
-                ObjectLayout::Basic,
-                &["status", "priority", "lead_person"],
-            ),
-            (
-                ObjectType::Invoice,
-                "Invoice",
-                "Invoices",
-                "star",
-                ObjectLayout::Basic,
-                &["status", "amount", "client"],
-            ),
-            (
-                ObjectType::Transaction,
-                "Financial Transaction",
-                "Financial Transactions",
-                "settings",
-                ObjectLayout::Basic,
-                &["status", "amount", "debit_account", "credit_account"],
-            ),
-            (
-                ObjectType::Agent,
-                "Agent",
-                "Agents",
-                "stars_filled",
-                ObjectLayout::Profile,
-                &["routing_preference", "temperature", "system_prompt"],
-            ),
-        ];
-
-        // Seed typed space-wide properties first so panel stubs do not lock
-        // `status` / `priority` in as Text before Select options exist.
-        self.seed_default_space_properties(space_id)?;
-
-        for (obj_type, singular, plural, icon, layout_type, panel_props) in system_types {
-            // Ensure panel property objects exist before the type references them.
-            for prop_key in *panel_props {
-                if self.property_object_by_key(space_id, prop_key)?.is_none() {
-                    let _ = self.create_property_object(
-                        space_id,
-                        prop_key,
-                        prop_key,
-                        PropertyFormat::Text,
-                    )?;
-                }
-            }
-            let header_properties = match obj_type {
-                ObjectType::Note | ObjectType::Page => Vec::new(),
-                _ => vec!["status".to_string(), "priority".to_string()],
-            };
-            let layout = ObjectTypeLayoutConfig {
-                object_type: obj_type.clone(),
-                singular_name: (*singular).to_string(),
-                plural_name: (*plural).to_string(),
-                icon_token: (*icon).to_string(),
-                category: ObjectTypeCategory::SystemType,
-                layout: layout_type.clone(),
-                header_position: HeaderPosition::Left,
-                properties_view: PropertiesViewMode::Line,
-                full_width: false,
-                template_ids: Vec::new(),
-                header_properties,
-                panel_properties: panel_props.iter().map(|s| (*s).to_string()).collect(),
-                hidden_properties: vec!["Links".to_string(), "Backlinks".to_string()],
-            };
-            let _ = self.seed_type_object_for_layout(space_id, &layout)?;
-            // Keep writing layouts while the side table still exists (pre-3802).
-            if self.indexer.schema_table_exists("type_layouts")? {
-                self.indexer.upsert_type_layout(space_id, &layout)?;
-            }
-        }
-
-        // CNTRL-F-035 (#198): Up, X and Library on Note's header.
-        self.ensure_zettelkasten_properties(space_id)?;
-        self.reconcile_schema_tiers(space_id)?;
-        Ok(())
-    }
-
-    fn seed_default_space_properties(&self, space_id: &str) -> Result<(), VaultError> {
+    pub(crate) fn seed_default_space_properties(&self, space_id: &str) -> Result<(), VaultError> {
         // Seed standard space-wide property definitions (`status`, `priority`, …).
         let default_props: &[(&str, &str, PropertyFormat, &[(&str, &str, &str)])] = &[
             (
@@ -552,7 +432,6 @@ impl VaultManager {
         };
         self.indexer.upsert_space(&cfg)?;
         self.register_space_keys(&space_id, name.trim())?;
-        self.seed_system_types_for_space(&space_id)?;
         self.install_central_seed_library(&space_id)?;
         self.ensure_space_conversation(&space_id)?;
         Ok(cfg)
@@ -923,6 +802,13 @@ impl VaultManager {
             } else {
                 Visibility::SharedSpace
             };
+
+        if matches!(
+            object_type,
+            ObjectType::Agent | ObjectType::Invoice | ObjectType::Transaction
+        ) {
+            let _ = self.ensure_type_object(space_id, &object_type)?;
+        }
 
         let mut managed = ManagedDoc::new(&obj_id, space_id, object_type.clone(), visibility)?;
         let clean_title = if title.trim().is_empty() {

@@ -1,0 +1,233 @@
+//! Canonical seed catalog for built-in types (and properties in CNTRL-F-031).
+//!
+//! Source of truth: `docs/content-model/types.md` (and `properties.md`).
+//! Dewey: `ENG.VLT.250.203.COR`.
+
+use crate::types::{ObjectLayout, ObjectType};
+
+/// Catalog class for a seeded built-in definition.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SeedClass {
+    /// Locked System definition (`is_system = true`, `is_default = false`).
+    System,
+    /// Pre-installed User definition (`is_system = false`, `is_default = true`).
+    UserDefault,
+}
+
+/// One built-in type row seeded into every new Space.
+#[derive(Debug, Clone)]
+pub struct TypeSeed {
+    pub key: &'static str,
+    pub code: &'static str,
+    pub name: &'static str,
+    pub plural: &'static str,
+    pub icon: &'static str,
+    pub object_type: ObjectType,
+    pub layout: ObjectLayout,
+    pub class: SeedClass,
+    pub hidden: bool,
+    pub header_properties: &'static [&'static str],
+    pub panel_properties: &'static [&'static str],
+}
+
+/// All Alpha built-in types seeded into a Space, matching `docs/content-model/types.md`
+/// (excluding `Space`, which is a `SpaceConfig` record with no type object).
+pub fn type_seeds() -> Vec<TypeSeed> {
+    vec![
+        TypeSeed {
+            key: "collection",
+            code: "ENG.VLT.310.205.COR",
+            name: "Collection",
+            plural: "Collections",
+            icon: "hub",
+            object_type: ObjectType::Collection,
+            layout: ObjectLayout::Collection,
+            class: SeedClass::System,
+            hidden: false,
+            header_properties: &[],
+            panel_properties: &[],
+        },
+        TypeSeed {
+            key: "file",
+            code: "ENG.VLT.310.213.COR",
+            name: "File",
+            plural: "Files",
+            icon: "extension",
+            object_type: ObjectType::File,
+            layout: ObjectLayout::Basic,
+            class: SeedClass::System,
+            hidden: false,
+            header_properties: &[],
+            panel_properties: &[],
+        },
+        TypeSeed {
+            key: "image",
+            code: "ENG.VLT.310.215.COR",
+            name: "Image",
+            plural: "Images",
+            icon: "star",
+            object_type: ObjectType::Image,
+            layout: ObjectLayout::Basic,
+            class: SeedClass::System,
+            hidden: false,
+            header_properties: &[],
+            panel_properties: &[],
+        },
+        TypeSeed {
+            key: "note",
+            code: "ENG.VLT.310.219.COR",
+            name: "Note",
+            plural: "Notes",
+            icon: "home",
+            object_type: ObjectType::Note,
+            layout: ObjectLayout::Basic,
+            class: SeedClass::UserDefault,
+            hidden: false,
+            header_properties: &[],
+            panel_properties: &["tag", "linked_projects"],
+        },
+        TypeSeed {
+            key: "page",
+            code: "ENG.VLT.310.221.COR",
+            name: "Page",
+            plural: "Pages",
+            icon: "home",
+            object_type: ObjectType::Page,
+            layout: ObjectLayout::Basic,
+            class: SeedClass::System,
+            hidden: false,
+            header_properties: &[],
+            panel_properties: &[],
+        },
+        TypeSeed {
+            key: "project",
+            code: "ENG.VLT.310.224.COR",
+            name: "Project",
+            plural: "Projects",
+            icon: "hub",
+            object_type: ObjectType::Project,
+            layout: ObjectLayout::Basic,
+            class: SeedClass::UserDefault,
+            hidden: false,
+            header_properties: &[],
+            panel_properties: &["tag", "tasks"],
+        },
+        TypeSeed {
+            key: "system/property",
+            code: "ENG.VLT.310.225.COR",
+            name: "Property",
+            plural: "Properties",
+            icon: "settings",
+            object_type: ObjectType::PropertyObject,
+            layout: ObjectLayout::Basic,
+            class: SeedClass::System,
+            hidden: true,
+            header_properties: &[],
+            panel_properties: &[],
+        },
+        TypeSeed {
+            key: "system/option",
+            code: "ENG.VLT.310.226.COR",
+            name: "Property option",
+            plural: "Property options",
+            icon: "settings",
+            object_type: ObjectType::OptionObject,
+            layout: ObjectLayout::Basic,
+            class: SeedClass::System,
+            hidden: true,
+            header_properties: &[],
+            panel_properties: &[],
+        },
+        TypeSeed {
+            key: "query",
+            code: "ENG.VLT.310.227.COR",
+            name: "Query",
+            plural: "Queries",
+            icon: "search",
+            object_type: ObjectType::Query,
+            layout: ObjectLayout::Set,
+            class: SeedClass::System,
+            hidden: false,
+            header_properties: &[],
+            panel_properties: &[],
+        },
+        TypeSeed {
+            key: "system/member",
+            code: "ENG.VLT.310.233.COR",
+            name: "Space member",
+            plural: "Space members",
+            icon: "person",
+            object_type: ObjectType::MemberObject,
+            layout: ObjectLayout::Profile,
+            class: SeedClass::System,
+            hidden: true,
+            header_properties: &[],
+            panel_properties: &[],
+        },
+        TypeSeed {
+            key: "task",
+            code: "ENG.VLT.310.234.COR",
+            name: "Task",
+            plural: "Tasks",
+            icon: "check_box",
+            object_type: ObjectType::Task,
+            layout: ObjectLayout::Task,
+            class: SeedClass::UserDefault,
+            hidden: false,
+            header_properties: &["status", "priority"],
+            panel_properties: &[
+                "done",
+                "status",
+                "priority",
+                "due_date",
+                "assignee",
+                "linked_projects",
+                "tag",
+            ],
+        },
+        TypeSeed {
+            key: "system/template",
+            code: "ENG.VLT.310.235.COR",
+            name: "Template",
+            plural: "Templates",
+            icon: "extension",
+            object_type: ObjectType::Template,
+            layout: ObjectLayout::Basic,
+            class: SeedClass::System,
+            hidden: true,
+            header_properties: &[],
+            panel_properties: &[],
+        },
+        TypeSeed {
+            key: "system/type",
+            code: "ENG.VLT.310.238.COR",
+            name: "Type",
+            plural: "Types",
+            icon: "settings",
+            object_type: ObjectType::TypeObject,
+            layout: ObjectLayout::Basic,
+            class: SeedClass::System,
+            hidden: true,
+            header_properties: &[],
+            panel_properties: &[],
+        },
+        TypeSeed {
+            key: "system/view",
+            code: "ENG.VLT.310.240.COR",
+            name: "View",
+            plural: "Views",
+            icon: "search",
+            object_type: ObjectType::View,
+            layout: ObjectLayout::Basic,
+            class: SeedClass::System,
+            hidden: true,
+            header_properties: &[],
+            panel_properties: &[],
+        },
+    ]
+}
+
+/// Look up a seeded type row by canonical key.
+pub fn type_seed_by_key(key: &str) -> Option<TypeSeed> {
+    type_seeds().into_iter().find(|seed| seed.key == key)
+}

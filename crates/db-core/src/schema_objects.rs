@@ -428,6 +428,7 @@ impl VaultManager {
             ("layout".to_string(), layout_value(&layout)),
             prop_bool("full_width", false),
             prop_bool("is_system", false),
+            prop_bool("hidden", false),
         ] {
             managed.set_property(false, k, v)?;
         }
@@ -1541,6 +1542,163 @@ impl VaultManager {
 }
 
 impl VaultManager {
+    /// Returns true if the type object for `key` exists and has `hidden = true`.
+    pub fn type_is_hidden_key(&self, space_id: &str, key: &str) -> bool {
+        self.type_object_by_key(space_id, key)
+            .ok()
+            .flatten()
+            .is_some_and(|doc| crate::model::type_is_hidden(&doc))
+    }
+
+    /// Set the stored `hidden` flag on a type object.
+    pub fn set_type_object_hidden(
+        &self,
+        type_id: &str,
+        hidden: bool,
+    ) -> Result<ObjectDoc, VaultError> {
+        self.apply_local(type_id, |managed| {
+            managed.set_property(false, "hidden", PropertyValue::Boolean(hidden))?;
+            Ok(())
+        })
+    }
+
+    /// Ensure a type object exists for `object_type` in `space_id` (idempotent).
+    /// Used on first creation of pack/later types such as Agent, Invoice, or Transaction.
+    pub fn ensure_type_object(
+        &self,
+        space_id: &str,
+        object_type: &ObjectType,
+    ) -> Result<ObjectDoc, VaultError> {
+        let key = object_type.canonical_name();
+        if let Some(existing) = self.type_object_by_key(space_id, key)? {
+            return Ok(existing);
+        }
+        if let Some(seed) = crate::catalog::type_seed_by_key(key) {
+            return self.seed_type_from_catalog(space_id, &seed);
+        }
+        let (singular, plural, icon, layout) = match object_type {
+            ObjectType::Agent => ("Agent", "Agents", "stars_filled", ObjectLayout::Profile),
+            ObjectType::Invoice => ("Invoice", "Invoices", "star", ObjectLayout::Basic),
+            ObjectType::Transaction => {
+                ("Transaction", "Transactions", "settings", ObjectLayout::Basic)
+            }
+            ObjectType::Person => ("Person", "People", "person", ObjectLayout::Profile),
+            other => {
+                let name = other.display_name();
+                let created = self.create_type_object(
+                    space_id,
+                    key,
+                    name,
+                    &format!("{name}s"),
+                    ObjectLayout::Basic,
+                )?;
+                let is_sys = crate::schema_tier::is_system_type_key(key);
+                return self.apply_local(&created.id, |managed| {
+                    managed.set_property(false, "is_system", PropertyValue::Boolean(is_sys))?;
+                    Ok(())
+                });
+            }
+        };
+        let created = self.create_type_object(space_id, key, singular, plural, layout)?;
+        let is_sys = crate::schema_tier::is_system_type_key(key);
+        self.apply_local(&created.id, |managed| {
+            managed.set_property(false, "icon", PropertyValue::Text(icon.to_string()))?;
+            managed.set_property(false, "is_system", PropertyValue::Boolean(is_sys))?;
+            Ok(())
+        })
+    }
+
+    /// Seed one type from `catalog::type_seeds()`.
+    /// Property lists (`panel_properties`, `featured_properties`, `hidden_properties`)
+    /// are written only when creating the type so later user edits survive re-seeding.
+    /// Panel keys without an existing property object are skipped (no Text stubs).
+    pub(crate) fn seed_type_from_catalog(
+        &self,
+        space_id: &str,
+        seed: &crate::catalog::TypeSeed,
+    ) -> Result<ObjectDoc, VaultError> {
+        let is_system = matches!(seed.class, crate::catalog::SeedClass::System)
+            || crate::schema_tier::is_system_type_key(seed.key);
+        let is_default = !is_system && matches!(seed.class, crate::catalog::SeedClass::UserDefault);
+
+        if let Some(existing) = self.type_object_by_key(space_id, seed.key)? {
+            return self.apply_local(&existing.id, |managed| {
+                if is_system {
+                    managed.set_property(
+                        false,
+                        "name",
+                        PropertyValue::Text(seed.name.to_string()),
+                    )?;
+                    managed.set_property(
+                        false,
+                        "title",
+                        PropertyValue::Text(seed.name.to_string()),
+                    )?;
+                    managed.set_property(
+                        false,
+                        "plural_name",
+                        PropertyValue::Text(seed.plural.to_string()),
+                    )?;
+                }
+                managed.set_property(false, "is_system", PropertyValue::Boolean(is_system))?;
+                managed.set_property(
+                    false,
+                    crate::schema_tier::DEFAULT_FLAG,
+                    PropertyValue::Boolean(is_default),
+                )?;
+                managed.set_property(false, "hidden", PropertyValue::Boolean(seed.hidden))?;
+                Ok(())
+            });
+        }
+
+        let mut panel = Vec::new();
+        for prop_key in seed.panel_properties {
+            if let Some(prop_doc) = self.property_object_by_key(space_id, prop_key)? {
+                panel.push(prop_doc.id);
+            }
+        }
+        let mut featured = Vec::new();
+        for prop_key in seed.header_properties {
+            if let Some(prop_doc) = self.property_object_by_key(space_id, prop_key)? {
+                featured.push(prop_doc.id);
+            }
+        }
+
+        let created = self.create_type_object(
+            space_id,
+            seed.key,
+            seed.name,
+            seed.plural,
+            seed.layout.clone(),
+        )?;
+        self.apply_local(&created.id, |managed| {
+            managed.set_property(false, "icon", PropertyValue::Text(seed.icon.to_string()))?;
+            managed.set_property(false, "is_system", PropertyValue::Boolean(is_system))?;
+            managed.set_property(
+                false,
+                crate::schema_tier::DEFAULT_FLAG,
+                PropertyValue::Boolean(is_default),
+            )?;
+            managed.set_property(false, "hidden", PropertyValue::Boolean(seed.hidden))?;
+            managed.set_property(
+                false,
+                "panel_properties",
+                PropertyValue::Objects(panel.clone()),
+            )?;
+            managed.set_property(
+                false,
+                "featured_properties",
+                PropertyValue::Objects(featured.clone()),
+            )?;
+            managed.set_property(
+                false,
+                "hidden_properties",
+                PropertyValue::Objects(Vec::new()),
+            )?;
+            Ok(())
+        })
+    }
+
     /// Seed type/property objects for a space (replaces type_layouts writes).
     pub fn seed_type_object_for_layout(
         &self,
@@ -1551,34 +1709,79 @@ impl VaultManager {
         let panel: Vec<String> = layout
             .panel_properties
             .iter()
-            .map(|k| property_object_id(space_id, k))
+            .filter_map(|k| {
+                self.property_object_by_key(space_id, k)
+                    .ok()
+                    .flatten()
+                    .map(|doc| doc.id)
+            })
             .collect();
         let featured: Vec<String> = layout
             .header_properties
             .iter()
-            .map(|k| property_object_id(space_id, k))
+            .filter_map(|k| {
+                self.property_object_by_key(space_id, k)
+                    .ok()
+                    .flatten()
+                    .map(|doc| doc.id)
+            })
             .collect();
         let hidden: Vec<String> = layout
             .hidden_properties
             .iter()
-            .map(|k| property_object_id(space_id, k))
+            .filter_map(|k| {
+                self.property_object_by_key(space_id, k)
+                    .ok()
+                    .flatten()
+                    .map(|doc| doc.id)
+            })
             .collect();
-        let apply_layout = |managed: &mut ManagedDoc| -> Result<(), VaultError> {
-            managed.set_property(
-                false,
-                "name",
-                PropertyValue::Text(layout.singular_name.clone()),
-            )?;
-            managed.set_property(
-                false,
-                "title",
-                PropertyValue::Text(layout.singular_name.clone()),
-            )?;
-            managed.set_property(
-                false,
-                "plural_name",
-                PropertyValue::Text(layout.plural_name.clone()),
-            )?;
+        if let Some(existing) = self.type_object_by_key(space_id, &key)? {
+            // Central seed / re-seed refreshes display names on existing type objects
+            // without clobbering user-edited property lists.
+            return self.apply_local(&existing.id, |managed| {
+                managed.set_property(
+                    false,
+                    "name",
+                    PropertyValue::Text(layout.singular_name.clone()),
+                )?;
+                managed.set_property(
+                    false,
+                    "title",
+                    PropertyValue::Text(layout.singular_name.clone()),
+                )?;
+                managed.set_property(
+                    false,
+                    "plural_name",
+                    PropertyValue::Text(layout.plural_name.clone()),
+                )?;
+                managed.set_property(
+                    false,
+                    "icon",
+                    PropertyValue::Text(layout.icon_token.clone()),
+                )?;
+                managed.set_property(
+                    false,
+                    "is_system",
+                    PropertyValue::Boolean(layout.category == ObjectTypeCategory::SystemType),
+                )?;
+                managed.set_property(
+                    false,
+                    "full_width",
+                    PropertyValue::Boolean(layout.full_width),
+                )?;
+                let _ = object_layout_slug(&layout.layout);
+                Ok(())
+            });
+        }
+        let created = self.create_type_object(
+            space_id,
+            &key,
+            &layout.singular_name,
+            &layout.plural_name,
+            layout.layout.clone(),
+        )?;
+        self.apply_local(&created.id, |managed| {
             managed.set_property(
                 false,
                 "icon",
@@ -1611,19 +1814,7 @@ impl VaultManager {
             )?;
             let _ = object_layout_slug(&layout.layout);
             Ok(())
-        };
-        if let Some(existing) = self.type_object_by_key(space_id, &key)? {
-            // Central seed / re-seed refreshes display names on existing type objects.
-            return self.apply_local(&existing.id, apply_layout);
-        }
-        let created = self.create_type_object(
-            space_id,
-            &key,
-            &layout.singular_name,
-            &layout.plural_name,
-            layout.layout.clone(),
-        )?;
-        self.apply_local(&created.id, apply_layout)
+        })
     }
 }
 

@@ -16,20 +16,6 @@ use std::path::Path;
 
 pub const CENTRAL_SPACE_FOLDER_FORMAT: &str = "central-space-folder";
 
-pub const CENTRAL_SEED_NAMES: &[&str] = &[
-    "Page",
-    "Note",
-    "Task",
-    "Profile",
-    "Bookmark",
-    "File",
-    "Image",
-    "Audio",
-    "Video",
-    "Query",
-    "Collection",
-];
-
 /// System (locked) properties the Central seed installs. Tag ships too, as a
 /// User property with the hidden default flag (`ENG.VLT.300.201.COR`).
 pub const CENTRAL_SYSTEM_PROPERTY_NAMES: &[&str] = &[
@@ -46,100 +32,10 @@ pub const CENTRAL_SYSTEM_PROPERTY_NAMES: &[&str] = &[
 
 const FORBIDDEN_SEED_MARKERS: &[&str] = &["subterra", "axiom", "obsidian", "notion"];
 
-struct SeedSpec {
-    object_type: ObjectType,
-    singular: &'static str,
-    plural: &'static str,
-    icon: &'static str,
-    layout: ObjectLayout,
-}
-
 struct SystemPropertySpec {
     key: &'static str,
     name: &'static str,
     format: PropertyFormat,
-}
-
-fn central_seed_specs() -> Vec<SeedSpec> {
-    vec![
-        SeedSpec {
-            object_type: ObjectType::Page,
-            singular: "Page",
-            plural: "Pages",
-            icon: "home",
-            layout: ObjectLayout::Basic,
-        },
-        SeedSpec {
-            object_type: ObjectType::Note,
-            singular: "Note",
-            plural: "Notes",
-            icon: "home",
-            layout: ObjectLayout::Basic,
-        },
-        SeedSpec {
-            object_type: ObjectType::Task,
-            singular: "Task",
-            plural: "Tasks",
-            icon: "check_box",
-            layout: ObjectLayout::Task,
-        },
-        SeedSpec {
-            object_type: ObjectType::Custom("profile".to_string()),
-            singular: "Profile",
-            plural: "Profiles",
-            icon: "person",
-            layout: ObjectLayout::Profile,
-        },
-        SeedSpec {
-            object_type: ObjectType::Bookmark,
-            singular: "Bookmark",
-            plural: "Bookmarks",
-            icon: "star",
-            layout: ObjectLayout::Bookmark,
-        },
-        SeedSpec {
-            object_type: ObjectType::File,
-            singular: "File",
-            plural: "Files",
-            icon: "extension",
-            layout: ObjectLayout::Basic,
-        },
-        SeedSpec {
-            object_type: ObjectType::Image,
-            singular: "Image",
-            plural: "Images",
-            icon: "star",
-            layout: ObjectLayout::Basic,
-        },
-        SeedSpec {
-            object_type: ObjectType::Audio,
-            singular: "Audio",
-            plural: "Audio",
-            icon: "notifications",
-            layout: ObjectLayout::Basic,
-        },
-        SeedSpec {
-            object_type: ObjectType::Video,
-            singular: "Video",
-            plural: "Videos",
-            icon: "notifications",
-            layout: ObjectLayout::Basic,
-        },
-        SeedSpec {
-            object_type: ObjectType::Query,
-            singular: "Query",
-            plural: "Queries",
-            icon: "search",
-            layout: ObjectLayout::Set,
-        },
-        SeedSpec {
-            object_type: ObjectType::Collection,
-            singular: "Collection",
-            plural: "Collections",
-            icon: "hub",
-            layout: ObjectLayout::Collection,
-        },
-    ]
 }
 
 fn central_system_properties() -> Vec<SystemPropertySpec> {
@@ -245,32 +141,22 @@ impl VaultManager {
     /// Installs Central's seed types and system properties on a Space.
     /// Dewey: `ENG.VLT.250.203.COR`.
     pub fn install_central_seed_library(&self, space_id: &str) -> Result<(), VaultError> {
-        let specs = central_seed_specs();
-        let names: Vec<&str> = specs.iter().map(|spec| spec.singular).collect();
-        if names.as_slice() != CENTRAL_SEED_NAMES {
-            return Err(VaultError::PortableFolder(
-                "Central seed names drifted from the locked list".to_string(),
-            ));
-        }
-        for spec in &specs {
-            let lowered = spec.singular.to_ascii_lowercase();
+        let seeds = crate::catalog::type_seeds();
+        for seed in &seeds {
+            let lowered = seed.name.to_ascii_lowercase();
             if FORBIDDEN_SEED_MARKERS
                 .iter()
                 .any(|marker| lowered.contains(marker))
             {
                 return Err(VaultError::PortableFolder(format!(
                     "seed name {} is not a Central seed",
-                    spec.singular
+                    seed.name
                 )));
             }
         }
 
         self.ensure_system_property_objects(space_id)?;
         let system_props = central_system_properties();
-        let panel_keys: Vec<String> = system_props
-            .iter()
-            .map(|prop| prop.key.to_string())
-            .collect();
         for prop in &system_props {
             let property =
                 if let Some(existing) = self.property_object_by_key(space_id, prop.key)? {
@@ -316,28 +202,69 @@ impl VaultManager {
             }
         }
 
-        for spec in specs {
-            let layout = ObjectTypeLayoutConfig {
-                object_type: spec.object_type,
-                singular_name: spec.singular.to_string(),
-                plural_name: spec.plural.to_string(),
-                icon_token: spec.icon.to_string(),
-                category: ObjectTypeCategory::SystemType,
-                layout: spec.layout,
-                header_position: HeaderPosition::Left,
-                properties_view: PropertiesViewMode::Line,
-                full_width: false,
-                template_ids: Vec::new(),
-                header_properties: vec!["name".to_string(), "tag".to_string()],
-                panel_properties: panel_keys.clone(),
-                hidden_properties: Vec::new(),
-            };
-            let _ = self.seed_type_object_for_layout(space_id, &layout)?;
+        self.seed_default_space_properties(space_id)?;
+
+        for seed in &seeds {
+            let _ = self.seed_type_from_catalog(space_id, seed)?;
             if self.indexer.schema_table_exists("type_layouts")? {
+                let category = if matches!(seed.class, crate::catalog::SeedClass::System)
+                    || crate::schema_tier::is_system_type_key(seed.key)
+                {
+                    ObjectTypeCategory::SystemType
+                } else {
+                    ObjectTypeCategory::MyType
+                };
+                let layout = ObjectTypeLayoutConfig {
+                    object_type: seed.object_type.clone(),
+                    singular_name: seed.name.to_string(),
+                    plural_name: seed.plural.to_string(),
+                    icon_token: seed.icon.to_string(),
+                    category,
+                    layout: seed.layout.clone(),
+                    header_position: HeaderPosition::Left,
+                    properties_view: PropertiesViewMode::Line,
+                    full_width: false,
+                    template_ids: Vec::new(),
+                    header_properties: seed
+                        .header_properties
+                        .iter()
+                        .map(|s| (*s).to_string())
+                        .collect(),
+                    panel_properties: seed
+                        .panel_properties
+                        .iter()
+                        .map(|s| (*s).to_string())
+                        .collect(),
+                    hidden_properties: Vec::new(),
+                };
                 self.indexer.upsert_type_layout(space_id, &layout)?;
             }
         }
+
+        // CNTRL-F-035 (#198): Up, X and Library on Note's header.
+        self.ensure_zettelkasten_properties(space_id)?;
         self.reconcile_schema_tiers(space_id)?;
+        Ok(())
+    }
+
+    /// Ensure an existing Space has all Alpha System types from `catalog::type_seeds()`,
+    /// without altering or resurrecting User types.
+    pub(crate) fn ensure_missing_system_types(&self, space_id: &str) -> Result<(), VaultError> {
+        for seed in crate::catalog::type_seeds() {
+            if !matches!(seed.class, crate::catalog::SeedClass::System) {
+                continue;
+            }
+            if self.type_object_by_key(space_id, seed.key)?.is_none() {
+                let _ = self.seed_type_from_catalog(space_id, &seed)?;
+            } else if seed.hidden {
+                // Ensure existing meta type objects carry their hidden flag.
+                if let Some(existing) = self.type_object_by_key(space_id, seed.key)? {
+                    if !crate::model::type_is_hidden(&existing) {
+                        let _ = self.set_type_object_hidden(&existing.id, true)?;
+                    }
+                }
+            }
+        }
         Ok(())
     }
 

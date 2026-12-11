@@ -1030,11 +1030,11 @@ impl UiViewportSnapshot {
         let mut type_count_parts = Vec::with_capacity(types_with_counts.len());
         for (layout, count) in &types_with_counts {
             let key = layout.object_type.canonical_name().to_string();
-            type_count_parts.push(format!("{key}:{count}"));
+            let hidden = vault.type_is_hidden_key(&active_space_id, &key);
             let is_selected = key == self.selected_type_key;
             // CVS.BLK.400.201 — the New object dialog offers every type a person makes
-            // objects of, empty or not; schema, sharing and file types stay out.
-            if is_creatable_type(&layout.object_type) {
+            // objects of, empty or not; hidden, schema, sharing and file types stay out.
+            if is_creatable_type(&layout.object_type, hidden) {
                 ui_create_types.push(UiObjectType {
                     key: key.clone(),
                     name: layout.singular_name.clone(),
@@ -1050,6 +1050,10 @@ impl UiViewportSnapshot {
                         .unwrap_or_default(),
                 });
             }
+            if hidden {
+                continue;
+            }
+            type_count_parts.push(format!("{key}:{count}"));
             // Keep the selected type visible even when empty so "New Type" can
             // land on a zero-count row; otherwise honour show-empty. Note and Task
             // are always offered, as in Anytype, so a fresh vault can create both
@@ -3045,7 +3049,10 @@ fn property_format_token(format: &PropertyFormat) -> &'static str {
 }
 
 /// Types a person creates objects of from the New object dialog (CVS.BLK.400.201).
-fn is_creatable_type(object_type: &ObjectType) -> bool {
+fn is_creatable_type(object_type: &ObjectType, hidden: bool) -> bool {
+    if hidden {
+        return false;
+    }
     !matches!(
         object_type,
         ObjectType::Template

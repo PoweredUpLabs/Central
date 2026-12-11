@@ -33,6 +33,15 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **System types and unified new-Space seed** (`CNTRL-F-030` / #192, branch
+  `antigrav/cntrl-f-030-system-types`): added canonical `crates/db-core/src/catalog.rs`
+  for the 14 Alpha type objects matching `docs/content-model/types.md`, unified
+  `seed_fresh_vault` and `create_space` on `install_central_seed_library`, added
+  `ensure_type_object` for on-demand pack/later types (Agent, Invoice,
+  Transaction), stored `hidden` flag on meta System types (filtered from New
+  object, sidebar, and Space settings), recoded colliding Sprint 35 engine rows
+  `ENG.VLT.310.202`–`206` → `390.203`–`207`, and added 12 catalog tests in
+  `eng_vlt_310_catalog.rs`.
 - **Release draft upload after Windows build** (`CNTRL-T-031` / #274, branch
   `grok/issue-274-release-draft-upload`): `scripts/release.sh windows` creates or
   updates the GitHub draft when `gh auth status` succeeds; `--no-upload` skips it.
