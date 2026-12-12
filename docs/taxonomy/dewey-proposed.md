@@ -301,3 +301,26 @@ when active) and New space `SHL.CHN.410.201.DSK@switcher:new`.
 | `CVS.BLK.140.002.DSK` | `object-header` | Already in draft | Component name added |
 | `CVS.BLK.110.205.DSK` | `object-header` | Approved 2026-12-11 | Added to draft |
 | `SHL.TOP.120.301.DSK` | Ctrl+K palette (named in #185) | Approved 2026-12-11 | Added to draft |
+
+# Dewey codes for Agent run and Rule properties (CNTRL-F-015, #141)
+
+> **Status: proposed 2026-12-12, waiting on Powerline.** #141's Dewey block names the
+> Agent run (`ENG.VLT.310.242.COR`) and Rule (`ENG.VLT.310.243.COR`) types but not their
+> properties. These take the next free `320` numbers; `320` fills at `299`, so the last two
+> continue in `321` as `docs/content-model/types.md` says. The rows are in
+> `docs/content-model/properties.md` marked "code proposed". No code or test carries them.
+
+| Proposed code | Property (key) | Applies to |
+|---|---|---|
+| `ENG.VLT.320.290.COR` | Run agent (`run_agent`) | Agent run |
+| `ENG.VLT.320.291.COR` | Run provider (`run_provider`) | Agent run |
+| `ENG.VLT.320.292.COR` | Provider grantee (`provider_grantee`) | Agent run |
+| `ENG.VLT.320.293.COR` | Run model (`run_model`) | Agent run |
+| `ENG.VLT.320.294.COR` | Run status (`run_status`) | Agent run |
+| `ENG.VLT.320.295.COR` | Tool calls (`tool_calls`, private) | Agent run |
+| `ENG.VLT.320.296.COR` | Changed objects (`changed_objects`) | Agent run |
+| `ENG.VLT.320.297.COR` | Approvals (`approvals`, private) | Agent run |
+| `ENG.VLT.320.298.COR` | Tokens used (`tokens_used`) | Agent run |
+| `ENG.VLT.320.299.COR` | Run conversation (`run_conversation`) | Agent run |
+| `ENG.VLT.321.201.COR` | Rule text (`rule_text`) | Rule |
+| `ENG.VLT.321.202.COR` | Rule agent (`rule_agent`) | Rule |

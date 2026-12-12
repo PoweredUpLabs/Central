@@ -43,11 +43,13 @@ Sorted by name.
 | Album | `ENG.VLT.320.202.COR` | pack | Short text | User | Audio | The album a track belongs to. | `audioAlbum` | Media files (proposed) | With pack |
 | Allowed types | `ENG.VLT.320.203.COR` | system | Objects (Type) | User | Property | For a property that links objects, the types it may point to. | `relationFormatObjectTypes` | — | Alpha |
 | Aperture | `ENG.VLT.320.204.COR` | pack | Short text | App | Image | Camera aperture read from the photo. | `aperture` | Media files (proposed) | With pack |
+| Approvals | `ENG.VLT.320.297.COR` | pack | Long text (structured, private) | App | Agent run | Each approval card the run raised and the owner's answer (Allowed once, Declined or Stopped). Private: never syncs to share peers. Stored as `approvals` (#141; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
 | Artist | `ENG.VLT.320.205.COR` | pack | Short text | User | Audio | Who performed the track. | `artist` | Media files (proposed) | With pack |
 | Assignee | `ENG.VLT.320.206.COR` | user (default) | Objects (Space member, Person) | User | Task | Who is doing the task. | `assignee` | — | Alpha |
 | Author | `ENG.VLT.320.207.COR` | pack | Objects (Person) | User | Book | Who wrote it. | `author` | `pack-media-library` | With pack |
 | Backlinks | `ENG.VLT.320.208.COR` | system | Objects | App | Every object | Objects that link to this one. | `backlinks` | — | Alpha |
 | Camera | `ENG.VLT.320.209.COR` | pack | Short text | App | Image | Camera model read from the photo. | `camera` | Media files (proposed) | With pack |
+| Changed objects | `ENG.VLT.320.296.COR` | pack | Long text (object ids) | App | Agent run | Objects the run created or changed, in order. Stored as `changed_objects` (#141; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
 | Collection items | `ENG.VLT.320.210.COR` | system | Objects (ordered) | User | Collection | The objects in a collection, in their saved order. | — (Anytype keeps the list inside the collection) | — | Alpha |
 | Company | `ENG.VLT.320.211.COR` | pack | Objects (Company) | User | Person | Where the person works. | `company` | Sovereign CRM (`PCK.CRM`) | With pack |
 | Cooking time | `ENG.VLT.320.212.COR` | pack | Number | User | Recipe | Minutes the recipe takes. | `time` | Kitchen (proposed) | With pack |
@@ -103,9 +105,17 @@ Sorted by name.
 | Priority | `ENG.VLT.320.260.COR` | user (default) | Select | User | Task | How urgent the task is; ships with High, Medium and Low. | `priority` | — | Alpha |
 | Progress | `ENG.VLT.320.261.COR` | pack | Number | User | Goal | How far along the goal is, as a percent. | `progress` | Goals & planning (proposed) | With pack |
 | Properties view | `ENG.VLT.320.288.COR` | system | Select | User | Type | How the header's featured properties are drawn: Line (one row, dot-separated) or List (one per line). Older `collapsible` and `hidden` values read as Line. Set by the Layout widget (`SHL.RSB.320.203.DSK`); stored as `properties_view` (#204; code proposed). | — (Anytype has no stored key for this) | — | Alpha |
+| Provider grantee | `ENG.VLT.320.292.COR` | pack | Short text | App | Agent run | The provider's grantee on Privacy & sharing; Undo works only while it is on. Stored as `provider_grantee` (#141; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
 | Query source | `ENG.VLT.320.262.COR` | system | Objects (Type, Property) | User | Query | The types and property rules the query watches. | `setOf` | — | Alpha |
 | Released year | `ENG.VLT.320.263.COR` | pack | Number | User | Audio | Year the track came out. | `releasedYear` | Media files (proposed) | With pack |
 | Routing preference | `ENG.VLT.320.264.COR` | pack | Select | User | Agent | Whether the agent uses a local model, a remote one, or picks per task. | — | AI plugin (`plugins/ai`) | With pack |
+| Rule agent | `ENG.VLT.321.202.COR` | pack | Short text (object id) | User | Rule | The Agent a rule is for; empty means every agent in the Space. Stored as `rule_agent` (#141; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
+| Rule text | `ENG.VLT.321.201.COR` | pack | Long text | User | Rule | The instruction agents follow; the title stands in when it is empty. Stored as `rule_text` (#141; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
+| Run agent | `ENG.VLT.320.290.COR` | pack | Short text (object id) | App | Agent run | The Agent that ran. Stored as `run_agent` (#141; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
+| Run conversation | `ENG.VLT.320.299.COR` | pack | Short text (object id) | App | Agent run | The conversation the run belongs to. Stored as `run_conversation` (#141; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
+| Run model | `ENG.VLT.320.293.COR` | pack | Short text | App | Agent run | The model used. Stored as `run_model` (#141; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
+| Run provider | `ENG.VLT.320.291.COR` | pack | Short text (object id) | App | Agent run | The provider connector used. Stored as `run_provider` (#141; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
+| Run status | `ENG.VLT.320.294.COR` | pack | Select | App | Agent run | Running, Waiting, Done, Declined, Stopped, Failed or Undone. Stored as `run_status` (#141; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
 | Shared with | `ENG.VLT.320.289.COR` | system | Structured (app only) | App | Every object | Who can reach this object (people, Spaces, AI, plugins, public pages), how, and whether they see private properties. Computed from the access ledger, never stored, and shown only to the owner. | — (Anytype keeps sharing in space invites) | — | Alpha |
 | Size | `ENG.VLT.320.265.COR` | system | Number | App | File, Image | File size in bytes. | `sizeInBytes` | — | Alpha |
 | Snippet | `ENG.VLT.320.266.COR` | system | Long text | App | Every object | A short preview of the body; it stands in for the title on a note without one. | `snippet` | — | Alpha |
@@ -120,6 +130,8 @@ Sorted by name.
 | Tasks | `ENG.VLT.320.275.COR` | user (default) | Objects (Task) | User | Project | The tasks that belong to the project. | `tasks` | — | Alpha |
 | Temperature | `ENG.VLT.320.276.COR` | pack | Number | User | Agent | How varied the agent's answers are. | — | AI plugin (`plugins/ai`) | With pack |
 | Template version | `ENG.VLT.320.277.COR` | system | Number | App | Template, objects made from one | Which version of a template an object came from. | `revision` | — | Later |
+| Tokens used | `ENG.VLT.320.298.COR` | pack | Number | App | Agent run | Tokens the run used. Stored as `tokens_used` (#141; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
+| Tool calls | `ENG.VLT.320.295.COR` | pack | Long text (structured, private) | App | Agent run | Each tool call with its effect class, target, arguments with credentials removed, decision and the changes Undo needs. Private: never syncs to share peers. Stored as `tool_calls` (#141; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
 | Track number | `ENG.VLT.320.278.COR` | pack | Number | User | Audio | Position on the album. | `audioAlbumTrackNumber` | Media files (proposed) | With pack |
 | Type | `ENG.VLT.320.279.COR` | system | Objects (Type) | User | Every object | The object's one type. | `type` | — | Alpha |
 | Type properties | `ENG.VLT.320.280.COR` | system | Objects (Property) | User | Type | The properties every object of the type gets, each placed in Header (featured), Properties panel (sidebar), files or hidden. | `recommendedRelations`, `recommendedFeaturedRelations`, `recommendedHiddenRelations`, `recommendedFileRelations` | — | Alpha |
@@ -135,8 +147,8 @@ Sorted by name.
 |---|---|---|---|---|
 | system | 38 | 13 | — | 51 |
 | user (default) | 10 | 2 | — | 12 |
-| pack | — | — | 24 | 24 |
-| **Total** | **48** | **15** | **24** | **87** |
+| pack | — | — | 36 | 36 |
+| **Total** | **48** | **15** | **36** | **99** |
 
 ## Notes
 

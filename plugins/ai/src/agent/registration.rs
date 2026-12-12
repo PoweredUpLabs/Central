@@ -7,6 +7,9 @@ use central_plugin_sdk::{
     SpaceSection, SpaceSectionRow, TypeRegistration,
 };
 
+use super::rules::{RULE_PROPERTY_KEYS, RULE_TYPE};
+use super::run::{RunStatus, AGENT_RUN_PROPERTY_KEYS, AGENT_RUN_TYPE};
+
 const AGENT_TYPE: &str = "system/agent";
 const AGENT_PANEL: &str = "agt.hq";
 
@@ -22,6 +25,16 @@ impl TypeRegistration for AgentTypeRegistration {
                     "temperature".to_string(),
                 ])
                 .with_opens_panel(AGENT_PANEL),
+            ContributedType::new(
+                AGENT_RUN_TYPE,
+                "Agent run",
+                "Agent runs",
+                "schedule",
+                "basic",
+            )
+            .with_property_keys(AGENT_RUN_PROPERTY_KEYS.map(str::to_string).to_vec()),
+            ContributedType::new(RULE_TYPE, "Rule", "Rules", "description", "note")
+                .with_property_keys(RULE_PROPERTY_KEYS.map(str::to_string).to_vec()),
         ]
     }
 
@@ -41,6 +54,37 @@ impl TypeRegistration for AgentTypeRegistration {
             ContributedProperty::new("temperature", "temperature", "number")
                 .with_default(json!(0.2))
                 .with_description("Sampling temperature"),
+            // Agent run (#141).
+            ContributedProperty::new("run_agent", "run_agent", "text")
+                .with_description("Agent that ran"),
+            ContributedProperty::new("run_provider", "run_provider", "text")
+                .with_description("Provider connector used"),
+            ContributedProperty::new("provider_grantee", "provider_grantee", "text")
+                .with_description("Provider grantee on Privacy & sharing; Undo needs it on"),
+            ContributedProperty::new("run_model", "run_model", "text")
+                .with_description("Model used"),
+            ContributedProperty::new("run_status", "run_status", "select")
+                .with_options(RunStatus::ALL.map(|s| s.as_str().to_string()).to_vec())
+                .with_default(json!(RunStatus::Running.as_str()))
+                .with_description("Where the run stands"),
+            ContributedProperty::new("tool_calls", "tool_calls", "long_text")
+                .with_private()
+                .with_description("Tool calls, arguments without credentials, and changes"),
+            ContributedProperty::new("changed_objects", "changed_objects", "long_text")
+                .with_description("Objects the run created or changed"),
+            ContributedProperty::new("approvals", "approvals", "long_text")
+                .with_private()
+                .with_description("Approval cards and the owner's answers"),
+            ContributedProperty::new("tokens_used", "tokens_used", "number")
+                .with_default(json!(0))
+                .with_description("Tokens the run used"),
+            ContributedProperty::new("run_conversation", "run_conversation", "text")
+                .with_description("Conversation the run belongs to"),
+            // Rule (#141).
+            ContributedProperty::new("rule_text", "rule_text", "long_text")
+                .with_description("The instruction agents follow"),
+            ContributedProperty::new("rule_agent", "rule_agent", "text")
+                .with_description("Agent the rule is for; empty means every agent"),
         ]
     }
 }

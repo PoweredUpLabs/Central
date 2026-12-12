@@ -58,6 +58,7 @@ Sorted by name.
 | Name | Dewey code | Class | Opens as | Description | Anytype equivalent | Suggested pack | Target | In code today |
 |---|---|---|---|---|---|---|---|---|
 | Agent | `ENG.VLT.310.201.COR` | pack | Profile | An AI helper scoped to one Space, with its own instructions, model choice and tool grants. Registered by the AI plugin when it is on; hidden when the plugin is off. | — | AI plugin (`plugins/ai`) | With pack | `ObjectType::Agent` |
+| Agent run | `ENG.VLT.310.242.COR` | pack | Page | One agent turn that wrote, tried an outside call or asked for approval: which agent and provider, the tool calls (private), what changed, the approvals and the tokens used. Undo reverts its writes while the provider is still allowed. Registered by the AI plugin (#141). | — | AI plugin (`plugins/ai`) | With pack | `system/agent_run` (`plugins/ai/src/agent/run.rs`) |
 | Audio | `ENG.VLT.310.202.COR` | pack | File | A sound file with a player and track details. Until the pack is installed, audio is kept as a File. | `audio` | Media files (proposed) | With pack | `ObjectType::Audio` |
 | Book | `ENG.VLT.310.203.COR` | pack | Page | A book to read or already read, with author and status. | `book` | `pack-media-library` | With pack | `ObjectType::Book` |
 | Bookmark | `ENG.VLT.310.204.COR` | user (default) | Bookmark | A saved web address that fetches a title, description and preview picture. Locked in Anytype; Central adds it after alpha. | `bookmark` | — | Later | `ObjectType::Bookmark` |
@@ -85,6 +86,7 @@ Sorted by name.
 | Query | `ENG.VLT.310.227.COR` | system | Query | A live list of every object that matches chosen types and property rules. | `set` | — | Alpha | `ObjectType::Query` |
 | Receipt | `ENG.VLT.310.228.COR` | pack | Page | Proof of a purchase. | — | [`pack-freelance-ops`](../../packs/pack-freelance-ops/type-pack.json) (Packs tab, or with a plugin that needs it) | With pack | `ObjectType::Receipt` |
 | Recipe | `ENG.VLT.310.229.COR` | pack | Page | Ingredients and steps for a dish. | `recipe` | Kitchen (proposed) | With pack | `ObjectType::Recipe` |
+| Rule | `ENG.VLT.310.243.COR` | pack | Note | A plain-text instruction for the agents in a Space, or for one agent; added to every session after the agent's prompt, oldest first. Registered by the AI plugin (#141). | — | AI plugin (`plugins/ai`) | With pack | `system/rule` (`plugins/ai/src/agent/rules.rs`) |
 | Share grant | `ENG.VLT.310.230.COR` | system | System | A record of who was given access to what, used to list and revoke shares. | — | — | Later | `ObjectType::ShareGrant` |
 | Show log | `ENG.VLT.310.231.COR` | pack | Page | A record of a show or production that was worked. | — | `pack-community-events` | With pack | `ObjectType::ShowLog` |
 | Space | `ENG.VLT.310.232.COR` | system | System | A separate workspace with its own objects, members and settings. | `space`, `spaceView` | — | Alpha | `SpaceConfig` |
@@ -104,8 +106,8 @@ Sorted by name.
 |---|---|---|---|---|
 | system | 11 | 8 | — | 19 |
 | user (default) | 3 | 1 | — | 4 |
-| pack | — | — | 17 | 17 |
-| **Total** | **14** | **9** | **17** | **40** |
+| pack | — | — | 19 | 19 |
+| **Total** | **14** | **9** | **19** | **42** |
 
 ## Notes
 

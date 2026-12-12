@@ -112,6 +112,10 @@ pub struct ContributedProperty {
     pub options: Vec<String>,
     pub default: Option<serde_json::Value>,
     pub description: String,
+    /// Stored as a private property, so core strips it for grantees that may not see
+    /// private properties (#218 decision 3; #141 Tool calls and Approvals).
+    #[serde(default)]
+    pub private: bool,
 }
 
 impl ContributedProperty {
@@ -123,7 +127,14 @@ impl ContributedProperty {
             options: Vec::new(),
             default: None,
             description: String::new(),
+            private: false,
         }
+    }
+
+    /// Mark the property private (stored in `private_properties`).
+    pub fn with_private(mut self) -> Self {
+        self.private = true;
+        self
     }
 
     pub fn with_options(mut self, options: Vec<String>) -> Self {
@@ -245,6 +256,13 @@ pub trait Host: Send + Sync {
     ) -> Result<(), HostError>;
     /// Type key of an object, used for write checks. Hosts that can't tell return `Unsupported`.
     fn object_type(&self, _object_id: &str) -> Result<Option<String>, HostError> {
+        Err(HostError::Unsupported)
+    }
+    /// Move an object to the bin, checked like [`Self::update_properties`]
+    /// (`ENG.XRT.010.402.COR`). Used by the AI plugin's run Undo (#141).
+    /// Hosts that can't bin return `Unsupported`.
+    fn move_to_bin(&self, object_id: &str) -> Result<(), HostError> {
+        let _ = object_id;
         Err(HostError::Unsupported)
     }
     fn setting(&self, key: &str) -> Option<SettingValue>;
