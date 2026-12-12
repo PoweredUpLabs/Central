@@ -14,6 +14,8 @@ pub mod policy;
 pub mod presets;
 pub mod provider;
 pub mod registration;
+pub mod remote_ask;
+pub mod remote_relay;
 pub mod rules;
 pub mod run;
 pub mod runtime;

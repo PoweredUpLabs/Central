@@ -1162,9 +1162,11 @@ dependencies = [
  "conn-anytype-mcp",
  "cpal",
  "db-core",
+ "db-sync",
  "futures-util",
  "http-body-util",
  "i-slint-backend-testing",
+ "iroh",
  "local-api",
  "msedge-tts",
  "nix",
@@ -1180,6 +1182,7 @@ dependencies = [
  "tokio",
  "tokio-tungstenite 0.30.0",
  "tokio-util",
+ "toml 0.8.2",
  "tower",
  "tracing",
  "tracing-subscriber",
@@ -7874,6 +7877,7 @@ dependencies = [
  "tower",
  "tracing",
  "tracing-subscriber",
+ "ureq 2.12.1",
  "uuid",
  "vault-keys",
 ]
@@ -9634,10 +9638,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "02d1a66277ed75f640d608235660df48c8e3c19f3b4edb6a263315626cc3c01d"
 dependencies = [
  "base64 0.22.1",
+ "flate2",
  "log",
  "once_cell",
  "rustls",
  "rustls-pki-types",
+ "serde",
+ "serde_json",
  "url",
  "webpki-roots 0.26.11",
 ]

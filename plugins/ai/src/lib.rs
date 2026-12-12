@@ -44,12 +44,14 @@ impl Plugin for AiPlugin {
 
     fn activate(&self, host: &dyn Host) -> Result<(), PluginError> {
         voice::app::register_voice_grantees(host)?;
+        agent::remote_ask::register_phone_grantee(host)?;
         voice::app::conversation_turn::bind_conversation_sink();
         let voice = voice::central_talk_env::CentralTalkVoiceEnv::load();
         voice::central_talk_env::apply_to_process(&voice);
         voice::ui::apply_voice_env_file_if_present();
         voice::ui::spawn_embedded_voice_if_enabled();
         agent::schedule::spawn_schedule_loop();
+        agent::remote_relay::spawn_agent_ask_relay();
         Ok(())
     }
 

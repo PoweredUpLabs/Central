@@ -11,9 +11,13 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::sync::RwLock;
 use uuid::Uuid;
 
+mod agent_ask;
 mod ciphertext_relay;
 mod replicate;
 mod sprint32;
+pub use agent_ask::{
+    framed_read_wire, framed_write_wire, run_desktop_session, AgentAskWire, AGENT_ASK_ALPN,
+};
 pub use ciphertext_relay::{ensure_ciphertext, point_space_at_relay, CiphertextRelay};
 pub use replicate::{
     fetch_blob_from_peer, framed_read, framed_write, handle_inbound_blob_stream,

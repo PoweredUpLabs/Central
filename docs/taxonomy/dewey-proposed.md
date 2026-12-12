@@ -324,3 +324,12 @@ when active) and New space `SHL.CHN.410.201.DSK@switcher:new`.
 | `ENG.VLT.320.299.COR` | Run conversation (`run_conversation`) | Agent run |
 | `ENG.VLT.321.201.COR` | Rule text (`rule_text`) | Rule |
 | `ENG.VLT.321.202.COR` | Rule agent (`rule_agent`) | Rule |
+
+# Dewey code for phone agent ask relay (CNTRL-F-019, #145 Part B)
+
+> **Status: proposed 2026-12-12, waiting on Powerline.** `POST /v1/agent/ask` on
+> `apps/server-node` relays to the desktop AI plugin over Iroh (`AGENT_ASK_ALPN`).
+
+| Proposed code | Endpoint / module |
+|---|---|
+| `ENG.SRV.040.206.SVR` | `POST /v1/agent/ask` (`apps/server-node/src/agent_ask.rs`) |

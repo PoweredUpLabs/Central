@@ -40,6 +40,9 @@ axum08 = { package = "axum", version = "0.8.9", features = ["ws", "json", "macro
 central-plugin-sdk = { path = "../../crates/plugin-sdk", features = ["host"] }
 chrono.workspace = true
 db-core.workspace = true
+db-sync.workspace = true
+iroh.workspace = true
+toml = "0.8"
 local-api.workspace = true
 serde.workspace = true
 serde_json.workspace = true

@@ -177,6 +177,30 @@ impl ShellHost {
             listener(request);
         }
     }
+
+    /// Vault-backed settings any plugin may read as `central/<key>`.
+    fn central_vault_setting(&self, key: &str) -> Option<SettingValue> {
+        match key {
+            "account_public_hex" => self
+                .with_vault(|vault| Ok(SettingValue::Text(vault.public_key_hex().to_string())))
+                .ok(),
+            "node_config_toml" => self
+                .with_vault(|vault| {
+                    let Some(doc) = vault.get_object("account-settings").map_err(backend)? else {
+                        return Ok(SettingValue::Text(String::new()));
+                    };
+                    let toml = doc
+                        .public_properties
+                        .get("node_config")
+                        .and_then(PropertyValue::as_text)
+                        .unwrap_or("")
+                        .to_string();
+                    Ok(SettingValue::Text(toml))
+                })
+                .ok(),
+            _ => None,
+        }
+    }
 }
 
 fn backend(e: impl ToString) -> HostError {
@@ -326,11 +350,14 @@ impl Host for ShellHost {
     }
 
     fn setting(&self, key: &str) -> Option<SettingValue> {
-        let (plugin, key) = split(key).ok()?;
+        let (plugin, subkey) = split(key).ok()?;
+        if plugin == "central" {
+            return self.central_vault_setting(subkey);
+        }
         self.prefs
             .lock()
             .expect("plugin prefs")
-            .setting(plugin, key)
+            .setting(plugin, subkey)
             .cloned()
     }
 
