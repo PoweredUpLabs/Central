@@ -6,8 +6,9 @@ use std::sync::Mutex;
 use central_plugin_sdk::serde_json::{json, Value};
 use central_plugin_sdk::{
     export_plugin, Command, CommandOutcome, Commands, EventKind, FieldKind, Host, Manifest,
-    McpTool, McpTools, NodeKind, ObjectQuery, PanelEvent, PanelView, Panels, Plugin, PluginError,
-    SettingField, SettingValue, Settings, SettingsPage, StatusBar, StatusItem, Tone,
+    McpTool, McpTools, NodeKind, ObjectQuery, PanelEvent, PanelView, Panels, Placement, Plugin,
+    PluginError, SettingField, SettingValue, Settings, SettingsPage, StatusBar, StatusItem, Tone,
+    WidgetView, Widgets,
 };
 
 export_plugin!(Hello::default);
@@ -17,6 +18,7 @@ pub const OPEN: &str = "hello.open";
 pub const GREET: &str = "hello.greet";
 pub const STATUS: &str = "hello.status";
 pub const SETTINGS: &str = "hello.settings";
+pub const WIDGET: &str = "hello.widget";
 
 /// Setting keys on the `hello.settings` page.
 pub const LOUD: &str = "loud";
@@ -78,6 +80,32 @@ impl Plugin for Hello {
     }
     fn mcp_tools(&self) -> Option<&dyn McpTools> {
         Some(self)
+    }
+    fn widgets(&self) -> Option<&dyn Widgets> {
+        Some(self)
+    }
+}
+
+/// The example widget: one icon button in the header bar (`ENG.XRT.010.202.COR`).
+impl Widgets for Hello {
+    fn view(&self, _host: &dyn Host, widget_id: &str) -> Result<WidgetView, PluginError> {
+        if widget_id != WIDGET {
+            return Err(PluginError::UnknownId(widget_id.to_string()));
+        }
+        Ok(WidgetView::new("Hello", Placement::Header).header_node(
+            "greet",
+            NodeKind::IconButton {
+                icon: "hand".into(),
+                label: "Greet".into(),
+            },
+        ))
+    }
+
+    fn on_event(&self, _host: &dyn Host, event: PanelEvent) -> Result<(), PluginError> {
+        if event.panel_id != WIDGET || event.node_id != "greet" {
+            return Err(PluginError::UnknownId(event.node_id));
+        }
+        Ok(())
     }
 }
 

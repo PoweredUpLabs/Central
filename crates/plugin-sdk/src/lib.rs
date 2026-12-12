@@ -26,9 +26,9 @@ pub use local_runtime::{
     ContributedRuntimeHealth,
 };
 pub use manifest::{
-    effective_tier, is_compatible, is_kebab, sdk_label, Category, Contributes, Manifest,
-    ManifestError, ManifestWarning, Permissions, PluginInfo, Requires, Tier, TierProof,
-    FIRST_PARTY_PREFIX,
+    default_install_warning, effective_default_installed, effective_tier, is_compatible, is_kebab,
+    sdk_label, Category, Contributes, Manifest, ManifestError, ManifestWarning, Permissions,
+    PluginInfo, Requires, Tier, TierProof, FIRST_PARTY_PREFIX,
 };
 pub use seams::*;
 

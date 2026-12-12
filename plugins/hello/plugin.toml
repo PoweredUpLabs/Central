@@ -24,6 +24,7 @@ status_items = ["hello.status"]
 channel_pins = []
 settings_pages = ["hello.settings"]
 mcp_tools = ["greet"]
+widgets = ["hello.widget"]
 
 [requires]
 packs = []

@@ -645,6 +645,9 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `ENG.XRT.010.201.COR` `crates/plugin-sdk` seams, `Host` trait and host registry with permission checks (📋) — #213, tests: `eng_xrt_010_201_*`
 - `ENG.XRT.010.401.COR` `crates/plugin-sdk` SDK version compatibility (📋) — #213, tests: `eng_xrt_010_401_*`
 - `ENG.XRT.010.402.COR` Plugin host reads through the plugin grantee in the access ledger (`query_for_plugin`) (📋) — #218, tests: `eng_xrt_010_402_*`
+- `ENG.XRT.010.103.COR` `crates/plugin-sdk` default-installed first-party plugins (`default_installed`, honoured only in a first-party build) (🧪) — #317, tests: `eng_xrt_010_103_*`
+- `ENG.XRT.010.202.COR` `crates/plugin-sdk` widget seam: `Widgets`, `WidgetView`, `Placement`, `Countdown`, `IconButton` and `Rows` nodes, `Seam::Widget` (🧪) — #317, tests: `eng_xrt_010_202_*`
+- `ENG.XRT.010.203.COR` `crates/plugin-sdk` host additions: wake timers, notices (`notify`), a plugin's own settings (`set_setting`), range queries (`ObjectQuery::between`) (🧪) — #317, tests: `eng_xrt_010_203_*`
 - `ENG.XRT.510.501.COR` `crates/plugin-sdk` MCP tool registry and routing for plugins; each tool carries an `EffectClass` for the MCP policy gate (🧪) — #213/#298, tests: `eng_xrt_510_501_*`
 
 **ENG.SRV**
@@ -810,3 +813,4 @@ Figma "Central — Team Library" Getting started → Dewey index changelog.
 | 2026-12-12 | Added `PLG.AIX.660.201.COR` (child-process supervisor) and planned `AGT.RTR.210.502.COR`, `210.503.COR`, `210.504.COR` (ACP adapter, outside MCP client, one-shot CLI), CNTRL-F-016, #142 | Claude |
 | 2026-12-12 | `AGT.RTR.210.504.COR` (one-shot CLI fallback) built and tested, planned → 🧪, CNTRL-F-016, #142 | Claude |
 | 2026-12-12 | Added `PLG.AIX.510.401`, `510.501`, `AGT.CMD.110.201`, `AGT.CMD.210.205`, `AGT.CMD.210.208`, `AGT.OBJ.310.201`; reworded `AGT.OBJ.110.404` (Tool grants allow, ask or never); Agent run `ENG.VLT.310.242` and Rule `ENG.VLT.310.243` types in `types.md`; their 12 properties proposed in `dewey-proposed.md` (CNTRL-F-015, #141) | Claude |
+| 2026-12-12 | Added `ENG.XRT.010.103.COR` (default-installed first-party plugins), `ENG.XRT.010.202.COR` (widget seam) and `ENG.XRT.010.203.COR` (wake timers, notices, plugin settings, range queries), built and tested, CNTRL-F-060, #317. Figma index mirror still to do | Claude |

@@ -39,6 +39,8 @@ pub struct PluginInfo {
     pub authors: Vec<String>,
     pub license: String,
     pub repository: Option<String>,
+    /// Install on first run. Only honoured in a first-party build (`ENG.XRT.010.103.COR`).
+    pub default_installed: bool,
 }
 
 /// Trust tier, used by the Marketplace to sort. Kebab case in TOML.
@@ -152,6 +154,8 @@ pub struct Permissions {
     pub secrets: bool,
     /// May read the MCP catalog and call other plugins' tools.
     pub serve_mcp: bool,
+    /// May show notices (`Host::notify`, `ENG.XRT.010.203.COR`).
+    pub notify: bool,
 }
 
 /// The `[contributes]` table: every id a plugin may offer through a seam.
@@ -168,6 +172,8 @@ pub struct Contributes {
     pub types: Vec<String>,
     pub type_properties: Vec<String>,
     pub space_sections: Vec<String>,
+    /// Widget ids (`ENG.XRT.010.202.COR`); share the seam namespace with panels and commands.
+    pub widgets: Vec<String>,
 }
 
 /// The `[requires]` table.
@@ -187,6 +193,7 @@ pub enum ManifestWarning {
     UnknownKey(String),
     UnknownCategory(String),
     UnknownTier(String),
+    DefaultInstallNeedsFirstParty,
 }
 
 impl std::fmt::Display for ManifestWarning {
@@ -197,6 +204,12 @@ impl std::fmt::Display for ManifestWarning {
                 write!(f, "unknown category `{c}`, read as misc")
             }
             ManifestWarning::UnknownTier(t) => write!(f, "unknown tier `{t}`, read as community"),
+            ManifestWarning::DefaultInstallNeedsFirstParty => {
+                write!(
+                    f,
+                    "default_installed is only honoured in a first-party build"
+                )
+            }
         }
     }
 }
@@ -252,6 +265,7 @@ impl Manifest {
         let authors = t.opt_list("authors")?;
         let license = t.opt_str("license")?.unwrap_or_default();
         let repository = t.opt_str("repository")?;
+        let default_installed = t.opt_bool("default_installed")?;
         t.finish(&[
             "id",
             "name",
@@ -264,6 +278,7 @@ impl Manifest {
             "authors",
             "license",
             "repository",
+            "default_installed",
         ]);
 
         if !is_kebab(&id) {
@@ -300,6 +315,7 @@ impl Manifest {
             network: p.opt_list("network")?,
             secrets: p.opt_bool("secrets")?,
             serve_mcp: p.opt_bool("serve_mcp")?,
+            notify: p.opt_bool("notify")?,
         };
         p.finish(&[
             "read_types",
@@ -307,6 +323,7 @@ impl Manifest {
             "network",
             "secrets",
             "serve_mcp",
+            "notify",
         ]);
 
         let contrib_t = table(&root, "contributes")?.unwrap_or(&empty);
@@ -322,6 +339,7 @@ impl Manifest {
             types: c.opt_list("types")?,
             type_properties: c.opt_list("type_properties")?,
             space_sections: c.opt_list("space_sections")?,
+            widgets: c.opt_list("widgets")?,
         };
         c.finish(&[
             "panels",
@@ -334,6 +352,7 @@ impl Manifest {
             "types",
             "type_properties",
             "space_sections",
+            "widgets",
         ]);
         check_duplicates(&contributes)?;
 
@@ -360,6 +379,7 @@ impl Manifest {
                 authors,
                 license,
                 repository,
+                default_installed,
             },
             permissions,
             contributes,
@@ -412,6 +432,22 @@ pub fn effective_tier(declared: Tier, id: &str, proof: TierProof) -> Tier {
     }
 }
 
+/// Whether the shell installs a plugin on first run (`ENG.XRT.010.103.COR`). Only a first-party
+/// build with the reserved id prefix can ask for it.
+pub fn effective_default_installed(declared: bool, id: &str, proof: TierProof) -> bool {
+    declared && proof == TierProof::FirstPartyBuild && id.starts_with(FIRST_PARTY_PREFIX)
+}
+
+/// The warning for a manifest that asks for a first-run install it may not have.
+pub fn default_install_warning(
+    declared: bool,
+    id: &str,
+    proof: TierProof,
+) -> Option<ManifestWarning> {
+    (declared && !effective_default_installed(declared, id, proof))
+        .then_some(ManifestWarning::DefaultInstallNeedsFirstParty)
+}
+
 /// Lowercase kebab case: `a-z`, `0-9` and single inner hyphens.
 pub fn is_kebab(id: &str) -> bool {
     !id.is_empty()
@@ -450,6 +486,7 @@ fn check_duplicates(c: &Contributes) -> Result<(), ManifestError> {
         .chain(&c.status_items)
         .chain(&c.channel_pins)
         .chain(&c.settings_pages)
+        .chain(&c.widgets)
     {
         if !seen.insert(id.as_str()) {
             return Err(ManifestError::DuplicateContribution(id.clone()));
