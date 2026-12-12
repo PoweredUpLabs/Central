@@ -55,7 +55,7 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
 ### 4. Color system (UI)
 
 * Surfaces and chrome: Central's own tokens in `design-tokens.slint`.
-* **Components and icons:** Central's own library, designed in Figma, implemented in Slint, and reused for the WebAssembly web app. No Google Material Design or other third-party kit (see `docs/rules/design-system.md`).
+* **Components and icons:** Central's own library, designed in Figma, implemented in Slint, and reused for the WebAssembly web app. Shell UI uses Material Symbols Outlined SVGs only; no Material 3 / Material You component kit or other parallel UI kit (see `docs/rules/design-system.md`).
 * **Accent:** user-selectable (settings / pages).
 * **Basic palette (≥10 colors):** available for property tags, cards, Kanban columns, and other quick labels.
 

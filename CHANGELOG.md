@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-085 (branch `cursor/material-symbols-icons-b947`, PR #374): Shell UI icons are Material Symbols Outlined (weight 400, 24 px), not Material 3 / Material You; Lucide archived under `apps/central-shell/ui/icons/archived-lucide/`; policy updated in `AGENTS.md`, `agent-guide.md`, and `docs/rules/design-system.md` (2026-12-12, Joshua Paroline); voice-tray icons in shell and `plugins/ai/ui/icons` (`SHL.ENT.010.003.DSK`).
+
 - CNTRL-T-076 (#881): rustc/clippy hygiene — shell test `label_count` uses `.len()`,
   drop duplicate `#[allow(dead_code)]` in `plugins/ai` harness, remove unused
   `ext-runtime` crate deps, inherit workspace lints on `vault-keys` and
@@ -25,8 +27,6 @@ Every entry names its pull request or branch. "Open" means not merged into
 - CNTRL-T-075 (#880): mechanical sweep of retired `SHL.CHN`→`SHL.DOK` and `SHL.SPC`→`SHL.ARL`
   in source, tests and current docs; `SHL.SPC.210.101/.201/.202` left for Powerline; parked
   #260/#326 files skipped.
-- CNTRL-T-072 (#780): `dewey.md` 3.6.0 adds 26 Settings, Space settings and vault
-  entry codes (branch `claude/dewey-settings-vault-codes`).
 - CNTRL-F-133 (#428): add `docs/catalog/templates.md` documenting starter templates
   (Blank, Projects, Wiki, Journal) from `starter_templates.rs` (branch
   `cursor/cntrl-f-133-catalog-templates-67db`).
