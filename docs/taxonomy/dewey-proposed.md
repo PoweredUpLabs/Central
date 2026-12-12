@@ -1,6 +1,6 @@
 # Dewey proposed codes inbox
 
-**Version: 1.1.0** (baseline **1.0.0** = proposal inbox before document semver and the CNTRL-T-041 master list).
+**Version: 0.2.0** (paired with `dewey.md` **0.2.0**).
 
 ### Semantic versioning (this document)
 
@@ -8,15 +8,17 @@
 - **MINOR**: codes are added without breaking anything (new codes, types or layers).
 - **PATCH**: fixes and clarifications.
 
+From here on, version bumps on this document follow the rules above.
+
 ## Changelog
 
-### 1.1.0 (2026-12-12) — CNTRL-T-041, #370 (+ overlap with CNTRL-T-039 / PR #367)
+### 0.2.0 (2026-12-12)
 
-- Full **pending proposals** master list; **`APP`** layer registered in `dewey.md`; **`APP.AGT`**, **`APP.SKL`**, **`HUB.TPL`**, migration flags, extension-guide manifest hooks; supersede **`SHL.APP`**, **`MKT.SKL`**, **`AGT.SKL`**.
+Baseline after the refactor; adds the **APP** layer (#370), semver rules, and the full proposed list (**APP**, **APP.SKL**, **APP.AGT**, **HUB.TPL**, migration flags, manifest hooks); supersedes **`SHL.APP`**, **`MKT.SKL`**, **`AGT.SKL`**. CNTRL-T-041; overlaps PR #367.
 
-### 1.0.0
+### Pre-semver history
 
-- Historical per-topic proposal sections (pre-versioning inbox).
+Historical per-topic proposal sections below predate document semver pairing with `dewey.md`.
 
 ---
 

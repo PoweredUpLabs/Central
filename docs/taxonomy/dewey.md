@@ -2,13 +2,15 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 4.1.0** (baseline **4.0.0** = locked v4 grammar and registry before the **APP** layer; `v4-*.yaml` use `schemaVersion: 4`, which names the grammar generation, not this document semver).
+**Version: 0.2.0**
 
 ### Semantic versioning (this document)
 
 - **MAJOR**: an established code breaks, meaning an existing code's meaning or address changes so that existing references break.
 - **MINOR**: codes are added without breaking anything (new codes, types or layers).
 - **PATCH**: fixes and clarifications.
+
+From here on, version bumps on this document follow the rules above. (`v4-*.yaml` `schemaVersion: 4` names the Dewey **grammar** generation, not this file’s semver.)
 
 # Central Dewey index — Collaborative Spec (v4: 3-Letter Marketplace, Dashboard & Agent Edition)
 
@@ -822,13 +824,11 @@ When sprint/YAML catches up: wiki folder vs widgets rail on `SHL.SPC.260.201`, S
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" Getting started → Dewey index changelog.
 
-### 4.1.0 (2026-12-12) — CNTRL-T-041, #370
+### 0.2.0 (2026-12-12)
 
-| Date | Change | By |
-|---|---|---|
-| 2026-12-12 | Added **`APP`** system layer (LLL): first- and third-party **applications** with their own lifecycle and UI surfaces (canvas, widget, sidebar, taskbar, Wear OS, phone) — the dock. Candidate modules **(proposed)** in `dewey-proposed.md`. Document semver **4.1.0** (MINOR; no existing address changes). | Grokbot |
+Baseline after the refactor; adds the **APP** layer (#370), semver rules, and the full proposed list in `dewey-proposed.md` (**APP**, **APP.SKL**, **APP.AGT**, **HUB.TPL**, migration flags, extension-guide manifest hooks). Paired with `dewey-proposed.md` **0.2.0**. CNTRL-T-041.
 
-### 4.0.0 — locked v4 grammar through 2026-12-12
+### Pre-semver history (dated)
 
 | Date | Change | By |
 |---|---|---|
