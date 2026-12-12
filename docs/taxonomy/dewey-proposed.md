@@ -347,7 +347,24 @@ when active) and New space `SHL.CHN.410.201.DSK@switcher:new`.
 > layouts, and object starters. Layer stays **`HUB`** (public community spaces), distinct
 > from **`PCK.*`** (Space schema packs). Marketplace browse via **`MKT.THB`**. Alternate
 > if rejected: standalone **`COM`** layer **(not preferred)** — see
-> `docs/developers/sdk/extension-types.md` §1.7.
+> `docs/developers/sdk/extension-types.md` §1.8.
+
+# Agent Skills — MKT.SKL module (CNTRL-T-039, #366)
+
+> **Status: proposed 2026-12-12, waiting on Powerline.** **Skill** extension type:
+> packaged agent playbooks (instructions, tool bindings, parameter schemas,
+> optional examples and MCP effect-class guardrails) installable from the marketplace
+> and bundlable in Packs. See `docs/developers/sdk/extension-types.md` §1.3.
+>
+> *Alternative (one line):* **`MKT.SKL`** fits marketplace **listing** UI (`MKT.TPL`,
+> `MKT.TPK`, `MKT.THB`); **`AGT.SKL`** fits **agent definition / runtime** objects under
+> `plugins/ai` — Powerline chooses listing, runtime, or both.
+
+| Proposed code | Slot | What it covers |
+|---|---|---|
+| `MKT.SKL` | module `MMM` | Skills tab / browse-install cards in Extension Library |
+| `MKT.SKL.210.201.DSK` | Skill detail + install confirm | Pre-install summary for a skill bundle **(proposed)** |
+| `AGT.SKL` | module `MMM` *(alternate)* | Skill definition objects in agent catalog / Pepper loop **(proposed)** |
 
 | Proposed code | Subtype / slot | What it covers |
 |---|---|---|

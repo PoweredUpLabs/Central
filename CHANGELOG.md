@@ -16,14 +16,16 @@ Every entry names its pull request or branch. "Open" means not merged into
 ## [Unreleased]
 
 - CNTRL-T-039 (#366, branch `grok/cntrl-t-039-extension-taxonomy`, PR #367): Central developer
-  guide `docs/developers/sdk/extension-types.md` — six types including **Tool** (`TOL.*`, no UI);
-  **Community Templates** (subtypes, **portability spec**, Pack **`contents`** kinds — Community
-  Pack container + **`dependencies[]`** (`type` open-ended), exhaustive **`install_summary`** /
-  **`MANIFEST.md`** one-source rule, bundlable-above-core principle, and schema `contents`),
-  **Unified Object Type and Property Library** (§9 — canonical `lib:*` ids, aliases, reuse rules;
-  full catalogue is follow-up), and **`HUB.TPL.*` (proposed)**; six extension types + Extension
-  catch-all; tiers; six surfaces; decision tree (content/Pack/Community Template, then
-  App→Plugin→Tool→Connector→Pack→Extension); updated grids; Tempo/Billbot Tool vs surface split.
+  guide `docs/developers/sdk/extension-types.md` — **seven** extension types including **Skill**
+  (`MKT.SKL.*` / `AGT.SKL.*` **proposed** — agent playbooks vs **Tool** capabilities), **Tool**
+  (`TOL.*`, no UI); **Community Templates** (subtypes, **portability spec**, Pack **`contents`**
+  kinds — Pack container + **`dependencies[]`** (`type` open-ended, incl. `skill`), exhaustive
+  **`install_summary`** / **`MANIFEST.md`** one-source rule, bundlable-above-core principle, and
+  schema `contents`), **Unified Object Type and Property Library** (§9 — canonical `lib:*` ids,
+  aliases, reuse rules; full catalogue is follow-up), and **`HUB.TPL.*` (proposed)**; tiers; six
+  surfaces; decision tree (content/Pack/Community Template, then
+  App→Plugin→**Skill**→Tool→Connector→Pack→Extension); updated grids; Tempo/Billbot Tool vs
+  surface split.
 - CNTRL-F-082 (#362, branch `grok/cntrl-f-082-accent-m3-seed`): Default accent from Material 3 seed `#3D0066` (`color-accent-primary` / focus `#E0B6FF`, `color-on-accent` `#481271`); Central Shell foundation greys (Q2 option B) on canvas, rails, cards, elevated inner rail, and active surface (`SHL.HST.010.002`).
 - CNTRL-T-038 (#363): Document Figma MCP rules in `AGENTS.md` §7 (`### Figma automation: batch tool calls`): Queue / Wait / Confirm before each job, batch into single calls, rate-limit context, backups, no Team Library publish without Powerline; pointer in `docs/rules/design-system.md`.
 - CNTRL-T-037 (#360): Rename canonical Dewey segment labels SSS→**CCC** (component) and FFF→**III** (implementation) in taxonomy docs and Figma PREFIX LEGEND mirror (`dewey.md` §8.1); incident suffix label `-NNN`; YAML `segment:` keys unchanged; Dewey IDs unchanged.
