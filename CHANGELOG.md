@@ -15,11 +15,11 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
-- CNTRL-T-039 (#366, branch `grok/cntrl-t-039-extension-taxonomy`): Central-specific developer
-  guide `docs/developers/sdk/extension-types.md` — five types (App, Plugin, Connector,
-  Extension, Pack), four ownership tiers, 5×4 matrix, `tool-*` vs Extension honesty, pack JSON
-  and `installed-surfaces` injectors; links from `docs/developers/README.md` and
-  `crates/plugin-sdk/README.md`.
+- CNTRL-T-039 (#366, branch `grok/cntrl-t-039-extension-taxonomy`, PR #367): Central-specific
+  developer guide `docs/developers/sdk/extension-types.md` — five extension types, four ownership
+  tiers, six surface types (canvas, widget, sidebar, taskbar, Wear OS, phone), Lego-bits / Tempo
+  (`TOL.TIM`) example, 6×5 surface×type grid, 5×4 tier matrix; proposed `[[surfaces]]` in
+  `plugin.toml`; links from `docs/developers/README.md` and `crates/plugin-sdk/README.md`.
 - CNTRL-F-082 (#362, branch `grok/cntrl-f-082-accent-m3-seed`): Default accent from Material 3 seed `#3D0066` (`color-accent-primary` / focus `#E0B6FF`, `color-on-accent` `#481271`); Central Shell foundation greys (Q2 option B) on canvas, rails, cards, elevated inner rail, and active surface (`SHL.HST.010.002`).
 - CNTRL-T-038 (#363): Document Figma MCP rules in `AGENTS.md` §7 (`### Figma automation: batch tool calls`): Queue / Wait / Confirm before each job, batch into single calls, rate-limit context, backups, no Team Library publish without Powerline; pointer in `docs/rules/design-system.md`.
 - CNTRL-T-037 (#360): Rename canonical Dewey segment labels SSS→**CCC** (component) and FFF→**III** (implementation) in taxonomy docs and Figma PREFIX LEGEND mirror (`dewey.md` §8.1); incident suffix label `-NNN`; YAML `segment:` keys unchanged; Dewey IDs unchanged.

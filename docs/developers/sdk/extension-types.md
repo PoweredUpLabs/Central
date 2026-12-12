@@ -1,11 +1,13 @@
-# Central extension types and ownership tiers
+# Central extension types, ownership tiers, and surfaces
 
 > **Work item:** `CNTRL-T-039` (#366)  
 > **Audience:** Anyone extending Central — the Slint shell (`apps/central-shell`), a vault partition (**Space**), or the Extension Library.
 
 Central is one **shell**, one **vault**, and many **Spaces**. Everything inside the vault is an **object** with a **type** and **properties**; **views** project objects on Zone 4; **packs**, **plugins**, **connectors**, and **tools** install into a Space through the marketplace (`MKT.*`) or the compile-time surface catalog (`crates/installed-surfaces`).
 
-This guide names **five extension types** (what you are building) and **four ownership tiers** (who ships it and how it reaches a vault). The dimensions are **orthogonal**: a **connector** can be local-only or community-published; a **pack** can be first-party while the **plugins** it references stay optional.
+This guide names **five extension types** (what you are building), **four ownership tiers** (who ships it and how it reaches a vault), and **six surface types** (where the user sees it in or around the shell). All three dimensions are **orthogonal**: one **plugin** can be first-party, ship on the marketplace, and mount both a **canvas** view and a **widget**; a **pack** can inject **canvas** views without owning a **phone** app.
+
+One crate can implement **multiple surfaces** (“Lego bits”) under one Dewey module family — see §3 and the Tempo / **time engine** example (`extensions/tool-time-engine`, `TOL.TIM`).
 
 Addressing uses Dewey v4: `LLL.MMM.CCC.III.PPP`. The last segment `PPP` is a **platform** (`DSK`, `COR`, `SVR`, …), never an ownership marker. Say **property**, never relation.
 
@@ -283,7 +285,116 @@ Tiers describe **provenance and distribution** into a vault — not Dewey `PPP`.
 
 ---
 
-## 3. Type × ownership matrix (5 × 4)
+## 3. Six surface types (where UI lives)
+
+A **surface** is a mount point in or around `central-shell` (or a sibling **App** on another `PPP`). Surfaces are declared per feature, not per extension type: the same `tool-time-engine` logic can feed a Zone 4 timeline (**canvas**), a bento card (**widget**), and a dock timer (**taskbar**).
+
+`central-plugin-sdk` today exposes **seams** (`panels`, `commands`, `topbar_launchers`, …) in `[contributes]` — not a `[[surfaces]]` table. Treat seams as today's desktop implementation; the table below is the **product model** this guide uses. **(proposed)** unify with explicit surface declarations in `plugin.toml` (§3.7).
+
+### 3.1 Surface reference (four columns each)
+
+| Surface | What it renders | Where it lives (Central shell) | Detach from shell? | Lifecycle · host |
+|---------|-----------------|--------------------------------|--------------------|------------------|
+| **Canvas** | Full Zone 4 body: block editor (`CVS.BLK`), query/board/timeline **views** (`CVS.QRY`), or dashboard canvas (`CVS.DSH` when the layout is the main mode) | Zone 4 · e.g. `TOL.TIM.210.201.DSK` (timeline / auto-scheduler mount), `TOL.LDG.210.201.DSK` (ledger view), `CVS.BLK.180.203.DSK` (block chrome) | **No** — always inside the shell window's canvas | **Start:** Space selected + user opens view/object. **Stop:** navigate away or close object tab (`SHL.TOP.115.101.DSK`). **Host:** `central-shell` + `ui-bridge` models |
+| **Widget** | Small card or pill: bento slot on a dashboard, timer chip, status strip | Bento router `CVS.DSH.010.001.DSK`; tool widgets in **300** slots on `CVS.DSH` or tool module **310** (e.g. `TOL.TIM.310.101.DSK` Active Billable Timer); top-bar pill `TOL.TIM.350.201.DSK` (`SHL.TOP`) | **Yes (goal)** — pin to Space dashboard (`CVS.DSH.220.101.DSK`), later OS desk/phone/watch per product design; today mostly in-shell | **Start:** dashboard visible or top bar shown. **Suspend:** shell minimized (widgets may persist on dashboard layout). **Host:** shell; detached copies would be separate `App` hosts **(proposed)** |
+| **Sidebar** | Inspector rows, edit-type band, tool shortcut links, plugin **panel** data shown in Zone 5 | Zone 5 `SHL.RSB.*` (properties `SHL.RSB.210.101.DSK`, edit-type `SHL.RSB.220.101.DSK`); Zone 2 `SHL.SPC` widgets rail (`SHL.SPC.230.103.DSK` installed tool shortcuts); Zone 1 `SHL.CHN` when pinned (`SHL.HST.120.101.DSK` plugin slots) | **No** for `SHL.RSB` / `SHL.SPC` — fixed chrome width (320px RSB, 200px SPC) | **Start:** toggle Properties (`SHL.RSB.110.301.DSK`) or open edit-type mode. **Stop:** close sidebar / switch mode. **Host:** `central-shell` Slint trees under `ui/rsb/`, `ui/space-sidebar.slint` |
+| **Taskbar app** | Standalone OS affordance: dock icon, click opens a **dedicated window** (timer bar, mini ledger) | Dewey index maps **tempo-bar** → `TOL.TIM.150.101.DSK` (taskbar/dock timer); notification/dock badge direction `SHL.CHN.240.101.DSK` *(roadmap)* | **Yes** — separate window/process from main shell frame (`SHL.HST.010.001.DSK`) | **Start:** user launches from OS dock or shell delegate. **Suspend:** OS background rules. **Stop:** quit window. **Host:** **(proposed)** companion `App` or shell child window — not fully built for Tempo yet |
+| **Wear OS** | Glanceable timer/control surface on Android Wear | Platform `AND` (see `PLG.NFC.410.401.AND` for NFC on Android); no Tempo wearable in tree yet | **Yes** — Wear OS app separate from desktop shell | **Start:** watch app open. **Suspend:** wrist-down / ambient. **Stop:** user exit. **Host:** future Wear **App** + sync via vault/`ENG.SYN` **(proposed)** |
+| **Phone** | Full mobile Central UI: adaptive chrome, touch layouts | `SHL.HST.020.001.MOB` (bottom nav); tablet/widgets `SHL.HST.060.001.MOB` *(roadmap)*; shared logic `ENG.*.COR` | **Yes** — mobile **App** (Slint MOB/Web) not embedded in desktop exe | **Start:** mobile app launch. **Stop:** OS lifecycle. **Host:** mobile `central-shell` build target **(proposed** for tool-specific phone surfaces) |
+
+### 3.2 “Lego bits” — one extension, many surfaces
+
+Central tools/plugins should behave like **one Lego kit**:
+
+- **One crate** (`extensions/tool-time-engine`) and **one Dewey module** (`TOL.TIM`) for product identity.
+- **Several surfaces**, each with its own `LLL.MMM.CCC.III.PPP` id: same `MMM` (`TIM`), different **CCC/III** (210 canvas vs 310 widget vs 150 taskbar) and **PPP** (`DSK` desktop vs `MOB` phone vs `AND` Wear).
+- Shared Rust (`inject_time_block_schema`, scheduling helpers) feeds every surface; only the Slint/host adapter changes.
+
+Finance mirrors the pattern across layers: `TOL.LDG.210.201.DSK` (canvas ledger) + `TOL.LDG.310.101.DSK` (bento widget) from one `tool-ledger-finance` crate.
+
+### 3.3 Worked example: Tempo (time engine)
+
+| Surface | Dewey (registry) | Repo / status |
+|---------|------------------|---------------|
+| **Canvas** | `TOL.TIM.210.201.DSK` — mount auto-scheduler into TimelineView | Logic in `tool-time-engine`; UI mount on roadmap/tests |
+| **Widget** | `TOL.TIM.310.101.DSK` — Active Billable Timer bento; `TOL.TIM.350.201.DSK` — compact pill on `SHL.TOP` | Registered in `dewey.md` **TOL.TIM** |
+| **Sidebar** | `SHL.SPC.230.103.DSK` — installed tool shortcut in Space sidebar (generic slot; Tempo would register a link) | Shell rail, not Tempo-specific code yet |
+| **Taskbar** | `TOL.TIM.150.101.DSK` — **tempo-bar** (listed in `dewey.md` §8.2 index) | **(proposed)** wire to companion window; `plugins/tempo` waited on in roadmap #217 / CNTRL-F-049 |
+| **Wear OS** | **(proposed)** `TOL.TIM.410.101.AND` | No crate; use `AND` platform segment like `PLG.NFC.410.401.AND` |
+| **Phone** | **(proposed)** `TOL.TIM.210.201.MOB` — same III as desktop canvas, `MOB` platform | Aligns with `SHL.HST.020.001.MOB` shell chrome |
+
+Schema injection for all surfaces: `TOL.TIM.110.201.DSK` (`inject_time_block_schema` in `tool-time-engine`).
+
+### 3.4 **(proposed)** `plugin.toml` surface declarations
+
+Not parsed by `central-plugin-sdk` today (`Contributes` has seam ids only). Intended shape for Tempo once `plugins/tempo` ships:
+
+```toml
+# (proposed) [[surfaces]] on central-plugin-tempo — shares crate/tool-time-engine
+
+[[surfaces]]
+kind = "canvas"
+dewey = "TOL.TIM.210.201.DSK"
+host = "central-shell"
+
+[[surfaces]]
+kind = "widget"
+dewey = "TOL.TIM.310.101.DSK"
+host = "central-shell"
+
+[[surfaces]]
+kind = "widget"
+dewey = "TOL.TIM.350.201.DSK"
+host = "central-shell"  # top-bar variant
+
+[[surfaces]]
+kind = "sidebar"
+dewey = "SHL.SPC.230.103.DSK"
+host = "central-shell"
+
+[[surfaces]]
+kind = "taskbar"
+dewey = "TOL.TIM.150.101.DSK"
+host = "tempo-bar-window"  # (proposed) child app id
+
+[[surfaces]]
+kind = "wear-os"
+dewey = "TOL.TIM.410.101.AND"  # (proposed)
+
+[[surfaces]]
+kind = "phone"
+dewey = "TOL.TIM.210.201.MOB"  # (proposed)
+```
+
+Plugin panels that render in Zone 5 still map to **sidebar** surfaces (data from `[contributes.panels]`, host draws in `CVS.PNL` / `SHL.RSB` modes). Example: Finance bank setup `PLG.BNK.410.201.DSK` → **sidebar/canvas modal**, not a Wear surface.
+
+### 3.5 Surface × extension type (6 × 5)
+
+| Surface | App | Plugin | Connector | Extension | Pack |
+|---------|-----|--------|-----------|-----------|------|
+| **Canvas** | **Conditional** — `central-shell` *is* the canvas host | **Yes** — Agent chat `AGT.OBJ`, plugin panels, tool views | **No** — sync only; **conditional** error/status **view** via plugin | **Yes** — slash blocks `CVS.BLK.180.*`, embeds `TOL.*.350.*` | **Yes** — injects `system/view` rows (`pack-freelance-ops/manifest.json` ledger/timeline views) |
+| **Widget** | **No** — apps do not register bento slots | **Yes** — dashboard/command cards (`AGT.CMD.310.101.DSK`, tool `TOL.*.310.*`) | **No** — **conditional** sync status pill via plugin settings | **Yes** — typical for `TOL.*.310` / `350` hooks | **Conditional** — manifest can reference tools that bring widgets; pack JSON alone does not render |
+| **Sidebar** | **No** | **Yes** — `SHL.RSB` inspector plugins, `SHL.SPC` sections, settings `SHL.SET` | **Conditional** — connection status in Finance **panels** (`PLG.BNK.510.101.DSK`) | **Yes** — rare one-row chrome tweaks | **No** — schema only |
+| **Taskbar app** | **Yes** — desktop/mobile Central is the docked app | **Conditional** — launcher seam could spawn window **(proposed)** | **No** | **No** | **No** |
+| **Wear OS** | **Conditional** — only if shipped as Wear **App** | **Conditional** — companion wearable **(proposed)** | **No** | **No** | **No** |
+| **Phone** | **Yes** — Slint `MOB` shell target | **Conditional** — plugin UI on mobile shell when built | **No** | **Conditional** — only if hook is on `MOB` chrome | **No** |
+
+### 3.6 Which surface should I pick?
+
+| User job | Surface |
+|----------|---------|
+| Edit objects, boards, timelines, dashboards as the main focus | **Canvas** (`CVS.*`, `TOL.*.210.*`) |
+| At-a-glance status on a Space dashboard or top bar | **Widget** (`CVS.DSH` / `TOL.*.310.*`, `SHL.TOP` / `350`) |
+| Properties, type editing, tool shortcuts in chrome | **Sidebar** (`SHL.RSB`, `SHL.SPC`) |
+| Always-visible timer/ledger outside the main window | **Taskbar app** (`TOL.TIM.150.*` pattern) |
+| Wrist glance, NFC-adjacent flows | **Wear OS** (`*.AND`) |
+| Pocket-sized full UI | **Phone** (`*.MOB` + `SHL.HST.020.001.MOB`) |
+
+Pick the **extension type** first (§1), **tier** second (§2), then one or more **surfaces** (this section). Register every surface id in tests (`tol_tim_*`) without duplicating Dewey modules.
+
+---
+
+## 4. Type × ownership matrix (5 × 4)
 
 |  | **Local** | **External** | **Community** | **First-party** |
 |--|-----------|--------------|---------------|-----------------|
@@ -295,20 +406,24 @@ Tiers describe **provenance and distribution** into a vault — not Dewey `PPP`.
 
 ---
 
-## 4. Which type should I pick?
+## 5. Which type, tier, and surface?
 
-1. **New top-level binary or Docker node for Central?** → **App** (`apps/`).
-2. **Extension Library plugin, settings, MCP, bank/agent setup modals?** → **Plugin** (`plugins/` + `plugin.toml` + `central-plugin-sdk`).
-3. **Talk to Gmail, banks, GitHub APIs and write objects?** → **Connector** (`extensions/conn-*` or submodule inside a plugin).
-4. **One editor slash, one top-bar pill, tiny Wasm?** → **Extension** (inside existing `tool-*` or `ext-runtime`).
-5. **Ship a CRM/journal/media **starting schema** for a Space (types, properties, templates, views)?** → **Pack** (`packs/` JSON and/or `installed-surfaces` injector, `PCK.*`).
-6. **Full Zone 4 tool** (ledger board, timer bento, voting board) **with Rust logic**? → build a **`tool-*`** crate (`TOL.*`) — tool-scale work, not a Pack; optionally **reference** it from a pack manifest.
+**Type**
 
-**Tier:** PoweredUpLabs monorepo → **first-party** unless explicitly experimental (**local**). Publishing for others → **community** / **external** through `MKT.*` or `HUB.*`.
+1. **New top-level binary or Docker node?** → **App** (`apps/`).
+2. **Extension Library plugin, settings, MCP, setup modals?** → **Plugin** (`plugin.toml` + `central-plugin-sdk`).
+3. **External API → vault objects?** → **Connector** (`conn-*` or bank sync in `PLG.BNK`).
+4. **One slash, pill, or Wasm shim?** → **Extension**.
+5. **Starting schema for a Space?** → **Pack** (`PCK.*`, `packs/*`, `install_type_pack`).
+6. **Full tool logic + multiple UI mounts?** → **`tool-*`** (`TOL.*`) — use **Lego bits** (§3.2) across surfaces.
+
+**Tier:** Monorepo → **first-party**; unpublished experiments → **local**; others → **community** / **external** via `MKT.*` / `HUB.*`.
+
+**Surface:** Use §3.6 — most tools need **canvas** + at least one **widget**; connectors stay headless unless a **sidebar** panel explains sync; **taskbar** / **phone** / **wear** require an explicit **App** or **(proposed)** `[[surfaces]]` host.
 
 ---
 
-## 5. Comparison table (five types)
+## 6. Comparison table (five types)
 
 | | App | Plugin | Connector | Extension | Pack |
 |---|-----|--------|-----------|-----------|------|
@@ -321,7 +436,7 @@ Tiers describe **provenance and distribution** into a vault — not Dewey `PPP`.
 
 ---
 
-## 6. Repository inventory
+## 7. Repository inventory
 
 | Path | Type | Tier | Dewey | Honest misfit |
 |------|------|------|-------|----------------|
@@ -332,7 +447,7 @@ Tiers describe **provenance and distribution** into a vault — not Dewey `PPP`.
 | `plugins/hello` | Plugin | First-party | — | SDK sample |
 | `extensions/tool-ledger-finance` | Tool (`TOL`) | First-party | `TOL.LDG` | Not lightweight Extension |
 | `extensions/tool-billbot` | Tool + Extension hook | First-party | `TOL.BIL` | |
-| `extensions/tool-time-engine` | Tool | First-party | `TOL.TIM` | |
+| `extensions/tool-time-engine` | Tool (Lego surfaces) | First-party | `TOL.TIM` | §3.3 Tempo canvas/widget/taskbar; wear/phone proposed |
 | `extensions/tool-community-engine` | Tool | First-party | `TOL.VOT` | “community” = voting, not tier |
 | `extensions/conn-anytype-mcp` | Connector | First-party | `PLG.ATP` | |
 | `extensions/conn-github-projects` | Connector | Local / FP | `PLG.GIT` *(proposed)* | Not in Extension Library |
@@ -344,7 +459,7 @@ Tiers describe **provenance and distribution** into a vault — not Dewey `PPP`.
 
 ---
 
-## 7. Marketplace and hubs
+## 8. Marketplace and hubs
 
 | Tab | Dewey | What installs |
 |-----|-------|----------------|
@@ -356,7 +471,7 @@ Tools/connectors with no `MKT` entry stay **local tier** until wired into a pack
 
 ---
 
-## 8. Related reading
+## 9. Related reading
 
 - [`docs/developers/README.md`](../README.md) §7  
 - [`crates/plugin-sdk/README.md`](../../../crates/plugin-sdk/README.md)  
