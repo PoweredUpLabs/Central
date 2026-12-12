@@ -51,9 +51,11 @@ scripts/release.sh v26.12.11b1 --dry-run  # build, package and verify, upload no
 
 # Split-host flow (Linux host, then Windows 11 host in Git Bash at the same commit):
 scripts/release.sh v26.12.11b1 --no-windows
+# Windows: builds then auto-uploads onto the Linux draft (needs gh auth).
 scripts/release.sh windows v26.12.11b1
 scripts/release.sh verify  v26.12.11b1
-scripts/release.sh upload  v26.12.11b1
+# Explicit upload still works if you passed --no-upload on windows:
+# scripts/release.sh upload  v26.12.11b1
 ```
 
 See [`../packaging/windows/README.md`](../packaging/windows/README.md) for the
