@@ -44,6 +44,7 @@ impl Plugin for AiPlugin {
 
     fn activate(&self, host: &dyn Host) -> Result<(), PluginError> {
         voice::app::register_voice_grantees(host)?;
+        agent::remote_ask::register_phone_grantee(host)?;
         voice::app::conversation_turn::bind_conversation_sink();
         let voice = voice::central_talk_env::CentralTalkVoiceEnv::load();
         voice::central_talk_env::apply_to_process(&voice);

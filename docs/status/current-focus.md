@@ -31,7 +31,9 @@ work or wait for it to merge.
 
 **2026-12-12:** CNTRL-F-019 (#145, Grokbot) Part A (`grok/issue-145-scheduled-runs`): Schedule and Trigger
 types, scheduler loop in `plugins/ai/src/agent/schedule.rs`, Pepper HQ Schedules and device picker UI.
-Part B (phone `agent ask` relay) follows on `grok/issue-145-scheduled-runs-partb`.
+**2026-12-12:** CNTRL-F-019 (#145, Grokbot) Part B (`grok/issue-145-scheduled-runs-partb`): `POST /v1/agent/ask`
+on `apps/server-node`, `central-node agent ask`, phone grantee in the AI plugin. Desktop Iroh
+listener connects when Central opens an agent-ask stream to the node (no new desktop HTTP port).
 
 **2026-12-12:** CNTRL-F-017 (#143, Grokbot, `grok/issue-143-hub-dashboard`) lands Agent Hub delegation:
 `delegate` MCP tool, hub dispatcher, Pepper HQ cards and Slint tests in `plugins/ai/`.

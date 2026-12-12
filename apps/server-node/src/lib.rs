@@ -1,11 +1,16 @@
 //! Central sync node (sprint 46): persistent sealed store + Iroh peer + HTTP.
 
+mod agent_ask;
 mod auth;
 mod blobs;
 mod config;
 mod node;
 mod store;
 mod sync;
+
+pub use agent_ask::{
+    AgentAskHttpRequest, AgentAskHttpResponse, AgentAskRelay, AgentAskWire, AGENT_ASK_ALPN,
+};
 
 pub use auth::{HttpAuth, NodeAuth};
 pub use blobs::{BlobMessage, NodeBlobStore, BLOB_ALPN};
@@ -140,6 +145,7 @@ pub struct ServerNodeState {
     pub node_store: Option<Arc<NodeStore>>,
     pub node_auth: Option<Arc<NodeAuth>>,
     pub started_at: Option<Instant>,
+    pub agent_ask: Arc<AgentAskRelay>,
 }
 
 impl ServerNodeState {
@@ -155,6 +161,7 @@ impl ServerNodeState {
             node_store: None,
             node_auth: None,
             started_at: None,
+            agent_ask: Arc::new(AgentAskRelay::new()),
         }
     }
 
@@ -222,7 +229,39 @@ pub fn build_router(state: ServerNodeState) -> Router {
             "/api/v1/community/verify-ntag424",
             post(verify_ntag424_handler),
         )
+        .route("/v1/agent/ask", post(post_agent_ask))
         .with_state(state)
+}
+
+async fn post_agent_ask(
+    State(state): State<ServerNodeState>,
+    headers: HeaderMap,
+    Json(body): Json<AgentAskHttpRequest>,
+) -> Result<Json<AgentAskHttpResponse>, (StatusCode, Json<serde_json::Value>)> {
+    state.require_http_auth(&headers)?;
+    let account = header_str(&headers, "x-central-account").ok_or_else(|| {
+        (
+            StatusCode::UNAUTHORIZED,
+            Json(serde_json::json!({"error": "missing account"})),
+        )
+    })?;
+    if body.agent.trim().is_empty() || body.question.trim().is_empty() {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({"error": "agent and question are required"})),
+        ));
+    }
+    let answer = state
+        .agent_ask
+        .ask(account, &body.agent, &body.question)
+        .await
+        .map_err(|message| {
+            (
+                StatusCode::SERVICE_UNAVAILABLE,
+                Json(serde_json::json!({"error": message})),
+            )
+        })?;
+    Ok(Json(AgentAskHttpResponse { answer }))
 }
 
 async fn health_handler(State(state): State<ServerNodeState>) -> Json<HealthResponse> {
@@ -1071,5 +1110,40 @@ mod tests {
         assert!(device_decides_reminder_notify("Bring statements", true));
         assert!(!device_decides_reminder_notify("Bring statements", false));
         assert!(!device_decides_reminder_notify("", true));
+    }
+
+    /// Dewey: `ENG.SRV.040.206.SVR` (proposed) — phone agent ask HTTP relay.
+    #[tokio::test]
+    async fn eng_srv_040_206_post_v1_agent_ask() {
+        let dir = tempdir().unwrap();
+        let cas_store = BlobStore::new(dir.path()).await.unwrap();
+        let state = ServerNodeState::new(cas_store);
+        state
+            .agent_ask
+            .set_test_handler(|agent, question| async move { Ok(format!("{agent}|{question}")) })
+            .await;
+        let app = build_router(state);
+        let response = app
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/v1/agent/ask")
+                    .header("content-type", "application/json")
+                    .header("x-central-account", "aa".repeat(32))
+                    .body(axum::body::Body::from(
+                        serde_json::to_vec(&AgentAskHttpRequest {
+                            agent: "Pepper".into(),
+                            question: "Hello".into(),
+                        })
+                        .unwrap(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        let bytes = response.into_body().collect().await.unwrap().to_bytes();
+        let body: AgentAskHttpResponse = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(body.answer, "Pepper|Hello");
     }
 }
