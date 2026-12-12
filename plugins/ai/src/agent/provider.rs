@@ -16,6 +16,8 @@ pub enum ProviderWire {
     OpenAiCompat,
     Anthropic,
     Gemini,
+    /// One-shot CLI fallback (`AGT.RTR.210.504.COR`): built from a launch template, not a URL.
+    OneShotCli,
 }
 
 /// Tier names match the issue spec exactly.
@@ -233,6 +235,7 @@ pub fn build_provider(
                 &connection.model,
             )))
         }
+        ProviderWire::OneShotCli => Err(ProviderError::UnsupportedWire),
         #[allow(unreachable_patterns)]
         _ => Err(ProviderError::UnsupportedWire),
     }
