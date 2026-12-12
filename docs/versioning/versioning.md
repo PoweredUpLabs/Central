@@ -11,7 +11,7 @@ Central uses **four orthogonal tracks**. Do not mix them.
 | **Release / batch** | Implementation sessions, `/NF` work; every quick test build | `vYY.MM.DD` / `vYY.MM.DDbX` |
 | **App version** | The version the app itself reports (status bar, Settings, `central --version`) | SemVer `MAJOR.MINOR.PATCH` (§1b) |
 | **UI kit** | Shared Figma page 3 components ↔ Slint kit parts | Semver (`MAJOR.MINOR.PATCH`) |
-| **Dewey feature ID** | Product address only — **not versioned** | Immutable `LLL.MMM.SSS.FFF.PPP[-III]` |
+| **Dewey feature ID** | Product address only — **not versioned** | Immutable `LLL.MMM.CCC.III.PPP[-NNN]` |
 
 ## 0. The two numbers on every build
 

@@ -23,7 +23,7 @@ Prefer putting `accessible-role` / `accessible-label` on the interactive `TouchA
 
 | Rule | Detail |
 |------|--------|
-| Label value | Exact Dewey v4 ID: `<LLL>.<MMM>.<SSS>.<FFF>.<PPP>[-III]` |
+| Label value | Exact Dewey v4 ID: `<LLL>.<MMM>.<CCC>.<III>.<PPP>[-NNN]` (digits in the ID; **CCC**/**III** are segment names) |
 | One primary control | Prefer a single interactive element per ID (entry control) |
 | Human text | Visible `text:` stays user-facing; do **not** put the Dewey ID in visible copy |
 | `@dewey` comments | Deferred to a later sprint — tags are `accessible-label` / test names only for now |

@@ -1,6 +1,6 @@
 # Taxonomy (Dewey addressing)
 
-Product features, UI surfaces, tests, and Figma library rows are addressed with **Dewey v4** grammar `LLL.MMM.SSS.FFF.PPP[-III]`. This folder is the **source of truth** for how those addresses are defined and registered.
+Product features, UI surfaces, tests, and Figma library rows are addressed with **Dewey v4** grammar `LLL.MMM.CCC.III.PPP[-NNN]`. This folder is the **source of truth** for how those addresses are defined and registered.
 
 ## Dewey documents
 
@@ -18,19 +18,19 @@ Product features, UI surfaces, tests, and Figma library rows are addressed with 
 2. After **Powerline** approves, move the code into **`dewey.md`** §4 (and update `v4-*.yaml` if a new segment slot is needed) in the same PR that first uses it.
 3. Promote to **Features / Roadmap** only on **passing Rust test + review** (see `dewey.md` promotion rule).
 
-Prefix **legend mnemonics** in the repo: **layer (L)**, **module (M)**, **component (CCC)**, **implementation (III)**, **platform (P)** — see `dewey.md` §8.1. Figma PREFIX LEGEND sync is **on hold** until Joshua unblocks ([#306](https://github.com/PoweredUpLabs/Central/issues/306)); on-file legend still uses LLL/MMM/SSS/FFF/PPP labels.
+Prefix **legend segment names:** **layer (LLL)**, **module (MMM)**, **component (CCC)**, **implementation (III)**, **platform (PPP)** — see `dewey.md` §8.1. The Figma Team Library PREFIX LEGEND is synced to these names as of **2026-12-12** ([#360](https://github.com/PoweredUpLabs/Central/issues/360)). [#306](https://github.com/PoweredUpLabs/Central/issues/306) is closed.
 
 ## Machine registries (`v4-*.yaml`)
 
-YAML files hold segment dictionaries and remap tables. **`segment:` keys** (`LLL`, `MMM`, `SSS`, `FFF`, `PPP`) are **locked** with the grammar — do not rename without an explicit owner flag. Header comments cite **`dewey.md`** as narrative SoT.
+YAML files hold segment dictionaries and remap tables. **`segment:` keys** (`LLL`, `MMM`, `SSS`, `FFF`, `PPP`) are **locked** with the grammar — do not rename without an explicit owner flag. Narrative labels **CCC** and **III** correspond to the locked keys **`SSS`** (component) and **`FFF`** (implementation). Header comments cite **`dewey.md`** as narrative SoT.
 
 | File | Contents |
 | --- | --- |
 | [`v4-layers.yaml`](v4-layers.yaml) | System layers (`segment: LLL`) |
 | [`v4-modules.yaml`](v4-modules.yaml) | Modules per layer (`segment: MMM`) |
-| [`v4-sss-core.yaml`](v4-sss-core.yaml) | Core UI component hundreds (`segment: SSS`) |
-| [`v4-sss-mount.yaml`](v4-sss-mount.yaml) | Installed-module mount hundreds (`segment: SSS`) |
-| [`v4-fff.yaml`](v4-fff.yaml) | Implementation matrix (`segment: FFF`) |
+| [`v4-sss-core.yaml`](v4-sss-core.yaml) | Core UI component hundreds — **CCC** (`segment: SSS`) |
+| [`v4-sss-mount.yaml`](v4-sss-mount.yaml) | Installed-module mount hundreds — **CCC** (`segment: SSS`) |
+| [`v4-fff.yaml`](v4-fff.yaml) | Implementation matrix — **III** (`segment: FFF`) |
 | [`v4-platforms.yaml`](v4-platforms.yaml) | Trailing platforms (`segment: PPP`) |
 | [`v4-remap-from-v2.yaml`](v4-remap-from-v2.yaml) | v2 and prior v4 → current grammar |
 

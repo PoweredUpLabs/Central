@@ -7,7 +7,7 @@
 > Versions: [`docs/versioning/versioning.md`](versioning/versioning.md).
 > Stuck work: [`docs/powerline-review.md`](powerline-review.md).
 
-Dewey IDs are `<LLL>.<MMM>.<SSS>.<FFF>.<PPP>`. One ID belongs to one sprint. Shared backend rows use platform `COR`.
+Dewey IDs are `<LLL>.<MMM>.<CCC>.<III>.<PPP>`. One ID belongs to one sprint. Shared backend rows use platform `COR`.
 
 **Harness:** Rust-native. Slint `i-slint-backend-testing` finds a control with `ElementHandle` by `accessible-label` equal to the full Dewey ID. Engines use `cargo test`. **Playwright is deferred** to a later Wasm-only sprint.
 

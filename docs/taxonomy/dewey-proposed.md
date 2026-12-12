@@ -9,7 +9,7 @@
 > **Status: approved by Powerline on 2026-12-03, applied to the controls, and moved
 > into `dewey.md` and `docs/sprint-plan.md` on 2026-12-10 (CNTRL-T-006).** These
 > nine controls had no fitting code in `dewey.md` or `docs/sprint-plan.md`. Each
-> proposal below follows the v4 grammar (`LLL.MMM.SSS.FFF.PPP`) and the `SSS` / `FFF`
+> proposal below follows the v4 grammar (`LLL.MMM.CCC.III.PPP`) and the **CCC** / **III**
 > matrices in `dewey.md` §3.4, and none collides with a code already used in
 > `docs/` or `apps/`.
 >
@@ -66,7 +66,7 @@ Sub-actions keep the existing convention: they share the code and are told apart
 
 # New module: SHL.RSB, right sidebar
 
-> **Status: proposed 2026-12-11, waiting on Powerline's OK.** Powerline (Dec 11): the properties sidebar and editing type sidebar don't live on the canvas, so they get their own right-sidebar module, not `CVS`. Replaces the Dec 10 `CVS.BLK.130.x` / `CVS.SCM.310.x` proposals, which were never used. On OK, add `- { code: RSB, name: Zone 5 Right Sidebar }` under `SHL` in `v4-modules.yaml`. Codes follow the `SSS` / `FFF` matrices in `dewey.md` §3.4. The dynamic properties header under the title stays `CVS.BLK.120.101` (canvas).
+> **Status: proposed 2026-12-11, waiting on Powerline's OK.** Powerline (Dec 11): the properties sidebar and editing type sidebar don't live on the canvas, so they get their own right-sidebar module, not `CVS`. Replaces the Dec 10 `CVS.BLK.130.x` / `CVS.SCM.310.x` proposals, which were never used. On OK, add `- { code: RSB, name: Zone 5 Right Sidebar }` under `SHL` in `v4-modules.yaml`. Codes follow the **CCC** / **III** matrices in `dewey.md` §3.4. The dynamic properties header under the title stays `CVS.BLK.120.101` (canvas).
 
 | Proposed code | Control | Replaces | Issue |
 |---|---|---|---|

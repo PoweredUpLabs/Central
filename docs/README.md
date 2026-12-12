@@ -23,7 +23,7 @@ This tree ingests governance patterns from
 | [`taxonomy/dewey.md`](taxonomy/dewey.md) | **Dewey index** — LOCKED v4 grammar + ID registry (statuses 📋 until tested) |
 | [`taxonomy/work-item-ids.md`](taxonomy/work-item-ids.md) | Board IDs for work items (`CNTRL-F` / `CNTRL-B` / `CNTRL-T`), Dewey field, regression suffix |
 | [`issue-tracking/cntrl-prefix-and-board.md`](issue-tracking/cntrl-prefix-and-board.md) | GitHub `CNTRL-` rename script, Projects v2 board, `gh` auth (`project` scope), `CT-` tracker keys |
-| [`taxonomy/v4-*.yaml`](taxonomy/) | **v4** machine registries (platforms, layers, modules, SSS, FFF, remap) |
+| [`taxonomy/v4-*.yaml`](taxonomy/) | **v4** machine registries (platforms, layers, modules, CCC/III matrices via `v4-sss-*` / `v4-fff`, remap) |
 | [`versioning/`](versioning/) | Batch stamps + UI kit semver (Dewey IDs stay unversioned) |
 | [`releases.md`](releases.md) | Where builds live (GitHub Releases) and how to cut, install and test one |
 | [`templates/`](templates/) | Feature registry, incidents, roadmap *template*, `/NF` skill stub |
