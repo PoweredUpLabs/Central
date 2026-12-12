@@ -23,6 +23,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- CNTRL-F-016 part 3 (#142, branch `claude/cntrl-f-016-acp-outside-mcp`): ACP adapter (`AGT.RTR.210.502.COR`, `plugins/ai/src/agent/acp.rs`) and outside MCP client (`AGT.RTR.210.503.COR`, `plugins/ai/src/agent/mcp_client.rs`, rmcp). Outside tools ask by default. Not yet wired into the tool loop or the Tool grants screen.
 - CNTRL-F-016 part 2 (#142, PR #323): one-shot CLI fallback in the AI plugin (`AGT.RTR.210.504.COR`, `plugins/ai/src/agent/oneshot.rs`). Runs a CLI agent with no ACP mode once per turn from a template like `claude -p {prompt}` (the prompt is one argument, never parsed by a shell; with no `{prompt}` it goes to stdin), returns stdout as one reply, stops it at 120 s, and never offers tools. New `ProviderWire::OneShotCli`.
 
 - CNTRL-F-016 part 1 (#142, PR #316): child-process supervisor in the AI plugin (`PLG.AIX.660.201.COR`, `plugins/ai/src/agent/children.rs`). Starts CLI agents and outside MCP servers with piped stdio, tracks them, cancels, kills and kills all; each child leads its own process group on Unix (SIGTERM, then SIGKILL after 2 s) and sits in a kill-on-close Job Object on Windows, with `PATHEXT` lookup so npm `.cmd` shims launch.
