@@ -1310,12 +1310,14 @@ impl VaultManager {
         Ok(())
     }
 
-    /// Attach a property to a type in Header, Panel, or Hidden.
+    /// Attach a property to a type in Header, Panel, or Hidden. When `index` is
+    /// `None`, the property is appended; otherwise it is inserted at that position.
     pub fn attach_property_to_type_section(
         &self,
         type_id: &str,
         property_id: &str,
         section: PropertySection,
+        index: Option<u32>,
     ) -> Result<(), VaultError> {
         let type_doc = self
             .get_object(type_id)?
@@ -1334,15 +1336,37 @@ impl VaultManager {
                 .ok_or_else(|| VaultError::ObjectNotFound(type_doc.id.clone()))?,
             field,
         );
-        if !list.iter().any(|id| id == property_id) {
-            list.push(property_id.to_string());
-        }
+        let insert_at = index
+            .map(|i| i as usize)
+            .unwrap_or(list.len())
+            .min(list.len());
+        list.insert(insert_at, property_id.to_string());
         self.apply_local(&type_doc.id, |managed| {
             managed.set_property(false, field, PropertyValue::Objects(list.clone()))?;
             Ok(())
         })?;
         let _ = key;
         Ok(())
+    }
+
+    /// Property keys that appear on some objects of this type but are not listed
+    /// on the type — the Properties widget's Found in objects section (#206).
+    pub fn found_property_keys_for_type(
+        &self,
+        space_id: &str,
+        type_key: &str,
+    ) -> Result<Vec<String>, VaultError> {
+        use std::collections::BTreeSet;
+        let mut keys = BTreeSet::new();
+        for doc in self.indexer.list_objects_in_space(space_id, None)? {
+            if doc.object_type.canonical_name() != type_key {
+                continue;
+            }
+            for key in self.local_property_keys(&doc)? {
+                keys.insert(key);
+            }
+        }
+        Ok(keys.into_iter().collect())
     }
 
     /// Keys of an object's properties that its type doesn't list in Header,
@@ -2055,5 +2079,77 @@ mod local_keys_tests {
             vec!["mood".to_string(), "priority".to_string()],
             "a changed seeded value the type doesn't list is Local"
         );
+    }
+}
+
+#[cfg(test)]
+mod type_property_section_tests {
+    use super::*;
+    use crate::{ObjectLayout, ObjectType, PropertyFormat, PropertySection, VaultManager};
+
+    const SPACE: &str = "space-personal-vault";
+
+    /// Dewey: `ENG.VLT.320.280.COR` — indexed attach keeps section order and moves.
+    #[test]
+    fn eng_vlt_320_280_type_properties_sections_keep_order() {
+        let dir = tempfile::tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let ty = vault
+            .create_type_object(SPACE, "recipe", "Recipe", "Recipes", ObjectLayout::Basic)
+            .unwrap();
+        let a = vault
+            .create_property_object(SPACE, "alpha", "Alpha", PropertyFormat::Text)
+            .unwrap();
+        let b = vault
+            .create_property_object(SPACE, "beta", "Beta", PropertyFormat::Text)
+            .unwrap();
+        let c = vault
+            .create_property_object(SPACE, "gamma", "Gamma", PropertyFormat::Text)
+            .unwrap();
+        vault
+            .attach_property_to_type_section(&ty.id, &a.id, PropertySection::Panel, None)
+            .unwrap();
+        vault
+            .attach_property_to_type_section(&ty.id, &b.id, PropertySection::Panel, None)
+            .unwrap();
+        vault
+            .attach_property_to_type_section(&ty.id, &c.id, PropertySection::Header, None)
+            .unwrap();
+        vault
+            .attach_property_to_type_section(&ty.id, &b.id, PropertySection::Panel, Some(0))
+            .unwrap();
+        let doc = vault.get_object(&ty.id).unwrap().unwrap();
+        let a_id = a.id.clone();
+        let b_id = b.id.clone();
+        let c_id = c.id.clone();
+        assert_eq!(
+            type_panel_properties(&doc),
+            vec![b_id.clone(), a_id.clone()]
+        );
+        vault
+            .attach_property_to_type_section(&ty.id, &a_id, PropertySection::Hidden, Some(0))
+            .unwrap();
+        let doc = vault.get_object(&ty.id).unwrap().unwrap();
+        assert!(read_id_list_prop(&doc, "hidden_properties").contains(&a_id));
+        vault
+            .remove_property_from_type_object(&ty.id, &c_id)
+            .unwrap();
+        let doc = vault.get_object(&ty.id).unwrap().unwrap();
+        assert!(!type_featured_properties(&doc).contains(&c_id));
+    }
+
+    #[test]
+    fn found_property_keys_lists_locals_on_any_object_of_type() {
+        let dir = tempfile::tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let space = "space-personal-vault";
+        let note = vault
+            .create_object(space, ObjectType::Note, "A", None)
+            .unwrap();
+        vault
+            .add_property_to_object(&note.id, "Mood", "text", "ok", true, false)
+            .unwrap();
+        let keys = vault.found_property_keys_for_type(space, "note").unwrap();
+        assert!(keys.contains(&"mood".to_string()));
     }
 }

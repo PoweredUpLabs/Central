@@ -245,25 +245,6 @@ export component Sprint15ObjectChrome inherits Rectangle {
         Rectangle {
             height: 32px;
             border-radius: CentralTokens.radius-sm;
-            background: CentralTokens.color-bg-rail-inner;
-            Text {
-                x: CentralTokens.spacing-sm;
-                text: "Property placement";
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-caption;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.SCM.410.201.DSK";
-                accessible-value: Sprint15Chrome.placements;
-                clicked => { Sprint15Chrome.assign-zones(); }
-            }
-        }
-
-        Rectangle {
-            height: 32px;
-            border-radius: CentralTokens.radius-sm;
             background: CentralTokens.color-accent-primary;
             Text {
                 x: CentralTokens.spacing-sm;
