@@ -462,8 +462,8 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `AGT.RTR.210.201.COR` Route between local GGUF and cloud API (📋) — prior evidence (unverified, was 🧪): `DualInferenceRouter` + trait + Gemini URL validator + MockDualBackend; **no `llama-cpp-rs` / `rig-core` deps**
 - `AGT.RTR.210.202.COR` Agent provider layer — trait, presets, OpenAI-compatible / Anthropic / Gemini adapters (`extensions/ai-hub/src/agent/`) (🧪)
 - `AGT.RTR.210.203.COR` Local model runtime plugins — `LocalRuntime`, `RuntimeRegistry`, llama.cpp reference (`extensions/ai-hub/src/agent/runtime/`) (🧪)
-- `AGT.RTR.210.502.COR` ACP adapter: spawn a CLI agent, run a session, route its permission requests (📋) — `plugins/ai/src/agent/acp.rs` (#142)
-- `AGT.RTR.210.503.COR` MCP client for outside servers, tools offered under per-agent grants (📋) — `plugins/ai/src/agent/mcp_client.rs` (#142)
+- `AGT.RTR.210.502.COR` ACP adapter: spawn a CLI agent, run a session, route its permission requests through the policy gate; unknown agent requests get method-not-found (🧪) — `plugins/ai/src/agent/acp.rs` (#142), tests: `agt_rtr_210_502_*`
+- `AGT.RTR.210.503.COR` MCP client for outside servers (rmcp, stdio), tools named `<slug>_<tool>`, gated as Outside so they ask by default; per-agent grants filter the offer (🧪) — `plugins/ai/src/agent/mcp_client.rs` (#142), tests: `agt_rtr_210_503_*`; tool loop `agent/tool_loop.rs` (run_turn, OutsideExecutor) with gate and run record
 - `AGT.RTR.210.504.COR` One-shot CLI fallback for CLIs with no ACP mode: template like `claude -p {prompt}`, stdout as one reply, 120 s timeout, no tools (🧪) — `plugins/ai/src/agent/oneshot.rs`; tests: `agt_rtr_210_504_*` (#142)
 
 **AGT.ARB — CRDT Conflict Arbiter**
@@ -810,3 +810,4 @@ Figma "Central — Team Library" Getting started → Dewey index changelog.
 | 2026-12-12 | Added `PLG.AIX.660.201.COR` (child-process supervisor) and planned `AGT.RTR.210.502.COR`, `210.503.COR`, `210.504.COR` (ACP adapter, outside MCP client, one-shot CLI), CNTRL-F-016, #142 | Claude |
 | 2026-12-12 | `AGT.RTR.210.504.COR` (one-shot CLI fallback) built and tested, planned → 🧪, CNTRL-F-016, #142 | Claude |
 | 2026-12-12 | Added `PLG.AIX.510.401`, `510.501`, `AGT.CMD.110.201`, `AGT.CMD.210.205`, `AGT.CMD.210.208`, `AGT.OBJ.310.201`; reworded `AGT.OBJ.110.404` (Tool grants allow, ask or never); Agent run `ENG.VLT.310.242` and Rule `ENG.VLT.310.243` types in `types.md`; their 12 properties proposed in `dewey-proposed.md` (CNTRL-F-015, #141) | Claude |
+| 2026-12-12 | `AGT.RTR.210.502.COR` (ACP adapter) and `AGT.RTR.210.503.COR` (outside MCP client, rmcp) built and tested, planned → 🧪; tool-grant screens and run-record wiring still to do, CNTRL-F-016, #142 | Claude |

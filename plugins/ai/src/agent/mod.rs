@@ -3,9 +3,11 @@
 //! One [`ProviderRegistry`] and one [`AgentProvider`] trait for cloud presets and local
 //! runtimes.
 
+pub mod acp;
 pub mod anthropic;
 pub mod children;
 pub mod gemini;
+pub mod mcp_client;
 pub mod oneshot;
 pub mod openai_compat;
 pub mod pepper;
@@ -17,6 +19,7 @@ pub mod rules;
 pub mod run;
 pub mod runtime;
 pub mod sse;
+pub mod tool_loop;
 pub mod types;
 
 pub use presets::{
