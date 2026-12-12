@@ -279,6 +279,7 @@ pub fn validate_all_presets() -> Vec<PresetValidationNote> {
         }
         match preset.wire {
             ProviderWire::OpenAiCompat | ProviderWire::Anthropic | ProviderWire::Gemini => {}
+            ProviderWire::OneShotCli => {}
             _ => {}
         }
     }

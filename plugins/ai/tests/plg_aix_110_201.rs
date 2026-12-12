@@ -34,6 +34,19 @@ fn plg_aix_110_201_describes_agent_type_pack() {
     keys.sort_unstable();
     keys.dedup();
     assert_eq!(keys.len(), props.len(), "one entry per property key");
+    assert!(types
+        .iter()
+        .any(|t| t.key == "system/agent_run" && t.property_keys.len() == 10));
+    assert!(types
+        .iter()
+        .any(|t| t.key == "system/rule" && t.property_keys.len() == 2));
+    // Tool calls and Approvals are private: they never sync to share peers.
+    let private: Vec<&str> = props
+        .iter()
+        .filter(|p| p.private)
+        .map(|p| p.key.as_str())
+        .collect();
+    assert_eq!(private, ["tool_calls", "approvals"]);
     assert!(props.iter().any(|p| p.key == "routing_preference"
         && p.default.as_ref() == Some(&serde_json::json!("hybrid_local_first"))));
     assert!(props

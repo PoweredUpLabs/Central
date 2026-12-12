@@ -734,6 +734,15 @@ impl Host for PermissionedHost {
         backend.update_properties(object_id, props)
     }
 
+    fn move_to_bin(&self, object_id: &str) -> Result<(), HostError> {
+        let backend = self.backend()?;
+        let type_key = backend
+            .object_type_for_plugin(&self.plugin_id, object_id)?
+            .ok_or_else(|| HostError::NotFound(object_id.to_string()))?;
+        self.may_write(&type_key)?;
+        backend.move_to_bin(object_id)
+    }
+
     fn object_type(&self, object_id: &str) -> Result<Option<String>, HostError> {
         let backend = self.backend()?;
         let t = backend.object_type_for_plugin(&self.plugin_id, object_id)?;

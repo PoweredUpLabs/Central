@@ -50,6 +50,8 @@ export component ObjectPageEditor inherits Flickable {
     // description, properties, then body. Focus starts in the title.
     property <bool> is-note: root.active-object.type-key == "note";
     property <string> note-focus-for: root.active-object.id;
+    // Like Anytype, only a new note with no title yet opens with the caret in the title.
+    property <bool> focus-title-on-open: root.is-note && root.active-object.title == "";
     property <bool> shortcut-mod: false;
     in-out property <bool> type-picker-open: false;
     in-out property <bool> confirm-delete-open: false;
@@ -139,21 +141,21 @@ export component ObjectPageEditor inherits Flickable {
     }
 
     changed note-focus-for => {
-        if root.is-note {
+        if root.focus-title-on-open {
             root.focused-block-id = "";
             object-title-input.focus();
         }
     }
 
     changed is-note => {
-        if root.is-note {
+        if root.focus-title-on-open {
             root.focused-block-id = "";
             object-title-input.focus();
         }
     }
 
     init => {
-        if root.is-note {
+        if root.focus-title-on-open {
             root.focused-block-id = "";
             object-title-input.focus();
         }
@@ -309,7 +311,7 @@ export component ObjectPageEditor inherits Flickable {
                         accessible-role: text;
                         accessible-label: title-field.is-note ? "CVS.BLK.140.003.DSK" : "";
                         accessible-value: title-field.is-note
-                            ? ("title-first|title:" + (title-draft == "" ? "placeholder" : "set") + "|description:" + (CentralUiBridge.editor_description_visible ? "shown" : "hidden") + "|focus:" + (root.focused-block-id == "" ? "title" : root.focused-block-id) + "|enter:body")
+                            ? ("title-first|title:" + (title-draft == "" ? "placeholder" : "set") + "|description:" + (CentralUiBridge.editor_description_visible ? "shown" : "hidden") + "|focus:" + (object-title-input.has-focus ? "title" : root.focused-block-id == "" ? "none" : root.focused-block-id) + "|enter:body")
                             : "";
 
                         if title-field.is-task : Rectangle {
@@ -752,7 +754,7 @@ export component ObjectPageEditor inherits Flickable {
 
                 if root.links-panel-open : LinksPanel {
                     open <=> root.links-panel-open;
-                    object-title: root.active-object.title;
+                    object-title: root.active-object.title == "" ? "Untitled" : root.active-object.title;
                     links: root.outgoing-links;
                     backlinks: root.incoming-links;
                     digest <=> root.links-panel-digest;

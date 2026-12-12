@@ -1167,6 +1167,7 @@ dependencies = [
  "i-slint-backend-testing",
  "local-api",
  "msedge-tts",
+ "nix",
  "reqwest 0.13.5",
  "rubato",
  "serde",
@@ -1186,6 +1187,7 @@ dependencies = [
  "ureq 2.12.1",
  "uuid",
  "whisper-rs",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

@@ -738,6 +738,7 @@ mod host {
     struct PluginLedgerBackend {
         hidden: Mutex<BTreeMap<String, Vec<String>>>,
         plugin_queries: Mutex<Vec<String>>,
+        binned: Mutex<Vec<String>>,
     }
 
     impl Host for PluginLedgerBackend {
@@ -788,6 +789,11 @@ mod host {
             _: &str,
             _: BTreeMap<String, serde_json::Value>,
         ) -> Result<(), HostError> {
+            Ok(())
+        }
+
+        fn move_to_bin(&self, object_id: &str) -> Result<(), HostError> {
+            self.binned.lock().unwrap().push(object_id.to_string());
             Ok(())
         }
 
@@ -866,5 +872,30 @@ mod host {
             *backend.plugin_queries.lock().unwrap(),
             vec!["central-plugin-reader"]
         );
+
+        // Bin moves (#141 run Undo) are checked like writes: no write type, no bin.
+        assert!(h.move_to_bin("n2").is_err());
+        assert!(backend.binned.lock().unwrap().is_empty());
+
+        let writer = Fixture::new(
+            &manifest(
+                "central-plugin-writer",
+                "Writer",
+                "central-verified",
+                "misc",
+            )
+            .replace("write_types = []", "write_types = [\"note\"]"),
+        );
+        host.register(Box::new(writer), TierProof::FirstPartyBuild)
+            .unwrap();
+        host.install("central-plugin-writer").unwrap();
+        host.host_for("central-plugin-writer")
+            .move_to_bin("n2")
+            .unwrap();
+        assert!(host
+            .host_for("central-plugin-writer")
+            .move_to_bin("t1")
+            .is_err());
+        assert_eq!(*backend.binned.lock().unwrap(), vec!["n2".to_string()]);
     }
 }

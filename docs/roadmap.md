@@ -243,6 +243,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `AGT.RTR.210.201.COR` Route between local GGUF and cloud API <!-- prior evidence unverified (🧪): `DualInferenceRouter` + trait + Gemini URL validator + MockDualBackend; **no `llama-cpp-rs` / `rig-core` deps** -->
 - [ ] `AGT.RTR.210.202.COR` Agent provider layer (presets, adapters, registry) <!-- tests: agt_rtr_210_202_* in extensions/ai-hub -->
 - [ ] `AGT.RTR.210.203.COR` Local runtime plugins (Ollama, llama.cpp, LM Studio) <!-- tests: agt_rtr_210_203_* in extensions/ai-hub -->
+- [ ] `AGT.RTR.210.504.COR` One-shot CLI fallback for CLIs with no ACP mode (#142) <!-- tests: agt_rtr_210_504_* in plugins/ai -->
 
 #### `AGT.ARB`
 
@@ -360,10 +361,13 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 #### `PLG.AIX`
 
 - [x] `PLG.AIX.110.201.COR` AI plugin registers Agent type pack (`system/agent`) and Agents sidebar section (#299) <!-- tests: plg_aix_110_201_* in plugins/ai -->
+- [ ] `PLG.AIX.510.401.COR` Agent policy gate, Agent runs with Undo, approvals and Stop all (#141) <!-- tests: plg_aix_510_401_* in plugins/ai -->
+- [ ] `PLG.AIX.510.501.COR` Rules added to every agent session (#141) <!-- tests: plg_aix_510_501_* in plugins/ai -->
 - [ ] `PLG.AIX.610.103.COR` OpenAI-compatible remote speech-to-text for Central Talk voice (#144) <!-- tests: plg_aix_610_103_* in plugins/ai -->
 - [ ] `PLG.AIX.630.104.COR` OpenAI-compatible remote text-to-speech for Central Talk voice (#144) <!-- tests: plg_aix_630_104_* in plugins/ai -->
 - [ ] `PLG.AIX.650.101.COR` Central Talk voice turn loop without microphone I/O (#144) <!-- tests: plg_aix_650_101_* in plugins/ai -->
 - [ ] `PLG.AIX.650.102.COR` Voice barge-in cancels reply mid-turn (#144) <!-- tests: plg_aix_650_102_* in plugins/ai -->
+- [ ] `PLG.AIX.660.201.COR` Child-process supervisor for CLI agents and outside MCP servers (#142) <!-- tests: plg_aix_660_201_* in plugins/ai -->
 
 ### HUB — Public Community Spaces / Hubs
 
@@ -693,7 +697,7 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `CVS.BLK.110.205.DSK` A description slot under the title, one per object
 - [ ] `CVS.BLK.110.207.DSK` A cover can be a solid color or a gradient as well as an image
 - [ ] `CVS.BLK.140.002.DSK` A completed task strikes its title
-- [ ] `CVS.BLK.140.003.DSK` A note leads with the body and keeps a light title
+- [ ] `CVS.BLK.140.003.DSK` A note is title-first like Anytype's Page: title, description and properties, then the body; a new note opens with the caret in the title
 - [ ] `CVS.BLK.140.004.DSK` A profile draws a contact card with the name, image, and featured properties
 - [ ] `CVS.BLK.140.005.DSK` A task can sit in inbox, anytime, or someday, and can carry a planned day and a deadline
 - [ ] `CVS.BLK.160.102.DSK` Show the difference between two revisions; the history view includes synced fields
@@ -792,7 +796,7 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `CVS.BLK.270.101.DSK` A meeting records when it happened, how long it ran, and who took part, and it opens three surfaces: notes, a separate summary, and a transcript of turns the writer can revise
 - [ ] `CVS.SHR.230.201.DSK` An incoming two-person conversation can be accepted or declined, and a decline sticks; membership is a UCAN grant
 - [ ] `AGT.CMD.210.204.DSK` Choose which of the owner’s devices runs scheduled agent work
-- [ ] `AGT.CMD.210.205.DSK` Open an agent run’s effect trace and replay it
+- [ ] `AGT.CMD.210.205.DSK` Open an agent run’s effect trace and undo it (#141)
 - [ ] `AGT.CMD.210.206.DSK` Background memory extracts facts, rolls them up, and lets them decay, then later conversations receive that memory
 - [ ] `AGT.CMD.220.201.DSK` Schedules and event triggers are objects in the vault
 - [ ] `AGT.CMD.220.202.DSK` Agent programs live in the vault, and editing one applies while the app stays open

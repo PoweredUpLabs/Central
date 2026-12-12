@@ -97,7 +97,8 @@ component QueryLane inherits Rectangle {
                     font-weight: 600;
                 }
                 Text {
-                    text: card.status + "  ·  " + card.priority;
+                    // Notes have no Status or Priority, so the line stays empty for them.
+                    text: card.status == "" ? card.priority : card.priority == "" ? card.status : card.status + "  ·  " + card.priority;
                     color: CentralTokens.color-text-secondary;
                     font-size: CentralTokens.font-caption;
                     overflow: elide;
