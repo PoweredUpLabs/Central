@@ -189,7 +189,14 @@ Reserved ingestion slots without crates yet: `PLG.GML`, `PLG.GCL` (Gmail, Google
 
 **What it is**
 
-An **installable template bundle** for a **Space**: packaged types, **properties**, **templates**, saved **views**, and (in catalog manifests) **references** to **Tools** and connectors the Space should enable. Installing a pack runs through **Packs** (`MKT.TPK`) or `install_type_pack` — it writes schema into the vault, not a new process.
+A **cryptographically signed**, content-addressed (**BLAKE3 `cid`**) bundle that installs into a **Space** as **one unit** on **`MKT.TPK`** or via `installed_surfaces::install_type_pack` ([`ARCHITECTURE.md`](../../ARCHITECTURE.md)). A pack may include:
+
+- **Space schema** — types and **properties** in `type-pack.json` (e.g. `pack-media-library`);
+- **Saved views / object templates** inline or by reference (`pack-freelance-ops/manifest.json` `views`, `templates`);
+- **Tool and connector pointers**;
+- **One or more Community Templates** of any subtype (§1.5.2, §1.7.2) — same portable units as hub uploads, but shipped inside the signed pack.
+
+Installing a pack writes vault data; it does not start a new process.
 
 Central examples: **CRM** / **Journal** injectors (`PCK.CRM`, `PCK.JRN`), **`pack-media-library`**, **`pack-freelance-ops`** (manifest references `tool-ledger-finance`, `tool-billbot`).
 
@@ -222,6 +229,27 @@ Central examples: **CRM** / **Journal** injectors (`PCK.CRM`, `PCK.JRN`), **`pac
 | **Tier** | Usually **First-party** or **External** signed; community packs possible after review | **Community** (default product pairing — see §2 note) |
 | **Distribution** | **`MKT.TPK`** (Packs tab) | Community **hubs** and hub browse (`MKT.THB`); not the Packs tab |
 | **New types / properties** | **Yes** — pack JSON / injectors define schema | **No** — templates only; must reference types already in the Space |
+| **Unit of portability** | **Signed Pack** — one `cid` + `signature` on `manifest.json`; installs atomically on **`MKT.TPK`** | **Single template manifest** — five lifecycle ops (§1.7.2); hub or side-load |
+| **Bundling** | Container for **0..n** Community Templates **plus** optional schema | Standalone artifact; may also be **embedded** in a Pack |
+
+#### 1.5.2 Packs bundle Community Templates
+
+A **Pack** is the **signed, install-as-a-unit container**. A **Community Template** is an **individual portable content unit** (dashboard layout, view preset, object starter, etc.). The same JSON shape can appear in both places:
+
+| Situation | Classification |
+|-----------|----------------|
+| User uploads one layout to a hub | **Community Template** |
+| Curator ships schema + three dashboard layouts in one signed `manifest.json` | **Pack** (schema optional; templates **bundled**) |
+| Pack contains **only** templates, no new types | Still **Pack** if it is a **signed** marketplace bundle on **`MKT.TPK`** — not a loose hub upload |
+
+**Tier and signature when bundled**
+
+| Field | Rule |
+|-------|------|
+| **Pack `signature` / `cid`** | Covers the **entire** archive — schema files, embedded template manifests, and asset blobs referenced from the pack manifest (`pack-freelance-ops/manifest.json` fields). Host verifies **one** pack signature before install. |
+| **Per-template `tier` metadata** | **Retained** inside each embedded `community_templates[]` entry for badges and provenance (e.g. `tier: "community"`). |
+| **Effective trust** | Marketplace and vault trust follow the **Pack** (publisher key + signature). Template tier is **display and policy hint**; a Community-tier template inside a First-party pack does not bypass pack review — the **pack signature** is what gates `MKT.TPK` install. |
+| **Standalone hub template** | No pack wrapper — trust from **hub publisher** + **(proposed)** template signature on the template manifest itself. |
 
 *Tiers vs categories:* **Pack** and **Community Template** are not tiers themselves, but **Pack** today implies first-party or curated distribution on **`MKT.TPK`**, and **Community Template** implies **Community** tier. That is the **default marketplace pairing**, not a hard rule — a reviewed community **pack** can still land on `MKT.TPK` at Community tier; a Powerline-published surface layout could be first-party **content** without being a **Pack**.
 
@@ -299,6 +327,78 @@ Community Templates are not one blob format — contributors pick a **subtype** 
 | **Editor templates** | Block layout, slash commands, and editor chrome presets for editing **one object** | Zone 4 **block editor** canvas | `CVS.BLK` — `CVS.BLK.010.001.DSK` (object editor container), block types under `CVS.BLK.140.*` / `CVS.BLK.210.*`; tool slash embeds e.g. `TOL.BIL.350.201.DSK` are **host Extension** surfaces, not template subtypes themselves |
 | **View templates** | Saved **query view** definition: layout mode, filters, sorts, columns, grouping — applied to a type or set | Zone 4 **view** mount (not the block editor body) | `CVS.QRY` — `CVS.QRY.010.001.DSK` (view chrome), `CVS.QRY.120.203.DSK` (layout chooser), layout bodies `CVS.QRY.210.201.DSK` (table), `220.201.DSK` (kanban), `230.201.DSK` (timeline), `240.101.DSK` (gallery); new row defaults `CVS.QRY.010.202.DSK` |
 | **Canvas templates** | Full Zone 4 **canvas mode** preset when the main body is not only a single object editor — dashboards, mounted tool timelines, or hybrid layouts | Zone 4 **canvas** (§3) | Parent modules `CVS.DSH`, `CVS.QRY`, `CVS.BLK`, and tool mounts `TOL.*.210.201.DSK` (e.g. `TOL.TIM.210.201.DSK`, `TOL.LDG.210.201.DSK` on shell **Extension** hosts); community bundle id family `HUB.TPL.CVS.110.201.DSK` **(proposed)** when the preset spans modules |
+
+#### 1.7.2 Portability spec
+
+Every **Community Template** — whether uploaded alone or embedded in a Pack — MUST support the same five lifecycle operations. Packs reuse these payloads; the pack layer adds signing and atomic multi-template install (§1.5.2).
+
+**Lifecycle operations (required)**
+
+| Operation | One line | Central mapping |
+|-----------|----------|-----------------|
+| **Upload** | Contributor pushes a self-contained bundle to a hub or catalog index. | **(proposed)** hub publisher API behind **`MKT.THB.210.201.DSK`** (`apps/central-shell/ui/marketplace/hubs.slint`). |
+| **Export** | Serialize the template from a Space into the portable manifest + asset files. | **(proposed)** template export job; *related today:* member Space export writes `manifest.json` to disk (`remove_space_member_with_export`, test `CVS.SHR.230.202.DSK`) — member scope, not `HUB.TPL`. |
+| **Import** | Load a portable bundle from disk or sync into a vault **without** marketplace UI. | **(proposed)** side-load importer; *analog today:* `install_type_pack` reads in-repo `type-pack.json` in tests (`crates/installed-surfaces/tests/mkt_tpk_210_202.rs`). |
+| **Download** | Fetch the bundle bytes (and thumbnails) by content address. | Pack manifests already declare **`cid`** (`packs/pack-freelance-ops/manifest.json`); sync stack: fetch blobs on demand over **`ENG.SYN` / iroh** ([`ARCHITECTURE.md`](../../ARCHITECTURE.md)). **(proposed)** same CID layout for standalone template bundles on hubs. |
+| **Install** | Apply the template onto declared surface(s) in the active Space. | **Pack path:** `install_type_pack` + Extension Library **`MKT.TPK.210.201.DSK`** / **`MKT.TPK.210.202.DSK`**. **Community Template path:** **(proposed)** apply handler keyed by subtype (§1.7.1) under **`MKT.THB`**. |
+
+**Packaging format requirements**
+
+A template bundle MUST be **self-contained** (all render assets addressable from the manifest). Reuse pack naming where it fits (`pack_id`-style ids, `version`, `description`, `cid`, `author_pubkey`, `signature` on **pack** wrappers only).
+
+| Required field | Meaning |
+|----------------|---------|
+| **`dewey`** | Primary Dewey id for the template family (e.g. `HUB.TPL.DSH.110.201.DSK` **(proposed)** or applying surface such as `CVS.DSH.220.101.DSK`). |
+| **`tier`** | Ownership tier metadata (`community`, `external`, …) — same vocabulary as `plugin.toml` `tier`. |
+| **`subtype`** | One of §1.7.1 (`object`, `shell_layout`, `dashboard`, `editor`, `view`, `canvas`). |
+| **`surfaces`** | One or more of the six surface kinds (§3): `canvas`, `widget`, `sidebar`, `taskbar`, `wear_os`, `phone`. |
+| **`assets`** | Content-addressed blobs (layouts, block trees, icons) referenced by **`cid`**; thumbnails optional. |
+| **`compatibility`** | **(proposed)** `min_shell_version`, `required_types[]`, optional `required_tools[]` — parallel to pack tool dependencies in `manifest.json`. |
+
+**Manifest example (proposed)** — standalone Community Template; embedded copies omit top-level pack `signature` when nested under `community_templates[]`:
+
+```json
+{
+  "template_id": "hub-dashboard-weekly-review",
+  "name": "Weekly review bento",
+  "version": "1.0.0",
+  "description": "Space overview dashboard with capture and schedule widgets.",
+  "dewey": "HUB.TPL.DSH.110.201.DSK",
+  "tier": "community",
+  "subtype": "dashboard",
+  "surfaces": ["canvas", "widget"],
+  "compatibility": {
+    "min_shell_version": "0.1.0",
+    "required_types": ["note", "time_block"]
+  },
+  "assets": {
+    "layout": "bafy…layout-cid",
+    "preview": "bafy…thumb-cid"
+  },
+  "cid": "f1e2…whole-bundle-cid",
+  "author_pubkey": "ed25519-…",
+  "signature": "sig-…"
+}
+```
+
+**Pack manifest embedding (proposed)** — extend existing `packs/*/manifest.json` shape:
+
+```json
+{
+  "pack_id": "pack-example",
+  "version": "1.0.0",
+  "cid": "…",
+  "author_pubkey": "…",
+  "signature": "…",
+  "types": [],
+  "views": [],
+  "community_templates": [
+    { "template_id": "…", "dewey": "HUB.TPL.DSH.110.201.DSK", "tier": "community", "subtype": "dashboard", "surfaces": ["canvas"], "assets": { "layout": "bafy…" } }
+  ]
+}
+```
+
+Today’s first-party manifests (`pack-freelance-ops/manifest.json`) already combine **`cid`**, **`signature`**, **`views`**, and **`templates`** arrays — treat those view/template slots as precursors; standalone Community Templates add explicit **`subtype`** + **`surfaces`** + portability ops above.
 
 ---
 
@@ -486,7 +586,7 @@ Pick the **extension type** with §4 first, **tier** (§2), then **surfaces** (�
 ```mermaid
 flowchart TD
   start([New Central deliverable]) --> q0{Reusable content — not<br/>executable functionality?}
-  q0 -->|Yes| q0b{Curated Space-level schema bundle<br/>types, properties, templates, views?}
+  q0 -->|Yes| q0b{Signed install-as-unit bundle<br/>Space schema and/or embedded templates?}
   q0b -->|Yes| pack[Pack]
   q0b -->|No| tmpl[Community Template]
   q0 -->|No| q1{Own UI and lifecycle —<br/>boots independently?}
@@ -512,15 +612,15 @@ flowchart TD
 ### 4.2 Numbered steps
 
 1. **Reusable content (not code), no independent lifecycle?**  
-   - **1a.** Curated **Space-level** bundle (types, **properties**, templates, **views**)? → **Pack**.  
-   - **1b.** Single-surface (or one-host) layout/content only, uploadable by anyone? → **Community Template** (§1.7); tier **Community**; Dewey **`HUB.TPL.*` (proposed)**.
+   - **1a.** **Signed** bundle that installs **as one unit** on **`MKT.TPK`** — with or without new types/properties, with **one or more** embedded Community Templates? → **Pack** (§1.5.2).  
+   - **1b.** Single portable template unit (§1.7.2 five ops), typically hub upload? → **Community Template**; tier **Community** by default; Dewey **`HUB.TPL.*` (proposed)**. *Tie-break:* schema minting (`type-pack.json` types/properties) ⇒ **Pack**, not hub template.
 2. **Own UI + lifecycle, boots independently?** → **App** (`central-shell`, `server-node`, `central-github-kanban`, Tempo taskbar/Wear **Apps**).
 3. **Extends a host API, no own entry point?** → **Plugin** (`central-plugin-ai`, `central-plugin-finance`). *Tie-break:* if the artifact ships with **`plugin.toml`** on `MKT.TPL`, classify **Plugin** even when most code is connector sync (`central-plugin-finance`).
 4. **Capability invoked by others, no user-facing UI?** → **Tool** (`extensions/tool-*`, `TOL.*`).
 5. **External auth + sync, no product UI?** → **Connector** (`conn-anytype-mcp`; not the Finance **Plugin** crate as a whole).
 6. **Installable template bundle delivered as code** (Rust/JSON injector, `install_type_pack`)? → **Pack** (if step 1 did not already classify content-only uploads).
 7. **Otherwise → Extension** (catch-all — UI hosts, `hw-*`, Wasm glue).
-8. Then **ownership tier** (§2) and **surface(s)** (§3.6). **Tools** never own surfaces; hosts call Tools. **Community Templates** declare which surface kind they target at publish time.
+8. Then **ownership tier** (§2) and **surface(s)** (§3.6). **Tools** never own surfaces; hosts call Tools. **Community Templates** declare `surfaces` + `subtype` in the portable manifest (§1.7.2); embedded copies keep tier metadata but trust follows the **Pack signature** when bundled.
 
 ---
 
@@ -532,9 +632,9 @@ flowchart TD
 | **Plugin** | `--features plugin-hello` | Signed Wasm `MKT.TPL` **(proposed)** | `tier = community` | `central-plugin-ai`, `central-plugin-finance` |
 | **Tool** | Unpublished `tool-*` in workspace | Third-party `tool-*` in pack **(proposed)** | Community `TOL` crate | `tool-time-engine`, `tool-ledger-finance`, … |
 | **Connector** | `conn-github-projects` lib | Third-party `conn-*` | Community sync | `conn-anytype-mcp` |
-| **Pack** | `install_type_pack` in tests | External signed pack **(proposed)** | Reviewed community pack on `MKT.TPK` | CRM/JRN, `pack-media-library` |
+| **Pack** | `install_type_pack` in tests | External signed pack (`manifest.json` `cid`/`signature`) | Reviewed community pack on `MKT.TPK`; may embed templates | CRM/JRN, `pack-freelance-ops` |
 | **Extension** | `hw-*`, dev UI glue | Hub Wasm **(proposed)** | Community Extension | Shell mounts over Tools |
-| **Community Template** | — | — | **Default** — hub / `MKT.THB` uploads **(proposed)** | — *(exception: first-party published layouts are still **content**, not Packs)* |
+| **Community Template** | Side-load import **(proposed)** | Signed standalone bundle **(proposed)** | **Default** — hub upload / `MKT.THB`; full portability §1.7.2 | — *(first-party layout **content** without a Pack wrapper)* |
 
 ---
 
@@ -547,7 +647,8 @@ flowchart TD
 | Owns UI surfaces | **Yes** | Via host | **No** | **No** | **No** (hosts render) | **Yes** (typical host) | **No** (supplies layout **content**) |
 | `plugin.toml` | No | **Yes** | No | Rare | No | No | No |
 | Dewey home | `SHL.*`, `ENG.SRV` | `PLG.*`, `AGT.*` | **`TOL.*`** | `PLG.*` ingest | **`PCK.*`** | `CVS.*`, `SHL.*`, … | **`HUB.TPL.*` (proposed)** |
-| Example | `central-shell` | `central-plugin-ai` | `tool-time-engine` | `conn-anytype-mcp` | `pack-media-library` | Shell timeline UI over Tempo | Community dashboard layout on `CVS.DSH` |
+| Portable lifecycle (§1.7.2) | — | — | — | — | Via pack `cid` / `MKT.TPK` | — | **Upload / export / import / download / install** (hub path **proposed**) |
+| Example | `central-shell` | `central-plugin-ai` | `tool-time-engine` | `conn-anytype-mcp` | `pack-freelance-ops` | Shell timeline UI over Tempo | Community dashboard layout on `CVS.DSH` |
 
 ---
 
@@ -580,10 +681,10 @@ flowchart TD
 | Tab | Dewey | What installs |
 |-----|-------|----------------|
 | Plugins | `MKT.TPL` | Compiled plugins (`MKT.TPL.210.201.DSK`); categories `MKT.TPL.110.101` |
-| Packs | `MKT.TPK` | Type/template/view bundles into active Space |
-| Community Hubs | `MKT.THB` | Join/host flows (`HUB.CUS`); **(proposed)** browse/install **Community Templates** (`HUB.TPL.*`) |
+| Packs | `MKT.TPK` | Signed bundles (`cid` + `signature`); schema via `type-pack.json`; may embed **`community_templates[]`** (§1.7.2) |
+| Community Hubs | `MKT.THB` | Join/host (`HUB.CUS`); standalone template **upload / download / install** **(proposed)** |
 
-Tools/connectors with no `MKT` entry stay **local tier** until wired into a pack manifest or plugin card. **Packs** use **`MKT.TPK`** only — not hub template slots.
+Tools/connectors with no `MKT` entry stay **local tier** until wired into a pack manifest or plugin card. **Standalone** Community Templates use **`MKT.THB`** + portability ops; **curated multi-template** sets ship as **Packs** on **`MKT.TPK`**.
 
 ---
 
