@@ -15,11 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
-<<<<<<< HEAD
+- CNTRL-T-041 (#370, branch `grok/cntrl-t-041-app-dewey-layer`): Add **`APP`** Dewey layer (dock applications); taxonomy document semver **0.2.0** on `dewey.md` and `dewey-proposed.md` (baseline after v4 grammar + APP refactor); full pending proposals inbox; update `v4-layers.yaml` and taxonomy README. Overlaps PR #367 — rebase #367 on this branch.
 - CNTRL-F-082 (#362, branch `grok/cntrl-f-082-accent-m3-seed`): Default accent from Material 3 seed `#3D0066` (`color-accent-primary` / focus `#E0B6FF`, `color-on-accent` `#481271`); Central Shell foundation greys (Q2 option B) on canvas, rails, cards, elevated inner rail, and active surface (`SHL.HST.010.002`).
-=======
 - CNTRL-T-038 (#363): Document Figma MCP rules in `AGENTS.md` §7 (`### Figma automation: batch tool calls`): Queue / Wait / Confirm before each job, batch into single calls, rate-limit context, backups, no Team Library publish without Powerline; pointer in `docs/rules/design-system.md`.
->>>>>>> origin/staging
 - CNTRL-T-037 (#360): Rename canonical Dewey segment labels SSS→**CCC** (component) and FFF→**III** (implementation) in taxonomy docs and Figma PREFIX LEGEND mirror (`dewey.md` §8.1); incident suffix label `-NNN`; YAML `segment:` keys unchanged; Dewey IDs unchanged.
 - CNTRL-T-036 (#358): Replace `AGENTS.md` §7 `### Field labels (inputs)` with `### Input fields (placeholders)` (placeholder-only inputs, red error line below with fixed 20px reserve, no label row above) and update icon-spacing text to say placeholder instead of label. Supersedes #352 and #355 wording.
 - CNTRL-F-081 (#351, PR #357): `VaultKeyField` (`SHL.HST.040.201.DSK`, proposed) Gaussian-style word-shape blur (rounded bars sized per word, gaps preserved) with eye reveal and copy on restore, phrase, notice and Settings verification screens.
