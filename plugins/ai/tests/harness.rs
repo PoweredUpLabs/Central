@@ -73,7 +73,6 @@ async fn click_id(window: &AgtWorkspaceHost, id: &str) {
 }
 
 #[allow(dead_code)]
-#[allow(dead_code)]
 fn press_alt_v(window: &AgtWorkspaceHost) {
     window.window().dispatch_event(WindowEvent::KeyPressed {
         text: Key::Alt.into(),
