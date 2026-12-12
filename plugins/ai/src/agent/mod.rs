@@ -11,6 +11,7 @@ pub mod grants_ui;
 pub mod mcp_client;
 pub mod oneshot;
 pub mod openai_compat;
+pub mod outside_servers;
 pub mod pepper;
 pub mod policy;
 pub mod presets;

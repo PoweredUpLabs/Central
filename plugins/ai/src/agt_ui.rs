@@ -14,6 +14,7 @@ use std::rc::Rc;
 
 use crate::agent::grants_ui;
 use crate::agent::mcp_client::OfferedTool;
+use crate::agent::outside_servers;
 use crate::agent::policy::AgentScope;
 
 /// Show the outside tools on the Outside tools card and wire its checkboxes to `scope`
@@ -73,9 +74,8 @@ fn bind_outside_tools(window: &AgtWorkspaceHost) {
     let Some(plugin_host) = crate::voice::app::host_ctx::plugin_host() else {
         return;
     };
-    let Some(agent) =
-        grants_ui::first_agent(&plugin_host.host_for(crate::voice::app::host_ctx::AI_PLUGIN_ID))
-    else {
+    let host = plugin_host.host_for(crate::voice::app::host_ctx::AI_PLUGIN_ID);
+    let Some(agent) = grants_ui::first_agent(&host) else {
         return;
     };
     window
@@ -86,8 +86,11 @@ fn bind_outside_tools(window: &AgtWorkspaceHost) {
         [agent.space_id.clone()],
     )));
     let agent_id = agent.id.clone();
-    let offered: Rc<Vec<OfferedTool>> = Rc::new(Vec::new());
+    let connections = Rc::new(outside_servers::connect_from_settings(&host));
+    let offered: Rc<Vec<OfferedTool>> = Rc::new(connections.offered.clone());
     let on_change: Rc<dyn Fn(&AgentScope)> = Rc::new(move |scope: &AgentScope| {
+        // Keeps the outside server programs running while this window is open.
+        let _ = &connections;
         let host = plugin_host.host_for(crate::voice::app::host_ctx::AI_PLUGIN_ID);
         if let Err(err) = grants_ui::save_scope(&host, &agent_id, scope) {
             eprintln!("could not save tool grants for {agent_id}: {err:?}");

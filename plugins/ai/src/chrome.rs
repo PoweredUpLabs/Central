@@ -173,6 +173,11 @@ impl Settings for AiChrome {
             _ => AssistantModelChoice::Local,
         };
         let voice = crate::voice::central_talk_env::CentralTalkVoiceEnv::load();
+        let outside_servers_text =
+            match host.setting(crate::agent::outside_servers::SETTING_OUTSIDE_SERVERS) {
+                Some(SettingValue::Text(t)) => t,
+                _ => String::new(),
+            };
         let stt_key_set = host
             .secret(crate::voice::central_talk_env::SECRET_STT_API_KEY)
             .map(|v| v.is_some())
@@ -272,7 +277,16 @@ impl Settings for AiChrome {
                 "Stop phrase",
                 FieldKind::Text,
                 SettingValue::Text(voice.voice_stop_phrase),
-            )))
+            ))
+            .field(
+                SettingField::new(
+                    crate::agent::outside_servers::SETTING_OUTSIDE_SERVERS,
+                    "Outside MCP servers",
+                    FieldKind::Text,
+                    SettingValue::Text(outside_servers_text),
+                )
+                .help("One per line: slug | program | arguments. Started on your machine when the Pepper HQ window opens (#142)."),
+            ))
     }
 
     fn on_change(
@@ -324,6 +338,12 @@ impl Settings for AiChrome {
             crate::voice::central_talk_env::SECRET_STT_API_KEY
             | crate::voice::central_talk_env::SECRET_TTS_API_KEY => {
                 self.refresh_ai_surfaces(host);
+            }
+            crate::agent::outside_servers::SETTING_OUTSIDE_SERVERS => {
+                let SettingValue::Text(text) = value else {
+                    return Ok(());
+                };
+                crate::agent::outside_servers::parse(&text).map_err(PluginError::msg)?;
             }
             other => return Err(PluginError::UnknownId(other.into())),
         }
