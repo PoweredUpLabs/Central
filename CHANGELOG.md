@@ -18,7 +18,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 - CNTRL-T-039 (#366, branch `grok/cntrl-t-039-extension-taxonomy`, PR #367): Central developer
   guide `docs/developers/sdk/extension-types.md` — six types including **Tool** (`TOL.*`, no UI);
   **Community Templates** (subtypes, **portability spec**, Pack **`contents`** kinds — Community
-  Templates, types, properties, seeded objects, object templates; Powerline TODO for more),
+  Pack container + **`dependencies[]`** (`type` open-ended), exhaustive **`install_summary`** /
+  **`MANIFEST.md`** one-source rule, bundlable-above-core principle, and schema `contents`),
   **Unified Object Type and Property Library** (§9 — canonical `lib:*` ids, aliases, reuse rules;
   full catalogue is follow-up), and **`HUB.TPL.*` (proposed)**; six extension types + Extension
   catch-all; tiers; six surfaces; decision tree (content/Pack/Community Template, then
