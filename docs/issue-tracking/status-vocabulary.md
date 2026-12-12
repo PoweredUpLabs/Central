@@ -11,11 +11,10 @@ Same labels on **Anytype** boards and **Grok Build** Project tasks after migrati
 | 2 | Design | `design` |
 | 3 | To Do | `to-do` |
 | 4 | Blocked | `blocked` |
-| 5 | Needs Attention | `needs-attention` |
-| 6 | Doing | `doing` |
-| 7 | Review | `review` |
-| 8 | Done | `done` |
-| 9 | Canceled | `canceled` |
+| 5 | Doing | `doing` |
+| 6 | Review | `review` |
+| 7 | Done | `done` |
+| 8 | Canceled | `canceled` |
 
 ## What each stage means (owner's workflow, 2026-12-10)
 
@@ -29,7 +28,7 @@ Work moves **Backlog → Design → To Do → Doing → Done**. Most of the effo
 | **Doing** | In progress. | Its pull request is open for review (Review) or merged (Done). |
 | **Done** | Merged and checked. | — |
 
-Blocked, Needs Attention, Review and Canceled keep their meanings from the table above.
+Blocked, Review and Canceled keep their meanings from the table above.
 
 **Terminal outcomes:** **Done** = completed work; **Canceled** = abandoned or will-not-do (not folded into Backlog or Done). GitHub may spell the label **Cancelled**; the connector maps both spellings to slug `canceled`.
 
@@ -37,7 +36,7 @@ The connector (`conn-github-projects`) maps **case-insensitive** GitHub Status �
 
 ## Grok Build tracker migration
 
-Cursor Project tracker ships with five lanes (`queued`, `in-progress`, `for-review`, `done`, `canceled`). Until the Grok UI exposes all nine canonical slugs, **GitHub Projects** remains the board you look at for truth.
+Cursor Project tracker ships with five lanes (`queued`, `in-progress`, `for-review`, `done`, `canceled`). Until the Grok UI exposes all eight canonical slugs, **GitHub Projects** remains the board you look at for truth.
 
 `central-github-kanban reconcile` sets **`proposed_grok_status_id`** to the **legacy tracker id** the coordinator should apply:
 
@@ -47,7 +46,6 @@ Cursor Project tracker ships with five lanes (`queued`, `in-progress`, `for-revi
 | `design` | `queued` |
 | `to-do` | `queued` |
 | `blocked` | `for-review` |
-| `needs-attention` | `for-review` |
 | `doing` | `in-progress` |
 | `review` | `for-review` |
 | `done` | `done` |

@@ -15,6 +15,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-033 (#344): Remove stale **Needs Attention** GitHub Projects Status from `status-vocabulary.md`, `AGENTS.md`, `grok_bridge`, and `kanban-pull.json` after the option was dropped on all Central boards.
 - CNTRL-F-019 (#145, branch `grok/dewey-eng-srv-040-206`): Record approved Dewey `ENG.SRV.040.206.SVR` for `POST /v1/agent/ask` in `dewey.md` (phone agent-ask relay, CNTRL-F-019 Part B).
 - CNTRL-F-019 Part B (#145, branch `grok/issue-145-scheduled-runs-partb`): `POST /v1/agent/ask` on `apps/server-node`, Iroh `central/agent-ask/1` relay, desktop listener in `plugins/ai/src/agent/remote_relay.rs`, phone grantee on Privacy & sharing, `central-node agent ask`, and shared wire types in `crates/db-sync/src/agent_ask.rs`.
 - CNTRL-F-019 Part A (#145, branch `grok/issue-145-scheduled-runs`): Schedule and Trigger pack types, `plugins/ai/src/agent/schedule.rs` (repeat parsing, one-minute tick on the Run-on device, trigger baseline, hub dispatcher hook), Pepper HQ Schedules list (`AGT.CMD.220.201.DSK`) and Run on device picker (`AGT.CMD.210.204.DSK`).
