@@ -9,9 +9,37 @@ fn value_of(element: &ElementHandle) -> String {
     element.accessible_value().unwrap_or_default().to_string()
 }
 
+fn press(window: &central_shell::CentralShell, text: SharedString) {
+    window
+        .window()
+        .dispatch_event(slint::platform::WindowEvent::KeyPressed { text: text.clone() });
+    window
+        .window()
+        .dispatch_event(slint::platform::WindowEvent::KeyReleased { text });
+    slint::platform::update_timers_and_animations();
+}
+
+fn type_text(window: &central_shell::CentralShell, text: &str) {
+    for ch in text.chars() {
+        press(window, SharedString::from(ch.to_string()));
+    }
+}
+
+fn note(id: &str, title: &str) -> central_shell::UiObjectCard {
+    let mut card = card();
+    card.id = id.into();
+    card.type_key = "note".into();
+    card.type_name = "Note".into();
+    card.title = title.into();
+    card.status = "".into();
+    card.priority = "".into();
+    card
+}
+
 /// Dewey: `CVS.BLK.140.003.DSK` — a Note opens with the title ("Untitled"
-/// placeholder), description and properties above the body. The caret starts
-/// in the title; Enter moves to the body. Pages keep the same chrome.
+/// placeholder), description and properties above the body. Like Anytype, only a
+/// new note with no title puts the caret in the title; typing lands there, and
+/// Enter moves the caret to the body. A named note opens without taking focus.
 pub fn cvs_blk_140_003_note_leads_with_title_then_body() {
     let _guard = lock_slint();
     let failure = Rc::new(RefCell::new(String::new()));
@@ -20,26 +48,43 @@ pub fn cvs_blk_140_003_note_leads_with_title_then_body() {
         let outcome: Result<(), String> = async {
             let window = open_editor(Vec::new(), vec![block("b0", 0, "")]);
             let bridge = window.global::<central_shell::CentralUiBridge>();
-            let mut note = bridge.get_active_object();
-            note.type_key = "note".into();
-            note.type_name = "Note".into();
-            note.title = "".into();
-            bridge.set_active_object(note);
-            slint::platform::update_timers_and_animations();
+            let marker = |window: &central_shell::CentralShell| -> Result<String, String> {
+                let markers = by_label(window, "CVS.BLK.140.003.DSK");
+                if markers.len() != 1 {
+                    return Err(format!(
+                        "expected one note-layout marker, found {}",
+                        markers.len()
+                    ));
+                }
+                Ok(value_of(&markers[0]))
+            };
+            let field =
+                |window: &central_shell::CentralShell, label: &str| -> Result<String, String> {
+                    let found = by_label(window, label);
+                    if found.len() != 1 {
+                        return Err(format!("expected one {label}, found {}", found.len()));
+                    }
+                    Ok(value_of(&found[0]))
+                };
 
-            let markers = by_label(&window, "CVS.BLK.140.003.DSK");
-            if markers.len() != 1 {
-                return Err(format!(
-                    "expected one note-layout marker, found {}",
-                    markers.len()
-                ));
+            // A note that already has a name opens without taking the caret.
+            bridge.set_active_object(note("named", "Kept"));
+            slint::platform::update_timers_and_animations();
+            let named = marker(&window)?;
+            if named.contains("focus:title") {
+                return Err(format!("a named note took focus: {named}"));
             }
-            let value = value_of(&markers[0]);
-            if !value.contains("title-first") || !value.contains("title:placeholder") {
-                return Err(format!("note layout {value}"));
-            }
-            if !value.contains("description") || !value.contains("focus:title") {
-                return Err(format!("note should focus the title: {value}"));
+
+            // A new note: title-first, description shown, no task checkbox, and the
+            // caret really is in the title.
+            bridge.set_active_object(note("fresh", ""));
+            slint::platform::update_timers_and_animations();
+            let fresh = marker(&window)?;
+            if !fresh.contains("title-first")
+                || !fresh.contains("title:placeholder")
+                || !fresh.contains("focus:title")
+            {
+                return Err(format!("new note layout {fresh}"));
             }
             if by_label(&window, "CVS.BLK.110.205.DSK").is_empty() {
                 return Err("a note hides the description".into());
@@ -47,16 +92,38 @@ pub fn cvs_blk_140_003_note_leads_with_title_then_body() {
             if !by_label(&window, "CVS.BLK.140.002.DSK").is_empty() {
                 return Err("a note shows a task checkbox".into());
             }
-            if !value.contains("description:shown") {
-                return Err(format!("description should show by default: {value}"));
+            if !fresh.contains("description:shown") {
+                return Err(format!("description should show by default: {fresh}"));
             }
+            type_text(&window, "Idea");
+            let title = field(&window, "CVS.BLK.110.201.DSK")?;
+            if title != "Idea" {
+                return Err(format!("typing went to the title, got {title:?}"));
+            }
+
+            press(&window, SharedString::from(Key::Return));
+            let after_enter = marker(&window)?;
+            if !after_enter.contains("focus:b0") {
+                return Err(format!(
+                    "Enter from the title should focus the first paragraph: {after_enter}"
+                ));
+            }
+            type_text(&window, "Body");
+            let body = field(&window, "CVS.BLK.210.301.DSK")?;
+            let title = field(&window, "CVS.BLK.110.201.DSK")?;
+            if !body.contains("Body") || title != "Idea" {
+                return Err(format!(
+                    "after Enter typing should land in the body: body {body:?}, title {title:?}"
+                ));
+            }
+
             // SHL.RSB.320.205 (#198): a type can hide the description line.
             bridge.set_editor_description_visible(false);
             slint::platform::update_timers_and_animations();
             if !by_label(&window, "CVS.BLK.110.205.DSK").is_empty() {
                 return Err("a hidden description still shows".into());
             }
-            let hidden = value_of(&by_label(&window, "CVS.BLK.140.003.DSK")[0]);
+            let hidden = marker(&window)?;
             if !hidden.contains("description:hidden") {
                 return Err(format!(
                     "note layout should say the description is hidden: {hidden}"
@@ -64,45 +131,6 @@ pub fn cvs_blk_140_003_note_leads_with_title_then_body() {
             }
             bridge.set_editor_description_visible(true);
             slint::platform::update_timers_and_animations();
-
-            let title = by_label(&window, "CVS.BLK.110.201.DSK");
-            if title.len() != 1 {
-                return Err(format!("expected one title field, found {}", title.len()));
-            }
-            title[0].single_click(PointerEventButton::Left).await;
-            let body = by_label(&window, "CVS.BLK.210.301.DSK");
-            if body.len() != 1 {
-                return Err(format!(
-                    "expected one first paragraph, found {}",
-                    body.len()
-                ));
-            }
-            body[0].single_click(PointerEventButton::Left).await;
-            slint::platform::update_timers_and_animations();
-            title[0].single_click(PointerEventButton::Left).await;
-            slint::platform::update_timers_and_animations();
-            let after_title = value_of(&by_label(&window, "CVS.BLK.140.003.DSK")[0]);
-            if !after_title.contains("focus:title") {
-                return Err(format!(
-                    "clicking the title should put focus back on it: {after_title}"
-                ));
-            }
-            let enter = SharedString::from(Key::Return);
-            window
-                .window()
-                .dispatch_event(slint::platform::WindowEvent::KeyPressed {
-                    text: enter.clone(),
-                });
-            window
-                .window()
-                .dispatch_event(slint::platform::WindowEvent::KeyReleased { text: enter });
-            slint::platform::update_timers_and_animations();
-            let after_enter = value_of(&by_label(&window, "CVS.BLK.140.003.DSK")[0]);
-            if !after_enter.contains("focus:b0") {
-                return Err(format!(
-                    "Enter from the title should focus the first paragraph: {after_enter}"
-                ));
-            }
 
             let mut page = bridge.get_active_object();
             page.type_key = "page".into();
