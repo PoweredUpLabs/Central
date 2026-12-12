@@ -7,6 +7,7 @@ pub mod acp;
 pub mod anthropic;
 pub mod children;
 pub mod gemini;
+pub mod grants_ui;
 pub mod mcp_client;
 pub mod oneshot;
 pub mod openai_compat;

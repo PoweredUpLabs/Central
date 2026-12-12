@@ -1,3 +1,9 @@
+export struct OutsideToolRow {
+    name: string,
+    description: string,
+    ask: bool,
+}
+
 export global AgtBridge {
     in-out property <int> selected-index: 0;
     in-out property <string> selected-agent-id: "agent-pepper";
@@ -10,6 +16,10 @@ export global AgtBridge {
     in-out property <bool> grant-query: true;
     in-out property <bool> grant-create: true;
     in-out property <bool> grant-mediate: true;
+    // Outside MCP tools (AGT.OBJ.110.404.DSK, #142): checked = ask every time, unchecked = never.
+    in-out property <[OutsideToolRow]> outside-tools: [];
+    in-out property <string> outside-summary: "none";
+    callback toggle-outside-tool(string);
     in-out property <string> thread-count: "1";
     in-out property <string> thread-opening: "Pepper is ready in this Space.";
     in-out property <string> thread-last: "Pepper is ready in this Space.";

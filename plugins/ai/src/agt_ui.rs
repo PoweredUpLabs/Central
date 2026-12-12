@@ -7,7 +7,49 @@ mod agt_workspace {
     include!(concat!(env!("OUT_DIR"), "/workspace.rs"));
 }
 
-pub use agt_workspace::{AgtBridge, AgtCentralTalkHost, AgtWorkspaceHost};
+pub use agt_workspace::{AgtBridge, AgtCentralTalkHost, AgtWorkspaceHost, OutsideToolRow};
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use crate::agent::grants_ui;
+use crate::agent::mcp_client::OfferedTool;
+use crate::agent::policy::AgentScope;
+
+/// Show the outside tools on the Outside tools card and wire its checkboxes to `scope`
+/// (`AGT.OBJ.110.404.DSK`, #142). A click flips a row between Ask and Never and refreshes it.
+pub fn wire_outside_tools(
+    window: &AgtWorkspaceHost,
+    scope: Rc<RefCell<AgentScope>>,
+    offered: Rc<Vec<OfferedTool>>,
+) {
+    push_outside_rows(window, &scope.borrow(), &offered);
+    let weak = window.as_weak();
+    window
+        .global::<AgtBridge>()
+        .on_toggle_outside_tool(move |name| {
+            if let Some(window) = weak.upgrade() {
+                let _ = grants_ui::toggle(&mut scope.borrow_mut(), name.as_str());
+                push_outside_rows(&window, &scope.borrow(), &offered);
+            }
+        });
+}
+
+fn push_outside_rows(window: &AgtWorkspaceHost, scope: &AgentScope, offered: &[OfferedTool]) {
+    use slint::{ModelRc, VecModel};
+    let rows = grants_ui::rows(scope, offered);
+    let model: Vec<OutsideToolRow> = rows
+        .iter()
+        .map(|r| OutsideToolRow {
+            name: r.name.clone().into(),
+            description: r.description.clone().into(),
+            ask: r.ask(),
+        })
+        .collect();
+    let bridge = window.global::<AgtBridge>();
+    bridge.set_outside_tools(ModelRc::new(VecModel::from(model)));
+    bridge.set_outside_summary(grants_ui::summary(&rows).into());
+}
 
 thread_local! {
     static CENTRAL_TALK_OPEN: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };

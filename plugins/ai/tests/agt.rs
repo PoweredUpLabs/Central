@@ -28,6 +28,8 @@ mod agt_obj_110_402_temperature;
 mod agt_obj_110_403_scoped;
 #[path = "suite/agt_obj_110_404_mcp.rs"]
 mod agt_obj_110_404_mcp;
+#[path = "suite/agt_obj_110_404_outside.rs"]
+mod agt_obj_110_404_outside;
 #[path = "suite/agt_obj_210_501_persistent.rs"]
 mod agt_obj_210_501_persistent;
 #[path = "suite/agt_obj_210_502_agent.rs"]
@@ -79,6 +81,9 @@ fn main() {
         }
         (Some("agt_obj_110_403"), Some("agt_obj_110_403_scoped_space_memory_lock")) => {
             agt_obj_110_403_scoped::agt_obj_110_403_scoped_space_memory_lock()
+        }
+        (Some("agt_obj_110_404"), Some("agt_obj_110_404_outside_tool_grants")) => {
+            agt_obj_110_404_outside::agt_obj_110_404_outside_tool_grants()
         }
         (Some("agt_obj_110_404"), Some("agt_obj_110_404_mcp_tool_grant_checkboxes")) => {
             agt_obj_110_404_mcp::agt_obj_110_404_mcp_tool_grant_checkboxes()

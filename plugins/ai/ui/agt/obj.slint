@@ -207,6 +207,27 @@ export component AgtObjectView inherits Rectangle {
             }
         }
 
+        outside-card := SurfaceCard {
+            heading: "Outside tools";
+            accessible-role: text;
+            accessible-label: "AGT.OBJ.110.404.DSK outside";
+            accessible-value: AgtBridge.outside-summary;
+            for row in AgtBridge.outside-tools: GrantRow {
+                label: row.name;
+                checked: row.ask;
+                toggled => {
+                    AgtBridge.toggle-outside-tool(row.name);
+                }
+            }
+            Text {
+                visible: AgtBridge.outside-tools.length == 0;
+                text: "No outside MCP servers are connected. Checked rows ask every time; unchecked rows never run.";
+                wrap: word-wrap;
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+            }
+        }
+
         thread-card := SurfaceCard {
             heading: "Conversation";
             accessible-role: list;
