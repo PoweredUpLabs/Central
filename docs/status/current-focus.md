@@ -80,9 +80,10 @@ GitHub Releases, `scripts/release.sh`, `docs/releases.md`), #75
 - #76: `scripts/release.sh` can't cut `vX.Y.Z` yet; the update notice ignores
   pre-release ordering; PKGBUILDs need `epoch=1`.
 - #77: the Slint `material-dark` build style is gone (`CNTRL-T-004` switched
-  `apps/central-shell/build.rs` to `fluent-dark`). The 17 icons in `ui/icons`
-  are Material Symbols placeholders until the Figma icon set is exported
-  (`CNTRL-T-005`); #72 adds two Material comments.
+  `apps/central-shell/build.rs` to `fluent-dark`). Shell `ui/icons` use Material
+  Symbols Outlined (`CNTRL-F-085`); Lucide originals are archived under
+  `ui/icons/archived-lucide/`. Figma export (`CNTRL-T-005`) may still replace
+  individual glyphs later.
 - `Design/design-process/README.md` still describes page 2 of the Figma file as
   empty and doesn't list page 4 or the team library. Fix it after #72 and #77
   merge.
@@ -127,7 +128,7 @@ sizes) is made up.
 
 | Decision | Source |
 |----------|--------|
-| No Material 3 / Google Material Design. Central builds its own components and icons in Figma, implemented in Slint and reused for the WebAssembly web app. | #77, [`docs/rules/design-system.md`](../rules/design-system.md) |
+| Material Symbols Outlined are allowed for shell icons (revoked 2026-12-12). Central still builds its own Slint components and Figma library; no full Material 3 / Material You kit. | CNTRL-F-085, [`docs/rules/design-system.md`](../rules/design-system.md) |
 | The GUI looks like Anytype (dark, quiet, object-first). | `Design/design-process/README.md` |
 | Every component, page, feature, Slint control and Figma layer carries its Dewey v4 code, so breakages can be found by code. Nobody invents a code; uncoded items are marked `UNCODED · …` and go to `Design/design-process/findings.md`. | **(chat)**, `Design/design-process/README.md`, `Design/design-process/labeling.md` |
 | Source-of-truth order: GitHub docs, then Figma, then Slint. | `Design/design-process/README.md` |

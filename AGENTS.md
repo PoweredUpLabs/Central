@@ -17,7 +17,8 @@ typed by a **type**, with **properties**, shown through **views**, extended by
 - **Rust only.** One Cargo workspace. No TypeScript, Node, Python daemons,
   Electron, WebView or Flutter in the product.
 - **Slint** for all UI (desktop now, WebAssembly later), with Central's own
-  components and icons. No Material Design, no `std-widgets` in new UI, no
+  components and icons. Material Design / Material Symbols are allowed in the
+  UI (revoked 2026-12-12 by Joshua Paroline). No `std-widgets` in new UI, no
   second UI kit ([`docs/rules/design-system.md`](docs/rules/design-system.md)).
 - **AI is optional.** All AI lives in the optional plugin crate
   `extensions/ai-hub` (feature `ai`, #187). Nothing AI goes into core.
