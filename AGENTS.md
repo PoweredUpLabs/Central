@@ -197,6 +197,11 @@ scheme is [`docs/taxonomy/dewey-v2-historical.md`](docs/taxonomy/dewey-v2-histor
   designed in the Figma "Central — Team Library" file, named by Dewey code, and
   built in Slint from `CentralTokens` only. When Figma and the docs disagree,
   fix Figma and log it in `findings.md`.
+- **Taxonomy ↔ Figma parity.** Any change to `docs/taxonomy/dewey.md` or
+  anything else in `docs/taxonomy/` must be made the same way in the Figma
+  "Central — Team Library" file, including the Dewey index on its Getting
+  started page. Both `dewey.md` and the Figma Getting started Dewey index carry
+  a Changelog at the bottom; every taxonomy change gets an entry in both.
 
 ## 7. Conventions
 

@@ -768,3 +768,14 @@ Primitives without composite surface codes are reserved in Figma under **`group 
 ### 8.4 Repo follow-up (not automatic)
 
 When sprint/YAML catches up: wiki folder vs widgets rail on `SHL.SPC.260.201`, Space home `110.202` vs widget links `110.203`, and behavior vs UI splits on calendar/timeline — see Project store `docs/dewey-index-design-antigrav-2026-12-11.md` §7.
+
+---
+
+## Changelog
+
+Every update to this taxonomy gets an entry here **and** a matching entry on the
+Figma "Central — Team Library" Getting started → Dewey index changelog.
+
+| Date | Change | By |
+|---|---|---|
+| 2026-12-11 | Created changelog section; added taxonomy ↔ Figma parity rule to AGENTS.md | Claude |
