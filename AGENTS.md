@@ -221,6 +221,19 @@ scheme is [`docs/taxonomy/dewey-v2-historical.md`](docs/taxonomy/dewey-v2-histor
 - **Versions**: app SemVer is in the workspace `Cargo.toml`; build stamps are
   `vYY.MM.DDbN` ([`docs/versioning/versioning.md`](docs/versioning/versioning.md)).
 
+### Field labels (inputs)
+
+- Every input field has a plain text field label **above** the field, never
+  inside it and never as placeholder text.
+- Labels are static: they never float, migrate or animate.
+- The label shows only while the field is completely empty, and it disappears on
+  the very first keystroke, including a single space.
+- The label comes back only when the field is fully empty again.
+- Reserve the label's vertical space, so the field doesn't jump when the label
+  hides.
+- Build one shared field component with an Empty state and a Filled state,
+  reused everywhere inputs appear (UI and plugin SDK). No one-off label styling.
+
 ## 8. Where things live
 
 | Topic | Doc |
