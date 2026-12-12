@@ -10,7 +10,9 @@ pub use central_plugin_sdk::EffectClass;
 use serde_json::Value;
 
 /// Key of the Tool grants property on an Agent (#140).
-pub const TOOL_GRANTS_KEY: &str = "mcp_tool_grants";
+/// Agent property holding Tool grants as a map (`tool` to `allow`, `ask` or `never`). It is not
+/// `mcp_tool_grants`, which is Pepper's own list of MCP tools (a MultiSelect).
+pub const TOOL_GRANTS_KEY: &str = "tool_grants";
 
 /// A per-tool choice in Tool grants.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

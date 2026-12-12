@@ -18,7 +18,12 @@ pub fn agt_obj_110_404_outside_tool_grants() {
             upstream: "echo".into(),
             description: "Echo the message back".into(),
         }]);
-        wire_outside_tools(&window, scope.clone(), offered);
+        wire_outside_tools(
+            &window,
+            scope.clone(),
+            offered,
+            Rc::new(|_: &AgentScope| {}),
+        );
         assert_value(&window, "AGT.OBJ.110.404.DSK outside", "fake_echo=ask");
         window
             .global::<AgtBridge>()

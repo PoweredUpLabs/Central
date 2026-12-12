@@ -2,10 +2,34 @@
 //! ask or never run: [`validate_override`] refuses Allow for `Outside`. A checkbox row shows
 //! Ask (checked) or Never (unchecked); the default, with no override, is Ask.
 
-use central_plugin_sdk::EffectClass;
+use std::collections::BTreeMap;
+
+use central_plugin_sdk::{EffectClass, Host, HostError, ObjectSnapshot};
 
 use crate::agent::mcp_client::OfferedTool;
-use crate::agent::policy::{allowed_grants, default_grant, AgentScope, PolicyError, ToolGrant};
+use crate::agent::policy::{
+    allowed_grants, default_grant, AgentScope, PolicyError, ToolGrant, TOOL_GRANTS_KEY,
+};
+
+/// Save the agent's Tool grants on its Agent object. A stored Allow for an outside tool is kept
+/// but ignored by the gate, so saving never widens what the owner set.
+pub fn save_scope(host: &dyn Host, agent_id: &str, scope: &AgentScope) -> Result<(), HostError> {
+    let mut props = BTreeMap::new();
+    props.insert(TOOL_GRANTS_KEY.to_string(), scope.grants_value());
+    host.update_properties(agent_id, props)
+}
+
+/// Read the Tool grants from an Agent object. A missing value gives no overrides (the defaults).
+pub fn load_scope(
+    agent: &ObjectSnapshot,
+    spaces: impl IntoIterator<Item = impl Into<String>>,
+) -> AgentScope {
+    let scope = AgentScope::new(spaces);
+    match agent.properties.get(TOOL_GRANTS_KEY) {
+        Some(value) => scope.with_grants_value(value),
+        None => scope,
+    }
+}
 
 /// One checkbox row in the Outside tools card.
 #[derive(Debug, Clone, PartialEq, Eq)]

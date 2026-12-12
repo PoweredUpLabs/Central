@@ -17,11 +17,13 @@ use crate::agent::mcp_client::OfferedTool;
 use crate::agent::policy::AgentScope;
 
 /// Show the outside tools on the Outside tools card and wire its checkboxes to `scope`
-/// (`AGT.OBJ.110.404.DSK`, #142). A click flips a row between Ask and Never and refreshes it.
+/// (`AGT.OBJ.110.404.DSK`, #142). A click flips a row between Ask and Never, refreshes it, and
+/// calls `on_change` so the caller can save the scope to the agent.
 pub fn wire_outside_tools(
     window: &AgtWorkspaceHost,
     scope: Rc<RefCell<AgentScope>>,
     offered: Rc<Vec<OfferedTool>>,
+    on_change: Rc<dyn Fn(&AgentScope)>,
 ) {
     push_outside_rows(window, &scope.borrow(), &offered);
     let weak = window.as_weak();
@@ -31,6 +33,7 @@ pub fn wire_outside_tools(
             if let Some(window) = weak.upgrade() {
                 let _ = grants_ui::toggle(&mut scope.borrow_mut(), name.as_str());
                 push_outside_rows(&window, &scope.borrow(), &offered);
+                on_change(&scope.borrow());
             }
         });
 }
