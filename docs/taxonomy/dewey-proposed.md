@@ -2,6 +2,12 @@
 
 **Version: 0.2.0** (paired with `dewey.md` **0.2.0**).
 
+### Workflow
+
+1. **`dewey.md` is the canonical index.** It is versioned at **0.2.0** as the baseline after the refactor (v4 grammar plus the **APP** layer). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated here first, marked **(proposed)**.
+3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in this file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
+
 ### Semantic versioning (this document)
 
 - **MAJOR**: an established code breaks, meaning an existing code's meaning or address changes so that existing references break.

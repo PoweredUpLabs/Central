@@ -2,15 +2,16 @@
 
 Product features, UI surfaces, tests, and Figma library rows are addressed with **Dewey v4** grammar `LLL.MMM.CCC.III.PPP[-NNN]`. This folder is the **source of truth** for how those addresses are defined and registered.
 
+**Two-file workflow:** draft incremental codes in [`dewey-proposed.md`](dewey-proposed.md) **(proposed)**; promote into [`dewey.md`](dewey.md) only after Powerline approves (see **Workflow** at the top of each file).
+
 ## Dewey documents
 
 | File | Role |
 | --- | --- |
 | [`dewey.md`](dewey.md) | **Canonical SoT** — locked grammar (§3), full ID registry (§4), Figma mirror spec (§8), decisions log. Human-readable taxonomy narrative. |
-| [`dewey-proposed.md`](dewey-proposed.md) | **Active proposal inbox** — new codes awaiting owner approval before promotion into `dewey.md` and living lists (`sprint-plan.md`, etc.). |
+| [`dewey-proposed.md`](dewey-proposed.md) | **Working scratchpad** — incremental codes **(proposed)** until promoted into `dewey.md` after owner approval. |
 | [`dewey-draft.md`](dewey-draft.md) | **Deprecated** redirect stub (former draft filename). |
 | [`dewey-index.md`](dewey-index.md) | **Deprecated** redirect stub (former index filename; removable after #308). |
-| [`dewey-proposed.md`](dewey-proposed.md) | **Pending proposals inbox** — full list of codes awaiting owner approval. |
 | [`dewey-v2-historical.md`](dewey-v2-historical.md) | Superseded **v2** two-letter scheme (`APP.PP.AA.SSS.FFF`) for history only. |
 
 ### Proposal inbox policy
