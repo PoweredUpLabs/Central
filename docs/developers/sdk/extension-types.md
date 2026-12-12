@@ -21,7 +21,7 @@ Stack model: [`docs/ARCHITECTURE.md`](../../ARCHITECTURE.md). Plugin seams and `
 |------|----------------|
 | **Shell** | `apps/central-shell` — Zones 1–5 (`SHL.CHN`, `SHL.SPC`, `SHL.TOP`, Zone 4 `CVS.*`, `SHL.RSB`) |
 | **Vault** | `crates/db-core` — Automerge objects + SQLite index per Space |
-| **Extension Library** | Marketplace overlay — Plugins tab `MKT.TPL`, Packs tab `MKT.TPK`, Community Hubs `MKT.THB` (surface templates and hub-published layouts) |
+| **Extension Library** | Marketplace (`MKT.*`) — **universal discovery & install** for every extension crate; implementations live on **`APP`**, **`PLG`**, **`TOL`**, **`PCK`**, **`HUB`**, etc. (§8.1) |
 | **Community Template** | User-uploaded **surface** layout or content bundle — not an extension **type**; see §1.8 |
 | **Plugin host** | `crates/ext-runtime` — Wasm/IPC; `plugin.toml` parsed by `central-plugin-sdk` |
 | **Type pack install** | `installed_surfaces::install_type_pack` — injects types/properties from JSON into the active Space |
@@ -419,7 +419,7 @@ Registered **HUB** layer today covers public community spaces (`HUB.CUS.010.401.
 | **Example id shape** | `HUB.TPL.DSH.110.201.DSK` **(proposed)** — dashboard canvas template publish slot |
 | **Marketplace** | Browse/install alongside hubs: **`MKT.THB.210.201.DSK`** (existing tab intent) |
 
-If `HUB.TPL` is rejected in favour of a separate mnemonic layer, use **`COM.<MMM>`** **(proposed)** only as an alternate — see [`docs/taxonomy/dewey-proposed.md`](../../taxonomy/dewey-proposed.md) (CNTRL-T-039).
+Community content does **not** use a separate **`COM`** layer — only **`HUB.*`** modules (see [`docs/taxonomy/dewey-proposed.md`](../../taxonomy/dewey-proposed.md)).
 
 **When to use**
 
@@ -606,6 +606,46 @@ A template bundle MUST be **self-contained** (all render assets addressable from
 ```
 
 Today’s [`pack-freelance-ops/manifest.json`](../../../packs/pack-freelance-ops/manifest.json) uses legacy top-level **`tools[]`**, **`connectors[]`**, **`views[]`**, **`templates[]`** without **`install_summary`** — map each row to **`dependencies[]`** (`type`: `tool` | `connector` | …) or **`contents`**, and generate summary counts when migrating. `pack-media-library/type-pack.json` maps to **`contents.object_types`** + **`contents.property_definitions`** only.
+
+---
+
+### 1.9 Crate-per-item (marketplace installables)
+
+**Rule (normative):** Every **installable item** that appears as its own listing in the **Extension Library marketplace** MUST ship as **exactly one workspace crate** (or one `apps/<name>/` / `packs/pack-<id>/` package tree with its own `Cargo.toml` when the product is an App or Pack). The marketplace (**`MKT.*`**) **only lists, describes, and installs** artifacts built from that crate; it MUST NOT be the sole home of executable logic, sync bridges, or tool implementations. **Hubs** that host community wikis, shared workspaces, bundled packs, or hub-local apps follow the same rule: each **hub product** or **hub-hosted app** has its own crate; **Community Templates** (§1.8) are **content bundles** (CID manifests), not crates. **Extension** is the catch-all type for anything built on top of the core that is not App, Plugin, Skill, Tool, Connector, or Pack — each marketplace-listed **Extension** MUST still be one crate under `extensions/<id>/`.
+
+**Mapping:** Dewey **layer** codes identify the artifact family; **`MKT`** tabs are storefront chrome only. The authoritative **Marketplace representation** table (with browse/install/manage behaviour) is §8.1 — this table MUST stay aligned with it.
+
+| Extension type | Dewey layer · module | Crate location convention | `MKT` module / tab |
+|----------------|----------------------|---------------------------|-------------------|
+| **Hub host** | **`HUB.CUS`** | `extensions/hub-<id>/` **(proposed)** | **`MKT.THB`** |
+| **Community template** | **`HUB.TPL.*` (proposed)** | CID content bundle (no crate — §1.8) | **`MKT.THB`** (+ **`MKT.HCT` (proposed)**) |
+| **Layout/dashboard product** | **`HUB.LYT` (proposed)** | Hub manifest + bundled assets **(proposed)** | **`MKT.THB`** / **`MKT.HCT` (proposed)** |
+| **Community types/properties** | **`HUB.CTM` (proposed)** → `lib:*` | Ingest pipeline **(proposed)**; no standalone shopper crate | Publish via **`MKT.THB`**; browse library **`CVS.SCM` (proposed)** |
+| **Community workspace** | **`HUB.WSP` (proposed)** | Hub-backed workspace product **(proposed)** | **`MKT.THB`** |
+| **Community pack upload** | **`HUB.UPK` (proposed)** → **`PCK`** | Authoring on hub; install tree `packs/pack-<id>/` | Publish **`MKT.THB`**; install **`MKT.TPK`** |
+| **Community tool upload** | **`HUB.UTL` (proposed)** → **`TOL`** | `extensions/tool-<name>/` after install | Publish **`MKT.THB`**; install **`MKT.TPL`** Tools chip |
+| **Pack (installed)** | **`PCK.<MMM>`** | `packs/pack-<id>/` (+ optional `crates/installed-surfaces` injector) | **`MKT.TPK`** |
+| **Plugin** | **`PLG.<MMM>`** | `plugins/<name>/` + `plugin.toml` | **`MKT.TPL`** |
+| **Tool** | **`TOL.<MMM>`** | `extensions/tool-<name>/` | **`MKT.TPL`** Tools chip (**`MKT.TTL` tab retired** #213) |
+| **Connector** | **`PLG.<MMM>`** | `extensions/conn-<service>/` or logic in `plugins/*` (e.g. **`PLG.BNK`**) | **`MKT.TPL`** (**`MKT.CNP` (proposed)** chip/tab) |
+| **Skill** | **`APP.SKL.*` (proposed)** | `extensions/skill-<name>/` **(proposed)** | **`MKT.APP` (proposed)** Skills section |
+| **App** | **`APP.<MMM>` (proposed)** | `apps/<name>/` | **`MKT.APP` (proposed)** |
+| **Extension** (catch-all) | **OPEN** | `extensions/<id>/` (incl. `hw-*`) | Local / pack dep. until **`MKT.EXT` (proposed)** |
+
+**`PLG` module vs crate today** (`docs/taxonomy/v4-modules.yaml` `localPath` — honest audit):
+
+| `PLG` module | `localPath` in registry | In-repo crate / notes |
+|--------------|-------------------------|------------------------|
+| **ATP** | `extensions/conn-anytype-mcp` | Yes — connector crate |
+| **BNK** | `plugins/finance` | Yes — plugin crate (bank sync connector logic inside) |
+| **AIX** | `plugins/ai` | Yes — plugin crate |
+| **NFC** | `extensions/hw-solana-nfc` | Yes — hardware **Extension** crate |
+| **MED** | `extensions/hw-media-automation` | Yes — hardware **Extension** crate |
+| **GML** | *(none)* | **Gap** — reserved Gmail module, no crate yet |
+| **GCL** | *(none)* | **Gap** — reserved Google Calendar module, no crate yet |
+| **GIT** | *(not in `v4-modules.yaml`)* | **Gap** — `extensions/conn-github-projects` exists; module **`PLG.GIT` (proposed)** only |
+
+See also §8.1 and [`dewey-proposed.md`](../../taxonomy/dewey-proposed.md) crate-per-item inbox row (paired with `dewey.md` **0.3.0**).
 
 ---
 
@@ -897,14 +937,32 @@ flowchart TD
 
 ## 8. Marketplace and hubs
 
-| Tab | Dewey | What installs |
-|-----|-------|----------------|
-| Plugins | `MKT.TPL` | Compiled plugins (`MKT.TPL.210.201.DSK`); categories `MKT.TPL.110.101` |
-| Skills (browse) | `MKT.TPL` or Extension Library browse **(proposed)** | Discover/install skill cards; artifact Dewey **`APP.SKL.*`** — alongside Tools **(proposed)**; requires AI plugin / `features ai` until **Agents App** #369 |
-| Packs | `MKT.TPK` | Signed **`dependencies[]`** (all extension types) + **`contents`** §1.6; atomic install §1.6.3 |
-| Community Hubs | `MKT.THB` | Join/host (`HUB.CUS`); standalone template **upload / download / install** **(proposed)** |
+**`MKT`** is the **universal discovery and install surface** for every extension crate (`dewey.md` Layer 4). It **browse/installs/manages** listings; **runtime** stays on **`APP`**, **`PLG`**, **`TOL`**, **`PCK`**, **`HUB`**, etc. — §1.9 **crate-per-item** rule.
 
-Tools, Skills, and connectors with no `MKT` entry stay **local tier** until wired into a pack manifest, skill card, or plugin card. **Standalone** Community Templates use **`MKT.THB`** + portability ops; **curated multi-template** sets ship as **Packs** on **`MKT.TPK`**.
+**Adopted storefront modules:** `MKT.STR` (frame/search), **`MKT.THB`**, **`MKT.TPK`**, **`MKT.TPL`**. **`MKT.TTL`** tab module is **retired** (#213). **Proposed** tab modules (`MKT.APP`, `MKT.HCT`, `MKT.CNP`, …) → [`dewey-proposed.md`](../../taxonomy/dewey-proposed.md).
+
+### 8.1 Marketplace representation
+
+One row per **extension type** the storefront must surface. *Powerline decisions* on proposed tab codes are noted in [`dewey-proposed.md`](../../taxonomy/dewey-proposed.md).
+
+| Extension type | Source layer · crate | `MKT` module or tab | Browse / install / manage |
+|----------------|---------------------|---------------------|---------------------------|
+| **Hub host** | `HUB` · `extensions/hub-<id>/` **(proposed)** | **`MKT.THB`** | Browse/join hubs (`MKT.THB.210.201.DSK`); manage membership in Space settings **(proposed)** |
+| **Community template** | `HUB.TPL` · CID manifest (no crate) | **`MKT.THB`**; **`MKT.HCT` (proposed)** | Upload on hub; download/install per §1.8.2; manage applied templates in Space **(proposed)** |
+| **Layout/dashboard product** | `HUB.LYT` **(proposed)** · hub product manifest | **`MKT.THB`** / **`MKT.HCT` (proposed)** | Browse product cards; install bundles templates + schema refs; distinct from single **`HUB.TPL`** atoms |
+| **Community types/properties** | `HUB.CTM` **(proposed)** · ingest → `lib:*` | **`MKT.THB`** publish; library **`CVS.SCM` (proposed)** browse | Publish normalizes to Unified Library (§9.7); install = enable types in Space from library |
+| **Community workspace** | `HUB.WSP` **(proposed)** | **`MKT.THB`** | Join shared workspace product; manage sync membership **(proposed)** |
+| **Community pack upload** | `HUB.UPK` **(proposed)** → install **`PCK`** | Publish **`MKT.THB`**; install **`MKT.TPK`** | Upload on hub; user installs signed pack on Packs tab; runtime **`PCK.*`** |
+| **Pack (installed)** | `PCK` · `packs/pack-<id>/` | **`MKT.TPK`** | Preview **`install_summary`**; atomic install `MKT.TPK.210.201.DSK` / quick-add `MKT.TPK.210.202.DSK`; remove from Space **(proposed)** |
+| **Plugin** | `PLG` · `plugins/<name>/` | **`MKT.TPL`** | Category chips `MKT.TPL.110.101.DSK`; install/toggle `MKT.TPL.210.201.DSK`; card `MKT.TPL.310.101.DSK` |
+| **Tool** | `TOL` · `extensions/tool-<name>/` | **`MKT.TPL`** **Tools** chip | Same tab as plugins; **do not** revive **`MKT.TTL`** tab unless Powerline reopens #213 |
+| **Connector** | `PLG` · `extensions/conn-*` or `plugins/*` | **`MKT.TPL`**; **`MKT.CNP` (proposed)** | Plugin-shaped cards today; optional Connectors chip/tab **(proposed)** |
+| **Community tool upload** | `HUB.UTL` **(proposed)** → **`TOL`** | Publish **`MKT.THB`**; install **`MKT.TPL`** Tools chip | Hub publish path; installed tool managed like other `TOL.*` |
+| **App** | `APP` · `apps/<name>/` | **`MKT.APP` (proposed)** | Browse/install dock & companion apps **(proposed)**; today feature flags / local build |
+| **Skill** | `APP.SKL` · `extensions/skill-*` **(proposed)** | **`MKT.APP` (proposed)** Skills section | Browse skill cards; pre-install summary on `APP.SKL.210.201.DSK` **(proposed)**; enable for Central agent in Space |
+| **Extension** (catch-all) | OPEN · `extensions/<id>/` | **`MKT.EXT` (proposed)** | Hardware/glue extensions until listed; else pack dependency or local tier |
+
+Listings with no `MKT` row stay **local tier** until wired into a tab, pack `dependencies[]`, or hub publish path. **Curated multi-artifact** community sets may ship as **Packs** on **`MKT.TPK`** instead of loose hub uploads.
 
 ---
 
@@ -977,6 +1035,10 @@ Real types/properties from this repo — **not** the full library.
 | `lib:prop:status` | Status | `stage`, `state` **(proposed)** | `ENG.VLT.320.270.COR` | Task **Select**; board columns |
 
 **System types** (`system/template`, `system/type`, `system/property`, …) stay **locked** tier (`schema_tier.rs`, `types.md`); the library lists them for reference but packs cannot redefine them.
+
+### 9.7 Community hub contributions **(proposed intake)**
+
+All **`HUB`**-scoped community artifacts — templates (`HUB.TPL`), layout products (`HUB.LYT`), uploaded packs (`HUB.UPK`), contributed tools (`HUB.UTL`), and schema uploads (`HUB.CTM`) — **MUST** normalize object types and properties into the **Unified Library** (`lib:type:*`, `lib:prop:*`) on publish or on first install into a vault, whichever path lands first in product. Hub browse (**`MKT.THB`**) is discovery; **canonical ids** live in the library registry (§9.5), not in free-text hub copy. **`PCK` / `MKT.TPK`** remain the **installed pack runtime** after a pack graduates from hub upload to signed install.
 
 ---
 

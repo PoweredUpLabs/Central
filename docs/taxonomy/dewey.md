@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 0.2.0**
+**Version: 0.3.0**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **0.2.0** as the baseline after the refactor (v4 grammar plus the **APP** layer). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **0.3.0** (paired with `dewey-proposed.md` **0.3.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
 
@@ -76,7 +76,7 @@ Agents are both a global orchestrator ("Jarvis" / Pepper) and first-class databa
 
 ## 2. Why 3-letter codes (`<LLL>.<MMM>.<CCC>.<III>.<PPP>`)
 
-- **Reduced collisions vs 2-letter:** COM = Community, SCM = Schema/Content Model, SYN = Sync, SYS = System. Marketplace tabs use distinct codes (`MKT.THB` / `TPK` / `TTL` / `TPL`) so they never collide with layers `HUB` / `PCK` / `TOL` / `PLG`.
+- **Reduced collisions vs 2-letter:** SCM = Schema/Content Model, SYN = Sync, SYS = System. Community content uses layer **`HUB`**, not a separate **`COM`** layer. Marketplace tabs use distinct codes (`MKT.THB` / `TPK` / `TPL`; **`MKT.TTL` retired** #213) so they do not collide with layers `HUB` / `PCK` / `TOL` / `PLG`.
 - **Marketplace growth:** 26³ = 17,576 three-letter combos; every Tool, Pack, Plugin, Hub gets a clean mnemonic when published (e.g. BIL Billbot, LDG Ledger, TIM Time-Engine).
 - **Strict grep (with optional incident):**  
   `\b[A-Z]{3}\.[A-Z]{3}\.\d{3}\.\d{3}\.[A-Z]{3}(?:-\d{3})?\b`
@@ -140,11 +140,11 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 | SHL | Shell Frame (persistent rails) | HST Window Host & Design Tokens · CHN Zone 1 Channel Sidebar · SPC Zone 2 Widgets Sidebar · TOP Zone 3 Topbar · RSB Zone 5 Right Sidebar · SET Settings & Vault Admin |
 | CVS | Core Canvas (Zone 4 modes) | DSH Dashboard Canvas · BLK Block Editor Canvas · QRY Query Views Engine · SHR Shared Data UCAN Ledger · SCM Schema, Types & Templates |
 | AGT | Pepper AI & Agent Spaces | CMD Global Pepper HQ · OBJ Space-Scoped Agent Object View · DRW Co-Pilot Drawer · RTR Dual Model Router · ARB CRDT Conflict Arbiter |
-| MKT | Marketplace Storefront UI | STR Storefront Frame · **THB** Tab 1 Hubs · **TPK** Tab 2 Packs · **TTL** Tab 3 Tools · **TPL** Tab 4 Plugins |
+| MKT | Marketplace — universal discovery & install for all extension crates | STR Storefront Frame · **THB** Hubs & hub-published community · **TPK** Packs · **TTL** Tools tab **(retired #213)** · **TPL** Plugins (+ Tools/Connectors chips today). **Implementations live in their own layers** (`APP`, `PLG`, `TOL`, `PCK`, `HUB`, …). Additional tab modules **(proposed)** → `dewey-proposed.md`. |
 | TOL | Installed Tools (in-shell) | LDG Ledger-Finance · BIL Billbot · TIM Time-Engine · VOT Community-Engine Voting · CAL Finance & Tax Calculators |
 | PCK | Installed Packs (templates) | CRM Sovereign CRM · JRN Second-Brain Journal · *(third-party pack `MMM` codes registered when published)* |
 | PLG | Installed Plugins (bridges) | BNK Banking-Sync · GML Gmail · GCL Google Calendar · NFC Solana-NFC · MED Media-Automation · ATP Anytype MCP |
-| HUB | Public Community Spaces | CUS Custom User-Hosted Hub · *(third-party hub `MMM` codes registered when published)* |
+| HUB | Community hub & contributions — hosted hubs, templates, schema, workspaces, packs, layouts, tools; all feed the Unified Library | **CUS** Custom User-Hosted Hub *(adopted)* · **`HUB.TPL` / `HUB.CTM` / `HUB.WSP` / `HUB.UPK` / `HUB.LYT` / `HUB.UTL` *(proposed)* → `dewey-proposed.md`*. No separate **`COM`** layer. |
 | APP | Applications (dock & companions) | AGT Agents App **(proposed)** (#369) · SKL Agent skills **(proposed)** (#366) · TIM Tempo companions **(proposed)** · *(third-party app `MMM` codes registered when published)* |
 | ENG | Headless Rust Engines & Ops | VLT Vault Core · SYN P2P Sync & UCAN · CAS Media · VEC Vector Store · XRT Wasm/IPC Host · SRV Server/NAS Node · QAH Smoke QA · OPS DevOps & Docs |
 
@@ -495,7 +495,9 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 - `AGT.ARB.410.501.DSK` Interactive merge / pick-winner card for `MultiValueConflict` (📋)
 
-### Layer 4: MKT — Marketplace Storefront UI
+### Layer 4: MKT — Marketplace (universal discovery & install)
+
+**MKT** is the **storefront only**: browse, install, and manage **every extension crate** — Apps (`APP`), plugins and connectors (`PLG`), tools (`TOL`), packs (`PCK`), hub hosts and community contributions (`HUB`), skills (`APP.SKL` **proposed**), and related artifacts. Each listing resolves to **one crate** (§1.9 crate-per-item in `docs/developers/sdk/extension-types.md`). **Runtime and Dewey home** stay on the source layer; **`MKT.<MMM>`** maps storefront tabs and chips. **Proposed tab modules** (`MKT.APP`, `MKT.HCT`, …) → [`dewey-proposed.md`](dewey-proposed.md).
 
 **MKT.STR**
 
@@ -504,21 +506,22 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **MKT.THB**
 
-- `MKT.THB.210.201.DSK` Tab 1: browse & join Community Hubs (📋)
+- `MKT.THB.210.201.DSK` Tab 1: browse & join Community Hubs; hub-published community templates, layouts, dashboards, and pack/tool uploads **(proposed scope expansion)** (📋)
 
 **MKT.TPK**
 
-- `MKT.TPK.210.201.DSK` Tab 2: preview & inject `.pack` templates (📋)
+- `MKT.TPK.210.201.DSK` Tab 2: preview & inject signed packs (📋)
+- `MKT.TPK.210.202.DSK` Quick-add type pack install/remove (🧪) — `apps/central-shell` Packs tab; listed in `dewey-proposed.md` until promotion review
 
-**MKT.TTL**
+**MKT.TTL** *(retired tab module — #213)*
 
-- ~~`MKT.TTL.210.201.DSK`~~ Retired (#213): Tools tab folded into Plugins as the Tools category chip (`MKT.TPL.110.101`).
+- ~~`MKT.TTL.210.201.DSK`~~ Retired (#213): Tools tab folded into Plugins as the Tools category chip (`MKT.TPL.110.101`). Module retained in taxonomy for remap/history only.
 
 **MKT.TPL**
 
-- `MKT.TPL.110.101.DSK` Plugins tab category chips (All, Time management, Productivity, Community hubs, Finance, Tools, Misc) (🧪)
+- `MKT.TPL.110.101.DSK` Plugins tab category chips (All, Time management, Productivity, Community hubs, Finance, **Tools**, Misc) (🧪) — **Tools** chip surfaces `TOL.*` crates today
 - `MKT.TPL.210.101.DSK` Plugin list in catalog order: tier, then name (🧪)
-- `MKT.TPL.210.201.DSK` Tab 3: install / uninstall a compiled-in plugin (🧪)
+- `MKT.TPL.210.201.DSK` Install / uninstall a compiled-in plugin (🧪) — also used for connector/plugin cards on `PLG.*`
 - `MKT.TPL.310.101.DSK` Plugin card: tier badge, category, "Connects to" domains (🧪)
 - `MKT.TPL.910.101.DSK` Plugins empty state and "Needs plugin SDK x" (🧪)
 
@@ -619,9 +622,11 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `PLG.AIX.650.105.COR` Live turn blocked when host disables STT grantee (🧪) — tests: `plg_aix_650_105_*`
 - `PLG.AIX.660.201.COR` Child-process supervisor: spawn, track, cancel, kill, kill all; process groups on Unix, Job Objects and `PATHEXT` on Windows (🧪) — `plugins/ai/src/agent/children.rs`; tests: `plg_aix_660_201_*` (#142)
 
-### Layer 8: HUB — Public Community Spaces / Hubs
+### Layer 8: HUB — Community hub & contributions
 
-**HUB.CUS**
+**HUB** covers all **community-contributed** artifacts and **hosted hub** products (not first-party `PCK` / `TOL` install rows). Scope: **(1)** hosted hubs **`HUB.CUS`**; **(2)** community surface templates **`HUB.TPL` (proposed)**; **(3)** community-uploaded object types and properties **`HUB.CTM` (proposed)**; **(4)** shared community workspaces **`HUB.WSP` (proposed)**; **(5)** community-uploaded packs and bundled contents **`HUB.UPK` (proposed)**; **(6)** community layout/dashboard **product** contributions (e.g. CRM or budgeting layout packs bundling templates, schema, and layout definition) **`HUB.LYT` (proposed)**; **(7)** community-contributed tools (upload alongside other hub artifacts) **`HUB.UTL` (proposed)**. **All contributions normalize into the Unified Object Type and Property Library** (`lib:*` ids — `docs/developers/sdk/extension-types.md` §9). **`PCK.*` / `MKT.TPK`** remain the **installed pack runtime** after publish; **`HUB.*`** owns **upload, publish, and library intake**. **`TOL.*`** remains **installed tool runtime**; **`HUB.UTL`** owns **community tool publish**. There is **no separate `COM` layer** — community content lives under **`HUB`**. Proposed modules → [`dewey-proposed.md`](dewey-proposed.md).
+
+**HUB.CUS** *(only adopted `HUB` module today)*
 
 - `HUB.CUS.010.401.DSK` Custom User-Hosted Hub join/host flow (📋)
 
@@ -829,6 +834,10 @@ When sprint/YAML catches up: wiki folder vs widgets rail on `SHL.SPC.260.201`, S
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" Getting started → Dewey index changelog.
+
+### 0.3.0 (2026-12-12)
+
+**MINOR** — expands **`HUB`** layer scope (community templates, schema, workspaces, packs, layouts, tools; Unified Library intake; no `COM` layer); **`MKT`** as universal discovery/install surface for all extension crates; crate-per-item rule and marketplace representation in extension guide (CNTRL-T-039 / PR #367). Proposed `HUB.*` / `MKT.*` modules stay in `dewey-proposed.md` only. **Reconcile semver with PR #372** (`0.2.1`) at merge time if both land.
 
 ### 0.2.0 (2026-12-12)
 

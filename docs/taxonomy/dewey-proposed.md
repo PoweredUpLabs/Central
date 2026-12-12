@@ -1,10 +1,10 @@
 # Dewey proposed codes inbox
 
-**Version: 0.2.0** (paired with `dewey.md` **0.2.0**).
+**Version: 0.3.0** (paired with `dewey.md` **0.3.0**).
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **0.2.0** as the baseline after the refactor (v4 grammar plus the **APP** layer). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **0.3.0** (paired with this file). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated here first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in this file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
 
@@ -17,6 +17,10 @@
 From here on, version bumps on this document follow the rules above.
 
 ## Changelog
+
+### 0.3.0 (2026-12-12)
+
+**MINOR** (CNTRL-T-039 / PR #367): **`HUB`** seven-class scope + Unified Library intake; **`MKT`** universal storefront module map; **crate-per-item**; proposed **`HUB.CTM`**, **`HUB.WSP`**, **`HUB.UPK`**, **`HUB.LYT`**, **`HUB.UTL`**, **`MKT.APP`**, **`MKT.HCT`**, **`MKT.CNP`**, **`MKT.TPK.210.202.DSK`**; withdraw **`COM`** layer. **Reconcile with PR #372** (`0.2.1`) at merge.
 
 ### 0.2.0 (2026-12-12)
 
@@ -46,6 +50,17 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `HUB.TPL` | #366, PR #367 | **MMM module** — Community **surface template** families under hubs. |
 | `HUB.TPL.DSH.110.201.DSK` | #366, PR #367 | Community dashboard / bento layout publish slot. |
 | `HUB.TPL.CVS.110.201.DSK` | #366, PR #367 | Cross-module Zone 4 canvas preset bundle slot. |
+| `HUB.CTM` | #366, PR #367 | **MMM (proposed)** — community-uploaded **object types & properties**; intake → Unified Library (`lib:*`). *Powerline decision.* |
+| `HUB.WSP` | #366, PR #367 | **MMM (proposed)** — **shared community workspaces**. *Powerline decision.* Collision check: no `HUB.WSP` in `v4-modules.yaml` (historical `HUB.SUB` remap only). |
+| `HUB.UPK` | #366, PR #367 | **MMM (proposed)** — **community pack upload/publish**; bundled types/properties → Library; installed runtime stays **`PCK`/`MKT.TPK`**. *Powerline decision.* Avoids `PCK`/`TPK` as `HUB` MMM. |
+| `HUB.LYT` | #366, PR #367 | **MMM (proposed)** — **layout/dashboard product** contributions (e.g. CRM/budgeting layout packs bundling templates, schema, layout). *Powerline decision.* Distinct from atomic **`HUB.TPL`** singles. |
+| `HUB.UTL` | #366, PR #367 | **MMM (proposed)** — **community tool upload/publish**; installed runtime **`TOL`/`MKT.TPL` Tools chip**. *Powerline decision.* Not `HUB.TOL` (collides with layer `TOL`). |
+| Unified Library HUB intake | #366, PR #367 | All **`HUB`** contributions (templates, objects, properties, packs, layouts, tools) **MUST** normalize to **`lib:type:*` / `lib:prop:*`** (§9 extension guide). |
+| `MKT.APP` | #366, PR #367 | **MMM (proposed)** — **Apps** storefront tab (`APP.*` crates). *Powerline decision.* No `MKT.APP` in `v4-modules.yaml` today. |
+| `MKT.HCT` | #366, PR #367 | **MMM (proposed)** — **Hub community** browse: templates, layouts, dashboards (`HUB.TPL`/`HUB.LYT`) — alt. to expanding **`MKT.THB`** only. *Powerline decision.* |
+| `MKT.CNP` | #366, PR #367 | **MMM (proposed)** — **Connectors** storefront chip/tab (`PLG.*` / `extensions/conn-*`). *Powerline decision.* Alt.: stay under **`MKT.TPL`**. No `MKT.CNP` collision in repo. |
+| `MKT.TPK.210.202.DSK` | #138, #214, PR #367 | Quick-add type pack (install/remove); implemented 🧪, missing from `dewey.md` adoption list until review. |
+| `COM` layer | #366, PR #367 | **Withdrawn** — community content uses **`HUB`**, not a separate **`COM`** layer. |
 | `PLG.GIT` | #366, PR #367 | **MMM module** — GitHub Projects connector (`conn-github-projects`; allow-list uses id today). |
 | `PLG.GIT.610.201.DSK` | CNTRL-T-010, `docs/roadmap.md` | GitHub Projects Kanban bridge (operator sync). |
 | `TOL.TIM.410.101.AND` | #366, PR #367 | Tempo **Wear OS** companion app surface (`AND` platform). |
@@ -79,6 +94,7 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `SHL.SPC.280.201.DSK` | #233, CNTRL-F-047 | Widgets sidebar Edit widgets / Done control. |
 | `SHL.SPC.280.101.DSK` | #233 | Widgets manage-sections control. |
 | `SHL.HST.040.201.DSK` | #351, CNTRL-F-081 | `VaultKeyField` Gaussian-blur vault key input. |
+| CRATE-PER-ITEM rule | #366, PR #367 | **Normative:** one crate per marketplace-listed item; MKT browse/install only (§1.9). |
 
 ### Superseded (do not use)
 
@@ -87,6 +103,43 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `SHL.APP` (module) | **`APP`** layer + per-app `APP.<MMM>` modules | #366, PR #367 |
 | `MKT.SKL` (module) | **`APP.SKL`** | #366, PR #367 |
 | `AGT.SKL` (module) | **`APP.SKL`** | #366, PR #367 |
+| `COM` layer | **`HUB` layer** | #366, PR #367 |
+
+### (proposed) `MKT` module map — extension type → source layer → storefront
+
+**`MKT`** = universal discovery/install; **crate-per-item** §1.9. Target **0.3.0** promotion. *Powerline decisions* on proposed tab codes.
+
+| Extension type | Source layer · crate | Adopted `MKT` module | Proposed `MKT` module / behaviour |
+|---|---|---|---|
+| **Hub host** | `HUB` · `extensions/hub-<id>/` **(proposed)** | **`MKT.THB`** | — |
+| **Community template** | `HUB.TPL` · content CID bundle (no crate) | **`MKT.THB`** (+ **`MKT.HCT`** **proposed** dedicated browse) | **`MKT.HCT`** *Powerline decision* |
+| **Layout/dashboard product** | `HUB.LYT` **(proposed)** · hub manifest | **`MKT.THB`** / **`MKT.HCT`** **(proposed)** | same as templates *Powerline decision* |
+| **Community types/properties** | `HUB.CTM` **(proposed)** · ingest → `lib:*` | — (library browse **`CVS.SCM` proposed**) | **`MKT.THB`** publish path *Powerline decision* |
+| **Community workspace** | `HUB.WSP` **(proposed)** | **`MKT.THB`** | — |
+| **Community pack upload** | `HUB.UPK` **(proposed)** → install **`PCK`** | **`MKT.THB`** publish; **`MKT.TPK`** install | boundary: **HUB** upload, **PCK** runtime |
+| **Pack (installed)** | `PCK` · `packs/pack-<id>/` | **`MKT.TPK`** | `MKT.TPK.210.201.DSK`, **`MKT.TPK.210.202.DSK` proposed list** |
+| **Plugin** | `PLG` · `plugins/<name>/` | **`MKT.TPL`** | — |
+| **Tool** | `TOL` · `extensions/tool-<name>/` | **`MKT.TPL`** Tools chip (**`MKT.TTL` retired** #213) | **`MKT.TTL`** tab restore? *Powerline decision* |
+| **Connector** | `PLG` · `extensions/conn-*` or `plugins/*` | **`MKT.TPL`** today | **`MKT.CNP`** chip/tab **(proposed)** *Powerline decision* |
+| **Community tool upload** | `HUB.UTL` **(proposed)** → install **`TOL`** | **`MKT.THB`** publish; **`MKT.TPL`** Tools chip install | boundary: **HUB** publish, **TOL** runtime |
+| **App** | `APP` · `apps/<name>/` | — | **`MKT.APP`** tab **(proposed)** *Powerline decision* |
+| **Skill** | `APP.SKL` · `extensions/skill-*` **(proposed)** | — | **`MKT.APP`** Skills section **(proposed)** *Powerline decision* |
+| **Extension** (catch-all) | **OPEN** · `extensions/<id>/` | — | **`MKT.EXT`** **(proposed)** *Powerline decision* |
+
+### (proposed) Marketplace category → layer → crate → `MKT` tab
+
+Mirrors `extension-types.md` §1.9 and §8.1.
+
+| Marketplace category | Layer code | Crate convention | `MKT` tab |
+|---|---|---|---|
+| Community hub & contributions | **`HUB`** (`CUS`, **`TPL`/`CTM`/`WSP`/`UPK`/`LYT`/`UTL` proposed**) | hub host crate; tool upload → `extensions/tool-*`; templates = CID content | **`MKT.THB`** (+ **`MKT.HCT` proposed**) |
+| Pack (installed) | **`PCK`** | `packs/pack-<id>/` | **`MKT.TPK`** |
+| Plugin | **`PLG`** | `plugins/<name>/` | **`MKT.TPL`** |
+| Tool | **`TOL`** | `extensions/tool-<name>/` | **`MKT.TPL`** Tools chip (**`MKT.TTL` retired**) |
+| Connector | **`PLG`** | `extensions/conn-<service>/` or `plugins/*` | **`MKT.TPL`** / **`MKT.CNP` proposed** |
+| Skill | **`APP.SKL` proposed** | `extensions/skill-<name>/` **(proposed)** | **`MKT.APP` proposed** |
+| App | **`APP` proposed** (#370) | `apps/<name>/` | **`MKT.APP` proposed** |
+| Extension (catch-all) | **OPEN (Powerline decision)** | `extensions/<id>/` (incl. `hw-*`) | **`MKT.EXT` proposed** |
 
 ---
 
