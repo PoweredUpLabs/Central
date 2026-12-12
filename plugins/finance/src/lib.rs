@@ -798,13 +798,86 @@ mod tests {
     use super::*;
     use bank_sync::test_host::TestHost;
     use bank_sync::FixtureTransport;
+    use base64::engine::general_purpose::STANDARD;
+    use base64::Engine as _;
+    use central_plugin_sdk::setup::{parse_step, FOOTER, FRAME};
+
+    // Fake values only: no real token or Access URL.
+    const CLAIM: &str = "https://beta-bridge.simplefin.org/simplefin/claim/FAKE";
+    const ACCESS: &str = "https://fakeuser:fakepass9@beta-bridge.simplefin.org/simplefin";
+
+    fn finance() -> (Finance, TestHost) {
+        let http = Arc::new(FixtureTransport::new());
+        http.on("POST", CLAIM, 200, ACCESS).on(
+            "GET",
+            "https://beta-bridge.simplefin.org/simplefin/accounts",
+            200,
+            r#"{"accounts":[{"id":"A1","name":"Checking","org":{"name":"Demo"},
+                "transactions":[{"id":"T1","posted":1765300000,"amount":"-3.00"}]}]}"#,
+        );
+        (Finance::with_transport(http), TestHost::default())
+    }
+
+    fn send(f: &Finance, host: &TestHost, panel: &str, node: impl Into<String>, kind: EventKind) {
+        f.on_event(host, PanelEvent::new(panel, node, kind))
+            .unwrap();
+    }
+
+    fn press(f: &Finance, host: &TestHost, panel: &str, node: impl Into<String>) {
+        send(f, host, panel, node, EventKind::Pressed);
+    }
+
+    fn footer(f: &Finance, host: &TestHost, panel: &str, button: Footer) {
+        press(f, host, panel, button.node_id());
+    }
+
+    fn step(view: &PanelView) -> (u32, u32) {
+        view.nodes
+            .iter()
+            .find_map(|n| parse_step(&n.id))
+            .expect("step node")
+    }
+
+    fn has(view: &PanelView, id: &str) -> bool {
+        view.nodes.iter().any(|n| n.id == id)
+    }
+
+    fn footers(view: &PanelView) -> Vec<Footer> {
+        view.nodes
+            .iter()
+            .filter_map(|n| Footer::from_node_id(&n.id))
+            .collect()
+    }
+
+    /// Steps 1 and 2 with SimpleFIN, leaving the modal on step 3.
+    fn connect_simplefin(f: &Finance, host: &TestHost) {
+        press(f, host, SETUP_PANEL, format!("{PICKER}@connect:simplefin"));
+        send(
+            f,
+            host,
+            SETUP_PANEL,
+            format!("{SIMPLEFIN}@token"),
+            EventKind::Submitted(STANDARD.encode(CLAIM)),
+        );
+        footer(f, host, SETUP_PANEL, Footer::Next);
+        footer(f, host, SETUP_PANEL, Footer::Next);
+        assert_eq!(step(&f.view(host, SETUP_PANEL).unwrap()), (3, 3));
+    }
 
     /// Dewey: `PLG.BNK.410.001.DSK`
     #[test]
     fn plg_bnk_410_001_connect_a_bank_picker() {
-        let finance = Finance::with_transport(Arc::new(FixtureTransport::new()));
-        let host = TestHost::default();
-        let view = finance.view(&host, PANEL).unwrap();
+        let (finance, host) = finance();
+        // Ctrl+K "Connect a bank" opens the setup modal on step 1 of 3.
+        let titles: Vec<_> = finance.list().into_iter().map(|c| c.title).collect();
+        assert_eq!(titles, ["Connect a bank", "Bank connections"]);
+        assert_eq!(
+            finance.run(&host, CONNECT_COMMAND).unwrap(),
+            CommandOutcome::OpenPanel(SETUP_PANEL.into())
+        );
+        let view = finance.view(&host, SETUP_PANEL).unwrap();
+        assert_eq!(step(&view), (1, 3));
+        assert_eq!(footers(&view), [Footer::Cancel, Footer::Next]);
 
         // Two cards, one per option, with cost, "as of" date and data path from plugin.toml.
         let cards: Vec<_> = view
@@ -829,64 +902,239 @@ mod tests {
         assert!(view
             .nodes
             .iter()
-            .all(|n| n.id == "heading" || n.id.starts_with("PLG.BNK.")));
+            .all(|n| n.id.starts_with("PLG.BNK.") || n.id.starts_with("CVS.PNL.030.")));
 
-        // Choosing SimpleFIN opens its paste-token form.
-        finance
-            .on_event(
-                &host,
-                PanelEvent::new(
-                    PANEL,
-                    format!("{PICKER}@connect:simplefin"),
-                    EventKind::Pressed,
-                ),
-            )
-            .unwrap();
-        let view = finance.view(&host, PANEL).unwrap();
-        assert!(view
-            .nodes
-            .iter()
-            .any(|n| n.id == format!("{SIMPLEFIN}@token")));
+        // Next before choosing says what's missing and stays on step 1.
+        footer(&finance, &host, SETUP_PANEL, Footer::Next);
+        let view = finance.view(&host, SETUP_PANEL).unwrap();
+        assert_eq!(step(&view), (1, 3));
+        assert!(has(&view, &format!("{LIST}@note")));
 
-        // A token for a host outside simplefin.org asks for a yes and makes no call.
-        let off = base64::Engine::encode(
-            &base64::engine::general_purpose::STANDARD,
-            "https://bank.example.com/claim/x",
+        // Choosing SimpleFIN opens its paste-token form (PLG.BNK.410.201).
+        press(
+            &finance,
+            &host,
+            SETUP_PANEL,
+            format!("{PICKER}@connect:simplefin"),
         );
-        finance
-            .on_event(
-                &host,
-                PanelEvent::new(
-                    PANEL,
-                    format!("{SIMPLEFIN}@token"),
-                    EventKind::Submitted(off),
-                ),
-            )
-            .unwrap();
-        let view = finance.view(&host, PANEL).unwrap();
-        assert!(view
-            .nodes
-            .iter()
-            .any(|n| n.id == format!("{SIMPLEFIN}@approve-host")));
+        let view = finance.view(&host, SETUP_PANEL).unwrap();
+        assert!(has(&view, &format!("{SIMPLEFIN}@token")));
+        assert!(!has(&view, &format!("{PICKER}@connect:simplefin")));
 
-        // Choosing Plaid opens the keys form, with Plaid's terms on it.
-        finance
-            .on_event(
-                &host,
-                PanelEvent::new(
-                    PANEL,
-                    format!("{PICKER}@connect:plaid-direct"),
-                    EventKind::Pressed,
-                ),
-            )
-            .unwrap();
-        let view = finance.view(&host, PANEL).unwrap();
-        for id in ["client-id", "secret", "env", "start", "terms"] {
-            assert!(
-                view.nodes.iter().any(|n| n.id == format!("{PLAID}@{id}")),
-                "{id}"
-            );
+        // A token for a host outside simplefin.org asks for a yes at Next and makes no call.
+        let off = STANDARD.encode("https://bank.example.com/claim/x");
+        send(
+            &finance,
+            &host,
+            SETUP_PANEL,
+            format!("{SIMPLEFIN}@token"),
+            EventKind::Submitted(off),
+        );
+        footer(&finance, &host, SETUP_PANEL, Footer::Next);
+        let view = finance.view(&host, SETUP_PANEL).unwrap();
+        assert_eq!(step(&view), (1, 3));
+        assert!(has(&view, &format!("{SIMPLEFIN}@approve-host")));
+
+        // Choosing Plaid opens the keys form, with Plaid's terms on it (PLG.BNK.420.201).
+        press(
+            &finance,
+            &host,
+            SETUP_PANEL,
+            format!("{PICKER}@connect:plaid-direct"),
+        );
+        let view = finance.view(&host, SETUP_PANEL).unwrap();
+        for id in ["client-id", "secret", "env", "terms"] {
+            assert!(has(&view, &format!("{PLAID}@{id}")), "{id}");
         }
         assert_eq!(bank_sync_time(0), "1970-01-01 00:00 UTC");
+    }
+
+    /// Dewey: `PLG.BNK.410.301.DSK`
+    #[test]
+    fn plg_bnk_410_301_bank_login_handoff() {
+        let (finance, host) = finance();
+        finance.run(&host, CONNECT_COMMAND).unwrap();
+        press(
+            &finance,
+            &host,
+            SETUP_PANEL,
+            format!("{PICKER}@connect:simplefin"),
+        );
+        send(
+            &finance,
+            &host,
+            SETUP_PANEL,
+            format!("{SIMPLEFIN}@token"),
+            EventKind::Submitted(STANDARD.encode(CLAIM)),
+        );
+        footer(&finance, &host, SETUP_PANEL, Footer::Next);
+
+        // Step 2: SimpleFIN needs no browser, so the bank shows as linked at once.
+        let view = finance.view(&host, SETUP_PANEL).unwrap();
+        assert_eq!(step(&view), (2, 3));
+        assert!(has(&view, &format!("{HANDOFF}@linked")));
+        assert_eq!(footers(&view), [Footer::Back, Footer::Cancel, Footer::Next]);
+        assert_eq!(host.secrets.lock().unwrap().len(), 1);
+
+        // Back keeps the connection; Next again doesn't claim the token twice.
+        footer(&finance, &host, SETUP_PANEL, Footer::Back);
+        assert_eq!(step(&finance.view(&host, SETUP_PANEL).unwrap()), (1, 3));
+        footer(&finance, &host, SETUP_PANEL, Footer::Next);
+        assert_eq!(step(&finance.view(&host, SETUP_PANEL).unwrap()), (2, 3));
+
+        // Check on a SimpleFIN connection just confirms the link.
+        press(&finance, &host, SETUP_PANEL, format!("{HANDOFF}@check"));
+        assert_eq!(step(&finance.view(&host, SETUP_PANEL).unwrap()), (2, 3));
+
+        // Cancel throws the setup away: the connection is disconnected and its secret deleted.
+        footer(&finance, &host, SETUP_PANEL, Footer::Cancel);
+        assert!(host.secrets.lock().unwrap().is_empty());
+        let view = finance.view(&host, SETUP_PANEL).unwrap();
+        assert_eq!(step(&view), (1, 3));
+        assert!(!has(&view, &format!("{SIMPLEFIN}@token")));
+        let list = finance.view(&host, PANEL).unwrap();
+        assert!(has(&list, &format!("{LIST}@empty")));
+    }
+
+    /// Dewey: `PLG.BNK.410.401.DSK`
+    #[test]
+    fn plg_bnk_410_401_map_bank_accounts() {
+        let (finance, host) = finance();
+        finance.run(&host, CONNECT_COMMAND).unwrap();
+        connect_simplefin(&finance, &host);
+
+        // One Select per bank account, with the computed path filled in.
+        let view = finance.view(&host, SETUP_PANEL).unwrap();
+        assert_eq!(footers(&view), [Footer::Back, Footer::Cancel, Footer::Done]);
+        let selects: Vec<_> = view
+            .nodes
+            .iter()
+            .filter(|n| n.id.starts_with(&format!("{MAP}@obj-")))
+            .collect();
+        assert_eq!(selects.len(), 1);
+        let NodeKind::Select { label, value, .. } = &selects[0].kind else {
+            panic!("map row is a select")
+        };
+        assert!(label.contains("Checking"), "{label}");
+        assert!(value.starts_with("Assets:"), "{value}");
+        let account = selects[0].id[MAP.len() + 1..].to_string();
+
+        // Picking another path and pressing Done saves it and opens the connected banks list.
+        send(
+            &finance,
+            &host,
+            SETUP_PANEL,
+            format!("{MAP}@{account}"),
+            EventKind::Selected("Assets:Bank:Everyday".into()),
+        );
+        footer(&finance, &host, SETUP_PANEL, Footer::Done);
+        assert_eq!(host.opened.lock().unwrap().last().unwrap(), PANEL);
+        let saved = host
+            .of_type(bank_sync::ingest::ACCOUNT_TYPE)
+            .into_iter()
+            .find(|o| o.id == account)
+            .unwrap();
+        assert_eq!(
+            saved.properties["account_path"],
+            json!("Assets:Bank:Everyday")
+        );
+        assert_eq!(
+            saved.properties["mapped_path"],
+            json!("Assets:Bank:Everyday")
+        );
+        assert_eq!(step(&finance.view(&host, SETUP_PANEL).unwrap()), (1, 3));
+
+        // A later sync keeps the mapped path instead of the computed one.
+        let list = finance.view(&host, PANEL).unwrap();
+        let sync = list
+            .nodes
+            .iter()
+            .find(|n| n.id.starts_with(&format!("{LIST}@sync:")))
+            .unwrap()
+            .id
+            .clone();
+        press(&finance, &host, PANEL, sync);
+        let saved = host
+            .of_type(bank_sync::ingest::ACCOUNT_TYPE)
+            .into_iter()
+            .find(|o| o.id == account)
+            .unwrap();
+        assert_eq!(
+            saved.properties["account_path"],
+            json!("Assets:Bank:Everyday")
+        );
+    }
+
+    /// Dewey: `PLG.BNK.510.101.DSK`
+    #[test]
+    fn plg_bnk_510_101_connected_banks_list() {
+        let (finance, host) = finance();
+        assert_eq!(
+            finance.run(&host, LIST_COMMAND).unwrap(),
+            CommandOutcome::OpenPanel(PANEL.into())
+        );
+        let view = finance.view(&host, PANEL).unwrap();
+        assert!(has(&view, &format!("{LIST}@empty")));
+        assert!(has(&view, &format!("{ADD}@add")));
+        assert_eq!(footers(&view), [Footer::Done]);
+
+        finance.run(&host, CONNECT_COMMAND).unwrap();
+        connect_simplefin(&finance, &host);
+        footer(&finance, &host, SETUP_PANEL, Footer::Done);
+
+        // One row per bank with its status and last sync, then Sync now and Disconnect.
+        let view = finance.view(&host, PANEL).unwrap();
+        let row = view
+            .nodes
+            .iter()
+            .find(|n| n.id.starts_with(&format!("{LIST}@conn:")))
+            .expect("bank row");
+        let id = row.id[format!("{LIST}@conn:").len()..].to_string();
+        let NodeKind::Row { subtitle, .. } = &row.kind else {
+            panic!("bank row is a row")
+        };
+        assert!(subtitle.starts_with("connected, last sync "), "{subtitle}");
+        assert!(has(&view, &format!("{LIST}@sync:{id}")));
+        assert!(has(&view, &format!("{LIST}@disconnect:{id}")));
+        assert!(has(&view, &format!("{LIST}@note")));
+
+        press(&finance, &host, PANEL, format!("{LIST}@sync:{id}"));
+        let view = finance.view(&host, PANEL).unwrap();
+        let note = view
+            .nodes
+            .iter()
+            .find(|n| n.id == format!("{LIST}@note"))
+            .unwrap();
+        assert!(matches!(&note.kind, NodeKind::Message { text, .. } if text.starts_with("Synced")));
+
+        press(&finance, &host, PANEL, format!("{LIST}@disconnect:{id}"));
+        let view = finance.view(&host, PANEL).unwrap();
+        assert!(!has(&view, &format!("{LIST}@conn:{id}")));
+        assert!(has(&view, &format!("{LIST}@empty")));
+        assert!(host.secrets.lock().unwrap().is_empty());
+
+        // Close is the list's only footer button and changes nothing.
+        press(&finance, &host, PANEL, format!("{FOOTER}@done"));
+    }
+
+    /// Dewey: `PLG.BNK.510.201.DSK`
+    #[test]
+    fn plg_bnk_510_201_add_bank_reopens_setup() {
+        let (finance, host) = finance();
+        // A half-finished setup is thrown away when Add bank starts a new one.
+        finance.run(&host, CONNECT_COMMAND).unwrap();
+        press(
+            &finance,
+            &host,
+            SETUP_PANEL,
+            format!("{PICKER}@connect:plaid-direct"),
+        );
+
+        press(&finance, &host, PANEL, format!("{ADD}@add"));
+        assert_eq!(host.opened.lock().unwrap().as_slice(), [SETUP_PANEL]);
+        let view = finance.view(&host, SETUP_PANEL).unwrap();
+        assert_eq!(step(&view), (1, 3));
+        assert!(view.nodes.iter().any(|n| n.id.starts_with(FRAME)));
+        assert!(!has(&view, &format!("{PLAID}@client-id")));
     }
 }
