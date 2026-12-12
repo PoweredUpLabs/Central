@@ -35,6 +35,8 @@ mod shl_hst_020_001;
 mod shl_hst_030_001;
 #[path = "suite/shl_hst_030_002.rs"]
 mod shl_hst_030_002;
+#[path = "suite/shl_hst_040_201_vault_key_field.rs"]
+mod shl_hst_040_201_vault_key_field;
 #[path = "suite/shl_hst_070_003.rs"]
 mod shl_hst_070_003;
 #[path = "suite/shl_hst_070_005.rs"]
@@ -433,6 +435,12 @@ fn dispatch(module: &str, test: &str) {
         }
         ("shl_set_010_vault_screens", "shl_set_060_001_unlock_screen_follows_the_lock") => {
             shl_set_010_vault_screens::shl_set_060_001_unlock_screen_follows_the_lock()
+        }
+        (
+            "shl_hst_040_201_vault_key_field",
+            "shl_hst_040_201_vault_key_field_blur_default_and_eye",
+        ) => {
+            shl_hst_040_201_vault_key_field::shl_hst_040_201_vault_key_field_blur_default_and_eye()
         }
         ("sprint50_onboarding_settings", "shl_onb_010_201_create_shows_phrase_once") => {
             sprint50_onboarding_settings::shl_onb_010_201_create_shows_phrase_once()
@@ -867,6 +875,10 @@ const TESTS: &[(&str, &str)] = &[
     (
         "shl_set_010_vault_screens",
         "shl_set_060_001_unlock_screen_follows_the_lock",
+    ),
+    (
+        "shl_hst_040_201_vault_key_field",
+        "shl_hst_040_201_vault_key_field_blur_default_and_eye",
     ),
     (
         "sprint50_onboarding_settings",

@@ -70,6 +70,7 @@ mod schema_ui;
 pub use schema_ui::{harness_probes_enabled, wire_schema_ui, HARNESS_PROBES_ENV};
 
 mod onboarding;
+pub mod vault_key_blur;
 pub use onboarding::{needs_onboarding, phrase_words, wire_onboarding, VAULT_KEY_WORDS};
 
 mod settings_ui;

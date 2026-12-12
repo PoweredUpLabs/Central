@@ -5,7 +5,7 @@ use central_shell::{
     wire_onboarding, CentralShell, HostCli,
 };
 use db_core::VaultManager;
-use slint::ComponentHandle;
+use slint::{ComponentHandle, SharedString};
 use std::sync::{Arc, Mutex};
 use tracing::info;
 
@@ -174,7 +174,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                     bridge.set_step("notice".into());
                     bridge.set_phrase_words(central_shell::phrase_words(&words));
                     bridge.set_key_copied(false);
-                    bridge.set_notice_phrase(words.into());
+                    bridge.set_notice_phrase(SharedString::from(words.as_str()));
+                    bridge.set_notice_blur_image(
+                        central_shell::vault_key_blur::blur_image_for_phrase(&words),
+                    );
+                    bridge.set_notice_key_revealed(false);
                 }
             }
         }
