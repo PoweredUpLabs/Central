@@ -154,7 +154,7 @@ A **Skill** is a **packaged capability an AI agent** (the Central agent, `AGT.*`
 |------|------|--------|
 | Skill extension type | **`APP.SKL.<MMM>`** | Skills are **`APP`**-layer artifacts (like other Apps), not **`MKT`** modules — same **`APP`** layer as [#370](https://github.com/PoweredUpLabs/Central/issues/370). |
 | Install / detail surface | **`APP.SKL.210.201.DSK`** | Pre-install summary for a skill bundle **(proposed)** |
-| Marketplace browse | **`MKT.TPL`** (or Extension Library browse slot **(proposed)**) | Storefront only; card Dewey does **not** replace **`APP.SKL`** on the artifact |
+| Marketplace browse | **`MKT.APP` (proposed)** Skills section | Storefront only; card Dewey does **not** replace **`APP.SKL`** on the artifact |
 
 See [`dewey-proposed.md`](../../taxonomy/dewey-proposed.md).
 
