@@ -117,7 +117,7 @@ pub struct ShellFontCatalog {
     pub icon_count: usize,
 }
 
-/// Loads the shell typography family and counts the embedded Central Icons (Lucide) SVGs.
+/// Loads the shell typography family and counts the embedded Central Icons (Material Symbols) SVGs.
 pub fn load_shell_font_catalog() -> ShellFontCatalog {
     const ICONS: &[&str] = &[
         include_str!("../ui/icons/add.svg"),

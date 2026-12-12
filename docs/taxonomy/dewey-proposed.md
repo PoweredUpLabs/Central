@@ -53,6 +53,7 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `plugin.toml` `[[surfaces]]` | #366, PR #367 | Explicit surface declarations on Plugin/Extension hosts (product model; seams today). |
 | `plugin.toml` `distribution` | #366, PR #367 | `local` \| `marketplace` \| `hub` distribution trust separation. |
 | `library_id` | #366, PR #367 | Canonical `lib:type:*` / `lib:prop:*` on pack/template manifest rows (§9 unified library). |
+| `SHL.HST.010.003.ARC.DSK` | CNTRL-F-085 | **(proposed)** Archived Lucide icon SVG snapshots (`ui/icons/archived-lucide/`). |
 | `packs/unified-library/registry.json` | #366, PR #367 | Versioned machine registry for canonical types/properties. |
 | `ENG.SYN.240.205.COR` | CNTRL-F-080, #350 | Vault key in OS credential manager (`PartitionedSecretStore`). |
 | `ENG.VLT.320.284.COR` | #198, CNTRL-F-035 | Up property (Zettelkasten parent note). |

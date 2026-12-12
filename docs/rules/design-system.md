@@ -1,8 +1,9 @@
 # Central design system
 
-Central builds its own component library and icon set. It does not use Google
-Material Design (Material 3 / Material You), Material icons or any other
-third-party design kit.
+Central builds its own component library and icon set in Figma and Slint.
+**Revoked 2026-12-12 by Joshua Paroline:** Material Design / Material Symbols
+are allowed in the UI (shell icons use Material Symbols Outlined). Central still
+does not adopt Material 3 / Material You as a full third-party component kit.
 
 ## Where things come from
 
@@ -28,9 +29,9 @@ third-party design kit.
   property tags, cards, Kanban columns, and views.
 - **Font family:** not locked. Leave to Figma UI MCP import; roadmap includes an
   in-app font loader / on-the-fly font changer.
-- **Icons:** Central draws its own icons in Figma (`icon/<name>` components).
-  The 17 SVGs in `apps/central-shell/ui/icons` are temporary placeholders until
-  that set is exported.
+- **Icons:** Shell UI SVGs live in `apps/central-shell/ui/icons` (Material
+  Symbols Outlined; see that folder's README). Figma `icon/<name>` components
+  remain the long-term design source when exported.
 
 ## Upstream palette (not applied)
 
