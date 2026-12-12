@@ -47,6 +47,8 @@ central-plugin-ai = { workspace = true, optional = true }
 central-plugin-sdk = { workspace = true, features = ["host"] }
 central-plugin-hello = { workspace = true, optional = true }
 central-plugin-finance = { workspace = true, optional = true }
+fontdue = "0.9"
+image.workspace = true
 
 # Linux: portal file dialogs (sprint 37). Other hosts keep rfd's native backend.
 [target.'cfg(target_os = "linux")'.dependencies]

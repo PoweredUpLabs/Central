@@ -10,6 +10,7 @@ use ui_bridge::{
     apply_settings_intent, refresh_from_vault, NetworkMode, SettingsIntent, SettingsState,
 };
 
+use crate::vault_key_blur;
 use crate::{CentralShell, SettingsUiBridge, UiDeviceRow};
 
 struct SettingsSlot {
@@ -157,6 +158,8 @@ pub fn wire_settings_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) 
             let mut slot = slot.borrow_mut();
             slot.state.phrase_revealed = None;
             slot.state.phrase_copied = false;
+            let bridge = window.global::<SettingsUiBridge>();
+            bridge.set_phrase_key_revealed(false);
             publish(&window, &slot.state);
         });
     }
@@ -382,9 +385,9 @@ fn apply_and_publish(
 fn publish(window: &CentralShell, state: &SettingsState) {
     let bridge = window.global::<SettingsUiBridge>();
     bridge.set_account_pub_truncated(SharedString::from(state.account_pub_truncated.clone()));
-    bridge.set_phrase_revealed(SharedString::from(
-        state.phrase_revealed.clone().unwrap_or_default(),
-    ));
+    let phrase_text = state.phrase_revealed.clone().unwrap_or_default();
+    bridge.set_phrase_revealed(SharedString::from(phrase_text.as_str()));
+    bridge.set_phrase_blur_image(vault_key_blur::blur_image_for_phrase(&phrase_text));
     bridge.set_phrase_copied(state.phrase_copied);
     bridge.set_install_warning(SharedString::from(state.install_warning.clone()));
     bridge.set_network_mode(SharedString::from(state.network_mode.as_str()));

@@ -29,8 +29,9 @@ work or wait for it to merge.
 
 ## 2. Where things were left
 
-**2026-12-12:** CNTRL-F-080 (#350, Grokbot, `grokbot/cntrl-f-080-credential-store`): vault key
-stored in the OS credential manager; PR targets `staging`.
+**2026-12-12:** CNTRL-F-081 (#351, Grokbot, PR #357): shared `VaultKeyField` with word-bar blur preview, eye reveal and copy on vault key entry, display and Settings verification.
+
+**2026-12-12:** CNTRL-F-080 (#350, Grokbot): vault key stored in the OS credential manager (merged on `staging`).
 
 **2026-12-12:** CNTRL-F-019 (#145, Grokbot) Part A (`grok/issue-145-scheduled-runs`): Schedule and Trigger
 types, scheduler loop in `plugins/ai/src/agent/schedule.rs`, Pepper HQ Schedules and device picker UI.

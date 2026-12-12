@@ -339,3 +339,15 @@ when active) and New space `SHL.CHN.410.201.DSK@switcher:new`.
 | Proposed code | Endpoint / module |
 |---|---|
 | `ENG.SRV.040.206.SVR` | `POST /v1/agent/ask` (`apps/server-node/src/agent_ask.rs`) |
+
+# VaultKeyField Gaussian blur (CNTRL-F-081, #351)
+
+> **Status: proposed 2026-12-12, waiting on Powerline.** Reusable vault key field in
+> `apps/central-shell/ui/components/vault-key-field.slint`. Used on key entry
+> (`SHL.SET.050.001.DSK`), one-time display (`SHL.SET.020.001.DSK`), and Settings
+> verification (`SHL.SET.250.301.DSK`). Sub-actions use `accessible-value` (`show` / `hide` /
+> `copy`); the key text is never in accessibility text.
+
+| Proposed code | Control | What it covers |
+|---|---|---|
+| `SHL.HST.040.201.DSK` | `VaultKeyField` | Gaussian-blurred vault key field with trailing eye reveal and copy |

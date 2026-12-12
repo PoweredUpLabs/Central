@@ -6,9 +6,10 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
 use db_core::VaultManager;
-use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
+use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use ui_bridge::{apply_settings_intent, vault_exists, SettingsIntent, SettingsState};
 
+use crate::vault_key_blur;
 use crate::{CentralShell, OnboardingUiBridge};
 
 struct OnboardingSlot {
@@ -50,9 +51,8 @@ pub fn wire_onboarding(
     if state.generated_phrase_notice.is_some() {
         bridge.set_step(SharedString::from("notice"));
         let notice = state.generated_phrase_notice.clone().unwrap_or_default();
-        bridge.set_phrase_words(phrase_words(&notice));
+        set_notice_key(&bridge, &notice);
         bridge.set_key_copied(false);
-        bridge.set_notice_phrase(SharedString::from(notice));
     } else if !state.vault_ready {
         bridge.set_step(SharedString::from("welcome"));
     } else {
@@ -81,11 +81,9 @@ pub fn wire_onboarding(
                 Ok(_) => {
                     let phrase = slot.state.pending_phrase.clone().unwrap_or_default();
                     let bridge = window.global::<OnboardingUiBridge>();
-                    bridge.set_phrase_words(phrase_words(&phrase));
-                    bridge.set_pending_phrase(SharedString::from(phrase));
+                    set_phrase_key(&bridge, &phrase);
                     bridge.set_phrase_ack(false);
                     bridge.set_key_copied(false);
-                    bridge.set_key_shown(false);
                     bridge.set_step(SharedString::from("phrase"));
                     bridge.set_last_error(SharedString::from(""));
                 }
@@ -115,11 +113,8 @@ pub fn wire_onboarding(
                     let pub_key = vault.public_key_hex().to_string();
                     let live = Arc::new(Mutex::new(vault));
                     if let Ok(mut guard) = slot.vault.lock() {
-                        // Keep a mirrored handle for callers that still use Option.
                         *guard = None;
                     }
-                    // SHL.ONB.010.201 — wire the whole window to the new vault, not
-                    // just Settings, so nothing needs a restart after first launch.
                     crate::wire_live_vault(&window, live);
                     let bridge = window.global::<OnboardingUiBridge>();
                     bridge.set_account_pub(SharedString::from(truncate(&pub_key)));
@@ -146,8 +141,9 @@ pub fn wire_onboarding(
         bridge.on_show_restore(move || {
             if let Some(window) = weak.upgrade() {
                 let bridge = window.global::<OnboardingUiBridge>();
-                bridge.set_restore_cells(restore_cells(&[]));
                 bridge.set_restore_words(SharedString::from(""));
+                bridge.set_restore_blur_image(vault_key_blur::blur_image_for_phrase(""));
+                bridge.set_restore_key_revealed(false);
                 bridge.set_step(SharedString::from("restore"));
                 bridge.set_last_error(SharedString::from(""));
             }
@@ -177,14 +173,13 @@ pub fn wire_onboarding(
                     if let Ok(mut guard) = slot.vault.lock() {
                         *guard = None;
                     }
-                    // SHL.ONB.010.202 — same full wiring after restoring from words.
                     crate::wire_live_vault(&window, live);
                     let bridge = window.global::<OnboardingUiBridge>();
                     bridge.set_account_pub(SharedString::from(truncate(&pub_key)));
                     bridge.set_onboarding_open(false);
                     bridge.set_last_error(SharedString::from(""));
                     bridge.set_restore_words(SharedString::from(""));
-                    bridge.set_restore_cells(restore_cells(&[]));
+                    bridge.set_restore_blur_image(vault_key_blur::blur_image_for_phrase(""));
                 }
                 Ok(None) => {}
                 Err(err) => {
@@ -198,36 +193,14 @@ pub fn wire_onboarding(
 
     {
         let weak = window.as_weak();
-        bridge.on_restore_cell_edited(move |index, text| {
+        bridge.on_restore_key_edited(move |text| {
             let Some(window) = weak.upgrade() else {
                 return;
             };
             let bridge = window.global::<OnboardingUiBridge>();
-            let cells = bridge.get_restore_cells();
-            let mut words: Vec<String> = (0..cells.row_count())
-                .map(|row| cells.row_data(row).unwrap_or_default().to_string())
-                .collect();
-            let typed: Vec<&str> = text.split_whitespace().collect();
-            let start = usize::try_from(index).unwrap_or(0);
-            if typed.len() > 1 {
-                // A pasted key: fill the boxes from here and redraw them.
-                for (offset, word) in typed.iter().enumerate() {
-                    if let Some(slot) = words.get_mut(start + offset) {
-                        *slot = (*word).to_string();
-                    }
-                }
-                bridge.set_restore_cells(restore_cells(&words));
-            } else if let Some(slot) = words.get_mut(start) {
-                *slot = text.trim().to_string();
-                cells.set_row_data(start, SharedString::from(slot.as_str()));
-            }
-            let joined = words
-                .iter()
-                .filter(|w| !w.is_empty())
-                .cloned()
-                .collect::<Vec<_>>()
-                .join(" ");
-            bridge.set_restore_words(SharedString::from(joined));
+            let words = text.to_string();
+            bridge.set_restore_words(SharedString::from(words.as_str()));
+            bridge.set_restore_blur_image(vault_key_blur::blur_image_for_phrase(&words));
         });
     }
 
@@ -255,7 +228,7 @@ pub fn wire_onboarding(
     std::mem::forget(_keep_alive);
 }
 
-/// Splits a vault key into its words for the numbered grid (SHL.SET.020.001.DSK).
+/// Splits a vault key into words (word count copy on onboarding screens).
 pub fn phrase_words(phrase: &str) -> ModelRc<SharedString> {
     let words: Vec<SharedString> = phrase.split_whitespace().map(SharedString::from).collect();
     ModelRc::new(VecModel::from(words))
@@ -264,12 +237,18 @@ pub fn phrase_words(phrase: &str) -> ModelRc<SharedString> {
 /// Words in a vault key: 12 (Powerline, 2026-12-03), the same length `vault_keys::Phrase` checks.
 pub const VAULT_KEY_WORDS: usize = 12;
 
-/// Boxes for the open-with-key grid (SHL.SET.050.001.DSK), filled from `words`.
-pub fn restore_cells(words: &[String]) -> ModelRc<SharedString> {
-    let cells: Vec<SharedString> = (0..VAULT_KEY_WORDS.max(words.len()))
-        .map(|i| SharedString::from(words.get(i).map(String::as_str).unwrap_or("")))
-        .collect();
-    ModelRc::new(VecModel::from(cells))
+fn set_phrase_key(bridge: &OnboardingUiBridge<'_>, phrase: &str) {
+    bridge.set_phrase_words(phrase_words(phrase));
+    bridge.set_pending_phrase(SharedString::from(phrase));
+    bridge.set_phrase_blur_image(vault_key_blur::blur_image_for_phrase(phrase));
+    bridge.set_phrase_key_revealed(false);
+}
+
+fn set_notice_key(bridge: &OnboardingUiBridge<'_>, phrase: &str) {
+    bridge.set_phrase_words(phrase_words(phrase));
+    bridge.set_notice_phrase(SharedString::from(phrase));
+    bridge.set_notice_blur_image(vault_key_blur::blur_image_for_phrase(phrase));
+    bridge.set_notice_key_revealed(false);
 }
 
 /// The key is shown once: drop it from the UI as soon as the vault is open.
@@ -278,7 +257,10 @@ fn clear_shown_key(bridge: &OnboardingUiBridge<'_>) {
     bridge.set_phrase_words(ModelRc::new(VecModel::<SharedString>::default()));
     bridge.set_phrase_ack(false);
     bridge.set_key_copied(false);
-    bridge.set_key_shown(false);
+    bridge.set_phrase_key_revealed(false);
+    bridge.set_notice_key_revealed(false);
+    bridge.set_phrase_blur_image(vault_key_blur::blur_image_for_phrase(""));
+    bridge.set_notice_blur_image(vault_key_blur::blur_image_for_phrase(""));
 }
 
 fn truncate(hex_key: &str) -> String {

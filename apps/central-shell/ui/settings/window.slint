@@ -14,6 +14,7 @@ import {
 import { SettingsApiSurface } from "../settings-api.slint";
 import { SettingsPrivacySurface, SettingsPrivacyConfirm, SettingsPrivacyToast } from "../settings-privacy.slint";
 import { ImportExportSurface } from "../import-export.slint";
+import { VaultKeyField } from "../components/vault-key-field.slint";
 
 component NavItem inherits Rectangle {
     in property <string> page;
@@ -222,51 +223,25 @@ export component SettingsWindow inherits Rectangle {
                     SettingsCard {
                         SettingsRow {
                             title: "Vault key";
-                            description: SettingsUiBridge.phrase_revealed == ""
-                                ? "Show your 12-word key to check your offline copy. Anyone with these words can open your vault."
-                                : "Check these words against your offline copy, then hide them.";
-                            SettingsButton {
-                                label: SettingsUiBridge.phrase_revealed == "" ? "Show key" : "Hide key";
-                                code: "SHL.SET.250.301.DSK";
-                                value: SettingsUiBridge.phrase_revealed;
-                                clicked => {
-                                    if SettingsUiBridge.phrase_revealed == "" {
-                                        SettingsUiBridge.reveal-phrase();
-                                    } else {
-                                        SettingsUiBridge.hide-phrase();
-                                        SettingsUiBridge.phrase_revealed = "";
-                                        SettingsUiBridge.phrase_copied = false;
-                                    }
-                                }
-                            }
+                            description: "Check these words against your offline copy. Anyone with them can open your vault.";
                         }
-                        if SettingsUiBridge.phrase_revealed != "" : HorizontalLayout {
+                        VerticalLayout {
                             padding-left: CentralTokens.spacing-md;
                             padding-right: CentralTokens.spacing-md;
                             padding-bottom: CentralTokens.spacing-md;
-                            spacing: CentralTokens.spacing-sm;
-                            Rectangle {
-                                horizontal-stretch: 1;
-                                border-radius: CentralTokens.radius-sm;
-                                background: CentralTokens.color-bg-canvas;
-                                VerticalLayout {
-                                    padding: CentralTokens.spacing-sm;
-                                    Text {
-                                        text: SettingsUiBridge.phrase_revealed;
-                                        color: CentralTokens.color-text-primary;
-                                        font-size: CentralTokens.font-body-sm;
-                                        wrap: word-wrap;
-                                    }
-                                }
+                            VaultKeyField {
+                                code: "SHL.SET.250.301.DSK";
+                                text: SettingsUiBridge.phrase_revealed;
+                                read-only: true;
+                                blur-preview: SettingsUiBridge.phrase_blur_image;
+                                revealed <=> SettingsUiBridge.phrase_key_revealed;
+                                request-load => { SettingsUiBridge.reveal-phrase(); }
+                                copied => { SettingsUiBridge.copy-phrase(); }
                             }
-                            VerticalLayout {
-                                alignment: center;
-                                SettingsButton {
-                                    label: SettingsUiBridge.phrase_copied ? "Copied" : "Copy";
-                                    code: "SHL.SET.250.301.DSK-copy";
-                                    value: SettingsUiBridge.phrase_copied ? "copied" : "ready";
-                                    clicked => { SettingsUiBridge.copy-phrase(); }
-                                }
+                            if SettingsUiBridge.phrase_copied : Text {
+                                text: "Copied to clipboard";
+                                color: CentralTokens.color-text-muted;
+                                font-size: CentralTokens.font-caption;
                             }
                         }
                         if SettingsUiBridge.install_warning != "" : SettingsRow {

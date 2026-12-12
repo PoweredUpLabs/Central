@@ -1,0 +1,163 @@
+// SHL.HST.040.201.DSK (proposed) — Vault key field with word-shape blur (rounded bars),
+// eye reveal and copy. Preview images come from Rust (`vault_key_blur`); no plain glyphs.
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+
+export component VaultKeyField inherits Rectangle {
+    in property <string> code: "SHL.HST.040.201.DSK";
+    in-out property <string> text: "";
+    in property <bool> read-only: false;
+    in-out property <bool> revealed: false;
+    in property <image> blur-preview;
+    in property <string> placeholder: "";
+    callback edited(string);
+    callback copied();
+    // Settings path: load phrase from the vault before copy or first reveal.
+    callback request-load();
+
+    min-height: 40px;
+    accessible-role: groupbox;
+    accessible-label: root.code;
+    accessible-value: root.revealed ? "visible" : "hidden";
+
+    HorizontalLayout {
+        spacing: CentralTokens.spacing-xs;
+        alignment: stretch;
+
+        field-bg := Rectangle {
+            horizontal-stretch: 1;
+            min-height: 40px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-bg-surface-card;
+            border-width: 1px;
+            border-color: input.has-focus ? CentralTokens.color-border-focus : transparent;
+            clip: true;
+
+            input := TextInput {
+                width: 100%;
+                text <=> root.text;
+                read-only: root.read-only;
+                color: root.revealed ? CentralTokens.color-text-primary : #00000000;
+                selection-background-color: root.revealed ? CentralTokens.color-accent-primary : #00000000;
+                selection-foreground-color: root.revealed ? CentralTokens.color-text-primary : #00000000;
+                font-size: CentralTokens.font-body-sm;
+                font-family: "monospace";
+                horizontal-alignment: root.read-only ? center : left;
+                accessible-role: none;
+
+                edited => {
+                    root.edited(self.text);
+                }
+                accepted => {
+                    root.edited(self.text);
+                }
+            }
+
+            if root.placeholder != "" && root.text == "" && !input.has-focus : Text {
+                x: CentralTokens.spacing-sm;
+                width: parent.width - 2 * CentralTokens.spacing-sm;
+                text: root.placeholder;
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-body-sm;
+                font-family: "monospace";
+                vertical-alignment: center;
+            }
+
+            if !root.revealed && root.text != "" : Image {
+                width: parent.width;
+                height: parent.height;
+                source: root.blur-preview;
+                image-fit: contain;
+            }
+        }
+
+        VerticalLayout {
+            alignment: center;
+            spacing: 4px;
+            width: 28px;
+
+            eye-touch := TouchArea {
+                width: 28px;
+                height: 28px;
+                accessible-role: button;
+                accessible-label: root.code + "-eye";
+                accessible-value: root.revealed ? "hide" : "show";
+                mouse-cursor: pointer;
+                clicked => {
+                    if root.text == "" {
+                        root.request-load();
+                    } else {
+                        root.revealed = !root.revealed;
+                    }
+                }
+                Rectangle {
+                    width: 28px;
+                    height: 28px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: eye-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+                    Image {
+                        width: 16px;
+                        height: 16px;
+                        source: root.revealed ? CentralIcons.eye-off : CentralIcons.eye;
+                        colorize: CentralTokens.color-text-secondary;
+                    }
+                }
+            }
+
+            copy-touch := TouchArea {
+                width: 28px;
+                height: 28px;
+                accessible-role: button;
+                accessible-label: root.code + "-copy";
+                accessible-value: "copy";
+                mouse-cursor: pointer;
+                clicked => {
+                    if root.text == "" {
+                        root.request-load();
+                    } else {
+                        root.copy-to-clipboard();
+                        root.copied();
+                    }
+                }
+                Rectangle {
+                    width: 28px;
+                    height: 28px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: copy-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+                    Image {
+                        width: 16px;
+                        height: 16px;
+                        source: CentralIcons.content-copy;
+                        colorize: CentralTokens.color-text-secondary;
+                    }
+                }
+            }
+        }
+    }
+
+    copy-field := TextInput {
+        x: 0;
+        y: 0;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        read-only: true;
+        text: root.text;
+        accessible-role: none;
+    }
+
+    public function copy-to-clipboard() {
+        copy-field.text = root.text;
+        copy-field.select-all();
+        copy-field.copy();
+        copy-field.clear-selection();
+        root.copied();
+    }
+
+    public function focus-input() {
+        input.focus();
+    }
+
+    public function paste-into() {
+        input.paste();
+    }
+}

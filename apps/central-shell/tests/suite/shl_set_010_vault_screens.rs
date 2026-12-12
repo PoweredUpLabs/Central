@@ -64,25 +64,23 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
         );
         assert_eq!(slint::Model::row_count(&bridge.get_phrase_words()), words);
 
-        // The words stay hidden until Show key.
         assert_eq!(
             one(&window, "SHL.ONB.010.201.DSK-phrase")
                 .accessible_value()
                 .unwrap_or_default(),
             "hidden"
         );
-        one(&window, "SHL.SET.020.001.DSK-show")
+        one(&window, "SHL.ONB.010.201.DSK-phrase-eye")
             .single_click(PointerEventButton::Left)
             .await;
-        assert!(bridge.get_key_shown());
+        assert!(bridge.get_phrase_key_revealed());
         assert_eq!(
             one(&window, "SHL.ONB.010.201.DSK-phrase")
                 .accessible_value()
                 .unwrap_or_default(),
-            phrase
+            "visible"
         );
 
-        // Continue stays off until the user says the key is stored.
         let cont = one(&window, "SHL.ONB.010.201.DSK-enter");
         assert_eq!(cont.accessible_enabled(), Some(false));
         cont.single_click(PointerEventButton::Left).await;
@@ -98,7 +96,6 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
         assert_eq!(bridge.get_step(), "setup");
         one(&window, "SHL.SET.040.001.DSK");
 
-        // The setup screen makes the vault on its own, then the dashboard opens.
         for _ in 0..100 {
             if !bridge.get_onboarding_open() {
                 break;
@@ -107,10 +104,9 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
         }
         assert!(!bridge.get_onboarding_open(), "{}", bridge.get_last_error());
         assert!(data_dir.join("vault.sqlite").exists());
-        // The key is shown once and then dropped from the UI.
         assert_eq!(bridge.get_pending_phrase(), "");
         assert_eq!(slint::Model::row_count(&bridge.get_phrase_words()), 0);
-        assert!(!bridge.get_key_shown());
+        assert!(!bridge.get_phrase_key_revealed());
         assert!(found(&window, "SHL.SET.020.001.DSK").is_empty());
     });
 }
@@ -142,7 +138,7 @@ async fn yield_now() {
     .await
 }
 
-/// Open with a key: one box per word, a pasted key fills the boxes, Back returns.
+/// Open with a key: single field, pasted key fills the value, Back returns.
 pub fn shl_set_050_001_open_with_key_screen() {
     let dir = tempfile::tempdir().unwrap();
     let data_dir = dir.path().to_path_buf();
@@ -154,33 +150,33 @@ pub fn shl_set_050_001_open_with_key_screen() {
             .await;
         assert_eq!(bridge.get_step(), "restore");
         one(&window, "SHL.SET.050.001.DSK");
+        assert_eq!(found(&window, "SHL.ONB.010.202.DSK-input").len(), 1);
         assert_eq!(
-            found(&window, "SHL.ONB.010.202.DSK-input").len(),
-            central_shell::VAULT_KEY_WORDS
+            one(&window, "SHL.ONB.010.202.DSK-input")
+                .accessible_value()
+                .as_deref(),
+            Some("hidden")
         );
+        assert!(!bridge.get_restore_key_revealed());
         assert_eq!(
             one(&window, "SHL.ONB.010.202.DSK-restore").accessible_enabled(),
             Some(false)
         );
 
-        // Pasting the whole key into the first box spreads it across the boxes.
-        bridge.invoke_restore_cell_edited(0, "river lantern copper meadow".into());
+        bridge.invoke_restore_key_edited("river lantern copper meadow".into());
         assert_eq!(bridge.get_restore_words(), "river lantern copper meadow");
-        let cells = bridge.get_restore_cells();
-        assert_eq!(slint::Model::row_data(&cells, 3).unwrap(), "meadow");
+        bridge.invoke_restore_key_edited(
+            "river harbor copper meadow oak pine cedar birch maple willow aspen elm".into(),
+        );
         assert_eq!(
-            slint::Model::row_count(&cells),
+            bridge.get_restore_words().split_whitespace().count(),
             central_shell::VAULT_KEY_WORDS
         );
-        // Typing one word changes just that box.
-        bridge.invoke_restore_cell_edited(1, "harbor".into());
-        assert_eq!(bridge.get_restore_words(), "river harbor copper meadow");
         assert_eq!(
             one(&window, "SHL.ONB.010.202.DSK-restore").accessible_enabled(),
             Some(true)
         );
 
-        // A wrong key keeps the screen open with an error.
         one(&window, "SHL.ONB.010.202.DSK-restore")
             .single_click(PointerEventButton::Left)
             .await;
