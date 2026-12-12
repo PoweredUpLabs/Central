@@ -349,10 +349,7 @@ fn messages(
 }
 
 fn message(role: &str, content: String) -> ChatMessage {
-    ChatMessage {
-        role: role.into(),
-        content,
-    }
+    ChatMessage::new(role, content)
 }
 
 /// The agent's switch on Privacy & sharing.

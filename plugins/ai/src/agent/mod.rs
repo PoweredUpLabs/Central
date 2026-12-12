@@ -23,6 +23,7 @@ pub mod run;
 pub mod runtime;
 pub mod schedule;
 pub mod sse;
+pub mod tool_loop;
 pub mod types;
 
 pub use presets::{
