@@ -82,6 +82,19 @@ impl OutsideConnections {
     pub fn child_count(&self) -> usize {
         self.supervisor.live_count()
     }
+
+    /// The connected server with this slug, to call its tools.
+    pub fn server(&self, slug: &str) -> Option<&OutsideServer> {
+        self.servers.iter().find(|s| s.slug() == slug)
+    }
+
+    /// Close every server and stop every program it started.
+    pub async fn shutdown(self) {
+        for server in self.servers {
+            server.close().await;
+        }
+        let _ = self.supervisor.kill_all().await;
+    }
 }
 
 /// Start and connect every configured server. A failed server is stopped and reported on
@@ -216,5 +229,37 @@ mod tests {
         assert_eq!(connections.server_count(), 0);
         assert!(connections.offered.is_empty());
         assert_eq!(connections.child_count(), 0);
+    }
+
+    /// Starts a real stdio MCP server (a Node script in the repo), handshakes, lists its tool
+    /// and calls it. Skipped when `node` is not installed.
+    #[test]
+    fn agt_obj_110_404_outside_servers_connects_a_real_stdio_server() {
+        if std::process::Command::new("node")
+            .arg("--version")
+            .output()
+            .is_err()
+        {
+            return;
+        }
+        let script = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/fixtures/fake_outside_mcp.js"
+        );
+        let configs = parse(&format!("fake | node | {script}")).unwrap();
+        let connections = runtime().block_on(connect_all(&configs));
+        assert_eq!(connections.server_count(), 1);
+        let names: Vec<&str> = connections
+            .offered
+            .iter()
+            .map(|t| t.name.as_str())
+            .collect();
+        assert_eq!(names, vec!["fake_echo"]);
+        let server = connections.server("fake").expect("fake server connected");
+        let reply = runtime()
+            .block_on(server.call("echo", serde_json::json!({"text": "hi"})))
+            .unwrap();
+        assert!(reply.contains("echo: hi"), "reply was {reply:?}");
+        runtime().block_on(connections.shutdown());
     }
 }
