@@ -38,6 +38,7 @@ Central is local first and you own all your data. Nothing outside gets in unless
 | UI | Slint (desktop, and WebAssembly for the web app), one token set | `apps/central-shell/ui`, `design-tokens.slint` |
 | Objects | Automerge CRDT documents, signed with Ed25519 | `crates/db-core` |
 | Index and queries | SQLite (`rusqlite`) | `crates/db-core` |
+| Vault key (local) | OS credential manager + host state secrets | [`vault-key-storage.md`](vault-key-storage.md), `crates/vault-keys` |
 | Files and media | BLAKE3 content-addressed storage | `crates/storage-cas` |
 | Sync and sharing | iroh P2P, UCAN capability tokens | `crates/db-sync` |
 | Plugins | Wasm (wasmtime) or native IPC host | `crates/ext-runtime` |

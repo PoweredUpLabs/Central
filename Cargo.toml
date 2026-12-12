@@ -47,6 +47,7 @@ chacha20poly1305 = "0.10"
 argon2 = "0.5"
 zeroize = { version = "1.8", features = ["derive"] }
 secret-service = { version = "5.0", features = ["rt-tokio-crypto-rust"] }
+keyring = { version = "3.6", default-features = false, features = ["linux-native", "windows-native"] }
 axum = { version = "0.7", features = ["ws", "json", "macros"] }
 tower = { version = "0.5", features = ["util"] }
 tower-http = { version = "0.5", features = ["cors", "trace"] }

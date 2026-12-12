@@ -23,6 +23,9 @@ zeroize.workspace = true
 secret-service.workspace = true
 tokio.workspace = true
 
+[target.'cfg(windows)'.dependencies]
+keyring.workspace = true
+
 [dev-dependencies]
 bip39.workspace = true
 tempfile.workspace = true
