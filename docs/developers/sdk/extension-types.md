@@ -75,7 +75,7 @@ Examples: **`apps/central-shell`** (primary shell binary today), **Agents App** 
 | `central-shell` | `SHL.HST`, `SHL.CHN` / `SHL.SPC` / `SHL.TOP` / `SHL.RSB`, Zone 4 `CVS.*` | **Flag:** shell chrome may stay **`SHL`/`CVS`**; the **shell binary** as a dock **App** may gain **`APP.HST.*`** under #370 — Powerline decides; **no code moves in this PR**. |
 | `server-node` | `ENG.SRV` | **Flag:** headless node may stay **`ENG.SRV`** or map to **`APP.SRV.*`** when the App layer lands. |
 | `central-github-kanban` | `PLG.GIT` *(proposed)* on connector lib | **Flag:** CLI **App** binary → **`APP.GIT.*` (proposed)**. |
-| **Agents App** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) | Today agent UI mostly **`PLG.AIX`**, **`AGT.*`** under **`plugins/ai`** Plugin | **`APP.AGT.*` (proposed)** — target home for command center, chat, approvals, schedules, BYO keys, voice, Skills catalogue, and mobile/Wear/taskbar surfaces. |
+| **Agents App** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) | Today agent UI mostly **`PLG.AIX`**, **`AGT.*`** under **`plugins/ai`** Plugin | **`APP.AGT.*` (proposed)** — target home for **Agent CC**, chat, approvals, schedules, BYO keys, voice, Skills catalogue, and mobile/Wear/taskbar surfaces (`APP.AGT.210.201.DSK`). |
 | Tempo companions (taskbar / Wear / phone) | `TOL.TIM.150` / `410` patterns in docs | **`APP.TIM.*` (proposed)** — **App** hosts; engine stays **`TOL.TIM`**. |
 
 New dock-first Apps (including Skills as **`APP.SKL`**, not a separate layer) use **`APP.<MMM>`** from first publish. See [`dewey-proposed.md`](../../taxonomy/dewey-proposed.md).
@@ -767,7 +767,7 @@ Plugin panels that render in Zone 5 still map to **sidebar** surfaces (data from
 | Surface | App | Plugin | Skill | Tool | Connector | Extension | Pack | **Community Template** |
 |---------|-----|--------|-------|------|-----------|-----------|------|------------------------|
 | **Canvas** | **Conditional** — shell is Zone 4 host | **Yes** — `AGT.OBJ`, plugin panels | **No** | **No** | **No** | **Yes** — hosts `TOL.*.210.*`, `CVS.QRY` over Tools | **Yes** — injected views (`pack-freelance-ops`); rendered by host | **Yes** — dashboard / view / editor layouts (`CVS.DSH`, `CVS.QRY`, `CVS.BLK`) |
-| **Widget** | **Conditional** — standalone App chrome | **Yes** — HQ / bento when plugin hosts | **No** | **No** | **No** | **Yes** — `TOL.*.310/350` widgets over Tools | **Conditional** — via referenced Tools + host | **Yes** — bento card layouts (`CVS.DSH.220.*`) |
+| **Widget** | **Conditional** — standalone App chrome | **Yes** — Agent CC / bento when plugin hosts | **No** | **No** | **No** | **Yes** — `TOL.*.310/350` widgets over Tools | **Conditional** — via referenced Tools + host | **Yes** — bento card layouts (`CVS.DSH.220.*`) |
 | **Sidebar** | **No** | **Yes** — `SHL.RSB`, `SHL.SPC`, settings | **No** | **No** | **Conditional** — status via Plugin (`PLG.BNK.510.*`) | **Yes** — shortcuts, inspector | **No** | **Conditional** — inspector/layout presets where host allows |
 | **Taskbar** | **Yes** — Tempo dock **App** `TOL.TIM.150` | **No** | **No** | **No** | **No** | **No** — in-shell pill is **widget**, not taskbar | **No** | **No** |
 | **Wear OS** | **Yes** — Wear **App** **(proposed)** | **No** | **No** | **No** | **No** | **No** | **No** | **Conditional** **(proposed)** — glance layouts if Wear host supports apply |

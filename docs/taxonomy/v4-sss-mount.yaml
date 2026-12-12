@@ -1,9 +1,9 @@
 # Segment label: CCC (component); key stays SSS (locked)
-# Dewey v4 — Installed-module SSS shell-mount matrix (TOL, PCK, PLG, HUB)
+# Dewey v4 — Installed-module SSS shell-mount matrix (TOL, PCK, PLG, HUB, APP)
 # LOCKED with LLL.MMM.SSS.FFF.PPP grammar — see dewey.md.
 schemaVersion: 4
 segment: SSS
-appliesToLayers: [TOL, PCK, PLG, HUB]
+appliesToLayers: [TOL, PCK, PLG, HUB, APP]
 ranges:
   - { from: 0, to: 99, role: "Manifest & lifecycle", mount: "Space enable/disable" }
   - { from: 100, to: 199, role: "Schema & object injections", mount: "CVS.SCM" }

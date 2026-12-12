@@ -2,6 +2,22 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
+**Version: 0.2.0**
+
+### Workflow
+
+1. **`dewey.md` is the canonical index.** It is versioned at **0.2.0** as the baseline after the refactor (v4 grammar plus the **APP** layer). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
+3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
+
+### Semantic versioning (this document)
+
+- **MAJOR**: an established code breaks, meaning an existing code's meaning or address changes so that existing references break.
+- **MINOR**: codes are added without breaking anything (new codes, types or layers).
+- **PATCH**: fixes and clarifications.
+
+From here on, version bumps on this document follow the rules above. (`v4-*.yaml` `schemaVersion: 4` names the Dewey **grammar** generation, not this file’s semver.)
+
 # Central Dewey index — Collaborative Spec (v4: 3-Letter Marketplace, Dashboard & Agent Edition)
 
 > **Status: v4 — LOCKED codes; statuses reset**  
@@ -79,7 +95,7 @@ Agents are both a global orchestrator ("Jarvis" / Pepper) and first-class databa
 
 | Pos | Segment | Format | Role & rule |
 |---|---|---|---|
-| 1 | LLL | 3 letters | System layer: one of 9 layers (SHL, CVS, AGT, MKT, TOL, PCK, PLG, HUB, ENG). |
+| 1 | LLL | 3 letters | System layer: one of 10 layers (SHL, CVS, AGT, MKT, TOL, PCK, PLG, HUB, APP, ENG). |
 | 2 | MMM | 3 letters | Region or module ID: UI zone, canvas mode, installed Tool/Pack/Plugin/Hub, or Rust crate. |
 | 3 | CCC | 3 digits | Component / shell mount point: faceted hundreds digit for component role (core UI) or shell mount point (installed modules). |
 | 4 | III | 3 digits | Implementation layer: 0xx wireframe, 1xx read/query, 2xx write/CRUD, 3xx micro-UX/keys, 4xx privacy/UCAN, 5xx agent/MCP hook. |
@@ -129,6 +145,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 | PCK | Installed Packs (templates) | CRM Sovereign CRM · JRN Second-Brain Journal · *(third-party pack `MMM` codes registered when published)* |
 | PLG | Installed Plugins (bridges) | BNK Banking-Sync · GML Gmail · GCL Google Calendar · NFC Solana-NFC · MED Media-Automation · ATP Anytype MCP |
 | HUB | Public Community Spaces | CUS Custom User-Hosted Hub · *(third-party hub `MMM` codes registered when published)* |
+| APP | Applications (dock & companions) | AGT Agents App **(proposed)** (#369) · SKL Agent skills **(proposed)** (#366) · TIM Tempo companions **(proposed)** · *(third-party app `MMM` codes registered when published)* |
 | ENG | Headless Rust Engines & Ops | VLT Vault Core · SYN P2P Sync & UCAN · CAS Media · VEC Vector Store · XRT Wasm/IPC Host · SRV Server/NAS Node · QAH Smoke QA · OPS DevOps & Docs |
 
 ### 3.4 Faceted `CCC` and `III` matrices
@@ -148,7 +165,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 | 800–899 | Preferences & layout memory |
 | 900–999 | Empty, loading & error states |
 
-#### Installed module `CCC` shell-mount matrix (formerly SSS) (layers TOL, PCK, PLG, HUB)
+#### Installed module `CCC` shell-mount matrix (formerly SSS) (layers TOL, PCK, PLG, HUB, APP)
 
 | CCC | Where it mounts in the Central shell |
 |---|---|
@@ -756,7 +773,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
   | --- | --- |
   | Title | `• PREFIX LEGEND (reference) · sync 2026-12-12 · CNTRL-T-037 (#360)` |
   | Grammar | `Grammar:    LLL.MMM.CCC.III.PPP    layer · module · component · implementation · platform  —  LLL, MMM, PPP = three letters · CCC, III = three-digit numbers` |
-  | LLL | `LLL  layer — SHL Shell · CVS Canvas · AGT Agent · MKT Marketplace · TOL Tools · ENG Engineering (PCK · PLG · HUB in full grammar)` |
+  | LLL | `LLL  layer — SHL Shell · CVS Canvas · AGT Agent · MKT Marketplace · TOL Tools · APP Applications · ENG Engineering (PCK · PLG · HUB in full grammar)` |
   | MMM | `MMM  module — 3-letter zone or canvas mode — ▪ group headers here · v4-modules.yaml` |
   | CCC | `CCC  component — 3 digits · 0xx frame/router · 1xx headers/toolbars · 2xx canvas/lists · 3xx cards/rows · 4xx modals/pickers` |
   | III | `III  implementation — 3 digits · 0xx wireframe · 1xx read/query · 2xx write/CRUD · 3xx micro-UX · 4xx privacy/UCAN · 5xx agent/MCP` |
@@ -812,6 +829,12 @@ When sprint/YAML catches up: wiki folder vs widgets rail on `SHL.SPC.260.201`, S
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" Getting started → Dewey index changelog.
+
+### 0.2.0 (2026-12-12)
+
+Baseline after the refactor; adds the **APP** layer (#370), semver rules, and the full proposed list in `dewey-proposed.md` (**APP**, **APP.SKL**, **APP.AGT**, **HUB.TPL**, migration flags, extension-guide manifest hooks). Paired with `dewey-proposed.md` **0.2.0**. CNTRL-T-041.
+
+### Pre-semver history (dated)
 
 | Date | Change | By |
 |---|---|---|

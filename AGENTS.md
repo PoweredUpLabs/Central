@@ -178,6 +178,12 @@ scheme is [`docs/taxonomy/dewey-v2-historical.md`](docs/taxonomy/dewey-v2-histor
 `dewey-draft.md` and `dewey-index.md` are deprecated stubs redirecting to
 `dewey.md`. Proposals go in [`docs/taxonomy/dewey-proposed.md`](docs/taxonomy/dewey-proposed.md).
 
+- **Two-file workflow.** [`dewey.md`](docs/taxonomy/dewey.md) is the **canonical**
+  versioned index; [`dewey-proposed.md`](docs/taxonomy/dewey-proposed.md) is the
+  **scratchpad** for incremental changes marked **(proposed)**. **Agents propose in
+  `dewey-proposed.md` and never promote into `dewey.md` without Powerline’s explicit
+  approval** — then bump semver, changelog both files, and mirror Figma (§6 parity).
+  See **Workflow** at the top of each taxonomy file.
 - **Nobody invents a code.** A new code is proposed: write it in the issue's
   `## Dewey` block with `(proposed)` and in
   [`docs/taxonomy/dewey-proposed.md`](docs/taxonomy/dewey-proposed.md). It is
