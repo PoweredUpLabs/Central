@@ -1,3 +1,9 @@
+# Vault key credential manager (CNTRL-F-080)
+
+| Proposed code | Component | What it covers | Why this slot |
+|---|---|---|---|
+| `ENG.SYN.240.205.COR` | `PartitionedSecretStore` (`crates/vault-keys/src/credential.rs`) | Vault key in the OS credential manager; device/PIN secrets in host state, never under vault data | `ENG.SYN.240.*` already covers secret stores in `vault-keys` tests (`240.101`–`240.204`); `205` is the next implementation slot in that family |
+
 # Dewey codes for the nine formerly uncoded shell controls
 
 > **Status: approved by Powerline on 2026-12-03, applied to the controls, and moved

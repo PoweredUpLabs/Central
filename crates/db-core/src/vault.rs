@@ -27,6 +27,8 @@ pub enum VaultError {
     Json(#[from] serde_json::Error),
     #[error("hex decode error: {0}")]
     Hex(#[from] hex::FromHexError),
+    #[error("vault key not found in the OS credential store; enter your vault key to unlock")]
+    MissingVaultKey,
     #[error("object not found in vault: {0}")]
     ObjectNotFound(String),
     #[error("object type not found in space {space_id}: {type_key}")]
@@ -133,12 +135,9 @@ impl VaultManager {
     /// that never had a phrase gets a fresh one on first open (sprint 50 shows it).
     pub fn init_or_load(data_dir: impl AsRef<Path>) -> Result<Self, VaultError> {
         let data_dir = data_dir.as_ref().to_path_buf();
-        let secrets_path = crate::store::account::default_secrets_path(&data_dir);
-        let store = vault_keys::SealedFileStore::open(
-            &secrets_path,
-            crate::store::account::LOCAL_SECRETS_PASSPHRASE,
-        )
-        .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
+        let host_state = vault_keys::default_host_state_dir(&data_dir);
+        let store = vault_keys::PartitionedSecretStore::open(&data_dir, &host_state)
+            .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
         Self::init_with_crypto(&data_dir, None, &store)
     }
 

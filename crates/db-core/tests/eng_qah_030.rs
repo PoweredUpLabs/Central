@@ -96,6 +96,7 @@ const MVP_NEW_IDS: &[&str] = &[
     "ENG.SYN.240.202.COR",
     "ENG.SYN.240.203.COR",
     "ENG.SYN.240.204.COR",
+    "ENG.SYN.240.205.COR",
     "ENG.SYN.250.201.COR",
     "ENG.SYN.250.202.COR",
     "ENG.SYN.250.203.COR",
