@@ -221,17 +221,18 @@ scheme is [`docs/taxonomy/dewey-v2-historical.md`](docs/taxonomy/dewey-v2-histor
 - **Versions**: app SemVer is in the workspace `Cargo.toml`; build stamps are
   `vYY.MM.DDbN` ([`docs/versioning/versioning.md`](docs/versioning/versioning.md)).
 
-### Field labels (inputs)
+### Input fields (placeholders)
 
-- Every input field has a plain text label inside the field, shown as placeholder-style text.
-- The label shows only while the field is completely empty, and it disappears on the very first keystroke, including a single space.
-- The label comes back only when the field is fully empty again.
-- Labels never float above the field, migrate or animate. There is no separate label row above the field and no reserved space for one.
-- Build one shared field component with an Empty state and a Filled state, reused everywhere inputs appear (UI and plugin SDK). No one-off label styling.
+- Input fields have no visible label, above or inside the field. Each field uses placeholder text only, naming the field's purpose.
+- The placeholder shows the field's purpose while the field is empty. It disappears as soon as the user enters a space or any character, and it returns when the field is completely empty again.
+- When a field has an error, the error message appears below the field in red, aligned with the field's edges. It never overlaps the field or adjacent content.
+- Every input field always reserves a fixed space below it for an error message (one line, 20px), so the layout doesn't shift when an error appears and nothing is drawn over or pushed by the error text.
+- No label row and no reserved label space above the field.
+- Build one shared field component with an Empty state and a Filled state, reused everywhere inputs appear (UI and plugin SDK). No one-off styling.
 
 ### Icon spacing in fields
 
-- Keep at least 12px between an icon and any text (label, value or masked content) inside a field.
+- Keep at least 12px between an icon and any text (placeholder, value or masked content) inside a field.
 - Keep at least 12px between two adjacent icons in a field, for example a reveal toggle and a copy button.
 - Keep at least 12px between an icon and the field edge.
 - Text truncates or wraps before it reaches an icon; it never overlaps or touches one.
