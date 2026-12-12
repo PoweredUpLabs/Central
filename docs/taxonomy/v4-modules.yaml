@@ -40,12 +40,12 @@ modules:
     - { code: JRN, name: Second-Brain Journal Pack }
     # Third-party pack MMM codes registered when published (none pre-seeded).
   PLG:
-    - { code: BNK, name: Banking-Sync, localPath: plugins/finance }
-    - { code: GML, name: Gmail }
-    - { code: GCL, name: Google Calendar }
-    - { code: NFC, name: Solana-NFC Hardware, localPath: extensions/hw-solana-nfc }
-    - { code: MED, name: Media-Automation, localPath: extensions/hw-media-automation }
-    - { code: ATP, name: Anytype MCP, localPath: extensions/conn-anytype-mcp }
+    - { code: BNK, name: Banking-Sync, localPath: plugins/finance, subtype: connector }
+    - { code: GML, name: Gmail, subtype: connector }
+    - { code: GCL, name: Google Calendar, subtype: connector }
+    - { code: NFC, name: Solana-NFC Hardware, localPath: extensions/hw-solana-nfc, subtype: connector }
+    - { code: MED, name: Media-Automation, localPath: extensions/hw-media-automation, subtype: connector }
+    - { code: ATP, name: Anytype MCP, localPath: extensions/conn-anytype-mcp, subtype: connector }
     - { code: AIX, name: Central AI plugin, localPath: plugins/ai }
   HUB:
     - { code: CUS, name: Custom User-Hosted Hub }

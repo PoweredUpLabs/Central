@@ -24,8 +24,9 @@ layers:
     order: 6
     note: "First-party CRM/JRN; third-party pack MMM codes registered when published."
   - code: PLG
-    name: Installed Plugins (bridges)
+    name: Installed Plugins & Connectors (connectors are a plugin subtype)
     order: 7
+    note: "Connector-subtype MMM: BNK, GML, GCL, NFC, MED, ATP; proposed GIT, BYK, VCE, CTK (Agent CC companions). AIX → APP.AGT migration — MAJOR follow-up."
   - code: HUB
     name: Community hub & contributions (feeds Unified Library)
     order: 8

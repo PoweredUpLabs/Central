@@ -139,13 +139,13 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 |---|---|---|
 | SHL | Shell Frame (persistent rails) | HST Window Host & Design Tokens · CHN Zone 1 Channel Sidebar · SPC Zone 2 Widgets Sidebar · TOP Zone 3 Topbar · RSB Zone 5 Right Sidebar · SET Settings & Vault Admin |
 | CVS | Core Canvas (Zone 4 modes) | DSH Dashboard Canvas · BLK Block Editor Canvas · QRY Query Views Engine · SHR Shared Data UCAN Ledger · SCM Schema, Types & Templates |
-| AGT | Pepper AI & Agent Spaces | CMD Global Pepper HQ · OBJ Space-Scoped Agent Object View · DRW Co-Pilot Drawer · RTR Dual Model Router · ARB CRDT Conflict Arbiter |
-| MKT | Marketplace — universal discovery & install for all extension crates | STR Storefront Frame · **THB** Hubs & hub-published community · **TPK** Packs · **TTL** Tools tab **(retired #213)** · **TPL** Plugins (+ Tools/Connectors chips today). **Implementations live in their own layers** (`APP`, `PLG`, `TOL`, `PCK`, `HUB`, …). Additional tab modules **(proposed)** → `dewey-proposed.md`. |
+| AGT | Pepper AI & Agent Spaces | CMD Global Pepper HQ · OBJ Space-Scoped Agent Object View · DRW Co-Pilot Drawer · RTR Dual Model Router · ARB CRDT Conflict Arbiter · **`SKL` Agent skills *(proposed, `AGT.SKL` — not `MKT`)* ** |
+| MKT | Marketplace — universal discovery & install for all extension crates | STR Storefront Frame · **THB** Hubs & hub-published community · **TPK** Packs · **TTL** Tools tab **(retired #213)** · **TPL** Plugins tab **(adopted)** (+ **Tools** and **Connectors** filter chips). **Implementations live in their own layers** (`APP`, `PLG`, `TOL`, `PCK`, `HUB`, …). **Skills (`AGT.SKL` proposed)** are **not** `MKT` listings. Tab decisions **(approved)** → `dewey-proposed.md` § Marketplace tab decisions. |
 | TOL | Installed Tools (in-shell) | LDG Ledger-Finance · BIL Billbot · TIM Time-Engine · VOT Community-Engine Voting · CAL Finance & Tax Calculators |
 | PCK | Installed Packs (templates) | CRM Sovereign CRM · JRN Second-Brain Journal · *(third-party pack `MMM` codes registered when published)* |
-| PLG | Installed Plugins (bridges) | BNK Banking-Sync · GML Gmail · GCL Google Calendar · NFC Solana-NFC · MED Media-Automation · ATP Anytype MCP |
+| PLG | Installed Plugins & Connectors *(connectors are a plugin subtype)* | **Connector subtype:** BNK · GML · GCL · NFC · MED · ATP *(+ proposed GIT, BYK, VCE, CTK)*. **AIX** Central AI plugin — **not** connector; **Approved to migrate to APP.AGT (Joshua, 2026-12-12); codes unchanged until the migration PR (MAJOR)** |
 | HUB | Community hub & contributions — hosted hubs, templates, schema, workspaces, packs, layouts, tools; all feed the Unified Library | **CUS** Custom User-Hosted Hub *(adopted)* · **`HUB.TPL` / `HUB.CTM` / `HUB.WSP` / `HUB.UPK` / `HUB.LYT` / `HUB.UTL` *(proposed)* → `dewey-proposed.md`*. No separate **`COM`** layer. |
-| APP | Applications (dock & companions) | AGT Agents App **(proposed)** (#369) · SKL Agent skills **(proposed)** (#366) · TIM Tempo companions **(proposed)** · *(third-party app `MMM` codes registered when published)* |
+| APP | Applications (dock & companions) | **AGT** Agent CC / Central agent app **(proposed)** (#369) · TIM Tempo companions **(proposed)** · *(third-party app `MMM` codes registered when published)* — **Skills** live on **`AGT.SKL` (proposed)**, surfaced in Agent CC, not here |
 | ENG | Headless Rust Engines & Ops | VLT Vault Core · SYN P2P Sync & UCAN · CAS Media · VEC Vector Store · XRT Wasm/IPC Host · SRV Server/NAS Node · QAH Smoke QA · OPS DevOps & Docs |
 
 ### 3.4 Faceted `CCC` and `III` matrices
@@ -497,7 +497,9 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Layer 4: MKT — Marketplace (universal discovery & install)
 
-**MKT** is the **storefront only**: browse, install, and manage **every extension crate** — Apps (`APP`), plugins and connectors (`PLG`), tools (`TOL`), packs (`PCK`), hub hosts and community contributions (`HUB`), skills (`APP.SKL` **proposed**), and related artifacts. Each listing resolves to **one crate** (§1.9 crate-per-item in `docs/developers/sdk/extension-types.md`). **Runtime and Dewey home** stay on the source layer; **`MKT.<MMM>`** maps storefront tabs and chips. **Proposed tab modules** (`MKT.APP`, `MKT.HCT`, …) → [`dewey-proposed.md`](dewey-proposed.md).
+**MKT** is the **storefront only**: browse, install, and manage **marketplace-listed extension crates** — Apps (`APP`), plugins and connectors (`PLG`), tools (`TOL`), packs (`PCK`), hub hosts and community contributions (`HUB`), and related artifacts. **Skills** (`AGT.SKL` **proposed**) are **agent-only**: catalogue in **Agent CC** (`APP.AGT.*`), **not** on **`MKT.*`** — **Approved by Joshua (Powerline), 2026-12-12**. Each **MKT** listing resolves to **one crate** where the crate-per-item rule applies (§1.9 in `docs/developers/sdk/extension-types.md`). **Runtime and Dewey home** stay on the source layer; **`MKT.<MMM>`** maps storefront tabs and chips.
+
+**Marketplace tab decisions — Approved by Joshua (Powerline), 2026-12-12:** Connectors **filter chip** on adopted **`MKT.TPL`** (not **`MKT.CNP`**); templates discoverable via **`MKT.THB`** / **`MKT.TPK`** (**`MKT.HCT` deferred**); conditional **`MKT.EXT`** vs Plugin tab (**`MKT.TPL` unchanged** — see conflict flag in [`dewey-proposed.md`](dewey-proposed.md)). Full text → [`dewey-proposed.md`](dewey-proposed.md) § Marketplace tab decisions.
 
 **MKT.STR**
 
@@ -519,7 +521,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **MKT.TPL**
 
-- `MKT.TPL.110.101.DSK` Plugins tab category chips (All, Time management, Productivity, Community hubs, Finance, **Tools**, Misc) (🧪) — **Tools** chip surfaces `TOL.*` crates today
+- `MKT.TPL.110.101.DSK` Plugins tab category chips (All, Time management, Productivity, Community hubs, Finance, **Tools**, **Connectors**, Misc) (🧪) — **Tools** chip surfaces `TOL.*`; **Connectors** chip narrows `PLG.*` / connector cards — **Approved by Joshua (Powerline), 2026-12-12**
 - `MKT.TPL.210.101.DSK` Plugin list in catalog order: tier, then name (🧪)
 - `MKT.TPL.210.201.DSK` Install / uninstall a compiled-in plugin (🧪) — also used for connector/plugin cards on `PLG.*`
 - `MKT.TPL.310.101.DSK` Plugin card: tier badge, category, "Connects to" domains (🧪)
@@ -573,7 +575,13 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Layer 7: PLG — Installed Plugins & Connectors
 
-**PLG.BNK**
+**Unified concept:** **`PLG`** is one layer for **plugins**; **connectors are a plugin subtype**, not a separate extension type or `MMM` family. Storefront: **Connectors** filter chip on adopted **`MKT.TPL`** narrows to connector-subtype plugins. **Approved by Joshua (Powerline), 2026-12-12.**
+
+**Connector-subtype modules (six adopted + proposed):** **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**. Proposed: **`PLG.GIT`** (GitHub); **Agent CC companion connectors** **`PLG.BYK`** (BYO AI keys), **`PLG.VCE`** (voice models), **`PLG.CTK`** (local Central Talk server) — [#369](https://github.com/PoweredUpLabs/Central/issues/369), **Approved by Joshua (Powerline), 2026-12-12**. **`MKT.TPL`** **Connectors** chip filters this set (not **`PLG.AIX`**). Other plugins (e.g. **`plugins/hello`**) are general **`PLG.*`** without connector subtype.
+
+**`PLG.AIX`** (Central AI) is **not** a connector-subtype plugin. It is **approved to migrate to `APP.AGT`** (Agent CC / Central agent app) — **Approved by Joshua (Powerline), 2026-12-12**. **Do not renumber** `PLG.AIX.*` codes in this PR; promotion to **`APP.AGT.*`** is a follow-up **MAJOR** migration (next major semver, e.g. **1.0.0**).
+
+**PLG.BNK** *(connector subtype)*
 
 - `PLG.BNK.010.101.DSK` Bank sync provider registry and plugin.toml entries (📋)
 - `PLG.BNK.410.001.DSK` Connect a bank picker, one card per option with cost and data path (📋)
@@ -587,27 +595,27 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `PLG.BNK.610.201.DSK` Banking-Sync encrypted setup & ingestion (📋)
 - `PLG.BNK.610.401.DSK` Bank secrets live in the OS secret store, never in objects or sync (📋)
 
-**PLG.GML**
+**PLG.GML** *(connector subtype)*
 
 - `PLG.GML.610.201.DSK` Gmail Wasm OAuth/IMAP ingestion (📋)
 
-**PLG.GCL**
+**PLG.GCL** *(connector subtype)*
 
 - `PLG.GCL.610.201.DSK` Google Calendar ↔ TimeBlock sync (📋)
 
-**PLG.NFC**
+**PLG.NFC** *(connector subtype)*
 
 - `PLG.NFC.410.401.AND` NTAG424 tag tap verification (📋) — prior evidence (unverified, was 🧪): `hw-solana-nfc` + server verify; no mobile shell
 
-**PLG.MED**
+**PLG.MED** *(connector subtype)*
 
 - `PLG.MED.610.201.DSK` Media-Automation IPC (DaVinci/OBS) (📋)
 
-**PLG.ATP**
+**PLG.ATP** *(connector subtype)*
 
 - `PLG.ATP.610.201.DSK` Anytype MCP connector client (📋) — prior evidence (unverified, was 🧪): `conn-anytype-mcp`; not Extension Library UX
 
-**PLG.AIX**
+**PLG.AIX** — *Approved to migrate to APP.AGT (Joshua, 2026-12-12); codes unchanged until the migration PR (MAJOR). Not connector-subtype.*
 
 - `PLG.AIX.010.101.COR` AI plugin manifest and registration (`plugins/ai`, `plugin.toml`) (🧪)
 - `PLG.AIX.510.401.COR` Agent policy gate: effect classes, defaults, per-tool overrides, Space scope; Agent runs with Undo, approvals and Stop all (🧪) — `plugins/ai/src/agent/policy.rs`, `run.rs`; Agent run type `ENG.VLT.310.242.COR`; tests: `plg_aix_510_401_*` (#141)
@@ -837,7 +845,7 @@ Figma "Central — Team Library" Getting started → Dewey index changelog.
 
 ### 0.3.0 (2026-12-12)
 
-**MINOR** — expands **`HUB`** layer scope (community templates, schema, workspaces, packs, layouts, tools; Unified Library intake; no `COM` layer); **`MKT`** as universal discovery/install surface for all extension crates; crate-per-item rule and marketplace representation in extension guide (CNTRL-T-039 / PR #367). Proposed `HUB.*` / `MKT.*` modules stay in `dewey-proposed.md` only. **Reconcile semver with PR #372** (`0.2.1`) at merge time if both land.
+**MINOR** — **`HUB`** / **`MKT`** / **`PLG`** (connector = plugin subtype; **`PLG.AIX` → `APP.AGT` annotated, codes unchanged**); **`APP.AGT`** Agent CC; proposed Agent CC companion connectors; **`AGT.SKL`**; Joshua approvals 2026-12-12 (CNTRL-T-039 / PR #367). **`PLG.AIX.*` → `APP.AGT.*` promotion** requires follow-up **MAJOR** (e.g. **1.0.0**). **Reconcile semver with PR #372** (`0.2.1`) at merge.
 
 ### 0.2.0 (2026-12-12)
 

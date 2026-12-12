@@ -20,7 +20,7 @@ From here on, version bumps on this document follow the rules above.
 
 ### 0.3.0 (2026-12-12)
 
-**MINOR** (CNTRL-T-039 / PR #367): **`HUB`** seven-class scope + Unified Library intake; **`MKT`** universal storefront module map; **crate-per-item**; proposed **`HUB.CTM`**, **`HUB.WSP`**, **`HUB.UPK`**, **`HUB.LYT`**, **`HUB.UTL`**, **`MKT.APP`**, **`MKT.HCT`**, **`MKT.CNP`**, **`MKT.TPK.210.202.DSK`**; withdraw **`COM`** layer. **Reconcile with PR #372** (`0.2.1`) at merge.
+**MINOR** (CNTRL-T-039 / PR #367): **`HUB`** / **`MKT`** / **`PLG`** connector subtype (six + proposed GIT/BYK/VCE/CTK); **`PLG.AIX` → `APP.AGT` annotated** (codes unchanged; **MAJOR** follow-up); **`APP.AGT`** Agent CC; **`AGT.SKL`**; Joshua approvals 2026-12-12. **Reconcile with PR #372** (`0.2.1`) at merge.
 
 ### 0.2.0 (2026-12-12)
 
@@ -32,6 +32,49 @@ Historical per-topic proposal sections below predate document semver pairing wit
 
 ---
 
+## Marketplace tab decisions — Approved by Joshua (Powerline), 2026-12-12
+
+Recorded from Powerline review of PR #367. **`MKT.TPL`** (Plugins tab) remains **adopted** in `dewey.md` and `v4-modules.yaml` — not retired, renamed, or remapped by these decisions.
+
+### 1. Connectors chips
+
+**Approved by Joshua (Powerline), 2026-12-12.** The Plugin tab gets **filter chips labeled Connectors** to narrow plugin listings. **`MKT.CNP`** is **withdrawn** as a separate tab/module (see Superseded table). **Connectors are a subtype of plugins under `PLG`**, not a separate extension type — **Approved by Joshua (Powerline), 2026-12-12**. Connector-subtype modules: **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**, proposed **`PLG.GIT`**, and proposed **Agent CC companions** **`PLG.BYK`**, **`PLG.VCE`**, **`PLG.CTK`**. The Connectors chip filters to that set — **not** **`PLG.AIX`**. **`PLG.AIX` → `APP.AGT`** — **Approved by Joshua (Powerline), 2026-12-12** (see Migration plan).
+
+### 2. Plugin tab is conditional
+
+**Approved by Joshua (Powerline), 2026-12-12.** *Verbatim:* The Plugin tab is conditional. It's added only if the Marketplace grows enough to warrant it. Until then, plugins appear under a general Extensions view (the proposed **`MKT.EXT`**).
+
+> ⚠️ **Conflicts with adopted `MKT.TPL` (implemented and tested).** Retiring it would be a **MAJOR** change plus code changes. **Awaiting Powerline clarification:** whether this means folding the existing Plugins tab into `MKT.EXT`, or applies only to new tabs.
+
+### 3. Templates tab deferred
+
+**Approved by Joshua (Powerline), 2026-12-12.** *Verbatim:* Templates tab deferred. Don't add one until template volume gets crowded. Templates stay discoverable through HUB (**`MKT.THB`**) and pack listings (**`MKT.TPK`**) for now. **`MKT.HCT`** is **deferred** (not withdrawn).
+
+### 4. Skills are agent-only
+
+**Approved by Joshua (Powerline), 2026-12-12.** *Verbatim:* Skills are agent-only. They belong with the agent runtime under **`AGT`**, not as a Marketplace tab or a Marketplace Apps section. They surface in the Agents app (Agent CC) instead. **`AGT.SKL`** **(proposed)** replaces **`APP.SKL`**. Skills are **not** listed on **`MKT.*`**; catalogue/install UI lives under **`APP.AGT.*`** (Agent CC).
+
+### 5. Central AI (`PLG.AIX`) → Agent CC app (`APP.AGT`)
+
+**Approved by Joshua (Powerline), 2026-12-12.** Central AI is **not** a connector-type plugin. It moves to the **`APP`** layer as **Agent CC / Central agent** (**`APP.AGT`**, epic [#369](https://github.com/PoweredUpLabs/Central/issues/369)). Companion **connector-subtype** plugins (stay on **`PLG`**): bring-your-own AI keys, voice models, local Central Talk server — proposed **`PLG.BYK`**, **`PLG.VCE`**, **`PLG.CTK`** (Powerline decisions; collision-checked, not in `v4-modules.yaml` today).
+
+**This PR (docs only):** **`PLG.AIX.*` codes, `plg_aix_*` tests, `plugins/ai` crate unchanged.** Annotate in `dewey.md`; **no** `subtype: connector` on AIX in YAML.
+
+### Migration plan (code moves — not this PR)
+
+| Item | Action | Semver |
+|---|---|---|
+| **`PLG.AIX.*` → `APP.AGT.*`** | Draft full slot mapping in follow-up PR | **MAJOR** at promotion (next major, e.g. **1.0.0** on `dewey.md`) |
+| Agent CC companion crates | New `PLG.BYK` / `PLG.VCE` / `PLG.CTK` connector plugins when built | MINOR/MAJOR per slot |
+
+### Deferred `MKT` modules (not withdrawn)
+
+| Code | Meaning | Source |
+|---|---|---|
+| `MKT.HCT` | Dedicated hub-community templates/layouts/dashboards browse tab | Deferred until template volume crowds **`MKT.THB`** — **Approved by Joshua (Powerline), 2026-12-12** |
+
+---
+
 ## Pending proposals (master list)
 
 Every row is **(proposed)** until Powerline approves and the code moves into `dewey.md`. Source = work item / PR that introduced the proposal.
@@ -39,10 +82,14 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | Code | Source | One-line meaning |
 |---|---|---|
 | `APP` | #370, CNTRL-T-041 | **LLL layer** — first- and third-party **applications** with own lifecycle and UI surfaces (dock, taskbar, Wear OS, phone). |
-| `APP.AGT` | #369, CNTRL-F-083 | **MMM module** — Agents App (AI App) product family. |
+| `APP.AGT` | #369, CNTRL-F-083 | **MMM (proposed)** — **Agent CC / Central agent** app (dock App; absorbs today’s `plugins/ai` product over time). |
+| `PLG.AIX` → `APP.AGT` | #369, PR #367 | **Migration plan** — `PLG.AIX.*` slot map to `APP.AGT.*` drafted in follow-up; **MAJOR** at promotion. Codes unchanged this PR — **Approved by Joshua (Powerline), 2026-12-12**. |
+| `PLG.BYK` | #369, PR #367 | **MMM (proposed)** — **connector subtype** — bring-your-own AI provider keys for Agent CC. *Powerline decision.* Collision check: no `PLG.BYK` in repo. |
+| `PLG.VCE` | #369, PR #367 | **MMM (proposed)** — **connector subtype** — voice model connectors (STT/TTS providers). *Powerline decision.* No `PLG.VCE` collision. |
+| `PLG.CTK` | #369, PR #367 | **MMM (proposed)** — **connector subtype** — local **Central Talk** server bridge. *Powerline decision.* No `PLG.CTK` collision. |
 | `APP.AGT.210.201.DSK` | #369, PR #367 | Agent CC command center / hub canvas surface slot. |
-| `APP.SKL` | #366, PR #367 | **MMM module** — agent **Skill** extension artifacts (catalogue, bundles) on **`APP`** layer. |
-| `APP.SKL.210.201.DSK` | #366, PR #367 | Skill detail view and install confirm (pre-install summary). |
+| `AGT.SKL` | #366, PR #367 | **MMM (proposed)** — agent **Skill** extension artifacts on **`AGT`** layer (agent runtime). **Approved by Joshua (Powerline), 2026-12-12** — not a Marketplace listing. |
+| `AGT.SKL.210.201.DSK` | #366, PR #367 | Skill detail + enable in **Agent CC** (`APP.AGT.*`) — pre-install summary **(proposed)**. |
 | `APP.HST.*` | #370, PR #367 | **Migration candidate, not adopted** — `central-shell` binary classified as dock **App** (today `SHL.HST` / `CVS.*`). |
 | `APP.SRV.*` | #370, PR #367 | **Migration candidate, not adopted** — `server-node` headless **App** (today `ENG.SRV`). |
 | `APP.GIT.*` | #370, PR #367 | **Migration candidate, not adopted** — `central-github-kanban` CLI **App** (today `PLG.GIT` on connector lib). |
@@ -56,12 +103,12 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `HUB.LYT` | #366, PR #367 | **MMM (proposed)** — **layout/dashboard product** contributions (e.g. CRM/budgeting layout packs bundling templates, schema, layout). *Powerline decision.* Distinct from atomic **`HUB.TPL`** singles. |
 | `HUB.UTL` | #366, PR #367 | **MMM (proposed)** — **community tool upload/publish**; installed runtime **`TOL`/`MKT.TPL` Tools chip**. *Powerline decision.* Not `HUB.TOL` (collides with layer `TOL`). |
 | Unified Library HUB intake | #366, PR #367 | All **`HUB`** contributions (templates, objects, properties, packs, layouts, tools) **MUST** normalize to **`lib:type:*` / `lib:prop:*`** (§9 extension guide). |
-| `MKT.APP` | #366, PR #367 | **MMM (proposed)** — **Apps** storefront tab (`APP.*` crates). *Powerline decision.* No `MKT.APP` in `v4-modules.yaml` today. |
-| `MKT.HCT` | #366, PR #367 | **MMM (proposed)** — **Hub community** browse: templates, layouts, dashboards (`HUB.TPL`/`HUB.LYT`) — alt. to expanding **`MKT.THB`** only. *Powerline decision.* |
-| `MKT.CNP` | #366, PR #367 | **MMM (proposed)** — **Connectors** storefront chip/tab (`PLG.*` / `extensions/conn-*`). *Powerline decision.* Alt.: stay under **`MKT.TPL`**. No `MKT.CNP` collision in repo. |
+| `MKT.APP` | #366, PR #367 | **MMM (proposed)** — **Apps** storefront tab (`APP.*` crates only; **no Skills**). No `MKT.APP` in `v4-modules.yaml` today. |
+| `MKT.EXT` | #366, PR #367 | **MMM (proposed)** — general **Extensions** storefront view when catalog warrants splitting plugins out of today’s **`MKT.TPL`** tab. **Approved by Joshua (Powerline), 2026-12-12** (conditional Plugin tab — see Marketplace tab decisions §2). |
+| `MKT.TPL.Connectors chip` | #366, PR #367 | **Filter chip** on adopted **`MKT.TPL`** Plugins tab (**Connectors** label). **Approved by Joshua (Powerline), 2026-12-12** — not a new `MMM`. |
 | `MKT.TPK.210.202.DSK` | #138, #214, PR #367 | Quick-add type pack (install/remove); implemented 🧪, missing from `dewey.md` adoption list until review. |
 | `COM` layer | #366, PR #367 | **Withdrawn** — community content uses **`HUB`**, not a separate **`COM`** layer. |
-| `PLG.GIT` | #366, PR #367 | **MMM module** — GitHub Projects connector (`conn-github-projects`; allow-list uses id today). |
+| `PLG.GIT` | #366, PR #367 | **MMM module** — GitHub Projects connector (`conn-github-projects`; allow-list uses id today). **`subtype: connector`** when adopted — **Approved by Joshua (Powerline), 2026-12-12**. |
 | `PLG.GIT.610.201.DSK` | CNTRL-T-010, `docs/roadmap.md` | GitHub Projects Kanban bridge (operator sync). |
 | `TOL.TIM.410.101.AND` | #366, PR #367 | Tempo **Wear OS** companion app surface (`AND` platform). |
 | `TOL.TIM.210.201.MOB` | #366, PR #367 | Tempo **phone** companion canvas surface (`MOB` platform). |
@@ -101,30 +148,31 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | Withdrawn | Superseded by | Source |
 |---|---|---|
 | `SHL.APP` (module) | **`APP`** layer + per-app `APP.<MMM>` modules | #366, PR #367 |
-| `MKT.SKL` (module) | **`APP.SKL`** | #366, PR #367 |
-| `AGT.SKL` (module) | **`APP.SKL`** | #366, PR #367 |
+| `MKT.SKL` (module) | **`AGT.SKL` (proposed)** | #366, PR #367; Joshua 2026-12-12 |
+| `APP.SKL` (module) | **`AGT.SKL` (proposed)** | #366, PR #367; **Approved by Joshua (Powerline), 2026-12-12** |
+| `MKT.CNP` (module) | **`MKT.TPL` Connectors filter chip** | #366, PR #367; **Approved by Joshua (Powerline), 2026-12-12** |
 | `COM` layer | **`HUB` layer** | #366, PR #367 |
 
 ### (proposed) `MKT` module map — extension type → source layer → storefront
 
-**`MKT`** = universal discovery/install; **crate-per-item** §1.9. Target **0.3.0** promotion. *Powerline decisions* on proposed tab codes.
+**`MKT`** = universal discovery/install; **crate-per-item** §1.9 (Skills: no `MKT` listing — §4 decision). Target **0.3.0** promotion.
 
-| Extension type | Source layer · crate | Adopted `MKT` module | Proposed `MKT` module / behaviour |
+| Extension type | Source layer · crate | Adopted `MKT` module | Proposed / deferred / behaviour |
 |---|---|---|---|
 | **Hub host** | `HUB` · `extensions/hub-<id>/` **(proposed)** | **`MKT.THB`** | — |
-| **Community template** | `HUB.TPL` · content CID bundle (no crate) | **`MKT.THB`** (+ **`MKT.HCT`** **proposed** dedicated browse) | **`MKT.HCT`** *Powerline decision* |
-| **Layout/dashboard product** | `HUB.LYT` **(proposed)** · hub manifest | **`MKT.THB`** / **`MKT.HCT`** **(proposed)** | same as templates *Powerline decision* |
+| **Community template** | `HUB.TPL` · content CID bundle (no crate) | **`MKT.THB`**; **`MKT.TPK`** when in pack | **`MKT.HCT` deferred** (Joshua 2026-12-12) |
+| **Layout/dashboard product** | `HUB.LYT` **(proposed)** · hub manifest | **`MKT.THB`**; **`MKT.TPK`** when in pack | **`MKT.HCT` deferred** |
 | **Community types/properties** | `HUB.CTM` **(proposed)** · ingest → `lib:*` | — (library browse **`CVS.SCM` proposed**) | **`MKT.THB`** publish path *Powerline decision* |
 | **Community workspace** | `HUB.WSP` **(proposed)** | **`MKT.THB`** | — |
 | **Community pack upload** | `HUB.UPK` **(proposed)** → install **`PCK`** | **`MKT.THB`** publish; **`MKT.TPK`** install | boundary: **HUB** upload, **PCK** runtime |
 | **Pack (installed)** | `PCK` · `packs/pack-<id>/` | **`MKT.TPK`** | `MKT.TPK.210.201.DSK`, **`MKT.TPK.210.202.DSK` proposed list** |
-| **Plugin** | `PLG` · `plugins/<name>/` | **`MKT.TPL`** | — |
-| **Tool** | `TOL` · `extensions/tool-<name>/` | **`MKT.TPL`** Tools chip (**`MKT.TTL` retired** #213) | **`MKT.TTL`** tab restore? *Powerline decision* |
-| **Connector** | `PLG` · `extensions/conn-*` or `plugins/*` | **`MKT.TPL`** today | **`MKT.CNP`** chip/tab **(proposed)** *Powerline decision* |
+| **Plugin** | `PLG` · `plugins/<name>/` | **`MKT.TPL`** (adopted, implemented) | Future: conditional split to **`MKT.EXT`** — Joshua 2026-12-12 §2 (conflict flag) |
+| **Tool** | `TOL` · `extensions/tool-<name>/` | **`MKT.TPL`** Tools chip (**`MKT.TTL` retired** #213) | — |
+| **Plugin (connector subtype)** | `PLG` · `plugins/*` or `extensions/conn-*` | **`MKT.TPL`** + **Connectors** chip (six + GIT/BYK/VCE/CTK proposed) | Not a separate type — Joshua 2026-12-12; excludes **`PLG.AIX`** |
 | **Community tool upload** | `HUB.UTL` **(proposed)** → install **`TOL`** | **`MKT.THB`** publish; **`MKT.TPL`** Tools chip install | boundary: **HUB** publish, **TOL** runtime |
-| **App** | `APP` · `apps/<name>/` | — | **`MKT.APP`** tab **(proposed)** *Powerline decision* |
-| **Skill** | `APP.SKL` · `extensions/skill-*` **(proposed)** | — | **`MKT.APP`** Skills section **(proposed)** *Powerline decision* |
-| **Extension** (catch-all) | **OPEN** · `extensions/<id>/` | — | **`MKT.EXT`** **(proposed)** *Powerline decision* |
+| **App** | `APP` · `apps/<name>/` | — | **`MKT.APP`** tab **(proposed)** (Apps only) |
+| **Skill** | **`AGT.SKL`** · `extensions/skill-*` **(proposed)** | **(not in `MKT`)** | **Agent CC** / **`APP.AGT.*`** — Joshua 2026-12-12 |
+| **Extension** (catch-all) | **OPEN** · `extensions/<id>/` | — | **`MKT.EXT` (proposed)** — Joshua 2026-12-12 §2 |
 
 ### (proposed) Marketplace category → layer → crate → `MKT` tab
 
@@ -132,12 +180,12 @@ Mirrors `extension-types.md` §1.9 and §8.1.
 
 | Marketplace category | Layer code | Crate convention | `MKT` tab |
 |---|---|---|---|
-| Community hub & contributions | **`HUB`** (`CUS`, **`TPL`/`CTM`/`WSP`/`UPK`/`LYT`/`UTL` proposed**) | hub host crate; tool upload → `extensions/tool-*`; templates = CID content | **`MKT.THB`** (+ **`MKT.HCT` proposed**) |
+| Community hub & contributions | **`HUB`** (`CUS`, **`TPL`/`CTM`/`WSP`/`UPK`/`LYT`/`UTL` proposed**) | hub host crate; tool upload → `extensions/tool-*`; templates = CID content | **`MKT.THB`**; **`MKT.HCT` deferred** |
 | Pack (installed) | **`PCK`** | `packs/pack-<id>/` | **`MKT.TPK`** |
 | Plugin | **`PLG`** | `plugins/<name>/` | **`MKT.TPL`** |
 | Tool | **`TOL`** | `extensions/tool-<name>/` | **`MKT.TPL`** Tools chip (**`MKT.TTL` retired**) |
-| Connector | **`PLG`** | `extensions/conn-<service>/` or `plugins/*` | **`MKT.TPL`** / **`MKT.CNP` proposed** |
-| Skill | **`APP.SKL` proposed** | `extensions/skill-<name>/` **(proposed)** | **`MKT.APP` proposed** |
+| Plugin (connector subtype) | **`PLG`** (`BNK`/`GML`/`GCL`/`NFC`/`MED`/`ATP`; **`GIT`/`BYK`/`VCE`/`CTK` proposed**) | `plugins/*` or `extensions/conn-*` | **`MKT.TPL`** + **Connectors** chip |
+| Skill | **`AGT.SKL` proposed** | `extensions/skill-<name>/` **(proposed)** | **(not in `MKT`)** — **`APP.AGT`** / Agent CC |
 | App | **`APP` proposed** (#370) | `apps/<name>/` | **`MKT.APP` proposed** |
 | Extension (catch-all) | **OPEN (Powerline decision)** | `extensions/<id>/` (incl. `hw-*`) | **`MKT.EXT` proposed** |
 
@@ -504,29 +552,30 @@ when active) and New space `SHL.CHN.410.201.DSK@switcher:new`.
 
 Object, editor, view, and shell-layout subtypes reuse existing **`CVS.*`** / **`SHL.*`** ids when applied; only hub packaging needs **`HUB.TPL.*`**.
 
-# Agent Skills — APP.SKL module (CNTRL-T-039, #366)
+# Agent Skills — AGT.SKL module (CNTRL-T-039, #366)
 
-> **Status: proposed 2026-12-12, waiting on Powerline.** **Skill** extension type on the
-> **`APP`** layer **(layer registry: [#370](https://github.com/PoweredUpLabs/Central/issues/370)
-> / CNTRL-T-041)**. Packaged Central agent playbooks installable from the marketplace
-> (browse on **`MKT.*`**) and bundlable in Packs. See `docs/developers/sdk/extension-types.md`
-> §1.3. Supersedes **`MKT.SKL`** and **`AGT.SKL`** module proposals.
-
-| Proposed code | Slot | What it covers |
-|---|---|---|
-| `APP.SKL` | module `MMM` | Skill extension artifacts (catalogue entries, bundles) |
-| `APP.SKL.210.201.DSK` | Skill detail + install confirm | Pre-install summary for a skill bundle |
-
-# Agents App — APP.AGT module (CNTRL-F-083, #369)
-
-> **Status: proposed 2026-12-12, waiting on Powerline.** First-party **Agents App** epic —
-> dock **App** holding Central agent workflows, six surfaces, BYO keys, voice, and Skills
-> catalogue. Today’s `plugins/ai` / `PLG.AIX` / `AGT.*` may consolidate here over time.
-> Layer **`APP`** registered in [#370](https://github.com/PoweredUpLabs/Central/issues/370).
+> **Status: proposed; module placement — Approved by Joshua (Powerline), 2026-12-12.** **Skill**
+> extension type on the **`AGT`** layer (agent runtime beside **`AGT.CMD`**, **`AGT.DRW`**, …).
+> Packaged Central agent playbooks are **not** Marketplace listings; catalogue/install in **Agent CC**
+> (**`APP.AGT.*`**). Bundlable in Packs. See `docs/developers/sdk/extension-types.md` §1.3.
+> Supersedes **`APP.SKL`** and **`MKT.SKL`** proposals.
 
 | Proposed code | Slot | What it covers |
 |---|---|---|
-| `APP.AGT` | module `MMM` | Agents App (AI App) product family |
+| `AGT.SKL` | module `MMM` | Skill extension artifacts (catalogue entries, bundles) |
+| `AGT.SKL.210.201.DSK` | Skill detail + enable | Pre-install summary in Agent CC **(proposed)** |
+
+# Agent CC — APP.AGT module (CNTRL-F-083, #369)
+
+> **Status: proposed; product home — Approved by Joshua (Powerline), 2026-12-12.** **Agent CC /
+> Central agent** dock **App** (`APP.AGT`). Companion **connector-subtype** plugins: **`PLG.BYK`**
+> (BYO keys), **`PLG.VCE`** (voice models), **`PLG.CTK`** (Central Talk server) — proposed.
+> Today’s shipping tree is still **`plugins/ai`** / adopted **`PLG.AIX.*`** (12 🧪 components);
+> **`PLG.AIX.*` → `APP.AGT.*`** mapping is **MAJOR** follow-up — codes unchanged in PR #367.
+
+| Proposed code | Slot | What it covers |
+|---|---|---|
+| `APP.AGT` | module `MMM` | **Agent CC / Central agent** app |
 | `APP.AGT.210.201.DSK` | Agent CC canvas | Agent CC primary surface **(proposed slot)** |
 
 # App layer migration candidates (CNTRL-T-039 / #370)

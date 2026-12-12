@@ -5,7 +5,7 @@
 
 Central is one **shell**, one **vault**, and many **Spaces**. Everything inside the vault is an **object** with a **type** and **properties**; **views** project objects on Zone 4; **packs**, **plugins**, **connectors**, and other **extensions** install into a Space through the marketplace (`MKT.*`) or the compile-time catalog (`crates/installed-surfaces`).
 
-This guide names **seven extension types** (what you are building), **Community Templates** (user-contributed **content** for surfaces — not code), **four ownership tiers** (who ships it and how it reaches a vault), and **six surface types** (where the user sees it in or around the shell). **Pack** is the **only container type**: it may ship **any other extension type** as a dependency (§1.6). Types, templates, tiers, and surfaces are **mostly orthogonal**: **Tools** and **Skills** have no UI of their own (Tools do work; Skills teach the agent); hosts render surfaces; **Community Templates** are content-only and do not bundle Apps, Plugins, Tools, or Skills unless wrapped in a **Pack**.
+This guide names **six extension types** (what you are building), **Community Templates** (user-contributed **content** for surfaces — not code), **four ownership tiers** (who ships it and how it reaches a vault), and **six surface types** (where the user sees it in or around the shell). **Pack** is the **only container type**: it may ship **any other extension type** as a dependency (§1.5). **Connectors** are a **subtype of Plugin** (`PLG.*` with connector subtype — §1.2.1), not a seventh type. Types, templates, tiers, and surfaces are **mostly orthogonal**: **Tools** and **Skills** have no UI of their own (Tools do work; Skills teach the agent); hosts render surfaces; **Community Templates** are content-only and do not bundle Apps, Plugins, Tools, or Skills unless wrapped in a **Pack**.
 
 **Tools** (`TOL.*`) and **surfaces** split cleanly: e.g. `tool-time-engine` is the **Tool**; Tempo canvas/widget/sidebar live on **Extension** or **Plugin** hosts in `central-shell`; dock/Wear/phone builds are **Apps** on **`APP.*`** **(proposed)** — see §1.1 and §3.
 
@@ -29,17 +29,16 @@ Stack model: [`docs/ARCHITECTURE.md`](../../ARCHITECTURE.md). Plugin seams and `
 
 ---
 
-## 1. Seven extension types
+## 1. Six extension types
 
-Powerline decision order: **App → Plugin → Skill → Tool → Connector → Pack → Extension (catch-all)** (§4).
+Powerline decision order: **App → Plugin → Skill → Tool → Pack → Extension (catch-all)** (§4). Classify external **auth + sync** bridges as **Plugin (connector subtype)** (§1.2.1), not a separate type — **Approved by Joshua (Powerline), 2026-12-12**.
 
 | Type | Role in Central | Usual location | Dewey layer |
 |------|-----------------|----------------|-------------|
 | **App** | Independent **UI + lifecycle**; boots **without** requiring the shell as host; owns surfaces (dock, taskbar, Wear, phone) | `apps/*`, companion bins | **`APP.*` (proposed, [#370](https://github.com/PoweredUpLabs/Central/issues/370))** |
-| **Plugin** | Extends a **host** API (`central-plugin-sdk` / seams); **no** own entry point | `plugins/*` + `plugin.toml` | `PLG.*`, `AGT.*` (UI in AI plugin) |
-| **Skill** | **Agent playbook** — teaches the Central agent *when/how* to combine Tools, Connectors, Plugins | `extensions/skill-*` **(proposed)**; marketplace | **`APP.SKL.*` (proposed)** |
+| **Plugin** | Extends a **host** API (`central-plugin-sdk` / seams); **no** own entry point; **connector subtype** = external auth + sync (§1.2.1) | `plugins/*` + `plugin.toml`; some `extensions/conn-*` | `PLG.*`; agent UI also `AGT.*` / **`APP.AGT.*` (proposed)** |
+| **Skill** | **Agent playbook** — teaches the Central agent *when/how* to combine Tools and Plugins | `extensions/skill-*` **(proposed)**; **not** `MKT` | **`AGT.SKL.*` (proposed)** — Agent CC / **`APP.AGT.*`** |
 | **Tool** | **Capability / utility** — invoked by others; **no** direct user UI | `extensions/tool-*` | **`TOL.*`** |
-| **Connector** | External **auth + sync** into the vault; no product UI | `extensions/conn-*`, sync in plugins | `PLG.*` ingestion |
 | **Pack** | **Container** — signed bundle of dependencies + schema/templates | `packs/*`, `installed-surfaces` | `PCK.*` |
 | **Extension** | **Catch-all** for everything else on Central core | `extensions/hw-*`, shell glue, Wasm, UI hosts | `SHL.*`, `CVS.*`, `ENG.XRT`, … |
 
@@ -56,9 +55,9 @@ Examples: **`apps/central-shell`** (primary shell binary today), **Agents App** 
 **What it is NOT**
 
 - Not a **`plugins/*` module** — plugins cannot launch alone; the shell (or another App host) must already be running with the plugin loaded.
-- Not a **Pack** (data injection only) or a headless **Connector** (no standalone “app” UX — connector code may still live inside an App or Extension crate).
+- Not a **Pack** (data injection only); connector sync inside a **Plugin** crate is not an **App** (no standalone “app” UX for that sync alone).
 
-**When to use it instead of the other six extension types**
+**When to use it instead of the other five extension types**
 
 - Users (or the OS) must **open something directly** — desktop shell, mobile build, NAS node, dock timer window, watch face, admin CLI.
 - A former **Tool** **promotes** to App when it gains its **own lifecycle and UI surface** and can boot independently.
@@ -78,7 +77,7 @@ Examples: **`apps/central-shell`** (primary shell binary today), **Agents App** 
 | **Agents App** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) | Today agent UI mostly **`PLG.AIX`**, **`AGT.*`** under **`plugins/ai`** Plugin | **`APP.AGT.*` (proposed)** — target home for **Agent CC**, chat, approvals, schedules, BYO keys, voice, Skills catalogue, and mobile/Wear/taskbar surfaces (`APP.AGT.210.201.DSK`). |
 | Tempo companions (taskbar / Wear / phone) | `TOL.TIM.150` / `410` patterns in docs | **`APP.TIM.*` (proposed)** — **App** hosts; engine stays **`TOL.TIM`**. |
 
-New dock-first Apps (including Skills as **`APP.SKL`**, not a separate layer) use **`APP.<MMM>`** from first publish. See [`dewey-proposed.md`](../../taxonomy/dewey-proposed.md).
+Dock-first Apps use **`APP.<MMM>`** from first publish. **Skills** use **`AGT.SKL`**, not **`APP.*`** — **Approved by Joshua (Powerline), 2026-12-12**. See [`dewey-proposed.md`](../../taxonomy/dewey-proposed.md).
 
 ---
 
@@ -88,7 +87,7 @@ New dock-first Apps (including Skills as **`APP.SKL`**, not a separate layer) us
 
 A **Plugin** extends a **host application** through a defined API — today [`central-plugin-sdk`](../../../crates/plugin-sdk/README.md) seams (`panels`, `commands`, `topbar_launchers`, …) plus **`plugin.toml`**. It has **no independent entry point**: `cargo run -p central-plugin-ai` is not a product; users run **`central-shell`** with `--features plugin-ai` (or toggle install in `MKT.TPL`).
 
-Examples: **`plugins/ai`** (`central-plugin-ai`, Agent Hub (Central agent), `PLG.AIX`), **`plugins/finance`** (bank setup UI + packaged connector sync, `PLG.BNK`), **`plugins/hello`** (seam reference).
+Examples: **`plugins/finance`** (bank setup UI + connector-subtype sync, `PLG.BNK`), **`plugins/hello`** (general plugin seam reference). **Agent CC** today ships as **`plugins/ai`** / **`PLG.AIX`** (transitional — migrates to **`APP.AGT`**, §1.1.1); it is **not** a connector-subtype plugin.
 
 **What it is NOT**
 
@@ -96,7 +95,7 @@ Examples: **`plugins/ai`** (`central-plugin-ai`, Agent Hub (Central agent), `PLG
 - Not an **Extension** catch-all — if it ships `plugin.toml` and registers on `MKT.TPL`, classify as **Plugin** even when it also contains connector code (Finance).
 - Not a **Pack**.
 
-**When to use it instead of the other six extension types**
+**When to use it instead of the other five extension types**
 
 - Behaviour must plug into **`central-shell`** (or another host App) via seams, with Extension Library install (`MKT.TPL.210.201.DSK`) and `[permissions]`.
 - A **Tool** **promotes** to **Plugin** when the same capability is exposed **only** through a host API (`plugin.toml`) and still cannot boot alone.
@@ -112,9 +111,52 @@ Examples: **`plugins/ai`** (`central-plugin-ai`, Agent Hub (Central agent), `PLG
 
 | Crate | Modules · example IDs |
 |-------|------------------------|
-| `plugins/ai` | `PLG.AIX.*`, `AGT.CMD.*`, `AGT.OBJ.*`, `AGT.DRW.*` |
 | `plugins/finance` | `PLG.BNK.410.201.DSK`, `PLG.BNK.610.201.DSK` |
-| `plugins/hello` | Seam demo; category `misc` in `MKT.TPL` |
+| `plugins/hello` | Seam demo; category `misc` in `MKT.TPL` (general plugin — **not** connector subtype) |
+| `plugins/ai` *(transitional)* | Adopted **`PLG.AIX.*`** + `AGT.*` UI slots — **migrates to `APP.AGT`** (§1.1.1), **not** connector subtype |
+
+#### 1.2.1 Plugin subtype: connector
+
+**Approved by Joshua (Powerline), 2026-12-12.** **Connectors are not a separate extension type.** They are **`PLG.*` plugins** whose primary job is **external auth + sync** into the vault (OAuth/API tokens in the OS secret store, scheduled sync, ingestion into typed objects). Setup/status UI still lives on **Plugin** surfaces (`PLG.BNK.410.*`, …). The **`MKT.TPL`** **Connectors** filter chip narrows listings to connector-subtype modules.
+
+**Registered connector-subtype modules (six):** **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**. Proposed: **`PLG.GIT`** (GitHub); **Agent CC companions** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) **`PLG.BYK`** (BYO AI keys), **`PLG.VCE`** (voice models), **`PLG.CTK`** (Central Talk server) — **Approved by Joshua (Powerline), 2026-12-12**. **`MKT.CNP`** is **withdrawn**. **`PLG.AIX`** (Central AI) is **not** in this list — it **approved to migrate to `APP.AGT`** (§1.1.1).
+
+**What connector-style code is NOT**
+
+- Not **`tool-ledger-finance`** — vault views/MCP over objects already in the vault (`TOL.LDG`).
+- Not a vault **`system/connector` object** alone — that record is data; the subtype is the **Rust bridge** plugin (or conn crate shipped as a plugin card).
+- Not a separate top-level **Extension** when it ships as **`plugin.toml`** on **`MKT.TPL`**.
+
+**Crate ownership**
+
+- Prefer `plugins/<name>/` with `plugin.toml`, or `extensions/conn-<service>/` registered as a **plugin card** (`PLG.ATP`, proposed `PLG.GIT`).
+- Declare `network` and `secrets` in the plugin manifest (`central-plugin-finance` → `simplefin.org`, `plaid.com`).
+- Workspace-only conn libs without `plugin.toml` stay **local tier** (§2.4).
+
+| Path | Module | Notes |
+|------|--------|--------|
+| `conn-anytype-mcp` | `PLG.ATP` | Connector-subtype plugin card |
+| `conn-github-projects` | **`PLG.GIT` (proposed)** | Tests cite module; connector-subtype when adopted |
+| `plugins/finance` (`bank_sync`) | `PLG.BNK` | Sync logic inside finance **Plugin** |
+| `extensions/hw-solana-nfc` | `PLG.NFC` | Connector-subtype |
+| `extensions/hw-media-automation` | `PLG.MED` | Connector-subtype |
+| *(reserved)* | `PLG.GML`, `PLG.GCL` | Gmail / Calendar — connector subtype, crates TBD |
+| *(proposed #369)* | `PLG.BYK`, `PLG.VCE`, `PLG.CTK` | Agent CC companion connectors |
+
+---
+
+#### 1.1.1 Worked example: Agent CC + companion connector plugins
+
+**Approved by Joshua (Powerline), 2026-12-12.** The **Central agent** product is an **App**, not a connector:
+
+| Layer | Role | Today | Target |
+|-------|------|-------|--------|
+| **`APP.AGT`** **(proposed)** | **Agent CC** — dock App, chat, approvals, Skills catalogue, six surfaces | UI/runtime mostly under **`plugins/ai`** + **`AGT.*`** | Own `apps/` / **`APP.AGT.*`** Dewey |
+| **`PLG.AIX`** *(adopted)* | Transitional plugin module (12 🧪 `PLG.AIX.*` components, tests `plg_aix_*`) | `plugins/ai`, `plugin.toml` | **Approved to migrate to APP.AGT (Joshua, 2026-12-12); codes unchanged until the migration PR (MAJOR)** |
+| **`PLG.BYK` / `VCE` / `CTK`** **(proposed)** | **Connector-subtype** companions: BYO keys, voice models, Central Talk server | Logic partially inside `plugins/ai` today | Separate connector plugin crates/cards on **`MKT.TPL`** Connectors chip |
+| **`AGT.SKL`** **(proposed)** | Skills — agent-only, **not** `MKT`; catalogue in Agent CC | — | Bundles + enable UI in **`APP.AGT`** |
+
+This is the reference pattern: **one App** + **several connector-subtype plugins** + **Skills on `AGT.SKL`**.
 
 ---
 
@@ -142,25 +184,25 @@ A **Skill** is a **packaged capability an AI agent** (the Central agent, `AGT.*`
 
 **Where it lives**
 
-- Extension Library **marketplace alongside Tools** — browse/install via marketplace UI on **`MKT.*`** **(proposed)** (e.g. Extension Library cards); the installed skill artifact registers under **`APP.SKL.*`**. Install enables the skill for the Central agent in a Space (requires AI plugin / `features ai` until **Agents App** [#369](https://github.com/PoweredUpLabs/Central/issues/369) ships).
+- **Not on `MKT.*`** — **Approved by Joshua (Powerline), 2026-12-12.** Skills are **agent-only**: catalogue, enable, and pre-install UI live in **Agent CC** under **`APP.AGT.*`** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)); artifact Dewey **`AGT.SKL.*`**. Requires AI plugin / `features ai` until Agents App ships.
 
 **Packs**
 
-- **Bundlable** like any non-core extension type (§1.6): `dependencies[]` row with `"type": "skill"`, listed under **`install_summary.dependencies.skill`** (§1.6.4).
+- **Bundlable** like any non-core extension type (§1.5): `dependencies[]` row with `"type": "skill"`, listed under **`install_summary.dependencies.skill`** (§1.5.4).
 
 **Dewey (proposed)**
 
 | Role | Code | Notes |
 |------|------|--------|
-| Skill extension type | **`APP.SKL.<MMM>`** | Skills are **`APP`**-layer artifacts (like other Apps), not **`MKT`** modules — same **`APP`** layer as [#370](https://github.com/PoweredUpLabs/Central/issues/370). |
-| Install / detail surface | **`APP.SKL.210.201.DSK`** | Pre-install summary for a skill bundle **(proposed)** |
-| Marketplace browse | **`MKT.APP` (proposed)** Skills section | Storefront only; card Dewey does **not** replace **`APP.SKL`** on the artifact |
+| Skill extension type | **`AGT.SKL.<MMM>`** | **`AGT`** layer (agent runtime), not **`APP`** or **`MKT`** — **Approved by Joshua (Powerline), 2026-12-12**. |
+| Install / detail surface | **`AGT.SKL.210.201.DSK`** | Pre-install summary in Agent CC **(proposed)** |
+| Marketplace browse | **(none)** | **Not** listed in Extension Library; surfaced in **Agent CC** only |
 
 See [`dewey-proposed.md`](../../taxonomy/dewey-proposed.md).
 
-**Crate / package ownership (proposed)**
+**Crate / package ownership**
 
-- `extensions/skill-<name>/` or packaged JSON in the marketplace bundle; no first-party skill crate in the monorepo yet.
+- **No `MKT` listing required.** When a skill ships as a **pack dependency** or side-load bundle, it **still** SHOULD be **one crate** or one signed bundle tree (`extensions/skill-<name>/`) — same spirit as §1.9, but storefront discovery is **Agent CC**, not **`MKT.*`**.
 
 ---
 
@@ -176,7 +218,7 @@ Examples: **`tool-time-engine`** (`TOL.TIM` — TimeBlock schema, radial schedul
 
 - Not a **surface** — ledger boards (`TOL.LDG.210.201.DSK`), timer bento (`TOL.TIM.310.101.DSK`), and `/invoice` slash embeds (`TOL.BIL.350.201.DSK`) are **UI on a host type**, not the Tool itself.
 - Not a **Plugin** unless the whole product is re-packaged with `plugin.toml` and host seams only (promotion).
-- Not a **Connector** — Tools work on vault objects; they do not own external API bridges (though a Plugin may call a Tool after a Connector syncs).
+- Not **connector-subtype Plugin** sync — Tools work on vault objects; a **Plugin (connector subtype)** may sync external data, then a Tool operates on vault objects.
 
 **Promotion**
 
@@ -200,46 +242,7 @@ Examples: **`tool-time-engine`** (`TOL.TIM` — TimeBlock schema, radial schedul
 
 ---
 
-### 1.5 Connector
-
-**What it is**
-
-Code whose job is to **move data between Central and an external service** — OAuth/API tokens in the OS secret store, scheduled sync, ingestion into typed objects (`transaction`, `system/connector`, mail-derived notes, etc.). Connectors do **not** own a Zone 4 layout; status and setup appear via a **plugin** panel or Settings.
-
-Examples: **Anytype MCP** client (`extensions/conn-anytype-mcp`, `PLG.ATP.610.201.DSK`); **GitHub Projects** Kanban bridge (`extensions/conn-github-projects`, cited in tests as `PLG.GIT.610.201.DSK`); bank feeds executed inside **`plugins/finance`** (`PLG.BNK.610.*`).
-
-**What it is NOT**
-
-- Not **`tool-ledger-finance`** — that mounts **views** and MCP for objects already in the vault (`TOL.LDG`).
-- Not a vault **`system/connector` object** alone — that record is data; this type is the **Rust bridge** that updates it.
-- Not **`hw-*`** — DaVinci/OBS and NFC use hardware plugin slots (`PLG.MED`, `PLG.NFC`) but the same “no storefront UI” rule applies.
-
-**When to use it instead of the other six extension types**
-
-- Most work is **credentials, rate limits, mapping API payloads → object properties**, and conflict-safe writes to `db-core`.
-- Setup UI belongs on a **Plugin** surface (`PLG.BNK.410.*`), not on the Connector type.
-
-**Crate ownership rules**
-
-- Prefer `extensions/conn-<service>/`.
-- Declare `network` and `secrets` in the **plugin** manifest that ships the connector to users (`central-plugin-finance` lists `simplefin.org`, `plaid.com`).
-- Workspace connectors without `plugin.toml` are linked from Rust/CLI only (**local tier**, §2.4).
-
-**Dewey map**
-
-| Path | `v4-modules.yaml` | Notes |
-|------|-------------------|--------|
-| `conn-anytype-mcp` | `PLG.ATP` | Matches taxonomy |
-| `conn-github-projects` | — | Tests use `PLG.GIT`; not in `dewey.md` / `v4-modules.yaml` yet |
-| `plugins/finance` (`bank_sync`) | `PLG.BNK` | Connector **logic** in a **plugin** crate — intentional for `MKT.TPL` |
-
-**(proposed)** `PLG.GIT` — GitHub Projects module (code and allow-list already use the id).
-
-Reserved ingestion slots without crates yet: `PLG.GML`, `PLG.GCL` (Gmail, Google Calendar).
-
----
-
-### 1.6 Pack
+### 1.5 Pack
 
 **What it is**
 
@@ -249,7 +252,7 @@ Reserved ingestion slots without crates yet: `PLG.GML`, `PLG.GCL` (Gmail, Google
 
 | Dependency class | Extension types included | Vault / schema payloads (use Unified Library §9) |
 |------------------|--------------------------|---------------------------------------------------|
-| **Code & bridges** | **App**, **Plugin**, **Skill**, **Tool**, **Connector**, **Extension**, and **future taxonomy types** | Each `dependencies[]` row: **`type`** (open-ended string — see §1.6.4), `id`, `version`, `dewey`, `tier`, `bundled`, optional `library_id`, `cid` when bundled |
+| **Code & bridges** | **App**, **Plugin**, **Skill**, **Tool**, **Connector**, **Extension**, and **future taxonomy types** | Each `dependencies[]` row: **`type`** (open-ended string — see §1.5.4), `id`, `version`, `dewey`, `tier`, `bundled`, optional `library_id`, `cid` when bundled |
 | **Surface content** | **Community Template** (any subtype §1.8.1) | `contents.community_templates[]` — same portable shape as hub uploads |
 | **Schema & data** | *(not extension types — pack payloads)* | **`contents.object_types`**, **`contents.property_definitions`** (`library_id`), **`contents.seeded_objects`**, **`contents.templates`** (`system/template`) |
 
@@ -260,7 +263,7 @@ Reserved ingestion slots without crates yet: `PLG.GML`, `PLG.GCL` (Gmail, Google
 - Not a replacement for the things it contains — a Pack **orchestrates install**; Tools/Plugins/Apps still have their own types when classified alone.
 - Not a **Community Template** — templates inside a pack are **payload**; the **Pack** is the signed wrapper.
 
-**When to use it instead of the other six extension types**
+**When to use it instead of the other five extension types**
 
 - You ship a **product slice** (budgeting, CRM, journal) that needs **multiple extension types + schema + templates** installed **atomically**.
 
@@ -313,7 +316,7 @@ A **Pack** is the **signed, install-as-a-unit container**. A **Community Templat
 
 | Field | Rule |
 |-------|------|
-| **Pack `signature` / `cid`** | Covers the **canonical machine manifest** (including **`install_summary`**) **and** every bundled blob. Host verifies **one** pack signature before **`MKT.TPK`** install (§1.6.4). |
+| **Pack `signature` / `cid`** | Covers the **canonical machine manifest** (including **`install_summary`**) **and** every bundled blob. Host verifies **one** pack signature before **`MKT.TPK`** install (§1.5.4). |
 | **Pack publisher tier** | The Pack card tier (First-party / Community / External) comes from the **pack manifest** + marketplace signing — may **differ** from dependencies inside. |
 | **Per-item `tier` on each dependency / template** | **Retained** for badges and policy (e.g. Community tool inside a First-party pack). |
 | **Effective trust per dependency** | Host still runs **`effective_tier`** on each Plugin/Tool/Connector claim (`central-plugin-sdk`) — false `central-verified` is **downgraded** even when the Pack is First-party. Pack signature gates **distribution**; **runtime tier** stays per artifact. |
@@ -324,7 +327,7 @@ A **Pack** is the **signed, install-as-a-unit container**. A **Community Templat
 | Step | Behaviour |
 |------|-----------|
 | **Resolve** | Topological sort of `dependencies[]` by `type` and version constraints; satisfy `contents` library ids (§9); manifest inventory must match archive **(proposed)**. *Today:* type-only subset via `install_required_packs` / `missing_packs` (`pack_deps.rs`) when a plugin lists `[requires] packs`. |
-| **Pre-install** | User reads full **`install_summary`** (§1.6.4) on **`MKT.TPK`** before confirm **(proposed)**. |
+| **Pre-install** | User reads full **`install_summary`** (§1.5.4) on **`MKT.TPK`** before confirm **(proposed)**. |
 | **Already installed** | If dependency id + compatible version already in Space/vault, **skip** re-install (like `already_present` in `RequiredPacksInstall`) unless pack requires newer **(proposed)**. |
 | **Version conflict** | Block install with explicit error, or prompt to upgrade dependency **(proposed)** — no silent downgrade. |
 | **Atomicity** | **Target:** single transaction — schema, seeded objects, template apply, and dependency enablement **commit together** or **roll back**. *Today:* `install_required_packs` notes partial progress if a later pack fails; full pack rollback is **(proposed)**. |
@@ -367,11 +370,11 @@ Every Pack **MUST** ship an **exhaustive, human-readable inventory** of **everyt
 
 ---
 
-### 1.7 Extension (catch-all)
+### 1.6 Extension (catch-all)
 
 **What it is**
 
-**Extension** is everything on Central’s core that is **not** App, Plugin, Skill, Tool, Connector, or Pack. Extensions **host surfaces** and **invoke Tools**.
+**Extension** is everything on Central’s core that is **not** App, Plugin, Skill, Tool, or Pack (external sync ⇒ **Plugin connector subtype**, §1.2.1). Extensions **host surfaces** and **invoke Tools**.
 
 Examples: **`central-shell`** code mounting `TOL.TIM.210.201.DSK`; Billbot **`/invoice` embed** (`TOL.BIL.350.201.DSK`) — **Extension** surface calling **`tool-billbot`** **Tool**; **`hw-solana-nfc`**, **`hw-media-automation`**; `ENG.XRT` Wasm guests.
 
@@ -442,7 +445,7 @@ Community Templates are not one blob format — contributors pick a **subtype** 
 
 #### 1.8.2 Portability spec
 
-Every **Community Template** — whether uploaded alone or listed under a Pack’s **`contents.community_templates`** — MUST support the same five lifecycle operations. **Packs** add signing and **atomic install** of **`dependencies[]`** (all extension types) plus **`contents`** (schema/templates) in one **`MKT.TPK`** action (§1.6.2–§1.6.3).
+Every **Community Template** — whether uploaded alone or listed under a Pack’s **`contents.community_templates`** — MUST support the same five lifecycle operations. **Packs** add signing and **atomic install** of **`dependencies[]`** (all extension types) plus **`contents`** (schema/templates) in one **`MKT.TPK`** action (§1.5.2–§1.5.3).
 
 **Lifecycle operations (required)**
 
@@ -452,9 +455,9 @@ Every **Community Template** — whether uploaded alone or listed under a Pack�
 | **Export** | Serialize the template from a Space into the portable manifest + asset files. | **(proposed)** template export job; *related today:* member Space export writes `manifest.json` to disk (`remove_space_member_with_export`, test `CVS.SHR.230.202.DSK`) — member scope, not `HUB.TPL`. |
 | **Import** | Load a portable bundle from disk or sync into a vault **without** marketplace UI. | **(proposed)** side-load importer; *analog today:* `install_type_pack` reads in-repo `type-pack.json` in tests (`crates/installed-surfaces/tests/mkt_tpk_210_202.rs`). |
 | **Download** | Fetch the bundle bytes (and thumbnails) by content address. | Pack manifests already declare **`cid`** (`packs/pack-freelance-ops/manifest.json`); sync stack: fetch blobs on demand over **`ENG.SYN` / iroh** ([`ARCHITECTURE.md`](../../ARCHITECTURE.md)). **(proposed)** same CID layout for standalone template bundles on hubs. |
-| **Install** | Apply the template onto declared surface(s) in the active Space. | **Pack path:** show **`install_summary`** (§1.6.4) then `install_type_pack` + **`MKT.TPK.210.201.DSK`** / **`MKT.TPK.210.202.DSK`**. **Community Template path:** **(proposed)** apply handler keyed by subtype (§1.8.1) under **`MKT.THB`**. |
+| **Install** | Apply the template onto declared surface(s) in the active Space. | **Pack path:** show **`install_summary`** (§1.5.4) then `install_type_pack` + **`MKT.TPK.210.201.DSK`** / **`MKT.TPK.210.202.DSK`**. **Community Template path:** **(proposed)** apply handler keyed by subtype (§1.8.1) under **`MKT.THB`**. |
 
-**Pack portability (§1.6.4):** Machine `manifest.json` + generated **`MANIFEST.md`** share one source; **`signature`** binds both to the archive. Linter/installer reject undeclared blobs **(proposed)**.
+**Pack portability (§1.5.4):** Machine `manifest.json` + generated **`MANIFEST.md`** share one source; **`signature`** binds both to the archive. Linter/installer reject undeclared blobs **(proposed)**.
 
 **Packaging format requirements**
 
@@ -495,7 +498,7 @@ A template bundle MUST be **self-contained** (all render assets addressable from
 }
 ```
 
-**Pack manifest** — extend existing `packs/*/manifest.json`. Top-level **`cid`**, **`author_pubkey`**, **`signature`** cover **`manifest.json` + archive**. **`install_summary`** is the exhaustive inventory (§1.6.4); **`MANIFEST.md`** in the bundle is generated from the same source **(proposed)**.
+**Pack manifest** — extend existing `packs/*/manifest.json`. Top-level **`cid`**, **`author_pubkey`**, **`signature`** cover **`manifest.json` + archive**. **`install_summary`** is the exhaustive inventory (§1.5.4); **`MANIFEST.md`** in the bundle is generated from the same source **(proposed)**.
 
 ```json
 {
@@ -569,7 +572,7 @@ A template bundle MUST be **self-contained** (all render assets addressable from
       "type": "skill",
       "id": "skill-reconcile-ledger",
       "version": "0.1.0",
-      "dewey": "APP.SKL.210.201.DSK",
+      "dewey": "AGT.SKL.210.201.DSK",
       "tier": "central-verified",
       "bundled": true,
       "cid": "bafy…skill-manifest"
@@ -611,7 +614,7 @@ Today’s [`pack-freelance-ops/manifest.json`](../../../packs/pack-freelance-ops
 
 ### 1.9 Crate-per-item (marketplace installables)
 
-**Rule (normative):** Every **installable item** that appears as its own listing in the **Extension Library marketplace** MUST ship as **exactly one workspace crate** (or one `apps/<name>/` / `packs/pack-<id>/` package tree with its own `Cargo.toml` when the product is an App or Pack). The marketplace (**`MKT.*`**) **only lists, describes, and installs** artifacts built from that crate; it MUST NOT be the sole home of executable logic, sync bridges, or tool implementations. **Hubs** that host community wikis, shared workspaces, bundled packs, or hub-local apps follow the same rule: each **hub product** or **hub-hosted app** has its own crate; **Community Templates** (§1.8) are **content bundles** (CID manifests), not crates. **Extension** is the catch-all type for anything built on top of the core that is not App, Plugin, Skill, Tool, Connector, or Pack — each marketplace-listed **Extension** MUST still be one crate under `extensions/<id>/`.
+**Rule (normative):** Every **installable item** that appears as its own listing in the **Extension Library marketplace** MUST ship as **exactly one workspace crate** (or one `apps/<name>/` / `packs/pack-<id>/` package tree with its own `Cargo.toml` when the product is an App or Pack). The marketplace (**`MKT.*`**) **only lists, describes, and installs** artifacts built from that crate; it MUST NOT be the sole home of executable logic, sync bridges, or tool implementations. **Hubs** that host community wikis, shared workspaces, bundled packs, or hub-local apps follow the same rule: each **hub product** or **hub-hosted app** has its own crate; **Community Templates** (§1.8) are **content bundles** (CID manifests), not crates. **Extension** is the catch-all type for anything built on top of the core that is not App, Plugin, Skill, Tool, or Pack — each marketplace-listed **Extension** MUST still be one crate under `extensions/<id>/`. **Skills** are not marketplace-listed (§1.3); **connector-subtype** plugins are **`PLG.*`** on **`MKT.TPL`**, not a separate type.
 
 **Mapping:** Dewey **layer** codes identify the artifact family; **`MKT`** tabs are storefront chrome only. The authoritative **Marketplace representation** table (with browse/install/manage behaviour) is §8.1 — this table MUST stay aligned with it.
 
@@ -625,10 +628,10 @@ Today’s [`pack-freelance-ops/manifest.json`](../../../packs/pack-freelance-ops
 | **Community pack upload** | **`HUB.UPK` (proposed)** → **`PCK`** | Authoring on hub; install tree `packs/pack-<id>/` | Publish **`MKT.THB`**; install **`MKT.TPK`** |
 | **Community tool upload** | **`HUB.UTL` (proposed)** → **`TOL`** | `extensions/tool-<name>/` after install | Publish **`MKT.THB`**; install **`MKT.TPL`** Tools chip |
 | **Pack (installed)** | **`PCK.<MMM>`** | `packs/pack-<id>/` (+ optional `crates/installed-surfaces` injector) | **`MKT.TPK`** |
-| **Plugin** | **`PLG.<MMM>`** | `plugins/<name>/` + `plugin.toml` | **`MKT.TPL`** |
+| **Plugin** | **`PLG.<MMM>`** (general) | `plugins/<name>/` + `plugin.toml` | **`MKT.TPL`** |
+| **Plugin (connector subtype)** | **`PLG.BNK`/`GML`/`GCL`/`NFC`/`MED`/`ATP`** (+ **`GIT`/`BYK`/`VCE`/`CTK` proposed**) | `plugins/*` or `extensions/conn-*` | **`MKT.TPL`** + **Connectors** chip — excludes **`PLG.AIX`** |
 | **Tool** | **`TOL.<MMM>`** | `extensions/tool-<name>/` | **`MKT.TPL`** Tools chip (**`MKT.TTL` tab retired** #213) |
-| **Connector** | **`PLG.<MMM>`** | `extensions/conn-<service>/` or logic in `plugins/*` (e.g. **`PLG.BNK`**) | **`MKT.TPL`** (**`MKT.CNP` (proposed)** chip/tab) |
-| **Skill** | **`APP.SKL.*` (proposed)** | `extensions/skill-<name>/` **(proposed)** | **`MKT.APP` (proposed)** Skills section |
+| **Skill** | **`AGT.SKL.*` (proposed)** | `extensions/skill-<name>/` **(proposed)** | **(not in `MKT`)** — Agent CC **`APP.AGT.*`** |
 | **App** | **`APP.<MMM>` (proposed)** | `apps/<name>/` | **`MKT.APP` (proposed)** |
 | **Extension** (catch-all) | **OPEN** | `extensions/<id>/` (incl. `hw-*`) | Local / pack dep. until **`MKT.EXT` (proposed)** |
 
@@ -660,7 +663,7 @@ Tiers describe **provenance and distribution** into a vault — not Dewey `PPP`.
 | **External** | Outside PoweredUpLabs ecosystem | Same manifest fields; host **downgrades** false `central-verified` claims ([`effective_tier`](../../../crates/plugin-sdk/src/manifest.rs)) |
 | **Local** | Machine-only; not marketplace/hub distributed | `conn-github-projects` CLI, dev `plugin-hello` feature, unreleased `extensions/*` not in `MKT.TPL` |
 
-**Packs vs tiers:** A Pack’s **own** marketplace tier (the card on **`MKT.TPK`**) can differ from **dependencies inside** (e.g. First-party `pack-freelance-ops` listing Community-tier hub templates). **Pack signature** proves publisher intent for the **bundle**; each dependency keeps its **`tier`** field for display; **`effective_tier`** still downgrades dishonest `central-verified` claims per dependency at enable time (§1.6.2).
+**Packs vs tiers:** A Pack’s **own** marketplace tier (the card on **`MKT.TPK`**) can differ from **dependencies inside** (e.g. First-party `pack-freelance-ops` listing Community-tier hub templates). **Pack signature** proves publisher intent for the **bundle**; each dependency keeps its **`tier`** field for display; **`effective_tier`** still downgrades dishonest `central-verified` claims per dependency at enable time (§1.5.2).
 
 ### 2.1 First-party
 
@@ -847,7 +850,7 @@ flowchart TD
   q2s -->|No| q3{Functional capability invoked<br/>by others — no direct UI?}
   q3 -->|Yes| tool[Tool]
   q3 -->|No| q4{Bridges external service<br/>auth + sync?}
-  q4 -->|Yes| conn[Connector]
+  q4 -->|Yes| plug
   q4 -->|No| q5{Installable template bundle<br/>for a Space — code path?}
   q5 -->|Yes| pack
   q5 -->|No| ext[Extension — catch-all]
@@ -855,7 +858,6 @@ flowchart TD
   plug --> next
   skill --> next
   tool --> next
-  conn --> next
   pack --> next
   tmpl --> next
   ext --> next
@@ -863,49 +865,48 @@ flowchart TD
 
 ### 4.2 Numbered steps
 
-1. **Signed Pack container** that installs **as one unit** on **`MKT.TPK`** and declares **`dependencies[]`** (Apps, Plugins, Skills, Tools, Connectors, Extensions) and/or **`contents`** (Community Templates, library types/properties, seeded objects, object templates)? → **Pack** (§1.6 — **only** type that may contain other extension types).  
+1. **Signed Pack container** that installs **as one unit** on **`MKT.TPK`** and declares **`dependencies[]`** (Apps, Plugins, Skills, Tools, Connectors, Extensions) and/or **`contents`** (Community Templates, library types/properties, seeded objects, object templates)? → **Pack** (§1.5 — **only** type that may contain other extension types).  
    - **1b.** Single **content-only** portable template (§1.8.2 five ops), **no** bundled extension dependencies — hub upload? → **Community Template**; tier **Community** by default; **`HUB.TPL.*` (proposed)**. *Tie-break:* needs Tools/Plugins/Skills/schema/seed data ⇒ **Pack**, not hub template.
 2. **Own UI + lifecycle, boots independently?** → **App** (`APP.*` **(proposed)** — `central-shell`, **Agents App** [#369](https://github.com/PoweredUpLabs/Central/issues/369), `server-node`, `central-github-kanban`, Tempo taskbar/Wear/phone **`APP.TIM.*`**).
-3. **Extends a host API, no own entry point?** → **Plugin** (`central-plugin-ai`, `central-plugin-finance`). *Tie-break:* if the artifact ships with **`plugin.toml`** on `MKT.TPL`, classify **Plugin** even when most code is connector sync (`central-plugin-finance`) or hosts the Central agent (`plugins/ai`).
-4. **Packaged playbook that teaches the Central agent *when/how* to combine Tools, Connectors, and Plugins for a task** (instructions, bindings, schemas, guardrails)? → **Skill** (`APP.SKL.*` **(proposed)**). *Tie-break vs **Tool**:* performs vault work or exposes MCP handlers ⇒ **Tool**, not Skill. *Tie-break vs **Plugin**:* adds shell seams or is the AI **host** (`central-plugin-ai`) ⇒ **Plugin** until **Agents App** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) promotes the runtime; Skill installs into the agent catalogue only.
+3. **Extends a host API, no own entry point?** → **Plugin** (`central-plugin-finance`, `conn-anytype-mcp` on **`MKT.TPL`**). *External auth + sync* ⇒ **Plugin (connector subtype)** §1.2.1. *Agent CC:* product is **`APP.AGT`** (§1.1.1); today’s **`plugins/ai`** / **`PLG.AIX`** is transitional **Plugin**, not connector-subtype.
+4. **Packaged playbook that teaches the Central agent *when/how* to combine Tools and Plugins for a task** (instructions, bindings, schemas, guardrails)? → **Skill** (`AGT.SKL.*` **(proposed)**). *Tie-break vs **Tool**:* performs vault work or exposes MCP handlers ⇒ **Tool**, not Skill. *Tie-break vs **Plugin**:* adds shell seams or is the AI **host** (`central-plugin-ai`) ⇒ **Plugin** until **Agents App** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)); Skill catalogue in **Agent CC** only.
 5. **Capability invoked by others, no user-facing UI?** → **Tool** (`extensions/tool-*`, `TOL.*`).
-6. **External auth + sync, no product UI?** → **Connector** (`conn-anytype-mcp`; not the Finance **Plugin** crate as a whole).
-7. **Rust/JSON pack injector** (`install_type_pack`, CRM/JRN) without a full dependency manifest? → still **Pack** when distributed as a marketplace bundle; prefer explicit **`dependencies[]`** in new manifests.
-8. **Otherwise → Extension** (catch-all — UI hosts, `hw-*`, Wasm glue).
-9. Then **ownership tier** (§2) and **surface(s)** (§3.6), and **library reuse** (§9) for any new type/property names in packs or templates. **Tools** and **Skills** never own surfaces; hosts call Tools. **Community Templates** declare `surfaces` + `subtype` in the portable manifest (§1.8.2); `compatibility.required_types[]` uses canonical **`lib:type:*`** ids.
+6. **Rust/JSON pack injector** (`install_type_pack`, CRM/JRN) without a full dependency manifest? → still **Pack** when distributed as a marketplace bundle; prefer explicit **`dependencies[]`** in new manifests.
+7. **Otherwise → Extension** (catch-all — UI hosts, Wasm glue; **not** connector-subtype plugins).
+8. Then **ownership tier** (§2) and **surface(s)** (§3.6), and **library reuse** (§9) for any new type/property names in packs or templates. **Tools** and **Skills** never own surfaces; hosts call Tools. **Community Templates** declare `surfaces` + `subtype` in the portable manifest (§1.8.2); `compatibility.required_types[]` uses canonical **`lib:type:*`** ids.
 
 ---
 
-## 5. Type × ownership matrix (7 × 4 + Community Template)
+## 5. Type × ownership matrix (6 × 4 + Community Template)
 
 |  | **Local** | **External** | **Community** | **First-party** | **Contained in Pack?** |
 |--|-----------|--------------|---------------|-----------------|-------------------------|
 | **App** | Dev `cargo run -p central-shell`; `central-github-kanban` | — | — | `central-shell`, `server-node` | **Yes** — `dependencies[]` **(proposed)** |
 | **Plugin** | `--features plugin-hello` | Signed Wasm `MKT.TPL` **(proposed)** | `tier = community` | `central-plugin-ai`, `central-plugin-finance` | **Yes** — e.g. `central-plugin-finance` in budgeting pack |
-| **Skill** | Dev skill manifest in workspace **(proposed)** | Third-party `APP.SKL` **(proposed)** | Community skill after review **(proposed)** | — *(no first-party skill crate yet; catalogue under **Agents App** #369)* | **Yes** — `dependencies[]` `type: "skill"` **(proposed)** |
+| **Skill** | Dev skill manifest in workspace **(proposed)** | Third-party `AGT.SKL` **(proposed)** | Community skill after review **(proposed)** | — *(catalogue in **Agent CC** #369; not `MKT`)* | **Yes** — `dependencies[]` `type: "skill"` **(proposed)** |
 | **Tool** | Unpublished `tool-*` in workspace | Third-party `tool-*` **(proposed)** | Community `TOL` crate | `tool-time-engine`, `tool-ledger-finance`, … | **Yes** — `pack-freelance-ops` `tools[]` precursor |
-| **Connector** | `conn-github-projects` lib | Third-party `conn-*` | Community sync | `conn-anytype-mcp` | **Yes** — e.g. bank connector via `PLG.BNK` / manifest `connectors[]` |
-| **Pack** | `install_type_pack` in tests | External signed pack | Community pack on `MKT.TPK` | `pack-freelance-ops` | **N/A** — only **Pack** nests types; **Pack tier ≠ dependency tiers** (§1.6.2) |
+| *(Plugin connector subtype)* | *(rows above)* | Third-party `conn-*` / plugin cards | Community sync | `PLG.BNK`, `PLG.ATP`, `PLG.BYK` *(proposed)*, … | **Yes** — manifest `connectors[]` / `dependencies[]` `type: "connector"` |
+| **Pack** | `install_type_pack` in tests | External signed pack | Community pack on `MKT.TPK` | `pack-freelance-ops` | **N/A** — only **Pack** nests types; **Pack tier ≠ dependency tiers** (§1.5.2) |
 | **Extension** | `hw-*`, dev UI glue | Hub Wasm **(proposed)** | Community Extension | Shell mounts over Tools | **Yes** — e.g. shell glue referenced **(proposed)** |
 | **Community Template** | Side-load import **(proposed)** | Signed standalone **(proposed)** | Hub / `MKT.THB` default | — | **Yes** — `contents.community_templates[]` |
 
-**Pack containment:** **Only Pack** may list other types in **`dependencies[]`**. Every **non-core** extension type row above is **bundlable** into a Pack (§1.6 bundlable rule). **Pack** card tier can differ from bundled item tiers (§1.6.2).
+**Pack containment:** **Only Pack** may list other types in **`dependencies[]`**. Every **non-core** extension type row above is **bundlable** into a Pack (§1.5 bundlable rule). **Pack** card tier can differ from bundled item tiers (§1.5.2).
 
 ---
 
-## 6. Comparison table (seven types + Community Template)
+## 6. Comparison table (six types + Community Template)
 
-| | App | Plugin | Skill | Tool | Connector | Pack | Extension | **Community Template** |
-|---|-----|--------|-------|------|-----------|------|-----------|------------------------|
-| User interacts directly | **Yes** | Via host UI | **No** (agent invokes) | **No** | **No** | Via host after install | Via hosted surfaces | Via host after apply |
-| Independent boot | **Yes** | **No** | **No** | **No** | **No** | **No** | **No** | **No** |
-| Owns UI surfaces | **Yes** | Via host | **No** | **No** | **No** | **No** (hosts render) | **Yes** (typical host) | **No** (supplies layout **content**) |
-| Contains other extension types | **No** | **No** | **No** | **No** | **No** | **Yes** (only type) | **No** | **No** |
-| Bundlable into a Pack | **Yes** | **Yes** | **Yes** | **Yes** | **Yes** | — | **Yes** | **Yes** (as `contents`, not `dependencies`) |
-| `plugin.toml` | No | **Yes** | No | No | Rare | No | No | No |
-| Dewey home | **`APP.*` (proposed, #370)**; today `SHL.*` / `ENG.SRV` on shipping binaries *(migration flagged)* | `PLG.*`, `AGT.*` host *(→ **`APP.AGT.*`** #369)* | **`APP.SKL.*` (proposed)** | **`TOL.*`** | `PLG.*` ingest | **`PCK.*`** | `CVS.*`, `SHL.*`, … | **`HUB.TPL.*` (proposed)** |
-| Portable lifecycle (§1.8.2) | — | — | — | — | — | Via pack `cid` / `MKT.TPK` | — | **Upload / export / import / download / install** (hub path **proposed**) |
-| Example | `central-shell`; **Agents App** [#369](https://github.com/PoweredUpLabs/Central/issues/369) **`APP.AGT.*`** | `central-plugin-ai` *(today)* | `skill-reconcile-ledger` **`APP.SKL.*`** **(proposed)** | `tool-time-engine` | `conn-anytype-mcp` | `pack-freelance-ops` | Shell timeline UI over Tempo | Community dashboard layout on `CVS.DSH` |
+| | App | Plugin *(incl. connector subtype §1.2.1)* | Skill | Tool | Pack | Extension | **Community Template** |
+|---|-----|--------|-------|------|------|-----------|------------------------|
+| User interacts directly | **Yes** | Via host UI | **No** (agent invokes) | **No** | Via host after install | Via hosted surfaces | Via host after apply |
+| Independent boot | **Yes** | **No** | **No** | **No** | **No** | **No** | **No** |
+| Owns UI surfaces | **Yes** | Via host | **No** | **No** | **No** (hosts render) | **Yes** (typical host) | **No** (supplies layout **content**) |
+| Contains other extension types | **No** | **No** | **No** | **No** | **Yes** (only type) | **No** | **No** |
+| Bundlable into a Pack | **Yes** | **Yes** | **Yes** | **Yes** | — | **Yes** | **Yes** (as `contents`, not `dependencies`) |
+| `plugin.toml` | No | **Yes** | No | No | No | No | No |
+| Dewey home | **`APP.*` (proposed, #370)**; today `SHL.*` / `ENG.SRV` *(migration flagged)* | `PLG.*` (+ connector subtype modules); agent UI → **`APP.AGT.*`** #369 | **`AGT.SKL.*` (proposed)** | **`TOL.*`** | **`PCK.*`** | `CVS.*`, `SHL.*`, … | **`HUB.TPL.*` (proposed)** |
+| Portable lifecycle (§1.8.2) | — | — | — | — | Via pack `cid` / `MKT.TPK` | — | **Upload / export / import / download / install** (hub path **proposed**) |
+| Example | **Agent CC** **`APP.AGT.*`** (today `plugins/ai` / `PLG.AIX` transitional) | `conn-anytype-mcp` **`PLG.ATP`**; finance **`PLG.BNK`** | `skill-reconcile-ledger` **`AGT.SKL.*`** | `tool-time-engine` | `pack-freelance-ops` | Shell timeline UI over Tempo | Community dashboard on `CVS.DSH` |
 
 ---
 
@@ -914,21 +915,21 @@ flowchart TD
 | Path | Type | Why this type | Tier | Dewey |
 |------|------|---------------|------|-------|
 | `apps/central-shell` | **App** (binary) + hosts **Extension** surfaces for Tools | User-launched shell; Zone 4/`SHL` UI calls `TOL.*` crates | First-party | `SHL.*`, `CVS.*` — **`APP.HST.*` migration flagged** (#370) |
-| **Agents App** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) | **App** **(proposed)** | Central agent workflows, six surfaces, Skills catalogue; consolidates today’s `plugins/ai` / `AGT.*` over time | First-party **(proposed)** | **`APP.AGT.*` (proposed)** |
+| **Agent CC** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) | **App** **(proposed)** | Central agent app; companion connectors **`PLG.BYK`/`VCE`/`CTK`** (proposed); Skills **`AGT.SKL`** in-app | First-party **(proposed)** | **`APP.AGT.*`**; transitional **`PLG.AIX`** until MAJOR migration |
 | `apps/server-node` | App | Headless container/NAS entry point | First-party | `ENG.SRV` — **`APP.SRV.*` migration flagged** |
 | `extensions/conn-github-projects` (`central-github-kanban`) | **App** (bin) + **Connector** (lib) | CLI **boots alone** → App; sync library → Connector | Local / FP | `PLG.GIT` *(proposed)* |
-| `plugins/ai` | Plugin | `plugin.toml`; no launch without shell + `plugin-ai` | First-party | `PLG.AIX`, `AGT.*` |
+| `plugins/ai` | **App** target / **Plugin** today | Transitional **`PLG.AIX`** host; migrates to **`APP.AGT`** (MAJOR); **not** connector subtype | First-party | `PLG.AIX`, `AGT.*` → **`APP.AGT.*`** |
 | `plugins/finance` | Plugin | Extension Library card + seams; bank sync is connector *code inside* | First-party | `PLG.BNK` |
 | `plugins/hello` | Plugin | SDK seam sample | First-party | — |
 | `extensions/tool-ledger-finance` | **Tool** | Capability only; views on shell **Extension** | First-party | `TOL.LDG` |
 | `extensions/tool-billbot` | **Tool** | `/invoice` embed = **Extension** surface (`TOL.BIL.350`) | First-party | `TOL.BIL` |
 | `extensions/tool-time-engine` | **Tool** | Engine; canvas/widget = shell **Extension**; dock/Wear = **Apps** | First-party | `TOL.TIM` |
 | `extensions/tool-community-engine` | **Tool** | Voting capability (“community” = product name) | First-party | `TOL.VOT` |
-| `extensions/conn-anytype-mcp` | Connector | MCP bridge, no product UI | First-party | `PLG.ATP` |
-| *(not in monorepo yet)* | **Skill** | Agent playbook; marketplace / pack `dependencies[]` | Community / External **(proposed)** | **`APP.SKL.*` (proposed)** |
+| `extensions/conn-anytype-mcp` | Plugin (connector subtype) | MCP bridge card on `MKT.TPL` | First-party | `PLG.ATP` |
+| *(not in monorepo yet)* | **Skill** | Agent playbook; pack `dependencies[]`; Agent CC only | Community / External **(proposed)** | **`AGT.SKL.*` (proposed)** |
 | *(not in monorepo yet)* | **Community Template** | Surface layout/content; hub upload | Community | `HUB.TPL.*` **(proposed)** |
-| `extensions/hw-media-automation` | Extension | Hardware IPC, not external API connector | First-party | `PLG.MED` |
-| `extensions/hw-solana-nfc` | Extension | NFC hardware bridge | First-party | `PLG.NFC` |
+| `extensions/hw-media-automation` | Plugin (connector subtype) | Media automation IPC | First-party | `PLG.MED` |
+| `extensions/hw-solana-nfc` | Plugin (connector subtype) | NFC hardware bridge | First-party | `PLG.NFC` |
 | `packs/pack-media-library` | Pack | JSON type-pack only | First-party | *(no dedicated `PCK` module)* |
 | `packs/pack-freelance-ops` | Pack | Container: **`tool-ledger-finance`**, **`tool-billbot`**, bank connector, types/views (`dependencies[]` precursor) | First-party | Manifest + `type-pack.json` |
 | `installed-surfaces` CRM/JRN | Pack | Rust injectors into Space | First-party | `PCK.CRM`, `PCK.JRN` |
@@ -939,7 +940,7 @@ flowchart TD
 
 **`MKT`** is the **universal discovery and install surface** for every extension crate (`dewey.md` Layer 4). It **browse/installs/manages** listings; **runtime** stays on **`APP`**, **`PLG`**, **`TOL`**, **`PCK`**, **`HUB`**, etc. — §1.9 **crate-per-item** rule.
 
-**Adopted storefront modules:** `MKT.STR` (frame/search), **`MKT.THB`**, **`MKT.TPK`**, **`MKT.TPL`**. **`MKT.TTL`** tab module is **retired** (#213). **Proposed** tab modules (`MKT.APP`, `MKT.HCT`, `MKT.CNP`, …) → [`dewey-proposed.md`](../../taxonomy/dewey-proposed.md).
+**Adopted storefront modules:** `MKT.STR` (frame/search), **`MKT.THB`**, **`MKT.TPK`**, **`MKT.TPL`**. **`MKT.TTL`** retired (#213). **`MKT.CNP`** withdrawn. Joshua approvals → §8.2 and [`dewey-proposed.md`](../../taxonomy/dewey-proposed.md).
 
 ### 8.1 Marketplace representation
 
@@ -948,21 +949,31 @@ One row per **extension type** the storefront must surface. *Powerline decisions
 | Extension type | Source layer · crate | `MKT` module or tab | Browse / install / manage |
 |----------------|---------------------|---------------------|---------------------------|
 | **Hub host** | `HUB` · `extensions/hub-<id>/` **(proposed)** | **`MKT.THB`** | Browse/join hubs (`MKT.THB.210.201.DSK`); manage membership in Space settings **(proposed)** |
-| **Community template** | `HUB.TPL` · CID manifest (no crate) | **`MKT.THB`**; **`MKT.HCT` (proposed)** | Upload on hub; download/install per §1.8.2; manage applied templates in Space **(proposed)** |
-| **Layout/dashboard product** | `HUB.LYT` **(proposed)** · hub product manifest | **`MKT.THB`** / **`MKT.HCT` (proposed)** | Browse product cards; install bundles templates + schema refs; distinct from single **`HUB.TPL`** atoms |
+| **Community template** | `HUB.TPL` · CID manifest (no crate) | **`MKT.THB`**; **`MKT.TPK`** when in pack; **`MKT.HCT` deferred** | Upload on hub; download/install per §1.8.2 |
+| **Layout/dashboard product** | `HUB.LYT` **(proposed)** · hub product manifest | **`MKT.THB`** / **`MKT.TPK`**; **`MKT.HCT` deferred** | Browse product cards; distinct from atomic **`HUB.TPL`** |
 | **Community types/properties** | `HUB.CTM` **(proposed)** · ingest → `lib:*` | **`MKT.THB`** publish; library **`CVS.SCM` (proposed)** browse | Publish normalizes to Unified Library (§9.7); install = enable types in Space from library |
 | **Community workspace** | `HUB.WSP` **(proposed)** | **`MKT.THB`** | Join shared workspace product; manage sync membership **(proposed)** |
 | **Community pack upload** | `HUB.UPK` **(proposed)** → install **`PCK`** | Publish **`MKT.THB`**; install **`MKT.TPK`** | Upload on hub; user installs signed pack on Packs tab; runtime **`PCK.*`** |
 | **Pack (installed)** | `PCK` · `packs/pack-<id>/` | **`MKT.TPK`** | Preview **`install_summary`**; atomic install `MKT.TPK.210.201.DSK` / quick-add `MKT.TPK.210.202.DSK`; remove from Space **(proposed)** |
-| **Plugin** | `PLG` · `plugins/<name>/` | **`MKT.TPL`** | Category chips `MKT.TPL.110.101.DSK`; install/toggle `MKT.TPL.210.201.DSK`; card `MKT.TPL.310.101.DSK` |
-| **Tool** | `TOL` · `extensions/tool-<name>/` | **`MKT.TPL`** **Tools** chip | Same tab as plugins; **do not** revive **`MKT.TTL`** tab unless Powerline reopens #213 |
-| **Connector** | `PLG` · `extensions/conn-*` or `plugins/*` | **`MKT.TPL`**; **`MKT.CNP` (proposed)** | Plugin-shaped cards today; optional Connectors chip/tab **(proposed)** |
-| **Community tool upload** | `HUB.UTL` **(proposed)** → **`TOL`** | Publish **`MKT.THB`**; install **`MKT.TPL`** Tools chip | Hub publish path; installed tool managed like other `TOL.*` |
-| **App** | `APP` · `apps/<name>/` | **`MKT.APP` (proposed)** | Browse/install dock & companion apps **(proposed)**; today feature flags / local build |
-| **Skill** | `APP.SKL` · `extensions/skill-*` **(proposed)** | **`MKT.APP` (proposed)** Skills section | Browse skill cards; pre-install summary on `APP.SKL.210.201.DSK` **(proposed)**; enable for Central agent in Space |
-| **Extension** (catch-all) | OPEN · `extensions/<id>/` | **`MKT.EXT` (proposed)** | Hardware/glue extensions until listed; else pack dependency or local tier |
+| **Plugin** | `PLG` · `plugins/<name>/` | **`MKT.TPL`** | Category chips; install/toggle `MKT.TPL.210.201.DSK` |
+| **Plugin (connector subtype)** | `PLG` · six modules + proposed GIT/BYK/VCE/CTK | **`MKT.TPL`** **Connectors** chip | Same tab; **not** a separate extension type |
+| **Tool** | `TOL` · `extensions/tool-<name>/` | **`MKT.TPL`** **Tools** chip | **`MKT.TTL`** tab retired (#213) |
+| **Community tool upload** | `HUB.UTL` **(proposed)** → **`TOL`** | Publish **`MKT.THB`**; install Tools chip | Hub publish → **`TOL`** runtime |
+| **App** | `APP` · `apps/<name>/` | **`MKT.APP` (proposed)** | e.g. **Agent CC** `APP.AGT` — not `MKT` for Skills |
+| **Skill** | **`AGT.SKL`** · `extensions/skill-*` **(proposed)** | **(not in `MKT`)** | **Agent CC** (`APP.AGT`); `AGT.SKL.210.201.DSK` **(proposed)** |
+| **Extension** (catch-all) | OPEN · `extensions/<id>/` | **`MKT.EXT` (proposed)** | Until listed; conditional split from **`MKT.TPL`** (§8.2) |
 
 Listings with no `MKT` row stay **local tier** until wired into a tab, pack `dependencies[]`, or hub publish path. **Curated multi-artifact** community sets may ship as **Packs** on **`MKT.TPK`** instead of loose hub uploads.
+
+### 8.2 Marketplace & PLG decisions — Approved by Joshua (Powerline), 2026-12-12
+
+Full text in [`dewey-proposed.md`](../../taxonomy/dewey-proposed.md) § Marketplace tab decisions and § Central AI → Agent CC.
+
+1. **Connectors chip** on **`MKT.TPL`** — connector-subtype plugins only (six + proposed companions); **`MKT.CNP` withdrawn**.
+2. **Conditional Plugin tab / `MKT.EXT`:** ⚠️ **Conflicts with adopted `MKT.TPL` (implemented and tested).** Retiring it would be a **MAJOR** change plus code changes. **Awaiting Powerline clarification:** whether this means folding the existing Plugins tab into `MKT.EXT`, or applies only to new tabs.
+3. **`MKT.HCT` deferred** — templates via **`MKT.THB`** / **`MKT.TPK`**.
+4. **Skills agent-only** — **`AGT.SKL`**, Agent CC, not `MKT`.
+5. **`PLG.AIX` → `APP.AGT`** — Agent CC is an **App**, not connector-subtype; **`PLG.AIX.*` codes unchanged** until **MAJOR** migration PR.
 
 ---
 
