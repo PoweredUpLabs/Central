@@ -8,8 +8,8 @@ use serde_json::{json, Value};
 
 use crate::agent::presets::AuthHeaderStyle;
 use crate::agent::provider::{
-    AgentProvider, ProviderCapabilities, ProviderError, ProviderEvent, ProviderRequest,
-    ProviderStream, ProviderWire,
+    AgentProvider, ChatMessage, ProviderCapabilities, ProviderError, ProviderEvent,
+    ProviderRequest, ProviderStream, ProviderWire,
 };
 use crate::agent::sse::parse_sse_data_lines;
 
@@ -51,12 +51,7 @@ impl OpenAiCompatAdapter {
         &self,
         request: ProviderRequest,
     ) -> Result<Vec<ProviderEvent>, ProviderError> {
-        let body = json!({
-            "model": self.model,
-            "stream": true,
-            "messages": request.messages.iter().map(|m| json!({"role": m.role, "content": m.content})).collect::<Vec<_>>(),
-            "tools": request.tools,
-        });
+        let body = request_body(&self.model, &request);
         let mut req = self
             .client
             .post(&self.chat_url())
@@ -89,36 +84,66 @@ impl OpenAiCompatAdapter {
     }
 }
 
+/// The chat-completions body. Tool calls and tool results use OpenAI's shapes.
+pub fn request_body(model: &str, request: &ProviderRequest) -> Value {
+    let messages: Vec<Value> = request.messages.iter().map(openai_message).collect();
+    json!({
+        "model": model,
+        "stream": true,
+        "messages": messages,
+        "tools": request.tools,
+    })
+}
+
+fn openai_message(m: &ChatMessage) -> Value {
+    if let Some(id) = &m.tool_call_id {
+        return json!({"role": "tool", "tool_call_id": id, "content": m.content});
+    }
+    if !m.tool_calls.is_empty() {
+        let calls: Vec<Value> = m
+            .tool_calls
+            .iter()
+            .map(|c| {
+                json!({
+                    "id": c.id,
+                    "type": "function",
+                    "function": {"name": c.name, "arguments": c.arguments.to_string()}
+                })
+            })
+            .collect();
+        return json!({"role": m.role, "content": m.content, "tool_calls": calls});
+    }
+    json!({"role": m.role, "content": m.content})
+}
+
 fn parse_openai_sse_response(body: &str) -> Result<Vec<ProviderEvent>, ProviderError> {
+    // Tool-call fragments arrive over many deltas, keyed by index; join them here.
+    let mut partial: std::collections::BTreeMap<u64, (String, String, String)> =
+        std::collections::BTreeMap::new();
     let mut events = Vec::new();
     for data in parse_sse_data_lines(body) {
         let v: Value =
             serde_json::from_str(&data).map_err(|e| ProviderError::Message(e.to_string()))?;
-        if let Some(tool) = v
-            .pointer("/choices/0/delta/tool_calls/0")
-            .and_then(|t| t.as_object())
+        if let Some(calls) = v
+            .pointer("/choices/0/delta/tool_calls")
+            .and_then(|t| t.as_array())
         {
-            let id = tool
-                .get("id")
-                .and_then(|x| x.as_str())
-                .unwrap_or("call")
-                .to_string();
-            let name = tool
-                .get("function")
-                .and_then(|f| f.get("name"))
-                .and_then(|x| x.as_str())
-                .unwrap_or("")
-                .to_string();
-            let args = tool
-                .get("function")
-                .and_then(|f| f.get("arguments"))
-                .cloned()
-                .unwrap_or_else(|| json!(""));
-            events.push(ProviderEvent::ToolCall {
-                id,
-                name,
-                arguments: args,
-            });
+            for tool in calls {
+                let index = tool.get("index").and_then(|x| x.as_u64()).unwrap_or(0);
+                let entry = partial.entry(index).or_default();
+                if let Some(id) = tool.get("id").and_then(|x| x.as_str()) {
+                    entry.0 = id.to_string();
+                }
+                if let Some(name) = tool.pointer("/function/name").and_then(|x| x.as_str()) {
+                    if !name.is_empty() {
+                        entry.1 = name.to_string();
+                    }
+                }
+                if let Some(fragment) = tool.pointer("/function/arguments").and_then(|x| x.as_str())
+                {
+                    entry.2.push_str(fragment);
+                }
+            }
         }
         if let Some(delta) = v
             .pointer("/choices/0/delta/content")
@@ -136,6 +161,18 @@ fn parse_openai_sse_response(body: &str) -> Result<Vec<ProviderEvent>, ProviderE
                 },
             });
         }
+    }
+    for (index, (id, name, args)) in partial {
+        let id = if id.is_empty() {
+            format!("call-{index}")
+        } else {
+            id
+        };
+        events.push(ProviderEvent::ToolCall {
+            id,
+            name,
+            arguments: Value::String(args),
+        });
     }
     if events.is_empty() {
         events.push(ProviderEvent::Done {

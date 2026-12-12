@@ -14,8 +14,9 @@ use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncWrite, AsyncWriteExt, BufReader
 
 use crate::agent::children::SupervisedChild;
 use crate::agent::policy::{self, AgentScope, PolicyDecision};
-use crate::agent::run::{AgentSafety, ApprovalAnswer};
+use crate::agent::run::{AgentSafety, ApprovalAnswer, RunRecorder};
 use central_plugin_sdk::EffectClass;
+use std::sync::{Arc, Mutex};
 
 /// The ACP protocol version this client speaks.
 pub const PROTOCOL_VERSION: u64 = 1;
@@ -70,12 +71,14 @@ impl PermissionGate for DenyAll {
     }
 }
 
-/// The policy gate for one agent session (`AGT.RTR.210.502.COR`, #141 approvals).
+/// The policy gate for one agent session (`AGT.RTR.210.502.COR`, #141 approvals). Every
+/// permission goes on the run record: the call, and the owner's answer when it asked.
 pub struct PolicyGate {
     pub safety: AgentSafety,
     pub scope: AgentScope,
     pub session_id: String,
     pub agent_name: String,
+    pub recorder: Arc<Mutex<RunRecorder>>,
 }
 
 impl PermissionGate for PolicyGate {
@@ -86,7 +89,11 @@ impl PermissionGate for PolicyGate {
             if self.safety.sessions.is_stopped(&self.session_id) {
                 return PermissionReply::Reject;
             }
-            match policy::decide(&self.scope, &title, Some(EffectClass::Outside), None) {
+            let decision = policy::decide(&self.scope, &title, Some(EffectClass::Outside), None);
+            if let Ok(mut rec) = self.recorder.lock() {
+                rec.record_call(&title, Some(EffectClass::Outside), None, &args, decision);
+            }
+            match decision {
                 PolicyDecision::Allow => PermissionReply::Allow,
                 PolicyDecision::Never => PermissionReply::Reject,
                 PolicyDecision::Ask => {
@@ -97,8 +104,12 @@ impl PermissionGate for PolicyGate {
                         .await
                         .ok()
                         .flatten();
+                    let answer = answer.unwrap_or(ApprovalAnswer::Stopped);
+                    if let Ok(mut rec) = self.recorder.lock() {
+                        rec.record_approval(&title, None, answer);
+                    }
                     match answer {
-                        Some(ApprovalAnswer::AllowOnce)
+                        ApprovalAnswer::AllowOnce
                             if !self.safety.sessions.is_stopped(&self.session_id) =>
                         {
                             PermissionReply::Allow

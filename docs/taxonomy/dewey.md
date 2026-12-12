@@ -463,7 +463,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `AGT.RTR.210.202.COR` Agent provider layer — trait, presets, OpenAI-compatible / Anthropic / Gemini adapters (`extensions/ai-hub/src/agent/`) (🧪)
 - `AGT.RTR.210.203.COR` Local model runtime plugins — `LocalRuntime`, `RuntimeRegistry`, llama.cpp reference (`extensions/ai-hub/src/agent/runtime/`) (🧪)
 - `AGT.RTR.210.502.COR` ACP adapter: spawn a CLI agent, run a session, route its permission requests through the policy gate; unknown agent requests get method-not-found (🧪) — `plugins/ai/src/agent/acp.rs` (#142), tests: `agt_rtr_210_502_*`
-- `AGT.RTR.210.503.COR` MCP client for outside servers (rmcp, stdio), tools named `<slug>_<tool>`, gated as Outside so they ask by default; per-agent grants filter the offer (🧪) — `plugins/ai/src/agent/mcp_client.rs` (#142), tests: `agt_rtr_210_503_*`
+- `AGT.RTR.210.503.COR` MCP client for outside servers (rmcp, stdio), tools named `<slug>_<tool>`, gated as Outside so they ask by default; per-agent grants filter the offer (🧪) — `plugins/ai/src/agent/mcp_client.rs` (#142), tests: `agt_rtr_210_503_*`; tool loop `agent/tool_loop.rs` (run_turn, OutsideExecutor) with gate and run record
 - `AGT.RTR.210.504.COR` One-shot CLI fallback for CLIs with no ACP mode: template like `claude -p {prompt}`, stdout as one reply, 120 s timeout, no tools (🧪) — `plugins/ai/src/agent/oneshot.rs`; tests: `agt_rtr_210_504_*` (#142)
 
 **AGT.ARB — CRDT Conflict Arbiter**

@@ -19,6 +19,7 @@ pub mod rules;
 pub mod run;
 pub mod runtime;
 pub mod sse;
+pub mod tool_loop;
 pub mod types;
 
 pub use presets::{
