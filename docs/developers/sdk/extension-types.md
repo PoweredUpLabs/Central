@@ -3,7 +3,7 @@
 > **Work item:** `CNTRL-T-039` (#366)  
 > **Audience:** Anyone extending Central — the Slint shell (`apps/central-shell`), a vault partition (**Space**), or the Extension Library.
 
-Central is one **shell**, one **vault**, and many **Spaces**. Everything inside the vault is an **object** with a **type** and **properties**; **views** project objects on Zone 4; **packs**, **plugins**, **connectors**, and **tools** install into a Space through the marketplace (`MKT.*`) or the compile-time surface catalog (`crates/installed-surfaces`).
+Central is one **shell**, one **vault**, and many **Spaces**. Everything inside the vault is an **object** with a **type** and **properties**; **views** project objects on Zone 4; **packs**, **plugins**, **connectors**, and other **extensions** install into a Space through the marketplace (`MKT.*`) or the compile-time catalog (`crates/installed-surfaces`).
 
 This guide names **five extension types** (what you are building), **four ownership tiers** (who ships it and how it reaches a vault), and **six surface types** (where the user sees it in or around the shell). All three dimensions are **orthogonal**: one **plugin** can be first-party, ship on the marketplace, and mount both a **canvas** view and a **widget**; a **pack** can inject **canvas** views without owning a **phone** app.
 
@@ -30,38 +30,38 @@ Stack model: [`docs/ARCHITECTURE.md`](../../ARCHITECTURE.md). Plugin seams and `
 
 ## 1. Five extension types
 
+Powerline order for classification: **App → Connector → Pack → Plugin → Extension (catch-all)**. Use the decision tree in §4 first.
+
 | Type | Role in Central | Usual location | Dewey layer |
 |------|-----------------|----------------|-------------|
-| **App** | Own binary or container; not loaded as a plugin guest | `apps/*` | `SHL.*` (UI), `ENG.SRV` (headless) |
-| **Plugin** | `central-plugin-sdk` + `plugin.toml`; host draws UI on seams | `plugins/*` | `PLG.*`, `AGT.*` (AI) |
-| **Connector** | Auth + sync into vault objects; no Zone 4 product UI | `extensions/conn-*` | `PLG.*` ingestion (e.g. `PLG.ATP`, `PLG.BNK`) |
-| **Extension** | Smallest hook in shell/editor/chrome; may share a `tool-*` crate | inside `extensions/*` | `TOL.*.350.*`, `SHL.*` mounts |
-| **Pack** | Installable bundle — types, properties, templates, views; may *reference* tools/plugins | `packs/*` + `installed-surfaces` | `PCK.*` |
+| **App** | Independent **entry point** and lifecycle; can boot **without** `central-shell` | `apps/*`, future companion bins | `SHL.*`, `ENG.SRV` |
+| **Plugin** | Extends a **host** via `central-plugin-sdk` / seams; **no** independent entry point | `plugins/*` + `plugin.toml` | `PLG.*`, `AGT.*` |
+| **Connector** | External-service **auth + sync** into the vault; no product UI | `extensions/conn-*`, sync inside some plugins | `PLG.*` ingestion |
+| **Pack** | Installable **template bundle** (types, properties, templates, views) | `packs/*`, `installed-surfaces` injectors | `PCK.*` |
+| **Extension** | **Catch-all** — anything on Central core that is not App, Plugin, Connector, or Pack | `extensions/tool-*`, `extensions/hw-*`, Wasm guests, shared libs | `TOL.*`, `ENG.XRT`, … |
 
-**Note on `tool-*` crates:** Central also has full **in-app tools** (`TOL.LDG`, `TOL.BIL`, `TOL.TIM`, …) that mount ledger views, bento widgets, and MCP tools in Zone 4. They are **heavier** than the **Extension** type here. A `tool-ledger-finance` crate is a **tool surface**, not a lightweight Extension; see §6.
+The **`TOL`** layer in Dewey names **tool product modules** (ledger, timer, billbot). Those crates are **Extension** type in this taxonomy unless they later gain `plugin.toml` and become **Plugins**.
 
 ### 1.1 App
 
 **What it is**
 
-A **standalone Central-facing application**: its own process or container, its own lifecycle, and permissions outside the plugin sandbox. Today that is the **desktop shell** (`apps/central-shell`) and the **NAS/ Docker node** (`apps/server-node`). Users launch it directly; it opens the vault and hosts every plugin seam.
+An **App** owns an **independent entry point** (`main`, container CMD, OS launcher). It can **start, run, and stop without** the Central desktop shell, even when it reads the same vault or sync (`ENG.SYN`). Examples: **`apps/central-shell`** (primary UI host), **`apps/server-node`** (headless NAS/Docker node), **`extensions/conn-github-projects`** binary **`central-github-kanban`** (operator CLI), and **(proposed)** detached Tempo **taskbar** / **Wear OS** companions that share `TOL.TIM` but ship as their own binaries.
 
 **What it is NOT**
 
-- Not a `plugins/*` guest compiled into the shell (`TierProof::FirstPartyBuild`).
-- Not a **Pack** — packs inject schema into a Space; they do not replace the shell.
-- Not an in-Space **tool** canvas (`TOL.*` views inside Zone 4).
+- Not a **`plugins/*` module** — plugins cannot launch alone; the shell (or another App host) must already be running with the plugin loaded.
+- Not a **Pack** (data injection only) or a headless **Connector** (no standalone “app” UX — connector code may still live inside an App or Extension crate).
 
 **When to use it instead of the other four**
 
-- You need a **separate deployable** (headless sync node, future mobile shell) that still speaks Central’s vault/sync contracts.
-- The UX cannot fit plugin seams (panels, Ctrl+K commands, settings pages) owned by `central-shell`.
+- Users (or the OS) must **open something directly** — desktop shell, mobile build, NAS node, dock timer window, watch face, admin CLI.
+- You may still **integrate** with `central-shell` (shared vault, deep links) without being compiled into it.
 
 **Crate / package ownership**
 
-- One crate under `apps/<name>/`.
-- Depends on workspace `crates/*`; never on another `apps/*` crate.
-- All `plugins/` and `extensions/` targets assume the shell is running.
+- Primary crate under `apps/<name>/` or `extensions/<name>/src/bin/*.rs` when the binary is the product.
+- May depend on workspace `crates/*` and Extension library crates (e.g. future `tempo-bar` App depending on `tool-time-engine`).
 
 **Dewey map**
 
@@ -78,20 +78,19 @@ A **standalone Central-facing application**: its own process or container, its o
 
 **What it is**
 
-Rust code that runs **inside the shell process** (native feature or Wasm via `ENG.XRT`), declared by **`plugin.toml`** and the [`Plugin`](../../../crates/plugin-sdk/src/lib.rs) trait. The plugin returns plain structs for **panels**, **commands**, **top bar / status / channel pins**, **settings pages**, and **MCP tools**; Slint in `central-shell` (or the AI plugin’s bundled UI for Agent screens) paints them with `CentralTokens`.
+A **Plugin** extends a **host application** through a defined API — today [`central-plugin-sdk`](../../../crates/plugin-sdk/README.md) seams (`panels`, `commands`, `topbar_launchers`, …) plus **`plugin.toml`**. It has **no independent entry point**: `cargo run -p central-plugin-ai` is not a product; users run **`central-shell`** with `--features plugin-ai` (or toggle install in `MKT.TPL`).
 
-Examples: **Pepper** and Agent Hub (`plugins/ai`, `central-plugin-ai`, `PLG.AIX`), **Finance** bank setup (`plugins/finance`, `PLG.BNK`), **Hello** seam demo (`plugins/hello`).
+Examples: **`plugins/ai`** (`central-plugin-ai`, Agent Hub / Pepper, `PLG.AIX`), **`plugins/finance`** (bank setup UI + packaged connector sync, `PLG.BNK`), **`plugins/hello`** (seam reference).
 
 **What it is NOT**
 
-- Not a **Pack** — plugins execute every turn; packs mainly inject schema and catalog metadata.
-- Not a **connector-only** crate without a manifest (SimpleFIN sync lives *inside* `central-plugin-finance`, not as `extensions/conn-simplefin`).
-- Not a separate **App** — even `plugins/ai` Slint under `plugins/ai/ui/agt/` is still seam-driven UI for the host.
+- Not an **App** — including `plugins/ai` Slint under `plugins/ai/ui/agt/`: that UI is still **hosted** by the shell process; there is no separate `main` users launch for the AI plugin alone.
+- Not an **Extension** catch-all — if it ships `plugin.toml` and registers on `MKT.TPL`, classify as **Plugin** even when it also contains connector code (Finance).
+- Not a **Pack**.
 
 **When to use it instead of the other four**
 
-- You need Extension Library install/uninstall (`MKT.TPL.210.201.DSK`), `[permissions]` on types and `network` domains, or MCP exposure to Pepper.
-- Setup flows belong in a **panel** modal (`CVS.PNL.030.001`) — see Finance `bank.connect` panels.
+- Behaviour must plug into **`central-shell`** (or a future host App) via seams, with Extension Library install (`MKT.TPL.210.201.DSK`) and `[permissions]` on types, `network`, and MCP.
 
 **Crate ownership rules**
 
@@ -149,33 +148,32 @@ Reserved ingestion slots without crates yet: `PLG.GML`, `PLG.GCL` (Gmail, Google
 
 ---
 
-### 1.4 Extension (lightweight add-on)
+### 1.4 Extension (catch-all)
 
 **What it is**
 
-The **smallest** change to Central behaviour or chrome inside an existing Space — a **`/invoice` slash embed** (`TOL.BIL.350.201.DSK` in `tool-billbot`), a **timer pill** on `SHL.TOP` (`TOL.TIM.350.201.DSK`), or a thin Wasm guest via `ExtRuntime::install_a_la_carte_wasm`. May live as a module inside a `tool-*` crate rather than its own Cargo package.
+**Extension** is the broad bucket for anything built on Central’s core (`db-core`, vault, spaces, `installed-surfaces`, `ext-runtime`) that is **not** an App, Plugin, Connector, or Pack. Most **`extensions/tool-*`** and **`extensions/hw-*`** crates are Extensions: they add behaviour (schemas, views, MCP, scheduling math, IPC) and mount **surfaces** inside a host App — usually `central-shell` — without `plugin.toml`.
+
+Examples: **`tool-time-engine`** (`TOL.TIM`), **`tool-ledger-finance`** (`TOL.LDG`), **`tool-billbot`**, **`tool-community-engine`**, **`hw-solana-nfc`**, **`hw-media-automation`**, Wasm tools installed via `ENG.XRT`.
 
 **What it is NOT**
 
-- Not a full **`TOL.*` tool** with schema injection, bento cards, and dedicated views (`tool-ledger-finance` is **tool-scale**, §6).
-- Not a **Plugin** with its own Extension Library card and multi-seam `plugin.toml` unless it grows into one.
-- Not a **Pack** — no bundled type-pack JSON.
+- Not a taxonomy for “small only” — a full ledger engine is still **Extension** type; size is expressed through **surfaces** and Dewey `TOL.*`, not a separate type.
+- Not a **Plugin** unless you add `plugin.toml` and host registration.
+- Not a **Connector** if its primary job is UI + vault logic rather than external API bridging (ledger) — unless the crate is *only* sync (then Connector).
 
-**When to use it instead of the other four**
+**When to use it (default)**
 
-- One or two touch points in the block editor or top bar are enough.
-- You are experimenting before promoting to `tool-*` or `plugins/*`.
+- After the decision tree (§4): not independent boot, not pack template bundle, not plugin seams, not connector-only → **Extension**.
 
 **Crate ownership rules**
 
-- Submodule of `extensions/tool-*` or optional Wasm blob; no separate marketplace card required.
-- Still obeys vault queries and UCAN when touching objects.
+- Typical home: `extensions/<name>/` linked from `installed-surfaces` or the shell; may share one crate across many Dewey surfaces (Lego bits, §3.2).
+- Obeys vault UCAN and workspace gates; no `central-plugin-sdk` requirement unless you also ship a Plugin wrapper.
 
 **Dewey map**
 
-Hooks reuse the parent tool or shell module: `TOL.BIL.350.201.DSK`, `TOL.TIM.350.201.DSK`. Cosmetic-only changes may eventually use `SHL.HST` token overrides.
-
-**(proposed)** `SHL.HST.130.*` — shell appearance extensions if we outgrow `design-tokens.slint` alone.
+Follow product module: `TOL.LDG.*`, `TOL.TIM.*`, `PLG.MED` / `PLG.NFC` for hardware bridges. **Catch-all** does not mean “no Dewey” — use the module that matches the feature.
 
 ---
 
@@ -296,7 +294,7 @@ A **surface** is a mount point in or around `central-shell` (or a sibling **App*
 | Surface | What it renders | Where it lives (Central shell) | Detach from shell? | Lifecycle · host |
 |---------|-----------------|--------------------------------|--------------------|------------------|
 | **Canvas** | Full Zone 4 body: block editor (`CVS.BLK`), query/board/timeline **views** (`CVS.QRY`), or dashboard canvas (`CVS.DSH` when the layout is the main mode) | Zone 4 · e.g. `TOL.TIM.210.201.DSK` (timeline / auto-scheduler mount), `TOL.LDG.210.201.DSK` (ledger view), `CVS.BLK.180.203.DSK` (block chrome) | **No** — always inside the shell window's canvas | **Start:** Space selected + user opens view/object. **Stop:** navigate away or close object tab (`SHL.TOP.115.101.DSK`). **Host:** `central-shell` + `ui-bridge` models |
-| **Widget** | Small card or pill: bento slot on a dashboard, timer chip, status strip | Bento router `CVS.DSH.010.001.DSK`; tool widgets in **300** slots on `CVS.DSH` or tool module **310** (e.g. `TOL.TIM.310.101.DSK` Active Billable Timer); top-bar pill `TOL.TIM.350.201.DSK` (`SHL.TOP`) | **Yes (goal)** — pin to Space dashboard (`CVS.DSH.220.101.DSK`), later OS desk/phone/watch per product design; today mostly in-shell | **Start:** dashboard visible or top bar shown. **Suspend:** shell minimized (widgets may persist on dashboard layout). **Host:** shell; detached copies would be separate `App` hosts **(proposed)** |
+| **Widget** | Small card or pill: bento slot on a dashboard, timer chip, status strip | Bento router `CVS.DSH.010.001.DSK`; tool widgets in **300** slots on `CVS.DSH` or tool module **310** (e.g. `TOL.TIM.310.101.DSK` Active Billable Timer); top-bar pill `TOL.TIM.350.201.DSK` (`SHL.TOP`) | **Yes (goal)** — pin to Space dashboard (`CVS.DSH.220.101.DSK`); detached desk/phone/watch widgets use a separate **App** host | **Start:** dashboard visible or top bar shown. **Suspend:** shell minimized (widgets may persist on dashboard layout). **Host:** `central-shell` for in-shell widgets; detached → **App** |
 | **Sidebar** | Inspector rows, edit-type band, tool shortcut links, plugin **panel** data shown in Zone 5 | Zone 5 `SHL.RSB.*` (properties `SHL.RSB.210.101.DSK`, edit-type `SHL.RSB.220.101.DSK`); Zone 2 `SHL.SPC` widgets rail (`SHL.SPC.230.103.DSK` installed tool shortcuts); Zone 1 `SHL.CHN` when pinned (`SHL.HST.120.101.DSK` plugin slots) | **No** for `SHL.RSB` / `SHL.SPC` — fixed chrome width (320px RSB, 200px SPC) | **Start:** toggle Properties (`SHL.RSB.110.301.DSK`) or open edit-type mode. **Stop:** close sidebar / switch mode. **Host:** `central-shell` Slint trees under `ui/rsb/`, `ui/space-sidebar.slint` |
 | **Taskbar app** | Standalone OS affordance: dock icon, click opens a **dedicated window** (timer bar, mini ledger) | Dewey index maps **tempo-bar** → `TOL.TIM.150.101.DSK` (taskbar/dock timer); notification/dock badge direction `SHL.CHN.240.101.DSK` *(roadmap)* | **Yes** — separate window/process from main shell frame (`SHL.HST.010.001.DSK`) | **Start:** user launches from OS dock or shell delegate. **Suspend:** OS background rules. **Stop:** quit window. **Host:** **(proposed)** companion `App` or shell child window — not fully built for Tempo yet |
 | **Wear OS** | Glanceable timer/control surface on Android Wear | Platform `AND` (see `PLG.NFC.410.401.AND` for NFC on Android); no Tempo wearable in tree yet | **Yes** — Wear OS app separate from desktop shell | **Start:** watch app open. **Suspend:** wrist-down / ambient. **Stop:** user exit. **Host:** future Wear **App** + sync via vault/`ENG.SYN` **(proposed)** |
@@ -319,11 +317,13 @@ Finance mirrors the pattern across layers: `TOL.LDG.210.201.DSK` (canvas ledger)
 | **Canvas** | `TOL.TIM.210.201.DSK` — mount auto-scheduler into TimelineView | Logic in `tool-time-engine`; UI mount on roadmap/tests |
 | **Widget** | `TOL.TIM.310.101.DSK` — Active Billable Timer bento; `TOL.TIM.350.201.DSK` — compact pill on `SHL.TOP` | Registered in `dewey.md` **TOL.TIM** |
 | **Sidebar** | `SHL.SPC.230.103.DSK` — installed tool shortcut in Space sidebar (generic slot; Tempo would register a link) | Shell rail, not Tempo-specific code yet |
-| **Taskbar** | `TOL.TIM.150.101.DSK` — **tempo-bar** (listed in `dewey.md` §8.2 index) | **(proposed)** wire to companion window; `plugins/tempo` waited on in roadmap #217 / CNTRL-F-049 |
-| **Wear OS** | **(proposed)** `TOL.TIM.410.101.AND` | No crate; use `AND` platform segment like `PLG.NFC.410.401.AND` |
-| **Phone** | **(proposed)** `TOL.TIM.210.201.MOB` — same III as desktop canvas, `MOB` platform | Aligns with `SHL.HST.020.001.MOB` shell chrome |
+| **Taskbar** | `TOL.TIM.150.101.DSK` — **tempo-bar** (listed in `dewey.md` §8.2 index) | **(proposed)** standalone **App** (`apps/tempo-bar` or bin) sharing `tool-time-engine`; not a Plugin |
+| **Wear OS** | **(proposed)** `TOL.TIM.410.101.AND` | Standalone **Wear App** sharing `TOL.TIM` + sync — same rule as taskbar |
+| **Phone** | **(proposed)** `TOL.TIM.210.201.MOB` — same III as desktop canvas, `MOB` platform | **App** (`central-shell` MOB target) unless a pocket-only Tempo binary ships separately |
 
 Schema injection for all surfaces: `TOL.TIM.110.201.DSK` (`inject_time_block_schema` in `tool-time-engine`).
+
+**Type vs surface (one line):** Canvas, widget, and sidebar Tempo mounts are **Extension** code hosted by **`central-shell`**; **taskbar** and **Wear OS** Tempo are **Apps** with their own entry points but the **same `TOL.TIM` Dewey family** and shared `tool-time-engine` crate.
 
 ### 3.4 **(proposed)** `plugin.toml` surface declarations
 
@@ -355,7 +355,7 @@ host = "central-shell"
 [[surfaces]]
 kind = "taskbar"
 dewey = "TOL.TIM.150.101.DSK"
-host = "tempo-bar-window"  # (proposed) child app id
+host = "tempo-bar"  # (proposed) App entry point, not central-shell
 
 [[surfaces]]
 kind = "wear-os"
@@ -372,12 +372,12 @@ Plugin panels that render in Zone 5 still map to **sidebar** surfaces (data from
 
 | Surface | App | Plugin | Connector | Extension | Pack |
 |---------|-----|--------|-----------|-----------|------|
-| **Canvas** | **Conditional** — `central-shell` *is* the canvas host | **Yes** — Agent chat `AGT.OBJ`, plugin panels, tool views | **No** — sync only; **conditional** error/status **view** via plugin | **Yes** — slash blocks `CVS.BLK.180.*`, embeds `TOL.*.350.*` | **Yes** — injects `system/view` rows (`pack-freelance-ops/manifest.json` ledger/timeline views) |
-| **Widget** | **No** — apps do not register bento slots | **Yes** — dashboard/command cards (`AGT.CMD.310.101.DSK`, tool `TOL.*.310.*`) | **No** — **conditional** sync status pill via plugin settings | **Yes** — typical for `TOL.*.310` / `350` hooks | **Conditional** — manifest can reference tools that bring widgets; pack JSON alone does not render |
-| **Sidebar** | **No** | **Yes** — `SHL.RSB` inspector plugins, `SHL.SPC` sections, settings `SHL.SET` | **Conditional** — connection status in Finance **panels** (`PLG.BNK.510.101.DSK`) | **Yes** — rare one-row chrome tweaks | **No** — schema only |
-| **Taskbar app** | **Yes** — desktop/mobile Central is the docked app | **Conditional** — launcher seam could spawn window **(proposed)** | **No** | **No** | **No** |
-| **Wear OS** | **Conditional** — only if shipped as Wear **App** | **Conditional** — companion wearable **(proposed)** | **No** | **No** | **No** |
-| **Phone** | **Yes** — Slint `MOB` shell target | **Conditional** — plugin UI on mobile shell when built | **No** | **Conditional** — only if hook is on `MOB` chrome | **No** |
+| **Canvas** | **Conditional** — `central-shell` hosts Zone 4 | **Yes** — Agent object view `AGT.OBJ`, plugin-driven panels | **No** — **conditional** status via paired Plugin only | **Yes** — primary home for `tool-*` views (`TOL.*.210.*`, `CVS.QRY` mounts) | **Yes** — injected `system/view` (`pack-freelance-ops`) |
+| **Widget** | **Conditional** — only if a **standalone App** paints a widget chrome | **Yes** — HQ cards, tool `TOL.*.310.*` when plugin-wrapped | **No** | **Yes** — bento + top bar from Extension crates (`TOL.TIM.310/350`) | **Conditional** — pack references Extension tools that register widgets |
+| **Sidebar** | **No** | **Yes** — `SHL.RSB`, `SHL.SPC` seams, settings | **Conditional** — Finance bank list `PLG.BNK.510.*` via Plugin | **Yes** — tool shortcuts, inspector hooks | **No** |
+| **Taskbar app** | **Yes** — dock timer / companion binary (**Tempo** `TOL.TIM.150`) | **No** — plugins lack independent dock entry | **No** | **No** — detached taskbar is an **App**; in-shell timer pill is **widget** surface on Extension | **No** |
+| **Wear OS** | **Yes** — Wear binary sharing `TOL.TIM` **(proposed)** | **No** | **No** | **No** — watch face is **App**, not catch-all Extension | **No** |
+| **Phone** | **Yes** — `central-shell` MOB / pocket **App** | **Conditional** — plugin seams on mobile host when built | **No** | **Conditional** — Extension surfaces on MOB only when shell hosts them | **No** |
 
 ### 3.6 Which surface should I pick?
 
@@ -390,36 +390,52 @@ Plugin panels that render in Zone 5 still map to **sidebar** surfaces (data from
 | Wrist glance, NFC-adjacent flows | **Wear OS** (`*.AND`) |
 | Pocket-sized full UI | **Phone** (`*.MOB` + `SHL.HST.020.001.MOB`) |
 
-Pick the **extension type** first (§1), **tier** second (§2), then one or more **surfaces** (this section). Register every surface id in tests (`tol_tim_*`) without duplicating Dewey modules.
+Pick the **extension type** with §4 first, **tier** (§2), then **surfaces** (§3.6). Register every surface id in tests (`tol_tim_*`) without duplicating Dewey modules.
 
 ---
 
-## 4. Type × ownership matrix (5 × 4)
+## 4. Developer decision tree (type)
+
+### 4.1 Flowchart
+
+```mermaid
+flowchart TD
+  start([New Central deliverable]) --> q1{Boots independently<br/>without central-shell?}
+  q1 -->|Yes| app[App]
+  q1 -->|No| q2{Bridges external service<br/>auth + sync, no product UI?}
+  q2 -->|Yes| conn[Connector]
+  q2 -->|No| q3{Installable template bundle<br/>types, properties, templates, views?}
+  q3 -->|Yes| pack[Pack]
+  q3 -->|No| q4{Extends host through defined API<br/>plugin.toml / seams, no own entry point?}
+  q4 -->|Yes| plug[Plugin]
+  q4 -->|No| ext[Extension — catch-all]
+  app --> next[Choose ownership tier §2<br/>and surfaces §3]
+  conn --> next
+  pack --> next
+  plug --> next
+  ext --> next
+```
+
+### 4.2 Numbered steps
+
+1. **Q1 — Independent boot?** If the user or OS can launch it without `central-shell` already running → **App** (shell, `server-node`, `central-github-kanban`, future Tempo taskbar/Wear binaries).
+2. **Q2 — Connector?** If the work is external API **auth + sync** into vault objects and there is **no** product UI → **Connector** (`conn-anytype-mcp`; bank sync logic inside Finance is still **connector code**, but the shipped product type is **Plugin** because of `plugin.toml`).
+3. **Q3 — Pack?** If delivery is a **template bundle** for a Space (types, properties, templates, views; optional references to tools) → **Pack**.
+4. **Q4 — Plugin?** If it only runs when a **host** loads it via **`central-plugin-sdk`** / seams and has **no** standalone `main` → **Plugin**.
+5. **Otherwise → Extension** — everything else on Central core (`tool-*`, `hw-*`, most Wasm, shared libraries).
+6. Then pick **ownership tier** (§2) and **surface(s)** (§3.6). Use **Lego bits** (§3.2) when one product spans multiple surfaces; use a separate **App** when a surface needs its own entry point (Tempo taskbar/Wear).
+
+---
+
+## 5. Type × ownership matrix (5 × 4)
 
 |  | **Local** | **External** | **Community** | **First-party** |
 |--|-----------|--------------|---------------|-----------------|
-| **App** | `cargo run -p central-shell` on a dev vault | — | — | `central-shell` + `server-node` shipped releases |
-| **Plugin** | `--features plugin-hello` dev-only | Future: signed third-party Wasm in Extension Library | Future: `tier = "community"` after review | `central-plugin-ai`, `central-plugin-finance` |
-| **Connector** | `central-github-kanban` CLI (`conn-github-projects`) | Future: external bank bridge listing | Future: community `conn-*` on marketplace | `conn-anytype-mcp`; `PLG.BNK` inside Finance plugin |
-| **Extension** | Feature-gated slash/pill in monorepo | Future: sideload Wasm shim | Hub-delivered micro-tweak | `tool-billbot` `/invoice` embed (`TOL.BIL.350.201.DSK`) |
-| **Pack** | `install_type_pack` in tests / local vault only | Future: external signed `.pack` CID | Future: community pack on `MKT.TPK` | `pack-media-library`, CRM/JRN injectors, freelance ops JSON |
-
----
-
-## 5. Which type, tier, and surface?
-
-**Type**
-
-1. **New top-level binary or Docker node?** → **App** (`apps/`).
-2. **Extension Library plugin, settings, MCP, setup modals?** → **Plugin** (`plugin.toml` + `central-plugin-sdk`).
-3. **External API → vault objects?** → **Connector** (`conn-*` or bank sync in `PLG.BNK`).
-4. **One slash, pill, or Wasm shim?** → **Extension**.
-5. **Starting schema for a Space?** → **Pack** (`PCK.*`, `packs/*`, `install_type_pack`).
-6. **Full tool logic + multiple UI mounts?** → **`tool-*`** (`TOL.*`) — use **Lego bits** (§3.2) across surfaces.
-
-**Tier:** Monorepo → **first-party**; unpublished experiments → **local**; others → **community** / **external** via `MKT.*` / `HUB.*`.
-
-**Surface:** Use §3.6 — most tools need **canvas** + at least one **widget**; connectors stay headless unless a **sidebar** panel explains sync; **taskbar** / **phone** / **wear** require an explicit **App** or **(proposed)** `[[surfaces]]` host.
+| **App** | Dev `cargo run -p central-shell`; operator `central-github-kanban` | — | — | `central-shell`, `server-node` releases |
+| **Plugin** | `--features plugin-hello` only | Future: signed Wasm on `MKT.TPL` | `tier = "community"` after review | `central-plugin-ai`, `central-plugin-finance` |
+| **Connector** | `conn-github-projects` library + CLI env | Future: third-party sync crate | Community `conn-*` | `conn-anytype-mcp`; `PLG.BNK` sync in Finance |
+| **Extension** | Unpublished `extensions/*` | Sideload Wasm **(proposed)** | Hub-shipped Extension crate | All `tool-*`, `hw-*`, `installed-surfaces` wiring |
+| **Pack** | `install_type_pack` in tests | Signed external `.pack` **(proposed)** | Community `MKT.TPK` | `pack-media-library`, CRM/JRN, freelance ops |
 
 ---
 
@@ -427,32 +443,31 @@ Pick the **extension type** first (§1), **tier** second (§2), then one or more
 
 | | App | Plugin | Connector | Extension | Pack |
 |---|-----|--------|-----------|-----------|------|
-| Runs in shell process | — (is the host) | Yes | Often yes (IPC/native) | Yes / Wasm | No (install step only) |
-| `plugin.toml` | No | Yes | Via paired plugin usually | Rare | No |
-| Zone 4 canvas | Own zones | Via seams / plugin UI | No | Hook only | Injects views |
-| Vault writes | Full vault API | Via `[permissions]` | Sync + objects | Scoped | Schema/templates |
-| Extension Library | No | `MKT.TPL` | With plugin/pack | Sometimes Wasm | `MKT.TPK` |
-| Central example | `central-shell` | `central-plugin-ai` | `conn-anytype-mcp` | Billbot slash | `pack-media-library` |
+| Independent entry point | **Yes** | **No** | **No** (CLI/library only) | **No** (hosted by App/shell) | **No** (install action) |
+| `plugin.toml` | No | **Yes** | Rare; often paired Plugin | No (unless also a Plugin) | No |
+| Typical host | OS / container | `central-shell` | App, Plugin, or Extension crate | `central-shell`, `ENG.XRT` | `install_type_pack` |
+| Extension Library | No | `MKT.TPL` | Via Plugin/pack metadata | Catalog via pack / compile-time | `MKT.TPK` |
+| Central example | `central-shell` | `central-plugin-ai` | `conn-anytype-mcp` | `tool-time-engine` | `pack-media-library` |
 
 ---
 
 ## 7. Repository inventory
 
-| Path | Type | Tier | Dewey | Honest misfit |
-|------|------|------|-------|----------------|
-| `apps/central-shell` | App | First-party | `SHL.*` | Host for everything |
-| `apps/server-node` | App | First-party | `ENG.SRV` | |
-| `plugins/ai` | Plugin | First-party | `PLG.AIX`, `AGT.*` | Large Agent UI — still seams |
-| `plugins/finance` | Plugin + connector | First-party | `PLG.BNK` | Bank bridge not `conn-*` |
-| `plugins/hello` | Plugin | First-party | — | SDK sample |
-| `extensions/tool-ledger-finance` | Tool (`TOL`) | First-party | `TOL.LDG` | Not lightweight Extension |
-| `extensions/tool-billbot` | Tool + Extension hook | First-party | `TOL.BIL` | |
-| `extensions/tool-time-engine` | Tool (Lego surfaces) | First-party | `TOL.TIM` | §3.3 Tempo canvas/widget/taskbar; wear/phone proposed |
-| `extensions/tool-community-engine` | Tool | First-party | `TOL.VOT` | “community” = voting, not tier |
-| `extensions/conn-anytype-mcp` | Connector | First-party | `PLG.ATP` | |
-| `extensions/conn-github-projects` | Connector | Local / FP | `PLG.GIT` *(proposed)* | Not in Extension Library |
-| `extensions/hw-media-automation` | Hardware | First-party | `PLG.MED` | `hw-*` name ≠ `conn-*` |
-| `extensions/hw-solana-nfc` | Hardware | First-party | `PLG.NFC` | |
+| Path | Type | Why this type | Tier | Dewey |
+|------|------|---------------|------|-------|
+| `apps/central-shell` | App | Users launch the desktop binary; hosts Plugins/Extensions | First-party | `SHL.*` |
+| `apps/server-node` | App | Headless container/NAS entry point | First-party | `ENG.SRV` |
+| `extensions/conn-github-projects` (`central-github-kanban`) | **App** (bin) + **Connector** (lib) | CLI **boots alone** → App; sync library → Connector | Local / FP | `PLG.GIT` *(proposed)* |
+| `plugins/ai` | Plugin | `plugin.toml`; no launch without shell + `plugin-ai` | First-party | `PLG.AIX`, `AGT.*` |
+| `plugins/finance` | Plugin | Extension Library card + seams; bank sync is connector *code inside* | First-party | `PLG.BNK` |
+| `plugins/hello` | Plugin | SDK seam sample | First-party | — |
+| `extensions/tool-ledger-finance` | Extension | No `plugin.toml`; `TOL` logic in `extensions/` | First-party | `TOL.LDG` |
+| `extensions/tool-billbot` | Extension | Catch-all tool crate | First-party | `TOL.BIL` |
+| `extensions/tool-time-engine` | Extension | Shared engine; shell-hosted surfaces + future **Apps** for taskbar/Wear | First-party | `TOL.TIM` |
+| `extensions/tool-community-engine` | Extension | Voting tool (“community” = product name) | First-party | `TOL.VOT` |
+| `extensions/conn-anytype-mcp` | Connector | MCP bridge, no product UI | First-party | `PLG.ATP` |
+| `extensions/hw-media-automation` | Extension | Hardware IPC, not external API connector | First-party | `PLG.MED` |
+| `extensions/hw-solana-nfc` | Extension | NFC hardware bridge | First-party | `PLG.NFC` |
 | `packs/pack-media-library` | Pack | First-party | *(no dedicated `PCK` code)* | Uses generic type-pack install |
 | `packs/pack-freelance-ops` | Pack | First-party | *(manifest only)* | Declares tools + connector refs |
 | `installed-surfaces` CRM/JRN | Pack | First-party | `PCK.CRM`, `PCK.JRN` | Rust injectors, not JSON files only |
