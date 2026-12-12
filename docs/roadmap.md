@@ -360,6 +360,8 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 #### `PLG.AIX`
 
 - [x] `PLG.AIX.110.201.COR` AI plugin registers Agent type pack (`system/agent`) and Agents sidebar section (#299) <!-- tests: plg_aix_110_201_* in plugins/ai -->
+- [ ] `PLG.AIX.510.401.COR` Agent policy gate, Agent runs with Undo, approvals and Stop all (#141) <!-- tests: plg_aix_510_401_* in plugins/ai -->
+- [ ] `PLG.AIX.510.501.COR` Rules added to every agent session (#141) <!-- tests: plg_aix_510_501_* in plugins/ai -->
 - [ ] `PLG.AIX.610.103.COR` OpenAI-compatible remote speech-to-text for Central Talk voice (#144) <!-- tests: plg_aix_610_103_* in plugins/ai -->
 - [ ] `PLG.AIX.630.104.COR` OpenAI-compatible remote text-to-speech for Central Talk voice (#144) <!-- tests: plg_aix_630_104_* in plugins/ai -->
 - [ ] `PLG.AIX.650.101.COR` Central Talk voice turn loop without microphone I/O (#144) <!-- tests: plg_aix_650_101_* in plugins/ai -->
@@ -792,7 +794,7 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `CVS.BLK.270.101.DSK` A meeting records when it happened, how long it ran, and who took part, and it opens three surfaces: notes, a separate summary, and a transcript of turns the writer can revise
 - [ ] `CVS.SHR.230.201.DSK` An incoming two-person conversation can be accepted or declined, and a decline sticks; membership is a UCAN grant
 - [ ] `AGT.CMD.210.204.DSK` Choose which of the owner’s devices runs scheduled agent work
-- [ ] `AGT.CMD.210.205.DSK` Open an agent run’s effect trace and replay it
+- [ ] `AGT.CMD.210.205.DSK` Open an agent run’s effect trace and undo it (#141)
 - [ ] `AGT.CMD.210.206.DSK` Background memory extracts facts, rolls them up, and lets them decay, then later conversations receive that memory
 - [ ] `AGT.CMD.220.201.DSK` Schedules and event triggers are objects in the vault
 - [ ] `AGT.CMD.220.202.DSK` Agent programs live in the vault, and editing one applies while the app stays open

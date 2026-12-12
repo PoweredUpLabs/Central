@@ -5,7 +5,7 @@
 //! here is already allowed. Setting, secret and panel ids arrive qualified as
 //! `<plugin-id>/<key>`.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 
@@ -71,6 +71,9 @@ pub struct ShellHost {
     prefs: Arc<Mutex<PluginPrefs>>,
     listener: Mutex<Option<Listener>>,
     secrets: Mutex<Option<OsSecretStore>>,
+    /// Keys of plugin properties registered as private (#141): stored in
+    /// `private_properties` so core strips them on grantee reads.
+    private_keys: Mutex<BTreeSet<String>>,
 }
 
 impl ShellHost {
@@ -80,6 +83,7 @@ impl ShellHost {
             prefs,
             listener: Mutex::new(None),
             secrets: Mutex::new(None),
+            private_keys: Mutex::new(BTreeSet::new()),
         }
     }
 
@@ -149,6 +153,13 @@ impl ShellHost {
             .expect("plugin vault")
             .clone()
             .ok_or(HostError::Unsupported)
+    }
+
+    fn is_public(&self, key: &str) -> bool {
+        self.private_keys
+            .lock()
+            .map(|keys| !keys.contains(key))
+            .unwrap_or(true)
     }
 
     fn with_vault<T>(
@@ -258,7 +269,7 @@ impl Host for ShellHost {
                 .map_err(backend)?;
             for (key, value) in &props {
                 vault
-                    .set_property_value(&doc.id, key, value_to_property(value), true)
+                    .set_property_value(&doc.id, key, value_to_property(value), self.is_public(key))
                     .map_err(backend)?;
             }
             Ok(doc.id)
@@ -273,9 +284,21 @@ impl Host for ShellHost {
         self.with_vault(|vault| {
             for (key, value) in &props {
                 vault
-                    .set_property_value(object_id, key, value_to_property(value), true)
+                    .set_property_value(
+                        object_id,
+                        key,
+                        value_to_property(value),
+                        self.is_public(key),
+                    )
                     .map_err(backend)?;
             }
+            Ok(())
+        })
+    }
+
+    fn move_to_bin(&self, object_id: &str) -> Result<(), HostError> {
+        self.with_vault(|vault| {
+            vault.move_object_to_bin(object_id).map_err(backend)?;
             Ok(())
         })
     }
@@ -440,6 +463,14 @@ impl Host for ShellHost {
         types: &[ContributedType],
         properties: &[ContributedProperty],
     ) -> Result<(), HostError> {
+        if let Ok(mut keys) = self.private_keys.lock() {
+            keys.extend(
+                properties
+                    .iter()
+                    .filter(|p| p.private)
+                    .map(|p| p.key.clone()),
+            );
+        }
         self.with_vault(|vault| {
             let types: Vec<ContributedTypeSpec> = types
                 .iter()

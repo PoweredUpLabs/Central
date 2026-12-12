@@ -431,9 +431,12 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **AGT.CMD — Global Pepper HQ**
 
+- `AGT.CMD.110.201.DSK` Stop all button in the Pepper HQ header: cancels every agent session and declines every waiting approval (📋) — #141; logic in `plugins/ai/src/agent/run.rs` (`SessionRegistry::stop_all`)
 - `AGT.CMD.210.201.DSK` Multi-agent command center UI (📋)
 - `AGT.CMD.210.202.DSK` Background task monitor (📋)
 - `AGT.CMD.210.203.DSK` Procedural memory browser (📋)
+- `AGT.CMD.210.205.DSK` Open an agent run's effect trace and undo it (📋) — #141; logic in `plugins/ai/src/agent/run.rs` (`undo_run`)
+- `AGT.CMD.210.208.DSK` Waiting on you: tool calls waiting for the owner's approval, in Pepper HQ (📋) — #141; logic in `plugins/ai/src/agent/run.rs` (`ApprovalQueue`)
 - `AGT.CMD.310.201.DSK` Local GGUF model downloader & manager (📋)
 
 **AGT.OBJ — Space-Scoped Agent Object View**
@@ -441,9 +444,10 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `AGT.OBJ.110.401.DSK` Agent header: system prompt editor (📋)
 - `AGT.OBJ.110.402.DSK` Temperature & routing controls (📋)
 - `AGT.OBJ.110.403.DSK` Scoped Space memory lock (📋)
-- `AGT.OBJ.110.404.DSK` MCP tool grant checkboxes (📋)
+- `AGT.OBJ.110.404.DSK` Tool grants: allow, ask or never per MCP tool; an override may only tighten the default for the tool's effect class (📋) — #141; logic in `plugins/ai/src/agent/policy.rs`
 - `AGT.OBJ.210.501.DSK` Persistent conversation thread UI (📋)
 - `AGT.OBJ.210.502.DSK` Agent-to-agent query hooks (📋)
+- `AGT.OBJ.310.201.DSK` Approval card in the agent chat: Allow once or Decline, no "always allow" (📋) — #141
 
 **AGT.DRW — Co-Pilot Drawer**
 
@@ -575,6 +579,8 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 **PLG.AIX**
 
 - `PLG.AIX.010.101.COR` AI plugin manifest and registration (`plugins/ai`, `plugin.toml`) (🧪)
+- `PLG.AIX.510.401.COR` Agent policy gate: effect classes, defaults, per-tool overrides, Space scope; Agent runs with Undo, approvals and Stop all (🧪) — `plugins/ai/src/agent/policy.rs`, `run.rs`; Agent run type `ENG.VLT.310.242.COR`; tests: `plg_aix_510_401_*` (#141)
+- `PLG.AIX.510.501.COR` Rules added to every agent session after the agent's prompt, oldest first (🧪) — `plugins/ai/src/agent/rules.rs`; Rule type `ENG.VLT.310.243.COR`; tests: `plg_aix_510_501_*` (#141)
 - `PLG.AIX.610.103.COR` OpenAI-compatible remote speech-to-text (`POST /v1/audio/transcriptions`) (🧪) — `plugins/ai/src/voice/core/stt_openai.rs`; tests: `plg_aix_610_103_*`
 - `PLG.AIX.630.104.COR` OpenAI-compatible remote text-to-speech (`POST /v1/audio/speech`) (🧪) — `plugins/ai/src/voice/core/tts/openai.rs`; tests: `plg_aix_630_104_*`
 - `PLG.AIX.650.101.COR` Central Talk voice turn loop (STT → agent → TTS, no mic) (🧪) — `plugins/ai/src/voice/app/turn_loop.rs`; tests: `plg_aix_650_101_*`
@@ -797,3 +803,4 @@ Figma "Central — Team Library" Getting started → Dewey index changelog.
 |---|---|---|
 | 2026-12-11 | Created changelog section; added taxonomy ↔ Figma parity rule to AGENTS.md | Claude |
 | 2026-12-12 | Added `CVS.PNL` (plugin panels) with `CVS.PNL.030.001.DSK` setup modal and `CVS.PNL.030.201.DSK` footer; added `PLG.BNK.410.301`, `410.401`, `510.101`, `510.201` (bank setup modal, CNTRL-F-050, #263). Moved from `dewey-proposed.md` | Claude |
+| 2026-12-12 | Added `PLG.AIX.510.401`, `510.501`, `AGT.CMD.110.201`, `AGT.CMD.210.205`, `AGT.CMD.210.208`, `AGT.OBJ.310.201`; reworded `AGT.OBJ.110.404` (Tool grants allow, ask or never); Agent run `ENG.VLT.310.242` and Rule `ENG.VLT.310.243` types in `types.md`; their 12 properties proposed in `dewey-proposed.md` (CNTRL-F-015, #141) | Claude |

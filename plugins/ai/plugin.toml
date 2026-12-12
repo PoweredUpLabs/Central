@@ -10,8 +10,8 @@ icon = "sparkles"
 license = "MIT OR Apache-2.0"
 
 [permissions]
-read_types = ["note", "agent", "conversation"]
-write_types = ["agent", "conversation"]
+read_types = ["note", "agent", "conversation", "agent_run", "rule"]
+write_types = ["agent", "conversation", "agent_run"]
 network = []
 secrets = true
 serve_mcp = true
@@ -24,8 +24,13 @@ status_items = ["SHL.TOP.150.101.DSK"]
 channel_pins = ["SHL.CHN.120.201.DSK"]
 settings_pages = ["ai.settings"]
 mcp_tools = []
-types = ["system/agent"]
-type_properties = ["routing_preference", "system_prompt", "temperature"]
+types = ["system/agent", "system/agent_run", "system/rule"]
+type_properties = [
+    "routing_preference", "system_prompt", "temperature",
+    "run_agent", "run_provider", "provider_grantee", "run_model", "run_status",
+    "tool_calls", "changed_objects", "approvals", "tokens_used", "run_conversation",
+    "rule_text", "rule_agent",
+]
 space_sections = ["agents"]
 
 [requires]

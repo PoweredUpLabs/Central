@@ -95,3 +95,6 @@ harness = true
 [[test]]
 name = "voice_grantees_host"
 harness = true
+[[test]]
+name = "plg_aix_510"
+harness = true
