@@ -11,7 +11,7 @@ pub fn agt_obj_310_201_approval_card() {
             "AGT.OBJ.310.201.DSK",
             "send_mail|alice@example.org",
         );
-        assert_value(&window, "AGT.CMD.210.208.DSK", "1|send_mail|Pepper");
+        assert_value(&window, "AGT.CMD.210.208.DSK", "1|send_mail|Central agent");
         click_label_value(&window, "AGT.OBJ.310.201.DSK", "Allow once").await;
         assert!(
             !bridge.get_approval_visible(),

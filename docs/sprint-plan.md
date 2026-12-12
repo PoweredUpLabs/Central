@@ -177,7 +177,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 - `SHL.CHN.010.001.DSK` Channel sidebar surface, subtle right border & top-left toggle (200 → 64 → 0px) <!-- prior evidence unverified (✅): `shell.slint` ZONE 1 -->
 - `SHL.CHN.110.201.DSK` Global Pin 1: Master Command Center Dashboard button
-- `SHL.CHN.120.201.DSK` Global Pin 2: Pepper HQ Agent Space button
+- `SHL.CHN.120.201.DSK` Global Pin 2: Agent CC Agent Space button
 - `SHL.CHN.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` <!-- prior evidence unverified (✅): `main.rs` bind spaces -->
 - `SHL.CHN.210.201.DSK` `select_space(space_id)` switching active vault partition <!-- prior evidence unverified (✅): `UiIntent::SwitchSpace` -->
 - `SHL.CHN.220.101.DSK` Joined Public Community Hubs list (generic third-party)
@@ -237,7 +237,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `SHL.TOP.130.201.DSK` Primary + New Object button <!-- prior evidence unverified (✅): `UiIntent::CreateObject` -->
 - `SHL.TOP.140.101.DSK` Iroh P2P sync status pill <!-- prior evidence unverified (🧪): chrome present; not full live peer health -->
 - `SHL.TOP.140.401.DSK` Share Object UCAN context trigger <!-- prior evidence unverified (🧪): share button; placeholder target space -->
-- `SHL.TOP.150.201.DSK` [🤖 Ask Pepper] Co-Pilot Drawer toggle (Cmd+J)
+- `SHL.TOP.150.201.DSK` [🤖 Ask Central Agent] Co-Pilot Drawer toggle (Cmd+J)
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 
@@ -359,11 +359,11 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Batch:** `v26.10.24b12` (sprint 10)
 
-**Goal.** Pepper HQ, a space agent, the Co-Pilot drawer, local-or-cloud routing, and conflict pick-winner.
+**Goal.** Agent CC, a space agent, the Co-Pilot drawer, local-or-cloud routing, and conflict pick-winner.
 
 **Out of scope.** Schedules, effect traces, credential isolation, and the on-switch belong to sprints 25 and 33. Do not turn AI surfaces on by default.
 
-**Sprint gate.** Agent Slint files plus Pepper router tests in `central-plugin-ai`. Credentials stay out of prompts.
+**Sprint gate.** Agent Slint files plus Central agent router tests in `central-plugin-ai`. Credentials stay out of prompts.
 
 **In scope.**
 
@@ -1067,7 +1067,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Goal.** Keep every AI surface hidden until the user turns AI on, then allow create and bulk edit in spaces the user invites.
 
-**Out of scope.** Only these two IDs. Sprint 10 owns the drawer, routing, and model manager. Do not show Pepper, the drawer, or agent chrome until `AGT.CMD.210.207.DSK` is on. The user chooses a local model or a remote one.
+**Out of scope.** Only these two IDs. Sprint 10 owns the drawer, routing, and model manager. Do not show Central agent, the drawer, or agent chrome until `AGT.CMD.210.207.DSK` is on. The user chooses a local model or a remote one.
 
 **Sprint gate.** Hidden means absent from the shell, not a disabled button. Bulk edits go through the vault write API and show up in the effect trace.
 

@@ -15,6 +15,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-040 (#368, branch `grok/cntrl-t-040-central-agent-rename`): User-facing rename of the built-in AI agent from Pepper to **Central agent** / **Central Agent**, and global command surface labels from Pepper HQ / Agent HQ to **Agent CC**, in shell and AI plugin UI, docs (plus `dewey.md` / `dewey-proposed.md` **0.2.1** PATCH label rename approved by Powerline), Design notes, and comments. Code identifiers (`pepper.rs`, `pepper_hq`, …) unchanged pending Powerline (#368).
 - CNTRL-T-041 (#370, branch `grok/cntrl-t-041-app-dewey-layer`): Add **`APP`** Dewey layer (dock applications); taxonomy document semver **0.2.0** on `dewey.md` and `dewey-proposed.md` (baseline after v4 grammar + APP refactor); full pending proposals inbox; update `v4-layers.yaml` and taxonomy README. Overlaps PR #367 — rebase #367 on this branch.
 - CNTRL-F-082 (#362, branch `grok/cntrl-f-082-accent-m3-seed`): Default accent from Material 3 seed `#3D0066` (`color-accent-primary` / focus `#E0B6FF`, `color-on-accent` `#481271`); Central Shell foundation greys (Q2 option B) on canvas, rails, cards, elevated inner rail, and active surface (`SHL.HST.010.002`).
 - CNTRL-T-038 (#363): Document Figma MCP rules in `AGENTS.md` §7 (`### Figma automation: batch tool calls`): Queue / Wait / Confirm before each job, batch into single calls, rate-limit context, backups, no Team Library publish without Powerline; pointer in `docs/rules/design-system.md`.

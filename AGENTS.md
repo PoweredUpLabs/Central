@@ -56,7 +56,7 @@ data model, guardrails; wins over the guide).
 | `crates/installed-surfaces` | First-party pack, plugin and hub surfaces | `src/lib.rs` |
 | `crates/local-api` | Loopback HTTP API (the MCP server mounts here from `ai-hub`) | `src/lib.rs` |
 | `crates/vault-keys` | Vault key hierarchy (12-word vault key, device keys) | `src/lib.rs` |
-| `plugins/ai` | Optional AI plugin: Pepper router, vector memory, MCP, voice (`central-plugin-ai`, feature `plugin-ai`) | [`plugins/ai/README.md`](plugins/ai/README.md) |
+| `plugins/ai` | Optional AI plugin: Central agent router, vector memory, MCP, voice (`central-plugin-ai`, feature `plugin-ai`) | [`plugins/ai/README.md`](plugins/ai/README.md) |
 | `plugins/hello` | Example plugin; fills every seam once; not in release | `plugin.toml`, `src/lib.rs` |
 | `extensions/` | `tool-*` in-app tools, `conn-*` connectors, `hw-*` hardware, `ai-hub` | — |
 | `packs/` | Installable packs of types, views, templates | — |

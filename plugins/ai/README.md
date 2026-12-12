@@ -1,6 +1,6 @@
 # central-plugin-ai
 
-Optional AI plugin: Pepper HQ UI, Central Talk drawer, and the relocated voice stack (`plugins/ai/src/voice/`).
+Optional AI plugin: Agent CC UI, Central Talk drawer, and the relocated voice stack (`plugins/ai/src/voice/`).
 
 ## Build
 

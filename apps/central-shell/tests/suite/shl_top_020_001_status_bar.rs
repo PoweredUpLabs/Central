@@ -1,4 +1,4 @@
-//! Dewey: `SHL.TOP.020.001.DSK` — status bar layout without plugin-only Pepper chrome.
+//! Dewey: `SHL.TOP.020.001.DSK` — status bar layout without plugin-only Central agent chrome.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;

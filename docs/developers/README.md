@@ -59,7 +59,7 @@ The full stack, data model and guardrails are in
 | `crates/db-core` | Vault, objects, types, properties, queries | `ENG.VLT` |
 | `crates/db-sync`, `storage-cas`, `ext-runtime` | Sync, files, plugin host | `ENG.SYN`, `ENG.CAS`, `ENG.XRT` |
 | `crates/editor-block` | Block editor model | `CVS.BLK` |
-| `plugins/ai` | Pepper agent, vector memory, voice, MCP (optional `plugin-ai`, #187) | `AGT`, `PLG.AIX`, `ENG.VEC` |
+| `plugins/ai` | Central agent, vector memory, voice, MCP (optional `plugin-ai`, #187) | `AGT`, `PLG.AIX`, `ENG.VEC` |
 | `extensions/` | Tools (`tool-*`), connectors (`conn-*`), hardware bridges (`hw-*`) | `TOL`, `PLG` |
 | `packs/` | Installable packs of types, views and templates | `PCK` |
 | `docs/` | Governance, catalog, roadmap and tests ([`docs/README.md`](../README.md)) | `ENG.OPS` |
@@ -75,7 +75,7 @@ The full stack, data model and guardrails are in
 | Zone 3, top bar | `SHL.TOP` |
 | Zone 4, main canvas (dashboards, editor, views, types) | `CVS.*` |
 | Right sidebar (properties, edit type) | `SHL.RSB` *(proposed, #198)* |
-| Pepper drawer | `AGT.DRW` |
+| Central agent drawer | `AGT.DRW` |
 
 ### Types and properties
 

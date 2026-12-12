@@ -410,7 +410,7 @@ export component AgtCommandCenter inherits VerticalLayout {
             }
             task-row-0 := TaskRow {
                 title: "Index vault embeddings";
-                agent: "Pepper";
+                agent: "Central agent";
                 status: AgtBridge.task-0-status;
                 pressed => {
                     AgtBridge.complete-task(0);
@@ -426,7 +426,7 @@ export component AgtCommandCenter inherits VerticalLayout {
             }
             task-row-2 := TaskRow {
                 title: "Refresh local model list";
-                agent: "Pepper";
+                agent: "Central agent";
                 status: AgtBridge.task-2-status;
                 pressed => {
                     AgtBridge.complete-task(2);

@@ -1,10 +1,10 @@
 # Dewey proposed codes inbox
 
-**Version: 0.2.0** (paired with `dewey.md` **0.2.0**).
+**Version: 0.2.1** (paired with `dewey.md` **0.2.1**).
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **0.2.0** as the baseline after the refactor (v4 grammar plus the **APP** layer). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **0.2.1** (current). Baseline **0.2.0** followed the refactor (v4 grammar plus the **APP** layer). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated here first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in this file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
 
@@ -17,6 +17,10 @@
 From here on, version bumps on this document follow the rules above.
 
 ## Changelog
+
+### 0.2.1 (2026-12-12)
+
+Label rename approved directly by Powerline (CNTRL-T-040, #368): **Central agent** / **Agent CC** labels mirrored from `dewey.md` **0.2.1** (IDs unchanged).
 
 ### 0.2.0 (2026-12-12)
 
@@ -36,7 +40,7 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 |---|---|---|
 | `APP` | #370, CNTRL-T-041 | **LLL layer** — first- and third-party **applications** with own lifecycle and UI surfaces (dock, taskbar, Wear OS, phone). |
 | `APP.AGT` | #369, CNTRL-F-083 | **MMM module** — Agents App (AI App) product family. |
-| `APP.AGT.210.201.DSK` | #369, PR #367 | Agent HQ command center / hub canvas surface slot. |
+| `APP.AGT.210.201.DSK` | #369, PR #367 | Agent CC command center / hub canvas surface slot. |
 | `APP.SKL` | #366, PR #367 | **MMM module** — agent **Skill** extension artifacts (catalogue, bundles) on **`APP`** layer. |
 | `APP.SKL.210.201.DSK` | #366, PR #367 | Skill detail view and install confirm (pre-install summary). |
 | `APP.HST.*` | #370, PR #367 | **Migration candidate, not adopted** — `central-shell` binary classified as dock **App** (today `SHL.HST` / `CVS.*`). |
@@ -474,7 +478,7 @@ Object, editor, view, and shell-layout subtypes reuse existing **`CVS.*`** / **`
 | Proposed code | Slot | What it covers |
 |---|---|---|
 | `APP.AGT` | module `MMM` | Agents App (AI App) product family |
-| `APP.AGT.210.201.DSK` | Command center / hub canvas | Agent HQ primary surface **(proposed slot)** |
+| `APP.AGT.210.201.DSK` | Command center / hub canvas | Agent CC primary surface **(proposed slot)** |
 
 # App layer migration candidates (CNTRL-T-039 / #370)
 

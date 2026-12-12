@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 0.2.0**
+**Version: 0.2.1**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **0.2.0** as the baseline after the refactor (v4 grammar plus the **APP** layer). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **0.2.1** (current). Baseline **0.2.0** followed the refactor (v4 grammar plus the **APP** layer). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
 
@@ -31,7 +31,7 @@ From here on, version bumps on this document follow the rules above. (`v4-*.yaml
 
 1. **3-letter mnemonic codes (`PPP.LLL.MMM`):** human-readable namespace for Tools, Packs, Plugins, Community Hubs.
 2. **Dual-tier dashboards (`CVS.DSH`):** Global Master Command Center (Zone 1) and Space Overview Dashboards (Zone 2), plus bento widget injection from installed Tools/Packs.
-3. **Tri-surface AI agents (`AGT`):** Global Pepper HQ (Zone 1), Space-scoped Agent objects (Zone 2), slide-over Co-Pilot Drawer (Zone 3 toggle).
+3. **Tri-surface AI agents (`AGT`):** Global Agent CC (Zone 1), Space-scoped Agent objects (Zone 2), slide-over Co-Pilot Drawer (Zone 3 toggle).
 
 Statuses in §4 were **audited against the live repo** (2026-10-24). Evidence paths are one-liners. Legend: ✅ implemented · 🧪 partial/scaffold · 📋 planned.
 
@@ -39,7 +39,7 @@ Statuses in §4 were **audited against the live repo** (2026-10-24). Evidence pa
 
 ## 1. Architectural recommendation: where the AI agent and dashboards live
 
-Central separates global identity from isolated UCAN-scoped Spaces, so both the Dashboard and the AI Agent (Pepper) use a two-tier architecture across Zone 1 (Channel Rail) and Zone 2 (Space Sidebar), rendering their interactive interfaces inside Zone 4 (Main Canvas) or a slide-over split drawer.
+Central separates global identity from isolated UCAN-scoped Spaces, so both the Dashboard and the AI Agent (Central agent) use a two-tier architecture across Zone 1 (Channel Rail) and Zone 2 (Space Sidebar), rendering their interactive interfaces inside Zone 4 (Main Canvas) or a slide-over split drawer.
 
 ```text
 ┌───────────────────┬──────────────────────┬───────────────────────────────────────────┐
@@ -47,10 +47,10 @@ Central separates global identity from isolated UCAN-scoped Spaces, so both the 
 │ (Global Macro)    │ (Active Space Scope) ├───────────────────────────────────────────┤
 │                   │                      │ ZONE 4: MAIN WORKSPACE CANVAS             │
 │ [🏠 Command Dsh]  │ [📊 Space Dashboard] │                                           │
-│ [🤖 Pepper HQ]    │                      │  Renders whichever mode is selected:      │
+│ [🤖 Agent CC]    │                      │  Renders whichever mode is selected:      │
 │ ───────────────── │ ▾ SPACE AGENTS       │  • Global Command Center Dashboard        │
 │ ▾ MY SPACES       │   🤖 Space Agent A   │  • Space Overview Dashboard (Bento Grid)  │
-│  🔒 Personal      │   🤖 Space Agent B   │  • Pepper AI HQ / Space Agent Chat        │
+│  🔒 Personal      │   🤖 Space Agent B   │  • Agent CC / Space Agent Chat            │
 │  💼 Work Space    │                      │  • Block Editor (Object Page)             │
 │                   │ ▾ OBJECT TYPES       │  • Query Views (Table / Kanban / Timeline)│
 │ ▾ COMMUNITY HUBS  │   ✅ Tasks (12)      │                                           │
@@ -66,11 +66,11 @@ Central separates global identity from isolated UCAN-scoped Spaces, so both the 
 
 ### B. AI agent: three access points
 
-Agents are both a global orchestrator ("Jarvis" / Pepper) and first-class database objects (`system/agent`) with UCAN-scoped memory.
+Agents are both a global orchestrator ("Jarvis" / Central agent) and first-class database objects (`system/agent`) with UCAN-scoped memory.
 
-1. **Global Pepper HQ Space → pinned on Channel Rail (SHL.CHN)**, directly below Master Command Center. Dedicated AI command environment: multi-agent workflows, procedural memory notes, local GGUF model downloads, MCP server permissions.
+1. **Global Agent CC Space → pinned on Channel Rail (SHL.CHN)**, directly below Master Command Center. Dedicated AI command environment: multi-agent workflows, procedural memory notes, local GGUF model downloads, MCP server permissions.
 2. **Space-scoped Agent objects → Space Sidebar (SHL.SPC)**, a Space Agents section right above Object Types. Custom agents created or installed via Packs. Clicking one opens chat in Zone 4 with RAG vector memory and tool permissions cryptographically restricted to that single Space.
-3. **Contextual Co-Pilot Drawer → Topbar toggle (SHL.TOP).** `[🤖 Ask Pepper]` button or Cmd+J slides open a narrow right-hand Co-Pilot Drawer (AGT.DRW) preloaded with the active object's context.
+3. **Contextual Co-Pilot Drawer → Topbar toggle (SHL.TOP).** `[🤖 Ask Central Agent]` button or Cmd+J slides open a narrow right-hand Co-Pilot Drawer (AGT.DRW) preloaded with the active object's context.
 
 ---
 
@@ -139,7 +139,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 |---|---|---|
 | SHL | Shell Frame (persistent rails) | HST Window Host & Design Tokens · CHN Zone 1 Channel Sidebar · SPC Zone 2 Widgets Sidebar · TOP Zone 3 Topbar · RSB Zone 5 Right Sidebar · SET Settings & Vault Admin |
 | CVS | Core Canvas (Zone 4 modes) | DSH Dashboard Canvas · BLK Block Editor Canvas · QRY Query Views Engine · SHR Shared Data UCAN Ledger · SCM Schema, Types & Templates |
-| AGT | Pepper AI & Agent Spaces | CMD Global Pepper HQ · OBJ Space-Scoped Agent Object View · DRW Co-Pilot Drawer · RTR Dual Model Router · ARB CRDT Conflict Arbiter |
+| AGT | Central agent & Agent Spaces | CMD Global Agent CC · OBJ Space-Scoped Agent Object View · DRW Co-Pilot Drawer · RTR Dual Model Router · ARB CRDT Conflict Arbiter |
 | MKT | Marketplace Storefront UI | STR Storefront Frame · **THB** Tab 1 Hubs · **TPK** Tab 2 Packs · **TTL** Tab 3 Tools · **TPL** Tab 4 Plugins |
 | TOL | Installed Tools (in-shell) | LDG Ledger-Finance · BIL Billbot · TIM Time-Engine · VOT Community-Engine Voting · CAL Finance & Tax Calculators |
 | PCK | Installed Packs (templates) | CRM Sovereign CRM · JRN Second-Brain Journal · *(third-party pack `MMM` codes registered when published)* |
@@ -175,7 +175,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 | 300–349 | Dashboard bento widgets (CVS.DSH mount) |
 | 350–399 | Rail, topbar & editor slash widgets (SHL / CVS.BLK mount) |
 | 400–499 | Modals, setup wizards & hardware flows |
-| 500–599 | Pepper AI & scoped agent hooks (AGT mount) |
+| 500–599 | Central agent & scoped agent hooks (AGT mount) |
 | 600–699 | Background sync, webhook & relay rules (ENG mount) |
 | 700–799 | **Reserved:** deprecation / migration shims |
 | 800–999 | **Reserved:** future mount points |
@@ -236,7 +236,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 
 - `SHL.CHN.010.001.DSK` Channel sidebar surface, subtle right border & top-left toggle (200 → 64 → 0px) (📋) — prior evidence (unverified, was ✅): `shell.slint` ZONE 1
 - `SHL.CHN.110.201.DSK` Global Pin 1: Master Command Center Dashboard button (📋)
-- `SHL.CHN.120.201.DSK` Global Pin 2: Pepper HQ Agent Space button (📋)
+- `SHL.CHN.120.201.DSK` Global Pin 2: Agent CC Agent Space button (📋)
 - `SHL.CHN.130.201.DSK` Open settings (gear) in the channel sidebar (📋) — `shell.slint`; approved 2026-12-03
 - `SHL.CHN.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` (📋) — prior evidence (unverified, was ✅): `main.rs` bind spaces
 - `SHL.CHN.210.201.DSK` `select_space(space_id)` switching active vault partition (📋) — prior evidence (unverified, was ✅): `UiIntent::SwitchSpace`
@@ -281,8 +281,8 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.TOP.140.101.DSK` Iroh P2P sync status pill (📋) — prior evidence (unverified, was 🧪): chrome present; not full live peer health
 - `SHL.TOP.140.401.DSK` Share Object UCAN context trigger (📋) — prior evidence (unverified, was 🧪): share button; placeholder target space
 - `SHL.TOP.140.402.DSK` Vault privacy ("Private vault") in the status bar (component `shell-status-bar`, item) (📋) — `status-bar.slint`; approved 2026-12-04
-- `SHL.TOP.150.101.DSK` Agent activity ("Pepper idle") in the status bar (component `shell-status-bar`, item) (📋) — `status-bar.slint`; approved 2026-12-04
-- `SHL.TOP.150.201.DSK` [🤖 Ask Pepper] Co-Pilot Drawer toggle (Cmd+J) (📋)
+- `SHL.TOP.150.101.DSK` Agent activity ("Central agent idle") in the status bar (component `shell-status-bar`, item) (📋) — `status-bar.slint`; approved 2026-12-04
+- `SHL.TOP.150.201.DSK` [🤖 Ask Central Agent] Co-Pilot Drawer toggle (Cmd+J) (📋)
 - `SHL.TOP.180.101.DSK` Object stats in the status bar (word and open-task counts) (component `shell-status-bar`, item) (📋) — `status-bar.slint`; approved 2026-12-04
 
 **SHL.RSB — Zone 5: Right Sidebar**
@@ -444,24 +444,24 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `CVS.SCM.220.202.DSK` Apply template to new object (📋)
 - `CVS.SCM.230.210.DSK` Delete property, in the property detail sidebar (User properties only) (📋) — `type-edit-sidebar.slint` (#195)
 
-### Layer 3: AGT — Pepper AI & Agent Spaces
+### Layer 3: AGT — Central agent & Agent Spaces
 
-**AGT.CMD — Global Pepper HQ**
+**AGT.CMD — Global Agent CC**
 
-- `AGT.CMD.110.201.DSK` Stop all button in the Pepper HQ header: cancels every agent session and declines every waiting approval (📋) — #141; logic in `plugins/ai/src/agent/run.rs` (`SessionRegistry::stop_all`)
-- `AGT.CMD.110.202.DSK` Front-desk agent picker in the Pepper HQ header (🧪) — `plugins/ai/ui/agt/cmd.slint`; tests: `agt_cmd_110_202_*` (#143)
+- `AGT.CMD.110.201.DSK` Stop all button in the Agent CC header: cancels every agent session and declines every waiting approval (📋) — #141; logic in `plugins/ai/src/agent/run.rs` (`SessionRegistry::stop_all`)
+- `AGT.CMD.110.202.DSK` Front-desk agent picker in the Agent CC header (🧪) — `plugins/ai/ui/agt/cmd.slint`; tests: `agt_cmd_110_202_*` (#143)
 - `AGT.CMD.210.201.DSK` Multi-agent command center UI (🧪) — `plugins/ai/ui/agt/cmd.slint`; tests: `agt_cmd_210_201_*`
-- `AGT.CMD.230.101.DSK` Agent task board in Pepper HQ (🧪) — tests: `agt_cmd_230_101_*` (#143)
+- `AGT.CMD.230.101.DSK` Agent task board in Agent CC (🧪) — tests: `agt_cmd_230_101_*` (#143)
 - `AGT.CMD.210.202.DSK` Background task monitor (📋)
 - `AGT.CMD.210.203.DSK` Procedural memory browser (📋)
 - `AGT.CMD.210.204.DSK` Choose which device runs scheduled agent work (🧪) — `plugins/ai/ui/agt/obj.slint`; tests: `agt_cmd_210_204_*` (#145)
 - `AGT.CMD.210.205.DSK` Open an agent run's effect trace and undo it (📋) — #141; logic in `plugins/ai/src/agent/run.rs` (`undo_run`)
-- `AGT.CMD.210.208.DSK` Waiting on you: tool calls waiting for the owner's approval, in Pepper HQ (📋) — #141; logic in `plugins/ai/src/agent/run.rs` (`ApprovalQueue`)
-- `AGT.CMD.220.201.DSK` Schedules and triggers list in Pepper HQ (🧪) — `plugins/ai/ui/agt/cmd.slint`; tests: `agt_cmd_220_201_*` (#145)
-- `AGT.CMD.310.101.DSK` Agents card in Pepper HQ (🧪) — tests: `agt_cmd_310_101_*` (#143)
-- `AGT.CMD.310.102.DSK` Waiting on you card in Pepper HQ (📋) — shares `AGT.CMD.210.208.DSK` surface (#143)
+- `AGT.CMD.210.208.DSK` Waiting on you: tool calls waiting for the owner's approval, in Agent CC (📋) — #141; logic in `plugins/ai/src/agent/run.rs` (`ApprovalQueue`)
+- `AGT.CMD.220.201.DSK` Schedules and triggers list in Agent CC (🧪) — `plugins/ai/ui/agt/cmd.slint`; tests: `agt_cmd_220_201_*` (#145)
+- `AGT.CMD.310.101.DSK` Agents card in Agent CC (🧪) — tests: `agt_cmd_310_101_*` (#143)
+- `AGT.CMD.310.102.DSK` Waiting on you card in Agent CC (📋) — shares `AGT.CMD.210.208.DSK` surface (#143)
 - `AGT.CMD.310.103.DSK` Usage per provider card (🧪) — `plugins/ai/src/agent/hub/usage.rs`; tests: `agt_cmd_310_103_*` (#143)
-- `AGT.CMD.320.201.DSK` Front-desk chat at the top of Pepper HQ (🧪) — tests: `agt_cmd_320_201_*` (#143)
+- `AGT.CMD.320.201.DSK` Front-desk chat at the top of Agent CC (🧪) — tests: `agt_cmd_320_201_*` (#143)
 - `AGT.CMD.310.201.DSK` Local GGUF model downloader & manager (📋)
 
 **AGT.OBJ — Space-Scoped Agent Object View**
@@ -711,7 +711,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 |---|---|---|
 | `CT.DT.UI.001.001` Win11 4-zone shell | `SHL.HST.010.001.DSK` / `SHL.HST.030.001.WIN` | Split host vs Win packaging |
 | `CT.DT.VT.001.001` VaultManager bootstrap | `ENG.VLT.210.201.COR` | |
-| `CT.DT.AG.001.001` Pepper agent crate | `AGT.RTR.210.201.COR` | Router trait only → 🧪 |
+| `CT.DT.AG.001.001` Central agent crate | `AGT.RTR.210.201.COR` | Router trait only → 🧪 |
 | `CT.DT.SY.001.001` Iroh / UCAN | `ENG.SYN.210.401.COR` | |
 | `CT.CX.DV.001.001` Docs / Dewey ingest | `ENG.OPS.010.101.BLD` | Ops/docs gate |
 
@@ -829,6 +829,10 @@ When sprint/YAML catches up: wiki folder vs widgets rail on `SHL.SPC.260.201`, S
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" Getting started → Dewey index changelog.
+
+### 0.2.1 (2026-12-12)
+
+Label rename approved directly by Powerline (CNTRL-T-040, #368): built-in AI agent user-facing name **Central agent** / **Central Agent**; global command surface **Agent CC** (was Pepper HQ / Agent HQ). AGT layer description **Central agent & Agent Spaces**; **CMD Global Agent CC**. Dewey IDs unchanged.
 
 ### 0.2.0 (2026-12-12)
 
