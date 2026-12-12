@@ -11,7 +11,7 @@ This guide names **six extension types** (what you are building), **Community Te
 
 Addressing uses Dewey v4: `LLL.MMM.CCC.III.PPP`. The last segment `PPP` is a **platform** (`DSK`, `COR`, `SVR`, …), never an ownership marker. Say **property**, never relation.
 
-Stack model: [`docs/ARCHITECTURE.md`](../../ARCHITECTURE.md). Plugin seams and `[permissions]`: [`central-plugin-sdk`](../../../crates/plugin-sdk/README.md). Registry (read-only): [`docs/taxonomy/dewey.md`](../../taxonomy/dewey.md).
+Stack model: [`docs/ARCHITECTURE.md`](../../ARCHITECTURE.md). Plugin seams and `[permissions]`: [`central-plugin-sdk`](../../../crates/plugin-sdk/README.md). Registry (read-only): [`docs/taxonomy/dewey.md`](../../taxonomy/dewey.md). Canonical **types and properties** catalogue: §9 (Unified Object Type and Property Library).
 
 ---
 
@@ -225,6 +225,8 @@ Central examples: **CRM** / **Journal** injectors (`PCK.CRM`, `PCK.JRN`), **`pac
 
 **Dewey map:** `PCK.CRM.110.201.DSK`, `PCK.JRN.110.201.DSK`; other pack folders **(proposed)** `PCK.<MMM>` until registered.
 
+**Library reuse:** `contents.object_types` and `contents.property_definitions` MUST reference **canonical library ids** (§9) where a match exists — not ad hoc display names. Today’s `type-pack.json` uses human names; `install_type_pack` slug-matches and reuses (`crates/installed-surfaces/src/type_pack.rs`); the unified library makes that explicit in manifests **(proposed `library_id` fields)**.
+
 #### 1.5.1 Pack vs Community Template
 
 | | **Pack** | **Community Template** |
@@ -360,7 +362,7 @@ A template bundle MUST be **self-contained** (all render assets addressable from
 | **`subtype`** | One of §1.7.1 (`object`, `shell_layout`, `dashboard`, `editor`, `view`, `canvas`). |
 | **`surfaces`** | One or more of the six surface kinds (§3): `canvas`, `widget`, `sidebar`, `taskbar`, `wear_os`, `phone`. |
 | **`assets`** | Content-addressed blobs (layouts, block trees, icons) referenced by **`cid`**; thumbnails optional. |
-| **`compatibility`** | **(proposed)** `min_shell_version`, `required_types[]`, optional `required_tools[]` — parallel to pack tool dependencies in `manifest.json`. |
+| **`compatibility`** | **(proposed)** `min_shell_version`, `required_types[]` (**canonical** `lib:type:*` ids from §9), optional `required_tools[]` — parallel to pack tool dependencies in `manifest.json`. |
 
 **Manifest example (proposed)** — standalone Community Template; embedded copies omit top-level pack `signature` when nested under `community_templates[]`:
 
@@ -416,10 +418,12 @@ A template bundle MUST be **self-contained** (all render assets addressable from
         "assets": { "view": "bafy…" }
       }
     ],
-    "object_types": [{ "name": "Transaction", "properties": ["Amount", "Status"] }],
+    "object_types": [
+      { "library_id": "lib:type:transaction", "name": "Transaction", "properties": ["lib:prop:amount", "lib:prop:status"] }
+    ],
     "property_definitions": [
-      { "name": "Amount", "format": "number" },
-      { "name": "Status", "format": "select", "options": [{ "name": "Posted" }] }
+      { "library_id": "lib:prop:amount", "name": "Amount", "format": "number" },
+      { "library_id": "lib:prop:status", "name": "Status", "format": "select", "options": [{ "name": "Posted" }] }
     ],
     "seeded_objects": [
       { "type": "note", "title": "Pack readme", "body_cid": "bafy…" }
@@ -657,7 +661,7 @@ flowchart TD
 5. **External auth + sync, no product UI?** → **Connector** (`conn-anytype-mcp`; not the Finance **Plugin** crate as a whole).
 6. **Installable template bundle delivered as code** (Rust/JSON injector, `install_type_pack`)? → **Pack** (if step 1 did not already classify content-only uploads).
 7. **Otherwise → Extension** (catch-all — UI hosts, `hw-*`, Wasm glue).
-8. Then **ownership tier** (§2) and **surface(s)** (§3.6). **Tools** never own surfaces; hosts call Tools. **Community Templates** declare `surfaces` + `subtype` in the portable manifest (§1.7.2); embedded copies keep tier metadata but trust follows the **Pack signature** when bundled.
+8. Then **ownership tier** (§2) and **surface(s)** (§3.6), and **library reuse** (§9) for any new type/property names in packs or templates. **Tools** never own surfaces; hosts call Tools. **Community Templates** declare `surfaces` + `subtype` in the portable manifest (§1.7.2); `compatibility.required_types[]` uses canonical **`lib:type:*`** ids.
 
 ---
 
@@ -725,10 +729,83 @@ Tools/connectors with no `MKT` entry stay **local tier** until wired into a pack
 
 ---
 
-## 9. Related reading
+## 9. Unified Object Type and Property Library
+
+### 9.1 Purpose
+
+The **Unified Object Type and Property Library** is the exhaustive catalogue of object types and properties Central (and the ecosystem) can name — as complete as we can make it over time. It is the **single source** developers, users, pack authors, and Community Template publishers **pull from** when defining schema or declaring dependencies.
+
+It extends the content-model tables ([`docs/content-model/types.md`](../../content-model/types.md), [`properties.md`](../../content-model/properties.md)) and the runtime enums in [`crates/db-core/src/types.rs`](../../../crates/db-core/src/types.rs) (`ObjectType`, `PropertyFormat`), but is meant to grow **beyond** what ships in any one Space.
+
+**Follow-up:** Populating the full library is **out of scope** for CNTRL-T-039; this section defines the model and seed examples only.
+
+### 9.2 Not in the base install
+
+The **full** library does **not** ship with the base app install. Alpha Spaces still get the **seed library** via `install_central_seed_library` (`ENG.VLT.250.203.COR`, [`crates/db-core/src/catalog.rs`](../../../crates/db-core/src/catalog.rs)) — the built-in types listed in `types.md` — but that is a **subset**, not the unified catalogue.
+
+| Delivery | Status | Consumption |
+|----------|--------|-------------|
+| **Human reference** | [`types.md`](../../content-model/types.md) / [`properties.md`](../../content-model/properties.md) today | Docs + PR review |
+| **Browsable in-app catalogue** | **(proposed)** Extension Library or Types panel (`CVS.SCM`) “Library” tab | Pick types/properties when editing a Space; “did you mean” on create |
+| **Machine-readable registry** | **(proposed)** `packs/unified-library/registry.json` (or dedicated repo) versioned beside packs | SDK, `install_type_pack`, pack linter, Community Template `compatibility` resolver |
+| **Pack / template manifests** | **(proposed)** `library_id` on `contents.object_types` / `property_definitions` and `required_types[]` | Install-time alias + format checks (§9.4) |
+
+### 9.3 Why it exists
+
+Without a shared catalogue, **near-duplicate** types and properties appear when users, packs, or hubs use slightly different names for the same concept — e.g. **Person** vs **Contact** vs **Contacts**, or **Due date** vs `due_date` vs **deadline**. Those duplicates fragment views, packs, and templates. The library gives one **canonical** entry per concept and maps synonyms to it.
+
+### 9.4 Reuse rule
+
+| Actor | Rule |
+|-------|------|
+| **Users** | Before creating a custom type or property in the UI, **search the library** (proposed in-app browse). Prefer an existing canonical entry. |
+| **Developers** | New built-ins go through `types.md` / `properties.md` and `ObjectType` only when the core app needs them (existing content-model rules). |
+| **Pack authors** | `contents.object_types` / `property_definitions` MUST list **`library_id`** when the concept exists in the library; display `name` is optional UI text. |
+| **Community Template authors** | `compatibility.required_types[]` MUST use **`lib:type:<key>`** canonical ids, not free-text labels. |
+
+**Today’s partial behaviour:** `install_type_pack` already **reuses** types when `slug(name)` or case-insensitive singular name matches (`type_pack.rs`), and **skips** properties when the same key exists with a **different** `PropertyFormat` (`skipped_properties`). The unified library makes those rules explicit and alias-aware **(proposed)**.
+
+### 9.5 Canonical registry and aliases **(proposed model)**
+
+**Canonical id format** (stable wire key, not a Dewey ID):
+
+- Types: `lib:type:<key>` where `<key>` is `snake_case` (same normalization as `type_pack::slug`: lowercase, non-alphanumerics → `_`).
+- Properties: `lib:prop:<key>` with the same rules.
+
+**Dewey relationship:** Registered definition codes stay on the content-model rows only — e.g. `ENG.VLT.310.222.COR` (**Person**), `ENG.VLT.320.222.COR` (**Due date**). A library entry **references** at most one such code when the row exists; do **not** invent new `ENG.VLT.*` codes in this guide. UI/feature Dewey (`CVS.SCM.*`, `PCK.*`) is unrelated to `lib:*` ids.
+
+| Mechanism | Definition |
+|-----------|------------|
+| **Aliases / synonyms** | Extra strings on a library entry (`contacts`, `contact`, `human` → `lib:type:person`). |
+| **Normalisation** | Compare after trim, lower-case, plural stripping **(proposed)**, separator fold (`due-date` → `due_date`). |
+| **Near-match detection** | At **user create-type** and at **pack/template install** **(proposed)** UI: Levenshtein / token overlap against aliases; show **“Did you mean `lib:type:person`?”** |
+| **On clash** | **(proposed)** resolver picks one of: **map** (install uses canonical id), **merge** (user confirms combining), **namespace** (keep separate only when publisher sets explicit `namespace:` prefix and library has no match — last resort). |
+| **Format compatibility** | Same canonical property, different `PropertyFormat` → **block** install (today: `skipped_properties` in `TypePackInstall`); user must rename or fix the pack. |
+| **New entries** | Propose row in `types.md` / `properties.md` + **(proposed)** `registry.json` PR; Powerline / content-model review (existing AGENTS rules). |
+| **Versioning** | Registry `version` semver; entries may set `deprecated: true` and `replaced_by: "lib:type:…"`; packs declare `min_library_version` **(proposed)**. |
+
+### 9.6 Seed examples (illustrative only)
+
+Real types/properties from this repo — **not** the full library.
+
+| Canonical id | Display name | Aliases (examples) | Dewey (registered) | In code / install today |
+|--------------|--------------|-------------------|--------------------|-------------------------|
+| `lib:type:note` | Note | `page`, `document` (informal) | `ENG.VLT.310.219.COR` | `ObjectType::Note`; seed library |
+| `lib:type:task` | Task | `todo`, `action item` **(proposed)** | `ENG.VLT.310.234.COR` | `ObjectType::Task`; seed library |
+| `lib:type:person` | Person | `contact`, `contacts`, `human` | `ENG.VLT.310.222.COR` | `ObjectType::Person`; CRM pack (`types.md` Anytype equiv. `contact`) |
+| `lib:type:transaction` | Transaction | `txn`, `ledger entry` **(proposed)** | `ENG.VLT.310.237.COR` | `ObjectType::Transaction`; `pack-freelance-ops/type-pack.json` |
+| `lib:prop:due_date` | Due date | `dueDate`, `deadline`, `due` **(proposed)** | `ENG.VLT.320.222.COR` | Task property; `PropertyFormat::Date` |
+| `lib:prop:status` | Status | `stage`, `state` **(proposed)** | `ENG.VLT.320.270.COR` | Task **Select**; board columns |
+
+**System types** (`system/template`, `system/type`, `system/property`, …) stay **locked** tier (`schema_tier.rs`, `types.md`); the library lists them for reference but packs cannot redefine them.
+
+---
+
+## 10. Related reading
 
 - [`docs/developers/README.md`](../README.md) §7  
 - [`crates/plugin-sdk/README.md`](../../../crates/plugin-sdk/README.md)  
 - [`docs/rules/agent-mandate.md`](../../rules/agent-mandate.md)  
 - [`docs/taxonomy/v4-modules.yaml`](../../taxonomy/v4-modules.yaml)  
-- Content catalog when adding types/properties: [`docs/content-model/types.md`](../../content-model/types.md)
+- Content catalog (canonical definitions today): [`docs/content-model/types.md`](../../content-model/types.md), [`properties.md`](../../content-model/properties.md)  
+- Pack install reuse/skips: [`crates/installed-surfaces/src/type_pack.rs`](../../../crates/installed-surfaces/src/type_pack.rs)

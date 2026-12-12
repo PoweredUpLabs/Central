@@ -126,7 +126,8 @@ git grep "CVS.BLK.140.003"
 ## 7. Building a tool, plugin or pack
 
 Full taxonomy (App, Plugin, Tool, Connector, Pack, Extension catch-all), **Community
-Templates**, ownership tiers, and surfaces: [`sdk/extension-types.md`](sdk/extension-types.md).
+Templates**, unified type/property library (§9), ownership tiers, and surfaces:
+[`sdk/extension-types.md`](sdk/extension-types.md).
 
 | You want to add | Put it in | Layer |
 |---|---|---|
