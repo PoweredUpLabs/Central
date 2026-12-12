@@ -20,7 +20,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
-- **CNTRL-F-050 / #263** (PR #PRNUM, branch `claude/project-thread-1rvztx`, replaces draft PR #267):
+- **CNTRL-F-050 / #263** (PR #314, branch `claude/project-thread-1rvztx`, replaces draft PR #267):
   bank setup modal. Plugins can show a setup panel in a centred modal with steps and a Back,
   Next, Cancel, Done footer (`CVS.PNL.030.001`, `CVS.PNL.030.201`); installed plugins' commands
   show in Ctrl+K. The Finance plugin's Connect a bank is now three steps (choose SimpleFIN or
