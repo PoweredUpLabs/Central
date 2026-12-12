@@ -434,6 +434,8 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `AGT.CMD.210.201.DSK` Multi-agent command center UI (📋)
 - `AGT.CMD.210.202.DSK` Background task monitor (📋)
 - `AGT.CMD.210.203.DSK` Procedural memory browser (📋)
+- `AGT.CMD.210.204.DSK` Run on device: pick which of the owner's devices runs a schedule's agent work (📋) — #145, `plugins/ai/ui/agt/sched.slint`, tests: `agt_cmd_210_204_*`
+- `AGT.CMD.220.201.DSK` Schedules list in Pepper HQ: schedules and triggers are objects in the vault; rows share the code and differ by `accessible-value` `schedule:<id>` (📋) — #145, `plugins/ai/ui/agt/sched.slint`, tests: `agt_cmd_220_201_*`
 - `AGT.CMD.310.201.DSK` Local GGUF model downloader & manager (📋)
 
 **AGT.OBJ — Space-Scoped Agent Object View**
@@ -797,3 +799,4 @@ Figma "Central — Team Library" Getting started → Dewey index changelog.
 |---|---|---|
 | 2026-12-11 | Created changelog section; added taxonomy ↔ Figma parity rule to AGENTS.md | Claude |
 | 2026-12-12 | Added `CVS.PNL` (plugin panels) with `CVS.PNL.030.001.DSK` setup modal and `CVS.PNL.030.201.DSK` footer; added `PLG.BNK.410.301`, `410.401`, `510.101`, `510.201` (bank setup modal, CNTRL-F-050, #263). Moved from `dewey-proposed.md` | Claude |
+| 2026-12-12 | Added `AGT.CMD.210.204.DSK` (Run on device picker) and `AGT.CMD.220.201.DSK` (Schedules list) to Layer 3 AGT.CMD (#145, CNTRL-F-019 part A). Catalog: Schedule `ENG.VLT.310.244`, Trigger `ENG.VLT.310.245`, properties `ENG.VLT.320.300`–`310` in `docs/content-model/` | Claude |

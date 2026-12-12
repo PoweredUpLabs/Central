@@ -40,6 +40,7 @@ Sorted by name.
 | Name | Dewey code | Class | Format | Set by | Applies to | Description | Anytype equivalent | Suggested pack | Target |
 |---|---|---|---|---|---|---|---|---|---|
 | Added date | `ENG.VLT.320.201.COR` | system | Date | App | File types | When the file was added to the vault. | `addedDate` | — | Later |
+| Agent | `ENG.VLT.320.300.COR` | pack | Objects (Agent) | User | Schedule, Trigger | The agent that does the work. Stored as `agent`; #141 and #143 add it to Agent run, Rule and Task. | — | AI plugin (`plugins/ai`) | With pack |
 | Album | `ENG.VLT.320.202.COR` | pack | Short text | User | Audio | The album a track belongs to. | `audioAlbum` | Media files (proposed) | With pack |
 | Allowed types | `ENG.VLT.320.203.COR` | system | Objects (Type) | User | Property | For a property that links objects, the types it may point to. | `relationFormatObjectTypes` | — | Alpha |
 | Aperture | `ENG.VLT.320.204.COR` | pack | Short text | App | Image | Camera aperture read from the photo. | `aperture` | Media files (proposed) | With pack |
@@ -62,6 +63,7 @@ Sorted by name.
 | Done | `ENG.VLT.320.221.COR` | system | Checkbox | User | Task | Whether the task is finished; a done task strikes its title. | `done` | — | Alpha |
 | Due date | `ENG.VLT.320.222.COR` | user (default) | Date | User | Task | When the task should be finished. | `dueDate` | — | Alpha |
 | Email | `ENG.VLT.320.223.COR` | pack | Email | User | Person | An email address. | `email` | Sovereign CRM (`PCK.CRM`) | With pack |
+| Enabled | `ENG.VLT.320.301.COR` | pack | Checkbox | User | Schedule, Trigger | Whether the schedule or trigger runs at all; on by default. Stored as `enabled`. | — | AI plugin (`plugins/ai`) | With pack |
 | Exposure | `ENG.VLT.320.224.COR` | pack | Short text | App | Image | Exposure time read from the photo. | `exposure` | Media files (proposed) | With pack |
 | Favorite | `ENG.VLT.320.225.COR` | system | Checkbox | User | Every object | Pins the object to the Space's favorites. | `isFavorite` | — | Alpha |
 | Featured properties | `ENG.VLT.320.226.COR` | system | Objects (Property) | User | Every object | The properties shown in the header under the title. | `featuredRelations` | — | Alpha |
@@ -82,6 +84,7 @@ Sorted by name.
 | Last modified by | `ENG.VLT.320.240.COR` | system | Objects (Space member) | App | Every object | The member who made the latest change. | `lastModifiedBy` | — | Alpha |
 | Last modified date | `ENG.VLT.320.241.COR` | system | Date | App | Every object | When the latest change was made. | `lastModifiedDate` | — | Alpha |
 | Last opened date | `ENG.VLT.320.242.COR` | system | Date | App | Every object | When the object was last opened on this account's devices. | `lastOpenedDate` | — | Alpha |
+| Last run | `ENG.VLT.320.302.COR` | pack | Objects (Agent run) | App | Schedule, Trigger | The Agent run the latest run left. Stored as `last_run`. | — | AI plugin (`plugins/ai`) | With pack |
 | Last used date | `ENG.VLT.320.243.COR` | system | Date | App | Type | When the type was last picked, so pickers can list recent types first. | `lastUsedDate` | — | Later |
 | Layout | `ENG.VLT.320.244.COR` | system | Select | User | Every object | How this object opens (`ObjectLayout`; same slugs as the type default). | `layout` | — | Alpha |
 | Library | `ENG.VLT.320.286.COR` | user (default) | Select | User | Note | The note's library code in a Zettelkasten, such as 100.1; sorting by it keeps related notes together. Shown in a note's header (#198). | — | — | Alpha |
@@ -95,6 +98,7 @@ Sorted by name.
 | Mood | `ENG.VLT.320.252.COR` | pack | Select | User | Journal entry | How the day felt. | `mood` | Second-Brain Journal (`PCK.JRN`) | With pack |
 | Music genre | `ENG.VLT.320.253.COR` | pack | Short text | User | Audio | Genre of the track. | `audioGenre` | Media files (proposed) | With pack |
 | Name | `ENG.VLT.320.254.COR` | system | Short text | User | Every object | The object's title. | `name` | — | Alpha |
+| Next run | `ENG.VLT.320.303.COR` | pack | Date | App | Schedule | When the schedule runs next, in the running device's local time; cleared when Run on device changes. Stored as `next_run`. | — | AI plugin (`plugins/ai`) | With pack |
 | Option color | `ENG.VLT.320.255.COR` | system | Select | User | Property option | The color of the option's pill. | `relationOptionColor` | — | Alpha |
 | Origin | `ENG.VLT.320.256.COR` | system | Select | App | Every object | How the object came in: created, imported, pasted or clipped. | `origin` | — | Later |
 | Permissions | `ENG.VLT.320.257.COR` | system | Select | User | Space member | What the member may do in the Space; Central backs it with a UCAN grant. | `participantPermissions` | — | Later |
@@ -102,10 +106,13 @@ Sorted by name.
 | Plural name | `ENG.VLT.320.259.COR` | system | Short text | User | Type | The name used for lists, such as Tasks. | `pluralName` | — | Alpha |
 | Priority | `ENG.VLT.320.260.COR` | user (default) | Select | User | Task | How urgent the task is; ships with High, Medium and Low. | `priority` | — | Alpha |
 | Progress | `ENG.VLT.320.261.COR` | pack | Number | User | Goal | How far along the goal is, as a percent. | `progress` | Goals & planning (proposed) | With pack |
+| Prompt | `ENG.VLT.320.304.COR` | pack | Long text | User | Schedule, Trigger | What the agent is asked to do on each run. Stored as `prompt`. | — | AI plugin (`plugins/ai`) | With pack |
 | Properties view | `ENG.VLT.320.288.COR` | system | Select | User | Type | How the header's featured properties are drawn: Line (one row, dot-separated) or List (one per line). Older `collapsible` and `hidden` values read as Line. Set by the Layout widget (`SHL.RSB.320.203.DSK`); stored as `properties_view` (#204; code proposed). | — (Anytype has no stored key for this) | — | Alpha |
 | Query source | `ENG.VLT.320.262.COR` | system | Objects (Type, Property) | User | Query | The types and property rules the query watches. | `setOf` | — | Alpha |
 | Released year | `ENG.VLT.320.263.COR` | pack | Number | User | Audio | Year the track came out. | `releasedYear` | Media files (proposed) | With pack |
+| Repeat | `ENG.VLT.320.305.COR` | pack | Short text | User | Schedule | When it runs: `daily 08:00`, `weekdays 08:00`, or `every 2h` / `every 30m`. Stored as `repeat`. | — | AI plugin (`plugins/ai`) | With pack |
 | Routing preference | `ENG.VLT.320.264.COR` | pack | Select | User | Agent | Whether the agent uses a local model, a remote one, or picks per task. | — | AI plugin (`plugins/ai`) | With pack |
+| Run on device | `ENG.VLT.320.306.COR` | pack | Select | User | Schedule, Trigger | Which of the owner's devices runs the work (`AGT.CMD.210.204.DSK`); empty means nothing runs. Stored as `run_on_device`. | — | AI plugin (`plugins/ai`) | With pack |
 | Shared with | `ENG.VLT.320.289.COR` | system | Structured (app only) | App | Every object | Who can reach this object (people, Spaces, AI, plugins, public pages), how, and whether they see private properties. Computed from the access ledger, never stored, and shown only to the owner. | — (Anytype keeps sharing in space invites) | — | Alpha |
 | Size | `ENG.VLT.320.265.COR` | system | Number | App | File, Image | File size in bytes. | `sizeInBytes` | — | Alpha |
 | Snippet | `ENG.VLT.320.266.COR` | system | Long text | App | Every object | A short preview of the body; it stands in for the title on a note without one. | `snippet` | — | Alpha |
@@ -126,6 +133,10 @@ Sorted by name.
 | Up | `ENG.VLT.320.284.COR` | user (default) | Objects (one) | User | Note | The note or map one level up in a Zettelkasten. Stored as `parent`, the same key #196 uses for dependents; shown as **Up** in a note's header (#198). | — | — | Alpha |
 | URL | `ENG.VLT.320.281.COR` | user (default) | URL | User | Any type that adds it | A web address. | `url` | — | Later |
 | View definition | `ENG.VLT.320.282.COR` | system | Structured (app only) | User, through view controls | View | The view's layout, filters, sorts, columns and grouping, kept together. | — (Anytype keeps it inside the query or collection) | — | Alpha |
+| Watch Space | `ENG.VLT.320.307.COR` | pack | Short text | User | Trigger | The Space the trigger watches; empty means the trigger's own Space. Stored as `watch_space`. | — | AI plugin (`plugins/ai`) | With pack |
+| Watch type | `ENG.VLT.320.308.COR` | pack | Short text | User | Trigger | Type key of the objects the trigger watches, such as `task`. Stored as `watch_type`. | — | AI plugin (`plugins/ai`) | With pack |
+| Watch value | `ENG.VLT.320.309.COR` | pack | Short text | User | Trigger | For Status changed, the new status (for example Done); for Property changed, `key` or `key=value`. Empty matches any change. Stored as `watch_value`. | — | AI plugin (`plugins/ai`) | With pack |
+| When | `ENG.VLT.320.310.COR` | pack | Select | User | Trigger | Which change fires the trigger: Object created, Property changed or Status changed. Stored as `when`. | — | AI plugin (`plugins/ai`) | With pack |
 | Width | `ENG.VLT.320.283.COR` | system | Number | App | Image | Width in pixels. | `widthInPixels` | — | Alpha |
 | Across | `ENG.VLT.320.285.COR` | user (default) | Objects | User | Note | Related notes across the Zettelkasten, outside the Up line. Stored as `across`; shown in a note's header (#198). | — | — | Alpha |
 
@@ -135,8 +146,8 @@ Sorted by name.
 |---|---|---|---|---|
 | system | 38 | 13 | — | 51 |
 | user (default) | 10 | 2 | — | 12 |
-| pack | — | — | 24 | 24 |
-| **Total** | **48** | **15** | **24** | **87** |
+| pack | — | — | 35 | 35 |
+| **Total** | **48** | **15** | **35** | **98** |
 
 ## Notes
 

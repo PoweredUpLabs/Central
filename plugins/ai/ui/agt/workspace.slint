@@ -5,8 +5,9 @@ import { AgtCommandCenter } from "cmd.slint";
 import { AgtObjectView } from "obj.slint";
 import { AgtCentralTalkDrawer } from "drw.slint";
 import { AgtConflictCard } from "arb.slint";
+import { AgtSchedules, AgtScheduleBridge, ScheduleRow, DeviceRow } from "sched.slint";
 
-export { AgtBridge }
+export { AgtBridge, AgtScheduleBridge, ScheduleRow, DeviceRow }
 
 export component AgtWorkspaceHost inherits Window {
     title: "Central — Pepper";
@@ -42,6 +43,7 @@ export component AgtWorkspaceHost inherits Window {
                 }
             }
             AgtConflictCard { }
+            AgtSchedules { }
             AgtCommandCenter {
                 vertical-stretch: 1;
             }

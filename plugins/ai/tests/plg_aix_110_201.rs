@@ -8,13 +8,32 @@ use central_plugin_sdk::TypeRegistration;
 fn plg_aix_110_201_describes_agent_type_pack() {
     static REG: AgentTypeRegistration = AgentTypeRegistration;
     let types = REG.types();
-    assert_eq!(types.len(), 1);
-    assert_eq!(types[0].key, "system/agent");
-    assert_eq!(types[0].name, "Agent");
-    assert_eq!(types[0].property_keys.len(), 3);
+    let agent = types
+        .iter()
+        .find(|t| t.key == "system/agent")
+        .expect("Agent type");
+    assert_eq!(agent.name, "Agent");
+    assert_eq!(agent.property_keys.len(), 3);
 
+    // Schedule and Trigger (#145), each listing only registered properties.
     let props = REG.properties();
-    assert_eq!(props.len(), 3);
+    for (key, name) in [
+        ("system/schedule", "Schedule"),
+        ("system/trigger", "Trigger"),
+    ] {
+        let ty = types.iter().find(|t| t.key == key).expect(key);
+        assert_eq!(ty.name, name);
+        for prop in &ty.property_keys {
+            assert!(
+                props.iter().any(|p| &p.key == prop),
+                "{key} lists unknown {prop}"
+            );
+        }
+    }
+    let mut keys: Vec<_> = props.iter().map(|p| p.key.as_str()).collect();
+    keys.sort_unstable();
+    keys.dedup();
+    assert_eq!(keys.len(), props.len(), "one entry per property key");
     assert!(props.iter().any(|p| p.key == "routing_preference"
         && p.default.as_ref() == Some(&serde_json::json!("hybrid_local_first"))));
     assert!(props

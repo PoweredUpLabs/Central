@@ -85,6 +85,7 @@ Sorted by name.
 | Query | `ENG.VLT.310.227.COR` | system | Query | A live list of every object that matches chosen types and property rules. | `set` | — | Alpha | `ObjectType::Query` |
 | Receipt | `ENG.VLT.310.228.COR` | pack | Page | Proof of a purchase. | — | [`pack-freelance-ops`](../../packs/pack-freelance-ops/type-pack.json) (Packs tab, or with a plugin that needs it) | With pack | `ObjectType::Receipt` |
 | Recipe | `ENG.VLT.310.229.COR` | pack | Page | Ingredients and steps for a dish. | `recipe` | Kitchen (proposed) | With pack | `ObjectType::Recipe` |
+| Schedule | `ENG.VLT.310.244.COR` | pack | Page | Runs an agent on a timetable (Repeat) on one of the owner's devices (Run on device); each run leaves an Agent run linked in Last run. Registered by the AI plugin when it is on; hidden when the plugin is off (#145). | — | AI plugin (`plugins/ai`) | With pack | `agent::schedule::SCHEDULE_TYPE` (`system/schedule`) |
 | Share grant | `ENG.VLT.310.230.COR` | system | System | A record of who was given access to what, used to list and revoke shares. | — | — | Later | `ObjectType::ShareGrant` |
 | Show log | `ENG.VLT.310.231.COR` | pack | Page | A record of a show or production that was worked. | — | `pack-community-events` | With pack | `ObjectType::ShowLog` |
 | Space | `ENG.VLT.310.232.COR` | system | System | A separate workspace with its own objects, members and settings. | `space`, `spaceView` | — | Alpha | `SpaceConfig` |
@@ -93,6 +94,7 @@ Sorted by name.
 | Template | `ENG.VLT.310.235.COR` | system | Page | A starting point for new objects of one type, with preset properties and body. | `template` | — | Alpha | `ObjectType::Template` |
 | Time block | `ENG.VLT.310.236.COR` | pack | Page | A scheduled span of time on the timeline. | — | [`pack-freelance-ops`](../../packs/pack-freelance-ops/type-pack.json) (Packs tab, or with a plugin that needs it) | With pack | `ObjectType::TimeBlock` |
 | Transaction | `ENG.VLT.310.237.COR` | pack | Page | Money in or out of an account. | — | [`pack-freelance-ops`](../../packs/pack-freelance-ops/type-pack.json) (Packs tab, or with a plugin that needs it) | With pack | `ObjectType::Transaction` |
+| Trigger | `ENG.VLT.310.245.COR` | pack | Page | Runs an agent when a vault change happens: an object of a watched type is created, or a property or Status changes. Fires once per change, never on app start. Registered by the AI plugin (#145). | — | AI plugin (`plugins/ai`) | With pack | `agent::schedule::TRIGGER_TYPE` (`system/trigger`) |
 | Type | `ENG.VLT.310.238.COR` | system | System | The definition of a type: its names, icon, default layout and properties. | `objectType` | — | Alpha | `ObjectTypeLayoutConfig` |
 | Video | `ENG.VLT.310.239.COR` | pack | File | A video file with playback. Until the pack is installed, video is kept as a File. | `video` | Media files (proposed) | With pack | `ObjectType::Video` |
 | View | `ENG.VLT.310.240.COR` | system | System | A saved way to show a query or collection (table, board, timeline and so on) with its filters, sorts and columns. | — (Anytype keeps views inside the query or collection) | — | Alpha | `ObjectType::View` |
@@ -104,8 +106,8 @@ Sorted by name.
 |---|---|---|---|---|
 | system | 11 | 8 | — | 19 |
 | user (default) | 3 | 1 | — | 4 |
-| pack | — | — | 17 | 17 |
-| **Total** | **14** | **9** | **17** | **40** |
+| pack | — | — | 19 | 19 |
+| **Total** | **14** | **9** | **19** | **42** |
 
 ## Notes
 

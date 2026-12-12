@@ -29,6 +29,11 @@ work or wait for it to merge.
 
 ## 2. Where things were left
 
+**2026-12-12:** Agent Hub epic (#169) is being built by several Claude agents at once; see the
+"Agent Hub work plan" comment on #169. #145 part A (Schedules and Triggers, Pepper HQ Schedules
+list and Run on device picker) is on `staging`; its runs plug into #143's dispatcher when that
+merges. Part B (phone relay through `apps/server-node`) is still open.
+
 **2026-12-11:** F-028 phase 4 (#298 / CNTRL-F-055) adds MCP `EffectClass` on plugin tools and
 exposes registry tools on the AI plugin MCP server. Phase 3 (#297 / CNTRL-F-054) moved
 `agent-pepper` and `memory-vector` into `plugins/ai`. Unblocks Agent Hub (#141) and type

@@ -14,19 +14,22 @@ pub struct AgentTypeRegistration;
 
 impl TypeRegistration for AgentTypeRegistration {
     fn types(&self) -> Vec<ContributedType> {
-        vec![
-            ContributedType::new(AGENT_TYPE, "Agent", "Agents", "stars_filled", "profile")
-                .with_property_keys(vec![
-                    "system_prompt".to_string(),
-                    "routing_preference".to_string(),
-                    "temperature".to_string(),
-                ])
-                .with_opens_panel(AGENT_PANEL),
-        ]
+        let mut types =
+            vec![
+                ContributedType::new(AGENT_TYPE, "Agent", "Agents", "stars_filled", "profile")
+                    .with_property_keys(vec![
+                        "system_prompt".to_string(),
+                        "routing_preference".to_string(),
+                        "temperature".to_string(),
+                    ])
+                    .with_opens_panel(AGENT_PANEL),
+            ];
+        types.extend(super::schedule::types());
+        types
     }
 
     fn properties(&self) -> Vec<ContributedProperty> {
-        vec![
+        let mut props = vec![
             ContributedProperty::new("routing_preference", "routing_preference", "select")
                 .with_options(vec![
                     "local_only".to_string(),
@@ -41,7 +44,14 @@ impl TypeRegistration for AgentTypeRegistration {
             ContributedProperty::new("temperature", "temperature", "number")
                 .with_default(json!(0.2))
                 .with_description("Sampling temperature"),
-        ]
+        ];
+        // Schedule and Trigger properties (#145); one entry per key if another type shares it.
+        for prop in super::schedule::properties() {
+            if !props.iter().any(|p| p.key == prop.key) {
+                props.push(prop);
+            }
+        }
+        props
     }
 }
 

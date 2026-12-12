@@ -11,6 +11,7 @@ pub mod presets;
 pub mod provider;
 pub mod registration;
 pub mod runtime;
+pub mod schedule;
 pub mod sse;
 pub mod types;
 

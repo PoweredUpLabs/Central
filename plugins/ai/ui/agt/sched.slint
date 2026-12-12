@@ -1,0 +1,221 @@
+// Scheduled agent work in Pepper HQ (#145, CNTRL-F-019 part A).
+// AGT.CMD.220.201.DSK  Schedules list: schedules and triggers are objects in the vault.
+// AGT.CMD.210.204.DSK  Run on device: which of the owner's devices runs the selected schedule.
+import { CentralTokens } from "../../../../apps/central-shell/ui/design-tokens.slint";
+import { SurfaceCard } from "chrome.slint";
+
+export struct ScheduleRow {
+    id: string,
+    name: string,
+    agent: string,
+    repeat: string,
+    next-run: string,
+    device: string,
+    enabled: bool,
+}
+
+export struct DeviceRow {
+    id: string,
+    name: string,
+    online: bool,
+    presence: string,
+}
+
+export global AgtScheduleBridge {
+    in-out property <[ScheduleRow]> schedules: [];
+    in-out property <[DeviceRow]> devices: [];
+    in-out property <int> selected: 0;
+    callback toggle-schedule(int);
+    callback pick-device(int, string);
+
+    // Kept by the Rust side alongside `schedules`.
+    in-out property <int> enabled-total: 0;
+
+    public pure function list-value() -> string {
+        "schedules:" + self.schedules.length + "|on:" + self.enabled-total
+    }
+
+    public pure function row-value(row: ScheduleRow) -> string {
+        "schedule:" + row.id + "|" + (row.enabled ? "on" : "off")
+    }
+
+    public pure function selected-row() -> ScheduleRow {
+        self.schedules[self.selected]
+    }
+
+    public pure function picker-value() -> string {
+        self.schedules.length == 0 ? "for:none" : "for:" + self.selected-row().id + "|device:" + self.selected-row().device
+    }
+
+    public pure function device-value(device: DeviceRow) -> string {
+        "device:" + device.id + "|" + (device.online ? "online" : "offline")
+    }
+}
+
+component Toggle inherits Rectangle {
+    in property <bool> on;
+    width: 32px;
+    height: 18px;
+    border-radius: 9px;
+    background: root.on ? CentralTokens.color-accent-pepper-ai : CentralTokens.color-border-subtle;
+    Rectangle {
+        width: 14px;
+        height: 14px;
+        border-radius: 7px;
+        y: 2px;
+        x: root.on ? parent.width - self.width - 2px : 2px;
+        background: CentralTokens.color-text-primary;
+    }
+}
+
+export component AgtSchedules inherits HorizontalLayout {
+    spacing: CentralTokens.spacing-sm;
+
+    schedule-list := SurfaceCard {
+        heading: "Schedules";
+        horizontal-stretch: 2;
+        accessible-role: list;
+        accessible-label: "AGT.CMD.220.201.DSK";
+        accessible-value: AgtScheduleBridge.list-value();
+        if AgtScheduleBridge.schedules.length == 0: Text {
+            text: "No schedules yet. Add a Schedule object in a Space to run an agent on a timetable.";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            wrap: word-wrap;
+        }
+        for row[index] in AgtScheduleBridge.schedules: schedule-row := Rectangle {
+            height: 40px;
+            border-radius: CentralTokens.radius-sm;
+            background: AgtScheduleBridge.selected == index ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-canvas;
+            accessible-role: list-item;
+            accessible-label: "AGT.CMD.220.201.DSK";
+            accessible-value: AgtScheduleBridge.row-value(row);
+            accessible-action-default => {
+                AgtScheduleBridge.selected = index;
+            }
+            TouchArea {
+                clicked => {
+                    AgtScheduleBridge.selected = index;
+                }
+            }
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                padding-right: CentralTokens.spacing-sm;
+                spacing: CentralTokens.spacing-sm;
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    Text {
+                        text: row.name;
+                        color: row.enabled ? CentralTokens.color-text-primary : CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                        overflow: elide;
+                    }
+                    Text {
+                        text: row.agent + " · " + row.repeat;
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-caption;
+                        overflow: elide;
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Text {
+                        text: row.enabled ? "Next " + row.next-run : "Off";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-caption;
+                        horizontal-alignment: right;
+                    }
+                    Text {
+                        text: row.device == "" ? "Pick a device" : row.device;
+                        color: row.device == "" ? CentralTokens.color-accent-warning : CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-caption;
+                        horizontal-alignment: right;
+                    }
+                }
+                Rectangle {
+                    width: 40px;
+                    accessible-role: switch;
+                    accessible-label: "AGT.CMD.220.201.DSK";
+                    accessible-value: "toggle:" + row.id;
+                    accessible-checkable: true;
+                    accessible-checked: row.enabled;
+                    accessible-action-default => {
+                        AgtScheduleBridge.toggle-schedule(index);
+                    }
+                    Toggle {
+                        on: row.enabled;
+                    }
+                    TouchArea {
+                        clicked => {
+                            AgtScheduleBridge.toggle-schedule(index);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    device-picker := SurfaceCard {
+        heading: "Run on device";
+        horizontal-stretch: 1;
+        accessible-role: list;
+        accessible-label: "AGT.CMD.210.204.DSK";
+        accessible-value: AgtScheduleBridge.picker-value();
+        Text {
+            text: AgtScheduleBridge.schedules.length == 0 ? "Pick a schedule first." : "Where " + AgtScheduleBridge.selected-row().name + " runs. Offline devices can't be picked.";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            wrap: word-wrap;
+        }
+        for device in AgtScheduleBridge.devices: Rectangle {
+            height: 36px;
+            border-radius: CentralTokens.radius-sm;
+            background: AgtScheduleBridge.schedules.length > 0 && AgtScheduleBridge.selected-row().device == device.id ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-canvas;
+            border-width: 1px;
+            border-color: AgtScheduleBridge.schedules.length > 0 && AgtScheduleBridge.selected-row().device == device.id ? CentralTokens.color-accent-pepper-ai : CentralTokens.color-border-subtle;
+            opacity: device.online ? 1.0 : 0.5;
+            accessible-role: list-item;
+            accessible-label: "AGT.CMD.210.204.DSK";
+            accessible-value: AgtScheduleBridge.device-value(device);
+            accessible-action-default => {
+                if device.online && AgtScheduleBridge.schedules.length > 0 {
+                    AgtScheduleBridge.pick-device(AgtScheduleBridge.selected, device.id);
+                }
+            }
+            TouchArea {
+                enabled: device.online && AgtScheduleBridge.schedules.length > 0;
+                clicked => {
+                    AgtScheduleBridge.pick-device(AgtScheduleBridge.selected, device.id);
+                }
+            }
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                padding-right: CentralTokens.spacing-sm;
+                spacing: CentralTokens.spacing-sm;
+                Rectangle {
+                    width: 8px;
+                    height: 8px;
+                    y: (parent.height - self.height) / 2;
+                    border-radius: 4px;
+                    background: device.online ? CentralTokens.color-accent-success : CentralTokens.color-text-muted;
+                }
+                Text {
+                    text: device.name;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                }
+                Text {
+                    text: device.presence;
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                }
+            }
+        }
+    }
+}

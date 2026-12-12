@@ -15,6 +15,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-019 part A (#145, branch `claude/project-thread-vc5s18`): scheduled agent work in the AI plugin. Schedule and Trigger `pack` types with their properties (`docs/content-model/`), `plugins/ai/src/agent/schedule.rs` (Repeat, Next run, Run on device check, missed runs collapse into one, triggers fire once per change and never on app start), and a Schedules list with a Run on device picker in Pepper HQ (`AGT.CMD.220.201.DSK`, `AGT.CMD.210.204.DSK`). Runs wait for #143's dispatcher; until then the scheduler only keeps Next run current.
 - CNTRL-F-025 (#172, branch `claude/project-thread-gyjt4o`): epic closed. `Design/design-process/design-gates.md` and `README.md` name the screens page (`55:9349`), the same-PR rule for GUI code frames, the Team Library as the component source, and Production updates once per main release. Figma: the three batch codes without a layer on the screens page (`CVS.QRY.120.202`, `CVS.QRY.120.203`, `CVS.BLK.140.002`) now have one.
 - CNTRL-F-046 (#218, branch `claude/cntrl-f-046-arch-doc-fix`): `docs/ARCHITECTURE.md` now gives Shared with its approved code `ENG.VLT.320.289` (was the stale `320.287`, which Full width owns).
 - CNTRL-F-056 (#299): Agent type and sidebar section move to the AI plugin (`TypeRegistration`, `SpaceSection` seams, `PLG.AIX.110.201.COR`).

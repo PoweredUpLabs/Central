@@ -8,6 +8,10 @@ mod agt_cmd_210_201_multi;
 mod agt_cmd_210_202_background;
 #[path = "suite/agt_cmd_210_203_procedural.rs"]
 mod agt_cmd_210_203_procedural;
+#[path = "suite/agt_cmd_210_204_device.rs"]
+mod agt_cmd_210_204_device;
+#[path = "suite/agt_cmd_220_201_schedules.rs"]
+mod agt_cmd_220_201_schedules;
 #[path = "suite/agt_cmd_310_201_local.rs"]
 mod agt_cmd_310_201_local;
 #[path = "suite/agt_drw_010_001_central_talk.rs"]
@@ -52,6 +56,12 @@ fn main() {
         }
         (Some("agt_cmd_210_203"), Some("agt_cmd_210_203_procedural_memory_browser")) => {
             agt_cmd_210_203_procedural::agt_cmd_210_203_procedural_memory_browser()
+        }
+        (Some("agt_cmd_210_204"), Some("agt_cmd_210_204_run_on_device_picker")) => {
+            agt_cmd_210_204_device::agt_cmd_210_204_run_on_device_picker()
+        }
+        (Some("agt_cmd_220_201"), Some("agt_cmd_220_201_schedules_list_in_pepper_hq")) => {
+            agt_cmd_220_201_schedules::agt_cmd_220_201_schedules_list_in_pepper_hq()
         }
         (Some("agt_cmd_310_201"), Some("agt_cmd_310_201_local_gguf_model_manager")) => {
             agt_cmd_310_201_local::agt_cmd_310_201_local_gguf_model_manager()

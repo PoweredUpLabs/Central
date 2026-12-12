@@ -150,10 +150,17 @@ impl Panels for AiChrome {
         ))
     }
 
-    fn on_event(&self, _host: &dyn Host, event: PanelEvent) -> Result<(), PluginError> {
+    fn on_event(&self, host: &dyn Host, event: PanelEvent) -> Result<(), PluginError> {
         if event.kind == EventKind::Pressed && event.node_id == "open" {
             match event.panel_id.as_str() {
-                PANEL_HQ => agt_ui::show_pepper_hq(),
+                PANEL_HQ => agt_ui::show_pepper_hq_with(
+                    crate::schedule_ui::ScheduleView::load(
+                        host,
+                        &crate::agent::schedule::this_device_id(),
+                        chrono::Local::now().naive_local(),
+                    )
+                    .ok(),
+                ),
                 PANEL_CENTRAL_TALK => agt_ui::show_central_talk_window(),
                 _ => {}
             }

@@ -14,6 +14,7 @@ pub mod assistant;
 pub mod chrome;
 pub mod mcp;
 pub mod memory;
+pub mod schedule_ui;
 pub mod voice;
 
 use chrome::AiChrome;
@@ -49,6 +50,18 @@ impl Plugin for AiPlugin {
         voice::central_talk_env::apply_to_process(&voice);
         voice::ui::apply_voice_env_file_if_present();
         voice::ui::spawn_embedded_voice_if_enabled();
+        // Scheduled agent work (#145): on wake, keep every Schedule's Next run current. Due runs
+        // wait for #143's dispatcher; nothing runs while AI is off.
+        if matches!(
+            host.setting(assistant::AI_ENABLED),
+            Some(SettingValue::Bool(true))
+        ) {
+            let _ = agent::schedule::Scheduler::new(agent::schedule::this_device_id()).tick(
+                host,
+                None,
+                chrono::Local::now().naive_local(),
+            );
+        }
         Ok(())
     }
 
