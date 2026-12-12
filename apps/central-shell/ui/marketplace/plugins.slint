@@ -1,5 +1,5 @@
-// MKT.PLG — Plugins tab: every plugin the registry knows, tools included, sorted by tier,
-// filtered by category chip and search. Rows come from `src/marketplace_plugins.rs`.
+// MKT.PLG — Plugins tab: non-tool registry rows, sorted by tier, filtered by category chip
+// and search. Rows come from `src/marketplace_plugins.rs` (tools list on MKT.TOL).
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { MarketplaceState, MktListing } from "catalog.slint";
@@ -327,10 +327,6 @@ export component PluginTab inherits Rectangle {
             CategoryChip {
                 key: "finance";
                 label: "Finance";
-            }
-            CategoryChip {
-                key: "tools";
-                label: "Tools";
             }
             CategoryChip {
                 key: "misc";

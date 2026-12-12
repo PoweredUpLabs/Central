@@ -29,6 +29,14 @@ mod mkt_plg_910_101;
 mod mkt_str_010_001;
 #[path = "suite/mkt_str_110_101.rs"]
 mod mkt_str_110_101;
+#[path = "suite/mkt_tol_210_101.rs"]
+mod mkt_tol_210_101;
+#[path = "suite/mkt_tol_210_201.rs"]
+mod mkt_tol_210_201;
+#[path = "suite/mkt_tol_310_101.rs"]
+mod mkt_tol_310_101;
+#[path = "suite/mkt_tol_910_101.rs"]
+mod mkt_tol_910_101;
 #[path = "suite/pck_crm_110_201.rs"]
 mod pck_crm_110_201;
 #[path = "suite/pck_jrn_110_201.rs"]
@@ -201,6 +209,18 @@ fn dispatch(module: &str, test: &str) {
         }
         ("mkt_plg_910_101", "mkt_plg_910_101_empty_and_incompatible") => {
             mkt_plg_910_101::mkt_plg_910_101_empty_and_incompatible()
+        }
+        ("mkt_tol_210_101", "mkt_tol_210_101_tool_order") => {
+            mkt_tol_210_101::mkt_tol_210_101_tool_order()
+        }
+        ("mkt_tol_210_201", "mkt_tol_210_201_install_tools") => {
+            mkt_tol_210_201::mkt_tol_210_201_install_tools()
+        }
+        ("mkt_tol_310_101", "mkt_tol_310_101_tool_card") => {
+            mkt_tol_310_101::mkt_tol_310_101_tool_card()
+        }
+        ("mkt_tol_910_101", "mkt_tol_910_101_empty_and_incompatible") => {
+            mkt_tol_910_101::mkt_tol_910_101_empty_and_incompatible()
         }
         ("pck_crm_110_201", "pck_crm_110_201_sovereign_crm_pack_injection") => {
             pck_crm_110_201::pck_crm_110_201_sovereign_crm_pack_injection()
@@ -375,6 +395,10 @@ const TESTS: &[(&str, &str)] = &[
     ("mkt_plg_210_101", "mkt_plg_210_101_plugin_order"),
     ("mkt_plg_310_101", "mkt_plg_310_101_plugin_card"),
     ("mkt_plg_910_101", "mkt_plg_910_101_empty_and_incompatible"),
+    ("mkt_tol_210_101", "mkt_tol_210_101_tool_order"),
+    ("mkt_tol_210_201", "mkt_tol_210_201_install_tools"),
+    ("mkt_tol_310_101", "mkt_tol_310_101_tool_card"),
+    ("mkt_tol_910_101", "mkt_tol_910_101_empty_and_incompatible"),
     (
         "pck_crm_110_201",
         "pck_crm_110_201_sovereign_crm_pack_injection",

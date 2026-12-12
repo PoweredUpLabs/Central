@@ -76,7 +76,7 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 
 | Screen ID | Screen | Also inside | Figma |
 |---|---|---|---|
-| `MKT.STR.010.001.DSK` | Marketplace overlay | MKT.STR.110.101, HUB/PCK/TMP .210.201 (TPL retired → TMP) (TTL retired #213) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=13-6924) |
+| `MKT.STR.010.001.DSK` | Marketplace overlay | MKT.STR.110.101; type tabs HUB · PCK · TMP (deferred) · PLG · TOL (TTL→TOL reinstated 2026-12-12) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=13-6924) |
 | `UNCODED` | Settings · Appearance | SHL.SET.210.201, 210.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=13-7140) |
 | `UNCODED` | Settings · Identity and vault | SHL.SET.220.101, 220.201, 220.202, 230.201, 240.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=13-7307) |
 

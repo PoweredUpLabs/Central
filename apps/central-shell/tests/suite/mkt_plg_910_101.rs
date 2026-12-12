@@ -1,4 +1,4 @@
-//! Dewey: `MKT.PLG.910.101.DSK` — Plugins tab empty and incompatible states.
+//! Dewey: `MKT.PLG.910.101.DSK` — Plugins tab empty state.
 
 mod common;
 
@@ -19,13 +19,8 @@ pub fn mkt_plg_910_101_empty_and_incompatible() {
         );
         common::click_label(&window, "MKT.PLG.210.201.DSK@tab").await;
         assert_eq!(common::label_count(&window, "MKT.PLG.910.101.DSK@empty"), 0);
-        let reason = common::label_value(
-            &window,
-            "MKT.PLG.910.101.DSK@incompatible:central-plugin-later:*",
-        );
-        assert!(reason.contains("Needs plugin SDK 9"), "{reason}");
         assert_eq!(
-            common::label_count(&window, "MKT.PLG.210.201.DSK@install:central-plugin-later"),
+            common::label_count(&window, "MKT.PLG.310.101.DSK@central-plugin-later;*"),
             0
         );
         assert_eq!(

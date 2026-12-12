@@ -36,7 +36,8 @@ Every entry names its pull request or branch. "Open" means not merged into
   **`MKT.EXT`**; §3 deferred Templates tab **`MKT.TMP`** formerly **`MKT.HCT`**; Skills not on
   `MKT`); **strict Marketplace tab scoping** (Joshua 2026-12-12): **`MKT.PLG`** plugins-only tab
   adopted (`MKT.TPL`→`MKT.PLG` code + tests); **`MKT.TMP`** templates-only *(deferred)*; violation
-  audit in `dewey-proposed.md` (UI unchanged pending Joshua); taxonomy **`dewey.md` /
+  audit in `dewey-proposed.md`; **`MKT.TOL`** tools tab adopted and Tools chip removed from
+  **`MKT.PLG.110.101`** (`MKT.TTL` retired #213 → TOL reinstated, Joshua 2026-12-12); taxonomy **`dewey.md` /
   `dewey-proposed.md` 1.0.0** — **`MKT.THB`→`MKT.HUB`**, **`MKT.TPK`→`MKT.PCK`** (code + tests);
   proposed **`HUB.CTM`→`HUB.COM`**, **`HUB.WSP`→`HUB.SWS`**,
   **`HUB.UPK`→`HUB.PCK`**, **`HUB.UTL`→`HUB.TOL`** (Joshua 2026-12-12 code-reuse rule; reconcile #372

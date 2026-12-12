@@ -29,7 +29,8 @@ modules:
     - { code: HUB, name: "Tab — Hubs & hub-published community (MKT layer; full prefix MKT.HUB — not HUB layer)" }
     - { code: TPK, name: "RETIRED 1.0.0 — was Packs tab; use MKT.PCK (Joshua 2026-12-12)" }
     - { code: PCK, name: "Tab — Packs / installed pack runtime (MKT layer; full prefix MKT.PCK — not PCK layer)" }
-    - { code: TTL, name: "Tab 3 Tools (RETIRED #213 — pending Joshua decision: was MKT.PLG Tools chip)" }
+    - { code: TTL, name: "RETIRED #213 — was Tools tab; use MKT.TOL (reinstated Joshua 2026-12-12)" }
+    - { code: TOL, name: "Tab — Tools (MKT.TOL; tools only; Joshua 2026-12-12)" }
     - { code: TPL, name: "RETIRED 1.0.0 — was Plugins tab mnemonic; use MKT.PLG (TPL→PLG plugins tab, TPL→TMP templates; Joshua 2026-12-12)" }
     - { code: PLG, name: "Tab — Plugins (MKT.PLG; layer PLG incl. connector subtype; Joshua 2026-12-12)" }
     - { code: TMP, name: "Tab — Templates (MKT.TMP deferred; templates only when tab ships; Joshua 2026-12-12)" }

@@ -18,7 +18,7 @@ pub fn mkt_plg_210_101_plugin_order() {
         common::click_label(&window, "MKT.PLG.210.201.DSK@tab").await;
         assert_eq!(
             common::label_value(&window, "MKT.PLG.210.101.DSK"),
-            "order:central-plugin-hello|central-plugin-later|aardvark-notes"
+            "order:central-plugin-hello|aardvark-notes"
         );
 
         slint::quit_event_loop().unwrap();

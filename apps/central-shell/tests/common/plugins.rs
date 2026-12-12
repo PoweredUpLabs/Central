@@ -65,6 +65,7 @@ pub fn wire(
     let runtime: &'static PluginRuntime =
         Box::leak(Box::new(PluginRuntime::start(dir.path(), plugins)));
     central_shell::marketplace_plugins::wire_marketplace_plugins(window, runtime);
+    central_shell::marketplace_tools::wire_marketplace_tools(window, runtime);
     (dir, runtime)
 }
 

@@ -334,6 +334,12 @@ priorV4ToTrailing:
 # Approved by Joshua (Powerline), 2026-12-12 — drop T-prefix Marketplace tab mnemonics.
 tplRetired20261212:
   note: "TPL retired (Joshua 2026-12-12). MKT.TPL Plugins tab → MKT.PLG; hub/community templates HUB.TPL → HUB.TMP; deferred Templates tab MKT.TMP (templates only)."
+
+mktTtlToTolReinstated20261212:
+  note: "MKT.TTL retired #213; MKT.TOL reinstated as dedicated single-type Tools tab (Joshua 2026-12-12). Tools chip removed from MKT.PLG.110.101."
+  maps:
+    - old: MKT.TTL.210.201.DSK
+      new: MKT.TOL.210.201.DSK
   mappings:
   - old: MKT.TPL.110.101.DSK
     new: MKT.PLG.110.101.DSK
