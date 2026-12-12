@@ -58,13 +58,14 @@ pub fn cvs_blk_140_003_note_leads_with_title_then_body() {
                 }
                 Ok(value_of(&markers[0]))
             };
-            let field = |window: &central_shell::CentralShell, label: &str| -> Result<String, String> {
-                let found = by_label(window, label);
-                if found.len() != 1 {
-                    return Err(format!("expected one {label}, found {}", found.len()));
-                }
-                Ok(value_of(&found[0]))
-            };
+            let field =
+                |window: &central_shell::CentralShell, label: &str| -> Result<String, String> {
+                    let found = by_label(window, label);
+                    if found.len() != 1 {
+                        return Err(format!("expected one {label}, found {}", found.len()));
+                    }
+                    Ok(value_of(&found[0]))
+                };
 
             // A note that already has a name opens without taking the caret.
             bridge.set_active_object(note("named", "Kept"));
