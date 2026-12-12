@@ -468,9 +468,9 @@ flowchart TD
 | `extensions/conn-anytype-mcp` | Connector | MCP bridge, no product UI | First-party | `PLG.ATP` |
 | `extensions/hw-media-automation` | Extension | Hardware IPC, not external API connector | First-party | `PLG.MED` |
 | `extensions/hw-solana-nfc` | Extension | NFC hardware bridge | First-party | `PLG.NFC` |
-| `packs/pack-media-library` | Pack | First-party | *(no dedicated `PCK` code)* | Uses generic type-pack install |
-| `packs/pack-freelance-ops` | Pack | First-party | *(manifest only)* | Declares tools + connector refs |
-| `installed-surfaces` CRM/JRN | Pack | First-party | `PCK.CRM`, `PCK.JRN` | Rust injectors, not JSON files only |
+| `packs/pack-media-library` | Pack | JSON type-pack only | First-party | *(no dedicated `PCK` module)* |
+| `packs/pack-freelance-ops` | Pack | Manifest references Extension tools | First-party | Manifest + `type-pack.json` |
+| `installed-surfaces` CRM/JRN | Pack | Rust injectors into Space | First-party | `PCK.CRM`, `PCK.JRN` |
 
 ---
 
