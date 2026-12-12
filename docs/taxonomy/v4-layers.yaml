@@ -29,6 +29,10 @@ layers:
     name: Public Community Spaces / Hubs
     order: 8
     note: "HUB.CUS + third-party hub MMM codes registered when published. No brand hubs pre-seeded."
+  - code: APP
+    name: Applications (dock & companions)
+    order: 9
+    note: "First-party AGT/SKL/TIM; third-party app MMM codes registered when published. Candidate modules in dewey-proposed.md."
   - code: ENG
     name: Headless Rust Engines & Ops
-    order: 9
+    order: 10

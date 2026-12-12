@@ -483,7 +483,7 @@ fn eng_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
 
     let layers = read_doc(&root, "docs/taxonomy/v4-layers.yaml");
     for code in [
-        "SHL", "CVS", "AGT", "MKT", "TOL", "PCK", "PLG", "HUB", "ENG",
+        "SHL", "CVS", "AGT", "MKT", "TOL", "PCK", "PLG", "HUB", "APP", "ENG",
     ] {
         assert_contains(
             &layers,

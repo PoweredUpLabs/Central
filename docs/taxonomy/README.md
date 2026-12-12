@@ -9,7 +9,8 @@ Product features, UI surfaces, tests, and Figma library rows are addressed with 
 | [`dewey.md`](dewey.md) | **Canonical SoT** — locked grammar (§3), full ID registry (§4), Figma mirror spec (§8), decisions log. Human-readable taxonomy narrative. |
 | [`dewey-proposed.md`](dewey-proposed.md) | **Active proposal inbox** — new codes awaiting owner approval before promotion into `dewey.md` and living lists (`sprint-plan.md`, etc.). |
 | [`dewey-draft.md`](dewey-draft.md) | **Deprecated** redirect stub (former draft filename). |
-| [`dewey.md`](dewey.md) | **Deprecated** redirect stub (former index filename; removable after #308). |
+| [`dewey-index.md`](dewey-index.md) | **Deprecated** redirect stub (former index filename; removable after #308). |
+| [`dewey-proposed.md`](dewey-proposed.md) | **Pending proposals inbox** — full list of codes awaiting owner approval. |
 | [`dewey-v2-historical.md`](dewey-v2-historical.md) | Superseded **v2** two-letter scheme (`APP.PP.AA.SSS.FFF`) for history only. |
 
 ### Proposal inbox policy
@@ -18,7 +19,9 @@ Product features, UI surfaces, tests, and Figma library rows are addressed with 
 2. After **Powerline** approves, move the code into **`dewey.md`** §4 (and update `v4-*.yaml` if a new segment slot is needed) in the same PR that first uses it.
 3. Promote to **Features / Roadmap** only on **passing Rust test + review** (see `dewey.md` promotion rule).
 
-Prefix **legend segment names:** **layer (LLL)**, **module (MMM)**, **component (CCC)**, **implementation (III)**, **platform (PPP)** — see `dewey.md` §8.1. The Figma Team Library PREFIX LEGEND is synced to these names as of **2026-12-12** ([#360](https://github.com/PoweredUpLabs/Central/issues/360)). [#306](https://github.com/PoweredUpLabs/Central/issues/306) is closed.
+Prefix **legend segment names:** **layer (LLL)**, **module (MMM)**, **component (CCC)**, **implementation (III)**, **platform (PPP)** — see `dewey.md` §8.1. System layers include **`APP`** (applications on the dock; CNTRL-T-041, #370) alongside `SHL`, `CVS`, `AGT`, `MKT`, `TOL`, `PCK`, `PLG`, `HUB`, and `ENG`.
+
+**Taxonomy ↔ Figma parity** is **active** per [`AGENTS.md`](../../AGENTS.md) §6: repo `dewey.md` and the Figma Team Library Dewey index stay aligned when codes change; the PREFIX LEGEND mirrors segment names as of **2026-12-12** ([#360](https://github.com/PoweredUpLabs/Central/issues/360)). [#306](https://github.com/PoweredUpLabs/Central/issues/306) is closed.
 
 ## Machine registries (`v4-*.yaml`)
 

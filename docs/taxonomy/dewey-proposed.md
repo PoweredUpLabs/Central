@@ -1,3 +1,88 @@
+# Dewey proposed codes inbox
+
+**Version: 1.1.0** (baseline **1.0.0** = proposal inbox before document semver and the CNTRL-T-041 master list).
+
+### Semantic versioning (this document)
+
+- **MAJOR**: an established code breaks, meaning an existing code's meaning or address changes so that existing references break.
+- **MINOR**: codes are added without breaking anything (new codes, types or layers).
+- **PATCH**: fixes and clarifications.
+
+## Changelog
+
+### 1.1.0 (2026-12-12) — CNTRL-T-041, #370 (+ overlap with CNTRL-T-039 / PR #367)
+
+- Full **pending proposals** master list; **`APP`** layer registered in `dewey.md`; **`APP.AGT`**, **`APP.SKL`**, **`HUB.TPL`**, migration flags, extension-guide manifest hooks; supersede **`SHL.APP`**, **`MKT.SKL`**, **`AGT.SKL`**.
+
+### 1.0.0
+
+- Historical per-topic proposal sections (pre-versioning inbox).
+
+---
+
+## Pending proposals (master list)
+
+Every row is **(proposed)** until Powerline approves and the code moves into `dewey.md`. Source = work item / PR that introduced the proposal.
+
+| Code | Source | One-line meaning |
+|---|---|---|
+| `APP` | #370, CNTRL-T-041 | **LLL layer** — first- and third-party **applications** with own lifecycle and UI surfaces (dock, taskbar, Wear OS, phone). |
+| `APP.AGT` | #369, CNTRL-F-083 | **MMM module** — Agents App (AI App) product family. |
+| `APP.AGT.210.201.DSK` | #369, PR #367 | Agent HQ command center / hub canvas surface slot. |
+| `APP.SKL` | #366, PR #367 | **MMM module** — agent **Skill** extension artifacts (catalogue, bundles) on **`APP`** layer. |
+| `APP.SKL.210.201.DSK` | #366, PR #367 | Skill detail view and install confirm (pre-install summary). |
+| `APP.HST.*` | #370, PR #367 | **Migration candidate, not adopted** — `central-shell` binary classified as dock **App** (today `SHL.HST` / `CVS.*`). |
+| `APP.SRV.*` | #370, PR #367 | **Migration candidate, not adopted** — `server-node` headless **App** (today `ENG.SRV`). |
+| `APP.GIT.*` | #370, PR #367 | **Migration candidate, not adopted** — `central-github-kanban` CLI **App** (today `PLG.GIT` on connector lib). |
+| `APP.TIM.*` | #366, PR #367 | **Migration candidate, not adopted** — Tempo taskbar / Wear / phone **Apps** (engine stays `TOL.TIM`). |
+| `HUB.TPL` | #366, PR #367 | **MMM module** — Community **surface template** families under hubs. |
+| `HUB.TPL.DSH.110.201.DSK` | #366, PR #367 | Community dashboard / bento layout publish slot. |
+| `HUB.TPL.CVS.110.201.DSK` | #366, PR #367 | Cross-module Zone 4 canvas preset bundle slot. |
+| `PLG.GIT` | #366, PR #367 | **MMM module** — GitHub Projects connector (`conn-github-projects`; allow-list uses id today). |
+| `TOL.TIM.410.101.AND` | #366, PR #367 | Tempo **Wear OS** companion app surface (`AND` platform). |
+| `TOL.TIM.210.201.MOB` | #366, PR #367 | Tempo **phone** companion canvas surface (`MOB` platform). |
+| `plugin.toml` `[[surfaces]]` | #366, PR #367 | Explicit surface declarations on Plugin/Extension hosts (product model; seams today). |
+| `plugin.toml` `distribution` | #366, PR #367 | `local` \| `marketplace` \| `hub` distribution trust separation. |
+| `library_id` | #366, PR #367 | Canonical `lib:type:*` / `lib:prop:*` on pack/template manifest rows (§9 unified library). |
+| `packs/unified-library/registry.json` | #366, PR #367 | Versioned machine registry for canonical types/properties. |
+| `ENG.SYN.240.205.COR` | CNTRL-F-080, #350 | Vault key in OS credential manager (`PartitionedSecretStore`). |
+| `ENG.VLT.320.284.COR` | #198, CNTRL-F-035 | Up property (Zettelkasten parent note). |
+| `ENG.VLT.320.285.COR` | #198 | Across property (related notes). |
+| `ENG.VLT.320.286.COR` | #198 | Library property (library code select). |
+| `ENG.VLT.320.287.COR` | #204, CNTRL-F-040 | Full width type property (`full_width`). |
+| `ENG.VLT.320.288.COR` | #204 | Properties view type property (`properties_view`). |
+| `ENG.VLT.320.290.COR`–`299.COR` | #141, CNTRL-F-015 | Agent run object properties (`run_agent`, …, `run_conversation`). |
+| `ENG.VLT.321.201.COR` | #141 | Rule text property. |
+| `ENG.VLT.321.202.COR` | #141 | Rule agent property. |
+| `ENG.OPS.060.101.BLD` | #210 | Developer guide document slot (`docs/developers/README.md`). |
+| `ENG.OPS.070.101.BLD` | #211 | Central promo video (TikTok / Instagram). |
+| `SHL.SPC.120.201.DSK` | #122 | Space settings button beside space name. |
+| `SHL.SET.080.001.DSK` | #122 | Space settings window frame. |
+| `SHL.SET.080.101.DSK` | #122 | Space settings nav row. |
+| `CVS.SCM.210.110.DSK` | #122 | Settings › Content model › Object types page. |
+| `CVS.SCM.230.110.DSK` | #122 | Settings › Content model › Properties page. |
+| `CVS.SCM.210.120.DSK` | #122 | Type layout preview beside edit-type sidebar. |
+| `CVS.SCM.210.204.DSK` | #122 | Layout settings on type. |
+| `CVS.SCM.230.102.DSK` | #122 | Property name field in property sidebar. |
+| `SHL.RSB.320.205.DSK` | #198 | Description show/hide switch on editing type sidebar. |
+| `CVS.BLK.120.103.DSK` | #198 | Header property chip in featured row. |
+| `CVS.BLK.120.301.DSK` | #198 | Header property tip popover. |
+| `SHL.SPC.280.201.DSK` | #233, CNTRL-F-047 | Widgets sidebar Edit widgets / Done control. |
+| `SHL.SPC.280.101.DSK` | #233 | Widgets manage-sections control. |
+| `SHL.HST.040.201.DSK` | #351, CNTRL-F-081 | `VaultKeyField` Gaussian-blur vault key input. |
+
+### Superseded (do not use)
+
+| Withdrawn | Superseded by | Source |
+|---|---|---|
+| `SHL.APP` (module) | **`APP`** layer + per-app `APP.<MMM>` modules | #366, PR #367 |
+| `MKT.SKL` (module) | **`APP.SKL`** | #366, PR #367 |
+| `AGT.SKL` (module) | **`APP.SKL`** | #366, PR #367 |
+
+---
+
+## Archive (historical proposal sections)
+
 # Vault key credential manager (CNTRL-F-080)
 
 | Proposed code | Component | What it covers | Why this slot |
@@ -339,6 +424,61 @@ when active) and New space `SHL.CHN.410.201.DSK@switcher:new`.
 | Proposed code | Endpoint / module |
 |---|---|
 | `ENG.SRV.040.206.SVR` | `POST /v1/agent/ask` (`apps/server-node/src/agent_ask.rs`) |
+
+# Community surface templates — HUB.TPL module (CNTRL-T-039, #366)
+
+> **Status: proposed 2026-12-12, waiting on Powerline.** User-uploaded **Community
+> Templates** (content, not code) for dashboards, editors, views, canvases, shell
+> layouts, and object starters. Layer stays **`HUB`** (public community spaces), distinct
+> from **`PCK.*`** (Space schema packs). Marketplace browse via **`MKT.THB`**. Alternate
+> if rejected: standalone **`COM`** layer **(not preferred)** — see
+> `docs/developers/sdk/extension-types.md` §1.8.
+
+| Proposed code | Subtype / slot | What it covers |
+|---|---|---|
+| `HUB.TPL` | module `MMM` | Community template families under hubs (publish + install metadata) |
+| `HUB.TPL.DSH.110.201.DSK` | Dashboard templates | Community dashboard / bento layout bundle slot |
+| `HUB.TPL.CVS.110.201.DSK` | Canvas templates | Cross-module Zone 4 canvas preset bundle slot |
+
+Object, editor, view, and shell-layout subtypes reuse existing **`CVS.*`** / **`SHL.*`** ids when applied; only hub packaging needs **`HUB.TPL.*`**.
+
+# Agent Skills — APP.SKL module (CNTRL-T-039, #366)
+
+> **Status: proposed 2026-12-12, waiting on Powerline.** **Skill** extension type on the
+> **`APP`** layer **(layer registry: [#370](https://github.com/PoweredUpLabs/Central/issues/370)
+> / CNTRL-T-041)**. Packaged Central agent playbooks installable from the marketplace
+> (browse on **`MKT.*`**) and bundlable in Packs. See `docs/developers/sdk/extension-types.md`
+> §1.3. Supersedes **`MKT.SKL`** and **`AGT.SKL`** module proposals.
+
+| Proposed code | Slot | What it covers |
+|---|---|---|
+| `APP.SKL` | module `MMM` | Skill extension artifacts (catalogue entries, bundles) |
+| `APP.SKL.210.201.DSK` | Skill detail + install confirm | Pre-install summary for a skill bundle |
+
+# Agents App — APP.AGT module (CNTRL-F-083, #369)
+
+> **Status: proposed 2026-12-12, waiting on Powerline.** First-party **Agents App** epic —
+> dock **App** holding Central agent workflows, six surfaces, BYO keys, voice, and Skills
+> catalogue. Today’s `plugins/ai` / `PLG.AIX` / `AGT.*` may consolidate here over time.
+> Layer **`APP`** registered in [#370](https://github.com/PoweredUpLabs/Central/issues/370).
+
+| Proposed code | Slot | What it covers |
+|---|---|---|
+| `APP.AGT` | module `MMM` | Agents App (AI App) product family |
+| `APP.AGT.210.201.DSK` | Command center / hub canvas | Agent HQ primary surface **(proposed slot)** |
+
+# App layer migration candidates (CNTRL-T-039 / #370)
+
+> **Status: migration candidate, not adopted** — flags from `docs/developers/sdk/extension-types.md`
+> (PR #367). Existing **`SHL.*`**, **`ENG.SRV`**, **`PLG.GIT`**, and **`TOL.TIM.*`** ids stay
+> valid until a breaking migration is approved (MAJOR semver).
+
+| Pattern | Today | Meaning |
+|---|---|---|
+| `APP.HST.*` | `SHL.HST`, shell binary `central-shell` | Dock **App** entry for the primary Slint shell. |
+| `APP.SRV.*` | `ENG.SRV`, `apps/server-node` | Headless NAS/Docker **App** node. |
+| `APP.GIT.*` | `PLG.GIT.610.201.DSK`, `central-github-kanban` | Operator CLI **App** binary. |
+| `APP.TIM.*` | `TOL.TIM.150.101.DSK`, `410.101.AND`, `210.201.MOB` | Tempo taskbar / Wear / phone **Apps**; engine remains **`TOL.TIM`**. |
 
 # VaultKeyField Gaussian blur (CNTRL-F-081, #351)
 
