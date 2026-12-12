@@ -223,16 +223,18 @@ scheme is [`docs/taxonomy/dewey-v2-historical.md`](docs/taxonomy/dewey-v2-histor
 
 ### Field labels (inputs)
 
-- Every input field has a plain text field label **above** the field, never
-  inside it and never as placeholder text.
-- Labels are static: they never float, migrate or animate.
-- The label shows only while the field is completely empty, and it disappears on
-  the very first keystroke, including a single space.
+- Every input field has a plain text label inside the field, shown as placeholder-style text.
+- The label shows only while the field is completely empty, and it disappears on the very first keystroke, including a single space.
 - The label comes back only when the field is fully empty again.
-- Reserve the label's vertical space, so the field doesn't jump when the label
-  hides.
-- Build one shared field component with an Empty state and a Filled state,
-  reused everywhere inputs appear (UI and plugin SDK). No one-off label styling.
+- Labels never float above the field, migrate or animate. There is no separate label row above the field and no reserved space for one.
+- Build one shared field component with an Empty state and a Filled state, reused everywhere inputs appear (UI and plugin SDK). No one-off label styling.
+
+### Icon spacing in fields
+
+- Keep at least 12px between an icon and any text (label, value or masked content) inside a field.
+- Keep at least 12px between two adjacent icons in a field, for example a reveal toggle and a copy button.
+- Keep at least 12px between an icon and the field edge.
+- Text truncates or wraps before it reaches an icon; it never overlaps or touches one.
 
 ## 8. Where things live
 
