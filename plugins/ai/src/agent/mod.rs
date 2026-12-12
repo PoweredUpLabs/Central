@@ -3,11 +3,13 @@
 //! One [`ProviderRegistry`] and one [`AgentProvider`] trait for cloud presets and local
 //! runtimes.
 
+pub mod acp;
 pub mod anthropic;
 pub mod central_agent;
 pub mod children;
 pub mod gemini;
 pub mod hub;
+pub mod mcp_client;
 pub mod oneshot;
 pub mod openai_compat;
 pub mod policy;
