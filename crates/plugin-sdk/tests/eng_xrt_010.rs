@@ -899,3 +899,352 @@ mod host {
         assert_eq!(*backend.binned.lock().unwrap(), vec!["n2".to_string()]);
     }
 }
+
+// ---- Widgets, first-run install, host additions (#317, ENG.XRT.010.103/202/203) --------------
+
+/// Dewey: `ENG.XRT.010.103.COR`
+#[test]
+fn eng_xrt_010_103_default_installed_only_for_first_party_build() {
+    let (m, _) = parse(
+        "[plugin]\nid = \"central-plugin-w\"\nname = \"W\"\nversion = \"0.1.0\"\nsdk = \"0.1\"\ndefault_installed = true\n",
+    )
+    .unwrap();
+    assert!(m.plugin.default_installed);
+    let id = "central-plugin-w";
+    assert!(effective_default_installed(
+        true,
+        id,
+        TierProof::FirstPartyBuild
+    ));
+    assert!(!effective_default_installed(
+        true,
+        id,
+        TierProof::MarketplaceSigned
+    ));
+    assert!(!effective_default_installed(true, id, TierProof::None));
+    // A third-party id never installs itself, even from a first-party build.
+    assert!(!effective_default_installed(
+        true,
+        "acme-w",
+        TierProof::FirstPartyBuild
+    ));
+    assert_eq!(
+        default_install_warning(true, "acme-w", TierProof::None),
+        Some(ManifestWarning::DefaultInstallNeedsFirstParty)
+    );
+    assert_eq!(
+        default_install_warning(true, id, TierProof::FirstPartyBuild),
+        None
+    );
+    assert_eq!(
+        default_install_warning(false, "acme-w", TierProof::None),
+        None
+    );
+}
+
+/// Dewey: `ENG.XRT.010.202.COR`
+#[test]
+fn eng_xrt_010_202_widget_ids_share_the_seam_namespace() {
+    let err = parse(
+        "[plugin]\nid = \"acme-w\"\nname = \"W\"\nversion = \"0.1.0\"\nsdk = \"0.1\"\n[contributes]\npanels = [\"x\"]\nwidgets = [\"x\"]\n",
+    )
+    .unwrap_err();
+    assert!(matches!(err, ManifestError::DuplicateContribution(id) if id == "x"));
+}
+
+/// Dewey: `ENG.XRT.010.202.COR`
+#[test]
+fn eng_xrt_010_202_widget_nodes_and_events_round_trip_as_json() {
+    let rows = NodeKind::Rows {
+        rows: vec![RowItem::new("task-1", "check", "Write")
+            .subtitle("25 min")
+            .trailing("09:00")
+            .menu_item("skip", "Skip")],
+        reorderable: true,
+    };
+    let countdown = NodeKind::Countdown {
+        ends_at_ms: 1_000,
+        total_ms: 600_000,
+        paused_left_ms: Some(120_000),
+        tone: Tone::Attention,
+    };
+    for kind in [rows, countdown] {
+        let json = serde_json::to_string(&kind).unwrap();
+        assert_eq!(serde_json::from_str::<NodeKind>(&json).unwrap(), kind);
+    }
+    let event = EventKind::MenuPicked {
+        row: "task-1".into(),
+        item: "skip".into(),
+    };
+    let json = serde_json::to_string(&event).unwrap();
+    assert_eq!(serde_json::from_str::<EventKind>(&json).unwrap(), event);
+    let placement = Placement::Floating {
+        x: 10,
+        y: 20,
+        w: 320,
+        h: 180,
+    };
+    let json = serde_json::to_string(&placement).unwrap();
+    assert_eq!(serde_json::from_str::<Placement>(&json).unwrap(), placement);
+}
+
+#[cfg(feature = "host")]
+mod widgets_and_host {
+    use super::*;
+    use central_plugin_sdk::registry::*;
+    use std::collections::BTreeMap;
+    use std::sync::{Arc, Mutex};
+
+    const WIDGET_TOML: &str = "[plugin]\nid = \"central-plugin-w\"\nname = \"W\"\nversion = \"0.1.0\"\nsdk = \"0.1\"\ndefault_installed = true\n[permissions]\nread_types = [\"note\"]\nnotify = true\n[contributes]\nwidgets = [\"w.one\"]\n";
+    const QUIET_TOML: &str = "[plugin]\nid = \"acme-w\"\nname = \"Q\"\nversion = \"0.1.0\"\nsdk = \"0.1\"\ndefault_installed = true\n[permissions]\nread_types = [\"note\"]\n[contributes]\nwidgets = [\"w.one\"]\n";
+
+    /// A plugin that fills the widget seam (when `widgets` is true) and records wake calls.
+    struct WidgetPlugin {
+        manifest: Manifest,
+        log: Arc<Mutex<Vec<String>>>,
+        widgets: bool,
+    }
+
+    impl Plugin for WidgetPlugin {
+        fn manifest(&self) -> &Manifest {
+            &self.manifest
+        }
+        fn widgets(&self) -> Option<&dyn Widgets> {
+            self.widgets.then_some(self as &dyn Widgets)
+        }
+        fn on_wake(&self, _host: &dyn Host, id: &str) -> Result<(), PluginError> {
+            self.log.lock().unwrap().push(format!("wake {id}"));
+            Ok(())
+        }
+    }
+
+    impl Widgets for WidgetPlugin {
+        fn view(&self, _host: &dyn Host, widget_id: &str) -> Result<WidgetView, PluginError> {
+            Ok(WidgetView::new(widget_id, Placement::Header).header_node(
+                "start",
+                NodeKind::IconButton {
+                    icon: "play".into(),
+                    label: "Start".into(),
+                },
+            ))
+        }
+        fn on_event(&self, _host: &dyn Host, event: PanelEvent) -> Result<(), PluginError> {
+            self.log
+                .lock()
+                .unwrap()
+                .push(format!("event {} {}", event.panel_id, event.node_id));
+            Ok(())
+        }
+    }
+
+    /// Records what the shell was asked to do.
+    #[derive(Default)]
+    struct Recorder {
+        seen: Mutex<Vec<String>>,
+    }
+
+    impl Recorder {
+        fn push(&self, s: String) {
+            self.seen.lock().unwrap().push(s);
+        }
+    }
+
+    impl Host for Recorder {
+        fn query(&self, q: &ObjectQuery) -> Result<Vec<ObjectSnapshot>, HostError> {
+            self.push(format!("query {}", q.ranges.len()));
+            Ok(vec![ObjectSnapshot::new("n1", "s", "note", "N")])
+        }
+        fn create_object(
+            &self,
+            _: &str,
+            _: &str,
+            _: BTreeMap<String, serde_json::Value>,
+        ) -> Result<String, HostError> {
+            Err(HostError::Unsupported)
+        }
+        fn update_properties(
+            &self,
+            _: &str,
+            _: BTreeMap<String, serde_json::Value>,
+        ) -> Result<(), HostError> {
+            Err(HostError::Unsupported)
+        }
+        fn setting(&self, _key: &str) -> Option<SettingValue> {
+            None
+        }
+        fn secret(&self, _key: &str) -> Result<Option<String>, HostError> {
+            Ok(None)
+        }
+        fn set_secret(&self, _key: &str, _value: &str) -> Result<(), HostError> {
+            Ok(())
+        }
+        fn refresh(&self, _seam: Seam) {}
+        fn open_panel(&self, _panel_id: &str) {}
+        fn mcp_catalog(&self) -> Result<Vec<RegisteredMcpTool>, HostError> {
+            Ok(vec![])
+        }
+        fn call_mcp(&self, _: &str, _: serde_json::Value) -> Result<serde_json::Value, HostError> {
+            Ok(serde_json::Value::Null)
+        }
+        fn wake_at(&self, id: &str, at_ms: i64) -> Result<(), HostError> {
+            self.push(format!("wake_at {id} {at_ms}"));
+            Ok(())
+        }
+        fn cancel_wake(&self, id: &str) -> Result<(), HostError> {
+            self.push(format!("cancel_wake {id}"));
+            Ok(())
+        }
+        fn notify(&self, notice: Notice) -> Result<(), HostError> {
+            self.push(format!("notify {}", notice.title));
+            Ok(())
+        }
+        fn set_setting(&self, key: &str, _value: SettingValue) -> Result<(), HostError> {
+            self.push(format!("set_setting {key}"));
+            Ok(())
+        }
+    }
+
+    fn install(
+        toml: &str,
+        proof: TierProof,
+        widgets: bool,
+    ) -> (PluginHost, Arc<Mutex<Vec<String>>>, Arc<Recorder>) {
+        let host = PluginHost::new(v("0.1.4"));
+        let recorder = Arc::new(Recorder::default());
+        let backend: Arc<dyn Host> = recorder.clone();
+        host.set_backend(backend);
+        let log = Arc::new(Mutex::new(Vec::new()));
+        let plugin = WidgetPlugin {
+            manifest: Manifest::from_toml(toml).unwrap().0,
+            log: log.clone(),
+            widgets,
+        };
+        let id = plugin.manifest.plugin.id.clone();
+        host.register(Box::new(plugin), proof).unwrap();
+        host.install(&id).unwrap();
+        (host, log, recorder)
+    }
+
+    /// Dewey: `ENG.XRT.010.103.COR`
+    #[test]
+    fn eng_xrt_010_103_default_installed_reads_from_registry() {
+        let (first_party, _, _) = install(WIDGET_TOML, TierProof::FirstPartyBuild, true);
+        assert!(first_party.default_installed("central-plugin-w"));
+        let (community, _, _) = install(QUIET_TOML, TierProof::None, true);
+        assert!(!community.default_installed("acme-w"));
+    }
+
+    /// Dewey: `ENG.XRT.010.202.COR`
+    #[test]
+    fn eng_xrt_010_202_widget_view_refused_when_undeclared() {
+        let (host, _, _) = install(WIDGET_TOML, TierProof::FirstPartyBuild, true);
+        let view = host.widget_view("central-plugin-w", "w.one").unwrap();
+        assert_eq!(view.default_placement, Placement::Header);
+        assert_eq!(view.header.len(), 1);
+        assert!(matches!(
+            host.widget_view("central-plugin-w", "w.two"),
+            Err(UseError::Undeclared { .. })
+        ));
+    }
+
+    /// Dewey: `ENG.XRT.010.202.COR`
+    #[test]
+    fn eng_xrt_010_202_widget_event_reaches_plugin() {
+        let (host, log, _) = install(WIDGET_TOML, TierProof::FirstPartyBuild, true);
+        host.widget_event(
+            "central-plugin-w",
+            PanelEvent::new("w.one", "start", EventKind::Pressed),
+        )
+        .unwrap();
+        assert_eq!(log.lock().unwrap().as_slice(), ["event w.one start"]);
+    }
+
+    /// Dewey: `ENG.XRT.010.202.COR`
+    #[test]
+    fn eng_xrt_010_202_widget_seam_needs_a_declared_widget_list() {
+        let plugin = WidgetPlugin {
+            manifest: Manifest::from_toml("[plugin]\nid = \"central-plugin-w\"\nname = \"W\"\nversion = \"0.1.0\"\nsdk = \"0.1\"\n").unwrap().0,
+            log: Default::default(),
+            widgets: true,
+        };
+        let host = PluginHost::new(v("0.1.4"));
+        assert!(matches!(
+            host.register(Box::new(plugin), TierProof::FirstPartyBuild),
+            Err(RegisterError::Undeclared { .. })
+        ));
+    }
+
+    /// Dewey: `ENG.XRT.010.203.COR`
+    #[test]
+    fn eng_xrt_010_203_notify_needs_permission() {
+        let (quiet, _, recorder) = install(QUIET_TOML, TierProof::None, true);
+        let denied = quiet
+            .host_for("acme-w")
+            .notify(Notice::new("Hi", "x", Tone::Neutral));
+        assert!(matches!(denied, Err(HostError::NotPermitted(_))));
+        let (host, _, recorder2) = install(WIDGET_TOML, TierProof::FirstPartyBuild, true);
+        host.host_for("central-plugin-w")
+            .notify(Notice::new("Done", "x", Tone::Positive).action("ok", "OK"))
+            .unwrap();
+        assert!(recorder2
+            .seen
+            .lock()
+            .unwrap()
+            .contains(&"notify Done".to_string()));
+        assert!(recorder.seen.lock().unwrap().is_empty());
+    }
+
+    /// Dewey: `ENG.XRT.010.203.COR`
+    #[test]
+    fn eng_xrt_010_203_set_setting_refuses_secret_keys() {
+        let (host, _, recorder) = install(WIDGET_TOML, TierProof::FirstPartyBuild, true);
+        let h = host.host_for("central-plugin-w");
+        assert!(matches!(
+            h.set_setting("secret.token", SettingValue::Text("x".into())),
+            Err(HostError::NotPermitted(_))
+        ));
+        h.set_setting("theme", SettingValue::Text("dark".into()))
+            .unwrap();
+        assert!(recorder
+            .seen
+            .lock()
+            .unwrap()
+            .contains(&"set_setting central-plugin-w/theme".to_string()));
+    }
+
+    /// Dewey: `ENG.XRT.010.203.COR`
+    #[test]
+    fn eng_xrt_010_203_range_query_needs_a_readable_type() {
+        let (host, _, _) = install(WIDGET_TOML, TierProof::FirstPartyBuild, true);
+        let h = host.host_for("central-plugin-w");
+        assert!(matches!(
+            h.query(&ObjectQuery::of_type("task").between("due_date", 0, 10)),
+            Err(HostError::NotPermitted(_))
+        ));
+        let ok = h
+            .query(&ObjectQuery::of_type("note").between("due_date", 0, 10))
+            .unwrap();
+        assert_eq!(ok.len(), 1);
+    }
+
+    /// Dewey: `ENG.XRT.010.203.COR`
+    #[test]
+    fn eng_xrt_010_203_wake_timers_route_to_the_plugin() {
+        let (host, log, recorder) = install(WIDGET_TOML, TierProof::FirstPartyBuild, true);
+        let h = host.host_for("central-plugin-w");
+        h.wake_at("timer.1", 1_000).unwrap();
+        h.cancel_wake("timer.1").unwrap();
+        assert!(recorder
+            .seen
+            .lock()
+            .unwrap()
+            .contains(&"wake_at central-plugin-w/timer.1 1000".to_string()));
+        assert!(recorder
+            .seen
+            .lock()
+            .unwrap()
+            .contains(&"cancel_wake central-plugin-w/timer.1".to_string()));
+        host.wake("central-plugin-w", "timer.1").unwrap();
+        assert_eq!(log.lock().unwrap().as_slice(), ["wake timer.1"]);
+    }
+}

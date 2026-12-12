@@ -83,6 +83,7 @@ struct Entry {
     tier: Tier,
     reason: Option<String>,
     installed: bool,
+    default_installed: bool,
 }
 
 impl Entry {
@@ -158,11 +159,14 @@ impl PluginHost {
         let reason = (!is_compatible(&m.plugin.sdk, &self.inner.sdk))
             .then(|| format!("Needs plugin SDK {}", sdk_label(&m.plugin.sdk)));
         let tier = effective_tier(m.plugin.tier, &id, proof);
+        let default_installed =
+            crate::manifest::effective_default_installed(m.plugin.default_installed, &id, proof);
         plugins.push(Entry {
             plugin,
             tier,
             reason,
             installed: false,
+            default_installed,
         });
         Ok(())
     }
@@ -479,6 +483,41 @@ impl PluginHost {
         Ok(panels.on_event(&self.host_for(plugin_id), event)?)
     }
 
+    /// Whether the shell installs this plugin on first run (`ENG.XRT.010.103.COR`). Only a
+    /// first-party build can ask for it.
+    pub fn default_installed(&self, id: &str) -> bool {
+        self.with_entry(id, |e| e.default_installed)
+            .unwrap_or(false)
+    }
+
+    pub fn widget_view(
+        &self,
+        plugin_id: &str,
+        widget_id: &str,
+    ) -> Result<crate::WidgetView, UseError> {
+        let p = self.installed_plugin(plugin_id)?;
+        declared(&p, "widget", widget_id, |m| &m.contributes.widgets)?;
+        let widgets = p
+            .widgets()
+            .ok_or_else(|| undeclared(plugin_id, "widget", widget_id))?;
+        Ok(widgets.view(&self.host_for(plugin_id), widget_id)?)
+    }
+
+    pub fn widget_event(&self, plugin_id: &str, event: PanelEvent) -> Result<(), UseError> {
+        let p = self.installed_plugin(plugin_id)?;
+        declared(&p, "widget", &event.panel_id, |m| &m.contributes.widgets)?;
+        let widgets = p
+            .widgets()
+            .ok_or_else(|| undeclared(plugin_id, "widget", &event.panel_id))?;
+        Ok(widgets.on_event(&self.host_for(plugin_id), event)?)
+    }
+
+    /// Fire a wake timer for an installed plugin (`ENG.XRT.010.203.COR`).
+    pub fn wake(&self, plugin_id: &str, id: &str) -> Result<(), UseError> {
+        let p = self.installed_plugin(plugin_id)?;
+        Ok(p.on_wake(&self.host_for(plugin_id), id)?)
+    }
+
     /// MCP tools of installed plugins, named `<slug>_<name>`.
     pub fn mcp_tools(&self) -> Vec<RegisteredMcpTool> {
         let mut out = Vec::new();
@@ -635,6 +674,9 @@ fn check_declared(plugin: &dyn Plugin) -> Result<(), RegisterError> {
             }
         }
     }
+    if plugin.widgets().is_some() && m.contributes.widgets.is_empty() {
+        return Err(err("widget", "widgets"));
+    }
     if plugin.space_section().is_some() && m.contributes.space_sections.is_empty() {
         return Err(err("space section", "(any)"));
     }
@@ -698,6 +740,13 @@ impl Host for PermissionedHost {
         let read = &self.permissions.read_types;
         if read.is_empty() {
             return Ok(Vec::new());
+        }
+        // A range query needs a type the plugin may read (`ENG.XRT.010.203.COR`).
+        if !q.ranges.is_empty() {
+            match &q.type_key {
+                Some(t) if type_allowed(read, t) => {}
+                _ => return Err(self.denied("may run a range query only on a type it may read")),
+            }
         }
         if let Some(t) = &q.type_key {
             if !type_allowed(read, t) {
@@ -785,6 +834,28 @@ impl Host for PermissionedHost {
         if let Ok(b) = self.backend() {
             b.open_panel(&self.qualify(panel_id));
         }
+    }
+
+    fn wake_at(&self, id: &str, at_ms: i64) -> Result<(), HostError> {
+        self.backend()?.wake_at(&self.qualify(id), at_ms)
+    }
+
+    fn cancel_wake(&self, id: &str) -> Result<(), HostError> {
+        self.backend()?.cancel_wake(&self.qualify(id))
+    }
+
+    fn notify(&self, notice: crate::Notice) -> Result<(), HostError> {
+        if !self.permissions.notify {
+            return Err(self.denied("may not show notices"));
+        }
+        self.backend()?.notify(notice)
+    }
+
+    fn set_setting(&self, key: &str, value: crate::SettingValue) -> Result<(), HostError> {
+        if key.starts_with("secret.") {
+            return Err(self.denied("may not store secrets as settings; use set_secret"));
+        }
+        self.backend()?.set_setting(&self.qualify(key), value)
     }
 
     fn mcp_catalog(&self) -> Result<Vec<RegisteredMcpTool>, HostError> {

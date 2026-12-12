@@ -53,6 +53,14 @@ pub trait Plugin: Send + Sync {
     fn space_section(&self) -> Option<&dyn SpaceSection> {
         None
     }
+    /// Widgets on the canvas or in a header bar (`ENG.XRT.010.202.COR`).
+    fn widgets(&self) -> Option<&dyn Widgets> {
+        None
+    }
+    /// A wake timer from [`Host::wake_at`] fired (`ENG.XRT.010.203.COR`).
+    fn on_wake(&self, _host: &dyn Host, _id: &str) -> Result<(), PluginError> {
+        Ok(())
+    }
 }
 
 /// Plugin-contributed type library entries (`PLG.AIX.110.201.COR`).
@@ -340,6 +348,32 @@ pub trait Host: Send + Sync {
         let _ = (plugin_id, type_keys);
         Err(HostError::Unsupported)
     }
+
+    /// Ask Central to fire [`Plugin::on_wake`] with `id` at `at_ms` (Unix ms). Setting an id
+    /// again moves its timer (`ENG.XRT.010.203.COR`). Hosts without timers return `Unsupported`.
+    fn wake_at(&self, id: &str, at_ms: i64) -> Result<(), HostError> {
+        let _ = (id, at_ms);
+        Err(HostError::Unsupported)
+    }
+
+    /// Cancel a wake timer. A missing id is not an error.
+    fn cancel_wake(&self, id: &str) -> Result<(), HostError> {
+        let _ = id;
+        Err(HostError::Unsupported)
+    }
+
+    /// Show a notice. Needs `notify = true` in `[permissions]`.
+    fn notify(&self, notice: Notice) -> Result<(), HostError> {
+        let _ = notice;
+        Err(HostError::Unsupported)
+    }
+
+    /// Save one of the plugin's own non-secret settings. Keys starting `secret.` are refused;
+    /// use [`Self::set_secret`] for those.
+    fn set_setting(&self, key: &str, value: SettingValue) -> Result<(), HostError> {
+        let _ = (key, value);
+        Err(HostError::Unsupported)
+    }
 }
 
 /// A grantee row a plugin contributes to Privacy & sharing (`ENG.XRT.010.402.COR`, #218).
@@ -373,6 +407,7 @@ pub enum Seam {
     Topbar,
     ChannelRail,
     SpaceSection(String),
+    Widget(String),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error, Serialize, Deserialize)]
@@ -482,6 +517,23 @@ pub enum NodeKind {
         author: String,
         text: String,
     },
+    /// A countdown bar for the current task (`ENG.XRT.010.202.COR`).
+    Countdown {
+        ends_at_ms: i64,
+        total_ms: i64,
+        paused_left_ms: Option<i64>,
+        tone: Tone,
+    },
+    /// An icon-only button.
+    IconButton {
+        icon: String,
+        label: String,
+    },
+    /// A list of rows; `reorderable` lets the user drag them (`Reordered` event).
+    Rows {
+        rows: Vec<RowItem>,
+        reorderable: bool,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -509,6 +561,13 @@ pub enum EventKind {
     Submitted(String),
     Toggled(bool),
     Selected(String),
+    /// Row ids in their new order.
+    Reordered(Vec<String>),
+    /// A row's menu item was picked.
+    MenuPicked {
+        row: String,
+        item: String,
+    },
 }
 
 // ---- Commands and status bar ----------------------------------------------------------------
@@ -870,6 +929,9 @@ pub struct ObjectQuery {
     /// Property key → value that must match.
     pub filters: BTreeMap<String, serde_json::Value>,
     pub limit: Option<usize>,
+    /// Property key and inclusive `[from, to]` range in Unix ms (`ENG.XRT.010.203.COR`).
+    #[serde(default)]
+    pub ranges: Vec<(String, i64, i64)>,
 }
 
 impl ObjectQuery {
@@ -887,6 +949,11 @@ impl ObjectQuery {
         self.filters.insert(key.into(), value);
         self
     }
+    pub fn between(mut self, key: impl Into<String>, from_ms: i64, to_ms: i64) -> Self {
+        self.ranges.push((key.into(), from_ms, to_ms));
+        self
+    }
+
     pub fn limit(mut self, limit: usize) -> Self {
         self.limit = Some(limit);
         self
@@ -917,5 +984,121 @@ impl ObjectSnapshot {
             title: title.into(),
             properties: BTreeMap::new(),
         }
+    }
+}
+
+// ---- Widgets (ENG.XRT.010.202.COR) ----------------------------------------------------------
+
+/// A widget a plugin describes; Central draws it on the canvas or in a header bar. A plugin
+/// never draws UI itself.
+pub trait Widgets: Send + Sync {
+    fn view(&self, host: &dyn Host, widget_id: &str) -> Result<WidgetView, PluginError>;
+    fn on_event(&self, host: &dyn Host, event: PanelEvent) -> Result<(), PluginError>;
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct WidgetView {
+    pub title: String,
+    pub header: Vec<ViewNode>,
+    pub body: Vec<ViewNode>,
+    pub default_placement: Placement,
+}
+
+impl WidgetView {
+    pub fn new(title: impl Into<String>, default_placement: Placement) -> Self {
+        Self {
+            title: title.into(),
+            header: Vec::new(),
+            body: Vec::new(),
+            default_placement,
+        }
+    }
+
+    pub fn header_node(mut self, id: impl Into<String>, kind: NodeKind) -> Self {
+        self.header.push(ViewNode::new(id, kind));
+        self
+    }
+
+    pub fn body_node(mut self, id: impl Into<String>, kind: NodeKind) -> Self {
+        self.body.push(ViewNode::new(id, kind));
+        self
+    }
+}
+
+/// Where a widget sits when it is first shown.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "kebab-case")]
+#[non_exhaustive]
+pub enum Placement {
+    Floating { x: i32, y: i32, w: u32, h: u32 },
+    Header,
+}
+
+/// One row in a `NodeKind::Rows` list.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct RowItem {
+    pub id: String,
+    pub icon: String,
+    pub title: String,
+    pub subtitle: String,
+    pub trailing: String,
+    /// `(item id, label)` pairs for the row's menu.
+    pub menu: Vec<(String, String)>,
+}
+
+impl RowItem {
+    pub fn new(id: impl Into<String>, icon: impl Into<String>, title: impl Into<String>) -> Self {
+        Self {
+            id: id.into(),
+            icon: icon.into(),
+            title: title.into(),
+            subtitle: String::new(),
+            trailing: String::new(),
+            menu: Vec::new(),
+        }
+    }
+
+    pub fn subtitle(mut self, text: impl Into<String>) -> Self {
+        self.subtitle = text.into();
+        self
+    }
+
+    pub fn trailing(mut self, text: impl Into<String>) -> Self {
+        self.trailing = text.into();
+        self
+    }
+
+    pub fn menu_item(mut self, id: impl Into<String>, label: impl Into<String>) -> Self {
+        self.menu.push((id.into(), label.into()));
+        self
+    }
+}
+
+/// A notice shown to the user (`Host::notify`, `ENG.XRT.010.203.COR`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct Notice {
+    pub title: String,
+    pub body: String,
+    pub tone: Tone,
+    /// `(action id, label)` pairs.
+    pub actions: Vec<(String, String)>,
+}
+
+impl Notice {
+    pub fn new(title: impl Into<String>, body: impl Into<String>, tone: Tone) -> Self {
+        Self {
+            title: title.into(),
+            body: body.into(),
+            tone,
+            actions: Vec::new(),
+        }
+    }
+
+    pub fn action(mut self, id: impl Into<String>, label: impl Into<String>) -> Self {
+        self.actions.push((id.into(), label.into()));
+        self
     }
 }
