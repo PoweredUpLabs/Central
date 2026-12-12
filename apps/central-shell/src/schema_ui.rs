@@ -543,35 +543,6 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
                 }
             });
     }
-    {
-        let vault = vault.clone();
-        let weak = window.as_weak();
-        window
-            .global::<SchemaUiBridge>()
-            .on_set_default_template(move |template_id| {
-                if let Some(window) = weak.upgrade() {
-                    let vault = vault.lock().expect("schema vault");
-                    let type_id = window
-                        .global::<SchemaUiBridge>()
-                        .get_selected_type_id()
-                        .to_string();
-                    let _ = apply_schema_intent(
-                        &vault,
-                        &SchemaIntent::SetTypeDefaultTemplate {
-                            type_id,
-                            template_id: Some(template_id.to_string()),
-                        },
-                    );
-                    window
-                        .global::<SchemaUiBridge>()
-                        .set_collection_default_probe(SharedString::from(format!(
-                            "default:{template_id}"
-                        )));
-                    let _ = project(&window, &vault);
-                }
-            });
-    }
-
     on_unit!(window, vault, on_type_delete_keep, |window, vault| {
         let bridge = window.global::<SchemaUiBridge>();
         let id = bridge.get_type_delete_id().to_string();
@@ -1455,7 +1426,7 @@ fn project(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError
                         id: SharedString::from(doc.id.as_str()),
                         name: SharedString::from(doc.title()),
                         target_type: SharedString::from(type_key.as_str()),
-                        block_preview: SharedString::from(""),
+                        block_preview: SharedString::from(ui_bridge::template_card_preview(&doc)),
                     })
                     .collect(),
             ));
