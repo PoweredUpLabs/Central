@@ -404,6 +404,11 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `CVS.SHR.420.401.DSK` Confirm dialog before a big switch-off (📋) — tests: `cvs_shr_420_401_*`
 - `CVS.SHR.910.101.DSK` Empty state: "Only you can see your objects." (📋) — tests: `cvs_shr_910_101_*`
 
+**CVS.PNL — Plugin panels**
+
+- `CVS.PNL.030.001.DSK` Plugin setup modal: centred frame that dims the app behind it, step header and body; value `<plugin-id>/<panel-id>;step:<n>` (📋) — `ui/plugin-setup-modal.slint`, `src/plugin_setup.rs`; approved 2026-12-11 (CNTRL-F-050, #263) — tests: `cvs_pnl_030_001_*`
+- `CVS.PNL.030.201.DSK` Setup modal footer: Back, Next, Cancel, Done (values `back`, `next`, `cancel`, `done`) (📋) — approved 2026-12-11 (CNTRL-F-050, #263) — tests: `cvs_pnl_030_201_*`
+
 **CVS.SCM — Schema, Types & Templates Manager**
 
 - `CVS.SCM.010.001.DSK` Schema & types panel frame and the Types button that opens it (component `widgets-sidebar`, row) (📋) — `cvs-scm.slint` / space sidebar; approved 2026-12-03
@@ -530,7 +535,11 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `PLG.BNK.010.101.DSK` Bank sync provider registry and plugin.toml entries (📋)
 - `PLG.BNK.410.001.DSK` Connect a bank picker, one card per option with cost and data path (📋)
 - `PLG.BNK.410.201.DSK` SimpleFIN setup: paste setup token, claim, store access URL (📋)
+- `PLG.BNK.410.301.DSK` Bank login handoff: open the provider's login in the browser and come back (📋) — approved 2026-12-11 (CNTRL-F-050, #263)
+- `PLG.BNK.410.401.DSK` Map bank accounts: each bank account to an `Assets:` or `Liabilities:` budget account (📋) — approved 2026-12-11 (CNTRL-F-050, #263)
 - `PLG.BNK.420.201.DSK` Plaid with your own keys: keys, Hosted Link, token exchange (📋)
+- `PLG.BNK.510.101.DSK` Connected banks list: status, last sync, per-bank Sync and Disconnect (📋) — approved 2026-12-11 (CNTRL-F-050, #263)
+- `PLG.BNK.510.201.DSK` Add bank: reopens the bank setup modal from the connected banks list (📋) — approved 2026-12-11 (CNTRL-F-050, #263)
 - `PLG.BNK.610.101.DSK` Scheduled and manual sync within provider limits (📋)
 - `PLG.BNK.610.201.DSK` Banking-Sync encrypted setup & ingestion (📋)
 - `PLG.BNK.610.401.DSK` Bank secrets live in the OS secret store, never in objects or sync (📋)
@@ -779,3 +788,4 @@ Figma "Central — Team Library" Getting started → Dewey index changelog.
 | Date | Change | By |
 |---|---|---|
 | 2026-12-11 | Created changelog section; added taxonomy ↔ Figma parity rule to AGENTS.md | Claude |
+| 2026-12-12 | Added `CVS.PNL` (plugin panels) with `CVS.PNL.030.001.DSK` setup modal and `CVS.PNL.030.201.DSK` footer; added `PLG.BNK.410.301`, `410.401`, `510.101`, `510.201` (bank setup modal, CNTRL-F-050, #263). Moved from `dewey-proposed.md` | Claude |

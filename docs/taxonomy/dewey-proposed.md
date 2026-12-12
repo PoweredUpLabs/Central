@@ -226,6 +226,7 @@ when active) and New space `SHL.CHN.410.201.DSK@switcher:new`.
 
 > **Status: approved by Powerline on 2026-12-11** (owner's word on the call: "Mark them
 > approved"), for #263. Each code moves into `dewey.md` in the PR that first uses it.
+> **Moved into `dewey.md` on 2026-12-12** with the #263 PR; this table stays as the record.
 > From 2026-12-11 the owner also lets codes that Claude threads pick be marked approved the
 > same way; each still gets a row here first so no slot is reused.
 
