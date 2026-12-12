@@ -61,6 +61,7 @@ whisper-rs = { workspace = true, optional = true }
 tray-icon = { version = "0.21", optional = true }
 slint.workspace = true
 cpal = { version = "0.15.3", optional = true }
+rmcp = { version = "3.13.0", default-features = false, features = ["client", "transport-async-rw", "transport-streamable-http-client-reqwest"] }
 
 [target.'cfg(unix)'.dependencies]
 nix = { version = "0.31", features = ["signal"] }

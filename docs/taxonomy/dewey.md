@@ -459,7 +459,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `AGT.RTR.210.202.COR` Agent provider layer — trait, presets, OpenAI-compatible / Anthropic / Gemini adapters (`extensions/ai-hub/src/agent/`) (🧪)
 - `AGT.RTR.210.203.COR` Local model runtime plugins — `LocalRuntime`, `RuntimeRegistry`, llama.cpp reference (`extensions/ai-hub/src/agent/runtime/`) (🧪)
 - `AGT.RTR.210.502.COR` ACP adapter: spawn a CLI agent, run a session, route its permission requests (📋) — `plugins/ai/src/agent/acp.rs` (#142)
-- `AGT.RTR.210.503.COR` MCP client for outside servers, tools offered under per-agent grants (📋) — `plugins/ai/src/agent/mcp_client.rs` (#142)
+- `AGT.RTR.210.503.COR` MCP client for outside servers: stdio (under the supervisor) and streamable HTTP, tools offered as `<server>__<tool>` under per-agent grants, `Outside` / `OutsideDelete` effect classes (🧪) — `plugins/ai/src/agent/mcp_client.rs`; tests: `agt_rtr_210_503_*` (#142)
 - `AGT.RTR.210.504.COR` One-shot CLI fallback for CLIs with no ACP mode: template like `claude -p {prompt}`, stdout as one reply, 120 s timeout, no tools (🧪) — `plugins/ai/src/agent/oneshot.rs`; tests: `agt_rtr_210_504_*` (#142)
 
 **AGT.ARB — CRDT Conflict Arbiter**
@@ -803,3 +803,4 @@ Figma "Central — Team Library" Getting started → Dewey index changelog.
 | 2026-12-12 | Added `CVS.PNL` (plugin panels) with `CVS.PNL.030.001.DSK` setup modal and `CVS.PNL.030.201.DSK` footer; added `PLG.BNK.410.301`, `410.401`, `510.101`, `510.201` (bank setup modal, CNTRL-F-050, #263). Moved from `dewey-proposed.md` | Claude |
 | 2026-12-12 | Added `PLG.AIX.660.201.COR` (child-process supervisor) and planned `AGT.RTR.210.502.COR`, `210.503.COR`, `210.504.COR` (ACP adapter, outside MCP client, one-shot CLI), CNTRL-F-016, #142 | Claude |
 | 2026-12-12 | `AGT.RTR.210.504.COR` (one-shot CLI fallback) built and tested, planned → 🧪, CNTRL-F-016, #142 | Claude |
+| 2026-12-12 | `AGT.RTR.210.503.COR` (outside MCP client) built and tested, planned → 🧪, CNTRL-F-016, #142 | Claude |

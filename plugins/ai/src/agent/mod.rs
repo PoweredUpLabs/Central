@@ -6,6 +6,7 @@
 pub mod anthropic;
 pub mod children;
 pub mod gemini;
+pub mod mcp_client;
 pub mod oneshot;
 pub mod openai_compat;
 pub mod pepper;

@@ -334,3 +334,138 @@ fn agt_rtr_210_504_one_shot_cli_returns_stdout_and_times_out() {
     // An empty template is refused.
     assert!(OneShotCli::from_template("   ").is_err());
 }
+
+/// A tiny outside MCP server on one end of an in-memory pipe: answers `initialize`,
+/// `tools/list` (one normal and one destructive tool) and `tools/call`.
+async fn mock_outside_mcp_server(stream: tokio::io::DuplexStream) {
+    use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+    let (read, mut write) = tokio::io::split(stream);
+    let mut lines = BufReader::new(read).lines();
+    while let Ok(Some(line)) = lines.next_line().await {
+        let Ok(req) = serde_json::from_str::<serde_json::Value>(&line) else {
+            continue;
+        };
+        let Some(id) = req.get("id").cloned() else {
+            continue; // notification
+        };
+        let result = match req["method"].as_str().unwrap_or("") {
+            "initialize" => json!({
+                "protocolVersion": req["params"]["protocolVersion"],
+                "capabilities": { "tools": {} },
+                "serverInfo": { "name": "mock-github", "version": "1.0.0" }
+            }),
+            "tools/list" => json!({ "tools": [
+                { "name": "create_issue", "description": "Open an issue",
+                  "inputSchema": { "type": "object", "properties": { "title": { "type": "string" } } } },
+                { "name": "delete_repo", "description": "Delete a repository",
+                  "inputSchema": { "type": "object" },
+                  "annotations": { "destructiveHint": true } }
+            ]}),
+            "tools/call" => json!({
+                "content": [ { "type": "text",
+                    "text": format!("created issue: {}", req["params"]["arguments"]["title"].as_str().unwrap_or("")) } ]
+            }),
+            other => {
+                let resp = json!({ "jsonrpc": "2.0", "id": id,
+                    "error": { "code": -32601, "message": format!("no method {other}") } });
+                let _ = write.write_all(format!("{resp}\n").as_bytes()).await;
+                continue;
+            }
+        };
+        let resp = json!({ "jsonrpc": "2.0", "id": id, "result": result });
+        if write
+            .write_all(format!("{resp}\n").as_bytes())
+            .await
+            .is_err()
+        {
+            break;
+        }
+    }
+}
+
+/// Dewey: `AGT.RTR.210.503.COR`
+#[test]
+fn agt_rtr_210_503_outside_mcp_tools_are_prefixed_granted_and_classed() {
+    use central_plugin_ai::agent::mcp_client::{McpClientError, OutsideTools};
+    use central_plugin_sdk::EffectClass;
+    use std::collections::BTreeSet;
+
+    tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .enable_all()
+        .build()
+        .expect("runtime")
+        .block_on(async {
+            let (client_end, server_end) = tokio::io::duplex(64 * 1024);
+            tokio::spawn(mock_outside_mcp_server(server_end));
+            let (read, write) = tokio::io::split(client_end);
+
+            let outside = OutsideTools::new();
+            let tools = tokio::time::timeout(
+                std::time::Duration::from_secs(2),
+                outside.connect_rw("github", read, write),
+            )
+            .await
+            .expect("connect plus tool list under 2 s")
+            .expect("connect");
+            let names: Vec<_> = tools.iter().map(|t| t.name.as_str()).collect();
+            assert_eq!(names, ["github__create_issue", "github__delete_repo"]);
+            assert_eq!(tools[0].effect, EffectClass::Outside);
+            assert_eq!(tools[1].effect, EffectClass::OutsideDelete);
+
+            // Bad and duplicate server ids are refused before connecting.
+            let (a, _b) = tokio::io::duplex(64);
+            let (r, w) = tokio::io::split(a);
+            assert!(matches!(
+                outside.connect_rw("git__hub", r, w).await,
+                Err(McpClientError::BadServerId(_))
+            ));
+            let (a, _b) = tokio::io::duplex(64);
+            let (r, w) = tokio::io::split(a);
+            assert!(matches!(
+                outside.connect_rw("github", r, w).await,
+                Err(McpClientError::Duplicate(_))
+            ));
+
+            // Only granted tools are offered; an ungranted agent gets "unknown tool".
+            let granted: BTreeSet<String> = [
+                "github__create_issue".to_string(),
+                "github__delete_repo".to_string(),
+            ]
+            .into();
+            let none = BTreeSet::new();
+            assert_eq!(outside.offered(&none).await.len(), 0);
+            assert_eq!(outside.offered(&granted).await.len(), 2);
+            let refused = outside
+                .call("github__create_issue", None, &none)
+                .await
+                .expect_err("ungranted");
+            assert_eq!(
+                refused,
+                McpClientError::UnknownTool("github__create_issue".into())
+            );
+            assert_eq!(refused.to_string(), "unknown tool: github__create_issue");
+
+            // A granted call reaches the server with its arguments.
+            let mut args = serde_json::Map::new();
+            args.insert("title".into(), json!("Test from Central"));
+            let reply = outside
+                .call("github__create_issue", Some(args), &granted)
+                .await
+                .expect("call");
+            assert_eq!(reply, "created issue: Test from Central");
+
+            // A destructive tool is never called, even when granted.
+            assert!(matches!(
+                outside.call("github__delete_repo", None, &granted).await,
+                Err(McpClientError::Never(_))
+            ));
+
+            outside.disconnect("github", None).await;
+            assert!(outside.server_ids().await.is_empty());
+            assert!(matches!(
+                outside.call("github__create_issue", None, &granted).await,
+                Err(McpClientError::UnknownTool(_))
+            ));
+        });
+}
