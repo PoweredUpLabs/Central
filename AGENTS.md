@@ -140,7 +140,7 @@ These live in `crates/db-core/tests/eng_ops_*.rs` and check the repo itself:
   kind and prefix the issue title with the next ID).
 - **Board**: GitHub Projects board "Central" (#1) is the source of truth.
   Statuses in use: Backlog → Design → To Do → Doing → Done (Canceled for
-  dropped work). Review, Needs Attention and Blocked are not used for now;
+  dropped work). Review and Blocked are not used for now;
   testing happens in the MVP test pass
   ([`docs/issue-tracking/status-vocabulary.md`](docs/issue-tracking/status-vocabulary.md)).
 - **Issue #159** (`CNTRL-T-019`) is the master manual test plan and the

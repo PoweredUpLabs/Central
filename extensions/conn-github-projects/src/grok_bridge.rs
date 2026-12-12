@@ -14,7 +14,6 @@ pub enum KanbanStatus {
     Design,
     ToDo,
     Blocked,
-    NeedsAttention,
     Doing,
     Review,
     Done,
@@ -27,11 +26,6 @@ const STATUS_TABLE: &[(&str, KanbanStatus, &str)] = &[
     ("design", KanbanStatus::Design, "Design"),
     ("to-do", KanbanStatus::ToDo, "To Do"),
     ("blocked", KanbanStatus::Blocked, "Blocked"),
-    (
-        "needs-attention",
-        KanbanStatus::NeedsAttention,
-        "Needs Attention",
-    ),
     ("doing", KanbanStatus::Doing, "Doing"),
     ("review", KanbanStatus::Review, "Review"),
     ("done", KanbanStatus::Done, "Done"),
@@ -41,8 +35,7 @@ const STATUS_TABLE: &[(&str, KanbanStatus, &str)] = &[
 fn normalize_label(s: &str) -> String {
     s.trim()
         .to_ascii_lowercase()
-        .replace(' ', "-")
-        .replace('_', "-")
+        .replace([' ', '_'], "-")
 }
 
 /// Map GitHub Status column label → canonical status (legacy aliases included).
@@ -58,7 +51,6 @@ pub fn from_github_status(label: &str) -> KanbanStatus {
         "todo" | "to-do" | "queued" => KanbanStatus::ToDo,
         "in-progress" | "inprogress" | "doing" => KanbanStatus::Doing,
         "in-review" | "for-review" | "forreview" => KanbanStatus::Review,
-        "needs-attention" | "needsattention" | "attention" => KanbanStatus::NeedsAttention,
         "canceled" | "cancelled" => KanbanStatus::Canceled,
         "closed" => KanbanStatus::Done,
         "designing" => KanbanStatus::Design,
@@ -92,7 +84,7 @@ pub fn to_grok_status_id(status: KanbanStatus) -> &'static str {
 pub fn to_legacy_grok_tracker_status_id(status: KanbanStatus) -> &'static str {
     match status {
         KanbanStatus::Backlog | KanbanStatus::Design | KanbanStatus::ToDo => "queued",
-        KanbanStatus::Blocked | KanbanStatus::NeedsAttention | KanbanStatus::Review => "for-review",
+        KanbanStatus::Blocked | KanbanStatus::Review => "for-review",
         KanbanStatus::Doing => "in-progress",
         KanbanStatus::Done => "done",
         KanbanStatus::Canceled => "canceled",
@@ -288,10 +280,6 @@ mod tests {
         );
         assert_eq!(
             to_legacy_grok_tracker_status_id(KanbanStatus::Blocked),
-            "for-review"
-        );
-        assert_eq!(
-            to_legacy_grok_tracker_status_id(KanbanStatus::NeedsAttention),
             "for-review"
         );
         assert_eq!(
