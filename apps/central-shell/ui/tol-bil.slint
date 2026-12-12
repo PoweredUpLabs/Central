@@ -62,7 +62,7 @@ component InjectInvoiceSchemas inherits VerticalLayout {
             width: 100%;
             height: 100%;
             text: TolBillbotState.schemas_injected ? "Invoice schema injected" : "Inject Invoice schema";
-            color: CentralTokens.color-text-primary;
+            color: TolBillbotState.schemas_injected ? CentralTokens.color-text-primary : CentralTokens.color-on-accent;
             font-size: CentralTokens.font-body-sm;
             font-weight: 700;
             horizontal-alignment: center;

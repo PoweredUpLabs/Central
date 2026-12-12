@@ -425,9 +425,9 @@ pub fn save_file_via_portal(default_name: &str) -> Option<PathBuf> {
 // ---------------------------------------------------------------------------
 
 /// Central dark brand defaults used when theme following is off or the file is invalid.
-pub const CENTRAL_DARK_BG: &str = "#09090B";
+pub const CENTRAL_DARK_BG: &str = "#070708";
 pub const CENTRAL_DARK_FG: &str = "#F4F4F6";
-pub const CENTRAL_DARK_ACCENT: &str = "#3B82F6";
+pub const CENTRAL_DARK_ACCENT: &str = "#E0B6FF";
 
 /// Relative path under `$HOME` / `$XDG_CONFIG_HOME` parent for the active Omarchy theme.
 pub const OMARCHY_THEME_REL: &str = "omarchy/current/theme/colors.toml";

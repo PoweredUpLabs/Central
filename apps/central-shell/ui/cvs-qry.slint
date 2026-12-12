@@ -131,7 +131,7 @@ component QueryLane inherits Rectangle {
                         background: CentralTokens.color-accent-primary;
                         Text {
                             text: "Open";
-                            color: CentralTokens.color-text-primary;
+                            color: CentralTokens.color-on-accent;
                             font-size: 10px;
                             horizontal-alignment: center;
                             vertical-alignment: center;
@@ -326,7 +326,7 @@ export component CvsQueryViews inherits Rectangle {
                         background: CentralTokens.color-accent-primary;
                         Text {
                             text: "Note + Task";
-                            color: CentralTokens.color-text-primary;
+                            color: CentralTokens.color-on-accent;
                             font-size: CentralTokens.font-body-sm;
                             font-weight: 600;
                             horizontal-alignment: center;
@@ -493,7 +493,7 @@ export component CvsQueryViews inherits Rectangle {
                 background: new-touch.has-hover ? CentralTokens.color-accent-primary.brighter(15%) : CentralTokens.color-accent-primary;
                 new-text := Text {
                     text: "New";
-                    color: #FFFFFF;
+                    color: CentralTokens.color-on-accent;
                     font-size: CentralTokens.font-caption;
                     font-weight: 600;
                     horizontal-alignment: center;
@@ -684,7 +684,7 @@ export component CvsQueryViews inherits Rectangle {
                                 background: CentralTokens.color-accent-primary;
                                 Text {
                                     text: "Move card";
-                                    color: CentralTokens.color-text-primary;
+                                    color: CentralTokens.color-on-accent;
                                     font-size: CentralTokens.font-caption;
                                     font-weight: 700;
                                     horizontal-alignment: center;
@@ -840,7 +840,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 0 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "0";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 0 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -861,7 +861,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 60 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 60 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -882,7 +882,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 120 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 120 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -903,7 +903,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 180 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 180 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -924,7 +924,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 240 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 240 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -945,7 +945,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 300 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 300 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -966,7 +966,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 360 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "6";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 360 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -987,7 +987,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 420 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 420 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -1008,7 +1008,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 480 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 480 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -1029,7 +1029,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 540 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 540 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -1050,7 +1050,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 600 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 600 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -1071,7 +1071,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 660 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 660 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -1092,7 +1092,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 720 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "12";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 720 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -1113,7 +1113,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 780 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 780 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -1134,7 +1134,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 840 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 840 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -1155,7 +1155,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 900 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 900 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -1176,7 +1176,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 960 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 960 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -1197,7 +1197,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 1020 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 1020 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -1218,7 +1218,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 1080 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "18";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 1080 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -1239,7 +1239,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 1140 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 1140 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -1260,7 +1260,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 1200 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 1200 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -1281,7 +1281,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 1260 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 1260 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -1302,7 +1302,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 1320 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 1320 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -1323,7 +1323,7 @@ export component CvsQueryViews inherits Rectangle {
                     background: root.clock-minute == 1380 ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-elevated;
                     Text {
                         text: "";
-                        color: CentralTokens.color-text-primary;
+                        color: root.clock-minute == 1380 ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 9px;
                         horizontal-alignment: center;
                         vertical-alignment: center;

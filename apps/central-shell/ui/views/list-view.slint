@@ -35,7 +35,7 @@ export component ListView inherits VerticalLayout {
                     padding-right: 8px;
                     Text {
                         text: style;
-                        color: CentralTokens.color-text-primary;
+                        color: ViewsUiBridge.list_style == style ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 10px;
                         font-weight: ViewsUiBridge.list_style == style ? 700 : 400;
                         vertical-alignment: center;

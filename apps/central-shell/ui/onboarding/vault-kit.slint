@@ -168,11 +168,11 @@ export component VaultButton inherits Rectangle {
             height: 14px;
             y: 11px;
             source: root.icon;
-            colorize: CentralTokens.color-text-primary;
+            colorize: root.primary ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
         }
         Text {
             text: root.label;
-            color: CentralTokens.color-text-primary;
+            color: root.primary ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
             font-size: CentralTokens.font-body-sm;
             font-weight: 600;
             vertical-alignment: center;
@@ -251,7 +251,7 @@ export component VaultCheck inherits Rectangle {
         border-color: CentralTokens.color-border-strong;
         if root.checked : Text {
             text: "✓";
-            color: CentralTokens.color-text-primary;
+            color: CentralTokens.color-on-accent;
             font-size: CentralTokens.font-caption;
             font-weight: 700;
             horizontal-alignment: center;
