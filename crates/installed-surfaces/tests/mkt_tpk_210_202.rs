@@ -1,10 +1,11 @@
 //! Dewey: `MKT.TPK.210.202.DSK` — quick-add type pack: one step, reuses what the Space
 //! already has, removes only what it added and keeps stored values.
 
-use db_core::{ObjectType, PropertyFormat, QueryCapability, VaultManager};
+use db_core::{LibraryPropertyDraft, ObjectType, PropertyFormat, QueryCapability, VaultManager};
 use installed_surfaces::{
-    install_type_pack, installed_type_packs, media_library_pack, uninstall_type_pack, TypePack,
-    MEDIA_LIBRARY_PACK_ID, PERSONAL_SPACE,
+    first_party_type_packs, install_type_pack, installed_type_packs, media_library_pack,
+    missing_packs, time_blocking_pack, uninstall_type_pack, TypePack, MEDIA_LIBRARY_PACK_ID,
+    PERSONAL_SPACE, TIME_BLOCKING_PACK_ID,
 };
 
 fn vault() -> (tempfile::TempDir, VaultManager) {
@@ -214,4 +215,117 @@ fn mkt_tpk_210_202_remove_hides_only_what_the_pack_added_and_keeps_values() {
     let types = visible_types(&vault);
     assert_eq!(count(&types, "book"), 1, "{types:?}");
     assert!(uninstall_type_pack(&vault, PERSONAL_SPACE, "pack-not-there").is_err());
+}
+
+/// Time blocking (CNTRL-F-061, #318): Start date `ENG.VLT.320.290.COR` and End date
+/// `ENG.VLT.320.291.COR`, with time, on the built-in Task and Time block types.
+#[test]
+fn mkt_tpk_210_202_time_blocking_adds_dates_with_time_to_task_and_time_block() {
+    let (_dir, vault) = vault();
+    assert!(first_party_type_packs()
+        .iter()
+        .any(|pack| pack.pack_id == TIME_BLOCKING_PACK_ID));
+    let wanted = vec![TIME_BLOCKING_PACK_ID.to_string()];
+    let missing = missing_packs(&vault, PERSONAL_SPACE, &wanted).expect("missing");
+    assert_eq!(missing.len(), 1);
+    assert_eq!(missing[0].pack_id, TIME_BLOCKING_PACK_ID);
+
+    let types_before = visible_types(&vault);
+    let report = install_type_pack(&vault, PERSONAL_SPACE, &time_blocking_pack()).expect("install");
+    assert!(report.kept_without_time.is_empty(), "{report:?}");
+    for key in ["start_date", "end_date"] {
+        assert!(
+            report.added_properties.contains(&key.to_string()),
+            "{report:?}"
+        );
+        let prop = vault
+            .library_property(PERSONAL_SPACE, key)
+            .expect("read")
+            .expect(key);
+        assert_eq!(prop.format, PropertyFormat::Date);
+        assert!(prop.date_includes_time, "{key} has time on");
+        for ty in ["task", "time_block"] {
+            assert!(
+                prop.used_by_types.iter().any(|t| t == ty),
+                "{key} on {ty}: {:?}",
+                prop.used_by_types
+            );
+        }
+    }
+    // Task and Time block are the built-in keys, never a second copy.
+    let types = visible_types(&vault);
+    assert_eq!(count(&types, "task"), 1, "{types:?}");
+    assert_eq!(count(&types, "time_block"), 1, "{types:?}");
+    if types_before.iter().any(|t| t == "task") {
+        assert!(
+            report.reused_types.contains(&"task".to_string()),
+            "{report:?}"
+        );
+    }
+
+    let again = install_type_pack(&vault, PERSONAL_SPACE, &time_blocking_pack()).expect("again");
+    assert_eq!(again.added_types, report.added_types);
+    assert_eq!(again.added_properties, report.added_properties);
+    let props = visible_properties(&vault);
+    assert_eq!(count(&props, "start_date"), 1, "{props:?}");
+    assert_eq!(count(&props, "end_date"), 1, "{props:?}");
+    assert_eq!(count(&visible_types(&vault), "time_block"), 1);
+    assert!(missing_packs(&vault, PERSONAL_SPACE, &wanted)
+        .expect("missing")
+        .is_empty());
+
+    let removal =
+        uninstall_type_pack(&vault, PERSONAL_SPACE, TIME_BLOCKING_PACK_ID).expect("remove");
+    assert!(removal
+        .hidden_properties
+        .contains(&"start_date".to_string()));
+    assert!(removal.hidden_properties.contains(&"end_date".to_string()));
+    assert!(!removal.hidden_types.contains(&"task".to_string()));
+    let props = visible_properties(&vault);
+    assert_eq!(count(&props, "start_date"), 0, "{props:?}");
+    assert_eq!(count(&props, "end_date"), 0, "{props:?}");
+}
+
+#[test]
+fn mkt_tpk_210_202_time_blocking_keeps_an_existing_start_date_without_time() {
+    let (_dir, vault) = vault();
+    vault
+        .define_library_property(
+            PERSONAL_SPACE,
+            LibraryPropertyDraft {
+                name: "Start date".to_string(),
+                format: PropertyFormat::Date,
+                options: Vec::new(),
+                date_includes_time: false,
+                allowed_type_keys: Vec::new(),
+                display_format: None,
+                type_keys: Vec::new(),
+            },
+        )
+        .expect("own start date");
+
+    let report = install_type_pack(&vault, PERSONAL_SPACE, &time_blocking_pack()).expect("install");
+    assert!(
+        report.reused_properties.contains(&"start_date".to_string()),
+        "{report:?}"
+    );
+    assert_eq!(report.kept_without_time, vec!["start_date".to_string()]);
+    assert!(report.summary().contains("kept start_date without time"));
+    let start = vault
+        .library_property(PERSONAL_SPACE, "start_date")
+        .expect("read")
+        .expect("start");
+    assert!(!start.date_includes_time, "user's setting is kept");
+    assert!(start.used_by_types.iter().any(|t| t == "task"));
+    let end = vault
+        .library_property(PERSONAL_SPACE, "end_date")
+        .expect("read")
+        .expect("end");
+    assert!(end.date_includes_time);
+
+    // Removing the pack leaves the user's own Start date visible.
+    uninstall_type_pack(&vault, PERSONAL_SPACE, TIME_BLOCKING_PACK_ID).expect("remove");
+    let props = visible_properties(&vault);
+    assert_eq!(count(&props, "start_date"), 1, "{props:?}");
+    assert_eq!(count(&props, "end_date"), 0, "{props:?}");
 }

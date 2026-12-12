@@ -15,12 +15,14 @@ pub fn mkt_tpk_210_201_preview_inject_pack_templates() {
             "{before}"
         );
         assert!(before.contains("preview:;"), "{before}");
-        // The fourth pack (MKT.TPK.210.203.DSK) is listed but not installed.
+        // The fourth pack (MKT.TPK.210.203.DSK) and Time blocking (CNTRL-F-061) are
+        // listed but not installed.
         assert!(
-            before.contains("Media library|Freelance & 1099 Financial Ops|"),
+            before.contains("Media library|Freelance & 1099 Financial Ops|Time blocking|"),
             "{before}"
         );
         assert!(!before.contains("injected:pack-freelance-ops"), "{before}");
+        assert!(!before.contains("injected:pack-time-blocking"), "{before}");
 
         common::click_label(
             &window,

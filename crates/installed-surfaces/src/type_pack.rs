@@ -21,6 +21,11 @@ const MEDIA_LIBRARY_JSON: &str = include_str!("../../../packs/pack-media-library
 /// Receipt). Plugins that need these types name it in `[requires] packs` (`MKT.TPK.210.203.DSK`).
 pub const FREELANCE_OPS_PACK_ID: &str = "pack-freelance-ops";
 const FREELANCE_OPS_JSON: &str = include_str!("../../../packs/pack-freelance-ops/type-pack.json");
+/// First-party Time blocking pack: Start date (`ENG.VLT.320.290.COR`) and End date
+/// (`ENG.VLT.320.291.COR`), with time, on Task and Time block. Tempo names it in
+/// `[requires] packs` (CNTRL-F-061, #318).
+pub const TIME_BLOCKING_PACK_ID: &str = "pack-time-blocking";
+const TIME_BLOCKING_JSON: &str = include_str!("../../../packs/pack-time-blocking/type-pack.json");
 
 /// One property a pack brings.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -29,6 +34,10 @@ pub struct TypePackProperty {
     pub format: PropertyFormat,
     #[serde(default)]
     pub options: Vec<TypePackOption>,
+    /// Date properties only: store a time with the date. A property the Space already
+    /// has keeps its own setting.
+    #[serde(default)]
+    pub includes_time: bool,
 }
 
 /// One choice in a Select or Multi-select pack property.
@@ -98,9 +107,18 @@ pub fn freelance_ops_pack() -> TypePack {
     TypePack::from_json(FREELANCE_OPS_JSON).expect("bundled freelance ops pack is valid")
 }
 
+/// The first-party Time blocking pack.
+pub fn time_blocking_pack() -> TypePack {
+    TypePack::from_json(TIME_BLOCKING_JSON).expect("bundled time blocking pack is valid")
+}
+
 /// First-party type packs offered in the Marketplace Packs tab.
 pub fn first_party_type_packs() -> Vec<TypePack> {
-    vec![media_library_pack(), freelance_ops_pack()]
+    vec![
+        media_library_pack(),
+        freelance_ops_pack(),
+        time_blocking_pack(),
+    ]
 }
 
 /// What one install did. Keys are type and property keys.
@@ -114,6 +132,9 @@ pub struct TypePackInstall {
     /// Properties the Space already has under the same name with another format.
     /// The Space keeps its own; the pack skips them.
     pub skipped_properties: Vec<String>,
+    /// Date properties the pack wants with a time that the Space already has without
+    /// one. The Space keeps its own setting; the pack still attaches them.
+    pub kept_without_time: Vec<String>,
 }
 
 impl TypePackInstall {
@@ -138,6 +159,12 @@ impl TypePackInstall {
             out.push_str(&format!(
                 "; skipped {} (format differs)",
                 self.skipped_properties.join(", ")
+            ));
+        }
+        if !self.kept_without_time.is_empty() {
+            out.push_str(&format!(
+                "; kept {} without time",
+                self.kept_without_time.join(", ")
             ));
         }
         out
@@ -237,6 +264,12 @@ pub fn install_type_pack(
                 continue;
             }
             Some(record) => {
+                if prop.includes_time
+                    && prop.format == PropertyFormat::Date
+                    && !record.date_includes_time
+                {
+                    push_unique(&mut report.kept_without_time, &key);
+                }
                 if record.hidden {
                     vault.restore_property(space_id, &key)?;
                     push_unique(&mut report.added_properties, &key);
@@ -263,7 +296,7 @@ pub fn install_type_pack(
                         color_token: opt.color.clone(),
                     })
                     .collect(),
-                date_includes_time: false,
+                date_includes_time: prop.includes_time && prop.format == PropertyFormat::Date,
                 allowed_type_keys: Vec::new(),
                 display_format: None,
                 type_keys: used_by,

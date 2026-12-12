@@ -21,6 +21,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- CNTRL-F-061 (#318, Tempo 2/6, branch `claude/project-thread-2cerxk`): first-party **Time blocking** type pack (`pack-time-blocking`) adds Start date (`ENG.VLT.320.290.COR`) and End date (`ENG.VLT.320.291.COR`), both Date with time, to the built-in Task and Time block types. `TypePackProperty` gains `includes_time`; a Space's own Date property of the same name keeps its time setting and the install report lists it under `kept_without_time`. Listed in Marketplace › Packs with Install and Remove.
 - CNTRL-F-016 part 2 (#142, PR #323): one-shot CLI fallback in the AI plugin (`AGT.RTR.210.504.COR`, `plugins/ai/src/agent/oneshot.rs`). Runs a CLI agent with no ACP mode once per turn from a template like `claude -p {prompt}` (the prompt is one argument, never parsed by a shell; with no `{prompt}` it goes to stdin), returns stdout as one reply, stops it at 120 s, and never offers tools. New `ProviderWire::OneShotCli`.
 
 - CNTRL-F-016 part 1 (#142, PR #316): child-process supervisor in the AI plugin (`PLG.AIX.660.201.COR`, `plugins/ai/src/agent/children.rs`). Starts CLI agents and outside MCP servers with piped stdio, tracks them, cancels, kills and kills all; each child leads its own process group on Unix (SIGTERM, then SIGKILL after 2 s) and sits in a kill-on-close Job Object on Windows, with `PATHEXT` lookup so npm `.cmd` shims launch.

@@ -62,6 +62,7 @@ Sorted by name.
 | Done | `ENG.VLT.320.221.COR` | system | Checkbox | User | Task | Whether the task is finished; a done task strikes its title. | `done` | — | Alpha |
 | Due date | `ENG.VLT.320.222.COR` | user (default) | Date | User | Task | When the task should be finished. | `dueDate` | — | Alpha |
 | Email | `ENG.VLT.320.223.COR` | pack | Email | User | Person | An email address. | `email` | Sovereign CRM (`PCK.CRM`) | With pack |
+| End date | `ENG.VLT.320.291.COR` | pack | Date (with time) | User | Task, Time block | When the work is planned to end. Tempo reads it to draw and time blocks. | — | [`pack-time-blocking`](../../packs/pack-time-blocking/type-pack.json) | With pack |
 | Exposure | `ENG.VLT.320.224.COR` | pack | Short text | App | Image | Exposure time read from the photo. | `exposure` | Media files (proposed) | With pack |
 | Favorite | `ENG.VLT.320.225.COR` | system | Checkbox | User | Every object | Pins the object to the Space's favorites. | `isFavorite` | — | Alpha |
 | Featured properties | `ENG.VLT.320.226.COR` | system | Objects (Property) | User | Every object | The properties shown in the header under the title. | `featuredRelations` | — | Alpha |
@@ -112,6 +113,7 @@ Sorted by name.
 | Source | `ENG.VLT.320.267.COR` | user (default) | URL | User | Bookmark | The web address a bookmark points to. | `source` | — | Later |
 | Space | `ENG.VLT.320.268.COR` | system | Objects (Space) | App | Every object | The Space the object lives in. | `spaceId` | — | Alpha |
 | Starred | `ENG.VLT.320.269.COR` | pack | Checkbox | User | Book | Marks a favorite read. | `starred` | `pack-media-library` | With pack |
+| Start date | `ENG.VLT.320.290.COR` | pack | Date (with time) | User | Task, Time block | When the work is planned to start. Tempo reads it to schedule and time blocks. | — | [`pack-time-blocking`](../../packs/pack-time-blocking/type-pack.json) | With pack |
 | Status | `ENG.VLT.320.270.COR` | user (default) | Select | User | Task | The task's stage, used for board columns; ships with Backlog, Design, To do, In progress and Done. Backlog is a rough draft, not a second To do. Ticking Done sets Status to Done; setting Status to Done ticks Done. | `status` | — | Alpha |
 | Sync status | `ENG.VLT.320.271.COR` | system | Select | App | Every object | Whether the object is synced, syncing or failed, and when it last synced. | `syncStatus`, `syncDate`, `syncError` | — | Later |
 | System prompt | `ENG.VLT.320.272.COR` | pack | Long text | User | Agent | The agent's standing instructions. | — | AI plugin (`plugins/ai`) | With pack |

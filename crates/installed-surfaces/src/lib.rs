@@ -46,6 +46,7 @@ pub use seal::{open_connector_secret, seal_connector_secret, SealedSecret};
 pub use space::PERSONAL_SPACE;
 pub use type_pack::{
     first_party_type_packs, freelance_ops_pack, install_type_pack, installed_type_packs,
-    media_library_pack, uninstall_type_pack, TypePack, TypePackInstall, TypePackOption,
-    TypePackProperty, TypePackRemoval, TypePackType, FREELANCE_OPS_PACK_ID, MEDIA_LIBRARY_PACK_ID,
+    media_library_pack, time_blocking_pack, uninstall_type_pack, TypePack, TypePackInstall,
+    TypePackOption, TypePackProperty, TypePackRemoval, TypePackType, FREELANCE_OPS_PACK_ID,
+    MEDIA_LIBRARY_PACK_ID, TIME_BLOCKING_PACK_ID,
 };

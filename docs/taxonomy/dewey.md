@@ -618,6 +618,8 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `ENG.VLT.420.402.COR` Switching a share off revokes its UCAN and sync refuses it (📋) — #218, tests: `eng_vlt_420_402_*`
 - `ENG.VLT.420.403.COR` Append-only access audit trail (📋) — #218, tests: `eng_vlt_420_403_*`
 - `ENG.VLT.320.289.COR` Shared with: computed System property read from the ledger, never stored (📋) — #218, tests: `eng_vlt_320_289_*`
+- `ENG.VLT.320.290.COR` Start date: pack property (`pack-time-blocking`), Date with time, on Task and Time block (🧪) — CNTRL-F-061, #318, tests: `mkt_tpk_210_202_time_blocking_*` in `crates/installed-surfaces`
+- `ENG.VLT.320.291.COR` End date: pack property (`pack-time-blocking`), Date with time, on Task and Time block (🧪) — CNTRL-F-061, #318, tests: `mkt_tpk_210_202_time_blocking_*` in `crates/installed-surfaces`
 
 **ENG.SYN**
 
@@ -803,3 +805,4 @@ Figma "Central — Team Library" Getting started → Dewey index changelog.
 | 2026-12-12 | Added `CVS.PNL` (plugin panels) with `CVS.PNL.030.001.DSK` setup modal and `CVS.PNL.030.201.DSK` footer; added `PLG.BNK.410.301`, `410.401`, `510.101`, `510.201` (bank setup modal, CNTRL-F-050, #263). Moved from `dewey-proposed.md` | Claude |
 | 2026-12-12 | Added `PLG.AIX.660.201.COR` (child-process supervisor) and planned `AGT.RTR.210.502.COR`, `210.503.COR`, `210.504.COR` (ACP adapter, outside MCP client, one-shot CLI), CNTRL-F-016, #142 | Claude |
 | 2026-12-12 | `AGT.RTR.210.504.COR` (one-shot CLI fallback) built and tested, planned → 🧪, CNTRL-F-016, #142 | Claude |
+| 2026-12-12 | Added `ENG.VLT.320.290.COR` Start date and `ENG.VLT.320.291.COR` End date (pack `pack-time-blocking`, Date with time), CNTRL-F-061, #318 | Claude |

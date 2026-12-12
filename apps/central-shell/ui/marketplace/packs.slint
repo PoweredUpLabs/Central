@@ -13,6 +13,7 @@ export component PackTab inherits Rectangle {
         + MarketplaceState.name-if(MarketplaceState.matches(MarketplaceState.packs[1].name), MarketplaceState.packs[1].name)
         + MarketplaceState.name-if(MarketplaceState.matches(MarketplaceState.packs[2].name), MarketplaceState.packs[2].name)
         + MarketplaceState.name-if(MarketplaceState.matches(MarketplaceState.packs[3].name), MarketplaceState.packs[3].name)
+        + MarketplaceState.name-if(MarketplaceState.matches(MarketplaceState.packs[4].name), MarketplaceState.packs[4].name)
         + ";preview:" + MarketplaceState.pack-preview-id
         + ";types:" + MarketplaceState.pack-preview-types
         + ";views:" + MarketplaceState.pack-preview-views
@@ -22,6 +23,7 @@ export component PackTab inherits Rectangle {
         + MarketplaceState.id-if(MarketplaceState.packs[1].injected, MarketplaceState.packs[1].pack-id)
         + MarketplaceState.id-if(MarketplaceState.packs[2].injected, MarketplaceState.packs[2].pack-id)
         + MarketplaceState.id-if(MarketplaceState.packs[3].injected, MarketplaceState.packs[3].pack-id)
+        + MarketplaceState.id-if(MarketplaceState.packs[4].injected, MarketplaceState.packs[4].pack-id)
         + ";status:" + MarketplaceState.pack-status;
 
     VerticalLayout {

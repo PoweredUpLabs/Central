@@ -1,0 +1,14 @@
+{
+  "pack_id": "pack-time-blocking",
+  "name": "Time blocking",
+  "version": "0.1.0",
+  "description": "Start and end times on tasks and time blocks, for scheduling and Tempo.",
+  "properties": [
+    { "name": "Start date", "format": "date", "includes_time": true },
+    { "name": "End date", "format": "date", "includes_time": true }
+  ],
+  "types": [
+    { "name": "Task", "properties": ["Start date", "End date"] },
+    { "name": "Time block", "properties": ["Start date", "End date"] }
+  ]
+}

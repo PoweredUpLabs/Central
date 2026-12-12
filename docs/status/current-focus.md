@@ -29,6 +29,8 @@ work or wait for it to merge.
 
 ## 2. Where things were left
 
+**2026-12-12:** Tempo (#231) part 2, the Time blocking pack (#318 / CNTRL-F-061), adds Start date and End date with time to Task and Time block, so Tempo can declare `[requires] packs = ["pack-time-blocking"]`. Part 1 (#317, plugin SDK widget seam) is in flight in parallel. Whether new vaults get these properties on first run without the pack is still open on #231.
+
 **2026-12-11:** F-028 phase 4 (#298 / CNTRL-F-055) adds MCP `EffectClass` on plugin tools and
 exposes registry tools on the AI plugin MCP server. Phase 3 (#297 / CNTRL-F-054) moved
 `agent-pepper` and `memory-vector` into `plugins/ai`. Unblocks Agent Hub (#141) and type
