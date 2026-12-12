@@ -364,7 +364,7 @@ when active) and New space `SHL.CHN.410.201.DSK@switcher:new`.
 |---|---|---|
 | `MKT.SKL` | module `MMM` | Skills tab / browse-install cards in Extension Library |
 | `MKT.SKL.210.201.DSK` | Skill detail + install confirm | Pre-install summary for a skill bundle **(proposed)** |
-| `AGT.SKL` | module `MMM` *(alternate)* | Skill definition objects in agent catalog / Pepper loop **(proposed)** |
+| `AGT.SKL` | module `MMM` *(alternate)* | Skill definition objects in agent catalog / Central agent loop **(proposed)** |
 
 | Proposed code | Subtype / slot | What it covers |
 |---|---|---|
