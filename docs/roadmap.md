@@ -695,7 +695,7 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `CVS.BLK.110.205.DSK` A description slot under the title, one per object
 - [ ] `CVS.BLK.110.207.DSK` A cover can be a solid color or a gradient as well as an image
 - [ ] `CVS.BLK.140.002.DSK` A completed task strikes its title
-- [ ] `CVS.BLK.140.003.DSK` A note leads with the body and keeps a light title
+- [ ] `CVS.BLK.140.003.DSK` A note is title-first like Anytype's Page: title, description and properties, then the body; a new note opens with the caret in the title
 - [ ] `CVS.BLK.140.004.DSK` A profile draws a contact card with the name, image, and featured properties
 - [ ] `CVS.BLK.140.005.DSK` A task can sit in inbox, anytime, or someday, and can carry a planned day and a deadline
 - [ ] `CVS.BLK.160.102.DSK` Show the difference between two revisions; the history view includes synced fields
