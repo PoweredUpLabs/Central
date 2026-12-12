@@ -400,10 +400,10 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 - `MKT.STR.010.001.DSK` Marketplace overlay frame <!-- prior evidence unverified (🧪): `extension_library_open` toggle only -->
 - `MKT.STR.110.101.DSK` Marketplace search field
-- `MKT.THB.210.201.DSK` Tab 1: browse & join Community Hubs
-- `MKT.TPK.210.201.DSK` Tab 2: preview & inject `.pack` templates
+- `MKT.HUB.210.201.DSK` Tab 1: browse & join Community Hubs
+- `MKT.PCK.210.201.DSK` Tab 2: preview & inject `.pack` templates
 - `MKT.TTL.210.201.DSK` Tab 3: install / uninstall in-shell Tools
-- `MKT.TPL.210.201.DSK` Tab 4: install Plugins / connectors
+- `MKT.TMP.210.201.DSK` Tab 4: install Plugins / connectors
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 

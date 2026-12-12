@@ -1,10 +1,10 @@
-// MKT.TPL — Plugins tab: every plugin the registry knows, tools included, sorted by tier,
+// MKT.TMP — Plugins tab: every plugin the registry knows, tools included, sorted by tier,
 // filtered by category chip and search. Rows come from `src/marketplace_plugins.rs`.
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { MarketplaceState, MktListing } from "catalog.slint";
 
-// MKT.TPL.110.101 — one category chip; "" is All.
+// MKT.TMP.110.101 — one category chip; "" is All.
 component CategoryChip inherits Rectangle {
     in property <string> key;
     in property <string> label;
@@ -27,7 +27,7 @@ component CategoryChip inherits Rectangle {
 
     TouchArea {
         accessible-role: button;
-        accessible-label: "MKT.TPL.110.101.DSK";
+        accessible-label: "MKT.TMP.110.101.DSK";
         accessible-value: "chip:" + root.key;
         clicked => {
             MarketplaceState.plugin-category = root.key;
@@ -65,9 +65,9 @@ component PluginCard inherits Rectangle {
     border-width: 1px;
     border-color: CentralTokens.color-border-subtle;
 
-    // MKT.TPL.310.101 — card details.
+    // MKT.TMP.310.101 — card details.
     accessible-role: text;
-    accessible-label: "MKT.TPL.310.101.DSK";
+    accessible-label: "MKT.TMP.310.101.DSK";
     accessible-value: root.plugin.listing-id + ";tier:" + root.plugin.tier + ";category:" + root.plugin.category + ";connects:" + root.plugin.connects-to;
 
     HorizontalLayout {
@@ -120,14 +120,14 @@ component PluginCard inherits Rectangle {
                 font-size: CentralTokens.font-caption;
                 overflow: elide;
             }
-            // MKT.TPL.910.101 — incompatible state.
+            // MKT.TMP.910.101 — incompatible state.
             if !root.plugin.compatible : Text {
                 text: root.plugin.reason;
                 color: CentralTokens.color-accent-warning;
                 font-size: CentralTokens.font-caption;
                 font-weight: 700;
                 accessible-role: text;
-                accessible-label: "MKT.TPL.910.101.DSK";
+                accessible-label: "MKT.TMP.910.101.DSK";
                 accessible-value: "incompatible:" + root.plugin.listing-id + ":" + root.plugin.reason;
             }
         }
@@ -157,7 +157,7 @@ component PluginCard inherits Rectangle {
                 }
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "MKT.TPL.210.201.DSK";
+                    accessible-label: "MKT.TMP.210.201.DSK";
                     accessible-value: "install:" + root.plugin.listing-id;
                     clicked => {
                         MarketplaceState.install-plugin(root.plugin.listing-id);
@@ -180,7 +180,7 @@ component PluginCard inherits Rectangle {
                 }
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "MKT.TPL.210.201.DSK";
+                    accessible-label: "MKT.TMP.210.201.DSK";
                     accessible-value: "uninstall:" + root.plugin.listing-id;
                     clicked => {
                         MarketplaceState.uninstall-plugin(root.plugin.listing-id);
@@ -191,7 +191,7 @@ component PluginCard inherits Rectangle {
     }
 }
 
-// MKT.TPK.210.203 — the packs a plugin needs, offered before it installs.
+// MKT.PCK.210.203 — the packs a plugin needs, offered before it installs.
 component PluginPackOffer inherits Rectangle {
     background: CentralTokens.color-bg-surface-elevated;
     border-radius: CentralTokens.radius-lg;
@@ -200,7 +200,7 @@ component PluginPackOffer inherits Rectangle {
     drop-shadow-blur: 24px;
     drop-shadow-color: #00000066;
     accessible-role: text;
-    accessible-label: "MKT.TPK.210.203.DSK";
+    accessible-label: "MKT.PCK.210.203.DSK";
     accessible-value: "offer:" + MarketplaceState.plugin-offer-id;
     accessible-description: MarketplaceState.plugin-offer-packs;
 
@@ -260,7 +260,7 @@ component PluginPackOffer inherits Rectangle {
                 }
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "MKT.TPK.210.203.DSK";
+                    accessible-label: "MKT.PCK.210.203.DSK";
                     accessible-value: "cancel:" + MarketplaceState.plugin-offer-id;
                     clicked => {
                         MarketplaceState.cancel-plugin-install();
@@ -282,7 +282,7 @@ component PluginPackOffer inherits Rectangle {
                 }
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "MKT.TPK.210.203.DSK";
+                    accessible-label: "MKT.PCK.210.203.DSK";
                     accessible-value: "confirm:" + MarketplaceState.plugin-offer-id;
                     clicked => {
                         MarketplaceState.confirm-plugin-install(MarketplaceState.plugin-offer-id);
@@ -301,10 +301,10 @@ export component PluginTab inherits Rectangle {
         width: parent.width;
         spacing: CentralTokens.spacing-sm;
 
-        // MKT.TPL.110.101 — category chips.
+        // MKT.TMP.110.101 — category chips.
         Rectangle {
             accessible-role: list;
-            accessible-label: "MKT.TPL.110.101.DSK";
+            accessible-label: "MKT.TMP.110.101.DSK";
             accessible-value: "selected:" + MarketplaceState.plugin-category;
           HorizontalLayout {
             spacing: CentralTokens.spacing-xs;
@@ -351,21 +351,21 @@ export component PluginTab inherits Rectangle {
             wrap: word-wrap;
         }
 
-        // MKT.TPL.910.101 — empty state.
+        // MKT.TMP.910.101 — empty state.
         if MarketplaceState.plugins.length == 0 : Text {
             text: "No plugins in this build yet.";
             color: CentralTokens.color-text-muted;
             font-size: CentralTokens.font-body-sm;
             horizontal-alignment: center;
             accessible-role: text;
-            accessible-label: "MKT.TPL.910.101.DSK";
+            accessible-label: "MKT.TMP.910.101.DSK";
             accessible-value: "empty";
         }
 
-        // MKT.TPL.210.101 — list in catalog order (tier, then name).
+        // MKT.TMP.210.101 — list in catalog order (tier, then name).
         Rectangle {
             accessible-role: list;
-            accessible-label: "MKT.TPL.210.101.DSK";
+            accessible-label: "MKT.TMP.210.101.DSK";
             accessible-value: "order:" + MarketplaceState.plugin-order;
           VerticalLayout {
             for plugin in MarketplaceState.plugins : VerticalLayout {

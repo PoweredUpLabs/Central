@@ -1,9 +1,9 @@
-//! Dewey: `MKT.TPL.110.101.DSK`, `MKT.TPL.210.101.DSK`, `MKT.TPL.210.201.DSK`,
-//! `MKT.TPL.310.101.DSK`, `MKT.TPL.910.101.DSK` — the Marketplace Plugins tab, filled from the
+//! Dewey: `MKT.TMP.110.101.DSK`, `MKT.TMP.210.101.DSK`, `MKT.TMP.210.201.DSK`,
+//! `MKT.TMP.310.101.DSK`, `MKT.TMP.910.101.DSK` — the Marketplace Plugins tab, filled from the
 //! plugin registry. Install and Uninstall run on the plugin worker and persist in
 //! `plugins.toml`.
 //!
-//! `MKT.TPK.210.203.DSK`: a plugin that names type packs in `[requires] packs` gets an
+//! `MKT.PCK.210.203.DSK`: a plugin that names type packs in `[requires] packs` gets an
 //! offer for the packs the Space lacks before it installs; confirming installs the packs,
 //! then the plugin. Uninstalling a plugin leaves its packs.
 

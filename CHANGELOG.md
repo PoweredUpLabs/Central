@@ -24,7 +24,7 @@ Every entry names its pull request or branch. "Open" means not merged into
   kinds — Pack container + **`dependencies[]`** (`type` open-ended, incl. `skill`), exhaustive
   **`install_summary`** / **`MANIFEST.md`** one-source rule, bundlable-above-core principle, and
   schema `contents`), **Unified Object Type and Property Library** (§9 — canonical `lib:*` ids,
-  aliases, reuse rules; full catalogue is follow-up), and **`HUB.TPL.*` (proposed)**; tiers; six
+  aliases, reuse rules; full catalogue is follow-up), and **`HUB.TMP.*` (proposed)**; tiers; six
   surfaces; decision tree (content/Pack/Community Template, then
   App→Plugin→**Skill**→Tool→Connector→Pack→Extension); updated grids; Tempo/Billbot Tool vs
   surface split; **crate-per-item** marketplace rule (§1.9) + `PLG` `localPath` audit;
@@ -34,8 +34,11 @@ Every entry names its pull request or branch. "Open" means not merged into
   plugin with **`binary_distribution`** **(proposed)**; **`AGT.SKL`**; Joshua Marketplace
   decisions 2026-12-12 (§1 Connectors filter withdrawn; §2 unified Marketplace, no
   **`MKT.EXT`**; §3 deferred Templates tab **`MKT.TMP`** formerly **`MKT.HCT`**; Skills not on
-  `MKT`); taxonomy **0.3.0** (reconcile #372 `0.2.1` at merge);
-  withdraw **`COM`**.
+  `MKT`); taxonomy **`dewey.md` / `dewey-proposed.md` 1.0.0** — **`MKT.THB`→`MKT.HUB`**,
+  **`MKT.TPK`→`MKT.PCK`** (code + tests); proposed **`HUB.CTM`→`HUB.COM`**, **`HUB.WSP`→`HUB.SWS`**,
+  **`HUB.UPK`→`HUB.PCK`**, **`HUB.UTL`→`HUB.TOL`** (Joshua 2026-12-12 code-reuse rule; reconcile #372
+  `0.2.1` at merge); withdraw **`COM` layer** (there is still no COM layer; **`HUB.COM`** is a HUB
+  module); **`TPL`→`TMP`** retired; **`TUL` withdrawn** (Joshua 2026-12-12).
 - CNTRL-F-082 (#362, branch `grok/cntrl-f-082-accent-m3-seed`): Default accent from Material 3 seed `#3D0066` (`color-accent-primary` / focus `#E0B6FF`, `color-on-accent` `#481271`); Central Shell foundation greys (Q2 option B) on canvas, rails, cards, elevated inner rail, and active surface (`SHL.HST.010.002`).
 - CNTRL-T-038 (#363): Document Figma MCP rules in `AGENTS.md` §7 (`### Figma automation: batch tool calls`): Queue / Wait / Confirm before each job, batch into single calls, rate-limit context, backups, no Team Library publish without Powerline; pointer in `docs/rules/design-system.md`.
 - CNTRL-T-037 (#360): Rename canonical Dewey segment labels SSS→**CCC** (component) and FFF→**III** (implementation) in taxonomy docs and Figma PREFIX LEGEND mirror (`dewey.md` §8.1); incident suffix label `-NNN`; YAML `segment:` keys unchanged; Dewey IDs unchanged.
@@ -239,7 +242,7 @@ Every entry names its pull request or branch. "Open" means not merged into
   `claude/project-thread-wxmg97`, [#256](https://github.com/PoweredUpLabs/Central/pull/256)). A plugin that lists type packs in
   `plugin.toml` (`[requires] packs`) gets an offer card on Install for the packs
   the Space lacks; confirming installs the packs, then the plugin
-  (`MKT.TPK.210.203.DSK`). New Freelance & 1099 Financial Ops type pack (Time
+  (`MKT.PCK.210.203.DSK`). New Freelance & 1099 Financial Ops type pack (Time
   block, Invoice, Transaction, Receipt) on the Packs tab. The plugin SDK rejects
   pack ids that aren't lowercase kebab case.
 

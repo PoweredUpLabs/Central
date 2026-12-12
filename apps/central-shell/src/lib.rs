@@ -986,7 +986,7 @@ pub fn wire_live_vault(
     wire_marketplace_packs(window, vault.clone());
     // ENG.XRT.010.201.COR: plugins read and write this vault through `ShellHost`.
     plugins::runtime().connect_vault(vault.clone());
-    // MKT.TPL.210.101: the Plugins tab lists the registry.
+    // MKT.TMP.210.101: the Plugins tab lists the registry.
     marketplace_plugins::wire_marketplace_plugins(window, plugins::runtime());
     plugin_ui::wire_plugin_ui(window, plugins::runtime());
     plugin_ui::migrate_legacy_ai_pref(plugins::runtime(), &vault.lock().expect("vault"));

@@ -1,4 +1,4 @@
-//! Dewey: `MKT.TPK.210.202.DSK` — quick-add type packs.
+//! Dewey: `MKT.PCK.210.202.DSK` — quick-add type packs.
 //!
 //! A type pack is a bundle of types and properties for one use case. Installing it
 //! adds them to a Space in one step and reuses any the Space already has, so nothing
@@ -18,7 +18,7 @@ use serde::{Deserialize, Serialize};
 pub const MEDIA_LIBRARY_PACK_ID: &str = "pack-media-library";
 const MEDIA_LIBRARY_JSON: &str = include_str!("../../../packs/pack-media-library/type-pack.json");
 /// First-party Freelance & 1099 Financial Ops pack (Time block, Invoice, Transaction,
-/// Receipt). Plugins that need these types name it in `[requires] packs` (`MKT.TPK.210.203.DSK`).
+/// Receipt). Plugins that need these types name it in `[requires] packs` (`MKT.PCK.210.203.DSK`).
 pub const FREELANCE_OPS_PACK_ID: &str = "pack-freelance-ops";
 const FREELANCE_OPS_JSON: &str = include_str!("../../../packs/pack-freelance-ops/type-pack.json");
 

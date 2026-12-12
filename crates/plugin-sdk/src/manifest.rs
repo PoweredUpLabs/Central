@@ -176,7 +176,7 @@ pub struct Contributes {
 pub struct Requires {
     /// Type pack ids the plugin needs in the Space, lowercase kebab case
     /// (`pack-freelance-ops`). Installing the plugin offers to install any that are
-    /// missing first (`MKT.TPK.210.203.DSK`).
+    /// missing first (`MKT.PCK.210.203.DSK`).
     pub packs: Vec<String>,
 }
 

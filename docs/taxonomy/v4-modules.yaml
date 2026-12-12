@@ -25,11 +25,13 @@ modules:
     - { code: ARB, name: CRDT Conflict Arbiter }
   MKT:
     - { code: STR, name: Storefront Frame & Search }
-    - { code: THB, name: Tab — Community Hubs & hub-published community }
-    - { code: TPK, name: Tab — Packs (installed runtime PCK) }
-    - { code: TTL, name: "Tab 3 Tools (RETIRED #213 — use MKT.TPL Tools chip)" }
-    - { code: TPL, name: "Tab — Plugins (Tools category per #213; connectors list with plugins)" }
-    - { code: TMP, name: "Tab — Templates (deferred proposed; formerly MKT.HCT — Joshua 2026-12-12)" }
+    - { code: THB, name: "RETIRED 1.0.0 — was Hubs tab; use MKT.HUB (Joshua 2026-12-12)" }
+    - { code: HUB, name: "Tab — Hubs & hub-published community (MKT layer; full prefix MKT.HUB — not HUB layer)" }
+    - { code: TPK, name: "RETIRED 1.0.0 — was Packs tab; use MKT.PCK (Joshua 2026-12-12)" }
+    - { code: PCK, name: "Tab — Packs / installed pack runtime (MKT layer; full prefix MKT.PCK — not PCK layer)" }
+    - { code: TTL, name: "Tab 3 Tools (RETIRED #213 — use MKT.TMP Tools chip)" }
+    - { code: TPL, name: "RETIRED 1.0.0 — was Plugins tab mnemonic; use MKT.TMP (TPL retired → TMP, Joshua 2026-12-12)" }
+    - { code: TMP, name: "Tab — Templates (MKT.TMP; merged former MKT.TPL Plugins tab + deferred Templates tab; Joshua 2026-12-12)" }
   TOL:
     - { code: LDG, name: Ledger-Finance, localPath: extensions/tool-ledger-finance }
     - { code: BIL, name: Billbot Invoicing, localPath: extensions/tool-billbot }

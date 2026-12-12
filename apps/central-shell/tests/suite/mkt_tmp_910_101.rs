@@ -1,15 +1,15 @@
-//! Dewey: `MKT.TPL.910.101.DSK` — Plugins tab empty and incompatible states.
+//! Dewey: `MKT.TMP.910.101.DSK` — Plugins tab empty and incompatible states.
 
 mod common;
 
-pub fn mkt_tpl_910_101_empty_and_incompatible() {
+pub fn mkt_tmp_910_101_empty_and_incompatible() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
         let empty = common::open_marketplace();
         let (_dir, _runtime) = common::plugins::wire(&empty, vec![]);
-        common::click_label(&empty, "MKT.TPL.210.201.DSK@tab").await;
-        assert_eq!(common::label_value(&empty, "MKT.TPL.910.101.DSK"), "empty");
+        common::click_label(&empty, "MKT.TMP.210.201.DSK@tab").await;
+        assert_eq!(common::label_value(&empty, "MKT.TMP.910.101.DSK"), "empty");
         slint::ComponentHandle::hide(&empty).unwrap();
 
         let window = common::open_marketplace();
@@ -17,21 +17,21 @@ pub fn mkt_tpl_910_101_empty_and_incompatible() {
             &window,
             common::plugins::with_hello(vec![common::plugins::later()]),
         );
-        common::click_label(&window, "MKT.TPL.210.201.DSK@tab").await;
-        assert_eq!(common::label_count(&window, "MKT.TPL.910.101.DSK@empty"), 0);
+        common::click_label(&window, "MKT.TMP.210.201.DSK@tab").await;
+        assert_eq!(common::label_count(&window, "MKT.TMP.910.101.DSK@empty"), 0);
         let reason = common::label_value(
             &window,
-            "MKT.TPL.910.101.DSK@incompatible:central-plugin-later:*",
+            "MKT.TMP.910.101.DSK@incompatible:central-plugin-later:*",
         );
         assert!(reason.contains("Needs plugin SDK 9"), "{reason}");
         assert_eq!(
-            common::label_count(&window, "MKT.TPL.210.201.DSK@install:central-plugin-later"),
+            common::label_count(&window, "MKT.TMP.210.201.DSK@install:central-plugin-later"),
             0
         );
         assert_eq!(
             common::label_count(
                 &window,
-                "MKT.TPL.910.101.DSK@incompatible:central-plugin-hello:*"
+                "MKT.TMP.910.101.DSK@incompatible:central-plugin-hello:*"
             ),
             0
         );

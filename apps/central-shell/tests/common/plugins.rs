@@ -1,4 +1,4 @@
-//! Plugin registries for Marketplace Plugins tab tests (`MKT.TPL.*`).
+//! Plugin registries for Marketplace Plugins tab tests (`MKT.TMP.*`).
 
 use std::cell::RefCell;
 use std::rc::Rc;

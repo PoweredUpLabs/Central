@@ -7,7 +7,7 @@ pub fn mkt_str_110_101_marketplace_search_field() {
 
     slint::spawn_local(async move {
         let window = common::open_marketplace();
-        common::click_label(&window, "MKT.TPK.210.201.DSK@tab").await;
+        common::click_label(&window, "MKT.PCK.210.201.DSK@tab").await;
         assert_eq!(
             common::label_value(&window, "MKT.STR.010.001.DSK#text"),
             "Central Marketplace|packs"
@@ -21,7 +21,7 @@ pub fn mkt_str_110_101_marketplace_search_field() {
         }
 
         assert_eq!(common::label_value(&window, "MKT.STR.110.101.DSK"), "jour");
-        let packs = common::label_value(&window, "MKT.TPK.210.201.DSK#text");
+        let packs = common::label_value(&window, "MKT.PCK.210.201.DSK#text");
         assert!(
             packs.contains("visible:Second-Brain Journal|;"),
             "filtered packs were {packs}"

@@ -30,7 +30,7 @@ layers:
   - code: HUB
     name: Community hub & contributions (feeds Unified Library)
     order: 8
-    note: "HUB.CUS adopted; HUB.TPL/CTM/WSP/UPK/LYT/UTL proposed in dewey-proposed.md. No COM layer."
+    note: "HUB.CUS adopted; HUB.TMP/COM/SWS/PCK/LYT/TOL proposed in dewey-proposed.md (HUB.COM is a HUB module, not the COM layer). No COM layer."
   - code: APP
     name: Applications (dock & companions)
     order: 9

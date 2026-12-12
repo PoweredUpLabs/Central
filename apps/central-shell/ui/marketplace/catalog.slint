@@ -20,11 +20,11 @@ export struct MktPack {
     views: string,
     templates: string,
     injected: bool,
-    // MKT.TPK.210.202 — type packs can be removed again.
+    // MKT.PCK.210.202 — type packs can be removed again.
     removable: bool,
 }
 
-// One plugin as the registry lists it (MKT.TPL.210.101).
+// One plugin as the registry lists it (MKT.TMP.210.101).
 export struct MktListing {
     listing-id: string,
     name: string,
@@ -51,12 +51,12 @@ export global MarketplaceState {
     in-out property <string> pack-preview-types: "";
     in-out property <string> pack-preview-views: "";
     in-out property <string> pack-preview-templates: "";
-    // MKT.TPK.210.202 — last install or remove result, set by Rust.
+    // MKT.PCK.210.202 — last install or remove result, set by Rust.
     in-out property <string> pack-status: "";
     callback install-pack(string);
     callback remove-pack(string);
 
-    // MKT.TPK.210.203 — a plugin's missing type packs, offered before it installs.
+    // MKT.PCK.210.203 — a plugin's missing type packs, offered before it installs.
     // Set by Rust: the plugin waiting on the offer and one "Pack name: Type, Type" line per
     // missing pack. Cancel only clears the offer.
     in-out property <string> plugin-offer-id: "";
@@ -122,11 +122,11 @@ export global MarketplaceState {
         },
     ];
 
-    // MKT.TPL.210.101 — filled from the plugin registry in catalog order; empty until then.
+    // MKT.TMP.210.101 — filled from the plugin registry in catalog order; empty until then.
     in-out property <[MktListing]> plugins: [];
     // Ids in catalog order, `|` separated, set by Rust with `plugins`.
     in-out property <string> plugin-order: "";
-    // MKT.TPL.110.101 — selected category chip; "" is All.
+    // MKT.TMP.110.101 — selected category chip; "" is All.
     in-out property <string> plugin-category: "";
     // Last install or uninstall result, set by Rust.
     in-out property <string> plugin-status: "";
@@ -155,7 +155,7 @@ export global MarketplaceState {
         }
     }
 
-    // MKT.TPL.110.101 / 210.101 — a plugin shows when it matches the search and the chip.
+    // MKT.TMP.110.101 / 210.101 — a plugin shows when it matches the search and the chip.
     public pure function shows-plugin(name: string, category: string) -> bool {
         self.matches(name) && (self.plugin-category == "" || self.plugin-category == category)
     }
