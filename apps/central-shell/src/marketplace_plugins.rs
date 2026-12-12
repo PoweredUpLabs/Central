@@ -1,5 +1,5 @@
-//! Dewey: `MKT.TMP.110.101.DSK`, `MKT.TMP.210.101.DSK`, `MKT.TMP.210.201.DSK`,
-//! `MKT.TMP.310.101.DSK`, `MKT.TMP.910.101.DSK` — the Marketplace Plugins tab, filled from the
+//! Dewey: `MKT.PLG.110.101.DSK`, `MKT.PLG.210.101.DSK`, `MKT.PLG.210.201.DSK`,
+//! `MKT.PLG.310.101.DSK`, `MKT.PLG.910.101.DSK` — the Marketplace Plugins tab, filled from the
 //! plugin registry. Install and Uninstall run on the plugin worker and persist in
 //! `plugins.toml`.
 //!

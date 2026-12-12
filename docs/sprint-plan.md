@@ -403,7 +403,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `MKT.HUB.210.201.DSK` Tab 1: browse & join Community Hubs
 - `MKT.PCK.210.201.DSK` Tab 2: preview & inject `.pack` templates
 - `MKT.TTL.210.201.DSK` Tab 3: install / uninstall in-shell Tools
-- `MKT.TMP.210.201.DSK` Tab 4: install Plugins / connectors
+- `MKT.PLG.210.201.DSK` Tab 4: install Plugins / connectors
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 

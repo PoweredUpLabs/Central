@@ -9,7 +9,8 @@
 1. **`dewey.md` is the canonical index.** It is versioned at **1.0.0** (paired with `dewey-proposed.md` **1.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
-4. **Code-reuse rule (Joshua, 2026-12-12):** A product concept uses the **same three-letter `MMM` mnemonic** whether it appears as a **layer**, a **module** on another layer, or a **Marketplace tab** — always with the full qualified prefix (`PCK.*` vs `HUB.PCK` vs `MKT.PCK`). Canonical examples: **`TMP`** = templates, **`PCK`** = packs, **`TOL`** = tools (layer **`TOL`**; hub **`HUB.TOL` (proposed)**), **`LYT`** = layouts. **`TPL`** and **`TUL`** retired (Joshua 2026-12-12). New **(proposed)** codes MUST follow this; renames to **established** codes require semver **MAJOR** and Powerline approval.
+4. **Code-reuse rule (Joshua, 2026-12-12):** A product concept uses the **same three-letter `MMM` mnemonic** whether it appears as a **layer**, a **module** on another layer, or a **Marketplace tab** — always with the full qualified prefix (`PCK.*` vs `HUB.PCK` vs `MKT.PCK`). Canonical examples: **`TMP`** = templates, **`PCK`** = packs, **`PLG`** = plugins (layer **`PLG`** incl. connector subtype; tab **`MKT.PLG`**), **`TOL`** = tools (layer **`TOL`**; hub **`HUB.TOL` (proposed)**), **`LYT`** = layouts. **`TPL`** and **`TUL`** retired. New **(proposed)** codes MUST follow this; renames to **established** codes require semver **MAJOR** and Powerline approval.
+5. **Strict Marketplace tab scoping (Joshua, 2026-12-12):** Each adopted **`MKT.<MMM>`** tab lists **one extension kind only** — no mixed-type chips, filters, or install rows. **`MKT.PLG`** = plugins only (connector-subtype **`PLG.*`** stays). **`MKT.TMP`** = templates only *(deferred)*. **`MKT.PCK`** = packs only. **`MKT.HUB`** = hubs only. **`MKT.STR`** = storefront chrome/search *(frame, not a type tab)*. Cross-type UI still in the product is logged as a **tab-scoping violation** until Joshua decides (`dewey-proposed.md` § Strict tab scoping audit).
 
 ### Semantic versioning (this document)
 
@@ -77,7 +78,7 @@ Agents are both a global orchestrator ("Jarvis" / Pepper) and first-class databa
 
 ## 2. Why 3-letter codes (`<LLL>.<MMM>.<CCC>.<III>.<PPP>`)
 
-- **Code-reuse (Joshua, 2026-12-12):** **`MMM`** is stable per concept across layer / module / tab — e.g. **`PCK`** on layer **`PCK`**, hub module **`HUB.PCK` (proposed)**, tab **`MKT.PCK`**; **`TMP`** templates on **`HUB.TMP` (proposed)**, tab **`MKT.TMP`** (merged former **`MKT.TPL`** + deferred Templates tab — Joshua 2026-12-12). Marketplace tabs always use the full **`MKT.<MMM>`** prefix. Retired tab mnemonics **`MKT.THB`** / **`MKT.TPK`** → `v4-remap-from-v2.yaml`. **`MKT.TTL`** retired (#213).
+- **Code-reuse (Joshua, 2026-12-12):** **`MMM`** is stable per concept across layer / module / tab — e.g. **`PCK`** on layer **`PCK`**, hub module **`HUB.PCK` (proposed)**, tab **`MKT.PCK`**; **`PLG`** plugins on layer **`PLG`**, tab **`MKT.PLG`**; **`TMP`** templates on **`HUB.TMP` (proposed)**, tab **`MKT.TMP`** *(deferred)*. Marketplace tabs always use the full **`MKT.<MMM>`** prefix. Retired **`MKT.THB`** / **`MKT.TPK`** / **`MKT.TPL`** → `v4-remap-from-v2.yaml`. **`MKT.TTL`** retired (#213).
 - **Marketplace growth:** 26³ = 17,576 three-letter combos; every Tool, Pack, Plugin, Hub gets a clean mnemonic when published (e.g. BIL Billbot, LDG Ledger, TIM Time-Engine).
 - **Strict grep (with optional incident):**  
   `\b[A-Z]{3}\.[A-Z]{3}\.\d{3}\.\d{3}\.[A-Z]{3}(?:-\d{3})?\b`
@@ -141,7 +142,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 | SHL | Shell Frame (persistent rails) | HST Window Host & Design Tokens · CHN Zone 1 Channel Sidebar · SPC Zone 2 Widgets Sidebar · TOP Zone 3 Topbar · RSB Zone 5 Right Sidebar · SET Settings & Vault Admin |
 | CVS | Core Canvas (Zone 4 modes) | DSH Dashboard Canvas · BLK Block Editor Canvas · QRY Query Views Engine · SHR Shared Data UCAN Ledger · SCM Schema, Types & Templates |
 | AGT | Pepper AI & Agent Spaces | CMD Global Pepper HQ · OBJ Space-Scoped Agent Object View · DRW Co-Pilot Drawer · RTR Dual Model Router · ARB CRDT Conflict Arbiter · **`SKL` Agent skills *(proposed, `AGT.SKL` — not `MKT`)* ** |
-| MKT | Marketplace — universal discovery & install for all extension crates | STR Storefront Frame · **HUB** Hubs tab · **PCK** Packs tab · **TMP** Templates tab *(plugins + Tools chip today; community templates per roadmap — Joshua 2026-12-12)* · **TTL** **(retired #213)** · **TPL** **(retired → TMP)**. **Implementations live in their own layers** (`APP`, `PLG`, `TOL`, `PCK`, `HUB`, …). **Skills (`AGT.SKL` proposed)** are **not** `MKT` listings. Tab decisions → `dewey-proposed.md`. |
+| MKT | Marketplace — universal discovery & install for all extension crates | **STR** storefront frame/search · **HUB** hubs tab · **PCK** packs tab · **PLG** plugins tab · **TMP** templates tab *(deferred)* · **TTL** / **TPL** **(retired)**. Single-type tabs only (Joshua 2026-12-12). **Skills (`AGT.SKL` proposed)** are **not** `MKT` listings. |
 | TOL | Installed Tools (in-shell) | LDG Ledger-Finance · BIL Billbot · TIM Time-Engine · VOT Community-Engine Voting · CAL Finance & Tax Calculators |
 | PCK | Installed Packs (templates) | CRM Sovereign CRM · JRN Second-Brain Journal · *(third-party pack `MMM` codes registered when published)* |
 | PLG | Installed Plugins & Connectors *(connectors are a plugin subtype)* | **Connector subtype:** BNK · GML · GCL · NFC · MED · ATP *(+ proposed GIT, BYK, VCE)*. **CTK** Central Talk — **full companion plugin** *(not connector)* **(proposed, Joshua 2026-12-12)**. **AIX** — migrate to **APP.AGT**; **Approved to migrate to APP.AGT (Joshua, 2026-12-12); codes unchanged until the migration PR (MAJOR)** |
@@ -498,9 +499,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Layer 4: MKT — Marketplace (universal discovery & install)
 
-**MKT** is the **universal discovery and install surface** for Central **extensions** (umbrella term): plugins (connectors included), tools, apps, community hubs, templates, packs, layouts, and dashboards. **Skills are not extensions on the Marketplace** — **`AGT.SKL` (proposed)** is **agent-only**, catalogue in **Agent CC** (`APP.AGT.*`), **not** on **`MKT.*`** (decision §4). Each listing resolves to **one crate** where the crate-per-item rule applies (§1.9 in `docs/developers/sdk/extension-types.md`). **Runtime and Dewey home** stay on the source layer; **`MKT.<MMM>`** maps adopted storefront tabs (e.g. **`MKT.TMP`**, **`MKT.HUB`**, **`MKT.PCK`**). Tab **`MMM`** reuses the surfaced layer code under the **`MKT.`** prefix (see §2).
-
-**Marketplace tab decisions — Joshua (Powerline), 2026-12-12:** §1 Connectors storefront filter **withdrawn** (**`MKT.CNP` withdrawn** — connectors on **`MKT.TMP`** with other plugins); §2 **unified Marketplace** — no **`MKT.EXT`**, plugins alongside other extension types (retiring dedicated **`MKT.TMP`** = separate **MAJOR** PR, pending go); community templates also via **`MKT.HUB`** / **`MKT.PCK`** until **`MKT.TMP`** template UX grows beyond the plugins listing. Full text → [`dewey-proposed.md`](dewey-proposed.md) § Marketplace tab decisions.
+**MKT** is the **universal discovery and install surface** for Central **extensions** (umbrella term). **Adopted type tabs (Joshua 2026-12-12):** **`MKT.STR`** frame/search · **`MKT.HUB`** hubs · **`MKT.PCK`** packs · **`MKT.PLG`** plugins (incl. connector-subtype **`PLG.*`**) · **`MKT.TMP`** templates *(deferred — no UI yet)*. **Strict tab scoping:** each type tab is **single-kind**; see workflow rule §5 and audit in [`dewey-proposed.md`](dewey-proposed.md). **Skills** are **not** on **`MKT.*`** — **`AGT.SKL` (proposed)** lives in Agent CC only. Runtime stays on source layers (`PLG`, `TOL`, `PCK`, `HUB`, …). Marketplace decisions → `dewey-proposed.md`.
 
 **MKT.STR**
 
@@ -509,7 +508,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **MKT.HUB**
 
-- `MKT.HUB.210.201.DSK` Tab 1: browse & join Community Hubs; hub-published community templates, layouts, dashboards, and pack/tool uploads **(proposed scope expansion)** (📋)
+- `MKT.HUB.210.201.DSK` Tab 1: browse & join community hubs (**hubs only** per tab-scoping rule; non-hub publish rows are violations until removed) (📋)
 
 **MKT.PCK**
 
@@ -519,15 +518,19 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **MKT.TTL** *(retired tab module — #213)*
 
-- ~~`MKT.TTL.210.201.DSK`~~ Retired (#213): Tools tab folded into Plugins as the Tools category chip (`MKT.TMP.110.101`). Module retained in taxonomy for remap/history only.
+- ~~`MKT.TTL.210.201.DSK`~~ Retired (#213): Tools tab folded into Plugins as the Tools category chip (`MKT.PLG.110.101`). Module retained in taxonomy for remap/history only.
 
-**MKT.TMP**
+**MKT.PLG**
 
-- `MKT.TMP.110.101.DSK` Plugins tab category chips (All, Time management, Productivity, Community hubs, Finance, **Tools**, Misc) (🧪) — **Tools** category surfaces `TOL.*`; connector-subtype **`PLG.*`** cards list with other plugins (**no dedicated Connectors storefront filter** — decision §1 withdrawn Joshua 2026-12-12)
-- `MKT.TMP.210.101.DSK` Plugin list in catalog order: tier, then name (🧪)
-- `MKT.TMP.210.201.DSK` Install / uninstall a compiled-in plugin (🧪) — also used for connector/plugin cards on `PLG.*`
-- `MKT.TMP.310.101.DSK` Plugin card: tier badge, category, "Connects to" domains (🧪)
-- `MKT.TMP.910.101.DSK` Plugins empty state and "Needs plugin SDK x" (🧪)
+- `MKT.PLG.110.101.DSK` Plugins tab category chips (🧪) — **plugins only** per tab-scoping rule; today includes non-plugin chips (**Tools**, **Community hubs**) → audit
+- `MKT.PLG.210.101.DSK` Plugin list in catalog order: tier, then name (🧪)
+- `MKT.PLG.210.201.DSK` Install / uninstall a compiled-in plugin (🧪) — connector-subtype **`PLG.*`** cards on same tab (allowed)
+- `MKT.PLG.310.101.DSK` Plugin card: tier badge, category, "Connects to" domains (🧪)
+- `MKT.PLG.910.101.DSK` Plugins empty state and "Needs plugin SDK x" (🧪)
+
+**MKT.TMP** *(deferred — templates tab only; no adopted slot IDs yet)*
+
+- Dedicated **templates** storefront tab when crowded (*formerly `MKT.HCT`*). Until then, discovery via **`MKT.HUB`** / **`MKT.PCK`** is **documentation convenience only** — strict scoping prefers **`MKT.TMP`** when shipped.
 
 ### Layer 5: TOL — Installed Tools
 
@@ -577,7 +580,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Layer 7: PLG — Installed Plugins & Connectors
 
-**Unified concept:** **`PLG`** is one layer for **plugins**; **connectors are a plugin subtype**, not a separate extension type or `MMM` family. Storefront: connector-subtype plugins **appear on adopted `MKT.TMP`** alongside other plugin listings (**no Connectors storefront filter** — decision §1 withdrawn Joshua 2026-12-12).
+**Unified concept:** **`PLG`** is one layer for **plugins**; **connectors are a plugin subtype**, not a separate extension type or `MMM` family. Storefront: connector-subtype plugins **appear on adopted `MKT.PLG`** alongside other plugin listings (**no Connectors storefront filter** — decision §1 withdrawn Joshua 2026-12-12).
 
 **Connector-subtype modules (six adopted + proposed):** **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**. Proposed: **`PLG.GIT`** (GitHub); **Agent CC connector companions** **`PLG.BYK`**, **`PLG.VCE`** — [#369](https://github.com/PoweredUpLabs/Central/issues/369), **Approved by Joshua (Powerline), 2026-12-12**. Subtype metadata excludes **`PLG.AIX`** (→ **`APP.AGT`**) and **`PLG.CTK`** (full plugin). **`PLG.CTK` Central Talk** is a **separate full plugin** companion to **`APP.AGT`** (GUI, backend binaries, own crate) — **Approved Joshua 2026-12-12**; migration candidates from **`PLG.AIX.65x` / `610` / `630`** → `dewey-proposed.md` §6. Other general plugins: e.g. **`plugins/hello`**.
 
@@ -757,7 +760,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 |---|---|---|
 | B | Branding | Non-existent hubs/packs removed; `HUB`/`PCK` generic; `HUB.CUS`, `PCK.CRM`/`JRN` stay; third-party `MMM` on publish |
 | 1 | Platform `NOD` | Renamed to **`SVR`** everywhere |
-| 2 | MKT tab codes | **`MKT.HUB` / `MKT.PCK`** reuse **`HUB` / `PCK`** layer codes; **`MKT.TMP`** / **`MKT.TTL`** pending clarification; THB/TPK retired |
+| 2 | MKT tab codes | **`MKT.HUB` / `MKT.PCK` / `MKT.PLG`** reuse layer mnemonics; **`MKT.TMP`** templates *(deferred)*; THB/TPK/TPL retired; strict single-type tabs (Joshua 2026-12-12) |
 | 3 | Reserved ranges | CCC (component) **500–799** and III (implementation) **600–999** accepted as written |
 | 4 | Bundled rows | Split now — one ID per feature with audited status |
 | 5 | Gallery | Stays **🧪**; prerequisite `CVS.QRY.240.201.DSK` (`ViewLayout::Gallery` + migration) is **📋**; no code yet |
@@ -849,7 +852,7 @@ Figma "Central — Team Library" Getting started → Dewey index changelog.
 
 ### 1.0.0 (2026-12-12)
 
-**MAJOR** — **Approved by Joshua (Powerline), 2026-12-12:** Marketplace tab codes **`MKT.THB` → `MKT.HUB`**, **`MKT.TPK` → `MKT.PCK`** (tabs reuse **`HUB` / `PCK`** layer mnemonics; always **`MKT.`** prefix). Code + test renames (CNTRL-T-039 / PR #367). **`TPL` → `TMP`** retired everywhere (Joshua 2026-12-12). **Proposed-only renames (same semver):** **`HUB.CTM` → `HUB.COM`**, **`HUB.WSP` → `HUB.SWS`**, **`HUB.UPK` → `HUB.PCK`**, **`HUB.UTL` → `HUB.TOL`**. **`MKT.THB`→`MKT.HUB`**, **`MKT.TPK`→`MKT.PCK`**, **`MKT.TPL`→`MKT.TMP`**, **`HUB.TPL`→`HUB.TMP`** (code + tests). **Reconcile semver with PR #372** (`0.2.1`) at merge.
+**MAJOR** — **Approved by Joshua (Powerline), 2026-12-12:** Marketplace tab codes **`MKT.THB` → `MKT.HUB`**, **`MKT.TPK` → `MKT.PCK`**, **`MKT.TPL` → `MKT.PLG`** (plugins tab); **`TPL` retired**; **`MKT.TMP`** = deferred templates tab only; **`HUB.TPL` → `HUB.TMP`**. **Strict tab scoping** rule (single-type tabs). Code + test renames (CNTRL-T-039 / PR #367). **Proposed-only:** **`HUB.CTM` → `HUB.COM`**, **`HUB.WSP` → `HUB.SWS`**, **`HUB.UPK` → `HUB.PCK`**, **`HUB.UTL` → `HUB.TOL`**. **Reconcile semver with PR #372** (`0.2.1`) at merge.
 
 ### 0.3.0 (2026-12-12)
 

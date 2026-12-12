@@ -1,8 +1,8 @@
-//! Dewey: `MKT.TMP.210.101.DSK` — Plugins tab list order: tier, then name.
+//! Dewey: `MKT.PLG.210.101.DSK` — Plugins tab list order: tier, then name.
 
 mod common;
 
-pub fn mkt_tmp_210_101_plugin_order() {
+pub fn mkt_plg_210_101_plugin_order() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
@@ -15,9 +15,9 @@ pub fn mkt_tmp_210_101_plugin_order() {
                 central_plugin_hello::central_plugin(),
             ],
         );
-        common::click_label(&window, "MKT.TMP.210.201.DSK@tab").await;
+        common::click_label(&window, "MKT.PLG.210.201.DSK@tab").await;
         assert_eq!(
-            common::label_value(&window, "MKT.TMP.210.101.DSK"),
+            common::label_value(&window, "MKT.PLG.210.101.DSK"),
             "order:central-plugin-hello|central-plugin-later|aardvark-notes"
         );
 

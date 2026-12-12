@@ -24,7 +24,7 @@ export struct MktPack {
     removable: bool,
 }
 
-// One plugin as the registry lists it (MKT.TMP.210.101).
+// One plugin as the registry lists it (MKT.PLG.210.101).
 export struct MktListing {
     listing-id: string,
     name: string,
@@ -122,11 +122,11 @@ export global MarketplaceState {
         },
     ];
 
-    // MKT.TMP.210.101 — filled from the plugin registry in catalog order; empty until then.
+    // MKT.PLG.210.101 — filled from the plugin registry in catalog order; empty until then.
     in-out property <[MktListing]> plugins: [];
     // Ids in catalog order, `|` separated, set by Rust with `plugins`.
     in-out property <string> plugin-order: "";
-    // MKT.TMP.110.101 — selected category chip; "" is All.
+    // MKT.PLG.110.101 — selected category chip; "" is All.
     in-out property <string> plugin-category: "";
     // Last install or uninstall result, set by Rust.
     in-out property <string> plugin-status: "";
@@ -155,7 +155,7 @@ export global MarketplaceState {
         }
     }
 
-    // MKT.TMP.110.101 / 210.101 — a plugin shows when it matches the search and the chip.
+    // MKT.PLG.110.101 / 210.101 — a plugin shows when it matches the search and the chip.
     public pure function shows-plugin(name: string, category: string) -> bool {
         self.matches(name) && (self.plugin-category == "" || self.plugin-category == category)
     }

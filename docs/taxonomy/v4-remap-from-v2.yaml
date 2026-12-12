@@ -189,8 +189,8 @@ priorV4ToTrailing:
     new: MKT.TOL.210.201.DSK
   - old: DSK.MKT.PCK.210.201
     new: MKT.PCK.210.201.DSK
-  - old: DSK.MKT.TMP.210.201
-    new: MKT.TMP.210.201.DSK
+  - old: DSK.MKT.PLG.210.201
+    new: MKT.PLG.210.201.DSK
   - old: DSK.MKT.TTL.210.201
     new: MKT.TTL.210.201.DSK
   - old: DSK.PCK.CRM.110.201
@@ -332,19 +332,19 @@ priorV4ToTrailing:
   - old: WIN.SHL.HST.030.001
     new: SHL.HST.030.001.WIN
 # Approved by Joshua (Powerline), 2026-12-12 — drop T-prefix Marketplace tab mnemonics.
-tplRetiredToTmp20261212:
-  note: "TPL retired → TMP everywhere (Joshua 2026-12-12). MKT.TPL tab merged into MKT.TMP; HUB.TPL → HUB.TMP."
+tplRetired20261212:
+  note: "TPL retired (Joshua 2026-12-12). MKT.TPL Plugins tab → MKT.PLG; hub/community templates HUB.TPL → HUB.TMP; deferred Templates tab MKT.TMP (templates only)."
   mappings:
   - old: MKT.TPL.110.101.DSK
-    new: MKT.TMP.110.101.DSK
+    new: MKT.PLG.110.101.DSK
   - old: MKT.TPL.210.101.DSK
-    new: MKT.TMP.210.101.DSK
+    new: MKT.PLG.210.101.DSK
   - old: MKT.TPL.210.201.DSK
-    new: MKT.TMP.210.201.DSK
+    new: MKT.PLG.210.201.DSK
   - old: MKT.TPL.310.101.DSK
-    new: MKT.TMP.310.101.DSK
+    new: MKT.PLG.310.101.DSK
   - old: MKT.TPL.910.101.DSK
-    new: MKT.TMP.910.101.DSK
+    new: MKT.PLG.910.101.DSK
   - old: HUB.TPL.DSH.110.201.DSK
     new: HUB.TMP.DSH.110.201.DSK
   - old: HUB.TPL.CVS.110.201.DSK

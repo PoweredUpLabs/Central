@@ -34,8 +34,11 @@ Every entry names its pull request or branch. "Open" means not merged into
   plugin with **`binary_distribution`** **(proposed)**; **`AGT.SKL`**; Joshua Marketplace
   decisions 2026-12-12 (§1 Connectors filter withdrawn; §2 unified Marketplace, no
   **`MKT.EXT`**; §3 deferred Templates tab **`MKT.TMP`** formerly **`MKT.HCT`**; Skills not on
-  `MKT`); taxonomy **`dewey.md` / `dewey-proposed.md` 1.0.0** — **`MKT.THB`→`MKT.HUB`**,
-  **`MKT.TPK`→`MKT.PCK`** (code + tests); proposed **`HUB.CTM`→`HUB.COM`**, **`HUB.WSP`→`HUB.SWS`**,
+  `MKT`); **strict Marketplace tab scoping** (Joshua 2026-12-12): **`MKT.PLG`** plugins-only tab
+  adopted (`MKT.TPL`→`MKT.PLG` code + tests); **`MKT.TMP`** templates-only *(deferred)*; violation
+  audit in `dewey-proposed.md` (UI unchanged pending Joshua); taxonomy **`dewey.md` /
+  `dewey-proposed.md` 1.0.0** — **`MKT.THB`→`MKT.HUB`**, **`MKT.TPK`→`MKT.PCK`** (code + tests);
+  proposed **`HUB.CTM`→`HUB.COM`**, **`HUB.WSP`→`HUB.SWS`**,
   **`HUB.UPK`→`HUB.PCK`**, **`HUB.UTL`→`HUB.TOL`** (Joshua 2026-12-12 code-reuse rule; reconcile #372
   `0.2.1` at merge); withdraw **`COM` layer** (there is still no COM layer; **`HUB.COM`** is a HUB
   module); **`TPL`→`TMP`** retired; **`TUL` withdrawn** (Joshua 2026-12-12).

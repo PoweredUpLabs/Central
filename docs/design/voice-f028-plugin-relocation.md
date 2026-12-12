@@ -128,12 +128,12 @@ cargo test -p db-core eng_xrt_010_201
 **Scope**
 
 - `ui/plugin-slots.slint` (`PluginUiBridge`); render plugin topbar launchers, status items, channel pins, Space sidebar section, settings rows in existing shell chrome.
-- Marketplace › Plugins on/off for compiled-in plugins (`MKT.TMP.210.201.DSK`).
+- Marketplace › Plugins on/off for compiled-in plugins (`MKT.PLG.210.201.DSK`).
 - Fake plugin in shell tests.
 
 **Dewey**
 
-- `SHL.HST.120.101.DSK`, `MKT.TMP.210.201.DSK`, `ENG.XRT.010.201.COR` (extended cases).
+- `SHL.HST.120.101.DSK`, `MKT.PLG.210.201.DSK`, `ENG.XRT.010.201.COR` (extended cases).
 
 **Tests**
 
