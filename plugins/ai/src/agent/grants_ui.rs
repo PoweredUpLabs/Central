@@ -4,12 +4,13 @@
 
 use std::collections::BTreeMap;
 
-use central_plugin_sdk::{EffectClass, Host, HostError, ObjectSnapshot};
+use central_plugin_sdk::{EffectClass, Host, HostError, ObjectQuery, ObjectSnapshot};
 
 use crate::agent::mcp_client::OfferedTool;
 use crate::agent::policy::{
     allowed_grants, default_grant, AgentScope, PolicyError, ToolGrant, TOOL_GRANTS_KEY,
 };
+use crate::agent::registration::AGENT_TYPE;
 
 /// Save the agent's Tool grants on its Agent object. A stored Allow for an outside tool is kept
 /// but ignored by the gate, so saving never widens what the owner set.
@@ -17,6 +18,14 @@ pub fn save_scope(host: &dyn Host, agent_id: &str, scope: &AgentScope) -> Result
     let mut props = BTreeMap::new();
     props.insert(TOOL_GRANTS_KEY.to_string(), scope.grants_value());
     host.update_properties(agent_id, props)
+}
+
+/// The first Agent object the host can read, or `None` when there is no agent yet.
+pub fn first_agent(host: &dyn Host) -> Option<ObjectSnapshot> {
+    host.query(&ObjectQuery::of_type(AGENT_TYPE).limit(1))
+        .ok()?
+        .into_iter()
+        .next()
 }
 
 /// Read the Tool grants from an Agent object. A missing value gives no overrides (the defaults).

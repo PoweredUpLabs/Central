@@ -10,7 +10,7 @@ use central_plugin_sdk::{
 use super::rules::{RULE_PROPERTY_KEYS, RULE_TYPE};
 use super::run::{RunStatus, AGENT_RUN_PROPERTY_KEYS, AGENT_RUN_TYPE};
 
-const AGENT_TYPE: &str = "system/agent";
+pub const AGENT_TYPE: &str = "system/agent";
 const AGENT_PANEL: &str = "agt.hq";
 
 pub struct AgentTypeRegistration;

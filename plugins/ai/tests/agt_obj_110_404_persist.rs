@@ -122,3 +122,23 @@ fn agt_obj_110_404_persist_missing_value_gives_defaults() {
     assert!(loaded.grants.is_empty());
     assert_eq!(current_grant(&loaded, "fake_echo"), ToolGrant::Ask);
 }
+
+/// Dewey: `AGT.OBJ.110.404.DSK`. The card binds to the first Agent and reads its saved grants.
+#[test]
+fn agt_obj_110_404_persist_binds_first_agent_grants() {
+    use central_plugin_ai::agent::grants_ui::first_agent;
+    let host = AgentHost::with_agent(json!({"tool_grants": {"fake_echo": "never"}}));
+    let agent = first_agent(&host).expect("agent should be found");
+    assert_eq!(agent.id, "agent-1");
+    let loaded = load_scope(&agent, [agent.space_id.clone()]);
+    assert_eq!(current_grant(&loaded, "fake_echo"), ToolGrant::Never);
+    assert_eq!(loaded.spaces, vec!["home".to_string()]);
+}
+
+/// Dewey: `AGT.OBJ.110.404.DSK`. No agent yet gives no binding.
+#[test]
+fn agt_obj_110_404_persist_no_agent_gives_none() {
+    use central_plugin_ai::agent::grants_ui::first_agent;
+    let host = AgentHost::default();
+    assert!(first_agent(&host).is_none());
+}

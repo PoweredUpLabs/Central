@@ -66,11 +66,42 @@ pub fn central_talk_drawer_open() -> bool {
     CENTRAL_TALK_OPEN.with(|flag| flag.get())
 }
 
+/// Bind the Outside tools card to the first Agent object (`AGT.OBJ.110.404.DSK`, #142). Its
+/// grants load from that agent and each click saves them back to it. No outside servers are
+/// connected yet, so the card lists no tools.
+fn bind_outside_tools(window: &AgtWorkspaceHost) {
+    let Some(plugin_host) = crate::voice::app::host_ctx::plugin_host() else {
+        return;
+    };
+    let Some(agent) =
+        grants_ui::first_agent(&plugin_host.host_for(crate::voice::app::host_ctx::AI_PLUGIN_ID))
+    else {
+        return;
+    };
+    window
+        .global::<AgtBridge>()
+        .set_selected_agent_id(agent.id.clone().into());
+    let scope = Rc::new(RefCell::new(grants_ui::load_scope(
+        &agent,
+        [agent.space_id.clone()],
+    )));
+    let agent_id = agent.id.clone();
+    let offered: Rc<Vec<OfferedTool>> = Rc::new(Vec::new());
+    let on_change: Rc<dyn Fn(&AgentScope)> = Rc::new(move |scope: &AgentScope| {
+        let host = plugin_host.host_for(crate::voice::app::host_ctx::AI_PLUGIN_ID);
+        if let Err(err) = grants_ui::save_scope(&host, &agent_id, scope) {
+            eprintln!("could not save tool grants for {agent_id}: {err:?}");
+        }
+    });
+    wire_outside_tools(window, scope, offered, on_change);
+}
+
 pub fn show_pepper_hq() {
     let Ok(window) = AgtWorkspaceHost::new() else {
         return;
     };
     window.window().set_size(LogicalSize::new(1440.0, 1080.0));
+    bind_outside_tools(&window);
     window.global::<AgtBridge>().set_drawer_open(true);
     set_central_talk_drawer_open(true);
     crate::voice::app::wire_central_talk_voice_bridge(&window);
