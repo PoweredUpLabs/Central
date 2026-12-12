@@ -1,4 +1,4 @@
-//! Phone agent ask relay (`ENG.SRV.040.206.SVR` proposed, CNTRL-F-019 Part B).
+//! Dewey: `ENG.SRV.040.206.SVR` — phone agent ask relay (CNTRL-F-019 Part B).
 
 use std::future::Future;
 use std::pin::Pin;

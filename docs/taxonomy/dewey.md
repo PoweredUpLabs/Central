@@ -659,6 +659,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 **ENG.SRV**
 
 - `ENG.SRV.010.201.SVR` Headless Docker / NAS Server Node — Axum relay, CAS, intake, NTAG424 verify (📋) — prior evidence (unverified, was 🧪): APIs + tests ✅; `Dockerfile` + `docker-compose.nas.yml` + cloudflared present
+- `ENG.SRV.040.206.SVR` `POST /v1/agent/ask` — phone/remote agent-ask relay (`apps/server-node/src/agent_ask.rs`; Iroh to desktop AI plugin, `AGENT_ASK_ALPN`) (📋) — CNTRL-F-019, #145, tests: `eng_srv_040_206_*`
 
 **ENG.QAH**
 
@@ -679,10 +680,10 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 | Status | Count |
 |---|---|
-| 📋 | **207** |
+| 📋 | **208** |
 | ✅ | **0** (reset — awaiting tests) |
 | 🧪 | **0** (reset — awaiting tests) |
-| **Total IDs** | **207** |
+| **Total IDs** | **208** |
 
 
 ---
@@ -820,3 +821,4 @@ Figma "Central — Team Library" Getting started → Dewey index changelog.
 | 2026-12-12 | `AGT.RTR.210.504.COR` (one-shot CLI fallback) built and tested, planned → 🧪, CNTRL-F-016, #142 | Claude |
 | 2026-12-12 | Added `PLG.AIX.510.401`, `510.501`, `AGT.CMD.110.201`, `AGT.CMD.210.205`, `AGT.CMD.210.208`, `AGT.OBJ.310.201`; reworded `AGT.OBJ.110.404` (Tool grants allow, ask or never); Agent run `ENG.VLT.310.242` and Rule `ENG.VLT.310.243` types in `types.md`; their 12 properties proposed in `dewey-proposed.md` (CNTRL-F-015, #141) | Claude |
 | 2026-12-12 | Added `AGT.CMD.210.204.DSK`, `AGT.CMD.220.201.DSK`; Schedule `ENG.VLT.310.244` and Trigger `ENG.VLT.310.245` types; schedule properties `ENG.VLT.320.300`–`309` (CNTRL-F-019, #145 Part A) | Grokbot |
+| 2026-12-12 | Added `ENG.SRV.040.206.SVR` (`POST /v1/agent/ask` phone agent-ask relay, CNTRL-F-019, #145 Part B). Moved from `dewey-proposed.md` | Grokbot |

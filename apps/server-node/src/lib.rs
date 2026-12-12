@@ -1111,7 +1111,7 @@ mod tests {
         assert!(!device_decides_reminder_notify("", true));
     }
 
-    /// Dewey: `ENG.SRV.040.206.SVR` (proposed) — phone agent ask HTTP relay.
+    /// Dewey: `ENG.SRV.040.206.SVR` — phone agent ask HTTP relay.
     #[tokio::test]
     async fn eng_srv_040_206_post_v1_agent_ask() {
         let dir = tempdir().unwrap();

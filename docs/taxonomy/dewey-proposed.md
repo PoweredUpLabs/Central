@@ -327,7 +327,7 @@ when active) and New space `SHL.CHN.410.201.DSK@switcher:new`.
 
 # Dewey code for phone agent ask relay (CNTRL-F-019, #145 Part B)
 
-> **Status: proposed 2026-12-12, waiting on Powerline.** `POST /v1/agent/ask` on
+> **Status: approved by Powerline on 2026-12-12**, moved into dewey.md. `POST /v1/agent/ask` on
 > `apps/server-node` relays to the desktop AI plugin over Iroh (`AGENT_ASK_ALPN`).
 
 | Proposed code | Endpoint / module |
