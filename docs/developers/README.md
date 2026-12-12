@@ -125,6 +125,9 @@ git grep "CVS.BLK.140.003"
 
 ## 7. Building a tool, plugin or pack
 
+Full taxonomy (App, Plugin, Connector, Extension) and ownership tiers (local,
+external, community, first-party): [`sdk/extension-types.md`](sdk/extension-types.md).
+
 | You want to add | Put it in | Layer |
 |---|---|---|
 | An in-app tool (a timer, ledger, calculator) | `extensions/tool-*` | `TOL` |
