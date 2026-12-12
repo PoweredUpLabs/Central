@@ -25,7 +25,7 @@ Stack model: [`docs/ARCHITECTURE.md`](../../ARCHITECTURE.md). Plugin seams and `
 | **Community Template** | User-uploaded **surface** layout or content bundle — not an extension **type**; see §1.8 |
 | **Plugin host** | `crates/ext-runtime` — Wasm/IPC; `plugin.toml` parsed by `central-plugin-sdk` |
 | **Type pack install** | `installed_surfaces::install_type_pack` — injects types/properties from JSON into the active Space |
-| **Access ledger** | Who may read/write objects — plugins, connectors, and Pepper are grantees ([`ARCHITECTURE.md`](../../ARCHITECTURE.md)) |
+| **Access ledger** | Who may read/write objects — plugins, connectors, and the Central agent are grantees ([`ARCHITECTURE.md`](../../ARCHITECTURE.md)) |
 
 ---
 
@@ -37,7 +37,7 @@ Powerline decision order: **App → Plugin → Skill → Tool → Connector → 
 |------|-----------------|----------------|-------------|
 | **App** | Independent **UI + lifecycle**; boots **without** requiring the shell as host | `apps/*`, companion bins | `SHL.*`, `ENG.SRV` |
 | **Plugin** | Extends a **host** API (`central-plugin-sdk` / seams); **no** own entry point | `plugins/*` + `plugin.toml` | `PLG.*`, `AGT.*` (UI in AI plugin) |
-| **Skill** | **Agent playbook** — teaches Pepper *when/how* to combine Tools, Connectors, Plugins | `extensions/skill-*` **(proposed)**; marketplace | **`MKT.SKL.*` (proposed)** listing; **`AGT.*` (proposed)** definition/runtime |
+| **Skill** | **Agent playbook** — teaches the Central agent *when/how* to combine Tools, Connectors, Plugins | `extensions/skill-*` **(proposed)**; marketplace | **`MKT.SKL.*` (proposed)** listing; **`AGT.*` (proposed)** definition/runtime |
 | **Tool** | **Capability / utility** — invoked by others; **no** direct user UI | `extensions/tool-*` | **`TOL.*`** |
 | **Connector** | External **auth + sync** into the vault; no product UI | `extensions/conn-*`, sync in plugins | `PLG.*` ingestion |
 | **Pack** | **Container** — signed bundle of dependencies + schema/templates | `packs/*`, `installed-surfaces` | `PCK.*` |
@@ -81,7 +81,7 @@ An **App** owns an **independent entry point** (`main`, container CMD, OS launch
 
 A **Plugin** extends a **host application** through a defined API — today [`central-plugin-sdk`](../../../crates/plugin-sdk/README.md) seams (`panels`, `commands`, `topbar_launchers`, …) plus **`plugin.toml`**. It has **no independent entry point**: `cargo run -p central-plugin-ai` is not a product; users run **`central-shell`** with `--features plugin-ai` (or toggle install in `MKT.TPL`).
 
-Examples: **`plugins/ai`** (`central-plugin-ai`, Agent Hub / Pepper, `PLG.AIX`), **`plugins/finance`** (bank setup UI + packaged connector sync, `PLG.BNK`), **`plugins/hello`** (seam reference).
+Examples: **`plugins/ai`** (`central-plugin-ai`, Agent Hub (Central agent), `PLG.AIX`), **`plugins/finance`** (bank setup UI + packaged connector sync, `PLG.BNK`), **`plugins/hello`** (seam reference).
 
 **What it is NOT**
 
@@ -115,7 +115,7 @@ Examples: **`plugins/ai`** (`central-plugin-ai`, Agent Hub / Pepper, `PLG.AIX`),
 
 **What it is**
 
-A **Skill** is a **packaged capability an AI agent** (Pepper, `AGT.*` in **`plugins/ai`**) can **invoke**. It teaches the agent **how to perform a specific task** using the **Tools**, **Connectors**, **Plugins**, and APIs available in the vault — instructions, bindings, and guardrails, not executable vault logic by itself.
+A **Skill** is a **packaged capability an AI agent** (the Central agent, `AGT.*` in **`plugins/ai`**) can **invoke**. It teaches the agent **how to perform a specific task** using the **Tools**, **Connectors**, **Plugins**, and APIs available in the vault — instructions, bindings, and guardrails, not executable vault logic by itself.
 
 **What it contains**
 
@@ -130,12 +130,12 @@ A **Skill** is a **packaged capability an AI agent** (Pepper, `AGT.*` in **`plug
 **What it is NOT**
 
 - Not a **Tool** — Tools **do** work (ledger math, scheduling, MCP handlers); Skills **describe when and how** to combine them. A Skill without Tools is documentation only.
-- Not a **Plugin** — Plugins host UI and seams in the shell; **`central-plugin-ai`** is the **Plugin** that runs Pepper. Skills install into the agent catalog; they do not add `plugin.toml` seams.
+- Not a **Plugin** — Plugins host UI and seams in the shell; **`central-plugin-ai`** is the **Plugin** that runs the Central agent. Skills install into the agent catalog; they do not add `plugin.toml` seams.
 - Not a **Community Template** — Skills are agent-facing, not Zone 4 layout content.
 
 **Where it lives**
 
-- Extension Library **marketplace alongside Tools** — **(proposed)** Skills tab or category under marketplace UI (`MKT.SKL.*`). Install enables the skill for Pepper in a Space (requires AI plugin / `features ai`).
+- Extension Library **marketplace alongside Tools** — **(proposed)** Skills tab or category under marketplace UI (`MKT.SKL.*`). Install enables the skill for the Central agent in a Space (requires AI plugin / `features ai`).
 
 **Packs**
 
@@ -629,7 +629,7 @@ Tiers describe **provenance and distribution** into a vault — not Dewey `PPP`.
 |--|--|
 | **Naming** | Publisher kebab ids; no `central-plugin-` unless actually PoweredUpLabs |
 | **Distribution** | `MKT.TPL`, `MKT.TPK` after review; hubs via `MKT.THB` / `HUB.CUS` |
-| **Permissions** | Wasm sandbox `ENG.XRT`; MCP effect classes for Pepper (#141) |
+| **Permissions** | Wasm sandbox `ENG.XRT`; MCP effect classes for the Central agent (#141) |
 | **Dewey** | New `PCK.<MMM>` / `PLG.<MMM>` when published |
 
 ### 2.3 External
@@ -818,8 +818,8 @@ flowchart TD
 1. **Signed Pack container** that installs **as one unit** on **`MKT.TPK`** and declares **`dependencies[]`** (Apps, Plugins, Skills, Tools, Connectors, Extensions) and/or **`contents`** (Community Templates, library types/properties, seeded objects, object templates)? → **Pack** (§1.6 — **only** type that may contain other extension types).  
    - **1b.** Single **content-only** portable template (§1.8.2 five ops), **no** bundled extension dependencies — hub upload? → **Community Template**; tier **Community** by default; **`HUB.TPL.*` (proposed)**. *Tie-break:* needs Tools/Plugins/Skills/schema/seed data ⇒ **Pack**, not hub template.
 2. **Own UI + lifecycle, boots independently?** → **App** (`central-shell`, `server-node`, `central-github-kanban`, Tempo taskbar/Wear **Apps**).
-3. **Extends a host API, no own entry point?** → **Plugin** (`central-plugin-ai`, `central-plugin-finance`). *Tie-break:* if the artifact ships with **`plugin.toml`** on `MKT.TPL`, classify **Plugin** even when most code is connector sync (`central-plugin-finance`) or hosts Pepper (`plugins/ai`).
-4. **Packaged playbook that teaches Pepper *when/how* to combine Tools, Connectors, and Plugins for a task** (instructions, bindings, schemas, guardrails)? → **Skill** (`MKT.SKL.*` listing **(proposed)**). *Tie-break vs **Tool**:* performs vault work or exposes MCP handlers ⇒ **Tool**, not Skill. *Tie-break vs **Plugin**:* adds shell seams or is the AI **host** (`central-plugin-ai`) ⇒ **Plugin**; Skill installs into the agent catalog only.
+3. **Extends a host API, no own entry point?** → **Plugin** (`central-plugin-ai`, `central-plugin-finance`). *Tie-break:* if the artifact ships with **`plugin.toml`** on `MKT.TPL`, classify **Plugin** even when most code is connector sync (`central-plugin-finance`) or hosts the Central agent (`plugins/ai`).
+4. **Packaged playbook that teaches the Central agent *when/how* to combine Tools, Connectors, and Plugins for a task** (instructions, bindings, schemas, guardrails)? → **Skill** (`MKT.SKL.*` listing **(proposed)**). *Tie-break vs **Tool**:* performs vault work or exposes MCP handlers ⇒ **Tool**, not Skill. *Tie-break vs **Plugin**:* adds shell seams or is the AI **host** (`central-plugin-ai`) ⇒ **Plugin**; Skill installs into the agent catalog only.
 5. **Capability invoked by others, no user-facing UI?** → **Tool** (`extensions/tool-*`, `TOL.*`).
 6. **External auth + sync, no product UI?** → **Connector** (`conn-anytype-mcp`; not the Finance **Plugin** crate as a whole).
 7. **Rust/JSON pack injector** (`install_type_pack`, CRM/JRN) without a full dependency manifest? → still **Pack** when distributed as a marketplace bundle; prefer explicit **`dependencies[]`** in new manifests.
@@ -891,7 +891,7 @@ flowchart TD
 | Tab | Dewey | What installs |
 |-----|-------|----------------|
 | Plugins | `MKT.TPL` | Compiled plugins (`MKT.TPL.210.201.DSK`); categories `MKT.TPL.110.101` |
-| Skills | `MKT.SKL` **(proposed)** | Agent playbooks for Pepper — alongside Tools in Extension Library **(proposed)**; requires AI plugin / `features ai` |
+| Skills | `MKT.SKL` **(proposed)** | Agent playbooks for the Central agent — alongside Tools in Extension Library **(proposed)**; requires AI plugin / `features ai` |
 | Packs | `MKT.TPK` | Signed **`dependencies[]`** (all extension types) + **`contents`** §1.6; atomic install §1.6.3 |
 | Community Hubs | `MKT.THB` | Join/host (`HUB.CUS`); standalone template **upload / download / install** **(proposed)** |
 
