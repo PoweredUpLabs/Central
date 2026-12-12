@@ -580,9 +580,11 @@ fn agt_rtr_210_202_openai_stream_joins_tool_call_fragments() {
     let calls: Vec<(String, String, Value)> = events
         .iter()
         .filter_map(|e| match e {
-            ProviderEvent::ToolCall { id, name, arguments } => {
-                Some((id.clone(), name.clone(), arguments.clone()))
-            }
+            ProviderEvent::ToolCall {
+                id,
+                name,
+                arguments,
+            } => Some((id.clone(), name.clone(), arguments.clone())),
             _ => None,
         })
         .collect();
