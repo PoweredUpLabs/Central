@@ -15,6 +15,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-035 (#355): Revise `AGENTS.md` §7 `### Field labels (inputs)` to in-field placeholder-style labels (no above-field row or reserved space) and add `### Icon spacing in fields` (12px gaps). Supersedes #352 wording.
 - CNTRL-F-080 (#350, branch `grokbot/cntrl-f-080-credential-store`): vault key in the OS credential manager (Windows Credential Manager / Linux Secret Service) via `PartitionedSecretStore` in `crates/vault-keys`; device secrets and app-lock material stay in host `state/device.secrets`, never under vault data. Missing credential entry returns `VaultError::MissingVaultKey` and opens the vault key entry screen. Docs: `docs/developers/vault-key-storage.md`. Dewey (proposed): `ENG.SYN.240.205.COR`.
 - CNTRL-T-034 (#352): Document field label rules in `AGENTS.md` §7 (`### Field labels (inputs)`): label above the field, static, empty-only visibility, reserved space, one shared Empty/Filled field component.
 - CNTRL-T-033 (#344): Remove stale **Needs Attention** GitHub Projects Status from `status-vocabulary.md`, `AGENTS.md`, `grok_bridge`, and `kanban-pull.json` after the option was dropped on all Central boards.
