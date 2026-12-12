@@ -1,3 +1,5 @@
+pub mod engine;
+
 use db_core::schema::pkm::time_block_schema;
 use db_core::types::{
     ExtensionCapabilityManifest, ObjectDoc, ObjectId, ObjectType, PropertyValue, SpaceId,
