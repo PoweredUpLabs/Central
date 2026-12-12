@@ -8,7 +8,10 @@ use db_core::{
 };
 use rand::RngCore;
 use serde::{Deserialize, Serialize};
-use vault_keys::{pin_verifier, store_account_phrase, Phrase, SealedFileStore, SecretStore};
+use vault_keys::{
+    default_host_state_dir, host_device_secrets_path, legacy_sibling_secrets_path, pin_verifier,
+    store_account_phrase, PartitionedSecretStore, Phrase, SecretStore,
+};
 
 const ACCOUNT_SETTINGS_ID: &str = "account-settings";
 
@@ -25,8 +28,6 @@ const PIN_VERIFIER_SECRET: &str = "central.app.pin.verifier";
 const LOCK_KIND_SECRET: &str = "central.app.lock.kind";
 /// Shortest app-lock password (SHL.SET.250.305).
 pub const MIN_LOCK_PASSWORD_CHARS: usize = 8;
-const LOCAL_SECRETS_PASSPHRASE: &str = "central-local-v1";
-
 /// SHL.SET.250.304 — shortest auto-lock the app accepts. Anything shorter (the old
 /// settings button set 1 second) locks the app constantly while someone is using it.
 pub const MIN_AUTO_LOCK_SECS: u64 = 60;
@@ -225,20 +226,18 @@ impl From<vault_keys::KeyError> for SettingsError {
     }
 }
 
-/// True when a vault database or sealed secrets store already exists at `data_dir`.
+/// True when a vault database or legacy secrets store already exists at `data_dir`.
 pub fn vault_exists(data_dir: &Path) -> bool {
-    data_dir.join("vault.sqlite").exists() || secrets_path(data_dir).exists()
+    data_dir.join("vault.sqlite").exists() || legacy_sibling_secrets_path(data_dir).exists()
 }
 
-fn secrets_path(data_dir: &Path) -> PathBuf {
-    let mut p = data_dir.as_os_str().to_os_string();
-    p.push(".secrets");
-    PathBuf::from(p)
+fn host_state_dir_for(data_dir: &Path) -> PathBuf {
+    default_host_state_dir(data_dir)
 }
 
-fn open_store(data_dir: &Path) -> Result<SealedFileStore, SettingsError> {
-    SealedFileStore::open(secrets_path(data_dir), LOCAL_SECRETS_PASSPHRASE)
-        .map_err(|e| SettingsError::Message(e.to_string()))
+fn open_store(data_dir: &Path) -> Result<PartitionedSecretStore, SettingsError> {
+    let host = host_state_dir_for(data_dir);
+    PartitionedSecretStore::open(data_dir, &host).map_err(|e| SettingsError::Message(e.to_string()))
 }
 
 fn truncate_pub(hex_key: &str) -> String {
@@ -389,7 +388,7 @@ fn store_lock_secret(
     Ok(())
 }
 
-fn read_lock_kind(store: &SealedFileStore) -> Result<String, SettingsError> {
+fn read_lock_kind(store: &PartitionedSecretStore) -> Result<String, SettingsError> {
     let kind = store
         .get(LOCK_KIND_SECRET)
         .map_err(|e| SettingsError::Message(e.to_string()))?;
@@ -400,7 +399,9 @@ fn read_lock_kind(store: &SealedFileStore) -> Result<String, SettingsError> {
 }
 
 fn refresh_pin_flags(data_dir: &Path, state: &mut SettingsState) -> Result<(), SettingsError> {
-    if !secrets_path(data_dir).exists() {
+    let host = host_state_dir_for(data_dir);
+    if !host_device_secrets_path(&host).exists() && !legacy_sibling_secrets_path(data_dir).exists()
+    {
         state.pin_set = false;
         return Ok(());
     }

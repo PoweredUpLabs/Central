@@ -7,11 +7,18 @@
 
 #![forbid(unsafe_code)]
 
+mod credential;
 mod derive;
 mod keystore;
 mod phrase;
 mod seal;
 
+#[cfg(windows)]
+pub use credential::WindowsCredentialStore;
+pub use credential::{
+    default_host_state_dir, host_device_secrets_path, legacy_sibling_secrets_path,
+    os_vault_key_store, PartitionedSecretStore,
+};
 pub use derive::{
     derive_account, derive_space_keys, new_device, new_space_keys, rotate_space_keys,
     unwrap_space_keys, verify_device, wrap_space_keys, AccountKeys, DeviceCertificate, DeviceKey,

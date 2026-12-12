@@ -21,6 +21,17 @@ pub const ACCOUNT_PHRASE_SECRET_NAME: &str = "central.account.phrase";
 
 const APP_ATTR: &str = "central";
 const FILE_STORE_AAD: &[u8] = b"central/sealed-file-store/v1";
+/// Passphrase for the legacy sibling `{vault_dir}.secrets` store (pre CNTRL-F-080).
+pub const LEGACY_SIBLING_SECRETS_PASSPHRASE: &str = "central-local-v1";
+
+/// Secret names migrated from the legacy sibling store into host device secrets.
+pub const LEGACY_DEVICE_SECRET_NAME: &str = "central.device.secret";
+pub const LEGACY_DEVICE_CERT_NAME: &str = "central.device.cert";
+pub const LEGACY_HOST_PIN_SECRET_NAMES: &[&str] = &[
+    "central.app.pin.salt",
+    "central.app.pin.verifier",
+    "central.app.lock.kind",
+];
 const PIN_PARAMS_M_KIB: u32 = 19 * 1024;
 const PIN_PARAMS_T: u32 = 2;
 const PIN_PARAMS_P: u32 = 1;
@@ -92,8 +103,28 @@ impl SecretServiceStore {
     #[cfg(target_os = "linux")]
     fn block_on<F, T>(fut: F) -> Result<T, KeyError>
     where
-        F: std::future::Future<Output = Result<T, KeyError>>,
+        F: std::future::Future<Output = Result<T, KeyError>> + Send + 'static,
+        T: Send + 'static,
     {
+        if tokio::runtime::Handle::try_current().is_ok() {
+            let (tx, rx) = std::sync::mpsc::sync_channel(1);
+            std::thread::spawn(move || {
+                let rt = match tokio::runtime::Builder::new_current_thread()
+                    .enable_all()
+                    .build()
+                {
+                    Ok(rt) => rt,
+                    Err(e) => {
+                        let _ = tx.send(Err(KeyError::Store(e.to_string())));
+                        return;
+                    }
+                };
+                let _ = tx.send(rt.block_on(fut));
+            });
+            return rx
+                .recv()
+                .map_err(|_| KeyError::Store("Secret Service worker dropped".into()))?;
+        }
         let rt = tokio::runtime::Builder::new_current_thread()
             .enable_all()
             .build()
@@ -234,6 +265,11 @@ pub struct SealedFileStore {
 }
 
 impl SealedFileStore {
+    /// On-disk path of this store (host-local only; never under vault data).
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+
     /// Open or create a sealed file at `path`, deriving the file key from `passphrase`.
     pub fn open(path: impl AsRef<Path>, passphrase: &str) -> Result<Self, KeyError> {
         if passphrase.is_empty() {
@@ -382,7 +418,7 @@ pub fn store_account_phrase(store: &dyn SecretStore, phrase: &Phrase) -> Result<
     store.put(ACCOUNT_PHRASE_SECRET_NAME, phrase.words().as_bytes())
 }
 
-/// Explicit reveal of the stored recovery phrase (only recovery path).
+/// Read the vault key from the local OS credential store (settings reveal / copy only).
 pub fn reveal_account_phrase(store: &dyn SecretStore) -> Result<Phrase, KeyError> {
     let bytes = store
         .get(ACCOUNT_PHRASE_SECRET_NAME)?

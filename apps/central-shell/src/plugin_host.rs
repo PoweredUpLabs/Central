@@ -45,14 +45,17 @@ type Listener = Arc<dyn Fn(UiRequest) + Send + Sync>;
 /// An OS secret store plugins' secrets go to instead of the vault.
 pub type OsSecretStore = Arc<dyn SecretStore + Send + Sync>;
 
-/// The OS secret store for this platform: Secret Service on Linux. Other platforms have none
-/// yet and keep the vault seal (#159 tech debt).
+/// The OS secret store for this platform (plugin secrets, not the vault key).
 pub fn os_secret_store() -> Option<OsSecretStore> {
-    #[cfg(target_os = "linux")]
+    #[cfg(windows)]
     {
-        Some(Arc::new(vault_keys::SecretServiceStore::new()))
+        return Some(Arc::new(vault_keys::WindowsCredentialStore::new()));
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(all(target_os = "linux", not(windows)))]
+    {
+        return Some(Arc::new(vault_keys::SecretServiceStore::new()));
+    }
+    #[cfg(not(any(windows, target_os = "linux")))]
     {
         None
     }

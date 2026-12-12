@@ -4,7 +4,7 @@ use central_shell::{
     format_print_paths, needs_onboarding, resolve_vault_data_dir_with_override, wire_live_vault,
     wire_onboarding, CentralShell, HostCli,
 };
-use db_core::VaultManager;
+use db_core::{VaultError, VaultManager};
 use slint::{ComponentHandle, SharedString};
 use std::sync::{Arc, Mutex};
 use tracing::info;
@@ -125,7 +125,32 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
 
-    let mut vault = VaultManager::init_or_load(&data_dir)?;
+    let mut vault = match VaultManager::init_or_load(&data_dir) {
+        Ok(vault) => vault,
+        Err(VaultError::MissingVaultKey) => {
+            let slot = Arc::new(Mutex::new(None));
+            wire_onboarding(&window, data_dir.clone(), slot);
+            let onboarding = window.global::<central_shell::OnboardingUiBridge>();
+            onboarding.set_onboarding_open(true);
+            onboarding.set_step("restore".into());
+            onboarding.set_last_error(
+                "Your vault is on this device, but the saved vault key is missing. Enter your 12-word vault key. Central cannot recover it.".into(),
+            );
+            let catalog = central_shell::load_shell_font_catalog();
+            let bridge = window.global::<central_shell::CentralUiBridge>();
+            bridge.set_fonts_loaded(true);
+            bridge.set_ui_font_family(catalog.ui_family.into());
+            bridge.set_icon_font_family(catalog.icon_set.into());
+            bridge.set_icon_count(catalog.icon_count as i32);
+            info!(
+                "Vault data at {:?} needs the vault key; showing restore entry",
+                data_dir
+            );
+            window.run()?;
+            return Ok(());
+        }
+        Err(err) => return Err(err.into()),
+    };
     if cli.reset_vault {
         info!(
             "--reset-vault flag detected; wiping and re-seeding clean local vault at {:?}",
