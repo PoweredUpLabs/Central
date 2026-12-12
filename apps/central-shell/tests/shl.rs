@@ -67,6 +67,8 @@ mod shl_rsb_320;
 mod shl_rsb_320_205;
 #[path = "suite/shl_rsb_330.rs"]
 mod shl_rsb_330;
+#[path = "suite/shl_rsb_340.rs"]
+mod shl_rsb_340;
 #[path = "suite/shl_rsb_410_401.rs"]
 mod shl_rsb_410_401;
 #[path = "suite/shl_set_010_vault_screens.rs"]
@@ -702,6 +704,27 @@ fn dispatch(module: &str, test: &str) {
         ("shl_rsb_330", "shl_rsb_330_202_set_default_template") => {
             shl_rsb_330::shl_rsb_330_202_set_default_template()
         }
+        ("shl_rsb_340", "shl_rsb_340_001_properties_widget") => {
+            shl_rsb_340::shl_rsb_340_001_properties_widget()
+        }
+        ("shl_rsb_340", "shl_rsb_340_101_header_section") => {
+            shl_rsb_340::shl_rsb_340_101_header_section()
+        }
+        ("shl_rsb_340", "shl_rsb_340_102_properties_panel_section") => {
+            shl_rsb_340::shl_rsb_340_102_properties_panel_section()
+        }
+        ("shl_rsb_340", "shl_rsb_340_103_hidden_section") => {
+            shl_rsb_340::shl_rsb_340_103_hidden_section()
+        }
+        ("shl_rsb_340", "shl_rsb_340_104_found_in_objects") => {
+            shl_rsb_340::shl_rsb_340_104_found_in_objects()
+        }
+        ("shl_rsb_340", "shl_rsb_340_201_add_and_remove") => {
+            shl_rsb_340::shl_rsb_340_201_add_and_remove()
+        }
+        ("shl_rsb_340", "shl_rsb_340_301_drag_between_sections") => {
+            shl_rsb_340::shl_rsb_340_301_drag_between_sections()
+        }
         ("shl_rsb_320", "shl_rsb_320_202_header_position") => {
             shl_rsb_320::shl_rsb_320_202_header_position()
         }
@@ -1090,6 +1113,13 @@ const TESTS: &[(&str, &str)] = &[
     ("shl_rsb_330", "shl_rsb_330_101_template_cards"),
     ("shl_rsb_330", "shl_rsb_330_202_set_default_template"),
     ("shl_rsb_330", "shl_rsb_330_201_add_template"),
+    ("shl_rsb_340", "shl_rsb_340_001_properties_widget"),
+    ("shl_rsb_340", "shl_rsb_340_101_header_section"),
+    ("shl_rsb_340", "shl_rsb_340_102_properties_panel_section"),
+    ("shl_rsb_340", "shl_rsb_340_103_hidden_section"),
+    ("shl_rsb_340", "shl_rsb_340_104_found_in_objects"),
+    ("shl_rsb_340", "shl_rsb_340_201_add_and_remove"),
+    ("shl_rsb_340", "shl_rsb_340_301_drag_between_sections"),
     ("shl_rsb_320", "shl_rsb_320_202_header_position"),
     ("shl_rsb_320", "shl_rsb_320_203_properties_view"),
     ("shl_rsb_320", "shl_rsb_320_204_full_width"),

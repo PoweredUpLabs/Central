@@ -594,7 +594,13 @@ The object menu calls existing rows where the behavior is already listed: change
 ### Suggested sprint 15 — Object chrome
 
 - [ ] `CVS.BLK.140.001.DSK` Open an object in the layout its type recommends: document, note, task, profile, bookmark, query, collection, or media
-- [ ] `CVS.SCM.410.201.DSK` In type settings, assign each property to featured, sidebar, files, or hidden
+- [x] `SHL.RSB.340.001.DSK` Properties widget in the editing type sidebar <!-- #206; tests: shl_rsb_340_* in apps/central-shell/tests/suite/shl_rsb_340.rs -->
+- [x] `SHL.RSB.340.101.DSK` Header section in the Properties widget
+- [x] `SHL.RSB.340.102.DSK` Properties panel section
+- [x] `SHL.RSB.340.103.DSK` Hidden section
+- [x] `SHL.RSB.340.104.DSK` Found in objects section
+- [x] `SHL.RSB.340.201.DSK` Add or remove a property on the type
+- [x] `SHL.RSB.340.301.DSK` Drag a property between sections
 - [ ] `CVS.BLK.410.001.DSK` Top-right object menu; omit an action the object is not allowed to perform
 - [ ] `CVS.BLK.410.202.DSK` Menu: open this object with a different layout
 - [ ] `CVS.BLK.410.203.DSK` Menu: duplicate the object, copying property values and the body; file bytes and saved views remain on the source
