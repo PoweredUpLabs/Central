@@ -33,7 +33,8 @@ Every entry names its pull request or branch. "Open" means not merged into
   move); proposed **`PLG.BYK`/`VCE`** connector companions and **`PLG.CTK`** Central Talk full
   plugin with **`binary_distribution`** **(proposed)**; **`AGT.SKL`**; Joshua Marketplace
   decisions 2026-12-12 (§1 Connectors filter withdrawn; §2 unified Marketplace, no
-  **`MKT.EXT`**; Skills not on `MKT`); taxonomy **0.3.0** (reconcile #372 `0.2.1` at merge);
+  **`MKT.EXT`**; §3 deferred Templates tab **`MKT.TMP`** formerly **`MKT.HCT`**; Skills not on
+  `MKT`); taxonomy **0.3.0** (reconcile #372 `0.2.1` at merge);
   withdraw **`COM`**.
 - CNTRL-F-082 (#362, branch `grok/cntrl-f-082-accent-m3-seed`): Default accent from Material 3 seed `#3D0066` (`color-accent-primary` / focus `#E0B6FF`, `color-on-accent` `#481271`); Central Shell foundation greys (Q2 option B) on canvas, rails, cards, elevated inner rail, and active surface (`SHL.HST.010.002`).
 - CNTRL-T-038 (#363): Document Figma MCP rules in `AGENTS.md` §7 (`### Figma automation: batch tool calls`): Queue / Wait / Confirm before each job, batch into single calls, rate-limit context, backups, no Team Library publish without Powerline; pointer in `docs/rules/design-system.md`.

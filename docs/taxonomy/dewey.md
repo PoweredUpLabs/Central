@@ -499,7 +499,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **MKT** is the **universal discovery and install surface** for Central **extensions** (umbrella term): plugins (connectors included), tools, apps, community hubs, templates, packs, layouts, and dashboards. **Skills are not extensions on the Marketplace** — **`AGT.SKL` (proposed)** is **agent-only**, catalogue in **Agent CC** (`APP.AGT.*`), **not** on **`MKT.*`** (decision §4). Each listing resolves to **one crate** where the crate-per-item rule applies (§1.9 in `docs/developers/sdk/extension-types.md`). **Runtime and Dewey home** stay on the source layer; **`MKT.<MMM>`** maps adopted storefront tabs (e.g. **`MKT.TPL`**, **`MKT.THB`**, **`MKT.TPK`**).
 
-**Marketplace tab decisions — Joshua (Powerline), 2026-12-12:** §1 Connectors storefront filter **withdrawn** (**`MKT.CNP` withdrawn** — connectors on **`MKT.TPL`** with other plugins); §2 **unified Marketplace** — no **`MKT.EXT`**, plugins alongside other extension types (retiring dedicated **`MKT.TPL`** = separate **MAJOR** PR, pending go); templates via **`MKT.THB`** / **`MKT.TPK`** (**`MKT.HCT` deferred**). Full text → [`dewey-proposed.md`](dewey-proposed.md) § Marketplace tab decisions.
+**Marketplace tab decisions — Joshua (Powerline), 2026-12-12:** §1 Connectors storefront filter **withdrawn** (**`MKT.CNP` withdrawn** — connectors on **`MKT.TPL`** with other plugins); §2 **unified Marketplace** — no **`MKT.EXT`**, plugins alongside other extension types (retiring dedicated **`MKT.TPL`** = separate **MAJOR** PR, pending go); templates via **`MKT.THB`** / **`MKT.TPK`** (**`MKT.TMP` deferred**). Full text → [`dewey-proposed.md`](dewey-proposed.md) § Marketplace tab decisions.
 
 **MKT.STR**
 

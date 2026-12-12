@@ -54,7 +54,7 @@ Recorded from Powerline review of PR #367. **`MKT.TPL`** (Plugins tab) remains *
 
 ### 3. Templates tab deferred
 
-**Approved by Joshua (Powerline), 2026-12-12.** *Verbatim:* Templates tab deferred. Don't add one until template volume gets crowded. Templates stay discoverable through HUB (**`MKT.THB`**) and pack listings (**`MKT.TPK`**) for now. **`MKT.HCT`** is **deferred** (not withdrawn).
+**Approved by Joshua (Powerline), 2026-12-12.** *Verbatim:* Templates tab deferred. Don't add one until template volume gets crowded. Templates stay discoverable through HUB (**`MKT.THB`**) and pack listings (**`MKT.TPK`**) for now. **`MKT.TMP` (proposed)** — Templates tab — is **deferred** (not withdrawn). *Formerly proposed as `MKT.HCT` (renamed by Joshua, 2026-12-12).*
 
 ### 4. Skills are agent-only
 
@@ -95,7 +95,7 @@ Remaining **`PLG.AIX.*`** (manifest, agent policy, rules, delegate, child superv
 
 | Code | Meaning | Source |
 |---|---|---|
-| `MKT.HCT` | Dedicated hub-community templates/layouts/dashboards browse tab | Deferred until template volume crowds **`MKT.THB`** — **Approved by Joshua (Powerline), 2026-12-12** |
+| `MKT.TMP` | Dedicated Templates tab (community templates, layouts, dashboards) | **Deferred** until template volume crowds **`MKT.THB`**. *Formerly proposed as `MKT.HCT` (renamed by Joshua, 2026-12-12).* |
 
 ---
 
@@ -183,8 +183,8 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | Extension type | Source layer · crate | Adopted `MKT` module | Proposed / deferred / behaviour |
 |---|---|---|---|
 | **Hub host** | `HUB` · `extensions/hub-<id>/` **(proposed)** | **`MKT.THB`** | — |
-| **Community template** | `HUB.TPL` · content CID bundle (no crate) | **`MKT.THB`**; **`MKT.TPK`** when in pack | **`MKT.HCT` deferred** (Joshua 2026-12-12) |
-| **Layout/dashboard product** | `HUB.LYT` **(proposed)** · hub manifest | **`MKT.THB`**; **`MKT.TPK`** when in pack | **`MKT.HCT` deferred** |
+| **Community template** | `HUB.TPL` · content CID bundle (no crate) | **`MKT.THB`**; **`MKT.TPK`** when in pack | **`MKT.TMP` deferred** (Joshua 2026-12-12) |
+| **Layout/dashboard product** | `HUB.LYT` **(proposed)** · hub manifest | **`MKT.THB`**; **`MKT.TPK`** when in pack | **`MKT.TMP` deferred** |
 | **Community types/properties** | `HUB.CTM` **(proposed)** · ingest → `lib:*` | — (library browse **`CVS.SCM` proposed**) | **`MKT.THB`** publish path *Powerline decision* |
 | **Community workspace** | `HUB.WSP` **(proposed)** | **`MKT.THB`** | — |
 | **Community pack upload** | `HUB.UPK` **(proposed)** → install **`PCK`** | **`MKT.THB`** publish; **`MKT.TPK`** install | boundary: **HUB** upload, **PCK** runtime |
@@ -204,7 +204,7 @@ Mirrors `extension-types.md` §1.9 and §8.1.
 
 | Marketplace category | Layer code | Crate convention | `MKT` tab |
 |---|---|---|---|
-| Community hub & contributions | **`HUB`** (`CUS`, **`TPL`/`CTM`/`WSP`/`UPK`/`LYT`/`UTL` proposed**) | hub host crate; tool upload → `extensions/tool-*`; templates = CID content | **`MKT.THB`**; **`MKT.HCT` deferred** |
+| Community hub & contributions | **`HUB`** (`CUS`, **`TPL`/`CTM`/`WSP`/`UPK`/`LYT`/`UTL` proposed**) | hub host crate; tool upload → `extensions/tool-*`; templates = CID content | **`MKT.THB`**; **`MKT.TMP` deferred** |
 | Pack (installed) | **`PCK`** | `packs/pack-<id>/` | **`MKT.TPK`** |
 | Plugin | **`PLG`** | `plugins/<name>/` | **`MKT.TPL`** |
 | Tool | **`TOL`** | `extensions/tool-<name>/` | **`MKT.TPL`** Tools chip (**`MKT.TTL` retired**) |

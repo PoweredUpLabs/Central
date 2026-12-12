@@ -29,6 +29,7 @@ modules:
     - { code: TPK, name: Tab — Packs (installed runtime PCK) }
     - { code: TTL, name: "Tab 3 Tools (RETIRED #213 — use MKT.TPL Tools chip)" }
     - { code: TPL, name: "Tab — Plugins (Tools category per #213; connectors list with plugins)" }
+    - { code: TMP, name: "Tab — Templates (deferred proposed; formerly MKT.HCT — Joshua 2026-12-12)" }
   TOL:
     - { code: LDG, name: Ledger-Finance, localPath: extensions/tool-ledger-finance }
     - { code: BIL, name: Billbot Invoicing, localPath: extensions/tool-billbot }

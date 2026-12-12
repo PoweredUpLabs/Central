@@ -626,8 +626,8 @@ Today’s [`pack-freelance-ops/manifest.json`](../../../packs/pack-freelance-ops
 | Extension type | Dewey layer · module | Crate location convention | `MKT` module / tab |
 |----------------|----------------------|---------------------------|-------------------|
 | **Hub host** | **`HUB.CUS`** | `extensions/hub-<id>/` **(proposed)** | **`MKT.THB`** |
-| **Community template** | **`HUB.TPL.*` (proposed)** | CID content bundle (no crate — §1.8) | **`MKT.THB`** (+ **`MKT.HCT` (proposed)**) |
-| **Layout/dashboard product** | **`HUB.LYT` (proposed)** | Hub manifest + bundled assets **(proposed)** | **`MKT.THB`** / **`MKT.HCT` (proposed)** |
+| **Community template** | **`HUB.TPL.*` (proposed)** | CID content bundle (no crate — §1.8) | **`MKT.THB`** (+ **`MKT.TMP` (deferred)**) |
+| **Layout/dashboard product** | **`HUB.LYT` (proposed)** | Hub manifest + bundled assets **(proposed)** | **`MKT.THB`** / **`MKT.TMP` (deferred)** |
 | **Community types/properties** | **`HUB.CTM` (proposed)** → `lib:*` | Ingest pipeline **(proposed)**; no standalone shopper crate | Publish via **`MKT.THB`**; browse library **`CVS.SCM` (proposed)** |
 | **Community workspace** | **`HUB.WSP` (proposed)** | Hub-backed workspace product **(proposed)** | **`MKT.THB`** |
 | **Community pack upload** | **`HUB.UPK` (proposed)** → **`PCK`** | Authoring on hub; install tree `packs/pack-<id>/` | Publish **`MKT.THB`**; install **`MKT.TPK`** |
@@ -955,8 +955,8 @@ One row per **extension type** the storefront must surface. *Powerline decisions
 | Extension type | Source layer · crate | `MKT` module or tab | Browse / install / manage |
 |----------------|---------------------|---------------------|---------------------------|
 | **Hub host** | `HUB` · `extensions/hub-<id>/` **(proposed)** | **`MKT.THB`** | Browse/join hubs (`MKT.THB.210.201.DSK`); manage membership in Space settings **(proposed)** |
-| **Community template** | `HUB.TPL` · CID manifest (no crate) | **`MKT.THB`**; **`MKT.TPK`** when in pack; **`MKT.HCT` deferred** | Upload on hub; download/install per §1.8.2 |
-| **Layout/dashboard product** | `HUB.LYT` **(proposed)** · hub product manifest | **`MKT.THB`** / **`MKT.TPK`**; **`MKT.HCT` deferred** | Browse product cards; distinct from atomic **`HUB.TPL`** |
+| **Community template** | `HUB.TPL` · CID manifest (no crate) | **`MKT.THB`**; **`MKT.TPK`** when in pack; **`MKT.TMP` deferred** | Upload on hub; download/install per §1.8.2 |
+| **Layout/dashboard product** | `HUB.LYT` **(proposed)** · hub product manifest | **`MKT.THB`** / **`MKT.TPK`**; **`MKT.TMP` deferred** | Browse product cards; distinct from atomic **`HUB.TPL`** |
 | **Community types/properties** | `HUB.CTM` **(proposed)** · ingest → `lib:*` | **`MKT.THB`** publish; library **`CVS.SCM` (proposed)** browse | Publish normalizes to Unified Library (§9.7); install = enable types in Space from library |
 | **Community workspace** | `HUB.WSP` **(proposed)** | **`MKT.THB`** | Join shared workspace product; manage sync membership **(proposed)** |
 | **Community pack upload** | `HUB.UPK` **(proposed)** → install **`PCK`** | Publish **`MKT.THB`**; install **`MKT.TPK`** | Upload on hub; user installs signed pack on Packs tab; runtime **`PCK.*`** |
@@ -978,7 +978,7 @@ Full text in [`dewey-proposed.md`](../../taxonomy/dewey-proposed.md) § Marketpl
 
 1. **Connectors storefront filter withdrawn** — no Connectors chip; **`MKT.CNP` withdrawn**; connector-subtype **`PLG.*`** lists on **`MKT.TPL`** with other plugins.
 2. **Unified Marketplace revised** — no Extensions view/tab, no **`MKT.EXT`**; plugins surface in the Marketplace alongside other extension types. **Direction approved:** retiring dedicated **`MKT.TPL`** = separate **MAJOR** PR plus code changes, pending Powerline go.
-3. **`MKT.HCT` deferred** — templates via **`MKT.THB`** / **`MKT.TPK`** until crowded.
+3. **`MKT.TMP` deferred** (proposed Templates tab; *formerly `MKT.HCT`*, Joshua 2026-12-12) — templates via **`MKT.THB`** / **`MKT.TPK`** until crowded.
 4. **Skills agent-only** — **`AGT.SKL`**, Agent CC (`APP.AGT`), not `MKT`; **not** in the Marketplace **extensions** umbrella.
 5. **`PLG.AIX` → `APP.AGT`** — Agent CC is an **App**, not connector-subtype; **`PLG.AIX.*` codes unchanged** until **MAJOR** migration PR.
 
