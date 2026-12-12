@@ -16,6 +16,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 ## [Unreleased]
 
 - CNTRL-F-080 (#350, branch `grokbot/cntrl-f-080-credential-store`): vault key in the OS credential manager (Windows Credential Manager / Linux Secret Service) via `PartitionedSecretStore` in `crates/vault-keys`; device secrets and app-lock material stay in host `state/device.secrets`, never under vault data. Missing credential entry returns `VaultError::MissingVaultKey` and opens the vault key entry screen. Docs: `docs/developers/vault-key-storage.md`. Dewey (proposed): `ENG.SYN.240.205.COR`.
+- CNTRL-T-034 (#352): Document field label rules in `AGENTS.md` §7 (`### Field labels (inputs)`): label above the field, static, empty-only visibility, reserved space, one shared Empty/Filled field component.
 - CNTRL-T-033 (#344): Remove stale **Needs Attention** GitHub Projects Status from `status-vocabulary.md`, `AGENTS.md`, `grok_bridge`, and `kanban-pull.json` after the option was dropped on all Central boards.
 - CNTRL-F-019 (#145, branch `grok/dewey-eng-srv-040-206`): Record approved Dewey `ENG.SRV.040.206.SVR` for `POST /v1/agent/ask` in `dewey.md` (phone agent-ask relay, CNTRL-F-019 Part B).
 - CNTRL-F-019 Part B (#145, branch `grok/issue-145-scheduled-runs-partb`): `POST /v1/agent/ask` on `apps/server-node`, Iroh `central/agent-ask/1` relay, desktop listener in `plugins/ai/src/agent/remote_relay.rs`, phone grantee on Privacy & sharing, `central-node agent ask`, and shared wire types in `crates/db-sync/src/agent_ask.rs`.
