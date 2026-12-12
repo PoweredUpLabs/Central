@@ -340,6 +340,23 @@ when active) and New space `SHL.CHN.410.201.DSK@switcher:new`.
 |---|---|
 | `ENG.SRV.040.206.SVR` | `POST /v1/agent/ask` (`apps/server-node/src/agent_ask.rs`) |
 
+# Community surface templates — HUB.TPL module (CNTRL-T-039, #366)
+
+> **Status: proposed 2026-12-12, waiting on Powerline.** User-uploaded **Community
+> Templates** (content, not code) for dashboards, editors, views, canvases, shell
+> layouts, and object starters. Layer stays **`HUB`** (public community spaces), distinct
+> from **`PCK.*`** (Space schema packs). Marketplace browse via **`MKT.THB`**. Alternate
+> if rejected: standalone **`COM`** layer **(not preferred)** — see
+> `docs/developers/sdk/extension-types.md` §1.7.
+
+| Proposed code | Subtype / slot | What it covers |
+|---|---|---|
+| `HUB.TPL` | module `MMM` | Community template families under hubs (publish + install metadata) |
+| `HUB.TPL.DSH.110.201.DSK` | Dashboard templates | Community dashboard / bento layout bundle slot |
+| `HUB.TPL.CVS.110.201.DSK` | Canvas templates | Cross-module Zone 4 canvas preset bundle slot |
+
+Object, editor, view, and shell-layout subtypes reuse existing **`CVS.*`** / **`SHL.*`** ids when applied; only hub packaging needs **`HUB.TPL.*`**.
+
 # VaultKeyField Gaussian blur (CNTRL-F-081, #351)
 
 > **Status: proposed 2026-12-12, waiting on Powerline.** Reusable vault key field in

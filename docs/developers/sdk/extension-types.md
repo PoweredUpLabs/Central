@@ -5,7 +5,7 @@
 
 Central is one **shell**, one **vault**, and many **Spaces**. Everything inside the vault is an **object** with a **type** and **properties**; **views** project objects on Zone 4; **packs**, **plugins**, **connectors**, and other **extensions** install into a Space through the marketplace (`MKT.*`) or the compile-time catalog (`crates/installed-surfaces`).
 
-This guide names **six extension types** (what you are building), **four ownership tiers** (who ships it and how it reaches a vault), and **six surface types** (where the user sees it in or around the shell). All three dimensions are **orthogonal**: a **Tool** has no UI of its own; an **Extension** (or **Plugin** / **App**) hosts surfaces that call into it; a **Pack** can inject views that display Tool output without being the Tool.
+This guide names **six extension types** (what you are building), **Community Templates** (user-contributed **content** for surfaces — not code), **four ownership tiers** (who ships it and how it reaches a vault), and **six surface types** (where the user sees it in or around the shell). Types, templates, tiers, and surfaces are **mostly orthogonal**: a **Tool** has no UI of its own; an **Extension** (or **Plugin** / **App**) hosts surfaces that call into it; a **Pack** can inject views that display Tool output without being the Tool; **Community Templates** install as data on a chosen surface and always ship at the **Community** tier (§1.7, §2).
 
 **Tools** (`TOL.*`) and **surfaces** split cleanly: e.g. `tool-time-engine` is the **Tool**; Tempo canvas/widget/sidebar live on **Extension** or **Plugin** hosts in `central-shell`; dock/Wear builds are **Apps** — see §3.
 
@@ -21,7 +21,8 @@ Stack model: [`docs/ARCHITECTURE.md`](../../ARCHITECTURE.md). Plugin seams and `
 |------|----------------|
 | **Shell** | `apps/central-shell` — Zones 1–5 (`SHL.CHN`, `SHL.SPC`, `SHL.TOP`, Zone 4 `CVS.*`, `SHL.RSB`) |
 | **Vault** | `crates/db-core` — Automerge objects + SQLite index per Space |
-| **Extension Library** | Marketplace overlay — Plugins tab `MKT.TPL`, Packs tab `MKT.TPK`, Community Hubs `MKT.THB` |
+| **Extension Library** | Marketplace overlay — Plugins tab `MKT.TPL`, Packs tab `MKT.TPK`, Community Hubs `MKT.THB` (surface templates and hub-published layouts) |
+| **Community Template** | User-uploaded **surface** layout or content bundle — not an extension **type**; see §1.7 |
 | **Plugin host** | `crates/ext-runtime` — Wasm/IPC; `plugin.toml` parsed by `central-plugin-sdk` |
 | **Type pack install** | `installed_surfaces::install_type_pack` — injects types/properties from JSON into the active Space |
 | **Access ledger** | Who may read/write objects — plugins, connectors, and Pepper are grantees ([`ARCHITECTURE.md`](../../ARCHITECTURE.md)) |
@@ -210,6 +211,20 @@ Central examples: **CRM** / **Journal** injectors (`PCK.CRM`, `PCK.JRN`), **`pac
 
 **Dewey map:** `PCK.CRM.110.201.DSK`, `PCK.JRN.110.201.DSK`; other pack folders **(proposed)** `PCK.<MMM>` until registered.
 
+#### 1.5.1 Pack vs Community Template
+
+| | **Pack** | **Community Template** |
+|---|----------|------------------------|
+| **Who authors** | First-party or **curated** publishers | **Anyone** who can upload to a hub / marketplace flow |
+| **Review & curation** | Gate before `MKT.TPK`; types/properties must match content model | Community moderation; lighter bar than a full pack |
+| **Scope** | **Whole Space** schema bundle: types, **properties**, object **templates**, saved **views**, optional Tool pointers | **Single-surface** (or one host) layout/content: dashboard canvas, editor preset, view chrome, widget pack — uses **existing** types |
+| **Dewey** | **`PCK.<MMM>`** | **`HUB.TPL.<MMM>`** **(proposed)** under layer **HUB** (public community spaces); discovery via **`MKT.THB`**; hub hosting context **`HUB.CUS`** |
+| **Tier** | Usually **First-party** or **External** signed; community packs possible after review | **Community** (default product pairing — see §2 note) |
+| **Distribution** | **`MKT.TPK`** (Packs tab) | Community **hubs** and hub browse (`MKT.THB`); not the Packs tab |
+| **New types / properties** | **Yes** — pack JSON / injectors define schema | **No** — templates only; must reference types already in the Space |
+
+*Tiers vs categories:* **Pack** and **Community Template** are not tiers themselves, but **Pack** today implies first-party or curated distribution on **`MKT.TPK`**, and **Community Template** implies **Community** tier. That is the **default marketplace pairing**, not a hard rule — a reviewed community **pack** can still land on `MKT.TPK` at Community tier; a Powerline-published surface layout could be first-party **content** without being a **Pack**.
+
 ---
 
 ### 1.6 Extension (catch-all)
@@ -239,9 +254,57 @@ Host/surface ids: `CVS.*`, `SHL.*`, `TOL.*.210/310/350` on the **renderer**; har
 
 ---
 
+### 1.7 Community Templates (content category)
+
+**What it is**
+
+**Community Templates** are **user-contributed template bundles for specific surfaces** — dashboards, editors, views, canvases, bento/widget layouts, and similar. Anyone with upload rights can publish them; any user can install them into a Space that already has the required types. They are **content, not code**: no `cargo` crate, no `plugin.toml`, no independent process or lifecycle.
+
+- They **target surface kinds** from §3: **Canvas**, **Widget**, **Sidebar** (layout presets), and **(proposed)** phone layouts — wherever the host exposes “apply template”.
+- They carry the **Community** ownership tier (§2.2) by default.
+
+**What it is NOT**
+
+- Not a **Pack** — packs inject **Space-level** schema (`types`, **properties**, templates, views). If the deliverable is a curated whole-Space bundle, classify **Pack** (§4, step 1b).
+- Not a **Tool**, **Plugin**, or **App** — nothing executes at install beyond writing objects/layout JSON into the vault.
+- Not **`HUB.CUS` alone** — that id is the **join/host hub** flow; template **artifacts** need their own module (below).
+
+**Dewey map**
+
+Registered **HUB** layer today covers public community spaces (`HUB.CUS.010.401.DSK` join/host). There is **no** registered module yet for downloadable surface templates. Until Powerline approves one:
+
+| | |
+|--|--|
+| **(proposed)** module | **`HUB.TPL.<MMM>`** — community **surface template** families under layer **HUB** (same layer as hubs, distinct from **`PCK.*`**) |
+| **Example id shape** | `HUB.TPL.DSH.110.201.DSK` **(proposed)** — dashboard canvas template publish slot |
+| **Marketplace** | Browse/install alongside hubs: **`MKT.THB.210.201.DSK`** (existing tab intent) |
+
+If `HUB.TPL` is rejected in favour of a separate mnemonic layer, use **`COM.<MMM>`** **(proposed)** only as an alternate — see [`docs/taxonomy/dewey-proposed.md`](../../taxonomy/dewey-proposed.md) (CNTRL-T-039).
+
+**When to use**
+
+- After §4 step **1a** (content, not functionality) and **not** a full Space schema bundle.
+
+#### 1.7.1 Template subtypes (at least these)
+
+Community Templates are not one blob format — contributors pick a **subtype** that matches the surface or structural element being templated. The list below is **at least these** six; hubs may add more (e.g. widget-only bento cards, sidebar inspector presets) under the same **`HUB.TPL.*` (proposed)** module with new `MMM` mnemonics.
+
+**Pack overlap:** A **Pack** may *ship* object templates and views as part of a Space install, but it also **defines types and properties** (`PCK.*.110.*`, `install_type_pack`). A **Community Template** never mints schema — it only **fills or arranges content** on types that already exist. If upload includes new `ObjectType` definitions or property slots, that is a **Pack** (or curated pack review), not a community surface template.
+
+| Subtype | One line | Targets (surface / structure) | Maps to in Central (real codes) |
+|---------|----------|-------------------------------|-----------------------------------|
+| **Object templates** | Reusable starting bodies for **objects** (notes, records, entities) of an **existing** type | New-object flow, type default template, block-tree starter | `system/template` objects; editor `CVS.SCM.220.201.DSK` (template block-tree editor), `CVS.SCM.220.202.DSK` (apply template to new object); type defaults `SHL.RSB.330.101.DSK`–`330.202.DSK` (templates widget in edit-type sidebar `SHL.RSB.220.101.DSK`) |
+| **Shell layout templates** | Preset for **where chrome sits** — channel/space rails, top bar, right sidebar visibility, panel mode — not object content | Zones 1–3 + Zone 5 frame; adaptive shell | `SHL.HST.010.001.DSK` (4-zone frame), `SHL.CHN.*`, `SHL.SPC.*`, `SHL.TOP.*`, `SHL.RSB.010.001.DSK`; mobile chrome `SHL.HST.020.001.MOB` |
+| **Dashboard templates** | Saved **bento layout** and widget arrangement for a Space or global command center | Dashboard **canvas** surface (§3) | `CVS.DSH` — `CVS.DSH.010.001.DSK` (bento router), `CVS.DSH.210.101.DSK` / `CVS.DSH.220.101.DSK` (global vs Space overview), `CVS.DSH.110.202.DSK` (customize layout); community publish slot `HUB.TPL.DSH.110.201.DSK` **(proposed)** |
+| **Editor templates** | Block layout, slash commands, and editor chrome presets for editing **one object** | Zone 4 **block editor** canvas | `CVS.BLK` — `CVS.BLK.010.001.DSK` (object editor container), block types under `CVS.BLK.140.*` / `CVS.BLK.210.*`; tool slash embeds e.g. `TOL.BIL.350.201.DSK` are **host Extension** surfaces, not template subtypes themselves |
+| **View templates** | Saved **query view** definition: layout mode, filters, sorts, columns, grouping — applied to a type or set | Zone 4 **view** mount (not the block editor body) | `CVS.QRY` — `CVS.QRY.010.001.DSK` (view chrome), `CVS.QRY.120.203.DSK` (layout chooser), layout bodies `CVS.QRY.210.201.DSK` (table), `220.201.DSK` (kanban), `230.201.DSK` (timeline), `240.101.DSK` (gallery); new row defaults `CVS.QRY.010.202.DSK` |
+| **Canvas templates** | Full Zone 4 **canvas mode** preset when the main body is not only a single object editor — dashboards, mounted tool timelines, or hybrid layouts | Zone 4 **canvas** (§3) | Parent modules `CVS.DSH`, `CVS.QRY`, `CVS.BLK`, and tool mounts `TOL.*.210.201.DSK` (e.g. `TOL.TIM.210.201.DSK`, `TOL.LDG.210.201.DSK` on shell **Extension** hosts); community bundle id family `HUB.TPL.CVS.110.201.DSK` **(proposed)** when the preset spans modules |
+
+---
+
 ## 2. Ownership tiers (unchanged)
 
-Tiers describe **provenance and distribution** into a vault — not Dewey `PPP`.
+Tiers describe **provenance and distribution** into a vault — not Dewey `PPP`. They are **orthogonal** to extension **type** and to **Community Templates** (§1.7): e.g. a **Tool** can be Community-tier code; a **Pack** is usually First-party but may be Community after review; **Community Templates** are **always content at Community tier** by product default, not because tier constrains what you can build.
 
 | Tier | Meaning | Today in Central |
 |------|---------|------------------|
@@ -388,18 +451,18 @@ dewey = "TOL.TIM.210.201.MOB"  # (proposed)
 
 Plugin panels that render in Zone 5 still map to **sidebar** surfaces (data from `[contributes.panels]`, host draws in `CVS.PNL` / `SHL.RSB` modes). Example: Finance bank setup `PLG.BNK.410.201.DSK` → **sidebar/canvas modal**, not a Wear surface.
 
-### 3.5 Surface × extension type (6 × 6)
+### 3.5 Surface × extension type × Community Template (6 × 6 + content)
 
-**Tool column:** **No** on every row — Tools are invoked, not displayed.
+**Tool column:** **No** on every row — Tools are invoked, not displayed. **Community Template** column: **Yes** or **Conditional** on surfaces users can template; hosts still render the layout.
 
-| Surface | App | Plugin | Tool | Connector | Extension | Pack |
-|---------|-----|--------|------|-----------|-----------|------|
-| **Canvas** | **Conditional** — shell is Zone 4 host | **Yes** — `AGT.OBJ`, plugin panels | **No** | **No** | **Yes** — hosts `TOL.*.210.*`, `CVS.QRY` over Tools | **Yes** — injected views (`pack-freelance-ops`); rendered by host |
-| **Widget** | **Conditional** — standalone App chrome | **Yes** — HQ / bento when plugin hosts | **No** | **No** | **Yes** — `TOL.*.310/350` widgets over Tools | **Conditional** — via referenced Tools + host |
-| **Sidebar** | **No** | **Yes** — `SHL.RSB`, `SHL.SPC`, settings | **No** | **Conditional** — status via Plugin (`PLG.BNK.510.*`) | **Yes** — shortcuts, inspector | **No** |
-| **Taskbar** | **Yes** — Tempo dock **App** `TOL.TIM.150` | **No** | **No** | **No** | **No** — in-shell pill is **widget**, not taskbar | **No** |
-| **Wear OS** | **Yes** — Wear **App** **(proposed)** | **No** | **No** | **No** | **No** | **No** |
-| **Phone** | **Yes** — MOB **App** | **Conditional** | **No** | **No** | **Conditional** — shell-hosted MOB UI | **No** |
+| Surface | App | Plugin | Tool | Connector | Extension | Pack | **Community Template** |
+|---------|-----|--------|------|-----------|-----------|------|------------------------|
+| **Canvas** | **Conditional** — shell is Zone 4 host | **Yes** — `AGT.OBJ`, plugin panels | **No** | **No** | **Yes** — hosts `TOL.*.210.*`, `CVS.QRY` over Tools | **Yes** — injected views (`pack-freelance-ops`); rendered by host | **Yes** — dashboard / view / editor layouts (`CVS.DSH`, `CVS.QRY`, `CVS.BLK`) |
+| **Widget** | **Conditional** — standalone App chrome | **Yes** — HQ / bento when plugin hosts | **No** | **No** | **Yes** — `TOL.*.310/350` widgets over Tools | **Conditional** — via referenced Tools + host | **Yes** — bento card layouts (`CVS.DSH.220.*`) |
+| **Sidebar** | **No** | **Yes** — `SHL.RSB`, `SHL.SPC`, settings | **No** | **Conditional** — status via Plugin (`PLG.BNK.510.*`) | **Yes** — shortcuts, inspector | **No** | **Conditional** — inspector/layout presets where host allows |
+| **Taskbar** | **Yes** — Tempo dock **App** `TOL.TIM.150` | **No** | **No** | **No** | **No** — in-shell pill is **widget**, not taskbar | **No** | **No** |
+| **Wear OS** | **Yes** — Wear **App** **(proposed)** | **No** | **No** | **No** | **No** | **No** | **Conditional** **(proposed)** — glance layouts if Wear host supports apply |
+| **Phone** | **Yes** — MOB **App** | **Conditional** | **No** | **No** | **Conditional** — shell-hosted MOB UI | **No** | **Conditional** **(proposed)** — MOB canvas/widget templates |
 
 ### 3.6 Which surface should I pick?
 
@@ -422,7 +485,11 @@ Pick the **extension type** with §4 first, **tier** (§2), then **surfaces** (�
 
 ```mermaid
 flowchart TD
-  start([New Central deliverable]) --> q1{Own UI and lifecycle —<br/>boots independently?}
+  start([New Central deliverable]) --> q0{Reusable content — not<br/>executable functionality?}
+  q0 -->|Yes| q0b{Curated Space-level schema bundle<br/>types, properties, templates, views?}
+  q0b -->|Yes| pack[Pack]
+  q0b -->|No| tmpl[Community Template]
+  q0 -->|No| q1{Own UI and lifecycle —<br/>boots independently?}
   q1 -->|Yes| app[App]
   q1 -->|No| q2{Extends a host through<br/>defined API plugin.toml / seams?}
   q2 -->|Yes| plug[Plugin]
@@ -430,30 +497,34 @@ flowchart TD
   q3 -->|Yes| tool[Tool]
   q3 -->|No| q4{Bridges external service<br/>auth + sync?}
   q4 -->|Yes| conn[Connector]
-  q4 -->|No| q5{Installable template bundle<br/>types, properties, templates, views?}
-  q5 -->|Yes| pack[Pack]
+  q4 -->|No| q5{Installable template bundle<br/>for a Space — code path?}
+  q5 -->|Yes| pack
   q5 -->|No| ext[Extension — catch-all]
   app --> next[Ownership tier §2<br/>then surfaces §3]
   plug --> next
   tool --> next
   conn --> next
   pack --> next
+  tmpl --> next
   ext --> next
 ```
 
 ### 4.2 Numbered steps
 
-1. **Own UI + lifecycle, boots independently?** → **App** (`central-shell`, `server-node`, `central-github-kanban`, Tempo taskbar/Wear **Apps**).
-2. **Extends a host API, no own entry point?** → **Plugin** (`central-plugin-ai`, `central-plugin-finance`). *Tie-break:* if the artifact ships with **`plugin.toml`** on `MKT.TPL`, classify **Plugin** even when most code is connector sync (`central-plugin-finance`).
-3. **Capability invoked by others, no user-facing UI?** → **Tool** (`extensions/tool-*`, `TOL.*`).
-4. **External auth + sync, no product UI?** → **Connector** (`conn-anytype-mcp`; not the Finance **Plugin** crate as a whole).
-5. **Template bundle for a Space?** → **Pack**.
-6. **Otherwise → Extension** (catch-all — UI hosts, `hw-*`, Wasm glue).
-7. Then **ownership tier** (§2) and **surface(s)** (§3.6). Tools never own surfaces; hosts call Tools.
+1. **Reusable content (not code), no independent lifecycle?**  
+   - **1a.** Curated **Space-level** bundle (types, **properties**, templates, **views**)? → **Pack**.  
+   - **1b.** Single-surface (or one-host) layout/content only, uploadable by anyone? → **Community Template** (§1.7); tier **Community**; Dewey **`HUB.TPL.*` (proposed)**.
+2. **Own UI + lifecycle, boots independently?** → **App** (`central-shell`, `server-node`, `central-github-kanban`, Tempo taskbar/Wear **Apps**).
+3. **Extends a host API, no own entry point?** → **Plugin** (`central-plugin-ai`, `central-plugin-finance`). *Tie-break:* if the artifact ships with **`plugin.toml`** on `MKT.TPL`, classify **Plugin** even when most code is connector sync (`central-plugin-finance`).
+4. **Capability invoked by others, no user-facing UI?** → **Tool** (`extensions/tool-*`, `TOL.*`).
+5. **External auth + sync, no product UI?** → **Connector** (`conn-anytype-mcp`; not the Finance **Plugin** crate as a whole).
+6. **Installable template bundle delivered as code** (Rust/JSON injector, `install_type_pack`)? → **Pack** (if step 1 did not already classify content-only uploads).
+7. **Otherwise → Extension** (catch-all — UI hosts, `hw-*`, Wasm glue).
+8. Then **ownership tier** (§2) and **surface(s)** (§3.6). **Tools** never own surfaces; hosts call Tools. **Community Templates** declare which surface kind they target at publish time.
 
 ---
 
-## 5. Type × ownership matrix (6 × 4)
+## 5. Type × ownership matrix (6 × 4 + Community Template)
 
 |  | **Local** | **External** | **Community** | **First-party** |
 |--|-----------|--------------|---------------|-----------------|
@@ -461,21 +532,22 @@ flowchart TD
 | **Plugin** | `--features plugin-hello` | Signed Wasm `MKT.TPL` **(proposed)** | `tier = community` | `central-plugin-ai`, `central-plugin-finance` |
 | **Tool** | Unpublished `tool-*` in workspace | Third-party `tool-*` in pack **(proposed)** | Community `TOL` crate | `tool-time-engine`, `tool-ledger-finance`, … |
 | **Connector** | `conn-github-projects` lib | Third-party `conn-*` | Community sync | `conn-anytype-mcp` |
-| **Pack** | `install_type_pack` in tests | External signed pack **(proposed)** | `MKT.TPK` | CRM/JRN, `pack-media-library` |
+| **Pack** | `install_type_pack` in tests | External signed pack **(proposed)** | Reviewed community pack on `MKT.TPK` | CRM/JRN, `pack-media-library` |
 | **Extension** | `hw-*`, dev UI glue | Hub Wasm **(proposed)** | Community Extension | Shell mounts over Tools |
+| **Community Template** | — | — | **Default** — hub / `MKT.THB` uploads **(proposed)** | — *(exception: first-party published layouts are still **content**, not Packs)* |
 
 ---
 
-## 6. Comparison table (six types)
+## 6. Comparison table (six types + Community Template)
 
-| | App | Plugin | Tool | Connector | Pack | Extension |
-|---|-----|--------|------|-----------|------|-----------|
-| User interacts directly | **Yes** | Via host UI | **No** | **No** | Via host after install | Via hosted surfaces |
-| Independent boot | **Yes** | **No** | **No** | **No** | **No** | **No** |
-| Owns UI surfaces | **Yes** | Via host | **No** | **No** | **No** (hosts render) | **Yes** (typical host) |
-| `plugin.toml` | No | **Yes** | No | Rare | No | No |
-| Dewey home | `SHL.*`, `ENG.SRV` | `PLG.*`, `AGT.*` | **`TOL.*`** | `PLG.*` ingest | **`PCK.*`** | `CVS.*`, `SHL.*`, … |
-| Example | `central-shell` | `central-plugin-ai` | `tool-time-engine` | `conn-anytype-mcp` | `pack-media-library` | Shell timeline UI over Tempo |
+| | App | Plugin | Tool | Connector | Pack | Extension | **Community Template** |
+|---|-----|--------|------|-----------|------|-----------|------------------------|
+| User interacts directly | **Yes** | Via host UI | **No** | **No** | Via host after install | Via hosted surfaces | Via host after apply |
+| Independent boot | **Yes** | **No** | **No** | **No** | **No** | **No** | **No** |
+| Owns UI surfaces | **Yes** | Via host | **No** | **No** | **No** (hosts render) | **Yes** (typical host) | **No** (supplies layout **content**) |
+| `plugin.toml` | No | **Yes** | No | Rare | No | No | No |
+| Dewey home | `SHL.*`, `ENG.SRV` | `PLG.*`, `AGT.*` | **`TOL.*`** | `PLG.*` ingest | **`PCK.*`** | `CVS.*`, `SHL.*`, … | **`HUB.TPL.*` (proposed)** |
+| Example | `central-shell` | `central-plugin-ai` | `tool-time-engine` | `conn-anytype-mcp` | `pack-media-library` | Shell timeline UI over Tempo | Community dashboard layout on `CVS.DSH` |
 
 ---
 
@@ -493,8 +565,8 @@ flowchart TD
 | `extensions/tool-billbot` | **Tool** | `/invoice` embed = **Extension** surface (`TOL.BIL.350`) | First-party | `TOL.BIL` |
 | `extensions/tool-time-engine` | **Tool** | Engine; canvas/widget = shell **Extension**; dock/Wear = **Apps** | First-party | `TOL.TIM` |
 | `extensions/tool-community-engine` | **Tool** | Voting capability (“community” = product name) | First-party | `TOL.VOT` |
-| `apps/central-shell` (TOL UI mounts) | **Extension** (host) | Renders `TOL.*.210/310/350` over Tool crates | First-party | `CVS.*`, `SHL.*` |
 | `extensions/conn-anytype-mcp` | Connector | MCP bridge, no product UI | First-party | `PLG.ATP` |
+| *(not in monorepo yet)* | **Community Template** | Surface layout/content; hub upload | Community | `HUB.TPL.*` **(proposed)** |
 | `extensions/hw-media-automation` | Extension | Hardware IPC, not external API connector | First-party | `PLG.MED` |
 | `extensions/hw-solana-nfc` | Extension | NFC hardware bridge | First-party | `PLG.NFC` |
 | `packs/pack-media-library` | Pack | JSON type-pack only | First-party | *(no dedicated `PCK` module)* |
@@ -509,9 +581,9 @@ flowchart TD
 |-----|-------|----------------|
 | Plugins | `MKT.TPL` | Compiled plugins (`MKT.TPL.210.201.DSK`); categories `MKT.TPL.110.101` |
 | Packs | `MKT.TPK` | Type/template/view bundles into active Space |
-| Community Hubs | `MKT.THB` | Join/host flows; spaces under `HUB.CUS` and future `HUB.<MMM>` |
+| Community Hubs | `MKT.THB` | Join/host flows (`HUB.CUS`); **(proposed)** browse/install **Community Templates** (`HUB.TPL.*`) |
 
-Tools/connectors with no `MKT` entry stay **local tier** until wired into a pack manifest or plugin card.
+Tools/connectors with no `MKT` entry stay **local tier** until wired into a pack manifest or plugin card. **Packs** use **`MKT.TPK`** only — not hub template slots.
 
 ---
 
