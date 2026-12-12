@@ -43,7 +43,9 @@ component PolicyChip inherits Rectangle {
 
     Text {
         text: root.label;
-        color: CentralTokens.color-text-primary;
+        color: ImportExportBridge.conflict_policy == root.policy
+            ? CentralTokens.color-on-accent
+            : CentralTokens.color-text-primary;
         font-size: CentralTokens.font-caption;
         font-weight: 600;
         horizontal-alignment: center;
@@ -75,7 +77,9 @@ component ScopeChip inherits Rectangle {
 
     Text {
         text: root.label;
-        color: CentralTokens.color-text-primary;
+        color: ImportExportBridge.export_scope == root.scope
+            ? CentralTokens.color-on-accent
+            : CentralTokens.color-text-primary;
         font-size: CentralTokens.font-caption;
         font-weight: 600;
         horizontal-alignment: center;
@@ -107,7 +111,9 @@ component FormatChip inherits Rectangle {
 
     Text {
         text: root.label;
-        color: CentralTokens.color-text-primary;
+        color: ImportExportBridge.export_format == root.format
+            ? CentralTokens.color-on-accent
+            : CentralTokens.color-text-primary;
         font-size: CentralTokens.font-caption;
         font-weight: 600;
         horizontal-alignment: center;
@@ -153,7 +159,9 @@ export component ImportExportSurface inherits Rectangle {
                     : CentralTokens.color-bg-surface-active;
                 Text {
                     text: "Import";
-                    color: CentralTokens.color-text-primary;
+                    color: ImportExportBridge.mode == "import"
+                        ? CentralTokens.color-on-accent
+                        : CentralTokens.color-text-primary;
                     font-size: CentralTokens.font-body-sm;
                     font-weight: 700;
                     horizontal-alignment: center;
@@ -178,7 +186,9 @@ export component ImportExportSurface inherits Rectangle {
                     : CentralTokens.color-bg-surface-active;
                 Text {
                     text: "Export";
-                    color: CentralTokens.color-text-primary;
+                    color: ImportExportBridge.mode == "export"
+                        ? CentralTokens.color-on-accent
+                        : CentralTokens.color-text-primary;
                     font-size: CentralTokens.font-body-sm;
                     font-weight: 700;
                     horizontal-alignment: center;
@@ -300,7 +310,7 @@ export component ImportExportSurface inherits Rectangle {
                 background: CentralTokens.color-accent-primary;
                 Text {
                     text: "Import into vault";
-                    color: CentralTokens.color-text-primary;
+                    color: CentralTokens.color-on-accent;
                     font-size: CentralTokens.font-body-sm;
                     font-weight: 700;
                     horizontal-alignment: center;
@@ -465,7 +475,7 @@ export component ImportExportSurface inherits Rectangle {
                 background: CentralTokens.color-accent-primary;
                 Text {
                     text: "Export";
-                    color: CentralTokens.color-text-primary;
+                    color: CentralTokens.color-on-accent;
                     font-size: CentralTokens.font-body-sm;
                     font-weight: 700;
                     horizontal-alignment: center;

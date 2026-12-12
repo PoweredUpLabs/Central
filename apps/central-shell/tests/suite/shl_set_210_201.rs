@@ -25,7 +25,7 @@ pub fn shl_set_210_201_appearance_accent_theme() {
         assert_eq!(accent.len(), 1);
         assert_eq!(
             accent[0].accessible_value().as_deref(),
-            Some("blue|#3B82F6")
+            Some("violet|#E0B6FF")
         );
 
         // One swatch per accent; the chosen one is checked.
@@ -36,15 +36,15 @@ pub fn shl_set_210_201_appearance_accent_theme() {
             .iter()
             .map(|s| s.accessible_value().unwrap_or_default().to_string())
             .collect();
-        assert_eq!(names, ["blue", "violet", "teal", "rose"]);
+        assert_eq!(names, ["violet", "blue", "teal", "rose"]);
         assert_eq!(swatches[0].accessible_checked(), Some(true));
 
         swatches[1].single_click(PointerEventButton::Left).await;
         assert_eq!(
             accent[0].accessible_value().as_deref(),
-            Some("violet|#8B5CF6")
+            Some("blue|#3B82F6")
         );
-        assert_eq!(bridge.get_accent_theme().as_str(), "violet");
+        assert_eq!(bridge.get_accent_theme().as_str(), "blue");
         assert_eq!(swatches[1].accessible_checked(), Some(true));
         assert_eq!(swatches[0].accessible_checked(), Some(false));
 

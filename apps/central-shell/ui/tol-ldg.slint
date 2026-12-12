@@ -69,7 +69,7 @@ component ActivateLedger inherits VerticalLayout {
             width: 100%;
             height: 100%;
             text: TolLedgerState.ledger_active ? "Ledger active in " + TolLedgerState.space_name : "Activate Ledger in " + TolLedgerState.space_name;
-            color: CentralTokens.color-text-primary;
+            color: TolLedgerState.ledger_active ? CentralTokens.color-text-primary : CentralTokens.color-on-accent;
             font-size: CentralTokens.font-body-sm;
             font-weight: 700;
             horizontal-alignment: center;
@@ -101,7 +101,7 @@ component InjectLedgerSchemas inherits VerticalLayout {
             width: 100%;
             height: 100%;
             text: TolLedgerState.schemas_injected ? "Schemas injected" : "Inject Transaction, BudgetAccount, and Receipt";
-            color: CentralTokens.color-text-primary;
+            color: TolLedgerState.schemas_injected ? CentralTokens.color-text-primary : CentralTokens.color-on-accent;
             font-size: CentralTokens.font-body-sm;
             font-weight: 700;
             horizontal-alignment: center;

@@ -171,7 +171,7 @@ export component GridColumns inherits VerticalLayout {
                 padding-right: 6px;
                 Text {
                     text: kind;
-                    color: CentralTokens.color-text-primary;
+                    color: ViewsUiBridge.draft_summary_kind == kind ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                     font-size: 10px;
                     vertical-alignment: center;
                 }
@@ -221,7 +221,7 @@ export component GridColumns inherits VerticalLayout {
             background: CentralTokens.color-accent-primary;
             Text {
                 text: "Set property";
-                color: CentralTokens.color-text-primary;
+                color: CentralTokens.color-on-accent;
                 font-size: 10px;
                 font-weight: 700;
                 horizontal-alignment: center;
@@ -309,7 +309,7 @@ export component GridColumns inherits VerticalLayout {
                 background: CentralTokens.color-accent-primary;
                 Text {
                     text: "Create";
-                    color: CentralTokens.color-text-primary;
+                    color: CentralTokens.color-on-accent;
                     font-size: CentralTokens.font-body-sm;
                     font-weight: 700;
                     horizontal-alignment: center;
@@ -398,7 +398,7 @@ export component GridColumns inherits VerticalLayout {
         background: CentralTokens.color-accent-primary;
         Text {
             text: "New row";
-            color: CentralTokens.color-text-primary;
+            color: CentralTokens.color-on-accent;
             font-size: CentralTokens.font-caption;
             font-weight: 700;
             horizontal-alignment: center;

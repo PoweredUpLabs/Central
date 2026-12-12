@@ -175,7 +175,7 @@ component Chip inherits Rectangle {
         padding-right: 10px;
         Text {
             text: root.label;
-            color: CentralTokens.color-text-primary;
+            color: root.selected ? CentralTokens.color-accent-primary : CentralTokens.color-text-primary;
             font-size: CentralTokens.font-body-sm;
             vertical-alignment: center;
         }

@@ -162,7 +162,7 @@ component ModelRow inherits Rectangle {
             background: CentralTokens.color-accent-primary;
             Text {
                 text: "Download";
-                color: CentralTokens.color-text-primary;
+                color: CentralTokens.color-on-accent;
                 font-size: CentralTokens.font-caption;
                 font-weight: 700;
                 horizontal-alignment: center;
@@ -380,7 +380,7 @@ export component AgtCommandCenter inherits VerticalLayout {
             accessible-value: "Undo";
             Text {
                 text: "Undo";
-                color: CentralTokens.color-text-primary;
+                color: AgtBridge.run-status == "Undone" ? CentralTokens.color-text-primary : CentralTokens.color-on-accent;
                 font-size: CentralTokens.font-caption;
                 font-weight: 700;
                 horizontal-alignment: center;

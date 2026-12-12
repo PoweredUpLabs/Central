@@ -32,9 +32,9 @@ export global CentralUiBridge {
     in-out property <bool> space_switcher_open: false;
     in-out property <string> profile_username: "ed25519:local";
     in-out property <string> vault_public_key: "";
-    in-out property <string> accent_theme: "blue";
-    in-out property <string> accent_hex: "#3B82F6";
-    in-out property <string> surface_token_strip: "#09090B|#111114|#1C1C21";
+    in-out property <string> accent_theme: "violet";
+    in-out property <string> accent_hex: "#E0B6FF";
+    in-out property <string> surface_token_strip: "#070708|#18181B|#18181B";
     // Channel sidebar (Zone 1): collapsed = slim 64px icon rail; hidden = 0px.
     in-out property <bool> channels_rail_collapsed: false;
     in-out property <bool> channels_rail_hidden: false;
@@ -50,10 +50,10 @@ export global CentralUiBridge {
     in-out property <bool> confirm_wipe_open: false;
 
     public function apply-accent(theme: string) {
-        if theme == "violet" {
-            self.accent_theme = "violet";
-            self.accent_hex = "#8B5CF6";
-            CentralTokens.color-accent-primary = #8B5CF6;
+        if theme == "blue" {
+            self.accent_theme = "blue";
+            self.accent_hex = "#3B82F6";
+            CentralTokens.color-accent-primary = #3B82F6;
         } else if theme == "teal" {
             self.accent_theme = "teal";
             self.accent_hex = "#14B8A6";
@@ -63,21 +63,21 @@ export global CentralUiBridge {
             self.accent_hex = "#F43F5E";
             CentralTokens.color-accent-primary = #F43F5E;
         } else {
-            self.accent_theme = "blue";
-            self.accent_hex = "#3B82F6";
-            CentralTokens.color-accent-primary = #3B82F6;
+            self.accent_theme = "violet";
+            self.accent_hex = "#E0B6FF";
+            CentralTokens.color-accent-primary = #E0B6FF;
         }
     }
 
     public function cycle-accent() {
-        if self.accent_theme == "blue" {
-            self.apply-accent("violet");
-        } else if self.accent_theme == "violet" {
+        if self.accent_theme == "violet" {
+            self.apply-accent("blue");
+        } else if self.accent_theme == "blue" {
             self.apply-accent("teal");
         } else if self.accent_theme == "teal" {
             self.apply-accent("rose");
         } else {
-            self.apply-accent("blue");
+            self.apply-accent("violet");
         }
     }
 
