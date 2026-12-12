@@ -17,8 +17,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 - CNTRL-T-039 (#366, branch `grok/cntrl-t-039-extension-taxonomy`, PR #367): Central developer
   guide `docs/developers/sdk/extension-types.md` — six types including **Tool** (`TOL.*`, no UI);
-  **Community Templates** (subtypes, **portability spec** — five lifecycle ops, manifest fields,
-  Pack bundling / signature rules) and **`HUB.TPL.*` (proposed)**; six extension types + Extension
+  **Community Templates** (subtypes, **portability spec**, Pack **`contents`** kinds — Community
+  Templates, types, properties, seeded objects, object templates; Powerline TODO for more) and
+  **`HUB.TPL.*` (proposed)**; six extension types + Extension
   catch-all; tiers; six surfaces; decision tree (content/Pack/Community Template, then
   App→Plugin→Tool→Connector→Pack→Extension); updated grids; Tempo/Billbot Tool vs surface split.
 - CNTRL-F-082 (#362, branch `grok/cntrl-f-082-accent-m3-seed`): Default accent from Material 3 seed `#3D0066` (`color-accent-primary` / focus `#E0B6FF`, `color-on-accent` `#481271`); Central Shell foundation greys (Q2 option B) on canvas, rails, cards, elevated inner rail, and active surface (`SHL.HST.010.002`).
