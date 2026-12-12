@@ -33,7 +33,10 @@ Run `scripts/release.sh windows <stamp>` from **Git Bash**:
 
 - Visual Studio 2022 Build Tools with the **Desktop development with C++** workload (MSVC linker and Windows SDK).
 - `rustup` (uses the toolchain pinned in `rust-toolchain.toml` with target `x86_64-pc-windows-msvc`).
-- Git for Windows (provides Git Bash) and `gh` (GitHub CLI, for `upload` / `draft`).
+- Git for Windows (provides Git Bash) and `gh` (GitHub CLI, authenticated with
+  `gh auth login`). `scripts/release.sh windows <stamp>` uploads to a **draft**
+  GitHub Release after a successful build unless you pass `--dry-run` or
+  `--no-upload`.
 - NSIS (`makensis`) and 7-Zip (`7z`, used by `verify`):
   ```powershell
   winget install NSIS.NSIS 7zip.7zip
