@@ -28,7 +28,7 @@ modules:
     - { code: THB, name: Tab — Community Hubs & hub-published community }
     - { code: TPK, name: Tab — Packs (installed runtime PCK) }
     - { code: TTL, name: "Tab 3 Tools (RETIRED #213 — use MKT.TPL Tools chip)" }
-    - { code: TPL, name: Tab — Plugins, Tools chip, Connectors chip }
+    - { code: TPL, name: "Tab — Plugins (Tools category per #213; connectors list with plugins)" }
   TOL:
     - { code: LDG, name: Ledger-Finance, localPath: extensions/tool-ledger-finance }
     - { code: BIL, name: Billbot Invoicing, localPath: extensions/tool-billbot }

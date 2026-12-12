@@ -20,7 +20,7 @@ From here on, version bumps on this document follow the rules above.
 
 ### 0.3.0 (2026-12-12)
 
-**MINOR** (CNTRL-T-039 / PR #367): **`HUB`** / **`MKT`** / **`PLG`** connector subtype; **`PLG.CTK`** Central Talk = **full plugin** (not connector); **`PLG.AIX` → `APP.AGT` annotated** (**MAJOR** follow-up); **`APP.AGT`** Agent CC; **`AGT.SKL`**; Joshua approvals 2026-12-12. **Reconcile with PR #372** (`0.2.1`) at merge.
+**MINOR** (CNTRL-T-039 / PR #367): **`HUB`** / **`MKT`** / **`PLG`** connector subtype; **`PLG.CTK`** Central Talk = **full plugin** (not connector); **`PLG.AIX` → `APP.AGT` annotated** (**MAJOR** follow-up); **`APP.AGT`** Agent CC; **`AGT.SKL`**; Joshua approvals 2026-12-12; Marketplace **§1 Connectors filter withdrawn**; **§2 unified Marketplace** (no **`MKT.EXT`**). **Reconcile with PR #372** (`0.2.1`) at merge.
 
 ### 0.2.0 (2026-12-12)
 
@@ -36,15 +36,21 @@ Historical per-topic proposal sections below predate document semver pairing wit
 
 Recorded from Powerline review of PR #367. **`MKT.TPL`** (Plugins tab) remains **adopted** in `dewey.md` and `v4-modules.yaml` — not retired, renamed, or remapped by these decisions.
 
-### 1. Connectors chips
+### 1. Connectors storefront filter (withdrawn)
 
-**Approved by Joshua (Powerline), 2026-12-12.** The Plugin tab gets **filter chips labeled Connectors** to narrow plugin listings. **`MKT.CNP`** is **withdrawn** as a separate tab/module (see Superseded table). **Connectors are a subtype of plugins under `PLG`**, not a separate extension type — **Approved by Joshua (Powerline), 2026-12-12**. Connector-subtype modules: **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**, proposed **`PLG.GIT`**, and proposed **Agent CC connector companions** **`PLG.BYK`**, **`PLG.VCE`**. The Connectors chip filters to that set — **not** **`PLG.AIX`** or **`PLG.CTK`**. **`PLG.AIX` → `APP.AGT`**; **`PLG.CTK`** Central Talk = **full companion plugin** — **Approved by Joshua (Powerline), 2026-12-12** (see §5–§6).
+**Withdrawn by Joshua (Powerline), 2026-12-12.** There is **no Connectors filter chip** on the Plugins tab — connector-subtype plugins are **listed with other plugins** on adopted **`MKT.TPL`**.
 
-### 2. Plugin tab is conditional
+**Still in force:** **`MKT.CNP`** is **withdrawn** as a separate Connectors tab/module (see Superseded table). **Connectors remain a subtype of plugins under `PLG`**, not a separate extension type. Connector-subtype modules: **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**, proposed **`PLG.GIT`**, and proposed **Agent CC connector companions** **`PLG.BYK`**, **`PLG.VCE`** (not **`PLG.AIX`** or **`PLG.CTK`**). **`PLG.AIX` → `APP.AGT`**; **`PLG.CTK`** Central Talk = **full companion plugin** — **Approved by Joshua (Powerline), 2026-12-12** (see §5–§6).
 
-**Approved by Joshua (Powerline), 2026-12-12.** *Verbatim:* The Plugin tab is conditional. It's added only if the Marketplace grows enough to warrant it. Until then, plugins appear under a general Extensions view (the proposed **`MKT.EXT`**).
+### 2. Unified Marketplace (plugins alongside all extensions)
 
-> ⚠️ **Conflicts with adopted `MKT.TPL` (implemented and tested).** Retiring it would be a **MAJOR** change plus code changes. **Awaiting Powerline clarification:** whether this means folding the existing Plugins tab into `MKT.EXT`, or applies only to new tabs.
+**Revised by Joshua (Powerline), 2026-12-12.** There is **no** separate Extensions view or tab and **no** proposed **`MKT.EXT`** module. **Plugins** (including connector-subtype **`PLG.*`**) surface **directly in the Marketplace** alongside tools, apps, community hubs, templates, packs, layouts, and dashboards — the same universal storefront, not a special tab or view.
+
+**Extensions** (umbrella, Marketplace): plugins (connectors included), tools, apps, community hubs, templates, packs, layouts, and dashboards. **Skills are not extensions on the Marketplace** — agent-only under **`AGT.SKL`** in **Agent CC** (`APP.AGT`); see §4.
+
+> **Direction approved:** plugins surface in the unified Marketplace; retiring the dedicated **`MKT.TPL`** tab needs a separate **MAJOR** PR plus code changes, pending Powerline go.
+
+*Supersedes (2026-12-12, withdrawn):* conditional Plugin tab / general Extensions view (**`MKT.EXT`**) when the catalog is small — see conflict note in PR history; **do not implement `MKT.EXT`.**
 
 ### 3. Templates tab deferred
 
@@ -62,7 +68,7 @@ Recorded from Powerline review of PR #367. **`MKT.TPL`** (Plugins tab) remains *
 
 ### 6. Central Talk (`PLG.CTK`) — full plugin companion
 
-**Approved by Joshua (Powerline), 2026-12-12.** **Central Talk** is a **standalone `PLG` plugin** companion to **Agent CC** (`APP.AGT`), **not** a connector-subtype plugin. It has its **own GUI**, **backend binaries** (voice/talk server), **plugin crate**, and **`MKT.TPL`** install card (Plugins tab — **not** the Connectors chip). Marketplace/host **MUST** support **per-platform binary artifacts** shipped with the plugin **(proposed)** — `plugin.toml` field name **`binary_distribution`** **(proposed)** in extension guide §1.9.
+**Approved by Joshua (Powerline), 2026-12-12.** **Central Talk** is a **standalone `PLG` plugin** companion to **Agent CC** (`APP.AGT`), **not** a connector-subtype plugin. It has its **own GUI**, **backend binaries** (voice/talk server), **plugin crate**, and **`MKT.TPL`** install card on the Plugins tab. Marketplace/host **MUST** support **per-platform binary artifacts** shipped with the plugin **(proposed)** — `plugin.toml` field name **`binary_distribution`** **(proposed)** in extension guide §1.9.
 
 **`PLG.AIX` → migration candidates (docs only, no code moves in PR #367):** these adopted **`PLG.AIX.*`** slots **likely move** to **`PLG.CTK`** (Central Talk plugin), not **`APP.AGT`**, in the MAJOR migration:
 
@@ -122,8 +128,6 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `HUB.UTL` | #366, PR #367 | **MMM (proposed)** — **community tool upload/publish**; installed runtime **`TOL`/`MKT.TPL` Tools chip**. *Powerline decision.* Not `HUB.TOL` (collides with layer `TOL`). |
 | Unified Library HUB intake | #366, PR #367 | All **`HUB`** contributions (templates, objects, properties, packs, layouts, tools) **MUST** normalize to **`lib:type:*` / `lib:prop:*`** (§9 extension guide). |
 | `MKT.APP` | #366, PR #367 | **MMM (proposed)** — **Apps** storefront tab (`APP.*` crates only; **no Skills**). No `MKT.APP` in `v4-modules.yaml` today. |
-| `MKT.EXT` | #366, PR #367 | **MMM (proposed)** — general **Extensions** storefront view when catalog warrants splitting plugins out of today’s **`MKT.TPL`** tab. **Approved by Joshua (Powerline), 2026-12-12** (conditional Plugin tab — see Marketplace tab decisions §2). |
-| `MKT.TPL.Connectors chip` | #366, PR #367 | **Filter chip** on adopted **`MKT.TPL`** Plugins tab (**Connectors** label). **Approved by Joshua (Powerline), 2026-12-12** — not a new `MMM`. |
 | `MKT.TPK.210.202.DSK` | #138, #214, PR #367 | Quick-add type pack (install/remove); implemented 🧪, missing from `dewey.md` adoption list until review. |
 | `COM` layer | #366, PR #367 | **Withdrawn** — community content uses **`HUB`**, not a separate **`COM`** layer. |
 | `PLG.GIT` | #366, PR #367 | **MMM module** — GitHub Projects connector (`conn-github-projects`; allow-list uses id today). **`subtype: connector`** when adopted — **Approved by Joshua (Powerline), 2026-12-12**. |
@@ -168,7 +172,8 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `SHL.APP` (module) | **`APP`** layer + per-app `APP.<MMM>` modules | #366, PR #367 |
 | `MKT.SKL` (module) | **`AGT.SKL` (proposed)** | #366, PR #367; Joshua 2026-12-12 |
 | `APP.SKL` (module) | **`AGT.SKL` (proposed)** | #366, PR #367; **Approved by Joshua (Powerline), 2026-12-12** |
-| `MKT.CNP` (module) | **`MKT.TPL` Connectors filter chip** | #366, PR #367; **Approved by Joshua (Powerline), 2026-12-12** |
+| `MKT.CNP` (module) | **(withdrawn)** — no separate Connectors tab; list on **`MKT.TPL`** with other plugins | #366, PR #367; decision §1 withdrawn Joshua 2026-12-12 |
+| `MKT.EXT` (module) | **(withdrawn)** — unified Marketplace; no separate Extensions tab/view | #366, PR #367; decision §2 revised Joshua 2026-12-12 |
 | `COM` layer | **`HUB` layer** | #366, PR #367 |
 
 ### (proposed) `MKT` module map — extension type → source layer → storefront
@@ -184,14 +189,14 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | **Community workspace** | `HUB.WSP` **(proposed)** | **`MKT.THB`** | — |
 | **Community pack upload** | `HUB.UPK` **(proposed)** → install **`PCK`** | **`MKT.THB`** publish; **`MKT.TPK`** install | boundary: **HUB** upload, **PCK** runtime |
 | **Pack (installed)** | `PCK` · `packs/pack-<id>/` | **`MKT.TPK`** | `MKT.TPK.210.201.DSK`, **`MKT.TPK.210.202.DSK` proposed list** |
-| **Plugin** | `PLG` · `plugins/<name>/` | **`MKT.TPL`** (adopted, implemented) | Future: conditional split to **`MKT.EXT`** — Joshua 2026-12-12 §2 (conflict flag) |
+| **Plugin** | `PLG` · `plugins/<name>/` | **`MKT.TPL`** (adopted tab today; unified Marketplace direction §2) | Listed with other extensions — no **`MKT.EXT`** |
 | **Tool** | `TOL` · `extensions/tool-<name>/` | **`MKT.TPL`** Tools chip (**`MKT.TTL` retired** #213) | — |
-| **Plugin (connector subtype)** | `PLG` · `plugins/*` or `extensions/conn-*` | **`MKT.TPL`** + **Connectors** chip (six + GIT/BYK/VCE proposed) | Not a separate type; excludes **`PLG.AIX`**, **`PLG.CTK`** |
+| **Plugin (connector subtype)** | `PLG` · `plugins/*` or `extensions/conn-*` | **`MKT.TPL`** (same tab as other plugins; six + GIT/BYK/VCE proposed) | Not a separate type; excludes **`PLG.AIX`**, **`PLG.CTK`** |
 | **Plugin (Central Talk)** | **`PLG.CTK` (proposed)** · companion to **`APP.AGT`** | **`MKT.TPL`** Plugins tab (general) | Full plugin + **binary distribution** — Joshua 2026-12-12 |
 | **Community tool upload** | `HUB.UTL` **(proposed)** → install **`TOL`** | **`MKT.THB`** publish; **`MKT.TPL`** Tools chip install | boundary: **HUB** publish, **TOL** runtime |
 | **App** | `APP` · `apps/<name>/` | — | **`MKT.APP`** tab **(proposed)** (Apps only) |
 | **Skill** | **`AGT.SKL`** · `extensions/skill-*` **(proposed)** | **(not in `MKT`)** | **Agent CC** / **`APP.AGT.*`** — Joshua 2026-12-12 |
-| **Extension** (catch-all) | **OPEN** · `extensions/<id>/` | — | **`MKT.EXT` (proposed)** — Joshua 2026-12-12 §2 |
+| **Extension** (catch-all) | **OPEN** · `extensions/<id>/` | — | Local tier / pack dep. until a **`MKT.*`** listing exists |
 
 ### (proposed) Marketplace category → layer → crate → `MKT` tab
 
@@ -203,11 +208,11 @@ Mirrors `extension-types.md` §1.9 and §8.1.
 | Pack (installed) | **`PCK`** | `packs/pack-<id>/` | **`MKT.TPK`** |
 | Plugin | **`PLG`** | `plugins/<name>/` | **`MKT.TPL`** |
 | Tool | **`TOL`** | `extensions/tool-<name>/` | **`MKT.TPL`** Tools chip (**`MKT.TTL` retired**) |
-| Plugin (connector subtype) | **`PLG`** (`BNK`/`GML`/`GCL`/`NFC`/`MED`/`ATP`; **`GIT`/`BYK`/`VCE` proposed**) | `plugins/*` or `extensions/conn-*` | **`MKT.TPL`** + **Connectors** chip |
-| Central Talk plugin | **`PLG.CTK` (proposed)** | dedicated `plugins/central-talk/` **(proposed)** | **`MKT.TPL`** (not Connectors chip) |
+| Plugin (connector subtype) | **`PLG`** (`BNK`/`GML`/`GCL`/`NFC`/`MED`/`ATP`; **`GIT`/`BYK`/`VCE` proposed**) | `plugins/*` or `extensions/conn-*` | **`MKT.TPL`** |
+| Central Talk plugin | **`PLG.CTK` (proposed)** | dedicated `plugins/central-talk/` **(proposed)** | **`MKT.TPL`** |
 | Skill | **`AGT.SKL` proposed** | `extensions/skill-<name>/` **(proposed)** | **(not in `MKT`)** — **`APP.AGT`** / Agent CC |
 | App | **`APP` proposed** (#370) | `apps/<name>/` | **`MKT.APP` proposed** |
-| Extension (catch-all) | **OPEN (Powerline decision)** | `extensions/<id>/` (incl. `hw-*`) | **`MKT.EXT` proposed** |
+| Extension (catch-all) | **OPEN (Powerline decision)** | `extensions/<id>/` (incl. `hw-*`) | Local / **`MKT.*`** when listed |
 
 ---
 
