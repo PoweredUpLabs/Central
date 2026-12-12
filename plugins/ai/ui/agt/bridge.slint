@@ -7,9 +7,40 @@ export global AgtBridge {
     in-out property <string> selected-temp: "0.2";
     in-out property <string> selected-prompt: "You are Pepper, the local-first assistant for this Central vault. Stay inside the locked Spaces.";
     in-out property <string> selected-scope: "space-personal,space-work";
-    in-out property <bool> grant-query: true;
-    in-out property <bool> grant-create: true;
-    in-out property <bool> grant-mediate: true;
+    in-out property <string> grant-query-mode: "allow";
+    in-out property <string> grant-create-mode: "allow";
+    in-out property <string> grant-mediate-mode: "allow";
+    in-out property <string> grant-send-mail-mode: "ask";
+
+    in-out property <int> running-sessions: 1;
+    in-out property <int> waiting-count: 0;
+    in-out property <string> safety-line: "1 running · 0 waiting";
+    in-out property <string> safety-banner: "";
+
+    in-out property <bool> approval-visible: false;
+    in-out property <string> approval-id: "";
+    in-out property <string> approval-agent: "Pepper";
+    in-out property <string> approval-tool: "send_mail";
+    in-out property <string> approval-target: "alice@example.org";
+    in-out property <string> approval-summary: "to: alice@example.org · subject: Invoice";
+    in-out property <string> approval-badge: "Outside Central · Ask";
+    in-out property <string> approval-stamp: "";
+
+    in-out property <string> wait-0-tool: "";
+    in-out property <string> wait-0-agent: "";
+    in-out property <string> wait-0-summary: "";
+    in-out property <string> wait-1-tool: "";
+    in-out property <string> wait-1-agent: "";
+    in-out property <string> wait-1-summary: "";
+
+    in-out property <string> run-status: "Done";
+    in-out property <string> run-provider: "Ollama (Local)";
+    in-out property <string> run-model: "hermes-3-llama-3.1-8b";
+    in-out property <string> run-tools: "create_task · set_property";
+    in-out property <string> run-changed: "task-draft-1";
+    in-out property <string> run-tokens: "842";
+    in-out property <string> run-undo-line: "";
+    in-out property <bool> run-provider-on: true;
     in-out property <string> thread-count: "1";
     in-out property <string> thread-opening: "Pepper is ready in this Space.";
     in-out property <string> thread-last: "Pepper is ready in this Space.";
@@ -72,6 +103,11 @@ export global AgtBridge {
     callback voice-interrupt();
     callback voice-ptt-pressed();
     callback voice-ptt-released();
+
+    callback stop-all();
+    callback approval-allow-once();
+    callback approval-decline();
+    callback undo-run();
 
     in-out property <bool> conflict-open: true;
     in-out property <string> conflict-object-id: "person-alice";
@@ -137,7 +173,6 @@ export global AgtBridge {
             self.temp-0 = self.selected-temp;
             self.prompt-0 = self.selected-prompt;
             self.scope-0 = self.selected-scope;
-            self.mediate-0 = self.grant-mediate;
             self.thread-count-0 = self.thread-count;
             self.thread-last-0 = self.thread-last;
         } else if self.selected-index == 1 {
@@ -145,7 +180,6 @@ export global AgtBridge {
             self.temp-1 = self.selected-temp;
             self.prompt-1 = self.selected-prompt;
             self.scope-1 = self.selected-scope;
-            self.mediate-1 = self.grant-mediate;
             self.thread-count-1 = self.thread-count;
             self.thread-last-1 = self.thread-last;
         } else {
@@ -153,7 +187,6 @@ export global AgtBridge {
             self.temp-2 = self.selected-temp;
             self.prompt-2 = self.selected-prompt;
             self.scope-2 = self.selected-scope;
-            self.mediate-2 = self.grant-mediate;
             self.thread-count-2 = self.thread-count;
             self.thread-last-2 = self.thread-last;
         }
@@ -168,7 +201,6 @@ export global AgtBridge {
             self.selected-temp = self.temp-0;
             self.selected-prompt = self.prompt-0;
             self.selected-scope = self.scope-0;
-            self.grant-mediate = self.mediate-0;
             self.thread-count = self.thread-count-0;
             self.thread-last = self.thread-last-0;
             self.thread-opening = self.opening-0;
@@ -180,7 +212,6 @@ export global AgtBridge {
             self.selected-temp = self.temp-1;
             self.selected-prompt = self.prompt-1;
             self.selected-scope = self.scope-1;
-            self.grant-mediate = self.mediate-1;
             self.thread-count = self.thread-count-1;
             self.thread-last = self.thread-last-1;
             self.thread-opening = self.opening-1;
@@ -192,7 +223,6 @@ export global AgtBridge {
             self.selected-temp = self.temp-2;
             self.selected-prompt = self.prompt-2;
             self.selected-scope = self.scope-2;
-            self.grant-mediate = self.mediate-2;
             self.thread-count = self.thread-count-2;
             self.thread-last = self.thread-last-2;
             self.thread-opening = self.opening-2;
@@ -256,39 +286,162 @@ export global AgtBridge {
         self.selected-scope + "|locked"
     }
 
-    public function toggle-grant(name: string) {
-        if name == "query_view" {
-            self.grant-query = !self.grant-query;
-        } else if name == "create_task" {
-            self.grant-create = !self.grant-create;
+    public pure function grant-allow-enabled(tool: string) -> bool {
+        tool == "query_view" || tool == "create_task" || tool == "mediate_crdt_conflict"
+    }
+
+    public pure function grant-ask-enabled(tool: string) -> bool {
+        tool != ""
+    }
+
+    public pure function grant-never-enabled(tool: string) -> bool {
+        tool != ""
+    }
+
+    public pure function grant-mode(tool: string) -> string {
+        if tool == "query_view" {
+            return self.grant-query-mode;
+        }
+        if tool == "create_task" {
+            return self.grant-create-mode;
+        }
+        if tool == "mediate_crdt_conflict" {
+            return self.grant-mediate-mode;
+        }
+        if tool == "send_mail" {
+            return self.grant-send-mail-mode;
+        }
+        "ask"
+    }
+
+    public function set-grant-mode(tool: string, mode: string) {
+        if tool == "query_view" && self.grant-allow-enabled(tool) {
+            self.grant-query-mode = mode;
+        } else if tool == "create_task" && self.grant-allow-enabled(tool) {
+            self.grant-create-mode = mode;
+        } else if tool == "mediate_crdt_conflict" && self.grant-allow-enabled(tool) {
+            self.grant-mediate-mode = mode;
+        } else if tool == "send_mail" && (mode == "ask" || mode == "never") {
+            self.grant-send-mail-mode = mode;
+        }
+    }
+
+    public function cycle-grant(tool: string) {
+        let mode = self.grant-mode(tool);
+        if tool == "send_mail" {
+            if mode == "ask" {
+                self.set-grant-mode(tool, "never");
+            } else {
+                self.set-grant-mode(tool, "ask");
+            }
+            return;
+        }
+        if mode == "allow" {
+            self.set-grant-mode(tool, "ask");
+        } else if mode == "ask" {
+            self.set-grant-mode(tool, "never");
         } else {
-            self.grant-mediate = !self.grant-mediate;
+            self.set-grant-mode(tool, "allow");
         }
     }
 
     public pure function grants-label() -> string {
-        if self.grant-query && self.grant-create && self.grant-mediate {
-            return "query_view,create_task,mediate_crdt_conflict";
+        "query_view:" + self.grant-query-mode + "|create_task:" + self.grant-create-mode + "|mediate_crdt_conflict:" + self.grant-mediate-mode + "|send_mail:" + self.grant-send-mail-mode
+    }
+
+    public function refresh-safety-line() {
+        self.safety-line = self.running-sessions + " running · " + self.waiting-count + " waiting";
+    }
+
+    public function sync-waiting-rows() {
+        if self.waiting-count >= 1 {
+            self.wait-0-tool = self.approval-tool;
+            self.wait-0-agent = self.approval-agent;
+            self.wait-0-summary = self.approval-summary;
+        } else {
+            self.wait-0-tool = "";
+            self.wait-0-agent = "";
+            self.wait-0-summary = "";
         }
-        if self.grant-query && self.grant-create {
-            return "query_view,create_task";
+        if self.waiting-count >= 2 {
+            self.wait-1-tool = "create_task";
+            self.wait-1-agent = "Research";
+            self.wait-1-summary = "title: Weekly review";
+        } else {
+            self.wait-1-tool = "";
+            self.wait-1-agent = "";
+            self.wait-1-summary = "";
         }
-        if self.grant-query && self.grant-mediate {
-            return "query_view,mediate_crdt_conflict";
+    }
+
+    public pure function waiting-value() -> string {
+        if self.waiting-count == 0 {
+            return "0|";
         }
-        if self.grant-create && self.grant-mediate {
-            return "create_task,mediate_crdt_conflict";
+        if self.waiting-count == 1 {
+            return "1|" + self.wait-0-tool + "|" + self.wait-0-agent;
         }
-        if self.grant-query {
-            return "query_view";
+        self.waiting-count + "|" + self.wait-0-tool + "|" + self.wait-1-tool
+    }
+
+    public function stage-approval() {
+        self.approval-visible = true;
+        self.approval-id = "appr-1";
+        self.approval-stamp = "";
+        self.waiting-count = 1;
+        self.sync-waiting-rows();
+        self.refresh-safety-line();
+        self.run-status = "Waiting";
+    }
+
+    public function clear-approval() {
+        self.approval-visible = false;
+        self.waiting-count = 0;
+        self.sync-waiting-rows();
+        self.refresh-safety-line();
+    }
+
+    public function allow-approval-card() {
+        self.approval-stamp = "Allowed once";
+        self.clear-approval();
+        self.run-status = "Done";
+    }
+
+    public function decline-approval-card() {
+        self.approval-stamp = "Declined";
+        self.clear-approval();
+        self.run-status = "Declined";
+    }
+
+    public function invoke-stop-all() {
+        self.running-sessions = 0;
+        self.clear-approval();
+        self.safety-banner = "All agents stopped";
+        self.run-status = "Stopped";
+        self.selected-status = "Stopped";
+        self.refresh-safety-line();
+        self.stop-all();
+    }
+
+    public pure function run-trace-value() -> string {
+        self.run-status + "|" + self.run-tools + "|" + self.run-changed + "|undo:" + self.run-undo-line
+    }
+
+    public function invoke-undo-run() {
+        if !self.run-provider-on {
+            self.run-undo-line = "Turn the provider back on to undo";
+            return;
         }
-        if self.grant-create {
-            return "create_task";
+        if self.run-status == "Undone" {
+            return;
         }
-        if self.grant-mediate {
-            return "mediate_crdt_conflict";
-        }
-        ""
+        self.run-status = "Undone";
+        self.run-undo-line = "Undone";
+        self.undo-run();
+    }
+
+    public pure function stop-all-value() -> string {
+        self.safety-line + "|" + self.safety-banner
     }
 
     public function send-thread() {

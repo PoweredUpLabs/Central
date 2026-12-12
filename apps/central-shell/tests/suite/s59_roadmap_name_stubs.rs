@@ -5,10 +5,6 @@ pub fn agt_cmd_210_204_choose_scheduled_device() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn agt_cmd_210_205_effect_trace_replay() {
-    // Proof/session surface removed in sprint 59.
-}
-
 pub fn agt_cmd_210_206_background_memory() {
     // Proof/session surface removed in sprint 59.
 }

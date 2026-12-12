@@ -1,36 +1,7 @@
-import { CentralIcons, CentralTokens } from "../../../../apps/central-shell/ui/design-tokens.slint";
+import { CentralTokens } from "../../../../apps/central-shell/ui/design-tokens.slint";
 import { AgtBridge } from "bridge.slint";
 import { SurfaceCard } from "chrome.slint";
-
-component GrantRow inherits Rectangle {
-    in property <string> label;
-    in property <bool> checked;
-    callback toggled();
-    height: 28px;
-    border-radius: CentralTokens.radius-sm;
-    background: CentralTokens.color-bg-canvas;
-    HorizontalLayout {
-        padding-left: CentralTokens.spacing-sm;
-        padding-right: CentralTokens.spacing-sm;
-        spacing: CentralTokens.spacing-sm;
-        Image {
-            source: root.checked ? CentralIcons.check-box : CentralIcons.check-box-outline-blank;
-            width: 16px;
-            height: 16px;
-        }
-        Text {
-            text: root.label;
-            color: CentralTokens.color-text-primary;
-            font-size: CentralTokens.font-caption;
-            vertical-alignment: center;
-        }
-    }
-    TouchArea {
-        clicked => {
-            root.toggled();
-        }
-    }
-}
+import { ApprovalCard, GrantPolicyRow } from "safety.slint";
 
 export component AgtObjectView inherits Rectangle {
     background: CentralTokens.color-bg-rail-inner;
@@ -180,29 +151,40 @@ export component AgtObjectView inherits Rectangle {
         }
 
         grants-card := SurfaceCard {
-            heading: "MCP tool grants";
+            heading: "Tool grants";
             accessible-role: text;
             accessible-label: "AGT.OBJ.110.404.DSK";
             accessible-value: AgtBridge.grants-label();
-            GrantRow {
-                label: "query_view";
-                checked: AgtBridge.grant-query;
-                toggled => {
-                    AgtBridge.toggle-grant("query_view");
+            grant-query-row := GrantPolicyRow {
+                tool-name: "query_view";
+                mode: AgtBridge.grant-query-mode;
+                allow-enabled: AgtBridge.grant-allow-enabled("query_view");
+                mode-chosen(mode) => {
+                    AgtBridge.set-grant-mode("query_view", mode);
                 }
             }
-            GrantRow {
-                label: "create_task";
-                checked: AgtBridge.grant-create;
-                toggled => {
-                    AgtBridge.toggle-grant("create_task");
+            grant-create-row := GrantPolicyRow {
+                tool-name: "create_task";
+                mode: AgtBridge.grant-create-mode;
+                allow-enabled: AgtBridge.grant-allow-enabled("create_task");
+                mode-chosen(mode) => {
+                    AgtBridge.set-grant-mode("create_task", mode);
                 }
             }
-            grant-mediate := GrantRow {
-                label: "mediate_crdt_conflict";
-                checked: AgtBridge.grant-mediate;
-                toggled => {
-                    AgtBridge.toggle-grant("mediate_crdt_conflict");
+            grant-mediate-row := GrantPolicyRow {
+                tool-name: "mediate_crdt_conflict";
+                mode: AgtBridge.grant-mediate-mode;
+                allow-enabled: AgtBridge.grant-allow-enabled("mediate_crdt_conflict");
+                mode-chosen(mode) => {
+                    AgtBridge.set-grant-mode("mediate_crdt_conflict", mode);
+                }
+            }
+            grant-mail-row := GrantPolicyRow {
+                tool-name: "send_mail";
+                mode: AgtBridge.grant-send-mail-mode;
+                allow-enabled: false;
+                mode-chosen(mode) => {
+                    AgtBridge.set-grant-mode("send_mail", mode);
                 }
             }
         }
@@ -231,6 +213,29 @@ export component AgtObjectView inherits Rectangle {
                         wrap: word-wrap;
                     }
                 }
+            }
+            if AgtBridge.approval-visible: approval-card := ApprovalCard {
+                accessible-role: region;
+                accessible-label: "AGT.OBJ.310.201.DSK";
+                accessible-value: AgtBridge.approval-tool + "|" + AgtBridge.approval-target;
+                agent-name: AgtBridge.approval-agent;
+                tool-name: AgtBridge.approval-tool;
+                target-summary: AgtBridge.approval-target;
+                args-summary: AgtBridge.approval-summary;
+                policy-badge: AgtBridge.approval-badge;
+                allow-once => {
+                    AgtBridge.allow-approval-card();
+                    AgtBridge.approval-allow-once();
+                }
+                decline => {
+                    AgtBridge.decline-approval-card();
+                    AgtBridge.approval-decline();
+                }
+            }
+            if AgtBridge.approval-stamp != "": Text {
+                text: "Approval · " + AgtBridge.approval-stamp;
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
             }
             HorizontalLayout {
                 spacing: CentralTokens.spacing-sm;

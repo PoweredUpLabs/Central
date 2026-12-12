@@ -2,12 +2,18 @@
 
 #[path = "suite/agt_arb_410_501_conflict.rs"]
 mod agt_arb_410_501_conflict;
+#[path = "suite/agt_cmd_110_201_stop_all.rs"]
+mod agt_cmd_110_201_stop_all;
 #[path = "suite/agt_cmd_210_201_multi.rs"]
 mod agt_cmd_210_201_multi;
 #[path = "suite/agt_cmd_210_202_background.rs"]
 mod agt_cmd_210_202_background;
 #[path = "suite/agt_cmd_210_203_procedural.rs"]
 mod agt_cmd_210_203_procedural;
+#[path = "suite/agt_cmd_210_205_run_trace.rs"]
+mod agt_cmd_210_205_run_trace;
+#[path = "suite/agt_cmd_210_208_waiting.rs"]
+mod agt_cmd_210_208_waiting;
 #[path = "suite/agt_cmd_310_201_local.rs"]
 mod agt_cmd_310_201_local;
 #[path = "suite/agt_drw_010_001_central_talk.rs"]
@@ -32,6 +38,8 @@ mod agt_obj_110_404_mcp;
 mod agt_obj_210_501_persistent;
 #[path = "suite/agt_obj_210_502_agent.rs"]
 mod agt_obj_210_502_agent;
+#[path = "suite/agt_obj_310_201_approval.rs"]
+mod agt_obj_310_201_approval;
 
 fn main() {
     let (target, case): (Option<String>, Option<String>) =
@@ -82,6 +90,18 @@ fn main() {
         }
         (Some("agt_obj_110_404"), Some("agt_obj_110_404_mcp_tool_grant_checkboxes")) => {
             agt_obj_110_404_mcp::agt_obj_110_404_mcp_tool_grant_checkboxes()
+        }
+        (Some("agt_obj_310_201"), Some("agt_obj_310_201_approval_card")) => {
+            agt_obj_310_201_approval::agt_obj_310_201_approval_card()
+        }
+        (Some("agt_cmd_210_208"), Some("agt_cmd_210_208_waiting_on_you")) => {
+            agt_cmd_210_208_waiting::agt_cmd_210_208_waiting_on_you()
+        }
+        (Some("agt_cmd_110_201"), Some("agt_cmd_110_201_stop_all")) => {
+            agt_cmd_110_201_stop_all::agt_cmd_110_201_stop_all()
+        }
+        (Some("agt_cmd_210_205"), Some("agt_cmd_210_205_run_trace_undo")) => {
+            agt_cmd_210_205_run_trace::agt_cmd_210_205_run_trace_undo()
         }
         (Some("agt_obj_210_501"), Some("agt_obj_210_501_persistent_conversation_thread")) => {
             agt_obj_210_501_persistent::agt_obj_210_501_persistent_conversation_thread()
