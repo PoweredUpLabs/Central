@@ -4,6 +4,7 @@
 //! runtimes.
 
 pub mod anthropic;
+pub mod children;
 pub mod gemini;
 pub mod openai_compat;
 pub mod pepper;

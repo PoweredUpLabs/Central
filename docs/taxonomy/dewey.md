@@ -458,6 +458,9 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `AGT.RTR.210.201.COR` Route between local GGUF and cloud API (📋) — prior evidence (unverified, was 🧪): `DualInferenceRouter` + trait + Gemini URL validator + MockDualBackend; **no `llama-cpp-rs` / `rig-core` deps**
 - `AGT.RTR.210.202.COR` Agent provider layer — trait, presets, OpenAI-compatible / Anthropic / Gemini adapters (`extensions/ai-hub/src/agent/`) (🧪)
 - `AGT.RTR.210.203.COR` Local model runtime plugins — `LocalRuntime`, `RuntimeRegistry`, llama.cpp reference (`extensions/ai-hub/src/agent/runtime/`) (🧪)
+- `AGT.RTR.210.502.COR` ACP adapter: spawn a CLI agent, run a session, route its permission requests (📋) — `plugins/ai/src/agent/acp.rs` (#142)
+- `AGT.RTR.210.503.COR` MCP client for outside servers, tools offered under per-agent grants (📋) — `plugins/ai/src/agent/mcp_client.rs` (#142)
+- `AGT.RTR.210.504.COR` One-shot CLI fallback for CLIs with no ACP mode (📋) — `plugins/ai/src/agent/oneshot.rs` (#142)
 
 **AGT.ARB — CRDT Conflict Arbiter**
 
@@ -582,6 +585,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `PLG.AIX.650.103.COR` Voice grantees read STT/TTS enablement from plugin host (🧪) — tests: `plg_aix_650_103_*`
 - `PLG.AIX.650.104.COR` Live voice turn loop against mock STT/TTS HTTP (🧪) — tests: `plg_aix_650_104_*`
 - `PLG.AIX.650.105.COR` Live turn blocked when host disables STT grantee (🧪) — tests: `plg_aix_650_105_*`
+- `PLG.AIX.660.201.COR` Child-process supervisor: spawn, track, cancel, kill, kill all; process groups on Unix, Job Objects and `PATHEXT` on Windows (🧪) — `plugins/ai/src/agent/children.rs`; tests: `plg_aix_660_201_*` (#142)
 
 ### Layer 8: HUB — Public Community Spaces / Hubs
 
@@ -797,3 +801,4 @@ Figma "Central — Team Library" Getting started → Dewey index changelog.
 |---|---|---|
 | 2026-12-11 | Created changelog section; added taxonomy ↔ Figma parity rule to AGENTS.md | Claude |
 | 2026-12-12 | Added `CVS.PNL` (plugin panels) with `CVS.PNL.030.001.DSK` setup modal and `CVS.PNL.030.201.DSK` footer; added `PLG.BNK.410.301`, `410.401`, `510.101`, `510.201` (bank setup modal, CNTRL-F-050, #263). Moved from `dewey-proposed.md` | Claude |
+| 2026-12-12 | Added `PLG.AIX.660.201.COR` (child-process supervisor) and planned `AGT.RTR.210.502.COR`, `210.503.COR`, `210.504.COR` (ACP adapter, outside MCP client, one-shot CLI), CNTRL-F-016, #142 | Claude |

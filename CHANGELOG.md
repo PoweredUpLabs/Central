@@ -21,6 +21,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- CNTRL-F-016 part 1 (#142, PR #PRNUM): child-process supervisor in the AI plugin (`PLG.AIX.660.201.COR`, `plugins/ai/src/agent/children.rs`). Starts CLI agents and outside MCP servers with piped stdio, tracks them, cancels, kills and kills all; each child leads its own process group on Unix (SIGTERM, then SIGKILL after 2 s) and sits in a kill-on-close Job Object on Windows, with `PATHEXT` lookup so npm `.cmd` shims launch.
+
 - **CNTRL-F-050 / #263** (PR #314, branch `claude/project-thread-1rvztx`, replaces draft PR #267):
   bank setup modal. Plugins can show a setup panel in a centred modal with steps and a Back,
   Next, Cancel, Done footer (`CVS.PNL.030.001`, `CVS.PNL.030.201`); installed plugins' commands

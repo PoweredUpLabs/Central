@@ -364,6 +364,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `PLG.AIX.630.104.COR` OpenAI-compatible remote text-to-speech for Central Talk voice (#144) <!-- tests: plg_aix_630_104_* in plugins/ai -->
 - [ ] `PLG.AIX.650.101.COR` Central Talk voice turn loop without microphone I/O (#144) <!-- tests: plg_aix_650_101_* in plugins/ai -->
 - [ ] `PLG.AIX.650.102.COR` Voice barge-in cancels reply mid-turn (#144) <!-- tests: plg_aix_650_102_* in plugins/ai -->
+- [ ] `PLG.AIX.660.201.COR` Child-process supervisor for CLI agents and outside MCP servers (#142) <!-- tests: plg_aix_660_201_* in plugins/ai -->
 
 ### HUB — Public Community Spaces / Hubs
 
