@@ -129,6 +129,14 @@ impl Host for MemHost {
     fn call_mcp(&self, _qualified: &str, _args: Value) -> Result<Value, HostError> {
         Err(HostError::Unsupported)
     }
+
+    fn query_for_plugin(
+        &self,
+        _plugin_id: &str,
+        q: &ObjectQuery,
+    ) -> Result<Vec<ObjectSnapshot>, HostError> {
+        self.query(q)
+    }
 }
 
 fn ctx() -> RunContext {
@@ -422,6 +430,69 @@ fn plg_aix_510_401_policy_gate_runs_undo_approvals_and_stop_all() {
         GateOutcome::Refused(_)
     ));
     assert_eq!(after.status, RunStatus::Stopped);
+}
+
+/// Dewey: `PLG.AIX.510.502.COR`
+#[test]
+fn plg_aix_510_502_delegate_refusals_and_task_creation() {
+    use central_plugin_ai::agent::hub::delegate::{
+        delegate_through_gate, refusal_reason, DelegateContext, DelegateOutcome,
+    };
+    use central_plugin_ai::agent::policy::ToolGrant;
+
+    let host = MemHost::new();
+    let space = "home";
+    host.add(
+        space,
+        "system/agent",
+        "Desk",
+        json!({ "scoped_spaces": json!([space]) }),
+    );
+    let target = host.add(
+        space,
+        "system/agent",
+        "Helper",
+        json!({ "scoped_spaces": json!([space]) }),
+    );
+    let desk_id = host
+        .objects
+        .lock()
+        .unwrap()
+        .iter()
+        .find(|o| o.title == "Desk")
+        .map(|o| o.id.clone())
+        .unwrap();
+    let mut scope = AgentScope::new([space]);
+    scope
+        .set_grant("delegate", Some(EffectClass::Write), ToolGrant::Allow)
+        .unwrap();
+    let delegate_ctx = DelegateContext {
+        caller_agent_id: desk_id.clone(),
+        caller_agent_name: "Desk".into(),
+        conversation_id: "conv-1".into(),
+        space_id: space.into(),
+        session_id: "sess-1".into(),
+        delegation_depth: 0,
+        holds_private_content: false,
+    };
+    let args = json!({
+        "space_id": space,
+        "target_agent_id": target,
+        "title": "Summarise tasks",
+        "body": "Please list open tasks."
+    });
+    assert!(refusal_reason(&host, &scope, &delegate_ctx, space, &desk_id).is_some());
+    let safety = AgentSafety::new();
+    let mut recorder = RunRecorder::new(ctx());
+    match delegate_through_gate(&host, &safety, &scope, &mut recorder, &delegate_ctx, &args) {
+        DelegateOutcome::Created { task_id } => {
+            let linked = host
+                .prop(&task_id, "task_agent")
+                .and_then(|v| v.as_str().map(str::to_string));
+            assert_eq!(linked.as_deref(), Some(target.as_str()));
+        }
+        other => panic!("expected created task, got {other:?}"),
+    }
 }
 
 /// Dewey: `PLG.AIX.510.501.COR`

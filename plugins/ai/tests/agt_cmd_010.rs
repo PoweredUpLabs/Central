@@ -264,7 +264,7 @@ fn agt_cmd_010_501_initialize_and_tool_list() {
 
         let (_, list) = post(&app, Some(&key.token), &json!({"jsonrpc":"2.0","id":2,"method":"tools/list"})).await;
         let tools = list["result"]["tools"].as_array().unwrap();
-        assert_eq!(tools.len(), 13);
+        assert_eq!(tools.len(), 14);
         let names: Vec<&str> = tools.iter().filter_map(|t| t["name"].as_str()).collect();
         assert_eq!(names, mcp::tool_names());
         for t in tools {
@@ -273,7 +273,7 @@ fn agt_cmd_010_501_initialize_and_tool_list() {
             assert!(schema["required"].is_array(), "{t}");
             assert_eq!(schema["additionalProperties"], false, "{t}");
         }
-        assert_eq!(TOOLS.len(), 13);
+        assert_eq!(TOOLS.len(), 14);
 
         let (phost, _calls) = registry_host();
         let reg_app = mcp_app(&vault, Arc::new(HostCatalog(phost.clone())));
@@ -284,15 +284,15 @@ fn agt_cmd_010_501_initialize_and_tool_list() {
         )
         .await;
         let reg_tools = list_reg["result"]["tools"].as_array().unwrap();
-        assert_eq!(reg_tools.len(), 15);
-        assert_eq!(reg_tools[13]["name"], "tooly_do_write");
-        assert_eq!(
-            reg_tools[13]["_meta"]["central/effect"].as_str(),
-            Some("write")
-        );
-        assert_eq!(reg_tools[14]["name"], "tooly_ping");
+        assert_eq!(reg_tools.len(), 16);
+        assert_eq!(reg_tools[14]["name"], "tooly_do_write");
         assert_eq!(
             reg_tools[14]["_meta"]["central/effect"].as_str(),
+            Some("write")
+        );
+        assert_eq!(reg_tools[15]["name"], "tooly_ping");
+        assert_eq!(
+            reg_tools[15]["_meta"]["central/effect"].as_str(),
             Some("outside")
         );
 
@@ -305,7 +305,7 @@ fn agt_cmd_010_501_initialize_and_tool_list() {
         .await;
         assert_eq!(
             list_after["result"]["tools"].as_array().unwrap().len(),
-            13
+            14
         );
     });
 }
@@ -381,7 +381,7 @@ fn agt_cmd_010_201_writes_through_vault() {
         )
         .await;
         let list_ms = t0.elapsed().as_millis();
-        assert_eq!(list["result"]["tools"].as_array().unwrap().len(), 13);
+        assert_eq!(list["result"]["tools"].as_array().unwrap().len(), 14);
 
         let t0 = Instant::now();
         let task = tool(

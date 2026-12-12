@@ -110,6 +110,9 @@ Sorted by name.
 | Released year | `ENG.VLT.320.263.COR` | pack | Number | User | Audio | Year the track came out. | `releasedYear` | Media files (proposed) | With pack |
 | Routing preference | `ENG.VLT.320.264.COR` | pack | Select | User | Agent | Whether the agent uses a local model, a remote one, or picks per task. | — | AI plugin (`plugins/ai`) | With pack |
 | Rule agent | `ENG.VLT.321.202.COR` | pack | Short text (object id) | User | Rule | The Agent a rule is for; empty means every agent in the Space. Stored as `rule_agent` (#141; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
+| Task agent | `ENG.VLT.321.203.COR` | pack | Short text (object id) | App | Task | The Agent that should run this task when delegated from the Hub. Stored as `task_agent` (#143; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
+| Task conversation | `ENG.VLT.321.204.COR` | pack | Short text (object id) | App | Task | The Conversation the delegated task came from. Stored as `task_conversation` (#143; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
+| Task agent run | `ENG.VLT.321.205.COR` | pack | Short text (object id) | App | Task | The Agent run that completed this delegated task. Stored as `task_agent_run` (#143; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
 | Rule text | `ENG.VLT.321.201.COR` | pack | Long text | User | Rule | The instruction agents follow; the title stands in when it is empty. Stored as `rule_text` (#141; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
 | Run agent | `ENG.VLT.320.290.COR` | pack | Short text (object id) | App | Agent run | The Agent that ran. Stored as `run_agent` (#141; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
 | Run conversation | `ENG.VLT.320.299.COR` | pack | Short text (object id) | App | Agent run | The conversation the run belongs to. Stored as `run_conversation` (#141; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
@@ -147,8 +150,8 @@ Sorted by name.
 |---|---|---|---|---|
 | system | 38 | 13 | — | 51 |
 | user (default) | 10 | 2 | — | 12 |
-| pack | — | — | 36 | 36 |
-| **Total** | **48** | **15** | **36** | **99** |
+| pack | — | — | 39 | 39 |
+| **Total** | **48** | **15** | **39** | **102** |
 
 ## Notes
 

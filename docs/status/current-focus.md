@@ -29,6 +29,9 @@ work or wait for it to merge.
 
 ## 2. Where things were left
 
+**2026-12-12:** CNTRL-F-017 (#143, Grokbot, `grok/issue-143-hub-dashboard`) lands Agent Hub delegation:
+`delegate` MCP tool, hub dispatcher, Pepper HQ cards and Slint tests in `plugins/ai/`.
+
 **2026-12-12:** CNTRL-F-015 (#141) part 2 (Grokbot, `grok/issue-141-part2-screens`) lands the
 Agent Hub safety Slint screens on `plugins/ai/ui/agt/` (approval card, Waiting on you, Stop all,
 run trace, Tool grants picker). Part 1 (policy, runs, Undo) merged as PR #325.

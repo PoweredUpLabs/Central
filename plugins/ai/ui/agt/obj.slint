@@ -269,30 +269,12 @@ export component AgtObjectView inherits Rectangle {
         }
 
         peer-hook := SurfaceCard {
-            heading: "Agent query";
-            accessible-role: button;
+            heading: "Delegated tasks";
+            accessible-role: region;
             accessible-label: "AGT.OBJ.210.502.DSK";
-            accessible-value: AgtBridge.peer-state;
-            ask-peer := Rectangle {
-                height: 32px;
-                border-radius: CentralTokens.radius-sm;
-                background: CentralTokens.color-accent-pepper-ai;
-                Text {
-                    text: "Ask " + AgtBridge.peer-name();
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-caption;
-                    font-weight: 700;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => {
-                        AgtBridge.ask-peer();
-                    }
-                }
-            }
-            if AgtBridge.peer-state != "idle": Text {
-                text: "Reply · check open invoices";
+            accessible-value: AgtBridge.hub-delegated-summary;
+            Text {
+                text: AgtBridge.hub-delegated-summary == "idle" ? "No delegated tasks in this chat." : AgtBridge.hub-delegated-summary;
                 color: CentralTokens.color-text-secondary;
                 font-size: CentralTokens.font-caption;
                 wrap: word-wrap;

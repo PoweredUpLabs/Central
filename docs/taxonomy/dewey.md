@@ -432,11 +432,17 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 **AGT.CMD — Global Pepper HQ**
 
 - `AGT.CMD.110.201.DSK` Stop all button in the Pepper HQ header: cancels every agent session and declines every waiting approval (📋) — #141; logic in `plugins/ai/src/agent/run.rs` (`SessionRegistry::stop_all`)
-- `AGT.CMD.210.201.DSK` Multi-agent command center UI (📋)
+- `AGT.CMD.110.202.DSK` Front-desk agent picker in the Pepper HQ header (🧪) — `plugins/ai/ui/agt/cmd.slint`; tests: `agt_cmd_110_202_*` (#143)
+- `AGT.CMD.210.201.DSK` Multi-agent command center UI (🧪) — `plugins/ai/ui/agt/cmd.slint`; tests: `agt_cmd_210_201_*`
+- `AGT.CMD.230.101.DSK` Agent task board in Pepper HQ (🧪) — tests: `agt_cmd_230_101_*` (#143)
 - `AGT.CMD.210.202.DSK` Background task monitor (📋)
 - `AGT.CMD.210.203.DSK` Procedural memory browser (📋)
 - `AGT.CMD.210.205.DSK` Open an agent run's effect trace and undo it (📋) — #141; logic in `plugins/ai/src/agent/run.rs` (`undo_run`)
 - `AGT.CMD.210.208.DSK` Waiting on you: tool calls waiting for the owner's approval, in Pepper HQ (📋) — #141; logic in `plugins/ai/src/agent/run.rs` (`ApprovalQueue`)
+- `AGT.CMD.310.101.DSK` Agents card in Pepper HQ (🧪) — tests: `agt_cmd_310_101_*` (#143)
+- `AGT.CMD.310.102.DSK` Waiting on you card in Pepper HQ (📋) — shares `AGT.CMD.210.208.DSK` surface (#143)
+- `AGT.CMD.310.103.DSK` Usage per provider card (🧪) — `plugins/ai/src/agent/hub/usage.rs`; tests: `agt_cmd_310_103_*` (#143)
+- `AGT.CMD.320.201.DSK` Front-desk chat at the top of Pepper HQ (🧪) — tests: `agt_cmd_320_201_*` (#143)
 - `AGT.CMD.310.201.DSK` Local GGUF model downloader & manager (📋)
 
 **AGT.OBJ — Space-Scoped Agent Object View**
@@ -584,6 +590,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `PLG.AIX.010.101.COR` AI plugin manifest and registration (`plugins/ai`, `plugin.toml`) (🧪)
 - `PLG.AIX.510.401.COR` Agent policy gate: effect classes, defaults, per-tool overrides, Space scope; Agent runs with Undo, approvals and Stop all (🧪) — `plugins/ai/src/agent/policy.rs`, `run.rs`; Agent run type `ENG.VLT.310.242.COR`; tests: `plg_aix_510_401_*` (#141)
 - `PLG.AIX.510.501.COR` Rules added to every agent session after the agent's prompt, oldest first (🧪) — `plugins/ai/src/agent/rules.rs`; Rule type `ENG.VLT.310.243.COR`; tests: `plg_aix_510_501_*` (#141)
+- `PLG.AIX.510.502.COR` `delegate` tool and task dispatcher for Agent Hub delegation (🧪) — `plugins/ai/src/agent/hub/`; tests: `plg_aix_510_502_*` (#143)
 - `PLG.AIX.610.103.COR` OpenAI-compatible remote speech-to-text (`POST /v1/audio/transcriptions`) (🧪) — `plugins/ai/src/voice/core/stt_openai.rs`; tests: `plg_aix_610_103_*`
 - `PLG.AIX.630.104.COR` OpenAI-compatible remote text-to-speech (`POST /v1/audio/speech`) (🧪) — `plugins/ai/src/voice/core/tts/openai.rs`; tests: `plg_aix_630_104_*`
 - `PLG.AIX.650.101.COR` Central Talk voice turn loop (STT → agent → TTS, no mic) (🧪) — `plugins/ai/src/voice/app/turn_loop.rs`; tests: `plg_aix_650_101_*`
