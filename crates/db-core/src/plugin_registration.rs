@@ -270,6 +270,7 @@ pub fn parse_property_format(raw: &str) -> PropertyFormat {
         "long_text" | "long-text" => PropertyFormat::LongText,
         "select" => PropertyFormat::Select,
         "checkbox" => PropertyFormat::Checkbox,
+        "objects" | "object" => PropertyFormat::Objects,
         _ => PropertyFormat::Text,
     }
 }

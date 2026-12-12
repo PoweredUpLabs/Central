@@ -111,8 +111,67 @@ pub fn call(vault: &VaultManager, key: &LocalApiKey, def: &ToolDef, args: &Value
         "append_note" => {
             routes::append_note_for_key(vault, key, s(args, "object_id"), s(args, "text"))
         }
+        "delegate" => delegate(vault, key, args),
         other => Err(bad(format!("unknown tool: {other}"))),
     }
+}
+
+/// `delegate` over MCP (`PLG.AIX.510.502.COR`): the caller is an outside key, so the
+/// checks are the key's own (scope `tasks:write`, Space) plus the target's: it must be an
+/// Agent that works in that Space. The Task gets Status To do and Agent = target.
+fn delegate(vault: &VaultManager, key: &LocalApiKey, args: &Value) -> ToolResult {
+    use crate::agent::hub::{
+        PROP_AGENT, PROP_DESCRIPTION, PROP_SCOPED_SPACES, PROP_STATUS, STATUS_TODO,
+    };
+    use db_core::PropertyValue;
+    let space_id = s(args, "space_id");
+    let target_id = s(args, "target_agent_id");
+    let target = routes::get_object_for_key(vault, key, target_id)?;
+    if target["object_type"].as_str() != Some(crate::agent::hub::AGENT_TYPE)
+        && target["object_type"].as_str() != Some("agent")
+    {
+        return Err(bad("target_agent_id is not an Agent"));
+    }
+    let scoped: Vec<&str> = match &target["public_properties"][PROP_SCOPED_SPACES] {
+        Value::Array(list) => list.iter().filter_map(Value::as_str).collect(),
+        Value::String(one) => vec![one.as_str()],
+        _ => Vec::new(),
+    };
+    if target["space_id"].as_str() != Some(space_id) && !scoped.contains(&space_id) {
+        return Err(bad("That agent doesn't work in this Space."));
+    }
+    let created = routes::create_task_for_key(vault, key, space_id, s(args, "title"), None, None)?;
+    let task_id = created["id"].as_str().unwrap_or_default().to_string();
+    let internal =
+        |e: db_core::VaultError| (axum::http::StatusCode::INTERNAL_SERVER_ERROR, e.to_string());
+    vault
+        .set_property_value(
+            &task_id,
+            PROP_STATUS,
+            PropertyValue::Select(STATUS_TODO.into()),
+            true,
+        )
+        .map_err(internal)?;
+    vault
+        .set_property_value(
+            &task_id,
+            PROP_AGENT,
+            PropertyValue::Objects(vec![target_id.to_string()]),
+            true,
+        )
+        .map_err(internal)?;
+    let body = s(args, "body").trim();
+    if !body.is_empty() {
+        vault
+            .set_property_value(
+                &task_id,
+                PROP_DESCRIPTION,
+                PropertyValue::Text(body.into()),
+                true,
+            )
+            .map_err(internal)?;
+    }
+    routes::get_object_for_key(vault, key, &task_id)
 }
 
 /// `tools/list` result: built-ins first, then plugin registry tools.

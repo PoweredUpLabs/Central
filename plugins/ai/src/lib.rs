@@ -49,7 +49,12 @@ impl Plugin for AiPlugin {
         voice::central_talk_env::apply_to_process(&voice);
         voice::ui::apply_voice_env_file_if_present();
         voice::ui::spawn_embedded_voice_if_enabled();
+        agent::hub::start_scanner();
         Ok(())
+    }
+
+    fn deactivate(&self, _host: &dyn Host) {
+        agent::hub::stop_scanner();
     }
 
     fn topbar(&self) -> Option<&dyn Topbar> {

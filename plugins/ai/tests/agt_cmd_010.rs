@@ -264,7 +264,7 @@ fn agt_cmd_010_501_initialize_and_tool_list() {
 
         let (_, list) = post(&app, Some(&key.token), &json!({"jsonrpc":"2.0","id":2,"method":"tools/list"})).await;
         let tools = list["result"]["tools"].as_array().unwrap();
-        assert_eq!(tools.len(), 13);
+        assert_eq!(tools.len(), 14);
         let names: Vec<&str> = tools.iter().filter_map(|t| t["name"].as_str()).collect();
         assert_eq!(names, mcp::tool_names());
         for t in tools {
@@ -273,7 +273,7 @@ fn agt_cmd_010_501_initialize_and_tool_list() {
             assert!(schema["required"].is_array(), "{t}");
             assert_eq!(schema["additionalProperties"], false, "{t}");
         }
-        assert_eq!(TOOLS.len(), 13);
+        assert_eq!(TOOLS.len(), 14);
 
         let (phost, _calls) = registry_host();
         let reg_app = mcp_app(&vault, Arc::new(HostCatalog(phost.clone())));
@@ -284,15 +284,15 @@ fn agt_cmd_010_501_initialize_and_tool_list() {
         )
         .await;
         let reg_tools = list_reg["result"]["tools"].as_array().unwrap();
-        assert_eq!(reg_tools.len(), 15);
-        assert_eq!(reg_tools[13]["name"], "tooly_do_write");
-        assert_eq!(
-            reg_tools[13]["_meta"]["central/effect"].as_str(),
-            Some("write")
-        );
-        assert_eq!(reg_tools[14]["name"], "tooly_ping");
+        assert_eq!(reg_tools.len(), 16);
+        assert_eq!(reg_tools[14]["name"], "tooly_do_write");
         assert_eq!(
             reg_tools[14]["_meta"]["central/effect"].as_str(),
+            Some("write")
+        );
+        assert_eq!(reg_tools[15]["name"], "tooly_ping");
+        assert_eq!(
+            reg_tools[15]["_meta"]["central/effect"].as_str(),
             Some("outside")
         );
 
@@ -305,7 +305,7 @@ fn agt_cmd_010_501_initialize_and_tool_list() {
         .await;
         assert_eq!(
             list_after["result"]["tools"].as_array().unwrap().len(),
-            13
+            14
         );
     });
 }
@@ -381,7 +381,7 @@ fn agt_cmd_010_201_writes_through_vault() {
         )
         .await;
         let list_ms = t0.elapsed().as_millis();
-        assert_eq!(list["result"]["tools"].as_array().unwrap().len(), 13);
+        assert_eq!(list["result"]["tools"].as_array().unwrap().len(), 14);
 
         let t0 = Instant::now();
         let task = tool(
@@ -436,7 +436,42 @@ fn agt_cmd_010_201_writes_through_vault() {
         .await;
         assert_eq!(appended["isError"], false, "{appended}");
 
+        // `delegate` (PLG.AIX.510.502, the 14th tool) makes an agent Task.
+        let agent_id = vault
+            .lock()
+            .unwrap()
+            .create_object(&space, ObjectType::Agent, "Research", None)
+            .unwrap()
+            .id;
+        let not_agent = tool(
+            &app,
+            &key.token,
+            "delegate",
+            json!({"space_id": space, "target_agent_id": note_id, "title": "Nope"}),
+        )
+        .await;
+        assert_eq!(not_agent["isError"], true, "{not_agent}");
+        let delegated = tool(
+            &app,
+            &key.token,
+            "delegate",
+            json!({"space_id": space, "target_agent_id": agent_id, "title": "Summarise open tasks", "body": "Short list"}),
+        )
+        .await;
+        assert_eq!(delegated["isError"], false, "{delegated}");
+        let delegated_id = delegated["structuredContent"]["id"].as_str().unwrap().to_string();
+
         let v = vault.lock().unwrap();
+        let dtask = v.get_object(&delegated_id).unwrap().unwrap();
+        assert_eq!(dtask.object_type, ObjectType::Task);
+        assert_eq!(
+            dtask.public_properties.get("agent"),
+            Some(&PropertyValue::Objects(vec![agent_id.clone()]))
+        );
+        assert_eq!(
+            dtask.public_properties.get("status").and_then(PropertyValue::as_text),
+            Some("To do")
+        );
         let doc = v.get_object(&task_id).unwrap().unwrap();
         assert_eq!(doc.object_type, ObjectType::Task);
         assert_eq!(
@@ -447,7 +482,7 @@ fn agt_cmd_010_201_writes_through_vault() {
             )
             .unwrap()
             .len(),
-            1,
+            2,
             "task count sees MCP writes"
         );
         assert_eq!(

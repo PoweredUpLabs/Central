@@ -128,6 +128,8 @@ Sorted by name.
 | View definition | `ENG.VLT.320.282.COR` | system | Structured (app only) | User, through view controls | View | The view's layout, filters, sorts, columns and grouping, kept together. | — (Anytype keeps it inside the query or collection) | — | Alpha |
 | Width | `ENG.VLT.320.283.COR` | system | Number | App | Image | Width in pixels. | `widthInPixels` | — | Alpha |
 | Across | `ENG.VLT.320.285.COR` | user (default) | Objects | User | Note | Related notes across the Zettelkasten, outside the Up line. Stored as `across`; shown in a note's header (#198). | — | — | Alpha |
+| Agent | `ENG.VLT.320.290.COR` | pack | Objects (Agent) | User | Task | The agent that does a delegated task. Set by the Agent Hub `delegate` tool; the dispatcher runs Tasks where it is set and Status is To do. Registered by the AI plugin; hidden with its value kept when the plugin is off (#143). | — | AI plugin (`plugins/ai`) | With pack |
+| Conversation | `ENG.VLT.320.291.COR` | pack | Objects (Conversation) | User | Task | The chat a delegated task came from; the agent's result posts back there. Registered by the AI plugin (#143); #141 also uses it on Agent run. | — | AI plugin (`plugins/ai`) | With pack |
 
 ## Counts
 
@@ -135,8 +137,8 @@ Sorted by name.
 |---|---|---|---|---|
 | system | 38 | 13 | — | 51 |
 | user (default) | 10 | 2 | — | 12 |
-| pack | — | — | 24 | 24 |
-| **Total** | **48** | **15** | **24** | **87** |
+| pack | — | — | 26 | 26 |
+| **Total** | **48** | **15** | **26** | **89** |
 
 ## Notes
 

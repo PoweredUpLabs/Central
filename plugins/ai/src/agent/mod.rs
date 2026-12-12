@@ -5,6 +5,7 @@
 
 pub mod anthropic;
 pub mod gemini;
+pub mod hub;
 pub mod openai_compat;
 pub mod pepper;
 pub mod presets;

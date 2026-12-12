@@ -14,7 +14,13 @@ fn plg_aix_110_201_describes_agent_type_pack() {
     assert_eq!(types[0].property_keys.len(), 3);
 
     let props = REG.properties();
-    assert_eq!(props.len(), 3);
+    assert_eq!(props.len(), 5);
+    // Agent Hub (#143): Agent and Conversation are object properties for delegated Tasks.
+    for key in ["agent", "conversation"] {
+        let p = props.iter().find(|p| p.key == key).unwrap();
+        assert_eq!(p.format, "objects");
+        assert!(!types[0].property_keys.contains(&key.to_string()));
+    }
     assert!(props.iter().any(|p| p.key == "routing_preference"
         && p.default.as_ref() == Some(&serde_json::json!("hybrid_local_first"))));
     assert!(props

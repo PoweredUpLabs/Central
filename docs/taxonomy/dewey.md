@@ -431,10 +431,16 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **AGT.CMD — Global Pepper HQ**
 
-- `AGT.CMD.210.201.DSK` Multi-agent command center UI (📋)
-- `AGT.CMD.210.202.DSK` Background task monitor (📋)
+- `AGT.CMD.110.202.DSK` Front-desk agent picker in the Pepper HQ header (📋) — #143 (CNTRL-F-017)
+- `AGT.CMD.210.201.DSK` Multi-agent command center UI (📋) — #143: real agents with status, provider and tier
+- `AGT.CMD.210.202.DSK` Background task monitor (📋) — #143: Recent runs replace the mock rows
 - `AGT.CMD.210.203.DSK` Procedural memory browser (📋)
+- `AGT.CMD.230.101.DSK` Agent task board in Pepper HQ (To do, In progress, Done) (📋) — #143
+- `AGT.CMD.310.101.DSK` Agents card (📋) — #143
+- `AGT.CMD.310.102.DSK` Waiting on you card (📋) — #143, lists #141's pending approvals
+- `AGT.CMD.310.103.DSK` Usage per provider card (📋) — #143; totals from `plugins/ai/src/agent/hub/usage.rs`
 - `AGT.CMD.310.201.DSK` Local GGUF model downloader & manager (📋)
+- `AGT.CMD.320.201.DSK` Front-desk chat at the top of Pepper HQ (📋) — #143; later labels the Command Center widget
 
 **AGT.OBJ — Space-Scoped Agent Object View**
 
@@ -575,6 +581,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 **PLG.AIX**
 
 - `PLG.AIX.010.101.COR` AI plugin manifest and registration (`plugins/ai`, `plugin.toml`) (🧪)
+- `PLG.AIX.510.502.COR` Agent Hub `delegate` tool and task dispatcher (🧪) — `plugins/ai/src/agent/hub/`; tests: `plg_aix_510_502_*` (#143, CNTRL-F-017; renumbered from `510.501` by #187 decision 11)
 - `PLG.AIX.610.103.COR` OpenAI-compatible remote speech-to-text (`POST /v1/audio/transcriptions`) (🧪) — `plugins/ai/src/voice/core/stt_openai.rs`; tests: `plg_aix_610_103_*`
 - `PLG.AIX.630.104.COR` OpenAI-compatible remote text-to-speech (`POST /v1/audio/speech`) (🧪) — `plugins/ai/src/voice/core/tts/openai.rs`; tests: `plg_aix_630_104_*`
 - `PLG.AIX.650.101.COR` Central Talk voice turn loop (STT → agent → TTS, no mic) (🧪) — `plugins/ai/src/voice/app/turn_loop.rs`; tests: `plg_aix_650_101_*`
@@ -614,6 +621,8 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `ENG.VLT.420.402.COR` Switching a share off revokes its UCAN and sync refuses it (📋) — #218, tests: `eng_vlt_420_402_*`
 - `ENG.VLT.420.403.COR` Append-only access audit trail (📋) — #218, tests: `eng_vlt_420_403_*`
 - `ENG.VLT.320.289.COR` Shared with: computed System property read from the ledger, never stored (📋) — #218, tests: `eng_vlt_320_289_*`
+- `ENG.VLT.320.290.COR` Agent: Objects (Agent) property on Task, who does a delegated task (pack, AI plugin) (🧪) — #143; `plugins/ai/src/agent/registration.rs`
+- `ENG.VLT.320.291.COR` Conversation: Objects (Conversation) property on Task, the chat a delegated task came from (pack, AI plugin) (🧪) — #143
 
 **ENG.SYN**
 
@@ -797,3 +806,4 @@ Figma "Central — Team Library" Getting started → Dewey index changelog.
 |---|---|---|
 | 2026-12-11 | Created changelog section; added taxonomy ↔ Figma parity rule to AGENTS.md | Claude |
 | 2026-12-12 | Added `CVS.PNL` (plugin panels) with `CVS.PNL.030.001.DSK` setup modal and `CVS.PNL.030.201.DSK` footer; added `PLG.BNK.410.301`, `410.401`, `510.101`, `510.201` (bank setup modal, CNTRL-F-050, #263). Moved from `dewey-proposed.md` | Claude |
+| 2026-12-12 | Added `PLG.AIX.510.502.COR` (Agent Hub delegate tool and dispatcher) and `AGT.CMD.110.202`, `230.101`, `310.101`, `310.102`, `310.103`, `320.201` (Pepper HQ hub screens), and properties `ENG.VLT.320.290` Agent and `320.291` Conversation, CNTRL-F-017, #143. Codes approved on the issue (owner rule, Dec 11) | Claude |

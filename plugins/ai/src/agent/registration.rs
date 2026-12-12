@@ -41,6 +41,16 @@ impl TypeRegistration for AgentTypeRegistration {
             ContributedProperty::new("temperature", "temperature", "number")
                 .with_default(json!(0.2))
                 .with_description("Sampling temperature"),
+            // Agent Hub (#143): who does a delegated Task, and the chat it came from. Both
+            // can be set on any Task; with the plugin off they are hidden and values kept.
+            ContributedProperty::new(crate::agent::hub::PROP_AGENT, "Agent", "objects")
+                .with_description("The agent that does this task"),
+            ContributedProperty::new(
+                crate::agent::hub::PROP_CONVERSATION,
+                "Conversation",
+                "objects",
+            )
+            .with_description("The chat this task came from"),
         ]
     }
 }

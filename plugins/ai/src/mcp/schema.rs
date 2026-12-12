@@ -142,6 +142,9 @@ fn s_link_objects() -> Value {
         &["object_id", "property_key", "target_ids"],
     )
 }
+fn s_delegate() -> Value {
+    crate::agent::hub::delegate::input_schema()
+}
 fn s_append_note() -> Value {
     object_schema(
         json!({
@@ -156,7 +159,7 @@ const READ: &str = db_core::SCOPE_OBJECTS_READ;
 const WRITE: &str = db_core::SCOPE_OBJECTS_WRITE;
 const TASKS: &str = db_core::SCOPE_TASKS_WRITE;
 
-/// The 13 tools, in `tools/list` order.
+/// The 14 tools, in `tools/list` order.
 pub static TOOLS: &[ToolDef] = &[
     ToolDef {
         name: "list_spaces",
@@ -248,6 +251,13 @@ pub static TOOLS: &[ToolDef] = &[
         effect: ToolEffect::Write,
         scope: WRITE,
         schema: s_append_note,
+    },
+    ToolDef {
+        name: "delegate",
+        description: "Hand a request to another agent as a Task. The agent picks it up and its result posts back.",
+        effect: ToolEffect::Write,
+        scope: TASKS,
+        schema: s_delegate,
     },
 ];
 
