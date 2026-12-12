@@ -7,7 +7,7 @@ Central is one **shell**, one **vault**, and many **Spaces**. Everything inside 
 
 This guide names **seven extension types** (what you are building), **Community Templates** (user-contributed **content** for surfaces — not code), **four ownership tiers** (who ships it and how it reaches a vault), and **six surface types** (where the user sees it in or around the shell). **Pack** is the **only container type**: it may ship **any other extension type** as a dependency (§1.6). Types, templates, tiers, and surfaces are **mostly orthogonal**: **Tools** and **Skills** have no UI of their own (Tools do work; Skills teach the agent); hosts render surfaces; **Community Templates** are content-only and do not bundle Apps, Plugins, Tools, or Skills unless wrapped in a **Pack**.
 
-**Tools** (`TOL.*`) and **surfaces** split cleanly: e.g. `tool-time-engine` is the **Tool**; Tempo canvas/widget/sidebar live on **Extension** or **Plugin** hosts in `central-shell`; dock/Wear builds are **Apps** — see §3.
+**Tools** (`TOL.*`) and **surfaces** split cleanly: e.g. `tool-time-engine` is the **Tool**; Tempo canvas/widget/sidebar live on **Extension** or **Plugin** hosts in `central-shell`; dock/Wear/phone builds are **Apps** on **`APP.*`** **(proposed)** — see §1.1 and §3.
 
 Addressing uses Dewey v4: `LLL.MMM.CCC.III.PPP`. The last segment `PPP` is a **platform** (`DSK`, `COR`, `SVR`, …), never an ownership marker. Say **property**, never relation.
 
@@ -35,9 +35,9 @@ Powerline decision order: **App → Plugin → Skill → Tool → Connector → 
 
 | Type | Role in Central | Usual location | Dewey layer |
 |------|-----------------|----------------|-------------|
-| **App** | Independent **UI + lifecycle**; boots **without** requiring the shell as host | `apps/*`, companion bins | `SHL.*`, `ENG.SRV` |
+| **App** | Independent **UI + lifecycle**; boots **without** requiring the shell as host; owns surfaces (dock, taskbar, Wear, phone) | `apps/*`, companion bins | **`APP.*` (proposed, [#370](https://github.com/PoweredUpLabs/Central/issues/370))** |
 | **Plugin** | Extends a **host** API (`central-plugin-sdk` / seams); **no** own entry point | `plugins/*` + `plugin.toml` | `PLG.*`, `AGT.*` (UI in AI plugin) |
-| **Skill** | **Agent playbook** — teaches the Central agent *when/how* to combine Tools, Connectors, Plugins | `extensions/skill-*` **(proposed)**; marketplace | **`MKT.SKL.*` (proposed)** listing; **`AGT.*` (proposed)** definition/runtime |
+| **Skill** | **Agent playbook** — teaches the Central agent *when/how* to combine Tools, Connectors, Plugins | `extensions/skill-*` **(proposed)**; marketplace | **`APP.SKL.*` (proposed)** |
 | **Tool** | **Capability / utility** — invoked by others; **no** direct user UI | `extensions/tool-*` | **`TOL.*`** |
 | **Connector** | External **auth + sync** into the vault; no product UI | `extensions/conn-*`, sync in plugins | `PLG.*` ingestion |
 | **Pack** | **Container** — signed bundle of dependencies + schema/templates | `packs/*`, `installed-surfaces` | `PCK.*` |
@@ -47,7 +47,11 @@ Powerline decision order: **App → Plugin → Skill → Tool → Connector → 
 
 **What it is**
 
-An **App** owns an **independent entry point** (`main`, container CMD, OS launcher). It can **start, run, and stop without** the Central desktop shell, even when it reads the same vault or sync (`ENG.SYN`). Examples: **`apps/central-shell`** (primary UI host), **`apps/server-node`** (headless NAS/Docker node), **`extensions/conn-github-projects`** binary **`central-github-kanban`** (operator CLI), and **(proposed)** detached Tempo **taskbar** / **Wear OS** companions that share `TOL.TIM` but ship as their own binaries.
+An **App** owns an **independent entry point** (`main`, container CMD, OS launcher / **dock icon**). It can **start, run, and stop without** the Central desktop shell, even when it reads the same vault or sync (`ENG.SYN`). Apps own the **six surface types** when the user opens a dedicated window or device build (canvas, widget, sidebar, taskbar, Wear OS, phone) — the things you click on the dock.
+
+**Dewey:** New work classifies under the **`APP`** layer **(proposed)** — module codes per app (`APP.AGT`, `APP.TIM`, …). The layer is being registered in **[#370](https://github.com/PoweredUpLabs/Central/issues/370) / CNTRL-T-041** in `docs/taxonomy/` (not in this PR). Marketplace **browse/install** UI stays on **`MKT.*`** where relevant; installed App artifacts carry **`APP.*`** ids.
+
+Examples: **`apps/central-shell`** (primary shell binary today), **Agents App** epic ([#369](https://github.com/PoweredUpLabs/Central/issues/369) / CNTRL-F-083 — first-party **App** for all Central agent workflows and six surfaces), **`apps/server-node`** (headless NAS/Docker node), **`extensions/conn-github-projects`** binary **`central-github-kanban`** (operator CLI), and **(proposed)** detached Tempo **taskbar** / **Wear OS** / **phone** companions (`APP.TIM.*`) that share `tool-time-engine` but ship as their own binaries.
 
 **What it is NOT**
 
@@ -66,12 +70,15 @@ An **App** owns an **independent entry point** (`main`, container CMD, OS launch
 
 **Dewey map**
 
-| Binary | Layer · module |
-|--------|----------------|
-| `central-shell` | `SHL.HST` (frame, tokens), `SHL.CHN` / `SHL.SPC` / `SHL.TOP` / `SHL.RSB`, Zone 4 `CVS.*` |
-| `server-node` | `ENG.SRV` |
+| Binary / product | Codes **in repo today** | **`APP.*` mapping (proposed)** |
+|------------------|-------------------------|--------------------------------|
+| `central-shell` | `SHL.HST`, `SHL.CHN` / `SHL.SPC` / `SHL.TOP` / `SHL.RSB`, Zone 4 `CVS.*` | **Flag:** shell chrome may stay **`SHL`/`CVS`**; the **shell binary** as a dock **App** may gain **`APP.HST.*`** under #370 — Powerline decides; **no code moves in this PR**. |
+| `server-node` | `ENG.SRV` | **Flag:** headless node may stay **`ENG.SRV`** or map to **`APP.SRV.*`** when the App layer lands. |
+| `central-github-kanban` | `PLG.GIT` *(proposed)* on connector lib | **Flag:** CLI **App** binary → **`APP.GIT.*` (proposed)**. |
+| **Agents App** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) | Today agent UI mostly **`PLG.AIX`**, **`AGT.*`** under **`plugins/ai`** Plugin | **`APP.AGT.*` (proposed)** — target home for command center, chat, approvals, schedules, BYO keys, voice, Skills catalogue, and mobile/Wear/taskbar surfaces. |
+| Tempo companions (taskbar / Wear / phone) | `TOL.TIM.150` / `410` patterns in docs | **`APP.TIM.*` (proposed)** — **App** hosts; engine stays **`TOL.TIM`**. |
 
-**(proposed)** `SHL.APP` — module for additional UI apps that are not the core four-zone shell (needs owner + Figma approval).
+New dock-first Apps (including Skills as **`APP.SKL`**, not a separate layer) use **`APP.<MMM>`** from first publish. See [`dewey-proposed.md`](../../taxonomy/dewey-proposed.md).
 
 ---
 
@@ -135,7 +142,7 @@ A **Skill** is a **packaged capability an AI agent** (the Central agent, `AGT.*`
 
 **Where it lives**
 
-- Extension Library **marketplace alongside Tools** — **(proposed)** Skills tab or category under marketplace UI (`MKT.SKL.*`). Install enables the skill for the Central agent in a Space (requires AI plugin / `features ai`).
+- Extension Library **marketplace alongside Tools** — browse/install via marketplace UI on **`MKT.*`** **(proposed)** (e.g. Extension Library cards); the installed skill artifact registers under **`APP.SKL.*`**. Install enables the skill for the Central agent in a Space (requires AI plugin / `features ai` until **Agents App** [#369](https://github.com/PoweredUpLabs/Central/issues/369) ships).
 
 **Packs**
 
@@ -143,12 +150,13 @@ A **Skill** is a **packaged capability an AI agent** (the Central agent, `AGT.*`
 
 **Dewey (proposed)**
 
-| Surface | Code | Notes |
-|---------|------|--------|
-| Marketplace listing | **`MKT.SKL.<MMM>`** | Browse/install skill cards next to Tools — Powerline asked for **MKT** layer with its own module |
-| Runtime / definition | **`AGT.SKL.<MMM>`** *(alternate)* | Agent runtime already uses **`AGT.*`** in `plugins/ai`; definition codes could live here instead of `MKT` |
+| Role | Code | Notes |
+|------|------|--------|
+| Skill extension type | **`APP.SKL.<MMM>`** | Skills are **`APP`**-layer artifacts (like other Apps), not **`MKT`** modules — same **`APP`** layer as [#370](https://github.com/PoweredUpLabs/Central/issues/370). |
+| Install / detail surface | **`APP.SKL.210.201.DSK`** | Pre-install summary for a skill bundle **(proposed)** |
+| Marketplace browse | **`MKT.TPL`** (or Extension Library browse slot **(proposed)**) | Storefront only; card Dewey does **not** replace **`APP.SKL`** on the artifact |
 
-*Alternative (one line):* **`MKT.SKL`** fits **storefront UI** (`MKT.TPL`, `MKT.TPK`, `MKT.THB`); **`AGT.SKL`** fits **agent definition objects** — Powerline chooses whether listing, runtime, or both get registered codes. See [`dewey-proposed.md`](../../taxonomy/dewey-proposed.md).
+See [`dewey-proposed.md`](../../taxonomy/dewey-proposed.md).
 
 **Crate / package ownership (proposed)**
 
@@ -561,7 +569,7 @@ A template bundle MUST be **self-contained** (all render assets addressable from
       "type": "skill",
       "id": "skill-reconcile-ledger",
       "version": "0.1.0",
-      "dewey": "MKT.SKL.210.201.DSK",
+      "dewey": "APP.SKL.210.201.DSK",
       "tier": "central-verified",
       "bundled": true,
       "cid": "bafy…skill-manifest"
@@ -817,9 +825,9 @@ flowchart TD
 
 1. **Signed Pack container** that installs **as one unit** on **`MKT.TPK`** and declares **`dependencies[]`** (Apps, Plugins, Skills, Tools, Connectors, Extensions) and/or **`contents`** (Community Templates, library types/properties, seeded objects, object templates)? → **Pack** (§1.6 — **only** type that may contain other extension types).  
    - **1b.** Single **content-only** portable template (§1.8.2 five ops), **no** bundled extension dependencies — hub upload? → **Community Template**; tier **Community** by default; **`HUB.TPL.*` (proposed)**. *Tie-break:* needs Tools/Plugins/Skills/schema/seed data ⇒ **Pack**, not hub template.
-2. **Own UI + lifecycle, boots independently?** → **App** (`central-shell`, `server-node`, `central-github-kanban`, Tempo taskbar/Wear **Apps**).
+2. **Own UI + lifecycle, boots independently?** → **App** (`APP.*` **(proposed)** — `central-shell`, **Agents App** [#369](https://github.com/PoweredUpLabs/Central/issues/369), `server-node`, `central-github-kanban`, Tempo taskbar/Wear/phone **`APP.TIM.*`**).
 3. **Extends a host API, no own entry point?** → **Plugin** (`central-plugin-ai`, `central-plugin-finance`). *Tie-break:* if the artifact ships with **`plugin.toml`** on `MKT.TPL`, classify **Plugin** even when most code is connector sync (`central-plugin-finance`) or hosts the Central agent (`plugins/ai`).
-4. **Packaged playbook that teaches the Central agent *when/how* to combine Tools, Connectors, and Plugins for a task** (instructions, bindings, schemas, guardrails)? → **Skill** (`MKT.SKL.*` listing **(proposed)**). *Tie-break vs **Tool**:* performs vault work or exposes MCP handlers ⇒ **Tool**, not Skill. *Tie-break vs **Plugin**:* adds shell seams or is the AI **host** (`central-plugin-ai`) ⇒ **Plugin**; Skill installs into the agent catalog only.
+4. **Packaged playbook that teaches the Central agent *when/how* to combine Tools, Connectors, and Plugins for a task** (instructions, bindings, schemas, guardrails)? → **Skill** (`APP.SKL.*` **(proposed)**). *Tie-break vs **Tool**:* performs vault work or exposes MCP handlers ⇒ **Tool**, not Skill. *Tie-break vs **Plugin**:* adds shell seams or is the AI **host** (`central-plugin-ai`) ⇒ **Plugin** until **Agents App** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) promotes the runtime; Skill installs into the agent catalogue only.
 5. **Capability invoked by others, no user-facing UI?** → **Tool** (`extensions/tool-*`, `TOL.*`).
 6. **External auth + sync, no product UI?** → **Connector** (`conn-anytype-mcp`; not the Finance **Plugin** crate as a whole).
 7. **Rust/JSON pack injector** (`install_type_pack`, CRM/JRN) without a full dependency manifest? → still **Pack** when distributed as a marketplace bundle; prefer explicit **`dependencies[]`** in new manifests.
@@ -834,7 +842,7 @@ flowchart TD
 |--|-----------|--------------|---------------|-----------------|-------------------------|
 | **App** | Dev `cargo run -p central-shell`; `central-github-kanban` | — | — | `central-shell`, `server-node` | **Yes** — `dependencies[]` **(proposed)** |
 | **Plugin** | `--features plugin-hello` | Signed Wasm `MKT.TPL` **(proposed)** | `tier = community` | `central-plugin-ai`, `central-plugin-finance` | **Yes** — e.g. `central-plugin-finance` in budgeting pack |
-| **Skill** | Dev skill manifest in workspace **(proposed)** | Third-party `MKT.SKL` **(proposed)** | Community skill after review **(proposed)** | — *(no first-party skill crate yet)* | **Yes** — `dependencies[]` `type: "skill"` **(proposed)** |
+| **Skill** | Dev skill manifest in workspace **(proposed)** | Third-party `APP.SKL` **(proposed)** | Community skill after review **(proposed)** | — *(no first-party skill crate yet; catalogue under **Agents App** #369)* | **Yes** — `dependencies[]` `type: "skill"` **(proposed)** |
 | **Tool** | Unpublished `tool-*` in workspace | Third-party `tool-*` **(proposed)** | Community `TOL` crate | `tool-time-engine`, `tool-ledger-finance`, … | **Yes** — `pack-freelance-ops` `tools[]` precursor |
 | **Connector** | `conn-github-projects` lib | Third-party `conn-*` | Community sync | `conn-anytype-mcp` | **Yes** — e.g. bank connector via `PLG.BNK` / manifest `connectors[]` |
 | **Pack** | `install_type_pack` in tests | External signed pack | Community pack on `MKT.TPK` | `pack-freelance-ops` | **N/A** — only **Pack** nests types; **Pack tier ≠ dependency tiers** (§1.6.2) |
@@ -855,9 +863,9 @@ flowchart TD
 | Contains other extension types | **No** | **No** | **No** | **No** | **No** | **Yes** (only type) | **No** | **No** |
 | Bundlable into a Pack | **Yes** | **Yes** | **Yes** | **Yes** | **Yes** | — | **Yes** | **Yes** (as `contents`, not `dependencies`) |
 | `plugin.toml` | No | **Yes** | No | No | Rare | No | No | No |
-| Dewey home | `SHL.*`, `ENG.SRV` | `PLG.*`, `AGT.*` host | **`MKT.SKL.*` / `AGT.SKL.*` (proposed)** | **`TOL.*`** | `PLG.*` ingest | **`PCK.*`** | `CVS.*`, `SHL.*`, … | **`HUB.TPL.*` (proposed)** |
+| Dewey home | **`APP.*` (proposed, #370)**; today `SHL.*` / `ENG.SRV` on shipping binaries *(migration flagged)* | `PLG.*`, `AGT.*` host *(→ **`APP.AGT.*`** #369)* | **`APP.SKL.*` (proposed)** | **`TOL.*`** | `PLG.*` ingest | **`PCK.*`** | `CVS.*`, `SHL.*`, … | **`HUB.TPL.*` (proposed)** |
 | Portable lifecycle (§1.8.2) | — | — | — | — | — | Via pack `cid` / `MKT.TPK` | — | **Upload / export / import / download / install** (hub path **proposed**) |
-| Example | `central-shell` | `central-plugin-ai` | `skill-reconcile-ledger` **(proposed)** | `tool-time-engine` | `conn-anytype-mcp` | `pack-freelance-ops` | Shell timeline UI over Tempo | Community dashboard layout on `CVS.DSH` |
+| Example | `central-shell`; **Agents App** [#369](https://github.com/PoweredUpLabs/Central/issues/369) **`APP.AGT.*`** | `central-plugin-ai` *(today)* | `skill-reconcile-ledger` **`APP.SKL.*`** **(proposed)** | `tool-time-engine` | `conn-anytype-mcp` | `pack-freelance-ops` | Shell timeline UI over Tempo | Community dashboard layout on `CVS.DSH` |
 
 ---
 
@@ -865,8 +873,9 @@ flowchart TD
 
 | Path | Type | Why this type | Tier | Dewey |
 |------|------|---------------|------|-------|
-| `apps/central-shell` | **App** (binary) + hosts **Extension** surfaces for Tools | User-launched shell; Zone 4/`SHL` UI calls `TOL.*` crates | First-party | `SHL.*`, `CVS.*` |
-| `apps/server-node` | App | Headless container/NAS entry point | First-party | `ENG.SRV` |
+| `apps/central-shell` | **App** (binary) + hosts **Extension** surfaces for Tools | User-launched shell; Zone 4/`SHL` UI calls `TOL.*` crates | First-party | `SHL.*`, `CVS.*` — **`APP.HST.*` migration flagged** (#370) |
+| **Agents App** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) | **App** **(proposed)** | Central agent workflows, six surfaces, Skills catalogue; consolidates today’s `plugins/ai` / `AGT.*` over time | First-party **(proposed)** | **`APP.AGT.*` (proposed)** |
+| `apps/server-node` | App | Headless container/NAS entry point | First-party | `ENG.SRV` — **`APP.SRV.*` migration flagged** |
 | `extensions/conn-github-projects` (`central-github-kanban`) | **App** (bin) + **Connector** (lib) | CLI **boots alone** → App; sync library → Connector | Local / FP | `PLG.GIT` *(proposed)* |
 | `plugins/ai` | Plugin | `plugin.toml`; no launch without shell + `plugin-ai` | First-party | `PLG.AIX`, `AGT.*` |
 | `plugins/finance` | Plugin | Extension Library card + seams; bank sync is connector *code inside* | First-party | `PLG.BNK` |
@@ -876,7 +885,7 @@ flowchart TD
 | `extensions/tool-time-engine` | **Tool** | Engine; canvas/widget = shell **Extension**; dock/Wear = **Apps** | First-party | `TOL.TIM` |
 | `extensions/tool-community-engine` | **Tool** | Voting capability (“community” = product name) | First-party | `TOL.VOT` |
 | `extensions/conn-anytype-mcp` | Connector | MCP bridge, no product UI | First-party | `PLG.ATP` |
-| *(not in monorepo yet)* | **Skill** | Agent playbook; marketplace / pack `dependencies[]` | Community / External **(proposed)** | `MKT.SKL.*` **(proposed)** |
+| *(not in monorepo yet)* | **Skill** | Agent playbook; marketplace / pack `dependencies[]` | Community / External **(proposed)** | **`APP.SKL.*` (proposed)** |
 | *(not in monorepo yet)* | **Community Template** | Surface layout/content; hub upload | Community | `HUB.TPL.*` **(proposed)** |
 | `extensions/hw-media-automation` | Extension | Hardware IPC, not external API connector | First-party | `PLG.MED` |
 | `extensions/hw-solana-nfc` | Extension | NFC hardware bridge | First-party | `PLG.NFC` |
@@ -891,7 +900,7 @@ flowchart TD
 | Tab | Dewey | What installs |
 |-----|-------|----------------|
 | Plugins | `MKT.TPL` | Compiled plugins (`MKT.TPL.210.201.DSK`); categories `MKT.TPL.110.101` |
-| Skills | `MKT.SKL` **(proposed)** | Agent playbooks for the Central agent — alongside Tools in Extension Library **(proposed)**; requires AI plugin / `features ai` |
+| Skills (browse) | `MKT.TPL` or Extension Library browse **(proposed)** | Discover/install skill cards; artifact Dewey **`APP.SKL.*`** — alongside Tools **(proposed)**; requires AI plugin / `features ai` until **Agents App** #369 |
 | Packs | `MKT.TPK` | Signed **`dependencies[]`** (all extension types) + **`contents`** §1.6; atomic install §1.6.3 |
 | Community Hubs | `MKT.THB` | Join/host (`HUB.CUS`); standalone template **upload / download / install** **(proposed)** |
 

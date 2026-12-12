@@ -17,7 +17,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 - CNTRL-T-039 (#366, branch `grok/cntrl-t-039-extension-taxonomy`, PR #367): Central developer
   guide `docs/developers/sdk/extension-types.md` — **seven** extension types including **Skill**
-  (`MKT.SKL.*` / `AGT.SKL.*` **proposed** — **Central agent** playbooks vs **Tool** capabilities), **Tool**
+  (`APP.SKL.*` **proposed** — **Central agent** playbooks vs **Tool** capabilities; **`APP.*` App
+  layer** #370 and **Agents App** #369 in guide), **Tool**
   (`TOL.*`, no UI); **Community Templates** (subtypes, **portability spec**, Pack **`contents`**
   kinds — Pack container + **`dependencies[]`** (`type` open-ended, incl. `skill`), exhaustive
   **`install_summary`** / **`MANIFEST.md`** one-source rule, bundlable-above-core principle, and
