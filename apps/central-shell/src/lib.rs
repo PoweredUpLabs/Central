@@ -81,6 +81,7 @@ pub use io_ui::{wire_import_export, wire_import_export_host, wire_import_export_
 pub mod local_api_host;
 pub mod marketplace_plugins;
 pub mod plugin_host;
+pub mod plugin_setup;
 pub mod plugin_ui;
 pub mod plugins;
 pub mod privacy_host;

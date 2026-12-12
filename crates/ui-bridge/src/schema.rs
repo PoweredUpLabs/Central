@@ -49,6 +49,9 @@ pub enum SchemaIntent {
         type_id: String,
         property_id: String,
         section: PropertySection,
+        /// Insert position; `None` appends (legacy attach behaviour).
+        #[serde(default)]
+        index: Option<u32>,
     },
     RemovePropertyFromType {
         type_id: String,
@@ -175,7 +178,8 @@ pub fn apply_schema_intent(vault: &VaultManager, intent: &SchemaIntent) -> Resul
             type_id,
             property_id,
             section,
-        } => vault.attach_property_to_type_section(type_id, property_id, *section),
+            index,
+        } => vault.attach_property_to_type_section(type_id, property_id, *section, *index),
         SchemaIntent::RemovePropertyFromType {
             type_id,
             property_id,

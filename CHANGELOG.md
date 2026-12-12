@@ -15,10 +15,18 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-025 (#172, branch `claude/project-thread-gyjt4o`): epic closed. `Design/design-process/design-gates.md` and `README.md` name the screens page (`55:9349`), the same-PR rule for GUI code frames, the Team Library as the component source, and Production updates once per main release. Figma: the three batch codes without a layer on the screens page (`CVS.QRY.120.202`, `CVS.QRY.120.203`, `CVS.BLK.140.002`) now have one.
+- CNTRL-F-046 (#218, branch `claude/cntrl-f-046-arch-doc-fix`): `docs/ARCHITECTURE.md` now gives Shared with its approved code `ENG.VLT.320.289` (was the stale `320.287`, which Full width owns).
 - CNTRL-F-056 (#299): Agent type and sidebar section move to the AI plugin (`TypeRegistration`, `SpaceSection` seams, `PLG.AIX.110.201.COR`).
 
 ### Added
 
+- **CNTRL-F-050 / #263** (PR #314, branch `claude/project-thread-1rvztx`, replaces draft PR #267):
+  bank setup modal. Plugins can show a setup panel in a centred modal with steps and a Back,
+  Next, Cancel, Done footer (`CVS.PNL.030.001`, `CVS.PNL.030.201`); installed plugins' commands
+  show in Ctrl+K. The Finance plugin's Connect a bank is now three steps (choose SimpleFIN or
+  Plaid, log in with the bank, map accounts, `PLG.BNK.410.*`) and a connected banks list with
+  Add bank, Sync and Disconnect (`PLG.BNK.510.*`).
 - **CNTRL-F-055 / #298** (`grok/issue-298-mcp-effect-classes`): SDK `EffectClass` on MCP tools;
   AI plugin MCP server lists and runs plugin registry tools behind the same key gate, rate limit
   and audit as built-ins.

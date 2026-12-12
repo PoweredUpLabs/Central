@@ -28,6 +28,7 @@ const AI_PLUGIN: &str = "central-plugin-ai";
 
 pub fn wire_plugin_ui(window: &CentralShell, runtime: &'static PluginRuntime) {
     sync_all(window, runtime.host());
+    crate::plugin_setup::wire(window, runtime);
 
     let weak = window.as_weak();
     let worker = runtime.worker().clone();
@@ -44,7 +45,16 @@ pub fn wire_plugin_ui(window: &CentralShell, runtime: &'static PluginRuntime) {
                 move |outcome| {
                     if let Some(window) = weak.upgrade() {
                         if let Ok(CommandOutcome::OpenPanel(panel)) = &outcome {
-                            open_plugin_panel(&window, &plugin_for_then, panel);
+                            if plugin_for_then == AI_PLUGIN {
+                                open_plugin_panel(&window, &plugin_for_then, panel);
+                            } else {
+                                crate::plugin_setup::open(
+                                    &window,
+                                    runtime,
+                                    &plugin_for_then,
+                                    panel,
+                                );
+                            }
                         }
                         #[cfg(feature = "plugin-ai")]
                         update_central_talk_toggle(&window, &plugin_for_then, &command_for_then);
@@ -132,22 +142,27 @@ pub fn wire_plugin_ui(window: &CentralShell, runtime: &'static PluginRuntime) {
         });
 
     let weak = window.as_weak();
-    runtime.on_ui_request(move |req| match req {
-        UiRequest::Refresh(Seam::Topbar)
-        | UiRequest::Refresh(Seam::StatusBar)
-        | UiRequest::Refresh(Seam::ChannelRail)
-        | UiRequest::Refresh(Seam::SpaceSection(_))
-        | UiRequest::Refresh(Seam::Settings(_)) => {
-            if let Some(window) = weak.upgrade() {
-                let space_id = window
-                    .global::<crate::CentralUiBridge>()
-                    .get_active_space_id()
-                    .to_string();
-                sync_all(&window, runtime.host());
-                sync_space_sections(&window, runtime.host(), &space_id);
+    let setup_weak = window.as_weak();
+    runtime.on_ui_request(move |req| {
+        // CVS.PNL.030.001 — panel requests go to the setup modal.
+        crate::plugin_setup::on_request(setup_weak.clone(), runtime, &req);
+        match req {
+            UiRequest::Refresh(Seam::Topbar)
+            | UiRequest::Refresh(Seam::StatusBar)
+            | UiRequest::Refresh(Seam::ChannelRail)
+            | UiRequest::Refresh(Seam::SpaceSection(_))
+            | UiRequest::Refresh(Seam::Settings(_)) => {
+                if let Some(window) = weak.upgrade() {
+                    let space_id = window
+                        .global::<crate::CentralUiBridge>()
+                        .get_active_space_id()
+                        .to_string();
+                    sync_all(&window, runtime.host());
+                    sync_space_sections(&window, runtime.host(), &space_id);
+                }
             }
+            _ => {}
         }
-        _ => {}
     });
 
     let worker = runtime.worker().clone();
@@ -384,6 +399,12 @@ pub fn sync_space_sections(window: &CentralShell, host: &PluginHost, space_id: &
 
 pub fn sync_all(window: &CentralShell, host: &PluginHost) {
     let bridge = window.global::<PluginUiBridge>();
+    crate::topbar::set_palette_commands(
+        host.commands()
+            .into_iter()
+            .map(|(plugin, c)| (plugin, c.id, c.title))
+            .collect(),
+    );
     let central_talk_open = bridge.get_central_talk_open();
 
     let launchers: Vec<UiPluginTopbarBtn> = host

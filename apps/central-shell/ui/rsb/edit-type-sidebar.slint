@@ -9,6 +9,8 @@
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { SettingRow, LayoutWidget } from "./layout-widget.slint";
 import { TemplatesWidget } from "./templates-widget.slint";
+import { PropertiesWidget } from "./properties-widget.slint";
+import { UiTypePropertyRow } from "../models.slint";
 import { UiTemplateCard } from "../models.slint";
 import {
     SidebarFrame,
@@ -34,6 +36,24 @@ export component TypeEditSidebar inherits SidebarFrame {
     in property <string> properties_view: "line";
     in property <bool> full_width;
     in property <[UiPreviewProperty]> header_properties;
+    in property <string> properties_widget_value: "";
+    in property <[UiTypePropertyRow]> header_property_rows;
+    in property <[UiTypePropertyRow]> panel_property_rows;
+    in property <[UiTypePropertyRow]> hidden_property_rows;
+    in property <[UiTypePropertyRow]> found_property_rows;
+    in property <string> header_properties_value: "";
+    in property <string> panel_properties_value: "";
+    in property <string> hidden_properties_value: "";
+    in property <string> found_properties_value: "";
+    in property <bool> show_found_properties: true;
+    in property <string> property_drag_armed: "";
+    in property <string> property_drag_from: "";
+    callback add-type-property();
+    callback property-arm-drag(string, string);
+    callback property-drop-on(string, string, int);
+    callback property-menu-action(string, string);
+    callback found-property-add(string);
+    callback remove-type-property(string);
     // SHL.RSB.320.205 (proposed, #198) — Description under the title.
     in property <bool> show_description: true;
     in-out property <bool> icon_picker_open: false;
@@ -192,18 +212,29 @@ export component TypeEditSidebar inherits SidebarFrame {
         set-default(id) => { root.set-default-template(id); }
     }
 
-    // #206 — Properties widget slot (placeholder list until the full widget lands)
-    SectionTitle { text: "Header properties"; }
-    VerticalLayout {
-        spacing: 2px;
-        accessible-role: list;
-        accessible-label: "SHL.RSB.340.101.DSK";
-        accessible-value: root.header_properties.length;
-        for prop in root.header_properties : Text {
-            text: prop.name + "  ·  " + prop.format;
-            color: CentralTokens.color-text-secondary;
-            font-size: CentralTokens.font-caption;
-        }
+    PropertiesWidget {
+        widget-value: root.properties_widget_value;
+        header_rows: root.header_property_rows;
+        panel_rows: root.panel_property_rows;
+        hidden_rows: root.hidden_property_rows;
+        found_rows: root.found_property_rows;
+        header_value: root.header_properties_value;
+        panel_value: root.panel_properties_value;
+        hidden_value: root.hidden_properties_value;
+        found_value: root.found_properties_value;
+        show_found: root.show_found_properties;
+        drag-armed-id: root.property_drag_armed;
+        drag-from-section: root.property_drag_from;
+        add-property => { root.add-type-property(); }
+        arm-drag(id, section) => { root.property-arm-drag(id, section); }
+        drop-on(id, section, index) => { root.property-drop-on(id, section, index); }
+        menu-action(id, action) => { root.property-menu-action(id, action); }
+        found-add(key) => { root.found-property-add(key); }
+        remove-property(id) => { root.remove-type-property(id); }
+        move-to-header(id) => { root.property-menu-action(id, "header"); }
+        move-to-panel(id) => { root.property-menu-action(id, "panel"); }
+        move-up(id) => { root.property-menu-action(id, "up"); }
+        move-down(id) => { root.property-menu-action(id, "down"); }
     }
 
     // SHL.RSB.220.202 — Delete type (User types only; disabled for the Space default type).

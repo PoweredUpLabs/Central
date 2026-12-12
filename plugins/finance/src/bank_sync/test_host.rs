@@ -13,6 +13,8 @@ use serde_json::Value;
 pub struct TestHost {
     pub objects: Mutex<Vec<ObjectSnapshot>>,
     pub secrets: Mutex<BTreeMap<String, String>>,
+    /// Panels the plugin asked the shell to open, newest last.
+    pub opened: Mutex<Vec<String>>,
 }
 
 impl TestHost {
@@ -129,7 +131,9 @@ impl Host for TestHost {
 
     fn refresh(&self, _seam: Seam) {}
 
-    fn open_panel(&self, _panel_id: &str) {}
+    fn open_panel(&self, panel_id: &str) {
+        self.opened.lock().unwrap().push(panel_id.to_string());
+    }
 
     fn mcp_catalog(&self) -> Result<Vec<RegisteredMcpTool>, HostError> {
         Ok(Vec::new())

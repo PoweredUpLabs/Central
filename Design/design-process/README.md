@@ -26,9 +26,16 @@ Laid out the way [`../../docs/versioning/versioning.md`](../../docs/versioning/v
 
 | Page | Holds |
 |------|-------|
-| 1 — Production | 39 GUI screens in 9 sections, plus a `10 · Workflows` section with 12 flow boards |
+| ★ Current Central UI (staging, Dec 10), `55:9349` | **The screens page.** One frame or layer per GUI code; builders add theirs in the same PR that adds the code |
+| 1 — Production | 39 GUI screens in 9 sections, plus a `10 · Workflows` section with 12 flow boards. Updated once per main release |
 | 2 — Dev / Staging | Empty. Duplicate a screen or component here to try a change |
 | 3 — Components | Icons, the UI kit (kit `0.1.0`) and the four shell parts |
+
+Components come from the **Central — Team Library** file
+(<https://www.figma.com/design/NBPi6LZ9HKe2En69WBqo7N>), the source of truth
+for components. Screens use library instances and do not define their own.
+[`design-gates.md`](design-gates.md) Gates 3 and 4 give the same-PR rule and
+the once-per-release Production update.
 
 Look and feel: Anytype's dark, quiet, object-first style. The two older Figma
 files (`Central — v4 Dewey Wireframes` and `Central — Anytype / Sovereign OS

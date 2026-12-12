@@ -63,7 +63,7 @@ fn fixture(vault: &VaultManager) -> (String, String) {
             }
         };
         vault
-            .attach_property_to_type_section(&ty.id, &id, section)
+            .attach_property_to_type_section(&ty.id, &id, section, None)
             .expect("attach");
     }
     let obj = vault

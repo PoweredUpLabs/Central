@@ -34,9 +34,18 @@ marketplace shape or NFC auth. Recommended for any new screen.
 
 ## Gate 3 — Figma Staging
 
-- Duplicate the screen or component onto **page 2 Dev / Staging** of the
-  [Figma file](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu) and
-  change it there.
+- **The screens page** is page `55:9349`, "★ Current Central UI (staging,
+  Dec 10)", of the [Figma file](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=55-9349).
+  It holds one frame or layer per GUI code, named with the code.
+- **Same PR rule:** the builder who adds a GUI code adds its frame or layer to
+  the screens page in the same PR that adds the code to
+  `docs/taxonomy/dewey.md`. Nobody waits for a separate design pass, and there
+  is no review gate before a main release (owner, Dec 10).
+- Screens use components from the Central Team Library
+  (`NBPi6LZ9HKe2En69WBqo7N`), the source of truth for components; a screen does
+  not define its own.
+- For a bigger change, duplicate the screen or component onto **page 2 Dev /
+  Staging** and change it there first.
 - Use kit components from page 3 and bind every color, gap, padding and radius
   to a `CentralTokens` variable ([`token-mapping.md`](token-mapping.md)).
 - Label it the [`labeling.md`](labeling.md) way: Dewey ID as the layer name
@@ -44,7 +53,10 @@ marketplace shape or NFC auth. Recommended for any new screen.
 
 ## Gate 4 — Promote to Production
 
-When the change is accepted (`docs/versioning/versioning.md` §4):
+**Production (page 1) is updated once per main release**, as a line in that
+release's checklist in issue #159, not per PR. Staging and production frames
+ride side by side until then. At that release
+(`docs/versioning/versioning.md` §4):
 
 1. Update the page 3 component, bump the UI kit semver and add a row to
    `docs/versioning/ui-kit-changelog.md`.

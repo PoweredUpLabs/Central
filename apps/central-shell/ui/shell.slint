@@ -36,7 +36,8 @@ import { SchemaWorkspace, SchemaUiBridge, TypeEditorScreen, PropertyEditorScreen
 import { SpaceSettingsWindow } from "space-settings.slint";
 import { ZoneTopbar } from "topbar.slint";
 import { PluginUiBridge } from "plugin-slots.slint";
-export { PluginUiBridge, UiPluginTopbarBtn, UiPluginStatusItem, UiPluginChannelPin, UiPluginSpaceSection, UiPluginSpaceRow } from "plugin-slots.slint";
+export { PluginUiBridge, UiPluginTopbarBtn, UiPluginStatusItem, UiPluginChannelPin, UiPluginSpaceSection, UiPluginSpaceRow, UiPanelNode } from "plugin-slots.slint";
+import { PluginSetupModal } from "plugin-setup-modal.slint";
 import { Sprint15ObjectChrome, Sprint15Chrome } from "sprint-15-object-chrome.slint";
 export { Sprint15Chrome } from "sprint-15-object-chrome.slint";
 import { CvsDashboard, CvsDsh } from "cvs-dsh.slint";
@@ -1385,7 +1386,10 @@ export component CentralShell inherits Window {
             CentralUiBridge.palette_query_changed(q);
         }
         open-selected(beside) => {
-            if self.open-object-id != "" {
+            // A plugin command row (Ctrl+K "Connect a bank") runs the command.
+            if self.open-object-id.starts-with("cmd:") {
+                PluginUiBridge.run-palette-command(self.open-object-id);
+            } else if self.open-object-id != "" {
                 CentralUiBridge.open_object(self.open-object-id);
             }
             self.open-object-id = "";
@@ -1395,6 +1399,13 @@ export component CentralShell inherits Window {
             CentralUiBridge.search_palette_open = false;
             CentralUiBridge.palette_create_note(title);
         }
+    }
+
+    // CVS.PNL.030.001 — plugin setup modal (bank setup and other plugin setup flows).
+    if PluginUiBridge.setup-open : PluginSetupModal {
+        width: 100%;
+        height: 100%;
+        z: 75;
     }
 
     // CVS.BLK.400.201 — New object: choose a type, then a template, as in Anytype.

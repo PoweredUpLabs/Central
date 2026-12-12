@@ -25,6 +25,10 @@ mod cvs_dsh_310_103;
 mod cvs_dsh_310_104;
 #[path = "suite/cvs_dsh_310_105.rs"]
 mod cvs_dsh_310_105;
+#[path = "suite/cvs_pnl_030_001.rs"]
+mod cvs_pnl_030_001;
+#[path = "suite/cvs_pnl_030_201.rs"]
+mod cvs_pnl_030_201;
 #[path = "suite/cvs_shr_110_101.rs"]
 mod cvs_shr_110_101;
 #[path = "suite/cvs_shr_110_102.rs"]
@@ -174,6 +178,12 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_dsh_310_105", "cvs_dsh_310_105_file_backup_widget_counts") => {
             cvs_dsh_310_105::cvs_dsh_310_105_file_backup_widget_counts()
         }
+        ("cvs_pnl_030_001", "cvs_pnl_030_001_setup_modal_opens_from_ctrl_k") => {
+            cvs_pnl_030_001::cvs_pnl_030_001_setup_modal_opens_from_ctrl_k()
+        }
+        ("cvs_pnl_030_201", "cvs_pnl_030_201_footer_moves_steps_and_closes") => {
+            cvs_pnl_030_201::cvs_pnl_030_201_footer_moves_steps_and_closes()
+        }
         ("cvs_shr_110_101", "cvs_shr_110_101_chip_counts_filter_by_kind") => {
             cvs_shr_110_101::cvs_shr_110_101_chip_counts_filter_by_kind()
         }
@@ -233,6 +243,14 @@ fn dispatch(module: &str, test: &str) {
 }
 
 const TESTS: &[(&str, &str)] = &[
+    (
+        "cvs_pnl_030_001",
+        "cvs_pnl_030_001_setup_modal_opens_from_ctrl_k",
+    ),
+    (
+        "cvs_pnl_030_201",
+        "cvs_pnl_030_201_footer_moves_steps_and_closes",
+    ),
     (
         "cvs_dsh_010_001",
         "cvs_dsh_010_001_bento_canvas_routes_widget_slots",
