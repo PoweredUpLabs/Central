@@ -17,7 +17,8 @@ secrets = true
 serve_mcp = false
 
 [contributes]
-panels = ["bank.connect"]
+panels = ["bank.connect", "bank.setup"]
+commands = ["bank.connect-a-bank", "bank.connections"]
 
 [requires]
 packs = []
