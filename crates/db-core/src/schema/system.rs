@@ -1,50 +1,5 @@
 use crate::types::{ObjectType, PropertyDefinition, PropertyKind, TypeSchema};
 
-pub fn agent_schema() -> TypeSchema {
-    TypeSchema {
-        object_type: ObjectType::Agent,
-        display_name: "Agent".to_string(),
-        description:
-            "First-class AI agent object (system/agent) with routing, tools, and memory scopes"
-                .to_string(),
-        properties: vec![
-            PropertyDefinition {
-                key: "name".to_string(),
-                kind: PropertyKind::Text,
-                required: true,
-                default_private: false,
-                description: "Agent persona name".to_string(),
-            },
-            PropertyDefinition {
-                key: "system_prompt".to_string(),
-                kind: PropertyKind::Text,
-                required: true,
-                default_private: false,
-                description: "Base system instructions".to_string(),
-            },
-            PropertyDefinition {
-                key: "routing_preference".to_string(),
-                kind: PropertyKind::Select(vec![
-                    "local_only".to_string(),
-                    "cloud_only".to_string(),
-                    "hybrid_local_first".to_string(),
-                    "hybrid_cloud_first".to_string(),
-                ]),
-                required: true,
-                default_private: false,
-                description: "Model routing preference".to_string(),
-            },
-            PropertyDefinition {
-                key: "temperature".to_string(),
-                kind: PropertyKind::Number,
-                required: false,
-                default_private: false,
-                description: "Sampling temperature".to_string(),
-            },
-        ],
-    }
-}
-
 pub fn view_schema() -> TypeSchema {
     TypeSchema {
         object_type: ObjectType::View,

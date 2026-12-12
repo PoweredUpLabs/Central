@@ -1,4 +1,6 @@
-//! Stubs for Privacy & sharing grantees (#218): `ai:voice-stt`, `ai:voice-tts`.
+//! Privacy & sharing grantees (#218): `ai:voice-stt`, `ai:voice-tts`.
+
+use central_plugin_sdk::{ContributedGrantee, Host, HostError};
 
 use crate::agent::provider::ProviderTier;
 
@@ -20,6 +22,13 @@ impl VoiceGrantees {
         }
     }
 
+    pub fn from_host(host: &dyn Host) -> Result<Self, HostError> {
+        Ok(Self {
+            stt_enabled: host.contributed_grantee_enabled(GRANTEE_VOICE_STT)?,
+            tts_enabled: host.contributed_grantee_enabled(GRANTEE_VOICE_TTS)?,
+        })
+    }
+
     pub fn block_message(&self) -> Option<&'static str> {
         if !self.stt_enabled {
             return Some("Voice paused: speech-to-text is disabled in Privacy & sharing.");
@@ -31,7 +40,7 @@ impl VoiceGrantees {
     }
 }
 
-/// Register voice HTTP backends on the privacy surface (wired in #218 step 5).
+/// Register voice HTTP backends on the privacy surface.
 #[derive(Debug, Clone)]
 pub struct VoiceGranteeDescriptor {
     pub id: &'static str,
@@ -52,4 +61,24 @@ pub fn voice_grantee_catalog() -> [VoiceGranteeDescriptor; 2] {
             tier: ProviderTier::PublicRemote,
         },
     ]
+}
+
+fn provider_tier_label(tier: ProviderTier) -> &'static str {
+    match tier {
+        ProviderTier::Local => "local",
+        ProviderTier::PrivateRemote => "private-remote",
+        ProviderTier::PublicRemote => "public-remote",
+    }
+}
+
+/// On plugin activate, ensure STT/TTS grantees exist in the access ledger.
+pub fn register_voice_grantees(host: &dyn Host) -> Result<(), HostError> {
+    for entry in voice_grantee_catalog() {
+        host.ensure_contributed_grantee(ContributedGrantee::new(
+            entry.id,
+            entry.display_name,
+            provider_tier_label(entry.tier),
+        ))?;
+    }
+    Ok(())
 }

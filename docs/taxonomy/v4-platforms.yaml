@@ -1,5 +1,5 @@
 # Dewey v4 — Platform codes (PPP, trailing segment)
-# LOCKED with LLL.MMM.SSS.FFF.PPP grammar — see dewey-draft.md.
+# LOCKED with LLL.MMM.SSS.FFF.PPP grammar — see dewey.md.
 # Supersedes platform-codes.yaml for new work.
 schemaVersion: 4
 segment: PPP

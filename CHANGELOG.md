@@ -15,7 +15,29 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-056 (#299): Agent type and sidebar section move to the AI plugin (`TypeRegistration`, `SpaceSection` seams, `PLG.AIX.110.201.COR`).
+
 ### Added
+
+- **CNTRL-F-055 / #298** (`grok/issue-298-mcp-effect-classes`): SDK `EffectClass` on MCP tools;
+  AI plugin MCP server lists and runs plugin registry tools behind the same key gate, rate limit
+  and audit as built-ins.
+
+### Changed
+
+- **CNTRL-F-054 / #297** (`grok/issue-297-pepper-memory-plugin`): Moved Pepper agent
+  runtime (`crates/agent-pepper`) and vector memory (`crates/memory-vector`) into
+  `central-plugin-ai` as `src/agent/pepper.rs` and `src/memory/`; core shell no
+  longer lists those workspace crates. Tech debt: `central-plugin-ai conn-anytype-mcp`
+  added to `plugin-core-deps-exceptions.txt` (logged in #159).
+
+### Added
+
+- **Central Talk live voice pipeline** (`CNTRL-F-018` / #144, branch
+  `grok/issue-144-live-pipeline`): Host contributed-grantee API (#218), live
+  PTT STT → agent → TTS in `plugins/ai`, conversation turn persistence via
+  `conversation_message`, and shell `PluginHost` binding for async turns;
+  tests `voice_live_pipeline`, `voice_grantees_host`.
 
 - **Central Talk voice phases C–D** (`CNTRL-F-018` / #144, branch
   `grok/issue-144-copilot-voice`): Central Talk drawer voice bar, Alt+V push-to-talk,

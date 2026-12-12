@@ -28,7 +28,6 @@ pub const SYSTEM_TYPE_KEYS: &[&str] = &[
     "file",
     "image",
     "query",
-    "system/agent",
     "system/connector",
     "system/member",
     "system/option",

@@ -52,9 +52,9 @@ use contracts::{
     KanbanCardContract, KanbanColumnContract, LegacyViewMode, ObjectId, ObjectLayout, ObjectType,
     ObjectTypeEditorContract, PropertiesViewMode, PropertyFormat, PropertyRegistryContract,
     PropertyValue, RadialClockPickerContract, SelectOptionPill, ShareDirection,
-    SharedDataDashboardContract, SharedGrantRowContract, SidebarAgentItem, SidebarContract,
-    SidebarObjectLinkItem, SidebarSpaceItem, SidebarTypeTreeNode, SidebarViewItem, SidebarViewMode,
-    SortOrder, SortRule, SpaceId, SyncHealthState, TopBarContract, ViewProperties, Visibility,
+    SharedDataDashboardContract, SharedGrantRowContract, SidebarContract, SidebarObjectLinkItem,
+    SidebarSpaceItem, SidebarTypeTreeNode, SidebarViewItem, SidebarViewMode, SortOrder, SortRule,
+    SpaceId, SyncHealthState, TopBarContract, ViewProperties, Visibility,
 };
 use db_core::model::view::ViewLayout;
 use db_core::{
@@ -465,9 +465,6 @@ pub enum UiIntent {
     ToggleFavorite {
         object_id: ObjectId,
     },
-    OpenAgentChat {
-        agent_id: ObjectId,
-    },
     OpenSpaceOverview,
     OpenToolShortcut {
         tool_id: String,
@@ -682,20 +679,17 @@ pub struct UiViewportSnapshot {
     pub gallery_thumb_cid: String,
     pub gallery_thumb_bytes: i32,
     pub clock_minute_24h: i32,
-    pub ui_space_agents: Vec<UiNavLink>,
     pub ui_space_favorites: Vec<UiNavLink>,
     pub ui_space_saved_views: Vec<UiNavLink>,
     pub ui_space_tools: Vec<UiNavLink>,
     pub ui_space_bin: Vec<UiNavLink>,
     /// When each `ui_space_bin` row was deleted, in the same order ("Dec 1").
     pub ui_space_bin_deleted: Vec<String>,
-    pub space_agents_summary: String,
     pub space_favorites_summary: String,
     pub space_saved_views_summary: String,
     pub space_tools_summary: String,
     pub space_bin_summary: String,
     pub space_type_counts: String,
-    pub active_agent_id: String,
     pub active_tool_id: String,
     pub active_saved_view_id: String,
     pub sprint19_mode: String,
@@ -801,7 +795,6 @@ impl UiViewportSnapshot {
                 types_tree: Vec::new(),
                 views: Vec::new(),
                 pinned_objects: Vec::new(),
-                agents: Vec::new(),
                 bin_item_count: 0,
                 shared_data_badge_count: 0,
                 marketplace_updates_count: 0,
@@ -893,19 +886,16 @@ impl UiViewportSnapshot {
             gallery_thumb_cid: String::new(),
             gallery_thumb_bytes: 0,
             clock_minute_24h: 540,
-            ui_space_agents: Vec::new(),
             ui_space_favorites: Vec::new(),
             ui_space_saved_views: Vec::new(),
             ui_space_tools: Vec::new(),
             ui_space_bin: Vec::new(),
             ui_space_bin_deleted: Vec::new(),
-            space_agents_summary: "0".to_string(),
             space_favorites_summary: "0".to_string(),
             space_saved_views_summary: "0".to_string(),
             space_tools_summary: "0".to_string(),
             space_bin_summary: "0".to_string(),
             space_type_counts: String::new(),
-            active_agent_id: String::new(),
             active_tool_id: String::new(),
             active_saved_view_id: String::new(),
             sprint19_mode: "widgets".to_string(),
@@ -1469,10 +1459,7 @@ impl UiViewportSnapshot {
                     }
                     self.selected_type_key = doc.object_type.canonical_name().to_string();
                     self.active_object_card = Some(doc_to_ui_card(&doc));
-                    if doc.object_type == ObjectType::Agent {
-                        self.active_agent_id = doc.id.clone();
-                        self.active_view_mode_str = "agent_chat".to_string();
-                    } else if doc.object_type == ObjectType::Query {
+                    if doc.object_type == ObjectType::Query {
                         self.open_query_object(vault, &doc);
                     } else if initial_status.is_none() {
                         // Only switch to object_editor automatically if created via global "+ New Object"
@@ -1976,16 +1963,6 @@ impl UiViewportSnapshot {
                     true,
                 );
             }
-            UiIntent::OpenAgentChat { agent_id } => {
-                if let Ok(Some(doc)) = vault.get_object(agent_id) {
-                    if doc.object_type == ObjectType::Agent {
-                        self.selected_type_key = doc.object_type.canonical_name().to_string();
-                        self.active_object_card = Some(doc_to_ui_card(&doc));
-                        self.active_agent_id = doc.id.clone();
-                        self.active_view_mode_str = "agent_chat".to_string();
-                    }
-                }
-            }
             UiIntent::OpenSpaceOverview => {
                 self.active_object_card = None;
                 self.active_view_mode_str = "space_overview".to_string();
@@ -2413,42 +2390,6 @@ impl UiViewportSnapshot {
         active_space_id: &str,
         all_space_objs: &[db_core::ObjectDoc],
     ) {
-        let agents: Vec<UiNavLink> = all_space_objs
-            .iter()
-            .filter(|doc| doc.object_type == ObjectType::Agent)
-            .map(|doc| UiNavLink {
-                done: object_is_done(doc),
-                id: doc.id.clone(),
-                title: doc.title().to_string(),
-                detail: doc
-                    .public_properties
-                    .get("routing_preference")
-                    .and_then(PropertyValue::as_text)
-                    .unwrap_or("hybrid_local_first")
-                    .to_string(),
-            })
-            .collect();
-        self.sidebar.agents = all_space_objs
-            .iter()
-            .filter(|doc| doc.object_type == ObjectType::Agent)
-            .map(|doc| SidebarAgentItem {
-                agent_id: doc.id.clone(),
-                name: doc.title().to_string(),
-                status_label: doc
-                    .public_properties
-                    .get("status")
-                    .and_then(PropertyValue::as_text)
-                    .unwrap_or("ready")
-                    .to_string(),
-                routing_badge: doc
-                    .public_properties
-                    .get("routing_preference")
-                    .and_then(PropertyValue::as_text)
-                    .unwrap_or("hybrid_local_first")
-                    .to_string(),
-            })
-            .collect();
-
         let favorite_ids = vault.list_favorite_ids(active_space_id).unwrap_or_default();
         let mut favorites: Vec<UiNavLink> = favorite_ids
             .iter()
@@ -2572,12 +2513,10 @@ impl UiViewportSnapshot {
             .collect();
         self.sidebar.bin_item_count = bin.len() as u32;
 
-        self.space_agents_summary = nav_summary(&agents);
         self.space_favorites_summary = nav_summary(&favorites);
         self.space_saved_views_summary = nav_summary(&saved_views);
         self.space_tools_summary = nav_summary(&tools);
         self.space_bin_summary = nav_summary(&bin);
-        self.ui_space_agents = agents;
         self.ui_space_favorites = favorites;
         self.ui_space_saved_views = saved_views;
         self.ui_space_tools = tools;
@@ -3198,7 +3137,7 @@ fn template_block_preview(bytes: &[u8]) -> String {
         .join("\n")
 }
 
-fn doc_to_ui_card(doc: &db_core::ObjectDoc) -> UiObjectCard {
+pub fn doc_to_ui_card(doc: &db_core::ObjectDoc) -> UiObjectCard {
     let title = doc.title().to_string();
     let status = db_core::doc_status(doc);
     let priority = match doc.public_properties.get("priority") {

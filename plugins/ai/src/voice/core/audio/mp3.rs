@@ -90,7 +90,8 @@ mod tests {
     /// 0.5 s of a 440 Hz sine, 24 kHz mono, 48 kbit/s — the Edge TTS format.
     /// Generated with:
     /// `ffmpeg -f lavfi -i sine=frequency=440:duration=0.5:sample_rate=24000 -ac 1 -b:a 48k -map_metadata -1 sine-24k.mp3`
-    const SINE_24K_MP3: &[u8] = include_bytes!("../../tests/fixtures/sine-24k.mp3");
+    const SINE_24K_MP3: &[u8] =
+        include_bytes!("../../../../tests/fixtures-voice-core/sine-24k.mp3");
 
     #[test]
     fn decodes_edge_format_mp3() {

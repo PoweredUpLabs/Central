@@ -1,5 +1,5 @@
 # Dewey v4 — Modules (MMM) per layer
-# LOCKED with LLL.MMM.SSS.FFF.PPP grammar — see dewey-draft.md.
+# LOCKED with LLL.MMM.SSS.FFF.PPP grammar — see dewey.md.
 schemaVersion: 4
 segment: MMM
 modules:
@@ -20,7 +20,7 @@ modules:
     - { code: CMD, name: Global Pepper HQ Space }
     - { code: OBJ, name: Space-Scoped Agent Object View }
     - { code: DRW, name: Slide-Over Co-Pilot Drawer }
-    - { code: RTR, name: Dual Model Router & Memory }
+    - { code: RTR, name: Dual Model Router & Memory, localPath: plugins/ai/src/agent/pepper.rs }
     - { code: ARB, name: CRDT Conflict Arbiter }
   MKT:
     - { code: STR, name: Storefront Frame & Search }
@@ -53,7 +53,7 @@ modules:
     - { code: VLT, name: Vault Core, localPath: crates/db-core }
     - { code: SYN, name: P2P Sync & UCAN, localPath: crates/db-sync }
     - { code: CAS, name: CAS Media, localPath: crates/storage-cas }
-    - { code: VEC, name: Vector Store, localPath: crates/memory-vector }
+    - { code: VEC, name: Vector Store, localPath: plugins/ai/src/memory }
     - { code: XRT, name: Wasm/IPC Host, localPath: crates/ext-runtime }
     - { code: SRV, name: Headless Docker / NAS Server Node, localPath: apps/server-node }
     - { code: QAH, name: Smoke QA }

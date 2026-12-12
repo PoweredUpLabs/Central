@@ -1,7 +1,7 @@
 # Central product roadmap
 
 > **Source of unfinished work.** Every ID in this file is **planned**. None are marked done.
-> The locked Dewey draft’s 143 IDs are all listed below, together with the harvested rows. Codes: [`docs/taxonomy/dewey-draft.md`](taxonomy/dewey-draft.md) (LOCKED).
+> The locked Dewey draft’s 143 IDs are all listed below, together with the harvested rows. Codes: [`docs/taxonomy/dewey.md`](taxonomy/dewey.md) (LOCKED).
 > Built-in types and properties (required, default, pack): [`docs/content-model/`](content-model/types.md) is the source of truth; its Alpha rows are listed under *Alpha release: built-in types and properties*.
 > Promoted inventory: [`docs/features.md`](features.md). That list stays empty until a Rust-native test passes and Joshua reviews the change.
 
@@ -350,9 +350,10 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `PLG.AIX`
 
-- [ ] `PLG.AIX.610.103.COR` OpenAI-compatible remote speech-to-text for Co-Pilot voice (#144) <!-- tests: plg_aix_610_103_* in plugins/ai -->
-- [ ] `PLG.AIX.630.104.COR` OpenAI-compatible remote text-to-speech for Co-Pilot voice (#144) <!-- tests: plg_aix_630_104_* in plugins/ai -->
-- [ ] `PLG.AIX.650.101.COR` Co-Pilot voice turn loop without microphone I/O (#144) <!-- tests: plg_aix_650_101_* in plugins/ai -->
+- [x] `PLG.AIX.110.201.COR` AI plugin registers Agent type pack (`system/agent`) and Agents sidebar section (#299) <!-- tests: plg_aix_110_201_* in plugins/ai -->
+- [ ] `PLG.AIX.610.103.COR` OpenAI-compatible remote speech-to-text for Central Talk voice (#144) <!-- tests: plg_aix_610_103_* in plugins/ai -->
+- [ ] `PLG.AIX.630.104.COR` OpenAI-compatible remote text-to-speech for Central Talk voice (#144) <!-- tests: plg_aix_630_104_* in plugins/ai -->
+- [ ] `PLG.AIX.650.101.COR` Central Talk voice turn loop without microphone I/O (#144) <!-- tests: plg_aix_650_101_* in plugins/ai -->
 - [ ] `PLG.AIX.650.102.COR` Voice barge-in cancels reply mid-turn (#144) <!-- tests: plg_aix_650_102_* in plugins/ai -->
 
 ### HUB — Public Community Spaces / Hubs
@@ -432,7 +433,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `ENG.VEC`
 
-- [ ] `ENG.VEC.210.101.COR` `crates/memory-vector` i8 quantized SIMD search <!-- tests: eng_vec_210_101_* in crates/memory-vector; not promoted pending Joshua review -->
+- [ ] `ENG.VEC.210.101.COR` `plugins/ai/src/memory` i8 quantized SIMD search <!-- tests: eng_vec_210_101_* in central-plugin-ai; not promoted pending Joshua review -->
 
 #### `ENG.XRT`
 

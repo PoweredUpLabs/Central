@@ -301,10 +301,16 @@ Send each bad frame; after each `error` event, confirm you can still send `input
 - [ ] Open Central Talk drawer (Ask Pepper / top bar). Voice bar shows idle state and focus badge (`Audio on` when focused).
   **Pass / Fail:**
 
-- [ ] Push-to-talk: hold **Alt+V** in the drawer (or toolbar voice control) → state `listening`; release → `thinking`. **Stop** returns to idle.
+- [ ] Push-to-talk: hold **Alt+V** in the drawer (or toolbar voice control) → state `listening`; release → `thinking` then live STT → agent → TTS (or status error). **Stop** returns to idle.
   **Pass / Fail:**
 
-- [ ] **Mute** skips TTS; **Interrupt** while thinking/speaking returns to listening (UI only until live TTS is wired).
+- [ ] **Mute** skips live turns; **Interrupt** while thinking/speaking returns to listening. TTS does not play when the thread is background or lacks audio focus.
+  **Pass / Fail:**
+
+- [ ] Privacy & sharing: disable **Speech-to-text (remote)** (`ai:voice-stt`) and/or **Text-to-speech (remote)** (`ai:voice-tts`); Central Talk shows the grantee block message and skips the blocked step.
+  **Pass / Fail:**
+
+- [ ] After a spoken turn, verify `conversation_message` objects for user/assistant text in the Space conversation (when the vault is connected).
   **Pass / Fail:**
 
 - [ ] Settings › Plugins › AI: set speaches (or other) STT/TTS base URLs and models; set sealed API keys; confirm `voice.env` on disk updates (no secrets in file).

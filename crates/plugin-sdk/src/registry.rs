@@ -11,9 +11,10 @@ use semver::Version;
 
 use crate::{
     effective_tier, is_compatible, mcp_slug, sdk_label, Category, ChannelPinItem, Command,
-    CommandOutcome, Host, HostError, Manifest, ObjectQuery, ObjectSnapshot, PanelEvent, PanelView,
-    Plugin, PluginError, RegisteredMcpTool, Seam, SettingValue, SettingsPage, StatusItem, Tier,
-    TierProof, TopbarLauncher, FIRST_PARTY_PREFIX,
+    CommandOutcome, ContributedGrantee, ContributedProperty, ContributedType, Host, HostError,
+    Manifest, ObjectQuery, ObjectSnapshot, PanelEvent, PanelView, Plugin, PluginError,
+    RegisteredMcpTool, Seam, SettingValue, SettingsPage, SpaceSection, SpaceSectionRow, StatusItem,
+    Tier, TierProof, TopbarLauncher, TypeRegistration, FIRST_PARTY_PREFIX,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -221,7 +222,9 @@ impl PluginHost {
             }
             e.plugin.clone()
         };
-        plugin.activate(&self.host_for(id))?;
+        let host = self.host_for(id);
+        plugin.activate(&host)?;
+        self.sync_type_registration(&plugin, &host, true)?;
         self.set_installed(id, true);
         Ok(())
     }
@@ -236,9 +239,110 @@ impl PluginHost {
             }
             e.plugin.clone()
         };
-        plugin.deactivate(&self.host_for(id));
+        let host = self.host_for(id);
+        self.sync_type_registration(&plugin, &host, false)?;
+        plugin.deactivate(&host);
         self.set_installed(id, false);
         Ok(())
+    }
+
+    /// Re-applies contributed types after the vault opens (idempotent).
+    pub fn refresh_type_registration(&self, id: &str) -> Result<(), UseError> {
+        let plugin = self.installed_plugin(id)?;
+        let host = self.host_for(id);
+        self.sync_type_registration(&plugin, &host, true)
+    }
+
+    fn sync_type_registration(
+        &self,
+        plugin: &Arc<dyn Plugin>,
+        host: &PermissionedHost,
+        install: bool,
+    ) -> Result<(), UseError> {
+        let Some(reg) = plugin.type_registration() else {
+            return Ok(());
+        };
+        let id = plugin.manifest().plugin.id.clone();
+        if install {
+            let types = reg.types();
+            let properties = reg.properties();
+            host.register_types(&id, &types, &properties)
+                .map_err(PluginError::from)?;
+        } else {
+            let keys: Vec<String> = reg.types().into_iter().map(|t| t.key).collect();
+            host.unregister_types(&id, &keys)
+                .map_err(PluginError::from)?;
+        }
+        Ok(())
+    }
+
+    /// Installed plugins' Space sidebar sections: `(plugin id, section id, title, rows, summary)`.
+    pub fn space_sections(
+        &self,
+        space_id: &str,
+    ) -> Vec<(
+        String,
+        String,
+        String,
+        String,
+        String,
+        String,
+        String,
+        Vec<SpaceSectionRow>,
+    )> {
+        let mut out = Vec::new();
+        for (id, p) in self.installed() {
+            let Some(section) = p.space_section() else {
+                continue;
+            };
+            let allowed = &p.manifest().contributes.space_sections;
+            if !allowed.iter().any(|s| s == section.section_id()) {
+                continue;
+            }
+            let host = self.host_for(&id);
+            out.push((
+                id.clone(),
+                section.section_id().to_string(),
+                section.title().to_string(),
+                section.header_dewey().to_string(),
+                section.row_dewey().to_string(),
+                section.add_dewey().to_string(),
+                section.summary(&host, space_id),
+                section.rows(&host, space_id),
+            ));
+        }
+        out
+    }
+
+    pub fn space_section_create(
+        &self,
+        plugin_id: &str,
+        space_id: &str,
+        title: &str,
+    ) -> Result<String, UseError> {
+        let p = self.installed_plugin(plugin_id)?;
+        let section = p.space_section().ok_or_else(|| UseError::Undeclared {
+            plugin: plugin_id.to_string(),
+            kind: "space section",
+            item: "(any)".to_string(),
+        })?;
+        declared(&p, "space section", section.section_id(), |m| {
+            &m.contributes.space_sections
+        })?;
+        Ok(section.create(&self.host_for(plugin_id), space_id, title)?)
+    }
+
+    pub fn space_section_open(&self, plugin_id: &str, object_id: &str) -> Result<(), UseError> {
+        let p = self.installed_plugin(plugin_id)?;
+        let section = p.space_section().ok_or_else(|| UseError::Undeclared {
+            plugin: plugin_id.to_string(),
+            kind: "space section",
+            item: "(any)".to_string(),
+        })?;
+        declared(&p, "space section", section.section_id(), |m| {
+            &m.contributes.space_sections
+        })?;
+        Ok(section.open_row(&self.host_for(plugin_id), object_id)?)
     }
 
     /// Commands of installed plugins: `(plugin id, command)`.
@@ -519,6 +623,30 @@ fn check_declared(plugin: &dyn Plugin) -> Result<(), RegisterError> {
     if plugin.channel_rail().is_some() && m.contributes.channel_pins.is_empty() {
         return Err(err("channel pin", "(any)"));
     }
+    if let Some(reg) = plugin.type_registration() {
+        for ty in reg.types() {
+            if !m.contributes.types.contains(&ty.key) {
+                return Err(err("type", &ty.key));
+            }
+        }
+        for prop in reg.properties() {
+            if !m.contributes.type_properties.contains(&prop.key) {
+                return Err(err("type property", &prop.key));
+            }
+        }
+    }
+    if plugin.space_section().is_some() && m.contributes.space_sections.is_empty() {
+        return Err(err("space section", "(any)"));
+    }
+    if let Some(section) = plugin.space_section() {
+        if !m
+            .contributes
+            .space_sections
+            .contains(&section.section_id().to_string())
+        {
+            return Err(err("space section", section.section_id()));
+        }
+    }
     Ok(())
 }
 
@@ -551,12 +679,18 @@ impl PermissionedHost {
     }
 
     fn may_write(&self, type_key: &str) -> Result<(), HostError> {
-        if self.permissions.write_types.iter().any(|t| t == type_key) {
+        if type_allowed(&self.permissions.write_types, type_key) {
             Ok(())
         } else {
             Err(self.denied(&format!("may not write `{type_key}` objects")))
         }
     }
+}
+
+/// `agent` in `plugin.toml` matches `system/agent` objects at runtime.
+fn type_allowed(allowed: &[String], type_key: &str) -> bool {
+    let short = type_key.rsplit('/').next().unwrap_or(type_key);
+    allowed.iter().any(|t| t == type_key || t == short)
 }
 
 impl Host for PermissionedHost {
@@ -566,14 +700,14 @@ impl Host for PermissionedHost {
             return Ok(Vec::new());
         }
         if let Some(t) = &q.type_key {
-            if !read.contains(t) {
+            if !type_allowed(read, t) {
                 return Ok(Vec::new());
             }
         }
         let rows = self.backend()?.query_for_plugin(&self.plugin_id, q)?;
         Ok(rows
             .into_iter()
-            .filter(|o| read.contains(&o.type_key))
+            .filter(|o| type_allowed(read, &o.type_key))
             .collect())
     }
 
@@ -604,7 +738,8 @@ impl Host for PermissionedHost {
         let backend = self.backend()?;
         let t = backend.object_type_for_plugin(&self.plugin_id, object_id)?;
         Ok(t.filter(|t| {
-            self.permissions.read_types.contains(t) || self.permissions.write_types.contains(t)
+            type_allowed(&self.permissions.read_types, t)
+                || type_allowed(&self.permissions.write_types, t)
         }))
     }
 
@@ -667,6 +802,50 @@ impl Host for PermissionedHost {
         .call_mcp(qualified, args)
         .map_err(|e| HostError::Backend(e.to_string()))
     }
+
+    fn ensure_contributed_grantee(&self, grantee: ContributedGrantee) -> Result<(), HostError> {
+        self.backend()?
+            .ensure_contributed_grantee_for_plugin(&self.plugin_id, grantee)
+    }
+
+    fn contributed_grantee_enabled(&self, key: &str) -> Result<bool, HostError> {
+        self.backend()?.contributed_grantee_enabled(key)
+    }
+
+    fn register_types(
+        &self,
+        plugin_id: &str,
+        types: &[ContributedType],
+        properties: &[ContributedProperty],
+    ) -> Result<(), HostError> {
+        if plugin_id != self.plugin_id {
+            return Err(self.denied("plugin id mismatch"));
+        }
+        let inner = self.inner()?;
+        let manifest = inner.plugins.read().expect("plugins lock");
+        let m = find(&manifest, &self.plugin_id).map(|e| e.manifest()).ok();
+        if let Some(m) = m {
+            for ty in types {
+                if !m.contributes.types.contains(&ty.key) {
+                    return Err(self.denied(&format!("undeclared type `{}`", ty.key)));
+                }
+            }
+            for prop in properties {
+                if !m.contributes.type_properties.contains(&prop.key) {
+                    return Err(self.denied(&format!("undeclared type property `{}`", prop.key)));
+                }
+            }
+        }
+        self.backend()?
+            .register_types(&self.plugin_id, types, properties)
+    }
+
+    fn unregister_types(&self, plugin_id: &str, type_keys: &[String]) -> Result<(), HostError> {
+        if plugin_id != self.plugin_id {
+            return Err(self.denied("plugin id mismatch"));
+        }
+        self.backend()?.unregister_types(&self.plugin_id, type_keys)
+    }
 }
 
 /// Backend used before the shell sets one.
@@ -706,6 +885,9 @@ impl Host for NoBackend {
         Err(HostError::Unsupported)
     }
     fn call_mcp(&self, _: &str, _: serde_json::Value) -> Result<serde_json::Value, HostError> {
+        Err(HostError::Unsupported)
+    }
+    fn contributed_grantee_enabled(&self, _: &str) -> Result<bool, HostError> {
         Err(HostError::Unsupported)
     }
 }

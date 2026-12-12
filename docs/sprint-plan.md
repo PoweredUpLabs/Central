@@ -2,7 +2,7 @@
 
 > **Promotion rule:** Roadmap → Features only after a **passing Rust test + Joshua’s review**.
 > Agents do not edit [`docs/features.md`](features.md). Leave the roadmap checkbox open.
-> Codes: [`docs/taxonomy/dewey-draft.md`](taxonomy/dewey-draft.md) (LOCKED).
+> Codes: [`docs/taxonomy/dewey.md`](taxonomy/dewey.md) (LOCKED).
 > Testing: [`docs/testing/workspace-qa.md`](testing/workspace-qa.md) · [`docs/testing/test-tags.md`](testing/test-tags.md).
 > Versions: [`docs/versioning/versioning.md`](versioning/versioning.md).
 > Stuck work: [`docs/powerline-review.md`](powerline-review.md).
@@ -116,7 +116,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Out of scope.** Do the four typed-database writes and the query in the listed order before bootstrap and the other engines. UI, HTTP, and MCP call `VaultManager::query_objects` with a `QueryCapability`. Later `ENG.VLT.230+`, `ENG.SYN.210.402`, `ENG.CAS.220`, and `ENG.SRV.020` belong to sprints 16–32.
 
-**Sprint gate.** Cargo tests in `db-core`, `db-sync`, `storage-cas`, `memory-vector`, `ext-runtime`, `server-node`, and the shell smoke. No Slint feature work.
+**Sprint gate.** Cargo tests in `db-core`, `db-sync`, `storage-cas`, `central-plugin-ai` (vector memory), `ext-runtime`, `server-node`, and the shell smoke. No Slint feature work.
 
 **In scope.**
 
@@ -127,7 +127,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `ENG.VLT.210.201.COR` Vault bootstrap — `VaultManager`, Automerge, compaction, SQLite WAL <!-- tests: eng_vlt_210_201_* in crates/db-core; not promoted pending Joshua review -->
 - `ENG.SYN.210.401.COR` `crates/db-sync` Ed25519, UCAN, Iroh QUIC P2P <!-- tests: eng_syn_210_401_* in crates/db-sync; not promoted pending Joshua review -->
 - `ENG.CAS.210.201.COR` `crates/storage-cas` BLAKE3, thumbnailer, lazy fetch <!-- tests: eng_cas_210_201_* in crates/storage-cas; not promoted pending Joshua review -->
-- `ENG.VEC.210.101.COR` `crates/memory-vector` i8 quantized SIMD search <!-- tests: eng_vec_210_101_* in crates/memory-vector; not promoted pending Joshua review -->
+- `ENG.VEC.210.101.COR` `plugins/ai/src/memory` i8 quantized SIMD search <!-- tests: eng_vec_210_101_* in central-plugin-ai; not promoted pending Joshua review -->
 - `ENG.XRT.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor <!-- tests: eng_xrt_210_201_* in crates/ext-runtime; not promoted pending Joshua review -->
 - `ENG.SRV.010.201.SVR` Headless Docker / NAS Server Node — Axum relay, CAS, intake, NTAG424 verify <!-- tests: eng_srv_010_201_* in apps/server-node; not promoted pending Joshua review -->
 - `ENG.QAH.010.101.BLD` Slint UI smoke harness & `@N-####` runner <!-- tests: eng_qah_010_101_* in apps/central-shell/tests/shell_ui_smoke.rs; not promoted pending Joshua review -->
@@ -363,7 +363,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Out of scope.** Schedules, effect traces, credential isolation, and the on-switch belong to sprints 25 and 33. Do not turn AI surfaces on by default.
 
-**Sprint gate.** Agent Slint files plus `agent-pepper` tests. Credentials stay out of prompts.
+**Sprint gate.** Agent Slint files plus Pepper router tests in `central-plugin-ai`. Credentials stay out of prompts.
 
 **In scope.**
 

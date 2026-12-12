@@ -257,6 +257,19 @@ fn vault_data_dir_from_env(
         .join("vault")
 }
 
+/// Opens agent chat chrome for a `system/agent` object (plugin Space section rows).
+pub fn focus_agent_chat(window: &CentralShell, vault: &db_core::VaultManager, object_id: &str) {
+    let Ok(Some(doc)) = vault.get_object(object_id) else {
+        return;
+    };
+    if doc.object_type != db_core::ObjectType::Agent {
+        return;
+    }
+    let bridge = window.global::<CentralUiBridge>();
+    bridge.set_active_view_mode(SharedString::from("agent_chat"));
+    bridge.set_active_object(to_slint_card(&ui_bridge::doc_to_ui_card(&doc)));
+}
+
 fn to_slint_link(link: &ui_bridge::UiNavLink) -> UiNavLink {
     UiNavLink {
         id: SharedString::from(link.id.as_str()),
@@ -473,12 +486,6 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     bridge.set_selected_type_name(SharedString::from(snapshot.selected_type_name.as_str()));
     bridge.set_selected_type_plural(SharedString::from(snapshot.selected_type_plural.as_str()));
     bridge.set_space_type_counts(SharedString::from(snapshot.space_type_counts.as_str()));
-    bridge.set_space_agents(sync_rows(
-        bridge.get_space_agents(),
-        snapshot.ui_space_agents.iter().map(to_slint_link).collect(),
-        |left, right| left.id == right.id,
-    ));
-    bridge.set_space_agents_summary(SharedString::from(snapshot.space_agents_summary.as_str()));
     bridge.set_space_favorites(sync_rows(
         bridge.get_space_favorites(),
         snapshot
@@ -515,7 +522,6 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         |left, right| left.id == right.id,
     ));
     bridge.set_space_bin_summary(SharedString::from(snapshot.space_bin_summary.as_str()));
-    bridge.set_agent_chat_id(SharedString::from(snapshot.active_agent_id.as_str()));
     bridge.set_active_tool_id(SharedString::from(snapshot.active_tool_id.as_str()));
     bridge.set_active_saved_view_id(SharedString::from(snapshot.active_saved_view_id.as_str()));
 
@@ -942,6 +948,11 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     sidebar_ui::publish_sidebar_session(window, snapshot);
     templates_ui::publish_templates_session(window, snapshot);
     object_chrome_ui::bind_chrome_and_templates(window, &snapshot.object_chrome);
+    plugin_ui::sync_space_sections(
+        window,
+        plugins::runtime().host(),
+        snapshot.sidebar.active_space_id.as_str(),
+    );
 }
 
 /// SHL.ONB.010.201 — connects every part of the main window to an open vault: the
@@ -1487,22 +1498,6 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
     let tx = ui_handle.intent_tx.clone();
     bridge.on_open_space_overview(move || {
         let _ = tx.try_send(UiIntent::OpenSpaceOverview);
-    });
-
-    let tx = ui_handle.intent_tx.clone();
-    bridge.on_open_agent(move |agent_id| {
-        let _ = tx.try_send(UiIntent::OpenAgentChat {
-            agent_id: agent_id.to_string(),
-        });
-    });
-
-    let tx = ui_handle.intent_tx.clone();
-    bridge.on_create_agent(move |name| {
-        let _ = tx.try_send(UiIntent::CreateObject {
-            type_key: "system/agent".to_string(),
-            title: name.to_string(),
-            initial_status: Some("Backlog".to_string()),
-        });
     });
 
     let tx = ui_handle.intent_tx.clone();

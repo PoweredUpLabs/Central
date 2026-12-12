@@ -6,10 +6,13 @@
 pub mod anthropic;
 pub mod gemini;
 pub mod openai_compat;
+pub mod pepper;
 pub mod presets;
 pub mod provider;
+pub mod registration;
 pub mod runtime;
 pub mod sse;
+pub mod types;
 
 pub use presets::{
     all_cloud_presets, cloud_preset_by_id, validate_all_presets, AuthHeaderStyle, CloudPreset,

@@ -1,5 +1,5 @@
 # Dewey APP segment — Central-adapted registry
-# SUPERSEDED for new Features/Roadmap addressing by Dewey v4 (dewey-draft.md).
+# SUPERSEDED for new Features/Roadmap addressing by Dewey v4 — see dewey.md.
 # Catalog ownership rows may still inform pack/tool localPath hints.
 # Source grammar adapted from grounded-rules codes/APP_REGISTRY.yaml (upstream read-only).
 # Remapped to Central Spaces, packs, and crates. Product name is Central only.
@@ -21,7 +21,7 @@ apps:
   - code: PR
     name: Pepper
     role: agent
-    localPath: crates/agent-pepper
+    localPath: plugins/ai/src/agent/pepper.rs
     note: "system/agent runtime, MCP tool registry, local/cloud inference routing. Alias LU."
 
   - code: DB

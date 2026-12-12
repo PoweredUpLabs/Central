@@ -125,9 +125,11 @@ impl PluginRuntime {
             .filter(|(_, on)| **on)
             .map(|(id, _)| id.clone())
             .collect();
-        for id in installed {
-            if let Err(e) = host.install(&id) {
+        for id in &installed {
+            if let Err(e) = host.install(id) {
                 tracing::warn!("plugin {id} not started: {e}");
+            } else {
+                bind_ai_voice_host(&host, id);
             }
         }
         Self {
@@ -172,6 +174,9 @@ impl PluginRuntime {
             if let Err(e) = self.sync_plugin_grants(&id, true) {
                 tracing::warn!("plugin {id} grants not synced: {e}");
             }
+            if let Err(e) = self.host.refresh_type_registration(&id) {
+                tracing::warn!("plugin {id} types not synced: {e}");
+            }
         }
     }
 
@@ -181,6 +186,7 @@ impl PluginRuntime {
 
     pub fn install(&self, id: &str) -> Result<(), UseError> {
         self.host.install(id)?;
+        bind_ai_voice_host(&self.host, id);
         self.sync_plugin_grants(id, true)?;
         self.set_installed(id, true);
         Ok(())
@@ -300,6 +306,16 @@ impl PluginRuntime {
 fn vault_err(e: db_core::VaultError) -> UseError {
     UseError::Plugin(central_plugin_sdk::PluginError::msg(e.to_string()))
 }
+
+#[cfg(feature = "plugin-ai")]
+fn bind_ai_voice_host(host: &PluginHost, plugin_id: &str) {
+    if plugin_id == "central-plugin-ai" {
+        central_plugin_ai::voice::app::host_ctx::bind_plugin_host(Arc::new(host.clone()));
+    }
+}
+
+#[cfg(not(feature = "plugin-ai"))]
+fn bind_ai_voice_host(_host: &PluginHost, _plugin_id: &str) {}
 
 static RUNTIME: OnceLock<PluginRuntime> = OnceLock::new();
 

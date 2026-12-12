@@ -33,9 +33,11 @@ path = "src/bin/central-talk-tray.rs"
 required-features = ["talk-tray"]
 
 [dependencies]
+async-trait.workspace = true
 axum.workspace = true
+conn-anytype-mcp.workspace = true
 axum08 = { package = "axum", version = "0.8.9", features = ["ws", "json", "macros"] }
-central-plugin-sdk = { path = "../../crates/plugin-sdk" }
+central-plugin-sdk = { path = "../../crates/plugin-sdk", features = ["host"] }
 chrono.workspace = true
 db-core.workspace = true
 local-api.workspace = true
@@ -49,6 +51,7 @@ futures-util.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 ureq.workspace = true
+uuid.workspace = true
 reqwest.workspace = true
 rubato.workspace = true
 symphonia.workspace = true
@@ -70,6 +73,10 @@ tower.workspace = true
 tokio-tungstenite = { version = "0.30.0", default-features = true }
 
 [[test]]
+name = "plg_aix_110_201"
+harness = true
+
+[[test]]
 name = "agt"
 harness = false
 
@@ -79,4 +86,12 @@ harness = true
 
 [[test]]
 name = "voice_app"
+harness = true
+
+[[test]]
+name = "voice_live_pipeline"
+harness = true
+
+[[test]]
+name = "voice_grantees_host"
 harness = true

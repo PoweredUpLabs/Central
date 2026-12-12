@@ -57,7 +57,7 @@ Sorted by name.
 
 | Name | Dewey code | Class | Opens as | Description | Anytype equivalent | Suggested pack | Target | In code today |
 |---|---|---|---|---|---|---|---|---|
-| Agent | `ENG.VLT.310.201.COR` | system | Agent chat | An AI helper scoped to one Space, with its own instructions, model choice and tool grants. Locked once AI ships; hidden until the user turns AI on. | — | — | Later | `ObjectType::Agent` |
+| Agent | `ENG.VLT.310.201.COR` | pack | Profile | An AI helper scoped to one Space, with its own instructions, model choice and tool grants. Registered by the AI plugin when it is on; hidden when the plugin is off. | — | AI plugin (`plugins/ai`) | With pack | `ObjectType::Agent` |
 | Audio | `ENG.VLT.310.202.COR` | pack | File | A sound file with a player and track details. Until the pack is installed, audio is kept as a File. | `audio` | Media files (proposed) | With pack | `ObjectType::Audio` |
 | Book | `ENG.VLT.310.203.COR` | pack | Page | A book to read or already read, with author and status. | `book` | `pack-media-library` | With pack | `ObjectType::Book` |
 | Bookmark | `ENG.VLT.310.204.COR` | user (default) | Bookmark | A saved web address that fetches a title, description and preview picture. Locked in Anytype; Central adds it after alpha. | `bookmark` | — | Later | `ObjectType::Bookmark` |
@@ -102,10 +102,10 @@ Sorted by name.
 
 | Class | Alpha | Later | With pack | Total |
 |---|---|---|---|---|
-| system | 11 | 9 | — | 20 |
+| system | 11 | 8 | — | 19 |
 | user (default) | 3 | 1 | — | 4 |
-| pack | — | — | 16 | 16 |
-| **Total** | **14** | **10** | **16** | **40** |
+| pack | — | — | 17 | 17 |
+| **Total** | **14** | **9** | **17** | **40** |
 
 ## Notes
 

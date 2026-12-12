@@ -21,6 +21,7 @@ pub mod io;
 pub mod library;
 pub mod model;
 pub mod note_header;
+pub mod plugin_registration;
 pub mod query_collection;
 pub mod release_stamp;
 pub mod schema;
@@ -67,6 +68,10 @@ pub use model::{
     TASK_STATUS_TODO,
 };
 pub use model::{property_format_of, property_format_slug};
+pub use plugin_registration::{
+    parse_layout, parse_property_format, register_plugin_types, unregister_plugin_types,
+    ContributedPropertySpec, ContributedTypeSpec,
+};
 pub use query_collection::{
     utc_day_millis, CalendarDayGroup, DeviceDisplay, InlineBlockKind, InlineBlockRows, LinkEdge,
     LinkGraph, ObjectLinkPanel, QueryEvaluation, QuerySource, SavedViewRecord,
@@ -121,19 +126,19 @@ pub use templates_ops::{
     TEMPLATE_SWITCH_OPEN_KEY,
 };
 pub use types::{
-    AgentProperties, AiTier, BinEntry, Blake3Hash, ChannelPreferences, CollectionFiling,
-    DisplayFormat, ExtensionCapabilityManifest, FilterOperator, FilterPredicate, HeaderPosition,
-    InferenceRoutePreference, JoinedCommunityHub, LegacyViewMode, LibraryPropertyDraft,
-    LocalApiAuditEntry, LocalApiKey, LocalApiKeyAccess, LocalApiKeyGrant, ObjectChangeRevision,
-    ObjectDoc, ObjectId, ObjectLayout, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig,
-    PackManifest, PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind,
-    PropertyLibraryRecord, PropertyScope, PropertySection, PropertyUsage, PropertyUsageRow,
-    PropertyValue, QueryCapability, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill,
-    ShareGrant, SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, SpaceMember,
-    TemplateSchema, TemplateStamp, TypeLibraryRecord, TypeSchema, UcanMemberCapability,
-    ViewProperties, Visibility, LOCAL_API_SCOPES, SCOPE_OBJECTS_READ, SCOPE_OBJECTS_WRITE,
-    SCOPE_PRIVATE_READ, SCOPE_TASKS_WRITE, SOURCE_TEMPLATE_ID_KEY, SOURCE_TEMPLATE_VERSION_KEY,
-    SYSTEM_ROLE_KEY, TEMPLATE_COLLECTION_ROLE, TEMPLATE_VERSION_KEY,
+    AiTier, BinEntry, Blake3Hash, ChannelPreferences, CollectionFiling, DisplayFormat,
+    ExtensionCapabilityManifest, FilterOperator, FilterPredicate, HeaderPosition,
+    JoinedCommunityHub, LegacyViewMode, LibraryPropertyDraft, LocalApiAuditEntry, LocalApiKey,
+    LocalApiKeyAccess, LocalApiKeyGrant, ObjectChangeRevision, ObjectDoc, ObjectId, ObjectLayout,
+    ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PackManifest, PropertiesViewMode,
+    PropertyDefinition, PropertyFormat, PropertyKind, PropertyLibraryRecord, PropertyScope,
+    PropertySection, PropertyUsage, PropertyUsageRow, PropertyValue, QueryCapability,
+    RegisteredProperty, RemovalHistoryEntry, SelectOptionPill, ShareGrant, SidebarViewMode,
+    SortOrder, SortRule, SpaceConfig, SpaceId, SpaceMember, TemplateSchema, TemplateStamp,
+    TypeLibraryRecord, TypeSchema, UcanMemberCapability, ViewProperties, Visibility,
+    LOCAL_API_SCOPES, SCOPE_OBJECTS_READ, SCOPE_OBJECTS_WRITE, SCOPE_PRIVATE_READ,
+    SCOPE_TASKS_WRITE, SOURCE_TEMPLATE_ID_KEY, SOURCE_TEMPLATE_VERSION_KEY, SYSTEM_ROLE_KEY,
+    TEMPLATE_COLLECTION_ROLE, TEMPLATE_VERSION_KEY,
 };
 pub use vault::{
     derive_ucan_root_cid, format_date_ms, format_deep_link, local_today_ymd, parse_date_input,

@@ -12,9 +12,14 @@ use std::sync::{Arc, Mutex};
 use central_plugin_sdk::{
     registry::PluginHost,
     serde_json::{self, json, Value},
-    Host, HostError, ObjectQuery, ObjectSnapshot, RegisteredMcpTool, Seam, SettingValue,
+    ContributedGrantee, ContributedProperty, ContributedType, Host, HostError, ObjectQuery,
+    ObjectSnapshot, RegisteredMcpTool, Seam, SettingValue,
 };
-use db_core::{ObjectDoc, ObjectType, PropertyValue, QueryCapability, VaultManager};
+use db_core::{
+    parse_layout, parse_property_format, register_plugin_types, unregister_plugin_types,
+    ContributedPropertySpec, ContributedTypeSpec, GrantAccess, GrantScope, Grantee, GranteeKind,
+    ObjectDoc, ObjectType, PropertyValue, QueryCapability, Tier, VaultManager,
+};
 use installed_surfaces::{open_connector_secret, seal_connector_secret, SealedSecret};
 use vault_keys::SecretStore;
 
@@ -370,6 +375,108 @@ impl Host for ShellHost {
 
     fn call_mcp(&self, _qualified: &str, _args: Value) -> Result<Value, HostError> {
         Err(HostError::Unsupported)
+    }
+
+    fn ensure_contributed_grantee_for_plugin(
+        &self,
+        plugin_id: &str,
+        contributed: ContributedGrantee,
+    ) -> Result<(), HostError> {
+        self.with_vault(|vault| {
+            let tier = Tier::parse(&contributed.tier)
+                .ok_or_else(|| backend(format!("unknown grantee tier `{}`", contributed.tier)))?;
+            let grantee = Grantee {
+                key: contributed.key.clone(),
+                kind: GranteeKind::Ai,
+                label: contributed.label,
+                tier: Some(tier),
+            };
+            let source = format!("plugin:{plugin_id}/grantee:{}", contributed.key);
+            let spaces = vault.list_spaces().map_err(backend)?;
+            for space in spaces {
+                let space_id = space.space_id;
+                let already = vault
+                    .list_access_grants(Some(&grantee.key))
+                    .map_err(backend)?
+                    .into_iter()
+                    .any(|g| {
+                        g.is_active()
+                            && matches!(
+                                &g.scope,
+                                GrantScope::Space { space_id: sid } if sid == &space_id
+                            )
+                    });
+                if already {
+                    continue;
+                }
+                vault
+                    .grant_access_with_source(
+                        &grantee,
+                        &GrantScope::Space {
+                            space_id: space_id.clone(),
+                        },
+                        GrantAccess::Read,
+                        Some(&source),
+                    )
+                    .map_err(backend)?;
+            }
+            Ok(())
+        })
+    }
+
+    fn contributed_grantee_enabled(&self, key: &str) -> Result<bool, HostError> {
+        self.with_vault(|vault| {
+            Ok(vault
+                .list_access_grants(Some(key))
+                .map_err(backend)?
+                .into_iter()
+                .any(|g| g.is_active()))
+        })
+    }
+
+    fn register_types(
+        &self,
+        plugin_id: &str,
+        types: &[ContributedType],
+        properties: &[ContributedProperty],
+    ) -> Result<(), HostError> {
+        self.with_vault(|vault| {
+            let types: Vec<ContributedTypeSpec> = types
+                .iter()
+                .map(|ty| ContributedTypeSpec {
+                    key: ty.key.clone(),
+                    name: ty.name.clone(),
+                    plural: ty.plural.clone(),
+                    icon: ty.icon.clone(),
+                    layout: parse_layout(&ty.layout),
+                    property_keys: ty.property_keys.clone(),
+                })
+                .collect();
+            let properties: Vec<ContributedPropertySpec> = properties
+                .iter()
+                .map(|prop| {
+                    let type_keys: Vec<String> = types
+                        .iter()
+                        .filter(|t| t.property_keys.iter().any(|k| k == &prop.key))
+                        .map(|t| t.key.clone())
+                        .collect();
+                    ContributedPropertySpec {
+                        key: prop.key.clone(),
+                        name: prop.name.clone(),
+                        format: parse_property_format(&prop.format),
+                        options: prop.options.clone(),
+                        type_keys,
+                    }
+                })
+                .collect();
+            register_plugin_types(vault, plugin_id, &types, &properties).map_err(backend)
+        })
+    }
+
+    fn unregister_types(&self, plugin_id: &str, type_keys: &[String]) -> Result<(), HostError> {
+        self.with_vault(|vault| {
+            unregister_plugin_types(vault, plugin_id, type_keys).map_err(backend)
+        })
     }
 }
 

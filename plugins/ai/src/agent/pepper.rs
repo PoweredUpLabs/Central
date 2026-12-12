@@ -1,14 +1,14 @@
+use crate::agent::types::{AgentProperties, InferenceRoutePreference};
+use crate::memory::{QuantizedVectorStore, VectorSearchMatch};
 use async_trait::async_trait;
 use conn_anytype_mcp::{
     AnytypeConnectorError, AnytypeImportSummary, AnytypeLocalClient, AnytypeMcpToolCall,
     AnytypeMcpToolOutcome, AnytypeObjectDto, AnytypePropertyDto, AnytypeSpaceDto, AnytypeTypeDto,
 };
-use db_core::types::{AgentProperties, InferenceRoutePreference};
 use db_core::{
     ConflictNotification, ObjectDoc, ObjectId, ObjectType, PropertyValue, SpaceId, SqliteIndexer,
     Visibility,
 };
-use memory_vector::{QuantizedVectorStore, VectorSearchMatch};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use thiserror::Error;
@@ -31,7 +31,7 @@ pub enum PepperError {
     #[error("serialization error: {0}")]
     Serialization(#[from] serde_json::Error),
     #[error("vector store error: {0}")]
-    VectorStore(#[from] memory_vector::VectorStoreError),
+    VectorStore(#[from] crate::memory::VectorStoreError),
     #[error("anytype MCP connector error: {0}")]
     AnytypeConnector(#[from] AnytypeConnectorError),
 }
@@ -865,9 +865,9 @@ pub fn build_conflict_resolution_prompt(conflict: &ConflictNotification) -> Stri
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::agent::types::{AgentProperties, InferenceRoutePreference};
+    use crate::memory::DEFAULT_EMBEDDING_DIM;
     use conn_anytype_mcp::{spawn_mock_anytype_server, MockAnytypeServerState};
-    use db_core::types::{AgentProperties, InferenceRoutePreference};
-    use memory_vector::DEFAULT_EMBEDDING_DIM;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     struct MockDualBackend;

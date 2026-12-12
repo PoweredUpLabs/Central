@@ -25,7 +25,7 @@ When working in this repository, prefer:
 | Feature / incident templates | [`docs/templates/`](../templates/) |
 | Win11 Slint shell | `apps/central-shell/` |
 | Vault / Objects / Spaces | `crates/db-core/` |
-| Pepper AI | `crates/agent-pepper/` |
+| Pepper AI | `plugins/ai/src/agent/pepper.rs` |
 | Packs | `packs/` |
 | Extensions / connectors | `extensions/` |
 
@@ -41,7 +41,7 @@ When working in this repository, prefer:
 - **Work tracking:** Central development work is tracked in the **Central project management** app in the owner's **Powerline** main workspace. Any item an agent adds there must be created from the **New task** template and carry the **Central** tag, so it is logged with the rest of Central's work.
 - **Properties, not relations.** Properties and relations are one concept, and Central calls it a **property** everywhere: code, UI text, Dewey titles, docs and Figma. A property that links to other objects is an **object property** (`PropertyFormat::Objects`, `PropertyValue::Object` / `Objects`, UI type `"object"`). Do not add new names with "relation" in them; the word survives only where older vaults are read (serde aliases, migration 3500, legacy format tokens).
 - **Cross-space / public sharing (N4 = A):** **no fixed pack or Type allowlist**. Any object may be shared via object-level `ShareGrant` + property visibility (`private_properties` / `public_properties`). Do not hard-block Types for sharing.
-- **Pepper** is a first-class `system/agent` object (`crates/agent-pepper`). Local-first routing preferences stay user-supplied; never commit API keys.
+- **Pepper** is a first-class `system/agent` object (`plugins/ai/src/agent/pepper.rs`). Local-first routing preferences stay user-supplied; never commit API keys.
 - **NFC** gates must use NTAG424 **challenge-response**; UID-only auth is forbidden.
 - Installable **Packs** and **extensions** should stand alone against an empty hub/vault where practical; optional cross-pack facts require an explicit user grant (adapted marketplace isolation rule).
 - **License (N5 = A):** stay **MIT**. White-label / BSL commercial packaging is out of scope for the Grounded Rules import — do not add a white-label catalog row.

@@ -176,13 +176,16 @@ cargo build -p central-shell --features plugin-ai
 | Field | Value |
 | --- | --- |
 | **Depends on** | Phase 1 |
+| **Landed** | CNTRL-F-055 / #298 |
 
-**Scope:** `tools/list` and `tools/call` for plugin-registered MCP tools; extend `eng_xrt_510_501_*`.
+**Scope:** `EffectClass` on `McpTool` in `central-plugin-sdk`; the AI plugin MCP server merges
+plugin registry tools into `tools/list`, routes `tools/call` through `Host::call_mcp`, and maps
+`Read`/`Write` to API-key scopes (other classes refused to keys until #141).
 
 **Tests**
 
 ```bash
-cargo test -p db-core eng_xrt_510_501
+cargo test -p central-plugin-sdk --features host eng_xrt_510_501
 cargo test -p central-plugin-ai --test agt_cmd_010
 ```
 
@@ -291,7 +294,7 @@ cargo test -p central-shell --features plugin-ai shl_top_150_201
 | --- | --- |
 | **Depends on** | Phases 5–7 |
 
-**Scope:** `eng_ops_080_102_*`, `PLG.AIX` in taxonomy, `scripts/release.sh --with-ai`, dewey-draft + roadmap rows, Figma screens.
+**Scope:** `eng_ops_080_102_*`, `PLG.AIX` in taxonomy, `scripts/release.sh --with-ai`, dewey-index + roadmap rows, Figma screens.
 
 **Tests**
 

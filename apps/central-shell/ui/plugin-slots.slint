@@ -29,16 +29,41 @@ export struct UiPluginChannelPin {
     selected: bool,
 }
 
+export struct UiPluginSpaceRow {
+    object-id: string,
+    title: string,
+    detail: string,
+}
+
+export struct UiPluginSpaceSection {
+    plugin-id: string,
+    section-id: string,
+    title: string,
+    header-dewey: string,
+    row-dewey: string,
+    add-dewey: string,
+    summary: string,
+    rows: [UiPluginSpaceRow],
+    create-open: bool,
+    new-name: string,
+    active-row-id: string,
+}
+
 export global PluginUiBridge {
     in-out property <[UiPluginTopbarBtn]> topbar-launchers: [];
     in-out property <[UiPluginStatusItem]> status-items: [];
     in-out property <[UiPluginChannelPin]> channel-pins: [];
+    in-out property <[UiPluginSpaceSection]> space-sections: [];
     in-out property <bool> central-talk-open: false;
 
     callback run-plugin-command(string, string);
     callback activate-channel-pin(string, string);
     callback toggle-central-talk-shortcut();
     callback voice-ptt-toggle();
+    callback toggle-space-section-create(string, string);
+    callback set-space-section-name(string, string, string);
+    callback create-space-section-row(string, string, string);
+    callback open-space-section-row(string, string, string);
 }
 
 export component PluginTopbarLauncher inherits Rectangle {

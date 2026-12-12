@@ -1,8 +1,9 @@
 //! Central's optional AI plugin crate (`PLG.AIX`, CNTRL-F-028 / #187).
 
+use agent::registration::{AgentTypeRegistration, AgentsSpaceSection};
 use central_plugin_sdk::{
     export_plugin, ChannelRail, Commands, Host, Manifest, Panels, Plugin, PluginError,
-    SettingValue, Settings, StatusBar, Topbar,
+    SettingValue, Settings, SpaceSection, StatusBar, Topbar, TypeRegistration,
 };
 
 export_plugin!(AiPlugin::default);
@@ -12,6 +13,7 @@ pub mod agt_ui;
 pub mod assistant;
 pub mod chrome;
 pub mod mcp;
+pub mod memory;
 pub mod voice;
 
 use chrome::AiChrome;
@@ -40,8 +42,9 @@ impl Plugin for AiPlugin {
         plugin_manifest()
     }
 
-    fn activate(&self, _host: &dyn Host) -> Result<(), PluginError> {
-        voice::app::register_voice_grantees_stub();
+    fn activate(&self, host: &dyn Host) -> Result<(), PluginError> {
+        voice::app::register_voice_grantees(host)?;
+        voice::app::conversation_turn::bind_conversation_sink();
         let voice = voice::central_talk_env::CentralTalkVoiceEnv::load();
         voice::central_talk_env::apply_to_process(&voice);
         voice::ui::apply_voice_env_file_if_present();
@@ -66,6 +69,14 @@ impl Plugin for AiPlugin {
     }
     fn panels(&self) -> Option<&dyn Panels> {
         Some(&self.chrome)
+    }
+
+    fn type_registration(&self) -> Option<&dyn TypeRegistration> {
+        Some(&AgentTypeRegistration)
+    }
+
+    fn space_section(&self) -> Option<&dyn SpaceSection> {
+        Some(&AgentsSpaceSection)
     }
 }
 

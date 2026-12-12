@@ -56,9 +56,9 @@ The full stack, data model and guardrails are in
 | `apps/central-shell` | The desktop app: Slint UI (`ui/`) and the Rust that drives it (`src/`) | `SHL`, `CVS`, `AGT`, `MKT` |
 | `crates/ui-bridge` | Turns vault data into Slint models | `SHL`, `CVS` |
 | `crates/db-core` | Vault, objects, types, properties, queries | `ENG.VLT` |
-| `crates/db-sync`, `storage-cas`, `memory-vector`, `ext-runtime` | Sync, files, vectors, plugin host | `ENG.SYN`, `ENG.CAS`, `ENG.VEC`, `ENG.XRT` |
+| `crates/db-sync`, `storage-cas`, `ext-runtime` | Sync, files, plugin host | `ENG.SYN`, `ENG.CAS`, `ENG.XRT` |
 | `crates/editor-block` | Block editor model | `CVS.BLK` |
-| `crates/agent-pepper`, `voice-*` | AI agent and voice (moving to the AI plugin crate, #187) | `AGT` |
+| `plugins/ai` | Pepper agent, vector memory, voice, MCP (optional `plugin-ai`, #187) | `AGT`, `PLG.AIX`, `ENG.VEC` |
 | `extensions/` | Tools (`tool-*`), connectors (`conn-*`), hardware bridges (`hw-*`) | `TOL`, `PLG` |
 | `packs/` | Installable packs of types, views and templates | `PCK` |
 | `docs/` | Governance, catalog, roadmap and tests ([`docs/README.md`](../README.md)) | `ENG.OPS` |
@@ -93,7 +93,7 @@ Every part of Central has an address: `LLL.MMM.SSS.FFF.PPP`, for example
 - `FFF` is the job (100s read, 200s write, 300s keys and drag…).
 - `PPP` is the platform (`DSK` desktop shell, `COR` shared core).
 
-The rules are in [`docs/taxonomy/dewey-draft.md`](../taxonomy/dewey-draft.md).
+The rules are in [`docs/taxonomy/dewey.md`](../taxonomy/dewey.md).
 New codes go to [`dewey-proposed.md`](../taxonomy/dewey-proposed.md) and need the
 owner's OK.
 
