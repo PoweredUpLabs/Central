@@ -1,7 +1,7 @@
 # Current focus — read this before you start
 
 > Handoff for any agent or person joining Central work. Last updated
-> 2026-12-11 (UTC). Update this file when the focus changes, and
+> 2026-12-12 (UTC). Update this file when the focus changes, and
 > add what you did to [`CHANGELOG.md`](../../CHANGELOG.md).
 >
 > Statements marked **(chat)** come from Powerline's decisions in the project
@@ -28,6 +28,10 @@ whether one of the open PRs below already changes it, and branch from that
 work or wait for it to merge.
 
 ## 2. Where things were left
+
+**2026-12-12:** CNTRL-F-015 (#141) part 2 (Grokbot, `grok/issue-141-part2-screens`) lands the
+Agent Hub safety Slint screens on `plugins/ai/ui/agt/` (approval card, Waiting on you, Stop all,
+run trace, Tool grants picker). Part 1 (policy, runs, Undo) merged as PR #325.
 
 **2026-12-11:** F-028 phase 4 (#298 / CNTRL-F-055) adds MCP `EffectClass` on plugin tools and
 exposes registry tools on the AI plugin MCP server. Phase 3 (#297 / CNTRL-F-054) moved

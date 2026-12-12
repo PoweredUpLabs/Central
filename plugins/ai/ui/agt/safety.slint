@@ -1,0 +1,209 @@
+import { CentralTokens } from "../../../../apps/central-shell/ui/design-tokens.slint";
+import { SurfaceCard } from "chrome.slint";
+
+export component GrantModeButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> active;
+    in property <bool> enabled: true;
+    callback pressed();
+    width: 56px;
+    height: 26px;
+    border-radius: CentralTokens.radius-full;
+    background: active ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-canvas;
+    opacity: enabled ? 1.0 : 0.35;
+    Text {
+        text: root.label;
+        color: active ? CentralTokens.color-text-primary : CentralTokens.color-text-muted;
+        font-size: CentralTokens.font-caption;
+        font-weight: active ? 700 : 400;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    TouchArea {
+        enabled: root.enabled;
+        clicked => {
+            root.pressed();
+        }
+    }
+}
+
+export component GrantPolicyRow inherits Rectangle {
+    in property <string> tool-name;
+    in property <string> mode: "allow";
+    in property <bool> allow-enabled: true;
+    in property <bool> ask-enabled: true;
+    in property <bool> never-enabled: true;
+    callback mode-chosen(string);
+    height: 32px;
+    border-radius: CentralTokens.radius-sm;
+    background: CentralTokens.color-bg-canvas;
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-xs;
+        spacing: CentralTokens.spacing-sm;
+        Text {
+            text: root.tool-name;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-caption;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+        HorizontalLayout {
+            spacing: 4px;
+            GrantModeButton {
+                label: "Allow";
+                active: root.mode == "allow";
+                enabled: root.allow-enabled;
+                pressed => {
+                    root.mode-chosen("allow");
+                }
+            }
+            GrantModeButton {
+                label: "Ask";
+                active: root.mode == "ask";
+                enabled: root.ask-enabled;
+                pressed => {
+                    root.mode-chosen("ask");
+                }
+            }
+            GrantModeButton {
+                label: "Never";
+                active: root.mode == "never";
+                enabled: root.never-enabled;
+                pressed => {
+                    root.mode-chosen("never");
+                }
+            }
+        }
+    }
+}
+
+export component ApprovalCard inherits Rectangle {
+    in property <string> agent-name;
+    in property <string> tool-name;
+    in property <string> target-summary;
+    in property <string> args-summary;
+    in property <string> policy-badge;
+    callback allow-once();
+    callback decline();
+    border-radius: CentralTokens.radius-md;
+    border-width: 1px;
+    border-color: CentralTokens.color-accent-warning;
+    background: CentralTokens.color-bg-surface-card;
+    VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+        Text {
+            text: root.agent-name + " wants to run " + root.tool-name;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+            wrap: word-wrap;
+        }
+        if root.target-summary != "": Text {
+            text: "Target · " + root.target-summary;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            wrap: word-wrap;
+        }
+        Text {
+            text: root.args-summary;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            wrap: word-wrap;
+        }
+        Text {
+            text: root.policy-badge;
+            color: CentralTokens.color-accent-warning;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+        }
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-sm;
+            allow-once-btn := Rectangle {
+                horizontal-stretch: 1;
+                height: 32px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-accent-success;
+                accessible-role: button;
+                accessible-label: "AGT.OBJ.310.201.DSK";
+                accessible-value: "Allow once";
+                Text {
+                    text: "Allow once";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    clicked => {
+                        root.allow-once();
+                    }
+                }
+            }
+            decline-btn := Rectangle {
+                horizontal-stretch: 1;
+                height: 32px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-tag-red-bg;
+                accessible-role: button;
+                accessible-label: "AGT.OBJ.310.201.DSK";
+                accessible-value: "Decline";
+                Text {
+                    text: "Decline";
+                    color: CentralTokens.color-tag-red-fg;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    clicked => {
+                        root.decline();
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component WaitingApprovalRow inherits Rectangle {
+    in property <string> agent-name;
+    in property <string> tool-name;
+    in property <string> summary;
+    callback pressed();
+    height: 40px;
+    border-radius: CentralTokens.radius-sm;
+    background: CentralTokens.color-bg-canvas;
+    border-width: 1px;
+    border-color: CentralTokens.color-accent-warning;
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-sm;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            Text {
+                text: root.tool-name + " · " + root.agent-name;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                overflow: elide;
+            }
+            Text {
+                text: root.summary;
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                overflow: elide;
+            }
+        }
+    }
+    TouchArea {
+        clicked => {
+            root.pressed();
+        }
+    }
+}

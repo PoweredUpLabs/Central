@@ -38,8 +38,42 @@ export component AgtWorkspaceHost inherits Window {
                     color: CentralTokens.color-accent-pepper-ai;
                     font-size: CentralTokens.font-body-sm;
                     vertical-alignment: center;
+                }
+                Text {
+                    text: AgtBridge.safety-line;
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
                     horizontal-stretch: 1;
                 }
+                stop-all-btn := Rectangle {
+                    width: 112px;
+                    height: 34px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: CentralTokens.color-status-danger-revoke;
+                    accessible-role: button;
+                    accessible-label: "AGT.CMD.110.201.DSK";
+                    accessible-value: AgtBridge.stop-all-value();
+                    Text {
+                        text: "Stop all";
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => {
+                            AgtBridge.invoke-stop-all();
+                        }
+                    }
+                }
+            }
+            if AgtBridge.safety-banner != "": Text {
+                text: AgtBridge.safety-banner;
+                color: CentralTokens.color-accent-warning;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
             }
             AgtConflictCard { }
             AgtCommandCenter {

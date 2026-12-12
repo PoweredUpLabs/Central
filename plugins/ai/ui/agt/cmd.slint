@@ -1,6 +1,7 @@
 import { CentralTokens } from "../../../../apps/central-shell/ui/design-tokens.slint";
 import { AgtBridge } from "bridge.slint";
 import { SurfaceCard } from "chrome.slint";
+import { WaitingApprovalRow } from "safety.slint";
 
 component AgentRow inherits Rectangle {
     in property <int> index;
@@ -222,6 +223,98 @@ export component AgtCommandCenter inherits VerticalLayout {
             route: AgtBridge.route-caption(AgtBridge.route-for(2));
             pressed => {
                 AgtBridge.select-agent(2);
+            }
+        }
+    }
+
+    waiting-card := SurfaceCard {
+        heading: "Waiting on you";
+        accessible-role: list;
+        accessible-label: "AGT.CMD.210.208.DSK";
+        accessible-value: AgtBridge.waiting-value();
+        Text {
+            text: AgtBridge.waiting-count + " tool calls need your answer before they run";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+        }
+        if AgtBridge.waiting-count >= 1: wait-row-0 := WaitingApprovalRow {
+            agent-name: AgtBridge.wait-0-agent;
+            tool-name: AgtBridge.wait-0-tool;
+            summary: AgtBridge.wait-0-summary;
+            pressed => {
+                AgtBridge.stage-approval();
+            }
+        }
+        if AgtBridge.waiting-count >= 2: wait-row-1 := WaitingApprovalRow {
+            agent-name: AgtBridge.wait-1-agent;
+            tool-name: AgtBridge.wait-1-tool;
+            summary: AgtBridge.wait-1-summary;
+            pressed => {
+                AgtBridge.stage-approval();
+            }
+        }
+        if AgtBridge.waiting-count == 0: Text {
+            text: "Nothing waiting";
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+        }
+    }
+
+    run-trace-card := SurfaceCard {
+        heading: "Agent run trace";
+        accessible-role: region;
+        accessible-label: "AGT.CMD.210.205.DSK";
+        accessible-value: AgtBridge.run-trace-value();
+        Text {
+            text: AgtBridge.run-provider + " · " + AgtBridge.run-model + " · " + AgtBridge.run-tokens + " tokens";
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            wrap: word-wrap;
+        }
+        Text {
+            text: "Status · " + AgtBridge.run-status;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+        }
+        Text {
+            text: "Tools · " + AgtBridge.run-tools;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-caption;
+            wrap: word-wrap;
+        }
+        Text {
+            text: "Changed · " + AgtBridge.run-changed;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+        }
+        if AgtBridge.run-undo-line != "": Text {
+            text: AgtBridge.run-undo-line;
+            color: CentralTokens.color-accent-warning;
+            font-size: CentralTokens.font-caption;
+            wrap: word-wrap;
+        }
+        undo-run-btn := Rectangle {
+            width: 120px;
+            height: 32px;
+            border-radius: CentralTokens.radius-sm;
+            background: AgtBridge.run-status == "Undone" ? CentralTokens.color-bg-surface-elevated : CentralTokens.color-accent-primary;
+            accessible-role: button;
+            accessible-label: "AGT.CMD.210.205.DSK";
+            accessible-value: "Undo";
+            Text {
+                text: "Undo";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                enabled: AgtBridge.run-status != "Undone" && AgtBridge.run-status != "Waiting";
+                clicked => {
+                    AgtBridge.invoke-undo-run();
+                }
             }
         }
     }
