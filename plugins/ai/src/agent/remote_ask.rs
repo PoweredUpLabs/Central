@@ -146,11 +146,7 @@ mod tests {
             Ok(Vec::new())
         }
 
-        fn call_mcp(
-            &self,
-            _qualified: &str,
-            _args: Value,
-        ) -> Result<Value, HostError> {
+        fn call_mcp(&self, _qualified: &str, _args: Value) -> Result<Value, HostError> {
             Ok(Value::Null)
         }
     }

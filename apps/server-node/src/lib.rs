@@ -8,9 +8,8 @@ mod node;
 mod store;
 mod sync;
 
-pub use agent_ask::{
-    AgentAskHttpRequest, AgentAskHttpResponse, AgentAskRelay, AgentAskWire, AGENT_ASK_ALPN,
-};
+pub use agent_ask::{AgentAskHttpRequest, AgentAskHttpResponse, AgentAskRelay, AGENT_ASK_ALPN};
+pub use db_sync::{run_desktop_session, AgentAskWire};
 
 pub use auth::{HttpAuth, NodeAuth};
 pub use blobs::{BlobMessage, NodeBlobStore, BLOB_ALPN};

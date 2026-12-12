@@ -753,7 +753,13 @@ impl Host for PermissionedHost {
     }
 
     fn setting(&self, key: &str) -> Option<SettingValue> {
-        self.backend().ok()?.setting(&self.qualify(key))
+        let backend = self.backend().ok()?;
+        let qualified = if key.starts_with("central/") {
+            key.to_string()
+        } else {
+            self.qualify(key)
+        };
+        backend.setting(&qualified)
     }
 
     fn secret(&self, key: &str) -> Result<Option<String>, HostError> {

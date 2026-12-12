@@ -51,6 +51,7 @@ impl Plugin for AiPlugin {
         voice::ui::apply_voice_env_file_if_present();
         voice::ui::spawn_embedded_voice_if_enabled();
         agent::schedule::spawn_schedule_loop();
+        agent::remote_relay::spawn_agent_ask_relay();
         Ok(())
     }
 
