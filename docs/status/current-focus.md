@@ -29,18 +29,20 @@ work or wait for it to merge.
 
 ## 2. Where things were left
 
+**2026-12-12:** CNTRL-T-040 (#368, Grokbot, branch `grok/cntrl-t-040-central-agent-rename`): user-facing rename of the built-in AI agent from Pepper to Central agent / Central Agent, and global command surface labels to **Agent CC**, in shell and AI plugin UI, docs (`dewey.md` / `dewey-proposed.md` **0.2.1** PATCH per Powerline), Design notes, and comments. Code identifiers left unchanged for Powerline (#368).
+
 **2026-12-12:** CNTRL-F-081 (#351, Grokbot, PR #357): shared `VaultKeyField` with word-bar blur preview, eye reveal and copy on vault key entry, display and Settings verification.
 
 **2026-12-12:** CNTRL-F-080 (#350, Grokbot): vault key stored in the OS credential manager (merged on `staging`).
 
 **2026-12-12:** CNTRL-F-019 (#145, Grokbot) Part A (`grok/issue-145-scheduled-runs`): Schedule and Trigger
-types, scheduler loop in `plugins/ai/src/agent/schedule.rs`, Pepper HQ Schedules and device picker UI.
+types, scheduler loop in `plugins/ai/src/agent/schedule.rs`, Agent CC Schedules and device picker UI.
 **2026-12-12:** CNTRL-F-019 (#145, Grokbot) Part B (`grok/issue-145-scheduled-runs-partb`): `POST /v1/agent/ask`
 on `apps/server-node`, `central-node agent ask`, phone grantee in the AI plugin. Desktop Iroh
 listener connects when Central opens an agent-ask stream to the node (no new desktop HTTP port).
 
 **2026-12-12:** CNTRL-F-017 (#143, Grokbot, `grok/issue-143-hub-dashboard`) lands Agent Hub delegation:
-`delegate` MCP tool, hub dispatcher, Pepper HQ cards and Slint tests in `plugins/ai/`.
+`delegate` MCP tool, hub dispatcher, Agent CC cards and Slint tests in `plugins/ai/`.
 
 **2026-12-12:** CNTRL-F-015 (#141) part 2 (Grokbot, `grok/issue-141-part2-screens`) lands the
 Agent Hub safety Slint screens on `plugins/ai/ui/agt/` (approval card, Waiting on you, Stop all,

@@ -26,7 +26,7 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
 * **`Type`:** Schema definition defining required/optional properties, which types its object properties may link to, and a default **Layout** (`ObjectLayout`: how objects of that type open; UI label "Layout").
 * **`View`:** A saved visual query object (`system/view`) with a **Layout** (`ViewLayout`: Grid, List, Gallery, Kanban, Calendar, Graph; Schedule and Timeline when shipped) plus filter AST predicates, sorting, and grouping rules. Older saved views still carry a legacy `layout_mode` slug; `ViewLayout::from_legacy_slug` maps it onto `ViewLayout`. Plugin canvases such as ledger and receipt inspectors are not view layouts.
 * **`Space`:** A cryptographically isolated vault partition governed by UCAN capability tokens. Fresh vaults seed a private **Personal Vault** Space; users create additional Spaces/channels as needed.
-* **`Agent`:** A first-class object (`system/agent`) holding system prompts, model routing preferences (local vs. cloud), temperature, MCP tool grants, scoped memory Space IDs, and links to active conversation thread objects. Opening an Agent object opens a chat with its context; objects and other agents can query it directly. **Pepper** is the built-in agent runtime.
+* **`Agent`:** A first-class object (`system/agent`) holding system prompts, model routing preferences (local vs. cloud), temperature, MCP tool grants, scoped memory Space IDs, and links to active conversation thread objects. Opening an Agent object opens a chat with its context; objects and other agents can query it directly. **Central agent** is the built-in agent runtime.
 * **`Tool`:** A discrete, executable capability (compiled to `.wasm` or native IPC binary) exposed to the user UI and the AI Agent via Model Context Protocol (MCP) schemas.
 * **`Connector`:** A sandboxed data bridge (e.g., Gmail, Google Calendar, bank feeds, Stripe) that ingests external APIs into local Objects using locally encrypted OAuth/API tokens.
 * **`Template`:** A pre-configured block tree and property set (`system/template`) for cloning new objects.
@@ -50,7 +50,7 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
 * **Visibility:** Space and object visibility use `Private` | `SharedSpace` | `Public` (not legacy `admin`/`member` audience strings).
 * **Object-level sharing:** Cross-space and public sharing is driven by property visibility plus `ShareGrant` records (object_id, source_space, target_space, shared_properties, ucan_token_cid) with 1-click revocation. **No fixed pack or Type allowlist** — any object may be shared when the owner grants it (N4 = A).
 * **Access ledger (#218):** `crates/db-core/src/access` keeps one row per grant (`access_grants`): who can reach what, as a person, a Space, an AI (with its tier: Local, Private remote, Public remote), a connector, a plugin or the public (a published page or a public Space). Rows are rebuilt from share grants, members, local API keys and publishing; `access_exclusions` leaves single objects out of a wider grant, and `access_log` is an append-only audit trail of every grant, switch-off, exclusion, restore and refused attempt. The permissions query (`VaultManager::access_query`, owner only) filters and groups the ledger. Private properties follow `PrivateRule`: never for people, Spaces and the public, always for plugins, and a switch for Local and Private remote AIs and connectors. The computed System property **Shared with** (`ENG.VLT.320.289`) reads the ledger and is never stored. Every non-owner read checks the object itself, not only its Space. The only page over it is Settings › Privacy & sharing (`SHL.SET.070.012.DSK`); switching a grant off stops new access but can't remove copies already sent.
-* **CRDT Conflict Preservation:** Never use destructive Last-Write-Wins on concurrent scalar edits. Preserve both branches in `MultiValueConflict` and notify **Pepper** so the user can merge or pick a winner.
+* **CRDT Conflict Preservation:** Never use destructive Last-Write-Wins on concurrent scalar edits. Preserve both branches in `MultiValueConflict` and notify **Central agent** so the user can merge or pick a winner.
 
 ### 4. Color system (UI)
 
@@ -108,7 +108,7 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
 │   └── ui-bridge/
 │
 ├── extensions/                        # Tools, connectors, hardware IPC
-├── plugins/                           # Optional native plugins (e.g. `ai` — Pepper, vector memory, voice)
+├── plugins/                           # Optional native plugins (e.g. `ai` — Central agent, vector memory, voice)
 └── packs/                             # Marketplace pack manifests
 ```
 

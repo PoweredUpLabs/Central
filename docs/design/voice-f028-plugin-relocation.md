@@ -6,7 +6,7 @@
 **Design owner:** Grok  
 **Primary Dewey module:** `PLG.AIX` → `plugins/ai/`
 
-This document is the **build spec** for moving `voice-core`, `voice-server`, and shell voice UI into the optional AI plugin. Full Agent Hub migration (agent-pepper, MCP, Pepper UI) shares the same plugin crate — see #187 scope steps 1–8; this doc emphasizes **voice paths and APIs** needed by [#144](voice-f018-central-talk-tts-stt.md).
+This document is the **build spec** for moving `voice-core`, `voice-server`, and shell voice UI into the optional AI plugin. Full Agent Hub migration (agent-pepper, MCP, Central agent UI) shares the same plugin crate — see #187 scope steps 1–8; this doc emphasizes **voice paths and APIs** needed by [#144](voice-f018-central-talk-tts-stt.md).
 
 ## Architecture overview
 
@@ -146,7 +146,7 @@ cargo test -p db-core eng_xrt_010_201
 **How to verify**
 
 - Installing hello plugin shows its status item and command; uninstall hides them without restart.
-- Pepper controls unchanged until phase 6.
+- Central agent controls unchanged until phase 6.
 
 ---
 
@@ -235,21 +235,21 @@ cargo test -p central-plugin-ai --test voice_embedded_smoke
 
 ---
 
-### Phase 6 — Step 6: Pepper UI and Central Talk leave core shell (#282 PR 3)
+### Phase 6 — Step 6: Central agent UI and Central Talk leave core shell (#282 PR 3)
 
 | Field | Value |
 | --- | --- |
 | **Work item** | CNTRL-F-053 / **closes #282** |
-| **PR title** | `CNTRL-F-053 step 6: Pepper UI in AI plugin` |
+| **PR title** | `CNTRL-F-053 step 6: Central agent UI in AI plugin` |
 | **Depends on** | Phase 5; phase 2 **recommended** for slot rendering |
 | **Unblocks** | **CNTRL-F-018 #144** (in-app voice; code home + Central Talk window) |
 
 **Scope**
 
-- `ui/agt/*.slint` → `plugins/ai/ui/agt/`; Pepper HQ + Central Talk windows (plugin-owned panels).
+- `ui/agt/*.slint` → `plugins/ai/ui/agt/`; Agent CC + Central Talk windows (plugin-owned panels).
 - `db-core/src/sprint33.rs` → `plugins/ai/src/assistant.rs`; `PLG.AIX.010.201` migrates `sprint33_ai.json` on first start.
-- `AiPlugin` contributes: Ask Pepper + Ctrl+J (`SHL.TOP.150.201`), status (`SHL.TOP.150.101`), HQ pin (`SHL.CHN.120.201`), `pepper` command, Settings › AI rows (voice dashboard/settings buttons).
-- Delete from core: `ai_enabled`, `CentralTalkDrawer`, embedded Pepper chrome, `topbar.rs` pepper query, sprint30 central_talk shortcut row where moved.
+- `AiPlugin` contributes: Ask Central Agent + Ctrl+J (`SHL.TOP.150.201`), status (`SHL.TOP.150.101`), HQ pin (`SHL.CHN.120.201`), `pepper` command, Settings › AI rows (voice dashboard/settings buttons).
+- Delete from core: `ai_enabled`, `CentralTalkDrawer`, embedded Central agent chrome, `topbar.rs` pepper query, sprint30 central_talk shortcut row where moved.
 - Decision 12 renames in core (`pepper_suggestion` → `suggestion`, colours).
 - Move AGT UI tests to `plugins/ai/tests/agt.rs`; shell `tests/plugin_ai.rs` for integration with `required-features = ["plugin-ai"]`.
 
@@ -270,7 +270,7 @@ cargo test -p central-shell --features plugin-ai shl_top_150_201
 
 **How to verify**
 
-- Without `plugin-ai`: no Ask Pepper, no Pepper status, Ctrl+J inert, no `ui/agt` in shell tree.
+- Without `plugin-ai`: no Ask Central Agent, no Central agent status, Ctrl+J inert, no `ui/agt` in shell tree.
 - With `plugin-ai` + AI off in Marketplace: same; turn AI on → controls appear with same `accessible-label` codes.
 - Central Talk and HQ open as **plugin windows** (`plugins/ai/ui/agt/`).
 
