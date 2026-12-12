@@ -49,12 +49,43 @@ export struct UiPluginSpaceSection {
     active-row-id: string,
 }
 
+// One node of a plugin panel (`PanelView`) for the setup modal (`CVS.PNL.030.001.DSK`).
+// `code` and `value` are the node id split at `@`: they go on accessible-label and
+// accessible-value. `kind` is the `NodeKind` in kebab case.
+export struct UiPanelNode {
+    id: string,
+    code: string,
+    value: string,
+    kind: string,
+    text: string,
+    detail: string,
+    trailing: string,
+    primary: bool,
+    on: bool,
+    options: [string],
+    selected: string,
+}
+
 export global PluginUiBridge {
     in-out property <[UiPluginTopbarBtn]> topbar-launchers: [];
     in-out property <[UiPluginStatusItem]> status-items: [];
     in-out property <[UiPluginChannelPin]> channel-pins: [];
     in-out property <[UiPluginSpaceSection]> space-sections: [];
     in-out property <bool> central-talk-open: false;
+
+    // CVS.PNL.030.001 — the plugin setup modal. Rust fills these from the open panel.
+    in-out property <bool> setup-open: false;
+    in-out property <string> setup-plugin-id: "";
+    in-out property <string> setup-panel-id: "";
+    in-out property <string> setup-title: "";
+    in-out property <string> setup-step-name: "";
+    // 0 when the panel has no step node (a plain panel shown in the same frame).
+    in-out property <int> setup-step: 0;
+    in-out property <int> setup-steps: 0;
+    in-out property <[UiPanelNode]> setup-nodes: [];
+    // CVS.PNL.030.201 — footer buttons, in the order the plugin listed them.
+    in-out property <[UiPanelNode]> setup-footer: [];
+    in-out property <bool> setup-busy: false;
 
     callback run-plugin-command(string, string);
     callback activate-channel-pin(string, string);
@@ -64,6 +95,15 @@ export global PluginUiBridge {
     callback set-space-section-name(string, string, string);
     callback create-space-section-row(string, string, string);
     callback open-space-section-row(string, string, string);
+    // Ctrl+K plugin command row: `cmd:<plugin-id>/<command-id>`.
+    callback run-palette-command(string);
+    // Setup modal node events, by full node id.
+    callback setup-pressed(string);
+    callback setup-edited(string, string);
+    callback setup-toggled(string, bool);
+    callback setup-selected(string, string);
+    // Esc or a click outside the card.
+    callback setup-dismissed();
 }
 
 export component PluginTopbarLauncher inherits Rectangle {

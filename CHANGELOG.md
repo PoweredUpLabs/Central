@@ -20,6 +20,12 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
+- **CNTRL-F-050 / #263** (PR #314, branch `claude/project-thread-1rvztx`, replaces draft PR #267):
+  bank setup modal. Plugins can show a setup panel in a centred modal with steps and a Back,
+  Next, Cancel, Done footer (`CVS.PNL.030.001`, `CVS.PNL.030.201`); installed plugins' commands
+  show in Ctrl+K. The Finance plugin's Connect a bank is now three steps (choose SimpleFIN or
+  Plaid, log in with the bank, map accounts, `PLG.BNK.410.*`) and a connected banks list with
+  Add bank, Sync and Disconnect (`PLG.BNK.510.*`).
 - **CNTRL-F-055 / #298** (`grok/issue-298-mcp-effect-classes`): SDK `EffectClass` on MCP tools;
   AI plugin MCP server lists and runs plugin registry tools behind the same key gate, rate limit
   and audit as built-ins.

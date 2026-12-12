@@ -15,6 +15,7 @@ modules:
     - { code: BLK, name: Block Editor Canvas }
     - { code: QRY, name: Query Views Engine }
     - { code: SHR, name: Privacy & sharing }
+    - { code: PNL, name: Plugin panels }
     - { code: SCM, name: Schema, Types & Templates }
   AGT:
     - { code: CMD, name: Global Pepper HQ Space }

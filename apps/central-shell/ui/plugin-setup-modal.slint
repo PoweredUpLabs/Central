@@ -1,0 +1,467 @@
+// CVS.PNL.030.001 — plugin setup modal (CNTRL-F-050, #263). A centred card over the dimmed
+// app, shaped like the New object dialog: a step header ("Step 1 of 3" and the step name),
+// a body that draws the plugin's `PanelView` nodes, and the CVS.PNL.030.201 footer with the
+// plugin's Back, Next, Cancel and Done buttons. Any plugin with a setup flow reuses it; the
+// SDK side is `central_plugin_sdk::setup`. A plain panel (no step node) shows in the same
+// frame with only its title, until the Zone 4 panel host (CVS.PNL.010, #213) exists.
+//
+// Every interactive node carries its Dewey code on accessible-label and the part of its
+// node id after `@` on accessible-value, so shell tests select by code.
+
+import { CentralTokens, CentralIcons } from "design-tokens.slint";
+import { PluginUiBridge, UiPanelNode } from "plugin-slots.slint";
+
+component SetupButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> primary;
+    in property <string> code;
+    in property <string> value;
+    in property <bool> enabled: true;
+    callback clicked();
+
+    height: 31px;
+    width: button-text.preferred-width + 28px;
+    border-radius: CentralTokens.radius-sm;
+    opacity: root.enabled ? 1.0 : 0.5;
+    background: root.primary
+        ? (touch.pressed ? CentralTokens.color-text-secondary : CentralTokens.color-text-primary)
+        : (touch.pressed ? CentralTokens.color-bg-surface-active
+            : touch.has-hover ? CentralTokens.color-bg-surface-elevated
+            : transparent);
+    border-width: root.primary ? 0px : 1px;
+    border-color: CentralTokens.color-border-strong;
+
+    button-text := Text {
+        text: root.label;
+        font-size: CentralTokens.font-body-sm;
+        font-weight: 600;
+        color: root.primary ? CentralTokens.color-bg-canvas : CentralTokens.color-text-primary;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        accessible-role: button;
+        accessible-label: root.code;
+        accessible-value: root.value;
+        accessible-action-default => { root.clicked(); }
+        clicked => { root.clicked(); }
+    }
+}
+
+// Heading, Text and Message nodes: read-only text.
+component NodeText inherits Rectangle {
+    in property <UiPanelNode> node;
+
+    height: body.preferred-height + (root.node.kind == "message" ? 16px : 0px);
+    border-radius: CentralTokens.radius-sm;
+    background: root.node.kind == "message" ? CentralTokens.color-bg-surface-elevated : transparent;
+    accessible-role: text;
+    accessible-label: root.node.code;
+    accessible-value: root.node.value;
+
+    body := Text {
+        x: root.node.kind == "message" ? 10px : 0px;
+        width: parent.width - 2 * self.x;
+        text: root.node.text;
+        wrap: word-wrap;
+        font-size: root.node.kind == "heading" ? CentralTokens.font-body-md : CentralTokens.font-body-sm;
+        font-weight: root.node.kind == "heading" ? 600 : 400;
+        color: root.node.kind == "text" ? CentralTokens.color-text-secondary : CentralTokens.color-text-primary;
+        vertical-alignment: center;
+    }
+}
+
+// Row nodes: an option card or a list row (title, detail, trailing badge). Pressing it sends
+// `Pressed`, like a button.
+component NodeRow inherits Rectangle {
+    in property <UiPanelNode> node;
+    callback pressed();
+
+    height: max(40px, rows.preferred-height + 16px);
+    border-radius: CentralTokens.radius-md;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    background: touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+
+    rows := VerticalLayout {
+        x: 12px;
+        y: 8px;
+        width: parent.width - 24px - badge.width - 8px;
+        spacing: 2px;
+        Text {
+            text: root.node.text;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: 600;
+            color: CentralTokens.color-text-primary;
+            wrap: word-wrap;
+        }
+        if root.node.detail != "" : Text {
+            text: root.node.detail;
+            font-size: CentralTokens.font-caption;
+            color: CentralTokens.color-text-secondary;
+            wrap: word-wrap;
+        }
+    }
+
+    badge := Text {
+        x: parent.width - self.width - 12px;
+        width: root.node.trailing == "" ? 0px : self.preferred-width;
+        height: parent.height;
+        text: root.node.trailing;
+        font-size: CentralTokens.font-caption;
+        color: CentralTokens.color-text-muted;
+        vertical-alignment: center;
+    }
+
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: root.node.code;
+        accessible-value: root.node.value;
+        accessible-action-default => { root.pressed(); }
+        clicked => { root.pressed(); }
+    }
+}
+
+// TextInput nodes. Each change goes to Rust, which sends the typed text as `Submitted` before
+// the next button or footer press.
+component NodeInput inherits Rectangle {
+    in property <UiPanelNode> node;
+    callback edited(string);
+
+    height: 32px;
+    border-radius: CentralTokens.radius-sm;
+    border-width: 1px;
+    border-color: input.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-border-strong;
+    background: CentralTokens.color-bg-canvas;
+
+    Text {
+        x: 10px;
+        height: parent.height;
+        visible: input.text == "";
+        text: root.node.detail;
+        font-size: CentralTokens.font-body-sm;
+        color: CentralTokens.color-text-muted;
+        vertical-alignment: center;
+    }
+
+    input := TextInput {
+        x: 10px;
+        width: parent.width - 20px;
+        height: parent.height;
+        text: root.node.text;
+        font-size: CentralTokens.font-body-sm;
+        color: CentralTokens.color-text-primary;
+        vertical-alignment: center;
+        single-line: true;
+        accessible-role: text-input;
+        accessible-label: root.node.code;
+        accessible-value: root.node.value;
+        edited => { root.edited(self.text); }
+    }
+}
+
+// Toggle nodes: label and a switch.
+component NodeToggle inherits Rectangle {
+    in property <UiPanelNode> node;
+    callback toggled(bool);
+
+    height: 28px;
+
+    Text {
+        width: parent.width - 44px;
+        height: parent.height;
+        text: root.node.text;
+        font-size: CentralTokens.font-body-sm;
+        color: CentralTokens.color-text-primary;
+        vertical-alignment: center;
+    }
+
+    Rectangle {
+        x: parent.width - 34px;
+        y: (parent.height - self.height) / 2;
+        width: 34px;
+        height: 20px;
+        border-radius: 10px;
+        background: root.node.on ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-active;
+        Rectangle {
+            x: root.node.on ? parent.width - 18px : 2px;
+            y: 2px;
+            width: 16px;
+            height: 16px;
+            border-radius: 8px;
+            background: CentralTokens.color-text-primary;
+        }
+    }
+
+    TouchArea {
+        accessible-role: switch;
+        accessible-checkable: true;
+        accessible-checked: root.node.on;
+        accessible-label: root.node.code;
+        accessible-value: root.node.value;
+        accessible-action-default => { root.toggled(!root.node.on); }
+        clicked => { root.toggled(!root.node.on); }
+    }
+}
+
+component SelectOption inherits Rectangle {
+    in property <string> label;
+    in property <bool> chosen;
+    in property <string> code;
+    in property <string> value;
+    callback clicked();
+
+    height: 28px;
+    border-radius: CentralTokens.radius-sm;
+    background: root.chosen ? CentralTokens.color-bg-surface-active
+        : touch.has-hover ? CentralTokens.color-bg-surface-elevated
+        : transparent;
+
+    Text {
+        x: 10px;
+        width: parent.width - 20px;
+        height: parent.height;
+        text: root.label;
+        font-size: CentralTokens.font-body-sm;
+        color: CentralTokens.color-text-primary;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    touch := TouchArea {
+        accessible-role: list-item;
+        accessible-label: root.code;
+        accessible-value: root.value;
+        accessible-action-default => { root.clicked(); }
+        clicked => { root.clicked(); }
+    }
+}
+
+// Select nodes: label, the chosen value, and the options listed under it when opened.
+component NodeSelect inherits Rectangle {
+    in property <UiPanelNode> node;
+    in-out property <bool> expanded: false;
+    callback selected(string);
+
+    height: layout.preferred-height;
+
+    layout := VerticalLayout {
+        spacing: 4px;
+
+        Text {
+            text: root.node.text;
+            font-size: CentralTokens.font-caption;
+            font-weight: 600;
+            color: CentralTokens.color-text-secondary;
+        }
+
+        Rectangle {
+            height: 32px;
+            border-radius: CentralTokens.radius-sm;
+            border-width: 1px;
+            border-color: root.expanded ? CentralTokens.color-border-focus : CentralTokens.color-border-strong;
+            background: touch.has-hover ? CentralTokens.color-bg-surface-elevated : CentralTokens.color-bg-canvas;
+
+            Text {
+                x: 10px;
+                width: parent.width - 36px;
+                height: parent.height;
+                text: root.node.selected;
+                font-size: CentralTokens.font-body-sm;
+                color: CentralTokens.color-text-primary;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+
+            Image {
+                x: parent.width - 24px;
+                y: (parent.height - self.height) / 2;
+                width: 14px;
+                height: 14px;
+                source: CentralIcons.chevron-down;
+                colorize: CentralTokens.color-text-secondary;
+            }
+
+            touch := TouchArea {
+                accessible-role: combobox;
+                accessible-label: root.node.code;
+                accessible-value: root.node.value;
+                accessible-description: root.node.selected;
+                accessible-expandable: true;
+                accessible-expanded: root.expanded;
+                accessible-action-default => { root.expanded = !root.expanded; }
+                clicked => { root.expanded = !root.expanded; }
+            }
+        }
+
+        if root.expanded : Rectangle {
+            height: options.preferred-height + 8px;
+            border-radius: CentralTokens.radius-sm;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-subtle;
+            background: CentralTokens.color-bg-surface-elevated;
+
+            options := VerticalLayout {
+                padding: 4px;
+                for option in root.node.options : SelectOption {
+                    label: option;
+                    chosen: option == root.node.selected;
+                    code: root.node.code;
+                    value: root.node.value + "=" + option;
+                    clicked => {
+                        root.expanded = false;
+                        root.selected(option);
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component PluginSetupModal inherits Rectangle {
+    background: #00000080;
+
+    function dismiss() {
+        PluginUiBridge.setup-dismissed();
+    }
+
+    init => { focus.focus(); }
+
+    focus := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.dismiss();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    // dewey-exempt: backdrop, a click outside closes what is in front
+    TouchArea {
+        clicked => { root.dismiss(); }
+    }
+
+    card := Rectangle {
+        width: min(560px, parent.width - 32px);
+        height: min(card-layout.preferred-height, parent.height - 32px);
+        x: (parent.width - self.width) / 2;
+        y: max(16px, (parent.height - self.height) / 2);
+        background: CentralTokens.color-bg-surface-card;
+        border-radius: CentralTokens.radius-lg;
+        border-width: 1px;
+        border-color: CentralTokens.color-border-subtle;
+        drop-shadow-blur: 24px;
+        drop-shadow-color: #00000066;
+        drop-shadow-offset-y: 8px;
+        accessible-role: groupbox;
+        accessible-label: "CVS.PNL.030.001.DSK";
+        accessible-value: PluginUiBridge.setup-plugin-id + "/" + PluginUiBridge.setup-panel-id
+            + (PluginUiBridge.setup-step > 0 ? ";step:" + PluginUiBridge.setup-step : "");
+
+        // Swallow clicks on the card so they don't close it.
+        TouchArea { }
+
+        card-layout := VerticalLayout {
+            padding: 17px;
+            spacing: 12px;
+
+            // Step header.
+            VerticalLayout {
+                spacing: 2px;
+                if PluginUiBridge.setup-step > 0 : Text {
+                    text: "Step " + PluginUiBridge.setup-step + " of " + PluginUiBridge.setup-steps;
+                    font-size: CentralTokens.font-caption;
+                    color: CentralTokens.color-text-muted;
+                }
+                Text {
+                    text: PluginUiBridge.setup-step-name != "" ? PluginUiBridge.setup-step-name : PluginUiBridge.setup-title;
+                    font-size: CentralTokens.font-h3;
+                    font-weight: 600;
+                    color: CentralTokens.color-text-primary;
+                    wrap: word-wrap;
+                }
+                if PluginUiBridge.setup-step-name != "" : Text {
+                    text: PluginUiBridge.setup-title;
+                    font-size: CentralTokens.font-caption;
+                    color: CentralTokens.color-text-secondary;
+                }
+            }
+
+            // Body: the plugin's nodes, scrolling when they don't fit.
+            Flickable {
+                min-height: 40px;
+                preferred-height: body.preferred-height;
+                content-height: body.preferred-height;
+                body := VerticalLayout {
+                    width: parent.width;
+                    spacing: 8px;
+                    for node in PluginUiBridge.setup-nodes : VerticalLayout {
+                        if node.kind == "heading" || node.kind == "text" || node.kind == "message" : NodeText {
+                            node: node;
+                        }
+                        if node.kind == "row" : NodeRow {
+                            node: node;
+                            pressed => { PluginUiBridge.setup-pressed(node.id); }
+                        }
+                        if node.kind == "button" : HorizontalLayout {
+                            alignment: start;
+                            SetupButton {
+                                label: node.text;
+                                primary: node.primary;
+                                code: node.code;
+                                value: node.value;
+                                enabled: !PluginUiBridge.setup-busy;
+                                clicked => { PluginUiBridge.setup-pressed(node.id); }
+                            }
+                        }
+                        if node.kind == "text-input" : NodeInput {
+                            node: node;
+                            edited(text) => { PluginUiBridge.setup-edited(node.id, text); }
+                        }
+                        if node.kind == "toggle" : NodeToggle {
+                            node: node;
+                            toggled(on) => { PluginUiBridge.setup-toggled(node.id, on); }
+                        }
+                        if node.kind == "select" : NodeSelect {
+                            node: node;
+                            selected(value) => { PluginUiBridge.setup-selected(node.id, value); }
+                        }
+                        if node.kind == "divider" : Rectangle {
+                            height: 1px;
+                            background: CentralTokens.color-border-subtle;
+                        }
+                    }
+                }
+            }
+
+            // CVS.PNL.030.201 — footer: Back on the left, the rest on the right.
+            HorizontalLayout {
+                spacing: 8px;
+                for button in PluginUiBridge.setup-footer : HorizontalLayout {
+                    if button.value == "back" : SetupButton {
+                        label: button.text;
+                        primary: button.primary;
+                        code: "CVS.PNL.030.201.DSK";
+                        value: button.value;
+                        enabled: !PluginUiBridge.setup-busy;
+                        clicked => { PluginUiBridge.setup-pressed(button.id); }
+                    }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                for button in PluginUiBridge.setup-footer : HorizontalLayout {
+                    if button.value != "back" : SetupButton {
+                        label: button.text;
+                        primary: button.primary;
+                        code: "CVS.PNL.030.201.DSK";
+                        value: button.value;
+                        enabled: !PluginUiBridge.setup-busy || button.value == "cancel";
+                        clicked => { PluginUiBridge.setup-pressed(button.id); }
+                    }
+                }
+            }
+        }
+    }
+}

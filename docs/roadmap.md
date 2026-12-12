@@ -195,6 +195,11 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `CVS.SHR.420.401.DSK` Privacy & sharing asks before a big switch-off; Cancel changes nothing <!-- tests: cvs_shr_420_401_* in apps/central-shell/tests; issue #218 -->
 - [ ] `CVS.SHR.910.101.DSK` Privacy & sharing empty state: Only you can see your objects. <!-- tests: cvs_shr_910_101_* in apps/central-shell/tests; issue #218 -->
 
+#### `CVS.PNL`
+
+- [ ] `CVS.PNL.030.001.DSK` Plugin setup modal: a plugin's setup panel in a centred modal with step header; opens from Ctrl+K <!-- tests: cvs_pnl_030_001_* in apps/central-shell/tests; issue #263 -->
+- [ ] `CVS.PNL.030.201.DSK` Setup modal footer: Back, Next, Cancel, Done; typed text sent before Next <!-- tests: cvs_pnl_030_201_* in apps/central-shell/tests; issue #263 -->
+
 #### `CVS.SCM`
 
 - [ ] `CVS.SCM.210.201.DSK` Custom ObjectType creation <!-- tests: cvs_scm_210_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
@@ -323,7 +328,11 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `PLG.BNK.010.101.DSK` Bank sync provider registry and plugin.toml entries <!-- tests: plg_bnk_010_101_* in plugins/finance (#212) -->
 - [ ] `PLG.BNK.410.001.DSK` Connect a bank picker, one card per option with cost and data path <!-- tests: plg_bnk_410_001_* in plugins/finance (#212) -->
 - [ ] `PLG.BNK.410.201.DSK` SimpleFIN setup: paste setup token, claim, store access URL <!-- tests: plg_bnk_410_201_* in plugins/finance (#212) -->
+- [ ] `PLG.BNK.410.301.DSK` Bank setup step 2: open the provider's login in the browser and come back <!-- tests: plg_bnk_410_301_* in plugins/finance (#263) -->
+- [ ] `PLG.BNK.410.401.DSK` Bank setup step 3: map each bank account to a budget account <!-- tests: plg_bnk_410_401_* in plugins/finance (#263) -->
 - [ ] `PLG.BNK.420.201.DSK` Plaid with your own keys: keys, Hosted Link, token exchange <!-- tests: plg_bnk_420_201_* in plugins/finance (#212) -->
+- [ ] `PLG.BNK.510.101.DSK` Connected banks list with status, last sync, Sync and Disconnect <!-- tests: plg_bnk_510_101_* in plugins/finance (#263) -->
+- [ ] `PLG.BNK.510.201.DSK` Add bank reopens the bank setup modal <!-- tests: plg_bnk_510_201_* in plugins/finance (#263) -->
 - [ ] `PLG.BNK.610.101.DSK` Scheduled and manual sync within provider limits <!-- tests: plg_bnk_610_101_* in plugins/finance (#212) -->
 - [ ] `PLG.BNK.610.201.DSK` Banking-Sync encrypted setup & ingestion <!-- tests: plg_bnk_610_201_* in plugins/finance (#212); moved from core -->
 - [ ] `PLG.BNK.610.401.DSK` Bank secrets live in the OS secret store, never in objects or sync <!-- tests: plg_bnk_610_401_* in plugins/finance (#212) -->

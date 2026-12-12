@@ -400,7 +400,50 @@ fn refresh_palette(
         publish_palette(window, &state, &recent_names);
         return;
     }
+    let mut names = names;
+    push_command_hits(&mut state, &mut names);
     publish_palette(window, &state, &names);
+}
+
+thread_local! {
+    /// Installed plugins' Ctrl+K commands: `(plugin id, command id, title)`.
+    static PALETTE_COMMANDS: RefCell<Vec<(String, String, String)>> = const { RefCell::new(Vec::new()) };
+}
+
+/// Sets the plugin commands the Ctrl+K window offers (CNTRL-F-050: "Connect a bank").
+/// Call on the Slint UI thread whenever installed plugins change.
+pub fn set_palette_commands(commands: Vec<(String, String, String)>) {
+    PALETTE_COMMANDS.with(|slot| *slot.borrow_mut() = commands);
+}
+
+/// Adds a row for each plugin command whose title has the query in it. Its id is
+/// `cmd:<plugin-id>/<command-id>`, which the window runs instead of opening an object.
+fn push_command_hits(state: &mut SearchPaletteState, names: &mut Vec<HitMeta>) {
+    let needle = state.query.trim().to_lowercase();
+    if needle.is_empty() {
+        return;
+    }
+    names.resize(state.hits.len(), HitMeta::default());
+    PALETTE_COMMANDS.with(|slot| {
+        for (plugin, command, title) in slot.borrow().iter() {
+            if !title.to_lowercase().contains(&needle) {
+                continue;
+            }
+            state.hits.push(ui_bridge::PaletteHit {
+                object_id: format!("cmd:{plugin}/{command}"),
+                title: title.clone(),
+                snippet: String::new(),
+                block_id: None,
+                space_id: String::new(),
+                score: 0.0,
+                is_title_hit: true,
+            });
+            names.push(HitMeta {
+                type_name: "Command".into(),
+                done: false,
+            });
+        }
+    });
 }
 
 fn encode(place: &NavPlace) -> String {
@@ -715,6 +758,39 @@ mod tests {
             space_id: "space-personal-vault".to_string(),
             title: title.to_string(),
         }
+    }
+
+    /// CNTRL-F-050: installed plugins' commands show as Ctrl+K rows with a `cmd:` id.
+    #[test]
+    fn palette_lists_plugin_commands_matching_the_query() {
+        set_palette_commands(vec![
+            (
+                "central-plugin-finance".into(),
+                "bank.connect-a-bank".into(),
+                "Connect a bank".into(),
+            ),
+            (
+                "central-plugin-finance".into(),
+                "bank.connections".into(),
+                "Connected banks".into(),
+            ),
+        ]);
+        let mut state = SearchPaletteState {
+            query: "connect a".into(),
+            ..SearchPaletteState::default()
+        };
+        let mut names = Vec::new();
+        push_command_hits(&mut state, &mut names);
+        assert_eq!(state.hits.len(), 1);
+        assert_eq!(
+            state.hits[0].object_id,
+            "cmd:central-plugin-finance/bank.connect-a-bank"
+        );
+        assert_eq!(names[0].type_name, "Command");
+        state.query = " ".into();
+        push_command_hits(&mut state, &mut names);
+        assert_eq!(state.hits.len(), 1);
+        set_palette_commands(Vec::new());
     }
 
     /// Command words + title fallback used when no vault is wired.
