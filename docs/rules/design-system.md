@@ -7,7 +7,8 @@ third-party design kit.
 ## Where things come from
 
 - **Figma is the design source.** Components, icons and tokens are designed in
-  Central's own Figma design system file.
+  Central's own Figma design system file. Figma MCP automation rules:
+  [`AGENTS.md` §7 — Figma automation: batch tool calls](../../AGENTS.md#figma-automation-batch-tool-calls).
 - **Slint is the implementation.** Each Figma component becomes a Slint
   component in `apps/central-shell/ui`, styled only through `CentralTokens`
   (`apps/central-shell/ui/design-tokens.slint`).

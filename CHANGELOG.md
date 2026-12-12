@@ -15,6 +15,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-038 (#363): Document Figma MCP rules in `AGENTS.md` §7 (`### Figma automation: batch tool calls`): Queue / Wait / Confirm before each job, batch into single calls, rate-limit context, backups, no Team Library publish without Powerline; pointer in `docs/rules/design-system.md`.
 - CNTRL-T-037 (#360): Rename canonical Dewey segment labels SSS→**CCC** (component) and FFF→**III** (implementation) in taxonomy docs and Figma PREFIX LEGEND mirror (`dewey.md` §8.1); incident suffix label `-NNN`; YAML `segment:` keys unchanged; Dewey IDs unchanged.
 - CNTRL-T-036 (#358): Replace `AGENTS.md` §7 `### Field labels (inputs)` with `### Input fields (placeholders)` (placeholder-only inputs, red error line below with fixed 20px reserve, no label row above) and update icon-spacing text to say placeholder instead of label. Supersedes #352 and #355 wording.
 - CNTRL-F-081 (#351, PR #357): `VaultKeyField` (`SHL.HST.040.201.DSK`, proposed) Gaussian-style word-shape blur (rounded bars sized per word, gaps preserved) with eye reveal and copy on restore, phrase, notice and Settings verification screens.

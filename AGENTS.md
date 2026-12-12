@@ -237,6 +237,17 @@ scheme is [`docs/taxonomy/dewey-v2-historical.md`](docs/taxonomy/dewey-v2-histor
 - Keep at least 12px between an icon and the field edge.
 - Text truncates or wraps before it reaches an icon; it never overlaps or touches one.
 
+### Figma automation: batch tool calls
+
+- Every Figma MCP job follows three stages before anything runs against the file: **Queue** — collect and batch all related changes internally, without touching Figma; **Wait** — wait at least 30 seconds after the owner's (Powerline's) last instruction so he can add or revise items; **Confirm** — present the full batched plan to the owner and get his explicit confirmation, then run it as a single batched Figma call. This avoids wasting the daily MCP cap when plans change mid-flow.
+- For all Figma automation through the Figma MCP connector (`use_figma` and similar), batch changes into single tool calls whenever possible.
+- Combine moves, audits, renames and reports into one request instead of several sequential calls.
+- The account is on a Professional plan with a Full seat (200 MCP calls per day, 10 per minute). The reset time isn't published; hitting the cap blocks all Figma work until it resets.
+- Plan the work first, write one larger script per job, and run one job at a time.
+- Read only what the job needs.
+- Back up affected nodes before destructive edits, in the same batched call when possible.
+- Never publish the Team Library from automation without the owner's (Powerline's) approval.
+
 ## 8. Where things live
 
 | Topic | Doc |
