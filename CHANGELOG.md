@@ -30,7 +30,8 @@ Every entry names its pull request or branch. "Open" means not merged into
   surface split; **crate-per-item** marketplace rule (§1.9) + `PLG` `localPath` audit;
   **`HUB`** scope + Unified Library (§9.7); **`MKT`** storefront (§8.1–§8.2); **`PLG`** connectors as
   plugin subtype; **`PLG.AIX` → `APP.AGT` Agent CC** (annotation only — **MAJOR** follow-up for code
-  move); proposed **`PLG.BYK`/`VCE`/`CTK`** companion connectors; **`AGT.SKL`**; Joshua approvals
+  move); proposed **`PLG.BYK`/`VCE`** connector companions and **`PLG.CTK`** Central Talk full
+  plugin with **`binary_distribution`** **(proposed)**; **`AGT.SKL`**; Joshua approvals
   2026-12-12; taxonomy **0.3.0** (reconcile #372 `0.2.1` at merge); withdraw **`COM`**.
 - CNTRL-F-082 (#362, branch `grok/cntrl-f-082-accent-m3-seed`): Default accent from Material 3 seed `#3D0066` (`color-accent-primary` / focus `#E0B6FF`, `color-on-accent` `#481271`); Central Shell foundation greys (Q2 option B) on canvas, rails, cards, elevated inner rail, and active surface (`SHL.HST.010.002`).
 - CNTRL-T-038 (#363): Document Figma MCP rules in `AGENTS.md` §7 (`### Figma automation: batch tool calls`): Queue / Wait / Confirm before each job, batch into single calls, rate-limit context, backups, no Team Library publish without Powerline; pointer in `docs/rules/design-system.md`.

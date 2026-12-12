@@ -119,7 +119,7 @@ Examples: **`plugins/finance`** (bank setup UI + connector-subtype sync, `PLG.BN
 
 **Approved by Joshua (Powerline), 2026-12-12.** **Connectors are not a separate extension type.** They are **`PLG.*` plugins** whose primary job is **external auth + sync** into the vault (OAuth/API tokens in the OS secret store, scheduled sync, ingestion into typed objects). Setup/status UI still lives on **Plugin** surfaces (`PLG.BNK.410.*`, …). The **`MKT.TPL`** **Connectors** filter chip narrows listings to connector-subtype modules.
 
-**Registered connector-subtype modules (six):** **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**. Proposed: **`PLG.GIT`** (GitHub); **Agent CC companions** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) **`PLG.BYK`** (BYO AI keys), **`PLG.VCE`** (voice models), **`PLG.CTK`** (Central Talk server) — **Approved by Joshua (Powerline), 2026-12-12**. **`MKT.CNP`** is **withdrawn**. **`PLG.AIX`** (Central AI) is **not** in this list — it **approved to migrate to `APP.AGT`** (§1.1.1).
+**Registered connector-subtype modules (six):** **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**. Proposed: **`PLG.GIT`** (GitHub); **Agent CC connector companions** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) **`PLG.BYK`** (BYO AI keys), **`PLG.VCE`** (voice models) — **Approved by Joshua (Powerline), 2026-12-12**. **`PLG.CTK` Central Talk** is a **full companion plugin**, **not** connector-subtype (§1.1.1). **`MKT.CNP`** **withdrawn**. **`PLG.AIX`** → **`APP.AGT`** (§1.1.1).
 
 **What connector-style code is NOT**
 
@@ -141,11 +141,12 @@ Examples: **`plugins/finance`** (bank setup UI + connector-subtype sync, `PLG.BN
 | `extensions/hw-solana-nfc` | `PLG.NFC` | Connector-subtype |
 | `extensions/hw-media-automation` | `PLG.MED` | Connector-subtype |
 | *(reserved)* | `PLG.GML`, `PLG.GCL` | Gmail / Calendar — connector subtype, crates TBD |
-| *(proposed #369)* | `PLG.BYK`, `PLG.VCE`, `PLG.CTK` | Agent CC companion connectors |
+| *(proposed #369)* | `PLG.BYK`, `PLG.VCE` | Agent CC connector companions (Connectors chip) |
+| *(proposed #369)* | **`PLG.CTK`** | **Central Talk** — full plugin (`MKT.TPL` Plugins tab), not Connectors chip |
 
 ---
 
-#### 1.1.1 Worked example: Agent CC + companion connector plugins
+#### 1.1.1 Worked example: Agent CC + companion plugins
 
 **Approved by Joshua (Powerline), 2026-12-12.** The **Central agent** product is an **App**, not a connector:
 
@@ -153,10 +154,11 @@ Examples: **`plugins/finance`** (bank setup UI + connector-subtype sync, `PLG.BN
 |-------|------|-------|--------|
 | **`APP.AGT`** **(proposed)** | **Agent CC** — dock App, chat, approvals, Skills catalogue, six surfaces | UI/runtime mostly under **`plugins/ai`** + **`AGT.*`** | Own `apps/` / **`APP.AGT.*`** Dewey |
 | **`PLG.AIX`** *(adopted)* | Transitional plugin module (12 🧪 `PLG.AIX.*` components, tests `plg_aix_*`) | `plugins/ai`, `plugin.toml` | **Approved to migrate to APP.AGT (Joshua, 2026-12-12); codes unchanged until the migration PR (MAJOR)** |
-| **`PLG.BYK` / `VCE` / `CTK`** **(proposed)** | **Connector-subtype** companions: BYO keys, voice models, Central Talk server | Logic partially inside `plugins/ai` today | Separate connector plugin crates/cards on **`MKT.TPL`** Connectors chip |
+| **`PLG.BYK` / `VCE`** **(proposed)** | **Connector-subtype** companions: BYO AI keys, remote voice model providers | Partially in `plugins/ai` / settings today | Connector cards on **`MKT.TPL`** **Connectors** chip |
+| **`PLG.CTK`** **(proposed)** | **Central Talk** — **full plugin**: own GUI (drawer/window), **backend talk-server binaries**, dedicated plugin crate; companion to Agent CC | Voice loop + STT/TTS in `plugins/ai` today (`PLG.AIX.61x`/`63x`/`65x` **candidates** for `PLG.CTK` in MAJOR migration — `dewey-proposed.md` §6) | Install on **`MKT.TPL`** **Plugins** tab; **`binary_distribution`** **(proposed)** in `plugin.toml` §1.9 |
 | **`AGT.SKL`** **(proposed)** | Skills — agent-only, **not** `MKT`; catalogue in Agent CC | — | Bundles + enable UI in **`APP.AGT`** |
 
-This is the reference pattern: **one App** + **several connector-subtype plugins** + **Skills on `AGT.SKL`**.
+Reference pattern: **one App (`APP.AGT`)** + **connector-subtype companions (`PLG.BYK`, `PLG.VCE`)** + **one full companion plugin (`PLG.CTK` Central Talk)** + **Skills (`AGT.SKL`)**.
 
 ---
 
@@ -616,6 +618,8 @@ Today’s [`pack-freelance-ops/manifest.json`](../../../packs/pack-freelance-ops
 
 **Rule (normative):** Every **installable item** that appears as its own listing in the **Extension Library marketplace** MUST ship as **exactly one workspace crate** (or one `apps/<name>/` / `packs/pack-<id>/` package tree with its own `Cargo.toml` when the product is an App or Pack). The marketplace (**`MKT.*`**) **only lists, describes, and installs** artifacts built from that crate; it MUST NOT be the sole home of executable logic, sync bridges, or tool implementations. **Hubs** that host community wikis, shared workspaces, bundled packs, or hub-local apps follow the same rule: each **hub product** or **hub-hosted app** has its own crate; **Community Templates** (§1.8) are **content bundles** (CID manifests), not crates. **Extension** is the catch-all type for anything built on top of the core that is not App, Plugin, Skill, Tool, or Pack — each marketplace-listed **Extension** MUST still be one crate under `extensions/<id>/`. **Skills** are not marketplace-listed (§1.3); **connector-subtype** plugins are **`PLG.*`** on **`MKT.TPL`**, not a separate type.
 
+**Binary distribution (proposed):** A **Plugin** that ships **backend binaries** (daemons, talk servers, CLI helpers) alongside its library crate **MUST** declare **`binary_distribution`** in `plugin.toml` **(proposed)** — a manifest section listing **per-platform artifacts** (OS/arch, relative path or content address, optional version pin) installed or unpacked with the plugin card. Example shape only **(proposed, not implemented):** `[[binary_distribution]]` rows with `target = "linux-x86_64"`, `path = "bin/central-talk-server"`. Central Talk (**`PLG.CTK`**, §1.1.1) is the reference case — **Approved by Joshua (Powerline), 2026-12-12**.
+
 **Mapping:** Dewey **layer** codes identify the artifact family; **`MKT`** tabs are storefront chrome only. The authoritative **Marketplace representation** table (with browse/install/manage behaviour) is §8.1 — this table MUST stay aligned with it.
 
 | Extension type | Dewey layer · module | Crate location convention | `MKT` module / tab |
@@ -629,7 +633,8 @@ Today’s [`pack-freelance-ops/manifest.json`](../../../packs/pack-freelance-ops
 | **Community tool upload** | **`HUB.UTL` (proposed)** → **`TOL`** | `extensions/tool-<name>/` after install | Publish **`MKT.THB`**; install **`MKT.TPL`** Tools chip |
 | **Pack (installed)** | **`PCK.<MMM>`** | `packs/pack-<id>/` (+ optional `crates/installed-surfaces` injector) | **`MKT.TPK`** |
 | **Plugin** | **`PLG.<MMM>`** (general) | `plugins/<name>/` + `plugin.toml` | **`MKT.TPL`** |
-| **Plugin (connector subtype)** | **`PLG.BNK`/`GML`/`GCL`/`NFC`/`MED`/`ATP`** (+ **`GIT`/`BYK`/`VCE`/`CTK` proposed**) | `plugins/*` or `extensions/conn-*` | **`MKT.TPL`** + **Connectors** chip — excludes **`PLG.AIX`** |
+| **Plugin (connector subtype)** | **`PLG.BNK`/`GML`/`GCL`/`NFC`/`MED`/`ATP`** (+ **`GIT`/`BYK`/`VCE` proposed**) | `plugins/*` or `extensions/conn-*` | **`MKT.TPL`** + **Connectors** chip |
+| **Plugin (Central Talk)** | **`PLG.CTK` (proposed)** · companion to **`APP.AGT`** | dedicated plugin crate + **`binary_distribution`** **(proposed)** | **`MKT.TPL`** Plugins tab (not Connectors chip) |
 | **Tool** | **`TOL.<MMM>`** | `extensions/tool-<name>/` | **`MKT.TPL`** Tools chip (**`MKT.TTL` tab retired** #213) |
 | **Skill** | **`AGT.SKL.*` (proposed)** | `extensions/skill-<name>/` **(proposed)** | **(not in `MKT`)** — Agent CC **`APP.AGT.*`** |
 | **App** | **`APP.<MMM>` (proposed)** | `apps/<name>/` | **`MKT.APP` (proposed)** |
@@ -915,7 +920,7 @@ flowchart TD
 | Path | Type | Why this type | Tier | Dewey |
 |------|------|---------------|------|-------|
 | `apps/central-shell` | **App** (binary) + hosts **Extension** surfaces for Tools | User-launched shell; Zone 4/`SHL` UI calls `TOL.*` crates | First-party | `SHL.*`, `CVS.*` — **`APP.HST.*` migration flagged** (#370) |
-| **Agent CC** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) | **App** **(proposed)** | Central agent app; companion connectors **`PLG.BYK`/`VCE`/`CTK`** (proposed); Skills **`AGT.SKL`** in-app | First-party **(proposed)** | **`APP.AGT.*`**; transitional **`PLG.AIX`** until MAJOR migration |
+| **Agent CC** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) | **App** **(proposed)** | Central agent app; connectors **`PLG.BYK`/`VCE`**; Central Talk plugin **`PLG.CTK`**; Skills **`AGT.SKL`** | First-party **(proposed)** | **`APP.AGT.*`**; transitional **`PLG.AIX`** until MAJOR migration |
 | `apps/server-node` | App | Headless container/NAS entry point | First-party | `ENG.SRV` — **`APP.SRV.*` migration flagged** |
 | `extensions/conn-github-projects` (`central-github-kanban`) | **App** (bin) + **Connector** (lib) | CLI **boots alone** → App; sync library → Connector | Local / FP | `PLG.GIT` *(proposed)* |
 | `plugins/ai` | **App** target / **Plugin** today | Transitional **`PLG.AIX`** host; migrates to **`APP.AGT`** (MAJOR); **not** connector subtype | First-party | `PLG.AIX`, `AGT.*` → **`APP.AGT.*`** |
@@ -956,7 +961,8 @@ One row per **extension type** the storefront must surface. *Powerline decisions
 | **Community pack upload** | `HUB.UPK` **(proposed)** → install **`PCK`** | Publish **`MKT.THB`**; install **`MKT.TPK`** | Upload on hub; user installs signed pack on Packs tab; runtime **`PCK.*`** |
 | **Pack (installed)** | `PCK` · `packs/pack-<id>/` | **`MKT.TPK`** | Preview **`install_summary`**; atomic install `MKT.TPK.210.201.DSK` / quick-add `MKT.TPK.210.202.DSK`; remove from Space **(proposed)** |
 | **Plugin** | `PLG` · `plugins/<name>/` | **`MKT.TPL`** | Category chips; install/toggle `MKT.TPL.210.201.DSK` |
-| **Plugin (connector subtype)** | `PLG` · six modules + proposed GIT/BYK/VCE/CTK | **`MKT.TPL`** **Connectors** chip | Same tab; **not** a separate extension type |
+| **Plugin (connector subtype)** | `PLG` · six modules + proposed GIT/BYK/VCE | **`MKT.TPL`** **Connectors** chip | Not a separate extension type |
+| **Plugin (Central Talk)** | **`PLG.CTK` (proposed)** · GUI + server binaries | **`MKT.TPL`** Plugins tab | **`binary_distribution`** **(proposed)** §1.9 |
 | **Tool** | `TOL` · `extensions/tool-<name>/` | **`MKT.TPL`** **Tools** chip | **`MKT.TTL`** tab retired (#213) |
 | **Community tool upload** | `HUB.UTL` **(proposed)** → **`TOL`** | Publish **`MKT.THB`**; install Tools chip | Hub publish → **`TOL`** runtime |
 | **App** | `APP` · `apps/<name>/` | **`MKT.APP` (proposed)** | e.g. **Agent CC** `APP.AGT` — not `MKT` for Skills |
@@ -969,7 +975,7 @@ Listings with no `MKT` row stay **local tier** until wired into a tab, pack `dep
 
 Full text in [`dewey-proposed.md`](../../taxonomy/dewey-proposed.md) § Marketplace tab decisions and § Central AI → Agent CC.
 
-1. **Connectors chip** on **`MKT.TPL`** — connector-subtype plugins only (six + proposed companions); **`MKT.CNP` withdrawn**.
+1. **Connectors chip** on **`MKT.TPL`** — connector-subtype plugins only (six + proposed **`GIT`/`BYK`/`VCE`**); **`PLG.CTK` Central Talk** installs on the general Plugins tab (full plugin, §1.1.1); **`MKT.CNP` withdrawn**.
 2. **Conditional Plugin tab / `MKT.EXT`:** ⚠️ **Conflicts with adopted `MKT.TPL` (implemented and tested).** Retiring it would be a **MAJOR** change plus code changes. **Awaiting Powerline clarification:** whether this means folding the existing Plugins tab into `MKT.EXT`, or applies only to new tabs.
 3. **`MKT.HCT` deferred** — templates via **`MKT.THB`** / **`MKT.TPK`**.
 4. **Skills agent-only** — **`AGT.SKL`**, Agent CC, not `MKT`.

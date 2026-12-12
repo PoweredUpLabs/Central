@@ -20,7 +20,7 @@ From here on, version bumps on this document follow the rules above.
 
 ### 0.3.0 (2026-12-12)
 
-**MINOR** (CNTRL-T-039 / PR #367): **`HUB`** / **`MKT`** / **`PLG`** connector subtype (six + proposed GIT/BYK/VCE/CTK); **`PLG.AIX` → `APP.AGT` annotated** (codes unchanged; **MAJOR** follow-up); **`APP.AGT`** Agent CC; **`AGT.SKL`**; Joshua approvals 2026-12-12. **Reconcile with PR #372** (`0.2.1`) at merge.
+**MINOR** (CNTRL-T-039 / PR #367): **`HUB`** / **`MKT`** / **`PLG`** connector subtype; **`PLG.CTK`** Central Talk = **full plugin** (not connector); **`PLG.AIX` → `APP.AGT` annotated** (**MAJOR** follow-up); **`APP.AGT`** Agent CC; **`AGT.SKL`**; Joshua approvals 2026-12-12. **Reconcile with PR #372** (`0.2.1`) at merge.
 
 ### 0.2.0 (2026-12-12)
 
@@ -38,7 +38,7 @@ Recorded from Powerline review of PR #367. **`MKT.TPL`** (Plugins tab) remains *
 
 ### 1. Connectors chips
 
-**Approved by Joshua (Powerline), 2026-12-12.** The Plugin tab gets **filter chips labeled Connectors** to narrow plugin listings. **`MKT.CNP`** is **withdrawn** as a separate tab/module (see Superseded table). **Connectors are a subtype of plugins under `PLG`**, not a separate extension type — **Approved by Joshua (Powerline), 2026-12-12**. Connector-subtype modules: **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**, proposed **`PLG.GIT`**, and proposed **Agent CC companions** **`PLG.BYK`**, **`PLG.VCE`**, **`PLG.CTK`**. The Connectors chip filters to that set — **not** **`PLG.AIX`**. **`PLG.AIX` → `APP.AGT`** — **Approved by Joshua (Powerline), 2026-12-12** (see Migration plan).
+**Approved by Joshua (Powerline), 2026-12-12.** The Plugin tab gets **filter chips labeled Connectors** to narrow plugin listings. **`MKT.CNP`** is **withdrawn** as a separate tab/module (see Superseded table). **Connectors are a subtype of plugins under `PLG`**, not a separate extension type — **Approved by Joshua (Powerline), 2026-12-12**. Connector-subtype modules: **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**, proposed **`PLG.GIT`**, and proposed **Agent CC connector companions** **`PLG.BYK`**, **`PLG.VCE`**. The Connectors chip filters to that set — **not** **`PLG.AIX`** or **`PLG.CTK`**. **`PLG.AIX` → `APP.AGT`**; **`PLG.CTK`** Central Talk = **full companion plugin** — **Approved by Joshua (Powerline), 2026-12-12** (see §5–§6).
 
 ### 2. Plugin tab is conditional
 
@@ -56,16 +56,34 @@ Recorded from Powerline review of PR #367. **`MKT.TPL`** (Plugins tab) remains *
 
 ### 5. Central AI (`PLG.AIX`) → Agent CC app (`APP.AGT`)
 
-**Approved by Joshua (Powerline), 2026-12-12.** Central AI is **not** a connector-type plugin. It moves to the **`APP`** layer as **Agent CC / Central agent** (**`APP.AGT`**, epic [#369](https://github.com/PoweredUpLabs/Central/issues/369)). Companion **connector-subtype** plugins (stay on **`PLG`**): bring-your-own AI keys, voice models, local Central Talk server — proposed **`PLG.BYK`**, **`PLG.VCE`**, **`PLG.CTK`** (Powerline decisions; collision-checked, not in `v4-modules.yaml` today).
+**Approved by Joshua (Powerline), 2026-12-12.** Central AI is **not** a connector-type plugin. It moves to the **`APP`** layer as **Agent CC / Central agent** (**`APP.AGT`**, epic [#369](https://github.com/PoweredUpLabs/Central/issues/369)). Companion **connector-subtype** plugins: **`PLG.BYK`** (BYO AI keys), **`PLG.VCE`** (voice model providers). Companion **full plugin** (not connector subtype): **`PLG.CTK`** **Central Talk** — own GUI surfaces, backend server binaries, dedicated plugin crate; **binary distribution** alongside the crate **(proposed)** — see extension guide §1.9.
 
 **This PR (docs only):** **`PLG.AIX.*` codes, `plg_aix_*` tests, `plugins/ai` crate unchanged.** Annotate in `dewey.md`; **no** `subtype: connector` on AIX in YAML.
+
+### 6. Central Talk (`PLG.CTK`) — full plugin companion
+
+**Approved by Joshua (Powerline), 2026-12-12.** **Central Talk** is a **standalone `PLG` plugin** companion to **Agent CC** (`APP.AGT`), **not** a connector-subtype plugin. It has its **own GUI**, **backend binaries** (voice/talk server), **plugin crate**, and **`MKT.TPL`** install card (Plugins tab — **not** the Connectors chip). Marketplace/host **MUST** support **per-platform binary artifacts** shipped with the plugin **(proposed)** — `plugin.toml` field name **`binary_distribution`** **(proposed)** in extension guide §1.9.
+
+**`PLG.AIX` → migration candidates (docs only, no code moves in PR #367):** these adopted **`PLG.AIX.*`** slots **likely move** to **`PLG.CTK`** (Central Talk plugin), not **`APP.AGT`**, in the MAJOR migration:
+
+| Current code (adopted, unchanged today) | Likely target module | Notes |
+|---|---|---|
+| `PLG.AIX.610.103.COR` | **`PLG.CTK`** **(candidate)** | Remote STT (`POST /v1/audio/transcriptions`) |
+| `PLG.AIX.630.104.COR` | **`PLG.CTK`** **(candidate)** | Remote TTS (`POST /v1/audio/speech`) |
+| `PLG.AIX.650.101.COR` | **`PLG.CTK`** **(candidate)** | Voice turn loop (STT → agent → TTS) |
+| `PLG.AIX.650.102.COR` | **`PLG.CTK`** **(candidate)** | Barge-in |
+| `PLG.AIX.650.103.COR` | **`PLG.CTK`** **(candidate)** | Voice grantees / STT-TTS enablement |
+| `PLG.AIX.650.104.COR` | **`PLG.CTK`** **(candidate)** | Live turn loop (mock HTTP) |
+| `PLG.AIX.650.105.COR` | **`PLG.CTK`** **(candidate)** | Live turn blocked when grantee disabled |
+
+Remaining **`PLG.AIX.*`** (manifest, agent policy, rules, delegate, child supervisor, …) **candidates for `APP.AGT`** — full **`PLG.AIX.*` → `APP.AGT.*` / `PLG.CTK.*` map** drafted in follow-up PR.
 
 ### Migration plan (code moves — not this PR)
 
 | Item | Action | Semver |
 |---|---|---|
 | **`PLG.AIX.*` → `APP.AGT.*`** | Draft full slot mapping in follow-up PR | **MAJOR** at promotion (next major, e.g. **1.0.0** on `dewey.md`) |
-| Agent CC companion crates | New `PLG.BYK` / `PLG.VCE` / `PLG.CTK` connector plugins when built | MINOR/MAJOR per slot |
+| Agent CC companion crates | `PLG.BYK` / `PLG.VCE` connector plugins; `PLG.CTK` full plugin + binaries | MINOR/MAJOR per slot |
 
 ### Deferred `MKT` modules (not withdrawn)
 
@@ -86,7 +104,7 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `PLG.AIX` → `APP.AGT` | #369, PR #367 | **Migration plan** — `PLG.AIX.*` slot map to `APP.AGT.*` drafted in follow-up; **MAJOR** at promotion. Codes unchanged this PR — **Approved by Joshua (Powerline), 2026-12-12**. |
 | `PLG.BYK` | #369, PR #367 | **MMM (proposed)** — **connector subtype** — bring-your-own AI provider keys for Agent CC. *Powerline decision.* Collision check: no `PLG.BYK` in repo. |
 | `PLG.VCE` | #369, PR #367 | **MMM (proposed)** — **connector subtype** — voice model connectors (STT/TTS providers). *Powerline decision.* No `PLG.VCE` collision. |
-| `PLG.CTK` | #369, PR #367 | **MMM (proposed)** — **connector subtype** — local **Central Talk** server bridge. *Powerline decision.* No `PLG.CTK` collision. |
+| `PLG.CTK` | #369, PR #367 | **MMM (proposed)** — **Central Talk** companion **plugin** (not connector subtype): GUI, backend binaries, own crate; **`binary_distribution`** **(proposed)**. **Approved by Joshua (Powerline), 2026-12-12.** No `PLG.CTK` collision. |
 | `APP.AGT.210.201.DSK` | #369, PR #367 | Agent CC command center / hub canvas surface slot. |
 | `AGT.SKL` | #366, PR #367 | **MMM (proposed)** — agent **Skill** extension artifacts on **`AGT`** layer (agent runtime). **Approved by Joshua (Powerline), 2026-12-12** — not a Marketplace listing. |
 | `AGT.SKL.210.201.DSK` | #366, PR #367 | Skill detail + enable in **Agent CC** (`APP.AGT.*`) — pre-install summary **(proposed)**. |
@@ -168,7 +186,8 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | **Pack (installed)** | `PCK` · `packs/pack-<id>/` | **`MKT.TPK`** | `MKT.TPK.210.201.DSK`, **`MKT.TPK.210.202.DSK` proposed list** |
 | **Plugin** | `PLG` · `plugins/<name>/` | **`MKT.TPL`** (adopted, implemented) | Future: conditional split to **`MKT.EXT`** — Joshua 2026-12-12 §2 (conflict flag) |
 | **Tool** | `TOL` · `extensions/tool-<name>/` | **`MKT.TPL`** Tools chip (**`MKT.TTL` retired** #213) | — |
-| **Plugin (connector subtype)** | `PLG` · `plugins/*` or `extensions/conn-*` | **`MKT.TPL`** + **Connectors** chip (six + GIT/BYK/VCE/CTK proposed) | Not a separate type — Joshua 2026-12-12; excludes **`PLG.AIX`** |
+| **Plugin (connector subtype)** | `PLG` · `plugins/*` or `extensions/conn-*` | **`MKT.TPL`** + **Connectors** chip (six + GIT/BYK/VCE proposed) | Not a separate type; excludes **`PLG.AIX`**, **`PLG.CTK`** |
+| **Plugin (Central Talk)** | **`PLG.CTK` (proposed)** · companion to **`APP.AGT`** | **`MKT.TPL`** Plugins tab (general) | Full plugin + **binary distribution** — Joshua 2026-12-12 |
 | **Community tool upload** | `HUB.UTL` **(proposed)** → install **`TOL`** | **`MKT.THB`** publish; **`MKT.TPL`** Tools chip install | boundary: **HUB** publish, **TOL** runtime |
 | **App** | `APP` · `apps/<name>/` | — | **`MKT.APP`** tab **(proposed)** (Apps only) |
 | **Skill** | **`AGT.SKL`** · `extensions/skill-*` **(proposed)** | **(not in `MKT`)** | **Agent CC** / **`APP.AGT.*`** — Joshua 2026-12-12 |
@@ -184,7 +203,8 @@ Mirrors `extension-types.md` §1.9 and §8.1.
 | Pack (installed) | **`PCK`** | `packs/pack-<id>/` | **`MKT.TPK`** |
 | Plugin | **`PLG`** | `plugins/<name>/` | **`MKT.TPL`** |
 | Tool | **`TOL`** | `extensions/tool-<name>/` | **`MKT.TPL`** Tools chip (**`MKT.TTL` retired**) |
-| Plugin (connector subtype) | **`PLG`** (`BNK`/`GML`/`GCL`/`NFC`/`MED`/`ATP`; **`GIT`/`BYK`/`VCE`/`CTK` proposed**) | `plugins/*` or `extensions/conn-*` | **`MKT.TPL`** + **Connectors** chip |
+| Plugin (connector subtype) | **`PLG`** (`BNK`/`GML`/`GCL`/`NFC`/`MED`/`ATP`; **`GIT`/`BYK`/`VCE` proposed**) | `plugins/*` or `extensions/conn-*` | **`MKT.TPL`** + **Connectors** chip |
+| Central Talk plugin | **`PLG.CTK` (proposed)** | dedicated `plugins/central-talk/` **(proposed)** | **`MKT.TPL`** (not Connectors chip) |
 | Skill | **`AGT.SKL` proposed** | `extensions/skill-<name>/` **(proposed)** | **(not in `MKT`)** — **`APP.AGT`** / Agent CC |
 | App | **`APP` proposed** (#370) | `apps/<name>/` | **`MKT.APP` proposed** |
 | Extension (catch-all) | **OPEN (Powerline decision)** | `extensions/<id>/` (incl. `hw-*`) | **`MKT.EXT` proposed** |
@@ -569,7 +589,8 @@ Object, editor, view, and shell-layout subtypes reuse existing **`CVS.*`** / **`
 
 > **Status: proposed; product home — Approved by Joshua (Powerline), 2026-12-12.** **Agent CC /
 > Central agent** dock **App** (`APP.AGT`). Companion **connector-subtype** plugins: **`PLG.BYK`**
-> (BYO keys), **`PLG.VCE`** (voice models), **`PLG.CTK`** (Central Talk server) — proposed.
+> (BYO keys), **`PLG.VCE`** (voice models). Companion **plugin**: **`PLG.CTK`** Central Talk (GUI +
+> binaries; not connector subtype) — **Approved Joshua 2026-12-12**.
 > Today’s shipping tree is still **`plugins/ai`** / adopted **`PLG.AIX.*`** (12 🧪 components);
 > **`PLG.AIX.*` → `APP.AGT.*`** mapping is **MAJOR** follow-up — codes unchanged in PR #367.
 

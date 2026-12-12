@@ -26,7 +26,7 @@ layers:
   - code: PLG
     name: Installed Plugins & Connectors (connectors are a plugin subtype)
     order: 7
-    note: "Connector-subtype MMM: BNK, GML, GCL, NFC, MED, ATP; proposed GIT, BYK, VCE, CTK (Agent CC companions). AIX → APP.AGT migration — MAJOR follow-up."
+    note: "Connector-subtype: BNK, GML, GCL, NFC, MED, ATP; proposed GIT, BYK, VCE. PLG.CTK Central Talk = full plugin (proposed). AIX → APP.AGT — MAJOR follow-up."
   - code: HUB
     name: Community hub & contributions (feeds Unified Library)
     order: 8
