@@ -85,6 +85,12 @@ impl TypeRegistration for AgentTypeRegistration {
                 .with_description("The instruction agents follow"),
             ContributedProperty::new("rule_agent", "rule_agent", "text")
                 .with_description("Agent the rule is for; empty means every agent"),
+            ContributedProperty::new("task_agent", "task_agent", "text")
+                .with_description("Agent assigned to run this task (#143)"),
+            ContributedProperty::new("task_conversation", "task_conversation", "text")
+                .with_description("Conversation the delegated task came from (#143)"),
+            ContributedProperty::new("task_agent_run", "task_agent_run", "text")
+                .with_description("Agent run that completed this delegated task (#143)"),
         ]
     }
 }

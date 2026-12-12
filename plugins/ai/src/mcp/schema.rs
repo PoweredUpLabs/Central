@@ -151,12 +151,23 @@ fn s_append_note() -> Value {
         &["object_id", "text"],
     )
 }
+fn s_delegate() -> Value {
+    object_schema(
+        json!({
+            "space_id": { "type": "string" },
+            "target_agent_id": { "type": "string", "description": "Agent object that should run the task." },
+            "title": { "type": "string" },
+            "body": { "type": "string", "description": "Task body / instructions." }
+        }),
+        &["space_id", "target_agent_id", "title"],
+    )
+}
 
 const READ: &str = db_core::SCOPE_OBJECTS_READ;
 const WRITE: &str = db_core::SCOPE_OBJECTS_WRITE;
 const TASKS: &str = db_core::SCOPE_TASKS_WRITE;
 
-/// The 13 tools, in `tools/list` order.
+/// The 14 tools, in `tools/list` order.
 pub static TOOLS: &[ToolDef] = &[
     ToolDef {
         name: "list_spaces",
@@ -248,6 +259,13 @@ pub static TOOLS: &[ToolDef] = &[
         effect: ToolEffect::Write,
         scope: WRITE,
         schema: s_append_note,
+    },
+    ToolDef {
+        name: "delegate",
+        description: "Create a Task for another agent to run (Agent Hub delegation).",
+        effect: ToolEffect::Write,
+        scope: TASKS,
+        schema: s_delegate,
     },
 ];
 

@@ -188,13 +188,39 @@ component ModelRow inherits Rectangle {
 export component AgtCommandCenter inherits VerticalLayout {
     spacing: CentralTokens.spacing-sm;
 
+    front-desk-picker := SurfaceCard {
+        heading: "Front desk";
+        accessible-role: combobox;
+        accessible-label: "AGT.CMD.110.202.DSK";
+        accessible-value: AgtBridge.front-desk-value();
+        Text {
+            text: "Chat with " + AgtBridge.front-desk-agent-name;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+        }
+    }
+
+    front-desk-chat := SurfaceCard {
+        heading: "Front-desk chat";
+        accessible-role: region;
+        accessible-label: "AGT.CMD.320.201.DSK";
+        accessible-value: AgtBridge.front-desk-chat-value();
+        Text {
+            text: AgtBridge.thread-last;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            wrap: word-wrap;
+        }
+    }
+
     agents-card := SurfaceCard {
         heading: "Agents";
         accessible-role: list;
-        accessible-label: "AGT.CMD.210.201.DSK";
-        accessible-value: AgtBridge.command-value();
+        accessible-label: "AGT.CMD.310.101.DSK";
+        accessible-value: AgtBridge.agents-card-value();
         Text {
-            text: "3 agents · select one to open its Space object";
+            text: AgtBridge.agent-count + " agents · select one to open its Space object";
             color: CentralTokens.color-text-muted;
             font-size: CentralTokens.font-caption;
         }
@@ -224,6 +250,43 @@ export component AgtCommandCenter inherits VerticalLayout {
             pressed => {
                 AgtBridge.select-agent(2);
             }
+        }
+    }
+
+    agents-canvas := SurfaceCard {
+        heading: "Agent canvas";
+        accessible-role: list;
+        accessible-label: "AGT.CMD.210.201.DSK";
+        accessible-value: AgtBridge.command-value();
+        Text {
+            text: "Status from vault · " + AgtBridge.agents-card-value();
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            wrap: word-wrap;
+        }
+    }
+
+    usage-card := SurfaceCard {
+        heading: "Usage per provider";
+        accessible-role: region;
+        accessible-label: "AGT.CMD.310.103.DSK";
+        accessible-value: AgtBridge.usage-card-value();
+        Text {
+            text: AgtBridge.hub-usage-summary == "" ? "No runs yet" : AgtBridge.hub-usage-summary;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+        }
+    }
+
+    task-board := SurfaceCard {
+        heading: "Agent tasks";
+        accessible-role: list;
+        accessible-label: "AGT.CMD.230.101.DSK";
+        accessible-value: AgtBridge.task-board-value();
+        Text {
+            text: AgtBridge.hub-board-summary == "" ? "To do · In progress · Done" : AgtBridge.hub-board-summary;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
         }
     }
 

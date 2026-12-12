@@ -4,6 +4,16 @@
 mod agt_arb_410_501_conflict;
 #[path = "suite/agt_cmd_110_201_stop_all.rs"]
 mod agt_cmd_110_201_stop_all;
+#[path = "suite/agt_cmd_110_202_front_desk.rs"]
+mod agt_cmd_110_202_front_desk;
+#[path = "suite/agt_cmd_230_101_board.rs"]
+mod agt_cmd_230_101_board;
+#[path = "suite/agt_cmd_310_101_agents_card.rs"]
+mod agt_cmd_310_101_agents_card;
+#[path = "suite/agt_cmd_310_103_usage.rs"]
+mod agt_cmd_310_103_usage;
+#[path = "suite/agt_cmd_320_201_front_chat.rs"]
+mod agt_cmd_320_201_front_chat;
 #[path = "suite/agt_cmd_210_201_multi.rs"]
 mod agt_cmd_210_201_multi;
 #[path = "suite/agt_cmd_210_202_background.rs"]
@@ -99,6 +109,21 @@ fn main() {
         }
         (Some("agt_cmd_110_201"), Some("agt_cmd_110_201_stop_all")) => {
             agt_cmd_110_201_stop_all::agt_cmd_110_201_stop_all()
+        }
+        (Some("agt_cmd_110_202"), Some("agt_cmd_110_202_front_desk_picker")) => {
+            agt_cmd_110_202_front_desk::agt_cmd_110_202_front_desk_picker()
+        }
+        (Some("agt_cmd_230_101"), Some("agt_cmd_230_101_agent_task_board")) => {
+            agt_cmd_230_101_board::agt_cmd_230_101_agent_task_board()
+        }
+        (Some("agt_cmd_310_101"), Some("agt_cmd_310_101_agents_card")) => {
+            agt_cmd_310_101_agents_card::agt_cmd_310_101_agents_card()
+        }
+        (Some("agt_cmd_310_103"), Some("agt_cmd_310_103_usage_per_provider")) => {
+            agt_cmd_310_103_usage::agt_cmd_310_103_usage_per_provider()
+        }
+        (Some("agt_cmd_320_201"), Some("agt_cmd_320_201_front_desk_chat")) => {
+            agt_cmd_320_201_front_chat::agt_cmd_320_201_front_desk_chat()
         }
         (Some("agt_cmd_210_205"), Some("agt_cmd_210_205_run_trace_undo")) => {
             agt_cmd_210_205_run_trace::agt_cmd_210_205_run_trace_undo()

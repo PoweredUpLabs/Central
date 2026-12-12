@@ -12,6 +12,14 @@ export global AgtBridge {
     in-out property <string> grant-mediate-mode: "allow";
     in-out property <string> grant-send-mail-mode: "ask";
 
+    in-out property <int> agent-count: 3;
+    in-out property <string> hub-agents-summary: "";
+    in-out property <string> hub-usage-summary: "";
+    in-out property <string> hub-board-summary: "";
+    in-out property <string> hub-delegated-summary: "idle";
+    in-out property <string> front-desk-agent-id: "agent-pepper";
+    in-out property <string> front-desk-agent-name: "Pepper";
+
     in-out property <int> running-sessions: 1;
     in-out property <int> waiting-count: 0;
     in-out property <string> safety-line: "1 running · 0 waiting";
@@ -164,7 +172,30 @@ export global AgtBridge {
     }
 
     public pure function command-value() -> string {
-        self.selected-agent-id + "|" + self.selected-agent-name + "|3"
+        self.selected-agent-id + "|" + self.selected-agent-name + "|" + self.agent-count
+    }
+
+    public pure function front-desk-value() -> string {
+        self.front-desk-agent-id + "|" + self.front-desk-agent-name
+    }
+
+    public pure function usage-card-value() -> string {
+        self.hub-usage-summary
+    }
+
+    public pure function agents-card-value() -> string {
+        if self.hub-agents-summary != "" {
+            return self.hub-agents-summary;
+        }
+        self.agent-count + "|" + self.agent-name(0) + "|" + self.agent-status(0)
+    }
+
+    public pure function task-board-value() -> string {
+        self.hub-board-summary
+    }
+
+    public pure function front-desk-chat-value() -> string {
+        self.thread-value() + "|desk:" + self.front-desk-agent-name
     }
 
     public function store-selected() {
