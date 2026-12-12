@@ -7,28 +7,36 @@ mod i_slint_backend_testing;
 
 #[path = "suite/hub_cus_010_401.rs"]
 mod hub_cus_010_401;
+#[path = "suite/mkt_hub_210_201.rs"]
+mod mkt_hub_210_201;
+#[path = "suite/mkt_pck_210_201.rs"]
+mod mkt_pck_210_201;
+#[path = "suite/mkt_pck_210_202.rs"]
+mod mkt_pck_210_202;
+#[path = "suite/mkt_pck_210_203.rs"]
+mod mkt_pck_210_203;
+#[path = "suite/mkt_plg_110_101.rs"]
+mod mkt_plg_110_101;
+#[path = "suite/mkt_plg_210_101.rs"]
+mod mkt_plg_210_101;
+#[path = "suite/mkt_plg_210_201.rs"]
+mod mkt_plg_210_201;
+#[path = "suite/mkt_plg_310_101.rs"]
+mod mkt_plg_310_101;
+#[path = "suite/mkt_plg_910_101.rs"]
+mod mkt_plg_910_101;
 #[path = "suite/mkt_str_010_001.rs"]
 mod mkt_str_010_001;
 #[path = "suite/mkt_str_110_101.rs"]
 mod mkt_str_110_101;
-#[path = "suite/mkt_thb_210_201.rs"]
-mod mkt_thb_210_201;
-#[path = "suite/mkt_tpk_210_201.rs"]
-mod mkt_tpk_210_201;
-#[path = "suite/mkt_tpk_210_202.rs"]
-mod mkt_tpk_210_202;
-#[path = "suite/mkt_tpk_210_203.rs"]
-mod mkt_tpk_210_203;
-#[path = "suite/mkt_tpl_110_101.rs"]
-mod mkt_tpl_110_101;
-#[path = "suite/mkt_tpl_210_101.rs"]
-mod mkt_tpl_210_101;
-#[path = "suite/mkt_tpl_210_201.rs"]
-mod mkt_tpl_210_201;
-#[path = "suite/mkt_tpl_310_101.rs"]
-mod mkt_tpl_310_101;
-#[path = "suite/mkt_tpl_910_101.rs"]
-mod mkt_tpl_910_101;
+#[path = "suite/mkt_tol_210_101.rs"]
+mod mkt_tol_210_101;
+#[path = "suite/mkt_tol_210_201.rs"]
+mod mkt_tol_210_201;
+#[path = "suite/mkt_tol_310_101.rs"]
+mod mkt_tol_310_101;
+#[path = "suite/mkt_tol_910_101.rs"]
+mod mkt_tol_910_101;
 #[path = "suite/pck_crm_110_201.rs"]
 mod pck_crm_110_201;
 #[path = "suite/pck_jrn_110_201.rs"]
@@ -175,32 +183,44 @@ fn dispatch(module: &str, test: &str) {
         ("mkt_str_110_101", "mkt_str_110_101_marketplace_search_field") => {
             mkt_str_110_101::mkt_str_110_101_marketplace_search_field()
         }
-        ("mkt_thb_210_201", "mkt_thb_210_201_browse_join_community_hubs") => {
-            mkt_thb_210_201::mkt_thb_210_201_browse_join_community_hubs()
+        ("mkt_hub_210_201", "mkt_hub_210_201_browse_join_community_hubs") => {
+            mkt_hub_210_201::mkt_hub_210_201_browse_join_community_hubs()
         }
-        ("mkt_tpk_210_201", "mkt_tpk_210_201_preview_inject_pack_templates") => {
-            mkt_tpk_210_201::mkt_tpk_210_201_preview_inject_pack_templates()
+        ("mkt_pck_210_201", "mkt_pck_210_201_preview_inject_pack_templates") => {
+            mkt_pck_210_201::mkt_pck_210_201_preview_inject_pack_templates()
         }
-        ("mkt_tpk_210_202", "mkt_tpk_210_202_install_and_remove_type_pack") => {
-            mkt_tpk_210_202::mkt_tpk_210_202_install_and_remove_type_pack()
+        ("mkt_pck_210_202", "mkt_pck_210_202_install_and_remove_type_pack") => {
+            mkt_pck_210_202::mkt_pck_210_202_install_and_remove_type_pack()
         }
-        ("mkt_tpk_210_203", "mkt_tpk_210_203_plugin_install_offers_packs") => {
-            mkt_tpk_210_203::mkt_tpk_210_203_plugin_install_offers_packs()
+        ("mkt_pck_210_203", "mkt_pck_210_203_plugin_install_offers_packs") => {
+            mkt_pck_210_203::mkt_pck_210_203_plugin_install_offers_packs()
         }
-        ("mkt_tpl_210_201", "mkt_tpl_210_201_install_plugins") => {
-            mkt_tpl_210_201::mkt_tpl_210_201_install_plugins()
+        ("mkt_plg_210_201", "mkt_plg_210_201_install_plugins") => {
+            mkt_plg_210_201::mkt_plg_210_201_install_plugins()
         }
-        ("mkt_tpl_110_101", "mkt_tpl_110_101_category_chips") => {
-            mkt_tpl_110_101::mkt_tpl_110_101_category_chips()
+        ("mkt_plg_110_101", "mkt_plg_110_101_category_chips") => {
+            mkt_plg_110_101::mkt_plg_110_101_category_chips()
         }
-        ("mkt_tpl_210_101", "mkt_tpl_210_101_plugin_order") => {
-            mkt_tpl_210_101::mkt_tpl_210_101_plugin_order()
+        ("mkt_plg_210_101", "mkt_plg_210_101_plugin_order") => {
+            mkt_plg_210_101::mkt_plg_210_101_plugin_order()
         }
-        ("mkt_tpl_310_101", "mkt_tpl_310_101_plugin_card") => {
-            mkt_tpl_310_101::mkt_tpl_310_101_plugin_card()
+        ("mkt_plg_310_101", "mkt_plg_310_101_plugin_card") => {
+            mkt_plg_310_101::mkt_plg_310_101_plugin_card()
         }
-        ("mkt_tpl_910_101", "mkt_tpl_910_101_empty_and_incompatible") => {
-            mkt_tpl_910_101::mkt_tpl_910_101_empty_and_incompatible()
+        ("mkt_plg_910_101", "mkt_plg_910_101_empty_and_incompatible") => {
+            mkt_plg_910_101::mkt_plg_910_101_empty_and_incompatible()
+        }
+        ("mkt_tol_210_101", "mkt_tol_210_101_tool_order") => {
+            mkt_tol_210_101::mkt_tol_210_101_tool_order()
+        }
+        ("mkt_tol_210_201", "mkt_tol_210_201_install_tools") => {
+            mkt_tol_210_201::mkt_tol_210_201_install_tools()
+        }
+        ("mkt_tol_310_101", "mkt_tol_310_101_tool_card") => {
+            mkt_tol_310_101::mkt_tol_310_101_tool_card()
+        }
+        ("mkt_tol_910_101", "mkt_tol_910_101_empty_and_incompatible") => {
+            mkt_tol_910_101::mkt_tol_910_101_empty_and_incompatible()
         }
         ("pck_crm_110_201", "pck_crm_110_201_sovereign_crm_pack_injection") => {
             pck_crm_110_201::pck_crm_110_201_sovereign_crm_pack_injection()
@@ -355,26 +375,30 @@ const TESTS: &[(&str, &str)] = &[
         "mkt_str_110_101_marketplace_search_field",
     ),
     (
-        "mkt_thb_210_201",
-        "mkt_thb_210_201_browse_join_community_hubs",
+        "mkt_hub_210_201",
+        "mkt_hub_210_201_browse_join_community_hubs",
     ),
     (
-        "mkt_tpk_210_201",
-        "mkt_tpk_210_201_preview_inject_pack_templates",
+        "mkt_pck_210_201",
+        "mkt_pck_210_201_preview_inject_pack_templates",
     ),
     (
-        "mkt_tpk_210_202",
-        "mkt_tpk_210_202_install_and_remove_type_pack",
+        "mkt_pck_210_202",
+        "mkt_pck_210_202_install_and_remove_type_pack",
     ),
     (
-        "mkt_tpk_210_203",
-        "mkt_tpk_210_203_plugin_install_offers_packs",
+        "mkt_pck_210_203",
+        "mkt_pck_210_203_plugin_install_offers_packs",
     ),
-    ("mkt_tpl_210_201", "mkt_tpl_210_201_install_plugins"),
-    ("mkt_tpl_110_101", "mkt_tpl_110_101_category_chips"),
-    ("mkt_tpl_210_101", "mkt_tpl_210_101_plugin_order"),
-    ("mkt_tpl_310_101", "mkt_tpl_310_101_plugin_card"),
-    ("mkt_tpl_910_101", "mkt_tpl_910_101_empty_and_incompatible"),
+    ("mkt_plg_210_201", "mkt_plg_210_201_install_plugins"),
+    ("mkt_plg_110_101", "mkt_plg_110_101_category_chips"),
+    ("mkt_plg_210_101", "mkt_plg_210_101_plugin_order"),
+    ("mkt_plg_310_101", "mkt_plg_310_101_plugin_card"),
+    ("mkt_plg_910_101", "mkt_plg_910_101_empty_and_incompatible"),
+    ("mkt_tol_210_101", "mkt_tol_210_101_tool_order"),
+    ("mkt_tol_210_201", "mkt_tol_210_201_install_tools"),
+    ("mkt_tol_310_101", "mkt_tol_310_101_tool_card"),
+    ("mkt_tol_910_101", "mkt_tol_910_101_empty_and_incompatible"),
     (
         "pck_crm_110_201",
         "pck_crm_110_201_sovereign_crm_pack_injection",

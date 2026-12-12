@@ -1,9 +1,9 @@
-//! Dewey: `MKT.TPK.210.202.DSK` — Packs tab installs the Media library type pack into the
+//! Dewey: `MKT.PCK.210.202.DSK` — Packs tab installs the Media library type pack into the
 //! live vault, then removes it.
 
 mod common;
 
-pub fn mkt_tpk_210_202_install_and_remove_type_pack() {
+pub fn mkt_pck_210_202_install_and_remove_type_pack() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     let dir = tempfile::tempdir().expect("temp vault");
@@ -13,13 +13,13 @@ pub fn mkt_tpk_210_202_install_and_remove_type_pack() {
     slint::spawn_local(async move {
         let window = common::open_marketplace();
         central_shell::wire_marketplace_packs(&window, vault.clone());
-        common::click_label(&window, "MKT.TPK.210.201.DSK@tab").await;
+        common::click_label(&window, "MKT.PCK.210.201.DSK@tab").await;
 
-        let before = common::label_value(&window, "MKT.TPK.210.201.DSK#text");
+        let before = common::label_value(&window, "MKT.PCK.210.201.DSK#text");
         assert!(before.contains("Media library|"), "{before}");
 
-        common::click_label(&window, "MKT.TPK.210.201.DSK@inject:pack-media-library").await;
-        let injected = common::label_value(&window, "MKT.TPK.210.201.DSK#text");
+        common::click_label(&window, "MKT.PCK.210.201.DSK@inject:pack-media-library").await;
+        let injected = common::label_value(&window, "MKT.PCK.210.201.DSK#text");
         assert!(
             injected.contains("injected:pack-media-library|"),
             "{injected}"
@@ -36,8 +36,8 @@ pub fn mkt_tpk_210_202_install_and_remove_type_pack() {
             assert!(types.iter().any(|row| row.type_key == "book"));
         }
 
-        common::click_label(&window, "MKT.TPK.210.202.DSK@remove:pack-media-library").await;
-        let removed = common::label_value(&window, "MKT.TPK.210.201.DSK#text");
+        common::click_label(&window, "MKT.PCK.210.202.DSK@remove:pack-media-library").await;
+        let removed = common::label_value(&window, "MKT.PCK.210.201.DSK#text");
         assert!(
             !removed.contains("injected:pack-media-library|"),
             "{removed}"

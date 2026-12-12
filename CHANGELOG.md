@@ -16,6 +16,33 @@ Every entry names its pull request or branch. "Open" means not merged into
 ## [Unreleased]
 
 - CNTRL-T-041 (#370, branch `grok/cntrl-t-041-app-dewey-layer`): Add **`APP`** Dewey layer (dock applications); taxonomy document semver **0.2.0** on `dewey.md` and `dewey-proposed.md` (baseline after v4 grammar + APP refactor); full pending proposals inbox; update `v4-layers.yaml` and taxonomy README. Overlaps PR #367 — rebase #367 on this branch.
+- CNTRL-T-039 (#366, branch `grok/cntrl-t-039-extension-taxonomy`, PR #367): Central developer
+  guide `docs/developers/sdk/extension-types.md` — **seven** extension types including **Skill**
+  (`APP.SKL.*` **proposed** — **Central agent** playbooks vs **Tool** capabilities; **`APP.*` App
+  layer** #370 and **Agents App** #369 in guide), **Tool**
+  (`TOL.*`, no UI); **Community Templates** (subtypes, **portability spec**, Pack **`contents`**
+  kinds — Pack container + **`dependencies[]`** (`type` open-ended, incl. `skill`), exhaustive
+  **`install_summary`** / **`MANIFEST.md`** one-source rule, bundlable-above-core principle, and
+  schema `contents`), **Unified Object Type and Property Library** (§9 — canonical `lib:*` ids,
+  aliases, reuse rules; full catalogue is follow-up), and **`HUB.TMP.*` (proposed)**; tiers; six
+  surfaces; decision tree (content/Pack/Community Template, then
+  App→Plugin→**Skill**→Tool→Connector→Pack→Extension); updated grids; Tempo/Billbot Tool vs
+  surface split; **crate-per-item** marketplace rule (§1.9) + `PLG` `localPath` audit;
+  **`HUB`** scope + Unified Library (§9.7); **`MKT`** storefront (§8.1–§8.2); **`PLG`** connectors as
+  plugin subtype; **`PLG.AIX` → `APP.AGT` Agent CC** (annotation only — **MAJOR** follow-up for code
+  move); proposed **`PLG.BYK`/`VCE`** connector companions and **`PLG.CTK`** Central Talk full
+  plugin with **`binary_distribution`** **(proposed)**; **`AGT.SKL`**; Joshua Marketplace
+  decisions 2026-12-12 (§1 Connectors filter withdrawn; §2 unified Marketplace, no
+  **`MKT.EXT`**; §3 deferred Templates tab **`MKT.TMP`** formerly **`MKT.HCT`**; Skills not on
+  `MKT`); **strict Marketplace tab scoping** (Joshua 2026-12-12): **`MKT.PLG`** plugins-only tab
+  adopted (`MKT.TPL`→`MKT.PLG` code + tests); **`MKT.TMP`** templates-only *(deferred)*; violation
+  audit in `dewey-proposed.md`; **`MKT.TOL`** tools tab adopted and Tools chip removed from
+  **`MKT.PLG.110.101`** (`MKT.TTL` retired #213 → TOL reinstated, Joshua 2026-12-12); taxonomy **`dewey.md` /
+  `dewey-proposed.md` 1.0.0** — **`MKT.THB`→`MKT.HUB`**, **`MKT.TPK`→`MKT.PCK`** (code + tests);
+  proposed **`HUB.CTM`→`HUB.COM`**, **`HUB.WSP`→`HUB.SWS`**,
+  **`HUB.UPK`→`HUB.PCK`**, **`HUB.UTL`→`HUB.TOL`** (Joshua 2026-12-12 code-reuse rule; reconcile #372
+  `0.2.1` at merge); withdraw **`COM` layer** (there is still no COM layer; **`HUB.COM`** is a HUB
+  module); **`TPL`→`TMP`** retired; **`TUL` withdrawn** (Joshua 2026-12-12).
 - CNTRL-F-082 (#362, branch `grok/cntrl-f-082-accent-m3-seed`): Default accent from Material 3 seed `#3D0066` (`color-accent-primary` / focus `#E0B6FF`, `color-on-accent` `#481271`); Central Shell foundation greys (Q2 option B) on canvas, rails, cards, elevated inner rail, and active surface (`SHL.HST.010.002`).
 - CNTRL-T-038 (#363): Document Figma MCP rules in `AGENTS.md` §7 (`### Figma automation: batch tool calls`): Queue / Wait / Confirm before each job, batch into single calls, rate-limit context, backups, no Team Library publish without Powerline; pointer in `docs/rules/design-system.md`.
 - CNTRL-T-037 (#360): Rename canonical Dewey segment labels SSS→**CCC** (component) and FFF→**III** (implementation) in taxonomy docs and Figma PREFIX LEGEND mirror (`dewey.md` §8.1); incident suffix label `-NNN`; YAML `segment:` keys unchanged; Dewey IDs unchanged.
@@ -219,7 +246,7 @@ Every entry names its pull request or branch. "Open" means not merged into
   `claude/project-thread-wxmg97`, [#256](https://github.com/PoweredUpLabs/Central/pull/256)). A plugin that lists type packs in
   `plugin.toml` (`[requires] packs`) gets an offer card on Install for the packs
   the Space lacks; confirming installs the packs, then the plugin
-  (`MKT.TPK.210.203.DSK`). New Freelance & 1099 Financial Ops type pack (Time
+  (`MKT.PCK.210.203.DSK`). New Freelance & 1099 Financial Ops type pack (Time
   block, Invoice, Transaction, Receipt) on the Packs tab. The plugin SDK rejects
   pack ids that aren't lowercase kebab case.
 

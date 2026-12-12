@@ -1,21 +1,21 @@
-//! Dewey: `MKT.TPK.210.201.DSK` — Tab 2: preview and inject .pack templates.
+//! Dewey: `MKT.PCK.210.201.DSK` — Tab 2: preview and inject .pack templates.
 
 mod common;
 
-pub fn mkt_tpk_210_201_preview_inject_pack_templates() {
+pub fn mkt_pck_210_201_preview_inject_pack_templates() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
         let window = common::open_marketplace();
-        common::click_label(&window, "MKT.TPK.210.201.DSK@tab").await;
+        common::click_label(&window, "MKT.PCK.210.201.DSK@tab").await;
 
-        let before = common::label_value(&window, "MKT.TPK.210.201.DSK#text");
+        let before = common::label_value(&window, "MKT.PCK.210.201.DSK#text");
         assert!(
             before.contains("visible:Sovereign CRM|Second-Brain Journal|"),
             "{before}"
         );
         assert!(before.contains("preview:;"), "{before}");
-        // The fourth pack (MKT.TPK.210.203.DSK) is listed but not installed.
+        // The fourth pack (MKT.PCK.210.203.DSK) is listed but not installed.
         assert!(
             before.contains("Media library|Freelance & 1099 Financial Ops|"),
             "{before}"
@@ -24,10 +24,10 @@ pub fn mkt_tpk_210_201_preview_inject_pack_templates() {
 
         common::click_label(
             &window,
-            "MKT.TPK.210.201.DSK@preview:pack-second-brain-journal",
+            "MKT.PCK.210.201.DSK@preview:pack-second-brain-journal",
         )
         .await;
-        let preview = common::label_value(&window, "MKT.TPK.210.201.DSK#text");
+        let preview = common::label_value(&window, "MKT.PCK.210.201.DSK#text");
         assert!(
             preview.contains("preview:pack-second-brain-journal;"),
             "{preview}"
@@ -41,10 +41,10 @@ pub fn mkt_tpk_210_201_preview_inject_pack_templates() {
 
         common::click_label(
             &window,
-            "MKT.TPK.210.201.DSK@inject:pack-second-brain-journal",
+            "MKT.PCK.210.201.DSK@inject:pack-second-brain-journal",
         )
         .await;
-        let injected = common::label_value(&window, "MKT.TPK.210.201.DSK#text");
+        let injected = common::label_value(&window, "MKT.PCK.210.201.DSK#text");
         assert!(
             injected.contains("injected:pack-second-brain-journal|"),
             "{injected}"

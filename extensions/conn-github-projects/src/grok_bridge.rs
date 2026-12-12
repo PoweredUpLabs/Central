@@ -33,9 +33,7 @@ const STATUS_TABLE: &[(&str, KanbanStatus, &str)] = &[
 ];
 
 fn normalize_label(s: &str) -> String {
-    s.trim()
-        .to_ascii_lowercase()
-        .replace([' ', '_'], "-")
+    s.trim().to_ascii_lowercase().replace([' ', '_'], "-")
 }
 
 /// Map GitHub Status column label → canonical status (legacy aliases included).

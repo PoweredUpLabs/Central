@@ -8,7 +8,8 @@ settings page, MCP tools) with plain data; Central renders it in its own look.
 central_plugin_sdk::export_plugin!(MyPlugin::new);
 ```
 
-See `docs/developers/plugins.md` in the Central repository for the full guide.
+See [`docs/developers/sdk/extension-types.md`](../../docs/developers/sdk/extension-types.md)
+for extension types (App, Plugin, Connector, Extension), ownership tiers, and Dewey placement.
 
 ## MCP tools
 

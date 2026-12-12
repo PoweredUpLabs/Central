@@ -13,8 +13,9 @@ layers:
     name: Pepper AI & Agent Spaces
     order: 3
   - code: MKT
-    name: Marketplace Storefront UI
+    name: Marketplace (universal discovery & install for extension crates)
     order: 4
+    note: "Storefront only; implementations live in APP/PLG/TOL/PCK/HUB/etc. Proposed tab modules in dewey-proposed.md."
   - code: TOL
     name: Installed Tools (in-shell)
     order: 5
@@ -23,12 +24,13 @@ layers:
     order: 6
     note: "First-party CRM/JRN; third-party pack MMM codes registered when published."
   - code: PLG
-    name: Installed Plugins (bridges)
+    name: Installed Plugins & Connectors (connectors are a plugin subtype)
     order: 7
+    note: "Connector-subtype: BNK, GML, GCL, NFC, MED, ATP; proposed GIT, BYK, VCE. PLG.CTK Central Talk = full plugin (proposed). AIX → APP.AGT — MAJOR follow-up."
   - code: HUB
-    name: Public Community Spaces / Hubs
+    name: Community hub & contributions (feeds Unified Library)
     order: 8
-    note: "HUB.CUS + third-party hub MMM codes registered when published. No brand hubs pre-seeded."
+    note: "HUB.CUS adopted; HUB.TMP/COM/SWS/PCK/LYT/TOL proposed in dewey-proposed.md (HUB.COM is a HUB module, not the COM layer). No COM layer."
   - code: APP
     name: Applications (dock & companions)
     order: 9

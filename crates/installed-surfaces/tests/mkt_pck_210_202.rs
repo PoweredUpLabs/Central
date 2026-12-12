@@ -1,4 +1,4 @@
-//! Dewey: `MKT.TPK.210.202.DSK` — quick-add type pack: one step, reuses what the Space
+//! Dewey: `MKT.PCK.210.202.DSK` — quick-add type pack: one step, reuses what the Space
 //! already has, removes only what it added and keeps stored values.
 
 use db_core::{ObjectType, PropertyFormat, QueryCapability, VaultManager};
@@ -36,7 +36,7 @@ fn count(list: &[String], key: &str) -> usize {
 }
 
 #[test]
-fn mkt_tpk_210_202_install_adds_types_and_properties_in_one_step() {
+fn mkt_pck_210_202_install_adds_types_and_properties_in_one_step() {
     let (_dir, vault) = vault();
     let report = install_type_pack(&vault, PERSONAL_SPACE, &media_library_pack()).expect("install");
 
@@ -79,7 +79,7 @@ fn mkt_tpk_210_202_install_adds_types_and_properties_in_one_step() {
 }
 
 #[test]
-fn mkt_tpk_210_202_install_twice_and_existing_entries_add_no_duplicates() {
+fn mkt_pck_210_202_install_twice_and_existing_entries_add_no_duplicates() {
     let (_dir, vault) = vault();
     vault
         .create_custom_type(PERSONAL_SPACE, "Book", Vec::new())
@@ -113,7 +113,7 @@ fn mkt_tpk_210_202_install_twice_and_existing_entries_add_no_duplicates() {
 }
 
 #[test]
-fn mkt_tpk_210_202_property_with_other_format_is_kept_and_skipped() {
+fn mkt_pck_210_202_property_with_other_format_is_kept_and_skipped() {
     let (_dir, vault) = vault();
     let pack = TypePack::from_json(
         r#"{"pack_id":"pack-test","name":"Test","version":"0.1.0",
@@ -151,7 +151,7 @@ fn mkt_tpk_210_202_property_with_other_format_is_kept_and_skipped() {
 }
 
 #[test]
-fn mkt_tpk_210_202_bad_manifest_is_refused() {
+fn mkt_pck_210_202_bad_manifest_is_refused() {
     let err = TypePack::from_json(
         r#"{"pack_id":"pack-bad","name":"Bad","version":"0.1.0",
             "types":[{"name":"Thing","properties":["Missing"]}]}"#,
@@ -160,7 +160,7 @@ fn mkt_tpk_210_202_bad_manifest_is_refused() {
 }
 
 #[test]
-fn mkt_tpk_210_202_remove_hides_only_what_the_pack_added_and_keeps_values() {
+fn mkt_pck_210_202_remove_hides_only_what_the_pack_added_and_keeps_values() {
     let (_dir, vault) = vault();
     install_type_pack(&vault, PERSONAL_SPACE, &media_library_pack()).expect("install");
     let book = vault

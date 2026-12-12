@@ -256,25 +256,36 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `MKT.STR.010.001.DSK` Marketplace overlay frame <!-- prior evidence unverified (🧪): `extension_library_open` toggle only -->
 - [ ] `MKT.STR.110.101.DSK` Marketplace search field
 
-#### `MKT.THB`
+#### `MKT.HUB`
 
-- [ ] `MKT.THB.210.201.DSK` Tab 1: browse & join Community Hubs
+- [ ] `MKT.HUB.210.201.DSK` Tab 1: browse & join Community Hubs
 
-#### `MKT.TPK`
+#### `MKT.PCK`
 
-- [ ] `MKT.TPK.210.201.DSK` Tab 2: preview & inject `.pack` templates
+- [ ] `MKT.PCK.210.201.DSK` Tab 2: preview & inject `.pack` templates
 
 #### `MKT.TTL`
 
-- Retired in #213: folded into `MKT.TPL.110.101` (Tools chip)
+- Retired in #213; **`MKT.TOL` reinstated as dedicated tab (Joshua 2026-12-12)** — was folded into Plugins Tools chip
 
-#### `MKT.TPL`
+#### `MKT.TMP`
 
-- [x] `MKT.TPL.110.101.DSK` Category chips
-- [x] `MKT.TPL.210.101.DSK` Plugin list order
-- [x] `MKT.TPL.210.201.DSK` Install / uninstall plugins
-- [x] `MKT.TPL.310.101.DSK` Plugin card
-- [x] `MKT.TPL.910.101.DSK` Empty and incompatible
+- Templates tab **deferred** (Joshua 2026-12-12)
+
+#### `MKT.PLG`
+
+- [x] `MKT.PLG.110.101.DSK` Category chips (plugins only; no Tools chip)
+- [x] `MKT.PLG.210.101.DSK` Plugin list order
+- [x] `MKT.PLG.210.201.DSK` Install / uninstall plugins
+- [x] `MKT.PLG.310.101.DSK` Plugin card
+- [x] `MKT.PLG.910.101.DSK` Empty state
+
+#### `MKT.TOL`
+
+- [x] `MKT.TOL.210.101.DSK` Tool list order
+- [x] `MKT.TOL.210.201.DSK` Tools tab + install / uninstall tools
+- [x] `MKT.TOL.310.101.DSK` Tool card
+- [x] `MKT.TOL.910.101.DSK` Empty and incompatible
 
 ### TOL — Installed Tools
 
@@ -957,5 +968,5 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 
 Status: **planned, after alpha.** The core release stays as light as possible. Anything a person might not need is classed `pack` in [`docs/content-model/types.md`](content-model/types.md) and [`docs/content-model/properties.md`](content-model/properties.md), with a suggested pack, and arrives through the marketplace instead of the default install. This section adds only the install behavior; the marketplace itself stays in the `MKT` rows above.
 
-- [ ] `MKT.TPK.210.202.DSK` Quick-add pack: install a bundle of types and properties for a use case in one step, reusing any the Space already has instead of adding duplicates <!-- issue #138; tests: mkt_tpk_210_202_* in crates/installed-surfaces and apps/central-shell; first pack: packs/pack-media-library; not promoted pending Powerline review -->
-- [ ] `MKT.TPK.210.203.DSK` A tool lists the type and property packs it depends on, and installing the tool offers to install them first <!-- issue #217; tests: mkt_tpk_210_203_* in crates/installed-surfaces and apps/central-shell; plugins name packs in plugin.toml [requires] packs; first pack: packs/pack-freelance-ops; first plugin dependency waits on plugins/tempo (CNTRL-F-049); not promoted pending Powerline review -->
+- [ ] `MKT.PCK.210.202.DSK` Quick-add pack: install a bundle of types and properties for a use case in one step, reusing any the Space already has instead of adding duplicates <!-- issue #138; tests: mkt_pck_210_202_* in crates/installed-surfaces and apps/central-shell; first pack: packs/pack-media-library; not promoted pending Powerline review -->
+- [ ] `MKT.PCK.210.203.DSK` A tool lists the type and property packs it depends on, and installing the tool offers to install them first <!-- issue #217; tests: mkt_pck_210_203_* in crates/installed-surfaces and apps/central-shell; plugins name packs in plugin.toml [requires] packs; first pack: packs/pack-freelance-ops; first plugin dependency waits on plugins/tempo (CNTRL-F-049); not promoted pending Powerline review -->

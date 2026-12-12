@@ -25,10 +25,15 @@ modules:
     - { code: ARB, name: CRDT Conflict Arbiter }
   MKT:
     - { code: STR, name: Storefront Frame & Search }
-    - { code: THB, name: Tab 1 Community Hubs }
-    - { code: TPK, name: Tab 2 Packs }
-    - { code: TTL, name: Tab 3 Tools }
-    - { code: TPL, name: Tab 4 Plugins }
+    - { code: THB, name: "RETIRED 1.0.0 — was Hubs tab; use MKT.HUB (Joshua 2026-12-12)" }
+    - { code: HUB, name: "Tab — Hubs & hub-published community (MKT layer; full prefix MKT.HUB — not HUB layer)" }
+    - { code: TPK, name: "RETIRED 1.0.0 — was Packs tab; use MKT.PCK (Joshua 2026-12-12)" }
+    - { code: PCK, name: "Tab — Packs / installed pack runtime (MKT layer; full prefix MKT.PCK — not PCK layer)" }
+    - { code: TTL, name: "RETIRED #213 — was Tools tab; use MKT.TOL (reinstated Joshua 2026-12-12)" }
+    - { code: TOL, name: "Tab — Tools (MKT.TOL; tools only; Joshua 2026-12-12)" }
+    - { code: TPL, name: "RETIRED 1.0.0 — was Plugins tab mnemonic; use MKT.PLG (TPL→PLG plugins tab, TPL→TMP templates; Joshua 2026-12-12)" }
+    - { code: PLG, name: "Tab — Plugins (MKT.PLG; layer PLG incl. connector subtype; Joshua 2026-12-12)" }
+    - { code: TMP, name: "Tab — Templates (MKT.TMP deferred; templates only when tab ships; Joshua 2026-12-12)" }
   TOL:
     - { code: LDG, name: Ledger-Finance, localPath: extensions/tool-ledger-finance }
     - { code: BIL, name: Billbot Invoicing, localPath: extensions/tool-billbot }
@@ -40,12 +45,12 @@ modules:
     - { code: JRN, name: Second-Brain Journal Pack }
     # Third-party pack MMM codes registered when published (none pre-seeded).
   PLG:
-    - { code: BNK, name: Banking-Sync, localPath: plugins/finance }
-    - { code: GML, name: Gmail }
-    - { code: GCL, name: Google Calendar }
-    - { code: NFC, name: Solana-NFC Hardware, localPath: extensions/hw-solana-nfc }
-    - { code: MED, name: Media-Automation, localPath: extensions/hw-media-automation }
-    - { code: ATP, name: Anytype MCP, localPath: extensions/conn-anytype-mcp }
+    - { code: BNK, name: Banking-Sync, localPath: plugins/finance, subtype: connector }
+    - { code: GML, name: Gmail, subtype: connector }
+    - { code: GCL, name: Google Calendar, subtype: connector }
+    - { code: NFC, name: Solana-NFC Hardware, localPath: extensions/hw-solana-nfc, subtype: connector }
+    - { code: MED, name: Media-Automation, localPath: extensions/hw-media-automation, subtype: connector }
+    - { code: ATP, name: Anytype MCP, localPath: extensions/conn-anytype-mcp, subtype: connector }
     - { code: AIX, name: Central AI plugin, localPath: plugins/ai }
   HUB:
     - { code: CUS, name: Custom User-Hosted Hub }
