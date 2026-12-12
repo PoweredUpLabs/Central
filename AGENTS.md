@@ -169,8 +169,8 @@ for Grokbot, and other agents use theirs the same way.
 ## 6. Dewey index (taxonomy)
 
 Every screen, component, feature, Slint control, test and Figma layer has a
-Dewey address `LLL.MMM.SSS.FFF.PPP`, for example `CVS.BLK.140.003.DSK`
-(layer, module, component slot, implementation slot, platform). **Narrative
+Dewey address `LLL.MMM.CCC.III.PPP`, for example `CVS.BLK.140.003.DSK`
+(layer, module, component, implementation, platform). **Narrative
 rules and the ID registry** live in [`docs/taxonomy/dewey.md`](docs/taxonomy/dewey.md)
 (v4, locked), with segment dictionaries in `docs/taxonomy/v4-*.yaml`
 ([`docs/taxonomy/README.md`](docs/taxonomy/README.md)). The older 2-letter

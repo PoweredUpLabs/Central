@@ -28,10 +28,10 @@ with a user `gh` token (see the issue-tracking doc).
 ## Dewey index (multi-value)
 
 Work items may touch **multiple** product surfaces. List every relevant code using v4 grammar
-`LLL.MMM.SSS.FFF.PPP` from the taxonomy **Dewey index**
+`LLL.MMM.CCC.III.PPP` from the taxonomy **Dewey index**
 ([`dewey.md`](dewey.md) · folder map [`README.md`](README.md)).
-Legend mnemonics for teaching segments: **layer (L)**, **module (M)**, **component (CCC)**,
-**implementation (III)**, **platform (P)** — see `dewey.md` §8.1 (Figma t364u paired legend).
+Legend segment names: **layer (LLL)**, **module (MMM)**, **component (CCC)**,
+**implementation (III)**, **platform (PPP)** — see `dewey.md` §8.1 (Figma PREFIX LEGEND sync 2026-12-12, #360).
 
 - **Issue body:** `## Dewey` section first (one code per line), then `## Work item`, then the
   narrative. Optional footer `central-cursor-task: CT-###` links the Grok Build tracker.

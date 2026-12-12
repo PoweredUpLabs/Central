@@ -35,11 +35,11 @@ The core release stays as light as possible: anything a person might not need go
 
 ## Dewey codes
 
-Each type has one immutable code `ENG.VLT.310.FFF.COR`:
+Each type has one immutable code `ENG.VLT.310.<III>.COR` (implementation segment **III**):
 
 - `ENG.VLT` (vault core) owns type definitions; `COR` because they live in the shared Rust core.
 - Section `310` is the type catalog. Properties use `320` in [`properties.md`](properties.md).
-- `FFF` runs from `201` in the 2xx write band, since installing a definition is a vault write. The first batch was numbered in alphabetical order; **new entries take the next free number** and are then sorted into the table by name, so codes never move or get reused. If a section fills past `299`, continue in the next free section (`311`, `321`).
+- The **III** segment runs from `201` in the 2xx write band, since installing a definition is a vault write. The first batch was numbered in alphabetical order; **new entries take the next free number** and are then sorted into the table by name, so codes never move or get reused. If a section fills past `299`, continue in the next free section (`311`, `321`).
 
 UI and engine work on a type keeps its own feature codes (for example `CVS.SCM.210.201.DSK` for creating a custom type); a catalog code names the definition itself, so a broken seed or a wrong lock can be traced to one row.
 

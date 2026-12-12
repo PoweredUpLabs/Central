@@ -85,13 +85,13 @@ there in the same PR as the code.
 
 ## 5. Dewey codes
 
-Every part of Central has an address: `LLL.MMM.SSS.FFF.PPP`, for example
+Every part of Central has an address: `LLL.MMM.CCC.III.PPP`, for example
 `CVS.BLK.140.003.DSK`.
 
 - `LLL` is the layer (`SHL` shell, `CVS` canvas, `ENG` engines, `TOL` tools, `PLG` plugins…).
 - `MMM` is the module (`BLK` block editor, `VLT` vault…).
-- `SSS` is the part (100s headers, 200s main views, 300s cards and rows, 400s popovers…).
-- `FFF` is the job (100s read, 200s write, 300s keys and drag…).
+- `CCC` is the component (100s headers, 200s main views, 300s cards and rows, 400s popovers…).
+- `III` is the implementation (100s read, 200s write, 300s keys and drag…).
 - `PPP` is the platform (`DSK` desktop shell, `COR` shared core).
 
 The rules are in [`docs/taxonomy/dewey.md`](../taxonomy/dewey.md).

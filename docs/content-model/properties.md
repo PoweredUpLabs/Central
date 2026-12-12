@@ -25,7 +25,7 @@ Two tiers in the app, System and User; see [`types.md`](types.md#classes).
 
 ## Dewey codes
 
-Each property has one immutable code `ENG.VLT.320.FFF.COR`, numbered the same way as types (`310`): the first batch alphabetically from `201`, then the next free number for anything new. Codes are never reused or renumbered.
+Each property has one immutable code `ENG.VLT.320.<III>.COR` (implementation segment **III**), numbered the same way as types (`310`): the first batch alphabetically from `201`, then the next free number for anything new. Codes are never reused or renumbered.
 
 ## Rules for code, agents and issues
 

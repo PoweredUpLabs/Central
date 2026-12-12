@@ -1,11 +1,11 @@
 > **Repo mirror — v4 LOCKED (codes + promotion rule).** Canonical canvas:
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
-> Grammar `<LLL>.<MMM>.<SSS>.<FFF>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
+> Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
 # Central Dewey index — Collaborative Spec (v4: 3-Letter Marketplace, Dashboard & Agent Edition)
 
 > **Status: v4 — LOCKED codes; statuses reset**  
-> Grammar: `<LLL>.<MMM>.<SSS>.<FFF>.<PPP>[-III]` is **locked** (platform trailing; `COR` for shared core).  
+> Grammar: `<LLL>.<MMM>.<CCC>.<III>.<PPP>[-NNN]` is **locked** (platform trailing; `COR` for shared core). Segment labels **CCC** (component) and **III** (implementation); numeric codes in IDs are unchanged.  
 > All feature statuses are **📋** until a **passing Rust test + review** promotes them to Features.  
 > Do **not** write `@dewey` annotations until the sprint that introduces them.  
 > Working canvas: this store file. Repo mirror: `docs/taxonomy/dewey.md`.  
@@ -58,7 +58,7 @@ Agents are both a global orchestrator ("Jarvis" / Pepper) and first-class databa
 
 ---
 
-## 2. Why 3-letter codes (`<LLL>.<MMM>.<SSS>.<FFF>.<PPP>`)
+## 2. Why 3-letter codes (`<LLL>.<MMM>.<CCC>.<III>.<PPP>`)
 
 - **Reduced collisions vs 2-letter:** COM = Community, SCM = Schema/Content Model, SYN = Sync, SYS = System. Marketplace tabs use distinct codes (`MKT.THB` / `TPK` / `TTL` / `TPL`) so they never collide with layers `HUB` / `PCK` / `TOL` / `PLG`.
 - **Marketplace growth:** 26³ = 17,576 three-letter combos; every Tool, Pack, Plugin, Hub gets a clean mnemonic when published (e.g. BIL Billbot, LDG Ledger, TIM Time-Engine).
@@ -74,17 +74,17 @@ Agents are both a global orchestrator ("Jarvis" / Pepper) and first-class databa
 ### 3.1 The 5-part grammar
 
 ```text
-<LLL>.<MMM>.<SSS>.<FFF>.<PPP>[-III]
+<LLL>.<MMM>.<CCC>.<III>.<PPP>[-NNN]
 ```
 
 | Pos | Segment | Format | Role & rule |
 |---|---|---|---|
 | 1 | LLL | 3 letters | System layer: one of 9 layers (SHL, CVS, AGT, MKT, TOL, PCK, PLG, HUB, ENG). |
 | 2 | MMM | 3 letters | Region or module ID: UI zone, canvas mode, installed Tool/Pack/Plugin/Hub, or Rust crate. |
-| 3 | SSS | 3 digits | Component / shell mount point: faceted hundreds digit for component role (core UI) or shell mount point (installed modules). |
-| 4 | FFF | 3 digits | Implementation layer: 0xx wireframe, 1xx read/query, 2xx write/CRUD, 3xx micro-UX/keys, 4xx privacy/UCAN, 5xx agent/MCP hook. |
+| 3 | CCC | 3 digits | Component / shell mount point: faceted hundreds digit for component role (core UI) or shell mount point (installed modules). |
+| 4 | III | 3 digits | Implementation layer: 0xx wireframe, 1xx read/query, 2xx write/CRUD, 3xx micro-UX/keys, 4xx privacy/UCAN, 5xx agent/MCP hook. |
 | 5 | PPP | 3 letters | Platform target (**trailing**). Desktop shell/screens use `DSK`; shared Rust core uses `COR`; see §3.2. |
-| — | `-III` | optional | Incident suffix (`-001`, …). |
+| — | `-NNN` | optional | Incident suffix (`-001`, …); label only (does not change the implementation **III** segment). |
 
 ### 3.2 Platform codes (`PPP`) — trailing segment
 
@@ -131,11 +131,11 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 | HUB | Public Community Spaces | CUS Custom User-Hosted Hub · *(third-party hub `MMM` codes registered when published)* |
 | ENG | Headless Rust Engines & Ops | VLT Vault Core · SYN P2P Sync & UCAN · CAS Media · VEC Vector Store · XRT Wasm/IPC Host · SRV Server/NAS Node · QAH Smoke QA · OPS DevOps & Docs |
 
-### 3.4 Faceted `SSS` and `FFF` matrices
+### 3.4 Faceted `CCC` and `III` matrices
 
-#### Core UI `SSS` matrix (layers SHL, CVS, AGT, MKT)
+#### Core UI `CCC` matrix (formerly SSS) (layers SHL, CVS, AGT, MKT)
 
-| SSS | Universal component role |
+| CCC | Universal component role |
 |---|---|
 | 000–099 | Region frame & router |
 | 100–199 | Headers, pins & toolbars |
@@ -148,9 +148,9 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 | 800–899 | Preferences & layout memory |
 | 900–999 | Empty, loading & error states |
 
-#### Installed module `SSS` shell-mount matrix (layers TOL, PCK, PLG, HUB)
+#### Installed module `CCC` shell-mount matrix (formerly SSS) (layers TOL, PCK, PLG, HUB)
 
-| SSS | Where it mounts in the Central shell |
+| CCC | Where it mounts in the Central shell |
 |---|---|
 | 000–099 | Manifest & lifecycle |
 | 100–199 | Schema & object injections (CVS.SCM mount) |
@@ -163,9 +163,9 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 | 700–799 | **Reserved:** deprecation / migration shims |
 | 800–999 | **Reserved:** future mount points |
 
-#### Universal `FFF` matrix (implementation grain)
+#### Universal `III` matrix (formerly FFF) (implementation grain)
 
-| FFF | Implementation layer |
+| III | Implementation layer |
 |---|---|
 | 001–099 | Wireframe & visuals |
 | 100–199 | Read & query binding |
@@ -711,9 +711,9 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | `docs/taxonomy/v4-platforms.yaml` | Trailing PPP (includes `COR`, `SVR`, `BLD`) |
 | `docs/taxonomy/v4-layers.yaml` | LLL |
 | `docs/taxonomy/v4-modules.yaml` | MMM per layer (`MKT.THB/TPK/TTL/TPL`) |
-| `docs/taxonomy/v4-sss-core.yaml` | Core UI SSS (reserved 500–799) |
-| `docs/taxonomy/v4-sss-mount.yaml` | Installed-module SSS |
-| `docs/taxonomy/v4-fff.yaml` | FFF matrix (reserved 600–999) |
+| `docs/taxonomy/v4-sss-core.yaml` | Core UI **CCC** matrix (`segment: SSS` in YAML; reserved 500–799) |
+| `docs/taxonomy/v4-sss-mount.yaml` | Installed-module **CCC** mount matrix (`segment: SSS`) |
+| `docs/taxonomy/v4-fff.yaml` | **III** implementation matrix (`segment: FFF` in YAML; reserved 600–999) |
 | `docs/taxonomy/v4-remap-from-v2.yaml` | Old 2-letter seeds + prior front-platform v4 → trailing PPP |
 | `docs/taxonomy/dewey-v2-historical.md` + 2-letter YAMLs | Superseded (kept for history) |
 
@@ -726,14 +726,14 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | B | Branding | Non-existent hubs/packs removed; `HUB`/`PCK` generic; `HUB.CUS`, `PCK.CRM`/`JRN` stay; third-party `MMM` on publish |
 | 1 | Platform `NOD` | Renamed to **`SVR`** everywhere |
 | 2 | MKT tab codes | **`THB` / `TPK` / `TTL` / `TPL`** (distinct from layers) |
-| 3 | Reserved ranges | SSS **500–799** and FFF **600–999** accepted as written |
+| 3 | Reserved ranges | CCC (component) **500–799** and III (implementation) **600–999** accepted as written |
 | 4 | Bundled rows | Split now — one ID per feature with audited status |
 | 5 | Gallery | Stays **🧪**; prerequisite `CVS.QRY.240.201.DSK` (`ViewLayout::Gallery` + migration) is **📋**; no code yet |
 | 6 | `AGT.RTR` | Stays **🧪** (platform **`COR`**) |
 | 7 | Server title | **Headless Docker / NAS Server Node** (no Ugreen) |
 | 8 | Grep regex | `\b[A-Z]{3}\.[A-Z]{3}\.\d{3}\.\d{3}\.[A-Z]{3}(?:-\d{3})?\b` |
 | 9 | Features / Roadmap | Generated; promote only on **passing Rust test + review** |
-| 10 | Grammar order | **`<LLL>.<MMM>.<SSS>.<FFF>.<PPP>[-III]`** — platform trailing |
+| 10 | Grammar order | **`<LLL>.<MMM>.<CCC>.<III>.<PPP>[-NNN]`** — platform trailing. *2026-12-12: renamed SSS→CCC, FFF→III (CNTRL-T-037); codes unchanged.* |
 | 11 | Platform `COR` | Shared Rust core for Desktop/Mobile/Web/Docker |
 | 12 | Platform overrides | `ENG.{VLT,SYN,CAS,VEC,XRT}` + `AGT.RTR` → `COR`; `ENG.SRV` → `SVR`; `ENG.{QAH,OPS}` → `BLD` |
 | 13 | Former 95% `DSK` | `DSK` = desktop shell/screens only; not shared crates |
@@ -749,22 +749,22 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 ### 8.1 Layout (index spec)
 
 - **Headers:** main title (`93:11`) `Taxonomy`; metadata subheader `Dewey index tag` → `Dewey index · CNTRL-T-032 · v2 flat` (t356u).
-- **Intro** (`93:12`): `Every library component by Dewey code (LLL.MMM.SSS.FFF.PPP — library rows usually .DSK), grouped by module. Each component also shows its code beside its title on its page. Add a row here whenever a component is added or recoded.`
-- **Prefix legend** (`131:24`, transparent background, white text; paired rows use **22px** gap between code and word in Figma auto-layout) — Figma **synced 1:1** with table below (t364u; codes on rows remain `LLL.MMM.SSS.FFF.PPP`):
+- **Intro** (`93:12`): `Every library component by Dewey code (LLL.MMM.CCC.III.PPP — library rows usually .DSK), grouped by module. Each component also shows its code beside its title on its page. Add a row here whenever a component is added or recoded.`
+- **Prefix legend** (`131:24`, transparent background, white text; paired rows use **22px** gap between code and word in Figma auto-layout) — Figma **synced 1:1** with table below:
 
   | Line | Text |
   | --- | --- |
-  | Title | `• PREFIX LEGEND (reference) · sync 2026-12-11 · t364u` |
-  | Grammar | `Grammar:    LLL.MMM.SSS.FFF.PPP    (pedagogy: LLL·MMM·CCC·III·PPP)` |
+  | Title | `• PREFIX LEGEND (reference) · sync 2026-12-12 · CNTRL-T-037 (#360)` |
+  | Grammar | `Grammar:    LLL.MMM.CCC.III.PPP    layer · module · component · implementation · platform  —  LLL, MMM, PPP = three letters · CCC, III = three-digit numbers` |
   | LLL | `LLL  layer — SHL Shell · CVS Canvas · AGT Agent · MKT Marketplace · TOL Tools · ENG Engineering (PCK · PLG · HUB in full grammar)` |
   | MMM | `MMM  module — 3-letter zone or canvas mode — ▪ group headers here · v4-modules.yaml` |
-  | CCC | `CCC  component — 0xx frame/router · 1xx headers/toolbars · 2xx canvas/lists · 3xx cards/rows · 4xx modals/pickers (SSS slot in Dewey IDs)` |
-  | III | `III  implementation — 0xx wireframe · 1xx read/query · 2xx write/CRUD · 3xx micro-UX · 4xx privacy/UCAN · 5xx agent/MCP (FFF slot in Dewey IDs)` |
-  | PPP | `PPP  platform — DSK desktop shell · COR shared core · (see v4-platforms.yaml · dewey §3.2)` |
+  | CCC | `CCC  component — 3 digits · 0xx frame/router · 1xx headers/toolbars · 2xx canvas/lists · 3xx cards/rows · 4xx modals/pickers` |
+  | III | `III  implementation — 3 digits · 0xx wireframe · 1xx read/query · 2xx write/CRUD · 3xx micro-UX · 4xx privacy/UCAN · 5xx agent/MCP` |
+  | PPP | `PPP  platform — DSK desktop shell · COR shared core · (see v4-platforms.yaml · dewey.md §3.2)` |
   | Read | `Read a code:    CCC  component — where in UI · III  implementation — wireframe→behavior · PPP  platform — trailing surface (usually .DSK)` |
   | Find | `Find it: Library page column → team library page · slug → Central — Screens & Workflows · repo dewey §4 + Slint/ui + Dewey tests` |
 
-  Row table stays **three columns** (full code, kit slug, library page) — **no** separate FFF column; fourth segment is visible only inside the monospace code string (`v4-fff.yaml`).
+  Row table stays **three columns** (full code, kit slug, library page) — **no** separate implementation (**III**) column; that segment is visible only inside the monospace code string (`v4-fff.yaml`).
 
 - **Tier tree (always expanded):** `tier · <LLL> (LLL)` → `group · <LLL>.<MMM>` with **prefix-strip** subheaders; section breaks and header bullets (t334u); no collapse UI (t330u).
 - **Buckets drained:** Dec 11 proposed rows relocated into module groups; **Needs a code** drained (fills, merges, deferrals).
@@ -800,7 +800,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 
 ### 8.3 Deferred design atoms (`SHL.HST.011.xxx.DSK`)
 
-Primitives without composite surface codes are reserved in Figma under **`group · SHL.HST`** as `SHL.HST.011.001` … `011.027.DSK` (buttons, fields, menu atoms, branding marks, etc.). Owner decision pending: whether atoms receive permanent Dewey IDs or only composites do ([#306](https://github.com/PoweredUpLabs/Central/issues/306)).
+Primitives without composite surface codes are reserved in Figma under **`group · SHL.HST`** as `SHL.HST.011.001` … `011.027.DSK` (buttons, fields, menu atoms, branding marks, etc.). That band is **in use** per the [#306](https://github.com/PoweredUpLabs/Central/issues/306) closeout (2026-12-11). Whether atom primitives get permanent Dewey IDs versus composites only remains an open owner note.
 
 ### 8.4 Repo follow-up (not automatic)
 
@@ -816,6 +816,7 @@ Figma "Central — Team Library" Getting started → Dewey index changelog.
 | Date | Change | By |
 |---|---|---|
 | 2026-12-11 | Created changelog section; added taxonomy ↔ Figma parity rule to AGENTS.md | Claude |
+| 2026-12-12 | Segment labels renamed SSS→**CCC**, FFF→**III** in grammar prose and Figma PREFIX LEGEND mirror; IDs unchanged (CNTRL-T-037, #360) | Grok |
 | 2026-12-12 | Added `CVS.PNL` (plugin panels) with `CVS.PNL.030.001.DSK` setup modal and `CVS.PNL.030.201.DSK` footer; added `PLG.BNK.410.301`, `410.401`, `510.101`, `510.201` (bank setup modal, CNTRL-F-050, #263). Moved from `dewey-proposed.md` | Claude |
 | 2026-12-12 | Added `PLG.AIX.660.201.COR` (child-process supervisor) and planned `AGT.RTR.210.502.COR`, `210.503.COR`, `210.504.COR` (ACP adapter, outside MCP client, one-shot CLI), CNTRL-F-016, #142 | Claude |
 | 2026-12-12 | `AGT.RTR.210.504.COR` (one-shot CLI fallback) built and tested, planned → 🧪, CNTRL-F-016, #142 | Claude |
