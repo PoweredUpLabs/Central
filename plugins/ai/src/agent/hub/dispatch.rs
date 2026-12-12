@@ -202,6 +202,39 @@ fn post_to_conversation(
     })
 }
 
+impl TaskDispatcher {
+    /// Run a scheduled or triggered prompt on the chosen device (#145). Uses the same
+    /// one-shot echo runner as delegated tasks (#143 note: not the full agent loop yet).
+    pub fn run_scheduled(
+        &self,
+        host: &dyn Host,
+        space_id: &str,
+        agent_id: &str,
+        prompt: &str,
+    ) -> Result<Option<String>, HostError> {
+        let agents = host.query(&ObjectQuery::of_type("system/agent"))?;
+        let Some(agent) = agents.into_iter().find(|a| a.id == agent_id) else {
+            return Ok(None);
+        };
+        let grantee = format!("ai:{agent_id}");
+        if !host.contributed_grantee_enabled(&grantee)? {
+            return Ok(None);
+        }
+        let task = QueuedTask {
+            id: format!("schedule-{agent_id}"),
+            space_id: space_id.to_string(),
+            agent_id: agent_id.to_string(),
+            title: agent.title.clone(),
+            body: prompt.to_string(),
+            conversation_id: String::new(),
+            priority: 0,
+        };
+        let (_, run_id) = run_agent_prompt(host, &task, prompt).map_err(HostError::Backend)?;
+        let _ = agent;
+        Ok(run_id)
+    }
+}
+
 fn run_agent_prompt(
     host: &dyn Host,
     task: &QueuedTask,

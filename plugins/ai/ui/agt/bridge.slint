@@ -16,6 +16,8 @@ export global AgtBridge {
     in-out property <string> hub-agents-summary: "";
     in-out property <string> hub-usage-summary: "";
     in-out property <string> hub-board-summary: "";
+    in-out property <string> hub-schedules-summary: "";
+    in-out property <string> schedule-device-picker: "";
     in-out property <string> hub-delegated-summary: "idle";
     in-out property <string> front-desk-agent-id: "agent-pepper";
     in-out property <string> front-desk-agent-name: "Pepper";
@@ -192,6 +194,14 @@ export global AgtBridge {
 
     public pure function task-board-value() -> string {
         self.hub-board-summary
+    }
+
+    public pure function schedules-card-value() -> string {
+        self.hub-schedules-summary
+    }
+
+    public pure function schedule-device-picker-value() -> string {
+        self.schedule-device-picker
     }
 
     public pure function front-desk-chat-value() -> string {

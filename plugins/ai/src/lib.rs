@@ -49,6 +49,7 @@ impl Plugin for AiPlugin {
         voice::central_talk_env::apply_to_process(&voice);
         voice::ui::apply_voice_env_file_if_present();
         voice::ui::spawn_embedded_voice_if_enabled();
+        agent::schedule::spawn_schedule_loop();
         Ok(())
     }
 

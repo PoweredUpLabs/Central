@@ -290,6 +290,19 @@ export component AgtCommandCenter inherits VerticalLayout {
         }
     }
 
+    schedules-card := SurfaceCard {
+        heading: "Schedules";
+        accessible-role: list;
+        accessible-label: "AGT.CMD.220.201.DSK";
+        accessible-value: AgtBridge.schedules-card-value();
+        Text {
+            text: AgtBridge.hub-schedules-summary == "" ? "No schedules yet" : AgtBridge.hub-schedules-summary;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            wrap: word-wrap;
+        }
+    }
+
     waiting-card := SurfaceCard {
         heading: "Waiting on you";
         accessible-role: list;

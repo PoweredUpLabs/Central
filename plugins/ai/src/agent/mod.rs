@@ -17,6 +17,7 @@ pub mod registration;
 pub mod rules;
 pub mod run;
 pub mod runtime;
+pub mod schedule;
 pub mod sse;
 pub mod types;
 

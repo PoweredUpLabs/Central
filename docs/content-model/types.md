@@ -87,6 +87,8 @@ Sorted by name.
 | Receipt | `ENG.VLT.310.228.COR` | pack | Page | Proof of a purchase. | — | [`pack-freelance-ops`](../../packs/pack-freelance-ops/type-pack.json) (Packs tab, or with a plugin that needs it) | With pack | `ObjectType::Receipt` |
 | Recipe | `ENG.VLT.310.229.COR` | pack | Page | Ingredients and steps for a dish. | `recipe` | Kitchen (proposed) | With pack | `ObjectType::Recipe` |
 | Rule | `ENG.VLT.310.243.COR` | pack | Note | A plain-text instruction for the agents in a Space, or for one agent; added to every session after the agent's prompt, oldest first. Registered by the AI plugin (#141). | — | AI plugin (`plugins/ai`) | With pack | `system/rule` (`plugins/ai/src/agent/rules.rs`) |
+| Schedule | `ENG.VLT.310.244.COR` | pack | Page | Runs an agent on a cadence on a chosen device (#145). | — | AI plugin (`plugins/ai`) | With pack | `system/agent_schedule` (`plugins/ai/src/agent/schedule.rs`) |
+| Trigger | `ENG.VLT.310.245.COR` | pack | Page | Runs an agent when objects change in a Space (#145). | — | AI plugin (`plugins/ai`) | With pack | `system/agent_trigger` (`plugins/ai/src/agent/schedule.rs`) |
 | Share grant | `ENG.VLT.310.230.COR` | system | System | A record of who was given access to what, used to list and revoke shares. | — | — | Later | `ObjectType::ShareGrant` |
 | Show log | `ENG.VLT.310.231.COR` | pack | Page | A record of a show or production that was worked. | — | `pack-community-events` | With pack | `ObjectType::ShowLog` |
 | Space | `ENG.VLT.310.232.COR` | system | System | A separate workspace with its own objects, members and settings. | `space`, `spaceView` | — | Alpha | `SpaceConfig` |

@@ -6,10 +6,7 @@ pub fn agt_cmd_310_101_agents_card() {
     run(|window| async move {
         let bridge = window.global::<central_plugin_ai::agt_ui::AgtBridge>();
         assert!(
-            bridge
-                .get_hub_agents_summary()
-                .as_str()
-                .starts_with("3|"),
+            bridge.get_hub_agents_summary().as_str().starts_with("3|"),
             "agents summary"
         );
         assert_value(

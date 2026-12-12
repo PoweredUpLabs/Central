@@ -10,8 +10,8 @@ icon = "sparkles"
 license = "MIT OR Apache-2.0"
 
 [permissions]
-read_types = ["note", "agent", "conversation", "agent_run", "rule", "task"]
-write_types = ["agent", "conversation", "agent_run", "task"]
+read_types = ["note", "agent", "conversation", "agent_run", "rule", "task", "device"]
+write_types = ["agent", "conversation", "agent_run", "task", "agent_schedule", "agent_trigger"]
 network = []
 secrets = true
 serve_mcp = true
@@ -24,13 +24,16 @@ status_items = ["SHL.TOP.150.101.DSK"]
 channel_pins = ["SHL.CHN.120.201.DSK"]
 settings_pages = ["ai.settings"]
 mcp_tools = []
-types = ["system/agent", "system/agent_run", "system/rule"]
+types = ["system/agent", "system/agent_run", "system/rule", "system/agent_schedule", "system/agent_trigger"]
 type_properties = [
     "routing_preference", "system_prompt", "temperature",
     "run_agent", "run_provider", "provider_grantee", "run_model", "run_status",
     "tool_calls", "changed_objects", "approvals", "tokens_used", "run_conversation",
     "rule_text", "rule_agent",
     "task_agent", "task_conversation", "task_agent_run",
+    "schedule_agent", "schedule_prompt", "schedule_repeat", "schedule_run_on_device",
+    "schedule_next_run", "schedule_last_run", "schedule_enabled",
+    "trigger_when", "trigger_watch_type", "trigger_watch_space",
 ]
 space_sections = ["agents"]
 
