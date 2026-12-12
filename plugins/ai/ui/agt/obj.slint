@@ -280,5 +280,18 @@ export component AgtObjectView inherits Rectangle {
                 wrap: word-wrap;
             }
         }
+
+        device-picker := SurfaceCard {
+            heading: "Run on device";
+            accessible-role: combobox;
+            accessible-label: "AGT.CMD.210.204.DSK";
+            accessible-value: AgtBridge.schedule-device-picker-value();
+            Text {
+                text: AgtBridge.schedule-device-picker == "" ? "Pick the device that runs this schedule." : AgtBridge.schedule-device-picker;
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                wrap: word-wrap;
+            }
+        }
     }
 }

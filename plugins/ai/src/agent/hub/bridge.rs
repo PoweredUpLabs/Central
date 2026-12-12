@@ -4,6 +4,7 @@ use central_plugin_sdk::{Host, HostError, ObjectQuery, SettingValue};
 
 use super::usage;
 use super::SETTING_FRONT_DESK_AGENT;
+use crate::agent::schedule::{device_picker_summary, schedules_summary};
 use crate::agt_ui::AgtBridge;
 
 const AGENT_TYPE: &str = "system/agent";
@@ -42,5 +43,11 @@ pub fn refresh_pepper_hq(bridge: &AgtBridge, host: &dyn Host) -> Result<(), Host
         }
     }
     bridge.invoke_refresh_safety_line();
+    if let Ok(line) = schedules_summary(host) {
+        bridge.set_hub_schedules_summary(line.into());
+    }
+    if let Ok(picker) = device_picker_summary(host, "") {
+        bridge.set_schedule_device_picker(picker.into());
+    }
     Ok(())
 }

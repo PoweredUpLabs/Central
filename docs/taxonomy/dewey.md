@@ -437,8 +437,10 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `AGT.CMD.230.101.DSK` Agent task board in Pepper HQ (🧪) — tests: `agt_cmd_230_101_*` (#143)
 - `AGT.CMD.210.202.DSK` Background task monitor (📋)
 - `AGT.CMD.210.203.DSK` Procedural memory browser (📋)
+- `AGT.CMD.210.204.DSK` Choose which device runs scheduled agent work (🧪) — `plugins/ai/ui/agt/obj.slint`; tests: `agt_cmd_210_204_*` (#145)
 - `AGT.CMD.210.205.DSK` Open an agent run's effect trace and undo it (📋) — #141; logic in `plugins/ai/src/agent/run.rs` (`undo_run`)
 - `AGT.CMD.210.208.DSK` Waiting on you: tool calls waiting for the owner's approval, in Pepper HQ (📋) — #141; logic in `plugins/ai/src/agent/run.rs` (`ApprovalQueue`)
+- `AGT.CMD.220.201.DSK` Schedules and triggers list in Pepper HQ (🧪) — `plugins/ai/ui/agt/cmd.slint`; tests: `agt_cmd_220_201_*` (#145)
 - `AGT.CMD.310.101.DSK` Agents card in Pepper HQ (🧪) — tests: `agt_cmd_310_101_*` (#143)
 - `AGT.CMD.310.102.DSK` Waiting on you card in Pepper HQ (📋) — shares `AGT.CMD.210.208.DSK` surface (#143)
 - `AGT.CMD.310.103.DSK` Usage per provider card (🧪) — `plugins/ai/src/agent/hub/usage.rs`; tests: `agt_cmd_310_103_*` (#143)
@@ -817,3 +819,4 @@ Figma "Central — Team Library" Getting started → Dewey index changelog.
 | 2026-12-12 | Added `PLG.AIX.660.201.COR` (child-process supervisor) and planned `AGT.RTR.210.502.COR`, `210.503.COR`, `210.504.COR` (ACP adapter, outside MCP client, one-shot CLI), CNTRL-F-016, #142 | Claude |
 | 2026-12-12 | `AGT.RTR.210.504.COR` (one-shot CLI fallback) built and tested, planned → 🧪, CNTRL-F-016, #142 | Claude |
 | 2026-12-12 | Added `PLG.AIX.510.401`, `510.501`, `AGT.CMD.110.201`, `AGT.CMD.210.205`, `AGT.CMD.210.208`, `AGT.OBJ.310.201`; reworded `AGT.OBJ.110.404` (Tool grants allow, ask or never); Agent run `ENG.VLT.310.242` and Rule `ENG.VLT.310.243` types in `types.md`; their 12 properties proposed in `dewey-proposed.md` (CNTRL-F-015, #141) | Claude |
+| 2026-12-12 | Added `AGT.CMD.210.204.DSK`, `AGT.CMD.220.201.DSK`; Schedule `ENG.VLT.310.244` and Trigger `ENG.VLT.310.245` types; schedule properties `ENG.VLT.320.300`–`309` (CNTRL-F-019, #145 Part A) | Grokbot |

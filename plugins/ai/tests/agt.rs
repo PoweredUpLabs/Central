@@ -6,26 +6,30 @@ mod agt_arb_410_501_conflict;
 mod agt_cmd_110_201_stop_all;
 #[path = "suite/agt_cmd_110_202_front_desk.rs"]
 mod agt_cmd_110_202_front_desk;
-#[path = "suite/agt_cmd_230_101_board.rs"]
-mod agt_cmd_230_101_board;
-#[path = "suite/agt_cmd_310_101_agents_card.rs"]
-mod agt_cmd_310_101_agents_card;
-#[path = "suite/agt_cmd_310_103_usage.rs"]
-mod agt_cmd_310_103_usage;
-#[path = "suite/agt_cmd_320_201_front_chat.rs"]
-mod agt_cmd_320_201_front_chat;
 #[path = "suite/agt_cmd_210_201_multi.rs"]
 mod agt_cmd_210_201_multi;
 #[path = "suite/agt_cmd_210_202_background.rs"]
 mod agt_cmd_210_202_background;
 #[path = "suite/agt_cmd_210_203_procedural.rs"]
 mod agt_cmd_210_203_procedural;
+#[path = "suite/agt_cmd_210_204_device_picker.rs"]
+mod agt_cmd_210_204_device_picker;
 #[path = "suite/agt_cmd_210_205_run_trace.rs"]
 mod agt_cmd_210_205_run_trace;
 #[path = "suite/agt_cmd_210_208_waiting.rs"]
 mod agt_cmd_210_208_waiting;
+#[path = "suite/agt_cmd_220_201_schedules_list.rs"]
+mod agt_cmd_220_201_schedules_list;
+#[path = "suite/agt_cmd_230_101_board.rs"]
+mod agt_cmd_230_101_board;
+#[path = "suite/agt_cmd_310_101_agents_card.rs"]
+mod agt_cmd_310_101_agents_card;
+#[path = "suite/agt_cmd_310_103_usage.rs"]
+mod agt_cmd_310_103_usage;
 #[path = "suite/agt_cmd_310_201_local.rs"]
 mod agt_cmd_310_201_local;
+#[path = "suite/agt_cmd_320_201_front_chat.rs"]
+mod agt_cmd_320_201_front_chat;
 #[path = "suite/agt_drw_010_001_central_talk.rs"]
 mod agt_drw_010_001_central_talk;
 #[path = "suite/agt_drw_110_101_focus_badge.rs"]
@@ -106,6 +110,12 @@ fn main() {
         }
         (Some("agt_cmd_210_208"), Some("agt_cmd_210_208_waiting_on_you")) => {
             agt_cmd_210_208_waiting::agt_cmd_210_208_waiting_on_you()
+        }
+        (Some("agt_cmd_210_204"), Some("agt_cmd_210_204_device_picker")) => {
+            agt_cmd_210_204_device_picker::agt_cmd_210_204_device_picker()
+        }
+        (Some("agt_cmd_220_201"), Some("agt_cmd_220_201_schedules_list")) => {
+            agt_cmd_220_201_schedules_list::agt_cmd_220_201_schedules_list()
         }
         (Some("agt_cmd_110_201"), Some("agt_cmd_110_201_stop_all")) => {
             agt_cmd_110_201_stop_all::agt_cmd_110_201_stop_all()

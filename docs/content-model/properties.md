@@ -114,6 +114,16 @@ Sorted by name.
 | Task conversation | `ENG.VLT.321.204.COR` | pack | Short text (object id) | App | Task | The Conversation the delegated task came from. Stored as `task_conversation` (#143; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
 | Task agent run | `ENG.VLT.321.205.COR` | pack | Short text (object id) | App | Task | The Agent run that completed this delegated task. Stored as `task_agent_run` (#143; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
 | Rule text | `ENG.VLT.321.201.COR` | pack | Long text | User | Rule | The instruction agents follow; the title stands in when it is empty. Stored as `rule_text` (#141; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
+| Schedule agent | `ENG.VLT.320.300.COR` | pack | Short text (object id) | User | Schedule, Trigger | Agent that runs. Stored as `schedule_agent` (#145). | — | AI plugin (`plugins/ai`) | With pack |
+| Schedule prompt | `ENG.VLT.320.301.COR` | pack | Long text | User | Schedule, Trigger | Prompt for each run. Stored as `schedule_prompt` (#145). | — | AI plugin (`plugins/ai`) | With pack |
+| Schedule repeat | `ENG.VLT.320.302.COR` | pack | Short text | User | Schedule | Cadence (`daily 08:00`, `weekdays 08:00`, `every 2h`). Stored as `schedule_repeat` (#145). | — | AI plugin (`plugins/ai`) | With pack |
+| Run on device | `ENG.VLT.320.303.COR` | pack | Select | User | Schedule, Trigger | Device object id that runs the work. Stored as `schedule_run_on_device` (#145). | — | AI plugin (`plugins/ai`) | With pack |
+| Next run | `ENG.VLT.320.304.COR` | pack | Date | App | Schedule | Next run time (app-set). Stored as `schedule_next_run` (#145). | — | AI plugin (`plugins/ai`) | With pack |
+| Last run | `ENG.VLT.320.305.COR` | pack | Objects (Agent run) | App | Schedule, Trigger | Most recent Agent run. Stored as `schedule_last_run` (#145). | — | AI plugin (`plugins/ai`) | With pack |
+| Schedule enabled | `ENG.VLT.320.306.COR` | pack | Checkbox | User | Schedule, Trigger | Pauses the schedule or trigger when off. Stored as `schedule_enabled` (#145). | — | AI plugin (`plugins/ai`) | With pack |
+| Trigger when | `ENG.VLT.320.307.COR` | pack | Select | User | Trigger | Event kind: object created, property changed, or status changed. Stored as `trigger_when` (#145). | — | AI plugin (`plugins/ai`) | With pack |
+| Watch type | `ENG.VLT.320.308.COR` | pack | Short text | User | Trigger | Type key to watch. Stored as `trigger_watch_type` (#145). | — | AI plugin (`plugins/ai`) | With pack |
+| Watch Space | `ENG.VLT.320.309.COR` | pack | Short text | User | Trigger | Space id to watch. Stored as `trigger_watch_space` (#145). | — | AI plugin (`plugins/ai`) | With pack |
 | Run agent | `ENG.VLT.320.290.COR` | pack | Short text (object id) | App | Agent run | The Agent that ran. Stored as `run_agent` (#141; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
 | Run conversation | `ENG.VLT.320.299.COR` | pack | Short text (object id) | App | Agent run | The conversation the run belongs to. Stored as `run_conversation` (#141; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
 | Run model | `ENG.VLT.320.293.COR` | pack | Short text | App | Agent run | The model used. Stored as `run_model` (#141; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
