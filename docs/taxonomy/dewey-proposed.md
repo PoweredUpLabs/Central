@@ -1,10 +1,10 @@
 # Dewey proposed codes inbox
 
-**Version: 1.0.0** (paired with `dewey.md` **1.0.0**).
+**Version: 1.0.1** (paired with `dewey.md` **1.0.1**).
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **1.0.0** (paired with this file). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **1.0.1** (paired with this file). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated here first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in this file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
 4. **Code-reuse rule (Joshua, 2026-12-12):** One concept → one three-letter **`MMM`**, reused at layer, module, and Marketplace tab (full prefix required). **`TMP`** = templates, **`PCK`** = packs, **`PLG`** = plugins (tab **`MKT.PLG`**), **`TOL`** = tools (layer **`TOL`**; hub **`HUB.TOL` (proposed)**), **`LYT`** = layouts. **`TPL`** and **`TUL`** **withdrawn**. Resolved in § Code-reuse resolutions below.
@@ -19,6 +19,10 @@
 From here on, version bumps on this document follow the rules above.
 
 ## Changelog
+
+### 1.0.1 (2026-12-12)
+
+**PATCH** (CNTRL-T-040, #368): **Central agent** / **Agent CC** labels mirrored from `dewey.md` **1.0.1** (IDs unchanged), re-applied on top of 1.0.0 (PR #367). Replaces the 0.2.1 entry from PR #372.
 
 ### 1.0.0 (2026-12-12)
 

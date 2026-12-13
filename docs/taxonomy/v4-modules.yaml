@@ -18,7 +18,7 @@ modules:
     - { code: PNL, name: Plugin panels }
     - { code: SCM, name: Schema, Types & Templates }
   AGT:
-    - { code: CMD, name: Global Pepper HQ Space }
+    - { code: CMD, name: Global Agent CC Space }
     - { code: OBJ, name: Space-Scoped Agent Object View }
     - { code: DRW, name: Slide-Over Co-Pilot Drawer }
     - { code: RTR, name: Dual Model Router & Memory, localPath: plugins/ai/src/agent/pepper.rs }
