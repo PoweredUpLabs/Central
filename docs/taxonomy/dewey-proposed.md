@@ -46,11 +46,12 @@ Persistent chrome of the app: dock, app rail, title and top bars, inspector, set
 | `SHL.ARL` | App Rail | The rail for the open app: spaces, types and nav links. Was `SHL.SPC` (Zone 2 Space Sidebar). | Proposed rename |
 | `SHL.TTL` | Title Bar | Title bar: the Central menu and the tab bar. Was `SHL.TOP`. | Proposed rename |
 | `SHL.TOP` | Top Bar | The new top bar (second of the two bars). Reuses the retired code `SHL.TOP`. | Proposed |
-| `SHL.INS` | Inspector | Right sidebar and anything that pops out of it. Was `SHL.RSB` (Zone 5 Right Sidebar). | Proposed rename |
+| `SHL.INS` | Inspector | Right sidebar and anything that pops out of it. Stays on top of the right-hand layout; the Agent CC chat docks below it as an `SHL.PNL` panel. Was `SHL.RSB` (Zone 5 Right Sidebar). | Proposed rename |
 | `SHL.WGT` | Widgets | Widgets, defined once and reused by the app rail, inspector, dashboards and other layouts. A widget only shows something; interactive tools (`TOL`) are shown inside widgets. | Proposed |
 | `SHL.SET` | Settings & Vault Admin | Settings windows and vault administration. | Adopted |
 | `SHL.STM` | Start Menu | Start menu (stub). | Proposed |
-| `SHL.PNL` | Panels | Layout panels and slots that things are pinned to (inspector side, bottom row, dashboard areas); widgets and plugin views draw inside them. Moved from `CVS.PNL`. | Proposed move |
+| `SHL.PNL` | Panels | Layout panels and slots that things are pinned to: inspector side (lower section), bottom row, dashboard areas. Widgets (`SHL.WGT`), plugin views and the Agent CC chat (`AGT.CMD`) draw inside them. Moved from `CVS.PNL`. | Proposed move |
+| `SHL.CFL` | Conflict Card | Card shown next to the sync pill (today `ui/topbar/sync-pill.slint`) only when sync cannot settle a clash itself: pick a winner for a multi-value conflict. Sync arbitration stays in core (`ENG.VLT`, `ENG.SYN`); `AGT` calls this shell card when needed. Was `AGT.ARB`. | Proposed move |
 | `SHL.SHR` | Share | Two-function share button: share out, and view or edit permissions. Part of retired `CVS.SHR`. | Proposed |
 
 ### `CVS` — Core Canvas
@@ -136,18 +137,16 @@ Plugins, including the connector subtype (bank, mail, calendar, hardware, MCP) a
 
 ### `AGT` — Agent & Agent Spaces
 
-**Optional root crate** (optional to install), folder `agt/` at the repo root: the agent itself, formerly the plugin `PLG.AIX` (`plugins/ai`). Holds the agent runtime and Agent Spaces (command space, object view, drawer, router, arbiter, skills, vectors) and its companions: bring-your-own keys, voice providers, Central Talk. The old `PLG.AIX.*` slots are re-mapped into these modules in a follow-up (MAJOR).
+**Optional root crate** (optional to install), folder `agt/` at the repo root: the agent itself, formerly the plugin `PLG.AIX` (`plugins/ai`). Holds the agent runtime and Agent Spaces (command center, object view, router, run core, skills, vectors) and its companions: bring-your-own keys, voice providers, Central Talk. The old `PLG.AIX.*` slots are re-mapped into these modules in a follow-up (MAJOR).
 
 | Module | Full name | Covers | Status |
 |---|---|---|---|
-| `AGT.CMD` | Global Agent Command Space | Global agent space (Pepper HQ until PR #372 merges, then Agent CC). Also the Agent CC command center: absorbs the deprecated `APP.AGT`. | Adopted |
+| `AGT.CMD` | Agent CC Command Center | Agent CC: the global agent space, its chat and canvas. Absorbs the deprecated `APP.AGT` and, from the retired `AGT.DRW`, the drawer chrome and the object-context chat. The chat docks as a panel in an `SHL.PNL` slot (inspector lower section, or the bottom row). | Adopted |
 | `AGT.OBJ` | Agent Object View | Space-scoped agent object view. | Adopted |
-| `AGT.DRW` | Co-Pilot Drawer | The collapsible right-hand "Central Talk" drawer (`plugins/ai/ui/agt/drw.slint`): drawer chrome, context-aware chat on the open object, audio badge, voice control bar, voice turn loop UI. 5 codes. Three of them are voice and overlap `AGT.CTK`; its right-hand position overlaps `SHL.INS`. Unchanged, flagged. | Adopted |
 | `AGT.RTR` | Model Router & Memory | Dual-model router, provider layer, ACP adapter, outside MCP client, one-shot CLI (`plugins/ai/src/agent/`). Lives only in the `agt` crate; nothing in core may depend on it. | Adopted |
-| `AGT.ARB` | CRDT Conflict Arbiter | One UI card to pick a winner for a multi-value conflict (`plugins/ai/ui/agt/arb.slint`, one code `AGT.ARB.410.501`). The conflict engine itself is core (`crates/db-core/src/crdt.rs`: `merge_remote`, `resolve_conflict`; `ENG.VLT.390.205`). Overlaps core conflict handling, flagged, unchanged. | Adopted |
 | `AGT.BYK` | Bring-Your-Own Keys | Bring-your-own AI provider keys for the agent. Was `PLG.BYK`. | Proposed move |
 | `AGT.VCE` | Voice Providers | Voice model providers: STT and TTS, including the remote speech endpoints (`PLG.AIX.610.103`, `630.104`). Was `PLG.VCE`. | Proposed move |
-| `AGT.CTK` | Central Talk | Central Talk: voice and talk companion with its own GUI and backend binaries; binary distribution alongside the crate. Was `PLG.CTK`. Takes the voice-loop codes `PLG.AIX.650.101`-`105`. | Proposed move |
+| `AGT.CTK` | Central Talk | Central Talk: voice and talk companion with its own GUI and backend binaries; binary distribution alongside the crate. Was `PLG.CTK`. Takes the voice-loop codes `PLG.AIX.650.101`-`105` and, from the retired `AGT.DRW`, the audio badge (`110.101`), voice control bar (`150.301`) and voice turn loop UI (`210.502`). | Proposed move |
 | `AGT.VEC` | Vector Store | Vector and semantic search for AI memory; lives with the AI (`plugins/ai/src/memory`). Was `ENG.VEC`. | Proposed move |
 | `AGT.RUN` | Agent Run | Agent run core: crate manifest and registration, policy gate, rules, delegation, child-process supervisor. Receives the non-voice `PLG.AIX.*` slots. | Proposed |
 | `AGT.SKL` | Skills | Agent skills; agent-only, not listed in the Marketplace. Live in the `agt/skills/` folder inside the agt crate. | Proposed |
@@ -441,6 +440,8 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `PLG.CTK` (Central Talk, retired) | **`AGT.CTK`** (Central Talk) | CNTRL-T-042, #375, 2026-12-13 |
 | `APP.AGT` (Agent CC, deprecated) | **`AGT`** (Agent CC UI is `AGT.CMD`) | CNTRL-T-042, #375, 2026-12-13 |
 | `APP.AGT.210.201.DSK` (Agent CC canvas slot, deprecated) | **`AGT.CMD.210.206.DSK`** | CNTRL-T-042, #375, 2026-12-13 |
+| `AGT.ARB` (CRDT Conflict Arbiter, retired) | **`SHL.CFL`** (Conflict Card) | CNTRL-T-042, #375, 2026-12-13 |
+| `AGT.DRW` (Co-Pilot Drawer, retired) | **`AGT.CTK`** (voice parts) and **`AGT.CMD`** (drawer chrome, object-context chat) | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.LDG` (Ledger-Finance, retired) | **`APP.LDG`** (Ledger) | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.BIL` (Billbot Invoicing, retired) | **`PLG.INV`** (Invoicing) | CNTRL-T-042, #375, 2026-12-13 |
 | `APP.BIL` (proposed earlier the same day, withdrawn) | **`PLG.INV`** (Invoicing) | CNTRL-T-042, #375, 2026-12-13 |
@@ -679,11 +680,13 @@ Open: the folder for hub crates (`HUB` is not in the four layer folders). Decide
 
 **What the repo shows (checked before changing anything)**
 
-- **`AGT.DRW` (Co-Pilot Drawer)** is the collapsible right-hand drawer of the Central Talk UI: component `AgtCentralTalkDrawer` in `plugins/ai/ui/agt/drw.slint` (it still reads "Pepper"). Collapsed it is 56px; open it takes the inspector drawer width. Its 5 sub-codes: `AGT.DRW.010.001.DSK` drawer chrome (📋), `AGT.DRW.210.501.DSK` context-aware chat grounded on the open object (📋), `AGT.DRW.110.101.DSK` focused-conversation audio badge (🧪), `AGT.DRW.150.301.DSK` voice control bar: mute, stop, interrupt, push-to-talk Alt+V (🧪), `AGT.DRW.210.502.DSK` voice turn loop UI (🧪). Tests are `plugins/ai/tests/suite/agt_drw_*`.
+- **`AGT.DRW` (Co-Pilot Drawer)** is the collapsible right-hand drawer of the Central Talk UI: component `AgtCentralTalkDrawer` in `plugins/ai/ui/agt/drw.slint` (its label still carries the old agent name). Collapsed it is 56px; open it takes the inspector drawer width. Its 5 sub-codes: `AGT.DRW.010.001.DSK` drawer chrome (📋), `AGT.DRW.210.501.DSK` context-aware chat grounded on the open object (📋), `AGT.DRW.110.101.DSK` focused-conversation audio badge (🧪), `AGT.DRW.150.301.DSK` voice control bar: mute, stop, interrupt, push-to-talk Alt+V (🧪), `AGT.DRW.210.502.DSK` voice turn loop UI (🧪). Tests are `plugins/ai/tests/suite/agt_drw_*`.
   - **Flag:** three of the five (110.101, 150.301, 210.502) are voice and sit next to `AGT.CTK`.
   - **Flag:** the drawer occupies the right-hand inspector area, which overlaps `SHL.INS` (inspector) and the `SHL.PNL` slots.
 - **`AGT.ARB` (CRDT Conflict Arbiter)** is one UI card, `AgtConflictCard` in `plugins/ai/ui/agt/arb.slint`, and a single code `AGT.ARB.410.501.DSK` (📋): pick a winner for a `MultiValueConflict`. The test `agt_arb_410_501_conflict_pick_winner_card` builds two replicas with `db_core::ManagedDoc`, merges, and checks the card.
   - **Overlap flag:** the conflict engine is core, not AGT: `crates/db-core/src/crdt.rs` holds `merge_remote` (returns the conflicts) and `resolve_conflict`, and `dewey.md` has `ENG.VLT.390.205` for "a clash shows as a multi-value conflict". `AGT.ARB` does not replace sync arbitration; it is only a UI for it, with no AI in it. The shell also shows conflict state in `topbar/sync-pill.slint` and `status-bar.slint`. With `AGT` optional, a conflict-resolution UI should not live in an optional crate; it likely belongs to `SHL` / `CVS`. **Flagged, not changed.**
+
+> Both flags above were resolved in the **AGT follow-up batch** below: `AGT.ARB` retired to `SHL.CFL`, `AGT.DRW` retired.
 
 **Decisions**
 
@@ -716,6 +719,28 @@ Change from the earlier candidate list: the two remote speech slots (610.103, 63
 
 **Migration hazards:** `PLG.AIX.*` codes and the `plg_aix_*` tests, plus the `plugins/ai` folder, still carry the old names until a code PR moves them to `agt/` and renames them. The `COR` platform row in `dewey.md` also lists the retired `ENG.VEC` and `ENG.XRT`. Nothing in core may import `central-plugin-ai` today; confirm that before the move (the shell has a `plugin-ai` feature). If `AGT.ARB` later moves out of AGT, its test (`agt_arb_410_501_*`) and `arb.slint` move with it.
 
+### AGT follow-up batch decisions (2026-12-13)
+
+**(proposed)** Breaking changes are accepted. CCC and III numbers carry over unless noted.
+
+1. **`AGT.ARB` retired.** The conflict card (`AgtConflictCard`) moves to the shell as the new module `SHL.CFL` (Conflict Card), next to the sync pill. It shows only when sync cannot settle a clash itself. Sync arbitration stays in core (`crates/db-core/src/crdt.rs`, `ENG.VLT` / `ENG.SYN`). `AGT` calls the shell card when needed.
+2. **The old agent name is dropped everywhere in this file.** The agent command center is **Agent CC**, `AGT.CMD`. (The old name still appears in code, UI strings and file names outside this doc; those are not changed here.)
+3. **`AGT.DRW` retired.** Its voice parts move into `AGT.CTK`; the drawer chrome and the object-context chat fold into Agent CC (`AGT.CMD`).
+4. **Inspector layout.** The inspector sidebar (`SHL.INS`) stays on top. The Agent CC chat docks as a panel in an `SHL.PNL` slot: by default the lower section of the inspector sidebar (slot "inspector lower"), or across the bottom row (slot "bottom row") when needed, which costs a little inspector height. This replaces the old right-hand drawer (56px collapsed, inspector drawer width open). Slot codes are assigned later.
+
+| Old slot | New slot | What it is |
+|---|---|---|
+| `AGT.ARB.410.501.DSK` | `SHL.CFL.410.501.DSK` | Conflict card: pick a winner for a multi-value conflict |
+| `AGT.DRW.110.101.DSK` | `AGT.CTK.110.101.DSK` | Focused-conversation audio badge |
+| `AGT.DRW.150.301.DSK` | `AGT.CTK.150.301.DSK` | Voice control bar (mute, stop, interrupt, push-to-talk) |
+| `AGT.DRW.210.502.DSK` | `AGT.CTK.210.502.DSK` | Voice turn loop UI |
+| `AGT.DRW.010.001.DSK` | `AGT.CMD.010.001.DSK` | Agent CC chat panel chrome; its position comes from the `SHL.PNL` slot |
+| `AGT.DRW.210.501.DSK` | `AGT.CMD.210.501.DSK` | Context-aware chat on the open object |
+
+Both overlap flags from the previous batch are resolved: the drawer no longer competes with `SHL.INS`, and the conflict UI no longer sits in an optional crate.
+
+**Migration hazards:** the tests `agt_arb_410_501_*` and `agt_drw_010_001`, `110_101`, `150_301`, `210_501`, `210_502` (`plugins/ai/tests/suite/`, listed in `plugins/ai/tests/agt.rs` and `apps/central-shell/tests/agt_mkt_tol.rs`) embed the old codes; `arb.slint` and `drw.slint` in `plugins/ai/ui/agt/` move or are reworked. The conflict card reads through `AgtBridge` today; in the shell it needs a core-side data source, and "AGT calls the shell card" needs a host call that does not exist yet (a design item, not in this PR).
+
 ### Views (stub codes)
 
 Today `CVS.QRY` is the query views engine and `CVS.DSH` the dashboard canvas. The five view kinds get their own module so each view can carry its own components. Mnemonics were checked against `v4-modules.yaml` and `dewey.md`: none is in use. The calendar view takes `CVS.CAL` (decided 2026-12-13, replacing the earlier stub `CVS.CLD`). The old clash with `TOL.CAL` is gone: calculators are now `TOL.CLC`.
@@ -747,7 +772,7 @@ Each extension is **its own root-level crate** (one crate per item, matching the
 **Folded in from other work (tracked here from 2026-12-13):**
 
 - **[#370](https://github.com/PoweredUpLabs/Central/issues/370) (CNTRL-T-041)** adds the `APP` layer. Under this scaffold `APP` sits inside the extensions umbrella (table above), not in core.
-- **[PR #372](https://github.com/PoweredUpLabs/Central/pull/372) (CNTRL-T-040)** renames Pepper to **Central agent** and Agent HQ to **Agent CC**, with a Dewey **1.0.1** PATCH (labels only, IDs unchanged). This file still says "Pepper" in places until #372 merges; read those as Central agent. #372 stays open and is not merged by this proposal.
+- **[PR #372](https://github.com/PoweredUpLabs/Central/pull/372) (CNTRL-T-040)** renames the AI agent to **Central agent** and Agent HQ to **Agent CC**, with a Dewey **1.0.1** PATCH (labels only, IDs unchanged). The old agent name no longer appears in this file. #372 stays open and is not merged by this proposal.
 
 **Open points for Powerline:**
 
@@ -825,7 +850,7 @@ Sub-actions keep the existing convention: they share the code and are told apart
 | `SHL.TTL.020.001.DSK` | `shell-status-bar` | The 24px status strip along the bottom of the canvas | `0xx` region frame; `010.001` is the topbar's frame, so the bottom strip takes `020.001`. |
 | `SHL.TTL.140.101.DSK` | Sync status (already coded) | "Synced to Deandra · 2 min ago" with its dot | Existing code; the status bar copy is told apart by value `status-bar`. |
 | `SHL.TTL.140.402.DSK` | Vault privacy ("Private vault") | Shows whether the vault is private or shared | `140` is sync and sharing (`140.401` is Share); `4xx` privacy. |
-| `SHL.TTL.150.101.DSK` | Agent activity ("Pepper idle") | What Pepper is doing now: idle, thinking, running a task | `150` is Pepper (`150.201` opens the drawer); `1xx` read. |
+| `SHL.TTL.150.101.DSK` | Agent activity ("Agent idle") | What the agent is doing now: idle, thinking, running a task | `150` is the agent (`150.201` opens the chat panel, formerly the drawer); `1xx` read. |
 | `SHL.TTL.180.101.DSK` | Object stats ("412 words · 2 tasks open") | Counts for the open object | `180` is the next free group; `1xx` read. |
 | `SHL.SET.270.101.DSK` | Version ("v26.12.03b2") | The running build's version; a click opens Settings › Updates | Sits with Updates (`SHL.SET.270.201.DSK` is the new-version notice); `1xx` read. Chosen over `SHL.TTL.190.101.DSK` so the click belongs to Updates. |
 
@@ -1125,7 +1150,7 @@ Object, editor, view, and shell-layout subtypes reuse existing **`CVS.*`** / **`
 # Agent Skills — AGT.SKL module (CNTRL-T-039, #366)
 
 > **Status: proposed; module placement — Approved by Joshua (Powerline), 2026-12-12.** **Skill**
-> extension type on the **`AGT`** layer (agent runtime beside **`AGT.CMD`**, **`AGT.DRW`**, …).
+> extension type on the **`AGT`** layer (agent runtime beside **`AGT.CMD`**, **`AGT.CTK`**, …).
 > Packaged Central agent playbooks are **not** Marketplace listings; catalogue/install in **Agent CC**
 > (**`AGT.*`**). Bundlable in Packs. See `docs/developers/sdk/extension-types.md` §1.3.
 > Supersedes **`APP.SKL`** and **`MKT.SKL`** proposals.
@@ -1183,6 +1208,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | **AGT follow-up batch** (proposed). `AGT.ARB` retired: the conflict card moves to the shell as new `SHL.CFL` next to the sync pill, shown only when sync cannot settle a clash; sync arbitration stays in core; AGT calls the shell card. `AGT.DRW` retired: voice parts (`110.101`, `150.301`, `210.502`) go to `AGT.CTK`, drawer chrome and object-context chat to `AGT.CMD`. Inspector layout: `SHL.INS` on top, Agent CC chat docked as an `SHL.PNL` panel (inspector lower section, or bottom row when needed). The old agent name dropped from this file; Agent CC is `AGT.CMD`. Legend, superseded rows and hazards updated. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **AGT batch** (proposed). `APP.AGT` deprecated, folded into `AGT` (Agent CC UI is `AGT.CMD`; slot `210.201` becomes `AGT.CMD.210.206`). AGT crate folder `agt/`; skills in `agt/skills/`. `AGT.RTR` lives only in the agt crate, nothing in core may depend on it (core-engine listing to be fixed in `dewey.md` on promotion). Old `PLG.AIX.*` slots re-mapped into `AGT.RUN` (new), `AGT.VCE`, `AGT.CTK`. Checked `AGT.DRW` (Central Talk drawer, 5 codes) and `AGT.ARB` (one conflict-card UI over core `db-core` conflict handling): overlaps flagged, not changed. Legend, scaffold, folder plan and superseded rows updated. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Plugins batch** (proposed). `AGT` is an optional root crate; `PLG.AIX` becomes the `AGT` crate itself (old slots re-mapped later); `PLG.BYK`→`AGT.BYK`, `PLG.VCE`→`AGT.VCE`, `PLG.CTK`→`AGT.CTK`. Folder plan: merge `plugins/` and `extensions/` into `plugins/`, tool crates to `tools/`, every optional crate in a folder named for its layer, retire `extensions/`. `plugins/hello` checked: tests use it, so it moves under `DEV.TST` (`testing/`), id unchanged. Legend (AGT, PLG, DEV.TST), scaffold rows, extension tables, superseded rows and migration hazards updated. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **PCK / ledger batch** (proposed). Folded in: `pack-discourse-voting`→`TOL.POL`, `pack-freelance-ops`→`APP.LDG`, `pack-community-events`→`HUB.PCK`. On hold: `pack-media-library` and `PLG.MED` (origins from git history noted; `ENG.CAS` stays the media base). `APP.LDG` = finance core; ledger extensions are plugins `PLG.INV` (replaces `APP.BIL`, withdrawn), `PLG.BNK`, new `PLG.PAY`, `PLG.TAX`; no `PLG.REM`; future email plugin gets a small ledger connector. `PCK.CRM` and `PCK.JRN` kept as planned. Rule: community packs via `HUB.PCK` get a code from the hub when published. Note: every code needs a status in one tracker. Legend and superseded rows updated. | CNTRL-T-042, #375, #376 |
@@ -1193,5 +1219,5 @@ Every change to this file is logged here with its date, newest first. (The versi
 | 2026-12-13 | **CVS layer batch** (proposed, breaking changes accepted; CCC/III later). `CVS.BLK` stays. Stub `CVS.CLD`→`CVS.CAL` (calendar view; mnemonic shared with `TOL.CAL`, flagged). `CVS.SHR` retired and split into new `ENG.PRM` (sharing and permissions data, headless) and new `SHL.SHR` (share button: share out, view/edit permissions). `CVS.PNL`→`SHL.PNL` (layout panels and slots). `CVS.SCM`, `TBL`, `KAN`, `GRD`, `GPH`, `DSH`, `QRY` unchanged. All references in this file updated, superseded rows added for `CVS.CLD`, `CVS.SHR`, `CVS.PNL`; migration hazard for old refs in `dewey.md` and the YAML registries noted. Answers the open `PNL`/`SHR` question from the SHL batch. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **SHL layer batch** (proposed, breaking renames accepted; CCC/III assigned later). Renames: `SHL.HST`→`SHL.ENT` (vault entry), `SHL.CHN`→`SHL.DOK` (dock), `SHL.SPC`→`SHL.ARL` (app rail), old `SHL.TOP` (title bar)→`SHL.TTL`, `SHL.RSB`→`SHL.INS` (inspector). New: `SHL.TUT` (tutorial, stub), `SHL.TOP` (new top bar, reuses the retired code), `SHL.WGT` (widgets, defined once and reused), `SHL.STM` (start menu, stub). Unchanged: `SHL.SET`, `MKT.STR`. Canvas: `CVS.DSH` and `CVS.QRY` confirmed in Canvas (already were). `PNL` and `SHR` left as they are (still `CVS.PNL`, `CVS.SHR`; flagged for confirmation). All existing references in this file updated; superseded rows added. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | Folded in **#370** (APP Dewey layer): `APP` placed inside the extensions umbrella of the scaffold. | CNTRL-T-041, #370, #375 |
-| 2026-12-13 | Folded in **PR #372** (rename Pepper to Central agent, Agent HQ to Agent CC; Dewey 1.0.1 PATCH). Logged only; the rename is applied by #372, not here. | CNTRL-T-040, #372, #375 |
+| 2026-12-13 | Folded in **PR #372** (rename the AI agent to Central agent, Agent HQ to Agent CC; Dewey 1.0.1 PATCH). Logged only; the rename is applied by #372, not here. | CNTRL-T-040, #372, #375 |
 | 2026-12-13 | Added **Proposed: core vs extensions scaffold** (core and extensions split, view stubs `CVS.TBL`/`KAN`/`CLD`/`GRD`/`GPH`, three open points). Added this **Changelog** section. `dewey.md` not touched. | CNTRL-T-042, #375 |
