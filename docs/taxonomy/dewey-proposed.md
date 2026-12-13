@@ -875,7 +875,7 @@ Both overlap flags from the previous batch are resolved: the drawer no longer co
 3. Scrolling back fetches older pages from the hub on demand, up to the Space owner's limit.
 4. Pages scrolled past can drop out of the local cache after a size cap, so devices stay light and nothing is lost.
 
-**Open point to confirm:** a Space with no hub host (peer-to-peer only) has no source of truth under this rule; the doc does not say where its full history lives.
+**No hub host (decided 2026-12-13):** in a peer-to-peer Space with no hub host, the full history stays on the owner's device, which is the source of truth. If the owner's device is offline, a member can load only what is already cached in their window.
 
 **Not designed here:** the prompt's code and the manifest field a Space uses to list its required plugins; the sync protocol for loading history on demand (`ENG.SYN`).
 
@@ -1346,6 +1346,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | **Chat caching, no hub host.** In a peer-to-peer Space with no hub host, the full chat history stays on the owner's device. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Chat caching rule decided.** The hub host holds the full chat history; a device caches only its window (24 hours, or 7 days if chosen); older pages are fetched from the hub on scroll-back up to the owner's limit; scrolled-past pages may drop out of the cache after a size cap. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Multiplayer follow-ups decided.** Joining a Space that needs plugins shows one prompt listing them with a single "install and join" button (declining means not joining); a new device loads the last 24 hours of history (option: 7 days), older history only on scroll-back up to the owner's limit, nothing fetched in the background. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Multiplayer open items closed.** Invites by link and by key; Central Talk dictates into group chat on a local server, live group voice post-MVP; the Space owner turns chat on or off, and joining installs `PLG.CHT` as a required plugin; owner picks full history or from-join only, full by default. | CNTRL-T-042, #375, #376 |
