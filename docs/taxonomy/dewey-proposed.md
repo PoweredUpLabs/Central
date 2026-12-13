@@ -242,6 +242,9 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `SHL.SPC` (module) | **`SHL.ARL`** (app rail) | CNTRL-T-042, #375, 2026-12-13 |
 | `SHL.TOP` (old title bar meaning) | **`SHL.TTL`**; `SHL.TOP` is reused for the new top bar | CNTRL-T-042, #375, 2026-12-13 |
 | `SHL.RSB` (module) | **`SHL.INS`** (inspector) | CNTRL-T-042, #375, 2026-12-13 |
+| `CVS.CLD` (stub, never adopted) | **`CVS.CAL`** (calendar view) | CNTRL-T-042, #375, 2026-12-13 |
+| `CVS.SHR` (module) | **`ENG.PRM`** (sharing data) + **`SHL.SHR`** (share button) | CNTRL-T-042, #375, 2026-12-13 |
+| `CVS.PNL` (module) | **`SHL.PNL`** (layout panels and slots) | CNTRL-T-042, #375, 2026-12-13 |
 
 ### (proposed) `MKT` module map — extension type → source layer → storefront
 
@@ -298,11 +301,12 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 | Part | Layer / module | Today | Notes |
 |---|---|---|---|
-| Shell (dock, app rail, title bar, top bar, inspector, vault entry, settings, widgets, start menu, tutorial, plugin panels, privacy) | `SHL.*` | Adopted, with the module changes in **SHL module decisions** below | `apps/central-shell`. |
-| Canvas (blocks, dashboards, query views, schema) | `CVS.*` | Adopted | `CVS.BLK`, `CVS.DSH`, `CVS.QRY`, `CVS.SCM`. `CVS.PNL` and `CVS.SHR` are still `CVS` in the registry; see the note under **SHL module decisions**. |
-| **Views**: table, Kanban, calendar, grid, graph | `CVS.TBL`, `CVS.KAN`, `CVS.CLD`, `CVS.GRD`, `CVS.GPH` **(proposed)** | Not built as modules | See the view stubs below. |
+| Shell (dock, app rail, title bar, top bar, inspector, vault entry, settings, widgets, start menu, tutorial, panels, share button) | `SHL.*` | Adopted, with the module changes in **SHL module decisions** below | `apps/central-shell`. |
+| Canvas (blocks, dashboards, query views, schema, views) | `CVS.*` | Adopted | `CVS.BLK`, `CVS.DSH`, `CVS.QRY`, `CVS.SCM`, plus the views below. Panels moved to `SHL.PNL` and sharing split into `ENG.PRM` and `SHL.SHR`; see **CVS module decisions**. |
+| **Views**: table, Kanban, calendar, grid, graph | `CVS.TBL`, `CVS.KAN`, `CVS.CAL`, `CVS.GRD`, `CVS.GPH` **(proposed)** | Not built as modules | See the view stubs below. |
 | Engines: vault, objects, types, properties | `ENG.VLT` | Adopted | Objects, types and properties are already `ENG.VLT.3xx` codes (`crates/db-core`). No new module proposed. |
 | Engines: sync | `ENG.SYN` | Adopted | `crates/db-sync`. |
+| Engines: sharing and permissions data | `ENG.PRM` **(proposed)** | Not built as a module | Data half of the retired `CVS.SHR`; works headless. See **CVS module decisions**. |
 | Engines: media store, vector store, Wasm/IPC host | `ENG.CAS`, `ENG.VEC`, `ENG.XRT` | Adopted | Supporting engines, stay core. |
 | Shell binary | `apps/central-shell` hosts every `SHL.*` module | Adopted | Its old window-host code `SHL.HST` is now `SHL.ENT` (vault entry); the binary itself has no module code in this proposal. |
 | Server | `ENG.SRV` | Adopted | `apps/server-node`. |
@@ -327,21 +331,39 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | New (stub) | — | `SHL.STM` **(proposed)** | Start menu |
 | Unchanged | `MKT.STR` | `MKT.STR` | Store (storefront frame and search) |
 | Canvas | `CVS.DSH`, `CVS.QRY` | `CVS.DSH`, `CVS.QRY` | Dashboards and query views live in Canvas. Both are already `CVS` in this file and the registry, so no code changes. |
-| Stay | `PNL`, `SHR` | `PNL`, `SHR` | Kept as they are. In this file and `v4-modules.yaml` they are written `CVS.PNL` and `CVS.SHR` today, so "stay in Shell" needs confirming (see below). |
+| Move | `SHL.PNL` | `SHL.PNL` | Layout panels and slots (see **CVS module decisions**) |
+| Split | `CVS.SHR` | `ENG.PRM` + `SHL.SHR` | Sharing data (engine) and the share button (shell); see **CVS module decisions** |
 
 **Reuse hazard:** `SHL.TOP` now means a different thing. Until the old references are migrated, every `SHL.TOP.*` code in `dewey.md`, the YAML registries, tests and Slint accessible labels still means the **title bar**. The migration should rename those to `SHL.TTL.*` first, then assign the new `SHL.TOP.*` codes.
 
-**To confirm with Powerline:** the batch lists `PNL` and `SHR` as staying in Shell, but they are `CVS.PNL` and `CVS.SHR` today. This proposal leaves them unchanged; moving them to `SHL` would be a further breaking rename.
+### CVS module decisions (2026-12-13)
+
+**(proposed)** Breaking changes are accepted for this batch. CCC and III codes are assigned later; existing numbers carry over (for example `CVS.PNL.010.001` becomes `SHL.PNL.010.001`). Every existing reference in this file was updated.
+
+| Decision | Old | New | Meaning |
+|---|---|---|---|
+| Stays | `CVS.BLK` | `CVS.BLK` | Block editor |
+| Rename (stub) | `CVS.CLD` **(proposed)** | `CVS.CAL` **(proposed)** | Calendar view |
+| Retired, split | `CVS.SHR` | `ENG.PRM` **(proposed)** | Sharing and permissions **data**: a "where it's shared" property on every object, plus a permissions table. Works headless (no UI). |
+| | | `SHL.SHR` **(proposed)** | The share **button**, with two functions: share out, and view/edit permissions. |
+| Move | `CVS.PNL` | `SHL.PNL` | Layout panels and slots that things are pinned to: inspector side, bottom row, dashboard areas. Widgets (`SHL.WGT`) and plugin views draw inside them. |
+| Stay | `CVS.SCM`, `CVS.TBL`, `CVS.KAN`, `CVS.GRD`, `CVS.GPH`, `CVS.DSH`, `CVS.QRY` | unchanged | Schema, table, Kanban, grid, graph, dashboards, query views |
+
+**Adopted codes affected:** `CVS.SHR` and `CVS.PNL` are adopted modules (`v4-modules.yaml`, `dewey.md`); `CVS.CLD` was only a stub in this file. The `CVS.PNL.*` plugin panel and setup modal rows in this file are now `SHL.PNL.*`; the old `CVS.SHR.*` Shared Data row now points at `ENG.PRM`.
+
+**Migration hazard:** until `dewey.md`, `v4-modules.yaml`, the other YAML registries, tests and Slint accessible labels are migrated, every `CVS.PNL.*` and `CVS.SHR.*` code there still means the **old** module. `CVS.SHR.*` has no one-to-one target: each existing code must be sorted into `ENG.PRM` (data) or `SHL.SHR` (button and permissions UI). `CVS.CLD` was never adopted, so nothing outside this file uses it. Migrate before assigning new numbers under `SHL.PNL`, `SHL.SHR` or `ENG.PRM`.
+
+**Mnemonic note:** `CVS.CAL` shares `CAL` with `TOL.CAL` (Finance & Tax Calculators). Different concepts on different layers; the full prefix keeps them distinct, but this departs from the one-concept-one-`MMM` rule, so Powerline should confirm.
 
 ### Views (stub codes)
 
-Today `CVS.QRY` is the query views engine and `CVS.DSH` the dashboard canvas. The five view kinds get their own module so each view can carry its own components. Mnemonics were checked against `v4-modules.yaml` and `dewey.md`: none is in use. `CAL` is avoided for calendar because `TOL.CAL` is Finance & Tax Calculators.
+Today `CVS.QRY` is the query views engine and `CVS.DSH` the dashboard canvas. The five view kinds get their own module so each view can carry its own components. Mnemonics were checked against `v4-modules.yaml` and `dewey.md`: none is in use. The calendar view takes `CVS.CAL` (decided 2026-12-13, replacing the earlier stub `CVS.CLD`). `TOL.CAL` (Finance & Tax Calculators) uses the same mnemonic for a different concept, which the code-reuse rule (one concept, one `MMM`) discourages; the layers differ, so the full codes do not collide. Flagged in **CVS module decisions**.
 
 | Code | Meaning |
 |---|---|
 | `CVS.TBL` **(proposed)** | Table view |
 | `CVS.KAN` **(proposed)** | Kanban view |
-| `CVS.CLD` **(proposed)** | Calendar view |
+| `CVS.CAL` **(proposed)** | Calendar view |
 | `CVS.GRD` **(proposed)** | Grid view |
 | `CVS.GPH` **(proposed)** | Graph view |
 
@@ -399,7 +421,7 @@ No codes move, no crate moves, and no existing row in `dewey-proposed.md` is edi
 |---|---|---|---|
 | `SHL.DOK.130.201.DSK` | Open settings (`shell.slint`, gear button in the channel sidebar) | Settings button in the channel sidebar that opens Settings | The button sits in Zone 1; `1xx` holds rail pins and buttons (`110`, `120` are the two global pins), so `130` is the next slot. Kept out of `SHL.SET.010`–`070` and `410`, which the Figma work uses for the vault and settings screens. |
 | `SHL.ARL.220.204.DSK` | New object (`space-sidebar.slint`, "+ New ‹type›") | Create an object of the type selected in the Object Types section | `220` is the Object Types section (`220.202` is "+ New Type"); `2xx` write. Kept apart from the topbar's `SHL.TTL.130.201.DSK`. |
-| `SHL.ARL.230.105.DSK` | Shared data (`space-sidebar.slint`) | Sidebar link to the Shared Data ledger (`CVS.SHR`), with its badge count | `230` holds the sidebar nav links (`230.101`–`230.104`); next free slot. |
+| `SHL.ARL.230.105.DSK` | Shared data (`space-sidebar.slint`) | Sidebar link to the Shared Data ledger (was `CVS.SHR`; the sharing data is now `ENG.PRM`), with its badge count | `230` holds the sidebar nav links (`230.101`–`230.104`); next free slot. |
 | `CVS.SCM.010.001.DSK` | Open types (`cvs-scm.slint`, "Types" button) | Schema & types panel frame and the button that opens it | `SCM` module; `010` region frame. `CVS.SCM` has no frame code yet. |
 | `CVS.SCM.010.002.DSK` | Close library (`sprint-16.slint`) | Templates and property library overlay frame and its close button | The overlay hosts several `CVS.SCM` features (`230.101` library, `400.101` template picker), so its close belongs to the frame, not one feature. |
 | `CVS.BLK.010.002.DSK` | Open editor marks (`sprint-21-editor.slint`, "Marks" button) | Editor tools surface frame and the button that opens it | The surface holds many `CVS.BLK` features (marks `210.313`, layouts `140.00x`, and more), so its opener belongs to a frame code. |
@@ -557,8 +579,8 @@ Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that
 | `ENG.XRT.010.401.COR` | Compatibility | SDK SemVer check, "Needs plugin SDK x" |
 | `ENG.XRT.510.501.COR` | MCP registry | Plugin MCP tools listed as `<slug>_<name>` and routed |
 | `ENG.OPS.080.101.BLD` | Layout gate | `plugins/*` crates have `plugin.toml`, a shell feature and a registry line; core never depends on a plugin |
-| `CVS.PNL.010.001.DSK` | Plugin panel | Zone 4 panel host frame (value `<plugin-id>/<panel-id>`) |
-| `CVS.PNL.210.201.DSK` | Panel node event | Button, input, toggle or select in a plugin panel (`@<node-id>`) |
+| `SHL.PNL.010.001.DSK` | Plugin panel | Zone 4 panel host frame (value `<plugin-id>/<panel-id>`) |
+| `SHL.PNL.210.201.DSK` | Panel node event | Button, input, toggle or select in a plugin panel (`@<node-id>`) |
 | `SHL.TTL.020.101.DSK` | Plugin status item | Status bar slot for plugin items (`@<plugin-id>/<item-id>`) |
 | `SHL.TTL.120.202.DSK` | Plugin command | Ctrl+K "Commands" section row (value `<plugin-id>/<command-id>`) |
 | `SHL.SET.070.011.DSK` | Settings › Plugins nav | One plugin settings page in the nav (value `<plugin-id>/<page-id>`) |
@@ -618,8 +640,8 @@ when active) and New space `SHL.DOK.410.201.DSK@switcher:new`.
 
 | Code | Part | What it covers | Why this slot |
 |---|---|---|---|
-| `CVS.PNL.030.001.DSK` | Plugin setup modal | Centred frame that dims the app behind it; value `<plugin-id>/<modal-id>;step:<n>` | `CVS.PNL` is plugin panels; `010` is the panel host and `030` is free for the modal host |
-| `CVS.PNL.030.201.DSK` | Setup modal footer | Back, Next, Cancel, Done (values `back`, `next`, `cancel`, `done`) | `2xx` is the write grain inside `030` |
+| `SHL.PNL.030.001.DSK` | Plugin setup modal | Centred frame that dims the app behind it; value `<plugin-id>/<modal-id>;step:<n>` | `SHL.PNL` is plugin panels; `010` is the panel host and `030` is free for the modal host |
+| `SHL.PNL.030.201.DSK` | Setup modal footer | Back, Next, Cancel, Done (values `back`, `next`, `cancel`, `done`) | `2xx` is the write grain inside `030` |
 | `PLG.BNK.410.301.DSK` | Bank login handoff | Open the provider's login in the external browser and come back to the app | Third step of the `410` connect flow, after the picker (`001`) and provider setup (`201`) |
 | `PLG.BNK.410.401.DSK` | Map bank accounts | Map each bank account to a budget account (`Assets:` or `Liabilities:` path) | Last step of the `410` connect flow |
 | `PLG.BNK.510.101.DSK` | Connected banks list | Each connected bank with status and last sync, per-bank Sync and Disconnect | `510` is free; `101` is the list grain |
@@ -796,6 +818,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | **CVS layer batch** (proposed, breaking changes accepted; CCC/III later). `CVS.BLK` stays. Stub `CVS.CLD`→`CVS.CAL` (calendar view; mnemonic shared with `TOL.CAL`, flagged). `CVS.SHR` retired and split into new `ENG.PRM` (sharing and permissions data, headless) and new `SHL.SHR` (share button: share out, view/edit permissions). `CVS.PNL`→`SHL.PNL` (layout panels and slots). `CVS.SCM`, `TBL`, `KAN`, `GRD`, `GPH`, `DSH`, `QRY` unchanged. All references in this file updated, superseded rows added for `CVS.CLD`, `CVS.SHR`, `CVS.PNL`; migration hazard for old refs in `dewey.md` and the YAML registries noted. Answers the open `PNL`/`SHR` question from the SHL batch. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **SHL layer batch** (proposed, breaking renames accepted; CCC/III assigned later). Renames: `SHL.HST`→`SHL.ENT` (vault entry), `SHL.CHN`→`SHL.DOK` (dock), `SHL.SPC`→`SHL.ARL` (app rail), old `SHL.TOP` (title bar)→`SHL.TTL`, `SHL.RSB`→`SHL.INS` (inspector). New: `SHL.TUT` (tutorial, stub), `SHL.TOP` (new top bar, reuses the retired code), `SHL.WGT` (widgets, defined once and reused), `SHL.STM` (start menu, stub). Unchanged: `SHL.SET`, `MKT.STR`. Canvas: `CVS.DSH` and `CVS.QRY` confirmed in Canvas (already were). `PNL` and `SHR` left as they are (still `CVS.PNL`, `CVS.SHR`; flagged for confirmation). All existing references in this file updated; superseded rows added. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | Folded in **#370** (APP Dewey layer): `APP` placed inside the extensions umbrella of the scaffold. | CNTRL-T-041, #370, #375 |
 | 2026-12-13 | Folded in **PR #372** (rename Pepper to Central agent, Agent HQ to Agent CC; Dewey 1.0.1 PATCH). Logged only; the rename is applied by #372, not here. | CNTRL-T-040, #372, #375 |
