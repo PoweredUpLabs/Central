@@ -22,6 +22,12 @@ From here on, version bumps on this document follow the rules above.
 
 Segment codes used in this file. **LLL** = layer, **MMM** = module (written `LLL.MMM`); component (CCC), implementation (III) and platform (PPP) codes follow in the full address `LLL.MMM.CCC.III.PPP`. Status: **Adopted** = in `dewey.md` and the YAML registries today; the other values are **proposed** in this file and not adopted until Powerline approves.
 
+**Definitions (TOL batch, proposed):**
+
+- **Widget** = a view that only *shows* something (a clock face, an unpaid-invoices list). Lives in the shell: `SHL.WGT`.
+- **Tool** = *interactive*: takes input or changes data (a timer, add entry, a poll). Tools are built on one shared tool crate and can be supplied by apps, plugins, connectors or hubs; each tool records what provides it. The shell shows tools inside widgets.
+- **`TOL`** = small tools that plug straight into the shell.
+
 **Maintenance rule:** every batch that adds, renames, moves or retires a layer or module must update this legend in the same commit, and add a Changelog line.
 
 ### `SHL` — Shell Frame
@@ -37,7 +43,7 @@ Persistent chrome of the app: dock, app rail, title and top bars, inspector, set
 | `SHL.TTL` | Title Bar | Title bar: the Central menu and the tab bar. Was `SHL.TOP`. | Proposed rename |
 | `SHL.TOP` | Top Bar | The new top bar (second of the two bars). Reuses the retired code `SHL.TOP`. | Proposed |
 | `SHL.INS` | Inspector | Right sidebar and anything that pops out of it. Was `SHL.RSB` (Zone 5 Right Sidebar). | Proposed rename |
-| `SHL.WGT` | Widgets | Widgets, defined once and reused by the app rail, inspector, dashboards and other layouts. | Proposed |
+| `SHL.WGT` | Widgets | Widgets, defined once and reused by the app rail, inspector, dashboards and other layouts. A widget only shows something; interactive tools (`TOL`) are shown inside widgets. | Proposed |
 | `SHL.SET` | Settings & Vault Admin | Settings windows and vault administration. | Adopted |
 | `SHL.STM` | Start Menu | Start menu (stub). | Proposed |
 | `SHL.PNL` | Panels | Layout panels and slots that things are pinned to (inspector side, bottom row, dashboard areas); widgets and plugin views draw inside them. Moved from `CVS.PNL`. | Proposed move |
@@ -84,15 +90,16 @@ Development tooling that is never shipped inside the app: builds, releases, docs
 
 ### `TOL` — Installed Tools
 
-In-shell tools installed as extensions (ledger, billing, time engine, voting, calculators).
+Small interactive tools that plug straight into the shell (clock, timer, calculators, polls). Built on one shared tool crate; supplied by apps, plugins, connectors or hubs, and each tool records its provider. Ledger and invoicing moved to `APP`, Tempo to `PLG.TMP`.
 
 | Module | Full name | Covers | Status |
 |---|---|---|---|
-| `TOL.LDG` | Ledger-Finance | Ledger and finance tool (`extensions/tool-ledger-finance`). | Adopted |
-| `TOL.BIL` | Billbot Invoicing | Invoicing tool (`extensions/tool-billbot`). | Adopted |
-| `TOL.TIM` | Time-Engine | Time engine and time blocking (`extensions/tool-time-engine`). | Adopted |
-| `TOL.VOT` | Community-Engine Voting | Community voting engine tool (`extensions/tool-community-engine`). | Adopted |
-| `TOL.CLC` | Finance & Tax Calculators | Finance and tax calculators. Was `TOL.CAL`. | Proposed rename |
+| `TOL.CLK` | Clock | Basic clock tool. | Proposed |
+| `TOL.TMR` | Timer | Basic timer tool. | Proposed |
+| `TOL.CLC` | Finance & Tax Calculators | Finance and tax calculators. Was `TOL.CAL`. Built in the shell today (`apps/central-shell/src/tol_cal.rs`); the code rename is a follow-up. | Proposed rename |
+| `TOL.POL` | Polls | Polls and voting, meant for community hubs and supplied by the hub. Replaces `TOL.VOT` (voting folded in); may be split back out later. | Proposed |
+
+*Third-party tools are registered under `TOL` when published; none are pre-seeded. Each records the app, plugin, connector or hub that provides it.*
 
 ### `PCK` — Installed Packs
 
@@ -119,6 +126,7 @@ Plugins, including the connector subtype (bank, mail, calendar, hardware, MCP) a
 | `PLG.GIT` | GitHub Projects | GitHub Projects connector. | Proposed |
 | `PLG.BYK` | Bring-Your-Own Keys | Bring-your-own AI provider keys (connector) for Agent CC. | Proposed |
 | `PLG.VCE` | Voice Providers | Voice model providers: STT and TTS (connector). | Proposed |
+| `PLG.TMP` | Tempo | Tempo time blocking: pre-installed plugin (`plugins/tempo`, #317 / #319). Was `TOL.TIM` (Time-Engine). Mnemonic `TMP` also means templates elsewhere; flagged. | Proposed move |
 | `PLG.CTK` | Central Talk | Central Talk: full companion plugin with own GUI and backend binaries. | Proposed |
 
 ### `AGT` — Agent & Agent Spaces
@@ -145,7 +153,10 @@ Dock applications with their own lifecycle and UI surfaces (first- and third-par
 | `APP.HST` | Shell App | Candidate: `central-shell` as a dock app (conflicts with the core scaffold). | Candidate |
 | `APP.SRV` | Server App | Candidate: `server-node` as a headless app (conflicts with the core scaffold). | Candidate |
 | `APP.GIT` | GitHub Kanban App | Candidate: `central-github-kanban` CLI as an app. | Candidate |
-| `APP.TIM` | Tempo App | Candidate: Tempo taskbar, Wear OS and phone apps. | Candidate |
+| `APP.LDG` | Ledger | Ledger and finance app. Was `TOL.LDG` (Ledger-Finance). Can supply its own tools. | Proposed move |
+| `APP.BIL` | Invoicing | Invoicing app. Was `TOL.BIL` (Billbot Invoicing). Can supply its own tools (for example an Unpaid Invoices tool). | Proposed move |
+| `APP.WOS` | Wear OS App | Tempo / Timeline on the watch (proposed name; #223). Was part of `TOL.TIM` / candidate `APP.TIM`. | Proposed |
+| `APP.PHN` | Phone App | Tempo / Timeline on the phone (proposed name; #222). Was part of `TOL.TIM` / candidate `APP.TIM`. | Proposed |
 
 ### `MKT` — Marketplace
 
@@ -340,7 +351,7 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `APP.HST.*` | #370, PR #367 | **Migration candidate, not adopted** — `central-shell` binary classified as dock **App** (today the window host, formerly `SHL.HST` (Window Host & Design Tokens, retired), now `SHL.ENT` (Vault Entry), and `CVS.*`). |
 | `APP.SRV.*` | #370, PR #367 | **Migration candidate, not adopted** — `server-node` headless **App** (today `ENG.SRV` (Headless Server Node)). |
 | `APP.GIT.*` | #370, PR #367 | **Migration candidate, not adopted** — `central-github-kanban` CLI **App** (today `PLG.GIT` (GitHub Projects) on connector lib). |
-| `APP.TIM.*` | #366, PR #367 | **Migration candidate, not adopted** — Tempo taskbar / Wear / phone **Apps** (engine stays `TOL.TIM` (Time-Engine)). |
+| `APP.TIM.*` | #366, PR #367 | **Retired candidate (TOL batch, 2026-12-13)** — folded into `APP.WOS` (Wear OS) and `APP.PHN` (phone); the Tempo engine is the plugin `PLG.TMP`. |
 | `HUB.TMP` (Community Templates) | #366, PR #367 | **MMM module** — Community **surface template** families under hubs. |
 | `HUB.TMP.DSH.110.201.DSK` | #366, PR #367 | Community dashboard / bento layout publish slot. |
 | `HUB.TMP.CVS.110.201.DSK` | #366, PR #367 | Cross-module Zone 4 canvas preset bundle slot. |
@@ -355,8 +366,8 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `COM` layer | #366, PR #367 | **Withdrawn** — community content uses **`HUB`**, not a separate **`COM`** layer. |
 | `PLG.GIT` (GitHub Projects) | #366, PR #367 | **MMM module** — GitHub Projects connector (`conn-github-projects`; allow-list uses id today). **`subtype: connector`** when adopted — **Approved by Joshua (Powerline), 2026-12-12**. |
 | `PLG.GIT.610.201.DSK` | CNTRL-T-010, `docs/roadmap.md` | GitHub Projects Kanban bridge (operator sync). |
-| `TOL.TIM.410.101.AND` | #366, PR #367 | Tempo **Wear OS** companion app surface (`AND` platform). |
-| `TOL.TIM.210.201.MOB` | #366, PR #367 | Tempo **phone** companion canvas surface (`MOB` platform). |
+| `APP.WOS.410.101.AND` | #366, PR #367; TOL batch | Tempo **Wear OS** app surface (`AND` platform). Was `PLG.TMP.410.101.AND`. |
+| `APP.PHN.210.201.MOB` | #366, PR #367; TOL batch | Tempo **phone** app canvas surface (`MOB` platform). Was `PLG.TMP.210.201.MOB`. |
 | `plugin.toml` `[[surfaces]]` | #366, PR #367 | Explicit surface declarations on Plugin/Extension hosts (product model; seams today). |
 | `plugin.toml` `distribution` | #366, PR #367 | `local` \| `marketplace` \| `hub` distribution trust separation. |
 | `library_id` | #366, PR #367 | Canonical `lib:type:*` / `lib:prop:*` on pack/template manifest rows (§9 unified library). |
@@ -411,6 +422,11 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `ENG.OPS` (DevOps & Docs, retired) | **`DEV.OPS`** (DevOps & Docs) | CNTRL-T-042, #375, 2026-12-13 |
 | `ENG.QAH` (Smoke QA, retired) | **`DEV.TST`** (Smoke Tests) | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.CAL` (Finance & Tax Calculators, retired) | **`TOL.CLC`** (Finance & Tax Calculators) | CNTRL-T-042, #375, 2026-12-13 |
+| `TOL.TIM` (Time-Engine, retired) | **`PLG.TMP`** (Tempo, pre-installed plugin) | CNTRL-T-042, #375, 2026-12-13 |
+| `APP.TIM` (candidate, retired) | **`APP.WOS`** (Wear OS App) + **`APP.PHN`** (Phone App) **(proposed names)** | CNTRL-T-042, #375, 2026-12-13 |
+| `TOL.LDG` (Ledger-Finance, retired) | **`APP.LDG`** (Ledger) | CNTRL-T-042, #375, 2026-12-13 |
+| `TOL.BIL` (Billbot Invoicing, retired) | **`APP.BIL`** (Invoicing) | CNTRL-T-042, #375, 2026-12-13 |
+| `TOL.VOT` (Community-Engine Voting, retired) | **`TOL.POL`** (Polls) | CNTRL-T-042, #375, 2026-12-13 |
 
 ### (proposed) `MKT` module map — extension type → source layer → storefront
 
@@ -541,6 +557,40 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 **Migration hazard:** until `dewey.md`, `v4-modules.yaml`, `v4-layers.yaml`, the remap file, tests and Slint accessible labels are migrated, `ENG.XRT.*`, `ENG.VEC.*`, `ENG.OPS.*`, `ENG.QAH.*` and `TOL.CAL.*` there still mean the **old** modules. Test names embed the Dewey id (for example `eng_xrt_010_101_*`), so the tests must be renamed together with the codes. `DEV` also needs a row in `v4-layers.yaml` and the `dewey.md` layer list before any `DEV.*` address is used. The Dewey validator (`DEV.OPS.010.101`) and the undocumented-allowlist (`docs/testing/dewey-undocumented-allowlist.txt`) will flag the old and new codes until both sides move.
 
+### TOL module decisions (2026-12-13)
+
+**(proposed)** Breaking changes are accepted for this batch. CCC and III codes are assigned later; existing numbers carry over (for example `TOL.LDG.510.501` becomes `APP.LDG.510.501`). Every existing reference in this file was updated.
+
+**Definitions** (also in the Legend):
+
+- **Widget**: a view that only shows something (clock face, unpaid-invoices list). Lives in the shell (`SHL.WGT`).
+- **Tool**: interactive; takes input or changes data (timer, add entry, poll). Built on one shared tool crate, supplied by apps, plugins, connectors or hubs; each tool records what provides it. The shell shows tools inside widgets.
+- **`TOL`**: small tools that plug straight into the shell.
+
+| Decision | Old | New | Meaning |
+|---|---|---|---|
+| Retired | `TOL.TIM` (Time-Engine, retired) | `PLG.TMP` (Tempo) | Tempo becomes a pre-installed plugin (`plugins/tempo`, #317 / #319) |
+| Folded in, new names | candidate `APP.TIM` (Tempo App) and `TOL.TIM.410.101.AND`, `TOL.TIM.210.201.MOB` | `APP.WOS` (Wear OS App), `APP.PHN` (Phone App) **(proposed names)** | Watch and phone surfaces become apps |
+| New | — | `TOL.CLK` (Clock) **(proposed)** | Basic clock tool |
+| New | — | `TOL.TMR` (Timer) **(proposed)** | Basic timer tool |
+| Stays | `TOL.CLC` (Finance & Tax Calculators) | unchanged | Built in the shell today; the code rename from `tol_cal` is a follow-up |
+| Move | `TOL.LDG` (Ledger-Finance, retired) | `APP.LDG` (Ledger) | Ledger / finance app; can supply its own tools |
+| Move | `TOL.BIL` (Billbot Invoicing, retired) | `APP.BIL` (Invoicing) | Invoicing app; can supply its own tools (for example an Unpaid Invoices tool) |
+| Retired, merged | `TOL.VOT` (Community-Engine Voting, retired) | `TOL.POL` (Polls) **(proposed)** | Polls with voting folded in; for community hubs, supplied by the hub. May be split back out later. Clears the naming clash with `HUB.COM`. |
+| Note | — | third-party tools | Registered under `TOL` when published; none pre-seeded |
+
+**Mnemonic flag:** `PLG.TMP` uses `TMP`, which the code-reuse rule reserves for templates (`MKT.TMP`, `HUB.TMP`). Different concept on a different layer; confirm with Powerline.
+
+**Adopted codes affected:** `TOL.LDG`, `TOL.BIL`, `TOL.TIM` and `TOL.VOT` are adopted in `v4-modules.yaml` and `dewey.md` (with 📋 status); `TOL.CAL`/`TOL.CLC` was handled in the ENG batch. `APP.TIM` was only a candidate.
+
+**Migration hazards (old refs and built folders):**
+
+- **Codes:** until `dewey.md`, `v4-modules.yaml`, the remap file and the Slint labels move, `TOL.LDG.*`, `TOL.BIL.*`, `TOL.TIM.*` and `TOL.VOT.*` still mean the **old** modules.
+- **Test names embed the Dewey id and must be renamed with the codes:** `tol_ldg.rs` and `tol_bil.rs` (own crates), and in `apps/central-shell/tests`: `tol_ldg_510_501`, `tol_tim_110_201`, `tol_tim_210_201`, `tol_tim_310_101`, `tol_tim_350_201`, `tol_cal_310_201`, plus the `agt_mkt_tol` target.
+- **Built folders and shell files:** `extensions/tool-ledger-finance` and `extensions/tool-billbot` become apps; `extensions/tool-time-engine` (a stub) is replaced by `plugins/tempo`; `extensions/tool-community-engine` (a stub) backs `TOL.POL`; the shell holds `ui/tol-tim.slint`, `ui/tol-cal.slint`, `src/tol_cal.rs` and `src/tol_tools.rs`. None of these moves is part of this PR.
+- **Shared tool crate:** the one crate tools are built on does not exist yet and has no name; the "provider" record per tool is a manifest change that needs its own proposal.
+- **Overlap to resolve:** `packs/pack-discourse-voting` also does voting; whether `TOL.POL` and that pack stay separate is open.
+
 ### Views (stub codes)
 
 Today `CVS.QRY` is the query views engine and `CVS.DSH` the dashboard canvas. The five view kinds get their own module so each view can carry its own components. Mnemonics were checked against `v4-modules.yaml` and `dewey.md`: none is in use. The calendar view takes `CVS.CAL` (decided 2026-12-13, replacing the earlier stub `CVS.CLD`). The old clash with `TOL.CAL` is gone: calculators are now `TOL.CLC`.
@@ -559,11 +609,11 @@ Each extension is **its own root-level crate** (one crate per item, matching the
 
 | Extension | Layer | What it is | Today |
 |---|---|---|---|
-| Tools | `TOL` (Installed Tools) | In-shell tools (ledger, billbot, time engine, community engine, calculators) | Adopted; crates live in `extensions/tool-*` |
+| Tools | `TOL` (Installed Tools) | Small interactive tools that plug straight into the shell (clock, timer, calculators, polls); built on one shared tool crate and supplied by apps, plugins, connectors or hubs | Layer adopted; `TOL.CLK`, `TOL.TMR`, `TOL.POL` proposed; `TOL.CLC` built in the shell today; crates in `extensions/tool-*` are being retired or moved (see **TOL module decisions**) |
 | Packs | `PCK` (Installed Packs) | Installed packs and templates (CRM, journal) | Adopted; `packs/` |
 | Plugins | `PLG` (Installed Plugins & Connectors) | Plugins, including **connectors** (bank, mail, calendar, NFC, media, Anytype, GitHub) and **AI** (`PLG.AIX` (Central AI Plugin)) | Adopted; `plugins/*` and `extensions/conn-*` |
 | Agent | `AGT` (Agent & Agent Spaces) | Agent runtime and Agent Spaces | Adopted layer; Agent CC app is `APP.AGT` (Agent CC) **(proposed)** |
-| Apps | `APP` (Applications) | Dock applications with their own lifecycle (first- and third-party). **Inside the extensions umbrella**; candidate modules `APP.AGT` (Agent CC), `APP.TIM` (Tempo App) and others are listed in Pending proposals | Layer adopted ([#370](https://github.com/PoweredUpLabs/Central/issues/370), CNTRL-T-041); no module adopted |
+| Apps | `APP` (Applications) | Dock applications with their own lifecycle (first- and third-party). **Inside the extensions umbrella**; candidate modules `APP.AGT` (Agent CC), `APP.LDG` (Ledger), `APP.BIL` (Invoicing), `APP.WOS` (Wear OS), `APP.PHN` (Phone) and others are listed in Pending proposals | Layer adopted ([#370](https://github.com/PoweredUpLabs/Central/issues/370), CNTRL-T-041); no module adopted |
 | Marketplace | `MKT` (Marketplace) | Storefront for installing extensions | Adopted |
 | Hub | `HUB` (Community Hub) | Community hub and contributions | Adopted layer; most modules proposed |
 
@@ -885,7 +935,7 @@ when active) and New space `SHL.DOK.410.201.DSK@switcher:new`.
 | `SHL.TTL.150.101.DSK` | `shell-status-bar` item | Approved 2026-12-04 | Component name added |
 | `SHL.TTL.180.101.DSK` | `shell-status-bar` item | Approved 2026-12-04 | Component name added |
 | `SHL.SET.270.101.DSK` | `shell-status-bar` item | Approved 2026-12-04 | Component name added |
-| `TOL.TIM.350.201.DSK` | `shell-topbar` timer pill | Already in draft | Component name added |
+| `PLG.TMP.350.201.DSK` | `shell-topbar` timer pill | Already in draft | Component name added |
 | `SHL.ARL.220.201.DSK` | `widgets-sidebar` row | Already in draft | Component name added |
 | `CVS.SCM.010.001.DSK` | `widgets-sidebar` row | Approved 2026-12-03 | Component name added |
 | `SHL.ARL.260.202.DSK` | `widgets-sidebar` row | Approved 2026-12-11 | Added to draft; keeps its name-stub test |
@@ -977,7 +1027,7 @@ Object, editor, view, and shell-layout subtypes reuse existing **`CVS.*`** / **`
 # App layer migration candidates (CNTRL-T-039 / #370)
 
 > **Status: migration candidate, not adopted** — flags from `docs/developers/sdk/extension-types.md`
-> (PR #367). Existing **`SHL.*`**, **`ENG.SRV`**, **`PLG.GIT`**, and **`TOL.TIM.*`** ids stay
+> (PR #367). Existing **`SHL.*`**, **`ENG.SRV`**, **`PLG.GIT`**, and **`PLG.TMP.*`** ids stay
 > valid until a breaking migration is approved (MAJOR semver).
 
 | Pattern | Today | Meaning |
@@ -985,7 +1035,7 @@ Object, editor, view, and shell-layout subtypes reuse existing **`CVS.*`** / **`
 | `APP.HST.*` | `SHL.ENT` (was `SHL.HST`), shell binary `central-shell` | Dock **App** entry for the primary Slint shell. |
 | `APP.SRV.*` | `ENG.SRV`, `apps/server-node` | Headless NAS/Docker **App** node. |
 | `APP.GIT.*` | `PLG.GIT.610.201.DSK`, `central-github-kanban` | Operator CLI **App** binary. |
-| `APP.TIM.*` | `TOL.TIM.150.101.DSK`, `410.101.AND`, `210.201.MOB` | Tempo taskbar / Wear / phone **Apps**; engine remains **`TOL.TIM`**. |
+| `APP.TIM.*` | `PLG.TMP.150.101.DSK`, `APP.WOS.410.101.AND`, `APP.PHN.210.201.MOB` | Tempo taskbar stays in the plugin `PLG.TMP`; Wear OS and phone surfaces are the apps `APP.WOS` and `APP.PHN` (TOL batch, 2026-12-13). |
 # VaultKeyField Gaussian blur (CNTRL-F-081, #351)
 
 > **Status: proposed 2026-12-12, waiting on Powerline.** Reusable vault key field in
@@ -1006,6 +1056,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | **TOL layer batch** (proposed, breaking changes accepted; CCC/III later). Definitions added: widget (shows, `SHL.WGT`), tool (interactive, shared tool crate, supplied by apps/plugins/connectors/hubs, provider recorded), `TOL` (small tools that plug into the shell). `TOL.TIM`→`PLG.TMP` (Tempo plugin, #317/#319); Wear OS and phone surfaces → new `APP.WOS` and `APP.PHN` (candidate `APP.TIM` folded in). New `TOL.CLK`, `TOL.TMR`. `TOL.CLC` stays (built in the shell; code rename a follow-up). `TOL.LDG`→`APP.LDG`, `TOL.BIL`→`APP.BIL`. `TOL.VOT` retired into new `TOL.POL` (polls, hub-supplied; may split later; clears `HUB.COM` clash). Note: third-party tools registered when published. All references and the Legend updated; superseded rows added; migration hazards (built folders, test names) listed. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **ENG layer batch** (proposed, breaking changes accepted; CCC/III later). `ENG` name, `ENG.VLT`, `ENG.SYN`, `ENG.CAS`, `ENG.SRV`, `ENG.PRM` kept. `ENG.XRT`→`ENG.EXT` (extension host). New `ENG.SRH` (local full-text search, Tantivy). `ENG.VEC`→`AGT.VEC` (AI memory vectors). New `DEV` layer: `ENG.OPS`→`DEV.OPS`, `ENG.QAH`→`DEV.TST`. `TOL.CAL`→`TOL.CLC` (frees `CAL` for `CVS.CAL`). All references in this file updated; Legend updated (new `DEV` section, `ENG.SRH`, `AGT.VEC`, renames and moves); superseded rows added for `ENG.XRT`, `ENG.VEC`, `ENG.OPS`, `ENG.QAH`, `TOL.CAL`; migration hazard noted. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | Added the **Legend** section near the top: every layer (LLL) and module (MMM) with full name, one-line coverage and status, grouped by layer. Full names now appear next to module and layer codes in the tables of the scaffold, decision, superseded and pending sections (not in the archive or in this log). The legend is kept updated with every later batch. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **CVS layer batch** (proposed, breaking changes accepted; CCC/III later). `CVS.BLK` stays. Stub `CVS.CLD`→`CVS.CAL` (calendar view; mnemonic shared with `TOL.CAL`, flagged). `CVS.SHR` retired and split into new `ENG.PRM` (sharing and permissions data, headless) and new `SHL.SHR` (share button: share out, view/edit permissions). `CVS.PNL`→`SHL.PNL` (layout panels and slots). `CVS.SCM`, `TBL`, `KAN`, `GRD`, `GPH`, `DSH`, `QRY` unchanged. All references in this file updated, superseded rows added for `CVS.CLD`, `CVS.SHR`, `CVS.PNL`; migration hazard for old refs in `dewey.md` and the YAML registries noted. Answers the open `PNL`/`SHR` question from the SHL batch. | CNTRL-T-042, #375, #376 |
