@@ -1,4 +1,4 @@
-//! Agent runs, approvals and Stop all (`PLG.AIX.510.401.COR`, `AGT.CMD.210.205.DSK`,
+//! Agent runs, approvals and Stop all (`AGT.RUN.510.401.COR`, `AGT.CMD.210.205.DSK`,
 //! `AGT.CMD.210.208.DSK`, `AGT.CMD.110.201.DSK`; CNTRL-F-015 / #141).
 //!
 //! - [`RunRecorder`] collects one turn's tool calls, changes, approvals and usage, and saves

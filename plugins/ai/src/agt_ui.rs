@@ -19,7 +19,7 @@ thread_local! {
 
 static AGENT_SAFETY: OnceLock<AgentSafety> = OnceLock::new();
 
-/// Shared approval queue and session registry (`PLG.AIX.510.401.COR`).
+/// Shared approval queue and session registry (`AGT.RUN.510.401.COR`).
 pub fn agent_safety() -> &'static AgentSafety {
     AGENT_SAFETY.get_or_init(AgentSafety::new)
 }

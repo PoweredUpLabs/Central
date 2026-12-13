@@ -5,15 +5,15 @@ use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 
-/// Dewey: `TOL.TIM.350.201.DSK`
-pub fn tol_tim_350_201_compact_timer_pill() {
+/// Dewey: `PLG.TPO.350.201.DSK`
+pub fn plg_tpo_350_201_compact_timer_pill() {
     let timer = tool_time_engine::BillableTimer::new();
     assert_eq!(timer.pill_label(0), "0:00");
 
     common::with_shell(|window| async move {
         let topbar: Vec<_> =
             ElementHandle::find_by_element_id(&window, "CentralShell::zone-topbar").collect();
-        let pill = label(&window, "TOL.TIM.350.201.DSK");
+        let pill = label(&window, "PLG.TPO.350.201.DSK");
         assert_eq!(topbar.len(), 1);
         assert_eq!(pill.len(), 1);
         assert!(
@@ -29,11 +29,11 @@ pub fn tol_tim_350_201_compact_timer_pill() {
         );
         assert_eq!(pill[0].accessible_value().as_deref(), Some("stopped"));
         pill[0].single_click(PointerEventButton::Left).await;
-        let pill = label(&window, "TOL.TIM.350.201.DSK");
+        let pill = label(&window, "PLG.TPO.350.201.DSK");
         assert_eq!(pill[0].accessible_value().as_deref(), Some("running"));
         assert_eq!(
             pill[0].accessible_label().as_deref(),
-            Some("TOL.TIM.350.201.DSK")
+            Some("PLG.TPO.350.201.DSK")
         );
     });
 }

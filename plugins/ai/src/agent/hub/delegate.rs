@@ -1,4 +1,4 @@
-//! `delegate` tool: create a Task for another agent (`PLG.AIX.510.502.COR`).
+//! `delegate` tool: create a Task for another agent (`AGT.RUN.510.502.COR`).
 
 use std::collections::BTreeMap;
 

@@ -1,4 +1,4 @@
-//! Dewey: `ENG.OPS.010.101.BLD` — Dewey YAML validator & features↔roadmap sync gate.
+//! Dewey: `DEV.OPS.010.101.BLD` — Dewey YAML validator & features↔roadmap sync gate.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -45,7 +45,7 @@ const APPROVED_CNTRL_T_025_IDS: &[&str] = &[
     "SHL.TOP.150.101.DSK",
     "SHL.TOP.180.101.DSK",
     "SHL.SET.270.101.DSK",
-    "TOL.TIM.350.201.DSK",
+    "PLG.TPO.350.201.DSK",
     "SHL.SPC.220.201.DSK",
     "CVS.SCM.010.001.DSK",
     "SHL.SPC.260.202.DSK",
@@ -442,9 +442,9 @@ fn uncoded_slint_controls(root: &Path) -> Vec<String> {
     problems
 }
 
-/// Dewey: `ENG.OPS.010.101.BLD`
+/// Dewey: `DEV.OPS.010.101.BLD`
 #[test]
-fn eng_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
+fn dev_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
     let root = workspace_root();
 
     let yaml_files = [
@@ -472,18 +472,18 @@ fn eng_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
     }
     assert_contains(
         &platforms,
-        "modules: [VLT, SYN, CAS, VEC, XRT]",
+        "modules: [VLT, SYN, CAS, VEC, EXT]",
         "docs/taxonomy/v4-platforms.yaml",
     );
     assert_contains(
         &platforms,
-        "modules: [QAH, OPS]",
+        "modules: [TST, OPS]",
         "docs/taxonomy/v4-platforms.yaml",
     );
 
     let layers = read_doc(&root, "docs/taxonomy/v4-layers.yaml");
     for code in [
-        "SHL", "CVS", "AGT", "MKT", "TOL", "PCK", "PLG", "HUB", "APP", "ENG",
+        "SHL", "CVS", "AGT", "MKT", "TOL", "PCK", "PLG", "HUB", "APP", "ENG", "DEV",
     ] {
         assert_contains(
             &layers,
@@ -493,7 +493,7 @@ fn eng_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
     }
 
     let modules = read_doc(&root, "docs/taxonomy/v4-modules.yaml");
-    for code in ["VLT", "SYN", "CAS", "VEC", "XRT", "SRV", "QAH", "OPS"] {
+    for code in ["VLT", "SYN", "CAS", "VEC", "EXT", "SRV", "TST", "OPS"] {
         assert_contains(
             &modules,
             &format!("code: {code}"),
@@ -533,10 +533,10 @@ fn eng_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
         "ENG.SYN.210.401.COR",
         "ENG.CAS.210.201.COR",
         "ENG.VEC.210.101.COR",
-        "ENG.XRT.210.201.COR",
+        "ENG.EXT.210.201.COR",
         "ENG.SRV.010.201.SVR",
-        "ENG.QAH.010.101.BLD",
-        "ENG.OPS.010.101.BLD",
+        "DEV.TST.010.101.BLD",
+        "DEV.OPS.010.101.BLD",
     ] {
         assert_contains(&roadmap, id, "docs/roadmap.md");
     }

@@ -11,7 +11,7 @@ use crate::voice::core::session::barge_in::BargeInPolicy;
 use crate::voice::core::stt::{SpeechToText, SttError};
 use crate::voice::core::tts::{TtsEngine, TtsError};
 
-/// Dewey: `PLG.AIX.650.101.COR` — voice turn states for the Central Talk bar.
+/// Dewey: `AGT.CTK.650.101.COR` — voice turn states for the Central Talk bar.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum TurnPhase {
     #[default]

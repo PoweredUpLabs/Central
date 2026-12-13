@@ -18,7 +18,7 @@ path = "src/main.rs"
 
 [features]
 default = []
-# One feature per first-party plugin (ENG.OPS.080.101). Hello is the example; release leaves it out.
+# One feature per first-party plugin (DEV.OPS.080.101). Hello is the example; release leaves it out.
 plugin-hello = ["dep:central-plugin-hello"]
 plugin-finance = ["dep:central-plugin-finance"]
 # Optional AI plugin crate (#187): MCP server for outside agents on the local API.

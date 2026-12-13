@@ -1,9 +1,9 @@
-// CVS.PNL.030.001 — plugin setup modal (CNTRL-F-050, #263). A centred card over the dimmed
+// SHL.PNL.030.001 — plugin setup modal (CNTRL-F-050, #263). A centred card over the dimmed
 // app, shaped like the New object dialog: a step header ("Step 1 of 3" and the step name),
-// a body that draws the plugin's `PanelView` nodes, and the CVS.PNL.030.201 footer with the
+// a body that draws the plugin's `PanelView` nodes, and the SHL.PNL.030.201 footer with the
 // plugin's Back, Next, Cancel and Done buttons. Any plugin with a setup flow reuses it; the
 // SDK side is `central_plugin_sdk::setup`. A plain panel (no step node) shows in the same
-// frame with only its title, until the Zone 4 panel host (CVS.PNL.010, #213) exists.
+// frame with only its title, until the Zone 4 panel host (SHL.PNL.010, #213) exists.
 //
 // Every interactive node carries its Dewey code on accessible-label and the part of its
 // node id after `@` on accessible-value, so shell tests select by code.
@@ -357,7 +357,7 @@ export component PluginSetupModal inherits Rectangle {
         drop-shadow-color: #00000066;
         drop-shadow-offset-y: 8px;
         accessible-role: groupbox;
-        accessible-label: "CVS.PNL.030.001.DSK";
+        accessible-label: "SHL.PNL.030.001.DSK";
         accessible-value: PluginUiBridge.setup-plugin-id + "/" + PluginUiBridge.setup-panel-id
             + (PluginUiBridge.setup-step > 0 ? ";step:" + PluginUiBridge.setup-step : "");
 
@@ -437,14 +437,14 @@ export component PluginSetupModal inherits Rectangle {
                 }
             }
 
-            // CVS.PNL.030.201 — footer: Back on the left, the rest on the right.
+            // SHL.PNL.030.201 — footer: Back on the left, the rest on the right.
             HorizontalLayout {
                 spacing: 8px;
                 for button in PluginUiBridge.setup-footer : HorizontalLayout {
                     if button.value == "back" : SetupButton {
                         label: button.text;
                         primary: button.primary;
-                        code: "CVS.PNL.030.201.DSK";
+                        code: "SHL.PNL.030.201.DSK";
                         value: button.value;
                         enabled: !PluginUiBridge.setup-busy;
                         clicked => { PluginUiBridge.setup-pressed(button.id); }
@@ -455,7 +455,7 @@ export component PluginSetupModal inherits Rectangle {
                     if button.value != "back" : SetupButton {
                         label: button.text;
                         primary: button.primary;
-                        code: "CVS.PNL.030.201.DSK";
+                        code: "SHL.PNL.030.201.DSK";
                         value: button.value;
                         enabled: !PluginUiBridge.setup-busy || button.value == "cancel";
                         clicked => { PluginUiBridge.setup-pressed(button.id); }

@@ -1,5 +1,5 @@
 //! Sprint 59: name stubs for roadmap IDs whose proof/session harnesses were deleted.
-//! `eng_ops_020_102` scans apps/ crates for one fn name per roadmap Dewey ID.
+//! `dev_ops_020_102` scans apps/ crates for one fn name per roadmap Dewey ID.
 
 pub fn agt_cmd_210_204_choose_scheduled_device() {
     // Proof/session surface removed in sprint 59.
@@ -329,6 +329,6 @@ pub fn shl_top_160_201() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn eng_qah_040_101_voice_staging_manual_checklist() {
+pub fn dev_tst_040_101_voice_staging_manual_checklist() {
     // Checklist lives in docs/testing/voice-staging-manual-checklist.md (CNTRL-T-016).
 }

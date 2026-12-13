@@ -1,4 +1,4 @@
-//! A two-step setup plugin for the setup modal tests (`CVS.PNL.030.*`, CNTRL-F-050).
+//! A two-step setup plugin for the setup modal tests (`SHL.PNL.030.*`, CNTRL-F-050).
 //!
 //! Step 1 asks for a name and has Cancel and Next. Step 2 shows the name and has Back and
 //! Done. It records every event it gets, so tests can check what the modal sent.

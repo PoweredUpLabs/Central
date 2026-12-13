@@ -190,7 +190,7 @@
           {
             "content": {
               "__typename": "Issue",
-              "body": "**Work item:** `CNTRL-T-001` (Chore or task)\n**Dewey code:** `ENG.OPS.020.202.BLD`\n**Board priority:** 1 (lower goes first)\n\n## Notes\n\nGitHub Actions cannot run because of billing; checks are being run locally.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "body": "**Work item:** `CNTRL-T-001` (Chore or task)\n**Dewey code:** `DEV.OPS.020.202.BLD`\n**Board priority:** 1 (lower goes first)\n\n## Notes\n\nGitHub Actions cannot run because of billing; checks are being run locally.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
               "closedByPullRequestsReferences": {
                 "nodes": []
               },
@@ -250,7 +250,7 @@
           {
             "content": {
               "__typename": "Issue",
-              "body": "**Work item:** `CNTRL-T-002` (Chore or task)\n**Dewey code:** `ENG.OPS.020.203.BLD`\n**Board priority:** 2 (lower goes first)\n\n## Notes\n\nBoth search .github/workflows/linux-release.yml for packaging steps that PR #74 moved into scripts/release.sh.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "body": "**Work item:** `CNTRL-T-002` (Chore or task)\n**Dewey code:** `DEV.OPS.020.203.BLD`\n**Board priority:** 2 (lower goes first)\n\n## Notes\n\nBoth search .github/workflows/linux-release.yml for packaging steps that PR #74 moved into scripts/release.sh.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
               "closedByPullRequestsReferences": {
                 "nodes": []
               },
@@ -310,7 +310,7 @@
           {
             "content": {
               "__typename": "Issue",
-              "body": "**Work item:** `CNTRL-B-001` (Bug)\n**Dewey code:** `ENG.OPS.020.203.BLD`\n**Board priority:** 3 (lower goes first)\n**Found in:** not recorded on the board\n\n## Notes\n\nThe script only accepts stamps shaped like vYY.MM.DD or vYY.MM.DDbX.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "body": "**Work item:** `CNTRL-B-001` (Bug)\n**Dewey code:** `DEV.OPS.020.203.BLD`\n**Board priority:** 3 (lower goes first)\n**Found in:** not recorded on the board\n\n## Notes\n\nThe script only accepts stamps shaped like vYY.MM.DD or vYY.MM.DDbX.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
               "closedByPullRequestsReferences": {
                 "nodes": []
               },
@@ -370,7 +370,7 @@
           {
             "content": {
               "__typename": "Issue",
-              "body": "**Work item:** `CNTRL-T-003` (Chore or task)\n**Dewey code:** `ENG.OPS.020.203.BLD`\n**Board priority:** 4 (lower goes first)\n\n## Notes\n\nWithout an epoch bump pacman treats 26.12.02b3 as newer than 0.1.0.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "body": "**Work item:** `CNTRL-T-003` (Chore or task)\n**Dewey code:** `DEV.OPS.020.203.BLD`\n**Board priority:** 4 (lower goes first)\n\n## Notes\n\nWithout an epoch bump pacman treats 26.12.02b3 as newer than 0.1.0.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
               "closedByPullRequestsReferences": {
                 "nodes": []
               },
@@ -614,7 +614,7 @@
           {
             "content": {
               "__typename": "Issue",
-              "body": "**Work item:** `CNTRL-T-007` (Chore or task)\n**Dewey code:** `ENG.QAH.030.101.BLD`\n**Board priority:** 7 (lower goes first)\n\n## Notes\n\nAudit which features in test build v26.12.03b2 actually work and which are stubs.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "body": "**Work item:** `CNTRL-T-007` (Chore or task)\n**Dewey code:** `DEV.TST.030.101.BLD`\n**Board priority:** 7 (lower goes first)\n\n## Notes\n\nAudit which features in test build v26.12.03b2 actually work and which are stubs.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
               "closedByPullRequestsReferences": {
                 "nodes": []
               },
@@ -1098,7 +1098,7 @@
           {
             "content": {
               "__typename": "Issue",
-              "body": "**Work item:** `CNTRL-T-006` (Chore or task)\n**Dewey code:** `ENG.OPS.010.101.BLD`\n**Board priority:** 15 (lower goes first)\n\n## Notes\n\nRecord the new codes from Figma in the Dewey docs.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "body": "**Work item:** `CNTRL-T-006` (Chore or task)\n**Dewey code:** `DEV.OPS.010.101.BLD`\n**Board priority:** 15 (lower goes first)\n\n## Notes\n\nRecord the new codes from Figma in the Dewey docs.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
               "closedByPullRequestsReferences": {
                 "nodes": []
               },

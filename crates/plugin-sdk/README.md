@@ -22,7 +22,7 @@ approval gate lands (#141).
 ## Setup modals
 
 A plugin that needs a setup (a bank, an account, a key) returns an ordinary panel and
-Central shows it in a centred modal (`CVS.PNL.030.001`, CNTRL-F-050). Mark the step with
+Central shows it in a centred modal (`SHL.PNL.030.001`, CNTRL-F-050). Mark the step with
 [`PanelView::step`] and add footer buttons with [`PanelView::footer`]
 ([`setup::Footer`]: Back, Next, Cancel, Done). Before a footer press Central sends each
 changed text field as `Submitted`, so the plugin has what was typed when Next runs. Cancel

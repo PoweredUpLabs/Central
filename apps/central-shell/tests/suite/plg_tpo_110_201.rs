@@ -1,9 +1,9 @@
 use db_core::{ObjectType, SchemaRegistry};
 
-/// Dewey: `TOL.TIM.110.201.DSK`
+/// Dewey: `PLG.TPO.110.201.DSK`
 ///
 /// Shell dock UI for this control is deferred (plugin toolbar). Engine behaviour stays covered.
-pub fn tol_tim_110_201_inject_time_block_schema() {
+pub fn plg_tpo_110_201_inject_time_block_schema() {
     let mut registry = SchemaRegistry::default();
     assert!(registry.get(&ObjectType::TimeBlock).is_none());
     let schema = tool_time_engine::inject_time_block_schema(&mut registry);

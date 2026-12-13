@@ -1,6 +1,6 @@
 # Dewey IDs used in apps/, crates/, or extensions/ that are not yet listed under
 # docs/taxonomy, docs/roadmap.md, or docs/sprint-plan.md.
-# Maintained for ENG.OPS.010.101.BLD (CNTRL-T-006). This list may only shrink:
+# Maintained for DEV.OPS.010.101.BLD (CNTRL-T-006). This list may only shrink:
 # document an ID (or stop using it in code) and delete its row. Do not add rows.
 # Format: one ID per line. Comments start with #.
 
@@ -11,11 +11,11 @@ CVS.SCM.110.201.DSK
 CVS.SCM.110.202.DSK
 CVS.SCM.110.203.DSK
 CVS.SCM.240.201.DSK
-ENG.OPS.030.101.BLD
-ENG.OPS.030.201.BLD
-ENG.OPS.030.202.BLD
-ENG.OPS.030.203.BLD
-ENG.OPS.030.204.BLD
+DEV.OPS.030.101.BLD
+DEV.OPS.030.201.BLD
+DEV.OPS.030.202.BLD
+DEV.OPS.030.203.BLD
+DEV.OPS.030.204.BLD
 ENG.SYN.230.201.COR
 ENG.SYN.230.202.COR
 ENG.SYN.230.203.COR

@@ -1,4 +1,4 @@
-//! `PLG.AIX.660.201.COR` — child-process supervisor in the AI plugin (#142).
+//! `AGT.RUN.660.201.COR` — child-process supervisor in the AI plugin (#142).
 
 #![cfg(unix)]
 
@@ -34,9 +34,9 @@ fn is_zombie(pid: i32) -> bool {
         .unwrap_or(false)
 }
 
-/// Dewey: `PLG.AIX.660.201.COR`
+/// Dewey: `AGT.RUN.660.201.COR`
 #[test]
-fn plg_aix_660_201_supervisor_spawns_talks_and_kills_without_orphans() {
+fn agt_run_660_201_supervisor_spawns_talks_and_kills_without_orphans() {
     tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()

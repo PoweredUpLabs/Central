@@ -1,4 +1,4 @@
-//! Dewey: `ENG.QAH.050.101.BLD` — Release smoke test checklist per OS plus automated verify step.
+//! Dewey: `DEV.TST.050.101.BLD` — Release smoke test checklist per OS plus automated verify step.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -14,9 +14,9 @@ fn read(root: &Path, rel: &str) -> String {
     fs::read_to_string(root.join(rel)).unwrap_or_else(|e| panic!("failed to read {rel}: {e}"))
 }
 
-/// Dewey: `ENG.QAH.050.101.BLD`
+/// Dewey: `DEV.TST.050.101.BLD`
 #[test]
-fn eng_qah_050_101_release_smoke_checklist() {
+fn dev_tst_050_101_release_smoke_checklist() {
     let root = repo_root();
     let smoke = read(&root, "docs/testing/release-smoke.md");
     let releases = read(&root, "docs/releases.md");

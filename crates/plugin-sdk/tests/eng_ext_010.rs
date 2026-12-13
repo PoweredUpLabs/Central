@@ -1,5 +1,5 @@
-//! Dewey: `ENG.XRT.010.101.COR` manifest, `ENG.XRT.010.102.COR` tier and category,
-//! `ENG.XRT.010.401.COR` SDK compatibility, `ENG.XRT.010.201.COR` host registry (#213).
+//! Dewey: `ENG.EXT.010.101.COR` manifest, `ENG.EXT.010.102.COR` tier and category,
+//! `ENG.EXT.010.401.COR` SDK compatibility, `ENG.EXT.010.201.COR` host registry (#213).
 
 use central_plugin_sdk::*;
 
@@ -17,9 +17,9 @@ fn req(s: &str) -> semver::VersionReq {
     semver::VersionReq::parse(s).unwrap()
 }
 
-/// Dewey: `ENG.XRT.010.101.COR`
+/// Dewey: `ENG.EXT.010.101.COR`
 #[test]
-fn eng_xrt_010_101_manifest_parses_and_validates() {
+fn eng_ext_010_101_manifest_parses_and_validates() {
     // 1. The reference plugin.toml parses with no warnings.
     let (m, w) = parse(HELLO).expect("hello parses");
     assert!(w.is_empty(), "{w:?}");
@@ -132,9 +132,9 @@ fn eng_xrt_010_101_manifest_parses_and_validates() {
     assert!(m.contributes.panels.is_empty() && !m.permissions.secrets);
 }
 
-/// Dewey: `ENG.XRT.010.102.COR`
+/// Dewey: `ENG.EXT.010.102.COR`
 #[test]
-fn eng_xrt_010_102_tier_and_category() {
+fn eng_ext_010_102_tier_and_category() {
     // 1. Unknown category reads as misc with a warning.
     let (m, w) = parse(&HELLO.replace("category = \"misc\"", "category = \"gardening\"")).unwrap();
     assert_eq!(m.plugin.category, Category::Misc);
@@ -195,9 +195,9 @@ fn eng_xrt_010_102_tier_and_category() {
     );
 }
 
-/// Dewey: `ENG.XRT.010.401.COR`
+/// Dewey: `ENG.EXT.010.401.COR`
 #[test]
-fn eng_xrt_010_401_sdk_compatibility() {
+fn eng_ext_010_401_sdk_compatibility() {
     let host = v("0.1.4");
     // 1. Caret rules.
     assert!(is_compatible(&req("0.1"), &host));
@@ -413,9 +413,9 @@ mod host {
         }
     }
 
-    /// Dewey: `ENG.XRT.010.201.COR`
+    /// Dewey: `ENG.EXT.010.201.COR`
     #[test]
-    fn eng_xrt_010_201_registry_permissions_and_catalog() {
+    fn eng_ext_010_201_registry_permissions_and_catalog() {
         let host = PluginHost::new(v("0.1.4"));
 
         // 1. Register and sort: tier first, then name.
@@ -733,7 +733,7 @@ mod host {
         assert!(host.space_sections("space-personal-vault").is_empty());
     }
 
-    /// Dewey: `ENG.XRT.010.402.COR` — plugin reads go through the caller's plugin id.
+    /// Dewey: `ENG.EXT.010.402.COR` — plugin reads go through the caller's plugin id.
     #[derive(Default)]
     struct PluginLedgerBackend {
         hidden: Mutex<BTreeMap<String, Vec<String>>>,
@@ -839,7 +839,7 @@ mod host {
     }
 
     #[test]
-    fn eng_xrt_010_402_plugin_reads_use_plugin_grantee() {
+    fn eng_ext_010_402_plugin_reads_use_plugin_grantee() {
         use std::collections::BTreeMap;
 
         let host = PluginHost::new(v("0.1.4"));

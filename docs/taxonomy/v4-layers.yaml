@@ -41,4 +41,4 @@ layers:
   - code: DEV
     name: Dev tooling (DevOps & docs, smoke tests)
     order: 11
-    note: "Dewey 2.0.0: DEV.OPS (was ENG.OPS), DEV.TST (was ENG.QAH)."
+    note: "Dewey 2.0.0: DEV.OPS (was DEV.OPS), DEV.TST (was DEV.TST)."

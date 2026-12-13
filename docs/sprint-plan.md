@@ -98,7 +98,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Goal.** Make every later sprint testable in CI without a display.
 
-**Out of scope.** Infra only. No feature ID is owned here. `ENG.QAH.010.101.BLD` stays on sprint 1. An example ElementHandle may point at a control whose ID belongs to a later sprint; that example does not finish the later ID.
+**Out of scope.** Infra only. No feature ID is owned here. `DEV.TST.010.101.BLD` stays on sprint 1. An example ElementHandle may point at a control whose ID belongs to a later sprint; that example does not finish the later ID.
 
 **Sprint gate.** No promotions. Exit is a green workspace `cargo test` in CI and one Slint `ElementHandle` test that finds a control by its Dewey `accessible-label`.
 
@@ -128,10 +128,10 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `ENG.SYN.210.401.COR` `crates/db-sync` Ed25519, UCAN, Iroh QUIC P2P <!-- tests: eng_syn_210_401_* in crates/db-sync; not promoted pending Joshua review -->
 - `ENG.CAS.210.201.COR` `crates/storage-cas` BLAKE3, thumbnailer, lazy fetch <!-- tests: eng_cas_210_201_* in crates/storage-cas; not promoted pending Joshua review -->
 - `ENG.VEC.210.101.COR` `plugins/ai/src/memory` i8 quantized SIMD search <!-- tests: eng_vec_210_101_* in central-plugin-ai; not promoted pending Joshua review -->
-- `ENG.XRT.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor <!-- tests: eng_xrt_210_201_* in crates/ext-runtime; not promoted pending Joshua review -->
+- `ENG.EXT.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor <!-- tests: eng_ext_210_201_* in crates/ext-runtime; not promoted pending Joshua review -->
 - `ENG.SRV.010.201.SVR` Headless Docker / NAS Server Node — Axum relay, CAS, intake, NTAG424 verify <!-- tests: eng_srv_010_201_* in apps/server-node; not promoted pending Joshua review -->
-- `ENG.QAH.010.101.BLD` Slint UI smoke harness & `@N-####` runner <!-- tests: eng_qah_010_101_* in apps/central-shell/tests/shell_ui_smoke.rs; not promoted pending Joshua review -->
-- `ENG.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate <!-- tests: eng_ops_010_101_* in crates/db-core/tests; not promoted pending Joshua review -->
+- `DEV.TST.010.101.BLD` Slint UI smoke harness & `@N-####` runner <!-- tests: dev_tst_010_101_* in apps/central-shell/tests/shell_ui_smoke.rs; not promoted pending Joshua review -->
+- `DEV.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate <!-- tests: dev_ops_010_101_* in crates/db-core/tests; not promoted pending Joshua review -->
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 
@@ -446,14 +446,14 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Out of scope.** Only these eight IDs. Journal dates and reminders are sprint 32.
 
-**Sprint gate.** Tool Slint files. The timer pill in the top bar is `TOL.TIM.350.201.DSK` and must not rewrite the sprint 5 top-bar file.
+**Sprint gate.** Tool Slint files. The timer pill in the top bar is `PLG.TPO.350.201.DSK` and must not rewrite the sprint 5 top-bar file.
 
 **In scope.**
 
-- `TOL.TIM.110.201.DSK` Inject TimeBlock schema
-- `TOL.TIM.210.201.DSK` Mount auto-scheduler into TimelineView
-- `TOL.TIM.310.101.DSK` Active Billable Timer bento widget
-- `TOL.TIM.350.201.DSK` Compact timer pill in Topbar
+- `PLG.TPO.110.201.DSK` Inject TimeBlock schema
+- `PLG.TPO.210.201.DSK` Mount auto-scheduler into TimelineView
+- `PLG.TPO.310.101.DSK` Active Billable Timer bento widget
+- `PLG.TPO.350.201.DSK` Compact timer pill in Topbar
 - `TOL.VOT.110.201.DSK` Inject VotingTopic schemas
 - `TOL.VOT.210.201.DSK` Mount TopicVoting / Roadmap Board
 - `TOL.VOT.310.101.DSK` Top Active Polls bento card

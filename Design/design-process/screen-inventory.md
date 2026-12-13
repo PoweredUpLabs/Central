@@ -86,7 +86,7 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 |---|---|---|---|
 | `TOL.LDG.210.201.DSK` | Ledger (double-entry) | TOL.LDG.220.201, 310.101; TOL.BIL.310.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7038) |
 | `TOL.BIL.210.201.DSK` | Invoice board | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7350) |
-| `TOL.TIM.210.201.DSK` | Time auto-scheduler | TOL.TIM.350.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7619) |
+| `PLG.TPO.210.201.DSK` | Time auto-scheduler | PLG.TPO.350.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7619) |
 | `TOL.VOT.210.201.DSK` | Voting roadmap board | TOL.VOT.310.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7889) |
 
 ## 9 · Mobile

@@ -1,5 +1,5 @@
-//! First-party plugin list and the shell's plugin registry (`ENG.XRT.010.201.COR`,
-//! `ENG.OPS.080.101.BLD`).
+//! First-party plugin list and the shell's plugin registry (`ENG.EXT.010.201.COR`,
+//! `DEV.OPS.080.101.BLD`).
 //!
 //! Each first-party plugin is one crate under `plugins/`, one Cargo feature `plugin-<name>` and
 //! one line in [`first_party`]. Which plugins are installed, and their settings, live in

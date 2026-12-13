@@ -195,10 +195,10 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `CVS.SHR.420.401.DSK` Privacy & sharing asks before a big switch-off; Cancel changes nothing <!-- tests: cvs_shr_420_401_* in apps/central-shell/tests; issue #218 -->
 - [ ] `CVS.SHR.910.101.DSK` Privacy & sharing empty state: Only you can see your objects. <!-- tests: cvs_shr_910_101_* in apps/central-shell/tests; issue #218 -->
 
-#### `CVS.PNL`
+#### `SHL.PNL`
 
-- [ ] `CVS.PNL.030.001.DSK` Plugin setup modal: a plugin's setup panel in a centred modal with step header; opens from Ctrl+K <!-- tests: cvs_pnl_030_001_* in apps/central-shell/tests; issue #263 -->
-- [ ] `CVS.PNL.030.201.DSK` Setup modal footer: Back, Next, Cancel, Done; typed text sent before Next <!-- tests: cvs_pnl_030_201_* in apps/central-shell/tests; issue #263 -->
+- [ ] `SHL.PNL.030.001.DSK` Plugin setup modal: a plugin's setup panel in a centred modal with step header; opens from Ctrl+K <!-- tests: shl_pnl_030_001_* in apps/central-shell/tests; issue #263 -->
+- [ ] `SHL.PNL.030.201.DSK` Setup modal footer: Back, Next, Cancel, Done; typed text sent before Next <!-- tests: shl_pnl_030_201_* in apps/central-shell/tests; issue #263 -->
 
 #### `CVS.SCM`
 
@@ -306,12 +306,12 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `TOL.BIL.350.201.DSK` `/invoice` slash-embed
 - [ ] `TOL.BIL.510.501.DSK` Register `generate_invoice` MCP tool
 
-#### `TOL.TIM`
+#### `PLG.TPO`
 
-- [ ] `TOL.TIM.110.201.DSK` Inject TimeBlock schema
-- [ ] `TOL.TIM.210.201.DSK` Mount auto-scheduler into TimelineView
-- [ ] `TOL.TIM.310.101.DSK` Active Billable Timer bento widget
-- [ ] `TOL.TIM.350.201.DSK` Compact timer pill in Topbar
+- [ ] `PLG.TPO.110.201.DSK` Inject TimeBlock schema
+- [ ] `PLG.TPO.210.201.DSK` Mount auto-scheduler into TimelineView
+- [ ] `PLG.TPO.310.101.DSK` Active Billable Timer bento widget
+- [ ] `PLG.TPO.350.201.DSK` Compact timer pill in Topbar
 
 #### `TOL.VOT`
 
@@ -369,16 +369,16 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 - [ ] `PLG.ATP.610.201.DSK` Anytype MCP connector client <!-- tests: plg_atp_610_201_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
 
-#### `PLG.AIX`
+#### `AGT.RUN`
 
-- [x] `PLG.AIX.110.201.COR` AI plugin registers Agent type pack (`system/agent`) and Agents sidebar section (#299) <!-- tests: plg_aix_110_201_* in plugins/ai -->
-- [ ] `PLG.AIX.510.401.COR` Agent policy gate, Agent runs with Undo, approvals and Stop all (#141) <!-- tests: plg_aix_510_401_* in plugins/ai -->
-- [ ] `PLG.AIX.510.501.COR` Rules added to every agent session (#141) <!-- tests: plg_aix_510_501_* in plugins/ai -->
-- [ ] `PLG.AIX.610.103.COR` OpenAI-compatible remote speech-to-text for Central Talk voice (#144) <!-- tests: plg_aix_610_103_* in plugins/ai -->
-- [ ] `PLG.AIX.630.104.COR` OpenAI-compatible remote text-to-speech for Central Talk voice (#144) <!-- tests: plg_aix_630_104_* in plugins/ai -->
-- [ ] `PLG.AIX.650.101.COR` Central Talk voice turn loop without microphone I/O (#144) <!-- tests: plg_aix_650_101_* in plugins/ai -->
-- [ ] `PLG.AIX.650.102.COR` Voice barge-in cancels reply mid-turn (#144) <!-- tests: plg_aix_650_102_* in plugins/ai -->
-- [ ] `PLG.AIX.660.201.COR` Child-process supervisor for CLI agents and outside MCP servers (#142) <!-- tests: plg_aix_660_201_* in plugins/ai -->
+- [x] `AGT.RUN.110.201.COR` AI plugin registers Agent type pack (`system/agent`) and Agents sidebar section (#299) <!-- tests: agt_run_110_201_* in plugins/ai -->
+- [ ] `AGT.RUN.510.401.COR` Agent policy gate, Agent runs with Undo, approvals and Stop all (#141) <!-- tests: agt_run_510_401_* in plugins/ai -->
+- [ ] `AGT.RUN.510.501.COR` Rules added to every agent session (#141) <!-- tests: agt_run_510_501_* in plugins/ai -->
+- [ ] `AGT.VCE.610.103.COR` OpenAI-compatible remote speech-to-text for Central Talk voice (#144) <!-- tests: agt_vce_610_103_* in plugins/ai -->
+- [ ] `AGT.VCE.630.104.COR` OpenAI-compatible remote text-to-speech for Central Talk voice (#144) <!-- tests: agt_vce_630_104_* in plugins/ai -->
+- [ ] `AGT.CTK.650.101.COR` Central Talk voice turn loop without microphone I/O (#144) <!-- tests: agt_ctk_650_101_* in plugins/ai -->
+- [ ] `AGT.CTK.650.102.COR` Voice barge-in cancels reply mid-turn (#144) <!-- tests: agt_ctk_650_102_* in plugins/ai -->
+- [ ] `AGT.RUN.660.201.COR` Child-process supervisor for CLI agents and outside MCP servers (#142) <!-- tests: agt_run_660_201_* in plugins/ai -->
 
 ### HUB — Public Community Spaces / Hubs
 
@@ -459,10 +459,10 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 - [ ] `ENG.VEC.210.101.COR` `plugins/ai/src/memory` i8 quantized SIMD search <!-- tests: eng_vec_210_101_* in central-plugin-ai; not promoted pending Joshua review -->
 
-#### `ENG.XRT`
+#### `ENG.EXT`
 
-- [ ] `ENG.XRT.010.402.COR` Plugin host object reads through plugin grantee capability <!-- tests: eng_xrt_010_402_* in crates/plugin-sdk; issue #218 -->
-- [ ] `ENG.XRT.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor <!-- tests: eng_xrt_210_201_* in crates/ext-runtime; not promoted pending Joshua review -->
+- [ ] `ENG.EXT.010.402.COR` Plugin host object reads through plugin grantee capability <!-- tests: eng_ext_010_402_* in crates/plugin-sdk; issue #218 -->
+- [ ] `ENG.EXT.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor <!-- tests: eng_ext_210_201_* in crates/ext-runtime; not promoted pending Joshua review -->
 
 #### `ENG.SRV`
 
@@ -485,36 +485,36 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.SRV.050.205.SVR` The local API port is a setting (default 47231, 1024 to 65535); a port in use is an error, and plugins add routes to the same listener <!-- #139; tests: eng_srv_050_205_* in crates/local-api -->
 - [ ] `ENG.SRV.050.101.SVR` Raw API key material is not stored; only a hash and a display prefix <!-- sprint 56; tests: eng_srv_050_101_* in crates/local-api; not promoted pending Joshua review -->
 
-#### `ENG.QAH`
+#### `DEV.TST`
 
-- [ ] `ENG.QAH.010.101.BLD` Slint UI smoke harness & `@N-####` runner <!-- tests: eng_qah_010_101_* in apps/central-shell/tests/shell_ui_smoke.rs; not promoted pending Joshua review -->
-- [ ] `ENG.QAH.020.201.BLD` Shell UI tests link into at most eight binaries <!-- tests: eng_qah_020_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `ENG.QAH.020.202.BLD` Engine tests run without building the shell <!-- tests: eng_qah_020_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `ENG.QAH.020.101.BLD` Proof-surface report lists IDs on proof, session, or demo controls <!-- tests: eng_qah_020_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `ENG.QAH.030.201.BLD` The proof-surface report lists zero product IDs still hosted only on proof, session or demo surfaces <!-- sprint 59; tests: eng_qah_030_201_*; not promoted pending Joshua review -->
-- [ ] `ENG.QAH.030.202.BLD` No shell code opens a vault under a sprintNN subdirectory <!-- sprint 59; tests: eng_qah_030_202_*; not promoted pending Joshua review -->
-- [ ] `ENG.QAH.030.101.BLD` Every MVP roadmap ID has exactly one passing test whose name contains the ID <!-- sprint 59; tests: eng_qah_030_101_*; not promoted pending Joshua review -->
-- [ ] `ENG.QAH.040.101.BLD` Voice STAGING manual checklist / QA doc (CNTRL-T-016) <!-- docs: docs/testing/voice-staging-manual-checklist.md; not promoted pending Joshua review -->
-- [ ] `ENG.QAH.050.101.BLD` Release smoke test per OS: `docs/testing/release-smoke.md` plus `scripts/release.sh verify` <!-- tests: eng_qah_050_101_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `DEV.TST.010.101.BLD` Slint UI smoke harness & `@N-####` runner <!-- tests: dev_tst_010_101_* in apps/central-shell/tests/shell_ui_smoke.rs; not promoted pending Joshua review -->
+- [ ] `DEV.TST.020.201.BLD` Shell UI tests link into at most eight binaries <!-- tests: dev_tst_020_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `DEV.TST.020.202.BLD` Engine tests run without building the shell <!-- tests: dev_tst_020_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `DEV.TST.020.101.BLD` Proof-surface report lists IDs on proof, session, or demo controls <!-- tests: dev_tst_020_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `DEV.TST.030.201.BLD` The proof-surface report lists zero product IDs still hosted only on proof, session or demo surfaces <!-- sprint 59; tests: dev_tst_030_201_*; not promoted pending Joshua review -->
+- [ ] `DEV.TST.030.202.BLD` No shell code opens a vault under a sprintNN subdirectory <!-- sprint 59; tests: dev_tst_030_202_*; not promoted pending Joshua review -->
+- [ ] `DEV.TST.030.101.BLD` Every MVP roadmap ID has exactly one passing test whose name contains the ID <!-- sprint 59; tests: dev_tst_030_101_*; not promoted pending Joshua review -->
+- [ ] `DEV.TST.040.101.BLD` Voice STAGING manual checklist / QA doc (CNTRL-T-016) <!-- docs: docs/testing/voice-staging-manual-checklist.md; not promoted pending Joshua review -->
+- [ ] `DEV.TST.050.101.BLD` Release smoke test per OS: `docs/testing/release-smoke.md` plus `scripts/release.sh verify` <!-- tests: dev_tst_050_101_* in crates/db-core/tests; not promoted pending Joshua review -->
 
-#### `ENG.OPS`
+#### `DEV.OPS`
 
-- [ ] `ENG.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate <!-- tests: eng_ops_010_101_* in crates/db-core/tests; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.020.201.BLD` Pinned toolchain file selects the Rust release and CI uses it <!-- tests: eng_ops_020_201_* in crates/db-core/tests; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.020.202.BLD` PRs into staging run cargo-test.yml and omarchy.yml on GitHub Actions; other workflows start only by hand <!-- tests: eng_ops_020_202_* in crates/db-core/tests; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.020.203.BLD` Release job builds a stripped x86_64 Linux binary with a checksum <!-- tests: eng_ops_020_203_* in crates/db-core/tests; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.020.204.BLD` Omarchy workflow tests and packages Central in an Arch Linux container, apart from the Windows job, and drafts the Arch release <!-- tests: eng_ops_020_204_* in crates/db-core/tests; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.020.101.BLD` Licence audit fails the build on a dependency licence outside the allow list <!-- tests: eng_ops_020_101_* in crates/db-core/tests; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.020.102.BLD` Every roadmap ID has exactly one test whose name contains the ID in snake case <!-- tests: eng_ops_020_102_* in crates/db-core/tests; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.040.201.BLD` Crash and disk-full scenarios are automated tests in CI <!-- tests: eng_ops_040_201_* in crates/db-core; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.040.101.BLD` Backup and restore round-trip is automated and prints object counts <!-- tests: eng_ops_040_101_* in crates/db-core; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.050.201.BLD` A vault fixture from the previous tagged release opens in this build <!-- sprint 58; tests: eng_ops_050_201_*; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.050.202.BLD` Performance budgets for 10k objects, 10k-row paging and 2k-block typing are measured as tests <!-- sprint 58; tests: eng_ops_050_202_*; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.050.101.BLD` The install doc names Omarchy, pacman/yay, XDG paths and the cloud-sync warning <!-- sprint 58; tests: eng_ops_050_101_*; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.100.101.BLD` `scripts/release.sh` builds the Windows release files locally (native or cross-compiled) into the same draft as Linux <!-- tests: eng_ops_100_101_* in crates/db-core/tests; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.100.102.BLD` Windows per-user NSIS installer (`packaging/windows/central.nsi`) with Start menu entry and vault-preserving uninstall <!-- tests: eng_ops_100_102_* in crates/db-core/tests; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.100.201.BLD` `scripts/release.sh promote` turns a smoke-tested batch into the production draft byte for byte <!-- tests: eng_ops_100_201_* in crates/db-core/tests; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.090.101.BLD` Gate: non-owner surfaces read objects only through the access check, and nothing edits the access audit trail <!-- tests: eng_ops_090_101_* in crates/db-core; issue #218 -->
+- [ ] `DEV.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate <!-- tests: dev_ops_010_101_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.020.201.BLD` Pinned toolchain file selects the Rust release and CI uses it <!-- tests: dev_ops_020_201_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.020.202.BLD` PRs into staging run cargo-test.yml and omarchy.yml on GitHub Actions; other workflows start only by hand <!-- tests: dev_ops_020_202_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.020.203.BLD` Release job builds a stripped x86_64 Linux binary with a checksum <!-- tests: dev_ops_020_203_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.020.204.BLD` Omarchy workflow tests and packages Central in an Arch Linux container, apart from the Windows job, and drafts the Arch release <!-- tests: dev_ops_020_204_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.020.101.BLD` Licence audit fails the build on a dependency licence outside the allow list <!-- tests: dev_ops_020_101_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.020.102.BLD` Every roadmap ID has exactly one test whose name contains the ID in snake case <!-- tests: dev_ops_020_102_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.040.201.BLD` Crash and disk-full scenarios are automated tests in CI <!-- tests: dev_ops_040_201_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.040.101.BLD` Backup and restore round-trip is automated and prints object counts <!-- tests: dev_ops_040_101_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.050.201.BLD` A vault fixture from the previous tagged release opens in this build <!-- sprint 58; tests: dev_ops_050_201_*; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.050.202.BLD` Performance budgets for 10k objects, 10k-row paging and 2k-block typing are measured as tests <!-- sprint 58; tests: dev_ops_050_202_*; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.050.101.BLD` The install doc names Omarchy, pacman/yay, XDG paths and the cloud-sync warning <!-- sprint 58; tests: dev_ops_050_101_*; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.100.101.BLD` `scripts/release.sh` builds the Windows release files locally (native or cross-compiled) into the same draft as Linux <!-- tests: dev_ops_100_101_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.100.102.BLD` Windows per-user NSIS installer (`packaging/windows/central.nsi`) with Start menu entry and vault-preserving uninstall <!-- tests: dev_ops_100_102_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.100.201.BLD` `scripts/release.sh promote` turns a smoke-tested batch into the production draft byte for byte <!-- tests: dev_ops_100_201_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.090.101.BLD` Gate: non-owner surfaces read objects only through the access check, and nothing edits the access audit trail <!-- tests: dev_ops_090_101_* in crates/db-core; issue #218 -->
 
 
 ## Alpha release: built-in types and properties

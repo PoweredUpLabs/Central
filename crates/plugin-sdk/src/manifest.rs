@@ -1,5 +1,5 @@
 //! `plugin.toml`: the plugin manifest, trust tier, category and SDK compatibility
-//! (`ENG.XRT.010.101.COR`, `ENG.XRT.010.102.COR`, `ENG.XRT.010.401.COR`).
+//! (`ENG.EXT.010.101.COR`, `ENG.EXT.010.102.COR`, `ENG.EXT.010.401.COR`).
 
 use std::collections::BTreeSet;
 

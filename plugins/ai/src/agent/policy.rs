@@ -1,4 +1,4 @@
-//! Policy gate for agent tool calls (`PLG.AIX.510.401.COR`, CNTRL-F-015 / #141).
+//! Policy gate for agent tool calls (`AGT.RUN.510.401.COR`, CNTRL-F-015 / #141).
 //!
 //! Every tool call from the tool loop, ACP (#142) and delegation (#143) passes [`decide`]
 //! before it runs. The answer is one of allow, ask or never, from the tool's effect class,

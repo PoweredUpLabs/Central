@@ -46,7 +46,7 @@ data model, guardrails; wins over the guide).
 | `apps/central-shell/ui/design-tokens.slint` | `CentralTokens`: the only source of colours, sizes, type | — |
 | `apps/central-shell/ui/{rsb,topbar,sidebar,views,editor,settings,…}` | UI by area (`rsb` = right sidebar) | — |
 | `apps/server-node` | Headless sync node for a NAS or Docker (sealed store, iroh peer, HTTP) | `src/main.rs`, `Dockerfile` |
-| `crates/db-core` | Vault, objects, types, properties, queries (SQLite index + Automerge docs). Also holds the repo-wide `eng_ops_*` gate tests | `src/lib.rs`, `src/schema/`, `tests/` |
+| `crates/db-core` | Vault, objects, types, properties, queries (SQLite index + Automerge docs). Also holds the repo-wide `dev_ops_*` gate tests | `src/lib.rs`, `src/schema/`, `tests/` |
 | `crates/ui-bridge` | Turns vault data into Slint models | `src/lib.rs`, `src/contracts.rs` |
 | `crates/editor-block` | Block editor model | `src/lib.rs` |
 | `crates/storage-cas` | BLAKE3 content-addressed file storage | `src/lib.rs` |
@@ -108,16 +108,16 @@ release-profile builds.
 
 ### Repo gate tests (they fail on docs drift, not just code)
 
-These live in `crates/db-core/tests/eng_ops_*.rs` and check the repo itself:
+These live in `crates/db-core/tests/dev_ops_*.rs` and check the repo itself:
 
-- `eng_ops_010_101`: every Dewey ID used in `apps/`, `crates/`, `extensions/`
+- `dev_ops_010_101`: every Dewey ID used in `apps/`, `crates/`, `extensions/`
   is documented in `docs/taxonomy/`, `docs/roadmap.md` or `docs/sprint-plan.md`.
   `docs/testing/dewey-undocumented-allowlist.txt` may only shrink.
-- `eng_ops_020_102`: every roadmap ID has exactly one test.
+- `dev_ops_020_102`: every roadmap ID has exactly one test.
   `docs/testing/id-test-exceptions.txt` lists the known gaps; don't hide new ones.
-- `eng_ops_020_202`: `cargo-test.yml` and `omarchy.yml` gate PRs into `staging`;
+- `dev_ops_020_202`: `cargo-test.yml` and `omarchy.yml` gate PRs into `staging`;
   other workflows stay `workflow_dispatch` only.
-- `eng_ops_080_101`: plugin layout. Plugins depend only on `central-plugin-sdk`;
+- `dev_ops_080_101`: plugin layout. Plugins depend only on `central-plugin-sdk`;
   `docs/testing/plugin-core-deps-exceptions.txt` may only shrink.
 
 ## 5. Branches, PRs and the board

@@ -1,4 +1,4 @@
-//! Dewey: `ENG.XRT.510.501.COR` — MCP tool registry and routing in the plugin host (#213).
+//! Dewey: `ENG.EXT.510.501.COR` — MCP tool registry and routing in the plugin host (#213).
 #![cfg(feature = "host")]
 
 use central_plugin_sdk::registry::*;
@@ -54,9 +54,9 @@ impl McpTools for Tooly {
     }
 }
 
-/// Dewey: `ENG.XRT.510.501.COR`
+/// Dewey: `ENG.EXT.510.501.COR`
 #[test]
-fn eng_xrt_510_501_mcp_registry_routes_and_guards() {
+fn eng_ext_510_501_mcp_registry_routes_and_guards() {
     let host = PluginHost::new(sdk_version());
     host.register(
         Box::new(Tooly::new("central-plugin-hello", false)),

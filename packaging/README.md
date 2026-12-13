@@ -7,8 +7,8 @@ its built files in a folder of the same name under `releases/<stamp>/`
 
 | Folder | Platform | Dewey platform | Dewey code | Ships as | Status |
 | --- | --- | --- | --- | --- | --- |
-| [`arch/`](arch/) | Arch Linux / Omarchy | `LNX` | `ENG.OPS.020.203.BLD` | pacman package `central-desktop`, tarball, smoke-test binary | **Building** (`scripts/release.sh`) |
-| [`windows/`](windows/) | Windows 11 | `WIN` | `ENG.OPS.100.101.BLD`, `ENG.OPS.100.102.BLD` | `Central-<stamp>-INSTALL-win11-x64.exe` (NSIS), `PORTABLE` zip, `SMOKE` exe | **Installer and zip built locally** (`scripts/release.sh windows`) |
+| [`arch/`](arch/) | Arch Linux / Omarchy | `LNX` | `DEV.OPS.020.203.BLD` | pacman package `central-desktop`, tarball, smoke-test binary | **Building** (`scripts/release.sh`) |
+| [`windows/`](windows/) | Windows 11 | `WIN` | `DEV.OPS.100.101.BLD`, `DEV.OPS.100.102.BLD` | `Central-<stamp>-INSTALL-win11-x64.exe` (NSIS), `PORTABLE` zip, `SMOKE` exe | **Installer and zip built locally** (`scripts/release.sh windows`) |
 | [`macos/`](macos/) | macOS | `MAC` | — (future) | `Central.app` in a `.dmg` | Stub |
 | [`android/`](android/) | Android | `AND` | — (future) | `.apk` for testing, `.aab` for the Play Store | Stub |
 | [`ios/`](ios/) | iOS / iPadOS | `IOS` | — (future) | `.ipa` through TestFlight | Stub |
@@ -19,9 +19,9 @@ its built files in a folder of the same name under `releases/<stamp>/`
 that every Linux package (today the Arch one) copies in.
 
 Release packaging codes live in layer `ENG`, module `OPS` (DevOps & Docs), with
-platform `BLD` per `docs/taxonomy/dewey.md` §3.2 (`ENG.OPS.100.101.BLD`
-for local Windows release builds, `ENG.OPS.100.102.BLD` for the NSIS installer,
-`ENG.OPS.100.201.BLD` for production promotion, and `ENG.QAH.050.101.BLD` for
+platform `BLD` per `docs/taxonomy/dewey.md` §3.2 (`DEV.OPS.100.101.BLD`
+for local Windows release builds, `DEV.OPS.100.102.BLD` for the NSIS installer,
+`DEV.OPS.100.201.BLD` for production promotion, and `DEV.TST.050.101.BLD` for
 the per-OS release smoke test).
 
 ## Adding a platform build

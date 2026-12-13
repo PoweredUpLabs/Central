@@ -1,4 +1,4 @@
-//! Sprint 58 — ENG.OPS.050.*.BLD (Omarchy RC fixtures, budgets, install doc).
+//! Sprint 58 — DEV.OPS.050.*.BLD (Omarchy RC fixtures, budgets, install doc).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -20,8 +20,8 @@ fn fixtures_root() -> PathBuf {
 
 fn baselines() -> Value {
     let path =
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data/eng_ops_050_baselines.toml");
-    let body = fs::read_to_string(&path).expect("eng_ops_050_baselines.toml");
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data/dev_ops_050_baselines.toml");
+    let body = fs::read_to_string(&path).expect("dev_ops_050_baselines.toml");
     body.parse::<Value>().expect("baselines toml")
 }
 
@@ -56,9 +56,9 @@ fn ensure_previous_fixture() -> PathBuf {
     dir
 }
 
-/// Dewey: `ENG.OPS.050.201.BLD`
+/// Dewey: `DEV.OPS.050.201.BLD`
 #[test]
-fn eng_ops_050_201_previous_fixture_opens() {
+fn dev_ops_050_201_previous_fixture_opens() {
     let fixture = ensure_previous_fixture();
     assert!(
         fixture.join(".central-fixture").is_file(),
@@ -78,15 +78,15 @@ fn eng_ops_050_201_previous_fixture_opens() {
         report.bad_change_hashes
     );
     println!(
-        "eng_ops_050_201 opened fixture {} sqlite_ok={}",
+        "dev_ops_050_201 opened fixture {} sqlite_ok={}",
         fixture.file_name().unwrap().to_string_lossy(),
         report.sqlite_ok
     );
 }
 
-/// Dewey: `ENG.OPS.050.202.BLD`
+/// Dewey: `DEV.OPS.050.202.BLD`
 #[test]
-fn eng_ops_050_202_budgets_print_and_ceiling() {
+fn dev_ops_050_202_budgets_print_and_ceiling() {
     let caps = baselines();
     let cold_ceiling = baseline_ms(&caps, "cold_start_10k_ms") * 5;
     let page_ceiling = baseline_ms(&caps, "page_10k_ms") * 5;
@@ -172,9 +172,9 @@ fn eng_ops_050_202_budgets_print_and_ceiling() {
     );
 }
 
-/// Dewey: `ENG.OPS.050.101.BLD`
+/// Dewey: `DEV.OPS.050.101.BLD`
 #[test]
-fn eng_ops_050_101_install_doc_has_required_sections() {
+fn dev_ops_050_101_install_doc_has_required_sections() {
     let root = workspace_root();
     let doc = fs::read_to_string(root.join("docs/install-omarchy.md")).expect("install-omarchy.md");
     let lower = doc.to_ascii_lowercase();

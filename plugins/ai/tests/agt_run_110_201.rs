@@ -1,11 +1,11 @@
-//! Dewey: `PLG.AIX.110.201.COR` — AI plugin Agent type registration descriptors.
+//! Dewey: `AGT.RUN.110.201.COR` — AI plugin Agent type registration descriptors.
 
 use central_plugin_ai::agent::registration::AgentTypeRegistration;
 use central_plugin_sdk::TypeRegistration;
 
-/// Dewey: `PLG.AIX.110.201.COR`
+/// Dewey: `AGT.RUN.110.201.COR`
 #[test]
-fn plg_aix_110_201_describes_agent_type_pack() {
+fn agt_run_110_201_describes_agent_type_pack() {
     static REG: AgentTypeRegistration = AgentTypeRegistration;
     let types = REG.types();
     assert_eq!(types.len(), 3);

@@ -1,6 +1,6 @@
 # iOS releases
 
-**Dewey:** platform `IOS` · proposed `ENG.OPS.060.105.IOS`
+**Dewey:** platform `IOS` · proposed `DEV.OPS.060.105.IOS`
 
 **Status:** Stub. Nothing builds for iOS yet.
 

@@ -1,4 +1,4 @@
-//! Plugin-contributed type library entries (`PLG.AIX.110.201.COR`, `ENG.VLT.230.204.COR`).
+//! Plugin-contributed type library entries (`AGT.RUN.110.201.COR`, `ENG.VLT.230.204.COR`).
 
 use std::collections::BTreeSet;
 

@@ -1,4 +1,4 @@
-//! Central Talk in-app voice (`PLG.AIX.650.*`); optional `mic` feature for cpal I/O.
+//! Central Talk in-app voice (`AGT.RUN.650.*`); optional `mic` feature for cpal I/O.
 
 pub mod audio_focus;
 pub mod capture;

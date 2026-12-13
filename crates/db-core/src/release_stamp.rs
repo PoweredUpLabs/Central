@@ -1,4 +1,4 @@
-//! Release tag validation for `scripts/release.sh` (ENG.OPS.020.203.BLD).
+//! Release tag validation for `scripts/release.sh` (DEV.OPS.020.203.BLD).
 //!
 //! Staging/dev GitHub releases use date/build stamps (`vYY.MM.DD` / `vYY.MM.DDbX`).
 //! Production releases use SemVer git tags (`vMAJOR.MINOR.PATCH`) with the promoting

@@ -1,4 +1,4 @@
-//! Dewey: `ENG.OPS.020.*.BLD` — CI, toolchain, and licence harness (sprint 34).
+//! Dewey: `DEV.OPS.020.*.BLD` — CI, toolchain, and licence harness (sprint 34).
 
 use db_core::release_stamp::{
     is_build_number_stamp, is_semver_release_tag, production_traceability_note,
@@ -135,9 +135,9 @@ fn regex_fn_names(text: &str) -> Vec<String> {
     out
 }
 
-/// Dewey: `ENG.OPS.020.201.BLD`
+/// Dewey: `DEV.OPS.020.201.BLD`
 #[test]
-fn eng_ops_020_201_toolchain_file_is_pinned_and_used_by_workflows() {
+fn dev_ops_020_201_toolchain_file_is_pinned_and_used_by_workflows() {
     let root = workspace_root();
     let toolchain = read(&root, "rust-toolchain.toml");
     let channel = toolchain
@@ -177,12 +177,12 @@ fn eng_ops_020_201_toolchain_file_is_pinned_and_used_by_workflows() {
     }
 }
 
-/// Dewey: `ENG.OPS.020.202.BLD`
+/// Dewey: `DEV.OPS.020.202.BLD`
 ///
 /// PRs into `staging` (and pushes there) run `cargo-test.yml` and `omarchy.yml` on
 /// GitHub Actions. Release-only workflows stay manual; see docs/testing/local-checks.md.
 #[test]
-fn eng_ops_020_202_workflows_start_only_by_hand() {
+fn dev_ops_020_202_workflows_start_only_by_hand() {
     const PR_GATE: &[&str] = &["cargo-test.yml", "omarchy.yml"];
 
     fn workflow_triggers(body: &str) -> Vec<String> {
@@ -252,9 +252,9 @@ fn eng_ops_020_202_workflows_start_only_by_hand() {
     );
 }
 
-/// Dewey: `ENG.OPS.020.203.BLD`
+/// Dewey: `DEV.OPS.020.203.BLD`
 #[test]
-fn eng_ops_020_203_release_workflow_builds_and_checksums() {
+fn dev_ops_020_203_release_workflow_builds_and_checksums() {
     let root = workspace_root();
     let workflow = read(&root, ".github/workflows/linux-release.yml");
     for step in ["release.sh build", "release.sh package", "release.sh draft"] {
@@ -366,13 +366,13 @@ fn eng_ops_020_203_release_workflow_builds_and_checksums() {
     );
 }
 
-/// Dewey: `ENG.OPS.020.204.BLD`
+/// Dewey: `DEV.OPS.020.204.BLD`
 #[test]
-fn eng_ops_020_204_omarchy_workflow_runs_in_arch_container() {
+fn dev_ops_020_204_omarchy_workflow_runs_in_arch_container() {
     let root = workspace_root();
     let body = read(&root, ".github/workflows/omarchy.yml");
     assert!(
-        body.contains("ENG.OPS.020.204.BLD"),
+        body.contains("DEV.OPS.020.204.BLD"),
         "omarchy.yml must carry its Dewey code"
     );
     assert!(
@@ -402,14 +402,14 @@ fn eng_ops_020_204_omarchy_workflow_runs_in_arch_container() {
     assert!(
         !known
             .lines()
-            .any(|l| l.trim() == "eng_ops_020_204_omarchy_workflow_runs_in_arch_container"),
+            .any(|l| l.trim() == "dev_ops_020_204_omarchy_workflow_runs_in_arch_container"),
         "this test must not be on the known-failures list"
     );
 }
 
-/// Dewey: `ENG.OPS.020.101.BLD`
+/// Dewey: `DEV.OPS.020.101.BLD`
 #[test]
-fn eng_ops_020_101_deny_config_lists_allowed_licences() {
+fn dev_ops_020_101_deny_config_lists_allowed_licences() {
     let root = workspace_root();
     let body = read(&root, "deny.toml");
     for lic in [
@@ -435,9 +435,9 @@ fn eng_ops_020_101_deny_config_lists_allowed_licences() {
     }
 }
 
-/// Dewey: `ENG.OPS.020.102.BLD`
+/// Dewey: `DEV.OPS.020.102.BLD`
 #[test]
-fn eng_ops_020_102_every_roadmap_id_has_one_test() {
+fn dev_ops_020_102_every_roadmap_id_has_one_test() {
     let root = workspace_root();
     let roadmap = read(&root, "docs/roadmap.md");
     let ids = extract_dewey_ids(&roadmap);

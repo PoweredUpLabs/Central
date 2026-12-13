@@ -1,4 +1,4 @@
-//! Dewey: `ENG.OPS.030.*.BLD` — Omarchy / Arch packaging (sprint 41).
+//! Dewey: `DEV.OPS.030.*.BLD` — Omarchy / Arch packaging (sprint 41).
 
 use db_core::release_stamp::{pacman_version_prefers, PACMAN_EPOCH};
 use std::fs;
@@ -88,9 +88,9 @@ fn srcinfo_values(body: &str, key: &str) -> Vec<String> {
         .collect()
 }
 
-/// Dewey: `ENG.OPS.030.201.BLD`
+/// Dewey: `DEV.OPS.030.201.BLD`
 #[test]
-fn eng_ops_030_201_source_pkgbuild_installs_expected_files() {
+fn dev_ops_030_201_source_pkgbuild_installs_expected_files() {
     let root = workspace_root();
     let body = read(&root, "packaging/arch/central-desktop/PKGBUILD");
     assert!(
@@ -112,9 +112,9 @@ fn eng_ops_030_201_source_pkgbuild_installs_expected_files() {
     );
 }
 
-/// Dewey: `ENG.OPS.030.202.BLD`
+/// Dewey: `DEV.OPS.030.202.BLD`
 #[test]
-fn eng_ops_030_202_bin_pkgbuild_has_real_checksum() {
+fn dev_ops_030_202_bin_pkgbuild_has_real_checksum() {
     let root = workspace_root();
     let body = read(&root, "packaging/arch/central-desktop-bin/PKGBUILD");
     let sums = pkgbuild_field_values(&body, "sha256sums");
@@ -129,9 +129,9 @@ fn eng_ops_030_202_bin_pkgbuild_has_real_checksum() {
     );
 }
 
-/// Dewey: `ENG.OPS.030.203.BLD`
+/// Dewey: `DEV.OPS.030.203.BLD`
 #[test]
-fn eng_ops_030_203_git_pkgbuild_tracks_staging() {
+fn dev_ops_030_203_git_pkgbuild_tracks_staging() {
     let root = workspace_root();
     let body = read(&root, "packaging/arch/central-desktop-git/PKGBUILD");
     assert!(
@@ -154,9 +154,9 @@ fn eng_ops_030_203_git_pkgbuild_tracks_staging() {
     );
 }
 
-/// Dewey: `ENG.OPS.030.204.BLD`
+/// Dewey: `DEV.OPS.030.204.BLD`
 #[test]
-fn eng_ops_030_204_release_tarball_contents() {
+fn dev_ops_030_204_release_tarball_contents() {
     let root = workspace_root();
     let script = read(&root, "scripts/release.sh");
     for needle in [
@@ -188,9 +188,9 @@ fn eng_ops_030_204_release_tarball_contents() {
     );
 }
 
-/// Dewey: `ENG.OPS.030.101.BLD`
+/// Dewey: `DEV.OPS.030.101.BLD`
 #[test]
-fn eng_ops_030_101_srcinfo_matches_pkgbuild() {
+fn dev_ops_030_101_srcinfo_matches_pkgbuild() {
     let root = workspace_root();
     for dir in [
         "packaging/arch/central-desktop",
@@ -261,9 +261,9 @@ fn eng_ops_030_101_srcinfo_matches_pkgbuild() {
     );
 }
 
-/// CNTRL-T-003 — pacman epoch vs date batch pkgver (ENG.OPS.030 / ENG.OPS.020.203).
+/// CNTRL-T-003 — pacman epoch vs date batch pkgver (DEV.OPS.030 / DEV.OPS.020.203).
 #[test]
-fn eng_ops_030_205_pacman_epoch_orders_semver_above_date_batches() {
+fn dev_ops_030_205_pacman_epoch_orders_semver_above_date_batches() {
     let root = workspace_root();
     let script = read(&root, "scripts/release.sh");
     assert!(

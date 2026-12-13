@@ -1,4 +1,4 @@
-// Central Time — TOL.TIM schema, TimelineView scheduler, billable bento, topbar pill.
+// Central Time — PLG.TPO schema, TimelineView scheduler, billable bento, topbar pill.
 
 import { CentralTokens } from "design-tokens.slint";
 
@@ -56,7 +56,7 @@ export component TolTimTimerPill inherits Rectangle {
 
     TouchArea {
         accessible-role: button;
-        accessible-label: "TOL.TIM.350.201.DSK";
+        accessible-label: "PLG.TPO.350.201.DSK";
         accessible-value: TolTimState.timer-running ? "running" : "stopped";
         clicked => {
             TolTimState.toggle-timer();
@@ -117,7 +117,7 @@ export component TolTimSchemaCard inherits Rectangle {
 
             TouchArea {
                 accessible-role: button;
-                accessible-label: "TOL.TIM.110.201.DSK";
+                accessible-label: "PLG.TPO.110.201.DSK";
                 accessible-value: TolTimState.schema-status;
                 clicked => {
                     TolTimState.inject-schema();
@@ -183,7 +183,7 @@ export component TolTimBillableBento inherits Rectangle {
 
             TouchArea {
                 accessible-role: button;
-                accessible-label: "TOL.TIM.310.101.DSK";
+                accessible-label: "PLG.TPO.310.101.DSK";
                 accessible-value: TolTimState.timer-running ? "billable:running" : "billable:stopped";
                 clicked => {
                     TolTimState.toggle-timer();
@@ -234,7 +234,7 @@ export component TolTimSchedulerMount inherits Rectangle {
 
             TouchArea {
                 accessible-role: button;
-                accessible-label: "TOL.TIM.210.201.DSK";
+                accessible-label: "PLG.TPO.210.201.DSK";
                 accessible-value: TolTimState.schedule-status;
                 clicked => {
                     TolTimState.schedule-gap();

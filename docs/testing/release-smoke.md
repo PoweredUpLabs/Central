@@ -1,6 +1,6 @@
 # Release smoke test
 
-**Dewey:** `ENG.QAH.050.101.BLD`
+**Dewey:** `DEV.TST.050.101.BLD`
 
 Run this checklist on real machines against files downloaded from a candidate
 draft release before promoting it to production (`scripts/release.sh promote`).

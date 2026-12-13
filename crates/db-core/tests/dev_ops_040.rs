@@ -1,4 +1,4 @@
-//! Sprint 53 — ENG.OPS.040.*.BLD (crash/disk-full in CI, backup restore counts).
+//! Sprint 53 — DEV.OPS.040.*.BLD (crash/disk-full in CI, backup restore counts).
 
 use std::fs;
 use std::path::PathBuf;
@@ -12,9 +12,9 @@ fn workspace_root() -> PathBuf {
         .expect("workspace root")
 }
 
-/// Dewey: `ENG.OPS.040.201.BLD`
+/// Dewey: `DEV.OPS.040.201.BLD`
 #[test]
-fn eng_ops_040_201_crash_tests_are_in_ci_workflow() {
+fn dev_ops_040_201_crash_tests_are_in_ci_workflow() {
     let root = workspace_root();
     let body =
         fs::read_to_string(root.join(".github/workflows/cargo-test.yml")).expect("cargo-test.yml");
@@ -36,12 +36,12 @@ fn eng_ops_040_201_crash_tests_are_in_ci_workflow() {
     // Sanity: acceptance test modules exist in-tree.
     assert!(root.join("crates/db-core/tests/eng_vlt_360.rs").is_file());
     assert!(root.join("crates/db-sync/tests/eng_syn_280.rs").is_file());
-    assert!(root.join("crates/db-core/tests/eng_ops_040.rs").is_file());
+    assert!(root.join("crates/db-core/tests/dev_ops_040.rs").is_file());
 }
 
-/// Dewey: `ENG.OPS.040.101.BLD`
+/// Dewey: `DEV.OPS.040.101.BLD`
 #[test]
-fn eng_ops_040_101_backup_restore_counts() {
+fn dev_ops_040_101_backup_restore_counts() {
     let dir = tempfile::tempdir().unwrap();
     let vault = VaultManager::init_or_load(dir.path().join("src")).unwrap();
     let space = "space-personal-vault";

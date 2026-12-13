@@ -75,14 +75,14 @@ mod tol_ldg_220_201;
 mod tol_ldg_310_101;
 #[path = "suite/tol_ldg_510_501.rs"]
 mod tol_ldg_510_501;
-#[path = "suite/tol_tim_110_201.rs"]
-mod tol_tim_110_201;
-#[path = "suite/tol_tim_210_201.rs"]
-mod tol_tim_210_201;
-#[path = "suite/tol_tim_310_101.rs"]
-mod tol_tim_310_101;
-#[path = "suite/tol_tim_350_201.rs"]
-mod tol_tim_350_201;
+#[path = "suite/plg_tpo_110_201.rs"]
+mod plg_tpo_110_201;
+#[path = "suite/plg_tpo_210_201.rs"]
+mod plg_tpo_210_201;
+#[path = "suite/plg_tpo_310_101.rs"]
+mod plg_tpo_310_101;
+#[path = "suite/plg_tpo_350_201.rs"]
+mod plg_tpo_350_201;
 #[path = "suite/tol_vot_110_201.rs"]
 mod tol_vot_110_201;
 #[path = "suite/tol_vot_210_201.rs"]
@@ -279,17 +279,17 @@ fn dispatch(module: &str, test: &str) {
         ("tol_ldg_510_501", "tol_ldg_510_501_register_categorize_transactions") => {
             tol_ldg_510_501::tol_ldg_510_501_register_categorize_transactions()
         }
-        ("tol_tim_110_201", "tol_tim_110_201_inject_time_block_schema") => {
-            tol_tim_110_201::tol_tim_110_201_inject_time_block_schema()
+        ("plg_tpo_110_201", "plg_tpo_110_201_inject_time_block_schema") => {
+            plg_tpo_110_201::plg_tpo_110_201_inject_time_block_schema()
         }
-        ("tol_tim_210_201", "tol_tim_210_201_mount_auto_scheduler") => {
-            tol_tim_210_201::tol_tim_210_201_mount_auto_scheduler()
+        ("plg_tpo_210_201", "plg_tpo_210_201_mount_auto_scheduler") => {
+            plg_tpo_210_201::plg_tpo_210_201_mount_auto_scheduler()
         }
-        ("tol_tim_310_101", "tol_tim_310_101_active_billable_timer") => {
-            tol_tim_310_101::tol_tim_310_101_active_billable_timer()
+        ("plg_tpo_310_101", "plg_tpo_310_101_active_billable_timer") => {
+            plg_tpo_310_101::plg_tpo_310_101_active_billable_timer()
         }
-        ("tol_tim_350_201", "tol_tim_350_201_compact_timer_pill") => {
-            tol_tim_350_201::tol_tim_350_201_compact_timer_pill()
+        ("plg_tpo_350_201", "plg_tpo_350_201_compact_timer_pill") => {
+            plg_tpo_350_201::plg_tpo_350_201_compact_timer_pill()
         }
         ("tol_vot_110_201", "tol_vot_110_201_inject_voting_topic_schema") => {
             tol_vot_110_201::tol_vot_110_201_inject_voting_topic_schema()
@@ -449,12 +449,12 @@ const TESTS: &[(&str, &str)] = &[
         "tol_ldg_510_501_register_categorize_transactions",
     ),
     (
-        "tol_tim_110_201",
-        "tol_tim_110_201_inject_time_block_schema",
+        "plg_tpo_110_201",
+        "plg_tpo_110_201_inject_time_block_schema",
     ),
-    ("tol_tim_210_201", "tol_tim_210_201_mount_auto_scheduler"),
-    ("tol_tim_310_101", "tol_tim_310_101_active_billable_timer"),
-    ("tol_tim_350_201", "tol_tim_350_201_compact_timer_pill"),
+    ("plg_tpo_210_201", "plg_tpo_210_201_mount_auto_scheduler"),
+    ("plg_tpo_310_101", "plg_tpo_310_101_active_billable_timer"),
+    ("plg_tpo_350_201", "plg_tpo_350_201_compact_timer_pill"),
     (
         "tol_vot_110_201",
         "tol_vot_110_201_inject_voting_topic_schema",

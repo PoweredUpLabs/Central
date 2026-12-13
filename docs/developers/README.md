@@ -1,6 +1,6 @@
 # Central developer guide
 
-> **Dewey:** `ENG.OPS.060.101.BLD` *(proposed)* · **Work item:** `CNTRL-T-027` (#210)
+> **Dewey:** `DEV.OPS.060.101.BLD` *(proposed)* · **Work item:** `CNTRL-T-027` (#210)
 >
 > This guide explains how Central fits together, so you can build tools, plugins
 > or packs for it, or work on the code base. It is not a full SDK. It points to
@@ -57,12 +57,12 @@ The full stack, data model and guardrails are in
 | `apps/central-shell` | The desktop app: Slint UI (`ui/`) and the Rust that drives it (`src/`) | `SHL`, `CVS`, `AGT`, `MKT` |
 | `crates/ui-bridge` | Turns vault data into Slint models | `SHL`, `CVS` |
 | `crates/db-core` | Vault, objects, types, properties, queries | `ENG.VLT` |
-| `crates/db-sync`, `storage-cas`, `ext-runtime` | Sync, files, plugin host | `ENG.SYN`, `ENG.CAS`, `ENG.XRT` |
+| `crates/db-sync`, `storage-cas`, `ext-runtime` | Sync, files, plugin host | `ENG.SYN`, `ENG.CAS`, `ENG.EXT` |
 | `crates/editor-block` | Block editor model | `CVS.BLK` |
-| `plugins/ai` | Pepper agent, vector memory, voice, MCP (optional `plugin-ai`, #187) | `AGT`, `PLG.AIX`, `ENG.VEC` |
+| `plugins/ai` | Pepper agent, vector memory, voice, MCP (optional `plugin-ai`, #187) | `AGT`, `AGT.RUN`, `ENG.VEC` |
 | `extensions/` | Tools (`tool-*`), connectors (`conn-*`), hardware bridges (`hw-*`) | `TOL`, `PLG` |
 | `packs/` | Installable packs of types, views and templates | `PCK` |
-| `docs/` | Governance, catalog, roadmap and tests ([`docs/README.md`](../README.md)) | `ENG.OPS` |
+| `docs/` | Governance, catalog, roadmap and tests ([`docs/README.md`](../README.md)) | `DEV.OPS` |
 
 `docs/taxonomy/v4-modules.yaml` gives the `localPath` for each module that has one.
 

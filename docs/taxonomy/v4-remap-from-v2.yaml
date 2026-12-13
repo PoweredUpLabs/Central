@@ -22,13 +22,13 @@ seeds:
     new: [ENG.SYN.210.401.COR]
     name: Iroh / UCAN share grants
   - old: CT.CX.DV.001.001
-    new: [ENG.OPS.010.101.BLD]
+    new: [DEV.OPS.010.101.BLD]
     name: Docs / Dewey ingest
 priorV4ToTrailing:
   - old: AND.PLG.NFC.410.401
     new: PLG.NFC.410.401.AND
   - old: BLD.ENG.OPS.010.101
-    new: ENG.OPS.010.101.BLD
+    new: DEV.OPS.010.101.BLD
   - old: DSK.AGT.ARB.410.501
     new: AGT.ARB.410.501.DSK
   - old: DSK.AGT.CMD.210.201
@@ -148,7 +148,7 @@ priorV4ToTrailing:
   - old: DSK.ENG.CAS.210.201
     new: ENG.CAS.210.201.COR
   - old: DSK.ENG.QAH.010.101
-    new: ENG.QAH.010.101.BLD
+    new: DEV.TST.010.101.BLD
   - old: DSK.ENG.SYN.210.401
     new: ENG.SYN.210.401.COR
   - old: DSK.ENG.VEC.210.101
@@ -164,7 +164,7 @@ priorV4ToTrailing:
   - old: DSK.ENG.VLT.220.203
     new: ENG.VLT.220.203.COR
   - old: DSK.ENG.XRT.210.201
-    new: ENG.XRT.210.201.COR
+    new: ENG.EXT.210.201.COR
   - old: DSK.HUB.AXM.210.101
     new: HUB.AXM.210.101.DSK
   - old: DSK.HUB.CUS.010.401
@@ -310,13 +310,13 @@ priorV4ToTrailing:
   - old: DSK.TOL.LDG.510.501
     new: TOL.LDG.510.501.DSK
   - old: DSK.TOL.TIM.110.201
-    new: TOL.TIM.110.201.DSK
+    new: PLG.TPO.110.201.DSK
   - old: DSK.TOL.TIM.210.201
-    new: TOL.TIM.210.201.DSK
+    new: PLG.TPO.210.201.DSK
   - old: DSK.TOL.TIM.310.101
-    new: TOL.TIM.310.101.DSK
+    new: PLG.TPO.310.101.DSK
   - old: DSK.TOL.TIM.350.201
-    new: TOL.TIM.350.201.DSK
+    new: PLG.TPO.350.201.DSK
   - old: DSK.TOL.VOT.110.201
     new: TOL.VOT.110.201.DSK
   - old: DSK.TOL.VOT.210.201

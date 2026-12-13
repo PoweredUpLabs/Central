@@ -1,4 +1,4 @@
-//! Dewey: `ENG.QAH.030.*.BLD` — parity acceptance cleanup (sprint 59).
+//! Dewey: `DEV.TST.030.*.BLD` — parity acceptance cleanup (sprint 59).
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -52,23 +52,23 @@ const MVP_NEW_IDS: &[&str] = &[
     "ENG.CAS.230.201.COR",
     "ENG.CAS.230.202.COR",
     "ENG.CAS.230.203.COR",
-    "ENG.OPS.020.101.BLD",
-    "ENG.OPS.020.102.BLD",
-    "ENG.OPS.020.201.BLD",
-    "ENG.OPS.020.202.BLD",
-    "ENG.OPS.020.203.BLD",
-    "ENG.OPS.030.101.BLD",
-    "ENG.OPS.030.201.BLD",
-    "ENG.OPS.030.202.BLD",
-    "ENG.OPS.030.203.BLD",
-    "ENG.OPS.030.204.BLD",
-    "ENG.OPS.040.101.BLD",
-    "ENG.OPS.040.201.BLD",
-    // ENG.OPS.050.* and SHL.ENT.096.* / SHL.SET.210.301 are sprint 58 (parallel Wave G).
+    "DEV.OPS.020.101.BLD",
+    "DEV.OPS.020.102.BLD",
+    "DEV.OPS.020.201.BLD",
+    "DEV.OPS.020.202.BLD",
+    "DEV.OPS.020.203.BLD",
+    "DEV.OPS.030.101.BLD",
+    "DEV.OPS.030.201.BLD",
+    "DEV.OPS.030.202.BLD",
+    "DEV.OPS.030.203.BLD",
+    "DEV.OPS.030.204.BLD",
+    "DEV.OPS.040.101.BLD",
+    "DEV.OPS.040.201.BLD",
+    // DEV.OPS.050.* and SHL.ENT.096.* / SHL.SET.210.301 are sprint 58 (parallel Wave G).
     // Asserted once `origin/staging` includes s58; see SPRINT58_PENDING_IDS.
-    "ENG.QAH.020.101.BLD",
-    "ENG.QAH.020.201.BLD",
-    "ENG.QAH.020.202.BLD",
+    "DEV.TST.020.101.BLD",
+    "DEV.TST.020.201.BLD",
+    "DEV.TST.020.202.BLD",
     "ENG.SRV.030.201.SVR",
     "ENG.SRV.030.202.SVR",
     "ENG.SRV.030.203.SVR",
@@ -202,9 +202,9 @@ const MVP_NEW_IDS: &[&str] = &[
 /// Sprint 58 New IDs — merge `origin/staging` after s58 and append into MVP_NEW_IDS.
 #[allow(dead_code)]
 const SPRINT58_PENDING_IDS: &[&str] = &[
-    "ENG.OPS.050.101.BLD",
-    "ENG.OPS.050.201.BLD",
-    "ENG.OPS.050.202.BLD",
+    "DEV.OPS.050.101.BLD",
+    "DEV.OPS.050.201.BLD",
+    "DEV.OPS.050.202.BLD",
     "SHL.ENT.096.101.LNX",
     "SHL.ENT.096.201.LNX",
     "SHL.ENT.096.202.LNX",
@@ -402,9 +402,9 @@ fn matches_id(test_name: &str, key: &str) -> bool {
     test_name.contains(&snake) || test_name.contains(&dewey_to_snake(key))
 }
 
-/// Dewey: `ENG.QAH.030.201.BLD`
+/// Dewey: `DEV.TST.030.201.BLD`
 #[test]
-fn eng_qah_030_201_proof_surface_empty_of_product_ids() {
+fn dev_tst_030_201_proof_surface_empty_of_product_ids() {
     let root = workspace_root();
     let report = fs::read_to_string(root.join("docs/testing/proof-surface-report.md"))
         .expect("proof-surface-report.md");
@@ -414,9 +414,9 @@ fn eng_qah_030_201_proof_surface_empty_of_product_ids() {
     );
 }
 
-/// Dewey: `ENG.QAH.030.202.BLD`
+/// Dewey: `DEV.TST.030.202.BLD`
 #[test]
-fn eng_qah_030_202_no_sprint_subdir_vaults() {
+fn dev_tst_030_202_no_sprint_subdir_vaults() {
     let root = workspace_root();
     let src = root.join("apps/central-shell/src");
     let mut hits = Vec::new();
@@ -447,9 +447,9 @@ fn eng_qah_030_202_no_sprint_subdir_vaults() {
     );
 }
 
-/// Dewey: `ENG.QAH.030.101.BLD`
+/// Dewey: `DEV.TST.030.101.BLD`
 #[test]
-fn eng_qah_030_101_mvp_ids_have_one_test() {
+fn dev_tst_030_101_mvp_ids_have_one_test() {
     let root = workspace_root();
     let tests = collect_test_names(&root);
     let mut missing = Vec::new();

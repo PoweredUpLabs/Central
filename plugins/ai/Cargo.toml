@@ -3,7 +3,7 @@ name = "central-plugin-ai"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Central's optional AI plugin (PLG.AIX): MCP, agent providers, and voice."
+description = "Central's optional AI plugin (AGT.RUN): MCP, agent providers, and voice."
 
 [lints]
 workspace = true
@@ -82,7 +82,7 @@ tower.workspace = true
 tokio-tungstenite = { version = "0.30.0", default-features = true }
 
 [[test]]
-name = "plg_aix_110_201"
+name = "agt_run_110_201"
 harness = true
 
 [[test]]
@@ -105,5 +105,5 @@ harness = true
 name = "voice_grantees_host"
 harness = true
 [[test]]
-name = "plg_aix_510"
+name = "agt_run_510"
 harness = true

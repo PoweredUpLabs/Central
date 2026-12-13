@@ -49,7 +49,7 @@ export struct UiPluginSpaceSection {
     active-row-id: string,
 }
 
-// One node of a plugin panel (`PanelView`) for the setup modal (`CVS.PNL.030.001.DSK`).
+// One node of a plugin panel (`PanelView`) for the setup modal (`SHL.PNL.030.001.DSK`).
 // `code` and `value` are the node id split at `@`: they go on accessible-label and
 // accessible-value. `kind` is the `NodeKind` in kebab case.
 export struct UiPanelNode {
@@ -73,7 +73,7 @@ export global PluginUiBridge {
     in-out property <[UiPluginSpaceSection]> space-sections: [];
     in-out property <bool> central-talk-open: false;
 
-    // CVS.PNL.030.001 — the plugin setup modal. Rust fills these from the open panel.
+    // SHL.PNL.030.001 — the plugin setup modal. Rust fills these from the open panel.
     in-out property <bool> setup-open: false;
     in-out property <string> setup-plugin-id: "";
     in-out property <string> setup-panel-id: "";
@@ -83,7 +83,7 @@ export global PluginUiBridge {
     in-out property <int> setup-step: 0;
     in-out property <int> setup-steps: 0;
     in-out property <[UiPanelNode]> setup-nodes: [];
-    // CVS.PNL.030.201 — footer buttons, in the order the plugin listed them.
+    // SHL.PNL.030.201 — footer buttons, in the order the plugin listed them.
     in-out property <[UiPanelNode]> setup-footer: [];
     in-out property <bool> setup-busy: false;
 

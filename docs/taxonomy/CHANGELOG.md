@@ -6,7 +6,7 @@ Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved**
 
 ## 2.0.0 — 2026-12-13
 
-Applied in code, tests and docs so far: `SHL.HST`→`SHL.ENT` (#425, commit on PR #376; test files `shl_hst_*`→`shl_ent_*`). The other renames in the table are applied in code later; until then the crosswalk in `dewey.md` §9.3 maps them.
+Applied in code, tests and docs (#425, PR #376): `SHL.HST`→`SHL.ENT`, `ENG.XRT`→`ENG.EXT`, `TOL.TIM`→`PLG.TPO`, `CVS.PNL`→`SHL.PNL`, `ENG.OPS`→`DEV.OPS`, `ENG.QAH`→`DEV.TST`, `PLG.AIX`→`AGT.RUN`/`AGT.VCE`/`AGT.CTK` (test files renamed to match; registries `v4-modules.yaml` and `v4-platforms.yaml` updated). Not yet applied in code: the other renames and moves in the table (for example `ENG.VEC`→`AGT.VEC`, `PLG.BYK`/`PLG.VCE`/`PLG.CTK`→`AGT.*`, `TOL.LDG`→`APP.LDG`).
 
 Source: CNTRL-T-042 (#375, PR #376). Full legend of every module: [`dewey.md`](dewey.md) §9.2. CCC.III.PPP numbers carry over unchanged on renames and moves.
 

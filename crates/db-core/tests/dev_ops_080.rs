@@ -1,4 +1,4 @@
-//! Dewey: `ENG.OPS.080.*.BLD` — plugin layout gates (#213).
+//! Dewey: `DEV.OPS.080.*.BLD` — plugin layout gates (#213).
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -62,9 +62,9 @@ fn subdirs(dir: &Path) -> Vec<PathBuf> {
     out
 }
 
-/// Dewey: `ENG.OPS.080.101.BLD`
+/// Dewey: `DEV.OPS.080.101.BLD`
 #[test]
-fn eng_ops_080_101_plugin_layout() {
+fn dev_ops_080_101_plugin_layout() {
     let root = workspace_root();
     let shell_cargo = fs::read_to_string(root.join("apps/central-shell/Cargo.toml")).unwrap();
     let registry = fs::read_to_string(root.join("apps/central-shell/src/plugins.rs")).unwrap();

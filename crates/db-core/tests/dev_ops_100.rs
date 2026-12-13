@@ -1,4 +1,4 @@
-//! Dewey: `ENG.OPS.100.101.BLD`, `ENG.OPS.100.102.BLD`, `ENG.OPS.100.201.BLD`
+//! Dewey: `DEV.OPS.100.101.BLD`, `DEV.OPS.100.102.BLD`, `DEV.OPS.100.201.BLD`
 //! — local Windows release builds, NSIS installer, and byte-for-byte production promotion.
 
 use std::fs;
@@ -15,9 +15,9 @@ fn read(root: &Path, rel: &str) -> String {
     fs::read_to_string(root.join(rel)).unwrap_or_else(|e| panic!("failed to read {rel}: {e}"))
 }
 
-/// Dewey: `ENG.OPS.100.101.BLD`
+/// Dewey: `DEV.OPS.100.101.BLD`
 #[test]
-fn eng_ops_100_101_release_script_builds_windows() {
+fn dev_ops_100_101_release_script_builds_windows() {
     let root = repo_root();
     let script = read(&root, "scripts/release.sh");
 
@@ -64,9 +64,9 @@ fn eng_ops_100_101_release_script_builds_windows() {
     );
 }
 
-/// Dewey: `ENG.OPS.100.102.BLD`
+/// Dewey: `DEV.OPS.100.102.BLD`
 #[test]
-fn eng_ops_100_102_windows_installer_script() {
+fn dev_ops_100_102_windows_installer_script() {
     let root = repo_root();
     let nsi = read(&root, "packaging/windows/central.nsi");
     let script = read(&root, "scripts/release.sh");
@@ -113,10 +113,10 @@ fn eng_ops_100_102_windows_installer_script() {
     );
 }
 
-/// Dewey: `ENG.OPS.100.201.BLD`
+/// Dewey: `DEV.OPS.100.201.BLD`
 #[cfg(unix)]
 #[test]
-fn eng_ops_100_201_promote_copies_tested_batch() {
+fn dev_ops_100_201_promote_copies_tested_batch() {
     use std::os::unix::fs::PermissionsExt;
     use std::process::Command;
 

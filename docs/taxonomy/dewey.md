@@ -111,7 +111,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 
 | Code | Target platform | When to use |
 |---|---|---|
-| COR | Shared Rust core | Headless crates used by Desktop, Mobile, Web, and Docker (`ENG.VLT` / `SYN` / `CAS` / `VEC` / `XRT`, plus `AGT.RTR`). Not shell screens. |
+| COR | Shared Rust core | Headless crates used by Desktop, Mobile, Web, and Docker (`ENG.VLT` / `SYN` / `CAS` / `VEC` / `EXT`, plus `AGT.RTR`). Not shell screens. |
 | DSK | Desktop shell & screens | Desktop Slint shell, zones, canvas screens, and desktop-only UI chrome. **Not** shared backend crates. |
 | WIN | Windows 11 native | Only Windows-specific `.exe` packaging, Win32 DPI scaling, OS file-association hooks. |
 | MAC | macOS native | Only macOS Metal window chrome, `.dmg`/notarization, Apple Keychain hooks. |
@@ -122,16 +122,16 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 | WEB | WebAssembly | Browser `<canvas>` Wasm target (`wasm32-unknown-unknown`) and NGINX static hosting. |
 | SVR | Headless server / Docker | `apps/server-node` Docker container, NAS stack, Cloudflared relay (`ENG.SRV`). |
 | MCP | MCP surface | Model Context Protocol server/tool surface exposed to external or internal agents. |
-| BLD | CI / build toolchain | Cargo workspace pipelines, Dewey linters, smoke QA harness (`ENG.QAH`, `ENG.OPS`). |
+| BLD | CI / build toolchain | Cargo workspace pipelines, Dewey linters, smoke QA harness (`DEV.TST`, `DEV.OPS`). |
 
 **Assignment overrides (locked):**
 
 | Layer + module | Platform |
 |---|---|
-| `ENG` + `VLT` / `SYN` / `CAS` / `VEC` / `XRT` | `COR` |
+| `ENG` + `VLT` / `SYN` / `CAS` / `VEC` / `EXT` | `COR` |
 | `AGT` + `RTR` | `COR` |
 | `ENG` + `SRV` | `SVR` |
-| `ENG` + `QAH` / `OPS` | `BLD` |
+| `DEV` + `TST` / `OPS` | `BLD` |
 | All other modules | Keep the surface platform (`DSK`, `MOB`, `WIN`, …) as the trailing `PPP` |
 
 **Former "95% DSK" rule:** retired for shared crates. `DSK` means desktop shell and screens only; shared engines and the inference router use `COR`.
@@ -149,7 +149,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 | PLG | Installed Plugins & Connectors *(connectors are a plugin subtype)* | **Connector subtype:** BNK · GML · GCL · NFC · MED · ATP *(+ proposed GIT, BYK, VCE)*. **CTK** Central Talk — **full companion plugin** *(not connector)* **(proposed, Joshua 2026-12-12)**. **AIX** — migrate to **APP.AGT**; **Approved to migrate to APP.AGT (Joshua, 2026-12-12); codes unchanged until the migration PR (MAJOR)** |
 | HUB | Community hub & contributions — hosted hubs, templates, schema, workspaces, packs, layouts, tools; all feed the Unified Library | **CUS** Custom User-Hosted Hub *(adopted)* · **`HUB.TMP` / `HUB.COM` / `HUB.SWS` / `HUB.PCK` / `HUB.LYT` / `HUB.TOL` *(proposed)* → `dewey-proposed.md`*. There is still **no `COM` layer** (`HUB.COM` is a HUB module, not that layer). |
 | APP | Applications (dock & companions) | **AGT** Agent CC / Central agent app **(proposed)** (#369) · TIM Tempo companions **(proposed)** · *(third-party app `MMM` codes registered when published)* — **Skills** live on **`AGT.SKL` (proposed)**, surfaced in Agent CC, not here |
-| ENG | Headless Rust Engines & Ops | VLT Vault Core · SYN P2P Sync & UCAN · CAS Media · VEC Vector Store · XRT Wasm/IPC Host · SRV Server/NAS Node · QAH Smoke QA · OPS DevOps & Docs |
+| ENG | Headless Rust Engines & Ops | VLT Vault Core · SYN P2P Sync & UCAN · CAS Media · VEC Vector Store · EXT Extension Host (was XRT Wasm/IPC Host) · SRV Server/NAS Node · (QAH and OPS moved to the DEV layer in 2.0.0) |
 
 ### 3.4 Faceted `CCC` and `III` matrices
 
@@ -434,10 +434,10 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `CVS.SHR.420.401.DSK` Confirm dialog before a big switch-off (📋) — tests: `cvs_shr_420_401_*`
 - `CVS.SHR.910.101.DSK` Empty state: "Only you can see your objects." (📋) — tests: `cvs_shr_910_101_*`
 
-**CVS.PNL — Plugin panels**
+**SHL.PNL — Plugin panels**
 
-- `CVS.PNL.030.001.DSK` Plugin setup modal: centred frame that dims the app behind it, step header and body; value `<plugin-id>/<panel-id>;step:<n>` (📋) — `ui/plugin-setup-modal.slint`, `src/plugin_setup.rs`; approved 2026-12-11 (CNTRL-F-050, #263) — tests: `cvs_pnl_030_001_*`
-- `CVS.PNL.030.201.DSK` Setup modal footer: Back, Next, Cancel, Done (values `back`, `next`, `cancel`, `done`) (📋) — approved 2026-12-11 (CNTRL-F-050, #263) — tests: `cvs_pnl_030_201_*`
+- `SHL.PNL.030.001.DSK` Plugin setup modal: centred frame that dims the app behind it, step header and body; value `<plugin-id>/<panel-id>;step:<n>` (📋) — `ui/plugin-setup-modal.slint`, `src/plugin_setup.rs`; approved 2026-12-11 (CNTRL-F-050, #263) — tests: `shl_pnl_030_001_*`
+- `SHL.PNL.030.201.DSK` Setup modal footer: Back, Next, Cancel, Done (values `back`, `next`, `cancel`, `done`) (📋) — approved 2026-12-11 (CNTRL-F-050, #263) — tests: `shl_pnl_030_201_*`
 
 **CVS.SCM — Schema, Types & Templates Manager**
 
@@ -561,12 +561,12 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `TOL.BIL.350.201.DSK` `/invoice` slash-embed (📋)
 - `TOL.BIL.510.501.DSK` Register `generate_invoice` MCP tool (📋)
 
-**TOL.TIM**
+**PLG.TPO**
 
-- `TOL.TIM.110.201.DSK` Inject TimeBlock schema (📋)
-- `TOL.TIM.210.201.DSK` Mount auto-scheduler into TimelineView (📋)
-- `TOL.TIM.310.101.DSK` Active Billable Timer bento widget (📋)
-- `TOL.TIM.350.201.DSK` Compact timer pill in Topbar (component `shell-topbar`, timer pill) (📋)
+- `PLG.TPO.110.201.DSK` Inject TimeBlock schema (📋)
+- `PLG.TPO.210.201.DSK` Mount auto-scheduler into TimelineView (📋)
+- `PLG.TPO.310.101.DSK` Active Billable Timer bento widget (📋)
+- `PLG.TPO.350.201.DSK` Compact timer pill in Topbar (component `shell-topbar`, timer pill) (📋)
 
 **TOL.VOT**
 
@@ -592,9 +592,9 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **Unified concept:** **`PLG`** is one layer for **plugins**; **connectors are a plugin subtype**, not a separate extension type or `MMM` family. Storefront: connector-subtype plugins **appear on adopted `MKT.PLG`** alongside other plugin listings (**no Connectors storefront filter** — decision §1 withdrawn Joshua 2026-12-12).
 
-**Connector-subtype modules (six adopted + proposed):** **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**. Proposed: **`PLG.GIT`** (GitHub); **Agent CC connector companions** **`PLG.BYK`**, **`PLG.VCE`** — [#369](https://github.com/PoweredUpLabs/Central/issues/369), **Approved by Joshua (Powerline), 2026-12-12**. Subtype metadata excludes **`PLG.AIX`** (→ **`APP.AGT`**) and **`PLG.CTK`** (full plugin). **`PLG.CTK` Central Talk** is a **separate full plugin** companion to **`APP.AGT`** (GUI, backend binaries, own crate) — **Approved Joshua 2026-12-12**; migration candidates from **`PLG.AIX.65x` / `610` / `630`** → `dewey-proposed.md` §6. Other general plugins: e.g. **`plugins/hello`**.
+**Connector-subtype modules (six adopted + proposed):** **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**. Proposed: **`PLG.GIT`** (GitHub); **Agent CC connector companions** **`PLG.BYK`**, **`PLG.VCE`** — [#369](https://github.com/PoweredUpLabs/Central/issues/369), **Approved by Joshua (Powerline), 2026-12-12**. Subtype metadata excludes **`AGT.RUN`** (→ **`APP.AGT`**) and **`PLG.CTK`** (full plugin). **`PLG.CTK` Central Talk** is a **separate full plugin** companion to **`APP.AGT`** (GUI, backend binaries, own crate) — **Approved Joshua 2026-12-12**; migration candidates from **`AGT.RUN.65x` / `610` / `630`** → `dewey-proposed.md` §6. Other general plugins: e.g. **`plugins/hello`**.
 
-**`PLG.AIX`** (Central AI) is **not** a connector-subtype plugin. It is **approved to migrate to `APP.AGT`** (Agent CC / Central agent app) — **Approved by Joshua (Powerline), 2026-12-12**. **Do not renumber** `PLG.AIX.*` codes in this PR; promotion to **`APP.AGT.*`** is a follow-up **MAJOR** migration (next major semver, e.g. **1.0.0**).
+**`AGT.RUN`** (Central AI) is **not** a connector-subtype plugin. It is **approved to migrate to `APP.AGT`** (Agent CC / Central agent app) — **Approved by Joshua (Powerline), 2026-12-12**. **Do not renumber** `AGT.RUN.*` codes in this PR; promotion to **`APP.AGT.*`** is a follow-up **MAJOR** migration (next major semver, e.g. **1.0.0**).
 
 **PLG.BNK** *(connector subtype)*
 
@@ -630,20 +630,20 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 - `PLG.ATP.610.201.DSK` Anytype MCP connector client (📋) — prior evidence (unverified, was 🧪): `conn-anytype-mcp`; not Extension Library UX
 
-**PLG.AIX** — *Approved to migrate to APP.AGT (Joshua, 2026-12-12); codes unchanged until the migration PR (MAJOR). Not connector-subtype.*
+**AGT.RUN** — *Approved to migrate to APP.AGT (Joshua, 2026-12-12); codes unchanged until the migration PR (MAJOR). Not connector-subtype.*
 
-- `PLG.AIX.010.101.COR` AI plugin manifest and registration (`plugins/ai`, `plugin.toml`) (🧪)
-- `PLG.AIX.510.401.COR` Agent policy gate: effect classes, defaults, per-tool overrides, Space scope; Agent runs with Undo, approvals and Stop all (🧪) — `plugins/ai/src/agent/policy.rs`, `run.rs`; Agent run type `ENG.VLT.310.242.COR`; tests: `plg_aix_510_401_*` (#141)
-- `PLG.AIX.510.501.COR` Rules added to every agent session after the agent's prompt, oldest first (🧪) — `plugins/ai/src/agent/rules.rs`; Rule type `ENG.VLT.310.243.COR`; tests: `plg_aix_510_501_*` (#141)
-- `PLG.AIX.510.502.COR` `delegate` tool and task dispatcher for Agent Hub delegation (🧪) — `plugins/ai/src/agent/hub/`; tests: `plg_aix_510_502_*` (#143)
-- `PLG.AIX.610.103.COR` OpenAI-compatible remote speech-to-text (`POST /v1/audio/transcriptions`) (🧪) — `plugins/ai/src/voice/core/stt_openai.rs`; tests: `plg_aix_610_103_*`
-- `PLG.AIX.630.104.COR` OpenAI-compatible remote text-to-speech (`POST /v1/audio/speech`) (🧪) — `plugins/ai/src/voice/core/tts/openai.rs`; tests: `plg_aix_630_104_*`
-- `PLG.AIX.650.101.COR` Central Talk voice turn loop (STT → agent → TTS, no mic) (🧪) — `plugins/ai/src/voice/app/turn_loop.rs`; tests: `plg_aix_650_101_*`
-- `PLG.AIX.650.102.COR` Barge-in cancels in-flight reply (200 ms) (🧪) — tests: `plg_aix_650_102_*`
-- `PLG.AIX.650.103.COR` Voice grantees read STT/TTS enablement from plugin host (🧪) — tests: `plg_aix_650_103_*`
-- `PLG.AIX.650.104.COR` Live voice turn loop against mock STT/TTS HTTP (🧪) — tests: `plg_aix_650_104_*`
-- `PLG.AIX.650.105.COR` Live turn blocked when host disables STT grantee (🧪) — tests: `plg_aix_650_105_*`
-- `PLG.AIX.660.201.COR` Child-process supervisor: spawn, track, cancel, kill, kill all; process groups on Unix, Job Objects and `PATHEXT` on Windows (🧪) — `plugins/ai/src/agent/children.rs`; tests: `plg_aix_660_201_*` (#142)
+- `AGT.RUN.010.101.COR` AI plugin manifest and registration (`plugins/ai`, `plugin.toml`) (🧪)
+- `AGT.RUN.510.401.COR` Agent policy gate: effect classes, defaults, per-tool overrides, Space scope; Agent runs with Undo, approvals and Stop all (🧪) — `plugins/ai/src/agent/policy.rs`, `run.rs`; Agent run type `ENG.VLT.310.242.COR`; tests: `agt_run_510_401_*` (#141)
+- `AGT.RUN.510.501.COR` Rules added to every agent session after the agent's prompt, oldest first (🧪) — `plugins/ai/src/agent/rules.rs`; Rule type `ENG.VLT.310.243.COR`; tests: `agt_run_510_501_*` (#141)
+- `AGT.RUN.510.502.COR` `delegate` tool and task dispatcher for Agent Hub delegation (🧪) — `plugins/ai/src/agent/hub/`; tests: `agt_run_510_502_*` (#143)
+- `AGT.VCE.610.103.COR` OpenAI-compatible remote speech-to-text (`POST /v1/audio/transcriptions`) (🧪) — `plugins/ai/src/voice/core/stt_openai.rs`; tests: `agt_vce_610_103_*`
+- `AGT.VCE.630.104.COR` OpenAI-compatible remote text-to-speech (`POST /v1/audio/speech`) (🧪) — `plugins/ai/src/voice/core/tts/openai.rs`; tests: `agt_vce_630_104_*`
+- `AGT.CTK.650.101.COR` Central Talk voice turn loop (STT → agent → TTS, no mic) (🧪) — `plugins/ai/src/voice/app/turn_loop.rs`; tests: `agt_ctk_650_101_*`
+- `AGT.CTK.650.102.COR` Barge-in cancels in-flight reply (200 ms) (🧪) — tests: `agt_ctk_650_102_*`
+- `AGT.CTK.650.103.COR` Voice grantees read STT/TTS enablement from plugin host (🧪) — tests: `agt_ctk_650_103_*`
+- `AGT.CTK.650.104.COR` Live voice turn loop against mock STT/TTS HTTP (🧪) — tests: `agt_ctk_650_104_*`
+- `AGT.CTK.650.105.COR` Live turn blocked when host disables STT grantee (🧪) — tests: `agt_ctk_650_105_*`
+- `AGT.RUN.660.201.COR` Child-process supervisor: spawn, track, cancel, kill, kill all; process groups on Unix, Job Objects and `PATHEXT` on Windows (🧪) — `plugins/ai/src/agent/children.rs`; tests: `agt_run_660_201_*` (#142)
 
 ### Layer 8: HUB — Community hub & contributions
 
@@ -691,35 +691,35 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 - `ENG.VEC.210.101.COR` `plugins/ai/src/memory` i8 quantized SIMD search (📋) — prior evidence (unverified, was ✅): (no path noted)
 
-**ENG.XRT**
+**ENG.EXT**
 
-- `ENG.XRT.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor (📋) — prior evidence (unverified, was ✅): (no path noted)
-- `ENG.XRT.010.101.COR` `crates/plugin-sdk` plugin manifest (`plugin.toml`) parse and validation (📋) — #213, tests: `eng_xrt_010_101_*`
-- `ENG.XRT.010.102.COR` `crates/plugin-sdk` trust tier and category, effective tier (📋) — #213, tests: `eng_xrt_010_102_*`
-- `ENG.XRT.010.201.COR` `crates/plugin-sdk` seams, `Host` trait and host registry with permission checks (📋) — #213, tests: `eng_xrt_010_201_*`
-- `ENG.XRT.010.401.COR` `crates/plugin-sdk` SDK version compatibility (📋) — #213, tests: `eng_xrt_010_401_*`
-- `ENG.XRT.010.402.COR` Plugin host reads through the plugin grantee in the access ledger (`query_for_plugin`) (📋) — #218, tests: `eng_xrt_010_402_*`
-- `ENG.XRT.510.501.COR` `crates/plugin-sdk` MCP tool registry and routing for plugins; each tool carries an `EffectClass` for the MCP policy gate (🧪) — #213/#298, tests: `eng_xrt_510_501_*`
+- `ENG.EXT.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor (📋) — prior evidence (unverified, was ✅): (no path noted)
+- `ENG.EXT.010.101.COR` `crates/plugin-sdk` plugin manifest (`plugin.toml`) parse and validation (📋) — #213, tests: `eng_ext_010_101_*`
+- `ENG.EXT.010.102.COR` `crates/plugin-sdk` trust tier and category, effective tier (📋) — #213, tests: `eng_ext_010_102_*`
+- `ENG.EXT.010.201.COR` `crates/plugin-sdk` seams, `Host` trait and host registry with permission checks (📋) — #213, tests: `eng_ext_010_201_*`
+- `ENG.EXT.010.401.COR` `crates/plugin-sdk` SDK version compatibility (📋) — #213, tests: `eng_ext_010_401_*`
+- `ENG.EXT.010.402.COR` Plugin host reads through the plugin grantee in the access ledger (`query_for_plugin`) (📋) — #218, tests: `eng_ext_010_402_*`
+- `ENG.EXT.510.501.COR` `crates/plugin-sdk` MCP tool registry and routing for plugins; each tool carries an `EffectClass` for the MCP policy gate (🧪) — #213/#298, tests: `eng_ext_510_501_*`
 
 **ENG.SRV**
 
 - `ENG.SRV.010.201.SVR` Headless Docker / NAS Server Node — Axum relay, CAS, intake, NTAG424 verify (📋) — prior evidence (unverified, was 🧪): APIs + tests ✅; `Dockerfile` + `docker-compose.nas.yml` + cloudflared present
 - `ENG.SRV.040.206.SVR` `POST /v1/agent/ask` — phone/remote agent-ask relay (`apps/server-node/src/agent_ask.rs`; Iroh to desktop AI plugin, `AGENT_ASK_ALPN`) (📋) — CNTRL-F-019, #145, tests: `eng_srv_040_206_*`
 
-**ENG.QAH**
+**DEV.TST**
 
-- `ENG.QAH.010.101.BLD` Slint UI smoke harness & `@N-####` runner (📋)
-- `ENG.QAH.040.101.BLD` Voice STAGING manual checklist / QA doc (CNTRL-T-016) (📋)
-- `ENG.QAH.050.101.BLD` Release smoke test per OS: `docs/testing/release-smoke.md` plus automated `scripts/release.sh verify` (📋)
+- `DEV.TST.010.101.BLD` Slint UI smoke harness & `@N-####` runner (📋)
+- `DEV.TST.040.101.BLD` Voice STAGING manual checklist / QA doc (CNTRL-T-016) (📋)
+- `DEV.TST.050.101.BLD` Release smoke test per OS: `docs/testing/release-smoke.md` plus automated `scripts/release.sh verify` (📋)
 
-**ENG.OPS**
+**DEV.OPS**
 
-- `ENG.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate (📋)
-- `ENG.OPS.090.101.BLD` Gate: non-owner surfaces read objects only through the access check; nothing edits the access audit trail (📋) — #218, tests: `eng_ops_090_101_*`
-- `ENG.OPS.080.101.BLD` Plugin layout gate: `plugin.toml`, shell feature and registry line per `plugins/*` crate; core never depends on a plugin (📋)
-- `ENG.OPS.100.101.BLD` `scripts/release.sh` builds the Windows release files locally (native on Windows, or cross-compiled from Linux) into the same draft as the Linux files (📋)
-- `ENG.OPS.100.102.BLD` Windows installer: `packaging/windows/central.nsi` builds a per-user installer with a Start menu entry and an uninstaller that keeps the vault (📋)
-- `ENG.OPS.100.201.BLD` `scripts/release.sh promote` turns a smoke-tested batch into the production draft (0.1.0), byte for byte (📋)
+- `DEV.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate (📋)
+- `DEV.OPS.090.101.BLD` Gate: non-owner surfaces read objects only through the access check; nothing edits the access audit trail (📋) — #218, tests: `dev_ops_090_101_*`
+- `DEV.OPS.080.101.BLD` Plugin layout gate: `plugin.toml`, shell feature and registry line per `plugins/*` crate; core never depends on a plugin (📋)
+- `DEV.OPS.100.101.BLD` `scripts/release.sh` builds the Windows release files locally (native on Windows, or cross-compiled from Linux) into the same draft as the Linux files (📋)
+- `DEV.OPS.100.102.BLD` Windows installer: `packaging/windows/central.nsi` builds a per-user installer with a Start menu entry and an uninstaller that keeps the vault (📋)
+- `DEV.OPS.100.201.BLD` `scripts/release.sh promote` turns a smoke-tested batch into the production draft (0.1.0), byte for byte (📋)
 
 ### Status counts
 
@@ -741,7 +741,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 | `CT.DT.VT.001.001` VaultManager bootstrap | `ENG.VLT.210.201.COR` | |
 | `CT.DT.AG.001.001` Pepper agent crate | `AGT.RTR.210.201.COR` | Router trait only → 🧪 |
 | `CT.DT.SY.001.001` Iroh / UCAN | `ENG.SYN.210.401.COR` | |
-| `CT.CX.DV.001.001` Docs / Dewey ingest | `ENG.OPS.010.101.BLD` | Ops/docs gate |
+| `CT.CX.DV.001.001` Docs / Dewey ingest | `DEV.OPS.010.101.BLD` | Ops/docs gate |
 
 Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 
@@ -780,7 +780,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | 9 | Features / Roadmap | Generated; promote only on **passing Rust test + review** |
 | 10 | Grammar order | **`<LLL>.<MMM>.<CCC>.<III>.<PPP>[-NNN]`** — platform trailing. *2026-12-12: renamed SSS→CCC, FFF→III (CNTRL-T-037); codes unchanged.* |
 | 11 | Platform `COR` | Shared Rust core for Desktop/Mobile/Web/Docker |
-| 12 | Platform overrides | `ENG.{VLT,SYN,CAS,VEC,XRT}` + `AGT.RTR` → `COR`; `ENG.SRV` → `SVR`; `ENG.{QAH,OPS}` → `BLD` |
+| 12 | Platform overrides | `ENG.{VLT,SYN,CAS,VEC,EXT}` + `AGT.RTR` → `COR`; `ENG.SRV` → `SVR`; `DEV.{TST,OPS}` → `BLD` |
 | 13 | Former 95% `DSK` | `DSK` = desktop shell/screens only; not shared crates |
 
 **Locked:** codes + promotion rule + trailing-platform grammar. Statuses reset to 📋. Sprint plan owns test-driven promotion.
@@ -841,7 +841,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | widget · Space links | `SHL.SPC.110.203.DSK` |
 | New object (rail) + `420` create cluster | `SHL.SPC.120.202.DSK`, `SHL.SPC.420.101–204`, `420.301`, `420.401.DSK` |
 | type page Templates button | `CVS.SCM.410.104.DSK` |
-| tempo-widget / tempo-bar | `TOL.TIM.310.101.DSK`, `TOL.TIM.150.101.DSK` |
+| tempo-widget / tempo-bar | `PLG.TPO.310.101.DSK`, `PLG.TPO.150.101.DSK` |
 
 **Retired (index only):** `SHL.SPC.420.302.DSK` (type filter chips), `SHL.TOP.130.201.DSK` (top bar + New).
 

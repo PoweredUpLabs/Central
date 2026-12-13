@@ -1,4 +1,4 @@
-//! Dewey: `PLG.AIX.510.401.COR`, `PLG.AIX.510.501.COR` — agent policy gate, runs, Undo,
+//! Dewey: `AGT.RUN.510.401.COR`, `AGT.RUN.510.501.COR` — agent policy gate, runs, Undo,
 //! approvals, Stop all and Rules (CNTRL-F-015 / #141).
 
 use std::collections::BTreeMap;
@@ -151,9 +151,9 @@ fn ctx() -> RunContext {
     }
 }
 
-/// Dewey: `PLG.AIX.510.401.COR`
+/// Dewey: `AGT.RUN.510.401.COR`
 #[test]
-fn plg_aix_510_401_policy_gate_runs_undo_approvals_and_stop_all() {
+fn agt_run_510_401_policy_gate_runs_undo_approvals_and_stop_all() {
     // --- Policy gate: defaults by effect class, scope and overrides that only tighten.
     let mut scope = AgentScope::new(["home"]);
     assert_eq!(
@@ -432,9 +432,9 @@ fn plg_aix_510_401_policy_gate_runs_undo_approvals_and_stop_all() {
     assert_eq!(after.status, RunStatus::Stopped);
 }
 
-/// Dewey: `PLG.AIX.510.502.COR`
+/// Dewey: `AGT.RUN.510.502.COR`
 #[test]
-fn plg_aix_510_502_delegate_refusals_and_task_creation() {
+fn agt_run_510_502_delegate_refusals_and_task_creation() {
     use central_plugin_ai::agent::hub::delegate::{
         delegate_through_gate, refusal_reason, DelegateContext, DelegateOutcome,
     };
@@ -495,9 +495,9 @@ fn plg_aix_510_502_delegate_refusals_and_task_creation() {
     }
 }
 
-/// Dewey: `PLG.AIX.510.501.COR`
+/// Dewey: `AGT.RUN.510.501.COR`
 #[test]
-fn plg_aix_510_501_rules_join_the_system_prompt_in_order() {
+fn agt_run_510_501_rules_join_the_system_prompt_in_order() {
     let host = MemHost::new();
     host.add("home", RULE_TYPE, "Answer in English", json!({}));
     host.add(

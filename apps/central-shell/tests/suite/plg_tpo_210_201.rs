@@ -4,8 +4,8 @@ use common::label;
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 
-/// Dewey: `TOL.TIM.210.201.DSK`
-pub fn tol_tim_210_201_mount_auto_scheduler() {
+/// Dewey: `PLG.TPO.210.201.DSK`
+pub fn plg_tpo_210_201_mount_auto_scheduler() {
     let placed = tool_time_engine::auto_schedule(
         &tool_time_engine::sample_timeline_blocks(),
         &tool_time_engine::sample_unscheduled_tasks(),
@@ -77,16 +77,16 @@ pub fn tol_tim_210_201_mount_auto_scheduler() {
     assert!(overflow.is_empty());
 
     common::with_shell(|window| async move {
-        assert!(label(&window, "TOL.TIM.210.201.DSK").is_empty());
+        assert!(label(&window, "PLG.TPO.210.201.DSK").is_empty());
         window
             .global::<central_shell::CentralUiBridge>()
             .set_active_view_tab("timeline".into());
-        let control = label(&window, "TOL.TIM.210.201.DSK");
+        let control = label(&window, "PLG.TPO.210.201.DSK");
         assert_eq!(control.len(), 1);
         assert_eq!(control[0].accessible_value().as_deref(), Some("idle"));
         assert!(control[0].size().height > 20.0);
         control[0].single_click(PointerEventButton::Left).await;
-        let control = label(&window, "TOL.TIM.210.201.DSK");
+        let control = label(&window, "PLG.TPO.210.201.DSK");
         assert_eq!(
             control[0].accessible_value().as_deref(),
             Some("mounted:600")

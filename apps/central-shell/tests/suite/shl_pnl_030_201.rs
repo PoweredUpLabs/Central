@@ -1,4 +1,4 @@
-//! Dewey: `CVS.PNL.030.201.DSK` — setup modal footer: Back, Next, Cancel, Done (CNTRL-F-050).
+//! Dewey: `SHL.PNL.030.201.DSK` — setup modal footer: Back, Next, Cancel, Done (CNTRL-F-050).
 //!
 //! Next sends what was typed first, then moves on; Back goes back; Done closes. Cancel
 //! closes without sending what was typed.
@@ -13,8 +13,8 @@ mod plugins;
 #[path = "common/setup_plugin.rs"]
 mod setup_plugin;
 
-const FRAME: &str = "CVS.PNL.030.001.DSK";
-const FOOTER: &str = "CVS.PNL.030.201.DSK";
+const FRAME: &str = "SHL.PNL.030.001.DSK";
+const FOOTER: &str = "SHL.PNL.030.201.DSK";
 
 fn values(window: &central_shell::CentralShell, label: &str) -> Vec<String> {
     ElementHandle::find_by_accessible_label(window, label)
@@ -41,7 +41,7 @@ fn open(window: &central_shell::CentralShell) {
         );
 }
 
-pub fn cvs_pnl_030_201_footer_moves_steps_and_closes() {
+pub fn shl_pnl_030_201_footer_moves_steps_and_closes() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {

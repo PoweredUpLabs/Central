@@ -61,9 +61,9 @@ impl central_plugin_ai::agent::provider::AgentProvider for MockAgent {
     fn cancel(&self) {}
 }
 
-/// Dewey: `PLG.AIX.650.101.COR`
+/// Dewey: `AGT.CTK.650.101.COR`
 #[tokio::test]
-async fn plg_aix_650_101_voice_turn_phases() {
+async fn agt_ctk_650_101_voice_turn_phases() {
     let focus = AudioFocus::new();
     let a = ConversationId("conv-a".into());
     let b = ConversationId("conv-b".into());
@@ -88,9 +88,9 @@ async fn plg_aix_650_101_voice_turn_phases() {
     assert!(!result.assistant_text.is_empty());
 }
 
-/// Dewey: `PLG.AIX.650.102.COR`
+/// Dewey: `AGT.CTK.650.102.COR`
 #[tokio::test]
-async fn plg_aix_650_102_barge_in_aborts_tts() {
+async fn agt_ctk_650_102_barge_in_aborts_tts() {
     let policy = BargeInPolicy::default();
     assert!(policy.should_interrupt(SessionState::Speaking, true, 250));
 

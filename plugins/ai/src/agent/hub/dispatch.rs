@@ -1,4 +1,4 @@
-//! Task dispatcher: runs delegated Tasks (`PLG.AIX.510.502.COR`).
+//! Task dispatcher: runs delegated Tasks (`AGT.RUN.510.502.COR`).
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};

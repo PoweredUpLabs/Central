@@ -1,6 +1,6 @@
 # macOS releases
 
-**Dewey:** platform `MAC` · proposed `ENG.OPS.060.103.MAC`
+**Dewey:** platform `MAC` · proposed `DEV.OPS.060.103.MAC`
 
 **Status:** Stub. Nothing builds for macOS yet.
 

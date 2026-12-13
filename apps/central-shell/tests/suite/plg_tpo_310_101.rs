@@ -1,8 +1,8 @@
-/// Dewey: `TOL.TIM.310.101.DSK`
+/// Dewey: `PLG.TPO.310.101.DSK`
 ///
 /// Shell dock billable bento is deferred (plugin toolbar). Timer engine + topbar pill stay covered
-/// by `tol_tim_350_201`.
-pub fn tol_tim_310_101_active_billable_timer() {
+/// by `plg_tpo_350_201`.
+pub fn plg_tpo_310_101_active_billable_timer() {
     let mut timer = tool_time_engine::BillableTimer::new();
     assert!(!timer.is_running());
     assert_eq!(timer.pill_label(0), "0:00");
