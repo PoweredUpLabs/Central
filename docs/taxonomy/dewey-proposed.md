@@ -142,7 +142,7 @@ Plugins, including the connector subtype (bank, mail, calendar, hardware, MCP) a
 | Module | Full name | Covers | Status |
 |---|---|---|---|
 | `AGT.CMD` | Agent CC Command Center | Agent CC: the global agent space, its chat and canvas. Absorbs the deprecated `APP.AGT` and, from the retired `AGT.DRW`, the drawer chrome and the object-context chat. The chat docks as a panel in an `SHL.PNL` slot (inspector lower section, or the bottom row). | Adopted |
-| `AGT.OBJ` | Agent Object View | Space-scoped agent object view. | Adopted |
+| `AGT.PRF` | Agent Profile | Each agent's own profile (`plugins/ai/ui/agt/obj.slint`): system prompt, routing and temperature, Space memory lock, tool grants, conversation thread, approval card. Sub-code numbers unchanged. Was `AGT.OBJ` (Agent Object View). | Proposed rename |
 | `AGT.RTR` | Model Router & Memory | Dual-model router, provider layer, ACP adapter, outside MCP client, one-shot CLI (`plugins/ai/src/agent/`). Lives only in the `agt` crate; nothing in core may depend on it. | Adopted |
 | `AGT.BYK` | Bring-Your-Own Keys | Bring-your-own AI provider keys for the agent. Was `PLG.BYK`. | Proposed move |
 | `AGT.VCE` | Voice Providers | Voice model providers: STT and TTS, including the remote speech endpoints (`PLG.AIX.610.103`, `630.104`). Was `PLG.VCE`. | Proposed move |
@@ -442,6 +442,7 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `APP.AGT.210.201.DSK` (Agent CC canvas slot, deprecated) | **`AGT.CMD.210.206.DSK`** | CNTRL-T-042, #375, 2026-12-13 |
 | `AGT.ARB` (CRDT Conflict Arbiter, retired) | **`SHL.CFL`** (Conflict Card) | CNTRL-T-042, #375, 2026-12-13 |
 | `AGT.DRW` (Co-Pilot Drawer, retired) | **`AGT.CTK`** (voice parts) and **`AGT.CMD`** (drawer chrome, object-context chat) | CNTRL-T-042, #375, 2026-12-13 |
+| `AGT.OBJ` (Agent Object View) | **`AGT.PRF`** (Agent Profile); all `AGT.OBJ.*` sub-codes keep CCC.III.PPP | CNTRL-T-042, #375, 2026-12-13 |
 | `SHL.TOP.140.101.DSK` (sync pill, old title bar code) | **`SHL.ARL.140.101.DSK`** (top right of the app rail) | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.LDG` (Ledger-Finance, retired) | **`APP.LDG`** (Ledger) | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.BIL` (Billbot Invoicing, retired) | **`PLG.INV`** (Invoicing) | CNTRL-T-042, #375, 2026-12-13 |
@@ -756,6 +757,30 @@ Both overlap flags from the previous batch are resolved: the drawer no longer co
 **Ambiguity to confirm:** the instruction named "the app rail (dock)". This doc uses `SHL.ARL` (App Rail, the rail for the open app) and not `SHL.DOK` (Dock, the leftmost rail of apps and channels).
 
 **Migration hazards:** `dewey.md` and the shell tests still carry `SHL.TOP.140.101` (`shl_top_140_101.rs`, and `shl_top_140_301.rs` for the same pill); `ui/topbar/sync-pill.slint` and `set_topbar_sync_status` live in the top bar today and move with the pill. The rail needs a top-right slot that hides with the rail.
+
+### AGT.OBJ renamed to AGT.PRF (2026-12-13)
+
+**(proposed)** `AGT.OBJ` (Agent Object View) is renamed **`AGT.PRF`** (Agent Profile): each agent's own profile with prompt, routing, memory lock, tool grants, chat thread and approval card. Sub-code numbers are kept; only the `AGT.OBJ` prefix changes to `AGT.PRF`.
+
+Sub-codes (from `dewey.md` and `roadmap.md`; the last two are not in `dewey.md` §AGT.OBJ): `110.401` system prompt editor, `110.402` temperature and routing, `110.403` Space memory lock, `110.404` tool grants, `210.501` persistent conversation thread, `210.502` agent-to-agent query hooks, `310.201` approval card, `110.405` credentials stay on the host, `210.503` create and bulk edit in invited Spaces.
+
+**Still using the old name (checked in the repo, nothing changed here):**
+
+| Where | What |
+|---|---|
+| `plugins/ai/ui/agt/obj.slint` | file name; component `AgtObjectView`; 7 `accessible-label`s `AGT.OBJ.*` |
+| `plugins/ai/ui/agt/workspace.slint` | imports `obj.slint`, uses `AgtObjectView` |
+| `plugins/ai/ui/agt/safety.slint` | 2 labels `AGT.OBJ.310.201.DSK` |
+| `plugins/ai/src/agent/policy.rs`, `plugins/ai/src/assistant.rs` | code comments citing `AGT.OBJ.110.404`, `310.201`, `210.503` |
+| `plugins/ai/tests/suite/agt_obj_*.rs` (7 files), `plugins/ai/tests/agt.rs` | test file and function names, plus `AgtObjectView::...` ids and `AGT.OBJ` labels in assertions |
+| `apps/central-shell/tests/agt_mkt_tol.rs`, `plugin_ai.rs`, `suite/agt_obj_210_503.rs`, `suite/s59_roadmap_name_stubs.rs` | test names `agt_obj_*` (including `110_405`, `210_503`) |
+| `crates/db-core/src/sprint25/mod.rs` | string match on `"AGT.OBJ.110.405.DSK"` (lines ~135, ~172): core code keyed on the old code |
+| `docs/taxonomy/dewey.md` | §AGT.OBJ heading and 7 codes, `SHL.SPC.210.201` line, `AGT.CMD.210.204` (cites `obj.slint`), a changelog row |
+| `docs/taxonomy/v4-remap-from-v2.yaml` | 6 `new: AGT.OBJ.*` entries |
+| `docs/roadmap.md`, `docs/sprint-plan.md`, `docs/developers/sdk/extension-types.md`, `CHANGELOG.md`, `Design/design-process/screen-inventory.md` | code mentions |
+| `kanban-*.json` | no `AGT.OBJ` hits in the lines checked; not exhaustive |
+
+**Hazard:** the `db-core` string match in `sprint25/mod.rs` is core code that depends on an AGT code; renaming the code string changes core behaviour and ties in with the rule that nothing in core may depend on `AGT`. The rename of files, tests and labels waits for a code PR. This is a doc-only proposal.
 
 ### Views (stub codes)
 
@@ -1224,6 +1249,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | **AGT.OBJ renamed to AGT.PRF** (proposed): Agent Object View becomes Agent Profile (prompt, routing, memory lock, tool grants, chat thread, approval card). Sub-code numbers kept. Superseded row added; old-name references in code, files and tests listed in the scaffold section, none changed. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Sync pill placement.** The sync pill and its conflict card (`SHL.CFL`) sit at the top right of the app rail (`SHL.ARL`), not in the title bar or the canvas top bar; they fold away and hide with the rail. Sync pill code `SHL.TOP.140.101` (`SHL.TTL.140.101` after the SHL batch) becomes `SHL.ARL.140.101`. Legend (`SHL.ARL`, `SHL.CFL`), superseded row and hazards updated; "app rail (dock)" read as `SHL.ARL`, not `SHL.DOK` (to confirm). | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **AGT follow-up batch** (proposed). `AGT.ARB` retired: the conflict card moves to the shell as new `SHL.CFL` next to the sync pill, shown only when sync cannot settle a clash; sync arbitration stays in core; AGT calls the shell card. `AGT.DRW` retired: voice parts (`110.101`, `150.301`, `210.502`) go to `AGT.CTK`, drawer chrome and object-context chat to `AGT.CMD`. Inspector layout: `SHL.INS` on top, Agent CC chat docked as an `SHL.PNL` panel (inspector lower section, or bottom row when needed). The old agent name dropped from this file; Agent CC is `AGT.CMD`. Legend, superseded rows and hazards updated. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **AGT batch** (proposed). `APP.AGT` deprecated, folded into `AGT` (Agent CC UI is `AGT.CMD`; slot `210.201` becomes `AGT.CMD.210.206`). AGT crate folder `agt/`; skills in `agt/skills/`. `AGT.RTR` lives only in the agt crate, nothing in core may depend on it (core-engine listing to be fixed in `dewey.md` on promotion). Old `PLG.AIX.*` slots re-mapped into `AGT.RUN` (new), `AGT.VCE`, `AGT.CTK`. Checked `AGT.DRW` (Central Talk drawer, 5 codes) and `AGT.ARB` (one conflict-card UI over core `db-core` conflict handling): overlaps flagged, not changed. Legend, scaffold, folder plan and superseded rows updated. | CNTRL-T-042, #375, #376 |
