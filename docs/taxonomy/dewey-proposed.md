@@ -18,6 +18,159 @@
 
 From here on, version bumps on this document follow the rules above.
 
+## Legend
+
+Segment codes used in this file. **LLL** = layer, **MMM** = module (written `LLL.MMM`); component (CCC), implementation (III) and platform (PPP) codes follow in the full address `LLL.MMM.CCC.III.PPP`. Status: **Adopted** = in `dewey.md` and the YAML registries today; the other values are **proposed** in this file and not adopted until Powerline approves.
+
+**Maintenance rule:** every batch that adds, renames, moves or retires a layer or module must update this legend in the same commit, and add a Changelog line.
+
+### `SHL` — Shell Frame
+
+Persistent chrome of the app: dock, app rail, title and top bars, inspector, settings, widgets, start menu.
+
+| Module | Full name | Covers | Status |
+|---|---|---|---|
+| `SHL.ENT` | Vault Entry | Vault unlock and entry: vault key field and the first window the user sees. Was `SHL.HST` (Window Host & Design Tokens). | Proposed rename |
+| `SHL.TUT` | Tutorial | Tutorial and getting-started flow (stub). | Proposed |
+| `SHL.DOK` | Dock | The dock of apps and channels (leftmost rail). Was `SHL.CHN` (Zone 1 Channels Rail). | Proposed rename |
+| `SHL.ARL` | App Rail | The rail for the open app: spaces, types and nav links. Was `SHL.SPC` (Zone 2 Space Sidebar). | Proposed rename |
+| `SHL.TTL` | Title Bar | Title bar: the Central menu and the tab bar. Was `SHL.TOP`. | Proposed rename |
+| `SHL.TOP` | Top Bar | The new top bar (second of the two bars). Reuses the retired code `SHL.TOP`. | Proposed |
+| `SHL.INS` | Inspector | Right sidebar and anything that pops out of it. Was `SHL.RSB` (Zone 5 Right Sidebar). | Proposed rename |
+| `SHL.WGT` | Widgets | Widgets, defined once and reused by the app rail, inspector, dashboards and other layouts. | Proposed |
+| `SHL.SET` | Settings & Vault Admin | Settings windows and vault administration. | Adopted |
+| `SHL.STM` | Start Menu | Start menu (stub). | Proposed |
+| `SHL.PNL` | Panels | Layout panels and slots that things are pinned to (inspector side, bottom row, dashboard areas); widgets and plugin views draw inside them. Moved from `CVS.PNL`. | Proposed move |
+| `SHL.SHR` | Share | Two-function share button: share out, and view or edit permissions. Part of retired `CVS.SHR`. | Proposed |
+
+### `CVS` — Core Canvas
+
+Zone 4 workspace modes: block editor, views, dashboards, query views, schema.
+
+| Module | Full name | Covers | Status |
+|---|---|---|---|
+| `CVS.BLK` | Block Editor | Block editor canvas: notes, blocks, object header and properties. | Adopted |
+| `CVS.DSH` | Dashboard Canvas | Dashboards and bento layouts on the canvas. | Adopted |
+| `CVS.QRY` | Query Views Engine | Query views over objects. | Adopted |
+| `CVS.SCM` | Schema, Types & Templates | Object types, properties, templates and the type library. | Adopted |
+| `CVS.TBL` | Table View | Table view. | Proposed |
+| `CVS.KAN` | Kanban View | Kanban view. | Proposed |
+| `CVS.CAL` | Calendar View | Calendar view. Replaces the earlier stub `CVS.CLD`; shares the mnemonic with `TOL.CAL`. | Proposed |
+| `CVS.GRD` | Grid View | Grid view. | Proposed |
+| `CVS.GPH` | Graph View | Graph view. | Proposed |
+
+### `ENG` — Engines & Ops
+
+Headless Rust engines (vault, sync, media, vectors, Wasm host, server) plus build, QA and docs tooling.
+
+| Module | Full name | Covers | Status |
+|---|---|---|---|
+| `ENG.VLT` | Vault Core | Vault core: objects, types, properties, CRDT store (`crates/db-core`). | Adopted |
+| `ENG.SYN` | P2P Sync & UCAN | Peer-to-peer sync: Ed25519, UCAN, Iroh QUIC (`crates/db-sync`). | Adopted |
+| `ENG.CAS` | CAS Media | Content-addressed media: BLAKE3, thumbnails, lazy fetch (`crates/storage-cas`). | Adopted |
+| `ENG.VEC` | Vector Store | Vector store for AI memory (`plugins/ai/src/memory`). | Adopted |
+| `ENG.XRT` | Wasm/IPC Host | Wasm and IPC extension host plus the plugin SDK (`crates/ext-runtime`, `crates/plugin-sdk`). | Adopted |
+| `ENG.SRV` | Headless Server Node | Headless Docker / NAS server node: relay, CAS, intake, agent-ask (`apps/server-node`). | Adopted |
+| `ENG.QAH` | Smoke QA | Smoke QA harness and release smoke tests. | Adopted |
+| `ENG.OPS` | DevOps & Docs | Build, release, Dewey validators, gates, docs. | Adopted |
+| `ENG.PRM` | Permissions & Sharing Data | Sharing and permissions data: a "where it's shared" property on every object plus a permissions table; works headless. Data half of retired `CVS.SHR`. | Proposed |
+
+### `TOL` — Installed Tools
+
+In-shell tools installed as extensions (ledger, billing, time engine, voting, calculators).
+
+| Module | Full name | Covers | Status |
+|---|---|---|---|
+| `TOL.LDG` | Ledger-Finance | Ledger and finance tool (`extensions/tool-ledger-finance`). | Adopted |
+| `TOL.BIL` | Billbot Invoicing | Invoicing tool (`extensions/tool-billbot`). | Adopted |
+| `TOL.TIM` | Time-Engine | Time engine and time blocking (`extensions/tool-time-engine`). | Adopted |
+| `TOL.VOT` | Community-Engine Voting | Community voting engine tool (`extensions/tool-community-engine`). | Adopted |
+| `TOL.CAL` | Finance & Tax Calculators | Finance and tax calculators. | Adopted |
+
+### `PCK` — Installed Packs
+
+Installed packs and templates (CRM, journal); one crate per pack.
+
+| Module | Full name | Covers | Status |
+|---|---|---|---|
+| `PCK.CRM` | Sovereign CRM Pack | First-party CRM pack. | Adopted |
+| `PCK.JRN` | Second-Brain Journal Pack | First-party journal pack. | Adopted |
+
+### `PLG` — Installed Plugins & Connectors
+
+Plugins, including the connector subtype (bank, mail, calendar, hardware, MCP) and AI plugins.
+
+| Module | Full name | Covers | Status |
+|---|---|---|---|
+| `PLG.BNK` | Banking-Sync | Bank sync connector (`plugins/finance`). | Adopted |
+| `PLG.GML` | Gmail | Gmail connector. | Adopted |
+| `PLG.GCL` | Google Calendar | Google Calendar connector. | Adopted |
+| `PLG.NFC` | Solana-NFC Hardware | NFC hardware connector (`extensions/hw-solana-nfc`). | Adopted |
+| `PLG.MED` | Media-Automation | Media automation connector (`extensions/hw-media-automation`). | Adopted |
+| `PLG.ATP` | Anytype MCP | Anytype MCP connector (`extensions/conn-anytype-mcp`). | Adopted |
+| `PLG.AIX` | Central AI Plugin | Central AI plugin (`plugins/ai`); pending move to `APP.AGT`. | Adopted |
+| `PLG.GIT` | GitHub Projects | GitHub Projects connector. | Proposed |
+| `PLG.BYK` | Bring-Your-Own Keys | Bring-your-own AI provider keys (connector) for Agent CC. | Proposed |
+| `PLG.VCE` | Voice Providers | Voice model providers: STT and TTS (connector). | Proposed |
+| `PLG.CTK` | Central Talk | Central Talk: full companion plugin with own GUI and backend binaries. | Proposed |
+
+### `AGT` — Agent & Agent Spaces
+
+Agent runtime and Agent Spaces (command space, object view, drawer, router, arbiter, skills).
+
+| Module | Full name | Covers | Status |
+|---|---|---|---|
+| `AGT.CMD` | Global Agent Command Space | Global agent space (Pepper HQ until PR #372 merges, then Agent CC). | Adopted |
+| `AGT.OBJ` | Agent Object View | Space-scoped agent object view. | Adopted |
+| `AGT.DRW` | Co-Pilot Drawer | Slide-over co-pilot drawer. | Adopted |
+| `AGT.RTR` | Model Router & Memory | Dual-model router and memory (`plugins/ai/src/agent/pepper.rs`). | Adopted |
+| `AGT.ARB` | CRDT Conflict Arbiter | CRDT conflict arbiter. | Adopted |
+| `AGT.SKL` | Skills | Agent skills; agent-only, not listed in the Marketplace. | Proposed |
+
+### `APP` — Applications
+
+Dock applications with their own lifecycle and UI surfaces (first- and third-party).
+
+| Module | Full name | Covers | Status |
+|---|---|---|---|
+| `APP.AGT` | Agent CC | Agent CC / Central agent dock app. | Proposed |
+| `APP.HST` | Shell App | Candidate: `central-shell` as a dock app (conflicts with the core scaffold). | Candidate |
+| `APP.SRV` | Server App | Candidate: `server-node` as a headless app (conflicts with the core scaffold). | Candidate |
+| `APP.GIT` | GitHub Kanban App | Candidate: `central-github-kanban` CLI as an app. | Candidate |
+| `APP.TIM` | Tempo App | Candidate: Tempo taskbar, Wear OS and phone apps. | Candidate |
+
+### `MKT` — Marketplace
+
+Universal storefront for discovering and installing extensions; one tab per extension kind.
+
+| Module | Full name | Covers | Status |
+|---|---|---|---|
+| `MKT.STR` | Storefront Frame & Search | Storefront frame and search; no listings of its own. | Adopted |
+| `MKT.HUB` | Hubs Tab | Hubs tab: hub hosts and hub-published community. | Adopted |
+| `MKT.PCK` | Packs Tab | Packs tab: installed packs. | Adopted |
+| `MKT.PLG` | Plugins Tab | Plugins tab: plugins including connectors. | Adopted |
+| `MKT.TOL` | Tools Tab | Tools tab: tools only. | Adopted |
+| `MKT.TMP` | Templates Tab | Templates tab, templates only. | Deferred |
+| `MKT.APP` | Apps Tab | Apps tab, apps only. | Proposed |
+| `MKT.THB` | Hubs Tab (old) | Old hubs tab code; use `MKT.HUB`. | Retired |
+| `MKT.TPK` | Packs Tab (old) | Old packs tab code; use `MKT.PCK`. | Retired |
+| `MKT.TTL` | Tools Tab (old) | Old tools tab code; use `MKT.TOL`. | Retired |
+| `MKT.TPL` | Plugins Tab (old) | Old plugins tab code; use `MKT.PLG` (plugins) or `MKT.TMP` (templates). | Retired |
+
+### `HUB` — Community Hub
+
+Community hub and contributions that feed the Unified Library.
+
+| Module | Full name | Covers | Status |
+|---|---|---|---|
+| `HUB.CUS` | Custom User-Hosted Hub | User-hosted community hub. | Adopted |
+| `HUB.TMP` | Community Templates | Community surface templates (dashboards, canvas presets). | Proposed |
+| `HUB.COM` | Community Types & Properties | Community-uploaded object types and properties. | Proposed |
+| `HUB.SWS` | Shared Workspaces | Shared community workspaces. | Proposed |
+| `HUB.PCK` | Community Packs | Community pack upload and publish. | Proposed |
+| `HUB.LYT` | Layouts & Dashboards | Layout and dashboard product contributions. | Proposed |
+| `HUB.TOL` | Community Tools | Community tool upload and publish. | Proposed |
+
 ## Changelog
 
 ### 1.0.0 (2026-12-12)
@@ -42,10 +195,10 @@ Historical per-topic proposal sections below predate document semver pairing wit
 
 | Topic | Decision |
 |---|---|
-| **Templates mnemonic** | **`TPL` retired.** Storefront **`MKT.TPL.*` → `MKT.PLG.*`** (plugins tab). **`MKT.TMP`** = deferred **templates-only** tab. **`HUB.TPL.*` → `HUB.TMP.*`**. Remap: `tplRetired20261212` in `v4-remap-from-v2.yaml`. |
-| **Plugins tab mnemonic** | **`MKT.PLG`** adopted (layer **`PLG`**). Connector-subtype plugins stay on this tab (**`MKT.CNP` withdrawn**). |
-| **Tools tab** | **`MKT.TOL` adopted** (Joshua 2026-12-12). **`MKT.TTL` retired #213** → **`MKT.TOL` reinstated**; Tools chip **removed** from **`MKT.PLG.110.101`**. Remap: `mktTtlToTolReinstated20261212`. |
-| **Aligned (no change)** | **`PCK` / `HUB.PCK` / `MKT.PCK`**; **`LYT` / `HUB.LYT`**; **`HUB.COM`** (not COM layer). |
+| **Templates mnemonic** | **`TPL` retired.** Storefront **`MKT.TPL.*` → `MKT.PLG.*`** (plugins tab). **`MKT.TMP` (Templates Tab)** = deferred **templates-only** tab. **`HUB.TPL.*` → `HUB.TMP.*`**. Remap: `tplRetired20261212` in `v4-remap-from-v2.yaml`. |
+| **Plugins tab mnemonic** | **`MKT.PLG` (Plugins Tab)** adopted (layer **`PLG`**). Connector-subtype plugins stay on this tab (**`MKT.CNP` (retired) withdrawn**). |
+| **Tools tab** | **`MKT.TOL` (Tools Tab) adopted** (Joshua 2026-12-12). **`MKT.TTL` (Tools Tab (old)) retired #213** → **`MKT.TOL` (Tools Tab) reinstated**; Tools chip **removed** from **`MKT.PLG.110.101`**. Remap: `mktTtlToTolReinstated20261212`. |
+| **Aligned (no change)** | **`PCK` / `HUB.PCK` (Community Packs) / `MKT.PCK` (Packs Tab)**; **`LYT` / `HUB.LYT` (Layouts & Dashboards)**; **`HUB.COM` (Community Types & Properties)** (not COM layer). |
 
 ---
 
@@ -91,13 +244,13 @@ Recorded from Powerline review of PR #367. **Five type tabs (Joshua 2026-12-12):
 
 | Current code (adopted, unchanged today) | Likely target module | Notes |
 |---|---|---|
-| `PLG.AIX.610.103.COR` | **`PLG.CTK`** **(candidate)** | Remote STT (`POST /v1/audio/transcriptions`) |
-| `PLG.AIX.630.104.COR` | **`PLG.CTK`** **(candidate)** | Remote TTS (`POST /v1/audio/speech`) |
-| `PLG.AIX.650.101.COR` | **`PLG.CTK`** **(candidate)** | Voice turn loop (STT → agent → TTS) |
-| `PLG.AIX.650.102.COR` | **`PLG.CTK`** **(candidate)** | Barge-in |
-| `PLG.AIX.650.103.COR` | **`PLG.CTK`** **(candidate)** | Voice grantees / STT-TTS enablement |
-| `PLG.AIX.650.104.COR` | **`PLG.CTK`** **(candidate)** | Live turn loop (mock HTTP) |
-| `PLG.AIX.650.105.COR` | **`PLG.CTK`** **(candidate)** | Live turn blocked when grantee disabled |
+| `PLG.AIX.610.103.COR` | **`PLG.CTK` (Central Talk)** **(candidate)** | Remote STT (`POST /v1/audio/transcriptions`) |
+| `PLG.AIX.630.104.COR` | **`PLG.CTK` (Central Talk)** **(candidate)** | Remote TTS (`POST /v1/audio/speech`) |
+| `PLG.AIX.650.101.COR` | **`PLG.CTK` (Central Talk)** **(candidate)** | Voice turn loop (STT → agent → TTS) |
+| `PLG.AIX.650.102.COR` | **`PLG.CTK` (Central Talk)** **(candidate)** | Barge-in |
+| `PLG.AIX.650.103.COR` | **`PLG.CTK` (Central Talk)** **(candidate)** | Voice grantees / STT-TTS enablement |
+| `PLG.AIX.650.104.COR` | **`PLG.CTK` (Central Talk)** **(candidate)** | Live turn loop (mock HTTP) |
+| `PLG.AIX.650.105.COR` | **`PLG.CTK` (Central Talk)** **(candidate)** | Live turn blocked when grantee disabled |
 
 Remaining **`PLG.AIX.*`** (manifest, agent policy, rules, delegate, child supervisor, …) **candidates for `APP.AGT`** — full **`PLG.AIX.*` → `APP.AGT.*` / `PLG.CTK.*` map** drafted in follow-up PR.
 
@@ -106,14 +259,14 @@ Remaining **`PLG.AIX.*`** (manifest, agent policy, rules, delegate, child superv
 | Item | Action | Semver |
 |---|---|---|
 | **`PLG.AIX.*` → `APP.AGT.*`** | Draft full slot mapping in follow-up PR | **MAJOR** at promotion (next major, e.g. **1.0.0** on `dewey.md`) |
-| Agent CC companion crates | `PLG.BYK` / `PLG.VCE` connector plugins; `PLG.CTK` full plugin + binaries | MINOR/MAJOR per slot |
+| Agent CC companion crates | `PLG.BYK` (Bring-Your-Own Keys) / `PLG.VCE` (Voice Providers) connector plugins; `PLG.CTK` (Central Talk) full plugin + binaries | MINOR/MAJOR per slot |
 
 ### Deferred `MKT` modules (not withdrawn)
 
 | Code | Meaning | Source |
 |---|---|---|
-| `MKT.TMP` | Dedicated **templates-only** tab (`HUB.TMP` listings, layout products when typed as templates) | **Deferred**. *Formerly `MKT.HCT`.* |
-| `MKT.APP` | **Apps-only** tab (`APP.*`) | **Proposed** only. |
+| `MKT.TMP` (Templates Tab) | Dedicated **templates-only** tab (`HUB.TMP` (Community Templates) listings, layout products when typed as templates) | **Deferred**. *Formerly `MKT.HCT`.* |
+| `MKT.APP` (Apps Tab) | **Apps-only** tab (`APP.*`) | **Proposed** only. |
 
 ### 7. Tools tab reinstated (`MKT.TOL`)
 
@@ -131,10 +284,10 @@ Remaining **`PLG.AIX.*`** (manifest, agent policy, rules, delegate, child superv
 |---|---|---|
 | **App** | **`APP.*` (proposed)** | **`MKT.APP` (proposed)** only. |
 | **Skill** | **`AGT.SKL` (proposed)** | Agent CC only — **not** on **`MKT.*`**. |
-| **Layout / dashboard product** | **`HUB.LYT` (proposed)** | No tab; future **`MKT.TMP`** and/or pack paths. |
+| **Layout / dashboard product** | **`HUB.LYT` (proposed)** | No tab; future **`MKT.TMP` (Templates Tab)** and/or pack paths. |
 | **Extension catch-all** | **`extensions/<id>/`**, **`hw-*`** | Local / pack dep. until listed. |
 | **Unified Library browse** | **`CVS.SCM` (proposed)** | Settings content model — not **`MKT`**. |
-| **Community template (atomic)** | **`HUB.TMP` (proposed)** | No **`MKT.TMP`** UI yet. |
+| **Community template (atomic)** | **`HUB.TMP` (proposed)** | No **`MKT.TMP` (Templates Tab)** UI yet. |
 
 ### Violations (product UI / registry)
 
@@ -167,32 +320,32 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 
 | Code | Source | One-line meaning |
 |---|---|---|
-| `APP` | #370, CNTRL-T-041 | **LLL layer** — first- and third-party **applications** with own lifecycle and UI surfaces (dock, taskbar, Wear OS, phone). |
-| `APP.AGT` | #369, CNTRL-F-083 | **MMM (proposed)** — **Agent CC / Central agent** app (dock App; absorbs today’s `plugins/ai` product over time). |
-| `PLG.AIX` → `APP.AGT` | #369, PR #367 | **Migration plan** — `PLG.AIX.*` slot map to `APP.AGT.*` drafted in follow-up; **MAJOR** at promotion. Codes unchanged this PR — **Approved by Joshua (Powerline), 2026-12-12**. |
-| `PLG.BYK` | #369, PR #367 | **MMM (proposed)** — **connector subtype** — bring-your-own AI provider keys for Agent CC. *Powerline decision.* Collision check: no `PLG.BYK` in repo. |
-| `PLG.VCE` | #369, PR #367 | **MMM (proposed)** — **connector subtype** — voice model connectors (STT/TTS providers). *Powerline decision.* No `PLG.VCE` collision. |
-| `PLG.CTK` | #369, PR #367 | **MMM (proposed)** — **Central Talk** companion **plugin** (not connector subtype): GUI, backend binaries, own crate; **`binary_distribution`** **(proposed)**. **Approved by Joshua (Powerline), 2026-12-12.** No `PLG.CTK` collision. |
+| `APP` (Applications) | #370, CNTRL-T-041 | **LLL layer** — first- and third-party **applications** with own lifecycle and UI surfaces (dock, taskbar, Wear OS, phone). |
+| `APP.AGT` (Agent CC) | #369, CNTRL-F-083 | **MMM (proposed)** — **Agent CC / Central agent** app (dock App; absorbs today’s `plugins/ai` product over time). |
+| `PLG.AIX` (Central AI Plugin) → `APP.AGT` (Agent CC) | #369, PR #367 | **Migration plan** — `PLG.AIX.*` slot map to `APP.AGT.*` drafted in follow-up; **MAJOR** at promotion. Codes unchanged this PR — **Approved by Joshua (Powerline), 2026-12-12**. |
+| `PLG.BYK` (Bring-Your-Own Keys) | #369, PR #367 | **MMM (proposed)** — **connector subtype** — bring-your-own AI provider keys for Agent CC. *Powerline decision.* Collision check: no `PLG.BYK` (Bring-Your-Own Keys) in repo. |
+| `PLG.VCE` (Voice Providers) | #369, PR #367 | **MMM (proposed)** — **connector subtype** — voice model connectors (STT/TTS providers). *Powerline decision.* No `PLG.VCE` (Voice Providers) collision. |
+| `PLG.CTK` (Central Talk) | #369, PR #367 | **MMM (proposed)** — **Central Talk** companion **plugin** (not connector subtype): GUI, backend binaries, own crate; **`binary_distribution`** **(proposed)**. **Approved by Joshua (Powerline), 2026-12-12.** No `PLG.CTK` (Central Talk) collision. |
 | `APP.AGT.210.201.DSK` | #369, PR #367 | Agent CC command center / hub canvas surface slot. |
-| `AGT.SKL` | #366, PR #367 | **MMM (proposed)** — agent **Skill** extension artifacts on **`AGT`** layer (agent runtime). **Approved by Joshua (Powerline), 2026-12-12** — not a Marketplace listing. |
+| `AGT.SKL` (Skills) | #366, PR #367 | **MMM (proposed)** — agent **Skill** extension artifacts on **`AGT`** layer (agent runtime). **Approved by Joshua (Powerline), 2026-12-12** — not a Marketplace listing. |
 | `AGT.SKL.210.201.DSK` | #366, PR #367 | Skill detail + enable in **Agent CC** (`APP.AGT.*`) — pre-install summary **(proposed)**. |
-| `APP.HST.*` | #370, PR #367 | **Migration candidate, not adopted** — `central-shell` binary classified as dock **App** (today the window host, formerly `SHL.HST`, now `SHL.ENT`, and `CVS.*`). |
-| `APP.SRV.*` | #370, PR #367 | **Migration candidate, not adopted** — `server-node` headless **App** (today `ENG.SRV`). |
-| `APP.GIT.*` | #370, PR #367 | **Migration candidate, not adopted** — `central-github-kanban` CLI **App** (today `PLG.GIT` on connector lib). |
-| `APP.TIM.*` | #366, PR #367 | **Migration candidate, not adopted** — Tempo taskbar / Wear / phone **Apps** (engine stays `TOL.TIM`). |
-| `HUB.TMP` | #366, PR #367 | **MMM module** — Community **surface template** families under hubs. |
+| `APP.HST.*` | #370, PR #367 | **Migration candidate, not adopted** — `central-shell` binary classified as dock **App** (today the window host, formerly `SHL.HST` (Window Host & Design Tokens, retired), now `SHL.ENT` (Vault Entry), and `CVS.*`). |
+| `APP.SRV.*` | #370, PR #367 | **Migration candidate, not adopted** — `server-node` headless **App** (today `ENG.SRV` (Headless Server Node)). |
+| `APP.GIT.*` | #370, PR #367 | **Migration candidate, not adopted** — `central-github-kanban` CLI **App** (today `PLG.GIT` (GitHub Projects) on connector lib). |
+| `APP.TIM.*` | #366, PR #367 | **Migration candidate, not adopted** — Tempo taskbar / Wear / phone **Apps** (engine stays `TOL.TIM` (Time-Engine)). |
+| `HUB.TMP` (Community Templates) | #366, PR #367 | **MMM module** — Community **surface template** families under hubs. |
 | `HUB.TMP.DSH.110.201.DSK` | #366, PR #367 | Community dashboard / bento layout publish slot. |
 | `HUB.TMP.CVS.110.201.DSK` | #366, PR #367 | Cross-module Zone 4 canvas preset bundle slot. |
-| `HUB.COM` | #366, PR #367 | **MMM (proposed)** — community-uploaded **object types & properties**; intake → Unified Library (`lib:*`). *Powerline decision.* Formerly proposed as `HUB.CTM` (renamed by Joshua, 2026-12-12). `HUB.COM` is a HUB module, not the withdrawn COM layer; there is still no COM layer. |
-| `HUB.SWS` | #366, PR #367 | **MMM (proposed)** — **shared community workspaces**. *Powerline decision.* Formerly proposed as `HUB.WSP` (renamed by Joshua, 2026-12-12). Collision check: no `HUB.SWS` or other `*.SWS` MMM in `v4-modules.yaml` or adopted codes (historical `HUB.SUB` remap only). |
-| `HUB.PCK` | #366, PR #367 | **MMM (proposed)** — **community pack upload/publish**; bundled types/properties → Library; installed runtime stays **`PCK`/`MKT.PCK`**. *Powerline decision.* Formerly proposed as `HUB.UPK` (renamed per code-reuse rule, Joshua 2026-12-12). |
-| `HUB.LYT` | #366, PR #367 | **MMM (proposed)** — **layout/dashboard product** contributions (e.g. CRM/budgeting layout packs bundling templates, schema, layout). *Powerline decision.* Distinct from atomic **`HUB.TMP`** singles. |
-| `HUB.TOL` | #366, PR #367 | **MMM (proposed)** — **community tool upload/publish**; installed runtime **`TOL`**; install **`MKT.TOL`**. Formerly `HUB.UTL`. **`TUL` withdrawn**. |
+| `HUB.COM` (Community Types & Properties) | #366, PR #367 | **MMM (proposed)** — community-uploaded **object types & properties**; intake → Unified Library (`lib:*`). *Powerline decision.* Formerly proposed as `HUB.CTM` (renamed by Joshua, 2026-12-12). `HUB.COM` (Community Types & Properties) is a HUB module, not the withdrawn COM layer; there is still no COM layer. |
+| `HUB.SWS` (Shared Workspaces) | #366, PR #367 | **MMM (proposed)** — **shared community workspaces**. *Powerline decision.* Formerly proposed as `HUB.WSP` (renamed by Joshua, 2026-12-12). Collision check: no `HUB.SWS` (Shared Workspaces) or other `*.SWS` MMM in `v4-modules.yaml` or adopted codes (historical `HUB.SUB` remap only). |
+| `HUB.PCK` (Community Packs) | #366, PR #367 | **MMM (proposed)** — **community pack upload/publish**; bundled types/properties → Library; installed runtime stays **`PCK`/`MKT.PCK` (Packs Tab)**. *Powerline decision.* Formerly proposed as `HUB.UPK` (renamed per code-reuse rule, Joshua 2026-12-12). |
+| `HUB.LYT` (Layouts & Dashboards) | #366, PR #367 | **MMM (proposed)** — **layout/dashboard product** contributions (e.g. CRM/budgeting layout packs bundling templates, schema, layout). *Powerline decision.* Distinct from atomic **`HUB.TMP` (Community Templates)** singles. |
+| `HUB.TOL` (Community Tools) | #366, PR #367 | **MMM (proposed)** — **community tool upload/publish**; installed runtime **`TOL`**; install **`MKT.TOL` (Tools Tab)**. Formerly `HUB.UTL`. **`TUL` withdrawn**. |
 | Unified Library HUB intake | #366, PR #367 | All **`HUB`** contributions (templates, objects, properties, packs, layouts, tools) **MUST** normalize to **`lib:type:*` / `lib:prop:*`** (§9 extension guide). |
-| `MKT.APP` | #366, PR #367 | **MMM (proposed)** — **Apps** storefront tab (`APP.*` crates only; **no Skills**). No `MKT.APP` in `v4-modules.yaml` today. |
+| `MKT.APP` (Apps Tab) | #366, PR #367 | **MMM (proposed)** — **Apps** storefront tab (`APP.*` crates only; **no Skills**). No `MKT.APP` (Apps Tab) in `v4-modules.yaml` today. |
 | `MKT.PCK.210.202.DSK` | #138, #214, PR #367 | Quick-add type pack (install/remove); implemented 🧪, missing from `dewey.md` adoption list until review. |
 | `COM` layer | #366, PR #367 | **Withdrawn** — community content uses **`HUB`**, not a separate **`COM`** layer. |
-| `PLG.GIT` | #366, PR #367 | **MMM module** — GitHub Projects connector (`conn-github-projects`; allow-list uses id today). **`subtype: connector`** when adopted — **Approved by Joshua (Powerline), 2026-12-12**. |
+| `PLG.GIT` (GitHub Projects) | #366, PR #367 | **MMM module** — GitHub Projects connector (`conn-github-projects`; allow-list uses id today). **`subtype: connector`** when adopted — **Approved by Joshua (Powerline), 2026-12-12**. |
 | `PLG.GIT.610.201.DSK` | CNTRL-T-010, `docs/roadmap.md` | GitHub Projects Kanban bridge (operator sync). |
 | `TOL.TIM.410.101.AND` | #366, PR #367 | Tempo **Wear OS** companion app surface (`AND` platform). |
 | `TOL.TIM.210.201.MOB` | #366, PR #367 | Tempo **phone** companion canvas surface (`MOB` platform). |
@@ -234,17 +387,17 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `SHL.APP` (module) | **`APP`** layer + per-app `APP.<MMM>` modules | #366, PR #367 |
 | `MKT.SKL` (module) | **`AGT.SKL` (proposed)** | #366, PR #367; Joshua 2026-12-12 |
 | `APP.SKL` (module) | **`AGT.SKL` (proposed)** | #366, PR #367; **Approved by Joshua (Powerline), 2026-12-12** |
-| `MKT.CNP` (module) | **(withdrawn)** — no separate Connectors tab; list on **`MKT.PLG`** with other plugins | #366, PR #367; decision §1 withdrawn Joshua 2026-12-12 |
+| `MKT.CNP` (module) | **(withdrawn)** — no separate Connectors tab; list on **`MKT.PLG` (Plugins Tab)** with other plugins | #366, PR #367; decision §1 withdrawn Joshua 2026-12-12 |
 | `MKT.EXT` (module) | **(withdrawn)** — unified Marketplace; no separate Extensions tab/view | #366, PR #367; decision §2 revised Joshua 2026-12-12 |
 | `COM` layer | **`HUB` layer** | #366, PR #367 |
-| `SHL.HST` (module) | **`SHL.ENT`** (vault entry) | CNTRL-T-042, #375, 2026-12-13 |
-| `SHL.CHN` (module) | **`SHL.DOK`** (dock) | CNTRL-T-042, #375, 2026-12-13 |
-| `SHL.SPC` (module) | **`SHL.ARL`** (app rail) | CNTRL-T-042, #375, 2026-12-13 |
-| `SHL.TOP` (old title bar meaning) | **`SHL.TTL`**; `SHL.TOP` is reused for the new top bar | CNTRL-T-042, #375, 2026-12-13 |
-| `SHL.RSB` (module) | **`SHL.INS`** (inspector) | CNTRL-T-042, #375, 2026-12-13 |
-| `CVS.CLD` (stub, never adopted) | **`CVS.CAL`** (calendar view) | CNTRL-T-042, #375, 2026-12-13 |
-| `CVS.SHR` (module) | **`ENG.PRM`** (sharing data) + **`SHL.SHR`** (share button) | CNTRL-T-042, #375, 2026-12-13 |
-| `CVS.PNL` (module) | **`SHL.PNL`** (layout panels and slots) | CNTRL-T-042, #375, 2026-12-13 |
+| `SHL.HST` (Window Host & Design Tokens, retired) | **`SHL.ENT`** (Vault Entry) | CNTRL-T-042, #375, 2026-12-13 |
+| `SHL.CHN` (Zone 1 Channels Rail, retired) | **`SHL.DOK`** (Dock) | CNTRL-T-042, #375, 2026-12-13 |
+| `SHL.SPC` (Zone 2 Space Sidebar, retired) | **`SHL.ARL`** (App Rail) | CNTRL-T-042, #375, 2026-12-13 |
+| `SHL.TOP` (old title bar meaning) | **`SHL.TTL`** (Title Bar); `SHL.TOP` (Top Bar) is reused for the new top bar | CNTRL-T-042, #375, 2026-12-13 |
+| `SHL.RSB` (Zone 5 Right Sidebar, retired) | **`SHL.INS`** (Inspector) | CNTRL-T-042, #375, 2026-12-13 |
+| `CVS.CLD` (stub, never adopted) | **`CVS.CAL`** (Calendar View) | CNTRL-T-042, #375, 2026-12-13 |
+| `CVS.SHR` (Privacy & Sharing, retired) | **`ENG.PRM`** (Permissions & Sharing Data) + **`SHL.SHR`** (Share) | CNTRL-T-042, #375, 2026-12-13 |
+| `CVS.PNL` (Plugin Panels, retired) | **`SHL.PNL`** (Panels) | CNTRL-T-042, #375, 2026-12-13 |
 
 ### (proposed) `MKT` module map — extension type → source layer → storefront
 
@@ -252,20 +405,20 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 
 | Extension type | Source layer · crate | Adopted `MKT` module | Proposed / deferred / behaviour |
 |---|---|---|---|
-| **Hub host** | `HUB` · `extensions/hub-<id>/` **(proposed)** | **`MKT.HUB`** | — |
-| **Community template** | `HUB.TMP` · content CID bundle (no crate) | **`MKT.TMP` deferred**; interim docs: hub/pack paths | **`MKT.TMP`** when shipped (templates only) |
-| **Layout/dashboard product** | `HUB.LYT` **(proposed)** · hub manifest | **`MKT.HUB`**; **`MKT.PCK`** when in pack | **`MKT.TMP` deferred** |
-| **Community types/properties** | `HUB.COM` **(proposed)** · ingest → `lib:*` | — (library browse **`CVS.SCM` proposed**) | **`MKT.HUB`** publish path *Powerline decision*. Formerly `HUB.CTM`. |
-| **Community workspace** | `HUB.SWS` **(proposed)** | **`MKT.HUB`** | Formerly `HUB.WSP`. |
-| **Community pack upload** | `HUB.PCK` **(proposed)** → install **`PCK`** | **`MKT.HUB`** publish; **`MKT.PCK`** install | boundary: **HUB** upload, **PCK** runtime. Formerly `HUB.UPK`. |
-| **Pack (installed)** | `PCK` · `packs/pack-<id>/` | **`MKT.PCK`** | `MKT.PCK.210.201.DSK`, **`MKT.PCK.210.202.DSK` proposed list** |
-| **Plugin** | `PLG` · `plugins/<name>/` | **`MKT.PLG`** | No **`MKT.EXT`** |
-| **Tool** | `TOL` · `extensions/tool-<name>/` | **`MKT.TOL`** | `category = tools` registry rows |
-| **Plugin (connector subtype)** | `PLG` · `plugins/*` or `extensions/conn-*` | **`MKT.PLG`** | Not a separate type; excludes **`PLG.AIX`**, **`PLG.CTK`** |
-| **Plugin (Central Talk)** | **`PLG.CTK` (proposed)** · companion to **`APP.AGT`** | **`MKT.PLG`** Plugins tab (general) | Full plugin + **binary distribution** — Joshua 2026-12-12 |
-| **Community tool upload** | `HUB.TOL` **(proposed)** → install **`TOL`** | Publish **`MKT.HUB`** *(scope TBD)*; install **`MKT.TOL`** | Formerly `HUB.UTL`. |
-| **App** | `APP` · `apps/<name>/` | — | **`MKT.APP`** tab **(proposed)** (Apps only) |
-| **Skill** | **`AGT.SKL`** · `extensions/skill-*` **(proposed)** | **(not in `MKT`)** | **Agent CC** / **`APP.AGT.*`** — Joshua 2026-12-12 |
+| **Hub host** | `HUB` · `extensions/hub-<id>/` **(proposed)** | **`MKT.HUB` (Hubs Tab)** | — |
+| **Community template** | `HUB.TMP` (Community Templates) · content CID bundle (no crate) | **`MKT.TMP` (Templates Tab) deferred**; interim docs: hub/pack paths | **`MKT.TMP` (Templates Tab)** when shipped (templates only) |
+| **Layout/dashboard product** | `HUB.LYT` (Layouts & Dashboards) **(proposed)** · hub manifest | **`MKT.HUB` (Hubs Tab)**; **`MKT.PCK` (Packs Tab)** when in pack | **`MKT.TMP` (Templates Tab) deferred** |
+| **Community types/properties** | `HUB.COM` (Community Types & Properties) **(proposed)** · ingest → `lib:*` | — (library browse **`CVS.SCM` (Schema, Types & Templates) proposed**) | **`MKT.HUB` (Hubs Tab)** publish path *Powerline decision*. Formerly `HUB.CTM`. |
+| **Community workspace** | `HUB.SWS` (Shared Workspaces) **(proposed)** | **`MKT.HUB` (Hubs Tab)** | Formerly `HUB.WSP`. |
+| **Community pack upload** | `HUB.PCK` (Community Packs) **(proposed)** → install **`PCK`** | **`MKT.HUB` (Hubs Tab)** publish; **`MKT.PCK` (Packs Tab)** install | boundary: **HUB** upload, **PCK** runtime. Formerly `HUB.UPK`. |
+| **Pack (installed)** | `PCK` · `packs/pack-<id>/` | **`MKT.PCK` (Packs Tab)** | `MKT.PCK.210.201.DSK`, **`MKT.PCK.210.202.DSK` proposed list** |
+| **Plugin** | `PLG` · `plugins/<name>/` | **`MKT.PLG` (Plugins Tab)** | No **`MKT.EXT` (retired)** |
+| **Tool** | `TOL` · `extensions/tool-<name>/` | **`MKT.TOL` (Tools Tab)** | `category = tools` registry rows |
+| **Plugin (connector subtype)** | `PLG` · `plugins/*` or `extensions/conn-*` | **`MKT.PLG` (Plugins Tab)** | Not a separate type; excludes **`PLG.AIX` (Central AI Plugin)**, **`PLG.CTK` (Central Talk)** |
+| **Plugin (Central Talk)** | **`PLG.CTK` (proposed)** · companion to **`APP.AGT` (Agent CC)** | **`MKT.PLG` (Plugins Tab)** Plugins tab (general) | Full plugin + **binary distribution** — Joshua 2026-12-12 |
+| **Community tool upload** | `HUB.TOL` (Community Tools) **(proposed)** → install **`TOL`** | Publish **`MKT.HUB` (Hubs Tab)** *(scope TBD)*; install **`MKT.TOL` (Tools Tab)** | Formerly `HUB.UTL`. |
+| **App** | `APP` · `apps/<name>/` | — | **`MKT.APP` (Apps Tab)** tab **(proposed)** (Apps only) |
+| **Skill** | **`AGT.SKL` (Skills)** · `extensions/skill-*` **(proposed)** | **(not in `MKT`)** | **Agent CC** / **`APP.AGT.*`** — Joshua 2026-12-12 |
 | **Extension** (catch-all) | **OPEN** · `extensions/<id>/` | — | Local tier / pack dep. until a **`MKT.*`** listing exists |
 
 ### (proposed) Marketplace category → layer → crate → `MKT` tab
@@ -274,15 +427,15 @@ Mirrors `extension-types.md` §1.9 and §8.1.
 
 | Marketplace category | Layer code | Crate convention | `MKT` tab |
 |---|---|---|---|
-| Community hub host | **`HUB.CUS`** **(proposed)** | `extensions/hub-<id>/` | **`MKT.HUB`** (hubs only — publish paths TBD) |
-| Community template | **`HUB.TMP` (proposed)** | CID bundle | **`MKT.TMP` deferred** |
-| Pack (installed) | **`PCK`** | `packs/pack-<id>/` | **`MKT.PCK`** |
-| Plugin | **`PLG`** | `plugins/<name>/` | **`MKT.PLG`** |
-| Tool | **`TOL`** | `extensions/tool-<name>/` | **`MKT.TOL`** |
-| Plugin (connector subtype) | **`PLG`** | `plugins/*` or `extensions/conn-*` | **`MKT.PLG`** |
-| Central Talk plugin | **`PLG.CTK` (proposed)** | `plugins/central-talk/` **(proposed)** | **`MKT.PLG`** |
-| Skill | **`AGT.SKL` proposed** | `extensions/skill-<name>/` **(proposed)** | **(not in `MKT`)** — **`APP.AGT`** / Agent CC |
-| App | **`APP` proposed** (#370) | `apps/<name>/` | **`MKT.APP` proposed** |
+| Community hub host | **`HUB.CUS` (Custom User-Hosted Hub)** **(proposed)** | `extensions/hub-<id>/` | **`MKT.HUB` (Hubs Tab)** (hubs only — publish paths TBD) |
+| Community template | **`HUB.TMP` (proposed)** | CID bundle | **`MKT.TMP` (Templates Tab) deferred** |
+| Pack (installed) | **`PCK`** | `packs/pack-<id>/` | **`MKT.PCK` (Packs Tab)** |
+| Plugin | **`PLG`** | `plugins/<name>/` | **`MKT.PLG` (Plugins Tab)** |
+| Tool | **`TOL`** | `extensions/tool-<name>/` | **`MKT.TOL` (Tools Tab)** |
+| Plugin (connector subtype) | **`PLG`** | `plugins/*` or `extensions/conn-*` | **`MKT.PLG` (Plugins Tab)** |
+| Central Talk plugin | **`PLG.CTK` (proposed)** | `plugins/central-talk/` **(proposed)** | **`MKT.PLG` (Plugins Tab)** |
+| Skill | **`AGT.SKL` (Skills) proposed** | `extensions/skill-<name>/` **(proposed)** | **(not in `MKT`)** — **`APP.AGT` (Agent CC)** / Agent CC |
+| App | **`APP` proposed** (#370) | `apps/<name>/` | **`MKT.APP` (Apps Tab) proposed** |
 | Extension (catch-all) | **OPEN (Powerline decision)** | `extensions/<id>/` (incl. `hw-*`) | Local / **`MKT.*`** when listed |
 
 ---
@@ -302,14 +455,14 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | Part | Layer / module | Today | Notes |
 |---|---|---|---|
 | Shell (dock, app rail, title bar, top bar, inspector, vault entry, settings, widgets, start menu, tutorial, panels, share button) | `SHL.*` | Adopted, with the module changes in **SHL module decisions** below | `apps/central-shell`. |
-| Canvas (blocks, dashboards, query views, schema, views) | `CVS.*` | Adopted | `CVS.BLK`, `CVS.DSH`, `CVS.QRY`, `CVS.SCM`, plus the views below. Panels moved to `SHL.PNL` and sharing split into `ENG.PRM` and `SHL.SHR`; see **CVS module decisions**. |
-| **Views**: table, Kanban, calendar, grid, graph | `CVS.TBL`, `CVS.KAN`, `CVS.CAL`, `CVS.GRD`, `CVS.GPH` **(proposed)** | Not built as modules | See the view stubs below. |
-| Engines: vault, objects, types, properties | `ENG.VLT` | Adopted | Objects, types and properties are already `ENG.VLT.3xx` codes (`crates/db-core`). No new module proposed. |
-| Engines: sync | `ENG.SYN` | Adopted | `crates/db-sync`. |
-| Engines: sharing and permissions data | `ENG.PRM` **(proposed)** | Not built as a module | Data half of the retired `CVS.SHR`; works headless. See **CVS module decisions**. |
-| Engines: media store, vector store, Wasm/IPC host | `ENG.CAS`, `ENG.VEC`, `ENG.XRT` | Adopted | Supporting engines, stay core. |
-| Shell binary | `apps/central-shell` hosts every `SHL.*` module | Adopted | Its old window-host code `SHL.HST` is now `SHL.ENT` (vault entry); the binary itself has no module code in this proposal. |
-| Server | `ENG.SRV` | Adopted | `apps/server-node`. |
+| Canvas (blocks, dashboards, query views, schema, views) | `CVS.*` | Adopted | `CVS.BLK` (Block Editor), `CVS.DSH` (Dashboard Canvas), `CVS.QRY` (Query Views Engine), `CVS.SCM` (Schema, Types & Templates), plus the views below. Panels moved to `SHL.PNL` (Panels) and sharing split into `ENG.PRM` (Permissions & Sharing Data) and `SHL.SHR` (Share); see **CVS module decisions**. |
+| **Views**: table, Kanban, calendar, grid, graph | `CVS.TBL` (Table View), `CVS.KAN` (Kanban View), `CVS.CAL` (Calendar View), `CVS.GRD` (Grid View), `CVS.GPH` (Graph View) **(proposed)** | Not built as modules | See the view stubs below. |
+| Engines: vault, objects, types, properties | `ENG.VLT` (Vault Core) | Adopted | Objects, types and properties are already `ENG.VLT.3xx` codes (`crates/db-core`). No new module proposed. |
+| Engines: sync | `ENG.SYN` (P2P Sync & UCAN) | Adopted | `crates/db-sync`. |
+| Engines: sharing and permissions data | `ENG.PRM` (Permissions & Sharing Data) **(proposed)** | Not built as a module | Data half of the retired `CVS.SHR` (Privacy & Sharing, retired); works headless. See **CVS module decisions**. |
+| Engines: media store, vector store, Wasm/IPC host | `ENG.CAS` (CAS Media), `ENG.VEC` (Vector Store), `ENG.XRT` (Wasm/IPC Host) | Adopted | Supporting engines, stay core. |
+| Shell binary | `apps/central-shell` hosts every `SHL.*` module | Adopted | Its old window-host code `SHL.HST` (Window Host & Design Tokens, retired) is now `SHL.ENT` (vault entry); the binary itself has no module code in this proposal. |
+| Server | `ENG.SRV` (Headless Server Node) | Adopted | `apps/server-node`. |
 
 **Conflict to decide:** the pending rows `APP.HST.*` and `APP.SRV.*` (migration candidates, not adopted) would reclassify the shell binary and the server as dock **Apps**. This scaffold keeps both in core (the `central-shell` binary hosting `SHL.*`, and `ENG.SRV`). If approved, those two candidate rows are withdrawn.
 
@@ -319,20 +472,20 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 | Decision | Old | New | Meaning |
 |---|---|---|---|
-| Rename | `SHL.HST` | `SHL.ENT` | Vault entry |
-| New (stub) | — | `SHL.TUT` **(proposed)** | Tutorial / getting started |
-| Rename | `SHL.CHN` | `SHL.DOK` | Dock |
-| Rename | `SHL.SPC` | `SHL.ARL` | App rail |
-| Rename | old `SHL.TOP` | `SHL.TTL` | Title bar: the Central menu and the tab bar |
-| New, reuses a retired code | — | `SHL.TOP` **(proposed)** | The new top bar (the shell now has two bars: title bar `SHL.TTL`, top bar `SHL.TOP`) |
-| Rename | `SHL.RSB` | `SHL.INS` | Inspector: the right sidebar and anything that pops out of it |
-| New (stub) | — | `SHL.WGT` **(proposed)** | Widgets, defined once and reused by the app rail, inspector, dashboards and other layouts |
-| Unchanged | `SHL.SET` | `SHL.SET` | Settings |
-| New (stub) | — | `SHL.STM` **(proposed)** | Start menu |
-| Unchanged | `MKT.STR` | `MKT.STR` | Store (storefront frame and search) |
-| Canvas | `CVS.DSH`, `CVS.QRY` | `CVS.DSH`, `CVS.QRY` | Dashboards and query views live in Canvas. Both are already `CVS` in this file and the registry, so no code changes. |
-| Move | `SHL.PNL` | `SHL.PNL` | Layout panels and slots (see **CVS module decisions**) |
-| Split | `CVS.SHR` | `ENG.PRM` + `SHL.SHR` | Sharing data (engine) and the share button (shell); see **CVS module decisions** |
+| Rename | `SHL.HST` (Window Host & Design Tokens, retired) | `SHL.ENT` (Vault Entry) | Vault entry |
+| New (stub) | — | `SHL.TUT` (Tutorial) **(proposed)** | Tutorial / getting started |
+| Rename | `SHL.CHN` (Zone 1 Channels Rail, retired) | `SHL.DOK` (Dock) | Dock |
+| Rename | `SHL.SPC` (Zone 2 Space Sidebar, retired) | `SHL.ARL` (App Rail) | App rail |
+| Rename | old `SHL.TOP` (Title Bar, old meaning) | `SHL.TTL` (Title Bar) | Title bar: the Central menu and the tab bar |
+| New, reuses a retired code | — | `SHL.TOP` (Top Bar) **(proposed)** | The new top bar (the shell now has two bars: title bar `SHL.TTL`, top bar `SHL.TOP`) |
+| Rename | `SHL.RSB` (Zone 5 Right Sidebar, retired) | `SHL.INS` (Inspector) | Inspector: the right sidebar and anything that pops out of it |
+| New (stub) | — | `SHL.WGT` (Widgets) **(proposed)** | Widgets, defined once and reused by the app rail, inspector, dashboards and other layouts |
+| Unchanged | `SHL.SET` (Settings & Vault Admin) | `SHL.SET` (Settings & Vault Admin) | Settings |
+| New (stub) | — | `SHL.STM` (Start Menu) **(proposed)** | Start menu |
+| Unchanged | `MKT.STR` (Storefront Frame & Search) | `MKT.STR` (Storefront Frame & Search) | Store (storefront frame and search) |
+| Canvas | `CVS.DSH` (Dashboard Canvas), `CVS.QRY` (Query Views Engine) | `CVS.DSH` (Dashboard Canvas), `CVS.QRY` (Query Views Engine) | Dashboards and query views live in Canvas. Both are already `CVS` in this file and the registry, so no code changes. |
+| Move | `SHL.PNL` (Panels) | `SHL.PNL` (Panels) | Layout panels and slots (see **CVS module decisions**) |
+| Split | `CVS.SHR` (Privacy & Sharing, retired) | `ENG.PRM` (Permissions & Sharing Data) + `SHL.SHR` (Share) | Sharing data (engine) and the share button (shell); see **CVS module decisions** |
 
 **Reuse hazard:** `SHL.TOP` now means a different thing. Until the old references are migrated, every `SHL.TOP.*` code in `dewey.md`, the YAML registries, tests and Slint accessible labels still means the **title bar**. The migration should rename those to `SHL.TTL.*` first, then assign the new `SHL.TOP.*` codes.
 
@@ -342,12 +495,12 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 | Decision | Old | New | Meaning |
 |---|---|---|---|
-| Stays | `CVS.BLK` | `CVS.BLK` | Block editor |
-| Rename (stub) | `CVS.CLD` **(proposed)** | `CVS.CAL` **(proposed)** | Calendar view |
-| Retired, split | `CVS.SHR` | `ENG.PRM` **(proposed)** | Sharing and permissions **data**: a "where it's shared" property on every object, plus a permissions table. Works headless (no UI). |
-| | | `SHL.SHR` **(proposed)** | The share **button**, with two functions: share out, and view/edit permissions. |
-| Move | `CVS.PNL` | `SHL.PNL` | Layout panels and slots that things are pinned to: inspector side, bottom row, dashboard areas. Widgets (`SHL.WGT`) and plugin views draw inside them. |
-| Stay | `CVS.SCM`, `CVS.TBL`, `CVS.KAN`, `CVS.GRD`, `CVS.GPH`, `CVS.DSH`, `CVS.QRY` | unchanged | Schema, table, Kanban, grid, graph, dashboards, query views |
+| Stays | `CVS.BLK` (Block Editor) | `CVS.BLK` (Block Editor) | Block editor |
+| Rename (stub) | `CVS.CLD` (stub, never adopted) **(proposed)** | `CVS.CAL` (Calendar View) **(proposed)** | Calendar view |
+| Retired, split | `CVS.SHR` (Privacy & Sharing, retired) | `ENG.PRM` (Permissions & Sharing Data) **(proposed)** | Sharing and permissions **data**: a "where it's shared" property on every object, plus a permissions table. Works headless (no UI). |
+| | | `SHL.SHR` (Share) **(proposed)** | The share **button**, with two functions: share out, and view/edit permissions. |
+| Move | `CVS.PNL` (Plugin Panels, retired) | `SHL.PNL` (Panels) | Layout panels and slots that things are pinned to: inspector side, bottom row, dashboard areas. Widgets (`SHL.WGT`) and plugin views draw inside them. |
+| Stay | `CVS.SCM` (Schema, Types & Templates), `CVS.TBL` (Table View), `CVS.KAN` (Kanban View), `CVS.GRD` (Grid View), `CVS.GPH` (Graph View), `CVS.DSH` (Dashboard Canvas), `CVS.QRY` (Query Views Engine) | unchanged | Schema, table, Kanban, grid, graph, dashboards, query views |
 
 **Adopted codes affected:** `CVS.SHR` and `CVS.PNL` are adopted modules (`v4-modules.yaml`, `dewey.md`); `CVS.CLD` was only a stub in this file. The `CVS.PNL.*` plugin panel and setup modal rows in this file are now `SHL.PNL.*`; the old `CVS.SHR.*` Shared Data row now points at `ENG.PRM`.
 
@@ -361,11 +514,11 @@ Today `CVS.QRY` is the query views engine and `CVS.DSH` the dashboard canvas. Th
 
 | Code | Meaning |
 |---|---|
-| `CVS.TBL` **(proposed)** | Table view |
-| `CVS.KAN` **(proposed)** | Kanban view |
-| `CVS.CAL` **(proposed)** | Calendar view |
-| `CVS.GRD` **(proposed)** | Grid view |
-| `CVS.GPH` **(proposed)** | Graph view |
+| `CVS.TBL` (Table View) **(proposed)** | Table view |
+| `CVS.KAN` (Kanban View) **(proposed)** | Kanban view |
+| `CVS.CAL` (Calendar View) **(proposed)** | Calendar view |
+| `CVS.GRD` (Grid View) **(proposed)** | Grid view |
+| `CVS.GPH` (Graph View) **(proposed)** | Graph view |
 
 ### Extensions umbrella
 
@@ -373,13 +526,13 @@ Each extension is **its own root-level crate** (one crate per item, matching the
 
 | Extension | Layer | What it is | Today |
 |---|---|---|---|
-| Tools | `TOL` | In-shell tools (ledger, billbot, time engine, community engine, calculators) | Adopted; crates live in `extensions/tool-*` |
-| Packs | `PCK` | Installed packs and templates (CRM, journal) | Adopted; `packs/` |
-| Plugins | `PLG` | Plugins, including **connectors** (bank, mail, calendar, NFC, media, Anytype, GitHub) and **AI** (`PLG.AIX`) | Adopted; `plugins/*` and `extensions/conn-*` |
-| Agent | `AGT` | Agent runtime and Agent Spaces | Adopted layer; Agent CC app is `APP.AGT` **(proposed)** |
-| Apps | `APP` | Dock applications with their own lifecycle (first- and third-party). **Inside the extensions umbrella**; candidate modules `APP.AGT` (Agent CC), `APP.TIM` and others are listed in Pending proposals | Layer adopted ([#370](https://github.com/PoweredUpLabs/Central/issues/370), CNTRL-T-041); no module adopted |
-| Marketplace | `MKT` | Storefront for installing extensions | Adopted |
-| Hub | `HUB` | Community hub and contributions | Adopted layer; most modules proposed |
+| Tools | `TOL` (Installed Tools) | In-shell tools (ledger, billbot, time engine, community engine, calculators) | Adopted; crates live in `extensions/tool-*` |
+| Packs | `PCK` (Installed Packs) | Installed packs and templates (CRM, journal) | Adopted; `packs/` |
+| Plugins | `PLG` (Installed Plugins & Connectors) | Plugins, including **connectors** (bank, mail, calendar, NFC, media, Anytype, GitHub) and **AI** (`PLG.AIX` (Central AI Plugin)) | Adopted; `plugins/*` and `extensions/conn-*` |
+| Agent | `AGT` (Agent & Agent Spaces) | Agent runtime and Agent Spaces | Adopted layer; Agent CC app is `APP.AGT` (Agent CC) **(proposed)** |
+| Apps | `APP` (Applications) | Dock applications with their own lifecycle (first- and third-party). **Inside the extensions umbrella**; candidate modules `APP.AGT` (Agent CC), `APP.TIM` (Tempo App) and others are listed in Pending proposals | Layer adopted ([#370](https://github.com/PoweredUpLabs/Central/issues/370), CNTRL-T-041); no module adopted |
+| Marketplace | `MKT` (Marketplace) | Storefront for installing extensions | Adopted |
+| Hub | `HUB` (Community Hub) | Community hub and contributions | Adopted layer; most modules proposed |
 
 **Folded in from other work (tracked here from 2026-12-13):**
 
@@ -818,6 +971,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | Added the **Legend** section near the top: every layer (LLL) and module (MMM) with full name, one-line coverage and status, grouped by layer. Full names now appear next to module and layer codes in the tables of the scaffold, decision, superseded and pending sections (not in the archive or in this log). The legend is kept updated with every later batch. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **CVS layer batch** (proposed, breaking changes accepted; CCC/III later). `CVS.BLK` stays. Stub `CVS.CLD`→`CVS.CAL` (calendar view; mnemonic shared with `TOL.CAL`, flagged). `CVS.SHR` retired and split into new `ENG.PRM` (sharing and permissions data, headless) and new `SHL.SHR` (share button: share out, view/edit permissions). `CVS.PNL`→`SHL.PNL` (layout panels and slots). `CVS.SCM`, `TBL`, `KAN`, `GRD`, `GPH`, `DSH`, `QRY` unchanged. All references in this file updated, superseded rows added for `CVS.CLD`, `CVS.SHR`, `CVS.PNL`; migration hazard for old refs in `dewey.md` and the YAML registries noted. Answers the open `PNL`/`SHR` question from the SHL batch. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **SHL layer batch** (proposed, breaking renames accepted; CCC/III assigned later). Renames: `SHL.HST`→`SHL.ENT` (vault entry), `SHL.CHN`→`SHL.DOK` (dock), `SHL.SPC`→`SHL.ARL` (app rail), old `SHL.TOP` (title bar)→`SHL.TTL`, `SHL.RSB`→`SHL.INS` (inspector). New: `SHL.TUT` (tutorial, stub), `SHL.TOP` (new top bar, reuses the retired code), `SHL.WGT` (widgets, defined once and reused), `SHL.STM` (start menu, stub). Unchanged: `SHL.SET`, `MKT.STR`. Canvas: `CVS.DSH` and `CVS.QRY` confirmed in Canvas (already were). `PNL` and `SHR` left as they are (still `CVS.PNL`, `CVS.SHR`; flagged for confirmation). All existing references in this file updated; superseded rows added. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | Folded in **#370** (APP Dewey layer): `APP` placed inside the extensions umbrella of the scaffold. | CNTRL-T-041, #370, #375 |
