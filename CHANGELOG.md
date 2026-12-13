@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-042 (PR #376): merge fixes. Six `SHL.RSB.320.*` Layout widget codes documented in `dewey.md`; `dev_tst_030_101` counts `dev_` tests; vault key text input carries its `SHL.ENT.040.201.DSK` label; `AGENTS.md` asks agents to fetch and rebase on `staging` before work and before opening a PR.
+
 - CNTRL-F-133 (#428, PR #376): catalog Notes fixed to match the tables: up and across are System properties (no core Library, no key migration), the every-object list uses only System-table properties, *permissions / where shared* replaces "Shared with", and the older `ObjectType` names map to Project, Task, Grocery item and Note.
 
 - CNTRL-F-133 (#428, PR #376): new locked catalog `docs/catalog/types.md` and `docs/catalog/properties.md` (Dewey `ENG.VLT.310` / `320`, added as given), each ending with a short Notes section summarized from the old `docs/content-model` files, which stay until #428 moves them.

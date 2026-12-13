@@ -43,6 +43,7 @@ export component VaultKeyField inherits Rectangle {
                 font-family: "monospace";
                 horizontal-alignment: root.read-only ? center : left;
                 accessible-role: none;
+                accessible-label: root.code;
 
                 edited => {
                     root.edited(self.text);

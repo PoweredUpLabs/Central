@@ -307,6 +307,12 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RSB`, not `CVS` (
 - `SHL.RSB.220.201.DSK` Cancel and Save the editing type sidebar's draft (values `cancel`, `save`; the × is `close` and cancels) (📋) — `ui/rsb/edit-type-sidebar.slint`; #203
 - `SHL.RSB.310.201.DSK` Type name and plural name fields (description `name`, `plural`, `icon`); a System type's name is read-only, its plural is not (📋) — `ui/rsb/edit-type-sidebar.slint`; #203
 - ~~`CVS.SCM.410.101.DSK`~~ Type-settings sidebar — **retired** 2026-12-11, replaced by `SHL.RSB.220.101.DSK` (#203); not reused
+- `SHL.RSB.320.001.DSK` Layout widget frame in the editing type sidebar; its value sums up all five settings (📋) — `ui/rsb/layout-widget.slint`; #204, CNTRL-F-040
+- `SHL.RSB.320.201.DSK` Layout choices (Basic, Profile, Task; Bookmark, Set and others) (📋) — `ui/rsb/layout-widget.slint`; #204
+- `SHL.RSB.320.202.DSK` Header position (Left, Center, Right) (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #204
+- `SHL.RSB.320.203.DSK` Properties view (Line, List) (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #204
+- `SHL.RSB.320.204.DSK` Full width: a 728px column or the canvas's whole width (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #204
+- `SHL.RSB.320.205.DSK` Description switch: the type shows Description under the title (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #198
 - `SHL.RSB.330.101.DSK` Templates widget cards: the type's templates in title order, each with its icon, name and the start of its body; the default card is outlined; a click opens the template in Zone 4 and keeps the sidebar and its draft (list value `cards:<ids>;default:<id>`, card value `<template id>`) (📋) — `ui/rsb/templates-widget.slint`; #205
 - `SHL.RSB.330.201.DSK` Plus adds a "New ‹type›" template and opens it; it is the default only when the type had none (value `add`) (📋) — `ui/rsb/templates-widget.slint`; #205
 - `SHL.RSB.330.202.DSK` Set the default template (value `<template id>`); waits for Save, can be changed but not cleared (📋) — `ui/rsb/templates-widget.slint`; #205

@@ -29,7 +29,8 @@ data model, guardrails; wins over the guide).
 
 ## 2. Before you start
 
-1. Branch from `staging` (or from an open PR's branch if your work depends on it).
+1. `git fetch` first, then branch from the latest `staging` (or from an open
+   PR's branch if your work depends on it).
 2. Read [`docs/status/current-focus.md`](docs/status/current-focus.md) and the
    top of [`CHANGELOG.md`](CHANGELOG.md), then list open PRs. If an open PR
    already changes the file you need, build on it or wait; don't redo it.
@@ -125,6 +126,10 @@ These live in `crates/db-core/tests/dev_ops_*.rs` and check the repo itself:
 - **Work goes to `staging`.** Branch from `staging`, open the PR against
   `staging`. Never push to `main` (release only). Don't force-push or rebase
   someone else's branch.
+- **Rebase on staging twice.** Run `git fetch` and rebase your own branch on
+  the latest `staging` before you start work and again just before you open
+  the PR, so it merges cleanly and you never redo or undo work already on
+  `staging`.
 - **0.1.0 is the MVP.** Until it ships, finished work merges into `staging`
   quickly; bug testing and fixes follow on `staging`.
 - **Merge conflicts: `staging` wins.** Resolve toward what's on `staging`. If
