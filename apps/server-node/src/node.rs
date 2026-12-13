@@ -45,14 +45,14 @@ impl Node {
 
         let endpoint =
             db_sync::apply_bind_policy(Endpoint::builder().relay_mode(RelayMode::Disabled))
-            .alpns(vec![
-                sync_alpn().to_vec(),
-                BLOB_ALPN.to_vec(),
-                AGENT_ASK_ALPN.to_vec(),
-            ])
-            .bind()
-            .await
-            .map_err(|e| NodeError::Sync(e.to_string()))?;
+                .alpns(vec![
+                    sync_alpn().to_vec(),
+                    BLOB_ALPN.to_vec(),
+                    AGENT_ASK_ALPN.to_vec(),
+                ])
+                .bind()
+                .await
+                .map_err(|e| NodeError::Sync(e.to_string()))?;
 
         let cas_dir = config.data_dir.join("cas");
         let cas_store = storage_cas::BlobStore::new(&cas_dir)

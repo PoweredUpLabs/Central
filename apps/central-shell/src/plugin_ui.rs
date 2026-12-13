@@ -137,7 +137,7 @@ pub fn wire_plugin_ui(window: &CentralShell, runtime: &'static PluginRuntime) {
                     .global::<crate::CentralUiBridge>()
                     .set_channels_active_pin(pin_key);
                 #[cfg(feature = "plugin-ai")]
-                central_plugin_ai::agt_ui::show_pepper_hq();
+                central_plugin_ai::agt_ui::show_agent_cc();
             }
         });
 
@@ -348,9 +348,7 @@ fn open_plugin_panel(window: &CentralShell, plugin_id: &str, panel: &str) {
                 .global::<PluginUiBridge>()
                 .set_central_talk_open(true);
         }
-        p if p == central_plugin_ai::chrome::PANEL_HQ => {
-            central_plugin_ai::agt_ui::show_pepper_hq()
-        }
+        p if p == central_plugin_ai::chrome::PANEL_HQ => central_plugin_ai::agt_ui::show_agent_cc(),
         _ => {}
     }
 }

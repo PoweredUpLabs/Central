@@ -9,7 +9,7 @@ use crate::agt_ui::AgtBridge;
 
 const AGENT_TYPE: &str = "system/agent";
 
-pub fn refresh_pepper_hq(bridge: &AgtBridge, host: &dyn Host) -> Result<(), HostError> {
+pub fn refresh_agent_cc(bridge: &AgtBridge, host: &dyn Host) -> Result<(), HostError> {
     let agents = host.query(&ObjectQuery::of_type(AGENT_TYPE).limit(50))?;
     bridge.set_agent_count(agents.len().min(8) as i32);
     let mut summary = format!("{}|", agents.len());

@@ -16,7 +16,12 @@ pub fn shl_spc_210_101_agents_section_lists_system_agents() {
     common::run_shell(|window| async move {
         let (_dir, vault) = common::personal_vault();
         let agent = vault
-            .create_object(common::SPACE, db_core::ObjectType::Agent, "Pepper", None)
+            .create_object(
+                common::SPACE,
+                db_core::ObjectType::Agent,
+                "Central agent",
+                None,
+            )
             .expect("agent");
         assert_eq!(agent.object_type, db_core::ObjectType::Agent);
         let vault = Arc::new(Mutex::new(vault));
@@ -42,7 +47,7 @@ pub fn shl_spc_210_101_agents_section_lists_system_agents() {
         let section = common::labeled(&window, "SHL.SPC.210.101.DSK@!toggle");
         assert_eq!(section.len(), 1);
         let summary = common::accessible_text(section[0].accessible_value());
-        assert!(summary.contains("Pepper"), "{summary}");
+        assert!(summary.contains("Central agent"), "{summary}");
 
         let rows = common::labeled(&window, "SHL.SPC.210.201.DSK");
         assert_eq!(rows.len(), 1);

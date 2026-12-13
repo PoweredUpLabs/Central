@@ -57,7 +57,7 @@ pub fn central_talk_drawer_open() -> bool {
     CENTRAL_TALK_OPEN.with(|flag| flag.get())
 }
 
-pub fn show_pepper_hq() {
+pub fn show_agent_cc() {
     let Ok(window) = AgtWorkspaceHost::new() else {
         return;
     };

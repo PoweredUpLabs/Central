@@ -26,10 +26,8 @@ fn main() {
         {
             shl_top_150_201::shl_top_150_201_central_talk_drawer_toggle()
         }
-        [target, case]
-            if target == "shl_chn_120_201" && case == "shl_chn_120_201_pepper_hq_pin" =>
-        {
-            shl_chn_120_201::shl_chn_120_201_pepper_hq_pin()
+        [target, case] if target == "shl_chn_120_201" && case == "shl_chn_120_201_agent_cc_pin" => {
+            shl_chn_120_201::shl_chn_120_201_agent_cc_pin()
         }
         [target, case]
             if target == "shl_spc_210_101"

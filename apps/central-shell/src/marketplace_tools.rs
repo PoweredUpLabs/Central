@@ -3,8 +3,8 @@
 
 use slint::{ComponentHandle, ModelRc, VecModel};
 
-use central_plugin_sdk::Category;
 use central_plugin_sdk::registry::CatalogEntry;
+use central_plugin_sdk::Category;
 
 use crate::marketplace_plugins::{
     install_packs, listing, pack_offer, plugin_name, run_and_refresh,

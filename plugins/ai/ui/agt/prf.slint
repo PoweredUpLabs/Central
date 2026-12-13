@@ -22,7 +22,7 @@ export component AgtProfileView inherits Rectangle {
             }
             Text {
                 text: AgtBridge.selected-status;
-                color: CentralTokens.color-accent-pepper-ai;
+                color: CentralTokens.color-accent-agent-ai;
                 font-size: CentralTokens.font-caption;
                 vertical-alignment: center;
             }
@@ -133,7 +133,7 @@ export component AgtProfileView inherits Rectangle {
                     border-radius: CentralTokens.radius-full;
                     background: AgtBridge.work-locked() ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-canvas;
                     border-width: 1px;
-                    border-color: AgtBridge.work-locked() ? CentralTokens.color-accent-pepper-ai : CentralTokens.color-border-subtle;
+                    border-color: AgtBridge.work-locked() ? CentralTokens.color-accent-agent-ai : CentralTokens.color-border-subtle;
                     Text {
                         text: AgtBridge.work-locked() ? "Work locked" : "Work unlocked";
                         color: CentralTokens.color-text-primary;
@@ -208,7 +208,7 @@ export component AgtProfileView inherits Rectangle {
                     }
                     if AgtBridge.thread-count == "2": Text {
                         text: "You · " + AgtBridge.thread-last;
-                        color: CentralTokens.color-accent-pepper-ai;
+                        color: CentralTokens.color-accent-agent-ai;
                         font-size: CentralTokens.font-caption;
                         wrap: word-wrap;
                     }
@@ -250,7 +250,7 @@ export component AgtProfileView inherits Rectangle {
                     width: 64px;
                     height: 32px;
                     border-radius: CentralTokens.radius-sm;
-                    background: CentralTokens.color-accent-pepper-ai;
+                    background: CentralTokens.color-accent-agent-ai;
                     Text {
                         text: "Send";
                         color: CentralTokens.color-text-primary;

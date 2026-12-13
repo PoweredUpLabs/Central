@@ -31,7 +31,7 @@ pub fn shl_spc_210_202_new_agent_creates_system_agent() {
 
         let object_id = runtime
             .host()
-            .space_section_create(AI, common::SPACE, "Pepper")
+            .space_section_create(AI, common::SPACE, "Central agent")
             .expect("plugin creates agent");
 
         let mut snapshot = {
@@ -57,7 +57,7 @@ pub fn shl_spc_210_202_new_agent_creates_system_agent() {
         let summary = common::accessible_text(
             common::labeled(&window, "SHL.SPC.210.101.DSK@!toggle")[0].accessible_value(),
         );
-        assert!(summary.contains("Pepper"), "{summary}");
+        assert!(summary.contains("Central agent"), "{summary}");
 
         let bridge = window.global::<central_shell::CentralUiBridge>();
         assert_eq!(bridge.get_active_view_mode().to_string(), "agent_chat");

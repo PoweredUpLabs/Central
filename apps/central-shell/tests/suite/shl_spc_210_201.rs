@@ -17,7 +17,12 @@ pub fn shl_spc_210_201_click_agent_opens_agent_chat() {
     common::run_shell(|window| async move {
         let (_dir, vault) = common::personal_vault();
         let agent = vault
-            .create_object(common::SPACE, db_core::ObjectType::Agent, "Pepper", None)
+            .create_object(
+                common::SPACE,
+                db_core::ObjectType::Agent,
+                "Central agent",
+                None,
+            )
             .expect("agent");
         let vault = Arc::new(Mutex::new(vault));
         let (_cfg, runtime) = plugins::wire(&window, vec![central_plugin_ai::central_plugin()]);

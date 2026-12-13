@@ -10,7 +10,7 @@ layers:
     name: Core Canvas (Zone 4 modes)
     order: 2
   - code: AGT
-    name: Pepper AI & Agent Spaces
+    name: Central agent & Agent Spaces
     order: 3
   - code: MKT
     name: Marketplace (universal discovery & install for extension crates)

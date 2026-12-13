@@ -1,6 +1,6 @@
 export global AgtBridge {
     in-out property <int> selected-index: 0;
-    in-out property <string> selected-agent-id: "agent-pepper";
+    in-out property <string> selected-agent-id: "agent-central";
     in-out property <string> selected-agent-name: "Central agent";
     in-out property <string> selected-status: "Ready";
     in-out property <string> selected-route: "hybrid_local_first";
@@ -19,7 +19,7 @@ export global AgtBridge {
     in-out property <string> hub-schedules-summary: "";
     in-out property <string> schedule-device-picker: "";
     in-out property <string> hub-delegated-summary: "idle";
-    in-out property <string> front-desk-agent-id: "agent-pepper";
+    in-out property <string> front-desk-agent-id: "agent-central";
     in-out property <string> front-desk-agent-name: "Central agent";
 
     in-out property <int> running-sessions: 1;
@@ -235,7 +235,7 @@ export global AgtBridge {
 
     public function load-selected() {
         if self.selected-index == 0 {
-            self.selected-agent-id = "agent-pepper";
+            self.selected-agent-id = "agent-central";
             self.selected-agent-name = "Central agent";
             self.selected-status = "Ready";
             self.selected-route = self.route-0;

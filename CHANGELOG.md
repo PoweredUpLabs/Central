@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-040 (#368, PR #433): code identifiers renamed too: `pepper.rs` to `central_agent.rs`, `PepperError` to `CentralAgentError`, `CMD_PEPPER` to `CMD_CENTRAL_AGENT` (command id `central_agent`), `pepper_hq` to `agent_cc`, token `color-accent-pepper-ai` to `color-accent-agent-ai`. Dewey **2.0.1** (labels only, codes unchanged); see `docs/taxonomy/CHANGELOG.md`.
+
 - Project guard (branch `claude/deny-project-close`): new `.claude/settings.json` denies `gh project close/delete/unlink/mark-template` and the GraphQL `closeProjectV2`, `deleteProjectV2` and `unlinkProjectV2` mutations for agents. Matches the AGENTS.md rule (#431).
 
 - AGENTS.md (branch `claude/agents-md-guards`): agents never close, delete, unlink or change visibility of a GitHub Project and link new projects to the repo; a rebase that conflicts in Dewey or catalog files stops and is flagged to Powerline. Projects 3, 4 and 5 were linked to `PoweredUpLabs/Central` (they had never been linked).

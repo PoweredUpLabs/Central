@@ -11,7 +11,7 @@ ranges:
   - { from: 300, to: 349, role: "Dashboard bento widgets", mount: "CVS.DSH" }
   - { from: 350, to: 399, role: "Rail / topbar / slash widgets", mount: "SHL / CVS.BLK" }
   - { from: 400, to: 499, role: "Modals, wizards & hardware flows", mount: "overlays" }
-  - { from: 500, to: 599, role: "Pepper AI & scoped agent hooks", mount: "AGT" }
+  - { from: 500, to: 599, role: "Central agent & scoped agent hooks", mount: "AGT" }
   - { from: 600, to: 699, role: "Background sync / webhook / relay", mount: "ENG" }
   - { from: 700, to: 799, role: "Reserved — deprecation / migration shims" }
   - { from: 800, to: 999, role: "Reserved — future mount points" }
