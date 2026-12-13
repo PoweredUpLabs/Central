@@ -279,6 +279,74 @@ Mirrors `extension-types.md` §1.9 and §8.1.
 
 ---
 
+## Proposed: core vs extensions scaffold
+
+**Status: (proposed)** — CNTRL-T-042 / issue [#375](https://github.com/PoweredUpLabs/Central/issues/375). Docs only: `dewey.md`, the YAML registries and all code are untouched, and nothing here is adopted until **Powerline** approves it. Stub codes below are **(proposed)** and unbuilt unless a "today" column says otherwise.
+
+### The rule
+
+> **If Central runs without it, it is an extension.** Everything else is core.
+
+### Core (the Central app)
+
+Core is what the Central app needs to start, open a vault and show objects. It ships with the app, not through the Marketplace.
+
+| Part | Layer / module | Today | Notes |
+|---|---|---|---|
+| Shell (rails, sidebars, topbar, settings, window host) | `SHL.*` | Adopted | `apps/central-shell`. |
+| Canvas (blocks, dashboards, query views, privacy, plugin panels, schema) | `CVS.*` | Adopted | `CVS.BLK`, `CVS.DSH`, `CVS.QRY`, `CVS.SHR`, `CVS.PNL`, `CVS.SCM`. |
+| **Views**: table, Kanban, calendar, grid, graph | `CVS.TBL`, `CVS.KAN`, `CVS.CLD`, `CVS.GRD`, `CVS.GPH` **(proposed)** | Not built as modules | See the view stubs below. |
+| Engines: vault, objects, types, properties | `ENG.VLT` | Adopted | Objects, types and properties are already `ENG.VLT.3xx` codes (`crates/db-core`). No new module proposed. |
+| Engines: sync | `ENG.SYN` | Adopted | `crates/db-sync`. |
+| Engines: media store, vector store, Wasm/IPC host | `ENG.CAS`, `ENG.VEC`, `ENG.XRT` | Adopted | Supporting engines, stay core. |
+| Shell binary | `SHL.HST` | Adopted | `apps/central-shell`. |
+| Server | `ENG.SRV` | Adopted | `apps/server-node`. |
+
+**Conflict to decide:** the pending rows `APP.HST.*` and `APP.SRV.*` (migration candidates, not adopted) would reclassify the shell binary and the server as dock **Apps**. This scaffold keeps both in core (`SHL.HST`, `ENG.SRV`). If approved, those two candidate rows are withdrawn.
+
+### Views (stub codes)
+
+Today `CVS.QRY` is the query views engine and `CVS.DSH` the dashboard canvas. The five view kinds get their own module so each view can carry its own components. Mnemonics were checked against `v4-modules.yaml` and `dewey.md`: none is in use. `CAL` is avoided for calendar because `TOL.CAL` is Finance & Tax Calculators.
+
+| Code | Meaning |
+|---|---|
+| `CVS.TBL` **(proposed)** | Table view |
+| `CVS.KAN` **(proposed)** | Kanban view |
+| `CVS.CLD` **(proposed)** | Calendar view |
+| `CVS.GRD` **(proposed)** | Grid view |
+| `CVS.GPH` **(proposed)** | Graph view |
+
+### Extensions umbrella
+
+Each extension is **its own root-level crate** (one crate per item, matching the CRATE-PER-ITEM rule above). Extensions are installed through `MKT` or ship as optional features; the core never depends on them.
+
+| Extension | Layer | What it is | Today |
+|---|---|---|---|
+| Tools | `TOL` | In-shell tools (ledger, billbot, time engine, community engine, calculators) | Adopted; crates live in `extensions/tool-*` |
+| Packs | `PCK` | Installed packs and templates (CRM, journal) | Adopted; `packs/` |
+| Plugins | `PLG` | Plugins, including **connectors** (bank, mail, calendar, NFC, media, Anytype, GitHub) and **AI** (`PLG.AIX`) | Adopted; `plugins/*` and `extensions/conn-*` |
+| Agent | `AGT` | Agent runtime and Agent Spaces | Adopted layer; Agent CC app is `APP.AGT` **(proposed)** |
+| Apps | `APP` | Dock applications with their own lifecycle (first- and third-party). **Inside the extensions umbrella**; candidate modules `APP.AGT` (Agent CC), `APP.TIM` and others are listed in Pending proposals | Layer adopted ([#370](https://github.com/PoweredUpLabs/Central/issues/370), CNTRL-T-041); no module adopted |
+| Marketplace | `MKT` | Storefront for installing extensions | Adopted |
+| Hub | `HUB` | Community hub and contributions | Adopted layer; most modules proposed |
+
+**Folded in from other work (tracked here from 2026-12-13):**
+
+- **[#370](https://github.com/PoweredUpLabs/Central/issues/370) (CNTRL-T-041)** adds the `APP` layer. Under this scaffold `APP` sits inside the extensions umbrella (table above), not in core.
+- **[PR #372](https://github.com/PoweredUpLabs/Central/pull/372) (CNTRL-T-040)** renames Pepper to **Central agent** and Agent HQ to **Agent CC**, with a Dewey **1.0.1** PATCH (labels only, IDs unchanged). This file still says "Pepper" in places until #372 merges; read those as Central agent. #372 stays open and is not merged by this proposal.
+
+**Open points for Powerline:**
+
+1. **AI placement.** This scaffold lists AI under plugins (`PLG.AIX`). The pending migration moves `PLG.AIX.*` to `APP.AGT` (MAJOR). Both stay valid until that map is drafted.
+2. **Root-level layout.** Today crates sit in `plugins/`, `packs/`, `apps/` and `extensions/` (which holds tools and `conn-*`). "Root-level crate per extension" is read as one crate per item under a root-level folder; moving `extensions/tool-*` is a follow-up, not part of this PR.
+3. **Agent runtime.** `AGT` is an extension layer here, but `AGT.RTR` is listed as a shared Rust core engine in `dewey.md` §4 (`COR`). Whether the router stays core needs a decision.
+
+### Not covered by this proposal
+
+No codes move, no crate moves, and no existing row in `dewey-proposed.md` is edited. The only edits are this section and the **Changelog** at the bottom of the file.
+
+---
+
 ## Archive (historical proposal sections)
 
 # Vault key credential manager (CNTRL-F-080)
@@ -690,3 +758,15 @@ Object, editor, view, and shell-layout subtypes reuse existing **`CVS.*`** / **`
 | Proposed code | Control | What it covers |
 |---|---|---|
 | `SHL.HST.040.201.DSK` | `VaultKeyField` | Gaussian-blurred vault key field with trailing eye reveal and copy |
+
+---
+
+## Changelog
+
+Every change to this file is logged here with its date, newest first. (The versioned `dewey.md` pairing history stays in the **Changelog** section near the top of the file.)
+
+| Date | Change | Source |
+|---|---|---|
+| 2026-12-13 | Folded in **#370** (APP Dewey layer): `APP` placed inside the extensions umbrella of the scaffold. | CNTRL-T-041, #370, #375 |
+| 2026-12-13 | Folded in **PR #372** (rename Pepper to Central agent, Agent HQ to Agent CC; Dewey 1.0.1 PATCH). Logged only; the rename is applied by #372, not here. | CNTRL-T-040, #372, #375 |
+| 2026-12-13 | Added **Proposed: core vs extensions scaffold** (core and extensions split, view stubs `CVS.TBL`/`KAN`/`CLD`/`GRD`/`GPH`, three open points). Added this **Changelog** section. `dewey.md` not touched. | CNTRL-T-042, #375 |
