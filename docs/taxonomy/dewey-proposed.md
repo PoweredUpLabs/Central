@@ -868,6 +868,15 @@ Both overlap flags from the previous batch are resolved: the drawer no longer co
 | Required plugins on join | Joining a Space that needs plugins shows one prompt listing what is required, with a single "install and join" button. Declining means not joining. This extends the dependency rule from packs (`MKT.PCK.210.203`) to Spaces. |
 | History on a new device | Loads the last 24 hours by default, with an option for the last 7 days. Older history loads only as you scroll back, and only as far as the Space owner allows. Nothing is fetched in the background. |
 
+**Chat caching rule (decided 2026-12-13):**
+
+1. The hub host is the source of truth and holds the full chat history for its Spaces.
+2. Each device keeps a local cache of only its window: the last 24 hours, or 7 days if chosen.
+3. Scrolling back fetches older pages from the hub on demand, up to the Space owner's limit.
+4. Pages scrolled past can drop out of the local cache after a size cap, so devices stay light and nothing is lost.
+
+**Open point to confirm:** a Space with no hub host (peer-to-peer only) has no source of truth under this rule; the doc does not say where its full history lives.
+
 **Not designed here:** the prompt's code and the manifest field a Space uses to list its required plugins; the sync protocol for loading history on demand (`ENG.SYN`).
 
 ### Views (stub codes)
@@ -1337,6 +1346,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | **Chat caching rule decided.** The hub host holds the full chat history; a device caches only its window (24 hours, or 7 days if chosen); older pages are fetched from the hub on scroll-back up to the owner's limit; scrolled-past pages may drop out of the cache after a size cap. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Multiplayer follow-ups decided.** Joining a Space that needs plugins shows one prompt listing them with a single "install and join" button (declining means not joining); a new device loads the last 24 hours of history (option: 7 days), older history only on scroll-back up to the owner's limit, nothing fetched in the background. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Multiplayer open items closed.** Invites by link and by key; Central Talk dictates into group chat on a local server, live group voice post-MVP; the Space owner turns chat on or off, and joining installs `PLG.CHT` as a required plugin; owner picks full history or from-join only, full by default. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Multiplayer codes approved** by Powerline: `ENG.PRS`, `ENG.MBR` (with custom roles cloned from the four presets), `CVS.COE`, `SHL.NTF`, `PLG.CHT`, `PLG.BRD` (Boards owns threads, `TOL.POL` owns voting only). "Needs approval" flags removed. Open: invite by link or key, voice scope, `PLG.CHT` pre-install, chat history for new members. | CNTRL-T-042, #375, #376 |
