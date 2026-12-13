@@ -43,9 +43,8 @@ impl Node {
         let auth = Arc::new(NodeAuth::load_or_create(&config.data_dir)?);
         let blobs = Arc::new(NodeBlobStore::new(Arc::clone(&store)));
 
-        let endpoint = Endpoint::builder()
-            .relay_mode(RelayMode::Disabled)
-            .discovery_local_network()
+        let endpoint =
+            db_sync::apply_bind_policy(Endpoint::builder().relay_mode(RelayMode::Disabled))
             .alpns(vec![
                 sync_alpn().to_vec(),
                 BLOB_ALPN.to_vec(),
