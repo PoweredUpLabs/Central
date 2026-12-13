@@ -1,0 +1,95 @@
+# Dewey changelog
+
+Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed here with its date and source. **This file is updated with every Dewey change**, in the same commit as `dewey.md` / `dewey-proposed.md`. It lists codes; the version history of the documents themselves is the Changelog at the bottom of [`dewey.md`](dewey.md).
+
+Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
+
+## 2.0.0 — 2026-12-13
+
+Source: CNTRL-T-042 (#375, PR #376). Full legend of every module: [`dewey.md`](dewey.md) §9.2. CCC.III.PPP numbers carry over unchanged on renames and moves.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Moved | `SHL.APP` (module) | **`APP`** layer + per-app `APP.<MMM>` modules | #366, PR #367 |
+| Moved | `MKT.SKL` (module) | **`AGT.SKL` (proposed)** | #366, PR #367; Joshua 2026-12-12 |
+| Moved | `APP.SKL` (module) | **`AGT.SKL` (proposed)** | #366, PR #367; **Approved by Joshua (Powerline), 2026-12-12** |
+| Retired | `MKT.CNP` (module) | **(withdrawn)** — no separate Connectors tab; list on **`MKT.PLG` (Plugins Tab)** with other plugins | #366, PR #367; decision §1 withdrawn Joshua 2026-12-12 |
+| Retired | `MKT.EXT` (module) | **(withdrawn)** — unified Marketplace; no separate Extensions tab/view | #366, PR #367; decision §2 revised Joshua 2026-12-12 |
+| Moved | `COM` layer | **`HUB` layer** | #366, PR #367 |
+| Renamed | `SHL.HST` (Window Host & Design Tokens, retired) | **`SHL.ENT`** (Vault Entry) | CNTRL-T-042, #375, 2026-12-13 |
+| Renamed | `SHL.CHN` (Zone 1 Channels Rail, retired) | **`SHL.DOK`** (Dock) | CNTRL-T-042, #375, 2026-12-13 |
+| Renamed | `SHL.SPC` (Zone 2 Space Sidebar, retired) | **`SHL.ARL`** (App Rail) | CNTRL-T-042, #375, 2026-12-13 |
+| Renamed | `SHL.TOP` (old title bar meaning) | **`SHL.TTL`** (Title Bar); `SHL.TOP` (Top Bar) is reused for the new top bar | CNTRL-T-042, #375, 2026-12-13 |
+| Renamed | `SHL.RSB` (Zone 5 Right Sidebar, retired) | **`SHL.INS`** (Inspector) | CNTRL-T-042, #375, 2026-12-13 |
+| Renamed | `CVS.CLD` (stub, never adopted) | **`CVS.CAL`** (Calendar View) | CNTRL-T-042, #375, 2026-12-13 |
+| Moved | `CVS.SHR` (Privacy & Sharing, retired) | **`ENG.PRM`** (Permissions & Sharing Data) + **`SHL.SHR`** (Share) | CNTRL-T-042, #375, 2026-12-13 |
+| Moved | `CVS.PNL` (Plugin Panels, retired) | **`SHL.PNL`** (Panels) | CNTRL-T-042, #375, 2026-12-13 |
+| Renamed | `ENG.XRT` (Wasm/IPC Host, retired) | **`ENG.EXT`** (Extension Host) | CNTRL-T-042, #375, 2026-12-13 |
+| Moved | `ENG.VEC` (Vector Store, retired) | **`AGT.VEC`** (Vector Store) | CNTRL-T-042, #375, 2026-12-13 |
+| Moved | `ENG.OPS` (DevOps & Docs, retired) | **`DEV.OPS`** (DevOps & Docs) | CNTRL-T-042, #375, 2026-12-13 |
+| Moved | `ENG.QAH` (Smoke QA, retired) | **`DEV.TST`** (Smoke Tests) | CNTRL-T-042, #375, 2026-12-13 |
+| Renamed | `TOL.CAL` (Finance & Tax Calculators, retired) | **`TOL.CLC`** (Finance & Tax Calculators) | CNTRL-T-042, #375, 2026-12-13 |
+| Moved | `TOL.TIM` (Time-Engine, retired) | **`PLG.TPO`** (Tempo, pre-installed plugin) | CNTRL-T-042, #375, 2026-12-13 |
+| Moved | `APP.TIM` (candidate, retired) | **`PLG.TPO`** (Tempo); watch and phone are platform suffixes | CNTRL-T-042, #375, 2026-12-13 |
+| Retired | `PLG.TPO` (Tempo, proposed earlier the same day, withdrawn) | **`PLG.TPO`** (Tempo); `TMP` stays reserved for templates | CNTRL-T-042, #375, 2026-12-13 |
+| Retired | `APP.WOS`, `APP.PHN` (proposed earlier the same day, withdrawn) | **`PLG.TPO`** with platform suffix `.AND` / `.MOB` | CNTRL-T-042, #375, 2026-12-13 |
+| Moved | `PLG.AIX` (Central AI Plugin, retired) | **`AGT`** (the optional crate itself); old slots re-mapped later | CNTRL-T-042, #375, 2026-12-13 |
+| Moved | `PLG.BYK` (Bring-Your-Own Keys, retired) | **`AGT.BYK`** (Bring-Your-Own Keys) | CNTRL-T-042, #375, 2026-12-13 |
+| Moved | `PLG.VCE` (Voice Providers, retired) | **`AGT.VCE`** (Voice Providers) | CNTRL-T-042, #375, 2026-12-13 |
+| Moved | `PLG.CTK` (Central Talk, retired) | **`AGT.CTK`** (Central Talk) | CNTRL-T-042, #375, 2026-12-13 |
+| Moved | `APP.AGT` (Agent CC, deprecated) | **`AGT`** (Agent CC UI is `AGT.CMD`) | CNTRL-T-042, #375, 2026-12-13 |
+| Moved | `APP.AGT.210.201.DSK` (Agent CC canvas slot, deprecated) | **`AGT.CMD.210.209.DSK`** | CNTRL-T-042, #375, 2026-12-13 |
+| Moved | `AGT.ARB` (CRDT Conflict Arbiter, retired) | **`SHL.CFL`** (Conflict Card) | CNTRL-T-042, #375, 2026-12-13 |
+| Renamed | `AGT.DRW` (Co-Pilot Drawer, retired) | **`AGT.CTK`** (voice parts) and **`AGT.CMD`** (drawer chrome, object-context chat) | CNTRL-T-042, #375, 2026-12-13 |
+| Renamed | `AGT.OBJ` (Agent Object View) | **`AGT.PRF`** (Agent Profile); all `AGT.OBJ.*` sub-codes keep CCC.III.PPP | CNTRL-T-042, #375, 2026-12-13 |
+| Dropped | `APP.HST` (Shell App, candidate) | dropped; the shell stays core (`SHL`) | CNTRL-T-042, #375, 2026-12-13 |
+| Dropped | `APP.SRV` (Server App, candidate) | dropped; the server stays core (`ENG.SRV`) | CNTRL-T-042, #375, 2026-12-13 |
+| Moved | `APP.GIT` (GitHub Kanban App, candidate) | **`PLG.GIT`** (GitHub, full plugin) | CNTRL-T-042, #375, 2026-12-13 |
+| Renamed | `MKT.THB`, `MKT.TPK`, `MKT.TTL`, `MKT.TPL` (the four old tab codes) | `MKT.HUB`, `MKT.PCK`, `MKT.TOL`, `MKT.PLG` (plugins) or `MKT.TMP` (templates) | PR #367, folded into one row 2026-12-13 |
+| Renamed | Company (type, `ENG.VLT.310.206`) | **Organization** (short form Org), same slot | CNTRL-T-042, #375, 2026-12-13 |
+| Moved | `CVS.SHR.220.201.DSK` (Members list, #137) | **`ENG.MBR.220.201`** (members, data) with a Members page in Space settings (`SHL.SET`) | CNTRL-T-042, #375, 2026-12-13 (needs approval) |
+| Renamed | `SHL.TOP.140.101.DSK` (sync pill, old title bar code) | **`SHL.ARL.140.101.DSK`** (top right of the app rail) | CNTRL-T-042, #375, 2026-12-13 |
+| Moved | `TOL.LDG` (Ledger-Finance, retired) | **`APP.LDG`** (Ledger) | CNTRL-T-042, #375, 2026-12-13 |
+| Moved | `TOL.BIL` (Billbot Invoicing, retired) | **`PLG.INV`** (Invoicing) | CNTRL-T-042, #375, 2026-12-13 |
+| Retired | `APP.BIL` (proposed earlier the same day, withdrawn) | **`PLG.INV`** (Invoicing) | CNTRL-T-042, #375, 2026-12-13 |
+| Renamed | `TOL.VOT` (Community-Engine Voting, retired) | **`TOL.POL`** (Polls) | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `SHL.TUT` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `SHL.TOP(new` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `top` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `bar)` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `SHL.WGT` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `SHL.STM` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `SHL.SHR` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `SHL.NTF` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `CVS.COE` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `CVS.TBL` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `CVS.KAN` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `CVS.CAL` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `CVS.GRD` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `CVS.GPH` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `ENG.PRS` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `ENG.MBR` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `ENG.SWM` | post-MVP | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `ENG.RDV` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `ENG.RET` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `ENG.SRH` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `ENG.PRM` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `DEV` | new layer: DEV.OPS, DEV.TST | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `TOL.CLK` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `TOL.TMR` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `TOL.POL` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `PLG.INV` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `PLG.PAY` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `PLG.TAX` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `PLG.GIT` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `PLG.CHT` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `PLG.BRD` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `PLG.TPO` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `AGT.RUN` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `AGT.SKL` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `HUB.HST` |  | CNTRL-T-042, #375, 2026-12-13 |
+| Added | `MKT.APP` |  | CNTRL-T-042, #375, 2026-12-13 |
+
+## 1.0.0 — 2026-12-12 and earlier
+
+Version history before 2.0.0: see the Changelog at the bottom of [`dewey.md`](dewey.md) (pre-semver history included).

@@ -183,7 +183,8 @@ scheme is [`docs/taxonomy/dewey-v2-historical.md`](docs/taxonomy/dewey-v2-histor
   **scratchpad** for incremental changes marked **(proposed)**. **Agents propose in
   `dewey-proposed.md` and never promote into `dewey.md` without Powerline’s explicit
   approval** — then bump semver, changelog both files, and mirror Figma (§6 parity).
-  See **Workflow** at the top of each taxonomy file.
+  Every code change also gets a row in [`docs/taxonomy/CHANGELOG.md`](docs/taxonomy/CHANGELOG.md)
+  (the Dewey changelog) in the same commit. See **Workflow** at the top of each taxonomy file.
 - **Nobody invents a code.** A new code is proposed: write it in the issue's
   `## Dewey` block with `(proposed)` and in
   [`docs/taxonomy/dewey-proposed.md`](docs/taxonomy/dewey-proposed.md). It is

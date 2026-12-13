@@ -51,7 +51,7 @@ Sorted by name.
 | Camera | `ENG.VLT.320.209.COR` | pack | Short text | App | Image | Camera model read from the photo. | `camera` | Media files (proposed) | With pack |
 | Changed objects | `ENG.VLT.320.296.COR` | pack | Long text (object ids) | App | Agent run | Objects the run created or changed, in order. Stored as `changed_objects` (#141; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
 | Collection items | `ENG.VLT.320.210.COR` | system | Objects (ordered) | User | Collection | The objects in a collection, in their saved order. | — (Anytype keeps the list inside the collection) | — | Alpha |
-| Company | `ENG.VLT.320.211.COR` | pack | Objects (Company) | User | Person | Where the person works. | `company` | Sovereign CRM (`PCK.CRM`) | With pack |
+| Company | `ENG.VLT.320.211.COR` | pack | Objects (Organization) | User | Person | Where the person works. | `company` | Sovereign CRM (`PCK.CRM`) | With pack |
 | Cooking time | `ENG.VLT.320.212.COR` | pack | Number | User | Recipe | Minutes the recipe takes. | `time` | Kitchen (proposed) | With pack |
 | Cover | `ENG.VLT.320.213.COR` | system | Image or color | User | Every object | A banner image or color behind the header, with a focal position. | `coverId`, `coverType`, `coverX`, `coverY`, `coverScale` | — | Later |
 | Created by | `ENG.VLT.320.214.COR` | system | Objects (Space member) | App | Every object | The member who created the object. | `creator` | — | Alpha |

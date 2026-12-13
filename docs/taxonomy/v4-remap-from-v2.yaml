@@ -6,7 +6,7 @@ schemaVersion: 4
 oldScheme: "APP.PP.AA.SSS.FFF"
 priorV4Scheme: "PPP.LLL.MMM.SSS.FFF"
 newScheme: "LLL.MMM.SSS.FFF.PPP"
-grepRegex: '\\b[A-Z]{3}\\.[A-Z]{3}\\.\\d{3}\\.\\d{3}\\.[A-Z]{3}(?:-\\d{3})?\\b'
+grepRegex: '\\b[A-Z]{3}\\.(?:[A-Z]{3}|X\\d{4})\\.\\d{3}\\.\\d{3}\\.[A-Z]{3}(?:-\\d{3})?\\b'
 seeds:
   - old: CT.DT.UI.001.001
     new: [SHL.HST.010.001.DSK, SHL.HST.030.001.WIN]

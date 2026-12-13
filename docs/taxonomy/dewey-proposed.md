@@ -1,10 +1,13 @@
 # Dewey proposed codes inbox
 
-**Version: 1.0.0** (paired with `dewey.md` **1.0.0**).
+**Version: 2.0.0** (paired with `dewey.md` **2.0.0**).
+
+> **Promoted 2026-12-13.** The scaffold below was promoted into `dewey.md` 2.0.0 (§9: rule, X-ID grammar, full legend, crosswalk) on Powerline's instruction. This file stays as the decision record and the scratchpad for the next proposals.
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **1.0.0** (paired with this file). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **2.0.0** (paired with this file). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated here first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in this file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
 4. **Code-reuse rule (Joshua, 2026-12-12):** One concept → one three-letter **`MMM`**, reused at layer, module, and Marketplace tab (full prefix required). **`TMP`** = templates, **`PCK`** = packs, **`PLG`** = plugins (tab **`MKT.PLG`**), **`TOL`** = tools (layer **`TOL`**; hub **`HUB.TOL` (proposed)**), **`LYT`** = layouts. **`TPL`** and **`TUL`** **withdrawn**. Resolved in § Code-reuse resolutions below.
@@ -198,6 +201,9 @@ Community hub and contributions that feed the Unified Library.
 | `HUB.TOL` | Community Tools | Community tool upload and publish. | Proposed |
 
 ## Changelog
+
+### 2.0.0 (2026-12-13)
+**MAJOR.** Promoted into `dewey.md` 2.0.0 (see its changelog). X-ID grammar and Company→Organization resolved.
 
 ### 1.0.0 (2026-12-12)
 
@@ -644,7 +650,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 **Superseded:** `APP.BIL` (proposed in the TOL batch, withdrawn) is replaced by `PLG.INV`.
 
-**Migration hazards:** `extensions/tool-billbot` and its test `tol_bil.rs` become the `PLG.INV` plugin; `extensions/tool-ledger-finance` and `tol_ldg.rs` become `APP.LDG`; the shell test `tol_ldg_510_501` follows. The folders `packs/pack-discourse-voting`, `pack-freelance-ops` and `pack-community-events` still exist and still hold their manifests until their contents move; none of that is done in this PR. `PLG.BNK` is renamed in the Legend from "Banking-Sync" to "Bank Connect" (code unchanged).
+**Migration hazards:** the registry service and hub-ID assignment are not designed here; `SHL.HST` leftovers in code and tests are tracked in #425.
 
 ### Plugins batch decisions (2026-12-13)
 
@@ -932,8 +938,8 @@ Both overlap flags from the previous batch are resolved: the drawer no longer co
 - `ENG.SWM`, `ENG.RDV`, `ENG.RET`: free in `dewey.md`, `v4-modules.yaml`, this doc and the code.
 - `HUB.HST` (resolved 2026-12-13): the module letters `HST` were the shell's Window Host (`SHL.HST`, retired here and renamed `SHL.ENT`). `HUB.HST` stays as the code, not `HUB.HOS`. The leftover `SHL.HST` names in code and tests get cleaned up later.
 - **Server overlap (resolved 2026-12-13):** `ENG.SRV` is the server binary. `ENG.RDV` and `HUB.HST` are roles it can run.
-- **Grammar flag:** a hub ID such as `X0042` is five characters in a three-letter module slot, so the regex in `v4-remap-from-v2.yaml` (`[A-Z]{3}`) would not match it. Suggestion: allow `X` plus four digits in the module slot, and update the grammar when promoted.
-- **Type flag:** `Company` appears in `docs/content-model/types.md` as a pack type of the CRM pack (`PCK.CRM`); the type catalog there moves to Organization at promotion. Not edited here.
+- **Grammar flag (resolved at promotion, 2026-12-13):** the module slot takes three letters (first-party) or `X` plus four digits (third-party, registry-assigned). The regex widens to `[A-Z]{3}|X\d{4}` in `dewey.md` 2.0.0 and `v4-remap-from-v2.yaml`; every existing code still matches.
+- **Type flag (resolved at promotion, 2026-12-13):** `Company` is renamed `Organization` in `docs/content-model/types.md`, `properties.md` and `dewey.md` (#426). The code enum `ObjectType::Company` is renamed in a follow-up.
 
 **Migration hazards:** `docs/content-model/types.md` and `dewey.md` are not edited; the registry service and hub-ID assignment are not designed here.
 
@@ -1404,6 +1410,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | **Promoted to `dewey.md` 2.0.0.** Rule, X-ID grammar (`X` + four digits), full legend and old-to-new crosswalk now in `dewey.md` §9; Company renamed Organization in docs; docs that referenced this file updated. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Server roles.** `ENG.SRV` is the server binary; `ENG.RDV` and `HUB.HST` are roles it can run. `HUB.HST` stays (not `HUB.HOS`); leftover `SHL.HST` names in code and tests are cleaned up later. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Hub layer and peer-to-peer decisions.** New codes `ENG.SWM` (post-MVP), `ENG.RDV`, `ENG.RET`, `HUB.HST` (clash-checked; `HUB.HST` flagged against retired `SHL.HST`); wiki is a plain Space; Organization (Org) replaces Company, one type catalog, packs only switch types on; hub profile is an Organization required by `HUB.CUS`; hub packs list required and optional plugins; `HUB.TMP` and `HUB.LYT` post-MVP; third-party codes are registry-assigned generic IDs (`X0042`); `HUB.HST` is an extension. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Peer hosting: open points decided.** Members only host; chunks encrypted at rest everywhere; one identity key per member from the 12-word phrase with signed per-device sub-keys (revocable); retention 30 days for peers (owner keeps full history; owner sets per-type retention and optional expiry; peers drop copies on expiry or delete); hub server as rendezvous and relay, local Wi-Fi discovery a bonus, a small introducer-only rendezvous server when there is no hub; fixed 256 KB chunks. | CNTRL-T-042, #375, #376 |

@@ -26,7 +26,7 @@ layers:
   - code: PLG
     name: Installed Plugins & Connectors (connectors are a plugin subtype)
     order: 7
-    note: "Connector-subtype: BNK, GML, GCL, NFC, MED, ATP; proposed GIT, BYK, VCE. PLG.CTK Central Talk = full plugin (proposed). AIX → APP.AGT — MAJOR follow-up."
+    note: "Connector-subtype: BNK, GML, GCL, NFC, MED, ATP; proposed GIT, BYK, VCE. PLG.CTK Central Talk = full plugin (proposed). AIX → AGT (retired 2.0.0, see dewey.md §9.3)."
   - code: HUB
     name: Community hub & contributions (feeds Unified Library)
     order: 8
@@ -34,7 +34,11 @@ layers:
   - code: APP
     name: Applications (dock & companions)
     order: 9
-    note: "First-party AGT/SKL/TIM; third-party app MMM codes registered when published. Candidate modules in dewey-proposed.md."
+    note: "First-party AGT/SKL/TIM; third-party app MMM codes registered when published. Dewey 2.0.0: Ledger APP.LDG; AGT.* replaced APP.AGT."
   - code: ENG
     name: Headless Rust Engines & Ops
     order: 10
+  - code: DEV
+    name: Dev tooling (DevOps & docs, smoke tests)
+    order: 11
+    note: "Dewey 2.0.0: DEV.OPS (was ENG.OPS), DEV.TST (was ENG.QAH)."

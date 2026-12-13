@@ -9,6 +9,7 @@ Product features, UI surfaces, tests, and Figma library rows are addressed with 
 | File | Role |
 | --- | --- |
 | [`dewey.md`](dewey.md) | **Canonical SoT** — locked grammar (§3), full ID registry (§4), Figma mirror spec (§8), decisions log. Human-readable taxonomy narrative. |
+| [`CHANGELOG.md`](CHANGELOG.md) | **Dewey changelog** — every code added, renamed, moved, retired or dropped, by date. Updated with every Dewey change. |
 | [`dewey-proposed.md`](dewey-proposed.md) | **Working scratchpad** — incremental codes **(proposed)** until promoted into `dewey.md` after owner approval. |
 | [`dewey-draft.md`](dewey-draft.md) | **Deprecated** redirect stub (former draft filename). |
 | [`dewey-index.md`](dewey-index.md) | **Deprecated** redirect stub (former index filename; removable after #308). |

@@ -63,7 +63,7 @@ Sorted by name.
 | Book | `ENG.VLT.310.203.COR` | pack | Page | A book to read or already read, with author and status. | `book` | `pack-media-library` | With pack | `ObjectType::Book` |
 | Bookmark | `ENG.VLT.310.204.COR` | user (default) | Bookmark | A saved web address that fetches a title, description and preview picture. Locked in Anytype; Central adds it after alpha. | `bookmark` | — | Later | `ObjectType::Bookmark` |
 | Collection | `ENG.VLT.310.205.COR` | system | Collection | A hand-picked, ordered list of objects of any type. | `collection` | — | Alpha | `ObjectType::Collection` |
-| Company | `ENG.VLT.310.206.COR` | pack | Page | An organization, client or vendor. | — (Anytype has only a Company property) | Sovereign CRM (`PCK.CRM`) | With pack | `ObjectType::Company` |
+| Organization | `ENG.VLT.310.206.COR` | pack | Page | An organization, client or vendor. Was Company; short form Org. The code enum is still `ObjectType::Company` until the follow-up rename. | — (Anytype has only a Company property) | Sovereign CRM (`PCK.CRM`) | With pack | `ObjectType::Company` |
 | Connector | `ENG.VLT.310.207.COR` | system | System | A link to an outside service, such as mail or a calendar, installed from the marketplace. Bank connections (finance plugin, #212) keep only the provider, the secret's name, status and sync counts; the bank secret itself is in the OS secret store, never a property. | — | — | Later | `ObjectType::Connector` |
 | Conversation | `ENG.VLT.310.208.COR` | system | Chat | The message thread that belongs to a Space. | `chatDerived` | — | Later | — |
 | Dashboard | `ENG.VLT.310.209.COR` | system | Dashboard | A Space's home board of widgets. | `dashboard` | — | Later | — |
@@ -78,7 +78,7 @@ Sorted by name.
 | Movie | `ENG.VLT.310.218.COR` | pack | Page | A film to watch or already watched. | `movie` | `pack-media-library` | With pack | `ObjectType::Movie` |
 | Note | `ENG.VLT.310.219.COR` | user (default) | Page | The plain base text type and the fallback when no type is picked. Uses the Basic layout (title, description and properties above the body). There is no Page type (#196); stored `page` slugs resolve to Note. | `note` | — | Alpha | `ObjectType::Note` |
 | Pack | `ENG.VLT.310.220.COR` | system | System | A record of an installed marketplace bundle and what it added, so it can be updated or removed. | — | — | Later | `ObjectType::Pack` |
-| Person | `ENG.VLT.310.222.COR` | pack | Profile | Someone you work with or know, with email, phone and company. | `contact` | Sovereign CRM (`PCK.CRM`) | With pack | `ObjectType::Person` |
+| Person | `ENG.VLT.310.222.COR` | pack | Profile | Someone you work with or know, with email, phone and organization. | `contact` | Sovereign CRM (`PCK.CRM`) | With pack | `ObjectType::Person` |
 | Profile | `ENG.VLT.310.223.COR` | system | Profile | The owner's own card: display name and picture. | `profile` (shown as Human) | — | Later | seed `profile` |
 | Project | `ENG.VLT.310.224.COR` | user (default) | Page | A body of work that groups related tasks and notes. | `project` | — | Alpha | `ObjectType::Project` |
 | Property | `ENG.VLT.310.225.COR` | system | System | The definition of one property: its name, format and, for links, the types it may point to. | `relation` | — | Alpha | `RegisteredProperty` |
