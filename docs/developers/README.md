@@ -125,13 +125,18 @@ git grep "CVS.BLK.140.003"
 
 ## 7. Building a tool, plugin or pack
 
+Full taxonomy (App, Plugin, Skill, Tool, Connector, Pack, Extension catch-all), **Community
+Templates**, unified type/property library (§9), ownership tiers, and surfaces:
+[`sdk/extension-types.md`](sdk/extension-types.md).
+
 | You want to add | Put it in | Layer |
 |---|---|---|
 | An in-app tool (a timer, ledger, calculator) | `extensions/tool-*` | `TOL` |
 | A bridge to an outside service | `extensions/conn-*` | `PLG` |
 | Hardware support | `extensions/hw-*` | `PLG` |
 | Types, views and templates for a use case | `packs/pack-*` | `PCK` |
-| Anything AI | the AI plugin crate (#187) | `AGT` |
+| Agent skills (playbooks for Pepper) | marketplace / `extensions/skill-*` **(proposed)** | `MKT.SKL` / `AGT.SKL` **(proposed)** |
+| Anything AI (host runtime) | the AI plugin crate (#187) | `AGT` |
 
 Plugins run in the Wasm or IPC host (`crates/ext-runtime`) and only get the
 access they are granted. Register a new module code in `v4-modules.yaml` when you

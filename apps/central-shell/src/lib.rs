@@ -81,7 +81,17 @@ pub use io_ui::{wire_import_export, wire_import_export_host, wire_import_export_
 
 pub mod local_api_host;
 pub mod marketplace_plugins;
+pub mod marketplace_tools;
 pub mod plugin_host;
+
+/// Refreshes Plugins and Tools tab models after a registry change.
+pub(crate) fn refresh_marketplace_installables(
+    window: &CentralShell,
+    catalog: &[central_plugin_sdk::registry::CatalogEntry],
+) {
+    marketplace_plugins::fill_marketplace_plugins(window, catalog);
+    marketplace_tools::fill_marketplace_tools(window, catalog);
+}
 pub mod plugin_setup;
 pub mod plugin_ui;
 pub mod plugins;
@@ -986,8 +996,9 @@ pub fn wire_live_vault(
     wire_marketplace_packs(window, vault.clone());
     // ENG.XRT.010.201.COR: plugins read and write this vault through `ShellHost`.
     plugins::runtime().connect_vault(vault.clone());
-    // MKT.TPL.210.101: the Plugins tab lists the registry.
+    // MKT.PLG / MKT.TOL: Plugins and Tools tabs list the registry (split by category).
     marketplace_plugins::wire_marketplace_plugins(window, plugins::runtime());
+    marketplace_tools::wire_marketplace_tools(window, plugins::runtime());
     plugin_ui::wire_plugin_ui(window, plugins::runtime());
     plugin_ui::migrate_legacy_ai_pref(plugins::runtime(), &vault.lock().expect("vault"));
     wire_topbar_search(vault);

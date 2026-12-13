@@ -1,4 +1,4 @@
-//! Dewey: `MKT.TPK.210.203.DSK` — packs as plugin dependencies: a plugin names the type
+//! Dewey: `MKT.PCK.210.203.DSK` — packs as plugin dependencies: a plugin names the type
 //! packs it needs, and installing it installs any that are missing first. These tests use
 //! plain pack id lists, the way the shell passes `[requires] packs` in.
 
@@ -31,7 +31,7 @@ fn visible_types(vault: &VaultManager) -> Vec<String> {
 }
 
 #[test]
-fn mkt_tpk_210_203_freelance_pack_installs_and_reuses_types() {
+fn mkt_pck_210_203_freelance_pack_installs_and_reuses_types() {
     let pack = freelance_ops_pack();
     let names: Vec<&str> = pack.types.iter().map(|ty| ty.name.as_str()).collect();
     assert_eq!(names, ["Time block", "Invoice", "Transaction", "Receipt"]);
@@ -78,7 +78,7 @@ fn mkt_tpk_210_203_freelance_pack_installs_and_reuses_types() {
 }
 
 #[test]
-fn mkt_tpk_210_203_missing_on_fresh_vault_then_none() {
+fn mkt_pck_210_203_missing_on_fresh_vault_then_none() {
     let (_dir, vault) = vault();
     let missing = missing_packs(&vault, PERSONAL_SPACE, &freelance()).expect("missing");
     let ids: Vec<&str> = missing.iter().map(|pack| pack.pack_id.as_str()).collect();
@@ -96,7 +96,7 @@ fn mkt_tpk_210_203_missing_on_fresh_vault_then_none() {
 }
 
 #[test]
-fn mkt_tpk_210_203_install_is_idempotent() {
+fn mkt_pck_210_203_install_is_idempotent() {
     let (_dir, vault) = vault();
     install_required_packs(&vault, PERSONAL_SPACE, &freelance()).expect("first");
     let types = visible_types(&vault);
@@ -114,7 +114,7 @@ fn mkt_tpk_210_203_install_is_idempotent() {
 }
 
 #[test]
-fn mkt_tpk_210_203_unknown_pack_changes_nothing() {
+fn mkt_pck_210_203_unknown_pack_changes_nothing() {
     let (_dir, vault) = vault();
     let before = visible_types(&vault);
     let ids = vec![
@@ -133,7 +133,7 @@ fn mkt_tpk_210_203_unknown_pack_changes_nothing() {
 }
 
 #[test]
-fn mkt_tpk_210_203_duplicate_ids_install_once() {
+fn mkt_pck_210_203_duplicate_ids_install_once() {
     let (_dir, vault) = vault();
     let ids = vec![
         FREELANCE_OPS_PACK_ID.to_string(),

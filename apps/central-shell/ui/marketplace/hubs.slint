@@ -1,4 +1,4 @@
-// MKT.THB — Tab 1: browse and join Community Hubs.
+// MKT.HUB — Tab 1: browse and join Community Hubs.
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { MarketplaceState } from "catalog.slint";
@@ -7,7 +7,7 @@ export component HubTab inherits Rectangle {
     min-height: 120px;
     background: transparent;
     accessible-role: text;
-    accessible-label: "MKT.THB.210.201.DSK";
+    accessible-label: "MKT.HUB.210.201.DSK";
     accessible-value: "visible:"
         + MarketplaceState.name-if(MarketplaceState.matches(MarketplaceState.hubs[0].name), MarketplaceState.hubs[0].name)
         + ";relay:"
@@ -88,7 +88,7 @@ export component HubTab inherits Rectangle {
                         }
                         TouchArea {
                             accessible-role: button;
-                            accessible-label: "MKT.THB.210.201.DSK";
+                            accessible-label: "MKT.HUB.210.201.DSK";
                             accessible-value: "join:" + hub.hub-id;
                             clicked => {
                                 MarketplaceState.hubs[index].joined = true;

@@ -74,7 +74,7 @@ pub struct CatalogEntry {
     /// Why it can't be installed, for example "Needs plugin SDK 0.2".
     pub reason: Option<String>,
     pub installed: bool,
-    /// Type pack ids from `[requires] packs`, offered before install (`MKT.TPK.210.203.DSK`).
+    /// Type pack ids from `[requires] packs`, offered before install (`MKT.PCK.210.203.DSK`).
     pub required_packs: Vec<String>,
 }
 
