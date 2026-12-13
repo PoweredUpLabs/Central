@@ -21,7 +21,7 @@ Environment overrides (also accepted from a TOML config file via `--config`):
 | Variable | Meaning |
 |----------|---------|
 | `CENTRAL_NODE_DATA_DIR` | Data directory (`node.sqlite`, `blobs/`, `node.key`) |
-| `CENTRAL_NODE_LISTEN` / `CENTRAL_BIND_ADDR` | HTTP listen address (default `0.0.0.0:8080`) |
+| `CENTRAL_NODE_LISTEN` / `CENTRAL_BIND_ADDR` | HTTP listen address (default `0.0.0.0:8080`; `127.0.0.1:8080` in dev and test builds, see `CENTRAL_BIND_LOOPBACK`) |
 | `CENTRAL_NODE_PUBLIC_ADDRS` | Comma-separated addresses printed into client config |
 | `CENTRAL_NODE_QUOTA_BYTES` | Default per-account quota |
 | `CENTRAL_CAS_DIR` | Legacy; if it ends with `/cas`, the parent becomes the data dir |

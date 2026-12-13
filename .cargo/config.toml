@@ -3,3 +3,9 @@
 # Applies to native MSVC builds and to `cargo xwin build` from Linux alike.
 [target.x86_64-pc-windows-msvc]
 rustflags = ["-C", "target-feature=+crt-static"]
+
+# Dev and test builds bind network endpoints to 127.0.0.1 only and skip LAN
+# discovery, so Windows does not show a firewall prompt for every test binary.
+# Installed builds do not read this file. Override with CENTRAL_BIND_LOOPBACK=0.
+[env]
+CENTRAL_BIND_LOOPBACK = "1"
