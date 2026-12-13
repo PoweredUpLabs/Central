@@ -879,6 +879,19 @@ Both overlap flags from the previous batch are resolved: the drawer no longer co
 
 **Peer hosting (post-MVP):** every device keeps content-addressed, signed copies of the chat chunks it has seen, so any online peer holding a chunk can serve it when the owner is offline. No blockchain. The owner's device stays the full-history anchor. A chunk that no online peer holds shows a "loads when they're back" placeholder. A hub host remains the always-on option. Not designed here: chunk size, signing key, retention, and how peers find who holds a chunk (`ENG.SYN`).
 
+**Peer hosting: consent rule (decided 2026-12-13)**
+- Peer hosting is **opt-in, never on by default**.
+- When you join a Space, the app explains in plain words that you would be helping host the Space.
+- While it is on, a visible **"you're helping host"** indicator is shown.
+- You set caps on storage and bandwidth, and you can change them or turn hosting off at any time.
+
+**Peer hosting: what it is, in plain words**
+- **Why it exists:** a Space needs its chat to stay reachable even when nobody runs a server 24/7. With peer hosting, the people in the Space help each other, so you get free hosting and better uptime without paying for a server.
+- **What your device stores:** copies of the chat chunks it has already seen in that Space, signed so nobody can alter them, up to your storage cap.
+- **What your device serves:** when someone in the same Space asks for a chunk you hold and the owner is offline, your device sends it, within your bandwidth cap.
+- **What others can and can't see:** others get only chunks you already hold, and only if they are allowed in that Space. Nothing from other Spaces, and nothing you have not seen. Peers you connect to can see that your device is online (a peer-to-peer connection shows an address). Whether chunks are also encrypted at rest on helper devices is **not decided**.
+- **When you turn it off:** your device stops serving at once and the indicator goes away. You keep your own cache and can still read your own history. Chunks only you held become unavailable to others until you or the owner is online again, and they show the "loads when they're back" placeholder.
+
 **Not designed here:** the prompt's code and the manifest field a Space uses to list its required plugins; the sync protocol for loading history on demand (`ENG.SYN`).
 
 ### Views (stub codes)
@@ -1348,6 +1361,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | **Peer hosting: consent rule and plain description.** Opt-in, never on by default; plain-words explanation when joining a Space; visible "you're helping host" indicator; storage and bandwidth caps; off at any time. Plain description of why, what is stored and served, who sees what, and what happens when turned off. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Peer hosting added as a post-MVP item.** Devices keep content-addressed, signed copies of chat chunks they have seen and serve them while the owner is offline (no blockchain); the owner's device stays the anchor; missing chunks show a "loads when they're back" placeholder; a hub host stays the always-on option. The offline limit (cache window only) is confirmed as the MVP behavior. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Chat caching, no hub host.** In a peer-to-peer Space with no hub host, the full chat history stays on the owner's device. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Chat caching rule decided.** The hub host holds the full chat history; a device caches only its window (24 hours, or 7 days if chosen); older pages are fetched from the hub on scroll-back up to the owner's limit; scrolled-past pages may drop out of the cache after a size cap. | CNTRL-T-042, #375, #376 |
