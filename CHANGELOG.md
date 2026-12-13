@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-134 and CNTRL-F-135 (#434, #435, branch `claude/dewey-proposed-hme-brw`): two post-MVP epics on Pass 4 and two proposed Dewey modules in `dewey-proposed.md`, `APP.HME` (Home Assistant app) and `APP.BRW` (Internal Browser). Proposed only; not promoted into `dewey.md`.
+
 - CNTRL-T-040 (#368, PR #433): code identifiers renamed too: `pepper.rs` to `central_agent.rs`, `PepperError` to `CentralAgentError`, `CMD_PEPPER` to `CMD_CENTRAL_AGENT` (command id `central_agent`), `pepper_hq` to `agent_cc`, token `color-accent-pepper-ai` to `color-accent-agent-ai`. Dewey **2.0.1** (labels only, codes unchanged); see `docs/taxonomy/CHANGELOG.md`.
 
 - Project guard (branch `claude/deny-project-close`): new `.claude/settings.json` denies `gh project close/delete/unlink/mark-template` and the GraphQL `closeProjectV2`, `deleteProjectV2` and `unlinkProjectV2` mutations for agents. Matches the AGENTS.md rule (#431).

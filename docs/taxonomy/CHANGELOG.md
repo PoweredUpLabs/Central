@@ -4,6 +4,15 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## Proposed — 2026-12-13
+
+Proposed only, in `dewey-proposed.md`; not in `dewey.md` until Powerline approves.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Added (proposed) | (none) | **`APP.HME`** Home Assistant app | CNTRL-F-134, #434 |
+| Added (proposed) | (none) | **`APP.BRW`** Internal Browser | CNTRL-F-135, #435 |
+
 ## 2.0.1 — 2026-12-13
 
 Label rename only, no code changes (CNTRL-T-040, #368, PR #433). Codes are unchanged; titles and one path change.
