@@ -1,6 +1,34 @@
 use db_core::types::{Blake3Hash, ObjectDoc, ObjectId, ShareGrant, SpaceId, Visibility};
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
 use iroh::{Endpoint, NodeAddr, NodeId, RelayMode};
+
+/// Dev and test builds only: when `CENTRAL_BIND_LOOPBACK` is set (the workspace
+/// `.cargo/config.toml` sets it for `cargo run` and `cargo test`), Central's
+/// network endpoints bind to 127.0.0.1 instead of every interface and skip LAN
+/// discovery, so Windows does not ask about firewall access for each binary.
+/// Installed builds never set it and keep the normal all-interface bind.
+pub fn loopback_only() -> bool {
+    std::env::var("CENTRAL_BIND_LOOPBACK")
+        .map(|v| !matches!(v.trim(), "" | "0" | "false"))
+        .unwrap_or(false)
+}
+
+/// Applies the bind policy to an iroh endpoint builder: loopback only in dev and
+/// test (see [`loopback_only`]), otherwise LAN discovery on all interfaces.
+pub fn apply_bind_policy(builder: iroh::endpoint::Builder) -> iroh::endpoint::Builder {
+    if loopback_only() {
+        builder
+            .bind_addr_v4(std::net::SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0))
+            .bind_addr_v6(std::net::SocketAddrV6::new(
+                std::net::Ipv6Addr::LOCALHOST,
+                0,
+                0,
+                0,
+            ))
+    } else {
+        builder.discovery_local_network()
+    }
+}
 use rand::rngs::OsRng;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
@@ -715,9 +743,7 @@ impl IrohP2pNode {
         };
         let relay_disabled = relay_url.is_none();
 
-        let endpoint = Endpoint::builder()
-            .relay_mode(relay_mode)
-            .discovery_local_network()
+        let endpoint = apply_bind_policy(Endpoint::builder().relay_mode(relay_mode))
             .alpns(vec![
                 SPACE_SYNC_ALPN.to_vec(),
                 CENTRAL_SYNC_ALPN.to_vec(),

@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- Dev and test builds bind to 127.0.0.1 (branch `claude/loopback-dev-binds`): `.cargo/config.toml` sets `CENTRAL_BIND_LOOPBACK=1`; `db_sync::apply_bind_policy` then binds iroh endpoints (db-sync, server-node, AI remote relay) to loopback and skips LAN discovery, and the server-node default listen becomes `127.0.0.1:8080`. Installed builds are unchanged. Windows firewall settings are untouched; the installer firewall rule is a tech-debt line in #159.
+
 - Docs (#226): new user-facing `docs/getting-started.md` with "Types vs properties: a rule of thumb".
 
 - CNTRL-T-041 (#370, branch `grok/cntrl-t-041-app-dewey-layer`): Add **`APP`** Dewey layer (dock applications); taxonomy document semver **0.2.0** on `dewey.md` and `dewey-proposed.md` (baseline after v4 grammar + APP refactor); full pending proposals inbox; update `v4-layers.yaml` and taxonomy README. Overlaps PR #367 — rebase #367 on this branch.

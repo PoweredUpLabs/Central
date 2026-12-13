@@ -58,9 +58,7 @@ fn relay_plan(host: &dyn Host) -> Option<RelayPlan> {
 }
 
 async fn run_relay_session(plan: RelayPlan) -> Result<(), String> {
-    let endpoint = Endpoint::builder()
-        .relay_mode(RelayMode::Disabled)
-        .discovery_local_network()
+    let endpoint = db_sync::apply_bind_policy(Endpoint::builder().relay_mode(RelayMode::Disabled))
         .bind()
         .await
         .map_err(|e| e.to_string())?;
