@@ -8,7 +8,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use central_plugin_sdk::manifest::Category;
+use central_plugin_sdk::Category;
 use central_plugin_sdk::registry::CatalogEntry;
 use db_core::VaultManager;
 use installed_surfaces::{install_required_packs, missing_packs, PERSONAL_SPACE};
