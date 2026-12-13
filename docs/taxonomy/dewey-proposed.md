@@ -43,7 +43,7 @@ Persistent chrome of the app: dock, app rail, title and top bars, inspector, set
 | `SHL.ENT` | Vault Entry | Vault unlock and entry: vault key field and the first window the user sees. Was `SHL.HST` (Window Host & Design Tokens). | Proposed rename |
 | `SHL.TUT` | Tutorial | Tutorial and getting-started flow (stub). | Proposed |
 | `SHL.DOK` | Dock | The dock of apps and channels (leftmost rail). Was `SHL.CHN` (Zone 1 Channels Rail). | Proposed rename |
-| `SHL.ARL` | App Rail | The rail for the open app: spaces, types and nav links. Was `SHL.SPC` (Zone 2 Space Sidebar). | Proposed rename |
+| `SHL.ARL` | App Rail | The rail for the open app: spaces, types and nav links. Its top right holds the sync pill (`SHL.ARL.140.101`) and the conflict card (`SHL.CFL`); both fold away and hide whenever the rail hides. Was `SHL.SPC` (Zone 2 Space Sidebar). | Proposed rename |
 | `SHL.TTL` | Title Bar | Title bar: the Central menu and the tab bar. Was `SHL.TOP`. | Proposed rename |
 | `SHL.TOP` | Top Bar | The new top bar (second of the two bars). Reuses the retired code `SHL.TOP`. | Proposed |
 | `SHL.INS` | Inspector | Right sidebar and anything that pops out of it. Stays on top of the right-hand layout; the Agent CC chat docks below it as an `SHL.PNL` panel. Was `SHL.RSB` (Zone 5 Right Sidebar). | Proposed rename |
@@ -51,7 +51,7 @@ Persistent chrome of the app: dock, app rail, title and top bars, inspector, set
 | `SHL.SET` | Settings & Vault Admin | Settings windows and vault administration. | Adopted |
 | `SHL.STM` | Start Menu | Start menu (stub). | Proposed |
 | `SHL.PNL` | Panels | Layout panels and slots that things are pinned to: inspector side (lower section), bottom row, dashboard areas. Widgets (`SHL.WGT`), plugin views and the Agent CC chat (`AGT.CMD`) draw inside them. Moved from `CVS.PNL`. | Proposed move |
-| `SHL.CFL` | Conflict Card | Card shown next to the sync pill (today `ui/topbar/sync-pill.slint`) only when sync cannot settle a clash itself: pick a winner for a multi-value conflict. Sync arbitration stays in core (`ENG.VLT`, `ENG.SYN`); `AGT` calls this shell card when needed. Was `AGT.ARB`. | Proposed move |
+| `SHL.CFL` | Conflict Card | Card at the top right of the app rail (`SHL.ARL`), beside the sync pill, shown only when sync cannot settle a clash itself: pick a winner for a multi-value conflict. Folds away and hides with the rail. Sync arbitration stays in core (`ENG.VLT`, `ENG.SYN`); `AGT` calls this shell card when needed. Was `AGT.ARB`. | Proposed move |
 | `SHL.SHR` | Share | Two-function share button: share out, and view or edit permissions. Part of retired `CVS.SHR`. | Proposed |
 
 ### `CVS` — Core Canvas
@@ -442,6 +442,7 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `APP.AGT.210.201.DSK` (Agent CC canvas slot, deprecated) | **`AGT.CMD.210.206.DSK`** | CNTRL-T-042, #375, 2026-12-13 |
 | `AGT.ARB` (CRDT Conflict Arbiter, retired) | **`SHL.CFL`** (Conflict Card) | CNTRL-T-042, #375, 2026-12-13 |
 | `AGT.DRW` (Co-Pilot Drawer, retired) | **`AGT.CTK`** (voice parts) and **`AGT.CMD`** (drawer chrome, object-context chat) | CNTRL-T-042, #375, 2026-12-13 |
+| `SHL.TOP.140.101.DSK` (sync pill, old title bar code) | **`SHL.ARL.140.101.DSK`** (top right of the app rail) | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.LDG` (Ledger-Finance, retired) | **`APP.LDG`** (Ledger) | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.BIL` (Billbot Invoicing, retired) | **`PLG.INV`** (Invoicing) | CNTRL-T-042, #375, 2026-12-13 |
 | `APP.BIL` (proposed earlier the same day, withdrawn) | **`PLG.INV`** (Invoicing) | CNTRL-T-042, #375, 2026-12-13 |
@@ -723,7 +724,7 @@ Change from the earlier candidate list: the two remote speech slots (610.103, 63
 
 **(proposed)** Breaking changes are accepted. CCC and III numbers carry over unless noted.
 
-1. **`AGT.ARB` retired.** The conflict card (`AgtConflictCard`) moves to the shell as the new module `SHL.CFL` (Conflict Card), next to the sync pill. It shows only when sync cannot settle a clash itself. Sync arbitration stays in core (`crates/db-core/src/crdt.rs`, `ENG.VLT` / `ENG.SYN`). `AGT` calls the shell card when needed.
+1. **`AGT.ARB` retired.** The conflict card (`AgtConflictCard`) moves to the shell as the new module `SHL.CFL` (Conflict Card), at the top right of the app rail beside the sync pill. It shows only when sync cannot settle a clash itself. Sync arbitration stays in core (`crates/db-core/src/crdt.rs`, `ENG.VLT` / `ENG.SYN`). `AGT` calls the shell card when needed.
 2. **The old agent name is dropped everywhere in this file.** The agent command center is **Agent CC**, `AGT.CMD`. (The old name still appears in code, UI strings and file names outside this doc; those are not changed here.)
 3. **`AGT.DRW` retired.** Its voice parts move into `AGT.CTK`; the drawer chrome and the object-context chat fold into Agent CC (`AGT.CMD`).
 4. **Inspector layout.** The inspector sidebar (`SHL.INS`) stays on top. The Agent CC chat docks as a panel in an `SHL.PNL` slot: by default the lower section of the inspector sidebar (slot "inspector lower"), or across the bottom row (slot "bottom row") when needed, which costs a little inspector height. This replaces the old right-hand drawer (56px collapsed, inspector drawer width open). Slot codes are assigned later.
@@ -740,6 +741,21 @@ Change from the earlier candidate list: the two remote speech slots (610.103, 63
 Both overlap flags from the previous batch are resolved: the drawer no longer competes with `SHL.INS`, and the conflict UI no longer sits in an optional crate.
 
 **Migration hazards:** the tests `agt_arb_410_501_*` and `agt_drw_010_001`, `110_101`, `150_301`, `210_501`, `210_502` (`plugins/ai/tests/suite/`, listed in `plugins/ai/tests/agt.rs` and `apps/central-shell/tests/agt_mkt_tol.rs`) embed the old codes; `arb.slint` and `drw.slint` in `plugins/ai/ui/agt/` move or are reworked. The conflict card reads through `AgtBridge` today; in the shell it needs a core-side data source, and "AGT calls the shell card" needs a host call that does not exist yet (a design item, not in this PR).
+
+### Sync pill and conflict card placement (2026-12-13)
+
+**(proposed)** The sync pill and its conflict card (`SHL.CFL`) sit at the **top right of the app rail** (`SHL.ARL`), not in the title bar (`SHL.TTL`) or the canvas top bar (`SHL.TOP`). They fold away and hide whenever the app rail hides.
+
+| Old | New | What it is |
+|---|---|---|
+| `SHL.TOP.140.101.DSK` (old title bar code; `SHL.TTL.140.101.DSK` after the SHL batch) | `SHL.ARL.140.101.DSK` | Iroh P2P sync status pill |
+| `SHL.CFL.410.501.DSK` | unchanged | Conflict card, same rail corner as the pill |
+
+**Check:** `SHL.ARL.140.101` is free (the old `SHL.SPC` has no `140` codes in `dewey.md`). The share trigger (`140.401`, now `SHL.SHR`) and the vault-privacy status bar item (`140.402`) are not moved by this note.
+
+**Ambiguity to confirm:** the instruction named "the app rail (dock)". This doc uses `SHL.ARL` (App Rail, the rail for the open app) and not `SHL.DOK` (Dock, the leftmost rail of apps and channels).
+
+**Migration hazards:** `dewey.md` and the shell tests still carry `SHL.TOP.140.101` (`shl_top_140_101.rs`, and `shl_top_140_301.rs` for the same pill); `ui/topbar/sync-pill.slint` and `set_topbar_sync_status` live in the top bar today and move with the pill. The rail needs a top-right slot that hides with the rail.
 
 ### Views (stub codes)
 
@@ -839,7 +855,7 @@ Sub-actions keep the existing convention: they share the code and are told apart
 > `docs/sprint-plan.md` on 2026-12-10 (CNTRL-T-006).** Powerline chose
 > `SHL.SET.270.101.DSK` for the version, so a click opens Settings › Updates. The Team
 > Library component `shell-status-bar` (Figma node 29:403, 1180×24) has one coded part,
-> Sync status `SHL.TTL.140.101.DSK`, and four parts named `UNCODED`. Historical proposal
+> Sync status `SHL.ARL.140.101.DSK`, and four parts named `UNCODED`. Historical proposal
 > table kept below.
 >
 > The whole bar goes in `SHL.TTL` (Zone 3), because the Figma component already puts its
@@ -848,7 +864,7 @@ Sub-actions keep the existing convention: they share the code and are told apart
 | Code | Part (Figma layer) | What it covers | Why this slot |
 |---|---|---|---|
 | `SHL.TTL.020.001.DSK` | `shell-status-bar` | The 24px status strip along the bottom of the canvas | `0xx` region frame; `010.001` is the topbar's frame, so the bottom strip takes `020.001`. |
-| `SHL.TTL.140.101.DSK` | Sync status (already coded) | "Synced to Deandra · 2 min ago" with its dot | Existing code; the status bar copy is told apart by value `status-bar`. |
+| `SHL.ARL.140.101.DSK` | Sync status (already coded) | "Synced to Deandra · 2 min ago" with its dot | Existing code; the status bar copy is told apart by value `status-bar`. |
 | `SHL.TTL.140.402.DSK` | Vault privacy ("Private vault") | Shows whether the vault is private or shared | `140` is sync and sharing (`140.401` is Share); `4xx` privacy. |
 | `SHL.TTL.150.101.DSK` | Agent activity ("Agent idle") | What the agent is doing now: idle, thinking, running a task | `150` is the agent (`150.201` opens the chat panel, formerly the drawer); `1xx` read. |
 | `SHL.TTL.180.101.DSK` | Object stats ("412 words · 2 tasks open") | Counts for the open object | `180` is the next free group; `1xx` read. |
@@ -1208,6 +1224,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | **Sync pill placement.** The sync pill and its conflict card (`SHL.CFL`) sit at the top right of the app rail (`SHL.ARL`), not in the title bar or the canvas top bar; they fold away and hide with the rail. Sync pill code `SHL.TOP.140.101` (`SHL.TTL.140.101` after the SHL batch) becomes `SHL.ARL.140.101`. Legend (`SHL.ARL`, `SHL.CFL`), superseded row and hazards updated; "app rail (dock)" read as `SHL.ARL`, not `SHL.DOK` (to confirm). | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **AGT follow-up batch** (proposed). `AGT.ARB` retired: the conflict card moves to the shell as new `SHL.CFL` next to the sync pill, shown only when sync cannot settle a clash; sync arbitration stays in core; AGT calls the shell card. `AGT.DRW` retired: voice parts (`110.101`, `150.301`, `210.502`) go to `AGT.CTK`, drawer chrome and object-context chat to `AGT.CMD`. Inspector layout: `SHL.INS` on top, Agent CC chat docked as an `SHL.PNL` panel (inspector lower section, or bottom row when needed). The old agent name dropped from this file; Agent CC is `AGT.CMD`. Legend, superseded rows and hazards updated. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **AGT batch** (proposed). `APP.AGT` deprecated, folded into `AGT` (Agent CC UI is `AGT.CMD`; slot `210.201` becomes `AGT.CMD.210.206`). AGT crate folder `agt/`; skills in `agt/skills/`. `AGT.RTR` lives only in the agt crate, nothing in core may depend on it (core-engine listing to be fixed in `dewey.md` on promotion). Old `PLG.AIX.*` slots re-mapped into `AGT.RUN` (new), `AGT.VCE`, `AGT.CTK`. Checked `AGT.DRW` (Central Talk drawer, 5 codes) and `AGT.ARB` (one conflict-card UI over core `db-core` conflict handling): overlaps flagged, not changed. Legend, scaffold, folder plan and superseded rows updated. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Plugins batch** (proposed). `AGT` is an optional root crate; `PLG.AIX` becomes the `AGT` crate itself (old slots re-mapped later); `PLG.BYK`→`AGT.BYK`, `PLG.VCE`→`AGT.VCE`, `PLG.CTK`→`AGT.CTK`. Folder plan: merge `plugins/` and `extensions/` into `plugins/`, tool crates to `tools/`, every optional crate in a folder named for its layer, retire `extensions/`. `plugins/hello` checked: tests use it, so it moves under `DEV.TST` (`testing/`), id unchanged. Legend (AGT, PLG, DEV.TST), scaffold rows, extension tables, superseded rows and migration hazards updated. | CNTRL-T-042, #375, #376 |
