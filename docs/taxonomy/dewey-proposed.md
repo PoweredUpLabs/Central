@@ -145,9 +145,9 @@ Plugins, including the connector subtype (bank, mail, calendar, hardware, MCP) a
 | `AGT.DRW` | Co-Pilot Drawer | Slide-over co-pilot drawer. | Adopted |
 | `AGT.RTR` | Model Router & Memory | Dual-model router and memory (`plugins/ai/src/agent/pepper.rs`). | Adopted |
 | `AGT.ARB` | CRDT Conflict Arbiter | CRDT conflict arbiter. | Adopted |
-| `AGT.BYK` | Bring-Your-Own Keys | Bring-your-own AI provider keys for the agent. Was `AGT.BYK`. | Proposed move |
-| `AGT.VCE` | Voice Providers | Voice model providers: STT and TTS. Was `AGT.VCE`. | Proposed move |
-| `AGT.CTK` | Central Talk | Central Talk: voice and talk companion with its own GUI and backend binaries; binary distribution alongside the crate. Was `AGT.CTK`. Takes the voice codes of `PLG.AIX.610.103`, `630.104` and `650.101`-`105`. | Proposed move |
+| `AGT.BYK` | Bring-Your-Own Keys | Bring-your-own AI provider keys for the agent. Was `PLG.BYK`. | Proposed move |
+| `AGT.VCE` | Voice Providers | Voice model providers: STT and TTS. Was `PLG.VCE`. | Proposed move |
+| `AGT.CTK` | Central Talk | Central Talk: voice and talk companion with its own GUI and backend binaries; binary distribution alongside the crate. Was `PLG.CTK`. Takes the voice codes of `PLG.AIX.610.103`, `630.104` and `650.101`-`105`. | Proposed move |
 | `AGT.VEC` | Vector Store | Vector and semantic search for AI memory; lives with the AI (`plugins/ai/src/memory`). Was `ENG.VEC`. | Proposed move |
 | `AGT.SKL` | Skills | Agent skills; agent-only, not listed in the Marketplace. | Proposed |
 
