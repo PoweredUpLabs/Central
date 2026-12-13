@@ -877,7 +877,7 @@ Both overlap flags from the previous batch are resolved: the drawer no longer co
 
 **No hub host (decided 2026-12-13):** in a peer-to-peer Space with no hub host, the full history stays on the owner's device, which is the source of truth. If the owner's device is offline, a member can load only what is already cached in their window. This is the **MVP behavior** (confirmed 2026-12-13).
 
-**Peer hosting (post-MVP):** every device keeps content-addressed, signed copies of the chat chunks it has seen, so any online peer holding a chunk can serve it when the owner is offline. No blockchain. The owner's device stays the full-history anchor. A chunk that no online peer holds shows a "loads when they're back" placeholder. A hub host remains the always-on option. Not designed here: chunk size, signing key, retention, and how peers find who holds a chunk (`ENG.SYN`).
+**Peer hosting (post-MVP):** every device keeps content-addressed, signed copies of the chat chunks it has seen, so any online peer holding a chunk can serve it when the owner is offline. No blockchain. The owner's device stays the full-history anchor. A chunk that no online peer holds shows a "loads when they're back" placeholder. A hub host remains the always-on option. The open points are decided below.
 
 **Peer hosting: consent rule (decided 2026-12-13)**
 - Peer hosting is **opt-in, never on by default**.
@@ -890,8 +890,21 @@ Both overlap flags from the previous batch are resolved: the drawer no longer co
 - **Why it exists:** a Space needs its chat to stay reachable even when nobody runs a server 24/7. With peer hosting, the people in the Space help each other, so you get free hosting and better uptime without paying for a server.
 - **What your device stores:** copies of the chat chunks it has already seen in that Space, signed so nobody can alter them, up to your storage cap.
 - **What your device serves:** when someone in the same Space asks for a chunk you hold and the owner is offline, your device sends it, within your bandwidth cap.
-- **What others can and can't see:** others get only chunks you already hold, and only if they are allowed in that Space. Nothing from other Spaces, and nothing you have not seen. Peers you connect to can see that your device is online (a peer-to-peer connection shows an address). Whether chunks are also encrypted at rest on helper devices is **not decided**.
+- **What others can and can't see:** others get only chunks you already hold, and only if they are allowed in that Space. Nothing from other Spaces, and nothing you have not seen. Peers you connect to can see that your device is online (a peer-to-peer connection shows an address). Chunks are encrypted at rest on every device (see the decisions below).
 - **When you turn it off:** your device stops serving at once and the indicator goes away. You keep your own cache and can still read your own history. Chunks only you held become unavailable to others until you or the owner is online again, and they show the "loads when they're back" placeholder.
+
+**Peer hosting: decisions (2026-12-13)**
+
+| # | Point | Decision |
+|---|---|---|
+| 1 | Who hosts | Only members of a Space can host its chunks. No outside helpers. |
+| 2 | Encryption | Chunks are encrypted at rest on every device, so a lost device does not leak history. |
+| 3 | Signing keys | One identity key per member, derived from their 12-word vault phrase. Each device gets its own sub-key signed by the identity key, so a lost device can be revoked without losing the identity. |
+| 4 | Retention | Peers keep chunks they have seen for 30 days by default, adjustable within their storage cap, oldest cleared first. The owner's device keeps full history. The owner sets retention per type: notes and objects are permanent by default, chats can expire after a set time, and any object can carry an optional expiry date. When something expires or the owner deletes it, peers drop their copies. |
+| 5 | Finding peers | The hub's server is the rendezvous point and relays when peers cannot connect directly. Local Wi-Fi discovery is a bonus. With no hub, a small rendezvous server only introduces peers and never sees content. |
+| 6 | Chunk size | Fixed 256 KB. |
+
+**Notes:** the rendezvous and relay server needs a code (`HUB` side for hubs, a small standalone service for hub-less Spaces) that is not assigned here. Per-type retention and the optional expiry date need a property on objects and types (`ENG`), not designed here. Dropping peers' copies on expiry or delete is best effort: a device that is offline keeps its copy until it reconnects.
 
 **Not designed here:** the prompt's code and the manifest field a Space uses to list its required plugins; the sync protocol for loading history on demand (`ENG.SYN`).
 
@@ -1362,6 +1375,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | **Peer hosting: open points decided.** Members only host; chunks encrypted at rest everywhere; one identity key per member from the 12-word phrase with signed per-device sub-keys (revocable); retention 30 days for peers (owner keeps full history; owner sets per-type retention and optional expiry; peers drop copies on expiry or delete); hub server as rendezvous and relay, local Wi-Fi discovery a bonus, a small introducer-only rendezvous server when there is no hub; fixed 256 KB chunks. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Peer hosting: Wi-Fi only by default.** Serving runs on Wi-Fi only; serving on a metered connection (mobile data, metered hotspots) is off by default, with an opt-in toggle for users with unlimited data. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Peer hosting: consent rule and plain description.** Opt-in, never on by default; plain-words explanation when joining a Space; visible "you're helping host" indicator; storage and bandwidth caps; off at any time. Plain description of why, what is stored and served, who sees what, and what happens when turned off. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Peer hosting added as a post-MVP item.** Devices keep content-addressed, signed copies of chat chunks they have seen and serve them while the owner is offline (no blockchain); the owner's device stays the anchor; missing chunks show a "loads when they're back" placeholder; a hub host stays the always-on option. The offline limit (cache window only) is confirmed as the MVP behavior. | CNTRL-T-042, #375, #376 |
