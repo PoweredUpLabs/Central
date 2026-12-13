@@ -14,6 +14,7 @@ pub mod assistant;
 pub mod chrome;
 pub mod mcp;
 pub mod memory;
+pub mod sprint25_controls;
 pub mod voice;
 
 use chrome::AiChrome;

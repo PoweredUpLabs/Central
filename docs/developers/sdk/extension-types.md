@@ -815,7 +815,7 @@ Plugin panels that render in Zone 5 still map to **sidebar** surfaces (data from
 
 | Surface | App | Plugin | Skill | Tool | Connector | Extension | Pack | **Community Template** |
 |---------|-----|--------|-------|------|-----------|-----------|------|------------------------|
-| **Canvas** | **Conditional** — shell is Zone 4 host | **Yes** — `AGT.OBJ`, plugin panels | **No** | **No** | **No** | **Yes** — hosts `TOL.*.210.*`, `CVS.QRY` over Tools | **Yes** — injected views (`pack-freelance-ops`); rendered by host | **Yes** — dashboard / view / editor layouts (`CVS.DSH`, `CVS.QRY`, `CVS.BLK`) |
+| **Canvas** | **Conditional** — shell is Zone 4 host | **Yes** — `AGT.PRF`, plugin panels | **No** | **No** | **No** | **Yes** — hosts `TOL.*.210.*`, `CVS.QRY` over Tools | **Yes** — injected views (`pack-freelance-ops`); rendered by host | **Yes** — dashboard / view / editor layouts (`CVS.DSH`, `CVS.QRY`, `CVS.BLK`) |
 | **Widget** | **Conditional** — standalone App chrome | **Yes** — Agent CC / bento when plugin hosts | **No** | **No** | **No** | **Yes** — `TOL.*.310/350` widgets over Tools | **Conditional** — via referenced Tools + host | **Yes** — bento card layouts (`CVS.DSH.220.*`) |
 | **Sidebar** | **No** | **Yes** — `SHL.RSB`, `SHL.SPC`, settings | **No** | **No** | **Conditional** — status via Plugin (`PLG.BNK.510.*`) | **Yes** — shortcuts, inspector | **No** | **Conditional** — inspector/layout presets where host allows |
 | **Taskbar** | **Yes** — Tempo dock **App** `TOL.TIM.150` | **No** | **No** | **No** | **No** | **No** — in-shell pill is **widget**, not taskbar | **No** | **No** |

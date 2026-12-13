@@ -104,7 +104,7 @@ impl Sprint25Session {
         Ok(())
     }
 
-    pub(crate) fn trace_label(&self) -> Result<String, VaultError> {
+    pub fn trace_label(&self) -> Result<String, VaultError> {
         let effects = self.effect_kinds()?;
         let report = self.must("effect-report")?;
         let secret = self.trace_contains_secret()?;
@@ -116,7 +116,7 @@ impl Sprint25Session {
         ))
     }
 
-    pub(crate) fn act_trace(&self) -> Result<(), VaultError> {
+    pub fn act_trace(&self) -> Result<(), VaultError> {
         let effects = self.effect_kinds()?.join(",");
         let replay = scrub(&effects);
         if replay.contains(SPRINT25_HOST_SECRET) {
@@ -129,7 +129,7 @@ impl Sprint25Session {
         Ok(())
     }
 
-    pub(crate) fn memory_label(&self) -> Result<String, VaultError> {
+    pub fn memory_label(&self) -> Result<String, VaultError> {
         let report = self.must("memory-report")?;
         let mut facts = self.docs(PERSONAL, "agent_memory_fact")?;
         facts.sort_by(|left, right| left.title().cmp(right.title()));
@@ -160,7 +160,7 @@ impl Sprint25Session {
         ))
     }
 
-    pub(crate) fn schedule_label(&self) -> Result<String, VaultError> {
+    pub fn schedule_label(&self) -> Result<String, VaultError> {
         let schedules = self.docs(PERSONAL, "agent_schedule")?;
         let triggers = self.docs(PERSONAL, "agent_event_trigger")?;
         let schedules = schedules.len();
@@ -171,7 +171,7 @@ impl Sprint25Session {
         ))
     }
 
-    pub(crate) fn program_label(&self) -> Result<String, VaultError> {
+    pub fn program_label(&self) -> Result<String, VaultError> {
         let program = self.must("program-clerk")?;
         Ok(format!(
             "body:{}|applied:{}|open:{}",
@@ -181,7 +181,7 @@ impl Sprint25Session {
         ))
     }
 
-    pub(crate) fn act_program(&mut self) -> Result<(), VaultError> {
+    pub fn act_program(&mut self) -> Result<(), VaultError> {
         let program = self.must("program-clerk")?;
         if ptext(&program, "body") == "draft v1" {
             self.vault
@@ -193,7 +193,7 @@ impl Sprint25Session {
         Ok(())
     }
 
-    pub(crate) fn credential_label(&self) -> Result<String, VaultError> {
+    pub fn credential_label(&self) -> Result<String, VaultError> {
         let secret = self.read_host_secret()?;
         let host = secret == SPRINT25_HOST_SECRET;
         let draft_prompt = format!("Help the user with {SPRINT25_HOST_SECRET}");

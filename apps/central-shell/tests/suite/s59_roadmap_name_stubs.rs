@@ -17,7 +17,7 @@ pub fn agt_cmd_220_202_agent_programs_apply_while_open() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn agt_obj_110_405_credentials_stay_on_host() {
+pub fn agt_prf_110_405_credentials_stay_on_host() {
     // Proof/session surface removed in sprint 59.
 }
 

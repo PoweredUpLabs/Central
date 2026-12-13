@@ -1,4 +1,4 @@
-//! Plugin-side assistant prefs and invited-space writes (`PLG.AIX.010.201`, `AGT.OBJ.210.503.DSK`).
+//! Plugin-side assistant prefs and invited-space writes (`PLG.AIX.010.201`, `AGT.PRF.210.503.DSK`).
 //!
 //! AI on/off lives in plugin settings (`ai_enabled`), not in the vault. On first activate,
 //! `sprint33_ai.json` in the vault data dir is read once and seeds that setting.
@@ -56,7 +56,7 @@ impl Default for LegacyAiPreference {
     }
 }
 
-/// Result of an invited-space create + bulk edit run (`AGT.OBJ.210.503.DSK`).
+/// Result of an invited-space create + bulk edit run (`AGT.PRF.210.503.DSK`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AssistantWriteResult {
     pub created_id: String,

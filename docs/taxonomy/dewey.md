@@ -141,7 +141,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 |---|---|---|
 | SHL | Shell Frame (persistent rails) | HST Window Host & Design Tokens · CHN Zone 1 Channel Sidebar · SPC Zone 2 Widgets Sidebar · TOP Zone 3 Topbar · RSB Zone 5 Right Sidebar · SET Settings & Vault Admin |
 | CVS | Core Canvas (Zone 4 modes) | DSH Dashboard Canvas · BLK Block Editor Canvas · QRY Query Views Engine · SHR Shared Data UCAN Ledger · SCM Schema, Types & Templates |
-| AGT | Pepper AI & Agent Spaces | CMD Global Pepper HQ · OBJ Space-Scoped Agent Object View · DRW Co-Pilot Drawer · RTR Dual Model Router · ARB CRDT Conflict Arbiter · **`SKL` Agent skills *(proposed, `AGT.SKL` — not `MKT`)* ** |
+| AGT | Pepper AI & Agent Spaces | CMD Global Pepper HQ · PRF Space-Scoped Agent Profile · DRW Co-Pilot Drawer · RTR Dual Model Router · ARB CRDT Conflict Arbiter · **`SKL` Agent skills *(proposed, `AGT.SKL` — not `MKT`)* ** |
 | MKT | Marketplace — universal discovery & install for all extension crates | **STR** frame/search · **HUB** · **PCK** · **TMP** *(deferred)* · **PLG** · **TOL** — five type tabs (Joshua 2026-12-12). **TTL** / **TPL** **(retired)**. **Skills (`AGT.SKL` proposed)** are **not** `MKT` listings. |
 | TOL | Installed Tools (in-shell) | LDG Ledger-Finance · BIL Billbot · TIM Time-Engine · VOT Community-Engine Voting · CAL Finance & Tax Calculators |
 | PCK | Installed Packs (templates) | CRM Sovereign CRM · JRN Second-Brain Journal · *(third-party pack `MMM` codes registered when published)* |
@@ -250,7 +250,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.SPC.010.001.DSK` Widgets sidebar container, active Space title header & top-left show/hide toggle (200 ↔ 0px) (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `SHL.SPC.110.201.DSK` Space Pin 1: Space Overview Dashboard button (📋)
 - `SHL.SPC.210.101.DSK` Space Agents section listing `system/agent` objects (📋)
-- `SHL.SPC.210.201.DSK` Click Space Agent → open Agent Chat (`AGT.OBJ`) (📋)
+- `SHL.SPC.210.201.DSK` Click Space Agent → open Agent Chat (`AGT.PRF`) (📋)
 - `SHL.SPC.210.202.DSK` + New Agent button in Space Agents section (📋)
 - `SHL.SPC.220.101.DSK` Object Types / Sets tree with live SQLite counts (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `SHL.SPC.220.201.DSK` Click Object Type → route Zone 4 to Query View (component `widgets-sidebar`, row) (📋) — prior evidence (unverified, was ✅): (no path noted)
@@ -456,7 +456,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `AGT.CMD.230.101.DSK` Agent task board in Pepper HQ (🧪) — tests: `agt_cmd_230_101_*` (#143)
 - `AGT.CMD.210.202.DSK` Background task monitor (📋)
 - `AGT.CMD.210.203.DSK` Procedural memory browser (📋)
-- `AGT.CMD.210.204.DSK` Choose which device runs scheduled agent work (🧪) — `plugins/ai/ui/agt/obj.slint`; tests: `agt_cmd_210_204_*` (#145)
+- `AGT.CMD.210.204.DSK` Choose which device runs scheduled agent work (🧪) — `plugins/ai/ui/agt/prf.slint`; tests: `agt_cmd_210_204_*` (#145)
 - `AGT.CMD.210.205.DSK` Open an agent run's effect trace and undo it (📋) — #141; logic in `plugins/ai/src/agent/run.rs` (`undo_run`)
 - `AGT.CMD.210.208.DSK` Waiting on you: tool calls waiting for the owner's approval, in Pepper HQ (📋) — #141; logic in `plugins/ai/src/agent/run.rs` (`ApprovalQueue`)
 - `AGT.CMD.220.201.DSK` Schedules and triggers list in Pepper HQ (🧪) — `plugins/ai/ui/agt/cmd.slint`; tests: `agt_cmd_220_201_*` (#145)
@@ -466,15 +466,15 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `AGT.CMD.320.201.DSK` Front-desk chat at the top of Pepper HQ (🧪) — tests: `agt_cmd_320_201_*` (#143)
 - `AGT.CMD.310.201.DSK` Local GGUF model downloader & manager (📋)
 
-**AGT.OBJ — Space-Scoped Agent Object View**
+**AGT.PRF — Space-Scoped Agent Profile**
 
-- `AGT.OBJ.110.401.DSK` Agent header: system prompt editor (📋)
-- `AGT.OBJ.110.402.DSK` Temperature & routing controls (📋)
-- `AGT.OBJ.110.403.DSK` Scoped Space memory lock (📋)
-- `AGT.OBJ.110.404.DSK` Tool grants: allow, ask or never per MCP tool; an override may only tighten the default for the tool's effect class (📋) — #141; logic in `plugins/ai/src/agent/policy.rs`
-- `AGT.OBJ.210.501.DSK` Persistent conversation thread UI (📋)
-- `AGT.OBJ.210.502.DSK` Agent-to-agent query hooks (📋)
-- `AGT.OBJ.310.201.DSK` Approval card in the agent chat: Allow once or Decline, no "always allow" (📋) — #141
+- `AGT.PRF.110.401.DSK` Agent header: system prompt editor (📋)
+- `AGT.PRF.110.402.DSK` Temperature & routing controls (📋)
+- `AGT.PRF.110.403.DSK` Scoped Space memory lock (📋)
+- `AGT.PRF.110.404.DSK` Tool grants: allow, ask or never per MCP tool; an override may only tighten the default for the tool's effect class (📋) — #141; logic in `plugins/ai/src/agent/policy.rs`
+- `AGT.PRF.210.501.DSK` Persistent conversation thread UI (📋)
+- `AGT.PRF.210.502.DSK` Agent-to-agent query hooks (📋)
+- `AGT.PRF.310.201.DSK` Approval card in the agent chat: Allow once or Decline, no "always allow" (📋) — #141
 
 **AGT.DRW — Co-Pilot Drawer**
 
@@ -878,6 +878,6 @@ Baseline after the refactor; adds the **APP** layer (#370), semver rules, and th
 | 2026-12-12 | Added `CVS.PNL` (plugin panels) with `CVS.PNL.030.001.DSK` setup modal and `CVS.PNL.030.201.DSK` footer; added `PLG.BNK.410.301`, `410.401`, `510.101`, `510.201` (bank setup modal, CNTRL-F-050, #263). Moved from `dewey-proposed.md` | Claude |
 | 2026-12-12 | Added `PLG.AIX.660.201.COR` (child-process supervisor) and planned `AGT.RTR.210.502.COR`, `210.503.COR`, `210.504.COR` (ACP adapter, outside MCP client, one-shot CLI), CNTRL-F-016, #142 | Claude |
 | 2026-12-12 | `AGT.RTR.210.504.COR` (one-shot CLI fallback) built and tested, planned → 🧪, CNTRL-F-016, #142 | Claude |
-| 2026-12-12 | Added `PLG.AIX.510.401`, `510.501`, `AGT.CMD.110.201`, `AGT.CMD.210.205`, `AGT.CMD.210.208`, `AGT.OBJ.310.201`; reworded `AGT.OBJ.110.404` (Tool grants allow, ask or never); Agent run `ENG.VLT.310.242` and Rule `ENG.VLT.310.243` types in `types.md`; their 12 properties proposed in `dewey-proposed.md` (CNTRL-F-015, #141) | Claude |
+| 2026-12-12 | Added `PLG.AIX.510.401`, `510.501`, `AGT.CMD.110.201`, `AGT.CMD.210.205`, `AGT.CMD.210.208`, `AGT.PRF.310.201`; reworded `AGT.PRF.110.404` (Tool grants allow, ask or never); Agent run `ENG.VLT.310.242` and Rule `ENG.VLT.310.243` types in `types.md`; their 12 properties proposed in `dewey-proposed.md` (CNTRL-F-015, #141) | Claude |
 | 2026-12-12 | Added `AGT.CMD.210.204.DSK`, `AGT.CMD.220.201.DSK`; Schedule `ENG.VLT.310.244` and Trigger `ENG.VLT.310.245` types; schedule properties `ENG.VLT.320.300`–`309` (CNTRL-F-019, #145 Part A) | Grokbot |
 | 2026-12-12 | Added `ENG.SRV.040.206.SVR` (`POST /v1/agent/ask` phone agent-ask relay, CNTRL-F-019, #145 Part B). Moved from `dewey-proposed.md` | Grokbot |

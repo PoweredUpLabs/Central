@@ -338,32 +338,32 @@ const TESTS: &[(&str, &str)] = &[
         "agt_drw_210_501_context_aware_chat",
     ),
     (
-        "agt_obj_110_401_system",
-        "agt_obj_110_401_system_prompt_editor",
+        "agt_prf_110_401_system",
+        "agt_prf_110_401_system_prompt_editor",
     ),
     (
-        "agt_obj_110_402_temperature",
-        "agt_obj_110_402_temperature_and_routing",
+        "agt_prf_110_402_temperature",
+        "agt_prf_110_402_temperature_and_routing",
     ),
     (
-        "agt_obj_110_403_scoped",
-        "agt_obj_110_403_scoped_space_memory_lock",
+        "agt_prf_110_403_scoped",
+        "agt_prf_110_403_scoped_space_memory_lock",
     ),
     (
-        "agt_obj_110_404_mcp",
-        "agt_obj_110_404_mcp_tool_grant_checkboxes",
+        "agt_prf_110_404_mcp",
+        "agt_prf_110_404_mcp_tool_grant_checkboxes",
     ),
     (
-        "agt_obj_210_501_persistent",
-        "agt_obj_210_501_persistent_conversation_thread",
+        "agt_prf_210_501_persistent",
+        "agt_prf_210_501_persistent_conversation_thread",
     ),
     (
-        "agt_obj_210_502_agent",
-        "agt_obj_210_502_agent_to_agent_query_hooks",
+        "agt_prf_210_502_agent",
+        "agt_prf_210_502_agent_to_agent_query_hooks",
     ),
     (
-        "agt_obj_210_503",
-        "agt_obj_210_503_create_and_bulk_edit_in_invited_space",
+        "agt_prf_210_503",
+        "agt_prf_210_503_create_and_bulk_edit_in_invited_space",
     ),
     ("hub_cus_010_401", "hub_cus_010_401_custom_hub_join_host"),
     (

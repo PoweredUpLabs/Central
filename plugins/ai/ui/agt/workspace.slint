@@ -2,7 +2,7 @@ import { CentralTokens } from "../../../../apps/central-shell/ui/design-tokens.s
 import { CentralFonts } from "../../../../apps/central-shell/ui/central-fonts.slint";
 import { AgtBridge } from "bridge.slint";
 import { AgtCommandCenter } from "cmd.slint";
-import { AgtObjectView } from "obj.slint";
+import { AgtProfileView } from "prf.slint";
 import { AgtCentralTalkDrawer } from "drw.slint";
 import { AgtConflictCard } from "arb.slint";
 
@@ -80,7 +80,7 @@ export component AgtWorkspaceHost inherits Window {
                 vertical-stretch: 1;
             }
         }
-        AgtObjectView {
+        AgtProfileView {
             width: 420px;
         }
         AgtCentralTalkDrawer { }

@@ -55,7 +55,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.SPC.110.302.DSK` The types section hides empty types until the user shows them <!-- sprint 51; not promoted pending Joshua review -->
 - [ ] `SHL.SPC.110.303.DSK` Deleting a space asks for confirmation and removes it from the account space list <!-- sprint 51; not promoted pending Joshua review -->
 - [ ] `SHL.SPC.210.101.DSK` Space Agents section listing `system/agent` objects
-- [ ] `SHL.SPC.210.201.DSK` Click Space Agent → open Agent Chat (`AGT.OBJ`)
+- [ ] `SHL.SPC.210.201.DSK` Click Space Agent → open Agent Chat (`AGT.PRF`)
 - [ ] `SHL.SPC.210.202.DSK` + New Agent button in Space Agents section
 - [ ] `SHL.SPC.220.101.DSK` Object Types / Sets tree with live SQLite counts <!-- prior evidence unverified (✅): n/a -->
 - [ ] `SHL.SPC.220.201.DSK` Click Object Type → route Zone 4 to Query View <!-- prior evidence unverified (✅): n/a -->
@@ -221,14 +221,14 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `AGT.CMD.210.203.DSK` Procedural memory browser
 - [ ] `AGT.CMD.310.201.DSK` Local GGUF model downloader & manager
 
-#### `AGT.OBJ`
+#### `AGT.PRF`
 
-- [ ] `AGT.OBJ.110.401.DSK` Agent header: system prompt editor
-- [ ] `AGT.OBJ.110.402.DSK` Temperature & routing controls
-- [ ] `AGT.OBJ.110.403.DSK` Scoped Space memory lock
-- [ ] `AGT.OBJ.110.404.DSK` MCP tool grant checkboxes
-- [ ] `AGT.OBJ.210.501.DSK` Persistent conversation thread UI
-- [ ] `AGT.OBJ.210.502.DSK` Agent-to-agent query hooks
+- [ ] `AGT.PRF.110.401.DSK` Agent header: system prompt editor
+- [ ] `AGT.PRF.110.402.DSK` Temperature & routing controls
+- [ ] `AGT.PRF.110.403.DSK` Scoped Space memory lock
+- [ ] `AGT.PRF.110.404.DSK` MCP tool grant checkboxes
+- [ ] `AGT.PRF.210.501.DSK` Persistent conversation thread UI
+- [ ] `AGT.PRF.210.502.DSK` Agent-to-agent query hooks
 
 #### `AGT.DRW`
 
@@ -811,7 +811,7 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `AGT.CMD.210.206.DSK` Background memory extracts facts, rolls them up, and lets them decay, then later conversations receive that memory
 - [ ] `AGT.CMD.220.201.DSK` Schedules and event triggers are objects in the vault
 - [ ] `AGT.CMD.220.202.DSK` Agent programs live in the vault, and editing one applies while the app stays open
-- [ ] `AGT.OBJ.110.405.DSK` Credentials stay on the host and are kept out of the prompt and the effect trace
+- [ ] `AGT.PRF.110.405.DSK` Credentials stay on the host and are kept out of the prompt and the effect trace
 
 ## More to come
 
@@ -962,7 +962,7 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 ### Suggested sprint 33 — Optional on-device assistant
 
 - [ ] `AGT.CMD.210.207.DSK` Every AI surface stays hidden until the user turns AI on
-- [ ] `AGT.OBJ.210.503.DSK` In spaces the user invites it to, the assistant can create objects and apply bulk property edits; the user chooses a local model or a remote one
+- [ ] `AGT.PRF.210.503.DSK` In spaces the user invites it to, the assistant can create objects and apply bulk property edits; the user chooses a local model or a remote one
 
 ## After alpha: marketplace type and property packs
 

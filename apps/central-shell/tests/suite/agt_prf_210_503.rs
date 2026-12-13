@@ -1,4 +1,4 @@
-//! Dewey: `AGT.OBJ.210.503.DSK` — invited Spaces: create + bulk edit via vault write API.
+//! Dewey: `AGT.PRF.210.503.DSK` — invited Spaces: create + bulk edit via vault write API.
 
 use central_plugin_ai::assistant::{
     assistant_create_and_bulk_edit, invite_assistant_to_space, AssistantModelChoice,
@@ -7,7 +7,7 @@ use db_core::{ObjectType, PropertyValue, VaultManager};
 
 const SPACE: &str = "space-personal-vault";
 
-pub fn agt_obj_210_503_create_and_bulk_edit_in_invited_space() {
+pub fn agt_prf_210_503_create_and_bulk_edit_in_invited_space() {
     let dir = tempfile::tempdir().expect("vault");
     let vault = VaultManager::init_or_load(dir.path()).expect("vault");
     invite_assistant_to_space(&vault, SPACE).expect("invite");

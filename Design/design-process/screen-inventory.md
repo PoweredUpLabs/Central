@@ -58,7 +58,7 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 | Screen ID | Screen | Also inside | Figma |
 |---|---|---|---|
 | `AGT.CMD.210.201.DSK` | Pepper HQ (multi-agent center) | AGT.CMD.210.202, 210.203, 310.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-5231) |
-| `AGT.OBJ.210.501.DSK` | Space agent chat | AGT.OBJ.110.401–404 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-5425) |
+| `AGT.PRF.210.501.DSK` | Space agent chat | AGT.PRF.110.401–404 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-5425) |
 | `AGT.DRW.010.001.DSK` | Co-Pilot drawer on an object | CVS.BLK.010.001 (the object behind it) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-5711) |
 | `AGT.ARB.410.501.DSK` | Conflict arbiter | CVS.BLK.010.001 (the object behind it) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-6001) |
 | `AGT.CMD.310.201.DSK` | Local model manager | AGT.RTR.210.201.COR | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-6254) |
@@ -107,7 +107,7 @@ Twelve flow boards in the [Workflows section](https://www.figma.com/design/6VXAV
 | Create an object: type, then template | SHL.TOP.130.201 → CVS.BLK.400.201 → CVS.SCM.220.201 / 220.202 → CVS.BLK.010.001 |
 | Edit an object | CVS.BLK.010.001 → 210.303 → SHL.RSB.210.101 → CVS.BLK.410.001 → 160.101 |
 | Share, then revoke | SHL.TOP.140.401 → CVS.SHR.220.201 → 210.101 → 210.102 / 210.103 → 210.401 |
-| Ask Pepper three ways | SHL.TOP.150.201 + AGT.DRW.010.001 · SHL.SPC.210.201 + AGT.OBJ.210.501 · SHL.CHN.120.201 + AGT.CMD.210.201–203 · AGT.CMD.310.201 + AGT.RTR.210.201.COR |
+| Ask Pepper three ways | SHL.TOP.150.201 + AGT.DRW.010.001 · SHL.SPC.210.201 + AGT.PRF.210.501 · SHL.CHN.120.201 + AGT.CMD.210.201–203 · AGT.CMD.310.201 + AGT.RTR.210.201.COR |
 | Dashboards and widgets | CVS.DSH.210.101 → 220.101 → TOL.LDG.310.101 / TOL.BIL.310.101 |
 | Install from the marketplace | MKT.STR.010.001 → MKT.PLG.110.101 → MKT.PLG.210.201 → SHL.SPC.230.103 → TOL.LDG.210.201 |
 | Conflict resolution | SHL.TOP.140.101 → AGT.ARB.410.501 → CVS.BLK.010.001 |

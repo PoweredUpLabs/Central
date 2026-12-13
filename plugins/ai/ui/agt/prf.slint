@@ -3,7 +3,7 @@ import { AgtBridge } from "bridge.slint";
 import { SurfaceCard } from "chrome.slint";
 import { ApprovalCard, GrantPolicyRow } from "safety.slint";
 
-export component AgtObjectView inherits Rectangle {
+export component AgtProfileView inherits Rectangle {
     background: CentralTokens.color-bg-rail-inner;
     border-width: 1px;
     border-color: CentralTokens.color-border-subtle;
@@ -43,7 +43,7 @@ export component AgtObjectView inherits Rectangle {
                 color: CentralTokens.color-text-primary;
                 font-size: CentralTokens.font-body-sm;
                 accessible-role: text-input;
-                accessible-label: "AGT.OBJ.110.401.DSK";
+                accessible-label: "AGT.PRF.110.401.DSK";
                 accessible-value: self.text;
             }
         }
@@ -51,7 +51,7 @@ export component AgtObjectView inherits Rectangle {
         routing-card := SurfaceCard {
             heading: "Temperature & routing";
             accessible-role: text;
-            accessible-label: "AGT.OBJ.110.402.DSK";
+            accessible-label: "AGT.PRF.110.402.DSK";
             accessible-value: AgtBridge.routing-value();
             HorizontalLayout {
                 spacing: CentralTokens.spacing-sm;
@@ -101,7 +101,7 @@ export component AgtObjectView inherits Rectangle {
         scope-card := SurfaceCard {
             heading: "Space memory lock";
             accessible-role: text;
-            accessible-label: "AGT.OBJ.110.403.DSK";
+            accessible-label: "AGT.PRF.110.403.DSK";
             accessible-value: AgtBridge.scope-value();
             Text {
                 text: "Locked · " + AgtBridge.selected-scope;
@@ -153,7 +153,7 @@ export component AgtObjectView inherits Rectangle {
         grants-card := SurfaceCard {
             heading: "Tool grants";
             accessible-role: text;
-            accessible-label: "AGT.OBJ.110.404.DSK";
+            accessible-label: "AGT.PRF.110.404.DSK";
             accessible-value: AgtBridge.grants-label();
             grant-query-row := GrantPolicyRow {
                 tool-name: "query_view";
@@ -192,7 +192,7 @@ export component AgtObjectView inherits Rectangle {
         thread-card := SurfaceCard {
             heading: "Conversation";
             accessible-role: list;
-            accessible-label: "AGT.OBJ.210.501.DSK";
+            accessible-label: "AGT.PRF.210.501.DSK";
             accessible-value: AgtBridge.thread-value();
             Rectangle {
                 border-radius: CentralTokens.radius-md;
@@ -216,7 +216,7 @@ export component AgtObjectView inherits Rectangle {
             }
             if AgtBridge.approval-visible: approval-card := ApprovalCard {
                 accessible-role: region;
-                accessible-label: "AGT.OBJ.310.201.DSK";
+                accessible-label: "AGT.PRF.310.201.DSK";
                 accessible-value: AgtBridge.approval-tool + "|" + AgtBridge.approval-target;
                 agent-name: AgtBridge.approval-agent;
                 tool-name: AgtBridge.approval-tool;
@@ -271,7 +271,7 @@ export component AgtObjectView inherits Rectangle {
         peer-hook := SurfaceCard {
             heading: "Delegated tasks";
             accessible-role: region;
-            accessible-label: "AGT.OBJ.210.502.DSK";
+            accessible-label: "AGT.PRF.210.502.DSK";
             accessible-value: AgtBridge.hub-delegated-summary;
             Text {
                 text: AgtBridge.hub-delegated-summary == "idle" ? "No delegated tasks in this chat." : AgtBridge.hub-delegated-summary;

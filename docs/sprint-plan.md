@@ -202,7 +202,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `SHL.SPC.010.001.DSK` Widgets sidebar container, active Space title header & top-left show/hide toggle (200 ↔ 0px) <!-- prior evidence unverified (✅): n/a -->
 - `SHL.SPC.110.201.DSK` Space Pin 1: Space Overview Dashboard button
 - `SHL.SPC.210.101.DSK` Space Agents section listing `system/agent` objects
-- `SHL.SPC.210.201.DSK` Click Space Agent → open Agent Chat (`AGT.OBJ`)
+- `SHL.SPC.210.201.DSK` Click Space Agent → open Agent Chat (`AGT.PRF`)
 - `SHL.SPC.210.202.DSK` + New Agent button in Space Agents section
 - `SHL.SPC.220.101.DSK` Object Types / Sets tree with live SQLite counts <!-- prior evidence unverified (✅): n/a -->
 - `SHL.SPC.220.201.DSK` Click Object Type → route Zone 4 to Query View <!-- prior evidence unverified (✅): n/a -->
@@ -371,12 +371,12 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `AGT.CMD.210.202.DSK` Background task monitor
 - `AGT.CMD.210.203.DSK` Procedural memory browser
 - `AGT.CMD.310.201.DSK` Local GGUF model downloader & manager
-- `AGT.OBJ.110.401.DSK` Agent header: system prompt editor
-- `AGT.OBJ.110.402.DSK` Temperature & routing controls
-- `AGT.OBJ.110.403.DSK` Scoped Space memory lock
-- `AGT.OBJ.110.404.DSK` MCP tool grant checkboxes
-- `AGT.OBJ.210.501.DSK` Persistent conversation thread UI
-- `AGT.OBJ.210.502.DSK` Agent-to-agent query hooks
+- `AGT.PRF.110.401.DSK` Agent header: system prompt editor
+- `AGT.PRF.110.402.DSK` Temperature & routing controls
+- `AGT.PRF.110.403.DSK` Scoped Space memory lock
+- `AGT.PRF.110.404.DSK` MCP tool grant checkboxes
+- `AGT.PRF.210.501.DSK` Persistent conversation thread UI
+- `AGT.PRF.210.502.DSK` Agent-to-agent query hooks
 - `AGT.DRW.010.001.DSK` Collapsible right-hand split drawer chrome
 - `AGT.DRW.210.501.DSK` Context-aware chat grounded on open ObjectDoc / View
 - `AGT.RTR.210.201.COR` Route between local GGUF and cloud API <!-- prior evidence unverified (🧪): `DualInferenceRouter` + trait + Gemini URL validator + MockDualBackend; **no `llama-cpp-rs` / `rig-core` deps** -->
@@ -834,7 +834,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `AGT.CMD.210.206.DSK` Background memory extracts facts, rolls them up, and lets them decay, then later conversations receive that memory
 - `AGT.CMD.220.201.DSK` Schedules and event triggers are objects in the vault
 - `AGT.CMD.220.202.DSK` Agent programs live in the vault, and editing one applies while the app stays open
-- `AGT.OBJ.110.405.DSK` Credentials stay on the host and are kept out of the prompt and the effect trace
+- `AGT.PRF.110.405.DSK` Credentials stay on the host and are kept out of the prompt and the effect trace
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 
@@ -1075,7 +1075,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 **In scope.**
 
 - `AGT.CMD.210.207.DSK` Every AI surface stays hidden until the user turns AI on
-- `AGT.OBJ.210.503.DSK` In spaces the user invites it to, the assistant can create objects and apply bulk property edits; the user chooses a local model or a remote one
+- `AGT.PRF.210.503.DSK` In spaces the user invites it to, the assistant can create objects and apply bulk property edits; the user chooses a local model or a remote one
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 

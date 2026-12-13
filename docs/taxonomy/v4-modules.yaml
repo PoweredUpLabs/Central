@@ -19,7 +19,7 @@ modules:
     - { code: SCM, name: Schema, Types & Templates }
   AGT:
     - { code: CMD, name: Global Pepper HQ Space }
-    - { code: OBJ, name: Space-Scoped Agent Object View }
+    - { code: PRF, name: Space-Scoped Agent Profile }
     - { code: DRW, name: Slide-Over Co-Pilot Drawer }
     - { code: RTR, name: Dual Model Router & Memory, localPath: plugins/ai/src/agent/pepper.rs }
     - { code: ARB, name: CRDT Conflict Arbiter }

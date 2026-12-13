@@ -44,17 +44,17 @@ priorV4ToTrailing:
   - old: DSK.AGT.DRW.210.501
     new: AGT.DRW.210.501.DSK
   - old: DSK.AGT.OBJ.110.401
-    new: AGT.OBJ.110.401.DSK
+    new: AGT.PRF.110.401.DSK
   - old: DSK.AGT.OBJ.110.402
-    new: AGT.OBJ.110.402.DSK
+    new: AGT.PRF.110.402.DSK
   - old: DSK.AGT.OBJ.110.403
-    new: AGT.OBJ.110.403.DSK
+    new: AGT.PRF.110.403.DSK
   - old: DSK.AGT.OBJ.110.404
-    new: AGT.OBJ.110.404.DSK
+    new: AGT.PRF.110.404.DSK
   - old: DSK.AGT.OBJ.210.501
-    new: AGT.OBJ.210.501.DSK
+    new: AGT.PRF.210.501.DSK
   - old: DSK.AGT.OBJ.210.502
-    new: AGT.OBJ.210.502.DSK
+    new: AGT.PRF.210.502.DSK
   - old: DSK.AGT.RTR.210.201
     new: AGT.RTR.210.201.COR
   - old: DSK.CVS.BLK.010.001
