@@ -81,7 +81,10 @@ Headless Rust engines that run without any UI: vault, sync, media storage, exten
 | `ENG.VLT` | Vault Core | Vault core: objects, types, properties, CRDT store (`crates/db-core`). | Adopted |
 | `ENG.SYN` | P2P Sync & UCAN | Peer-to-peer sync: Ed25519, UCAN, Iroh QUIC (`crates/db-sync`). | Adopted |
 | `ENG.PRS` | Presence | Who is online and where: presence state per Space and object, typing and cursor positions, sent over the sync engine. Headless. New (multiplayer outline). | Approved 2026-12-13 |
-$1Four preset roles (owner, editor, commenter, viewer); a Space owner can make custom roles by cloning a preset and toggling permissions such as edit, comment, invite, share. Headless. New. | Approved 2026-12-13 |
+| `ENG.MBR` | Members & Roles | Members of a shared Space, their roles, invites, join and leave; roles are enforced through `ENG.PRM`. Data half of the members list (was `CVS.SHR.220.201`, #137). Four preset roles (owner, editor, commenter, viewer); a Space owner can make custom roles by cloning a preset and toggling permissions such as edit, comment, invite, share. Headless. New. | Approved 2026-12-13 |
+| `ENG.SWM` | Swarm | Peer hosting: members' devices serve encrypted, signed chat chunks when the owner is offline; consent, storage and bandwidth caps, Wi-Fi only by default. Headless. **Post-MVP.** | Approved 2026-12-13, post-MVP |
+| `ENG.RDV` | Rendezvous | Introduces peers and relays when they cannot connect directly. Used by hubs and by the small introducer-only server for hub-less Spaces; never sees content. Headless. | Approved 2026-12-13 |
+| `ENG.RET` | Retention & Expiry | Per-type retention property and optional per-object expiry date; peers drop copies when something expires or is deleted. Headless. | Approved 2026-12-13 |
 | `ENG.CAS` | CAS Media | Content-addressed media and file storage: BLAKE3, thumbnails, lazy fetch (`crates/storage-cas`). | Adopted |
 | `ENG.EXT` | Extension Host | Extension host: Wasm and IPC plugin runtime plus the plugin SDK (`crates/ext-runtime`, `crates/plugin-sdk`). Was `ENG.XRT` (Wasm/IPC Host). | Proposed rename |
 | `ENG.SRH` | Vault Search | Local full-text search of the vault database, built into the binary (Tantivy, not Elasticsearch). No crate yet. | Proposed |
@@ -185,12 +188,13 @@ Community hub and contributions that feed the Unified Library.
 
 | Module | Full name | Covers | Status |
 |---|---|---|---|
-| `HUB.CUS` | Custom User-Hosted Hub | User-hosted community hub. | Adopted |
-| `HUB.TMP` | Community Templates | Community surface templates (dashboards, canvas presets). | Proposed |
+| `HUB.CUS` | Custom User-Hosted Hub | User-hosted community hub. The hub's profile is an Organization object required by this module, with hub fields such as topic and rules, set in the hub manifest.$2
+| `HUB.HST` | Hub Host | The hub server role: holds the full chat history for its Spaces, is the source of truth, and acts as the rendezvous point (via `ENG.RDV`). An extension, not core. | Approved 2026-12-13 |
+| `HUB.TMP` | Community Templates | Community surface templates (dashboards, canvas presets). | Proposed, post-MVP |
 | `HUB.COM` | Community Types & Properties | Community-uploaded object types and properties. | Proposed |
 | `HUB.SWS` | Shared Workspaces | Shared community workspaces. | Proposed |
 | `HUB.PCK` | Community Packs | Community pack upload and publish. Takes over `packs/pack-community-events`. A community pack published through it gets its code from the hub when published. | Proposed |
-| `HUB.LYT` | Layouts & Dashboards | Layout and dashboard product contributions. | Proposed |
+| `HUB.LYT` | Layouts & Dashboards | Layout and dashboard product contributions. | Proposed, post-MVP |
 | `HUB.TOL` | Community Tools | Community tool upload and publish. | Proposed |
 
 ## Changelog
@@ -447,6 +451,7 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `APP.SRV` (Server App, candidate) | dropped; the server stays core (`ENG.SRV`) | CNTRL-T-042, #375, 2026-12-13 |
 | `APP.GIT` (GitHub Kanban App, candidate) | **`PLG.GIT`** (GitHub, full plugin) | CNTRL-T-042, #375, 2026-12-13 |
 | `MKT.THB`, `MKT.TPK`, `MKT.TTL`, `MKT.TPL` (the four old tab codes) | `MKT.HUB`, `MKT.PCK`, `MKT.TOL`, `MKT.PLG` (plugins) or `MKT.TMP` (templates) | PR #367, folded into one row 2026-12-13 |
+| Company (type, `ENG.VLT.310.206`) | **Organization** (short form Org), same slot | CNTRL-T-042, #375, 2026-12-13 |
 | `CVS.SHR.220.201.DSK` (Members list, #137) | **`ENG.MBR.220.201`** (members, data) with a Members page in Space settings (`SHL.SET`) | CNTRL-T-042, #375, 2026-12-13 (needs approval) |
 | `SHL.TOP.140.101.DSK` (sync pill, old title bar code) | **`SHL.ARL.140.101.DSK`** (top right of the app rail) | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.LDG` (Ledger-Finance, retired) | **`APP.LDG`** (Ledger) | CNTRL-T-042, #375, 2026-12-13 |
@@ -825,7 +830,7 @@ Both overlap flags from the previous batch are resolved: the drawer no longer co
 | `PLG.CHT` (**approved**; the Space owner turns chat on or off, and if on, joining that Space installs `PLG.CHT` as a required plugin; the owner picks full history or from-join only, full by default) | Channels, direct messages, threads, mentions, reactions. The chat block `CVS.BLK.260.201` (#135) stays the canvas slot that hosts it. |
 | `SHL.NTF` (**approved**) | Notification center in the shell; `PLG.CHT` and others post to it. In core so notifications work without the chat plugin. |
 | `PLG.BRD` (**approved**) | Boards (discussion boards), a plugin; hubs can install it and share it in their packs. Boards owns discussion threads; `TOL.POL` owns voting only. |
-| Wiki | A shared Space published on a hub (`HUB.SWS`, Shared Workspaces); no new code. |
+| Wiki | A plain Space; no code of its own (decided 2026-12-13). |
 
 **Flags**
 - **Core or plugin:** presence, members and notifications are core because shared Spaces and sync need them with no plugin; chat and boards are plugins by the rule "if Central runs without it, it is an extension". Counter-view: if chat is the main reason to share a Space, it may need to ship by default.
@@ -904,9 +909,33 @@ Both overlap flags from the previous batch are resolved: the drawer no longer co
 | 5 | Finding peers | The hub's server is the rendezvous point and relays when peers cannot connect directly. Local Wi-Fi discovery is a bonus. With no hub, a small rendezvous server only introduces peers and never sees content. |
 | 6 | Chunk size | Fixed 256 KB. |
 
-**Notes:** the rendezvous and relay server needs a code (`HUB` side for hubs, a small standalone service for hub-less Spaces) that is not assigned here. Per-type retention and the optional expiry date need a property on objects and types (`ENG`), not designed here. Dropping peers' copies on expiry or delete is best effort: a device that is offline keeps its copy until it reconnects.
+**Codes (approved 2026-12-13):** peer hosting is `ENG.SWM` (post-MVP); finding and relaying peers is `ENG.RDV`; the hub server role is `HUB.HST`; per-type retention and optional expiry are `ENG.RET`. Dropping peers' copies on expiry or delete is best effort: a device that is offline keeps its copy until it reconnects.
 
 **Not designed here:** the prompt's code and the manifest field a Space uses to list its required plugins; the sync protocol for loading history on demand (`ENG.SYN`).
+
+### Hub layer and peer-to-peer decisions (2026-12-13)
+
+**(approved by Powerline)**
+
+| # | Decision | Detail |
+|---|---|---|
+| 1 | New codes | `ENG.SWM` Swarm (post-MVP), `ENG.RDV` Rendezvous, `HUB.HST` Hub Host, `ENG.RET` Retention & Expiry. |
+| 2 | Wiki | A plain Space, no code of its own. |
+| 3 | Organization replaces Company | Short form Org, as a type (slot `ENG.VLT.310.206`). One type catalog defines every type once; packs only switch types on and mark them required. If a pack is removed while objects of that type exist, the type stays visible until those objects are gone. |
+| 4 | Hub profile | An Organization, required by `HUB.CUS`, with hub fields such as topic and rules, set in the hub manifest. `MKT.HUB` shows it at the top of the hub page. |
+| 5 | Hub packs and plugins | A hub pack lists required and optional plugins (for example `PLG.CHT`, `PLG.BRD`). "Install and join" installs the required ones; optional ones can be ticked on. |
+| 6 | `HUB.TMP` and `HUB.LYT` | Post-MVP. |
+| 7 | Third-party codes | Central runs the registry and assigns each hub a generic numbered ID when it first starts (for example `X0042`), with its packs numbered under it. Three-letter codes stay reserved for first-party. |
+| 8 | `HUB.HST` | An extension, not core. |
+
+**Clash check of the four new codes**
+- `ENG.SWM`, `ENG.RDV`, `ENG.RET`: free in `dewey.md`, `v4-modules.yaml`, this doc and the code.
+- `HUB.HST`: the module letters `HST` were the shell's Window Host (`SHL.HST`, retired here and renamed `SHL.ENT`). Different layer and concept, so no live clash in this proposal, but code and tests still say `SHL.HST` until the rename lands. **Flag:** the one-concept-one-code rule suggests a different mnemonic, for example `HUB.HOS`; Powerline to decide.
+- **Overlap flag:** `ENG.SRV` (headless server node: relay, CAS) also relays, and `HUB.HST` is a server role. Suggestion: `ENG.SRV` is the binary, `ENG.RDV` and `HUB.HST` are roles it can run.
+- **Grammar flag:** a hub ID such as `X0042` is five characters in a three-letter module slot, so the regex in `v4-remap-from-v2.yaml` (`[A-Z]{3}`) would not match it. Suggestion: allow `X` plus four digits in the module slot, and update the grammar when promoted.
+- **Type flag:** `Company` appears in `docs/content-model/types.md` as a pack type of the CRM pack (`PCK.CRM`); the type catalog there moves to Organization at promotion. Not edited here.
+
+**Migration hazards:** `docs/content-model/types.md` and `dewey.md` are not edited; the registry service and hub-ID assignment are not designed here.
 
 ### Views (stub codes)
 
@@ -1375,6 +1404,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | **Hub layer and peer-to-peer decisions.** New codes `ENG.SWM` (post-MVP), `ENG.RDV`, `ENG.RET`, `HUB.HST` (clash-checked; `HUB.HST` flagged against retired `SHL.HST`); wiki is a plain Space; Organization (Org) replaces Company, one type catalog, packs only switch types on; hub profile is an Organization required by `HUB.CUS`; hub packs list required and optional plugins; `HUB.TMP` and `HUB.LYT` post-MVP; third-party codes are registry-assigned generic IDs (`X0042`); `HUB.HST` is an extension. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Peer hosting: open points decided.** Members only host; chunks encrypted at rest everywhere; one identity key per member from the 12-word phrase with signed per-device sub-keys (revocable); retention 30 days for peers (owner keeps full history; owner sets per-type retention and optional expiry; peers drop copies on expiry or delete); hub server as rendezvous and relay, local Wi-Fi discovery a bonus, a small introducer-only rendezvous server when there is no hub; fixed 256 KB chunks. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Peer hosting: Wi-Fi only by default.** Serving runs on Wi-Fi only; serving on a metered connection (mobile data, metered hotspots) is off by default, with an opt-in toggle for users with unlimited data. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Peer hosting: consent rule and plain description.** Opt-in, never on by default; plain-words explanation when joining a Space; visible "you're helping host" indicator; storage and bandwidth caps; off at any time. Plain description of why, what is stored and served, who sees what, and what happens when turned off. | CNTRL-T-042, #375, #376 |
