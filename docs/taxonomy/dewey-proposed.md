@@ -188,7 +188,7 @@ Community hub and contributions that feed the Unified Library.
 
 | Module | Full name | Covers | Status |
 |---|---|---|---|
-| `HUB.CUS` | Custom User-Hosted Hub | User-hosted community hub. The hub's profile is an Organization object required by this module, with hub fields such as topic and rules, set in the hub manifest.$2
+| `HUB.CUS` | Custom User-Hosted Hub | User-hosted community hub. The hub's profile is an Organization object required by this module, with hub fields such as topic and rules, set in the hub manifest. | Adopted |
 | `HUB.HST` | Hub Host | The hub server role: holds the full chat history for its Spaces, is the source of truth, and acts as the rendezvous point (via `ENG.RDV`). An extension, not core. A role the server binary `ENG.SRV` can run. | Approved 2026-12-13 |
 | `HUB.TMP` | Community Templates | Community surface templates (dashboards, canvas presets). | Proposed, post-MVP |
 | `HUB.COM` | Community Types & Properties | Community-uploaded object types and properties. | Proposed |
