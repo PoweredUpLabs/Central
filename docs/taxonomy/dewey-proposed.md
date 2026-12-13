@@ -884,6 +884,7 @@ Both overlap flags from the previous batch are resolved: the drawer no longer co
 - When you join a Space, the app explains in plain words that you would be helping host the Space.
 - While it is on, a visible **"you're helping host"** indicator is shown.
 - You set caps on storage and bandwidth, and you can change them or turn hosting off at any time.
+- **Wi-Fi only by default:** serving runs on Wi-Fi only. Serving on a metered connection (mobile data, metered hotspots) is **off by default**, with an opt-in toggle for users with unlimited data who want to help the network.
 
 **Peer hosting: what it is, in plain words**
 - **Why it exists:** a Space needs its chat to stay reachable even when nobody runs a server 24/7. With peer hosting, the people in the Space help each other, so you get free hosting and better uptime without paying for a server.
@@ -1361,6 +1362,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | **Peer hosting: Wi-Fi only by default.** Serving runs on Wi-Fi only; serving on a metered connection (mobile data, metered hotspots) is off by default, with an opt-in toggle for users with unlimited data. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Peer hosting: consent rule and plain description.** Opt-in, never on by default; plain-words explanation when joining a Space; visible "you're helping host" indicator; storage and bandwidth caps; off at any time. Plain description of why, what is stored and served, who sees what, and what happens when turned off. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Peer hosting added as a post-MVP item.** Devices keep content-addressed, signed copies of chat chunks they have seen and serve them while the owner is offline (no blockchain); the owner's device stays the anchor; missing chunks show a "loads when they're back" placeholder; a hub host stays the always-on option. The offline limit (cache window only) is confirmed as the MVP behavior. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Chat caching, no hub host.** In a peer-to-peer Space with no hub host, the full chat history stays on the owner's device. | CNTRL-T-042, #375, #376 |
