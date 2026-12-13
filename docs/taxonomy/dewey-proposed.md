@@ -132,7 +132,7 @@ Plugins, including the connector subtype (bank, mail, calendar, hardware, MCP) a
 | `PLG.NFC` | Solana-NFC Hardware | NFC hardware connector (`extensions/hw-solana-nfc`). | Adopted |
 | `PLG.MED` | Media-Automation | Media automation connector: DaVinci / OBS IPC (`extensions/hw-media-automation`, a stub `src/lib.rs`). Origin: created 2026-10-22 by Cursor Agent in the headless backend workspace commit `461a398`; touched 2026-12-11 in CNTRL-F-043 (`8918bca`). | On hold |
 | `PLG.ATP` | Anytype MCP | Anytype MCP connector (`extensions/conn-anytype-mcp`). | Adopted |
-| `PLG.GIT` | GitHub Projects | GitHub Projects connector. | Proposed |
+| `PLG.GIT` | GitHub | Full GitHub plugin: all GitHub read and write permissions and connector work (issues, pull requests, Projects, repositories), not just the Kanban. Includes the Projects Kanban bridge (`PLG.GIT.610.201`) and the `central-github-kanban` CLI (was the candidate `APP.GIT`). Plugin crate `plugins/conn-github-projects` (crate name later). | Proposed |
 | `PLG.TPO` | Tempo | Tempo time blocking: pre-installed plugin (`plugins/tempo`, #317 / #319). Its watch (`.AND`) and phone (`.MOB`) builds use this same module code with a platform suffix. Was `TOL.TIM` (Time-Engine). | Proposed move |
 
 ### `AGT` — Agent & Agent Spaces
@@ -157,10 +157,7 @@ Dock applications with their own lifecycle and UI surfaces (first- and third-par
 
 | Module | Full name | Covers | Status |
 |---|---|---|---|
-| `APP.HST` | Shell App | Candidate: `central-shell` as a dock app (conflicts with the core scaffold). | Candidate |
-| `APP.SRV` | Server App | Candidate: `server-node` as a headless app (conflicts with the core scaffold). | Candidate |
-| `APP.GIT` | GitHub Kanban App | Candidate: `central-github-kanban` CLI as an app. | Candidate |
-| `APP.LDG` | Ledger | Finance core: accounts, transactions, budgets, reports. Was `TOL.LDG` (Ledger-Finance). Takes over `packs/pack-freelance-ops`. Ledger extensions are the plugins `PLG.INV`, `PLG.BNK`, `PLG.PAY`, `PLG.TAX`. Can supply its own tools. | Proposed move |
+| `APP.LDG` | Ledger | Finance core: accounts, transactions, budgets, reports. Holds the six sub-codes of the old `TOL.LDG`, numbers unchanged (`010.201`, `110.201`, `210.201`, `220.201`, `310.101`, `510.501`). Was `TOL.LDG` (Ledger-Finance). Takes over `packs/pack-freelance-ops`. Ledger extensions are the plugins `PLG.INV`, `PLG.BNK`, `PLG.PAY`, `PLG.TAX`. Can supply its own tools. | Proposed move |
 
 ### `MKT` — Marketplace
 
@@ -356,9 +353,9 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `APP.AGT.210.201.DSK` | #369, PR #367; AGT batch | **Deprecated** — Agent CC command center / hub canvas surface slot; now `AGT.CMD.210.209.DSK` (210.201 is already taken in `AGT.CMD`). |
 | `AGT.SKL` (Skills) | #366, PR #367 | **MMM (proposed)** — agent **Skill** extension artifacts on **`AGT`** layer (agent runtime). **Approved by Joshua (Powerline), 2026-12-12** — not a Marketplace listing. |
 | `AGT.SKL.210.201.DSK` | #366, PR #367 | Skill detail + enable in **Agent CC** (`AGT.*`) — pre-install summary **(proposed)**. |
-| `APP.HST.*` | #370, PR #367 | **Migration candidate, not adopted** — `central-shell` binary classified as dock **App** (today the window host, formerly `SHL.HST` (Window Host & Design Tokens, retired), now `SHL.ENT` (Vault Entry), and `CVS.*`). |
-| `APP.SRV.*` | #370, PR #367 | **Migration candidate, not adopted** — `server-node` headless **App** (today `ENG.SRV` (Headless Server Node)). |
-| `APP.GIT.*` | #370, PR #367 | **Migration candidate, not adopted** — `central-github-kanban` CLI **App** (today `PLG.GIT` (GitHub Projects) on connector lib). |
+| `APP.HST.*` | #370, PR #367 | **Dropped 2026-12-13** — the shell is core (`SHL`), not a dock app. |
+| `APP.SRV.*` | #370, PR #367 | **Dropped 2026-12-13** — the server is core (`ENG.SRV`), not a dock app. |
+| `APP.GIT.*` | #370, PR #367 | **Moved 2026-12-13** to the plugin `PLG.GIT` (GitHub). |
 | `APP.TIM.*` | #366, PR #367 | **Retired candidate (2026-12-13)** — folded into the plugin `PLG.TPO`; watch and phone builds are platform suffixes (`.AND`, `.MOB`), not modules. |
 | `HUB.TMP` (Community Templates) | #366, PR #367 | **MMM module** — Community **surface template** families under hubs. |
 | `HUB.TMP.DSH.110.201.DSK` | #366, PR #367 | Community dashboard / bento layout publish slot. |
@@ -443,6 +440,9 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `AGT.ARB` (CRDT Conflict Arbiter, retired) | **`SHL.CFL`** (Conflict Card) | CNTRL-T-042, #375, 2026-12-13 |
 | `AGT.DRW` (Co-Pilot Drawer, retired) | **`AGT.CTK`** (voice parts) and **`AGT.CMD`** (drawer chrome, object-context chat) | CNTRL-T-042, #375, 2026-12-13 |
 | `AGT.OBJ` (Agent Object View) | **`AGT.PRF`** (Agent Profile); all `AGT.OBJ.*` sub-codes keep CCC.III.PPP | CNTRL-T-042, #375, 2026-12-13 |
+| `APP.HST` (Shell App, candidate) | dropped; the shell stays core (`SHL`) | CNTRL-T-042, #375, 2026-12-13 |
+| `APP.SRV` (Server App, candidate) | dropped; the server stays core (`ENG.SRV`) | CNTRL-T-042, #375, 2026-12-13 |
+| `APP.GIT` (GitHub Kanban App, candidate) | **`PLG.GIT`** (GitHub, full plugin) | CNTRL-T-042, #375, 2026-12-13 |
 | `SHL.TOP.140.101.DSK` (sync pill, old title bar code) | **`SHL.ARL.140.101.DSK`** (top right of the app rail) | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.LDG` (Ledger-Finance, retired) | **`APP.LDG`** (Ledger) | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.BIL` (Billbot Invoicing, retired) | **`PLG.INV`** (Invoicing) | CNTRL-T-042, #375, 2026-12-13 |
@@ -514,7 +514,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | Shell binary | `apps/central-shell` hosts every `SHL.*` module | Adopted | Its old window-host code `SHL.HST` (Window Host & Design Tokens, retired) is now `SHL.ENT` (vault entry); the binary itself has no module code in this proposal. |
 | Server | `ENG.SRV` (Headless Server Node) | Adopted | `apps/server-node`. |
 
-**Conflict to decide:** the pending rows `APP.HST.*` and `APP.SRV.*` (migration candidates, not adopted) would reclassify the shell binary and the server as dock **Apps**. This scaffold keeps both in core (the `central-shell` binary hosting `SHL.*`, and `ENG.SRV`). If approved, those two candidate rows are withdrawn.
+**Resolved 2026-12-13:** `APP.HST` and `APP.SRV` are dropped; the shell and the server stay core. `APP.GIT` moves to the plugin `PLG.GIT`.
 
 ### SHL module decisions (2026-12-13)
 
@@ -773,6 +773,20 @@ Both overlap flags from the previous batch are resolved: the drawer no longer co
 ### Post-MVP marks (2026-12-13)
 
 **(proposed)** `AGT.PRF` (Agent Profile, all sub-codes) and `AGT.VEC` (Vector Store, `ENG.VEC.210.101.COR` today) are marked **post-MVP**. In the work-item tracker this is the `[Post-MVP]` marker after the ID (see `work-item-ids.md`); no codes change.
+
+### Apps layer decisions (2026-12-13)
+
+**(proposed)** After the apps-layer review:
+
+| # | Decision | Detail |
+|---|---|---|
+| 1 | Keep `APP.LDG` | Ledger stays the one app. The six `TOL.LDG` slots move under it, numbers unchanged: `APP.LDG.010.201` manifest and Space activation, `110.201` inject schemas, `210.201` DoubleEntryLedger view, `220.201` ReceiptInspector view, `310.101` NetWorth and Budget card, `510.501` `categorize_transactions` tool. |
+| 2 | Drop `APP.HST` | The shell is core. |
+| 3 | Drop `APP.SRV` | The server is core (`ENG.SRV`). |
+| 4 | `APP.GIT` becomes `PLG.GIT` | A plugin, not a dev operation. Relabelled from "GitHub Projects" to **GitHub**: a full plugin covering all GitHub read and write permissions and connector work, not only the Kanban. The Kanban bridge `PLG.GIT.610.201` and the `central-github-kanban` CLI are parts of it. |
+| 5 | Old v2 keys | The six `DSK.AGT.OBJ.*` `old:` keys in `v4-remap-from-v2.yaml` stay as they are. |
+
+**Migration hazards:** `dewey.md` still lists `TOL.LDG.*` and has no `APP.*` codes; the `conn-github-projects` crate id, allow-list and the `PLG.GIT` name in code keep the old "Projects" wording until a code PR. Widening `PLG.GIT` to all GitHub permissions is a scope and permission-grant change for the plugin manifest, not decided here beyond the label.
 
 ### Views (stub codes)
 
@@ -1217,9 +1231,9 @@ Object, editor, view, and shell-layout subtypes reuse existing **`CVS.*`** / **`
 
 | Pattern | Today | Meaning |
 |---|---|---|
-| `APP.HST.*` | `SHL.ENT` (was `SHL.HST`), shell binary `central-shell` | Dock **App** entry for the primary Slint shell. |
-| `APP.SRV.*` | `ENG.SRV`, `apps/server-node` | Headless NAS/Docker **App** node. |
-| `APP.GIT.*` | `PLG.GIT.610.201.DSK`, `central-github-kanban` | Operator CLI **App** binary. |
+| `APP.HST.*` (dropped) | `SHL.ENT` (was `SHL.HST`), shell binary `central-shell` | Stays core; no App entry. |
+| `APP.SRV.*` (dropped) | `ENG.SRV`, `apps/server-node` | Stays core; no App entry. |
+| `APP.GIT.*` (moved) | `PLG.GIT.610.201.DSK`, `central-github-kanban` | Part of the GitHub plugin `PLG.GIT`. |
 | `APP.TIM.*` | `PLG.TPO.150.101.DSK`, `PLG.TPO.410.101.AND`, `PLG.TPO.210.201.MOB` | Tempo taskbar, Wear OS and phone all stay in the plugin `PLG.TPO` (platform suffixes); no `APP` module (2026-12-13). |
 # VaultKeyField Gaussian blur (CNTRL-F-081, #351)
 
@@ -1241,6 +1255,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | **Apps layer decisions.** `APP.LDG` kept with the six `TOL.LDG` sub-codes under it; `APP.HST` and `APP.SRV` dropped (shell and server stay core); `APP.GIT` moved to `PLG.GIT`, relabelled GitHub (full plugin, all read-write permissions and connector work); the six `DSK.AGT.OBJ.*` old keys kept. Legend, pending rows, superseded rows updated. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Post-MVP marks.** `AGT.PRF` (Agent Profile) and `AGT.VEC` (Vector Store) marked post-MVP in the Legend. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **AGT.PRF applied everywhere; db-core hook** (proposed). Every `AGT.OBJ` reference renamed to `AGT.PRF` in code, tests, UI, docs, `dewey.md` and the code tables (file `obj.slint` to `prf.slint`, `AgtObjectView` to `AgtProfileView`, tests `agt_obj_*` to `agt_prf_*`); only the old v2 `old:` keys in `v4-remap-from-v2.yaml` stay. `db-core` stops matching AGT codes by name and exposes `Sprint25Session::register_control`; the AI plugin registers its controls. Canvas slot of the deprecated `APP.AGT` changed from `AGT.CMD.210.206` (taken by background memory) to `AGT.CMD.210.209`. Not compiled or tested. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **AGT.OBJ renamed to AGT.PRF** (proposed): Agent Object View becomes Agent Profile (prompt, routing, memory lock, tool grants, chat thread, approval card). Sub-code numbers kept. Superseded row added; old-name references in code, files and tests listed in the scaffold section, none changed. | CNTRL-T-042, #375, #376 |
