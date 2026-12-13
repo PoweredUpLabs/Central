@@ -861,7 +861,14 @@ Both overlap flags from the previous batch are resolved: the drawer no longer co
 | Chat install | The Space owner turns chat on or off. If on, joining that Space installs `PLG.CHT` as a required plugin. |
 | History | The owner picks full history or from-join only. Full is the default. |
 
-**Notes:** a required plugin is installed on join, which needs the plugin dependency rule to cover Spaces (today only packs are offered first, `MKT.PCK.210.203`); chat history on a new device is a sync-size question for `ENG.SYN`. Neither is designed here.
+**Follow-ups, decided (2026-12-13):**
+
+| Question | Decision |
+|---|---|
+| Required plugins on join | Joining a Space that needs plugins shows one prompt listing what is required, with a single "install and join" button. Declining means not joining. This extends the dependency rule from packs (`MKT.PCK.210.203`) to Spaces. |
+| History on a new device | Loads the last 24 hours by default, with an option for the last 7 days. Older history loads only as you scroll back, and only as far as the Space owner allows. Nothing is fetched in the background. |
+
+**Not designed here:** the prompt's code and the manifest field a Space uses to list its required plugins; the sync protocol for loading history on demand (`ENG.SYN`).
 
 ### Views (stub codes)
 
@@ -1330,6 +1337,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | **Multiplayer follow-ups decided.** Joining a Space that needs plugins shows one prompt listing them with a single "install and join" button (declining means not joining); a new device loads the last 24 hours of history (option: 7 days), older history only on scroll-back up to the owner's limit, nothing fetched in the background. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Multiplayer open items closed.** Invites by link and by key; Central Talk dictates into group chat on a local server, live group voice post-MVP; the Space owner turns chat on or off, and joining installs `PLG.CHT` as a required plugin; owner picks full history or from-join only, full by default. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Multiplayer codes approved** by Powerline: `ENG.PRS`, `ENG.MBR` (with custom roles cloned from the four presets), `CVS.COE`, `SHL.NTF`, `PLG.CHT`, `PLG.BRD` (Boards owns threads, `TOL.POL` owns voting only). "Needs approval" flags removed. Open: invite by link or key, voice scope, `PLG.CHT` pre-install, chat history for new members. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Marketplace decisions.** `MKT.APP` stays and hosts the `AGT` crate beside Ledger; `MKT.HUB` is a portal (option B); `MKT.PLG.210.201` says "installed plugin"; `MKT.TOL` slot reorder noted for `dewey.md`; `MKT.PCK.210.202` and `210.203` pending promotion; four retired tab codes folded into one Superseded row; `PLG.BRD` confirmed under plugins as Boards (code approval still needed). | CNTRL-T-042, #375, #376 |
