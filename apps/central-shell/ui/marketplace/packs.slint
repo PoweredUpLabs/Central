@@ -1,4 +1,4 @@
-// MKT.TPK — Tab 2: preview and inject .pack templates.
+// MKT.PCK — Tab 2: preview and inject .pack templates.
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { MarketplaceState } from "catalog.slint";
@@ -7,7 +7,7 @@ export component PackTab inherits Rectangle {
     min-height: 160px;
     background: transparent;
     accessible-role: text;
-    accessible-label: "MKT.TPK.210.201.DSK";
+    accessible-label: "MKT.PCK.210.201.DSK";
     accessible-value: "visible:"
         + MarketplaceState.name-if(MarketplaceState.matches(MarketplaceState.packs[0].name), MarketplaceState.packs[0].name)
         + MarketplaceState.name-if(MarketplaceState.matches(MarketplaceState.packs[1].name), MarketplaceState.packs[1].name)
@@ -123,7 +123,7 @@ export component PackTab inherits Rectangle {
                         }
                         TouchArea {
                             accessible-role: button;
-                            accessible-label: "MKT.TPK.210.201.DSK";
+                            accessible-label: "MKT.PCK.210.201.DSK";
                             accessible-value: "preview:" + pack.pack-id;
                             clicked => {
                                 MarketplaceState.pack-preview-id = pack.pack-id;
@@ -153,7 +153,7 @@ export component PackTab inherits Rectangle {
                         }
                         TouchArea {
                             accessible-role: button;
-                            accessible-label: "MKT.TPK.210.201.DSK";
+                            accessible-label: "MKT.PCK.210.201.DSK";
                             accessible-value: "inject:" + pack.pack-id;
                             clicked => {
                                 if !pack.injected {
@@ -164,7 +164,7 @@ export component PackTab inherits Rectangle {
                         }
                     }
 
-                    // MKT.TPK.210.202 — remove a type pack; stored values stay.
+                    // MKT.PCK.210.202 — remove a type pack; stored values stay.
                     if pack.injected && pack.removable : Rectangle {
                         width: 112px;
                         height: 36px;
@@ -180,7 +180,7 @@ export component PackTab inherits Rectangle {
                         }
                         TouchArea {
                             accessible-role: button;
-                            accessible-label: "MKT.TPK.210.202.DSK";
+                            accessible-label: "MKT.PCK.210.202.DSK";
                             accessible-value: "remove:" + pack.pack-id;
                             clicked => {
                                 MarketplaceState.packs[index].injected = false;

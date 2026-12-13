@@ -63,7 +63,7 @@ fn eng_xrt_010_101_manifest_parses_and_validates() {
         );
     }
 
-    // 3b. Required pack ids must be lowercase kebab case too (`MKT.TPK.210.203.DSK`).
+    // 3b. Required pack ids must be lowercase kebab case too (`MKT.PCK.210.203.DSK`).
     let packs = HELLO.replace("packs = []", "packs = [\"Bad_Pack\"]");
     assert_ne!(packs, HELLO);
     assert_eq!(

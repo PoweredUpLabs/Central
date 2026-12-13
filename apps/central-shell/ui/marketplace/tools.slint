@@ -1,0 +1,296 @@
+// MKT.TOL — Tools tab: `category = tools` registry rows, search-filtered.
+// Rows come from `src/marketplace_tools.rs`.
+
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { MarketplaceState, MktListing } from "catalog.slint";
+
+component TierBadge inherits Rectangle {
+    in property <string> tier;
+    in property <string> label;
+    height: 20px;
+    min-width: badge-text.preferred-width + 2 * CentralTokens.spacing-xs;
+    border-radius: CentralTokens.radius-sm;
+    background: root.tier == "central-verified"
+        ? CentralTokens.color-tag-green-bg
+        : root.tier == "marketplace-verified" ? CentralTokens.color-tag-blue-bg : CentralTokens.color-tag-amber-bg;
+
+    badge-text := Text {
+        text: root.label;
+        color: root.tier == "central-verified"
+            ? CentralTokens.color-tag-green-fg
+            : root.tier == "marketplace-verified" ? CentralTokens.color-tag-blue-fg : CentralTokens.color-tag-amber-fg;
+        font-size: CentralTokens.font-caption;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+component ToolCard inherits Rectangle {
+    in property <MktListing> tool;
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-md;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+
+    accessible-role: text;
+    accessible-label: "MKT.TOL.310.101.DSK";
+    accessible-value: root.tool.listing-id + ";tier:" + root.tool.tier + ";category:" + root.tool.category;
+
+    HorizontalLayout {
+        padding: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-sm;
+
+        Image {
+            source: CentralIcons.widgets;
+            width: 20px;
+            height: 20px;
+            y: CentralTokens.spacing-xs;
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: CentralTokens.spacing-2xs;
+            HorizontalLayout {
+                spacing: CentralTokens.spacing-xs;
+                Text {
+                    text: root.tool.name;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-md;
+                    font-weight: 700;
+                    overflow: elide;
+                    vertical-alignment: center;
+                }
+                TierBadge {
+                    tier: root.tool.tier;
+                    label: root.tool.tier-label;
+                }
+                Rectangle {
+                    horizontal-stretch: 1;
+                }
+            }
+            Text {
+                text: root.tool.category-label + "  ·  v" + root.tool.version;
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                overflow: elide;
+            }
+            Text {
+                text: root.tool.summary;
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                wrap: word-wrap;
+            }
+            if !root.tool.compatible : Text {
+                text: root.tool.reason;
+                color: CentralTokens.color-accent-warning;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                accessible-role: text;
+                accessible-label: "MKT.TOL.910.101.DSK";
+                accessible-value: "incompatible:" + root.tool.listing-id + ":" + root.tool.reason;
+            }
+        }
+
+        VerticalLayout {
+            width: 120px;
+            alignment: center;
+            spacing: CentralTokens.spacing-xs;
+            Text {
+                text: !root.tool.compatible ? "Unavailable" : root.tool.installed ? "Installed" : "Not installed";
+                color: root.tool.installed ? CentralTokens.color-accent-success : CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                horizontal-alignment: center;
+            }
+            if root.tool.compatible && !root.tool.installed : Rectangle {
+                height: 36px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-accent-primary;
+                Text {
+                    text: "Install";
+                    color: CentralTokens.color-on-accent;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "MKT.TOL.210.201.DSK";
+                    accessible-value: "install:" + root.tool.listing-id;
+                    clicked => {
+                        MarketplaceState.install-tool(root.tool.listing-id);
+                    }
+                }
+            }
+            if root.tool.installed : Rectangle {
+                height: 36px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-bg-surface-elevated;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-strong;
+                Text {
+                    text: "Uninstall";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "MKT.TOL.210.201.DSK";
+                    accessible-value: "uninstall:" + root.tool.listing-id;
+                    clicked => {
+                        MarketplaceState.uninstall-tool(root.tool.listing-id);
+                    }
+                }
+            }
+        }
+    }
+}
+
+component ToolPackOffer inherits Rectangle {
+    background: CentralTokens.color-bg-surface-elevated;
+    border-radius: CentralTokens.radius-lg;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-strong;
+    drop-shadow-blur: 24px;
+    drop-shadow-color: #00000066;
+    accessible-role: text;
+    accessible-label: "MKT.PCK.210.203.DSK";
+    accessible-value: "offer:" + MarketplaceState.tool-offer-id;
+    accessible-description: MarketplaceState.tool-offer-packs;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-lg;
+        spacing: CentralTokens.spacing-sm;
+
+        Text {
+            text: "Install " + MarketplaceState.tool-offer-name + " and the packs it needs?";
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-md;
+            font-weight: 700;
+        }
+        Text {
+            text: "These packs add types to the Space. They stay if you remove the tool later.";
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            wrap: word-wrap;
+        }
+        Rectangle {
+            background: CentralTokens.color-bg-surface-card;
+            border-radius: CentralTokens.radius-md;
+            HorizontalLayout {
+                padding: CentralTokens.spacing-sm;
+                spacing: CentralTokens.spacing-sm;
+                Image {
+                    source: CentralIcons.widgets;
+                    colorize: CentralTokens.color-text-secondary;
+                    width: 20px;
+                    height: 20px;
+                }
+                Text {
+                    horizontal-stretch: 1;
+                    text: MarketplaceState.tool-offer-packs;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    wrap: word-wrap;
+                }
+            }
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: CentralTokens.spacing-sm;
+            Rectangle {
+                width: 96px;
+                height: 32px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-bg-surface-card;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-subtle;
+                Text {
+                    text: "Cancel";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "MKT.PCK.210.203.DSK";
+                    accessible-value: "cancel:" + MarketplaceState.tool-offer-id;
+                    clicked => {
+                        MarketplaceState.cancel-tool-install();
+                    }
+                }
+            }
+            Rectangle {
+                width: 160px;
+                height: 32px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-accent-primary;
+                Text {
+                    text: "Install packs and tool";
+                    color: CentralTokens.color-on-accent;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "MKT.PCK.210.203.DSK";
+                    accessible-value: "confirm:" + MarketplaceState.tool-offer-id;
+                    clicked => {
+                        MarketplaceState.confirm-tool-install(MarketplaceState.tool-offer-id);
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component ToolTab inherits Rectangle {
+    min-height: 160px;
+    background: transparent;
+
+    VerticalLayout {
+        width: parent.width;
+        spacing: CentralTokens.spacing-sm;
+
+        if MarketplaceState.tool-offer-id != "" : ToolPackOffer {}
+
+        if MarketplaceState.tool-status != "" : Text {
+            text: MarketplaceState.tool-status;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            wrap: word-wrap;
+        }
+
+        if MarketplaceState.tools.length == 0 : Text {
+            text: "No tools in this build yet.";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-body-sm;
+            horizontal-alignment: center;
+            accessible-role: text;
+            accessible-label: "MKT.TOL.910.101.DSK";
+            accessible-value: "empty";
+        }
+
+        Rectangle {
+            accessible-role: list;
+            accessible-label: "MKT.TOL.210.101.DSK";
+            accessible-value: "order:" + MarketplaceState.tool-order;
+            VerticalLayout {
+                for tool in MarketplaceState.tools : VerticalLayout {
+                    padding-bottom: MarketplaceState.shows-tool(tool.name) ? CentralTokens.spacing-sm : 0px;
+                    if MarketplaceState.shows-tool(tool.name) : ToolCard {
+                        tool: tool;
+                    }
+                }
+            }
+        }
+    }
+}

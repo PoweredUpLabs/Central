@@ -1,6 +1,6 @@
 // Central Marketplace catalog.
-// First-party storefront only: HUB.CUS, PCK.CRM, PCK.JRN. Plugins (tools included)
-// come from the plugin registry (`src/marketplace_plugins.rs`).
+// First-party storefront only: HUB.CUS, PCK.CRM, PCK.JRN. Plugins and tools
+// come from the plugin registry (`marketplace_plugins.rs`, `marketplace_tools.rs`).
 // Third-party hubs and packs are not seeded here.
 
 export struct MktHub {
@@ -20,11 +20,11 @@ export struct MktPack {
     views: string,
     templates: string,
     injected: bool,
-    // MKT.TPK.210.202 — type packs can be removed again.
+    // MKT.PCK.210.202 — type packs can be removed again.
     removable: bool,
 }
 
-// One plugin as the registry lists it (MKT.TPL.210.101).
+// One plugin as the registry lists it (MKT.PLG.210.101).
 export struct MktListing {
     listing-id: string,
     name: string,
@@ -51,12 +51,12 @@ export global MarketplaceState {
     in-out property <string> pack-preview-types: "";
     in-out property <string> pack-preview-views: "";
     in-out property <string> pack-preview-templates: "";
-    // MKT.TPK.210.202 — last install or remove result, set by Rust.
+    // MKT.PCK.210.202 — last install or remove result, set by Rust.
     in-out property <string> pack-status: "";
     callback install-pack(string);
     callback remove-pack(string);
 
-    // MKT.TPK.210.203 — a plugin's missing type packs, offered before it installs.
+    // MKT.PCK.210.203 — a plugin's missing type packs, offered before it installs.
     // Set by Rust: the plugin waiting on the offer and one "Pack name: Type, Type" line per
     // missing pack. Cancel only clears the offer.
     in-out property <string> plugin-offer-id: "";
@@ -122,16 +122,29 @@ export global MarketplaceState {
         },
     ];
 
-    // MKT.TPL.210.101 — filled from the plugin registry in catalog order; empty until then.
+    // MKT.PLG.210.101 — filled from the plugin registry in catalog order; empty until then.
     in-out property <[MktListing]> plugins: [];
     // Ids in catalog order, `|` separated, set by Rust with `plugins`.
     in-out property <string> plugin-order: "";
-    // MKT.TPL.110.101 — selected category chip; "" is All.
+    // MKT.PLG.110.101 — selected category chip; "" is All.
     in-out property <string> plugin-category: "";
     // Last install or uninstall result, set by Rust.
     in-out property <string> plugin-status: "";
     callback install-plugin(string);
     callback uninstall-plugin(string);
+
+    // MKT.TOL.210.101 — `category = tools` registry rows only.
+    in-out property <[MktListing]> tools: [];
+    in-out property <string> tool-order: "";
+    in-out property <string> tool-status: "";
+    // MKT.PCK.210.203 — pack offer before a tool with `[requires] packs` installs.
+    in-out property <string> tool-offer-id: "";
+    in-out property <string> tool-offer-name: "";
+    in-out property <string> tool-offer-packs: "";
+    callback install-tool(string);
+    callback uninstall-tool(string);
+    callback confirm-tool-install(string);
+    callback cancel-tool-install();
 
     // Slint 1.18 has no `string.contains`. Replacing the query is a hit when
     // the lowercase name changes.
@@ -150,14 +163,21 @@ export global MarketplaceState {
             "packs"
         } else if tab == 2 {
             "plugins"
+        } else if tab == 3 {
+            "tools"
         } else {
             "hubs"
         }
     }
 
-    // MKT.TPL.110.101 / 210.101 — a plugin shows when it matches the search and the chip.
+    // MKT.PLG.110.101 / 210.101 — a plugin shows when it matches the search and the chip.
     public pure function shows-plugin(name: string, category: string) -> bool {
         self.matches(name) && (self.plugin-category == "" || self.plugin-category == category)
+    }
+
+    // MKT.TOL.210.101 — a tool shows when it matches the search.
+    public pure function shows-tool(name: string) -> bool {
+        self.matches(name)
     }
 
     public pure function name-if(include: bool, name: string) -> string {

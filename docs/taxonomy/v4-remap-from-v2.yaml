@@ -183,14 +183,14 @@ priorV4ToTrailing:
     new: MKT.STR.010.001.DSK
   - old: DSK.MKT.STR.110.101
     new: MKT.STR.110.101.DSK
-  - old: DSK.MKT.THB.210.201
-    new: MKT.THB.210.201.DSK
+  - old: DSK.MKT.HUB.210.201
+    new: MKT.HUB.210.201.DSK
   - old: DSK.MKT.TOL.210.201
     new: MKT.TOL.210.201.DSK
-  - old: DSK.MKT.TPK.210.201
-    new: MKT.TPK.210.201.DSK
-  - old: DSK.MKT.TPL.210.201
-    new: MKT.TPL.210.201.DSK
+  - old: DSK.MKT.PCK.210.201
+    new: MKT.PCK.210.201.DSK
+  - old: DSK.MKT.PLG.210.201
+    new: MKT.PLG.210.201.DSK
   - old: DSK.MKT.TTL.210.201
     new: MKT.TTL.210.201.DSK
   - old: DSK.PCK.CRM.110.201
@@ -331,6 +331,39 @@ priorV4ToTrailing:
     new: ENG.VLT.010.001.COR
   - old: WIN.SHL.HST.030.001
     new: SHL.HST.030.001.WIN
+# Approved by Joshua (Powerline), 2026-12-12 — drop T-prefix Marketplace tab mnemonics.
+tplRetired20261212:
+  note: "TPL retired (Joshua 2026-12-12). MKT.TPL Plugins tab → MKT.PLG; hub/community templates HUB.TPL → HUB.TMP; deferred Templates tab MKT.TMP (templates only)."
+
+mktTtlToTolReinstated20261212:
+  note: "MKT.TTL retired #213; MKT.TOL reinstated as dedicated single-type Tools tab (Joshua 2026-12-12). Tools chip removed from MKT.PLG.110.101."
+  maps:
+    - old: MKT.TTL.210.201.DSK
+      new: MKT.TOL.210.201.DSK
+  mappings:
+  - old: MKT.TPL.110.101.DSK
+    new: MKT.PLG.110.101.DSK
+  - old: MKT.TPL.210.101.DSK
+    new: MKT.PLG.210.101.DSK
+  - old: MKT.TPL.210.201.DSK
+    new: MKT.PLG.210.201.DSK
+  - old: MKT.TPL.310.101.DSK
+    new: MKT.PLG.310.101.DSK
+  - old: MKT.TPL.910.101.DSK
+    new: MKT.PLG.910.101.DSK
+  - old: HUB.TPL.DSH.110.201.DSK
+    new: HUB.TMP.DSH.110.201.DSK
+  - old: HUB.TPL.CVS.110.201.DSK
+    new: HUB.TMP.CVS.110.201.DSK
+mktTabRemap20261212:
+  - old: MKT.THB.210.201.DSK
+    new: MKT.HUB.210.201.DSK
+  - old: MKT.TPK.210.201.DSK
+    new: MKT.PCK.210.201.DSK
+  - old: MKT.TPK.210.202.DSK
+    new: MKT.PCK.210.202.DSK
+  - old: MKT.TPK.210.203.DSK
+    new: MKT.PCK.210.203.DSK
 omittedBrandSeeds:
   note: >
     Former brand ecosystems are not remapped. HUB and PCK layers remain generic;

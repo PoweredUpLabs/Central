@@ -1,4 +1,4 @@
-//! Dewey: `MKT.TPK.210.202.DSK` — Marketplace Packs tab installs and removes packs
+//! Dewey: `MKT.PCK.210.202.DSK` — Marketplace Packs tab installs and removes packs
 //! in the live vault.
 
 use std::sync::{Arc, Mutex};
@@ -94,9 +94,9 @@ pub fn wire_marketplace_packs(window: &CentralShell, vault: Arc<Mutex<VaultManag
 mod tests {
     use super::*;
 
-    /// Dewey: `MKT.TPK.210.202.DSK` — the Packs tab path installs, then removes, Media library.
+    /// Dewey: `MKT.PCK.210.202.DSK` — the Packs tab path installs, then removes, Media library.
     #[test]
-    fn mkt_tpk_210_202_marketplace_install_and_remove_status() {
+    fn mkt_pck_210_202_marketplace_install_and_remove_status() {
         let dir = tempfile::tempdir().expect("temp vault");
         let vault = VaultManager::init_or_load(dir.path()).expect("vault");
         let installed = install_marketplace_pack(&vault, PERSONAL_SPACE, "pack-media-library");
