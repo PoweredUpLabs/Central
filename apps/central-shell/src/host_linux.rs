@@ -77,7 +77,7 @@ fn home_dir(env: &dyn Fn(&str) -> Option<String>) -> PathBuf {
 pub enum HostOs {
     /// XDG Base Directory layout (Linux, Omarchy, other Unix).
     Unix,
-    /// Windows known folders (`SHL.HST.030.002.WIN`).
+    /// Windows known folders (`SHL.ENT.030.002.WIN`).
     Windows,
 }
 
@@ -114,7 +114,7 @@ pub fn app_dirs_for(os: HostOs, env: &dyn Fn(&str) -> Option<String>) -> AppDirs
     }
 }
 
-/// `SHL.HST.030.002.WIN`: vault root in the roaming profile (`%APPDATA%\Central`, the
+/// `SHL.ENT.030.002.WIN`: vault root in the roaming profile (`%APPDATA%\Central`, the
 /// existing vault location); config, state and cache in the local profile
 /// (`%LOCALAPPDATA%\Central\config`, `\state`, `\cache`); no runtime dir.
 ///

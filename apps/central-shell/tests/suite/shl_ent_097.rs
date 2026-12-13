@@ -1,4 +1,4 @@
-//! Dewey: `SHL.HST.097.*.LNX` — Central shell naming and Omarchy acceptance doc (sprint 59).
+//! Dewey: `SHL.ENT.097.*.LNX` — Central shell naming and Omarchy acceptance doc (sprint 59).
 
 use std::fs;
 use std::path::PathBuf;
@@ -10,8 +10,8 @@ fn workspace_root() -> PathBuf {
         .expect("workspace root")
 }
 
-/// Dewey: `SHL.HST.097.201.LNX`
-pub fn shl_hst_097_201_shell_type_renamed() {
+/// Dewey: `SHL.ENT.097.201.LNX`
+pub fn shl_ent_097_201_shell_type_renamed() {
     let root = workspace_root();
     let mut sources = Vec::new();
     // Product sources only — tests may mention the old name when asserting absence.
@@ -64,8 +64,8 @@ pub fn shl_hst_097_201_shell_type_renamed() {
     );
 }
 
-/// Dewey: `SHL.HST.097.202.LNX`
-pub fn shl_hst_097_202_acceptance_doc_exists_and_is_linked() {
+/// Dewey: `SHL.ENT.097.202.LNX`
+pub fn shl_ent_097_202_acceptance_doc_exists_and_is_linked() {
     let root = workspace_root();
     let acceptance = root.join("docs/testing/parity-acceptance.md");
     assert!(

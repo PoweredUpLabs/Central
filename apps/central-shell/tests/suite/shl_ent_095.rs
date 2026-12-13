@@ -1,4 +1,4 @@
-//! Sprint 41 — Omarchy package desktop entry, icons, and host CLI (`SHL.HST.095.*.LNX`).
+//! Sprint 41 — Omarchy package desktop entry, icons, and host CLI (`SHL.ENT.095.*.LNX`).
 
 use central_shell::host_cli::HostCli;
 use central_shell::host_linux::APP_ID;
@@ -25,8 +25,8 @@ fn desktop_field<'a>(body: &'a str, key: &str) -> Option<&'a str> {
     })
 }
 
-/// Dewey: `SHL.HST.095.001.LNX`
-pub fn shl_hst_095_001_desktop_entry_matches_app_id() {
+/// Dewey: `SHL.ENT.095.001.LNX`
+pub fn shl_ent_095_001_desktop_entry_matches_app_id() {
     let body = desktop_entry();
     assert_eq!(desktop_field(&body, "Name"), Some("Central"));
     assert_eq!(desktop_field(&body, "StartupWMClass"), Some(APP_ID));
@@ -37,8 +37,8 @@ pub fn shl_hst_095_001_desktop_entry_matches_app_id() {
     );
 }
 
-/// Dewey: `SHL.HST.095.002.LNX`
-pub fn shl_hst_095_002_icons_exist_and_are_valid() {
+/// Dewey: `SHL.ENT.095.002.LNX`
+pub fn shl_ent_095_002_icons_exist_and_are_valid() {
     let root = workspace_root();
     let svg = fs::read_to_string(root.join("packaging/linux/icons/central.svg")).expect("svg");
     assert!(
@@ -54,8 +54,8 @@ pub fn shl_hst_095_002_icons_exist_and_are_valid() {
     assert_eq!((width, height), (256, 256), "PNG must be 256x256");
 }
 
-/// Dewey: `SHL.HST.095.201.LNX`
-pub fn shl_hst_095_201_scheme_handler_declared() {
+/// Dewey: `SHL.ENT.095.201.LNX`
+pub fn shl_ent_095_201_scheme_handler_declared() {
     let body = desktop_entry();
     let mime = desktop_field(&body, "MimeType").unwrap_or("");
     assert!(
@@ -64,8 +64,8 @@ pub fn shl_hst_095_201_scheme_handler_declared() {
     );
 }
 
-/// Dewey: `SHL.HST.095.202.LNX`
-pub fn shl_hst_095_202_cli_flags() {
+/// Dewey: `SHL.ENT.095.202.LNX`
+pub fn shl_ent_095_202_cli_flags() {
     let version = HostCli::parse(["--version"]);
     assert!(version.print_version);
     assert!(!version.print_paths);

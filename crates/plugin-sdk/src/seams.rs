@@ -188,7 +188,7 @@ impl SpaceSectionRow {
     }
 }
 
-/// Top bar launcher buttons (`SHL.HST.120.101.DSK`).
+/// Top bar launcher buttons (`SHL.ENT.120.101.DSK`).
 pub trait Topbar: Send + Sync {
     fn launchers(&self, host: &dyn Host) -> Vec<TopbarLauncher>;
 }

@@ -261,7 +261,7 @@ fn vault_data_dir_from_env(
         return PathBuf::from(custom);
     }
     if cfg!(windows) {
-        // `%APPDATA%\Central` (SHL.HST.030.002.WIN); never a path relative to the working folder.
+        // `%APPDATA%\Central` (SHL.ENT.030.002.WIN); never a path relative to the working folder.
         return host_linux::app_dirs_for(host_linux::HostOs::Windows, &|key| env(key)).data;
     }
     host_linux::app_dirs_for(host_linux::HostOs::Unix, &|key| env(key))
@@ -1797,7 +1797,7 @@ mod tests {
     }
 
     #[test]
-    fn shl_hst_010_003_font_catalog_embeds_icon_svgs() {
+    fn shl_ent_010_003_font_catalog_embeds_icon_svgs() {
         let catalog = load_shell_font_catalog();
         assert_eq!(catalog.ui_family, shell_fonts::UI_FONT_FAMILY);
         assert_eq!(catalog.icon_set, "Central Icons");

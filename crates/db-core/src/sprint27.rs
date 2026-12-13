@@ -1,7 +1,7 @@
 //! Sprint 27 — media filing, mind maps, capture, and host mounts.
 //!
 //! Folder drops become collections that keep folder shape. Android document
-//! picker support is `SHL.HST.050.202.AND` only. Object lists go through
+//! picker support is `SHL.ENT.050.202.AND` only. Object lists go through
 //! [`VaultManager::query_objects`] with [`QueryCapability`].
 
 use crate::types::{ObjectDoc, ObjectType, PropertyValue, QueryCapability};
@@ -192,7 +192,7 @@ impl ShareSheetCapture {
     }
 }
 
-/// Dewey: `SHL.HST.050.201.DSK`.
+/// Dewey: `SHL.ENT.050.201.DSK`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VaultMount {
     pub mount_path: PathBuf,
@@ -210,7 +210,7 @@ impl VaultMount {
     }
 }
 
-/// Dewey: `SHL.HST.050.202.AND`.
+/// Dewey: `SHL.ENT.050.202.AND`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AndroidPickerAttach {
     pub exposed: bool,
@@ -536,7 +536,7 @@ impl VaultManager {
         })
     }
 
-    /// Dewey: `SHL.HST.050.201.DSK`.
+    /// Dewey: `SHL.ENT.050.201.DSK`.
     /// Mount the vault as a folder of objects on the desktop.
     pub fn mount_vault_as_folder(
         &self,
@@ -575,7 +575,7 @@ impl VaultManager {
         })
     }
 
-    /// Dewey: `SHL.HST.050.202.AND`.
+    /// Dewey: `SHL.ENT.050.202.AND`.
     /// Expose the vault to the Android document picker and attach a picked photo or video.
     pub fn android_document_picker_attach(
         &self,

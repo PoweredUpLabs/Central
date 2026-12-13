@@ -143,17 +143,17 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Goal.** Window host, Central design tokens, adaptive chrome, and the first settings surfaces.
 
-**Out of scope.** Only the nine IDs below. Later host, session, and settings IDs in sprints 23–30 are out of scope, including `SHL.HST.040`, `SHL.HST.050`, `SHL.SET.210.203` and after, and `SHL.SET.220.202`.
+**Out of scope.** Only the nine IDs below. Later host, session, and settings IDs in sprints 23–30 are out of scope, including `SHL.ENT.040`, `SHL.ENT.050`, `SHL.SET.210.203` and after, and `SHL.SET.220.202`.
 
 **Sprint gate.** Slint tests in `apps/central-shell` for each ID. Own Slint file for host and settings. Do not reformat `shell.slint`.
 
 **In scope.**
 
-- `SHL.HST.010.001.DSK` Base 4-zone Slint window frame & splitter geometry <!-- tests: shl_hst_010_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- `SHL.HST.010.002.DSK` Central surface & color tokens (`design-tokens.slint`) <!-- tests: shl_hst_010_002_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- `SHL.HST.010.003.DSK` Typography & icon font loader <!-- tests: shl_hst_010_003_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- `SHL.HST.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar <!-- tests: shl_hst_020_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- `SHL.HST.030.001.WIN` Windows 11 native `.exe` build without WebView2 <!-- tests: shl_hst_030_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- `SHL.ENT.010.001.DSK` Base 4-zone Slint window frame & splitter geometry <!-- tests: shl_ent_010_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- `SHL.ENT.010.002.DSK` Central surface & color tokens (`design-tokens.slint`) <!-- tests: shl_ent_010_002_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- `SHL.ENT.010.003.DSK` Typography & icon font loader <!-- tests: shl_ent_010_003_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- `SHL.ENT.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar <!-- tests: shl_ent_020_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- `SHL.ENT.030.001.WIN` Windows 11 native `.exe` build without WebView2 <!-- tests: shl_ent_030_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - `SHL.SET.210.201.DSK` Appearance / accent theme preferences <!-- tests: shl_set_210_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - `SHL.SET.210.202.DSK` Rail collapse preferences <!-- tests: shl_set_210_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - `SHL.SET.220.101.DSK` Ed25519 identity / profile display <!-- tests: shl_set_220_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
@@ -746,7 +746,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 - `SHL.TOP.120.102.DSK` Search leads with title matches, then a snippet that opens the matching block or message
 - `SHL.TOP.120.103.DSK` Search across every Space the owner can read, and narrow the results to one author
-- `SHL.HST.410.201.DSK` A link can open a Space, an object, a block, a file, or a member
+- `SHL.ENT.410.201.DSK` A link can open a Space, an object, a block, a file, or a member
 - `SHL.TOP.140.102.DSK` Sync detail for a Space: unknown, offline, syncing, synced, or error, with counts for the relay, the local network, and direct peers
 - `CVS.BLK.140.101.DSK` The open object shows its own sync state and the time it last synced
 - `SHL.TOP.140.202.DSK` Sync the open Space now
@@ -883,7 +883,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Out of scope.** Sprint 20 owns the first file and bookmark objects. This sprint adds caption, crop, annotate, and in-place links. Capture from the browser uses the system share sheet. It does not embed a remote gallery.
 
-**Sprint gate.** A folder drop becomes a collection of file objects and keeps the folder shape. Android document-picker support is `SHL.HST.050.202.AND` only.
+**Sprint gate.** A folder drop becomes a collection of file objects and keeps the folder shape. Android document-picker support is `SHL.ENT.050.202.AND` only.
 
 **In scope.**
 
@@ -898,8 +898,8 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `CVS.QRY.300.101.DSK` Mind-map layout of a parent-and-child hierarchy
 - `SHL.TOP.130.202.DSK` Quick-capture menu: pin types, choose the default type, and capture into the current object or a new one
 - `SHL.TOP.160.201.DSK` Capture a page or a selection from the browser or the system share sheet
-- `SHL.HST.050.201.DSK` Mount the vault as a folder of objects on the desktop
-- `SHL.HST.050.202.AND` Expose the vault to the Android document picker, and attach a photo or video the user picks
+- `SHL.ENT.050.201.DSK` Mount the vault as a folder of objects on the desktop
+- `SHL.ENT.050.202.AND` Expose the vault to the Android document picker, and attach a photo or video the user picks
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 
@@ -955,11 +955,11 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **In scope.**
 
-- `SHL.HST.010.004.WEB` Browser shell for the same vault
-- `SHL.HST.040.201.DSK` After relaunch, restore the last space, open objects, scroll position, and an optional home that opens the last object
-- `SHL.HST.040.202.DSK` Object tabs: open, pin, reorder, middle-click, and drag a tab out into a new window; tabs return on relaunch
-- `SHL.HST.040.203.DSK` Show two objects side by side
-- `SHL.HST.060.001.MOB` Tablet layout and landscape, including sidebar widgets
+- `SHL.ENT.010.004.WEB` Browser shell for the same vault
+- `SHL.ENT.040.201.DSK` After relaunch, restore the last space, open objects, scroll position, and an optional home that opens the last object
+- `SHL.ENT.040.202.DSK` Object tabs: open, pin, reorder, middle-click, and drag a tab out into a new window; tabs return on relaunch
+- `SHL.ENT.040.203.DSK` Show two objects side by side
+- `SHL.ENT.060.001.MOB` Tablet layout and landscape, including sidebar widgets
 - `SHL.CHN.210.202.DSK` Pin spaces to the top of the channel rail and switch the first nine with a shortcut
 - `SHL.CHN.240.101.DSK` Notification inbox, a dock badge, and alerts while the window is in the background
 - `SHL.CHN.250.101.DSK` Vault contact book of profiles reachable across spaces

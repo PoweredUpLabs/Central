@@ -193,31 +193,31 @@ pub fn shl_chn_410_203() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_hst_010_004() {
+pub fn shl_ent_010_004() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_hst_040_201() {
+pub fn shl_ent_040_201() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_hst_040_202() {
+pub fn shl_ent_040_202() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_hst_040_203() {
+pub fn shl_ent_040_203() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_hst_050_201() {
+pub fn shl_ent_050_201() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_hst_050_202_and() {
+pub fn shl_ent_050_202_and() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_hst_060_001() {
+pub fn shl_ent_060_001() {
     // Proof/session surface removed in sprint 59.
 }
 

@@ -6,6 +6,8 @@ Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved**
 
 ## 2.0.0 — 2026-12-13
 
+Applied in code, tests and docs so far: `SHL.HST`→`SHL.ENT` (#425, commit on PR #376; test files `shl_hst_*`→`shl_ent_*`). The other renames in the table are applied in code later; until then the crosswalk in `dewey.md` §9.3 maps them.
+
 Source: CNTRL-T-042 (#375, PR #376). Full legend of every module: [`dewey.md`](dewey.md) §9.2. CCC.III.PPP numbers carry over unchanged on renames and moves.
 
 | Type | Old / code | New / note | Source |

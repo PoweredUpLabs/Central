@@ -1,9 +1,9 @@
-//! Dewey: `SHL.HST.070.003.LNX` — tile layout holds from 360×480 up.
+//! Dewey: `SHL.ENT.070.003.LNX` — tile layout holds from 360×480 up.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::ComponentHandle;
 
-pub fn shl_hst_070_003_layout_holds_at_tile_sizes() {
+pub fn shl_ent_070_003_layout_holds_at_tile_sizes() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {

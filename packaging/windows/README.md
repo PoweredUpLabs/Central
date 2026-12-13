@@ -1,6 +1,6 @@
 # Windows releases
 
-**Dewey:** `SHL.HST.030.001.WIN`, `SHL.HST.030.002.WIN`, `ENG.OPS.100.101.BLD`, `ENG.OPS.100.102.BLD`
+**Dewey:** `SHL.ENT.030.001.WIN`, `SHL.ENT.030.002.WIN`, `ENG.OPS.100.101.BLD`, `ENG.OPS.100.102.BLD`
 
 **Status:** installer and zip built locally via `scripts/release.sh windows <stamp>`.
 

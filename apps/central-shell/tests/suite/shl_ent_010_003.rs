@@ -1,11 +1,11 @@
-//! Dewey: `SHL.HST.010.003.DSK` — typography and icon font loader, driven by the
+//! Dewey: `SHL.ENT.010.003.DSK` — typography and icon font loader, driven by the
 //! Font picker on Settings · Editor (`SHL.SET.070.004.DSK`, feature `SHL.SET.210.203`).
 
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 
-pub fn shl_hst_010_003_typography_and_icon_loader() {
+pub fn shl_ent_010_003_typography_and_icon_loader() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
@@ -26,7 +26,7 @@ pub fn shl_hst_010_003_typography_and_icon_loader() {
 
         // Settings · Editor: the Font picker (SHL.SET.210.203) drives the font loader.
         let loader: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.HST.010.003.DSK").collect();
+            ElementHandle::find_by_accessible_label(&window, "SHL.ENT.010.003.DSK").collect();
         assert_eq!(loader.len(), 1);
         assert_eq!(loader[0].accessible_value().as_deref(), Some("unloaded"));
         let fonts: Vec<_> =

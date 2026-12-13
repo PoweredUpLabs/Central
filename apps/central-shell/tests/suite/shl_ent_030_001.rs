@@ -1,4 +1,4 @@
-//! Dewey: `SHL.HST.030.001.WIN` — Windows 11 native shell packaging, no WebView2.
+//! Dewey: `SHL.ENT.030.001.WIN` — Windows 11 native shell packaging, no WebView2.
 
 use std::fs;
 use std::path::PathBuf;
@@ -10,8 +10,8 @@ fn workspace_root() -> PathBuf {
         .expect("workspace root")
 }
 
-/// Dewey: `SHL.HST.030.001.WIN`
-pub fn shl_hst_030_001_win11_native_exe_without_webview2() {
+/// Dewey: `SHL.ENT.030.001.WIN`
+pub fn shl_ent_030_001_win11_native_exe_without_webview2() {
     let root = workspace_root();
     let release_sh =
         fs::read_to_string(root.join("scripts/release.sh")).expect("scripts/release.sh");

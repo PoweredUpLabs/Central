@@ -1,4 +1,4 @@
-//! Dewey: `SHL.HST.040.201.DSK` (proposed) — VaultKeyField blur is default; eye toggles reveal.
+//! Dewey: `SHL.ENT.040.201.DSK` (proposed) — VaultKeyField blur is default; eye toggles reveal.
 
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
@@ -30,8 +30,8 @@ where
     slint::run_event_loop().unwrap();
 }
 
-/// Dewey: `SHL.HST.040.201.DSK`
-pub fn shl_hst_040_201_vault_key_field_blur_default_and_eye() {
+/// Dewey: `SHL.ENT.040.201.DSK`
+pub fn shl_ent_040_201_vault_key_field_blur_default_and_eye() {
     let dir = tempfile::tempdir().unwrap();
     let data_dir = dir.path().to_path_buf();
     run(move |window| async move {

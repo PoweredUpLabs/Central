@@ -1,4 +1,4 @@
-//! Sprint 58 — Omarchy release candidate host IDs (`SHL.HST.096.*.LNX`).
+//! Sprint 58 — Omarchy release candidate host IDs (`SHL.ENT.096.*.LNX`).
 
 use central_shell::{
     check_update_notice, load_omarchy_theme, map_omarchy_colors_toml, omarchy_theme_path,
@@ -24,8 +24,8 @@ fn temp_dirs(root: &Path) -> AppDirs {
     }
 }
 
-/// Dewey: `SHL.HST.096.201.LNX`
-pub fn shl_hst_096_201_theme_follow_maps_and_falls_back() {
+/// Dewey: `SHL.ENT.096.201.LNX`
+pub fn shl_ent_096_201_theme_follow_maps_and_falls_back() {
     let tmp = tempfile::tempdir().unwrap();
     let home = tmp.path().join("home");
     let theme_dir = home.join(".config/omarchy/current/theme");
@@ -77,8 +77,8 @@ foreground = "#a9b1d6"
     assert_eq!(fallback, MappedTheme::central_dark());
 }
 
-/// Dewey: `SHL.HST.096.202.LNX`
-pub fn shl_hst_096_202_update_notice_does_not_touch_vault() {
+/// Dewey: `SHL.ENT.096.202.LNX`
+pub fn shl_ent_096_202_update_notice_does_not_touch_vault() {
     let tmp = tempfile::tempdir().unwrap();
     let dirs = temp_dirs(tmp.path());
     let vault = dirs.data.join("vault");
@@ -116,8 +116,8 @@ pub fn shl_hst_096_202_update_notice_does_not_touch_vault() {
     );
 }
 
-/// Dewey: `SHL.HST.096.101.LNX`
-pub fn shl_hst_096_101_no_super_shortcuts() {
+/// Dewey: `SHL.ENT.096.101.LNX`
+pub fn shl_ent_096_101_no_super_shortcuts() {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut hits = Vec::new();
     scan_for_super(manifest.join("ui").as_path(), &mut hits);

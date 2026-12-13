@@ -1,4 +1,4 @@
-//! Dewey: `SHL.HST.030.002.WIN` — Windows app folders: vault, config, state, cache and crash reports.
+//! Dewey: `SHL.ENT.030.002.WIN` — Windows app folders: vault, config, state, cache and crash reports.
 
 use central_shell::host_linux::{app_dirs_for, HostOs};
 use std::collections::HashMap;
@@ -9,8 +9,8 @@ fn env_map<'a>(pairs: &'a [(&'a str, &'a str)]) -> impl Fn(&str) -> Option<Strin
     move |key| map.get(key).map(|v| (*v).to_string())
 }
 
-/// Dewey: `SHL.HST.030.002.WIN`
-pub fn shl_hst_030_002_windows_app_dirs() {
+/// Dewey: `SHL.ENT.030.002.WIN`
+pub fn shl_ent_030_002_windows_app_dirs() {
     let env = env_map(&[
         ("APPDATA", r"C:\Users\joshua\AppData\Roaming"),
         ("LOCALAPPDATA", r"C:\Users\joshua\AppData\Local"),

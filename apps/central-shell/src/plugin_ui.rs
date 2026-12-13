@@ -1,4 +1,4 @@
-//! Renders installed plugin contributions into shell chrome (`SHL.HST.120.101.DSK`).
+//! Renders installed plugin contributions into shell chrome (`SHL.ENT.120.101.DSK`).
 
 use central_plugin_sdk::registry::PluginHost;
 use central_plugin_sdk::{CommandOutcome, Host, Seam, SettingValue};

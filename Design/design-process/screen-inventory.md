@@ -28,7 +28,7 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 | `CVS.BLK.010.001.DSK` | Object editor | Editor body: CVS.BLK.110.201–203, 120.101, 120.201–202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1021) |
 | `CVS.BLK.210.303.DSK` | Slash menu | Editor body, plus TOL.BIL.350.201 (`/invoice`) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1318) |
 | `SHL.RSB.210.101.DSK` (was `CVS.BLK.130.101.DSK`) | Properties and backlinks | Editor body, plus CVS.BLK.150.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1641) |
-| `CVS.BLK.410.001.DSK` | Object menu | Editor body, plus CVS.BLK.160.101, CVS.SHR.410.401, SHL.HST.040.203 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1980) |
+| `CVS.BLK.410.001.DSK` | Object menu | Editor body, plus CVS.BLK.160.101, CVS.SHR.410.401, SHL.ENT.040.203 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1980) |
 | `CVS.BLK.400.201.DSK` | New object: type, then template | Editor body, plus CVS.SCM.400.101–102 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-2306) |
 | `CVS.BLK.160.101.DSK` | Version history | Editor body | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-2670) |
 
@@ -93,7 +93,7 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 
 | Screen ID | Screen | Also inside | Figma |
 |---|---|---|---|
-| `SHL.HST.020.001.MOB` | Mobile bottom navigation (390×844) | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-8164) |
+| `SHL.ENT.020.001.MOB` | Mobile bottom navigation (390×844) | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-8164) |
 
 ## 10 · Workflows
 
@@ -144,4 +144,4 @@ Flows on that page: "Vault · first run" (010 → 020 → 030 → 040), "Vault �
 
 ## Not drawn yet
 
-Matrix view, mind-map view and range timeline, PLG setup screens, and mobile screens beyond SHL.HST.020.001. See [`findings.md`](findings.md).
+Matrix view, mind-map view and range timeline, PLG setup screens, and mobile screens beyond SHL.ENT.020.001. See [`findings.md`](findings.md).

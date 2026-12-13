@@ -1,11 +1,11 @@
-//! Dewey: `SHL.HST.010.002.DSK` — Central surface tokens.
+//! Dewey: `SHL.ENT.010.002.DSK` — Central surface tokens.
 //!
 //! The shell's surfaces come from `CentralTokens` in `design-tokens.slint`
 //! (canvas, rails, cards, accent), and the shell window paints the canvas token.
 
 use slint::{Color, ComponentHandle};
 
-pub fn shl_hst_010_002_surface_tokens() {
+pub fn shl_ent_010_002_surface_tokens() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     let window = central_shell::CentralShell::new().expect("shell window");

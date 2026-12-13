@@ -1,4 +1,4 @@
-//! Sprint 37 — Linux host on Omarchy (`SHL.HST.070/080/090/900.*.LNX`).
+//! Sprint 37 — Linux host on Omarchy (`SHL.ENT.070/080/090/900.*.LNX`).
 
 use central_shell::host_linux::{
     app_dirs_for, migrate_legacy_data_dir, pick_backend, write_crash_report, AppDirs, Backend,
@@ -15,7 +15,7 @@ fn env_map<'a>(pairs: &'a [(&'a str, &'a str)]) -> impl Fn(&str) -> Option<Strin
     move |key| map.get(key).map(|v| (*v).to_string())
 }
 
-pub fn shl_hst_070_001_backend_prefers_wayland() {
+pub fn shl_ent_070_001_backend_prefers_wayland() {
     let wayland = env_map(&[("WAYLAND_DISPLAY", "wayland-1"), ("SLINT_BACKEND", "winit")]);
     assert_eq!(pick_backend(&wayland), Backend::Wayland);
 
@@ -23,11 +23,11 @@ pub fn shl_hst_070_001_backend_prefers_wayland() {
     assert_eq!(pick_backend(&x11_only), Backend::X11);
 }
 
-pub fn shl_hst_070_002_app_id_is_stable() {
+pub fn shl_ent_070_002_app_id_is_stable() {
     assert_eq!(APP_ID, "central");
 }
 
-pub fn shl_hst_070_004_no_second_top_level_window() {
+pub fn shl_ent_070_004_no_second_top_level_window() {
     let ui_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("ui");
     let mut offenders = Vec::new();
     visit_slint(&ui_root, &ui_root, &mut offenders);
@@ -77,7 +77,7 @@ fn visit_slint(root: &Path, dir: &Path, offenders: &mut Vec<String>) {
     offenders.sort();
 }
 
-pub fn shl_hst_070_006_no_super_key_shortcuts() {
+pub fn shl_ent_070_006_no_super_key_shortcuts() {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut hits = Vec::new();
     scan_for_super(manifest.join("ui").as_path(), &mut hits);
@@ -123,7 +123,7 @@ fn scan_for_super(dir: &Path, hits: &mut Vec<String>) {
     }
 }
 
-pub fn shl_hst_080_201_xdg_dirs_honour_overrides() {
+pub fn shl_ent_080_201_xdg_dirs_honour_overrides() {
     // XDG absolute overrides are paths that start with `/` (spec), so this Linux
     // acceptance case is also valid when the suite runs on Windows CI hosts.
     // unset → defaults under HOME
@@ -183,7 +183,7 @@ pub fn shl_hst_080_201_xdg_dirs_honour_overrides() {
     assert_eq!(dirs.cache, PathBuf::from("/home/joshua/.cache/central"));
 }
 
-pub fn shl_hst_080_202_legacy_vault_is_moved_once() {
+pub fn shl_ent_080_202_legacy_vault_is_moved_once() {
     let tmp = tempfile::tempdir().unwrap();
     let home = tmp.path();
     let legacy = home.join(".local/share/central-vault");
@@ -209,7 +209,7 @@ pub fn shl_hst_080_202_legacy_vault_is_moved_once() {
 }
 
 #[cfg(unix)]
-pub fn shl_hst_080_203_second_instance_forwards_link() {
+pub fn shl_ent_080_203_second_instance_forwards_link() {
     use central_shell::host_linux::{claim_single_instance, recv_forwarded_link, InstanceRole};
 
     let tmp = tempfile::tempdir().unwrap();
@@ -248,11 +248,11 @@ pub fn shl_hst_080_203_second_instance_forwards_link() {
 }
 
 #[cfg(not(unix))]
-pub fn shl_hst_080_203_second_instance_forwards_link() {
+pub fn shl_ent_080_203_second_instance_forwards_link() {
     // Single-instance forwarding uses Unix domain sockets.
 }
 
-pub fn shl_hst_090_201_file_dialog_uses_portal() {
+pub fn shl_ent_090_201_file_dialog_uses_portal() {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
     let source = fs::read_to_string(manifest).unwrap();
     assert!(
@@ -265,7 +265,7 @@ pub fn shl_hst_090_201_file_dialog_uses_portal() {
     );
 }
 
-pub fn shl_hst_090_202_clipboard_round_trip() {
+pub fn shl_ent_090_202_clipboard_round_trip() {
     if std::env::var_os("WAYLAND_DISPLAY").is_none() {
         // #[ignore] unless WAYLAND_DISPLAY is set — skip cleanly in headless CI.
         return;
@@ -277,7 +277,7 @@ pub fn shl_hst_090_202_clipboard_round_trip() {
     assert_eq!(got, marker);
 }
 
-pub fn shl_hst_900_201_panic_report_has_no_object_content() {
+pub fn shl_ent_900_201_panic_report_has_no_object_content() {
     let tmp = tempfile::tempdir().unwrap();
     let dirs = AppDirs {
         data: tmp.path().join("data"),

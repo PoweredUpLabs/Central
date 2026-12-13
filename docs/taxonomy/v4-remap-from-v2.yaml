@@ -9,7 +9,7 @@ newScheme: "LLL.MMM.SSS.FFF.PPP"
 grepRegex: '\\b[A-Z]{3}\\.(?:[A-Z]{3}|X\\d{4})\\.\\d{3}\\.\\d{3}\\.[A-Z]{3}(?:-\\d{3})?\\b'
 seeds:
   - old: CT.DT.UI.001.001
-    new: [SHL.HST.010.001.DSK, SHL.HST.030.001.WIN]
+    new: [SHL.ENT.010.001.DSK, SHL.ENT.030.001.WIN]
     name: Win11 4-zone Slint shell
   - old: CT.DT.VT.001.001
     new: [ENG.VLT.210.201.COR]
@@ -228,11 +228,11 @@ priorV4ToTrailing:
   - old: DSK.SHL.CHN.410.201
     new: SHL.CHN.410.201.DSK
   - old: DSK.SHL.HST.010.001
-    new: SHL.HST.010.001.DSK
+    new: SHL.ENT.010.001.DSK
   - old: DSK.SHL.HST.010.002
-    new: SHL.HST.010.002.DSK
+    new: SHL.ENT.010.002.DSK
   - old: DSK.SHL.HST.010.003
-    new: SHL.HST.010.003.DSK
+    new: SHL.ENT.010.003.DSK
   - old: DSK.SHL.SET.210.201
     new: SHL.SET.210.201.DSK
   - old: DSK.SHL.SET.210.202
@@ -324,13 +324,13 @@ priorV4ToTrailing:
   - old: DSK.TOL.VOT.310.101
     new: TOL.VOT.310.101.DSK
   - old: MOB.SHL.HST.020.001
-    new: SHL.HST.020.001.MOB
+    new: SHL.ENT.020.001.MOB
   - old: SVR.ENG.SRV.010.201
     new: ENG.SRV.010.201.SVR
   - old: SVR.ENG.VLT.010.001
     new: ENG.VLT.010.001.COR
   - old: WIN.SHL.HST.030.001
-    new: SHL.HST.030.001.WIN
+    new: SHL.ENT.030.001.WIN
 # Approved by Joshua (Powerline), 2026-12-12 — drop T-prefix Marketplace tab mnemonics.
 tplRetired20261212:
   note: "TPL retired (Joshua 2026-12-12). MKT.TPL Plugins tab → MKT.PLG; hub/community templates HUB.TPL → HUB.TMP; deferred Templates tab MKT.TMP (templates only)."

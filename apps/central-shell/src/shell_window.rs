@@ -1,4 +1,4 @@
-//! Desktop shell window sizing (`SHL.HST.020.001.DSK`).
+//! Desktop shell window sizing (`SHL.ENT.020.001.DSK`).
 //!
 //! Slint `preferred-width` / `preferred-height` on a `Window` become winit max inner
 //! sizes on Windows, which locked the shell to 1680×920 (CNTRL-B-007). The live app

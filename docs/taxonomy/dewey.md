@@ -140,7 +140,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 
 | Layer | Name | Module / region codes |
 |---|---|---|
-| SHL | Shell Frame (persistent rails) | HST Window Host & Design Tokens · CHN Zone 1 Channel Sidebar · SPC Zone 2 Widgets Sidebar · TOP Zone 3 Topbar · RSB Zone 5 Right Sidebar · SET Settings & Vault Admin |
+| SHL | Shell Frame (persistent rails) | ENT Vault Entry (was HST Window Host & Design Tokens) · CHN Zone 1 Channel Sidebar · SPC Zone 2 Widgets Sidebar · TOP Zone 3 Topbar · RSB Zone 5 Right Sidebar · SET Settings & Vault Admin |
 | CVS | Core Canvas (Zone 4 modes) | DSH Dashboard Canvas · BLK Block Editor Canvas · QRY Query Views Engine · SHR Shared Data UCAN Ledger · SCM Schema, Types & Templates |
 | AGT | Pepper AI & Agent Spaces | CMD Global Pepper HQ · PRF Space-Scoped Agent Profile · DRW Co-Pilot Drawer · RTR Dual Model Router · ARB CRDT Conflict Arbiter · **`SKL` Agent skills *(proposed, `AGT.SKL` — not `MKT`)* ** |
 | MKT | Marketplace — universal discovery & install for all extension crates | **STR** frame/search · **HUB** · **PCK** · **TMP** *(deferred)* · **PLG** · **TOL** — five type tabs (Joshua 2026-12-12). **TTL** / **TPL** **(retired)**. **Skills (`AGT.SKL` proposed)** are **not** `MKT` listings. |
@@ -226,16 +226,16 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 
 ### Layer 1: SHL — Shell Frame & Persistent Rails (Zones 1–3 and 5)
 
-**SHL.HST — Window Host, Design Tokens & Adaptive Shell**
+**SHL.ENT — Vault Entry (was SHL.HST: Window Host, Design Tokens & Adaptive Shell)**
 
-- `SHL.HST.010.001.DSK` Base 4-zone Slint window frame & splitter geometry (📋) — prior evidence (unverified, was ✅): `apps/central-shell/ui/shell.slint` Zones 1–4
-- `SHL.HST.010.002.DSK` Central surface & color tokens (`design-tokens.slint`) (📋) — prior evidence (unverified, was ✅): `apps/central-shell/ui/design-tokens.slint`
-- `SHL.HST.010.003.DSK` Typography & icon font loader (📋) — prior evidence (unverified, was 📋): N1; no in-app font loader yet
-- `SHL.HST.020.001.DSK` Desktop shell elastic resize contract (min 360×480) marker (📋) — `shell.slint` `resize-contract-marker`; tests: `shl_hst_020_001_*`
-- `SHL.HST.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar (📋)
-- `SHL.HST.120.101.DSK` Plugin top bar, status, channel-pin, and space-section slots (📋) — `plugin-slots.slint`, `plugin_ui.rs`
-- `SHL.HST.030.001.WIN` Windows 11 native `.exe` build without WebView2 (📋) — built locally via `scripts/release.sh windows`
-- `SHL.HST.030.002.WIN` Windows app folders: vault (`%APPDATA%\Central`), config, state, cache (`%LOCALAPPDATA%\Central\{config,state,cache}`) and crash reports (📋)
+- `SHL.ENT.010.001.DSK` Base 4-zone Slint window frame & splitter geometry (📋) — prior evidence (unverified, was ✅): `apps/central-shell/ui/shell.slint` Zones 1–4
+- `SHL.ENT.010.002.DSK` Central surface & color tokens (`design-tokens.slint`) (📋) — prior evidence (unverified, was ✅): `apps/central-shell/ui/design-tokens.slint`
+- `SHL.ENT.010.003.DSK` Typography & icon font loader (📋) — prior evidence (unverified, was 📋): N1; no in-app font loader yet
+- `SHL.ENT.020.001.DSK` Desktop shell elastic resize contract (min 360×480) marker (📋) — `shell.slint` `resize-contract-marker`; tests: `shl_ent_020_001_*`
+- `SHL.ENT.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar (📋)
+- `SHL.ENT.120.101.DSK` Plugin top bar, status, channel-pin, and space-section slots (📋) — `plugin-slots.slint`, `plugin_ui.rs`
+- `SHL.ENT.030.001.WIN` Windows 11 native `.exe` build without WebView2 (📋) — built locally via `scripts/release.sh windows`
+- `SHL.ENT.030.002.WIN` Windows app folders: vault (`%APPDATA%\Central`), config, state, cache (`%LOCALAPPDATA%\Central\{config,state,cache}`) and crash reports (📋)
 
 **SHL.CHN — Zone 1: Channel Sidebar** (one sidebar for spaces and channels; 200px full, 64px slim icon rail, or hidden)
 
@@ -737,7 +737,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 | Old seed | v4 ID | Notes |
 |---|---|---|
-| `CT.DT.UI.001.001` Win11 4-zone shell | `SHL.HST.010.001.DSK` / `SHL.HST.030.001.WIN` | Split host vs Win packaging |
+| `CT.DT.UI.001.001` Win11 4-zone shell | `SHL.ENT.010.001.DSK` / `SHL.ENT.030.001.WIN` | Split host vs Win packaging |
 | `CT.DT.VT.001.001` VaultManager bootstrap | `ENG.VLT.210.201.COR` | |
 | `CT.DT.AG.001.001` Pepper agent crate | `AGT.RTR.210.201.COR` | Router trait only → 🧪 |
 | `CT.DT.SY.001.001` Iroh / UCAN | `ENG.SYN.210.401.COR` | |
@@ -845,9 +845,9 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 
 **Retired (index only):** `SHL.SPC.420.302.DSK` (type filter chips), `SHL.TOP.130.201.DSK` (top bar + New).
 
-### 8.3 Deferred design atoms (`SHL.HST.011.xxx.DSK`)
+### 8.3 Deferred design atoms (`SHL.ENT.011.xxx.DSK`)
 
-Primitives without composite surface codes are reserved in Figma under **`group · SHL.HST`** as `SHL.HST.011.001` … `011.027.DSK` (buttons, fields, menu atoms, branding marks, etc.). That band is **in use** per the [#306](https://github.com/PoweredUpLabs/Central/issues/306) closeout (2026-12-11). Whether atom primitives get permanent Dewey IDs versus composites only remains an open owner note.
+Primitives without composite surface codes are reserved in Figma under **`group · SHL.ENT`** as `SHL.ENT.011.001` … `011.027.DSK` (buttons, fields, menu atoms, branding marks, etc.). That band is **in use** per the [#306](https://github.com/PoweredUpLabs/Central/issues/306) closeout (2026-12-11). Whether atom primitives get permanent Dewey IDs versus composites only remains an open owner note.
 
 ### 8.4 Repo follow-up (not automatic)
 

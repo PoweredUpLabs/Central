@@ -23,19 +23,19 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 ### SHL — Shell Frame & Persistent Rails (Zones 1–3 and 5)
 
-#### `SHL.HST`
+#### `SHL.ENT`
 
-- [ ] `SHL.HST.010.001.DSK` Base 4-zone Slint window frame & splitter geometry <!-- tests: shl_hst_010_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `SHL.HST.010.002.DSK` Central surface & color tokens (`design-tokens.slint`) <!-- tests: shl_hst_010_002_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `SHL.HST.010.003.DSK` Typography & icon font loader <!-- tests: shl_hst_010_003_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `SHL.HST.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar <!-- tests: shl_hst_020_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `SHL.HST.030.001.WIN` Windows 11 native `.exe` build without WebView2 <!-- tests: shl_hst_030_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `SHL.HST.030.002.WIN` Windows app folders: vault, config, state, cache and crash reports <!-- tests: shl_hst_030_002_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `SHL.HST.096.201.LNX` Optional Omarchy theme following maps the current theme into Central tokens and can be turned off <!-- sprint 58; tests: shl_hst_096_201_*; not promoted pending Joshua review -->
-- [ ] `SHL.HST.096.202.LNX` An update notice tells the user a newer package exists without writing files into the vault <!-- sprint 58; tests: shl_hst_096_202_*; not promoted pending Joshua review -->
-- [ ] `SHL.HST.096.101.LNX` No shortcut binding uses the Super key <!-- sprint 58; tests: shl_hst_096_101_*; not promoted pending Joshua review -->
-- [ ] `SHL.HST.097.201.LNX` The root shell type and window title are Central with no Windows product naming <!-- sprint 59; tests: shl_hst_097_201_*; not promoted pending Joshua review -->
-- [ ] `SHL.HST.097.202.LNX` The parity acceptance document lists the Omarchy smoke path and is linked from install-omarchy.md <!-- sprint 59; tests: shl_hst_097_202_*; not promoted pending Joshua review -->
+- [ ] `SHL.ENT.010.001.DSK` Base 4-zone Slint window frame & splitter geometry <!-- tests: shl_ent_010_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.ENT.010.002.DSK` Central surface & color tokens (`design-tokens.slint`) <!-- tests: shl_ent_010_002_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.ENT.010.003.DSK` Typography & icon font loader <!-- tests: shl_ent_010_003_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.ENT.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar <!-- tests: shl_ent_020_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.ENT.030.001.WIN` Windows 11 native `.exe` build without WebView2 <!-- tests: shl_ent_030_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.ENT.030.002.WIN` Windows app folders: vault, config, state, cache and crash reports <!-- tests: shl_ent_030_002_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.ENT.096.201.LNX` Optional Omarchy theme following maps the current theme into Central tokens and can be turned off <!-- sprint 58; tests: shl_ent_096_201_*; not promoted pending Joshua review -->
+- [ ] `SHL.ENT.096.202.LNX` An update notice tells the user a newer package exists without writing files into the vault <!-- sprint 58; tests: shl_ent_096_202_*; not promoted pending Joshua review -->
+- [ ] `SHL.ENT.096.101.LNX` No shortcut binding uses the Super key <!-- sprint 58; tests: shl_ent_096_101_*; not promoted pending Joshua review -->
+- [ ] `SHL.ENT.097.201.LNX` The root shell type and window title are Central with no Windows product naming <!-- sprint 59; tests: shl_ent_097_201_*; not promoted pending Joshua review -->
+- [ ] `SHL.ENT.097.202.LNX` The parity acceptance document lists the Omarchy smoke path and is linked from install-omarchy.md <!-- sprint 59; tests: shl_ent_097_202_*; not promoted pending Joshua review -->
 
 #### `SHL.CHN`
 
@@ -749,7 +749,7 @@ The object menu calls existing rows where the behavior is already listed: change
 
 - [ ] `SHL.TOP.120.102.DSK` Search leads with title matches, then a snippet that opens the matching block or message
 - [ ] `SHL.TOP.120.103.DSK` Search across every Space the owner can read, and narrow the results to one author
-- [ ] `SHL.HST.410.201.DSK` A link can open a Space, an object, a block, a file, or a member
+- [ ] `SHL.ENT.410.201.DSK` A link can open a Space, an object, a block, a file, or a member
 - [ ] `SHL.TOP.140.102.DSK` Sync detail for a Space: unknown, offline, syncing, synced, or error, with counts for the relay, the local network, and direct peers
 - [ ] `CVS.BLK.140.101.DSK` The open object shows its own sync state and the time it last synced
 - [ ] `SHL.TOP.140.202.DSK` Sync the open Space now
@@ -864,8 +864,8 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 - [ ] `CVS.QRY.300.101.DSK` Mind-map layout of a parent-and-child hierarchy
 - [ ] `SHL.TOP.130.202.DSK` Quick-capture menu: pin types, choose the default type, and capture into the current object or a new one
 - [ ] `SHL.TOP.160.201.DSK` Capture a page or a selection from the browser or the system share sheet
-- [ ] `SHL.HST.050.201.DSK` Mount the vault as a folder of objects on the desktop
-- [ ] `SHL.HST.050.202.AND` Expose the vault to the Android document picker, and attach a photo or video the user picks
+- [ ] `SHL.ENT.050.201.DSK` Mount the vault as a folder of objects on the desktop
+- [ ] `SHL.ENT.050.202.AND` Expose the vault to the Android document picker, and attach a photo or video the user picks
 
 ### Suggested sprint 28 — Views and the property library
 
@@ -898,11 +898,11 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 
 ### Suggested sprint 29 — Navigation, session, and chat
 
-- [ ] `SHL.HST.010.004.WEB` Browser shell for the same vault
-- [ ] `SHL.HST.040.201.DSK` After relaunch, restore the last space, open objects, scroll position, and an optional home that opens the last object
-- [ ] `SHL.HST.040.202.DSK` Object tabs: open, pin, reorder, middle-click, and drag a tab out into a new window; tabs return on relaunch
-- [ ] `SHL.HST.040.203.DSK` Show two objects side by side
-- [ ] `SHL.HST.060.001.MOB` Tablet layout and landscape, including sidebar widgets
+- [ ] `SHL.ENT.010.004.WEB` Browser shell for the same vault
+- [ ] `SHL.ENT.040.201.DSK` After relaunch, restore the last space, open objects, scroll position, and an optional home that opens the last object
+- [ ] `SHL.ENT.040.202.DSK` Object tabs: open, pin, reorder, middle-click, and drag a tab out into a new window; tabs return on relaunch
+- [ ] `SHL.ENT.040.203.DSK` Show two objects side by side
+- [ ] `SHL.ENT.060.001.MOB` Tablet layout and landscape, including sidebar widgets
 - [ ] `SHL.CHN.210.202.DSK` Pin spaces to the top of the channel rail and switch the first nine with a shortcut
 - [ ] `SHL.CHN.240.101.DSK` Notification inbox, a dock badge, and alerts while the window is in the background
 - [ ] `SHL.CHN.250.101.DSK` Vault contact book of profiles reachable across spaces

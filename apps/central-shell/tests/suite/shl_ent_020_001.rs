@@ -1,4 +1,4 @@
-//! Dewey: `SHL.HST.020.001` — elastic desktop resize + adaptive mobile bottom navigation.
+//! Dewey: `SHL.ENT.020.001` — elastic desktop resize + adaptive mobile bottom navigation.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
@@ -8,7 +8,7 @@ fn near(actual: f32, expected: f32) -> bool {
     (actual - expected).abs() < 2.0
 }
 
-pub fn shl_hst_020_001_mobile_bottom_navigation() {
+pub fn shl_ent_020_001_mobile_bottom_navigation() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
@@ -17,7 +17,7 @@ pub fn shl_hst_020_001_mobile_bottom_navigation() {
         window.show().unwrap();
 
         let contract: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.HST.020.001.DSK").collect();
+            ElementHandle::find_by_accessible_label(&window, "SHL.ENT.020.001.DSK").collect();
         assert_eq!(contract.len(), 1, "desktop resize contract marker");
         assert_eq!(
             contract[0].accessible_value().as_deref(),
@@ -38,7 +38,7 @@ pub fn shl_hst_020_001_mobile_bottom_navigation() {
             "window stuck below ultra-wide size: {win_size:?}"
         );
         let frame: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.HST.010.001.DSK").collect();
+            ElementHandle::find_by_accessible_label(&window, "SHL.ENT.010.001.DSK").collect();
         assert_eq!(frame.len(), 1);
         assert!(
             near(frame[0].size().width, win_size.width),
@@ -57,7 +57,7 @@ pub fn shl_hst_020_001_mobile_bottom_navigation() {
         slint::platform::update_timers_and_animations();
 
         let hidden: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.HST.020.001.MOB").collect();
+            ElementHandle::find_by_accessible_label(&window, "SHL.ENT.020.001.MOB").collect();
         assert!(
             hidden.is_empty(),
             "bottom nav stays hidden at the desktop window size"
@@ -69,7 +69,7 @@ pub fn shl_hst_020_001_mobile_bottom_navigation() {
         let bridge = window.global::<central_shell::CentralUiBridge>();
 
         // The bar itself; its four buttons share the code with a tab name as value.
-        let nav: Vec<_> = ElementHandle::find_by_accessible_label(&window, "SHL.HST.020.001.MOB")
+        let nav: Vec<_> = ElementHandle::find_by_accessible_label(&window, "SHL.ENT.020.001.MOB")
             .filter(|e| {
                 e.accessible_role() != Some(i_slint_backend_testing::AccessibleRole::Button)
             })

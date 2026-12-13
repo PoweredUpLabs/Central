@@ -133,12 +133,12 @@ cargo test -p db-core eng_xrt_010_201
 
 **Dewey**
 
-- `SHL.HST.120.101.DSK`, `MKT.PLG.210.201.DSK`, `ENG.XRT.010.201.COR` (extended cases).
+- `SHL.ENT.120.101.DSK`, `MKT.PLG.210.201.DSK`, `ENG.XRT.010.201.COR` (extended cases).
 
 **Tests**
 
 ```bash
-cargo test -p central-shell --test shl_hst_120_101
+cargo test -p central-shell --test shl_ent_120_101
 cargo test -p central-shell --test mkt_tmp_210_201
 cargo test -p db-core eng_xrt_010_201
 ```

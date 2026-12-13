@@ -1,9 +1,9 @@
-//! Dewey: `SHL.HST.070.005.LNX` — scale factor changes keep logical layout.
+//! Dewey: `SHL.ENT.070.005.LNX` — scale factor changes keep logical layout.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::ComponentHandle;
 
-pub fn shl_hst_070_005_scale_factor_change_keeps_layout() {
+pub fn shl_ent_070_005_scale_factor_change_keeps_layout() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {

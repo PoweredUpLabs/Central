@@ -34,7 +34,7 @@
    `CVS.QRY.250.101`, `250.103`, `260.201`, `260.202`, `270.101`, `270.202`;
    `CVS.SCM.210.203`, `230.101`, `400.101`, `400.102`, `410.101`, `410.201`, `410.202`;
    `CVS.SHR.220.201`, `410.401`; `SHL.CHN.240.101`, `410.203`;
-   `SHL.HST.040.203`; `SHL.SET.220.202`, `230.201`, `240.101`; `SHL.SPC.260.101`
+   `SHL.ENT.040.203`; `SHL.SET.220.202`, `230.201`, `240.101`; `SHL.SPC.260.101`
    (all `.DSK`). Figma uses them because the repo does; the registry should get
    rows for them.
 7. **The two-letter registries are superseded.** `area-codes.yaml`,
@@ -63,7 +63,7 @@
    The vault key length is settled: 12 words (Powerline, 2026-12-03).
 2. **Empty states have no IDs.** The v4 SSS 900 band has no rows yet, so empty
    states (for example "No joined hubs" in the rail) are uncoded.
-3. **Mobile beyond the bottom bar.** Only `SHL.HST.020.001.MOB` exists. The
+3. **Mobile beyond the bottom bar.** Only `SHL.ENT.020.001.MOB` exists. The
    mobile header and content area are drawn but uncoded.
 4. **Not drawn yet:** the Matrix view, mind-map view and range timeline, and
    the PLG setup screens. Say which codes they should use, or add rows, and

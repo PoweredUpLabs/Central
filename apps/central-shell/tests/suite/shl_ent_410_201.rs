@@ -1,4 +1,4 @@
-//! Dewey: `SHL.HST.410.201.DSK` — a link opens a Space, object, block, file, or member.
+//! Dewey: `SHL.ENT.410.201.DSK` — a link opens a Space, object, block, file, or member.
 
 mod common;
 
@@ -9,7 +9,7 @@ use common::sprint23::prepare;
 use common::{click_label, label_value, SPACE};
 use db_core::{format_deep_link, DeepLinkKind, ObjectType, VaultManager};
 
-pub fn shl_hst_410_201_link_opens_space_object_block_file_or_member() {
+pub fn shl_ent_410_201_link_opens_space_object_block_file_or_member() {
     let dir = tempfile::tempdir().expect("vault dir");
     let vault = VaultManager::init_or_load(dir.path()).expect("vault");
     let note = vault
@@ -34,9 +34,9 @@ pub fn shl_hst_410_201_link_opens_space_object_block_file_or_member() {
     let vault = Rc::new(RefCell::new(vault));
     let vault_ui = vault.clone();
     common::with_shell(move |window| async move {
-        prepare(&window, &vault_ui, SPACE, "SHL.HST.410.201.DSK");
+        prepare(&window, &vault_ui, SPACE, "SHL.ENT.410.201.DSK");
         assert_eq!(
-            label_value(&window, "SHL.HST.410.201.DSK"),
+            label_value(&window, "SHL.ENT.410.201.DSK"),
             format!("{prefix}|open:none")
         );
         for opened in [
@@ -46,9 +46,9 @@ pub fn shl_hst_410_201_link_opens_space_object_block_file_or_member() {
             "file:Spec",
             "member:Ada",
         ] {
-            click_label(&window, "SHL.HST.410.201.DSK").await;
+            click_label(&window, "SHL.ENT.410.201.DSK").await;
             assert_eq!(
-                label_value(&window, "SHL.HST.410.201.DSK"),
+                label_value(&window, "SHL.ENT.410.201.DSK"),
                 format!("{prefix}|open:{opened}")
             );
         }
