@@ -136,20 +136,21 @@ Plugins, including the connector subtype (bank, mail, calendar, hardware, MCP) a
 
 ### `AGT` — Agent & Agent Spaces
 
-**Optional root crate** (optional to install): the agent itself, formerly the plugin `PLG.AIX` (`plugins/ai`). Holds the agent runtime and Agent Spaces (command space, object view, drawer, router, arbiter, skills, vectors) and its companions: bring-your-own keys, voice providers, Central Talk. The old `PLG.AIX.*` slots are re-mapped into these modules in a follow-up (MAJOR).
+**Optional root crate** (optional to install), folder `agt/` at the repo root: the agent itself, formerly the plugin `PLG.AIX` (`plugins/ai`). Holds the agent runtime and Agent Spaces (command space, object view, drawer, router, arbiter, skills, vectors) and its companions: bring-your-own keys, voice providers, Central Talk. The old `PLG.AIX.*` slots are re-mapped into these modules in a follow-up (MAJOR).
 
 | Module | Full name | Covers | Status |
 |---|---|---|---|
-| `AGT.CMD` | Global Agent Command Space | Global agent space (Pepper HQ until PR #372 merges, then Agent CC). | Adopted |
+| `AGT.CMD` | Global Agent Command Space | Global agent space (Pepper HQ until PR #372 merges, then Agent CC). Also the Agent CC command center: absorbs the deprecated `APP.AGT`. | Adopted |
 | `AGT.OBJ` | Agent Object View | Space-scoped agent object view. | Adopted |
-| `AGT.DRW` | Co-Pilot Drawer | Slide-over co-pilot drawer. | Adopted |
-| `AGT.RTR` | Model Router & Memory | Dual-model router and memory (`plugins/ai/src/agent/pepper.rs`). | Adopted |
-| `AGT.ARB` | CRDT Conflict Arbiter | CRDT conflict arbiter. | Adopted |
+| `AGT.DRW` | Co-Pilot Drawer | The collapsible right-hand "Central Talk" drawer (`plugins/ai/ui/agt/drw.slint`): drawer chrome, context-aware chat on the open object, audio badge, voice control bar, voice turn loop UI. 5 codes. Three of them are voice and overlap `AGT.CTK`; its right-hand position overlaps `SHL.INS`. Unchanged, flagged. | Adopted |
+| `AGT.RTR` | Model Router & Memory | Dual-model router, provider layer, ACP adapter, outside MCP client, one-shot CLI (`plugins/ai/src/agent/`). Lives only in the `agt` crate; nothing in core may depend on it. | Adopted |
+| `AGT.ARB` | CRDT Conflict Arbiter | One UI card to pick a winner for a multi-value conflict (`plugins/ai/ui/agt/arb.slint`, one code `AGT.ARB.410.501`). The conflict engine itself is core (`crates/db-core/src/crdt.rs`: `merge_remote`, `resolve_conflict`; `ENG.VLT.390.205`). Overlaps core conflict handling, flagged, unchanged. | Adopted |
 | `AGT.BYK` | Bring-Your-Own Keys | Bring-your-own AI provider keys for the agent. Was `PLG.BYK`. | Proposed move |
-| `AGT.VCE` | Voice Providers | Voice model providers: STT and TTS. Was `PLG.VCE`. | Proposed move |
-| `AGT.CTK` | Central Talk | Central Talk: voice and talk companion with its own GUI and backend binaries; binary distribution alongside the crate. Was `PLG.CTK`. Takes the voice codes of `PLG.AIX.610.103`, `630.104` and `650.101`-`105`. | Proposed move |
+| `AGT.VCE` | Voice Providers | Voice model providers: STT and TTS, including the remote speech endpoints (`PLG.AIX.610.103`, `630.104`). Was `PLG.VCE`. | Proposed move |
+| `AGT.CTK` | Central Talk | Central Talk: voice and talk companion with its own GUI and backend binaries; binary distribution alongside the crate. Was `PLG.CTK`. Takes the voice-loop codes `PLG.AIX.650.101`-`105`. | Proposed move |
 | `AGT.VEC` | Vector Store | Vector and semantic search for AI memory; lives with the AI (`plugins/ai/src/memory`). Was `ENG.VEC`. | Proposed move |
-| `AGT.SKL` | Skills | Agent skills; agent-only, not listed in the Marketplace. | Proposed |
+| `AGT.RUN` | Agent Run | Agent run core: crate manifest and registration, policy gate, rules, delegation, child-process supervisor. Receives the non-voice `PLG.AIX.*` slots. | Proposed |
+| `AGT.SKL` | Skills | Agent skills; agent-only, not listed in the Marketplace. Live in the `agt/skills/` folder inside the agt crate. | Proposed |
 
 ### `APP` — Applications
 
@@ -157,7 +158,6 @@ Dock applications with their own lifecycle and UI surfaces (first- and third-par
 
 | Module | Full name | Covers | Status |
 |---|---|---|---|
-| `APP.AGT` | Agent CC | Agent CC / Central agent dock app. | Proposed |
 | `APP.HST` | Shell App | Candidate: `central-shell` as a dock app (conflicts with the core scaffold). | Candidate |
 | `APP.SRV` | Server App | Candidate: `server-node` as a headless app (conflicts with the core scaffold). | Candidate |
 | `APP.GIT` | GitHub Kanban App | Candidate: `central-github-kanban` CLI as an app. | Candidate |
@@ -199,15 +199,15 @@ Community hub and contributions that feed the Unified Library.
 
 ### 1.0.0 (2026-12-12)
 
-**MAJOR** (CNTRL-T-039 / PR #367): **`MKT.THB` → `MKT.HUB`**, **`MKT.TPK` → `MKT.PCK`**, **`MKT.TPL` → `MKT.PLG`** (plugins tab); **`TPL` retired**; **`MKT.TMP`** = deferred templates tab; **`HUB.TPL` → `HUB.TMP`**; **strict single-type tab scoping**; hub renames **`HUB.CTM`→`HUB.COM`**, **`HUB.WSP`→`HUB.SWS`**, **`HUB.UPK`→`HUB.PCK`**, **`HUB.UTL`→`HUB.TOL`**; **`TUL` withdrawn**. Joshua 2026-12-12. **`AGT.CTK`**, **`PLG.AIX`→`APP.AGT`**, **`AGT.SKL`**; Marketplace §1–§2. **Reconcile with PR #372** (`0.2.1`) at merge.
+**MAJOR** (CNTRL-T-039 / PR #367): **`MKT.THB` → `MKT.HUB`**, **`MKT.TPK` → `MKT.PCK`**, **`MKT.TPL` → `MKT.PLG`** (plugins tab); **`TPL` retired**; **`MKT.TMP`** = deferred templates tab; **`HUB.TPL` → `HUB.TMP`**; **strict single-type tab scoping**; hub renames **`HUB.CTM`→`HUB.COM`**, **`HUB.WSP`→`HUB.SWS`**, **`HUB.UPK`→`HUB.PCK`**, **`HUB.UTL`→`HUB.TOL`**; **`TUL` withdrawn**. Joshua 2026-12-12. **`AGT.CTK`**, **`PLG.AIX`→`AGT`**, **`AGT.SKL`**; Marketplace §1–§2. **Reconcile with PR #372** (`0.2.1`) at merge.
 
 ### 0.3.0 (2026-12-12)
 
-**MINOR** (CNTRL-T-039 / PR #367): **`HUB`** / **`MKT`** / **`PLG`** connector subtype; **`AGT.CTK`** Central Talk = **full plugin** (not connector); **`PLG.AIX` → `APP.AGT` annotated** (**MAJOR** follow-up); **`APP.AGT`** Agent CC; **`AGT.SKL`**; Joshua approvals 2026-12-12; Marketplace **§1 Connectors filter withdrawn**; **§2 unified Marketplace** (no **`MKT.EXT`**). **Reconcile with PR #372** (`0.2.1`) at merge.
+**MINOR** (CNTRL-T-039 / PR #367): **`HUB`** / **`MKT`** / **`PLG`** connector subtype; **`AGT.CTK`** Central Talk = **full plugin** (not connector); **`PLG.AIX` → `AGT` annotated** (**MAJOR** follow-up); **`AGT`** Agent CC; **`AGT.SKL`**; Joshua approvals 2026-12-12; Marketplace **§1 Connectors filter withdrawn**; **§2 unified Marketplace** (no **`MKT.EXT`**). **Reconcile with PR #372** (`0.2.1`) at merge.
 
 ### 0.2.0 (2026-12-12)
 
-Baseline after the refactor; adds the **APP** layer (#370), semver rules, and the full proposed list (**APP**, **APP.SKL**, **APP.AGT**, **HUB.TMP**, migration flags, manifest hooks); supersedes **`SHL.APP`**, **`MKT.SKL`**, **`AGT.SKL`**. CNTRL-T-041; overlaps PR #367.
+Baseline after the refactor; adds the **APP** layer (#370), semver rules, and the full proposed list (**APP**, **APP.SKL**, **AGT**, **HUB.TMP**, migration flags, manifest hooks); supersedes **`SHL.APP`**, **`MKT.SKL`**, **`AGT.SKL`**. CNTRL-T-041; overlaps PR #367.
 
 ### Pre-semver history
 
@@ -240,7 +240,7 @@ Recorded from Powerline review of PR #367. **Five type tabs (Joshua 2026-12-12):
 
 **Revised by Joshua (Powerline), 2026-12-12.** There is **no** separate Extensions view or tab and **no** proposed **`MKT.EXT`** module. **Plugins** (including connector-subtype **`PLG.*`**) surface **directly in the Marketplace** alongside tools, apps, community hubs, templates, packs, layouts, and dashboards — the same universal storefront, not a special tab or view.
 
-**Extensions** (umbrella, Marketplace): plugins (connectors included), tools, apps, community hubs, templates, packs, layouts, and dashboards. **Skills are not extensions on the Marketplace** — agent-only under **`AGT.SKL`** in **Agent CC** (`APP.AGT`); see §4.
+**Extensions** (umbrella, Marketplace): plugins (connectors included), tools, apps, community hubs, templates, packs, layouts, and dashboards. **Skills are not extensions on the Marketplace** — agent-only under **`AGT.SKL`** in **Agent CC** (`AGT`); see §4.
 
 > **Direction approved:** plugins surface in the unified Marketplace alongside other extension types; the dedicated **`MKT.PLG`** tab is **adopted** with **strict single-type** contents (Joshua 2026-12-12).
 
@@ -252,23 +252,23 @@ Recorded from Powerline review of PR #367. **Five type tabs (Joshua 2026-12-12):
 
 ### 4. Skills are agent-only
 
-**Approved by Joshua (Powerline), 2026-12-12.** *Verbatim:* Skills are agent-only. They belong with the agent runtime under **`AGT`**, not as a Marketplace tab or a Marketplace Apps section. They surface in the Agents app (Agent CC) instead. **`AGT.SKL`** **(proposed)** replaces **`APP.SKL`**. Skills are **not** listed on **`MKT.*`**; catalogue/install UI lives under **`APP.AGT.*`** (Agent CC).
+**Approved by Joshua (Powerline), 2026-12-12.** *Verbatim:* Skills are agent-only. They belong with the agent runtime under **`AGT`**, not as a Marketplace tab or a Marketplace Apps section. They surface in the Agents app (Agent CC) instead. **`AGT.SKL`** **(proposed)** replaces **`APP.SKL`**. Skills are **not** listed on **`MKT.*`**; catalogue/install UI lives under **`AGT.*`** (Agent CC).
 
-### 5. Central AI (`PLG.AIX`) → Agent CC app (`APP.AGT`)
+### 5. Central AI (`PLG.AIX`) → Agent CC app (`AGT`)
 
-> **Superseded in part (2026-12-13, Plugins batch):** `PLG.AIX` becomes the optional `AGT` crate itself, and `PLG.BYK`, `PLG.VCE`, `PLG.CTK` are now `AGT.BYK`, `AGT.VCE`, `AGT.CTK`. The old `PLG.AIX.*` to `APP.AGT.*` plan below is replaced by a re-map into the `AGT` modules. Text below is kept as history.
+> **Superseded in part (2026-12-13, Plugins batch):** `PLG.AIX` becomes the optional `AGT` crate itself, and `PLG.BYK`, `PLG.VCE`, `PLG.CTK` are now `AGT.BYK`, `AGT.VCE`, `AGT.CTK`. The old `PLG.AIX.*` to `AGT.*` plan below is replaced by a re-map into the `AGT` modules. Text below is kept as history.
 
-**Approved by Joshua (Powerline), 2026-12-12.** Central AI is **not** a connector-type plugin. It moves to the **`APP`** layer as **Agent CC / Central agent** (**`APP.AGT`**, epic [#369](https://github.com/PoweredUpLabs/Central/issues/369)). Companion **connector-subtype** plugins: **`AGT.BYK`** (BYO AI keys), **`AGT.VCE`** (voice model providers). Companion **full plugin** (not connector subtype): **`AGT.CTK`** **Central Talk** — own GUI surfaces, backend server binaries, dedicated plugin crate; **binary distribution** alongside the crate **(proposed)** — see extension guide §1.9.
+**Approved by Joshua (Powerline), 2026-12-12.** Central AI is **not** a connector-type plugin. It moves to the **`APP`** layer as **Agent CC / Central agent** (**`AGT`**, epic [#369](https://github.com/PoweredUpLabs/Central/issues/369)). Companion **connector-subtype** plugins: **`AGT.BYK`** (BYO AI keys), **`AGT.VCE`** (voice model providers). Companion **full plugin** (not connector subtype): **`AGT.CTK`** **Central Talk** — own GUI surfaces, backend server binaries, dedicated plugin crate; **binary distribution** alongside the crate **(proposed)** — see extension guide §1.9.
 
 **This PR (docs only):** **`PLG.AIX.*` codes, `plg_aix_*` tests, `plugins/ai` crate unchanged.** Annotate in `dewey.md`; **no** `subtype: connector` on AIX in YAML.
 
 ### 6. Central Talk (`AGT.CTK`) — full plugin companion
 
-> **Superseded in part (2026-12-13, Plugins batch):** `PLG.AIX` becomes the optional `AGT` crate itself, and `PLG.BYK`, `PLG.VCE`, `PLG.CTK` are now `AGT.BYK`, `AGT.VCE`, `AGT.CTK`. The old `PLG.AIX.*` to `APP.AGT.*` plan below is replaced by a re-map into the `AGT` modules. Text below is kept as history.
+> **Superseded in part (2026-12-13, Plugins batch):** `PLG.AIX` becomes the optional `AGT` crate itself, and `PLG.BYK`, `PLG.VCE`, `PLG.CTK` are now `AGT.BYK`, `AGT.VCE`, `AGT.CTK`. The old `PLG.AIX.*` to `AGT.*` plan below is replaced by a re-map into the `AGT` modules. Text below is kept as history.
 
-**Approved by Joshua (Powerline), 2026-12-12.** **Central Talk** is a **standalone `PLG` plugin** companion to **Agent CC** (`APP.AGT`), **not** a connector-subtype plugin. It has its **own GUI**, **backend binaries** (voice/talk server), **plugin crate**, and **`MKT.PLG`** install card. Marketplace/host **MUST** support **per-platform binary artifacts** **(proposed)** — **`binary_distribution`** in extension guide §1.9.
+**Approved by Joshua (Powerline), 2026-12-12.** **Central Talk** is a **standalone `PLG` plugin** companion to **Agent CC** (`AGT`), **not** a connector-subtype plugin. It has its **own GUI**, **backend binaries** (voice/talk server), **plugin crate**, and **`MKT.PLG`** install card. Marketplace/host **MUST** support **per-platform binary artifacts** **(proposed)** — **`binary_distribution`** in extension guide §1.9.
 
-**`PLG.AIX` → migration candidates (docs only, no code moves in PR #367):** these adopted **`PLG.AIX.*`** slots **likely move** to **`AGT.CTK`** (Central Talk plugin), not **`APP.AGT`**, in the MAJOR migration:
+**`PLG.AIX` → migration candidates (docs only, no code moves in PR #367):** these adopted **`PLG.AIX.*`** slots **likely move** to **`AGT.CTK`** (Central Talk plugin), not **`AGT`**, in the MAJOR migration:
 
 | Current code (adopted, unchanged today) | Likely target module | Notes |
 |---|---|---|
@@ -280,13 +280,13 @@ Recorded from Powerline review of PR #367. **Five type tabs (Joshua 2026-12-12):
 | `PLG.AIX.650.104.COR` | **`AGT.CTK` (Central Talk)** **(candidate)** | Live turn loop (mock HTTP) |
 | `PLG.AIX.650.105.COR` | **`AGT.CTK` (Central Talk)** **(candidate)** | Live turn blocked when grantee disabled |
 
-Remaining **`PLG.AIX.*`** (manifest, agent policy, rules, delegate, child supervisor, …) **candidates for `APP.AGT`** — full **`PLG.AIX.*` → `APP.AGT.*` / `AGT.CTK.*` map** drafted in follow-up PR.
+Remaining **`PLG.AIX.*`** (manifest, agent policy, rules, delegate, child supervisor, …) **candidates for `AGT`** — full **`PLG.AIX.*` → `AGT.*` / `AGT.CTK.*` map** drafted in follow-up PR.
 
 ### Migration plan (code moves — not this PR)
 
 | Item | Action | Semver |
 |---|---|---|
-| **`PLG.AIX.*` → `APP.AGT.*`** | Draft full slot mapping in follow-up PR | **MAJOR** at promotion (next major, e.g. **1.0.0** on `dewey.md`) |
+| **`PLG.AIX.*` → `AGT.*`** | Draft full slot mapping in follow-up PR | **MAJOR** at promotion (next major, e.g. **1.0.0** on `dewey.md`) |
 | Agent CC companion modules | `AGT.BYK` (Bring-Your-Own Keys), `AGT.VCE` (Voice Providers), `AGT.CTK` (Central Talk, plus binaries), all inside the optional `AGT` crate | MINOR/MAJOR per slot |
 
 ### Deferred `MKT` modules (not withdrawn)
@@ -349,14 +349,14 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | Code | Source | One-line meaning |
 |---|---|---|
 | `APP` (Applications) | #370, CNTRL-T-041 | **LLL layer** — first- and third-party **applications** with own lifecycle and UI surfaces (dock, taskbar, Wear OS, phone). |
-| `APP.AGT` (Agent CC) | #369, CNTRL-F-083 | **MMM (proposed)** — **Agent CC / Central agent** app (dock App; absorbs today’s `plugins/ai` product over time). |
-| `PLG.AIX` (Central AI Plugin) → `APP.AGT` (Agent CC) | #369, PR #367 | **Migration plan** — `PLG.AIX.*` slot map to `APP.AGT.*` drafted in follow-up; **MAJOR** at promotion. Codes unchanged this PR — **Approved by Joshua (Powerline), 2026-12-12**. |
+| `APP.AGT` (Agent CC) | #369, CNTRL-F-083; AGT batch | **Deprecated 2026-12-13** — everything moves into the `AGT` layer; the Agent CC command center is `AGT.CMD`. |
+| `PLG.AIX` (Central AI Plugin) → `AGT` (Agent CC) | #369, PR #367 | **Migration plan** — `PLG.AIX.*` slot map to `AGT.*` drafted in follow-up; **MAJOR** at promotion. Codes unchanged this PR — **Approved by Joshua (Powerline), 2026-12-12**. |
 | `AGT.BYK` (Bring-Your-Own Keys) | #369, PR #367; Plugins batch | **MMM (proposed)** — bring-your-own AI provider keys, inside the optional `AGT` crate. Was `PLG.BYK` (connector subtype). *Powerline decision.* |
 | `AGT.VCE` (Voice Providers) | #369, PR #367; Plugins batch | **MMM (proposed)** — voice model providers (STT/TTS), inside the optional `AGT` crate. Was `PLG.VCE` (connector subtype). *Powerline decision.* |
 | `AGT.CTK` (Central Talk) | #369, PR #367; Plugins batch | **MMM (proposed)** — **Central Talk**: GUI, backend binaries, binary distribution (`binary_distribution`), inside the optional `AGT` crate. Was `PLG.CTK`. **Approved by Joshua (Powerline), 2026-12-12** as a companion; moved under `AGT` 2026-12-13. |
-| `APP.AGT.210.201.DSK` | #369, PR #367 | Agent CC command center / hub canvas surface slot. |
+| `APP.AGT.210.201.DSK` | #369, PR #367; AGT batch | **Deprecated** — Agent CC command center / hub canvas surface slot; now `AGT.CMD.210.206.DSK` (210.201 is already taken in `AGT.CMD`). |
 | `AGT.SKL` (Skills) | #366, PR #367 | **MMM (proposed)** — agent **Skill** extension artifacts on **`AGT`** layer (agent runtime). **Approved by Joshua (Powerline), 2026-12-12** — not a Marketplace listing. |
-| `AGT.SKL.210.201.DSK` | #366, PR #367 | Skill detail + enable in **Agent CC** (`APP.AGT.*`) — pre-install summary **(proposed)**. |
+| `AGT.SKL.210.201.DSK` | #366, PR #367 | Skill detail + enable in **Agent CC** (`AGT.*`) — pre-install summary **(proposed)**. |
 | `APP.HST.*` | #370, PR #367 | **Migration candidate, not adopted** — `central-shell` binary classified as dock **App** (today the window host, formerly `SHL.HST` (Window Host & Design Tokens, retired), now `SHL.ENT` (Vault Entry), and `CVS.*`). |
 | `APP.SRV.*` | #370, PR #367 | **Migration candidate, not adopted** — `server-node` headless **App** (today `ENG.SRV` (Headless Server Node)). |
 | `APP.GIT.*` | #370, PR #367 | **Migration candidate, not adopted** — `central-github-kanban` CLI **App** (today `PLG.GIT` (GitHub Projects) on connector lib). |
@@ -439,6 +439,8 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `PLG.BYK` (Bring-Your-Own Keys, retired) | **`AGT.BYK`** (Bring-Your-Own Keys) | CNTRL-T-042, #375, 2026-12-13 |
 | `PLG.VCE` (Voice Providers, retired) | **`AGT.VCE`** (Voice Providers) | CNTRL-T-042, #375, 2026-12-13 |
 | `PLG.CTK` (Central Talk, retired) | **`AGT.CTK`** (Central Talk) | CNTRL-T-042, #375, 2026-12-13 |
+| `APP.AGT` (Agent CC, deprecated) | **`AGT`** (Agent CC UI is `AGT.CMD`) | CNTRL-T-042, #375, 2026-12-13 |
+| `APP.AGT.210.201.DSK` (Agent CC canvas slot, deprecated) | **`AGT.CMD.210.206.DSK`** | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.LDG` (Ledger-Finance, retired) | **`APP.LDG`** (Ledger) | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.BIL` (Billbot Invoicing, retired) | **`PLG.INV`** (Invoicing) | CNTRL-T-042, #375, 2026-12-13 |
 | `APP.BIL` (proposed earlier the same day, withdrawn) | **`PLG.INV`** (Invoicing) | CNTRL-T-042, #375, 2026-12-13 |
@@ -463,7 +465,7 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | **Agent module (Central Talk)** | **`AGT.CTK` (proposed)** · inside the optional `AGT` crate | ships with `AGT` (no separate Marketplace type) | **Binary distribution** — Joshua 2026-12-12; moved under `AGT` 2026-12-13 |
 | **Community tool upload** | `HUB.TOL` (Community Tools) **(proposed)** → install **`TOL`** | Publish **`MKT.HUB` (Hubs Tab)** *(scope TBD)*; install **`MKT.TOL` (Tools Tab)** | Formerly `HUB.UTL`. |
 | **App** | `APP` · `apps/<name>/` | — | **`MKT.APP` (Apps Tab)** tab **(proposed)** (Apps only) |
-| **Skill** | **`AGT.SKL` (Skills)** · inside the `AGT` crate **(proposed)** | **(not in `MKT`)** | **Agent CC** / **`APP.AGT.*`** — Joshua 2026-12-12 |
+| **Skill** | **`AGT.SKL` (Skills)** · `agt/skills/` **(proposed)** | **(not in `MKT`)** | **Agent CC** / **`AGT.*`** — Joshua 2026-12-12 |
 | **Extension** (catch-all) | **OPEN** · folder `extensions/` retired (proposed) | — | Local tier / pack dep. until a **`MKT.*`** listing exists |
 
 ### (proposed) Marketplace category → layer → crate → `MKT` tab
@@ -478,8 +480,8 @@ Mirrors `extension-types.md` §1.9 and §8.1.
 | Plugin | **`PLG`** | `plugins/<name>/` | **`MKT.PLG` (Plugins Tab)** |
 | Tool | **`TOL`** | `tools/<name>/` **(proposed)** | **`MKT.TOL` (Tools Tab)** |
 | Plugin (connector subtype) | **`PLG`** | `plugins/*` | **`MKT.PLG` (Plugins Tab)** |
-| Central Talk (agent module) | **`AGT.CTK` (proposed)** | inside the `AGT` crate **(proposed)** | ships with `AGT` |
-| Skill | **`AGT.SKL` (Skills) proposed** | inside the `AGT` crate **(proposed)** | **(not in `MKT`)** — **`APP.AGT` (Agent CC)** / Agent CC |
+| Central Talk (agent module) | **`AGT.CTK` (proposed)** | inside the `agt/` crate **(proposed)** | ships with `AGT` |
+| Skill | **`AGT.SKL` (Skills) proposed** | `agt/skills/` **(proposed)** | **(not in `MKT`)** — **`AGT` (Agent CC)** / Agent CC |
 | App | **`APP` proposed** (#370) | `apps/<name>/` | **`MKT.APP` (Apps Tab) proposed** |
 | Extension (catch-all) | **OPEN (Powerline decision)** | folder retired; `hw-*` moves to `plugins/` (proposed) | Local / **`MKT.*`** when listed |
 
@@ -644,13 +646,13 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `PLG.VCE` (Voice Providers, retired) | `AGT.VCE` (Voice Providers) | STT and TTS providers |
 | `PLG.CTK` (Central Talk, retired) | `AGT.CTK` (Central Talk) | Voice and talk companion with its own GUI and backend binaries |
 
-The `APP.AGT` (Agent CC) proposal is left as it was; its relation to the `AGT` crate is open.
+`AGT` is deprecated by the AGT batch (below); the Agent CC UI is `AGT.CMD`.
 
 **2. Folder plan (proposed; no folder moves in this PR).** Merge `plugins/` and `extensions/` into one `plugins/` folder; tool crates go to a new `tools/` folder; every optional crate lives in a folder named for its layer (`plugins/`, `tools/`, `packs/`, `apps/`); retire `extensions/`.
 
 | Today | Proposed home | Layer / code |
 |---|---|---|
-| `plugins/ai` | the `AGT` root crate (folder name open) | `AGT` |
+| `plugins/ai` | `agt/` at the repo root (the `AGT` crate) | `AGT` |
 | `plugins/finance` | stays `plugins/finance` | `PLG.BNK` |
 | `plugins/hello` | `testing/` (see item 3) | `DEV.TST` |
 | `extensions/conn-anytype-mcp` | `plugins/conn-anytype-mcp` | `PLG.ATP` |
@@ -665,11 +667,54 @@ The `APP.AGT` (Agent CC) proposal is left as it was; its relation to the `AGT` c
 | `packs/pack-*` | stays `packs/` | `PCK` |
 | `apps/central-shell`, `apps/server-node` | stay `apps/` (core binaries share the folder with optional apps) | `SHL`, `ENG.SRV` |
 
-Open: the folder for hub crates and for `AGT` skills (`HUB` and `AGT.SKL` are not in the four folders you named), and whether `AGT` is a root folder or lives under `plugins/`.
+Open: the folder for hub crates (`HUB` is not in the four layer folders). Decided in the AGT batch: `AGT` lives in `agt/` at the repo root, skills in `agt/skills/`.
 
 **3. `plugins/hello` (checked).** A test does use it, so it is moved under `DEV.TST` rather than deleted. Uses found on this branch: shell tests `mkt_plg_210_101`, `mkt_plg_310_101`, `mkt_plg_910_101`, `mkt_tol_210_101` and `tests/common/plugins.rs`; the shell's own `plugins.rs` tests; `crates/plugin-sdk/tests/eng_xrt_010.rs`, `eng_xrt_510.rs` and `fixtures/hello.toml`; the `plugin-hello` shell feature; and docs (`AGENTS.md`, `extension-types.md`). Plan: move the crate to `testing/` (a root `testing/` folder already holds `fixtures/`) and keep its plugin id `central-plugin-hello`, so manifests and test assertions do not change; only the Cargo path does.
 
 **Migration hazards:** `Cargo.toml` workspace members and `[workspace.dependencies]` paths, `Cargo.lock`, `packaging/`, `scripts/`, CI workflows, the plugin layout gate (`DEV.OPS.080.101`, today it checks `plugins/*` only and must cover `tools/`, `packs/`, `apps/`), `AGENTS.md` crate table, `extension-types.md` §1.9 and §8, and the `MKT` registry paths all name `extensions/` or `plugins/ai` today. Old `PLG.AIX.*`, `PLG.BYK.*`, `PLG.VCE.*`, `PLG.CTK.*` codes in `dewey.md` and the YAML still mean the old modules until migrated; test names embed them (`plg_aix_*`).
+
+### AGT batch decisions (2026-12-13)
+
+**(proposed)** Breaking changes are accepted. CCC and III numbers carry over unless noted.
+
+**What the repo shows (checked before changing anything)**
+
+- **`AGT.DRW` (Co-Pilot Drawer)** is the collapsible right-hand drawer of the Central Talk UI: component `AgtCentralTalkDrawer` in `plugins/ai/ui/agt/drw.slint` (it still reads "Pepper"). Collapsed it is 56px; open it takes the inspector drawer width. Its 5 sub-codes: `AGT.DRW.010.001.DSK` drawer chrome (📋), `AGT.DRW.210.501.DSK` context-aware chat grounded on the open object (📋), `AGT.DRW.110.101.DSK` focused-conversation audio badge (🧪), `AGT.DRW.150.301.DSK` voice control bar: mute, stop, interrupt, push-to-talk Alt+V (🧪), `AGT.DRW.210.502.DSK` voice turn loop UI (🧪). Tests are `plugins/ai/tests/suite/agt_drw_*`.
+  - **Flag:** three of the five (110.101, 150.301, 210.502) are voice and sit next to `AGT.CTK`.
+  - **Flag:** the drawer occupies the right-hand inspector area, which overlaps `SHL.INS` (inspector) and the `SHL.PNL` slots.
+- **`AGT.ARB` (CRDT Conflict Arbiter)** is one UI card, `AgtConflictCard` in `plugins/ai/ui/agt/arb.slint`, and a single code `AGT.ARB.410.501.DSK` (📋): pick a winner for a `MultiValueConflict`. The test `agt_arb_410_501_conflict_pick_winner_card` builds two replicas with `db_core::ManagedDoc`, merges, and checks the card.
+  - **Overlap flag:** the conflict engine is core, not AGT: `crates/db-core/src/crdt.rs` holds `merge_remote` (returns the conflicts) and `resolve_conflict`, and `dewey.md` has `ENG.VLT.390.205` for "a clash shows as a multi-value conflict". `AGT.ARB` does not replace sync arbitration; it is only a UI for it, with no AI in it. The shell also shows conflict state in `topbar/sync-pill.slint` and `status-bar.slint`. With `AGT` optional, a conflict-resolution UI should not live in an optional crate; it likely belongs to `SHL` / `CVS`. **Flagged, not changed.**
+
+**Decisions**
+
+| # | Decision | Detail |
+|---|---|---|
+| 1 | Deprecate `APP.AGT` | Everything in it moves into `AGT`. The Agent CC UI is `AGT.CMD`; the canvas slot `APP.AGT.210.201.DSK` becomes `AGT.CMD.210.206.DSK` (`AGT.CMD.210.201` is already taken). |
+| 2 | AGT crate folder | `agt/` at the repo root. |
+| 3 | `AGT.RTR` | Lives only in the `agt` crate; nothing in core may depend on it. `dewey.md` still lists `AGT.RTR` with the core engines (§3 `COR` row and the platform-overrides row); correct on promotion. |
+| 4 | `AGT.SKL` | Skills live in `agt/skills/`, inside the agt crate. |
+| 5 | Re-map the old `PLG.AIX.*` slots | Table below. One new module, `AGT.RUN` (proposed). |
+
+**`PLG.AIX.*` re-map** (`PLG.AIX` is retired; numbers carry over):
+
+| Old slot | New slot | What it is |
+|---|---|---|
+| `PLG.AIX.010.101.COR` | `AGT.RUN.010.101.COR` | Manifest and registration (`plugin.toml`) |
+| `PLG.AIX.510.401.COR` | `AGT.RUN.510.401.COR` | Agent policy gate: effect classes, grants, Space scope, Undo, approvals, Stop all |
+| `PLG.AIX.510.501.COR` | `AGT.RUN.510.501.COR` | Rules added to every agent session |
+| `PLG.AIX.510.502.COR` | `AGT.RUN.510.502.COR` | `delegate` tool and task dispatcher |
+| `PLG.AIX.660.201.COR` | `AGT.RUN.660.201.COR` | Child-process supervisor (used by the ACP adapter and one-shot CLI in `AGT.RTR.210.50x`) |
+| `PLG.AIX.610.103.COR` | `AGT.VCE.610.103.COR` | Remote speech-to-text |
+| `PLG.AIX.630.104.COR` | `AGT.VCE.630.104.COR` | Remote text-to-speech |
+| `PLG.AIX.650.101.COR` | `AGT.CTK.650.101.COR` | Voice turn loop |
+| `PLG.AIX.650.102.COR` | `AGT.CTK.650.102.COR` | Barge-in |
+| `PLG.AIX.650.103.COR` | `AGT.CTK.650.103.COR` | Voice grantees |
+| `PLG.AIX.650.104.COR` | `AGT.CTK.650.104.COR` | Live voice turn loop |
+| `PLG.AIX.650.105.COR` | `AGT.CTK.650.105.COR` | Live turn blocked when grantee disabled |
+
+Change from the earlier candidate list: the two remote speech slots (610.103, 630.104) go to `AGT.VCE` (the providers) instead of `AGT.CTK`. `AGT.RUN` is my proposed home for the five non-voice slots; no existing AGT module fits them.
+
+**Migration hazards:** `PLG.AIX.*` codes and the `plg_aix_*` tests, plus the `plugins/ai` folder, still carry the old names until a code PR moves them to `agt/` and renames them. The `COR` platform row in `dewey.md` also lists the retired `ENG.VEC` and `ENG.XRT`. Nothing in core may import `central-plugin-ai` today; confirm that before the move (the shell has a `plugin-ai` feature). If `AGT.ARB` later moves out of AGT, its test (`agt_arb_410_501_*`) and `arb.slint` move with it.
 
 ### Views (stub codes)
 
@@ -692,8 +737,8 @@ Each extension is **its own root-level crate** (one crate per item, matching the
 | Tools | `TOL` (Installed Tools) | Small interactive tools that plug straight into the shell (clock, timer, calculators, polls); built on one shared tool crate and supplied by apps, plugins, connectors or hubs | Layer adopted; `TOL.CLK`, `TOL.TMR`, `TOL.POL` proposed; `TOL.CLC` built in the shell today; crates in `extensions/tool-*` are being retired or moved (see **TOL module decisions**) |
 | Packs | `PCK` (Installed Packs) | Installed packs and templates; small for now (planned `PCK.CRM`, `PCK.JRN`; otherwise community packs via `HUB.PCK`) | Layer adopted; the `packs/` folders are folded elsewhere or on hold |
 | Plugins | `PLG` (Installed Plugins & Connectors) | Plugins, including **connectors** (bank, mail, calendar, NFC, media, Anytype, GitHub) plus the ledger extensions `PLG.INV`, `PLG.BNK`, `PLG.PAY`, `PLG.TAX`. The AI is no longer a plugin: it is the `AGT` crate | Adopted; `plugins/*` (and `extensions/conn-*` until moved) |
-| Agent | `AGT` (Agent & Agent Spaces) | **Optional root crate** (optional to install): the agent itself, formerly `PLG.AIX`, with its companions `AGT.BYK`, `AGT.VCE`, `AGT.CTK` | Adopted layer; Agent CC app `APP.AGT` (Agent CC) stays proposed, relation to the `AGT` crate open |
-| Apps | `APP` (Applications) | Dock applications with their own lifecycle (first- and third-party). **Inside the extensions umbrella**; candidate modules `APP.AGT` (Agent CC), `APP.LDG` (Ledger, the finance core) and others are listed in Pending proposals | Layer adopted ([#370](https://github.com/PoweredUpLabs/Central/issues/370), CNTRL-T-041); no module adopted |
+| Agent | `AGT` (Agent & Agent Spaces) | **Optional root crate** (optional to install), folder `agt/` at the repo root: the agent itself, formerly `PLG.AIX`, with its companions `AGT.BYK`, `AGT.VCE`, `AGT.CTK` and skills in `agt/skills/` | Adopted layer; the Agent CC UI is `AGT.CMD` (`APP.AGT` deprecated) |
+| Apps | `APP` (Applications) | Dock applications with their own lifecycle (first- and third-party). **Inside the extensions umbrella**; candidate modules `APP.LDG` (Ledger, the finance core) and others are listed in Pending proposals | Layer adopted ([#370](https://github.com/PoweredUpLabs/Central/issues/370), CNTRL-T-041); no module adopted |
 | Marketplace | `MKT` (Marketplace) | Storefront for installing extensions | Adopted |
 | Hub | `HUB` (Community Hub) | Community hub and contributions | Adopted layer; most modules proposed |
 
@@ -706,9 +751,9 @@ Each extension is **its own root-level crate** (one crate per item, matching the
 
 **Open points for Powerline:**
 
-1. **AI placement (resolved 2026-12-13).** The AI is no longer a plugin: `PLG.AIX` becomes the optional `AGT` crate itself. `APP.AGT` (Agent CC) stays proposed; whether it is the `AGT` crate's UI or a separate app is open.
+1. **AI placement (resolved 2026-12-13).** The AI is no longer a plugin: `PLG.AIX` becomes the optional `AGT` crate (folder `agt/`). `APP.AGT` is deprecated and folded into `AGT`.
 2. **Root-level layout (planned 2026-12-13).** `extensions/` is retired: plugins merge into `plugins/`, tools move to `tools/`, and every optional crate lives in a folder named for its layer. See **Plugins batch decisions**.
-3. **Agent runtime.** `AGT` is an extension layer here, but `AGT.RTR` is listed as a shared Rust core engine in `dewey.md` §4 (`COR`). Whether the router stays core needs a decision.
+3. **Agent runtime (resolved 2026-12-13).** `AGT.RTR` lives only in the `agt` crate; nothing in core may depend on it. The `COR` platform listing of `AGT.RTR` in `dewey.md` is to be corrected on promotion.
 
 ### Not covered by this proposal
 
@@ -1082,7 +1127,7 @@ Object, editor, view, and shell-layout subtypes reuse existing **`CVS.*`** / **`
 > **Status: proposed; module placement — Approved by Joshua (Powerline), 2026-12-12.** **Skill**
 > extension type on the **`AGT`** layer (agent runtime beside **`AGT.CMD`**, **`AGT.DRW`**, …).
 > Packaged Central agent playbooks are **not** Marketplace listings; catalogue/install in **Agent CC**
-> (**`APP.AGT.*`**). Bundlable in Packs. See `docs/developers/sdk/extension-types.md` §1.3.
+> (**`AGT.*`**). Bundlable in Packs. See `docs/developers/sdk/extension-types.md` §1.3.
 > Supersedes **`APP.SKL`** and **`MKT.SKL`** proposals.
 
 | Proposed code | Slot | What it covers |
@@ -1090,21 +1135,21 @@ Object, editor, view, and shell-layout subtypes reuse existing **`CVS.*`** / **`
 | `AGT.SKL` | module `MMM` | Skill extension artifacts (catalogue entries, bundles) |
 | `AGT.SKL.210.201.DSK` | Skill detail + enable | Pre-install summary in Agent CC **(proposed)** |
 
-# Agent CC — APP.AGT module (CNTRL-F-083, #369)
+# Agent CC — AGT module (CNTRL-F-083, #369)
 
-> **Superseded in part (2026-12-13, Plugins batch):** `PLG.AIX` becomes the optional `AGT` crate itself, and `PLG.BYK`, `PLG.VCE`, `PLG.CTK` are now `AGT.BYK`, `AGT.VCE`, `AGT.CTK`. The old `PLG.AIX.*` to `APP.AGT.*` plan below is replaced by a re-map into the `AGT` modules. Text below is kept as history.
+> **Superseded in part (2026-12-13, Plugins batch):** `PLG.AIX` becomes the optional `AGT` crate itself, and `PLG.BYK`, `PLG.VCE`, `PLG.CTK` are now `AGT.BYK`, `AGT.VCE`, `AGT.CTK`. The old `PLG.AIX.*` to `AGT.*` plan below is replaced by a re-map into the `AGT` modules. Text below is kept as history.
 
 > **Status: proposed; product home — Approved by Joshua (Powerline), 2026-12-12.** **Agent CC /
-> Central agent** dock **App** (`APP.AGT`). Companion **connector-subtype** plugins: **`AGT.BYK`**
+> Central agent** dock **App** (`AGT`). Companion **connector-subtype** plugins: **`AGT.BYK`**
 > (BYO keys), **`AGT.VCE`** (voice models). Companion **plugin**: **`AGT.CTK`** Central Talk (GUI +
 > binaries; not connector subtype) — **Approved Joshua 2026-12-12**.
 > Today’s shipping tree is still **`plugins/ai`** / adopted **`PLG.AIX.*`** (12 🧪 components);
-> **`PLG.AIX.*` → `APP.AGT.*`** mapping is **MAJOR** follow-up — codes unchanged in PR #367.
+> **`PLG.AIX.*` → `AGT.*`** mapping is **MAJOR** follow-up — codes unchanged in PR #367.
 
 | Proposed code | Slot | What it covers |
 |---|---|---|
-| `APP.AGT` | module `MMM` | **Agent CC / Central agent** app |
-| `APP.AGT.210.201.DSK` | Agent CC canvas | Agent CC primary surface **(proposed slot)** |
+| `APP.AGT` | module `MMM` | **Agent CC / Central agent** app (deprecated 2026-12-13; now `AGT`) |
+| `APP.AGT.210.201.DSK` | Agent CC canvas | Agent CC primary surface (deprecated; now `AGT.CMD.210.206.DSK`) |
 
 # App layer migration candidates (CNTRL-T-039 / #370)
 
@@ -1138,6 +1183,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | **AGT batch** (proposed). `APP.AGT` deprecated, folded into `AGT` (Agent CC UI is `AGT.CMD`; slot `210.201` becomes `AGT.CMD.210.206`). AGT crate folder `agt/`; skills in `agt/skills/`. `AGT.RTR` lives only in the agt crate, nothing in core may depend on it (core-engine listing to be fixed in `dewey.md` on promotion). Old `PLG.AIX.*` slots re-mapped into `AGT.RUN` (new), `AGT.VCE`, `AGT.CTK`. Checked `AGT.DRW` (Central Talk drawer, 5 codes) and `AGT.ARB` (one conflict-card UI over core `db-core` conflict handling): overlaps flagged, not changed. Legend, scaffold, folder plan and superseded rows updated. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Plugins batch** (proposed). `AGT` is an optional root crate; `PLG.AIX` becomes the `AGT` crate itself (old slots re-mapped later); `PLG.BYK`→`AGT.BYK`, `PLG.VCE`→`AGT.VCE`, `PLG.CTK`→`AGT.CTK`. Folder plan: merge `plugins/` and `extensions/` into `plugins/`, tool crates to `tools/`, every optional crate in a folder named for its layer, retire `extensions/`. `plugins/hello` checked: tests use it, so it moves under `DEV.TST` (`testing/`), id unchanged. Legend (AGT, PLG, DEV.TST), scaffold rows, extension tables, superseded rows and migration hazards updated. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **PCK / ledger batch** (proposed). Folded in: `pack-discourse-voting`→`TOL.POL`, `pack-freelance-ops`→`APP.LDG`, `pack-community-events`→`HUB.PCK`. On hold: `pack-media-library` and `PLG.MED` (origins from git history noted; `ENG.CAS` stays the media base). `APP.LDG` = finance core; ledger extensions are plugins `PLG.INV` (replaces `APP.BIL`, withdrawn), `PLG.BNK`, new `PLG.PAY`, `PLG.TAX`; no `PLG.REM`; future email plugin gets a small ledger connector. `PCK.CRM` and `PCK.JRN` kept as planned. Rule: community packs via `HUB.PCK` get a code from the hub when published. Note: every code needs a status in one tracker. Legend and superseded rows updated. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Two fixes after the TOL batch.** (1) `APP.WOS` and `APP.PHN` dropped: platform lives only in the PPP tail, so Tempo's watch and phone builds are `PLG.TPO.410.101.AND` and `PLG.TPO.210.201.MOB`; candidate `APP.TIM` is folded into `PLG.TPO`. (2) Tempo is `PLG.TPO`, not `PLG.TMP` (`TMP` stays reserved for templates). Legend, decisions table, superseded rows and references updated; the earlier TOL batch row below is left as history. | CNTRL-T-042, #375, #376 |
