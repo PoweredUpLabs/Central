@@ -55,25 +55,32 @@ Zone 4 workspace modes: block editor, views, dashboards, query views, schema.
 | `CVS.SCM` | Schema, Types & Templates | Object types, properties, templates and the type library. | Adopted |
 | `CVS.TBL` | Table View | Table view. | Proposed |
 | `CVS.KAN` | Kanban View | Kanban view. | Proposed |
-| `CVS.CAL` | Calendar View | Calendar view. Replaces the earlier stub `CVS.CLD`; shares the mnemonic with `TOL.CAL`. | Proposed |
+| `CVS.CAL` | Calendar View | Calendar view. Replaces the earlier stub `CVS.CLD`. `CAL` is now used only here (calculators moved to `TOL.CLC`). | Proposed |
 | `CVS.GRD` | Grid View | Grid view. | Proposed |
 | `CVS.GPH` | Graph View | Graph view. | Proposed |
 
-### `ENG` — Engines & Ops
+### `ENG` — Engines
 
-Headless Rust engines (vault, sync, media, vectors, Wasm host, server) plus build, QA and docs tooling.
+Headless Rust engines that run without any UI: vault, sync, media storage, extension host, search, sharing data and the server node. Build, QA and docs tooling moved to `DEV`.
 
 | Module | Full name | Covers | Status |
 |---|---|---|---|
 | `ENG.VLT` | Vault Core | Vault core: objects, types, properties, CRDT store (`crates/db-core`). | Adopted |
 | `ENG.SYN` | P2P Sync & UCAN | Peer-to-peer sync: Ed25519, UCAN, Iroh QUIC (`crates/db-sync`). | Adopted |
-| `ENG.CAS` | CAS Media | Content-addressed media: BLAKE3, thumbnails, lazy fetch (`crates/storage-cas`). | Adopted |
-| `ENG.VEC` | Vector Store | Vector store for AI memory (`plugins/ai/src/memory`). | Adopted |
-| `ENG.XRT` | Wasm/IPC Host | Wasm and IPC extension host plus the plugin SDK (`crates/ext-runtime`, `crates/plugin-sdk`). | Adopted |
+| `ENG.CAS` | CAS Media | Content-addressed media and file storage: BLAKE3, thumbnails, lazy fetch (`crates/storage-cas`). | Adopted |
+| `ENG.EXT` | Extension Host | Extension host: Wasm and IPC plugin runtime plus the plugin SDK (`crates/ext-runtime`, `crates/plugin-sdk`). Was `ENG.XRT` (Wasm/IPC Host). | Proposed rename |
+| `ENG.SRH` | Vault Search | Local full-text search of the vault database, built into the binary (Tantivy, not Elasticsearch). No crate yet. | Proposed |
 | `ENG.SRV` | Headless Server Node | Headless Docker / NAS server node: relay, CAS, intake, agent-ask (`apps/server-node`). | Adopted |
-| `ENG.QAH` | Smoke QA | Smoke QA harness and release smoke tests. | Adopted |
-| `ENG.OPS` | DevOps & Docs | Build, release, Dewey validators, gates, docs. | Adopted |
 | `ENG.PRM` | Permissions & Sharing Data | Sharing and permissions data: a "where it's shared" property on every object plus a permissions table; works headless. Data half of retired `CVS.SHR`. | Proposed |
+
+### `DEV` — Dev Tooling
+
+Development tooling that is never shipped inside the app: builds, releases, docs gates and tests. New layer, split out of `ENG`.
+
+| Module | Full name | Covers | Status |
+|---|---|---|---|
+| `DEV.OPS` | DevOps & Docs | Builds, releases, docs and Dewey gates, Windows installer. Was `ENG.OPS`. | Proposed move |
+| `DEV.TST` | Smoke Tests | Smoke tests: Slint UI smoke harness, release smoke tests. Was `ENG.QAH` (Smoke QA). | Proposed move |
 
 ### `TOL` — Installed Tools
 
@@ -85,7 +92,7 @@ In-shell tools installed as extensions (ledger, billing, time engine, voting, ca
 | `TOL.BIL` | Billbot Invoicing | Invoicing tool (`extensions/tool-billbot`). | Adopted |
 | `TOL.TIM` | Time-Engine | Time engine and time blocking (`extensions/tool-time-engine`). | Adopted |
 | `TOL.VOT` | Community-Engine Voting | Community voting engine tool (`extensions/tool-community-engine`). | Adopted |
-| `TOL.CAL` | Finance & Tax Calculators | Finance and tax calculators. | Adopted |
+| `TOL.CLC` | Finance & Tax Calculators | Finance and tax calculators. Was `TOL.CAL`. | Proposed rename |
 
 ### `PCK` — Installed Packs
 
@@ -125,6 +132,7 @@ Agent runtime and Agent Spaces (command space, object view, drawer, router, arbi
 | `AGT.DRW` | Co-Pilot Drawer | Slide-over co-pilot drawer. | Adopted |
 | `AGT.RTR` | Model Router & Memory | Dual-model router and memory (`plugins/ai/src/agent/pepper.rs`). | Adopted |
 | `AGT.ARB` | CRDT Conflict Arbiter | CRDT conflict arbiter. | Adopted |
+| `AGT.VEC` | Vector Store | Vector and semantic search for AI memory; lives with the AI (`plugins/ai/src/memory`). Was `ENG.VEC`. | Proposed move |
 | `AGT.SKL` | Skills | Agent skills; agent-only, not listed in the Marketplace. | Proposed |
 
 ### `APP` — Applications
@@ -362,8 +370,8 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `ENG.VLT.320.290.COR`–`299.COR` | #141, CNTRL-F-015 | Agent run object properties (`run_agent`, …, `run_conversation`). |
 | `ENG.VLT.321.201.COR` | #141 | Rule text property. |
 | `ENG.VLT.321.202.COR` | #141 | Rule agent property. |
-| `ENG.OPS.060.101.BLD` | #210 | Developer guide document slot (`docs/developers/README.md`). |
-| `ENG.OPS.070.101.BLD` | #211 | Central promo video (TikTok / Instagram). |
+| `DEV.OPS.060.101.BLD` | #210 | Developer guide document slot (`docs/developers/README.md`). |
+| `DEV.OPS.070.101.BLD` | #211 | Central promo video (TikTok / Instagram). |
 | `SHL.ARL.120.201.DSK` | #122 | Space settings button beside space name. |
 | `SHL.SET.080.001.DSK` | #122 | Space settings window frame. |
 | `SHL.SET.080.101.DSK` | #122 | Space settings nav row. |
@@ -398,6 +406,11 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `CVS.CLD` (stub, never adopted) | **`CVS.CAL`** (Calendar View) | CNTRL-T-042, #375, 2026-12-13 |
 | `CVS.SHR` (Privacy & Sharing, retired) | **`ENG.PRM`** (Permissions & Sharing Data) + **`SHL.SHR`** (Share) | CNTRL-T-042, #375, 2026-12-13 |
 | `CVS.PNL` (Plugin Panels, retired) | **`SHL.PNL`** (Panels) | CNTRL-T-042, #375, 2026-12-13 |
+| `ENG.XRT` (Wasm/IPC Host, retired) | **`ENG.EXT`** (Extension Host) | CNTRL-T-042, #375, 2026-12-13 |
+| `ENG.VEC` (Vector Store, retired) | **`AGT.VEC`** (Vector Store) | CNTRL-T-042, #375, 2026-12-13 |
+| `ENG.OPS` (DevOps & Docs, retired) | **`DEV.OPS`** (DevOps & Docs) | CNTRL-T-042, #375, 2026-12-13 |
+| `ENG.QAH` (Smoke QA, retired) | **`DEV.TST`** (Smoke Tests) | CNTRL-T-042, #375, 2026-12-13 |
+| `TOL.CAL` (Finance & Tax Calculators, retired) | **`TOL.CLC`** (Finance & Tax Calculators) | CNTRL-T-042, #375, 2026-12-13 |
 
 ### (proposed) `MKT` module map — extension type → source layer → storefront
 
@@ -460,7 +473,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | Engines: vault, objects, types, properties | `ENG.VLT` (Vault Core) | Adopted | Objects, types and properties are already `ENG.VLT.3xx` codes (`crates/db-core`). No new module proposed. |
 | Engines: sync | `ENG.SYN` (P2P Sync & UCAN) | Adopted | `crates/db-sync`. |
 | Engines: sharing and permissions data | `ENG.PRM` (Permissions & Sharing Data) **(proposed)** | Not built as a module | Data half of the retired `CVS.SHR` (Privacy & Sharing, retired); works headless. See **CVS module decisions**. |
-| Engines: media store, vector store, Wasm/IPC host | `ENG.CAS` (CAS Media), `ENG.VEC` (Vector Store), `ENG.XRT` (Wasm/IPC Host) | Adopted | Supporting engines, stay core. |
+| Engines: media and file storage, extension host, local search | `ENG.CAS` (CAS Media), `ENG.EXT` (Extension Host), `ENG.SRH` (Vault Search) **(proposed)** | `CAS` adopted; `EXT` renamed from `ENG.XRT`; `SRH` not built | Supporting engines, stay core. The vector store moved out to `AGT.VEC` (AI memory). |
 | Shell binary | `apps/central-shell` hosts every `SHL.*` module | Adopted | Its old window-host code `SHL.HST` (Window Host & Design Tokens, retired) is now `SHL.ENT` (vault entry); the binary itself has no module code in this proposal. |
 | Server | `ENG.SRV` (Headless Server Node) | Adopted | `apps/server-node`. |
 
@@ -506,11 +519,31 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 **Migration hazard:** until `dewey.md`, `v4-modules.yaml`, the other YAML registries, tests and Slint accessible labels are migrated, every `CVS.PNL.*` and `CVS.SHR.*` code there still means the **old** module. `CVS.SHR.*` has no one-to-one target: each existing code must be sorted into `ENG.PRM` (data) or `SHL.SHR` (button and permissions UI). `CVS.CLD` was never adopted, so nothing outside this file uses it. Migrate before assigning new numbers under `SHL.PNL`, `SHL.SHR` or `ENG.PRM`.
 
-**Mnemonic note:** `CVS.CAL` shares `CAL` with `TOL.CAL` (Finance & Tax Calculators). Different concepts on different layers; the full prefix keeps them distinct, but this departs from the one-concept-one-`MMM` rule, so Powerline should confirm.
+**Mnemonic note (resolved in the ENG batch):** `CVS.CAL` no longer shares `CAL` with another module; calculators moved to `TOL.CLC`.
+
+### ENG module decisions (2026-12-13)
+
+**(proposed)** Breaking changes are accepted for this batch. The `ENG` layer name is kept. CCC and III codes are assigned later; existing numbers carry over (for example `ENG.XRT.010.101` becomes `ENG.EXT.010.101`). Every existing reference in this file was updated.
+
+| Decision | Old | New | Meaning |
+|---|---|---|---|
+| Kept | `ENG.VLT`, `ENG.SYN`, `ENG.CAS`, `ENG.SRV` | unchanged | Vault Core, P2P Sync & UCAN, CAS Media (content-addressed media and file storage), Headless Server Node |
+| Kept (proposed) | `ENG.PRM` | unchanged | Permissions & Sharing Data |
+| Rename | `ENG.XRT` (Wasm/IPC Host, retired) | `ENG.EXT` (Extension Host) | Extension host: Wasm/IPC plugin runtime plus the plugin SDK |
+| New | — | `ENG.SRH` (Vault Search) **(proposed)** | Local full-text search of the vault database, in-binary (Tantivy, not Elasticsearch) |
+| Move | `ENG.VEC` (Vector Store, retired) | `AGT.VEC` (Vector Store) | Vector and semantic search for AI memory; lives with the AI. `AGT` is its own top-level layer |
+| New layer | — | `DEV` (Dev Tooling) **(proposed)** | Dev tooling, split out of `ENG`; never shipped in the app |
+| Move | `ENG.OPS` (DevOps & Docs, retired) | `DEV.OPS` (DevOps & Docs) | Builds, releases, docs gates, Windows installer |
+| Move | `ENG.QAH` (Smoke QA, retired) | `DEV.TST` (Smoke Tests) | Smoke tests |
+| Rename (Tools batch item, done here) | `TOL.CAL` (Finance & Tax Calculators, retired) | `TOL.CLC` (Finance & Tax Calculators) | Frees `CAL` for `CVS.CAL` (calendar view) |
+
+**Adopted codes affected:** `ENG.XRT`, `ENG.VEC`, `ENG.OPS`, `ENG.QAH` and `TOL.CAL` are adopted modules in `v4-modules.yaml` and `dewey.md`. `ENG.SRH` and the `DEV` layer are new.
+
+**Migration hazard:** until `dewey.md`, `v4-modules.yaml`, `v4-layers.yaml`, the remap file, tests and Slint accessible labels are migrated, `ENG.XRT.*`, `ENG.VEC.*`, `ENG.OPS.*`, `ENG.QAH.*` and `TOL.CAL.*` there still mean the **old** modules. Test names embed the Dewey id (for example `eng_xrt_010_101_*`), so the tests must be renamed together with the codes. `DEV` also needs a row in `v4-layers.yaml` and the `dewey.md` layer list before any `DEV.*` address is used. The Dewey validator (`DEV.OPS.010.101`) and the undocumented-allowlist (`docs/testing/dewey-undocumented-allowlist.txt`) will flag the old and new codes until both sides move.
 
 ### Views (stub codes)
 
-Today `CVS.QRY` is the query views engine and `CVS.DSH` the dashboard canvas. The five view kinds get their own module so each view can carry its own components. Mnemonics were checked against `v4-modules.yaml` and `dewey.md`: none is in use. The calendar view takes `CVS.CAL` (decided 2026-12-13, replacing the earlier stub `CVS.CLD`). `TOL.CAL` (Finance & Tax Calculators) uses the same mnemonic for a different concept, which the code-reuse rule (one concept, one `MMM`) discourages; the layers differ, so the full codes do not collide. Flagged in **CVS module decisions**.
+Today `CVS.QRY` is the query views engine and `CVS.DSH` the dashboard canvas. The five view kinds get their own module so each view can carry its own components. Mnemonics were checked against `v4-modules.yaml` and `dewey.md`: none is in use. The calendar view takes `CVS.CAL` (decided 2026-12-13, replacing the earlier stub `CVS.CLD`). The old clash with `TOL.CAL` is gone: calculators are now `TOL.CLC`.
 
 | Code | Meaning |
 |---|---|
@@ -533,6 +566,8 @@ Each extension is **its own root-level crate** (one crate per item, matching the
 | Apps | `APP` (Applications) | Dock applications with their own lifecycle (first- and third-party). **Inside the extensions umbrella**; candidate modules `APP.AGT` (Agent CC), `APP.TIM` (Tempo App) and others are listed in Pending proposals | Layer adopted ([#370](https://github.com/PoweredUpLabs/Central/issues/370), CNTRL-T-041); no module adopted |
 | Marketplace | `MKT` (Marketplace) | Storefront for installing extensions | Adopted |
 | Hub | `HUB` (Community Hub) | Community hub and contributions | Adopted layer; most modules proposed |
+
+**Dev tooling (`DEV`, proposed)** is neither core nor an extension: it never ships in the app. It holds `DEV.OPS` (builds, releases, docs gates, Windows installer) and `DEV.TST` (smoke tests), split out of `ENG`.
 
 **Folded in from other work (tracked here from 2026-12-13):**
 
@@ -681,19 +716,19 @@ Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that
 
 # Dewey code for the developer guide
 
-> **Status: proposed 2026-12-11, waiting on Powerline's OK.** `ENG.OPS.060.x` is unused in `docs/` and `apps/`.
+> **Status: proposed 2026-12-11, waiting on Powerline's OK.** `DEV.OPS.060.x` is unused in `docs/` and `apps/`.
 
 | Proposed code | What | Issue |
 |---|---|---|
-| `ENG.OPS.060.101.BLD` | Developer guide, `docs/developers/README.md` (vision, philosophy, stack, architecture, Dewey lookup, Figma → Slint, plugins, issue flow) | #210 |
+| `DEV.OPS.060.101.BLD` | Developer guide, `docs/developers/README.md` (vision, philosophy, stack, architecture, Dewey lookup, Figma → Slint, plugins, issue flow) | #210 |
 
 # Dewey code for the promo video
 
-> **Status: proposed 2026-12-11, waiting on Powerline's OK.** `ENG.OPS.070.x` is unused.
+> **Status: proposed 2026-12-11, waiting on Powerline's OK.** `DEV.OPS.070.x` is unused.
 
 | Proposed code | What | Issue |
 |---|---|---|
-| `ENG.OPS.070.101.BLD` | Central promo video for TikTok and Instagram | #211 |
+| `DEV.OPS.070.101.BLD` | Central promo video for TikTok and Instagram | #211 |
 
 # Dewey codes for types and properties settings (epic #122)
 
@@ -726,12 +761,12 @@ Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that
 
 | Code | Part | What it covers |
 |---|---|---|
-| `ENG.XRT.010.101.COR` | `plugin.toml` | Manifest parse and validation (`crates/plugin-sdk`) |
-| `ENG.XRT.010.102.COR` | Tier and category | Trust tier, category, effective tier |
-| `ENG.XRT.010.201.COR` | Seams and registry | `Plugin` and seam traits, `Host`, `PluginHost`, `PermissionedHost` |
-| `ENG.XRT.010.401.COR` | Compatibility | SDK SemVer check, "Needs plugin SDK x" |
-| `ENG.XRT.510.501.COR` | MCP registry | Plugin MCP tools listed as `<slug>_<name>` and routed |
-| `ENG.OPS.080.101.BLD` | Layout gate | `plugins/*` crates have `plugin.toml`, a shell feature and a registry line; core never depends on a plugin |
+| `ENG.EXT.010.101.COR` | `plugin.toml` | Manifest parse and validation (`crates/plugin-sdk`) |
+| `ENG.EXT.010.102.COR` | Tier and category | Trust tier, category, effective tier |
+| `ENG.EXT.010.201.COR` | Seams and registry | `Plugin` and seam traits, `Host`, `PluginHost`, `PermissionedHost` |
+| `ENG.EXT.010.401.COR` | Compatibility | SDK SemVer check, "Needs plugin SDK x" |
+| `ENG.EXT.510.501.COR` | MCP registry | Plugin MCP tools listed as `<slug>_<name>` and routed |
+| `DEV.OPS.080.101.BLD` | Layout gate | `plugins/*` crates have `plugin.toml`, a shell feature and a registry line; core never depends on a plugin |
 | `SHL.PNL.010.001.DSK` | Plugin panel | Zone 4 panel host frame (value `<plugin-id>/<panel-id>`) |
 | `SHL.PNL.210.201.DSK` | Panel node event | Button, input, toggle or select in a plugin panel (`@<node-id>`) |
 | `SHL.TTL.020.101.DSK` | Plugin status item | Status bar slot for plugin items (`@<plugin-id>/<item-id>`) |
@@ -825,7 +860,7 @@ when active) and New space `SHL.DOK.410.201.DSK@switcher:new`.
 > **Status: 2026-12-11. Every code below is approved (owner rule, Dec 11) and is in
 > `dewey.md` with its Figma component name.** No new codes. Nine codes that were in
 > code and tests but not in the draft moved in, and the allowlist rows for
-> `CVS.QRY.120.201` to `120.203` were removed. `ENG.OPS.010.101.BLD` pins the batch as
+> `CVS.QRY.120.201` to `120.203` were removed. `DEV.OPS.010.101.BLD` pins the batch as
 > `APPROVED_CNTRL_T_025_IDS`. The withdrawn block-menu code stays out of the draft and out
 > of code (see CNTRL-T-023 above); `block-action-menu` is `CVS.BLK.180.203.DSK`.
 
@@ -971,6 +1006,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | **ENG layer batch** (proposed, breaking changes accepted; CCC/III later). `ENG` name, `ENG.VLT`, `ENG.SYN`, `ENG.CAS`, `ENG.SRV`, `ENG.PRM` kept. `ENG.XRT`→`ENG.EXT` (extension host). New `ENG.SRH` (local full-text search, Tantivy). `ENG.VEC`→`AGT.VEC` (AI memory vectors). New `DEV` layer: `ENG.OPS`→`DEV.OPS`, `ENG.QAH`→`DEV.TST`. `TOL.CAL`→`TOL.CLC` (frees `CAL` for `CVS.CAL`). All references in this file updated; Legend updated (new `DEV` section, `ENG.SRH`, `AGT.VEC`, renames and moves); superseded rows added for `ENG.XRT`, `ENG.VEC`, `ENG.OPS`, `ENG.QAH`, `TOL.CAL`; migration hazard noted. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | Added the **Legend** section near the top: every layer (LLL) and module (MMM) with full name, one-line coverage and status, grouped by layer. Full names now appear next to module and layer codes in the tables of the scaffold, decision, superseded and pending sections (not in the archive or in this log). The legend is kept updated with every later batch. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **CVS layer batch** (proposed, breaking changes accepted; CCC/III later). `CVS.BLK` stays. Stub `CVS.CLD`→`CVS.CAL` (calendar view; mnemonic shared with `TOL.CAL`, flagged). `CVS.SHR` retired and split into new `ENG.PRM` (sharing and permissions data, headless) and new `SHL.SHR` (share button: share out, view/edit permissions). `CVS.PNL`→`SHL.PNL` (layout panels and slots). `CVS.SCM`, `TBL`, `KAN`, `GRD`, `GPH`, `DSH`, `QRY` unchanged. All references in this file updated, superseded rows added for `CVS.CLD`, `CVS.SHR`, `CVS.PNL`; migration hazard for old refs in `dewey.md` and the YAML registries noted. Answers the open `PNL`/`SHR` question from the SHL batch. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **SHL layer batch** (proposed, breaking renames accepted; CCC/III assigned later). Renames: `SHL.HST`→`SHL.ENT` (vault entry), `SHL.CHN`→`SHL.DOK` (dock), `SHL.SPC`→`SHL.ARL` (app rail), old `SHL.TOP` (title bar)→`SHL.TTL`, `SHL.RSB`→`SHL.INS` (inspector). New: `SHL.TUT` (tutorial, stub), `SHL.TOP` (new top bar, reuses the retired code), `SHL.WGT` (widgets, defined once and reused), `SHL.STM` (start menu, stub). Unchanged: `SHL.SET`, `MKT.STR`. Canvas: `CVS.DSH` and `CVS.QRY` confirmed in Canvas (already were). `PNL` and `SHR` left as they are (still `CVS.PNL`, `CVS.SHR`; flagged for confirmation). All existing references in this file updated; superseded rows added. | CNTRL-T-042, #375, #376 |
