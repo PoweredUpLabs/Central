@@ -138,7 +138,7 @@ Plugins, including the connector subtype (bank, mail, calendar, hardware, MCP) a
 | `PLG.ATP` | Anytype MCP | Anytype MCP connector (`extensions/conn-anytype-mcp`). | Adopted |
 | `PLG.GIT` | GitHub | Full GitHub plugin: all GitHub read and write permissions and connector work (issues, pull requests, Projects, repositories), not just the Kanban. Includes the Projects Kanban bridge (`PLG.GIT.610.201`) and the `central-github-kanban` CLI (was the candidate `APP.GIT`). Plugin crate `plugins/conn-github-projects` (crate name later). | Proposed |
 | `PLG.CHT` | Chat | Chat between people: channels, direct messages, threads, mentions. Plugin on top of core presence, members and notifications (#135). New. | Proposed, **needs Powerline's approval** |
-| `PLG.BRD` | Discussion Boards | Discussion boards and topics for a Space or hub. May overlap `TOL.POL` (polls and the folded `pack-discourse-voting`). New. | Proposed, **needs Powerline's approval** |
+| `PLG.BRD` | Boards | Discussion boards and topics for a Space or hub. A plugin; hubs can install it and share it in their packs. May overlap `TOL.POL` (polls and the folded `pack-discourse-voting`). Confirmed under plugins 2026-12-13; the code is still pending approval. | Proposed, **code needs Powerline's approval** |
 | `PLG.TPO` | Tempo | Tempo time blocking: pre-installed plugin (`plugins/tempo`, #317 / #319). Its watch (`.AND`) and phone (`.MOB`) builds use this same module code with a platform suffix. Was `TOL.TIM` (Time-Engine). | Proposed move |
 
 ### `AGT` — Agent & Agent Spaces
@@ -172,16 +172,12 @@ Universal storefront for discovering and installing extensions; one tab per exte
 | Module | Full name | Covers | Status |
 |---|---|---|---|
 | `MKT.STR` | Storefront Frame & Search | Storefront frame and search; no listings of its own. | Adopted |
-| `MKT.HUB` | Hubs Tab | Hubs tab: hub hosts and hub-published community. | Adopted |
+| `MKT.HUB` | Hubs Tab | Hubs tab, a portal: each hub page opens with a short profile of what the hub is about, then links to its packs, plugins and tools on the other tabs. Approved 2026-12-13 (option B). | Adopted |
 | `MKT.PCK` | Packs Tab | Packs tab: installed packs. | Adopted |
 | `MKT.PLG` | Plugins Tab | Plugins tab: plugins including connectors. | Adopted |
 | `MKT.TOL` | Tools Tab | Tools tab: tools only. | Adopted |
 | `MKT.TMP` | Templates Tab | Templates tab, templates only. | Deferred |
-| `MKT.APP` | Apps Tab | Apps tab, apps only. | Proposed |
-| `MKT.THB` | Hubs Tab (old) | Old hubs tab code; use `MKT.HUB`. | Retired |
-| `MKT.TPK` | Packs Tab (old) | Old packs tab code; use `MKT.PCK`. | Retired |
-| `MKT.TTL` | Tools Tab (old) | Old tools tab code; use `MKT.TOL`. | Retired |
-| `MKT.TPL` | Plugins Tab (old) | Old plugins tab code; use `MKT.PLG` (plugins) or `MKT.TMP` (templates). | Retired |
+| `MKT.APP` | Apps Tab | Apps tab: hosts the apps and the `AGT` crate (beside Ledger, `APP.LDG`); not deferred. There is no special `AGT` entry on the Plugins tab. Approved 2026-12-13. | Approved, pending promotion |
 
 ### `HUB` — Community Hub
 
@@ -373,7 +369,8 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `HUB.TOL` (Community Tools) | #366, PR #367 | **MMM (proposed)** — **community tool upload/publish**; installed runtime **`TOL`**; install **`MKT.TOL` (Tools Tab)**. Formerly `HUB.UTL`. **`TUL` withdrawn**. |
 | Unified Library HUB intake | #366, PR #367 | All **`HUB`** contributions (templates, objects, properties, packs, layouts, tools) **MUST** normalize to **`lib:type:*` / `lib:prop:*`** (§9 extension guide). |
 | `MKT.APP` (Apps Tab) | #366, PR #367 | **MMM (proposed)** — **Apps** storefront tab (`APP.*` crates only; **no Skills**). No `MKT.APP` (Apps Tab) in `v4-modules.yaml` today. |
-| `MKT.PCK.210.202.DSK` | #138, #214, PR #367 | Quick-add type pack (install/remove); implemented 🧪, missing from `dewey.md` adoption list until review. |
+| `MKT.PCK.210.202.DSK` | #138, #214, PR #367 | **Pending promotion.** Quick-add type pack (install/remove); implemented 🧪, missing from `dewey.md` adoption list until review. |
+| `MKT.PCK.210.203.DSK` | PR #367 | **Pending promotion.** Plugin install offers dependent type packs first; implemented 🧪 (tests `mkt_pck_210_203_*`), in `dewey.md` but its home tab is under review (see the open question on the pack offer). |
 | `COM` layer | #366, PR #367 | **Withdrawn** — community content uses **`HUB`**, not a separate **`COM`** layer. |
 | `PLG.GIT` (GitHub Projects) | #366, PR #367 | **MMM module** — GitHub Projects connector (`conn-github-projects`; allow-list uses id today). **`subtype: connector`** when adopted — **Approved by Joshua (Powerline), 2026-12-12**. |
 | `PLG.GIT.610.201.DSK` | CNTRL-T-010, `docs/roadmap.md` | GitHub Projects Kanban bridge (operator sync). |
@@ -449,6 +446,7 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `APP.HST` (Shell App, candidate) | dropped; the shell stays core (`SHL`) | CNTRL-T-042, #375, 2026-12-13 |
 | `APP.SRV` (Server App, candidate) | dropped; the server stays core (`ENG.SRV`) | CNTRL-T-042, #375, 2026-12-13 |
 | `APP.GIT` (GitHub Kanban App, candidate) | **`PLG.GIT`** (GitHub, full plugin) | CNTRL-T-042, #375, 2026-12-13 |
+| `MKT.THB`, `MKT.TPK`, `MKT.TTL`, `MKT.TPL` (the four old tab codes) | `MKT.HUB`, `MKT.PCK`, `MKT.TOL`, `MKT.PLG` (plugins) or `MKT.TMP` (templates) | PR #367, folded into one row 2026-12-13 |
 | `CVS.SHR.220.201.DSK` (Members list, #137) | **`ENG.MBR.220.201`** (members, data) with a Members page in Space settings (`SHL.SET`) | CNTRL-T-042, #375, 2026-12-13 (needs approval) |
 | `SHL.TOP.140.101.DSK` (sync pill, old title bar code) | **`SHL.ARL.140.101.DSK`** (top right of the app rail) | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.LDG` (Ledger-Finance, retired) | **`APP.LDG`** (Ledger) | CNTRL-T-042, #375, 2026-12-13 |
@@ -826,15 +824,31 @@ Both overlap flags from the previous batch are resolved: the drawer no longer co
 |---|---|
 | `PLG.CHT` (**new, approval needed**) | Channels, direct messages, threads, mentions, reactions. The chat block `CVS.BLK.260.201` (#135) stays the canvas slot that hosts it. |
 | `SHL.NTF` (**new, approval needed**) | Notification center in the shell; `PLG.CHT` and others post to it. In core so notifications work without the chat plugin. |
-| `PLG.BRD` (**new, approval needed**) | Discussion boards. |
+| `PLG.BRD` (**new code, approval needed**) | Boards (discussion boards), confirmed as a plugin; hubs can install it and share it in their packs. |
 | Wiki | A shared Space published on a hub (`HUB.SWS`, Shared Workspaces); no new code. |
 
 **Flags**
 - **Core or plugin:** presence, members and notifications are core because shared Spaces and sync need them with no plugin; chat and boards are plugins by the rule "if Central runs without it, it is an extension". Counter-view: if chat is the main reason to share a Space, it may need to ship by default.
-- **Overlap:** `PLG.BRD` and `TOL.POL` (which absorbed `pack-discourse-voting`) both cover community discussion. Suggestion: boards own threads and topics, `TOL.POL` owns voting only.
+- **Overlap:** `PLG.BRD` (Boards) and `TOL.POL` (which absorbed `pack-discourse-voting`) both cover community discussion. Suggestion: boards own threads and topics, `TOL.POL` owns voting only.
 - **Code collisions:** the code uses `CVS.SHR.220.101` (member label) and `CVS.SHR.230.201` (incoming share) in the Sprint 25 fixtures, but neither is in `dewey.md`; they move with the `CVS.SHR` retirement.
 - **Open questions:** how invites are delivered, whether roles are fixed or custom, what chat history syncs to a new member, and whether voice between people is in scope.
 - **Not done:** no issues or issue text changed (#137, #135 unchanged); no code touched.
+
+### Marketplace decisions (2026-12-13)
+
+**(proposed, approved by Powerline in chat)**
+
+| # | Decision | Detail |
+|---|---|---|
+| 1 | `MKT.APP` stays | Not deferred. It hosts the `AGT` crate beside Ledger (`APP.LDG`). No special `AGT` entry on the Plugins tab. |
+| 2 | `MKT.HUB` is a portal (option B) | Each hub page opens with a short profile of what the hub is about, then links to its packs, plugins and tools on the other tabs. The tab stays a frame, not a mixed list. |
+| 3 | `MKT.PLG.210.201` wording | "Installed plugin" in place of "compiled-in plugin". |
+| 4 | `MKT.TOL` slot order | `210.101` (tool list) before `210.201` (install). The list lives in `dewey.md`, which this PR does not edit; the reorder happens at promotion. |
+| 5 | `MKT.PCK.210.202` and `210.203` | Marked pending promotion. |
+| 6 | Four retired tab codes | One Superseded row. |
+| 7 | `PLG.BRD` | Confirmed under plugins, labelled **Boards**; hubs can install it and share it in their packs. The code itself still needs Powerline's approval. |
+
+**Flags:** `MKT.APP` was "apps only"; it now also lists the `AGT` crate, which is not an `APP.*` code. Suggestion: describe the tab as "apps and the agent crate" and keep `AGT` a root crate. Hub profiles on `MKT.HUB` need a hub field for the profile text (a `HUB` manifest item, not designed here).
 
 ### Views (stub codes)
 
@@ -1072,7 +1086,7 @@ Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that
 | `MKT.PLG.210.101.DSK` | Plugin list | Plugins in catalog order (tier, then name) |
 | `MKT.PLG.310.101.DSK` | Plugin card details | Tier badge, category, "Connects to" (`@<id>`) |
 | `MKT.PLG.910.101.DSK` | Empty and incompatible | "No plugins yet" or "Needs plugin SDK x" |
-| `MKT.PLG.210.201.DSK` | Install / Uninstall | Kept; now enables a compiled-in plugin |
+| `MKT.PLG.210.201.DSK` | Install / Uninstall | Kept; the wording becomes "installed plugin" (was "compiled-in plugin"); the mechanism is left to the code PR |
 
 # Dewey code for the object tab strip (CNTRL-T-021)
 
@@ -1303,6 +1317,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | **Marketplace decisions.** `MKT.APP` stays and hosts the `AGT` crate beside Ledger; `MKT.HUB` is a portal (option B); `MKT.PLG.210.201` says "installed plugin"; `MKT.TOL` slot reorder noted for `dewey.md`; `MKT.PCK.210.202` and `210.203` pending promotion; four retired tab codes folded into one Superseded row; `PLG.BRD` confirmed under plugins as Boards (code approval still needed). | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Multiplayer outline** (proposed, outline only), building on #137 and #135: live sync, presence and co-editing in core (`ENG.PRS`, `CVS.COE` new); shared-Space members, invite, join, roles and leave in core (`ENG.MBR` new; members list moved from retired `CVS.SHR.220.201`); chat and discussion boards as plugins (`PLG.CHT`, `PLG.BRD` new) with `SHL.NTF` notifications in core; wiki = shared Space on a hub. **All new codes need Powerline's approval.** | CNTRL-T-042, #375, #376, #137, #135 |
 | 2026-12-13 | **Apps layer decisions.** `APP.LDG` kept with the six `TOL.LDG` sub-codes under it; `APP.HST` and `APP.SRV` dropped (shell and server stay core); `APP.GIT` moved to `PLG.GIT`, relabelled GitHub (full plugin, all read-write permissions and connector work); the six `DSK.AGT.OBJ.*` old keys kept. Legend, pending rows, superseded rows updated. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Post-MVP marks.** `AGT.PRF` (Agent Profile) and `AGT.VEC` (Vector Store) marked post-MVP in the Legend. | CNTRL-T-042, #375, #376 |
