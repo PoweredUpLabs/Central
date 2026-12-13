@@ -30,6 +30,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 - Docs (#226): new user-facing `docs/getting-started.md` with "Types vs properties: a rule of thumb".
 
+- CNTRL-T-040 (#368, branch `claude/cntrl-t-040-central-agent-rename`): User-facing rename of the built-in AI agent from Pepper to **Central agent** / **Central Agent**, and global command surface labels from Pepper HQ / Agent HQ to **Agent CC**, in shell and AI plugin UI, docs (plus `dewey.md` / `dewey-proposed.md` **0.2.1** PATCH label rename approved by Powerline), Design notes, and comments. Code identifiers (`pepper.rs`, `pepper_hq`, …) unchanged pending Powerline (#368).
+
 - CNTRL-T-041 (#370, branch `grok/cntrl-t-041-app-dewey-layer`): Add **`APP`** Dewey layer (dock applications); taxonomy document semver **0.2.0** on `dewey.md` and `dewey-proposed.md` (baseline after v4 grammar + APP refactor); full pending proposals inbox; update `v4-layers.yaml` and taxonomy README. Overlaps PR #367 — rebase #367 on this branch.
 - CNTRL-T-039 (#366, branch `grok/cntrl-t-039-extension-taxonomy`, PR #367): Central developer
   guide `docs/developers/sdk/extension-types.md` — **seven** extension types including **Skill**

@@ -1,4 +1,4 @@
-//! Refresh [`AgtBridge`] from vault data for Pepper HQ.
+//! Refresh [`AgtBridge`] from vault data for Agent CC.
 
 use central_plugin_sdk::{Host, HostError, ObjectQuery, SettingValue};
 

@@ -1,11 +1,11 @@
 export global AgtBridge {
     in-out property <int> selected-index: 0;
     in-out property <string> selected-agent-id: "agent-pepper";
-    in-out property <string> selected-agent-name: "Pepper";
+    in-out property <string> selected-agent-name: "Central agent";
     in-out property <string> selected-status: "Ready";
     in-out property <string> selected-route: "hybrid_local_first";
     in-out property <string> selected-temp: "0.2";
-    in-out property <string> selected-prompt: "You are Pepper, the local-first assistant for this Central vault. Stay inside the locked Spaces.";
+    in-out property <string> selected-prompt: "You are Central agent, the local-first assistant for this Central vault. Stay inside the locked Spaces.";
     in-out property <string> selected-scope: "space-personal,space-work";
     in-out property <string> grant-query-mode: "allow";
     in-out property <string> grant-create-mode: "allow";
@@ -20,7 +20,7 @@ export global AgtBridge {
     in-out property <string> schedule-device-picker: "";
     in-out property <string> hub-delegated-summary: "idle";
     in-out property <string> front-desk-agent-id: "agent-pepper";
-    in-out property <string> front-desk-agent-name: "Pepper";
+    in-out property <string> front-desk-agent-name: "Central agent";
 
     in-out property <int> running-sessions: 1;
     in-out property <int> waiting-count: 0;
@@ -29,7 +29,7 @@ export global AgtBridge {
 
     in-out property <bool> approval-visible: false;
     in-out property <string> approval-id: "";
-    in-out property <string> approval-agent: "Pepper";
+    in-out property <string> approval-agent: "Central agent";
     in-out property <string> approval-tool: "send_mail";
     in-out property <string> approval-target: "alice@example.org";
     in-out property <string> approval-summary: "to: alice@example.org · subject: Invoice";
@@ -52,8 +52,8 @@ export global AgtBridge {
     in-out property <string> run-undo-line: "";
     in-out property <bool> run-provider-on: true;
     in-out property <string> thread-count: "1";
-    in-out property <string> thread-opening: "Pepper is ready in this Space.";
-    in-out property <string> thread-last: "Pepper is ready in this Space.";
+    in-out property <string> thread-opening: "Central agent is ready in this Space.";
+    in-out property <string> thread-last: "Central agent is ready in this Space.";
     in-out property <string> thread-draft: "What should we do next?";
     in-out property <string> peer-state: "idle";
 
@@ -63,7 +63,7 @@ export global AgtBridge {
     in-out property <string> temp-0: "0.2";
     in-out property <string> temp-1: "0.1";
     in-out property <string> temp-2: "0.7";
-    in-out property <string> prompt-0: "You are Pepper, the local-first assistant for this Central vault. Stay inside the locked Spaces.";
+    in-out property <string> prompt-0: "You are Central agent, the local-first assistant for this Central vault. Stay inside the locked Spaces.";
     in-out property <string> prompt-1: "You are Ledger Clerk. Reconcile transactions and receipts for the finance Space.";
     in-out property <string> prompt-2: "You are Research. Summarize sources in the research Space and cite object titles.";
     in-out property <string> scope-0: "space-personal,space-work";
@@ -75,10 +75,10 @@ export global AgtBridge {
     in-out property <string> thread-count-0: "1";
     in-out property <string> thread-count-1: "1";
     in-out property <string> thread-count-2: "1";
-    in-out property <string> thread-last-0: "Pepper is ready in this Space.";
+    in-out property <string> thread-last-0: "Central agent is ready in this Space.";
     in-out property <string> thread-last-1: "Ledger Clerk is ready in Finance.";
     in-out property <string> thread-last-2: "Research is ready in Research.";
-    in-out property <string> opening-0: "Pepper is ready in this Space.";
+    in-out property <string> opening-0: "Central agent is ready in this Space.";
     in-out property <string> opening-1: "Ledger Clerk is ready in Finance.";
     in-out property <string> opening-2: "Research is ready in Research.";
 
@@ -129,7 +129,7 @@ export global AgtBridge {
 
     public pure function agent-name(index: int) -> string {
         if index == 0 {
-            return "Pepper";
+            return "Central agent";
         }
         if index == 1 {
             return "Ledger Clerk";
@@ -236,7 +236,7 @@ export global AgtBridge {
     public function load-selected() {
         if self.selected-index == 0 {
             self.selected-agent-id = "agent-pepper";
-            self.selected-agent-name = "Pepper";
+            self.selected-agent-name = "Central agent";
             self.selected-status = "Ready";
             self.selected-route = self.route-0;
             self.selected-temp = self.temp-0;
@@ -499,7 +499,7 @@ export global AgtBridge {
 
     public pure function peer-name() -> string {
         if self.selected-index == 1 {
-            return "Pepper";
+            return "Central agent";
         }
         "Ledger Clerk"
     }

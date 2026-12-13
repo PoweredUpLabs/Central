@@ -4,7 +4,11 @@ include!("../harness.rs");
 
 pub fn agt_cmd_210_201_multi_agent_command_center() {
     run(|window| async move {
-        assert_value(&window, "AGT.CMD.210.201.DSK", "agent-pepper|Pepper|3");
+        assert_value(
+            &window,
+            "AGT.CMD.210.201.DSK",
+            "agent-pepper|Central agent|3",
+        );
         click_id(&window, "AgtCommandCenter::agent-row-1").await;
         assert_value(
             &window,

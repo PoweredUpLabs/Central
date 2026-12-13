@@ -1,4 +1,4 @@
-//! Pepper HQ and Central Talk plugin windows (`plugins/ai/ui/agt/`).
+//! Agent CC and Central Talk plugin windows (`plugins/ai/ui/agt/`).
 
 use std::sync::OnceLock;
 

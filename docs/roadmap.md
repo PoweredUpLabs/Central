@@ -41,7 +41,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 - [ ] `SHL.CHN.010.001.DSK` Channel sidebar surface, subtle right border & top-left toggle (200 → 64 → 0px) <!-- prior evidence unverified (✅): `shell.slint` ZONE 1 -->
 - [ ] `SHL.CHN.110.201.DSK` Global Pin 1: Master Command Center Dashboard button
-- [ ] `SHL.CHN.120.201.DSK` Global Pin 2: Pepper HQ Agent Space button
+- [ ] `SHL.CHN.120.201.DSK` Global Pin 2: Agent CC Agent Space button
 - [ ] `SHL.CHN.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` <!-- prior evidence unverified (✅): `main.rs` bind spaces -->
 - [ ] `SHL.CHN.210.201.DSK` `select_space(space_id)` switching active vault partition <!-- prior evidence unverified (✅): `UiIntent::SwitchSpace` -->
 - [ ] `SHL.CHN.220.101.DSK` Joined Public Community Hubs list (generic third-party)
@@ -83,7 +83,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.TOP.140.101.DSK` Iroh P2P sync status pill <!-- tests: shl_top_140_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.TOP.140.301.DSK` The sync pill reflects live transport status for the current space <!-- sprint 54; tests: shl_top_140_301_*; not promoted pending Joshua review -->
 - [ ] `SHL.TOP.140.401.DSK` Share Object UCAN context trigger <!-- tests: shl_top_140_401_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `SHL.TOP.150.201.DSK` [🤖 Ask Pepper] Co-Pilot Drawer toggle (Cmd+J) <!-- tests: shl_top_150_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.TOP.150.201.DSK` [🤖 Ask Central Agent] Co-Pilot Drawer toggle (Cmd+J) <!-- tests: shl_top_150_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 
 #### `SHL.RSB`
 
@@ -208,7 +208,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `CVS.SCM.220.202.DSK` Apply template to new object <!-- tests: cvs_scm_220_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `CVS.SCM.220.301.DSK` A view can set a default template and whether the name is pre-filled or left empty <!-- sprint 57; not promoted pending Joshua review -->
 
-### AGT — Pepper AI & Agent Spaces
+### AGT — Central agent & Agent Spaces
 
 #### `AGT.CMD`
 

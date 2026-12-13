@@ -836,7 +836,7 @@ impl McpToolRegistry {
     }
 }
 
-/// Generates a deterministic Pepper AI conflict resolution prompt when a `MultiValueConflict` occurs.
+/// Generates a deterministic Central agent conflict resolution prompt when a `MultiValueConflict` occurs.
 pub fn build_conflict_resolution_prompt(conflict: &ConflictNotification) -> String {
     let formatted_branches: Vec<String> = conflict
         .branches
@@ -854,7 +854,7 @@ pub fn build_conflict_resolution_prompt(conflict: &ConflictNotification) -> Stri
         .collect();
 
     format!(
-        "Pepper Conflict Mediator: Concurrent offline edits detected on object '{}' property '{}' ({} branches: [{}]). Please select a winning value or ask Pepper to synthesize a merged field.",
+        "Central agent conflict mediator: Concurrent offline edits detected on object '{}' property '{}' ({} branches: [{}]). Please select a winning value or ask Central agent to synthesize a merged field.",
         conflict.object_id,
         conflict.property_key,
         conflict.branches.len(),
@@ -914,11 +914,13 @@ mod tests {
         );
         agent_doc.public_properties.insert(
             "name".to_string(),
-            PropertyValue::Text("Pepper Sovereign Assistant".to_string()),
+            PropertyValue::Text("Central Sovereign Assistant".to_string()),
         );
         agent_doc.public_properties.insert(
             "system_prompt".to_string(),
-            PropertyValue::Text("You are Pepper, guardian of the local-first vault.".to_string()),
+            PropertyValue::Text(
+                "You are Central agent, guardian of the local-first vault.".to_string(),
+            ),
         );
         agent_doc.public_properties.insert(
             "routing_preference".to_string(),
@@ -926,7 +928,7 @@ mod tests {
         );
 
         let agent = RuntimeAgent::from_agent_object(&agent_doc).unwrap();
-        assert_eq!(agent.properties.name, "Pepper Sovereign Assistant");
+        assert_eq!(agent.properties.name, "Central Sovereign Assistant");
 
         // 2. Verify Dual Inference Routing (Cloud by default for HybridCloudFirst, but forced Local when touching private properties)
         let router = DualInferenceRouter::new(MockDualBackend);
@@ -1005,7 +1007,7 @@ mod tests {
             other => panic!("unexpected MCP outcome: {other:?}"),
         }
 
-        // 5. Verify Pepper Agent dispatching `anytype_import_space_to_central` via McpToolRegistry
+        // 5. Verify Central agent dispatching `anytype_import_space_to_central` via McpToolRegistry
         let base_url = spawn_mock_anytype_server(MockAnytypeServerState::powerline_fixture())
             .await
             .unwrap();
@@ -1030,7 +1032,7 @@ mod tests {
 
     fn route_request(touches_private_properties: bool) -> InferenceRequest {
         InferenceRequest {
-            system_prompt: "You are Pepper.".into(),
+            system_prompt: "You are Central agent.".into(),
             user_prompt: "Summarize the open object".into(),
             temperature: 0.2,
             touches_private_properties,
@@ -1041,8 +1043,8 @@ mod tests {
         RuntimeAgent {
             properties: AgentProperties {
                 agent_id: "agent-pepper".into(),
-                name: "Pepper".into(),
-                system_prompt: "You are Pepper.".into(),
+                name: "Central agent".into(),
+                system_prompt: "You are Central agent.".into(),
                 routing_preference: route,
                 local_model_id: "hermes-3-llama-3.1-8b.Q4_K_M.gguf".into(),
                 cloud_model_id: "gemini-2.5-flash".into(),

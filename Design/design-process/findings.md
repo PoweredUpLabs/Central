@@ -68,9 +68,9 @@
 4. **Not drawn yet:** the Matrix view, mind-map view and range timeline, and
    the PLG setup screens. Say which codes they should use, or add rows, and
    they can be drawn.
-5. **Pepper's color.** `color-accent-pepper-ai` (`#A855F7`) exists in Slint.
-   The screens use `color-accent-secondary` for Pepper's spark icon. Should
-   everything Pepper switch to `color-accent-pepper-ai`?
+5. **Central agent's color.** `color-accent-pepper-ai` (`#A855F7`) exists in Slint.
+   The screens use `color-accent-secondary` for Central agent's spark icon. Should
+   everything Central agent-related switch to `color-accent-pepper-ai`?
 6. **Topbar regions.** The Set-view screens tag their "New" button with
    `SHL.TOP.130.201.DSK`, the same ID as the topbar's New button. Is that one
    control, or does the Set view need its own ID?

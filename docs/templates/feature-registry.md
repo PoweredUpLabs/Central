@@ -12,5 +12,5 @@
 | CT.CX.DV.001.001 | Docs / Dewey ingest from Grounded Rules | 🔄 |
 | CT.DT.UI.001.001 | Win11 4-zone Slint shell (live vault) | ✅ |
 | CT.DT.VT.001.001 | VaultManager + system Types bootstrap | ✅ |
-| CT.DT.AG.001.001 | Pepper agent crate | ✅ |
+| CT.DT.AG.001.001 | Central agent crate | ✅ |
 | CT.DT.SY.001.001 | Iroh / UCAN share grants | ✅ |
