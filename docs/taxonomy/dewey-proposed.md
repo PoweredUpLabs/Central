@@ -53,6 +53,7 @@ Persistent chrome of the app: dock, app rail, title and top bars, inspector, set
 | `SHL.PNL` | Panels | Layout panels and slots that things are pinned to: inspector side (lower section), bottom row, dashboard areas. Widgets (`SHL.WGT`), plugin views and the Agent CC chat (`AGT.CMD`) draw inside them. Moved from `CVS.PNL`. | Proposed move |
 | `SHL.CFL` | Conflict Card | Card at the top right of the app rail (`SHL.ARL`), beside the sync pill, shown only when sync cannot settle a clash itself: pick a winner for a multi-value conflict. Folds away and hides with the rail. Sync arbitration stays in core (`ENG.VLT`, `ENG.SYN`); `AGT` calls this shell card when needed. Was `AGT.ARB`. | Proposed move |
 | `SHL.SHR` | Share | Two-function share button: share out, and view or edit permissions. Part of retired `CVS.SHR`. | Proposed |
+| `SHL.NTF` | Notifications | Notification center in the shell: mentions, invites, replies. Core receives from any source; the chat plugin only posts to it. New. | Proposed, **needs Powerline's approval** |
 
 ### `CVS` — Core Canvas
 
@@ -61,6 +62,7 @@ Zone 4 workspace modes: block editor, views, dashboards, query views, schema.
 | Module | Full name | Covers | Status |
 |---|---|---|---|
 | `CVS.BLK` | Block Editor | Block editor canvas: notes, blocks, object header and properties. | Adopted |
+| `CVS.COE` | Co-editing | Live cursors, selections and "who is editing" markers on the canvas, on top of the CRDT sync. New. | Proposed, **needs Powerline's approval** |
 | `CVS.DSH` | Dashboard Canvas | Dashboards and bento layouts on the canvas. | Adopted |
 | `CVS.QRY` | Query Views Engine | Query views over objects. | Adopted |
 | `CVS.SCM` | Schema, Types & Templates | Object types, properties, templates and the type library. | Adopted |
@@ -78,6 +80,8 @@ Headless Rust engines that run without any UI: vault, sync, media storage, exten
 |---|---|---|---|
 | `ENG.VLT` | Vault Core | Vault core: objects, types, properties, CRDT store (`crates/db-core`). | Adopted |
 | `ENG.SYN` | P2P Sync & UCAN | Peer-to-peer sync: Ed25519, UCAN, Iroh QUIC (`crates/db-sync`). | Adopted |
+| `ENG.PRS` | Presence | Who is online and where: presence state per Space and object, typing and cursor positions, sent over the sync engine. Headless. New (multiplayer outline). | Proposed, **needs Powerline's approval** |
+| `ENG.MBR` | Members & Roles | Members of a shared Space, their roles, invites, join and leave; roles are enforced through `ENG.PRM`. Data half of the members list (was `CVS.SHR.220.201`, #137). Headless. New. | Proposed, **needs Powerline's approval** |
 | `ENG.CAS` | CAS Media | Content-addressed media and file storage: BLAKE3, thumbnails, lazy fetch (`crates/storage-cas`). | Adopted |
 | `ENG.EXT` | Extension Host | Extension host: Wasm and IPC plugin runtime plus the plugin SDK (`crates/ext-runtime`, `crates/plugin-sdk`). Was `ENG.XRT` (Wasm/IPC Host). | Proposed rename |
 | `ENG.SRH` | Vault Search | Local full-text search of the vault database, built into the binary (Tantivy, not Elasticsearch). No crate yet. | Proposed |
@@ -133,6 +137,8 @@ Plugins, including the connector subtype (bank, mail, calendar, hardware, MCP) a
 | `PLG.MED` | Media-Automation | Media automation connector: DaVinci / OBS IPC (`extensions/hw-media-automation`, a stub `src/lib.rs`). Origin: created 2026-10-22 by Cursor Agent in the headless backend workspace commit `461a398`; touched 2026-12-11 in CNTRL-F-043 (`8918bca`). | On hold |
 | `PLG.ATP` | Anytype MCP | Anytype MCP connector (`extensions/conn-anytype-mcp`). | Adopted |
 | `PLG.GIT` | GitHub | Full GitHub plugin: all GitHub read and write permissions and connector work (issues, pull requests, Projects, repositories), not just the Kanban. Includes the Projects Kanban bridge (`PLG.GIT.610.201`) and the `central-github-kanban` CLI (was the candidate `APP.GIT`). Plugin crate `plugins/conn-github-projects` (crate name later). | Proposed |
+| `PLG.CHT` | Chat | Chat between people: channels, direct messages, threads, mentions. Plugin on top of core presence, members and notifications (#135). New. | Proposed, **needs Powerline's approval** |
+| `PLG.BRD` | Discussion Boards | Discussion boards and topics for a Space or hub. May overlap `TOL.POL` (polls and the folded `pack-discourse-voting`). New. | Proposed, **needs Powerline's approval** |
 | `PLG.TPO` | Tempo | Tempo time blocking: pre-installed plugin (`plugins/tempo`, #317 / #319). Its watch (`.AND`) and phone (`.MOB`) builds use this same module code with a platform suffix. Was `TOL.TIM` (Time-Engine). | Proposed move |
 
 ### `AGT` — Agent & Agent Spaces
@@ -443,6 +449,7 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `APP.HST` (Shell App, candidate) | dropped; the shell stays core (`SHL`) | CNTRL-T-042, #375, 2026-12-13 |
 | `APP.SRV` (Server App, candidate) | dropped; the server stays core (`ENG.SRV`) | CNTRL-T-042, #375, 2026-12-13 |
 | `APP.GIT` (GitHub Kanban App, candidate) | **`PLG.GIT`** (GitHub, full plugin) | CNTRL-T-042, #375, 2026-12-13 |
+| `CVS.SHR.220.201.DSK` (Members list, #137) | **`ENG.MBR.220.201`** (members, data) with a Members page in Space settings (`SHL.SET`) | CNTRL-T-042, #375, 2026-12-13 (needs approval) |
 | `SHL.TOP.140.101.DSK` (sync pill, old title bar code) | **`SHL.ARL.140.101.DSK`** (top right of the app rail) | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.LDG` (Ledger-Finance, retired) | **`APP.LDG`** (Ledger) | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.BIL` (Billbot Invoicing, retired) | **`PLG.INV`** (Invoicing) | CNTRL-T-042, #375, 2026-12-13 |
@@ -787,6 +794,47 @@ Both overlap flags from the previous batch are resolved: the drawer no longer co
 | 5 | Old v2 keys | The six `DSK.AGT.OBJ.*` `old:` keys in `v4-remap-from-v2.yaml` stay as they are. |
 
 **Migration hazards:** `dewey.md` still lists `TOL.LDG.*` and has no `APP.*` codes; the `conn-github-projects` crate id, allow-list and the `PLG.GIT` name in code keep the old "Projects" wording until a code PR. Widening `PLG.GIT` to all GitHub permissions is a scope and permission-grant change for the plugin manifest, not decided here beyond the label.
+
+### Multiplayer outline (2026-12-13)
+
+**(proposed, outline only)** Builds on #137 (CNTRL-F-005 "Multiplayer mode and members", `ENG.SYN.290.201`) and #135 (CNTRL-F-003 "Chat", `CVS.BLK.260.201`), both open and post-MVP. **Every new code below is flagged for Powerline's approval.** Slot numbers (CCC.III) are not assigned; only the three existing numbers carry over.
+
+**Suggested split (to weigh, not decided):** the base layer stays in core with the sync engine; chat and discussion boards sit on top as a plugin; a wiki is a shared Space on a hub, with no code of its own.
+
+**1. Live sync, presence, co-editing (core)**
+
+| Module | What it covers | State |
+|---|---|---|
+| `ENG.SYN` (existing) | Live sync of an open object between people; `ENG.SYN.290.201` Multiplayer mode (#137) carries over | existing |
+| `ENG.PRS` | Presence: online state, which object someone has open, typing, cursor and selection positions | **new, approval needed** |
+| `CVS.COE` | Co-editing on the canvas: live cursors, selections, "who is editing" markers | **new, approval needed** |
+| `ENG.SYN` conflicts | Stay as decided: core settles clashes; the shell conflict card `SHL.CFL` shows only what sync cannot settle | existing / proposed |
+
+**2. Shared Space: invite, join, roles, leave (core)**
+
+| Step | Module | Notes |
+|---|---|---|
+| Members list (`CVS.SHR.220.201`, #137) | `ENG.MBR.220.201` data, with a Members page in Space settings (`SHL.SET`) | number carries over; the old `CVS.SHR` is retired |
+| Invite | `ENG.MBR` data; invite dialog from the share button `SHL.SHR` | by link or by key; a UCAN grant |
+| Join | `ENG.MBR`; accept-invite flow | shows the Space and the role before joining |
+| Roles | `ENG.MBR` enforced through `ENG.PRM` | suggested roles: owner, editor, commenter, viewer; to decide |
+| Leave and remove | `ENG.MBR` | leaving revokes grants; the person keeps nothing they cannot sync |
+
+**3. Chat between people (plugin)**
+
+| Module | What it covers |
+|---|---|
+| `PLG.CHT` (**new, approval needed**) | Channels, direct messages, threads, mentions, reactions. The chat block `CVS.BLK.260.201` (#135) stays the canvas slot that hosts it. |
+| `SHL.NTF` (**new, approval needed**) | Notification center in the shell; `PLG.CHT` and others post to it. In core so notifications work without the chat plugin. |
+| `PLG.BRD` (**new, approval needed**) | Discussion boards. |
+| Wiki | A shared Space published on a hub (`HUB.SWS`, Shared Workspaces); no new code. |
+
+**Flags**
+- **Core or plugin:** presence, members and notifications are core because shared Spaces and sync need them with no plugin; chat and boards are plugins by the rule "if Central runs without it, it is an extension". Counter-view: if chat is the main reason to share a Space, it may need to ship by default.
+- **Overlap:** `PLG.BRD` and `TOL.POL` (which absorbed `pack-discourse-voting`) both cover community discussion. Suggestion: boards own threads and topics, `TOL.POL` owns voting only.
+- **Code collisions:** the code uses `CVS.SHR.220.101` (member label) and `CVS.SHR.230.201` (incoming share) in the Sprint 25 fixtures, but neither is in `dewey.md`; they move with the `CVS.SHR` retirement.
+- **Open questions:** how invites are delivered, whether roles are fixed or custom, what chat history syncs to a new member, and whether voice between people is in scope.
+- **Not done:** no issues or issue text changed (#137, #135 unchanged); no code touched.
 
 ### Views (stub codes)
 
@@ -1255,6 +1303,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | **Multiplayer outline** (proposed, outline only), building on #137 and #135: live sync, presence and co-editing in core (`ENG.PRS`, `CVS.COE` new); shared-Space members, invite, join, roles and leave in core (`ENG.MBR` new; members list moved from retired `CVS.SHR.220.201`); chat and discussion boards as plugins (`PLG.CHT`, `PLG.BRD` new) with `SHL.NTF` notifications in core; wiki = shared Space on a hub. **All new codes need Powerline's approval.** | CNTRL-T-042, #375, #376, #137, #135 |
 | 2026-12-13 | **Apps layer decisions.** `APP.LDG` kept with the six `TOL.LDG` sub-codes under it; `APP.HST` and `APP.SRV` dropped (shell and server stay core); `APP.GIT` moved to `PLG.GIT`, relabelled GitHub (full plugin, all read-write permissions and connector work); the six `DSK.AGT.OBJ.*` old keys kept. Legend, pending rows, superseded rows updated. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Post-MVP marks.** `AGT.PRF` (Agent Profile) and `AGT.VEC` (Vector Store) marked post-MVP in the Legend. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **AGT.PRF applied everywhere; db-core hook** (proposed). Every `AGT.OBJ` reference renamed to `AGT.PRF` in code, tests, UI, docs, `dewey.md` and the code tables (file `obj.slint` to `prf.slint`, `AgtObjectView` to `AgtProfileView`, tests `agt_obj_*` to `agt_prf_*`); only the old v2 `old:` keys in `v4-remap-from-v2.yaml` stay. `db-core` stops matching AGT codes by name and exposes `Sprint25Session::register_control`; the AI plugin registers its controls. Canvas slot of the deprecated `APP.AGT` changed from `AGT.CMD.210.206` (taken by background memory) to `AGT.CMD.210.209`. Not compiled or tested. | CNTRL-T-042, #375, #376 |
