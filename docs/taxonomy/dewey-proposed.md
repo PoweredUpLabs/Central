@@ -83,7 +83,7 @@ Headless Rust engines that run without any UI: vault, sync, media storage, exten
 | `ENG.PRS` | Presence | Who is online and where: presence state per Space and object, typing and cursor positions, sent over the sync engine. Headless. New (multiplayer outline). | Approved 2026-12-13 |
 | `ENG.MBR` | Members & Roles | Members of a shared Space, their roles, invites, join and leave; roles are enforced through `ENG.PRM`. Data half of the members list (was `CVS.SHR.220.201`, #137). Four preset roles (owner, editor, commenter, viewer); a Space owner can make custom roles by cloning a preset and toggling permissions such as edit, comment, invite, share. Headless. New. | Approved 2026-12-13 |
 | `ENG.SWM` | Swarm | Peer hosting: members' devices serve encrypted, signed chat chunks when the owner is offline; consent, storage and bandwidth caps, Wi-Fi only by default. Headless. **Post-MVP.** | Approved 2026-12-13, post-MVP |
-| `ENG.RDV` | Rendezvous | Introduces peers and relays when they cannot connect directly. Used by hubs and by the small introducer-only server for hub-less Spaces; never sees content. Headless. | Approved 2026-12-13 |
+| `ENG.RDV` | Rendezvous | Introduces peers and relays when they cannot connect directly. Used by hubs and by the small introducer-only server for hub-less Spaces; never sees content. A role the server binary `ENG.SRV` can run. Headless. | Approved 2026-12-13 |
 | `ENG.RET` | Retention & Expiry | Per-type retention property and optional per-object expiry date; peers drop copies when something expires or is deleted. Headless. | Approved 2026-12-13 |
 | `ENG.CAS` | CAS Media | Content-addressed media and file storage: BLAKE3, thumbnails, lazy fetch (`crates/storage-cas`). | Adopted |
 | `ENG.EXT` | Extension Host | Extension host: Wasm and IPC plugin runtime plus the plugin SDK (`crates/ext-runtime`, `crates/plugin-sdk`). Was `ENG.XRT` (Wasm/IPC Host). | Proposed rename |
@@ -189,7 +189,7 @@ Community hub and contributions that feed the Unified Library.
 | Module | Full name | Covers | Status |
 |---|---|---|---|
 | `HUB.CUS` | Custom User-Hosted Hub | User-hosted community hub. The hub's profile is an Organization object required by this module, with hub fields such as topic and rules, set in the hub manifest.$2
-| `HUB.HST` | Hub Host | The hub server role: holds the full chat history for its Spaces, is the source of truth, and acts as the rendezvous point (via `ENG.RDV`). An extension, not core. | Approved 2026-12-13 |
+| `HUB.HST` | Hub Host | The hub server role: holds the full chat history for its Spaces, is the source of truth, and acts as the rendezvous point (via `ENG.RDV`). An extension, not core. A role the server binary `ENG.SRV` can run. | Approved 2026-12-13 |
 | `HUB.TMP` | Community Templates | Community surface templates (dashboards, canvas presets). | Proposed, post-MVP |
 | `HUB.COM` | Community Types & Properties | Community-uploaded object types and properties. | Proposed |
 | `HUB.SWS` | Shared Workspaces | Shared community workspaces. | Proposed |
@@ -930,8 +930,8 @@ Both overlap flags from the previous batch are resolved: the drawer no longer co
 
 **Clash check of the four new codes**
 - `ENG.SWM`, `ENG.RDV`, `ENG.RET`: free in `dewey.md`, `v4-modules.yaml`, this doc and the code.
-- `HUB.HST`: the module letters `HST` were the shell's Window Host (`SHL.HST`, retired here and renamed `SHL.ENT`). Different layer and concept, so no live clash in this proposal, but code and tests still say `SHL.HST` until the rename lands. **Flag:** the one-concept-one-code rule suggests a different mnemonic, for example `HUB.HOS`; Powerline to decide.
-- **Overlap flag:** `ENG.SRV` (headless server node: relay, CAS) also relays, and `HUB.HST` is a server role. Suggestion: `ENG.SRV` is the binary, `ENG.RDV` and `HUB.HST` are roles it can run.
+- `HUB.HST` (resolved 2026-12-13): the module letters `HST` were the shell's Window Host (`SHL.HST`, retired here and renamed `SHL.ENT`). `HUB.HST` stays as the code, not `HUB.HOS`. The leftover `SHL.HST` names in code and tests get cleaned up later.
+- **Server overlap (resolved 2026-12-13):** `ENG.SRV` is the server binary. `ENG.RDV` and `HUB.HST` are roles it can run.
 - **Grammar flag:** a hub ID such as `X0042` is five characters in a three-letter module slot, so the regex in `v4-remap-from-v2.yaml` (`[A-Z]{3}`) would not match it. Suggestion: allow `X` plus four digits in the module slot, and update the grammar when promoted.
 - **Type flag:** `Company` appears in `docs/content-model/types.md` as a pack type of the CRM pack (`PCK.CRM`); the type catalog there moves to Organization at promotion. Not edited here.
 
@@ -1404,6 +1404,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | **Server roles.** `ENG.SRV` is the server binary; `ENG.RDV` and `HUB.HST` are roles it can run. `HUB.HST` stays (not `HUB.HOS`); leftover `SHL.HST` names in code and tests are cleaned up later. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Hub layer and peer-to-peer decisions.** New codes `ENG.SWM` (post-MVP), `ENG.RDV`, `ENG.RET`, `HUB.HST` (clash-checked; `HUB.HST` flagged against retired `SHL.HST`); wiki is a plain Space; Organization (Org) replaces Company, one type catalog, packs only switch types on; hub profile is an Organization required by `HUB.CUS`; hub packs list required and optional plugins; `HUB.TMP` and `HUB.LYT` post-MVP; third-party codes are registry-assigned generic IDs (`X0042`); `HUB.HST` is an extension. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Peer hosting: open points decided.** Members only host; chunks encrypted at rest everywhere; one identity key per member from the 12-word phrase with signed per-device sub-keys (revocable); retention 30 days for peers (owner keeps full history; owner sets per-type retention and optional expiry; peers drop copies on expiry or delete); hub server as rendezvous and relay, local Wi-Fi discovery a bonus, a small introducer-only rendezvous server when there is no hub; fixed 256 KB chunks. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Peer hosting: Wi-Fi only by default.** Serving runs on Wi-Fi only; serving on a metered connection (mobile data, metered hotspots) is off by default, with an opt-in toggle for users with unlimited data. | CNTRL-T-042, #375, #376 |
