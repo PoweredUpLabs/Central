@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(gh project close *)",
+      "Bash(gh project delete *)",
+      "Bash(gh project unlink *)",
+      "Bash(gh project mark-template *)",
+      "Bash(gh api graphql *closeProjectV2*)",
+      "Bash(gh api graphql *deleteProjectV2*)",
+      "Bash(gh api graphql *unlinkProjectV2*)",
+      "PowerShell(gh project close *)",
+      "PowerShell(gh project delete *)",
+      "PowerShell(gh project unlink *)",
+      "PowerShell(gh api graphql *closeProjectV2*)",
+      "PowerShell(gh api graphql *deleteProjectV2*)",
+      "PowerShell(gh api graphql *unlinkProjectV2*)"
+    ]
+  }
+}
