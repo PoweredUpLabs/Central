@@ -28,7 +28,7 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 | `CVS.BLK.010.001.DSK` | Object editor | Editor body: CVS.BLK.110.201–203, 120.101, 120.201–202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1021) |
 | `CVS.BLK.210.303.DSK` | Slash menu | Editor body, plus TOL.BIL.350.201 (`/invoice`) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1318) |
 | `SHL.RSB.210.101.DSK` (was `CVS.BLK.130.101.DSK`) | Properties and backlinks | Editor body, plus CVS.BLK.150.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1641) |
-| `CVS.BLK.410.001.DSK` | Object menu | Editor body, plus CVS.BLK.160.101, CVS.SHR.410.401, SHL.HST.040.203 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1980) |
+| `CVS.BLK.410.001.DSK` | Object menu | Editor body, plus CVS.BLK.160.101, CVS.SHR.410.401, SHL.ENT.040.203 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1980) |
 | `CVS.BLK.400.201.DSK` | New object: type, then template | Editor body, plus CVS.SCM.400.101–102 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-2306) |
 | `CVS.BLK.160.101.DSK` | Version history | Editor body | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-2670) |
 
@@ -58,7 +58,7 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 | Screen ID | Screen | Also inside | Figma |
 |---|---|---|---|
 | `AGT.CMD.210.201.DSK` | Pepper HQ (multi-agent center) | AGT.CMD.210.202, 210.203, 310.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-5231) |
-| `AGT.OBJ.210.501.DSK` | Space agent chat | AGT.OBJ.110.401–404 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-5425) |
+| `AGT.PRF.210.501.DSK` | Space agent chat | AGT.PRF.110.401–404 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-5425) |
 | `AGT.DRW.010.001.DSK` | Co-Pilot drawer on an object | CVS.BLK.010.001 (the object behind it) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-5711) |
 | `AGT.ARB.410.501.DSK` | Conflict arbiter | CVS.BLK.010.001 (the object behind it) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-6001) |
 | `AGT.CMD.310.201.DSK` | Local model manager | AGT.RTR.210.201.COR | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-6254) |
@@ -86,14 +86,14 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 |---|---|---|---|
 | `TOL.LDG.210.201.DSK` | Ledger (double-entry) | TOL.LDG.220.201, 310.101; TOL.BIL.310.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7038) |
 | `TOL.BIL.210.201.DSK` | Invoice board | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7350) |
-| `TOL.TIM.210.201.DSK` | Time auto-scheduler | TOL.TIM.350.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7619) |
+| `PLG.TPO.210.201.DSK` | Time auto-scheduler | PLG.TPO.350.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7619) |
 | `TOL.VOT.210.201.DSK` | Voting roadmap board | TOL.VOT.310.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7889) |
 
 ## 9 · Mobile
 
 | Screen ID | Screen | Also inside | Figma |
 |---|---|---|---|
-| `SHL.HST.020.001.MOB` | Mobile bottom navigation (390×844) | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-8164) |
+| `SHL.ENT.020.001.MOB` | Mobile bottom navigation (390×844) | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-8164) |
 
 ## 10 · Workflows
 
@@ -107,7 +107,7 @@ Twelve flow boards in the [Workflows section](https://www.figma.com/design/6VXAV
 | Create an object: type, then template | SHL.TOP.130.201 → CVS.BLK.400.201 → CVS.SCM.220.201 / 220.202 → CVS.BLK.010.001 |
 | Edit an object | CVS.BLK.010.001 → 210.303 → SHL.RSB.210.101 → CVS.BLK.410.001 → 160.101 |
 | Share, then revoke | SHL.TOP.140.401 → CVS.SHR.220.201 → 210.101 → 210.102 / 210.103 → 210.401 |
-| Ask Pepper three ways | SHL.TOP.150.201 + AGT.DRW.010.001 · SHL.SPC.210.201 + AGT.OBJ.210.501 · SHL.CHN.120.201 + AGT.CMD.210.201–203 · AGT.CMD.310.201 + AGT.RTR.210.201.COR |
+| Ask Pepper three ways | SHL.TOP.150.201 + AGT.DRW.010.001 · SHL.SPC.210.201 + AGT.PRF.210.501 · SHL.CHN.120.201 + AGT.CMD.210.201–203 · AGT.CMD.310.201 + AGT.RTR.210.201.COR |
 | Dashboards and widgets | CVS.DSH.210.101 → 220.101 → TOL.LDG.310.101 / TOL.BIL.310.101 |
 | Install from the marketplace | MKT.STR.010.001 → MKT.PLG.110.101 → MKT.PLG.210.201 → SHL.SPC.230.103 → TOL.LDG.210.201 |
 | Conflict resolution | SHL.TOP.140.101 → AGT.ARB.410.501 → CVS.BLK.010.001 |
@@ -144,4 +144,4 @@ Flows on that page: "Vault · first run" (010 → 020 → 030 → 040), "Vault �
 
 ## Not drawn yet
 
-Matrix view, mind-map view and range timeline, PLG setup screens, and mobile screens beyond SHL.HST.020.001. See [`findings.md`](findings.md).
+Matrix view, mind-map view and range timeline, PLG setup screens, and mobile screens beyond SHL.ENT.020.001. See [`findings.md`](findings.md).

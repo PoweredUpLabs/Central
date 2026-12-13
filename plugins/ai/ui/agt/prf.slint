@@ -1,0 +1,297 @@
+import { CentralTokens } from "../../../../apps/central-shell/ui/design-tokens.slint";
+import { AgtBridge } from "bridge.slint";
+import { SurfaceCard } from "chrome.slint";
+import { ApprovalCard, GrantPolicyRow } from "safety.slint";
+
+export component AgtProfileView inherits Rectangle {
+    background: CentralTokens.color-bg-rail-inner;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    VerticalLayout {
+        padding: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-sm;
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-sm;
+            alignment: center;
+            Text {
+                text: AgtBridge.selected-agent-name;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-h3;
+                font-weight: 700;
+                horizontal-stretch: 1;
+            }
+            Text {
+                text: AgtBridge.selected-status;
+                color: CentralTokens.color-accent-pepper-ai;
+                font-size: CentralTokens.font-caption;
+                vertical-alignment: center;
+            }
+        }
+        Text {
+            text: "Space agent · " + AgtBridge.selected-agent-id;
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+        }
+
+        prompt-card := SurfaceCard {
+            heading: "System prompt";
+            prompt-input := TextInput {
+                text <=> AgtBridge.selected-prompt;
+                single-line: false;
+                wrap: word-wrap;
+                height: 64px;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                accessible-role: text-input;
+                accessible-label: "AGT.PRF.110.401.DSK";
+                accessible-value: self.text;
+            }
+        }
+
+        routing-card := SurfaceCard {
+            heading: "Temperature & routing";
+            accessible-role: text;
+            accessible-label: "AGT.PRF.110.402.DSK";
+            accessible-value: AgtBridge.routing-value();
+            HorizontalLayout {
+                spacing: CentralTokens.spacing-sm;
+                route-cycle := Rectangle {
+                    height: 36px;
+                    horizontal-stretch: 1;
+                    border-radius: CentralTokens.radius-sm;
+                    background: CentralTokens.color-bg-canvas;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-subtle;
+                    Text {
+                        text: AgtBridge.route-caption(AgtBridge.selected-route);
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => {
+                            AgtBridge.cycle-route();
+                        }
+                    }
+                }
+                temp-step := Rectangle {
+                    width: 88px;
+                    height: 36px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: CentralTokens.color-bg-surface-elevated;
+                    Text {
+                        text: AgtBridge.selected-temp;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-sm;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => {
+                            AgtBridge.bump-temperature();
+                        }
+                    }
+                }
+            }
+        }
+
+        scope-card := SurfaceCard {
+            heading: "Space memory lock";
+            accessible-role: text;
+            accessible-label: "AGT.PRF.110.403.DSK";
+            accessible-value: AgtBridge.scope-value();
+            Text {
+                text: "Locked · " + AgtBridge.selected-scope;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                overflow: elide;
+            }
+            HorizontalLayout {
+                spacing: CentralTokens.spacing-sm;
+                Rectangle {
+                    height: 28px;
+                    horizontal-stretch: 1;
+                    border-radius: CentralTokens.radius-full;
+                    background: CentralTokens.color-bg-canvas;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-privacy-private-vault;
+                    Text {
+                        text: "Home locked";
+                        color: CentralTokens.color-privacy-private-vault;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+                scope-work := Rectangle {
+                    height: 28px;
+                    horizontal-stretch: 1;
+                    border-radius: CentralTokens.radius-full;
+                    background: AgtBridge.work-locked() ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-canvas;
+                    border-width: 1px;
+                    border-color: AgtBridge.work-locked() ? CentralTokens.color-accent-pepper-ai : CentralTokens.color-border-subtle;
+                    Text {
+                        text: AgtBridge.work-locked() ? "Work locked" : "Work unlocked";
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-caption;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => {
+                            AgtBridge.toggle-work-scope();
+                        }
+                    }
+                }
+            }
+        }
+
+        grants-card := SurfaceCard {
+            heading: "Tool grants";
+            accessible-role: text;
+            accessible-label: "AGT.PRF.110.404.DSK";
+            accessible-value: AgtBridge.grants-label();
+            grant-query-row := GrantPolicyRow {
+                tool-name: "query_view";
+                mode: AgtBridge.grant-query-mode;
+                allow-enabled: AgtBridge.grant-allow-enabled("query_view");
+                mode-chosen(mode) => {
+                    AgtBridge.set-grant-mode("query_view", mode);
+                }
+            }
+            grant-create-row := GrantPolicyRow {
+                tool-name: "create_task";
+                mode: AgtBridge.grant-create-mode;
+                allow-enabled: AgtBridge.grant-allow-enabled("create_task");
+                mode-chosen(mode) => {
+                    AgtBridge.set-grant-mode("create_task", mode);
+                }
+            }
+            grant-mediate-row := GrantPolicyRow {
+                tool-name: "mediate_crdt_conflict";
+                mode: AgtBridge.grant-mediate-mode;
+                allow-enabled: AgtBridge.grant-allow-enabled("mediate_crdt_conflict");
+                mode-chosen(mode) => {
+                    AgtBridge.set-grant-mode("mediate_crdt_conflict", mode);
+                }
+            }
+            grant-mail-row := GrantPolicyRow {
+                tool-name: "send_mail";
+                mode: AgtBridge.grant-send-mail-mode;
+                allow-enabled: false;
+                mode-chosen(mode) => {
+                    AgtBridge.set-grant-mode("send_mail", mode);
+                }
+            }
+        }
+
+        thread-card := SurfaceCard {
+            heading: "Conversation";
+            accessible-role: list;
+            accessible-label: "AGT.PRF.210.501.DSK";
+            accessible-value: AgtBridge.thread-value();
+            Rectangle {
+                border-radius: CentralTokens.radius-md;
+                background: CentralTokens.color-bg-canvas;
+                VerticalLayout {
+                    padding: CentralTokens.spacing-sm;
+                    spacing: CentralTokens.spacing-xs;
+                    Text {
+                        text: AgtBridge.selected-agent-name + " · " + AgtBridge.thread-opening;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-caption;
+                        wrap: word-wrap;
+                    }
+                    if AgtBridge.thread-count == "2": Text {
+                        text: "You · " + AgtBridge.thread-last;
+                        color: CentralTokens.color-accent-pepper-ai;
+                        font-size: CentralTokens.font-caption;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+            if AgtBridge.approval-visible: approval-card := ApprovalCard {
+                accessible-role: region;
+                accessible-label: "AGT.PRF.310.201.DSK";
+                accessible-value: AgtBridge.approval-tool + "|" + AgtBridge.approval-target;
+                agent-name: AgtBridge.approval-agent;
+                tool-name: AgtBridge.approval-tool;
+                target-summary: AgtBridge.approval-target;
+                args-summary: AgtBridge.approval-summary;
+                policy-badge: AgtBridge.approval-badge;
+                allow-once => {
+                    AgtBridge.allow-approval-card();
+                    AgtBridge.approval-allow-once();
+                }
+                decline => {
+                    AgtBridge.decline-approval-card();
+                    AgtBridge.approval-decline();
+                }
+            }
+            if AgtBridge.approval-stamp != "": Text {
+                text: "Approval · " + AgtBridge.approval-stamp;
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+            }
+            HorizontalLayout {
+                spacing: CentralTokens.spacing-sm;
+                thread-draft := TextInput {
+                    horizontal-stretch: 1;
+                    text <=> AgtBridge.thread-draft;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    vertical-alignment: center;
+                }
+                send-thread := Rectangle {
+                    width: 64px;
+                    height: 32px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: CentralTokens.color-accent-pepper-ai;
+                    Text {
+                        text: "Send";
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => {
+                            AgtBridge.send-thread();
+                        }
+                    }
+                }
+            }
+        }
+
+        peer-hook := SurfaceCard {
+            heading: "Delegated tasks";
+            accessible-role: region;
+            accessible-label: "AGT.PRF.210.502.DSK";
+            accessible-value: AgtBridge.hub-delegated-summary;
+            Text {
+                text: AgtBridge.hub-delegated-summary == "idle" ? "No delegated tasks in this chat." : AgtBridge.hub-delegated-summary;
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                wrap: word-wrap;
+            }
+        }
+
+        device-picker := SurfaceCard {
+            heading: "Run on device";
+            accessible-role: combobox;
+            accessible-label: "AGT.CMD.210.204.DSK";
+            accessible-value: AgtBridge.schedule-device-picker-value();
+            Text {
+                text: AgtBridge.schedule-device-picker == "" ? "Pick the device that runs this schedule." : AgtBridge.schedule-device-picker;
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                wrap: word-wrap;
+            }
+        }
+    }
+}

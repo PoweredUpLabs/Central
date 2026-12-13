@@ -1,4 +1,4 @@
-//! Host-side plugin registry (`ENG.XRT.010.201.COR`, MCP routing `ENG.XRT.510.501.COR`).
+//! Host-side plugin registry (`ENG.EXT.010.201.COR`, MCP routing `ENG.EXT.510.501.COR`).
 //!
 //! Central's shell builds one [`PluginHost`], registers its compiled-in plugins and asks it
 //! for the Marketplace catalog and for each seam's contributions. Every call into a plugin

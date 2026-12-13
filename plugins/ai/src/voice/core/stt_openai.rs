@@ -1,4 +1,4 @@
-//! Dewey: `PLG.AIX.610.103.COR` — OpenAI-compatible HTTP speech-to-text.
+//! Dewey: `AGT.VCE.610.103.COR` — OpenAI-compatible HTTP speech-to-text.
 //!
 //! Uploads a mono 16 kHz WAV segment to `POST /v1/audio/transcriptions`.
 

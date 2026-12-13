@@ -1,4 +1,4 @@
-//! Child-process supervisor for CLI agents and outside MCP servers (`PLG.AIX.660.201.COR`).
+//! Child-process supervisor for CLI agents and outside MCP servers (`AGT.RUN.660.201.COR`).
 //!
 //! CLI agents spoken to over ACP and outside MCP servers on stdio are the owner's own
 //! installed programs. Central starts them, talks to them over their pipes and must be

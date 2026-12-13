@@ -261,7 +261,7 @@ fn vault_data_dir_from_env(
         return PathBuf::from(custom);
     }
     if cfg!(windows) {
-        // `%APPDATA%\Central` (SHL.HST.030.002.WIN); never a path relative to the working folder.
+        // `%APPDATA%\Central` (SHL.ENT.030.002.WIN); never a path relative to the working folder.
         return host_linux::app_dirs_for(host_linux::HostOs::Windows, &|key| env(key)).data;
     }
     host_linux::app_dirs_for(host_linux::HostOs::Unix, &|key| env(key))
@@ -994,7 +994,7 @@ pub fn wire_live_vault(
     wire_settings_privacy_shell(window, vault.clone());
     // SHL.TOP.120.101 / 120.201: top bar search and Ctrl+K run full-text search.
     wire_marketplace_packs(window, vault.clone());
-    // ENG.XRT.010.201.COR: plugins read and write this vault through `ShellHost`.
+    // ENG.EXT.010.201.COR: plugins read and write this vault through `ShellHost`.
     plugins::runtime().connect_vault(vault.clone());
     // MKT.PLG / MKT.TOL: Plugins and Tools tabs list the registry (split by category).
     marketplace_plugins::wire_marketplace_plugins(window, plugins::runtime());
@@ -1797,7 +1797,7 @@ mod tests {
     }
 
     #[test]
-    fn shl_hst_010_003_font_catalog_embeds_icon_svgs() {
+    fn shl_ent_010_003_font_catalog_embeds_icon_svgs() {
         let catalog = load_shell_font_catalog();
         assert_eq!(catalog.ui_family, shell_fonts::UI_FONT_FAMILY);
         assert_eq!(catalog.icon_set, "Central Icons");

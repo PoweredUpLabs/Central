@@ -37,7 +37,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let forward_link = cli.forward_link.clone();
 
-    // Crash reports on every OS (SHL.HST.030.002.WIN on Windows: %LOCALAPPDATA%\Central\state\crash).
+    // Crash reports on every OS (SHL.ENT.030.002.WIN on Windows: %LOCALAPPDATA%\Central\state\crash).
     let host_dirs = central_shell::app_dirs(&|key| std::env::var(key).ok());
     central_shell::install_panic_report(&host_dirs);
 

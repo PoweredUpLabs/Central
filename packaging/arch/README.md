@@ -1,6 +1,6 @@
 # Arch / Omarchy packages
 
-**Dewey:** platform `LNX` · proposed `ENG.OPS.060.101.LNX`
+**Dewey:** platform `LNX` · proposed `DEV.OPS.060.101.LNX`
 
 **Status:** Building. `scripts/release.sh` makes the pacman package, tarball and smoke-test binary into `releases/<stamp>/arch/`.
 

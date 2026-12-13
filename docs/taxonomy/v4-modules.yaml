@@ -4,7 +4,8 @@ schemaVersion: 4
 segment: MMM
 modules:
   SHL:
-    - { code: HST, name: Window Host & Design Tokens }
+    - { code: ENT, name: Vault Entry (was HST Window Host & Design Tokens) }
+    - { code: PNL, name: Panels (was CVS.PNL Plugin panels) }
     - { code: CHN, name: Zone 1 Channels Rail }
     - { code: SPC, name: Zone 2 Space Sidebar }
     - { code: TOP, name: Zone 3 Topbar }
@@ -15,11 +16,13 @@ modules:
     - { code: BLK, name: Block Editor Canvas }
     - { code: QRY, name: Query Views Engine }
     - { code: SHR, name: Privacy & sharing }
-    - { code: PNL, name: Plugin panels }
     - { code: SCM, name: Schema, Types & Templates }
   AGT:
+    - { code: RUN, name: Agent Run (was PLG.AIX Central AI plugin), localPath: plugins/ai }
+    - { code: VCE, name: Voice Providers (was PLG.VCE) }
+    - { code: CTK, name: Central Talk (was PLG.CTK) }
     - { code: CMD, name: Global Pepper HQ Space }
-    - { code: OBJ, name: Space-Scoped Agent Object View }
+    - { code: PRF, name: Space-Scoped Agent Profile }
     - { code: DRW, name: Slide-Over Co-Pilot Drawer }
     - { code: RTR, name: Dual Model Router & Memory, localPath: plugins/ai/src/agent/pepper.rs }
     - { code: ARB, name: CRDT Conflict Arbiter }
@@ -37,7 +40,6 @@ modules:
   TOL:
     - { code: LDG, name: Ledger-Finance, localPath: extensions/tool-ledger-finance }
     - { code: BIL, name: Billbot Invoicing, localPath: extensions/tool-billbot }
-    - { code: TIM, name: Time-Engine, localPath: extensions/tool-time-engine }
     - { code: VOT, name: Community-Engine Voting, localPath: extensions/tool-community-engine }
     - { code: CAL, name: Finance & Tax Calculators }
   PCK:
@@ -51,7 +53,7 @@ modules:
     - { code: NFC, name: Solana-NFC Hardware, localPath: extensions/hw-solana-nfc, subtype: connector }
     - { code: MED, name: Media-Automation, localPath: extensions/hw-media-automation, subtype: connector }
     - { code: ATP, name: Anytype MCP, localPath: extensions/conn-anytype-mcp, subtype: connector }
-    - { code: AIX, name: Central AI plugin, localPath: plugins/ai }
+    - { code: TPO, name: Tempo (was TOL.TIM Time-Engine), localPath: extensions/tool-time-engine }
   HUB:
     - { code: CUS, name: Custom User-Hosted Hub }
     # Third-party hub MMM codes registered when published (none pre-seeded).
@@ -60,7 +62,8 @@ modules:
     - { code: SYN, name: P2P Sync & UCAN, localPath: crates/db-sync }
     - { code: CAS, name: CAS Media, localPath: crates/storage-cas }
     - { code: VEC, name: Vector Store, localPath: plugins/ai/src/memory }
-    - { code: XRT, name: Wasm/IPC Host, localPath: crates/ext-runtime }
+    - { code: EXT, name: Extension Host (was XRT Wasm/IPC Host), localPath: crates/ext-runtime }
     - { code: SRV, name: Headless Docker / NAS Server Node, localPath: apps/server-node }
-    - { code: QAH, name: Smoke QA }
-    - { code: OPS, name: DevOps & Docs }
+  DEV:
+    - { code: TST, name: Smoke Tests (was ENG.QAH Smoke QA) }
+    - { code: OPS, name: DevOps & Docs (was ENG.OPS) }

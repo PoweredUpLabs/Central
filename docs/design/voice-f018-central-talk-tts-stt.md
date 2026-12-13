@@ -3,7 +3,7 @@
 **Work item:** [CNTRL-F-018 / #144](https://github.com/PoweredUpLabs/Central/issues/144)  
 **Epic:** [CNTRL-F-022 / #169](https://github.com/PoweredUpLabs/Central/issues/169)  
 **Design owner:** Grok (spec + design; draft PRs to `staging`)  
-**Dewey:** `AGT.DRW.210.502.DSK`, `AGT.DRW.150.301.DSK`, `AGT.DRW.110.101.DSK`, `PLG.AIX.610.103.COR`, `PLG.AIX.630.104.COR`
+**Dewey:** `AGT.DRW.210.502.DSK`, `AGT.DRW.150.301.DSK`, `AGT.DRW.110.101.DSK`, `AGT.VCE.610.103.COR`, `AGT.VCE.630.104.COR`
 
 ## Architecture overview
 
@@ -32,8 +32,8 @@ InputPipeline  SpeechToText  AgentProvider  split_sentences  TtsEngine
 
 | Surface | Protocol | Purpose |
 | --- | --- | --- |
-| `POST /v1/audio/transcriptions` | HTTP (OpenAI-compatible) | Remote STT (`PLG.AIX.610.103`) — WAV upload of VAD segment |
-| `POST /v1/audio/speech` | HTTP (OpenAI-compatible) | Remote TTS (`PLG.AIX.630.104`) |
+| `POST /v1/audio/transcriptions` | HTTP (OpenAI-compatible) | Remote STT (`AGT.VCE.610.103`) — WAV upload of VAD segment |
+| `POST /v1/audio/speech` | HTTP (OpenAI-compatible) | Remote TTS (`AGT.VCE.630.104`) |
 | `SpeechToText` / `TtsEngine` traits | In-process | Local Whisper (#150 / `610.101–102`), Edge, Piper fallback chain |
 | `Host::secret` / `set_secret` | Plugin host (#213) | `voice.stt.api_key`, `voice.tts.api_key` — never in `voice.env` or logs |
 | `voice.env` | File in config dir | `STT_BASE_URL`, `STT_MODEL`, `TTS_*`, `VOICE_MODE`, `VOICE_STOP_PHRASE`, etc. |
@@ -86,28 +86,28 @@ Each PR targets `staging`. Use work item **`CNTRL-F-018`** in the title. Run **n
 
 **Scope**
 
-- `plugins/ai/src/voice/core/stt_openai.rs` (`PLG.AIX.610.103.COR`).
-- `plugins/ai/src/voice/core/tts/openai.rs` (`PLG.AIX.630.104.COR`); wire into `FallbackTts` ahead of Edge/Piper when env/settings set.
+- `plugins/ai/src/voice/core/stt_openai.rs` (`AGT.VCE.610.103.COR`).
+- `plugins/ai/src/voice/core/tts/openai.rs` (`AGT.VCE.630.104.COR`); wire into `FallbackTts` ahead of Edge/Piper when env/settings set.
 - Mock HTTP tests in `plugins/ai/tests/voice_openai.rs`.
 
 **Dewey**
 
-- `PLG.AIX.610.103.COR`, `PLG.AIX.630.104.COR`.
+- `AGT.VCE.610.103.COR`, `AGT.VCE.630.104.COR`.
 
 **Tests**
 
 ```bash
 cargo fmt --all --check
 cargo clippy -p central-plugin-ai -- -D warnings
-cargo test -p central-plugin-ai plg_aix_610_103
-cargo test -p central-plugin-ai plg_aix_630_104
+cargo test -p central-plugin-ai agt_vce_610_103
+cargo test -p central-plugin-ai agt_vce_630_104
 cargo test -p central-plugin-ai --test voice_openai
 ```
 
 **How to verify**
 
 - Unit tests hit mock `POST /v1/audio/transcriptions` and `/v1/audio/speech` with WAV/MP3 fixtures.
-- Existing `plg_aix_650_102_*` (barge-in) still passes unchanged.
+- Existing `agt_ctk_650_102_*` (barge-in) still passes unchanged.
 
 ---
 
@@ -127,13 +127,13 @@ cargo test -p central-plugin-ai --test voice_openai
 
 **Dewey**
 
-- Reuses `PLG.AIX.650.101`, `650.102`, `640.102`; no new module codes unless proposed in issue Dewey block.
+- Reuses `AGT.CTK.650.101`, `650.102`, `640.102`; no new module codes unless proposed in issue Dewey block.
 
 **Tests**
 
 ```bash
-cargo test -p central-plugin-ai plg_aix_650_101
-cargo test -p central-plugin-ai plg_aix_650_102
+cargo test -p central-plugin-ai agt_ctk_650_101
+cargo test -p central-plugin-ai agt_ctk_650_102
 cargo test -p central-plugin-ai voice_app
 ```
 
@@ -224,7 +224,7 @@ SLINT_EMIT_DEBUG_INFO=1 cargo test -p central-shell --features plugin-ai --all-t
 - [ ] STT/TTS grantees visible on Privacy & sharing; disabling blocks next turn with a clear message.
 - [ ] Secrets only via `Host::set_secret`; non-secrets in `voice.env`.
 - [ ] `cargo build -p central-shell` without `plugin-ai` links no `cpal` / voice code.
-- [ ] Dewey UI tests: `agt_drw_210_502`, `agt_drw_150_301`, `agt_drw_110_101`; Rust tests `plg_aix_610_103_*`, `plg_aix_630_104_*`.
+- [ ] Dewey UI tests: `agt_drw_210_502`, `agt_drw_150_301`, `agt_drw_110_101`; Rust tests `agt_vce_610_103_*`, `agt_vce_630_104_*`.
 - [ ] Manual: new section in `docs/testing/voice-staging-manual-checklist.md`; line added to #159.
 
 ## Out of scope

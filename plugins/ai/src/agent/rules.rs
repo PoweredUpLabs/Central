@@ -1,4 +1,4 @@
-//! Rules: plain-text instructions an owner keeps per Space (`PLG.AIX.510.501.COR`,
+//! Rules: plain-text instructions an owner keeps per Space (`AGT.RUN.510.501.COR`,
 //! CNTRL-F-015 / #141).
 //!
 //! A **Rule** object holds one instruction in **Rule text** and, optionally, the Agent it is

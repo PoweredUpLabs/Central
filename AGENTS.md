@@ -29,7 +29,8 @@ data model, guardrails; wins over the guide).
 
 ## 2. Before you start
 
-1. Branch from `staging` (or from an open PR's branch if your work depends on it).
+1. `git fetch` first, then branch from the latest `staging` (or from an open
+   PR's branch if your work depends on it).
 2. Read [`docs/status/current-focus.md`](docs/status/current-focus.md) and the
    top of [`CHANGELOG.md`](CHANGELOG.md), then list open PRs. If an open PR
    already changes the file you need, build on it or wait; don't redo it.
@@ -46,7 +47,7 @@ data model, guardrails; wins over the guide).
 | `apps/central-shell/ui/design-tokens.slint` | `CentralTokens`: the only source of colours, sizes, type | — |
 | `apps/central-shell/ui/{rsb,topbar,sidebar,views,editor,settings,…}` | UI by area (`rsb` = right sidebar) | — |
 | `apps/server-node` | Headless sync node for a NAS or Docker (sealed store, iroh peer, HTTP) | `src/main.rs`, `Dockerfile` |
-| `crates/db-core` | Vault, objects, types, properties, queries (SQLite index + Automerge docs). Also holds the repo-wide `eng_ops_*` gate tests | `src/lib.rs`, `src/schema/`, `tests/` |
+| `crates/db-core` | Vault, objects, types, properties, queries (SQLite index + Automerge docs). Also holds the repo-wide `dev_ops_*` gate tests | `src/lib.rs`, `src/schema/`, `tests/` |
 | `crates/ui-bridge` | Turns vault data into Slint models | `src/lib.rs`, `src/contracts.rs` |
 | `crates/editor-block` | Block editor model | `src/lib.rs` |
 | `crates/storage-cas` | BLAKE3 content-addressed file storage | `src/lib.rs` |
@@ -108,16 +109,16 @@ release-profile builds.
 
 ### Repo gate tests (they fail on docs drift, not just code)
 
-These live in `crates/db-core/tests/eng_ops_*.rs` and check the repo itself:
+These live in `crates/db-core/tests/dev_ops_*.rs` and check the repo itself:
 
-- `eng_ops_010_101`: every Dewey ID used in `apps/`, `crates/`, `extensions/`
+- `dev_ops_010_101`: every Dewey ID used in `apps/`, `crates/`, `extensions/`
   is documented in `docs/taxonomy/`, `docs/roadmap.md` or `docs/sprint-plan.md`.
   `docs/testing/dewey-undocumented-allowlist.txt` may only shrink.
-- `eng_ops_020_102`: every roadmap ID has exactly one test.
+- `dev_ops_020_102`: every roadmap ID has exactly one test.
   `docs/testing/id-test-exceptions.txt` lists the known gaps; don't hide new ones.
-- `eng_ops_020_202`: `cargo-test.yml` and `omarchy.yml` gate PRs into `staging`;
+- `dev_ops_020_202`: `cargo-test.yml` and `omarchy.yml` gate PRs into `staging`;
   other workflows stay `workflow_dispatch` only.
-- `eng_ops_080_101`: plugin layout. Plugins depend only on `central-plugin-sdk`;
+- `dev_ops_080_101`: plugin layout. Plugins depend only on `central-plugin-sdk`;
   `docs/testing/plugin-core-deps-exceptions.txt` may only shrink.
 
 ## 5. Branches, PRs and the board
@@ -125,6 +126,10 @@ These live in `crates/db-core/tests/eng_ops_*.rs` and check the repo itself:
 - **Work goes to `staging`.** Branch from `staging`, open the PR against
   `staging`. Never push to `main` (release only). Don't force-push or rebase
   someone else's branch.
+- **Rebase on staging twice.** Run `git fetch` and rebase your own branch on
+  the latest `staging` before you start work and again just before you open
+  the PR, so it merges cleanly and you never redo or undo work already on
+  `staging`.
 - **0.1.0 is the MVP.** Until it ships, finished work merges into `staging`
   quickly; bug testing and fixes follow on `staging`.
 - **Merge conflicts: `staging` wins.** Resolve toward what's on `staging`. If
@@ -183,7 +188,8 @@ scheme is [`docs/taxonomy/dewey-v2-historical.md`](docs/taxonomy/dewey-v2-histor
   **scratchpad** for incremental changes marked **(proposed)**. **Agents propose in
   `dewey-proposed.md` and never promote into `dewey.md` without Powerline’s explicit
   approval** — then bump semver, changelog both files, and mirror Figma (§6 parity).
-  See **Workflow** at the top of each taxonomy file.
+  Every code change also gets a row in [`docs/taxonomy/CHANGELOG.md`](docs/taxonomy/CHANGELOG.md)
+  (the Dewey changelog) in the same commit. See **Workflow** at the top of each taxonomy file.
 - **Nobody invents a code.** A new code is proposed: write it in the issue's
   `## Dewey` block with `(proposed)` and in
   [`docs/taxonomy/dewey-proposed.md`](docs/taxonomy/dewey-proposed.md). It is

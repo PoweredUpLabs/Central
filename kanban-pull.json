@@ -190,7 +190,7 @@
           {
             "content": {
               "__typename": "Issue",
-              "body": "**Work item:** `CNTRL-T-001` (Chore or task)\n**Dewey code:** `ENG.OPS.020.202.BLD`\n**Board priority:** 1 (lower goes first)\n\n## Notes\n\nGitHub Actions cannot run because of billing; checks are being run locally.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "body": "**Work item:** `CNTRL-T-001` (Chore or task)\n**Dewey code:** `DEV.OPS.020.202.BLD`\n**Board priority:** 1 (lower goes first)\n\n## Notes\n\nGitHub Actions cannot run because of billing; checks are being run locally.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
               "closedByPullRequestsReferences": {
                 "nodes": []
               },
@@ -250,7 +250,7 @@
           {
             "content": {
               "__typename": "Issue",
-              "body": "**Work item:** `CNTRL-T-002` (Chore or task)\n**Dewey code:** `ENG.OPS.020.203.BLD`\n**Board priority:** 2 (lower goes first)\n\n## Notes\n\nBoth search .github/workflows/linux-release.yml for packaging steps that PR #74 moved into scripts/release.sh.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "body": "**Work item:** `CNTRL-T-002` (Chore or task)\n**Dewey code:** `DEV.OPS.020.203.BLD`\n**Board priority:** 2 (lower goes first)\n\n## Notes\n\nBoth search .github/workflows/linux-release.yml for packaging steps that PR #74 moved into scripts/release.sh.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
               "closedByPullRequestsReferences": {
                 "nodes": []
               },
@@ -310,7 +310,7 @@
           {
             "content": {
               "__typename": "Issue",
-              "body": "**Work item:** `CNTRL-B-001` (Bug)\n**Dewey code:** `ENG.OPS.020.203.BLD`\n**Board priority:** 3 (lower goes first)\n**Found in:** not recorded on the board\n\n## Notes\n\nThe script only accepts stamps shaped like vYY.MM.DD or vYY.MM.DDbX.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "body": "**Work item:** `CNTRL-B-001` (Bug)\n**Dewey code:** `DEV.OPS.020.203.BLD`\n**Board priority:** 3 (lower goes first)\n**Found in:** not recorded on the board\n\n## Notes\n\nThe script only accepts stamps shaped like vYY.MM.DD or vYY.MM.DDbX.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
               "closedByPullRequestsReferences": {
                 "nodes": []
               },
@@ -370,7 +370,7 @@
           {
             "content": {
               "__typename": "Issue",
-              "body": "**Work item:** `CNTRL-T-003` (Chore or task)\n**Dewey code:** `ENG.OPS.020.203.BLD`\n**Board priority:** 4 (lower goes first)\n\n## Notes\n\nWithout an epoch bump pacman treats 26.12.02b3 as newer than 0.1.0.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "body": "**Work item:** `CNTRL-T-003` (Chore or task)\n**Dewey code:** `DEV.OPS.020.203.BLD`\n**Board priority:** 4 (lower goes first)\n\n## Notes\n\nWithout an epoch bump pacman treats 26.12.02b3 as newer than 0.1.0.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
               "closedByPullRequestsReferences": {
                 "nodes": []
               },
@@ -430,7 +430,7 @@
           {
             "content": {
               "__typename": "Issue",
-              "body": "**Work item:** `CNTRL-B-002` (Bug)\n**Dewey code:** `SHL.HST.095.202.LNX`\n**Board priority:** 5 (lower goes first)\n**Found in:** v26.12.03b1\n\n## Notes\n\ncentral --version on the v26.12.03b1 build prints 'central 0.1.0'; scripts/release.sh does not write the release stamp into the app.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "body": "**Work item:** `CNTRL-B-002` (Bug)\n**Dewey code:** `SHL.ENT.095.202.LNX`\n**Board priority:** 5 (lower goes first)\n**Found in:** v26.12.03b1\n\n## Notes\n\ncentral --version on the v26.12.03b1 build prints 'central 0.1.0'; scripts/release.sh does not write the release stamp into the app.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
               "closedByPullRequestsReferences": {
                 "nodes": []
               },
@@ -490,7 +490,7 @@
           {
             "content": {
               "__typename": "Issue",
-              "body": "**Work item:** `CNTRL-B-003` (Bug)\n**Dewey code:** `SHL.HST.096.202.LNX`\n**Board priority:** 6 (lower goes first)\n**Found in:** not recorded on the board\n\n## Notes\n\nThe in-app update notice ranks a nightly build as newer.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "body": "**Work item:** `CNTRL-B-003` (Bug)\n**Dewey code:** `SHL.ENT.096.202.LNX`\n**Board priority:** 6 (lower goes first)\n**Found in:** not recorded on the board\n\n## Notes\n\nThe in-app update notice ranks a nightly build as newer.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
               "closedByPullRequestsReferences": {
                 "nodes": []
               },
@@ -614,7 +614,7 @@
           {
             "content": {
               "__typename": "Issue",
-              "body": "**Work item:** `CNTRL-T-007` (Chore or task)\n**Dewey code:** `ENG.QAH.030.101.BLD`\n**Board priority:** 7 (lower goes first)\n\n## Notes\n\nAudit which features in test build v26.12.03b2 actually work and which are stubs.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "body": "**Work item:** `CNTRL-T-007` (Chore or task)\n**Dewey code:** `DEV.TST.030.101.BLD`\n**Board priority:** 7 (lower goes first)\n\n## Notes\n\nAudit which features in test build v26.12.03b2 actually work and which are stubs.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
               "closedByPullRequestsReferences": {
                 "nodes": []
               },
@@ -858,7 +858,7 @@
           {
             "content": {
               "__typename": "Issue",
-              "body": "**Work item:** `CNTRL-T-004` (Chore or task)\n**Dewey code:** `SHL.HST.010.002.DSK`\n**Board priority:** 11 (lower goes first)\n\n## Notes\n\nPR #77 (Remove Material Design) is open; check whether it covers this.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "body": "**Work item:** `CNTRL-T-004` (Chore or task)\n**Dewey code:** `SHL.ENT.010.002.DSK`\n**Board priority:** 11 (lower goes first)\n\n## Notes\n\nPR #77 (Remove Material Design) is open; check whether it covers this.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
               "closedByPullRequestsReferences": {
                 "nodes": []
               },
@@ -978,7 +978,7 @@
           {
             "content": {
               "__typename": "Issue",
-              "body": "**Work item:** `CNTRL-T-005` (Chore or task)\n**Dewey code:** `SHL.HST.010.003.DSK`\n**Board priority:** 13 (lower goes first)\n\n## Notes\n\nSwap the 17 placeholder icons.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "body": "**Work item:** `CNTRL-T-005` (Chore or task)\n**Dewey code:** `SHL.ENT.010.003.DSK`\n**Board priority:** 13 (lower goes first)\n\n## Notes\n\nSwap the 17 placeholder icons.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
               "closedByPullRequestsReferences": {
                 "nodes": []
               },
@@ -1098,7 +1098,7 @@
           {
             "content": {
               "__typename": "Issue",
-              "body": "**Work item:** `CNTRL-T-006` (Chore or task)\n**Dewey code:** `ENG.OPS.010.101.BLD`\n**Board priority:** 15 (lower goes first)\n\n## Notes\n\nRecord the new codes from Figma in the Dewey docs.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "body": "**Work item:** `CNTRL-T-006` (Chore or task)\n**Dewey code:** `DEV.OPS.010.101.BLD`\n**Board priority:** 15 (lower goes first)\n\n## Notes\n\nRecord the new codes from Figma in the Dewey docs.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
               "closedByPullRequestsReferences": {
                 "nodes": []
               },
@@ -1398,7 +1398,7 @@
           {
             "content": {
               "__typename": "Issue",
-              "body": "**Work item:** `CNTRL-F-001` (Feature)\n**Dewey code:** `SHL.HST.030.001.WIN`\n**Board priority:** 20 (lower goes first)\n\n## Notes\n\nPost-MVP: off the MVP for now, stays on the roadmap. UI design to be done later in the Figma file Central — Screens & Workflows (Dewey v4). Note: the release workflow has a Windows .exe job, but it only runs through GitHub Actions.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
+              "body": "**Work item:** `CNTRL-F-001` (Feature)\n**Dewey code:** `SHL.ENT.030.001.WIN`\n**Board priority:** 20 (lower goes first)\n\n## Notes\n\nPost-MVP: off the MVP for now, stays on the roadmap. UI design to be done later in the Figma file Central — Screens & Workflows (Dewey v4). Note: the release workflow has a Windows .exe job, but it only runs through GitHub Actions.\n\n---\nCopied from the Central board in Anytype (Powerline space). ID format: `docs/taxonomy/work-item-ids.md`.\n",
               "closedByPullRequestsReferences": {
                 "nodes": []
               },
@@ -1822,7 +1822,7 @@
           {
             "content": {
               "__typename": "Issue",
-              "body": "**Work item:** `CNTRL-F-014` (Feature)\n**Dewey code:** `AGT.DRW.210.501.DSK`\n**Board priority:** 27 (lower goes first)\n**Spec:** [Central Agent Hub: bring your own AI](https://claude.ai/artifact/LSzAWarut1H2Uex7HCCXnH) (Claude Doc)\n\nBlocked by CNTRL-F-013\n\n## What\n\nOpen an Agent object and chat with any OpenAI-compatible provider (Ollama, llama.cpp server, LM Studio, OpenRouter, Gemini's OpenAI endpoint, OpenAI). The agent can create and link objects through the same tools as CNTRL-F-013.\n\n## Scope\n\n- `AgentProvider` trait in `crates/agent-pepper` (kind, capabilities, start, send as an event stream, cancel).\n- OpenAI-compatible adapter: base URL, key, model, tool calls; Pepper runs the tool loop.\n- Provider settings live on a Connector object of kind agent provider; the key is sealed and kept out of prompts and traces (`AGT.OBJ.110.405.DSK`).\n- Agent chat is a Conversation object; chat drawer from the Figma team library in Anytype's look.\n- Agent header controls: prompt, model, routing, scoped Spaces, tool grants (`AGT.OBJ.110.401`-`404`).\n\n## Done when\n\nPowerline chats with a local and a cloud model from an Agent object, and the agent creates a linked task.\n\n## Rules\n\n- Properties, never \"relations\". New types and properties start as class `pack` with rows in `docs/content-model/`.\n- Dewey code on every component and feature; screens from the Figma team library in Anytype's look.\n- Checks run locally on Deandra; merge to `staging`.\n\n---\nPart of the Agent Hub (bring your own AI) pack, `UNCODED · Agent Hub pack` until a code is approved. ID format: `docs/taxonomy/work-item-ids.md`.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+              "body": "**Work item:** `CNTRL-F-014` (Feature)\n**Dewey code:** `AGT.DRW.210.501.DSK`\n**Board priority:** 27 (lower goes first)\n**Spec:** [Central Agent Hub: bring your own AI](https://claude.ai/artifact/LSzAWarut1H2Uex7HCCXnH) (Claude Doc)\n\nBlocked by CNTRL-F-013\n\n## What\n\nOpen an Agent object and chat with any OpenAI-compatible provider (Ollama, llama.cpp server, LM Studio, OpenRouter, Gemini's OpenAI endpoint, OpenAI). The agent can create and link objects through the same tools as CNTRL-F-013.\n\n## Scope\n\n- `AgentProvider` trait in `crates/agent-pepper` (kind, capabilities, start, send as an event stream, cancel).\n- OpenAI-compatible adapter: base URL, key, model, tool calls; Pepper runs the tool loop.\n- Provider settings live on a Connector object of kind agent provider; the key is sealed and kept out of prompts and traces (`AGT.PRF.110.405.DSK`).\n- Agent chat is a Conversation object; chat drawer from the Figma team library in Anytype's look.\n- Agent header controls: prompt, model, routing, scoped Spaces, tool grants (`AGT.PRF.110.401`-`404`).\n\n## Done when\n\nPowerline chats with a local and a cloud model from an Agent object, and the agent creates a linked task.\n\n## Rules\n\n- Properties, never \"relations\". New types and properties start as class `pack` with rows in `docs/content-model/`.\n- Dewey code on every component and feature; screens from the Figma team library in Anytype's look.\n- Checks run locally on Deandra; merge to `staging`.\n\n---\nPart of the Agent Hub (bring your own AI) pack, `UNCODED · Agent Hub pack` until a code is approved. ID format: `docs/taxonomy/work-item-ids.md`.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
               "closedByPullRequestsReferences": {
                 "nodes": []
               },
@@ -2010,7 +2010,7 @@
           {
             "content": {
               "__typename": "Issue",
-              "body": "**Work item:** `CNTRL-F-017` (Feature)\n**Dewey code:** `AGT.CMD.210.201.DSK`\n**Board priority:** 30 (lower goes first)\n**Spec:** [Central Agent Hub: bring your own AI](https://claude.ai/artifact/LSzAWarut1H2Uex7HCCXnH) (Claude Doc)\n\nBlocked by CNTRL-F-016\n\n## What\n\nOne front door: an Agent Hub dashboard and a front-desk agent that hands work to other agents and reports back.\n\n## Scope\n\n- Dashboard Space with widgets: agents with status and provider, Waiting on you, Kanban of Tasks assigned to agents, recent runs, usage per provider.\n- `delegate` tool: creates a Task assigned to another agent, linked to the Conversation; results post back (`AGT.OBJ.210.502.DSK`).\n- Layout from the Figma team library, matched to Anytype.\n\n## Done when\n\nFrom one chat, Powerline asks for work that lands as a task on another agent, and its result comes back to that chat.\n\n## Rules\n\n- Properties, never \"relations\". New types and properties start as class `pack` with rows in `docs/content-model/`.\n- Dewey code on every component and feature; screens from the Figma team library in Anytype's look.\n- Checks run locally on Deandra; merge to `staging`.\n\n---\nPart of the Agent Hub (bring your own AI) pack, `UNCODED · Agent Hub pack` until a code is approved. ID format: `docs/taxonomy/work-item-ids.md`.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+              "body": "**Work item:** `CNTRL-F-017` (Feature)\n**Dewey code:** `AGT.CMD.210.201.DSK`\n**Board priority:** 30 (lower goes first)\n**Spec:** [Central Agent Hub: bring your own AI](https://claude.ai/artifact/LSzAWarut1H2Uex7HCCXnH) (Claude Doc)\n\nBlocked by CNTRL-F-016\n\n## What\n\nOne front door: an Agent Hub dashboard and a front-desk agent that hands work to other agents and reports back.\n\n## Scope\n\n- Dashboard Space with widgets: agents with status and provider, Waiting on you, Kanban of Tasks assigned to agents, recent runs, usage per provider.\n- `delegate` tool: creates a Task assigned to another agent, linked to the Conversation; results post back (`AGT.PRF.210.502.DSK`).\n- Layout from the Figma team library, matched to Anytype.\n\n## Done when\n\nFrom one chat, Powerline asks for work that lands as a task on another agent, and its result comes back to that chat.\n\n## Rules\n\n- Properties, never \"relations\". New types and properties start as class `pack` with rows in `docs/content-model/`.\n- Dewey code on every component and feature; screens from the Figma team library in Anytype's look.\n- Checks run locally on Deandra; merge to `staging`.\n\n---\nPart of the Agent Hub (bring your own AI) pack, `UNCODED · Agent Hub pack` until a code is approved. ID format: `docs/taxonomy/work-item-ids.md`.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
               "closedByPullRequestsReferences": {
                 "nodes": []
               },

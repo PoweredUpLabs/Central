@@ -1,4 +1,4 @@
-//! Plugin setup modal (`CVS.PNL.030.001.DSK`, `CVS.PNL.030.201.DSK`, CNTRL-F-050, #263).
+//! Plugin setup modal (`SHL.PNL.030.001.DSK`, `SHL.PNL.030.201.DSK`, CNTRL-F-050, #263).
 //!
 //! Draws a plugin's `PanelView` in a centred modal and sends its node events back through the
 //! plugin registry on the plugin worker thread. The step header and footer come from the SDK's
@@ -9,7 +9,7 @@
 //! - Cancel always closes the modal. Done closes it unless the plugin opened another panel
 //!   while handling the press (the bank setup opens the connected banks list).
 //! - A plain panel (no step node) shows in the same frame until the Zone 4 panel host
-//!   (`CVS.PNL.010`, #213) exists.
+//!   (`SHL.PNL.010`, #213) exists.
 
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};

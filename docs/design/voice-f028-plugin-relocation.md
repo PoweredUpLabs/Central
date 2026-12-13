@@ -4,7 +4,7 @@
 **Implementation tracker:** [CNTRL-F-053 / #282](https://github.com/PoweredUpLabs/Central/issues/282)  
 **Epic:** [#169 CNTRL-F-022](https://github.com/PoweredUpLabs/Central/issues/169)  
 **Design owner:** Grok  
-**Primary Dewey module:** `PLG.AIX` → `plugins/ai/`
+**Primary Dewey module:** `AGT.RUN` → `plugins/ai/`
 
 This document is the **build spec** for moving `voice-core`, `voice-server`, and shell voice UI into the optional AI plugin. Full Agent Hub migration (agent-pepper, MCP, Pepper UI) shares the same plugin crate — see #187 scope steps 1–8; this doc emphasizes **voice paths and APIs** needed by [#144](voice-f018-central-talk-tts-stt.md).
 
@@ -26,7 +26,7 @@ plugins/ai/
   src/bin/voice-server.rs, central-talk-tray.rs, central-mcp.rs
 ```
 
-After step 5, **core** has no `crates/voice-*`, no embedded voice spawn in `main.rs`, and `ENG.OPS.080.102` enforces AI-free shell (step 8).
+After step 5, **core** has no `crates/voice-*`, no embedded voice spawn in `main.rs`, and `DEV.OPS.080.102` enforces AI-free shell (step 8).
 
 ## API surfaces
 
@@ -38,7 +38,7 @@ After step 5, **core** has no `crates/voice-*`, no embedded voice spawn in `main
 | `central-talk-tray` | plugin binary (`talk-tray` feature) | Replaces shell `--voice-dashboard` / `--voice-settings` flags |
 | `voice.env` | config dir | Loaded in `AiPlugin::activate` |
 | `VOICE_API_KEY`, `VOICE_BIND_ADDR`, etc. | env | See `plugins/ai/voice.env.example` |
-| MCP HTTP | `local-api` mount | `plugin-ai` feature; registry tools (#213 `ENG.XRT.510.501`) |
+| MCP HTTP | `local-api` mount | `plugin-ai` feature; registry tools (#213 `ENG.EXT.510.501`) |
 | Plugin `Host` | `central-plugin-sdk` | query, secrets, MCP — no voice-specific HTTP in core |
 
 OpenAI **audio** endpoints (`/v1/audio/transcriptions`, `/v1/audio/speech`) are **clients** implemented in F-018 (`stt_openai.rs`, `tts/openai.rs`), not servers in Central.
@@ -51,9 +51,9 @@ OpenAI **audio** endpoints (`/v1/audio/transcriptions`, `/v1/audio/speech`) are 
 | `crates/voice-server/src/**` | `plugins/ai/src/voice/server/**` |
 | `apps/central-shell/src/voice*.rs` | `plugins/ai/src/voice/ui/**` |
 | `apps/central-shell/ui/voice/**` | `plugins/ai/ui/voice/**` |
-| `VC.*` Dewey strings | `PLG.AIX.6xx` table in #187 decision 9 |
+| `VC.*` Dewey strings | `AGT.RUN.6xx` table in #187 decision 9 |
 
-**VC → PLG.AIX (summary):** signal processing `600.1xx`, Whisper STT `610.1xx` (#150), voice-server agent `620.5xx`, TTS `630.1xx`, LLM client `640.1xx`, session `650.1xx`, dashboard `210/220`, settings `410`, tray `360`.
+**VC → AGT.RUN (summary):** signal processing `600.1xx`, Whisper STT `610.1xx` (#150), voice-server agent `620.5xx`, TTS `630.1xx`, LLM client `640.1xx`, session `650.1xx`, dashboard `210/220`, settings `410`, tray `360`.
 
 ## Dependencies and blockers
 
@@ -94,8 +94,8 @@ One PR per #187 **step**, merged to `staging` in order unless noted. After each 
 
 **Dewey**
 
-- `PLG.AIX.010.101.COR` — manifest and registration.
-- Extend existing `eng_xrt_010_201_*` cases (#213): host lists compiled-in `ai` plugin with and without `plugin-ai` feature (no second test file).
+- `AGT.RUN.010.101.COR` — manifest and registration.
+- Extend existing `eng_ext_010_201_*` cases (#213): host lists compiled-in `ai` plugin with and without `plugin-ai` feature (no second test file).
 
 **Tests — what to run**
 
@@ -104,8 +104,8 @@ cargo fmt --all --check
 cargo build -p central-shell
 cargo build -p central-shell --features plugin-ai
 cargo test -p central-plugin-ai --test agt_cmd_010
-cargo test -p central-plugin-ai plg_aix_010_101   # after adding manifest test
-cargo test -p db-core eng_xrt_010_201
+cargo test -p central-plugin-ai agt_run_010_101   # after adding manifest test
+cargo test -p db-core eng_ext_010_201
 ```
 
 **How to verify**
@@ -133,14 +133,14 @@ cargo test -p db-core eng_xrt_010_201
 
 **Dewey**
 
-- `SHL.HST.120.101.DSK`, `MKT.PLG.210.201.DSK`, `ENG.XRT.010.201.COR` (extended cases).
+- `SHL.ENT.120.101.DSK`, `MKT.PLG.210.201.DSK`, `ENG.EXT.010.201.COR` (extended cases).
 
 **Tests**
 
 ```bash
-cargo test -p central-shell --test shl_hst_120_101
+cargo test -p central-shell --test shl_ent_120_101
 cargo test -p central-shell --test mkt_tmp_210_201
-cargo test -p db-core eng_xrt_010_201
+cargo test -p db-core eng_ext_010_201
 ```
 
 **How to verify**
@@ -185,7 +185,7 @@ plugin registry tools into `tools/list`, routes `tools/call` through `Host::call
 **Tests**
 
 ```bash
-cargo test -p central-plugin-sdk --features host eng_xrt_510_501
+cargo test -p central-plugin-sdk --features host eng_ext_510_501
 cargo test -p central-plugin-ai --test agt_cmd_010
 ```
 
@@ -206,13 +206,13 @@ cargo test -p central-plugin-ai --test agt_cmd_010
 - Shell: `src/voice*.rs` → `plugins/ai/src/voice/ui/`; `ui/voice/*` → `plugins/ai/ui/voice/`; `build.rs` + `@central` token path; `central-talk-tray` binary to plugin (`talk-tray` feature).
 - `AiPlugin::activate` loads `voice.env`, spawns embedded server (today's `main.rs` behavior).
 - `central-shell` drops `voice-server`, axum 0.8.9, `talk-tray` binary feature, `main.rs` voice spawn and `--voice-dashboard` / `--voice-settings`.
-- Replace every `VC.*` with decision 9 `PLG.AIX.*` in code, tests, `accessible-label`.
+- Replace every `VC.*` with decision 9 `AGT.RUN.*` in code, tests, `accessible-label`.
 - Move `tests/voice_embedded_smoke.rs` → `plugins/ai/tests/`; update `voice-staging-manual-checklist.md`.
 
 **Dewey (voice subset)**
 
-- `PLG.AIX.600.101`–`650.102.COR` (full table in #187 decision 9).
-- `PLG.AIX.210.001`, `210.101`, `220.101`–`220.105`, `410.001`–`410.203`, `360.001.DSK`.
+- `AGT.RUN.600.101`–`650.102.COR` (full table in #187 decision 9).
+- `AGT.RUN.210.001`, `210.101`, `220.101`–`220.105`, `410.001`–`410.203`, `360.001.DSK`.
 
 **Tests — what to run**
 
@@ -247,7 +247,7 @@ cargo test -p central-plugin-ai --test voice_embedded_smoke
 **Scope**
 
 - `ui/agt/*.slint` → `plugins/ai/ui/agt/`; Pepper HQ + Central Talk windows (plugin-owned panels).
-- `db-core/src/sprint33.rs` → `plugins/ai/src/assistant.rs`; `PLG.AIX.010.201` migrates `sprint33_ai.json` on first start.
+- `db-core/src/sprint33.rs` → `plugins/ai/src/assistant.rs`; `AGT.RUN.010.201` migrates `sprint33_ai.json` on first start.
 - `AiPlugin` contributes: Ask Pepper + Ctrl+J (`SHL.TOP.150.201`), status (`SHL.TOP.150.101`), HQ pin (`SHL.CHN.120.201`), `pepper` command, Settings › AI rows (voice dashboard/settings buttons).
 - Delete from core: `ai_enabled`, `CentralTalkDrawer`, embedded Pepper chrome, `topbar.rs` pepper query, sprint30 central_talk shortcut row where moved.
 - Decision 12 renames in core (`pepper_suggestion` → `suggestion`, colours).
@@ -255,7 +255,7 @@ cargo test -p central-plugin-ai --test voice_embedded_smoke
 
 **Dewey**
 
-- `SHL.TOP.150.101.DSK`, `SHL.TOP.150.201.DSK`, `SHL.CHN.120.201.DSK`, `AGT.CMD.210.207.DSK`, `PLG.AIX.010.201.COR`, existing `AGT.*` in moved tests.
+- `SHL.TOP.150.101.DSK`, `SHL.TOP.150.201.DSK`, `SHL.CHN.120.201.DSK`, `AGT.CMD.210.207.DSK`, `AGT.RUN.010.201.COR`, existing `AGT.*` in moved tests.
 
 **Tests**
 
@@ -282,24 +282,24 @@ cargo test -p central-shell --features plugin-ai shl_top_150_201
 | --- | --- |
 | **Depends on** | Phase 6 |
 
-**Scope:** Remove `AgentProperties` from `db-core`; plugin registers type (`PLG.AIX.110.201`); `types.md` / `properties.md` → `pack`.
+**Scope:** Remove `AgentProperties` from `db-core`; plugin registers type (`AGT.RUN.110.201`); `types.md` / `properties.md` → `pack`.
 
-**Tests:** `plg_aix_110_201_*`, moved `shl_spc_210_*` in `plugin_ai.rs`.
+**Tests:** `agt_run_110_201_*`, moved `shl_spc_210_*` in `plugin_ai.rs`.
 
 ---
 
-### Phase 8 — Step 8: `ENG.OPS.080.102` gate and release (not #282)
+### Phase 8 — Step 8: `DEV.OPS.080.102` gate and release (not #282)
 
 | Field | Value |
 | --- | --- |
 | **Depends on** | Phases 5–7 |
 
-**Scope:** `eng_ops_080_102_*`, `PLG.AIX` in taxonomy, `scripts/release.sh --with-ai`, dewey-index + roadmap rows, Figma screens.
+**Scope:** `dev_ops_080_102_*`, `AGT.RUN` in taxonomy, `scripts/release.sh --with-ai`, dewey-index + roadmap rows, Figma screens.
 
 **Tests**
 
 ```bash
-cargo test -p db-core eng_ops_080_102
+cargo test -p db-core dev_ops_080_102
 cargo deny check licenses
 ```
 
@@ -312,7 +312,7 @@ cargo deny check licenses
 ## Acceptance criteria (voice-specific subset of #187)
 
 - [ ] `crates/` contains no `voice-core` or `voice-server` directories.
-- [ ] `grep -rnE 'VC\\.[A-Z]{2}\\.' plugins/ai` is empty; tests renamed to `PLG.AIX.*` keys.
+- [ ] `grep -rnE 'VC\\.[A-Z]{2}\\.' plugins/ai` is empty; tests renamed to `AGT.RUN.*` keys.
 - [ ] `cargo run -p central-plugin-ai --bin voice-server` serves `/v1/realtime` and status; integration tests pass.
 - [ ] `cargo build -p central-shell` succeeds without voice deps; with `--features plugin-ai` loads plugin only.
 - [ ] Embedded server starts on plugin activate; shell `main.rs` no longer spawns voice.

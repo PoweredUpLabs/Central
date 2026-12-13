@@ -53,9 +53,9 @@ async fn read_body(request: Request) -> Bytes {
     request.into_body().collect().await.unwrap().to_bytes()
 }
 
-/// Dewey: `PLG.AIX.610.103.COR`
+/// Dewey: `AGT.VCE.610.103.COR`
 #[tokio::test]
-async fn plg_aix_610_103_openai_stt_mock_http() {
+async fn agt_vce_610_103_openai_stt_mock_http() {
     let app = Router::new().route(
         "/v1/audio/transcriptions",
         post(|headers: HeaderMap, request: Request| async move {
@@ -104,9 +104,9 @@ async fn plg_aix_610_103_openai_stt_mock_http() {
     assert!(matches!(err, Err(SttError::Transcribe(_))));
 }
 
-/// Dewey: `PLG.AIX.630.104.COR`
+/// Dewey: `AGT.VCE.630.104.COR`
 #[tokio::test]
-async fn plg_aix_630_104_openai_tts_mock_http() {
+async fn agt_vce_630_104_openai_tts_mock_http() {
     let app = Router::new().route(
         "/v1/audio/speech",
         post(|headers: HeaderMap, request: Request| async move {

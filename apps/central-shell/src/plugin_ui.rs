@@ -1,4 +1,4 @@
-//! Renders installed plugin contributions into shell chrome (`SHL.HST.120.101.DSK`).
+//! Renders installed plugin contributions into shell chrome (`SHL.ENT.120.101.DSK`).
 
 use central_plugin_sdk::registry::PluginHost;
 use central_plugin_sdk::{CommandOutcome, Host, Seam, SettingValue};
@@ -144,7 +144,7 @@ pub fn wire_plugin_ui(window: &CentralShell, runtime: &'static PluginRuntime) {
     let weak = window.as_weak();
     let setup_weak = window.as_weak();
     runtime.on_ui_request(move |req| {
-        // CVS.PNL.030.001 — panel requests go to the setup modal.
+        // SHL.PNL.030.001 — panel requests go to the setup modal.
         crate::plugin_setup::on_request(setup_weak.clone(), runtime, &req);
         match req {
             UiRequest::Refresh(Seam::Topbar)

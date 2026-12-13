@@ -40,20 +40,20 @@ mod agt_drw_150_301_voice_bar;
 mod agt_drw_210_501_context;
 #[path = "suite/agt_drw_210_502_voice_loop.rs"]
 mod agt_drw_210_502_voice_loop;
-#[path = "suite/agt_obj_110_401_system.rs"]
-mod agt_obj_110_401_system;
-#[path = "suite/agt_obj_110_402_temperature.rs"]
-mod agt_obj_110_402_temperature;
-#[path = "suite/agt_obj_110_403_scoped.rs"]
-mod agt_obj_110_403_scoped;
-#[path = "suite/agt_obj_110_404_mcp.rs"]
-mod agt_obj_110_404_mcp;
-#[path = "suite/agt_obj_210_501_persistent.rs"]
-mod agt_obj_210_501_persistent;
-#[path = "suite/agt_obj_210_502_agent.rs"]
-mod agt_obj_210_502_agent;
-#[path = "suite/agt_obj_310_201_approval.rs"]
-mod agt_obj_310_201_approval;
+#[path = "suite/agt_prf_110_401_system.rs"]
+mod agt_prf_110_401_system;
+#[path = "suite/agt_prf_110_402_temperature.rs"]
+mod agt_prf_110_402_temperature;
+#[path = "suite/agt_prf_110_403_scoped.rs"]
+mod agt_prf_110_403_scoped;
+#[path = "suite/agt_prf_110_404_mcp.rs"]
+mod agt_prf_110_404_mcp;
+#[path = "suite/agt_prf_210_501_persistent.rs"]
+mod agt_prf_210_501_persistent;
+#[path = "suite/agt_prf_210_502_agent.rs"]
+mod agt_prf_210_502_agent;
+#[path = "suite/agt_prf_310_201_approval.rs"]
+mod agt_prf_310_201_approval;
 
 fn main() {
     let (target, case): (Option<String>, Option<String>) =
@@ -93,20 +93,20 @@ fn main() {
         (Some("agt_drw_210_502"), Some("agt_drw_210_502_voice_turn_loop_ui")) => {
             agt_drw_210_502_voice_loop::agt_drw_210_502_voice_turn_loop_ui()
         }
-        (Some("agt_obj_110_401"), Some("agt_obj_110_401_system_prompt_editor")) => {
-            agt_obj_110_401_system::agt_obj_110_401_system_prompt_editor()
+        (Some("agt_prf_110_401"), Some("agt_prf_110_401_system_prompt_editor")) => {
+            agt_prf_110_401_system::agt_prf_110_401_system_prompt_editor()
         }
-        (Some("agt_obj_110_402"), Some("agt_obj_110_402_temperature_and_routing")) => {
-            agt_obj_110_402_temperature::agt_obj_110_402_temperature_and_routing()
+        (Some("agt_prf_110_402"), Some("agt_prf_110_402_temperature_and_routing")) => {
+            agt_prf_110_402_temperature::agt_prf_110_402_temperature_and_routing()
         }
-        (Some("agt_obj_110_403"), Some("agt_obj_110_403_scoped_space_memory_lock")) => {
-            agt_obj_110_403_scoped::agt_obj_110_403_scoped_space_memory_lock()
+        (Some("agt_prf_110_403"), Some("agt_prf_110_403_scoped_space_memory_lock")) => {
+            agt_prf_110_403_scoped::agt_prf_110_403_scoped_space_memory_lock()
         }
-        (Some("agt_obj_110_404"), Some("agt_obj_110_404_mcp_tool_grant_checkboxes")) => {
-            agt_obj_110_404_mcp::agt_obj_110_404_mcp_tool_grant_checkboxes()
+        (Some("agt_prf_110_404"), Some("agt_prf_110_404_mcp_tool_grant_checkboxes")) => {
+            agt_prf_110_404_mcp::agt_prf_110_404_mcp_tool_grant_checkboxes()
         }
-        (Some("agt_obj_310_201"), Some("agt_obj_310_201_approval_card")) => {
-            agt_obj_310_201_approval::agt_obj_310_201_approval_card()
+        (Some("agt_prf_310_201"), Some("agt_prf_310_201_approval_card")) => {
+            agt_prf_310_201_approval::agt_prf_310_201_approval_card()
         }
         (Some("agt_cmd_210_208"), Some("agt_cmd_210_208_waiting_on_you")) => {
             agt_cmd_210_208_waiting::agt_cmd_210_208_waiting_on_you()
@@ -138,11 +138,11 @@ fn main() {
         (Some("agt_cmd_210_205"), Some("agt_cmd_210_205_run_trace_undo")) => {
             agt_cmd_210_205_run_trace::agt_cmd_210_205_run_trace_undo()
         }
-        (Some("agt_obj_210_501"), Some("agt_obj_210_501_persistent_conversation_thread")) => {
-            agt_obj_210_501_persistent::agt_obj_210_501_persistent_conversation_thread()
+        (Some("agt_prf_210_501"), Some("agt_prf_210_501_persistent_conversation_thread")) => {
+            agt_prf_210_501_persistent::agt_prf_210_501_persistent_conversation_thread()
         }
-        (Some("agt_obj_210_502"), Some("agt_obj_210_502_agent_to_agent_query_hooks")) => {
-            agt_obj_210_502_agent::agt_obj_210_502_agent_to_agent_query_hooks()
+        (Some("agt_prf_210_502"), Some("agt_prf_210_502_agent_to_agent_query_hooks")) => {
+            agt_prf_210_502_agent::agt_prf_210_502_agent_to_agent_query_hooks()
         }
         (target, case) => panic!("unknown AGT test {target:?}::{case:?}"),
     }

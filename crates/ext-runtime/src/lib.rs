@@ -444,9 +444,9 @@ impl MarketplaceEngine {
 mod tests {
     use super::*;
 
-    /// Dewey: `ENG.XRT.210.201.COR` — Wasmtime sandbox + capability IPC.
+    /// Dewey: `ENG.EXT.210.201.COR` — Wasmtime sandbox + capability IPC.
     #[test]
-    fn eng_xrt_210_201_wasmtime_capability_enforcement_and_uninstall() {
+    fn eng_ext_210_201_wasmtime_capability_enforcement_and_uninstall() {
         let mut marketplace = MarketplaceEngine::new();
 
         // Install `tool-ledger-finance` Wasm plugin (allowed_read: [Transaction, Receipt], allowed_emit: [Transaction])

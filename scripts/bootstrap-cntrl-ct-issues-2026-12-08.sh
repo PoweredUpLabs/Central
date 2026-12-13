@@ -63,7 +63,7 @@ EOF
 # CT-47
 create_issue "CNTRL-B-006: Fix bugs logged after sprint 33" "$(cat <<'EOF'
 ## Dewey
-ENG.QAH.020.001.COR
+DEV.TST.020.001.COR
 
 ## Work item
 CNTRL-B-006

@@ -165,7 +165,7 @@ mod tests {
 
     #[test]
     fn footer_prefers_cntrl_id() {
-        let body = "## Dewey\nENG.OPS.020.202.BLD\n\n## Work item\nCNTRL-T-001\n\nNotes.\n\ncentral-cursor-task: CNTRL-T-001\n";
+        let body = "## Dewey\nDEV.OPS.020.202.BLD\n\n## Work item\nCNTRL-T-001\n\nNotes.\n\ncentral-cursor-task: CNTRL-T-001\n";
         let parsed = parse_issue_body(body);
         assert_eq!(parsed.cntrl_id.as_deref(), Some("CNTRL-T-001"));
         assert_eq!(parsed.cursor_task_key.as_deref(), Some("CNTRL-T-001"));

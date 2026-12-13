@@ -2,8 +2,8 @@
 
 #[path = "suite/agt_cmd_210_207.rs"]
 mod agt_cmd_210_207;
-#[path = "suite/agt_obj_210_503.rs"]
-mod agt_obj_210_503;
+#[path = "suite/agt_prf_210_503.rs"]
+mod agt_prf_210_503;
 #[path = "suite/_slint_backend_shim.rs"]
 mod i_slint_backend_testing;
 #[path = "suite/shl_chn_120_201.rs"]
@@ -56,10 +56,10 @@ fn main() {
             agt_cmd_210_207::agt_cmd_210_207_ai_surfaces_absent_until_turned_on()
         }
         [target, case]
-            if target == "agt_obj_210_503"
-                && case == "agt_obj_210_503_create_and_bulk_edit_in_invited_space" =>
+            if target == "agt_prf_210_503"
+                && case == "agt_prf_210_503_create_and_bulk_edit_in_invited_space" =>
         {
-            agt_obj_210_503::agt_obj_210_503_create_and_bulk_edit_in_invited_space()
+            agt_prf_210_503::agt_prf_210_503_create_and_bulk_edit_in_invited_space()
         }
         other => panic!("unknown plugin_ai test {other:?}"),
     }

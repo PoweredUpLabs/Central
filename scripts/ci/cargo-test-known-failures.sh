@@ -8,7 +8,7 @@
 # prints it after `test `); `#` starts a comment. A listed test may fail without
 # failing this script. Any other failed test, or a build that fails before tests
 # run, fails it. A listed test that now passes is reported so its line can go.
-# Used by .github/workflows/omarchy.yml (Dewey: ENG.OPS.020.204.BLD).
+# Used by .github/workflows/omarchy.yml (Dewey: DEV.OPS.020.204.BLD).
 
 set -uo pipefail
 

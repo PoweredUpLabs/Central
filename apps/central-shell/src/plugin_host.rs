@@ -1,4 +1,4 @@
-//! `ShellHost`: the shell's side of the plugin [`Host`] (`ENG.XRT.010.201.COR`), and the plugin
+//! `ShellHost`: the shell's side of the plugin [`Host`] (`ENG.EXT.010.201.COR`), and the plugin
 //! worker thread (#213 decision 13).
 //!
 //! The registry in `central-plugin-sdk` checks each plugin's permissions first, so every call

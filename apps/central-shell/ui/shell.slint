@@ -146,7 +146,7 @@ export component CentralShell inherits Window {
         width: 0px;
         height: 0px;
         accessible-role: text;
-        accessible-label: "SHL.HST.020.001.DSK";
+        accessible-label: "SHL.ENT.020.001.DSK";
         accessible-value: "elastic:min360x480";
     }
 
@@ -155,7 +155,7 @@ export component CentralShell inherits Window {
         height: 100%;
         background: CentralTokens.color-bg-canvas;
         accessible-role: text;
-        accessible-label: "SHL.HST.010.001.DSK";
+        accessible-label: "SHL.ENT.010.001.DSK";
         accessible-value: "zones:4";
 
     VerticalLayout {
@@ -744,7 +744,7 @@ export component CentralShell inherits Window {
             border-width: 1px;
             border-color: CentralTokens.color-border-subtle;
             accessible-role: tab;
-            accessible-label: "SHL.HST.020.001.MOB";
+            accessible-label: "SHL.ENT.020.001.MOB";
             accessible-value: "home|spaces|search|settings|" + CentralUiBridge.mobile_nav_tab;
 
             HorizontalLayout {
@@ -761,7 +761,7 @@ export component CentralShell inherits Window {
                     }
                     mobile-nav-home := TouchArea {
                         accessible-role: button;
-                        accessible-label: "SHL.HST.020.001.MOB";
+                        accessible-label: "SHL.ENT.020.001.MOB";
                         accessible-value: "home";
                         clicked => {
                             CentralUiBridge.mobile_nav_tab = "home";
@@ -781,7 +781,7 @@ export component CentralShell inherits Window {
                     }
                     mobile-nav-spaces := TouchArea {
                         accessible-role: button;
-                        accessible-label: "SHL.HST.020.001.MOB";
+                        accessible-label: "SHL.ENT.020.001.MOB";
                         accessible-value: "spaces";
                         clicked => { CentralUiBridge.mobile_nav_tab = "spaces"; }
                     }
@@ -798,7 +798,7 @@ export component CentralShell inherits Window {
                     }
                     mobile-nav-search := TouchArea {
                         accessible-role: button;
-                        accessible-label: "SHL.HST.020.001.MOB";
+                        accessible-label: "SHL.ENT.020.001.MOB";
                         accessible-value: "search";
                         clicked => { CentralUiBridge.mobile_nav_tab = "search"; }
                     }
@@ -815,7 +815,7 @@ export component CentralShell inherits Window {
                     }
                     mobile-nav-settings := TouchArea {
                         accessible-role: button;
-                        accessible-label: "SHL.HST.020.001.MOB";
+                        accessible-label: "SHL.ENT.020.001.MOB";
                         accessible-value: "settings";
                         clicked => {
                             CentralUiBridge.mobile_nav_tab = "settings";
@@ -1401,7 +1401,7 @@ export component CentralShell inherits Window {
         }
     }
 
-    // CVS.PNL.030.001 — plugin setup modal (bank setup and other plugin setup flows).
+    // SHL.PNL.030.001 — plugin setup modal (bank setup and other plugin setup flows).
     if PluginUiBridge.setup-open : PluginSetupModal {
         width: 100%;
         height: 100%;

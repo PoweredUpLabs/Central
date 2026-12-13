@@ -23,19 +23,19 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 ### SHL — Shell Frame & Persistent Rails (Zones 1–3 and 5)
 
-#### `SHL.HST`
+#### `SHL.ENT`
 
-- [ ] `SHL.HST.010.001.DSK` Base 4-zone Slint window frame & splitter geometry <!-- tests: shl_hst_010_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `SHL.HST.010.002.DSK` Central surface & color tokens (`design-tokens.slint`) <!-- tests: shl_hst_010_002_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `SHL.HST.010.003.DSK` Typography & icon font loader <!-- tests: shl_hst_010_003_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `SHL.HST.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar <!-- tests: shl_hst_020_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `SHL.HST.030.001.WIN` Windows 11 native `.exe` build without WebView2 <!-- tests: shl_hst_030_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `SHL.HST.030.002.WIN` Windows app folders: vault, config, state, cache and crash reports <!-- tests: shl_hst_030_002_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `SHL.HST.096.201.LNX` Optional Omarchy theme following maps the current theme into Central tokens and can be turned off <!-- sprint 58; tests: shl_hst_096_201_*; not promoted pending Joshua review -->
-- [ ] `SHL.HST.096.202.LNX` An update notice tells the user a newer package exists without writing files into the vault <!-- sprint 58; tests: shl_hst_096_202_*; not promoted pending Joshua review -->
-- [ ] `SHL.HST.096.101.LNX` No shortcut binding uses the Super key <!-- sprint 58; tests: shl_hst_096_101_*; not promoted pending Joshua review -->
-- [ ] `SHL.HST.097.201.LNX` The root shell type and window title are Central with no Windows product naming <!-- sprint 59; tests: shl_hst_097_201_*; not promoted pending Joshua review -->
-- [ ] `SHL.HST.097.202.LNX` The parity acceptance document lists the Omarchy smoke path and is linked from install-omarchy.md <!-- sprint 59; tests: shl_hst_097_202_*; not promoted pending Joshua review -->
+- [ ] `SHL.ENT.010.001.DSK` Base 4-zone Slint window frame & splitter geometry <!-- tests: shl_ent_010_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.ENT.010.002.DSK` Central surface & color tokens (`design-tokens.slint`) <!-- tests: shl_ent_010_002_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.ENT.010.003.DSK` Typography & icon font loader <!-- tests: shl_ent_010_003_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.ENT.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar <!-- tests: shl_ent_020_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.ENT.030.001.WIN` Windows 11 native `.exe` build without WebView2 <!-- tests: shl_ent_030_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.ENT.030.002.WIN` Windows app folders: vault, config, state, cache and crash reports <!-- tests: shl_ent_030_002_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `SHL.ENT.096.201.LNX` Optional Omarchy theme following maps the current theme into Central tokens and can be turned off <!-- sprint 58; tests: shl_ent_096_201_*; not promoted pending Joshua review -->
+- [ ] `SHL.ENT.096.202.LNX` An update notice tells the user a newer package exists without writing files into the vault <!-- sprint 58; tests: shl_ent_096_202_*; not promoted pending Joshua review -->
+- [ ] `SHL.ENT.096.101.LNX` No shortcut binding uses the Super key <!-- sprint 58; tests: shl_ent_096_101_*; not promoted pending Joshua review -->
+- [ ] `SHL.ENT.097.201.LNX` The root shell type and window title are Central with no Windows product naming <!-- sprint 59; tests: shl_ent_097_201_*; not promoted pending Joshua review -->
+- [ ] `SHL.ENT.097.202.LNX` The parity acceptance document lists the Omarchy smoke path and is linked from install-omarchy.md <!-- sprint 59; tests: shl_ent_097_202_*; not promoted pending Joshua review -->
 
 #### `SHL.CHN`
 
@@ -55,7 +55,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.SPC.110.302.DSK` The types section hides empty types until the user shows them <!-- sprint 51; not promoted pending Joshua review -->
 - [ ] `SHL.SPC.110.303.DSK` Deleting a space asks for confirmation and removes it from the account space list <!-- sprint 51; not promoted pending Joshua review -->
 - [ ] `SHL.SPC.210.101.DSK` Space Agents section listing `system/agent` objects
-- [ ] `SHL.SPC.210.201.DSK` Click Space Agent → open Agent Chat (`AGT.OBJ`)
+- [ ] `SHL.SPC.210.201.DSK` Click Space Agent → open Agent Chat (`AGT.PRF`)
 - [ ] `SHL.SPC.210.202.DSK` + New Agent button in Space Agents section
 - [ ] `SHL.SPC.220.101.DSK` Object Types / Sets tree with live SQLite counts <!-- prior evidence unverified (✅): n/a -->
 - [ ] `SHL.SPC.220.201.DSK` Click Object Type → route Zone 4 to Query View <!-- prior evidence unverified (✅): n/a -->
@@ -195,10 +195,10 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `CVS.SHR.420.401.DSK` Privacy & sharing asks before a big switch-off; Cancel changes nothing <!-- tests: cvs_shr_420_401_* in apps/central-shell/tests; issue #218 -->
 - [ ] `CVS.SHR.910.101.DSK` Privacy & sharing empty state: Only you can see your objects. <!-- tests: cvs_shr_910_101_* in apps/central-shell/tests; issue #218 -->
 
-#### `CVS.PNL`
+#### `SHL.PNL`
 
-- [ ] `CVS.PNL.030.001.DSK` Plugin setup modal: a plugin's setup panel in a centred modal with step header; opens from Ctrl+K <!-- tests: cvs_pnl_030_001_* in apps/central-shell/tests; issue #263 -->
-- [ ] `CVS.PNL.030.201.DSK` Setup modal footer: Back, Next, Cancel, Done; typed text sent before Next <!-- tests: cvs_pnl_030_201_* in apps/central-shell/tests; issue #263 -->
+- [ ] `SHL.PNL.030.001.DSK` Plugin setup modal: a plugin's setup panel in a centred modal with step header; opens from Ctrl+K <!-- tests: shl_pnl_030_001_* in apps/central-shell/tests; issue #263 -->
+- [ ] `SHL.PNL.030.201.DSK` Setup modal footer: Back, Next, Cancel, Done; typed text sent before Next <!-- tests: shl_pnl_030_201_* in apps/central-shell/tests; issue #263 -->
 
 #### `CVS.SCM`
 
@@ -221,14 +221,14 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `AGT.CMD.210.203.DSK` Procedural memory browser
 - [ ] `AGT.CMD.310.201.DSK` Local GGUF model downloader & manager
 
-#### `AGT.OBJ`
+#### `AGT.PRF`
 
-- [ ] `AGT.OBJ.110.401.DSK` Agent header: system prompt editor
-- [ ] `AGT.OBJ.110.402.DSK` Temperature & routing controls
-- [ ] `AGT.OBJ.110.403.DSK` Scoped Space memory lock
-- [ ] `AGT.OBJ.110.404.DSK` MCP tool grant checkboxes
-- [ ] `AGT.OBJ.210.501.DSK` Persistent conversation thread UI
-- [ ] `AGT.OBJ.210.502.DSK` Agent-to-agent query hooks
+- [ ] `AGT.PRF.110.401.DSK` Agent header: system prompt editor
+- [ ] `AGT.PRF.110.402.DSK` Temperature & routing controls
+- [ ] `AGT.PRF.110.403.DSK` Scoped Space memory lock
+- [ ] `AGT.PRF.110.404.DSK` MCP tool grant checkboxes
+- [ ] `AGT.PRF.210.501.DSK` Persistent conversation thread UI
+- [ ] `AGT.PRF.210.502.DSK` Agent-to-agent query hooks
 
 #### `AGT.DRW`
 
@@ -306,12 +306,12 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `TOL.BIL.350.201.DSK` `/invoice` slash-embed
 - [ ] `TOL.BIL.510.501.DSK` Register `generate_invoice` MCP tool
 
-#### `TOL.TIM`
+#### `PLG.TPO`
 
-- [ ] `TOL.TIM.110.201.DSK` Inject TimeBlock schema
-- [ ] `TOL.TIM.210.201.DSK` Mount auto-scheduler into TimelineView
-- [ ] `TOL.TIM.310.101.DSK` Active Billable Timer bento widget
-- [ ] `TOL.TIM.350.201.DSK` Compact timer pill in Topbar
+- [ ] `PLG.TPO.110.201.DSK` Inject TimeBlock schema
+- [ ] `PLG.TPO.210.201.DSK` Mount auto-scheduler into TimelineView
+- [ ] `PLG.TPO.310.101.DSK` Active Billable Timer bento widget
+- [ ] `PLG.TPO.350.201.DSK` Compact timer pill in Topbar
 
 #### `TOL.VOT`
 
@@ -369,16 +369,16 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 - [ ] `PLG.ATP.610.201.DSK` Anytype MCP connector client <!-- tests: plg_atp_610_201_* in crates/installed-surfaces and apps/central-shell/tests; not promoted pending Joshua review -->
 
-#### `PLG.AIX`
+#### `AGT.RUN`
 
-- [x] `PLG.AIX.110.201.COR` AI plugin registers Agent type pack (`system/agent`) and Agents sidebar section (#299) <!-- tests: plg_aix_110_201_* in plugins/ai -->
-- [ ] `PLG.AIX.510.401.COR` Agent policy gate, Agent runs with Undo, approvals and Stop all (#141) <!-- tests: plg_aix_510_401_* in plugins/ai -->
-- [ ] `PLG.AIX.510.501.COR` Rules added to every agent session (#141) <!-- tests: plg_aix_510_501_* in plugins/ai -->
-- [ ] `PLG.AIX.610.103.COR` OpenAI-compatible remote speech-to-text for Central Talk voice (#144) <!-- tests: plg_aix_610_103_* in plugins/ai -->
-- [ ] `PLG.AIX.630.104.COR` OpenAI-compatible remote text-to-speech for Central Talk voice (#144) <!-- tests: plg_aix_630_104_* in plugins/ai -->
-- [ ] `PLG.AIX.650.101.COR` Central Talk voice turn loop without microphone I/O (#144) <!-- tests: plg_aix_650_101_* in plugins/ai -->
-- [ ] `PLG.AIX.650.102.COR` Voice barge-in cancels reply mid-turn (#144) <!-- tests: plg_aix_650_102_* in plugins/ai -->
-- [ ] `PLG.AIX.660.201.COR` Child-process supervisor for CLI agents and outside MCP servers (#142) <!-- tests: plg_aix_660_201_* in plugins/ai -->
+- [x] `AGT.RUN.110.201.COR` AI plugin registers Agent type pack (`system/agent`) and Agents sidebar section (#299) <!-- tests: agt_run_110_201_* in plugins/ai -->
+- [ ] `AGT.RUN.510.401.COR` Agent policy gate, Agent runs with Undo, approvals and Stop all (#141) <!-- tests: agt_run_510_401_* in plugins/ai -->
+- [ ] `AGT.RUN.510.501.COR` Rules added to every agent session (#141) <!-- tests: agt_run_510_501_* in plugins/ai -->
+- [ ] `AGT.VCE.610.103.COR` OpenAI-compatible remote speech-to-text for Central Talk voice (#144) <!-- tests: agt_vce_610_103_* in plugins/ai -->
+- [ ] `AGT.VCE.630.104.COR` OpenAI-compatible remote text-to-speech for Central Talk voice (#144) <!-- tests: agt_vce_630_104_* in plugins/ai -->
+- [ ] `AGT.CTK.650.101.COR` Central Talk voice turn loop without microphone I/O (#144) <!-- tests: agt_ctk_650_101_* in plugins/ai -->
+- [ ] `AGT.CTK.650.102.COR` Voice barge-in cancels reply mid-turn (#144) <!-- tests: agt_ctk_650_102_* in plugins/ai -->
+- [ ] `AGT.RUN.660.201.COR` Child-process supervisor for CLI agents and outside MCP servers (#142) <!-- tests: agt_run_660_201_* in plugins/ai -->
 
 ### HUB — Public Community Spaces / Hubs
 
@@ -459,10 +459,10 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 - [ ] `ENG.VEC.210.101.COR` `plugins/ai/src/memory` i8 quantized SIMD search <!-- tests: eng_vec_210_101_* in central-plugin-ai; not promoted pending Joshua review -->
 
-#### `ENG.XRT`
+#### `ENG.EXT`
 
-- [ ] `ENG.XRT.010.402.COR` Plugin host object reads through plugin grantee capability <!-- tests: eng_xrt_010_402_* in crates/plugin-sdk; issue #218 -->
-- [ ] `ENG.XRT.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor <!-- tests: eng_xrt_210_201_* in crates/ext-runtime; not promoted pending Joshua review -->
+- [ ] `ENG.EXT.010.402.COR` Plugin host object reads through plugin grantee capability <!-- tests: eng_ext_010_402_* in crates/plugin-sdk; issue #218 -->
+- [ ] `ENG.EXT.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor <!-- tests: eng_ext_210_201_* in crates/ext-runtime; not promoted pending Joshua review -->
 
 #### `ENG.SRV`
 
@@ -485,36 +485,36 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.SRV.050.205.SVR` The local API port is a setting (default 47231, 1024 to 65535); a port in use is an error, and plugins add routes to the same listener <!-- #139; tests: eng_srv_050_205_* in crates/local-api -->
 - [ ] `ENG.SRV.050.101.SVR` Raw API key material is not stored; only a hash and a display prefix <!-- sprint 56; tests: eng_srv_050_101_* in crates/local-api; not promoted pending Joshua review -->
 
-#### `ENG.QAH`
+#### `DEV.TST`
 
-- [ ] `ENG.QAH.010.101.BLD` Slint UI smoke harness & `@N-####` runner <!-- tests: eng_qah_010_101_* in apps/central-shell/tests/shell_ui_smoke.rs; not promoted pending Joshua review -->
-- [ ] `ENG.QAH.020.201.BLD` Shell UI tests link into at most eight binaries <!-- tests: eng_qah_020_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `ENG.QAH.020.202.BLD` Engine tests run without building the shell <!-- tests: eng_qah_020_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `ENG.QAH.020.101.BLD` Proof-surface report lists IDs on proof, session, or demo controls <!-- tests: eng_qah_020_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- [ ] `ENG.QAH.030.201.BLD` The proof-surface report lists zero product IDs still hosted only on proof, session or demo surfaces <!-- sprint 59; tests: eng_qah_030_201_*; not promoted pending Joshua review -->
-- [ ] `ENG.QAH.030.202.BLD` No shell code opens a vault under a sprintNN subdirectory <!-- sprint 59; tests: eng_qah_030_202_*; not promoted pending Joshua review -->
-- [ ] `ENG.QAH.030.101.BLD` Every MVP roadmap ID has exactly one passing test whose name contains the ID <!-- sprint 59; tests: eng_qah_030_101_*; not promoted pending Joshua review -->
-- [ ] `ENG.QAH.040.101.BLD` Voice STAGING manual checklist / QA doc (CNTRL-T-016) <!-- docs: docs/testing/voice-staging-manual-checklist.md; not promoted pending Joshua review -->
-- [ ] `ENG.QAH.050.101.BLD` Release smoke test per OS: `docs/testing/release-smoke.md` plus `scripts/release.sh verify` <!-- tests: eng_qah_050_101_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `DEV.TST.010.101.BLD` Slint UI smoke harness & `@N-####` runner <!-- tests: dev_tst_010_101_* in apps/central-shell/tests/shell_ui_smoke.rs; not promoted pending Joshua review -->
+- [ ] `DEV.TST.020.201.BLD` Shell UI tests link into at most eight binaries <!-- tests: dev_tst_020_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `DEV.TST.020.202.BLD` Engine tests run without building the shell <!-- tests: dev_tst_020_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `DEV.TST.020.101.BLD` Proof-surface report lists IDs on proof, session, or demo controls <!-- tests: dev_tst_020_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- [ ] `DEV.TST.030.201.BLD` The proof-surface report lists zero product IDs still hosted only on proof, session or demo surfaces <!-- sprint 59; tests: dev_tst_030_201_*; not promoted pending Joshua review -->
+- [ ] `DEV.TST.030.202.BLD` No shell code opens a vault under a sprintNN subdirectory <!-- sprint 59; tests: dev_tst_030_202_*; not promoted pending Joshua review -->
+- [ ] `DEV.TST.030.101.BLD` Every MVP roadmap ID has exactly one passing test whose name contains the ID <!-- sprint 59; tests: dev_tst_030_101_*; not promoted pending Joshua review -->
+- [ ] `DEV.TST.040.101.BLD` Voice STAGING manual checklist / QA doc (CNTRL-T-016) <!-- docs: docs/testing/voice-staging-manual-checklist.md; not promoted pending Joshua review -->
+- [ ] `DEV.TST.050.101.BLD` Release smoke test per OS: `docs/testing/release-smoke.md` plus `scripts/release.sh verify` <!-- tests: dev_tst_050_101_* in crates/db-core/tests; not promoted pending Joshua review -->
 
-#### `ENG.OPS`
+#### `DEV.OPS`
 
-- [ ] `ENG.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate <!-- tests: eng_ops_010_101_* in crates/db-core/tests; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.020.201.BLD` Pinned toolchain file selects the Rust release and CI uses it <!-- tests: eng_ops_020_201_* in crates/db-core/tests; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.020.202.BLD` PRs into staging run cargo-test.yml and omarchy.yml on GitHub Actions; other workflows start only by hand <!-- tests: eng_ops_020_202_* in crates/db-core/tests; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.020.203.BLD` Release job builds a stripped x86_64 Linux binary with a checksum <!-- tests: eng_ops_020_203_* in crates/db-core/tests; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.020.204.BLD` Omarchy workflow tests and packages Central in an Arch Linux container, apart from the Windows job, and drafts the Arch release <!-- tests: eng_ops_020_204_* in crates/db-core/tests; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.020.101.BLD` Licence audit fails the build on a dependency licence outside the allow list <!-- tests: eng_ops_020_101_* in crates/db-core/tests; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.020.102.BLD` Every roadmap ID has exactly one test whose name contains the ID in snake case <!-- tests: eng_ops_020_102_* in crates/db-core/tests; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.040.201.BLD` Crash and disk-full scenarios are automated tests in CI <!-- tests: eng_ops_040_201_* in crates/db-core; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.040.101.BLD` Backup and restore round-trip is automated and prints object counts <!-- tests: eng_ops_040_101_* in crates/db-core; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.050.201.BLD` A vault fixture from the previous tagged release opens in this build <!-- sprint 58; tests: eng_ops_050_201_*; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.050.202.BLD` Performance budgets for 10k objects, 10k-row paging and 2k-block typing are measured as tests <!-- sprint 58; tests: eng_ops_050_202_*; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.050.101.BLD` The install doc names Omarchy, pacman/yay, XDG paths and the cloud-sync warning <!-- sprint 58; tests: eng_ops_050_101_*; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.100.101.BLD` `scripts/release.sh` builds the Windows release files locally (native or cross-compiled) into the same draft as Linux <!-- tests: eng_ops_100_101_* in crates/db-core/tests; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.100.102.BLD` Windows per-user NSIS installer (`packaging/windows/central.nsi`) with Start menu entry and vault-preserving uninstall <!-- tests: eng_ops_100_102_* in crates/db-core/tests; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.100.201.BLD` `scripts/release.sh promote` turns a smoke-tested batch into the production draft byte for byte <!-- tests: eng_ops_100_201_* in crates/db-core/tests; not promoted pending Joshua review -->
-- [ ] `ENG.OPS.090.101.BLD` Gate: non-owner surfaces read objects only through the access check, and nothing edits the access audit trail <!-- tests: eng_ops_090_101_* in crates/db-core; issue #218 -->
+- [ ] `DEV.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate <!-- tests: dev_ops_010_101_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.020.201.BLD` Pinned toolchain file selects the Rust release and CI uses it <!-- tests: dev_ops_020_201_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.020.202.BLD` PRs into staging run cargo-test.yml and omarchy.yml on GitHub Actions; other workflows start only by hand <!-- tests: dev_ops_020_202_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.020.203.BLD` Release job builds a stripped x86_64 Linux binary with a checksum <!-- tests: dev_ops_020_203_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.020.204.BLD` Omarchy workflow tests and packages Central in an Arch Linux container, apart from the Windows job, and drafts the Arch release <!-- tests: dev_ops_020_204_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.020.101.BLD` Licence audit fails the build on a dependency licence outside the allow list <!-- tests: dev_ops_020_101_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.020.102.BLD` Every roadmap ID has exactly one test whose name contains the ID in snake case <!-- tests: dev_ops_020_102_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.040.201.BLD` Crash and disk-full scenarios are automated tests in CI <!-- tests: dev_ops_040_201_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.040.101.BLD` Backup and restore round-trip is automated and prints object counts <!-- tests: dev_ops_040_101_* in crates/db-core; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.050.201.BLD` A vault fixture from the previous tagged release opens in this build <!-- sprint 58; tests: dev_ops_050_201_*; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.050.202.BLD` Performance budgets for 10k objects, 10k-row paging and 2k-block typing are measured as tests <!-- sprint 58; tests: dev_ops_050_202_*; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.050.101.BLD` The install doc names Omarchy, pacman/yay, XDG paths and the cloud-sync warning <!-- sprint 58; tests: dev_ops_050_101_*; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.100.101.BLD` `scripts/release.sh` builds the Windows release files locally (native or cross-compiled) into the same draft as Linux <!-- tests: dev_ops_100_101_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.100.102.BLD` Windows per-user NSIS installer (`packaging/windows/central.nsi`) with Start menu entry and vault-preserving uninstall <!-- tests: dev_ops_100_102_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.100.201.BLD` `scripts/release.sh promote` turns a smoke-tested batch into the production draft byte for byte <!-- tests: dev_ops_100_201_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.090.101.BLD` Gate: non-owner surfaces read objects only through the access check, and nothing edits the access audit trail <!-- tests: dev_ops_090_101_* in crates/db-core; issue #218 -->
 
 
 ## Alpha release: built-in types and properties
@@ -749,7 +749,7 @@ The object menu calls existing rows where the behavior is already listed: change
 
 - [ ] `SHL.TOP.120.102.DSK` Search leads with title matches, then a snippet that opens the matching block or message
 - [ ] `SHL.TOP.120.103.DSK` Search across every Space the owner can read, and narrow the results to one author
-- [ ] `SHL.HST.410.201.DSK` A link can open a Space, an object, a block, a file, or a member
+- [ ] `SHL.ENT.410.201.DSK` A link can open a Space, an object, a block, a file, or a member
 - [ ] `SHL.TOP.140.102.DSK` Sync detail for a Space: unknown, offline, syncing, synced, or error, with counts for the relay, the local network, and direct peers
 - [ ] `CVS.BLK.140.101.DSK` The open object shows its own sync state and the time it last synced
 - [ ] `SHL.TOP.140.202.DSK` Sync the open Space now
@@ -811,7 +811,7 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `AGT.CMD.210.206.DSK` Background memory extracts facts, rolls them up, and lets them decay, then later conversations receive that memory
 - [ ] `AGT.CMD.220.201.DSK` Schedules and event triggers are objects in the vault
 - [ ] `AGT.CMD.220.202.DSK` Agent programs live in the vault, and editing one applies while the app stays open
-- [ ] `AGT.OBJ.110.405.DSK` Credentials stay on the host and are kept out of the prompt and the effect trace
+- [ ] `AGT.PRF.110.405.DSK` Credentials stay on the host and are kept out of the prompt and the effect trace
 
 ## More to come
 
@@ -864,8 +864,8 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 - [ ] `CVS.QRY.300.101.DSK` Mind-map layout of a parent-and-child hierarchy
 - [ ] `SHL.TOP.130.202.DSK` Quick-capture menu: pin types, choose the default type, and capture into the current object or a new one
 - [ ] `SHL.TOP.160.201.DSK` Capture a page or a selection from the browser or the system share sheet
-- [ ] `SHL.HST.050.201.DSK` Mount the vault as a folder of objects on the desktop
-- [ ] `SHL.HST.050.202.AND` Expose the vault to the Android document picker, and attach a photo or video the user picks
+- [ ] `SHL.ENT.050.201.DSK` Mount the vault as a folder of objects on the desktop
+- [ ] `SHL.ENT.050.202.AND` Expose the vault to the Android document picker, and attach a photo or video the user picks
 
 ### Suggested sprint 28 — Views and the property library
 
@@ -898,11 +898,11 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 
 ### Suggested sprint 29 — Navigation, session, and chat
 
-- [ ] `SHL.HST.010.004.WEB` Browser shell for the same vault
-- [ ] `SHL.HST.040.201.DSK` After relaunch, restore the last space, open objects, scroll position, and an optional home that opens the last object
-- [ ] `SHL.HST.040.202.DSK` Object tabs: open, pin, reorder, middle-click, and drag a tab out into a new window; tabs return on relaunch
-- [ ] `SHL.HST.040.203.DSK` Show two objects side by side
-- [ ] `SHL.HST.060.001.MOB` Tablet layout and landscape, including sidebar widgets
+- [ ] `SHL.ENT.010.004.WEB` Browser shell for the same vault
+- [ ] `SHL.ENT.040.201.DSK` After relaunch, restore the last space, open objects, scroll position, and an optional home that opens the last object
+- [ ] `SHL.ENT.040.202.DSK` Object tabs: open, pin, reorder, middle-click, and drag a tab out into a new window; tabs return on relaunch
+- [ ] `SHL.ENT.040.203.DSK` Show two objects side by side
+- [ ] `SHL.ENT.060.001.MOB` Tablet layout and landscape, including sidebar widgets
 - [ ] `SHL.CHN.210.202.DSK` Pin spaces to the top of the channel rail and switch the first nine with a shortcut
 - [ ] `SHL.CHN.240.101.DSK` Notification inbox, a dock badge, and alerts while the window is in the background
 - [ ] `SHL.CHN.250.101.DSK` Vault contact book of profiles reachable across spaces
@@ -962,7 +962,7 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 ### Suggested sprint 33 — Optional on-device assistant
 
 - [ ] `AGT.CMD.210.207.DSK` Every AI surface stays hidden until the user turns AI on
-- [ ] `AGT.OBJ.210.503.DSK` In spaces the user invites it to, the assistant can create objects and apply bulk property edits; the user chooses a local model or a remote one
+- [ ] `AGT.PRF.210.503.DSK` In spaces the user invites it to, the assistant can create objects and apply bulk property edits; the user chooses a local model or a remote one
 
 ## After alpha: marketplace type and property packs
 

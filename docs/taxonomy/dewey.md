@@ -2,11 +2,12 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 1.0.0**
+**Version: 2.0.0**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **1.0.0** (paired with `dewey-proposed.md` **1.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **2.0.0** (paired with `dewey-proposed.md` **2.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
 4. **Code-reuse rule (Joshua, 2026-12-12):** A product concept uses the **same three-letter `MMM` mnemonic** whether it appears as a **layer**, a **module** on another layer, or a **Marketplace tab** — always with the full qualified prefix (`PCK.*` vs `HUB.PCK` vs `MKT.PCK`). Canonical examples: **`TMP`** = templates, **`PCK`** = packs, **`PLG`** = plugins (layer **`PLG`** incl. connector subtype; tab **`MKT.PLG`**), **`TOL`** = tools (layer **`TOL`**; hub **`HUB.TOL` (proposed)**), **`LYT`** = layouts. **`TPL`** and **`TUL`** retired. New **(proposed)** codes MUST follow this; renames to **established** codes require semver **MAJOR** and Powerline approval.
@@ -81,7 +82,7 @@ Agents are both a global orchestrator ("Jarvis" / Pepper) and first-class databa
 - **Code-reuse (Joshua, 2026-12-12):** **`MMM`** is stable per concept across layer / module / tab — e.g. **`PCK`** on layer **`PCK`**, hub module **`HUB.PCK` (proposed)**, tab **`MKT.PCK`**; **`PLG`** plugins on layer **`PLG`**, tab **`MKT.PLG`**; **`TMP`** templates on **`HUB.TMP` (proposed)**, tab **`MKT.TMP`** *(deferred)*. Marketplace tabs always use the full **`MKT.<MMM>`** prefix. Retired **`MKT.THB`** / **`MKT.TPK`** / **`MKT.TPL`** → `v4-remap-from-v2.yaml`. **`MKT.TTL`** retired (#213).
 - **Marketplace growth:** 26³ = 17,576 three-letter combos; every Tool, Pack, Plugin, Hub gets a clean mnemonic when published (e.g. BIL Billbot, LDG Ledger, TIM Time-Engine).
 - **Strict grep (with optional incident):**  
-  `\b[A-Z]{3}\.[A-Z]{3}\.\d{3}\.\d{3}\.[A-Z]{3}(?:-\d{3})?\b`
+  `\b[A-Z]{3}\.(?:[A-Z]{3}|X\d{4})\.\d{3}\.\d{3}\.[A-Z]{3}(?:-\d{3})?\b`
 
 **Third-party registration:** Third-party Hubs and Packs get their `MMM` codes registered in the taxonomy when they are published. First-party product code stays Central-only; the vault does not seed third-party hubs or packs.
 
@@ -98,7 +99,7 @@ Agents are both a global orchestrator ("Jarvis" / Pepper) and first-class databa
 | Pos | Segment | Format | Role & rule |
 |---|---|---|---|
 | 1 | LLL | 3 letters | System layer: one of 10 layers (SHL, CVS, AGT, MKT, TOL, PCK, PLG, HUB, APP, ENG). |
-| 2 | MMM | 3 letters | Region or module ID: UI zone, canvas mode, installed Tool/Pack/Plugin/Hub, or Rust crate. |
+| 2 | MMM | 3 letters (first-party) or `X` + 4 digits (third-party, registry-assigned) | Region or module ID: UI zone, canvas mode, installed Tool/Pack/Plugin/Hub, or Rust crate. |
 | 3 | CCC | 3 digits | Component / shell mount point: faceted hundreds digit for component role (core UI) or shell mount point (installed modules). |
 | 4 | III | 3 digits | Implementation layer: 0xx wireframe, 1xx read/query, 2xx write/CRUD, 3xx micro-UX/keys, 4xx privacy/UCAN, 5xx agent/MCP hook. |
 | 5 | PPP | 3 letters | Platform target (**trailing**). Desktop shell/screens use `DSK`; shared Rust core uses `COR`; see §3.2. |
@@ -110,7 +111,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 
 | Code | Target platform | When to use |
 |---|---|---|
-| COR | Shared Rust core | Headless crates used by Desktop, Mobile, Web, and Docker (`ENG.VLT` / `SYN` / `CAS` / `VEC` / `XRT`, plus `AGT.RTR`). Not shell screens. |
+| COR | Shared Rust core | Headless crates used by Desktop, Mobile, Web, and Docker (`ENG.VLT` / `SYN` / `CAS` / `VEC` / `EXT`, plus `AGT.RTR`). Not shell screens. |
 | DSK | Desktop shell & screens | Desktop Slint shell, zones, canvas screens, and desktop-only UI chrome. **Not** shared backend crates. |
 | WIN | Windows 11 native | Only Windows-specific `.exe` packaging, Win32 DPI scaling, OS file-association hooks. |
 | MAC | macOS native | Only macOS Metal window chrome, `.dmg`/notarization, Apple Keychain hooks. |
@@ -121,16 +122,16 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 | WEB | WebAssembly | Browser `<canvas>` Wasm target (`wasm32-unknown-unknown`) and NGINX static hosting. |
 | SVR | Headless server / Docker | `apps/server-node` Docker container, NAS stack, Cloudflared relay (`ENG.SRV`). |
 | MCP | MCP surface | Model Context Protocol server/tool surface exposed to external or internal agents. |
-| BLD | CI / build toolchain | Cargo workspace pipelines, Dewey linters, smoke QA harness (`ENG.QAH`, `ENG.OPS`). |
+| BLD | CI / build toolchain | Cargo workspace pipelines, Dewey linters, smoke QA harness (`DEV.TST`, `DEV.OPS`). |
 
 **Assignment overrides (locked):**
 
 | Layer + module | Platform |
 |---|---|
-| `ENG` + `VLT` / `SYN` / `CAS` / `VEC` / `XRT` | `COR` |
+| `ENG` + `VLT` / `SYN` / `CAS` / `VEC` / `EXT` | `COR` |
 | `AGT` + `RTR` | `COR` |
 | `ENG` + `SRV` | `SVR` |
-| `ENG` + `QAH` / `OPS` | `BLD` |
+| `DEV` + `TST` / `OPS` | `BLD` |
 | All other modules | Keep the surface platform (`DSK`, `MOB`, `WIN`, …) as the trailing `PPP` |
 
 **Former "95% DSK" rule:** retired for shared crates. `DSK` means desktop shell and screens only; shared engines and the inference router use `COR`.
@@ -139,16 +140,16 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 
 | Layer | Name | Module / region codes |
 |---|---|---|
-| SHL | Shell Frame (persistent rails) | HST Window Host & Design Tokens · CHN Zone 1 Channel Sidebar · SPC Zone 2 Widgets Sidebar · TOP Zone 3 Topbar · RSB Zone 5 Right Sidebar · SET Settings & Vault Admin |
+| SHL | Shell Frame (persistent rails) | ENT Vault Entry (was HST Window Host & Design Tokens) · CHN Zone 1 Channel Sidebar · SPC Zone 2 Widgets Sidebar · TOP Zone 3 Topbar · RSB Zone 5 Right Sidebar · SET Settings & Vault Admin |
 | CVS | Core Canvas (Zone 4 modes) | DSH Dashboard Canvas · BLK Block Editor Canvas · QRY Query Views Engine · SHR Shared Data UCAN Ledger · SCM Schema, Types & Templates |
-| AGT | Pepper AI & Agent Spaces | CMD Global Pepper HQ · OBJ Space-Scoped Agent Object View · DRW Co-Pilot Drawer · RTR Dual Model Router · ARB CRDT Conflict Arbiter · **`SKL` Agent skills *(proposed, `AGT.SKL` — not `MKT`)* ** |
+| AGT | Pepper AI & Agent Spaces | CMD Global Pepper HQ · PRF Space-Scoped Agent Profile · DRW Co-Pilot Drawer · RTR Dual Model Router · ARB CRDT Conflict Arbiter · **`SKL` Agent skills *(proposed, `AGT.SKL` — not `MKT`)* ** |
 | MKT | Marketplace — universal discovery & install for all extension crates | **STR** frame/search · **HUB** · **PCK** · **TMP** *(deferred)* · **PLG** · **TOL** — five type tabs (Joshua 2026-12-12). **TTL** / **TPL** **(retired)**. **Skills (`AGT.SKL` proposed)** are **not** `MKT` listings. |
 | TOL | Installed Tools (in-shell) | LDG Ledger-Finance · BIL Billbot · TIM Time-Engine · VOT Community-Engine Voting · CAL Finance & Tax Calculators |
 | PCK | Installed Packs (templates) | CRM Sovereign CRM · JRN Second-Brain Journal · *(third-party pack `MMM` codes registered when published)* |
 | PLG | Installed Plugins & Connectors *(connectors are a plugin subtype)* | **Connector subtype:** BNK · GML · GCL · NFC · MED · ATP *(+ proposed GIT, BYK, VCE)*. **CTK** Central Talk — **full companion plugin** *(not connector)* **(proposed, Joshua 2026-12-12)**. **AIX** — migrate to **APP.AGT**; **Approved to migrate to APP.AGT (Joshua, 2026-12-12); codes unchanged until the migration PR (MAJOR)** |
 | HUB | Community hub & contributions — hosted hubs, templates, schema, workspaces, packs, layouts, tools; all feed the Unified Library | **CUS** Custom User-Hosted Hub *(adopted)* · **`HUB.TMP` / `HUB.COM` / `HUB.SWS` / `HUB.PCK` / `HUB.LYT` / `HUB.TOL` *(proposed)* → `dewey-proposed.md`*. There is still **no `COM` layer** (`HUB.COM` is a HUB module, not that layer). |
 | APP | Applications (dock & companions) | **AGT** Agent CC / Central agent app **(proposed)** (#369) · TIM Tempo companions **(proposed)** · *(third-party app `MMM` codes registered when published)* — **Skills** live on **`AGT.SKL` (proposed)**, surfaced in Agent CC, not here |
-| ENG | Headless Rust Engines & Ops | VLT Vault Core · SYN P2P Sync & UCAN · CAS Media · VEC Vector Store · XRT Wasm/IPC Host · SRV Server/NAS Node · QAH Smoke QA · OPS DevOps & Docs |
+| ENG | Headless Rust Engines & Ops | VLT Vault Core · SYN P2P Sync & UCAN · CAS Media · VEC Vector Store · EXT Extension Host (was XRT Wasm/IPC Host) · SRV Server/NAS Node · (QAH and OPS moved to the DEV layer in 2.0.0) |
 
 ### 3.4 Faceted `CCC` and `III` matrices
 
@@ -217,22 +218,24 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 
 ## 4. Master code tree (statuses reset — nothing built until tested)
 
+> **Module letters pre-date 2.0.0.** Renamed, moved or retired modules are cross-walked in §9.3; the legend of every current module is §9.2.
+
 **Rule:** Every ID starts as 📋. Promote to ✅ only after a **passing Rust test + review** (see `docs/features.md` / `docs/roadmap.md` / `docs/sprint-plan.md`). Prior audit notes are **unverified** until re-proven.
 
 **IDE jump rule (later sprint):** annotate Slint/Rust with `// @dewey ENG.VLT.220.101.COR` (full trailing-platform ID) — **not started yet.**
 
 ### Layer 1: SHL — Shell Frame & Persistent Rails (Zones 1–3 and 5)
 
-**SHL.HST — Window Host, Design Tokens & Adaptive Shell**
+**SHL.ENT — Vault Entry (was SHL.HST: Window Host, Design Tokens & Adaptive Shell)**
 
-- `SHL.HST.010.001.DSK` Base 4-zone Slint window frame & splitter geometry (📋) — prior evidence (unverified, was ✅): `apps/central-shell/ui/shell.slint` Zones 1–4
-- `SHL.HST.010.002.DSK` Central surface & color tokens (`design-tokens.slint`) (📋) — prior evidence (unverified, was ✅): `apps/central-shell/ui/design-tokens.slint`
-- `SHL.HST.010.003.DSK` Typography & icon font loader (📋) — prior evidence (unverified, was 📋): N1; no in-app font loader yet
-- `SHL.HST.020.001.DSK` Desktop shell elastic resize contract (min 360×480) marker (📋) — `shell.slint` `resize-contract-marker`; tests: `shl_hst_020_001_*`
-- `SHL.HST.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar (📋)
-- `SHL.HST.120.101.DSK` Plugin top bar, status, channel-pin, and space-section slots (📋) — `plugin-slots.slint`, `plugin_ui.rs`
-- `SHL.HST.030.001.WIN` Windows 11 native `.exe` build without WebView2 (📋) — built locally via `scripts/release.sh windows`
-- `SHL.HST.030.002.WIN` Windows app folders: vault (`%APPDATA%\Central`), config, state, cache (`%LOCALAPPDATA%\Central\{config,state,cache}`) and crash reports (📋)
+- `SHL.ENT.010.001.DSK` Base 4-zone Slint window frame & splitter geometry (📋) — prior evidence (unverified, was ✅): `apps/central-shell/ui/shell.slint` Zones 1–4
+- `SHL.ENT.010.002.DSK` Central surface & color tokens (`design-tokens.slint`) (📋) — prior evidence (unverified, was ✅): `apps/central-shell/ui/design-tokens.slint`
+- `SHL.ENT.010.003.DSK` Typography & icon font loader (📋) — prior evidence (unverified, was 📋): N1; no in-app font loader yet
+- `SHL.ENT.020.001.DSK` Desktop shell elastic resize contract (min 360×480) marker (📋) — `shell.slint` `resize-contract-marker`; tests: `shl_ent_020_001_*`
+- `SHL.ENT.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar (📋)
+- `SHL.ENT.120.101.DSK` Plugin top bar, status, channel-pin, and space-section slots (📋) — `plugin-slots.slint`, `plugin_ui.rs`
+- `SHL.ENT.030.001.WIN` Windows 11 native `.exe` build without WebView2 (📋) — built locally via `scripts/release.sh windows`
+- `SHL.ENT.030.002.WIN` Windows app folders: vault (`%APPDATA%\Central`), config, state, cache (`%LOCALAPPDATA%\Central\{config,state,cache}`) and crash reports (📋)
 
 **SHL.CHN — Zone 1: Channel Sidebar** (one sidebar for spaces and channels; 200px full, 64px slim icon rail, or hidden)
 
@@ -250,7 +253,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.SPC.010.001.DSK` Widgets sidebar container, active Space title header & top-left show/hide toggle (200 ↔ 0px) (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `SHL.SPC.110.201.DSK` Space Pin 1: Space Overview Dashboard button (📋)
 - `SHL.SPC.210.101.DSK` Space Agents section listing `system/agent` objects (📋)
-- `SHL.SPC.210.201.DSK` Click Space Agent → open Agent Chat (`AGT.OBJ`) (📋)
+- `SHL.SPC.210.201.DSK` Click Space Agent → open Agent Chat (`AGT.PRF`) (📋)
 - `SHL.SPC.210.202.DSK` + New Agent button in Space Agents section (📋)
 - `SHL.SPC.220.101.DSK` Object Types / Sets tree with live SQLite counts (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `SHL.SPC.220.201.DSK` Click Object Type → route Zone 4 to Query View (component `widgets-sidebar`, row) (📋) — prior evidence (unverified, was ✅): (no path noted)
@@ -304,6 +307,12 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RSB`, not `CVS` (
 - `SHL.RSB.220.201.DSK` Cancel and Save the editing type sidebar's draft (values `cancel`, `save`; the × is `close` and cancels) (📋) — `ui/rsb/edit-type-sidebar.slint`; #203
 - `SHL.RSB.310.201.DSK` Type name and plural name fields (description `name`, `plural`, `icon`); a System type's name is read-only, its plural is not (📋) — `ui/rsb/edit-type-sidebar.slint`; #203
 - ~~`CVS.SCM.410.101.DSK`~~ Type-settings sidebar — **retired** 2026-12-11, replaced by `SHL.RSB.220.101.DSK` (#203); not reused
+- `SHL.RSB.320.001.DSK` Layout widget frame in the editing type sidebar; its value sums up all five settings (📋) — `ui/rsb/layout-widget.slint`; #204, CNTRL-F-040
+- `SHL.RSB.320.201.DSK` Layout choices (Basic, Profile, Task; Bookmark, Set and others) (📋) — `ui/rsb/layout-widget.slint`; #204
+- `SHL.RSB.320.202.DSK` Header position (Left, Center, Right) (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #204
+- `SHL.RSB.320.203.DSK` Properties view (Line, List) (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #204
+- `SHL.RSB.320.204.DSK` Full width: a 728px column or the canvas's whole width (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #204
+- `SHL.RSB.320.205.DSK` Description switch: the type shows Description under the title (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #198
 - `SHL.RSB.330.101.DSK` Templates widget cards: the type's templates in title order, each with its icon, name and the start of its body; the default card is outlined; a click opens the template in Zone 4 and keeps the sidebar and its draft (list value `cards:<ids>;default:<id>`, card value `<template id>`) (📋) — `ui/rsb/templates-widget.slint`; #205
 - `SHL.RSB.330.201.DSK` Plus adds a "New ‹type›" template and opens it; it is the default only when the type had none (value `add`) (📋) — `ui/rsb/templates-widget.slint`; #205
 - `SHL.RSB.330.202.DSK` Set the default template (value `<template id>`); waits for Save, can be changed but not cleared (📋) — `ui/rsb/templates-widget.slint`; #205
@@ -431,10 +440,10 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `CVS.SHR.420.401.DSK` Confirm dialog before a big switch-off (📋) — tests: `cvs_shr_420_401_*`
 - `CVS.SHR.910.101.DSK` Empty state: "Only you can see your objects." (📋) — tests: `cvs_shr_910_101_*`
 
-**CVS.PNL — Plugin panels**
+**SHL.PNL — Plugin panels**
 
-- `CVS.PNL.030.001.DSK` Plugin setup modal: centred frame that dims the app behind it, step header and body; value `<plugin-id>/<panel-id>;step:<n>` (📋) — `ui/plugin-setup-modal.slint`, `src/plugin_setup.rs`; approved 2026-12-11 (CNTRL-F-050, #263) — tests: `cvs_pnl_030_001_*`
-- `CVS.PNL.030.201.DSK` Setup modal footer: Back, Next, Cancel, Done (values `back`, `next`, `cancel`, `done`) (📋) — approved 2026-12-11 (CNTRL-F-050, #263) — tests: `cvs_pnl_030_201_*`
+- `SHL.PNL.030.001.DSK` Plugin setup modal: centred frame that dims the app behind it, step header and body; value `<plugin-id>/<panel-id>;step:<n>` (📋) — `ui/plugin-setup-modal.slint`, `src/plugin_setup.rs`; approved 2026-12-11 (CNTRL-F-050, #263) — tests: `shl_pnl_030_001_*`
+- `SHL.PNL.030.201.DSK` Setup modal footer: Back, Next, Cancel, Done (values `back`, `next`, `cancel`, `done`) (📋) — approved 2026-12-11 (CNTRL-F-050, #263) — tests: `shl_pnl_030_201_*`
 
 **CVS.SCM — Schema, Types & Templates Manager**
 
@@ -456,7 +465,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `AGT.CMD.230.101.DSK` Agent task board in Pepper HQ (🧪) — tests: `agt_cmd_230_101_*` (#143)
 - `AGT.CMD.210.202.DSK` Background task monitor (📋)
 - `AGT.CMD.210.203.DSK` Procedural memory browser (📋)
-- `AGT.CMD.210.204.DSK` Choose which device runs scheduled agent work (🧪) — `plugins/ai/ui/agt/obj.slint`; tests: `agt_cmd_210_204_*` (#145)
+- `AGT.CMD.210.204.DSK` Choose which device runs scheduled agent work (🧪) — `plugins/ai/ui/agt/prf.slint`; tests: `agt_cmd_210_204_*` (#145)
 - `AGT.CMD.210.205.DSK` Open an agent run's effect trace and undo it (📋) — #141; logic in `plugins/ai/src/agent/run.rs` (`undo_run`)
 - `AGT.CMD.210.208.DSK` Waiting on you: tool calls waiting for the owner's approval, in Pepper HQ (📋) — #141; logic in `plugins/ai/src/agent/run.rs` (`ApprovalQueue`)
 - `AGT.CMD.220.201.DSK` Schedules and triggers list in Pepper HQ (🧪) — `plugins/ai/ui/agt/cmd.slint`; tests: `agt_cmd_220_201_*` (#145)
@@ -466,15 +475,15 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `AGT.CMD.320.201.DSK` Front-desk chat at the top of Pepper HQ (🧪) — tests: `agt_cmd_320_201_*` (#143)
 - `AGT.CMD.310.201.DSK` Local GGUF model downloader & manager (📋)
 
-**AGT.OBJ — Space-Scoped Agent Object View**
+**AGT.PRF — Space-Scoped Agent Profile**
 
-- `AGT.OBJ.110.401.DSK` Agent header: system prompt editor (📋)
-- `AGT.OBJ.110.402.DSK` Temperature & routing controls (📋)
-- `AGT.OBJ.110.403.DSK` Scoped Space memory lock (📋)
-- `AGT.OBJ.110.404.DSK` Tool grants: allow, ask or never per MCP tool; an override may only tighten the default for the tool's effect class (📋) — #141; logic in `plugins/ai/src/agent/policy.rs`
-- `AGT.OBJ.210.501.DSK` Persistent conversation thread UI (📋)
-- `AGT.OBJ.210.502.DSK` Agent-to-agent query hooks (📋)
-- `AGT.OBJ.310.201.DSK` Approval card in the agent chat: Allow once or Decline, no "always allow" (📋) — #141
+- `AGT.PRF.110.401.DSK` Agent header: system prompt editor (📋)
+- `AGT.PRF.110.402.DSK` Temperature & routing controls (📋)
+- `AGT.PRF.110.403.DSK` Scoped Space memory lock (📋)
+- `AGT.PRF.110.404.DSK` Tool grants: allow, ask or never per MCP tool; an override may only tighten the default for the tool's effect class (📋) — #141; logic in `plugins/ai/src/agent/policy.rs`
+- `AGT.PRF.210.501.DSK` Persistent conversation thread UI (📋)
+- `AGT.PRF.210.502.DSK` Agent-to-agent query hooks (📋)
+- `AGT.PRF.310.201.DSK` Approval card in the agent chat: Allow once or Decline, no "always allow" (📋) — #141
 
 **AGT.DRW — Co-Pilot Drawer**
 
@@ -558,12 +567,12 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `TOL.BIL.350.201.DSK` `/invoice` slash-embed (📋)
 - `TOL.BIL.510.501.DSK` Register `generate_invoice` MCP tool (📋)
 
-**TOL.TIM**
+**PLG.TPO**
 
-- `TOL.TIM.110.201.DSK` Inject TimeBlock schema (📋)
-- `TOL.TIM.210.201.DSK` Mount auto-scheduler into TimelineView (📋)
-- `TOL.TIM.310.101.DSK` Active Billable Timer bento widget (📋)
-- `TOL.TIM.350.201.DSK` Compact timer pill in Topbar (component `shell-topbar`, timer pill) (📋)
+- `PLG.TPO.110.201.DSK` Inject TimeBlock schema (📋)
+- `PLG.TPO.210.201.DSK` Mount auto-scheduler into TimelineView (📋)
+- `PLG.TPO.310.101.DSK` Active Billable Timer bento widget (📋)
+- `PLG.TPO.350.201.DSK` Compact timer pill in Topbar (component `shell-topbar`, timer pill) (📋)
 
 **TOL.VOT**
 
@@ -589,9 +598,9 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **Unified concept:** **`PLG`** is one layer for **plugins**; **connectors are a plugin subtype**, not a separate extension type or `MMM` family. Storefront: connector-subtype plugins **appear on adopted `MKT.PLG`** alongside other plugin listings (**no Connectors storefront filter** — decision §1 withdrawn Joshua 2026-12-12).
 
-**Connector-subtype modules (six adopted + proposed):** **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**. Proposed: **`PLG.GIT`** (GitHub); **Agent CC connector companions** **`PLG.BYK`**, **`PLG.VCE`** — [#369](https://github.com/PoweredUpLabs/Central/issues/369), **Approved by Joshua (Powerline), 2026-12-12**. Subtype metadata excludes **`PLG.AIX`** (→ **`APP.AGT`**) and **`PLG.CTK`** (full plugin). **`PLG.CTK` Central Talk** is a **separate full plugin** companion to **`APP.AGT`** (GUI, backend binaries, own crate) — **Approved Joshua 2026-12-12**; migration candidates from **`PLG.AIX.65x` / `610` / `630`** → `dewey-proposed.md` §6. Other general plugins: e.g. **`plugins/hello`**.
+**Connector-subtype modules (six adopted + proposed):** **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**. Proposed: **`PLG.GIT`** (GitHub); **Agent CC connector companions** **`PLG.BYK`**, **`PLG.VCE`** — [#369](https://github.com/PoweredUpLabs/Central/issues/369), **Approved by Joshua (Powerline), 2026-12-12**. Subtype metadata excludes **`AGT.RUN`** (→ **`APP.AGT`**) and **`PLG.CTK`** (full plugin). **`PLG.CTK` Central Talk** is a **separate full plugin** companion to **`APP.AGT`** (GUI, backend binaries, own crate) — **Approved Joshua 2026-12-12**; migration candidates from **`AGT.RUN.65x` / `610` / `630`** → `dewey-proposed.md` §6. Other general plugins: e.g. **`plugins/hello`**.
 
-**`PLG.AIX`** (Central AI) is **not** a connector-subtype plugin. It is **approved to migrate to `APP.AGT`** (Agent CC / Central agent app) — **Approved by Joshua (Powerline), 2026-12-12**. **Do not renumber** `PLG.AIX.*` codes in this PR; promotion to **`APP.AGT.*`** is a follow-up **MAJOR** migration (next major semver, e.g. **1.0.0**).
+**`AGT.RUN`** (Central AI) is **not** a connector-subtype plugin. It is **approved to migrate to `APP.AGT`** (Agent CC / Central agent app) — **Approved by Joshua (Powerline), 2026-12-12**. **Do not renumber** `AGT.RUN.*` codes in this PR; promotion to **`APP.AGT.*`** is a follow-up **MAJOR** migration (next major semver, e.g. **1.0.0**).
 
 **PLG.BNK** *(connector subtype)*
 
@@ -627,20 +636,20 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 - `PLG.ATP.610.201.DSK` Anytype MCP connector client (📋) — prior evidence (unverified, was 🧪): `conn-anytype-mcp`; not Extension Library UX
 
-**PLG.AIX** — *Approved to migrate to APP.AGT (Joshua, 2026-12-12); codes unchanged until the migration PR (MAJOR). Not connector-subtype.*
+**AGT.RUN** — *Approved to migrate to APP.AGT (Joshua, 2026-12-12); codes unchanged until the migration PR (MAJOR). Not connector-subtype.*
 
-- `PLG.AIX.010.101.COR` AI plugin manifest and registration (`plugins/ai`, `plugin.toml`) (🧪)
-- `PLG.AIX.510.401.COR` Agent policy gate: effect classes, defaults, per-tool overrides, Space scope; Agent runs with Undo, approvals and Stop all (🧪) — `plugins/ai/src/agent/policy.rs`, `run.rs`; Agent run type `ENG.VLT.310.242.COR`; tests: `plg_aix_510_401_*` (#141)
-- `PLG.AIX.510.501.COR` Rules added to every agent session after the agent's prompt, oldest first (🧪) — `plugins/ai/src/agent/rules.rs`; Rule type `ENG.VLT.310.243.COR`; tests: `plg_aix_510_501_*` (#141)
-- `PLG.AIX.510.502.COR` `delegate` tool and task dispatcher for Agent Hub delegation (🧪) — `plugins/ai/src/agent/hub/`; tests: `plg_aix_510_502_*` (#143)
-- `PLG.AIX.610.103.COR` OpenAI-compatible remote speech-to-text (`POST /v1/audio/transcriptions`) (🧪) — `plugins/ai/src/voice/core/stt_openai.rs`; tests: `plg_aix_610_103_*`
-- `PLG.AIX.630.104.COR` OpenAI-compatible remote text-to-speech (`POST /v1/audio/speech`) (🧪) — `plugins/ai/src/voice/core/tts/openai.rs`; tests: `plg_aix_630_104_*`
-- `PLG.AIX.650.101.COR` Central Talk voice turn loop (STT → agent → TTS, no mic) (🧪) — `plugins/ai/src/voice/app/turn_loop.rs`; tests: `plg_aix_650_101_*`
-- `PLG.AIX.650.102.COR` Barge-in cancels in-flight reply (200 ms) (🧪) — tests: `plg_aix_650_102_*`
-- `PLG.AIX.650.103.COR` Voice grantees read STT/TTS enablement from plugin host (🧪) — tests: `plg_aix_650_103_*`
-- `PLG.AIX.650.104.COR` Live voice turn loop against mock STT/TTS HTTP (🧪) — tests: `plg_aix_650_104_*`
-- `PLG.AIX.650.105.COR` Live turn blocked when host disables STT grantee (🧪) — tests: `plg_aix_650_105_*`
-- `PLG.AIX.660.201.COR` Child-process supervisor: spawn, track, cancel, kill, kill all; process groups on Unix, Job Objects and `PATHEXT` on Windows (🧪) — `plugins/ai/src/agent/children.rs`; tests: `plg_aix_660_201_*` (#142)
+- `AGT.RUN.010.101.COR` AI plugin manifest and registration (`plugins/ai`, `plugin.toml`) (🧪)
+- `AGT.RUN.510.401.COR` Agent policy gate: effect classes, defaults, per-tool overrides, Space scope; Agent runs with Undo, approvals and Stop all (🧪) — `plugins/ai/src/agent/policy.rs`, `run.rs`; Agent run type `ENG.VLT.310.242.COR`; tests: `agt_run_510_401_*` (#141)
+- `AGT.RUN.510.501.COR` Rules added to every agent session after the agent's prompt, oldest first (🧪) — `plugins/ai/src/agent/rules.rs`; Rule type `ENG.VLT.310.243.COR`; tests: `agt_run_510_501_*` (#141)
+- `AGT.RUN.510.502.COR` `delegate` tool and task dispatcher for Agent Hub delegation (🧪) — `plugins/ai/src/agent/hub/`; tests: `agt_run_510_502_*` (#143)
+- `AGT.VCE.610.103.COR` OpenAI-compatible remote speech-to-text (`POST /v1/audio/transcriptions`) (🧪) — `plugins/ai/src/voice/core/stt_openai.rs`; tests: `agt_vce_610_103_*`
+- `AGT.VCE.630.104.COR` OpenAI-compatible remote text-to-speech (`POST /v1/audio/speech`) (🧪) — `plugins/ai/src/voice/core/tts/openai.rs`; tests: `agt_vce_630_104_*`
+- `AGT.CTK.650.101.COR` Central Talk voice turn loop (STT → agent → TTS, no mic) (🧪) — `plugins/ai/src/voice/app/turn_loop.rs`; tests: `agt_ctk_650_101_*`
+- `AGT.CTK.650.102.COR` Barge-in cancels in-flight reply (200 ms) (🧪) — tests: `agt_ctk_650_102_*`
+- `AGT.CTK.650.103.COR` Voice grantees read STT/TTS enablement from plugin host (🧪) — tests: `agt_ctk_650_103_*`
+- `AGT.CTK.650.104.COR` Live voice turn loop against mock STT/TTS HTTP (🧪) — tests: `agt_ctk_650_104_*`
+- `AGT.CTK.650.105.COR` Live turn blocked when host disables STT grantee (🧪) — tests: `agt_ctk_650_105_*`
+- `AGT.RUN.660.201.COR` Child-process supervisor: spawn, track, cancel, kill, kill all; process groups on Unix, Job Objects and `PATHEXT` on Windows (🧪) — `plugins/ai/src/agent/children.rs`; tests: `agt_run_660_201_*` (#142)
 
 ### Layer 8: HUB — Community hub & contributions
 
@@ -665,7 +674,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `ENG.VLT.390.204.COR` Property values are stored in the document with their own type, not as JSON text (📋) — recoded from `ENG.VLT.310.203.COR`, which is the Book type in `docs/content-model/types.md`
 - `ENG.VLT.390.205.COR` Two replicas that edit one object converge after exchanging changes; a clash on one property shows as a multi-value conflict (📋) — recoded from `ENG.VLT.310.204.COR`, which is the Bookmark type in `docs/content-model/types.md`
 - `ENG.VLT.390.206.COR` Saving keeps history, so a replica holding older history still merges (📋) — recoded from `ENG.VLT.310.205.COR`, which is the Collection type in `docs/content-model/types.md`
-- `ENG.VLT.390.207.COR` A malformed identity key file is an error, never a fallback key (📋) — recoded from `ENG.VLT.310.206.COR`, which is the Company type in `docs/content-model/types.md`
+- `ENG.VLT.390.207.COR` A malformed identity key file is an error, never a fallback key (📋) — recoded from `ENG.VLT.310.206.COR`, which is the Organization type (was Company) in `docs/content-model/types.md`
 - `ENG.VLT.390.208.COR` Schema migrations are numbered, run once in order, and a vault from a newer build refuses to open with a clear message (📋) — recoded from `ENG.VLT.320.202.COR`, which is the Album property in `docs/content-model/properties.md`
 - `ENG.VLT.390.209.COR` The vault is copied to a dated backup before the first migration of a launch (📋) — recoded from `ENG.VLT.320.203.COR`, which is the Allowed types property in `docs/content-model/properties.md`
 - `ENG.VLT.390.210.COR` Only one process can open a vault directory at a time (📋) — recoded from `ENG.VLT.320.204.COR`, which is the Aperture property in `docs/content-model/properties.md`
@@ -688,35 +697,35 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 - `ENG.VEC.210.101.COR` `plugins/ai/src/memory` i8 quantized SIMD search (📋) — prior evidence (unverified, was ✅): (no path noted)
 
-**ENG.XRT**
+**ENG.EXT**
 
-- `ENG.XRT.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor (📋) — prior evidence (unverified, was ✅): (no path noted)
-- `ENG.XRT.010.101.COR` `crates/plugin-sdk` plugin manifest (`plugin.toml`) parse and validation (📋) — #213, tests: `eng_xrt_010_101_*`
-- `ENG.XRT.010.102.COR` `crates/plugin-sdk` trust tier and category, effective tier (📋) — #213, tests: `eng_xrt_010_102_*`
-- `ENG.XRT.010.201.COR` `crates/plugin-sdk` seams, `Host` trait and host registry with permission checks (📋) — #213, tests: `eng_xrt_010_201_*`
-- `ENG.XRT.010.401.COR` `crates/plugin-sdk` SDK version compatibility (📋) — #213, tests: `eng_xrt_010_401_*`
-- `ENG.XRT.010.402.COR` Plugin host reads through the plugin grantee in the access ledger (`query_for_plugin`) (📋) — #218, tests: `eng_xrt_010_402_*`
-- `ENG.XRT.510.501.COR` `crates/plugin-sdk` MCP tool registry and routing for plugins; each tool carries an `EffectClass` for the MCP policy gate (🧪) — #213/#298, tests: `eng_xrt_510_501_*`
+- `ENG.EXT.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor (📋) — prior evidence (unverified, was ✅): (no path noted)
+- `ENG.EXT.010.101.COR` `crates/plugin-sdk` plugin manifest (`plugin.toml`) parse and validation (📋) — #213, tests: `eng_ext_010_101_*`
+- `ENG.EXT.010.102.COR` `crates/plugin-sdk` trust tier and category, effective tier (📋) — #213, tests: `eng_ext_010_102_*`
+- `ENG.EXT.010.201.COR` `crates/plugin-sdk` seams, `Host` trait and host registry with permission checks (📋) — #213, tests: `eng_ext_010_201_*`
+- `ENG.EXT.010.401.COR` `crates/plugin-sdk` SDK version compatibility (📋) — #213, tests: `eng_ext_010_401_*`
+- `ENG.EXT.010.402.COR` Plugin host reads through the plugin grantee in the access ledger (`query_for_plugin`) (📋) — #218, tests: `eng_ext_010_402_*`
+- `ENG.EXT.510.501.COR` `crates/plugin-sdk` MCP tool registry and routing for plugins; each tool carries an `EffectClass` for the MCP policy gate (🧪) — #213/#298, tests: `eng_ext_510_501_*`
 
 **ENG.SRV**
 
 - `ENG.SRV.010.201.SVR` Headless Docker / NAS Server Node — Axum relay, CAS, intake, NTAG424 verify (📋) — prior evidence (unverified, was 🧪): APIs + tests ✅; `Dockerfile` + `docker-compose.nas.yml` + cloudflared present
 - `ENG.SRV.040.206.SVR` `POST /v1/agent/ask` — phone/remote agent-ask relay (`apps/server-node/src/agent_ask.rs`; Iroh to desktop AI plugin, `AGENT_ASK_ALPN`) (📋) — CNTRL-F-019, #145, tests: `eng_srv_040_206_*`
 
-**ENG.QAH**
+**DEV.TST**
 
-- `ENG.QAH.010.101.BLD` Slint UI smoke harness & `@N-####` runner (📋)
-- `ENG.QAH.040.101.BLD` Voice STAGING manual checklist / QA doc (CNTRL-T-016) (📋)
-- `ENG.QAH.050.101.BLD` Release smoke test per OS: `docs/testing/release-smoke.md` plus automated `scripts/release.sh verify` (📋)
+- `DEV.TST.010.101.BLD` Slint UI smoke harness & `@N-####` runner (📋)
+- `DEV.TST.040.101.BLD` Voice STAGING manual checklist / QA doc (CNTRL-T-016) (📋)
+- `DEV.TST.050.101.BLD` Release smoke test per OS: `docs/testing/release-smoke.md` plus automated `scripts/release.sh verify` (📋)
 
-**ENG.OPS**
+**DEV.OPS**
 
-- `ENG.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate (📋)
-- `ENG.OPS.090.101.BLD` Gate: non-owner surfaces read objects only through the access check; nothing edits the access audit trail (📋) — #218, tests: `eng_ops_090_101_*`
-- `ENG.OPS.080.101.BLD` Plugin layout gate: `plugin.toml`, shell feature and registry line per `plugins/*` crate; core never depends on a plugin (📋)
-- `ENG.OPS.100.101.BLD` `scripts/release.sh` builds the Windows release files locally (native on Windows, or cross-compiled from Linux) into the same draft as the Linux files (📋)
-- `ENG.OPS.100.102.BLD` Windows installer: `packaging/windows/central.nsi` builds a per-user installer with a Start menu entry and an uninstaller that keeps the vault (📋)
-- `ENG.OPS.100.201.BLD` `scripts/release.sh promote` turns a smoke-tested batch into the production draft (0.1.0), byte for byte (📋)
+- `DEV.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate (📋)
+- `DEV.OPS.090.101.BLD` Gate: non-owner surfaces read objects only through the access check; nothing edits the access audit trail (📋) — #218, tests: `dev_ops_090_101_*`
+- `DEV.OPS.080.101.BLD` Plugin layout gate: `plugin.toml`, shell feature and registry line per `plugins/*` crate; core never depends on a plugin (📋)
+- `DEV.OPS.100.101.BLD` `scripts/release.sh` builds the Windows release files locally (native on Windows, or cross-compiled from Linux) into the same draft as the Linux files (📋)
+- `DEV.OPS.100.102.BLD` Windows installer: `packaging/windows/central.nsi` builds a per-user installer with a Start menu entry and an uninstaller that keeps the vault (📋)
+- `DEV.OPS.100.201.BLD` `scripts/release.sh promote` turns a smoke-tested batch into the production draft (0.1.0), byte for byte (📋)
 
 ### Status counts
 
@@ -734,11 +743,11 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 | Old seed | v4 ID | Notes |
 |---|---|---|
-| `CT.DT.UI.001.001` Win11 4-zone shell | `SHL.HST.010.001.DSK` / `SHL.HST.030.001.WIN` | Split host vs Win packaging |
+| `CT.DT.UI.001.001` Win11 4-zone shell | `SHL.ENT.010.001.DSK` / `SHL.ENT.030.001.WIN` | Split host vs Win packaging |
 | `CT.DT.VT.001.001` VaultManager bootstrap | `ENG.VLT.210.201.COR` | |
 | `CT.DT.AG.001.001` Pepper agent crate | `AGT.RTR.210.201.COR` | Router trait only → 🧪 |
 | `CT.DT.SY.001.001` Iroh / UCAN | `ENG.SYN.210.401.COR` | |
-| `CT.CX.DV.001.001` Docs / Dewey ingest | `ENG.OPS.010.101.BLD` | Ops/docs gate |
+| `CT.CX.DV.001.001` Docs / Dewey ingest | `DEV.OPS.010.101.BLD` | Ops/docs gate |
 
 Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 
@@ -773,11 +782,11 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | 5 | Gallery | Stays **🧪**; prerequisite `CVS.QRY.240.201.DSK` (`ViewLayout::Gallery` + migration) is **📋**; no code yet |
 | 6 | `AGT.RTR` | Stays **🧪** (platform **`COR`**) |
 | 7 | Server title | **Headless Docker / NAS Server Node** (no Ugreen) |
-| 8 | Grep regex | `\b[A-Z]{3}\.[A-Z]{3}\.\d{3}\.\d{3}\.[A-Z]{3}(?:-\d{3})?\b` |
+| 8 | Grep regex | `\b[A-Z]{3}\.(?:[A-Z]{3}|X\d{4})\.\d{3}\.\d{3}\.[A-Z]{3}(?:-\d{3})?\b` |
 | 9 | Features / Roadmap | Generated; promote only on **passing Rust test + review** |
 | 10 | Grammar order | **`<LLL>.<MMM>.<CCC>.<III>.<PPP>[-NNN]`** — platform trailing. *2026-12-12: renamed SSS→CCC, FFF→III (CNTRL-T-037); codes unchanged.* |
 | 11 | Platform `COR` | Shared Rust core for Desktop/Mobile/Web/Docker |
-| 12 | Platform overrides | `ENG.{VLT,SYN,CAS,VEC,XRT}` + `AGT.RTR` → `COR`; `ENG.SRV` → `SVR`; `ENG.{QAH,OPS}` → `BLD` |
+| 12 | Platform overrides | `ENG.{VLT,SYN,CAS,VEC,EXT}` + `AGT.RTR` → `COR`; `ENG.SRV` → `SVR`; `DEV.{TST,OPS}` → `BLD` |
 | 13 | Former 95% `DSK` | `DSK` = desktop shell/screens only; not shared crates |
 
 **Locked:** codes + promotion rule + trailing-platform grammar. Statuses reset to 📋. Sprint plan owns test-driven promotion.
@@ -838,13 +847,13 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | widget · Space links | `SHL.SPC.110.203.DSK` |
 | New object (rail) + `420` create cluster | `SHL.SPC.120.202.DSK`, `SHL.SPC.420.101–204`, `420.301`, `420.401.DSK` |
 | type page Templates button | `CVS.SCM.410.104.DSK` |
-| tempo-widget / tempo-bar | `TOL.TIM.310.101.DSK`, `TOL.TIM.150.101.DSK` |
+| tempo-widget / tempo-bar | `PLG.TPO.310.101.DSK`, `PLG.TPO.150.101.DSK` |
 
 **Retired (index only):** `SHL.SPC.420.302.DSK` (type filter chips), `SHL.TOP.130.201.DSK` (top bar + New).
 
-### 8.3 Deferred design atoms (`SHL.HST.011.xxx.DSK`)
+### 8.3 Deferred design atoms (`SHL.ENT.011.xxx.DSK`)
 
-Primitives without composite surface codes are reserved in Figma under **`group · SHL.HST`** as `SHL.HST.011.001` … `011.027.DSK` (buttons, fields, menu atoms, branding marks, etc.). That band is **in use** per the [#306](https://github.com/PoweredUpLabs/Central/issues/306) closeout (2026-12-11). Whether atom primitives get permanent Dewey IDs versus composites only remains an open owner note.
+Primitives without composite surface codes are reserved in Figma under **`group · SHL.ENT`** as `SHL.ENT.011.001` … `011.027.DSK` (buttons, fields, menu atoms, branding marks, etc.). That band is **in use** per the [#306](https://github.com/PoweredUpLabs/Central/issues/306) closeout (2026-12-11). Whether atom primitives get permanent Dewey IDs versus composites only remains an open owner note.
 
 ### 8.4 Repo follow-up (not automatic)
 
@@ -852,10 +861,196 @@ When sprint/YAML catches up: wiki folder vs widgets rail on `SHL.SPC.260.201`, S
 
 ---
 
+## 9. Core vs extensions and the full legend (promoted in 2.0.0)
+
+Promoted from `dewey-proposed.md` on 2026-12-13 (CNTRL-T-042, #375, PR #376) on Powerline's instruction. Decision detail (the per-layer batches, multiplayer, hub and peer-to-peer decisions) stays in `dewey-proposed.md` as the decision record.
+
+**Reading the code tree.** The module letters in §4 rows were written before 2.0.0. Where a module was renamed, moved or retired, §9.3 gives the new module; the CCC and III numbers carry over unchanged. Code and tests still use some old module letters; moving them is tracked per item (for example #425).
+
+### 9.1 The rule and the split
+
+> **If Central runs without it, it is an extension.** Everything else is core.
+
+**Core (the Central app)**
+
+Core is what the Central app needs to start, open a vault and show objects. It ships with the app, not through the Marketplace.
+
+| Part | Layer / module | Today | Notes |
+|---|---|---|---|
+| Shell (dock, app rail, title bar, top bar, inspector, vault entry, settings, widgets, start menu, tutorial, panels, share button) | `SHL.*` | Adopted, with the module changes in **SHL module decisions** below | `apps/central-shell`. |
+| Canvas (blocks, dashboards, query views, schema, views) | `CVS.*` | Adopted | `CVS.BLK` (Block Editor), `CVS.DSH` (Dashboard Canvas), `CVS.QRY` (Query Views Engine), `CVS.SCM` (Schema, Types & Templates), plus the views below. Panels moved to `SHL.PNL` (Panels) and sharing split into `ENG.PRM` (Permissions & Sharing Data) and `SHL.SHR` (Share); see **CVS module decisions**. |
+| **Views**: table, Kanban, calendar, grid, graph | `CVS.TBL` (Table View), `CVS.KAN` (Kanban View), `CVS.CAL` (Calendar View), `CVS.GRD` (Grid View), `CVS.GPH` (Graph View) **(proposed)** | Not built as modules | See the view stubs below. |
+| Engines: vault, objects, types, properties | `ENG.VLT` (Vault Core) | Adopted | Objects, types and properties are already `ENG.VLT.3xx` codes (`crates/db-core`). No new module proposed. |
+| Engines: sync | `ENG.SYN` (P2P Sync & UCAN) | Adopted | `crates/db-sync`. |
+| Engines: sharing and permissions data | `ENG.PRM` (Permissions & Sharing Data) **(proposed)** | Not built as a module | Data half of the retired `CVS.SHR` (Privacy & Sharing, retired); works headless. See **CVS module decisions**. |
+| Engines: media and file storage, extension host, local search | `ENG.CAS` (CAS Media), `ENG.EXT` (Extension Host), `ENG.SRH` (Vault Search) **(proposed)** | `CAS` adopted; `EXT` renamed from `ENG.XRT`; `SRH` not built | Supporting engines, stay core. The vector store moved out to `AGT.VEC` (AI memory). |
+| Shell binary | `apps/central-shell` hosts every `SHL.*` module | Adopted | Its old window-host code `SHL.HST` (Window Host & Design Tokens, retired) is now `SHL.ENT` (vault entry); the binary itself has no module code in this proposal. |
+| Server | `ENG.SRV` (Headless Server Node) | Adopted | `apps/server-node`. |
+
+**Extensions umbrella:** `TOL`, `PCK`, `PLG`, `AGT`, `APP`, `MKT`, `HUB`. Each extension is its own root-level crate. `DEV` (`DEV.OPS`, `DEV.TST`) is dev tooling, not shipped.
+
+**Third-party codes (X-ID grammar, resolved 2026-12-13).** First-party modules use three letters in the `MMM` slot. Third-party hubs, packs and plugins get a registry-assigned ID: the letter `X` plus four digits (for example `X0042`), assigned when the item first registers; its packs are numbered under it. Three-letter codes stay reserved for first-party. The grep regex becomes `\b[A-Z]{3}\.(?:[A-Z]{3}|X\d{4})\.\d{3}\.\d{3}\.[A-Z]{3}(?:-\d{3})?\b`, which still matches every existing code. The registry service itself is not designed yet.
+
+**Organization replaces Company** as an object type (short form Org), same slot `ENG.VLT.310.206`. One type catalog defines every type once; packs only switch types on and mark them required. Docs are updated; the code enum `ObjectType::Company` is renamed with #426's follow-up.
+
+### 9.2 Full legend (every layer and module)
+
+| Layer | Name |
+|---|---|
+| `SHL` | Shell Frame |
+| `CVS` | Core Canvas |
+| `ENG` | Engines |
+| `DEV` | Dev Tooling |
+| `TOL` | Installed Tools |
+| `PCK` | Installed Packs |
+| `PLG` | Installed Plugins & Connectors |
+| `AGT` | Agent & Agent Spaces |
+| `APP` | Applications |
+| `MKT` | Marketplace |
+| `HUB` | Community Hub |
+
+| Layer | Module | Name | Short description |
+|---|---|---|---|
+| `SHL` | `SHL.ENT` | Vault Entry | Vault unlock and entry: vault key field and the first window the user sees. |
+| `SHL` | `SHL.TUT` | Tutorial | Tutorial and getting-started flow (stub). |
+| `SHL` | `SHL.DOK` | Dock | The dock of apps and channels (leftmost rail). |
+| `SHL` | `SHL.ARL` | App Rail | The rail for the open app: spaces, types and nav links. |
+| `SHL` | `SHL.TTL` | Title Bar | Title bar: the Central menu and the tab bar. |
+| `SHL` | `SHL.TOP` | Top Bar | The new top bar (second of the two bars). |
+| `SHL` | `SHL.INS` | Inspector | Right sidebar and anything that pops out of it. |
+| `SHL` | `SHL.WGT` | Widgets | Widgets, defined once and reused by the app rail, inspector, dashboards and other layouts. |
+| `SHL` | `SHL.SET` | Settings & Vault Admin | Settings windows and vault administration. |
+| `SHL` | `SHL.STM` | Start Menu | Start menu (stub). |
+| `SHL` | `SHL.PNL` | Panels | Layout panels and slots that things are pinned to: inspector side (lower section), bottom row, dashboard areas. |
+| `SHL` | `SHL.CFL` | Conflict Card | Card at the top right of the app rail (`SHL.ARL`), beside the sync pill, shown only when sync cannot settle a clash itself: pick a winner for a multi-value conflict. |
+| `SHL` | `SHL.SHR` | Share | Two-function share button: share out, and view or edit permissions. |
+| `SHL` | `SHL.NTF` | Notifications | Notification center in the shell: mentions, invites, replies. |
+| `CVS` | `CVS.BLK` | Block Editor | Block editor canvas: notes, blocks, object header and properties. |
+| `CVS` | `CVS.COE` | Co-editing | Live cursors, selections and "who is editing" markers on the canvas, on top of the CRDT sync. |
+| `CVS` | `CVS.DSH` | Dashboard Canvas | Dashboards and bento layouts on the canvas. |
+| `CVS` | `CVS.QRY` | Query Views Engine | Query views over objects. |
+| `CVS` | `CVS.SCM` | Schema, Types & Templates | Object types, properties, templates and the type library. |
+| `CVS` | `CVS.TBL` | Table View | Table view. |
+| `CVS` | `CVS.KAN` | Kanban View | Kanban view. |
+| `CVS` | `CVS.CAL` | Calendar View | Calendar view. |
+| `CVS` | `CVS.GRD` | Grid View | Grid view. |
+| `CVS` | `CVS.GPH` | Graph View | Graph view. |
+| `ENG` | `ENG.VLT` | Vault Core | Vault core: objects, types, properties, CRDT store (`crates/db-core`). |
+| `ENG` | `ENG.SYN` | P2P Sync & UCAN | Peer-to-peer sync: Ed25519, UCAN, Iroh QUIC (`crates/db-sync`). |
+| `ENG` | `ENG.PRS` | Presence | Who is online and where: presence state per Space and object, typing and cursor positions, sent over the sync engine. |
+| `ENG` | `ENG.MBR` | Members & Roles | Members of a shared Space, their roles, invites, join and leave; roles are enforced through `ENG.PRM`. |
+| `ENG` | `ENG.SWM` | Swarm | Peer hosting: members' devices serve encrypted, signed chat chunks when the owner is offline; consent, storage and bandwidth caps, Wi-Fi only by default. |
+| `ENG` | `ENG.RDV` | Rendezvous | Introduces peers and relays when they cannot connect directly. |
+| `ENG` | `ENG.RET` | Retention & Expiry | Per-type retention property and optional per-object expiry date; peers drop copies when something expires or is deleted. |
+| `ENG` | `ENG.CAS` | CAS Media | Content-addressed media and file storage: BLAKE3, thumbnails, lazy fetch (`crates/storage-cas`). |
+| `ENG` | `ENG.EXT` | Extension Host | Extension host: Wasm and IPC plugin runtime plus the plugin SDK (`crates/ext-runtime`, `crates/plugin-sdk`). |
+| `ENG` | `ENG.SRH` | Vault Search | Local full-text search of the vault database, built into the binary (Tantivy, not Elasticsearch). |
+| `ENG` | `ENG.SRV` | Headless Server Node | Headless Docker / NAS server node: relay, CAS, intake, agent-ask (`apps/server-node`). |
+| `ENG` | `ENG.PRM` | Permissions & Sharing Data | Sharing and permissions data: a "where it's shared" property on every object plus a permissions table; works headless. |
+| `DEV` | `DEV.OPS` | DevOps & Docs | Builds, releases, docs and Dewey gates, Windows installer. |
+| `DEV` | `DEV.TST` | Smoke Tests | Smoke tests: Slint UI smoke harness, release smoke tests. |
+| `TOL` | `TOL.CLK` | Clock | Basic clock tool. |
+| `TOL` | `TOL.TMR` | Timer | Basic timer tool. |
+| `TOL` | `TOL.CLC` | Finance & Tax Calculators | Finance and tax calculators. |
+| `TOL` | `TOL.POL` | Polls | Polls and voting, meant for community hubs and supplied by the hub. |
+| `PCK` | `PCK.CRM` | Sovereign CRM Pack | First-party CRM pack. |
+| `PCK` | `PCK.JRN` | Second-Brain Journal Pack | First-party journal pack. |
+| `PLG` | `PLG.BNK` | Bank Connect | Bank connect: ledger extension plugin, connector subtype (`plugins/finance`). |
+| `PLG` | `PLG.INV` | Invoicing | Invoicing: ledger extension plugin. |
+| `PLG` | `PLG.PAY` | Payroll | Payroll: ledger extension plugin. |
+| `PLG` | `PLG.TAX` | Tax | Tax: ledger extension plugin. |
+| `PLG` | `PLG.GML` | Gmail | Gmail connector. |
+| `PLG` | `PLG.GCL` | Google Calendar | Google Calendar connector. |
+| `PLG` | `PLG.NFC` | Solana-NFC Hardware | NFC hardware connector (`extensions/hw-solana-nfc`). |
+| `PLG` | `PLG.MED` | Media-Automation | Media automation connector: DaVinci / OBS IPC (`extensions/hw-media-automation`, a stub `src/lib.rs`). |
+| `PLG` | `PLG.ATP` | Anytype MCP | Anytype MCP connector (`extensions/conn-anytype-mcp`). |
+| `PLG` | `PLG.GIT` | GitHub | Full GitHub plugin: all GitHub read and write permissions and connector work (issues, pull requests, Projects, repositories), not just the Kanban. |
+| `PLG` | `PLG.CHT` | Chat | Chat between people: channels, direct messages, threads, mentions. |
+| `PLG` | `PLG.BRD` | Boards | Discussion boards and topics for a Space or hub. |
+| `PLG` | `PLG.TPO` | Tempo | Tempo time blocking: pre-installed plugin (`plugins/tempo`, #317 / #319). |
+| `AGT` | `AGT.CMD` | Agent CC Command Center | Agent CC: the global agent space, its chat and canvas. |
+| `AGT` | `AGT.PRF` | Agent Profile | Each agent's own profile (`plugins/ai/ui/agt/prf.slint`, component `AgtProfileView`): system prompt, routing and temperature, Space memory lock, tool grants, conversation thread, approval card. |
+| `AGT` | `AGT.RTR` | Model Router & Memory | Dual-model router, provider layer, ACP adapter, outside MCP client, one-shot CLI (`plugins/ai/src/agent/`). |
+| `AGT` | `AGT.BYK` | Bring-Your-Own Keys | Bring-your-own AI provider keys for the agent. |
+| `AGT` | `AGT.VCE` | Voice Providers | Voice model providers: STT and TTS, including the remote speech endpoints (`PLG.AIX.610.103`, `630.104`). |
+| `AGT` | `AGT.CTK` | Central Talk | Central Talk: voice and talk companion with its own GUI and backend binaries; binary distribution alongside the crate. |
+| `AGT` | `AGT.VEC` | Vector Store | Vector and semantic search for AI memory; lives with the AI (`plugins/ai/src/memory`). |
+| `AGT` | `AGT.RUN` | Agent Run | Agent run core: crate manifest and registration, policy gate, rules, delegation, child-process supervisor. |
+| `AGT` | `AGT.SKL` | Skills | Agent skills; agent-only, not listed in the Marketplace. |
+| `APP` | `APP.LDG` | Ledger | Finance core: accounts, transactions, budgets, reports. |
+| `MKT` | `MKT.STR` | Storefront Frame & Search | Storefront frame and search; no listings of its own. |
+| `MKT` | `MKT.HUB` | Hubs Tab | Hubs tab, a portal: each hub page opens with a short profile of what the hub is about, then links to its packs, plugins and tools on the other tabs. |
+| `MKT` | `MKT.PCK` | Packs Tab | Packs tab: installed packs. |
+| `MKT` | `MKT.PLG` | Plugins Tab | Plugins tab: plugins including connectors. |
+| `MKT` | `MKT.TOL` | Tools Tab | Tools tab: tools only. |
+| `MKT` | `MKT.TMP` | Templates Tab | Templates tab, templates only. |
+| `MKT` | `MKT.APP` | Apps Tab | Apps tab: hosts the apps and the `AGT` crate (beside Ledger, `APP.LDG`); not deferred. |
+| `HUB` | `HUB.CUS` | Custom User-Hosted Hub | User-hosted community hub. |
+| `HUB` | `HUB.HST` | Hub Host | The hub server role: holds the full chat history for its Spaces, is the source of truth, and acts as the rendezvous point (via `ENG.RDV`). |
+| `HUB` | `HUB.TMP` | Community Templates | Community surface templates (dashboards, canvas presets). |
+| `HUB` | `HUB.COM` | Community Types & Properties | Community-uploaded object types and properties. |
+| `HUB` | `HUB.SWS` | Shared Workspaces | Shared community workspaces. |
+| `HUB` | `HUB.PCK` | Community Packs | Community pack upload and publish. |
+| `HUB` | `HUB.LYT` | Layouts & Dashboards | Layout and dashboard product contributions. |
+| `HUB` | `HUB.TOL` | Community Tools | Community tool upload and publish. |
+
+### 9.3 Old to new crosswalk (superseded codes)
+
+| Withdrawn | Superseded by | Source |
+|---|---|---|
+| `SHL.APP` (module) | **`APP`** layer + per-app `APP.<MMM>` modules | #366, PR #367 |
+| `MKT.SKL` (module) | **`AGT.SKL` (proposed)** | #366, PR #367; Joshua 2026-12-12 |
+| `APP.SKL` (module) | **`AGT.SKL` (proposed)** | #366, PR #367; **Approved by Joshua (Powerline), 2026-12-12** |
+| `MKT.CNP` (module) | **(withdrawn)** — no separate Connectors tab; list on **`MKT.PLG` (Plugins Tab)** with other plugins | #366, PR #367; decision §1 withdrawn Joshua 2026-12-12 |
+| `MKT.EXT` (module) | **(withdrawn)** — unified Marketplace; no separate Extensions tab/view | #366, PR #367; decision §2 revised Joshua 2026-12-12 |
+| `COM` layer | **`HUB` layer** | #366, PR #367 |
+| `SHL.HST` (Window Host & Design Tokens, retired) | **`SHL.ENT`** (Vault Entry) | CNTRL-T-042, #375, 2026-12-13 |
+| `SHL.CHN` (Zone 1 Channels Rail, retired) | **`SHL.DOK`** (Dock) | CNTRL-T-042, #375, 2026-12-13 |
+| `SHL.SPC` (Zone 2 Space Sidebar, retired) | **`SHL.ARL`** (App Rail) | CNTRL-T-042, #375, 2026-12-13 |
+| `SHL.TOP` (old title bar meaning) | **`SHL.TTL`** (Title Bar); `SHL.TOP` (Top Bar) is reused for the new top bar | CNTRL-T-042, #375, 2026-12-13 |
+| `SHL.RSB` (Zone 5 Right Sidebar, retired) | **`SHL.INS`** (Inspector) | CNTRL-T-042, #375, 2026-12-13 |
+| `CVS.CLD` (stub, never adopted) | **`CVS.CAL`** (Calendar View) | CNTRL-T-042, #375, 2026-12-13 |
+| `CVS.SHR` (Privacy & Sharing, retired) | **`ENG.PRM`** (Permissions & Sharing Data) + **`SHL.SHR`** (Share) | CNTRL-T-042, #375, 2026-12-13 |
+| `CVS.PNL` (Plugin Panels, retired) | **`SHL.PNL`** (Panels) | CNTRL-T-042, #375, 2026-12-13 |
+| `ENG.XRT` (Wasm/IPC Host, retired) | **`ENG.EXT`** (Extension Host) | CNTRL-T-042, #375, 2026-12-13 |
+| `ENG.VEC` (Vector Store, retired) | **`AGT.VEC`** (Vector Store) | CNTRL-T-042, #375, 2026-12-13 |
+| `ENG.OPS` (DevOps & Docs, retired) | **`DEV.OPS`** (DevOps & Docs) | CNTRL-T-042, #375, 2026-12-13 |
+| `ENG.QAH` (Smoke QA, retired) | **`DEV.TST`** (Smoke Tests) | CNTRL-T-042, #375, 2026-12-13 |
+| `TOL.CAL` (Finance & Tax Calculators, retired) | **`TOL.CLC`** (Finance & Tax Calculators) | CNTRL-T-042, #375, 2026-12-13 |
+| `TOL.TIM` (Time-Engine, retired) | **`PLG.TPO`** (Tempo, pre-installed plugin) | CNTRL-T-042, #375, 2026-12-13 |
+| `APP.TIM` (candidate, retired) | **`PLG.TPO`** (Tempo); watch and phone are platform suffixes | CNTRL-T-042, #375, 2026-12-13 |
+| `PLG.TPO` (Tempo, proposed earlier the same day, withdrawn) | **`PLG.TPO`** (Tempo); `TMP` stays reserved for templates | CNTRL-T-042, #375, 2026-12-13 |
+| `APP.WOS`, `APP.PHN` (proposed earlier the same day, withdrawn) | **`PLG.TPO`** with platform suffix `.AND` / `.MOB` | CNTRL-T-042, #375, 2026-12-13 |
+| `PLG.AIX` (Central AI Plugin, retired) | **`AGT`** (the optional crate itself); old slots re-mapped later | CNTRL-T-042, #375, 2026-12-13 |
+| `PLG.BYK` (Bring-Your-Own Keys, retired) | **`AGT.BYK`** (Bring-Your-Own Keys) | CNTRL-T-042, #375, 2026-12-13 |
+| `PLG.VCE` (Voice Providers, retired) | **`AGT.VCE`** (Voice Providers) | CNTRL-T-042, #375, 2026-12-13 |
+| `PLG.CTK` (Central Talk, retired) | **`AGT.CTK`** (Central Talk) | CNTRL-T-042, #375, 2026-12-13 |
+| `APP.AGT` (Agent CC, deprecated) | **`AGT`** (Agent CC UI is `AGT.CMD`) | CNTRL-T-042, #375, 2026-12-13 |
+| `APP.AGT.210.201.DSK` (Agent CC canvas slot, deprecated) | **`AGT.CMD.210.209.DSK`** | CNTRL-T-042, #375, 2026-12-13 |
+| `AGT.ARB` (CRDT Conflict Arbiter, retired) | **`SHL.CFL`** (Conflict Card) | CNTRL-T-042, #375, 2026-12-13 |
+| `AGT.DRW` (Co-Pilot Drawer, retired) | **`AGT.CTK`** (voice parts) and **`AGT.CMD`** (drawer chrome, object-context chat) | CNTRL-T-042, #375, 2026-12-13 |
+| `AGT.OBJ` (Agent Object View) | **`AGT.PRF`** (Agent Profile); all `AGT.OBJ.*` sub-codes keep CCC.III.PPP | CNTRL-T-042, #375, 2026-12-13 |
+| `APP.HST` (Shell App, candidate) | dropped; the shell stays core (`SHL`) | CNTRL-T-042, #375, 2026-12-13 |
+| `APP.SRV` (Server App, candidate) | dropped; the server stays core (`ENG.SRV`) | CNTRL-T-042, #375, 2026-12-13 |
+| `APP.GIT` (GitHub Kanban App, candidate) | **`PLG.GIT`** (GitHub, full plugin) | CNTRL-T-042, #375, 2026-12-13 |
+| `MKT.THB`, `MKT.TPK`, `MKT.TTL`, `MKT.TPL` (the four old tab codes) | `MKT.HUB`, `MKT.PCK`, `MKT.TOL`, `MKT.PLG` (plugins) or `MKT.TMP` (templates) | PR #367, folded into one row 2026-12-13 |
+| Company (type, `ENG.VLT.310.206`) | **Organization** (short form Org), same slot | CNTRL-T-042, #375, 2026-12-13 |
+| `CVS.SHR.220.201.DSK` (Members list, #137) | **`ENG.MBR.220.201`** (members, data) with a Members page in Space settings (`SHL.SET`) | CNTRL-T-042, #375, 2026-12-13 (needs approval) |
+| `SHL.TOP.140.101.DSK` (sync pill, old title bar code) | **`SHL.ARL.140.101.DSK`** (top right of the app rail) | CNTRL-T-042, #375, 2026-12-13 |
+| `TOL.LDG` (Ledger-Finance, retired) | **`APP.LDG`** (Ledger) | CNTRL-T-042, #375, 2026-12-13 |
+| `TOL.BIL` (Billbot Invoicing, retired) | **`PLG.INV`** (Invoicing) | CNTRL-T-042, #375, 2026-12-13 |
+| `APP.BIL` (proposed earlier the same day, withdrawn) | **`PLG.INV`** (Invoicing) | CNTRL-T-042, #375, 2026-12-13 |
+| `TOL.VOT` (Community-Engine Voting, retired) | **`TOL.POL`** (Polls) | CNTRL-T-042, #375, 2026-12-13 |
+
+---
+
 ## Changelog
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" Getting started → Dewey index changelog.
+
+### 2.0.0 (2026-12-13)
+**MAJOR.** Promoted the core-vs-extensions scaffold from `dewey-proposed.md` (CNTRL-T-042, #375, PR #376): new §9 with the rule, the third-party X-ID grammar, and the full legend of every layer and module; new layer `DEV`; module renames and retirements with an old-to-new crosswalk (`SHL.HST`→`SHL.ENT`, `ENG.XRT`→`ENG.EXT`, `AGT.OBJ`→`AGT.PRF`, `APP.AGT`→`AGT`, and the rest of §9.3); new codes `ENG.PRS`, `ENG.MBR`, `ENG.SWM`, `ENG.RDV`, `ENG.RET`, `CVS.COE`, `SHL.NTF`, `PLG.CHT`, `PLG.BRD`, `HUB.HST`; Company type renamed Organization. §4 rows keep their pre-2.0.0 module letters and CCC/III numbers; §9.3 maps them.
 
 ### 1.0.0 (2026-12-12)
 
@@ -878,6 +1073,6 @@ Baseline after the refactor; adds the **APP** layer (#370), semver rules, and th
 | 2026-12-12 | Added `CVS.PNL` (plugin panels) with `CVS.PNL.030.001.DSK` setup modal and `CVS.PNL.030.201.DSK` footer; added `PLG.BNK.410.301`, `410.401`, `510.101`, `510.201` (bank setup modal, CNTRL-F-050, #263). Moved from `dewey-proposed.md` | Claude |
 | 2026-12-12 | Added `PLG.AIX.660.201.COR` (child-process supervisor) and planned `AGT.RTR.210.502.COR`, `210.503.COR`, `210.504.COR` (ACP adapter, outside MCP client, one-shot CLI), CNTRL-F-016, #142 | Claude |
 | 2026-12-12 | `AGT.RTR.210.504.COR` (one-shot CLI fallback) built and tested, planned → 🧪, CNTRL-F-016, #142 | Claude |
-| 2026-12-12 | Added `PLG.AIX.510.401`, `510.501`, `AGT.CMD.110.201`, `AGT.CMD.210.205`, `AGT.CMD.210.208`, `AGT.OBJ.310.201`; reworded `AGT.OBJ.110.404` (Tool grants allow, ask or never); Agent run `ENG.VLT.310.242` and Rule `ENG.VLT.310.243` types in `types.md`; their 12 properties proposed in `dewey-proposed.md` (CNTRL-F-015, #141) | Claude |
+| 2026-12-12 | Added `PLG.AIX.510.401`, `510.501`, `AGT.CMD.110.201`, `AGT.CMD.210.205`, `AGT.CMD.210.208`, `AGT.PRF.310.201`; reworded `AGT.PRF.110.404` (Tool grants allow, ask or never); Agent run `ENG.VLT.310.242` and Rule `ENG.VLT.310.243` types in `types.md`; their 12 properties proposed in `dewey-proposed.md` (CNTRL-F-015, #141) | Claude |
 | 2026-12-12 | Added `AGT.CMD.210.204.DSK`, `AGT.CMD.220.201.DSK`; Schedule `ENG.VLT.310.244` and Trigger `ENG.VLT.310.245` types; schedule properties `ENG.VLT.320.300`–`309` (CNTRL-F-019, #145 Part A) | Grokbot |
 | 2026-12-12 | Added `ENG.SRV.040.206.SVR` (`POST /v1/agent/ask` phone agent-ask relay, CNTRL-F-019, #145 Part B). Moved from `dewey-proposed.md` | Grokbot |

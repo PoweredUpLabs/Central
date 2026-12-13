@@ -363,7 +363,7 @@ impl Sprint25Session {
         )
     }
 
-    pub(crate) fn runner_label(&self) -> Result<String, VaultError> {
+    pub fn runner_label(&self) -> Result<String, VaultError> {
         let rows = self.device_rows()?;
         let runner = rows
             .iter()
@@ -379,7 +379,7 @@ impl Sprint25Session {
         Ok(format!("runner:{runner}|choices:{choices}"))
     }
 
-    pub(crate) fn act_runner(&self) -> Result<(), VaultError> {
+    pub fn act_runner(&self) -> Result<(), VaultError> {
         let rows = self.device_rows()?;
         let Some(next) = rows.iter().find(|row| !row.scheduled && !row.removed) else {
             return Ok(());

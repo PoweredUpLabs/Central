@@ -152,11 +152,11 @@ impl Sprint29Session {
     /// Accessible value for a Dewey id.
     pub fn label(&self, dewey: &str) -> Result<String, VaultError> {
         match dewey {
-            "SHL.HST.010.004.WEB" => self.browser_shell_label(),
-            "SHL.HST.040.201.DSK" => self.session_restore_label(),
-            "SHL.HST.040.202.DSK" => self.object_tabs_label(),
-            "SHL.HST.040.203.DSK" => self.side_by_side_label(),
-            "SHL.HST.060.001.MOB" => self.tablet_layout_label(),
+            "SHL.ENT.010.004.WEB" => self.browser_shell_label(),
+            "SHL.ENT.040.201.DSK" => self.session_restore_label(),
+            "SHL.ENT.040.202.DSK" => self.object_tabs_label(),
+            "SHL.ENT.040.203.DSK" => self.side_by_side_label(),
+            "SHL.ENT.060.001.MOB" => self.tablet_layout_label(),
             "SHL.CHN.210.202.DSK" => self.channel_pins_label(),
             "SHL.CHN.240.101.DSK" => self.notifications_label(),
             "SHL.CHN.250.101.DSK" => self.contact_book_label(),
@@ -181,11 +181,11 @@ impl Sprint29Session {
     /// Advances the control for `dewey` by one step.
     pub fn act(&mut self, dewey: &str) -> Result<(), VaultError> {
         match dewey {
-            "SHL.HST.010.004.WEB" => self.act_browser_shell(),
-            "SHL.HST.040.201.DSK" => self.act_session_restore(),
-            "SHL.HST.040.202.DSK" => self.act_object_tabs(),
-            "SHL.HST.040.203.DSK" => self.act_side_by_side(),
-            "SHL.HST.060.001.MOB" => self.act_tablet_layout(),
+            "SHL.ENT.010.004.WEB" => self.act_browser_shell(),
+            "SHL.ENT.040.201.DSK" => self.act_session_restore(),
+            "SHL.ENT.040.202.DSK" => self.act_object_tabs(),
+            "SHL.ENT.040.203.DSK" => self.act_side_by_side(),
+            "SHL.ENT.060.001.MOB" => self.act_tablet_layout(),
             "SHL.CHN.210.202.DSK" => self.act_channel_pins(),
             "SHL.CHN.240.101.DSK" => self.act_notifications(),
             "SHL.CHN.250.101.DSK" => Ok(()),
@@ -413,11 +413,11 @@ mod tests {
     use super::*;
 
     pub(super) const ALL: &[&str] = &[
-        "SHL.HST.010.004.WEB",
-        "SHL.HST.040.201.DSK",
-        "SHL.HST.040.202.DSK",
-        "SHL.HST.040.203.DSK",
-        "SHL.HST.060.001.MOB",
+        "SHL.ENT.010.004.WEB",
+        "SHL.ENT.040.201.DSK",
+        "SHL.ENT.040.202.DSK",
+        "SHL.ENT.040.203.DSK",
+        "SHL.ENT.060.001.MOB",
         "SHL.CHN.210.202.DSK",
         "SHL.CHN.240.101.DSK",
         "SHL.CHN.250.101.DSK",

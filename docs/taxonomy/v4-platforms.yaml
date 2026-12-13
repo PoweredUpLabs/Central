@@ -9,7 +9,7 @@ defaultCore: COR
 platforms:
   - code: COR
     name: Shared Rust core
-    note: "ENG.VLT/SYN/CAS/VEC/XRT and AGT.RTR — used by Desktop, Mobile, Web, and Docker."
+    note: "ENG.VLT/SYN/CAS/VEC/EXT and AGT.RTR — used by Desktop, Mobile, Web, and Docker."
   - code: DSK
     name: Desktop shell & screens
     note: "Desktop Slint shell/zones/canvas only — not shared backend crates."
@@ -34,9 +34,9 @@ platforms:
     name: MCP surface
   - code: BLD
     name: CI / build toolchain
-    note: "ENG.QAH and ENG.OPS."
+    note: "DEV.TST and DEV.OPS."
 overrides:
-  - { layer: ENG, modules: [VLT, SYN, CAS, VEC, XRT], platform: COR }
+  - { layer: ENG, modules: [VLT, SYN, CAS, VEC, EXT], platform: COR }
   - { layer: AGT, modules: [RTR], platform: COR }
   - { layer: ENG, modules: [SRV], platform: SVR }
-  - { layer: ENG, modules: [QAH, OPS], platform: BLD }
+  - { layer: DEV, modules: [TST, OPS], platform: BLD }

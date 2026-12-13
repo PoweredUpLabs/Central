@@ -1,4 +1,4 @@
-//! Agent type pack registration and Space Agents sidebar (`PLG.AIX.110.201.COR`, `SHL.SPC.210.*`).
+//! Agent type pack registration and Space Agents sidebar (`AGT.RUN.110.201.COR`, `SHL.SPC.210.*`).
 
 use std::collections::BTreeMap;
 

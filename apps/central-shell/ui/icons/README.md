@@ -1,6 +1,6 @@
 # Central Icons
 
-Dewey: `SHL.HST.010.003.DSK`
+Dewey: `SHL.ENT.010.003.DSK`
 
 The shell's UI icons. Every icon here except the `voice-chat-tray*` files (Central's own) is a [Lucide](https://lucide.dev) icon.
 

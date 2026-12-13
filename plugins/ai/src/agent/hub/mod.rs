@@ -1,4 +1,4 @@
-//! Agent Hub dashboard and delegation (`PLG.AIX.510.502.COR`, CNTRL-F-017 / #143).
+//! Agent Hub dashboard and delegation (`AGT.RUN.510.502.COR`, CNTRL-F-017 / #143).
 
 pub mod bridge;
 pub mod delegate;

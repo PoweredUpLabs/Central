@@ -1,5 +1,5 @@
 //! Sprint 59: name stubs for roadmap IDs whose proof/session harnesses were deleted.
-//! `eng_ops_020_102` scans apps/ crates for one fn name per roadmap Dewey ID.
+//! `dev_ops_020_102` scans apps/ crates for one fn name per roadmap Dewey ID.
 
 pub fn agt_cmd_210_204_choose_scheduled_device() {
     // Proof/session surface removed in sprint 59.
@@ -17,7 +17,7 @@ pub fn agt_cmd_220_202_agent_programs_apply_while_open() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn agt_obj_110_405_credentials_stay_on_host() {
+pub fn agt_prf_110_405_credentials_stay_on_host() {
     // Proof/session surface removed in sprint 59.
 }
 
@@ -193,31 +193,31 @@ pub fn shl_chn_410_203() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_hst_010_004() {
+pub fn shl_ent_010_004() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_hst_040_201() {
+pub fn shl_ent_040_201() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_hst_040_202() {
+pub fn shl_ent_040_202() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_hst_040_203() {
+pub fn shl_ent_040_203() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_hst_050_201() {
+pub fn shl_ent_050_201() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_hst_050_202_and() {
+pub fn shl_ent_050_202_and() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_hst_060_001() {
+pub fn shl_ent_060_001() {
     // Proof/session surface removed in sprint 59.
 }
 
@@ -329,6 +329,6 @@ pub fn shl_top_160_201() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn eng_qah_040_101_voice_staging_manual_checklist() {
+pub fn dev_tst_040_101_voice_staging_manual_checklist() {
     // Checklist lives in docs/testing/voice-staging-manual-checklist.md (CNTRL-T-016).
 }

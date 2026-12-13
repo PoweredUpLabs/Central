@@ -3,7 +3,7 @@
 //! (`PLG.BNK`, issue #212). Bank code lives here, never in Central's core.
 //!
 //! The UI is two panels built from the SDK's panel nodes, both shown in the shell's setup modal
-//! (`CVS.PNL.030`, CNTRL-F-050):
+//! (`SHL.PNL.030`, CNTRL-F-050):
 //!
 //! - `bank.setup`, three steps: choose SimpleFIN or Plaid and enter the token or keys
 //!   (`PLG.BNK.410.001.DSK`, `PLG.BNK.410.201.DSK`, `PLG.BNK.420.201.DSK`), log in to the bank
@@ -902,7 +902,7 @@ mod tests {
         assert!(view
             .nodes
             .iter()
-            .all(|n| n.id.starts_with("PLG.BNK.") || n.id.starts_with("CVS.PNL.030.")));
+            .all(|n| n.id.starts_with("PLG.BNK.") || n.id.starts_with("SHL.PNL.030.")));
 
         // Next before choosing says what's missing and stays on step 1.
         footer(&finance, &host, SETUP_PANEL, Footer::Next);

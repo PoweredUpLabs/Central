@@ -91,7 +91,7 @@ pub fn shl_top_anytype_layout() {
         }
 
         // The time tracker pill no longer covers New.
-        let timer = one(&window, "TOL.TIM.350.201.DSK");
+        let timer = one(&window, "PLG.TPO.350.201.DSK");
         assert!(
             timer.absolute_position().x >= new_right,
             "timer {} overlaps New ending at {new_right}",

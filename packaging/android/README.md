@@ -1,6 +1,6 @@
 # Android releases
 
-**Dewey:** platform `AND` · proposed `ENG.OPS.060.104.AND`
+**Dewey:** platform `AND` · proposed `DEV.OPS.060.104.AND`
 
 **Status:** Stub. Slint's Android backend is not wired into Central yet.
 

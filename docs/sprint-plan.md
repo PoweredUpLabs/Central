@@ -98,7 +98,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Goal.** Make every later sprint testable in CI without a display.
 
-**Out of scope.** Infra only. No feature ID is owned here. `ENG.QAH.010.101.BLD` stays on sprint 1. An example ElementHandle may point at a control whose ID belongs to a later sprint; that example does not finish the later ID.
+**Out of scope.** Infra only. No feature ID is owned here. `DEV.TST.010.101.BLD` stays on sprint 1. An example ElementHandle may point at a control whose ID belongs to a later sprint; that example does not finish the later ID.
 
 **Sprint gate.** No promotions. Exit is a green workspace `cargo test` in CI and one Slint `ElementHandle` test that finds a control by its Dewey `accessible-label`.
 
@@ -128,10 +128,10 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `ENG.SYN.210.401.COR` `crates/db-sync` Ed25519, UCAN, Iroh QUIC P2P <!-- tests: eng_syn_210_401_* in crates/db-sync; not promoted pending Joshua review -->
 - `ENG.CAS.210.201.COR` `crates/storage-cas` BLAKE3, thumbnailer, lazy fetch <!-- tests: eng_cas_210_201_* in crates/storage-cas; not promoted pending Joshua review -->
 - `ENG.VEC.210.101.COR` `plugins/ai/src/memory` i8 quantized SIMD search <!-- tests: eng_vec_210_101_* in central-plugin-ai; not promoted pending Joshua review -->
-- `ENG.XRT.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor <!-- tests: eng_xrt_210_201_* in crates/ext-runtime; not promoted pending Joshua review -->
+- `ENG.EXT.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor <!-- tests: eng_ext_210_201_* in crates/ext-runtime; not promoted pending Joshua review -->
 - `ENG.SRV.010.201.SVR` Headless Docker / NAS Server Node — Axum relay, CAS, intake, NTAG424 verify <!-- tests: eng_srv_010_201_* in apps/server-node; not promoted pending Joshua review -->
-- `ENG.QAH.010.101.BLD` Slint UI smoke harness & `@N-####` runner <!-- tests: eng_qah_010_101_* in apps/central-shell/tests/shell_ui_smoke.rs; not promoted pending Joshua review -->
-- `ENG.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate <!-- tests: eng_ops_010_101_* in crates/db-core/tests; not promoted pending Joshua review -->
+- `DEV.TST.010.101.BLD` Slint UI smoke harness & `@N-####` runner <!-- tests: dev_tst_010_101_* in apps/central-shell/tests/shell_ui_smoke.rs; not promoted pending Joshua review -->
+- `DEV.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate <!-- tests: dev_ops_010_101_* in crates/db-core/tests; not promoted pending Joshua review -->
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 
@@ -143,17 +143,17 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Goal.** Window host, Central design tokens, adaptive chrome, and the first settings surfaces.
 
-**Out of scope.** Only the nine IDs below. Later host, session, and settings IDs in sprints 23–30 are out of scope, including `SHL.HST.040`, `SHL.HST.050`, `SHL.SET.210.203` and after, and `SHL.SET.220.202`.
+**Out of scope.** Only the nine IDs below. Later host, session, and settings IDs in sprints 23–30 are out of scope, including `SHL.ENT.040`, `SHL.ENT.050`, `SHL.SET.210.203` and after, and `SHL.SET.220.202`.
 
 **Sprint gate.** Slint tests in `apps/central-shell` for each ID. Own Slint file for host and settings. Do not reformat `shell.slint`.
 
 **In scope.**
 
-- `SHL.HST.010.001.DSK` Base 4-zone Slint window frame & splitter geometry <!-- tests: shl_hst_010_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- `SHL.HST.010.002.DSK` Central surface & color tokens (`design-tokens.slint`) <!-- tests: shl_hst_010_002_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- `SHL.HST.010.003.DSK` Typography & icon font loader <!-- tests: shl_hst_010_003_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- `SHL.HST.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar <!-- tests: shl_hst_020_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
-- `SHL.HST.030.001.WIN` Windows 11 native `.exe` build without WebView2 <!-- tests: shl_hst_030_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- `SHL.ENT.010.001.DSK` Base 4-zone Slint window frame & splitter geometry <!-- tests: shl_ent_010_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- `SHL.ENT.010.002.DSK` Central surface & color tokens (`design-tokens.slint`) <!-- tests: shl_ent_010_002_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- `SHL.ENT.010.003.DSK` Typography & icon font loader <!-- tests: shl_ent_010_003_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- `SHL.ENT.020.001.MOB` Screen_09 adaptive mobile bottom navigation bar <!-- tests: shl_ent_020_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
+- `SHL.ENT.030.001.WIN` Windows 11 native `.exe` build without WebView2 <!-- tests: shl_ent_030_001_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - `SHL.SET.210.201.DSK` Appearance / accent theme preferences <!-- tests: shl_set_210_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - `SHL.SET.210.202.DSK` Rail collapse preferences <!-- tests: shl_set_210_202_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - `SHL.SET.220.101.DSK` Ed25519 identity / profile display <!-- tests: shl_set_220_101_* in apps/central-shell/tests; not promoted pending Joshua review -->
@@ -202,7 +202,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `SHL.SPC.010.001.DSK` Widgets sidebar container, active Space title header & top-left show/hide toggle (200 ↔ 0px) <!-- prior evidence unverified (✅): n/a -->
 - `SHL.SPC.110.201.DSK` Space Pin 1: Space Overview Dashboard button
 - `SHL.SPC.210.101.DSK` Space Agents section listing `system/agent` objects
-- `SHL.SPC.210.201.DSK` Click Space Agent → open Agent Chat (`AGT.OBJ`)
+- `SHL.SPC.210.201.DSK` Click Space Agent → open Agent Chat (`AGT.PRF`)
 - `SHL.SPC.210.202.DSK` + New Agent button in Space Agents section
 - `SHL.SPC.220.101.DSK` Object Types / Sets tree with live SQLite counts <!-- prior evidence unverified (✅): n/a -->
 - `SHL.SPC.220.201.DSK` Click Object Type → route Zone 4 to Query View <!-- prior evidence unverified (✅): n/a -->
@@ -371,12 +371,12 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `AGT.CMD.210.202.DSK` Background task monitor
 - `AGT.CMD.210.203.DSK` Procedural memory browser
 - `AGT.CMD.310.201.DSK` Local GGUF model downloader & manager
-- `AGT.OBJ.110.401.DSK` Agent header: system prompt editor
-- `AGT.OBJ.110.402.DSK` Temperature & routing controls
-- `AGT.OBJ.110.403.DSK` Scoped Space memory lock
-- `AGT.OBJ.110.404.DSK` MCP tool grant checkboxes
-- `AGT.OBJ.210.501.DSK` Persistent conversation thread UI
-- `AGT.OBJ.210.502.DSK` Agent-to-agent query hooks
+- `AGT.PRF.110.401.DSK` Agent header: system prompt editor
+- `AGT.PRF.110.402.DSK` Temperature & routing controls
+- `AGT.PRF.110.403.DSK` Scoped Space memory lock
+- `AGT.PRF.110.404.DSK` MCP tool grant checkboxes
+- `AGT.PRF.210.501.DSK` Persistent conversation thread UI
+- `AGT.PRF.210.502.DSK` Agent-to-agent query hooks
 - `AGT.DRW.010.001.DSK` Collapsible right-hand split drawer chrome
 - `AGT.DRW.210.501.DSK` Context-aware chat grounded on open ObjectDoc / View
 - `AGT.RTR.210.201.COR` Route between local GGUF and cloud API <!-- prior evidence unverified (🧪): `DualInferenceRouter` + trait + Gemini URL validator + MockDualBackend; **no `llama-cpp-rs` / `rig-core` deps** -->
@@ -446,14 +446,14 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Out of scope.** Only these eight IDs. Journal dates and reminders are sprint 32.
 
-**Sprint gate.** Tool Slint files. The timer pill in the top bar is `TOL.TIM.350.201.DSK` and must not rewrite the sprint 5 top-bar file.
+**Sprint gate.** Tool Slint files. The timer pill in the top bar is `PLG.TPO.350.201.DSK` and must not rewrite the sprint 5 top-bar file.
 
 **In scope.**
 
-- `TOL.TIM.110.201.DSK` Inject TimeBlock schema
-- `TOL.TIM.210.201.DSK` Mount auto-scheduler into TimelineView
-- `TOL.TIM.310.101.DSK` Active Billable Timer bento widget
-- `TOL.TIM.350.201.DSK` Compact timer pill in Topbar
+- `PLG.TPO.110.201.DSK` Inject TimeBlock schema
+- `PLG.TPO.210.201.DSK` Mount auto-scheduler into TimelineView
+- `PLG.TPO.310.101.DSK` Active Billable Timer bento widget
+- `PLG.TPO.350.201.DSK` Compact timer pill in Topbar
 - `TOL.VOT.110.201.DSK` Inject VotingTopic schemas
 - `TOL.VOT.210.201.DSK` Mount TopicVoting / Roadmap Board
 - `TOL.VOT.310.101.DSK` Top Active Polls bento card
@@ -746,7 +746,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 - `SHL.TOP.120.102.DSK` Search leads with title matches, then a snippet that opens the matching block or message
 - `SHL.TOP.120.103.DSK` Search across every Space the owner can read, and narrow the results to one author
-- `SHL.HST.410.201.DSK` A link can open a Space, an object, a block, a file, or a member
+- `SHL.ENT.410.201.DSK` A link can open a Space, an object, a block, a file, or a member
 - `SHL.TOP.140.102.DSK` Sync detail for a Space: unknown, offline, syncing, synced, or error, with counts for the relay, the local network, and direct peers
 - `CVS.BLK.140.101.DSK` The open object shows its own sync state and the time it last synced
 - `SHL.TOP.140.202.DSK` Sync the open Space now
@@ -834,7 +834,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `AGT.CMD.210.206.DSK` Background memory extracts facts, rolls them up, and lets them decay, then later conversations receive that memory
 - `AGT.CMD.220.201.DSK` Schedules and event triggers are objects in the vault
 - `AGT.CMD.220.202.DSK` Agent programs live in the vault, and editing one applies while the app stays open
-- `AGT.OBJ.110.405.DSK` Credentials stay on the host and are kept out of the prompt and the effect trace
+- `AGT.PRF.110.405.DSK` Credentials stay on the host and are kept out of the prompt and the effect trace
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 
@@ -883,7 +883,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Out of scope.** Sprint 20 owns the first file and bookmark objects. This sprint adds caption, crop, annotate, and in-place links. Capture from the browser uses the system share sheet. It does not embed a remote gallery.
 
-**Sprint gate.** A folder drop becomes a collection of file objects and keeps the folder shape. Android document-picker support is `SHL.HST.050.202.AND` only.
+**Sprint gate.** A folder drop becomes a collection of file objects and keeps the folder shape. Android document-picker support is `SHL.ENT.050.202.AND` only.
 
 **In scope.**
 
@@ -898,8 +898,8 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `CVS.QRY.300.101.DSK` Mind-map layout of a parent-and-child hierarchy
 - `SHL.TOP.130.202.DSK` Quick-capture menu: pin types, choose the default type, and capture into the current object or a new one
 - `SHL.TOP.160.201.DSK` Capture a page or a selection from the browser or the system share sheet
-- `SHL.HST.050.201.DSK` Mount the vault as a folder of objects on the desktop
-- `SHL.HST.050.202.AND` Expose the vault to the Android document picker, and attach a photo or video the user picks
+- `SHL.ENT.050.201.DSK` Mount the vault as a folder of objects on the desktop
+- `SHL.ENT.050.202.AND` Expose the vault to the Android document picker, and attach a photo or video the user picks
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 
@@ -955,11 +955,11 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **In scope.**
 
-- `SHL.HST.010.004.WEB` Browser shell for the same vault
-- `SHL.HST.040.201.DSK` After relaunch, restore the last space, open objects, scroll position, and an optional home that opens the last object
-- `SHL.HST.040.202.DSK` Object tabs: open, pin, reorder, middle-click, and drag a tab out into a new window; tabs return on relaunch
-- `SHL.HST.040.203.DSK` Show two objects side by side
-- `SHL.HST.060.001.MOB` Tablet layout and landscape, including sidebar widgets
+- `SHL.ENT.010.004.WEB` Browser shell for the same vault
+- `SHL.ENT.040.201.DSK` After relaunch, restore the last space, open objects, scroll position, and an optional home that opens the last object
+- `SHL.ENT.040.202.DSK` Object tabs: open, pin, reorder, middle-click, and drag a tab out into a new window; tabs return on relaunch
+- `SHL.ENT.040.203.DSK` Show two objects side by side
+- `SHL.ENT.060.001.MOB` Tablet layout and landscape, including sidebar widgets
 - `SHL.CHN.210.202.DSK` Pin spaces to the top of the channel rail and switch the first nine with a shortcut
 - `SHL.CHN.240.101.DSK` Notification inbox, a dock badge, and alerts while the window is in the background
 - `SHL.CHN.250.101.DSK` Vault contact book of profiles reachable across spaces
@@ -1075,7 +1075,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 **In scope.**
 
 - `AGT.CMD.210.207.DSK` Every AI surface stays hidden until the user turns AI on
-- `AGT.OBJ.210.503.DSK` In spaces the user invites it to, the assistant can create objects and apply bulk property edits; the user chooses a local model or a remote one
+- `AGT.PRF.210.503.DSK` In spaces the user invites it to, the assistant can create objects and apply bulk property edits; the user chooses a local model or a remote one
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 

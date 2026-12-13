@@ -1,4 +1,4 @@
-# Desktop shell window sizing (`SHL.HST.020.001.DSK`)
+# Desktop shell window sizing (`SHL.ENT.020.001.DSK`)
 
 Central’s main window is [`CentralShell`](../../apps/central-shell/ui/shell.slint). It must stay
 fully resizable on every desktop platform we ship: native edge/corner drags, maximize,
@@ -8,8 +8,8 @@ fullscreen (work area), and OS snap layouts, with continuous elastic reflow insi
 
 | Platform | Dewey | Notes |
 | --- | --- | --- |
-| Windows 11 | `SHL.HST.020.001.DSK` | winit / Slint Win32 backend |
-| Arch Linux / Omarchy desktop | `SHL.HST.020.001.DSK` | Wayland or X11 via winit |
+| Windows 11 | `SHL.ENT.020.001.DSK` | winit / Slint Win32 backend |
+| Arch Linux / Omarchy desktop | `SHL.ENT.020.001.DSK` | Wayland or X11 via winit |
 | Dev/staging Linux desktop | same | Same contract as shipping Linux |
 
 ## Contract
@@ -37,9 +37,9 @@ fullscreen (work area), and OS snap layouts, with continuous elastic reflow insi
 
 ## Tests
 
-- [`shl_hst_020_001`](../../apps/central-shell/tests/suite/shl_hst_020_001.rs) — mobile nav and
+- [`shl_ent_020_001`](../../apps/central-shell/tests/suite/shl_ent_020_001.rs) — mobile nav and
   desktop elastic growth past the default 1680×920 hint.
-- [`shl_hst_070_003`](../../apps/central-shell/tests/suite/shl_hst_070_003.rs) — layout holds at
+- [`shl_ent_070_003`](../../apps/central-shell/tests/suite/shl_ent_070_003.rs) — layout holds at
   tile sizes from min through ultra-wide.
 
 ## Manual check (CNTRL-B-007)
