@@ -129,7 +129,9 @@ These live in `crates/db-core/tests/dev_ops_*.rs` and check the repo itself:
 - **Rebase on staging twice.** Run `git fetch` and rebase your own branch on
   the latest `staging` before you start work and again just before you open
   the PR, so it merges cleanly and you never redo or undo work already on
-  `staging`.
+  `staging`. If the rebase conflicts in Dewey or catalog files
+  (`docs/taxonomy/`, `docs/catalog/`, `docs/content-model/`), stop and flag
+  Powerline; don't resolve those conflicts yourself.
 - **0.1.0 is the MVP.** Until it ships, finished work merges into `staging`
   quickly; bug testing and fixes follow on `staging`.
 - **Merge conflicts: `staging` wins.** Resolve toward what's on `staging`. If
@@ -148,6 +150,13 @@ These live in `crates/db-core/tests/dev_ops_*.rs` and check the repo itself:
   dropped work). Review and Blocked are not used for now;
   testing happens in the MVP test pass
   ([`docs/issue-tracking/status-vocabulary.md`](docs/issue-tracking/status-vocabulary.md)).
+- **Never close, delete, unlink or change the visibility of a GitHub Project.**
+  That covers `gh project close`, `gh project delete`, `gh project unlink`,
+  `gh project edit --visibility` and the GraphQL `closeProjectV2`,
+  `deleteProjectV2` and `unlinkProjectV2` mutations. Only Powerline does
+  those; ask first. A new board project must be linked to
+  `PoweredUpLabs/Central` (`gh project link`) when it is created, or it will
+  not show on the repo's Projects tab.
 - **Issue #159** (`CNTRL-T-019`) is the master manual test plan and the
   tech-debt list up to 0.1.0. When you merge an MVP feature, add its manual test
   block there. When you take a shortcut, add it under *Tech debt (to 0.1.0)*.
