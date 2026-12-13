@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- Project guard (branch `claude/deny-project-close`): new `.claude/settings.json` denies `gh project close/delete/unlink/mark-template` and the GraphQL `closeProjectV2`, `deleteProjectV2` and `unlinkProjectV2` mutations for agents. Matches the AGENTS.md rule (#431).
+
 - AGENTS.md (branch `claude/agents-md-guards`): agents never close, delete, unlink or change visibility of a GitHub Project and link new projects to the repo; a rebase that conflicts in Dewey or catalog files stops and is flagged to Powerline. Projects 3, 4 and 5 were linked to `PoweredUpLabs/Central` (they had never been linked).
 
 - CNTRL-T-042 (PR #376): merge fixes. Six `SHL.RSB.320.*` Layout widget codes documented in `dewey.md`; `dev_tst_030_101` counts `dev_` tests; vault key text input carries its `SHL.ENT.040.201.DSK` label; `AGENTS.md` asks agents to fetch and rebase on `staging` before work and before opening a PR.
