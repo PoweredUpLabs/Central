@@ -813,7 +813,7 @@ Both overlap flags from the previous batch are resolved: the drawer no longer co
 | Step | Module | Notes |
 |---|---|---|
 | Members list (`CVS.SHR.220.201`, #137) | `ENG.MBR.220.201` data, with a Members page in Space settings (`SHL.SET`) | number carries over; the old `CVS.SHR` is retired |
-| Invite | `ENG.MBR` data; invite dialog from the share button `SHL.SHR` | by link or by key; a UCAN grant |
+| Invite | `ENG.MBR` data; invite dialog from the share button `SHL.SHR` | by link and by key (decided 2026-12-13); a UCAN grant |
 | Join | `ENG.MBR`; accept-invite flow | shows the Space and the role before joining |
 | Roles | `ENG.MBR` enforced through `ENG.PRM` | four preset roles: owner, editor, commenter, viewer; a Space owner can make custom roles by cloning a preset and toggling permissions such as edit, comment, invite, share (approved) |
 | Leave and remove | `ENG.MBR` | leaving revokes grants; the person keeps nothing they cannot sync |
@@ -822,7 +822,7 @@ Both overlap flags from the previous batch are resolved: the drawer no longer co
 
 | Module | What it covers |
 |---|---|
-| `PLG.CHT` (**approved**; pre-installed or not, and history for new members, still open) | Channels, direct messages, threads, mentions, reactions. The chat block `CVS.BLK.260.201` (#135) stays the canvas slot that hosts it. |
+| `PLG.CHT` (**approved**; the Space owner turns chat on or off, and if on, joining that Space installs `PLG.CHT` as a required plugin; the owner picks full history or from-join only, full by default) | Channels, direct messages, threads, mentions, reactions. The chat block `CVS.BLK.260.201` (#135) stays the canvas slot that hosts it. |
 | `SHL.NTF` (**approved**) | Notification center in the shell; `PLG.CHT` and others post to it. In core so notifications work without the chat plugin. |
 | `PLG.BRD` (**approved**) | Boards (discussion boards), a plugin; hubs can install it and share it in their packs. Boards owns discussion threads; `TOL.POL` owns voting only. |
 | Wiki | A shared Space published on a hub (`HUB.SWS`, Shared Workspaces); no new code. |
@@ -831,7 +831,7 @@ Both overlap flags from the previous batch are resolved: the drawer no longer co
 - **Core or plugin:** presence, members and notifications are core because shared Spaces and sync need them with no plugin; chat and boards are plugins by the rule "if Central runs without it, it is an extension". Counter-view: if chat is the main reason to share a Space, it may need to ship by default.
 - **Overlap (resolved):** Boards owns discussion threads; `TOL.POL` owns voting only.
 - **Code collisions:** the code uses `CVS.SHR.220.101` (member label) and `CVS.SHR.230.201` (incoming share) in the Sprint 25 fixtures, but neither is in `dewey.md`; they move with the `CVS.SHR` retirement.
-- **Still open:** invite by link or by key; voice between people (scope); whether `PLG.CHT` is pre-installed; how much chat history a new member gets.
+- **Decided 2026-12-13 (open items closed):** invites are by link and by key; voice: Central Talk (`AGT.CTK`) dictates into group chat on a local server, and live group voice is post-MVP; chat install: the Space owner turns chat on or off, and if on, joining that Space installs `PLG.CHT` as a required plugin; history: the owner picks full history or from-join only, full is the default.
 - **Not done:** no issues or issue text changed (#137, #135 unchanged); no code touched.
 
 ### Marketplace decisions (2026-12-13)
@@ -849,6 +849,19 @@ Both overlap flags from the previous batch are resolved: the drawer no longer co
 | 7 | `PLG.BRD` | Confirmed under plugins, labelled **Boards**; hubs can install it and share it in their packs. The code is approved (see the multiplayer outline). |
 
 **Flags:** `MKT.APP` was "apps only"; it now also lists the `AGT` crate, which is not an `APP.*` code. Suggestion: describe the tab as "apps and the agent crate" and keep `AGT` a root crate. Hub profiles on `MKT.HUB` need a hub field for the profile text (a `HUB` manifest item, not designed here).
+
+### Multiplayer decisions (2026-12-13)
+
+**(approved by Powerline)** The four open multiplayer questions are closed:
+
+| Question | Decision |
+|---|---|
+| Invites | By link and by key. |
+| Voice | Central Talk (`AGT.CTK`) dictates into group chat on a local server. Live group voice is **post-MVP**. |
+| Chat install | The Space owner turns chat on or off. If on, joining that Space installs `PLG.CHT` as a required plugin. |
+| History | The owner picks full history or from-join only. Full is the default. |
+
+**Notes:** a required plugin is installed on join, which needs the plugin dependency rule to cover Spaces (today only packs are offered first, `MKT.PCK.210.203`); chat history on a new device is a sync-size question for `ENG.SYN`. Neither is designed here.
 
 ### Views (stub codes)
 
@@ -1317,6 +1330,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | **Multiplayer open items closed.** Invites by link and by key; Central Talk dictates into group chat on a local server, live group voice post-MVP; the Space owner turns chat on or off, and joining installs `PLG.CHT` as a required plugin; owner picks full history or from-join only, full by default. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Multiplayer codes approved** by Powerline: `ENG.PRS`, `ENG.MBR` (with custom roles cloned from the four presets), `CVS.COE`, `SHL.NTF`, `PLG.CHT`, `PLG.BRD` (Boards owns threads, `TOL.POL` owns voting only). "Needs approval" flags removed. Open: invite by link or key, voice scope, `PLG.CHT` pre-install, chat history for new members. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Marketplace decisions.** `MKT.APP` stays and hosts the `AGT` crate beside Ledger; `MKT.HUB` is a portal (option B); `MKT.PLG.210.201` says "installed plugin"; `MKT.TOL` slot reorder noted for `dewey.md`; `MKT.PCK.210.202` and `210.203` pending promotion; four retired tab codes folded into one Superseded row; `PLG.BRD` confirmed under plugins as Boards (code approval still needed). | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Multiplayer outline** (proposed, outline only), building on #137 and #135: live sync, presence and co-editing in core (`ENG.PRS`, `CVS.COE` new); shared-Space members, invite, join, roles and leave in core (`ENG.MBR` new; members list moved from retired `CVS.SHR.220.201`); chat and discussion boards as plugins (`PLG.CHT`, `PLG.BRD` new) with `SHL.NTF` notifications in core; wiki = shared Space on a hub. **All new codes need Powerline's approval.** | CNTRL-T-042, #375, #376, #137, #135 |
