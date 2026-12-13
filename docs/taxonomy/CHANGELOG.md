@@ -6,6 +6,8 @@ Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved**
 
 ## 2.0.0 — 2026-12-13
 
+Catalog files added (CNTRL-F-133, #428): `docs/catalog/types.md` and `docs/catalog/properties.md` define the `ENG.VLT.310.<NNN>.<SFX>` and `ENG.VLT.320.<NNN>.<SFX>` codes (suffix in the platform slot: COR, DEV, CRT, LIF, CMB, CRM, FIN, MED, GIG, ORG, LAB, LRN, PLN, PHO, RCP). They renumber the old catalog slots; the old codes in `docs/content-model` and in code stay until #428 aligns them.
+
 Applied in code, tests and docs (#425, PR #376): `SHL.HST`→`SHL.ENT`, `ENG.XRT`→`ENG.EXT`, `TOL.TIM`→`PLG.TPO`, `CVS.PNL`→`SHL.PNL`, `ENG.OPS`→`DEV.OPS`, `ENG.QAH`→`DEV.TST`, `PLG.AIX`→`AGT.RUN`/`AGT.VCE`/`AGT.CTK` (test files renamed to match; registries `v4-modules.yaml` and `v4-platforms.yaml` updated). Not yet applied in code: the other renames and moves in the table (for example `ENG.VEC`→`AGT.VEC`, `PLG.BYK`/`PLG.VCE`/`PLG.CTK`→`AGT.*`, `TOL.LDG`→`APP.LDG`).
 
 Source: CNTRL-T-042 (#375, PR #376). Full legend of every module: [`dewey.md`](dewey.md) §9.2. CCC.III.PPP numbers carry over unchanged on renames and moves.

@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-133 (#428, PR #376): new locked catalog `docs/catalog/types.md` and `docs/catalog/properties.md` (Dewey `ENG.VLT.310` / `320`, added as given), each ending with a short Notes section summarized from the old `docs/content-model` files, which stay until #428 moves them.
+
 - CNTRL-T-042 (#375, PR #376): **Dewey 2.0.0** promoted from `dewey-proposed.md` into `dewey.md` (§9 core vs extensions, X-ID grammar, full legend, old-to-new crosswalk); new Dewey changelog `docs/taxonomy/CHANGELOG.md`; Company type renamed Organization in `types.md`. Docs only; code and tests still use some old module letters.
 - Docs (#226): new user-facing `docs/getting-started.md` with "Types vs properties: a rule of thumb".
 
