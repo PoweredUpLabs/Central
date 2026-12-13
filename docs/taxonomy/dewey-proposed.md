@@ -30,6 +30,8 @@ Segment codes used in this file. **LLL** = layer, **MMM** = module (written `LLL
 
 **Platform rule:** platform lives only in the PPP tail suffix (`.DSK`, `.AND`, `.MOB`, ...), never in a module code.
 
+**Status tracker rule (proposed):** every code needs a status in one tracker, like a project board for codes, so broken parts are easy to find, test and fix. The tracker does not exist yet; the Status column of this Legend is its seed.
+
 **Maintenance rule:** every batch that adds, renames, moves or retires a layer or module must update this legend in the same commit, and add a Changelog line.
 
 ### `SHL` — Shell Frame
@@ -99,18 +101,20 @@ Small interactive tools that plug straight into the shell (clock, timer, calcula
 | `TOL.CLK` | Clock | Basic clock tool. | Proposed |
 | `TOL.TMR` | Timer | Basic timer tool. | Proposed |
 | `TOL.CLC` | Finance & Tax Calculators | Finance and tax calculators. Was `TOL.CAL`. Built in the shell today (`apps/central-shell/src/tol_cal.rs`); the code rename is a follow-up. | Proposed rename |
-| `TOL.POL` | Polls | Polls and voting, meant for community hubs and supplied by the hub. Replaces `TOL.VOT` (voting folded in); may be split back out later. | Proposed |
+| `TOL.POL` | Polls | Polls and voting, meant for community hubs and supplied by the hub. Replaces `TOL.VOT` (voting folded in); may be split back out later. Also takes over `packs/pack-discourse-voting` (folded in 2026-12-13). | Proposed |
 
 *Third-party tools are registered under `TOL` when published; none are pre-seeded. Each records the app, plugin, connector or hub that provides it.*
 
 ### `PCK` — Installed Packs
 
-Installed packs and templates (CRM, journal); one crate per pack.
+Installed packs and templates; one crate per pack. Stays small for now: planned first-party CRM and journal packs, otherwise mostly community packs published through `HUB.PCK`.
 
 | Module | Full name | Covers | Status |
 |---|---|---|---|
-| `PCK.CRM` | Sovereign CRM Pack | First-party CRM pack. | Adopted |
-| `PCK.JRN` | Second-Brain Journal Pack | First-party journal pack. | Adopted |
+| `PCK.CRM` | Sovereign CRM Pack | First-party CRM pack. No pack folder yet. | Planned |
+| `PCK.JRN` | Second-Brain Journal Pack | First-party journal pack. No pack folder yet. | Planned |
+
+*Folded in (2026-12-13): `packs/pack-discourse-voting` into `TOL.POL`, `packs/pack-freelance-ops` into `APP.LDG`, `packs/pack-community-events` into `HUB.PCK`. On hold: `packs/pack-media-library` (see the decisions section). Community packs published through `HUB.PCK` get a code from the hub when published.*
 
 ### `PLG` — Installed Plugins & Connectors
 
@@ -118,11 +122,14 @@ Plugins, including the connector subtype (bank, mail, calendar, hardware, MCP) a
 
 | Module | Full name | Covers | Status |
 |---|---|---|---|
-| `PLG.BNK` | Banking-Sync | Bank sync connector (`plugins/finance`). | Adopted |
+| `PLG.BNK` | Bank Connect | Bank connect: ledger extension plugin, connector subtype (`plugins/finance`). Feeds `APP.LDG`. | Adopted |
+| `PLG.INV` | Invoicing | Invoicing: ledger extension plugin. Replaces the withdrawn `APP.BIL` and the old `TOL.BIL` (Billbot Invoicing). | Proposed |
+| `PLG.PAY` | Payroll | Payroll: ledger extension plugin. | Proposed |
+| `PLG.TAX` | Tax | Tax: ledger extension plugin. | Proposed |
 | `PLG.GML` | Gmail | Gmail connector. | Adopted |
 | `PLG.GCL` | Google Calendar | Google Calendar connector. | Adopted |
 | `PLG.NFC` | Solana-NFC Hardware | NFC hardware connector (`extensions/hw-solana-nfc`). | Adopted |
-| `PLG.MED` | Media-Automation | Media automation connector (`extensions/hw-media-automation`). | Adopted |
+| `PLG.MED` | Media-Automation | Media automation connector: DaVinci / OBS IPC (`extensions/hw-media-automation`, a stub `src/lib.rs`). Origin: created 2026-10-22 by Cursor Agent in the headless backend workspace commit `461a398`; touched 2026-12-11 in CNTRL-F-043 (`8918bca`). | On hold |
 | `PLG.ATP` | Anytype MCP | Anytype MCP connector (`extensions/conn-anytype-mcp`). | Adopted |
 | `PLG.AIX` | Central AI Plugin | Central AI plugin (`plugins/ai`); pending move to `APP.AGT`. | Adopted |
 | `PLG.GIT` | GitHub Projects | GitHub Projects connector. | Proposed |
@@ -155,8 +162,7 @@ Dock applications with their own lifecycle and UI surfaces (first- and third-par
 | `APP.HST` | Shell App | Candidate: `central-shell` as a dock app (conflicts with the core scaffold). | Candidate |
 | `APP.SRV` | Server App | Candidate: `server-node` as a headless app (conflicts with the core scaffold). | Candidate |
 | `APP.GIT` | GitHub Kanban App | Candidate: `central-github-kanban` CLI as an app. | Candidate |
-| `APP.LDG` | Ledger | Ledger and finance app. Was `TOL.LDG` (Ledger-Finance). Can supply its own tools. | Proposed move |
-| `APP.BIL` | Invoicing | Invoicing app. Was `TOL.BIL` (Billbot Invoicing). Can supply its own tools (for example an Unpaid Invoices tool). | Proposed move |
+| `APP.LDG` | Ledger | Finance core: accounts, transactions, budgets, reports. Was `TOL.LDG` (Ledger-Finance). Takes over `packs/pack-freelance-ops`. Ledger extensions are the plugins `PLG.INV`, `PLG.BNK`, `PLG.PAY`, `PLG.TAX`. Can supply its own tools. | Proposed move |
 
 ### `MKT` — Marketplace
 
@@ -186,7 +192,7 @@ Community hub and contributions that feed the Unified Library.
 | `HUB.TMP` | Community Templates | Community surface templates (dashboards, canvas presets). | Proposed |
 | `HUB.COM` | Community Types & Properties | Community-uploaded object types and properties. | Proposed |
 | `HUB.SWS` | Shared Workspaces | Shared community workspaces. | Proposed |
-| `HUB.PCK` | Community Packs | Community pack upload and publish. | Proposed |
+| `HUB.PCK` | Community Packs | Community pack upload and publish. Takes over `packs/pack-community-events`. A community pack published through it gets its code from the hub when published. | Proposed |
 | `HUB.LYT` | Layouts & Dashboards | Layout and dashboard product contributions. | Proposed |
 | `HUB.TOL` | Community Tools | Community tool upload and publish. | Proposed |
 
@@ -427,7 +433,8 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `PLG.TPO` (Tempo, proposed earlier the same day, withdrawn) | **`PLG.TPO`** (Tempo); `TMP` stays reserved for templates | CNTRL-T-042, #375, 2026-12-13 |
 | `APP.WOS`, `APP.PHN` (proposed earlier the same day, withdrawn) | **`PLG.TPO`** with platform suffix `.AND` / `.MOB` | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.LDG` (Ledger-Finance, retired) | **`APP.LDG`** (Ledger) | CNTRL-T-042, #375, 2026-12-13 |
-| `TOL.BIL` (Billbot Invoicing, retired) | **`APP.BIL`** (Invoicing) | CNTRL-T-042, #375, 2026-12-13 |
+| `TOL.BIL` (Billbot Invoicing, retired) | **`PLG.INV`** (Invoicing) | CNTRL-T-042, #375, 2026-12-13 |
+| `APP.BIL` (proposed earlier the same day, withdrawn) | **`PLG.INV`** (Invoicing) | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.VOT` (Community-Engine Voting, retired) | **`TOL.POL`** (Polls) | CNTRL-T-042, #375, 2026-12-13 |
 
 ### (proposed) `MKT` module map — extension type → source layer → storefront
@@ -577,7 +584,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | New | — | `TOL.TMR` (Timer) **(proposed)** | Basic timer tool |
 | Stays | `TOL.CLC` (Finance & Tax Calculators) | unchanged | Built in the shell today; the code rename from `tol_cal` is a follow-up |
 | Move | `TOL.LDG` (Ledger-Finance, retired) | `APP.LDG` (Ledger) | Ledger / finance app; can supply its own tools |
-| Move | `TOL.BIL` (Billbot Invoicing, retired) | `APP.BIL` (Invoicing) | Invoicing app; can supply its own tools (for example an Unpaid Invoices tool) |
+| Move, then replaced | `TOL.BIL` (Billbot Invoicing, retired) | `APP.BIL` (withdrawn the same day) → `PLG.INV` (Invoicing) | See **Packs and ledger decisions** |
 | Retired, merged | `TOL.VOT` (Community-Engine Voting, retired) | `TOL.POL` (Polls) **(proposed)** | Polls with voting folded in; for community hubs, supplied by the hub. May be split back out later. Clears the naming clash with `HUB.COM`. |
 | Note | — | third-party tools | Registered under `TOL` when published; none pre-seeded |
 
@@ -589,9 +596,33 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 - **Codes:** until `dewey.md`, `v4-modules.yaml`, the remap file and the Slint labels move, `TOL.LDG.*`, `TOL.BIL.*`, `TOL.TIM.*` and `TOL.VOT.*` still mean the **old** modules.
 - **Test names embed the Dewey id and must be renamed with the codes:** `tol_ldg.rs` and `tol_bil.rs` (own crates), and in `apps/central-shell/tests`: `tol_ldg_510_501`, `tol_tim_110_201`, `tol_tim_210_201`, `tol_tim_310_101`, `tol_tim_350_201`, `tol_cal_310_201`, plus the `agt_mkt_tol` target.
-- **Built folders and shell files:** `extensions/tool-ledger-finance` and `extensions/tool-billbot` become apps; `extensions/tool-time-engine` (a stub) is replaced by `plugins/tempo`; `extensions/tool-community-engine` (a stub) backs `TOL.POL`; the shell holds `ui/tol-tim.slint`, `ui/tol-cal.slint`, `src/tol_cal.rs` and `src/tol_tools.rs`. None of these moves is part of this PR.
+- **Built folders and shell files:** `extensions/tool-ledger-finance` becomes the app `APP.LDG` and `extensions/tool-billbot` becomes the plugin `PLG.INV`; `extensions/tool-time-engine` (a stub) is replaced by `plugins/tempo`; `extensions/tool-community-engine` (a stub) backs `TOL.POL`; the shell holds `ui/tol-tim.slint`, `ui/tol-cal.slint`, `src/tol_cal.rs` and `src/tol_tools.rs`. None of these moves is part of this PR.
 - **Shared tool crate:** the one crate tools are built on does not exist yet and has no name; the "provider" record per tool is a manifest change that needs its own proposal.
-- **Overlap to resolve:** `packs/pack-discourse-voting` also does voting; whether `TOL.POL` and that pack stay separate is open.
+- **Voting overlap (resolved in the Packs batch):** `packs/pack-discourse-voting` is folded into `TOL.POL`.
+
+### Packs and ledger decisions (2026-12-13)
+
+**(proposed)** Breaking changes are accepted. Packs stay small for now: mostly community packs. CCC and III codes are assigned later.
+
+| # | Decision | Detail |
+|---|---|---|
+| 1 | Fold `packs/pack-discourse-voting` into `TOL.POL` | Polls and voting are one tool, supplied by the hub. |
+| 2 | Fold `packs/pack-freelance-ops` into `APP.LDG` | Freelance operations belong to the finance core. |
+| 3 | Fold `packs/pack-community-events` into `HUB.PCK` | A community pack, published through the hub. |
+| 4 | On hold: `packs/pack-media-library` and `PLG.MED` | Origins below. `ENG.CAS` stays the built-in base for the media library. |
+| 5 | `APP.LDG` is the finance core | Accounts, transactions, budgets, reports. Ledger extensions are plugins: `PLG.INV` invoicing (replaces `APP.BIL`), `PLG.BNK` bank connect, `PLG.PAY` payroll, `PLG.TAX` tax. There is **no `PLG.REM`**. A future email plugin gets a small connector into the ledger (not a module yet). |
+| 6 | Keep `PCK.CRM` and `PCK.JRN` as **planned** packs | No pack folder exists for either. |
+| 7 | Rule: community packs published through `HUB.PCK` get a code from the hub when published | The hub assigns the code; none are pre-seeded. |
+| 8 | Every code needs a status in one tracker | A project board for codes, so broken parts are easy to find, test and fix. Proposed; the tracker is not built. |
+
+**Origins of the on-hold items (from git history):**
+
+- `packs/pack-media-library`: added 2026-12-11 by Claude in `c25ea3a`, CNTRL-F-012 "Quick-add type packs from the Marketplace" (`MKT.TPK.210.202`, issue #138). It is a type pack (books and movies, with author, genre and a favorite mark), not media tooling.
+- `PLG.MED` / `extensions/hw-media-automation`: created 2026-10-22 by Cursor Agent in `461a398` "Implement Phases 1-7 headless Rust backend workspace"; only a stub `src/lib.rs`; last touched 2026-12-11 in the CNTRL-F-043 WIP commit `8918bca`. It is DaVinci / OBS IPC (`PLG.MED.610.201`), so it does **not** overlap with the media library pack, which I wrongly suggested earlier.
+
+**Superseded:** `APP.BIL` (proposed in the TOL batch, withdrawn) is replaced by `PLG.INV`.
+
+**Migration hazards:** `extensions/tool-billbot` and its test `tol_bil.rs` become the `PLG.INV` plugin; `extensions/tool-ledger-finance` and `tol_ldg.rs` become `APP.LDG`; the shell test `tol_ldg_510_501` follows. The folders `packs/pack-discourse-voting`, `pack-freelance-ops` and `pack-community-events` still exist and still hold their manifests until their contents move; none of that is done in this PR. `PLG.BNK` is renamed in the Legend from "Banking-Sync" to "Bank Connect" (code unchanged).
 
 ### Views (stub codes)
 
@@ -612,10 +643,10 @@ Each extension is **its own root-level crate** (one crate per item, matching the
 | Extension | Layer | What it is | Today |
 |---|---|---|---|
 | Tools | `TOL` (Installed Tools) | Small interactive tools that plug straight into the shell (clock, timer, calculators, polls); built on one shared tool crate and supplied by apps, plugins, connectors or hubs | Layer adopted; `TOL.CLK`, `TOL.TMR`, `TOL.POL` proposed; `TOL.CLC` built in the shell today; crates in `extensions/tool-*` are being retired or moved (see **TOL module decisions**) |
-| Packs | `PCK` (Installed Packs) | Installed packs and templates (CRM, journal) | Adopted; `packs/` |
-| Plugins | `PLG` (Installed Plugins & Connectors) | Plugins, including **connectors** (bank, mail, calendar, NFC, media, Anytype, GitHub) and **AI** (`PLG.AIX` (Central AI Plugin)) | Adopted; `plugins/*` and `extensions/conn-*` |
+| Packs | `PCK` (Installed Packs) | Installed packs and templates; small for now (planned `PCK.CRM`, `PCK.JRN`; otherwise community packs via `HUB.PCK`) | Layer adopted; the `packs/` folders are folded elsewhere or on hold |
+| Plugins | `PLG` (Installed Plugins & Connectors) | Plugins, including **connectors** (bank, mail, calendar, NFC, media, Anytype, GitHub) and **AI** (`PLG.AIX` (Central AI Plugin)), plus the ledger extensions `PLG.INV`, `PLG.BNK`, `PLG.PAY`, `PLG.TAX` | Adopted; `plugins/*` and `extensions/conn-*` |
 | Agent | `AGT` (Agent & Agent Spaces) | Agent runtime and Agent Spaces | Adopted layer; Agent CC app is `APP.AGT` (Agent CC) **(proposed)** |
-| Apps | `APP` (Applications) | Dock applications with their own lifecycle (first- and third-party). **Inside the extensions umbrella**; candidate modules `APP.AGT` (Agent CC), `APP.LDG` (Ledger), `APP.BIL` (Invoicing) and others are listed in Pending proposals | Layer adopted ([#370](https://github.com/PoweredUpLabs/Central/issues/370), CNTRL-T-041); no module adopted |
+| Apps | `APP` (Applications) | Dock applications with their own lifecycle (first- and third-party). **Inside the extensions umbrella**; candidate modules `APP.AGT` (Agent CC), `APP.LDG` (Ledger, the finance core) and others are listed in Pending proposals | Layer adopted ([#370](https://github.com/PoweredUpLabs/Central/issues/370), CNTRL-T-041); no module adopted |
 | Marketplace | `MKT` (Marketplace) | Storefront for installing extensions | Adopted |
 | Hub | `HUB` (Community Hub) | Community hub and contributions | Adopted layer; most modules proposed |
 
@@ -1058,6 +1089,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | **PCK / ledger batch** (proposed). Folded in: `pack-discourse-voting`→`TOL.POL`, `pack-freelance-ops`→`APP.LDG`, `pack-community-events`→`HUB.PCK`. On hold: `pack-media-library` and `PLG.MED` (origins from git history noted; `ENG.CAS` stays the media base). `APP.LDG` = finance core; ledger extensions are plugins `PLG.INV` (replaces `APP.BIL`, withdrawn), `PLG.BNK`, new `PLG.PAY`, `PLG.TAX`; no `PLG.REM`; future email plugin gets a small ledger connector. `PCK.CRM` and `PCK.JRN` kept as planned. Rule: community packs via `HUB.PCK` get a code from the hub when published. Note: every code needs a status in one tracker. Legend and superseded rows updated. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Two fixes after the TOL batch.** (1) `APP.WOS` and `APP.PHN` dropped: platform lives only in the PPP tail, so Tempo's watch and phone builds are `PLG.TPO.410.101.AND` and `PLG.TPO.210.201.MOB`; candidate `APP.TIM` is folded into `PLG.TPO`. (2) Tempo is `PLG.TPO`, not `PLG.TMP` (`TMP` stays reserved for templates). Legend, decisions table, superseded rows and references updated; the earlier TOL batch row below is left as history. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **TOL layer batch** (proposed, breaking changes accepted; CCC/III later). Definitions added: widget (shows, `SHL.WGT`), tool (interactive, shared tool crate, supplied by apps/plugins/connectors/hubs, provider recorded), `TOL` (small tools that plug into the shell). `TOL.TIM`→`PLG.TMP` (Tempo plugin, #317/#319); Wear OS and phone surfaces → new `APP.WOS` and `APP.PHN` (candidate `APP.TIM` folded in). New `TOL.CLK`, `TOL.TMR`. `TOL.CLC` stays (built in the shell; code rename a follow-up). `TOL.LDG`→`APP.LDG`, `TOL.BIL`→`APP.BIL`. `TOL.VOT` retired into new `TOL.POL` (polls, hub-supplied; may split later; clears `HUB.COM` clash). Note: third-party tools registered when published. All references and the Legend updated; superseded rows added; migration hazards (built folders, test names) listed. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **ENG layer batch** (proposed, breaking changes accepted; CCC/III later). `ENG` name, `ENG.VLT`, `ENG.SYN`, `ENG.CAS`, `ENG.SRV`, `ENG.PRM` kept. `ENG.XRT`→`ENG.EXT` (extension host). New `ENG.SRH` (local full-text search, Tantivy). `ENG.VEC`→`AGT.VEC` (AI memory vectors). New `DEV` layer: `ENG.OPS`→`DEV.OPS`, `ENG.QAH`→`DEV.TST`. `TOL.CAL`→`TOL.CLC` (frees `CAL` for `CVS.CAL`). All references in this file updated; Legend updated (new `DEV` section, `ENG.SRH`, `AGT.VEC`, renames and moves); superseded rows added for `ENG.XRT`, `ENG.VEC`, `ENG.OPS`, `ENG.QAH`, `TOL.CAL`; migration hazard noted. | CNTRL-T-042, #375, #376 |
