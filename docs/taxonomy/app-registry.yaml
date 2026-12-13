@@ -20,9 +20,9 @@ apps:
     note: "Default private vault partition. Vault space-id space-personal-vault. Users create additional Spaces/channels."
 
   - code: PR
-    name: Pepper
+    name: Central agent
     role: agent
-    localPath: plugins/ai/src/agent/pepper.rs
+    localPath: plugins/ai/src/agent/central_agent.rs
     note: "system/agent runtime, MCP tool registry, local/cloud inference routing. Alias LU."
 
   - code: DB

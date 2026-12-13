@@ -1,4 +1,4 @@
-//! Dewey: `SHL.CHN.120.201.DSK` — Pepper HQ channel pin (plugin slot).
+//! Dewey: `SHL.CHN.120.201.DSK` — Agent CC channel pin (plugin slot).
 
 use central_plugin_sdk::SettingValue;
 use i_slint_backend_testing::ElementHandle;
@@ -10,7 +10,7 @@ mod plugins;
 
 const AI: &str = "central-plugin-ai";
 
-pub fn shl_chn_120_201_pepper_hq_pin() {
+pub fn shl_chn_120_201_agent_cc_pin() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
@@ -37,7 +37,7 @@ pub fn shl_chn_120_201_pepper_hq_pin() {
                 .global::<central_shell::CentralUiBridge>()
                 .get_channels_active_pin()
                 .as_str(),
-            "pepper_hq"
+            "agent_cc"
         );
         slint::quit_event_loop().unwrap();
     })

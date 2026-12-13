@@ -25,10 +25,6 @@ mod cvs_dsh_310_103;
 mod cvs_dsh_310_104;
 #[path = "suite/cvs_dsh_310_105.rs"]
 mod cvs_dsh_310_105;
-#[path = "suite/shl_pnl_030_001.rs"]
-mod shl_pnl_030_001;
-#[path = "suite/shl_pnl_030_201.rs"]
-mod shl_pnl_030_201;
 #[path = "suite/cvs_shr_110_101.rs"]
 mod cvs_shr_110_101;
 #[path = "suite/cvs_shr_110_102.rs"]
@@ -59,6 +55,10 @@ mod cvs_shr_420_401;
 mod cvs_shr_910_101;
 #[path = "suite/shl_io_010.rs"]
 mod shl_io_010;
+#[path = "suite/shl_pnl_030_001.rs"]
+mod shl_pnl_030_001;
+#[path = "suite/shl_pnl_030_201.rs"]
+mod shl_pnl_030_201;
 #[path = "suite/shl_set_230_203.rs"]
 mod shl_set_230_203;
 #[path = "suite/shl_set_230_301.rs"]

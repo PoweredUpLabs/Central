@@ -25,7 +25,7 @@ from `apps/central-shell/ui/design-tokens.slint` on 2026-12-03.
 | Surfaces | `color/surface/` | 7 | `color-bg-canvas`, `-rail-outer`, `-rail-inner`, `-surface-card`, `-surface-elevated`, `-surface-active`, `-row-zebra` |
 | Text | `color/text/` | 3 | `color-text-primary`, `-secondary`, `-muted` |
 | Borders | `color/border/` | 3 | `color-border-subtle`, `-strong`, `-focus` |
-| Semantic | `color/semantic/` | 10 | `color-accent-primary`, `-secondary`, `-success`, `-warning`, `-pepper-ai`, `color-privacy-private-vault`, `-shared-ucan`, `color-status-conflict-amber`, `-balanced-green`, `-danger-revoke` |
+| Semantic | `color/semantic/` | 10 | `color-accent-primary`, `-secondary`, `-success`, `-warning`, `-agent-ai`, `color-privacy-private-vault`, `-shared-ucan`, `color-status-conflict-amber`, `-balanced-green`, `-danger-revoke` |
 | Labels | `color/label/` | 12 | `color-label-{red, orange, amber, yellow, lime, green, teal, cyan, blue, indigo, violet, pink}` |
 | Tags | `color/tag/` | 26 | `color-tag-<color>-bg` / `-fg` for the 12 label colors plus `purple` |
 | Spacing | `spacing/` | 7 | `spacing-2xs` … `spacing-2xl` |

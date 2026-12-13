@@ -51,6 +51,14 @@ mod plg_gml_610_201;
 mod plg_med_610_201;
 #[path = "suite/plg_nfc_410_401.rs"]
 mod plg_nfc_410_401;
+#[path = "suite/plg_tpo_110_201.rs"]
+mod plg_tpo_110_201;
+#[path = "suite/plg_tpo_210_201.rs"]
+mod plg_tpo_210_201;
+#[path = "suite/plg_tpo_310_101.rs"]
+mod plg_tpo_310_101;
+#[path = "suite/plg_tpo_350_201.rs"]
+mod plg_tpo_350_201;
 #[path = "suite/tol_bil_110_201.rs"]
 mod tol_bil_110_201;
 #[path = "suite/tol_bil_210_201.rs"]
@@ -75,14 +83,6 @@ mod tol_ldg_220_201;
 mod tol_ldg_310_101;
 #[path = "suite/tol_ldg_510_501.rs"]
 mod tol_ldg_510_501;
-#[path = "suite/plg_tpo_110_201.rs"]
-mod plg_tpo_110_201;
-#[path = "suite/plg_tpo_210_201.rs"]
-mod plg_tpo_210_201;
-#[path = "suite/plg_tpo_310_101.rs"]
-mod plg_tpo_310_101;
-#[path = "suite/plg_tpo_350_201.rs"]
-mod plg_tpo_350_201;
 #[path = "suite/tol_vot_110_201.rs"]
 mod tol_vot_110_201;
 #[path = "suite/tol_vot_210_201.rs"]

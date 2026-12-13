@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-040 (#368, PR #433): code identifiers renamed too: `pepper.rs` to `central_agent.rs`, `PepperError` to `CentralAgentError`, `CMD_PEPPER` to `CMD_CENTRAL_AGENT` (command id `central_agent`), `pepper_hq` to `agent_cc`, token `color-accent-pepper-ai` to `color-accent-agent-ai`. Dewey **2.0.1** (labels only, codes unchanged); see `docs/taxonomy/CHANGELOG.md`.
+
 - Project guard (branch `claude/deny-project-close`): new `.claude/settings.json` denies `gh project close/delete/unlink/mark-template` and the GraphQL `closeProjectV2`, `deleteProjectV2` and `unlinkProjectV2` mutations for agents. Matches the AGENTS.md rule (#431).
 
 - AGENTS.md (branch `claude/agents-md-guards`): agents never close, delete, unlink or change visibility of a GitHub Project and link new projects to the repo; a rebase that conflicts in Dewey or catalog files stops and is flagged to Powerline. Projects 3, 4 and 5 were linked to `PoweredUpLabs/Central` (they had never been linked).
@@ -29,6 +31,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 - Dev and test builds bind to 127.0.0.1 (branch `claude/loopback-dev-binds`): `.cargo/config.toml` sets `CENTRAL_BIND_LOOPBACK=1`; `db_sync::apply_bind_policy` then binds iroh endpoints (db-sync, server-node, AI remote relay) to loopback and skips LAN discovery, and the server-node default listen becomes `127.0.0.1:8080`. Installed builds are unchanged. Windows firewall settings are untouched; the installer firewall rule is a tech-debt line in #159.
 
 - Docs (#226): new user-facing `docs/getting-started.md` with "Types vs properties: a rule of thumb".
+
+- CNTRL-T-040 (#368, branch `claude/cntrl-t-040-central-agent-rename`): User-facing rename of the built-in AI agent from Pepper to **Central agent** / **Central Agent**, and global command surface labels from Pepper HQ / Agent HQ to **Agent CC**, in shell and AI plugin UI, docs (plus `dewey.md` / `dewey-proposed.md` **0.2.1** PATCH label rename approved by Powerline), Design notes, and comments. Code identifiers (`pepper.rs`, `pepper_hq`, …) unchanged pending Powerline (#368).
 
 - CNTRL-T-041 (#370, branch `grok/cntrl-t-041-app-dewey-layer`): Add **`APP`** Dewey layer (dock applications); taxonomy document semver **0.2.0** on `dewey.md` and `dewey-proposed.md` (baseline after v4 grammar + APP refactor); full pending proposals inbox; update `v4-layers.yaml` and taxonomy README. Overlaps PR #367 — rebase #367 on this branch.
 - CNTRL-T-039 (#366, branch `grok/cntrl-t-039-extension-taxonomy`, PR #367): Central developer

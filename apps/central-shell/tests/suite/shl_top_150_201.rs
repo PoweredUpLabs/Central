@@ -1,4 +1,4 @@
-//! Dewey: `SHL.TOP.150.201.DSK` — Ask Pepper top bar control (plugin slot).
+//! Dewey: `SHL.TOP.150.201.DSK` — Ask Central Agent top bar control (plugin slot).
 
 use central_plugin_sdk::SettingValue;
 use i_slint_backend_testing::ElementHandle;

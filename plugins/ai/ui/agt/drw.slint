@@ -22,7 +22,7 @@ export component AgtCentralTalkDrawer inherits Rectangle {
             return CentralTokens.color-accent-warning;
         }
         if AgtBridge.voice-state == "speaking" {
-            return CentralTokens.color-accent-pepper-ai;
+            return CentralTokens.color-accent-agent-ai;
         }
         CentralTokens.color-border-subtle
     }
@@ -55,8 +55,8 @@ export component AgtCentralTalkDrawer inherits Rectangle {
             border-radius: CentralTokens.radius-sm;
             background: CentralTokens.color-bg-surface-card;
             Text {
-                text: AgtBridge.drawer-open ? "Collapse" : "Pepper";
-                color: CentralTokens.color-accent-pepper-ai;
+                text: AgtBridge.drawer-open ? "Collapse" : "Central agent";
+                color: CentralTokens.color-accent-agent-ai;
                 font-size: CentralTokens.font-caption;
                 font-weight: 700;
                 horizontal-alignment: center;
@@ -120,7 +120,7 @@ export component AgtCentralTalkDrawer inherits Rectangle {
                             spacing: CentralTokens.spacing-xs;
                             Text {
                                 text: "Grounded on " + AgtBridge.context-type-name;
-                                color: CentralTokens.color-accent-pepper-ai;
+                                color: CentralTokens.color-accent-agent-ai;
                                 font-size: CentralTokens.font-caption;
                                 font-weight: 700;
                             }
@@ -234,7 +234,7 @@ export component AgtCentralTalkDrawer inherits Rectangle {
                                         width: 72px;
                                         height: 28px;
                                         border-radius: CentralTokens.radius-sm;
-                                        background: CentralTokens.color-accent-pepper-ai;
+                                        background: CentralTokens.color-accent-agent-ai;
                                         Text {
                                             text: "Interrupt";
                                             color: CentralTokens.color-text-primary;
@@ -267,7 +267,7 @@ export component AgtCentralTalkDrawer inherits Rectangle {
                             width: 64px;
                             height: 32px;
                             border-radius: CentralTokens.radius-sm;
-                            background: CentralTokens.color-accent-pepper-ai;
+                            background: CentralTokens.color-accent-agent-ai;
                             Text {
                                 text: "Send";
                                 color: CentralTokens.color-text-primary;

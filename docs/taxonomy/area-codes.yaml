@@ -17,7 +17,7 @@ areas:
   - code: DV
     name: DevOps / CI / release
   - code: AG
-    name: Agent tools (Pepper / MCP)
+    name: Agent tools (Central agent / MCP)
     note: "Former GR area MC for agent tools. Platform delivery stays PP.MC."
   - code: NF
     name: NFC / crypto tags

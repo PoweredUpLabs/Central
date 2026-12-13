@@ -153,9 +153,9 @@ mod tests {
 
     #[test]
     fn phone_grantee_off_refuses_ask() {
-        let host = HostStub::with_agent("Pepper");
+        let host = HostStub::with_agent("Central agent");
         host.grantee_on.store(false, Ordering::SeqCst);
-        let err = answer_agent_ask(&host, "Pepper", "Hi").unwrap_err();
+        let err = answer_agent_ask(&host, "Central agent", "Hi").unwrap_err();
         assert!(err.contains("Privacy & sharing"));
     }
 }

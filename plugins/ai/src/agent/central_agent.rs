@@ -15,7 +15,7 @@ use thiserror::Error;
 use uuid::Uuid;
 
 #[derive(Debug, Error)]
-pub enum PepperError {
+pub enum CentralAgentError {
     #[error("object is not a system/agent object (got {0})")]
     InvalidAgentObject(String),
     #[error("missing required agent property: {0}")]
@@ -47,9 +47,9 @@ pub struct RuntimeAgent {
 
 impl RuntimeAgent {
     /// Instantiates a `RuntimeAgent` directly from a `system/agent` (`ObjectType::Agent`) `ObjectDoc`.
-    pub fn from_agent_object(doc: &ObjectDoc) -> Result<Self, PepperError> {
+    pub fn from_agent_object(doc: &ObjectDoc) -> Result<Self, CentralAgentError> {
         if doc.object_type != ObjectType::Agent {
-            return Err(PepperError::InvalidAgentObject(
+            return Err(CentralAgentError::InvalidAgentObject(
                 doc.object_type.canonical_name().to_string(),
             ));
         }
@@ -58,14 +58,14 @@ impl RuntimeAgent {
             .public_properties
             .get("name")
             .and_then(PropertyValue::as_text)
-            .ok_or_else(|| PepperError::MissingAgentProperty("name".to_string()))?
+            .ok_or_else(|| CentralAgentError::MissingAgentProperty("name".to_string()))?
             .to_string();
 
         let system_prompt = doc
             .public_properties
             .get("system_prompt")
             .and_then(PropertyValue::as_text)
-            .ok_or_else(|| PepperError::MissingAgentProperty("system_prompt".to_string()))?
+            .ok_or_else(|| CentralAgentError::MissingAgentProperty("system_prompt".to_string()))?
             .to_string();
 
         let routing_str = doc
@@ -233,7 +233,7 @@ impl GeminiCloudConfig {
         api_key_opt: Option<&str>,
         model_id_override: Option<&str>,
         base_url_override: Option<&str>,
-    ) -> Result<Self, PepperError> {
+    ) -> Result<Self, CentralAgentError> {
         Self::build_internal(api_key_opt, model_id_override, base_url_override, false)
     }
 
@@ -243,7 +243,7 @@ impl GeminiCloudConfig {
         api_key_opt: Option<&str>,
         model_id_override: Option<&str>,
         base_url_override: Option<&str>,
-    ) -> Result<Self, PepperError> {
+    ) -> Result<Self, CentralAgentError> {
         Self::build_internal(api_key_opt, model_id_override, base_url_override, true)
     }
 
@@ -251,7 +251,7 @@ impl GeminiCloudConfig {
     pub fn from_env(
         model_id_override: Option<&str>,
         base_url_override: Option<&str>,
-    ) -> Result<Self, PepperError> {
+    ) -> Result<Self, CentralAgentError> {
         let env_key = std::env::var("GEMINI_API_KEY")
             .or_else(|_| std::env::var("GOOGLE_API_KEY"))
             .ok();
@@ -272,12 +272,12 @@ impl GeminiCloudConfig {
         model_id_override: Option<&str>,
         base_url_override: Option<&str>,
         auto_normalize_aistudio: bool,
-    ) -> Result<Self, PepperError> {
+    ) -> Result<Self, CentralAgentError> {
         let api_key = api_key_opt
             .map(str::trim)
             .filter(|k| !k.is_empty())
             .ok_or_else(|| {
-                PepperError::InferenceFailure(
+                CentralAgentError::InferenceFailure(
                     "Missing GEMINI_API_KEY (or GOOGLE_API_KEY) in environment. \
                      Add GEMINI_API_KEY to Cursor Cloud Environment Secrets \
                      (https://cursor.com/dashboard/cloud-agents/environments/e/6120b744-ce51-11f1-89ee-7aa6f0729b11) \
@@ -296,7 +296,7 @@ impl GeminiCloudConfig {
             if auto_normalize_aistudio {
                 DEFAULT_GEMINI_API_BASE_URL.to_string()
             } else {
-                return Err(PepperError::InferenceFailure(format!(
+                return Err(CentralAgentError::InferenceFailure(format!(
                     "Invalid Gemini base URL '{raw_base}': aistudio.google.com is the web console UI \
                      and returns HTTP 302 redirects to accounts.google.com/ServiceLogin. \
                      Use '{DEFAULT_GEMINI_API_BASE_URL}' (or '{DEFAULT_GEMINI_OPENAI_COMPAT_URL}' for OpenAI-compatible clients) instead."
@@ -315,7 +315,7 @@ impl GeminiCloudConfig {
             || model_id.starts_with("gemini-1.0-")
             || model_id == "gemini-pro"
         {
-            return Err(PepperError::InferenceFailure(format!(
+            return Err(CentralAgentError::InferenceFailure(format!(
                 "Deprecated Gemini model '{model_id}' is retired on v1beta (HTTP 404 NOT_FOUND). \
                  Use 'gemini-2.5-flash', 'gemini-2.5-pro', or 'gemini-flash-latest'."
             )));
@@ -373,13 +373,13 @@ pub trait DualInferenceBackend: Send + Sync {
         &self,
         model_id: &str,
         request: &InferenceRequest,
-    ) -> Result<InferenceResponse, PepperError>;
+    ) -> Result<InferenceResponse, CentralAgentError>;
 
     async fn infer_cloud_rig(
         &self,
         model_id: &str,
         request: &InferenceRequest,
-    ) -> Result<InferenceResponse, PepperError>;
+    ) -> Result<InferenceResponse, CentralAgentError>;
 }
 
 pub struct DualInferenceRouter<B: DualInferenceBackend> {
@@ -397,7 +397,7 @@ impl<B: DualInferenceBackend> DualInferenceRouter<B> {
         &self,
         agent: &RuntimeAgent,
         request: &InferenceRequest,
-    ) -> Result<InferenceResponse, PepperError> {
+    ) -> Result<InferenceResponse, CentralAgentError> {
         if request.touches_private_properties
             && agent.properties.routing_preference != InferenceRoutePreference::CloudOnly
         {
@@ -482,9 +482,9 @@ impl ProceduralMemory {
         workflow_title: &str,
         steps_markdown: &str,
         embedding_f32: &[f32],
-    ) -> Result<ObjectDoc, PepperError> {
+    ) -> Result<ObjectDoc, CentralAgentError> {
         if !agent.properties.scoped_spaces.contains(space_id) {
-            return Err(PepperError::UnauthorizedSpaceScope(space_id.clone()));
+            return Err(CentralAgentError::UnauthorizedSpaceScope(space_id.clone()));
         }
 
         let note_id = format!("proc-note-{}", Uuid::new_v4());
@@ -522,7 +522,7 @@ impl ProceduralMemory {
         agent: &RuntimeAgent,
         query_embedding: &[f32],
         top_k: usize,
-    ) -> Result<Vec<(ObjectDoc, VectorSearchMatch)>, PepperError> {
+    ) -> Result<Vec<(ObjectDoc, VectorSearchMatch)>, CentralAgentError> {
         let matches = self.vector_store.search_scoped(
             &agent.properties.scoped_spaces,
             query_embedding,
@@ -662,7 +662,7 @@ impl McpToolRegistry {
         &self,
         agent: &RuntimeAgent,
         call: &McpToolCall,
-    ) -> Result<McpToolOutcome, PepperError> {
+    ) -> Result<McpToolOutcome, CentralAgentError> {
         let tool_name = call.tool_name();
         if !agent
             .properties
@@ -670,7 +670,7 @@ impl McpToolRegistry {
             .iter()
             .any(|g| g == tool_name || g == "*")
         {
-            return Err(PepperError::UnauthorizedToolCall {
+            return Err(CentralAgentError::UnauthorizedToolCall {
                 agent_id: agent.properties.agent_id.clone(),
                 tool: tool_name.to_string(),
             });
@@ -679,7 +679,7 @@ impl McpToolRegistry {
         match call {
             McpToolCall::QueryView { view_id, space_id } => {
                 if !agent.properties.scoped_spaces.contains(space_id) {
-                    return Err(PepperError::UnauthorizedSpaceScope(space_id.clone()));
+                    return Err(CentralAgentError::UnauthorizedSpaceScope(space_id.clone()));
                 }
                 Ok(McpToolOutcome::ViewSummary {
                     view_id: view_id.clone(),
@@ -693,7 +693,7 @@ impl McpToolRegistry {
                 priority,
             } => {
                 if !agent.properties.scoped_spaces.contains(space_id) {
-                    return Err(PepperError::UnauthorizedSpaceScope(space_id.clone()));
+                    return Err(CentralAgentError::UnauthorizedSpaceScope(space_id.clone()));
                 }
                 let mut task = ObjectDoc::new(
                     format!("task-{}", Uuid::new_v4()),
@@ -747,9 +747,12 @@ impl McpToolRegistry {
             | McpToolCall::AnytypeListProperties { .. }
             | McpToolCall::AnytypeSearchObjects { .. }
             | McpToolCall::AnytypeGetObject { .. }
-            | McpToolCall::AnytypeImportSpaceToCentral { .. } => Err(PepperError::UnknownTool(
-                "use dispatch_anytype_mcp() for async Anytype Local API & MCP bridge calls".into(),
-            )),
+            | McpToolCall::AnytypeImportSpaceToCentral { .. } => {
+                Err(CentralAgentError::UnknownTool(
+                    "use dispatch_anytype_mcp() for async Anytype Local API & MCP bridge calls"
+                        .into(),
+                ))
+            }
         }
     }
 
@@ -760,7 +763,7 @@ impl McpToolRegistry {
         call: &McpToolCall,
         anytype_client: &AnytypeLocalClient,
         indexer: Option<&SqliteIndexer>,
-    ) -> Result<McpToolOutcome, PepperError> {
+    ) -> Result<McpToolOutcome, CentralAgentError> {
         let tool_name = call.tool_name();
         if !agent
             .properties
@@ -768,7 +771,7 @@ impl McpToolRegistry {
             .iter()
             .any(|g| g == tool_name || g == "*")
         {
-            return Err(PepperError::UnauthorizedToolCall {
+            return Err(CentralAgentError::UnauthorizedToolCall {
                 agent_id: agent.properties.agent_id.clone(),
                 tool: tool_name.to_string(),
             });
@@ -836,7 +839,7 @@ impl McpToolRegistry {
     }
 }
 
-/// Generates a deterministic Pepper AI conflict resolution prompt when a `MultiValueConflict` occurs.
+/// Generates a deterministic Central agent conflict resolution prompt when a `MultiValueConflict` occurs.
 pub fn build_conflict_resolution_prompt(conflict: &ConflictNotification) -> String {
     let formatted_branches: Vec<String> = conflict
         .branches
@@ -854,7 +857,7 @@ pub fn build_conflict_resolution_prompt(conflict: &ConflictNotification) -> Stri
         .collect();
 
     format!(
-        "Pepper Conflict Mediator: Concurrent offline edits detected on object '{}' property '{}' ({} branches: [{}]). Please select a winning value or ask Pepper to synthesize a merged field.",
+        "Central agent conflict mediator: Concurrent offline edits detected on object '{}' property '{}' ({} branches: [{}]). Please select a winning value or ask Central agent to synthesize a merged field.",
         conflict.object_id,
         conflict.property_key,
         conflict.branches.len(),
@@ -878,7 +881,7 @@ mod tests {
             &self,
             model_id: &str,
             request: &InferenceRequest,
-        ) -> Result<InferenceResponse, PepperError> {
+        ) -> Result<InferenceResponse, CentralAgentError> {
             Ok(InferenceResponse {
                 routed_to: InferenceTarget::LocalGguf {
                     model_id: model_id.to_string(),
@@ -892,7 +895,7 @@ mod tests {
             &self,
             model_id: &str,
             request: &InferenceRequest,
-        ) -> Result<InferenceResponse, PepperError> {
+        ) -> Result<InferenceResponse, CentralAgentError> {
             Ok(InferenceResponse {
                 routed_to: InferenceTarget::CloudApi {
                     model_id: model_id.to_string(),
@@ -907,18 +910,20 @@ mod tests {
     async fn test_agent_as_object_dual_routing_procedural_memory_and_mcp_conflict_mediation() {
         // 1. Instantiate RuntimeAgent from a `system/agent` ObjectDoc
         let mut agent_doc = ObjectDoc::new(
-            "agent-pepper-core",
+            "agent-central-core",
             "space-personal",
             ObjectType::Agent,
             Visibility::Private,
         );
         agent_doc.public_properties.insert(
             "name".to_string(),
-            PropertyValue::Text("Pepper Sovereign Assistant".to_string()),
+            PropertyValue::Text("Central Sovereign Assistant".to_string()),
         );
         agent_doc.public_properties.insert(
             "system_prompt".to_string(),
-            PropertyValue::Text("You are Pepper, guardian of the local-first vault.".to_string()),
+            PropertyValue::Text(
+                "You are Central agent, guardian of the local-first vault.".to_string(),
+            ),
         );
         agent_doc.public_properties.insert(
             "routing_preference".to_string(),
@@ -926,7 +931,7 @@ mod tests {
         );
 
         let agent = RuntimeAgent::from_agent_object(&agent_doc).unwrap();
-        assert_eq!(agent.properties.name, "Pepper Sovereign Assistant");
+        assert_eq!(agent.properties.name, "Central Sovereign Assistant");
 
         // 2. Verify Dual Inference Routing (Cloud by default for HybridCloudFirst, but forced Local when touching private properties)
         let router = DualInferenceRouter::new(MockDualBackend);
@@ -1005,7 +1010,7 @@ mod tests {
             other => panic!("unexpected MCP outcome: {other:?}"),
         }
 
-        // 5. Verify Pepper Agent dispatching `anytype_import_space_to_central` via McpToolRegistry
+        // 5. Verify Central agent dispatching `anytype_import_space_to_central` via McpToolRegistry
         let base_url = spawn_mock_anytype_server(MockAnytypeServerState::powerline_fixture())
             .await
             .unwrap();
@@ -1030,19 +1035,19 @@ mod tests {
 
     fn route_request(touches_private_properties: bool) -> InferenceRequest {
         InferenceRequest {
-            system_prompt: "You are Pepper.".into(),
+            system_prompt: "You are Central agent.".into(),
             user_prompt: "Summarize the open object".into(),
             temperature: 0.2,
             touches_private_properties,
         }
     }
 
-    fn pepper_agent(route: InferenceRoutePreference) -> RuntimeAgent {
+    fn agent_fixture(route: InferenceRoutePreference) -> RuntimeAgent {
         RuntimeAgent {
             properties: AgentProperties {
-                agent_id: "agent-pepper".into(),
-                name: "Pepper".into(),
-                system_prompt: "You are Pepper.".into(),
+                agent_id: "agent-central".into(),
+                name: "Central agent".into(),
+                system_prompt: "You are Central agent.".into(),
                 routing_preference: route,
                 local_model_id: "hermes-3-llama-3.1-8b.Q4_K_M.gguf".into(),
                 cloud_model_id: "gemini-2.5-flash".into(),
@@ -1086,10 +1091,10 @@ mod tests {
             &self,
             model_id: &str,
             _request: &InferenceRequest,
-        ) -> Result<InferenceResponse, PepperError> {
+        ) -> Result<InferenceResponse, CentralAgentError> {
             self.local_calls.fetch_add(1, Ordering::SeqCst);
             if self.fail_local {
-                return Err(PepperError::InferenceFailure(
+                return Err(CentralAgentError::InferenceFailure(
                     "local gguf unavailable".into(),
                 ));
             }
@@ -1106,10 +1111,10 @@ mod tests {
             &self,
             model_id: &str,
             _request: &InferenceRequest,
-        ) -> Result<InferenceResponse, PepperError> {
+        ) -> Result<InferenceResponse, CentralAgentError> {
             self.cloud_calls.fetch_add(1, Ordering::SeqCst);
             if self.fail_cloud {
-                return Err(PepperError::InferenceFailure(
+                return Err(CentralAgentError::InferenceFailure(
                     "cloud api unavailable".into(),
                 ));
             }
@@ -1130,7 +1135,7 @@ mod tests {
         let local_only = DualInferenceRouter::new(ProbeBackend::new(false, false));
         let local = local_only
             .route(
-                &pepper_agent(InferenceRoutePreference::LocalOnly),
+                &agent_fixture(InferenceRoutePreference::LocalOnly),
                 &route_request(false),
             )
             .await
@@ -1144,7 +1149,7 @@ mod tests {
         let cloud_only = DualInferenceRouter::new(ProbeBackend::new(false, false));
         let cloud = cloud_only
             .route(
-                &pepper_agent(InferenceRoutePreference::CloudOnly),
+                &agent_fixture(InferenceRoutePreference::CloudOnly),
                 &route_request(true),
             )
             .await
@@ -1158,7 +1163,7 @@ mod tests {
         let local_miss = DualInferenceRouter::new(ProbeBackend::new(true, false));
         let fallback = local_miss
             .route(
-                &pepper_agent(InferenceRoutePreference::HybridLocalFirst),
+                &agent_fixture(InferenceRoutePreference::HybridLocalFirst),
                 &route_request(false),
             )
             .await
@@ -1173,7 +1178,7 @@ mod tests {
         let cloud_miss = DualInferenceRouter::new(ProbeBackend::new(false, true));
         let local_fallback = cloud_miss
             .route(
-                &pepper_agent(InferenceRoutePreference::HybridCloudFirst),
+                &agent_fixture(InferenceRoutePreference::HybridCloudFirst),
                 &route_request(false),
             )
             .await
@@ -1188,7 +1193,7 @@ mod tests {
         let private_guard = DualInferenceRouter::new(ProbeBackend::new(false, false));
         let private_local = private_guard
             .route(
-                &pepper_agent(InferenceRoutePreference::HybridCloudFirst),
+                &agent_fixture(InferenceRoutePreference::HybridCloudFirst),
                 &route_request(true),
             )
             .await
@@ -1202,7 +1207,7 @@ mod tests {
         let no_cloud_fallback = DualInferenceRouter::new(ProbeBackend::new(true, false));
         let stuck_local = no_cloud_fallback
             .route(
-                &pepper_agent(InferenceRoutePreference::LocalOnly),
+                &agent_fixture(InferenceRoutePreference::LocalOnly),
                 &route_request(false),
             )
             .await;

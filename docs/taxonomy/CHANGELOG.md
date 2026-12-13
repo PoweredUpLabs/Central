@@ -4,6 +4,17 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 2.0.1 — 2026-12-13
+
+Label rename only, no code changes (CNTRL-T-040, #368, PR #433). Codes are unchanged; titles and one path change.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Renamed | `AGT.CMD` title "Global Pepper HQ Space" | **"Global Agent CC Space"** (code `AGT.CMD` unchanged) | CNTRL-T-040, #368, PR #433 |
+| Renamed | `AGT` layer title "Pepper AI & Agent Spaces" | **"Central agent & Agent Spaces"** (layer `AGT` unchanged) | CNTRL-T-040, #368, PR #433 |
+| Renamed | `SHL.CHN.120.201`, `SHL.TOP.150.101`, `SHL.TOP.150.201` item titles ("Pepper HQ", "Pepper idle", "Ask Pepper") | **"Agent CC"**, **"Central agent idle"**, **"Ask Central Agent"** (codes unchanged) | CNTRL-T-040, #368, PR #433 |
+| Moved | `AGT.RTR` path `plugins/ai/src/agent/pepper.rs` | **`plugins/ai/src/agent/central_agent.rs`** (code unchanged) | CNTRL-T-040, #368, PR #433 |
+
 ## 2.0.0 — 2026-12-13
 
 Catalog files added (CNTRL-F-133, #428): `docs/catalog/types.md` and `docs/catalog/properties.md` define the `ENG.VLT.310.<NNN>.<SFX>` and `ENG.VLT.320.<NNN>.<SFX>` codes (suffix in the platform slot: COR, DEV, CRT, LIF, CMB, CRM, FIN, MED, GIG, ORG, LAB, LRN, PLN, PHO, RCP). They renumber the old catalog slots; the old codes in `docs/content-model` and in code stay until #428 aligns them.

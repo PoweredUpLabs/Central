@@ -16,11 +16,11 @@ where
 {
     i_slint_backend_testing::init_integration_test_with_system_time();
     slint::spawn_local(async move {
-        let window = AgtWorkspaceHost::new().expect("pepper workspace");
+        let window = AgtWorkspaceHost::new().expect("agent workspace");
         window
             .window()
             .set_size(slint::LogicalSize::new(1440.0, 1080.0));
-        window.show().expect("show pepper workspace");
+        window.show().expect("show agent workspace");
         window
             .global::<central_plugin_ai::agt_ui::AgtBridge>()
             .set_drawer_open(true);
@@ -32,7 +32,7 @@ where
         test(window).await;
         slint::quit_event_loop().expect("quit");
     })
-    .expect("spawn pepper test");
+    .expect("spawn agent test");
     slint::run_event_loop().expect("event loop");
 }
 

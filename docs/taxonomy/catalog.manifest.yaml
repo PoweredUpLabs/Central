@@ -28,10 +28,10 @@ items:
     status: seeded
     note: "space-personal-vault — only Space seeded on fresh vault."
 
-  - id: pepper
+  - id: central-agent
     appCode: PR
-    name: Pepper
-    localPath: plugins/ai/src/agent/pepper.rs
+    name: Central agent
+    localPath: plugins/ai/src/agent/central_agent.rs
     platforms: [DT, MC]
     visibility: [Private]
     status: active

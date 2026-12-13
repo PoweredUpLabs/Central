@@ -1131,7 +1131,7 @@ mod tests {
                     .header("x-central-account", "aa".repeat(32))
                     .body(axum::body::Body::from(
                         serde_json::to_vec(&AgentAskHttpRequest {
-                            agent: "Pepper".into(),
+                            agent: "Central agent".into(),
                             question: "Hello".into(),
                         })
                         .unwrap(),
@@ -1143,6 +1143,6 @@ mod tests {
         assert_eq!(response.status(), StatusCode::OK);
         let bytes = response.into_body().collect().await.unwrap().to_bytes();
         let body: AgentAskHttpResponse = serde_json::from_slice(&bytes).unwrap();
-        assert_eq!(body.answer, "Pepper|Hello");
+        assert_eq!(body.answer, "Central agent|Hello");
     }
 }

@@ -13,7 +13,7 @@ component AgentRow inherits Rectangle {
     border-radius: CentralTokens.radius-sm;
     background: AgtBridge.selected-index == root.index ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-canvas;
     border-width: 1px;
-    border-color: AgtBridge.selected-index == root.index ? CentralTokens.color-accent-pepper-ai : CentralTokens.color-border-subtle;
+    border-color: AgtBridge.selected-index == root.index ? CentralTokens.color-accent-agent-ai : CentralTokens.color-border-subtle;
     HorizontalLayout {
         padding-left: CentralTokens.spacing-sm;
         padding-right: CentralTokens.spacing-sm;
@@ -22,7 +22,7 @@ component AgentRow inherits Rectangle {
             width: 8px;
             height: 8px;
             border-radius: 4px;
-            background: CentralTokens.color-accent-pepper-ai;
+            background: CentralTokens.color-accent-agent-ai;
         }
         Text {
             text: root.name;
@@ -410,7 +410,7 @@ export component AgtCommandCenter inherits VerticalLayout {
             }
             task-row-0 := TaskRow {
                 title: "Index vault embeddings";
-                agent: "Pepper";
+                agent: "Central agent";
                 status: AgtBridge.task-0-status;
                 pressed => {
                     AgtBridge.complete-task(0);
@@ -426,7 +426,7 @@ export component AgtCommandCenter inherits VerticalLayout {
             }
             task-row-2 := TaskRow {
                 title: "Refresh local model list";
-                agent: "Pepper";
+                agent: "Central agent";
                 status: AgtBridge.task-2-status;
                 pressed => {
                     AgtBridge.complete-task(2);

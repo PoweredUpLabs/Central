@@ -1,4 +1,4 @@
-//! AI plugin shell contributions (Pepper top bar, status, channel pin, settings).
+//! AI plugin shell contributions (Central agent top bar, status, channel pin, settings).
 
 use std::sync::Mutex;
 
@@ -11,12 +11,12 @@ use central_plugin_sdk::{
 use crate::agt_ui;
 use crate::assistant::{AssistantModelChoice, AI_ENABLED, MODEL_CHOICE_KEY};
 
-pub const CMD_PEPPER: &str = "pepper";
+pub const CMD_CENTRAL_AGENT: &str = "central_agent";
 pub const CMD_CENTRAL_TALK_TOGGLE: &str = "central_talk.toggle";
 pub const CMD_CENTRAL_TALK_OPEN: &str = "central_talk.open";
 pub const CMD_VOICE_PTT_TOGGLE: &str = "voice.ptt_toggle";
 pub const TOPBAR_ASK: &str = "SHL.TOP.150.201.DSK";
-pub const STATUS_PEPPER: &str = "SHL.TOP.150.101.DSK";
+pub const STATUS_CENTRAL_AGENT: &str = "SHL.TOP.150.101.DSK";
 pub const PIN_HQ: &str = "SHL.CHN.120.201.DSK";
 pub const PANEL_HQ: &str = "agt.hq";
 pub const PANEL_CENTRAL_TALK: &str = "agt.central_talk";
@@ -63,7 +63,7 @@ impl Topbar for AiChrome {
         }
         vec![TopbarLauncher::new(
             TOPBAR_ASK,
-            "Ask Pepper",
+            "Ask Central Agent",
             "sparkle",
             TOPBAR_ASK,
             CMD_CENTRAL_TALK_TOGGLE,
@@ -78,8 +78,8 @@ impl ChannelRail for AiChrome {
         if !self.ai_on(host) {
             return Vec::new();
         }
-        let selected = self.state.lock().expect("ai chrome").active_pin == "pepper_hq";
-        let mut pin = ChannelPinItem::new(PIN_HQ, PIN_HQ, "pepper_hq", "Pepper HQ", "sparkle");
+        let selected = self.state.lock().expect("ai chrome").active_pin == "agent_cc";
+        let mut pin = ChannelPinItem::new(PIN_HQ, PIN_HQ, "agent_cc", "Agent CC", "sparkle");
         pin.selected = selected;
         vec![pin]
     }
@@ -88,14 +88,14 @@ impl ChannelRail for AiChrome {
 impl StatusBar for AiChrome {
     fn items(&self, host: &dyn Host) -> Vec<StatusItem> {
         let text = if !self.ai_on(host) {
-            "Pepper off"
+            "Central agent off"
         } else if self.central_talk_open() {
-            "Pepper open"
+            "Central agent open"
         } else {
-            "Pepper idle"
+            "Central agent idle"
         };
-        vec![StatusItem::new(STATUS_PEPPER, text, "sparkle")
-            .dewey(STATUS_PEPPER)
+        vec![StatusItem::new(STATUS_CENTRAL_AGENT, text, "sparkle")
+            .dewey(STATUS_CENTRAL_AGENT)
             .on_click(CMD_CENTRAL_TALK_OPEN)]
     }
 }
@@ -103,7 +103,7 @@ impl StatusBar for AiChrome {
 impl Commands for AiChrome {
     fn list(&self) -> Vec<Command> {
         vec![
-            Command::new(CMD_PEPPER, "Ask Pepper", "sparkle"),
+            Command::new(CMD_CENTRAL_AGENT, "Ask Central Agent", "sparkle"),
             Command::new(CMD_CENTRAL_TALK_TOGGLE, "Toggle Central Talk", "sparkle"),
             Command::new(CMD_CENTRAL_TALK_OPEN, "Open Central Talk", "sparkle"),
             Command::new(CMD_VOICE_PTT_TOGGLE, "Voice listen toggle", "mic"),
@@ -115,7 +115,7 @@ impl Commands for AiChrome {
             return Ok(CommandOutcome::Done);
         }
         match id {
-            CMD_PEPPER | CMD_CENTRAL_TALK_TOGGLE => {
+            CMD_CENTRAL_AGENT | CMD_CENTRAL_TALK_TOGGLE => {
                 let open = !self.central_talk_open();
                 self.set_central_talk_open(open);
                 self.refresh_ai_surfaces(host);
@@ -138,8 +138,8 @@ impl Commands for AiChrome {
 impl Panels for AiChrome {
     fn view(&self, _host: &dyn Host, panel_id: &str) -> Result<PanelView, PluginError> {
         let title = match panel_id {
-            PANEL_HQ => "Pepper HQ",
-            PANEL_CENTRAL_TALK => "Ask Pepper",
+            PANEL_HQ => "Agent CC",
+            PANEL_CENTRAL_TALK => "Ask Central Agent",
             other => return Err(PluginError::UnknownId(other.into())),
         };
         Ok(PanelView::new(title).node(
@@ -153,7 +153,7 @@ impl Panels for AiChrome {
     fn on_event(&self, _host: &dyn Host, event: PanelEvent) -> Result<(), PluginError> {
         if event.kind == EventKind::Pressed && event.node_id == "open" {
             match event.panel_id.as_str() {
-                PANEL_HQ => agt_ui::show_pepper_hq(),
+                PANEL_HQ => agt_ui::show_agent_cc(),
                 PANEL_CENTRAL_TALK => agt_ui::show_central_talk_window(),
                 _ => {}
             }
@@ -185,11 +185,11 @@ impl Settings for AiChrome {
             .field(
                 SettingField::new(
                     AI_ENABLED,
-                    "Pepper",
+                    "Central Agent",
                     FieldKind::Toggle,
                     SettingValue::Bool(ai_on),
                 )
-                .help("Turn AI on to show Pepper in the shell (`AGT.CMD.210.207.DSK`)."),
+                .help("Turn AI on to show Central agent in the shell (`AGT.CMD.210.207.DSK`)."),
             )
             .field(SettingField::new(
                 MODEL_CHOICE_KEY,

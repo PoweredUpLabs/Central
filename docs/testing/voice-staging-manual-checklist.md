@@ -298,7 +298,7 @@ Send each bad frame; after each `error` event, confirm you can still send `input
 - [ ] Build: `cargo build -p central-shell --features plugin-ai` (no release build required).
   **Pass / Fail:**
 
-- [ ] Open Central Talk drawer (Ask Pepper / top bar). Voice bar shows idle state and focus badge (`Audio on` when focused).
+- [ ] Open Central Talk drawer (Ask Central Agent / top bar). Voice bar shows idle state and focus badge (`Audio on` when focused).
   **Pass / Fail:**
 
 - [ ] Push-to-talk: hold **Alt+V** in the drawer (or toolbar voice control) → state `listening`; release → `thinking` then live STT → agent → TTS (or status error). **Stop** returns to idle.
