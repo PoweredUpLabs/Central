@@ -28,6 +28,8 @@ Segment codes used in this file. **LLL** = layer, **MMM** = module (written `LLL
 - **Tool** = *interactive*: takes input or changes data (a timer, add entry, a poll). Tools are built on one shared tool crate and can be supplied by apps, plugins, connectors or hubs; each tool records what provides it. The shell shows tools inside widgets.
 - **`TOL`** = small tools that plug straight into the shell.
 
+**Platform rule:** platform lives only in the PPP tail suffix (`.DSK`, `.AND`, `.MOB`, ...), never in a module code.
+
 **Maintenance rule:** every batch that adds, renames, moves or retires a layer or module must update this legend in the same commit, and add a Changelog line.
 
 ### `SHL` — Shell Frame
@@ -90,7 +92,7 @@ Development tooling that is never shipped inside the app: builds, releases, docs
 
 ### `TOL` — Installed Tools
 
-Small interactive tools that plug straight into the shell (clock, timer, calculators, polls). Built on one shared tool crate; supplied by apps, plugins, connectors or hubs, and each tool records its provider. Ledger and invoicing moved to `APP`, Tempo to `PLG.TMP`.
+Small interactive tools that plug straight into the shell (clock, timer, calculators, polls). Built on one shared tool crate; supplied by apps, plugins, connectors or hubs, and each tool records its provider. Ledger and invoicing moved to `APP`, Tempo to `PLG.TPO`.
 
 | Module | Full name | Covers | Status |
 |---|---|---|---|
@@ -126,7 +128,7 @@ Plugins, including the connector subtype (bank, mail, calendar, hardware, MCP) a
 | `PLG.GIT` | GitHub Projects | GitHub Projects connector. | Proposed |
 | `PLG.BYK` | Bring-Your-Own Keys | Bring-your-own AI provider keys (connector) for Agent CC. | Proposed |
 | `PLG.VCE` | Voice Providers | Voice model providers: STT and TTS (connector). | Proposed |
-| `PLG.TMP` | Tempo | Tempo time blocking: pre-installed plugin (`plugins/tempo`, #317 / #319). Was `TOL.TIM` (Time-Engine). Mnemonic `TMP` also means templates elsewhere; flagged. | Proposed move |
+| `PLG.TPO` | Tempo | Tempo time blocking: pre-installed plugin (`plugins/tempo`, #317 / #319). Its watch (`.AND`) and phone (`.MOB`) builds use this same module code with a platform suffix. Was `TOL.TIM` (Time-Engine). | Proposed move |
 | `PLG.CTK` | Central Talk | Central Talk: full companion plugin with own GUI and backend binaries. | Proposed |
 
 ### `AGT` — Agent & Agent Spaces
@@ -155,8 +157,6 @@ Dock applications with their own lifecycle and UI surfaces (first- and third-par
 | `APP.GIT` | GitHub Kanban App | Candidate: `central-github-kanban` CLI as an app. | Candidate |
 | `APP.LDG` | Ledger | Ledger and finance app. Was `TOL.LDG` (Ledger-Finance). Can supply its own tools. | Proposed move |
 | `APP.BIL` | Invoicing | Invoicing app. Was `TOL.BIL` (Billbot Invoicing). Can supply its own tools (for example an Unpaid Invoices tool). | Proposed move |
-| `APP.WOS` | Wear OS App | Tempo / Timeline on the watch (proposed name; #223). Was part of `TOL.TIM` / candidate `APP.TIM`. | Proposed |
-| `APP.PHN` | Phone App | Tempo / Timeline on the phone (proposed name; #222). Was part of `TOL.TIM` / candidate `APP.TIM`. | Proposed |
 
 ### `MKT` — Marketplace
 
@@ -351,7 +351,7 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `APP.HST.*` | #370, PR #367 | **Migration candidate, not adopted** — `central-shell` binary classified as dock **App** (today the window host, formerly `SHL.HST` (Window Host & Design Tokens, retired), now `SHL.ENT` (Vault Entry), and `CVS.*`). |
 | `APP.SRV.*` | #370, PR #367 | **Migration candidate, not adopted** — `server-node` headless **App** (today `ENG.SRV` (Headless Server Node)). |
 | `APP.GIT.*` | #370, PR #367 | **Migration candidate, not adopted** — `central-github-kanban` CLI **App** (today `PLG.GIT` (GitHub Projects) on connector lib). |
-| `APP.TIM.*` | #366, PR #367 | **Retired candidate (TOL batch, 2026-12-13)** — folded into `APP.WOS` (Wear OS) and `APP.PHN` (phone); the Tempo engine is the plugin `PLG.TMP`. |
+| `APP.TIM.*` | #366, PR #367 | **Retired candidate (2026-12-13)** — folded into the plugin `PLG.TPO`; watch and phone builds are platform suffixes (`.AND`, `.MOB`), not modules. |
 | `HUB.TMP` (Community Templates) | #366, PR #367 | **MMM module** — Community **surface template** families under hubs. |
 | `HUB.TMP.DSH.110.201.DSK` | #366, PR #367 | Community dashboard / bento layout publish slot. |
 | `HUB.TMP.CVS.110.201.DSK` | #366, PR #367 | Cross-module Zone 4 canvas preset bundle slot. |
@@ -366,8 +366,8 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `COM` layer | #366, PR #367 | **Withdrawn** — community content uses **`HUB`**, not a separate **`COM`** layer. |
 | `PLG.GIT` (GitHub Projects) | #366, PR #367 | **MMM module** — GitHub Projects connector (`conn-github-projects`; allow-list uses id today). **`subtype: connector`** when adopted — **Approved by Joshua (Powerline), 2026-12-12**. |
 | `PLG.GIT.610.201.DSK` | CNTRL-T-010, `docs/roadmap.md` | GitHub Projects Kanban bridge (operator sync). |
-| `APP.WOS.410.101.AND` | #366, PR #367; TOL batch | Tempo **Wear OS** app surface (`AND` platform). Was `PLG.TMP.410.101.AND`. |
-| `APP.PHN.210.201.MOB` | #366, PR #367; TOL batch | Tempo **phone** app canvas surface (`MOB` platform). Was `PLG.TMP.210.201.MOB`. |
+| `PLG.TPO.410.101.AND` | #366, PR #367; TOL batch | Tempo **Wear OS** surface (`AND` platform). Was `TOL.TIM.410.101.AND`. |
+| `PLG.TPO.210.201.MOB` | #366, PR #367; TOL batch | Tempo **phone** canvas surface (`MOB` platform). Was `TOL.TIM.210.201.MOB`. |
 | `plugin.toml` `[[surfaces]]` | #366, PR #367 | Explicit surface declarations on Plugin/Extension hosts (product model; seams today). |
 | `plugin.toml` `distribution` | #366, PR #367 | `local` \| `marketplace` \| `hub` distribution trust separation. |
 | `library_id` | #366, PR #367 | Canonical `lib:type:*` / `lib:prop:*` on pack/template manifest rows (§9 unified library). |
@@ -422,8 +422,10 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `ENG.OPS` (DevOps & Docs, retired) | **`DEV.OPS`** (DevOps & Docs) | CNTRL-T-042, #375, 2026-12-13 |
 | `ENG.QAH` (Smoke QA, retired) | **`DEV.TST`** (Smoke Tests) | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.CAL` (Finance & Tax Calculators, retired) | **`TOL.CLC`** (Finance & Tax Calculators) | CNTRL-T-042, #375, 2026-12-13 |
-| `TOL.TIM` (Time-Engine, retired) | **`PLG.TMP`** (Tempo, pre-installed plugin) | CNTRL-T-042, #375, 2026-12-13 |
-| `APP.TIM` (candidate, retired) | **`APP.WOS`** (Wear OS App) + **`APP.PHN`** (Phone App) **(proposed names)** | CNTRL-T-042, #375, 2026-12-13 |
+| `TOL.TIM` (Time-Engine, retired) | **`PLG.TPO`** (Tempo, pre-installed plugin) | CNTRL-T-042, #375, 2026-12-13 |
+| `APP.TIM` (candidate, retired) | **`PLG.TPO`** (Tempo); watch and phone are platform suffixes | CNTRL-T-042, #375, 2026-12-13 |
+| `PLG.TPO` (Tempo, proposed earlier the same day, withdrawn) | **`PLG.TPO`** (Tempo); `TMP` stays reserved for templates | CNTRL-T-042, #375, 2026-12-13 |
+| `APP.WOS`, `APP.PHN` (proposed earlier the same day, withdrawn) | **`PLG.TPO`** with platform suffix `.AND` / `.MOB` | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.LDG` (Ledger-Finance, retired) | **`APP.LDG`** (Ledger) | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.BIL` (Billbot Invoicing, retired) | **`APP.BIL`** (Invoicing) | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.VOT` (Community-Engine Voting, retired) | **`TOL.POL`** (Polls) | CNTRL-T-042, #375, 2026-12-13 |
@@ -569,8 +571,8 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 | Decision | Old | New | Meaning |
 |---|---|---|---|
-| Retired | `TOL.TIM` (Time-Engine, retired) | `PLG.TMP` (Tempo) | Tempo becomes a pre-installed plugin (`plugins/tempo`, #317 / #319) |
-| Folded in, new names | candidate `APP.TIM` (Tempo App) and `TOL.TIM.410.101.AND`, `TOL.TIM.210.201.MOB` | `APP.WOS` (Wear OS App), `APP.PHN` (Phone App) **(proposed names)** | Watch and phone surfaces become apps |
+| Retired | `TOL.TIM` (Time-Engine, retired) | `PLG.TPO` (Tempo) | Tempo becomes a pre-installed plugin (`plugins/tempo`, #317 / #319) |
+| Folded in | candidate `APP.TIM` (Tempo App) and `TOL.TIM.410.101.AND`, `TOL.TIM.210.201.MOB` | `PLG.TPO.410.101.AND`, `PLG.TPO.210.201.MOB` | Watch and phone builds are `PLG.TPO` plus a platform suffix; no `APP` module. Platform lives only in the PPP tail. |
 | New | — | `TOL.CLK` (Clock) **(proposed)** | Basic clock tool |
 | New | — | `TOL.TMR` (Timer) **(proposed)** | Basic timer tool |
 | Stays | `TOL.CLC` (Finance & Tax Calculators) | unchanged | Built in the shell today; the code rename from `tol_cal` is a follow-up |
@@ -579,7 +581,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | Retired, merged | `TOL.VOT` (Community-Engine Voting, retired) | `TOL.POL` (Polls) **(proposed)** | Polls with voting folded in; for community hubs, supplied by the hub. May be split back out later. Clears the naming clash with `HUB.COM`. |
 | Note | — | third-party tools | Registered under `TOL` when published; none pre-seeded |
 
-**Mnemonic flag:** `PLG.TMP` uses `TMP`, which the code-reuse rule reserves for templates (`MKT.TMP`, `HUB.TMP`). Different concept on a different layer; confirm with Powerline.
+**Mnemonic (resolved 2026-12-13):** Tempo is `PLG.TPO`; `TMP` stays reserved for templates (`MKT.TMP`, `HUB.TMP`). **Platform rule:** platform lives only in the PPP tail suffix, so Tempo's watch and phone builds are `PLG.TPO` plus `.AND` / `.MOB`, never separate modules.
 
 **Adopted codes affected:** `TOL.LDG`, `TOL.BIL`, `TOL.TIM` and `TOL.VOT` are adopted in `v4-modules.yaml` and `dewey.md` (with 📋 status); `TOL.CAL`/`TOL.CLC` was handled in the ENG batch. `APP.TIM` was only a candidate.
 
@@ -613,7 +615,7 @@ Each extension is **its own root-level crate** (one crate per item, matching the
 | Packs | `PCK` (Installed Packs) | Installed packs and templates (CRM, journal) | Adopted; `packs/` |
 | Plugins | `PLG` (Installed Plugins & Connectors) | Plugins, including **connectors** (bank, mail, calendar, NFC, media, Anytype, GitHub) and **AI** (`PLG.AIX` (Central AI Plugin)) | Adopted; `plugins/*` and `extensions/conn-*` |
 | Agent | `AGT` (Agent & Agent Spaces) | Agent runtime and Agent Spaces | Adopted layer; Agent CC app is `APP.AGT` (Agent CC) **(proposed)** |
-| Apps | `APP` (Applications) | Dock applications with their own lifecycle (first- and third-party). **Inside the extensions umbrella**; candidate modules `APP.AGT` (Agent CC), `APP.LDG` (Ledger), `APP.BIL` (Invoicing), `APP.WOS` (Wear OS), `APP.PHN` (Phone) and others are listed in Pending proposals | Layer adopted ([#370](https://github.com/PoweredUpLabs/Central/issues/370), CNTRL-T-041); no module adopted |
+| Apps | `APP` (Applications) | Dock applications with their own lifecycle (first- and third-party). **Inside the extensions umbrella**; candidate modules `APP.AGT` (Agent CC), `APP.LDG` (Ledger), `APP.BIL` (Invoicing) and others are listed in Pending proposals | Layer adopted ([#370](https://github.com/PoweredUpLabs/Central/issues/370), CNTRL-T-041); no module adopted |
 | Marketplace | `MKT` (Marketplace) | Storefront for installing extensions | Adopted |
 | Hub | `HUB` (Community Hub) | Community hub and contributions | Adopted layer; most modules proposed |
 
@@ -935,7 +937,7 @@ when active) and New space `SHL.DOK.410.201.DSK@switcher:new`.
 | `SHL.TTL.150.101.DSK` | `shell-status-bar` item | Approved 2026-12-04 | Component name added |
 | `SHL.TTL.180.101.DSK` | `shell-status-bar` item | Approved 2026-12-04 | Component name added |
 | `SHL.SET.270.101.DSK` | `shell-status-bar` item | Approved 2026-12-04 | Component name added |
-| `PLG.TMP.350.201.DSK` | `shell-topbar` timer pill | Already in draft | Component name added |
+| `PLG.TPO.350.201.DSK` | `shell-topbar` timer pill | Already in draft | Component name added |
 | `SHL.ARL.220.201.DSK` | `widgets-sidebar` row | Already in draft | Component name added |
 | `CVS.SCM.010.001.DSK` | `widgets-sidebar` row | Approved 2026-12-03 | Component name added |
 | `SHL.ARL.260.202.DSK` | `widgets-sidebar` row | Approved 2026-12-11 | Added to draft; keeps its name-stub test |
@@ -1027,7 +1029,7 @@ Object, editor, view, and shell-layout subtypes reuse existing **`CVS.*`** / **`
 # App layer migration candidates (CNTRL-T-039 / #370)
 
 > **Status: migration candidate, not adopted** — flags from `docs/developers/sdk/extension-types.md`
-> (PR #367). Existing **`SHL.*`**, **`ENG.SRV`**, **`PLG.GIT`**, and **`PLG.TMP.*`** ids stay
+> (PR #367). Existing **`SHL.*`**, **`ENG.SRV`**, **`PLG.GIT`**, and **`PLG.TPO.*`** ids stay
 > valid until a breaking migration is approved (MAJOR semver).
 
 | Pattern | Today | Meaning |
@@ -1035,7 +1037,7 @@ Object, editor, view, and shell-layout subtypes reuse existing **`CVS.*`** / **`
 | `APP.HST.*` | `SHL.ENT` (was `SHL.HST`), shell binary `central-shell` | Dock **App** entry for the primary Slint shell. |
 | `APP.SRV.*` | `ENG.SRV`, `apps/server-node` | Headless NAS/Docker **App** node. |
 | `APP.GIT.*` | `PLG.GIT.610.201.DSK`, `central-github-kanban` | Operator CLI **App** binary. |
-| `APP.TIM.*` | `PLG.TMP.150.101.DSK`, `APP.WOS.410.101.AND`, `APP.PHN.210.201.MOB` | Tempo taskbar stays in the plugin `PLG.TMP`; Wear OS and phone surfaces are the apps `APP.WOS` and `APP.PHN` (TOL batch, 2026-12-13). |
+| `APP.TIM.*` | `PLG.TPO.150.101.DSK`, `PLG.TPO.410.101.AND`, `PLG.TPO.210.201.MOB` | Tempo taskbar, Wear OS and phone all stay in the plugin `PLG.TPO` (platform suffixes); no `APP` module (2026-12-13). |
 # VaultKeyField Gaussian blur (CNTRL-F-081, #351)
 
 > **Status: proposed 2026-12-12, waiting on Powerline.** Reusable vault key field in
@@ -1056,6 +1058,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | **Two fixes after the TOL batch.** (1) `APP.WOS` and `APP.PHN` dropped: platform lives only in the PPP tail, so Tempo's watch and phone builds are `PLG.TPO.410.101.AND` and `PLG.TPO.210.201.MOB`; candidate `APP.TIM` is folded into `PLG.TPO`. (2) Tempo is `PLG.TPO`, not `PLG.TMP` (`TMP` stays reserved for templates). Legend, decisions table, superseded rows and references updated; the earlier TOL batch row below is left as history. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **TOL layer batch** (proposed, breaking changes accepted; CCC/III later). Definitions added: widget (shows, `SHL.WGT`), tool (interactive, shared tool crate, supplied by apps/plugins/connectors/hubs, provider recorded), `TOL` (small tools that plug into the shell). `TOL.TIM`→`PLG.TMP` (Tempo plugin, #317/#319); Wear OS and phone surfaces → new `APP.WOS` and `APP.PHN` (candidate `APP.TIM` folded in). New `TOL.CLK`, `TOL.TMR`. `TOL.CLC` stays (built in the shell; code rename a follow-up). `TOL.LDG`→`APP.LDG`, `TOL.BIL`→`APP.BIL`. `TOL.VOT` retired into new `TOL.POL` (polls, hub-supplied; may split later; clears `HUB.COM` clash). Note: third-party tools registered when published. All references and the Legend updated; superseded rows added; migration hazards (built folders, test names) listed. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **ENG layer batch** (proposed, breaking changes accepted; CCC/III later). `ENG` name, `ENG.VLT`, `ENG.SYN`, `ENG.CAS`, `ENG.SRV`, `ENG.PRM` kept. `ENG.XRT`→`ENG.EXT` (extension host). New `ENG.SRH` (local full-text search, Tantivy). `ENG.VEC`→`AGT.VEC` (AI memory vectors). New `DEV` layer: `ENG.OPS`→`DEV.OPS`, `ENG.QAH`→`DEV.TST`. `TOL.CAL`→`TOL.CLC` (frees `CAL` for `CVS.CAL`). All references in this file updated; Legend updated (new `DEV` section, `ENG.SRH`, `AGT.VEC`, renames and moves); superseded rows added for `ENG.XRT`, `ENG.VEC`, `ENG.OPS`, `ENG.QAH`, `TOL.CAL`; migration hazard noted. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | Added the **Legend** section near the top: every layer (LLL) and module (MMM) with full name, one-line coverage and status, grouped by layer. Full names now appear next to module and layer codes in the tables of the scaffold, decision, superseded and pending sections (not in the archive or in this log). The legend is kept updated with every later batch. | CNTRL-T-042, #375, #376 |
