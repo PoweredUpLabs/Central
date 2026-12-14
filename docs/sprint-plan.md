@@ -285,10 +285,10 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `CVS.SCM.210.202.DSK` Property schema designer / type inspector
 - `CVS.SCM.220.201.DSK` Reusable Template (`system/template`) block-tree editor
 - `CVS.SCM.220.202.DSK` Apply template to new object
-- `CVS.SHR.210.101.DSK` Outbound shared objects table <!-- prior evidence unverified (🧪): shared_data tab -->
-- `CVS.SHR.210.102.DSK` Inbound shared objects table
-- `CVS.SHR.210.103.DSK` Group grants by Space (generic labels) <!-- prior evidence unverified (🧪): n/a -->
-- `CVS.SHR.210.401.DSK` 1-click Revoke Share <!-- prior evidence unverified (✅): `UiIntent::RevokeShareGrant` -->
+- `SHL.SHR.210.101.DSK` Outbound shared objects table <!-- prior evidence unverified (🧪): shared_data tab -->
+- `SHL.SHR.210.102.DSK` Inbound shared objects table
+- `SHL.SHR.210.103.DSK` Group grants by Space (generic labels) <!-- prior evidence unverified (🧪): n/a -->
+- `SHL.SHR.210.401.DSK` 1-click Revoke Share <!-- prior evidence unverified (✅): `UiIntent::RevokeShareGrant` -->
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 
@@ -516,7 +516,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `CVS.BLK.410.203.DSK` Menu: duplicate the object, copying property values and the body; file bytes and saved views remain on the source
 - `CVS.BLK.410.204.DSK` Menu: copy a stable link to the object
 - `CVS.BLK.410.205.DSK` Menu: save this object as a template of its type
-- `CVS.SHR.410.401.DSK` Menu: publish a read-only snapshot of the object, or take that snapshot down
+- `SHL.SHR.410.401.DSK` Menu: publish a read-only snapshot of the object, or take that snapshot down
 - `CVS.BLK.160.101.DSK` Version history panel for the open object
 - `CVS.BLK.160.201.DSK` Restore an earlier revision by writing it forward as a new change
 - `CVS.BLK.400.201.DSK` After creating an object, ask for a type and then a template before the editor takes focus
@@ -639,7 +639,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `ENG.VLT.250.203.COR` New Space seed library: Page, Note, Task, Profile, Bookmark, File, Image, Audio, Video, Query, and Collection, plus system properties for name, description, created, modified, created by, modified by, last opened, links, backlinks, and tag
 - `CVS.BLK.240.201.DSK` File, image, audio, video, and PDF objects, shown as a link or an embed
 - `CVS.BLK.240.202.DSK` Bookmark object that fetches a title, description, and preview image
-- `CVS.SHR.220.201.DSK` Space members list, invite, and leave, expressed as UCAN capabilities
+- `ENG.MBR.220.201.COR` Space members list, invite, and leave, expressed as UCAN capabilities
 - `ENG.VLT.260.201.COR` Store a readable change history per object so the history panel can restore forward
 - `ENG.VLT.260.202.COR` Export a Space to a portable folder and import that folder into another vault
 - `ENG.SYN.210.402.COR` A sync relay stores ciphertext only, and the owner can point a Space at another relay without rewriting objects
@@ -811,7 +811,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 - `SHL.SET.220.202.DSK` Show the recovery phrase for confirmation, and restore that vault on another device from the phrase
 - `SHL.SET.220.203.DSK` Switch which vault account this machine opens
-- `CVS.SHR.220.101.DSK` A member card shows the name, a short identity, the description, and an avatar, so two people who share a name stay distinct
+- `ENG.MBR.220.101.COR` A member card shows the name, a short identity, the description, and an avatar, so two people who share a name stay distinct
 - `SHL.SET.240.101.DSK` A device list shows name, system, app version, and which device runs scheduled work; presence comes from the live connection
 - `SHL.SET.240.201.DSK` Rename this device, or remove another device; a removed device key stays removed, and the device in use refuses to remove itself
 - `SHL.SET.250.201.DSK` This device can advertise to other members of a Space, or stay quiet, while the owner’s other devices still sync
@@ -828,7 +828,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `CVS.BLK.260.402.DSK` From a group conversation, send a note that only one other member can read, shown under the original message for those two; the two-person Space uses a UCAN grant
 - `CVS.BLK.260.403.DSK` Words this device watches; another person’s message that contains one badges the conversation, and the list stays on this device
 - `CVS.BLK.270.101.DSK` A meeting records when it happened, how long it ran, and who took part, and it opens three surfaces: notes, a separate summary, and a transcript of turns the writer can revise
-- `CVS.SHR.230.201.DSK` An incoming two-person conversation can be accepted or declined, and a decline sticks; membership is a UCAN grant
+- `SHL.SHR.230.201.DSK` An incoming two-person conversation can be accepted or declined, and a decline sticks; membership is a UCAN grant
 - `AGT.CMD.210.204.DSK` Choose which of the owner’s devices runs scheduled agent work
 - `AGT.CMD.210.205.DSK` Open an agent run’s effect trace and replay it
 - `AGT.CMD.210.206.DSK` Background memory extracts facts, rolls them up, and lets them decay, then later conversations receive that memory
@@ -1024,8 +1024,8 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **In scope.**
 
-- `CVS.SHR.220.202.DSK` The holder of a space root capability can hand that root to another member
-- `CVS.SHR.230.202.DSK` Removing a member offers an export of that space, then drops their access even if the space was open
+- `ENG.MBR.220.202.COR` The holder of a space root capability can hand that root to another member
+- `ENG.MBR.230.202.COR` Removing a member offers an export of that space, then drops their access even if the space was open
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 

@@ -138,13 +138,13 @@ priorV4ToTrailing:
   - old: DSK.CVS.SCM.220.202
     new: CVS.SCM.220.202.DSK
   - old: DSK.CVS.SHR.210.101
-    new: CVS.SHR.210.101.DSK
+    new: SHL.SHR.210.101.DSK
   - old: DSK.CVS.SHR.210.102
-    new: CVS.SHR.210.102.DSK
+    new: SHL.SHR.210.102.DSK
   - old: DSK.CVS.SHR.210.103
-    new: CVS.SHR.210.103.DSK
+    new: SHL.SHR.210.103.DSK
   - old: DSK.CVS.SHR.210.401
-    new: CVS.SHR.210.401.DSK
+    new: SHL.SHR.210.401.DSK
   - old: DSK.ENG.CAS.210.201
     new: ENG.CAS.210.201.COR
   - old: DSK.ENG.QAH.010.101

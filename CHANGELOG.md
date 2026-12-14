@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-049: Dewey 2.0.5. `CVS.SHR.*` slots renumbered: share UI to `SHL.SHR.*`, member slots to `ENG.MBR.*.COR` (code, tests `shl_shr_*` / `eng_mbr_*`, docs).
+
 - Dewey 2.0.4: share split approved (`SHL.SHR` share dialog UI, `ENG.PRM` permission rules), `ENG.MBR` approved (#137), Organization keeps `310.206` and `docs/catalog/types.md` corrected (#428).
 
 - CNTRL-T-048: Dewey 2.0.3. `AGT.CTK` retired in favour of `PLG.CHT` (agents join chat as participants; voice tests `agt_ctk_650_10x` are now `plg_cht_650_10x`). Title bar slots moved from `SHL.TOP` to `SHL.TTL` (tab strip test and accessible labels renamed); `SHL.TTL` legend adds window controls.

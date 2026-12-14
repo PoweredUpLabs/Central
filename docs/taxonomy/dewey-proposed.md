@@ -1,12 +1,12 @@
 # Dewey proposed codes inbox
 
-**Version: 2.0.4** (paired with `dewey.md` **2.0.4**).
+**Version: 2.0.5** (paired with `dewey.md` **2.0.5**).
 
 > **Promoted 2026-12-13.** The scaffold below was promoted into `dewey.md` 2.0.0 (§9: rule, X-ID grammar, full legend, crosswalk) on Powerline's instruction. This file stays as the decision record and the scratchpad for the next proposals.
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **2.0.4** (paired with this file). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **2.0.5** (paired with this file). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated here first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in this file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -204,7 +204,13 @@ Community hub and contributions that feed the Unified Library.
 
 ## Changelog
 
-()=>'### 2.0.4 (2026-12-14)\n**PATCH.** Share split (`SHL.SHR` UI, `ENG.PRM` rules), `ENG.MBR` and the Organization slot `310.206` approved. See `dewey.md` 2.0.4.\n\n### 2.0.3 (2026-12-14)'
+### 2.0.5 (2026-12-14)
+**PATCH.** `CVS.SHR.*` slots renumbered to `SHL.SHR.*` and `ENG.MBR.*`. See `dewey.md` 2.0.5.
+
+### 2.0.4 (2026-12-14)
+**PATCH.** Share split (`SHL.SHR` UI, `ENG.PRM` rules), `ENG.MBR` and the Organization slot `310.206` approved. See `dewey.md` 2.0.4.
+
+### 2.0.3 (2026-12-14)
 **PATCH.** `AGT.CTK` retired in favour of `PLG.CHT` (agents join chat as participants; agent chat depends on the chat plugin); title bar slots moved to `SHL.TTL`. See `dewey.md` 2.0.3.
 
 ### 2.0.2 (2026-12-13)
@@ -1423,6 +1429,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-14 | **`CVS.SHR` slots renumbered** (CNTRL-T-049): share UI slots to `SHL.SHR.*`, member slots (`220.101`, `220.201`, `220.202`, `230.202`) to `ENG.MBR.*.COR`; no duplicates with `SHL.SHR` or `ENG.PRM`. |
 | 2026-12-14 | **Open decisions approved** by Powerline: `CVS.SHR` splits into `SHL.SHR` (share dialog, UI) and `ENG.PRM` (permission rules, security logic); `ENG.MBR` approved for Space members (#137); Organization keeps `ENG.VLT.310.206` (catalog corrected). |
 | 2026-12-14 | **Agent chat and title bar** (CNTRL-T-048). `AGT.CTK` retired: agent chat reuses `PLG.CHT` and agents join it as participants, so agent chat depends on the chat plugin; voice slots are `PLG.CHT.650.101` to `650.105`. Title bar slots (Central menu, tabs, window menu) move from `SHL.TOP` to `SHL.TTL`, whose legend adds close, maximize and minimize. `AGT.DRW` is untouched and still open. |
 | 2026-12-13 | **Promoted to `dewey.md` 2.0.0.** Rule, X-ID grammar (`X` + four digits), full legend and old-to-new crosswalk now in `dewey.md` §9; Company renamed Organization in docs; docs that referenced this file updated. | CNTRL-T-042, #375, #376 |

@@ -426,7 +426,7 @@ impl VaultManager {
     }
 
     /// Issues a UCAN capability for a new Space member.
-    /// Dewey: `CVS.SHR.220.201.DSK`.
+    /// Dewey: `ENG.MBR.220.201.COR`.
     pub fn invite_space_member(
         &self,
         space_id: &str,

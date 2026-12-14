@@ -3,7 +3,7 @@
 //! The page asks `ui_bridge::privacy` for its view model and sends switches back as
 //! `PrivacyIntent`s. Single-object switches act at once with a 5 s Undo toast; big
 //! switch-offs (a whole grantee, a Space- or type-wide grant, a member, a public
-//! page) open the confirm first (`CVS.SHR.420.401`).
+//! page) open the confirm first (`SHL.SHR.420.401`).
 
 use std::cell::RefCell;
 use std::path::PathBuf;

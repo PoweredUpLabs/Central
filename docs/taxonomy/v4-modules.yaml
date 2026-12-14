@@ -11,12 +11,12 @@ modules:
     - { code: TTL, name: Title Bar (Central menu, tabs, window controls; was the old TOP) }
     - { code: TOP, name: Zone 3 Topbar }
     - { code: RSB, name: Zone 5 Right Sidebar }
+    - { code: SHR, name: Share dialog and Privacy & sharing (was CVS.SHR) }
     - { code: SET, name: Settings & Vault Admin }
   CVS:
     - { code: DSH, name: Dashboard Canvas }
     - { code: BLK, name: Block Editor Canvas }
     - { code: QRY, name: Query Views Engine }
-    - { code: SHR, name: Privacy & sharing }
     - { code: SCM, name: Schema, Types & Templates }
   AGT:
     - { code: RUN, name: Agent Run (was PLG.AIX Central AI plugin), localPath: plugins/ai }
@@ -62,6 +62,7 @@ modules:
     - { code: CUS, name: Custom User-Hosted Hub }
     # Third-party hub MMM codes registered when published (none pre-seeded).
   ENG:
+    - { code: MBR, name: Members & Roles (was CVS.SHR member slots) }
     - { code: VLT, name: Vault Core, localPath: crates/db-core }
     - { code: SYN, name: P2P Sync & UCAN, localPath: crates/db-sync }
     - { code: CAS, name: CAS Media, localPath: crates/storage-cas }

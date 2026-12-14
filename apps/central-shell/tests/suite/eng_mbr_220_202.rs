@@ -1,10 +1,10 @@
-//! Dewey: `CVS.SHR.220.202.DSK` — hand space root to another member (vault API).
+//! Dewey: `ENG.MBR.220.202.COR` — hand space root to another member (vault API).
 
 use db_core::{UcanMemberCapability, VaultManager};
 
 const SPACE: &str = "space-personal-vault";
 
-pub fn cvs_shr_220_202_holder_hands_space_root_to_member() {
+pub fn eng_mbr_220_202_holder_hands_space_root_to_member() {
     let dir = tempfile::tempdir().expect("vault");
     let vault = VaultManager::init_or_load(dir.path()).expect("vault");
     let holder = vault.public_key_hex().to_string();

@@ -186,8 +186,8 @@ pub fn cvs_blk_410_205() {
     });
 }
 
-/// Dewey: `CVS.SHR.410.401.DSK`
-pub fn cvs_shr_410_401() {
+/// Dewey: `SHL.SHR.410.401.DSK`
+pub fn shl_shr_410_401() {
     run_test(|session| async move {
         let note = create(&session, ObjectType::Note, "Public");
         session
@@ -199,7 +199,7 @@ pub fn cvs_shr_410_401() {
         paint(&session);
         show(&session);
         click(&session.window, "CVS.BLK.410.001.DSK").await?;
-        let published = click(&session.window, "CVS.SHR.410.401.DSK").await?;
+        let published = click(&session.window, "SHL.SHR.410.401.DSK").await?;
         if !published.contains("state:published")
             || !published.contains("ucan:")
             || !published.contains("acl:0")
@@ -209,7 +209,7 @@ pub fn cvs_shr_410_401() {
         {
             return Err(format!("publish {published}"));
         }
-        let down = click(&session.window, "CVS.SHR.410.401.DSK").await?;
+        let down = click(&session.window, "SHL.SHR.410.401.DSK").await?;
         if !down.contains("state:down")
             || !down.contains("readable:no")
             || !down.contains("acl:0")
