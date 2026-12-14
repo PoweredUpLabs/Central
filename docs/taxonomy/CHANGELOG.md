@@ -4,7 +4,27 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
-()=>'## 2.0.4 — 2026-12-14\n\nOpen decisions approved by Powerline. No new codes.\n\n| Type | Old / code | New / note | Source |\n|---|---|---|---|\n| Approved | `CVS.SHR` split | **`SHL.SHR`** = share dialog (UI); **`ENG.PRM`** = permission rules (security logic). Existing `CVS.SHR.*` slots not renumbered yet | #136, #137, #159, #322 |\n| Approved | `ENG.MBR` (Members & Roles) | Space members; `CVS.SHR.220.201` maps to `ENG.MBR.220.201` | #137 |\n| Fixed | Organization slot | Stays **`ENG.VLT.310.206`**; `docs/catalog/types.md` corrected from `310.202` | #428 |\n\n## 2.0.3 — 2026-12-14'
+## 2.0.5 — 2026-12-14
+
+`CVS.SHR` slots renumbered (CNTRL-T-049). No new codes.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Moved | `CVS.SHR.110.101`, `110.102`, `210.101` to `210.103`, `210.401`, `230.201`, `250.101`, `250.401`, `270.101`, `410.401`, `420.401`, `910.101` | **`SHL.SHR.*`** (same CCC.III.PPP) | CNTRL-T-049 |
+| Moved | `CVS.SHR.220.101`, `220.201`, `220.202`, `230.202` | **`ENG.MBR.*.COR`** (same CCC.III) | CNTRL-T-049, #137 |
+| Note | Duplicates | None of the old slots duplicated an existing `SHL.SHR` or `ENG.PRM` slot, so nothing was folded | CNTRL-T-049 |
+
+## 2.0.4 — 2026-12-14
+
+Open decisions approved by Powerline. No new codes.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Approved | `CVS.SHR` split | **`SHL.SHR`** = share dialog (UI); **`ENG.PRM`** = permission rules (security logic). Existing `CVS.SHR.*` slots not renumbered yet | #136, #137, #159, #322 |
+| Approved | `ENG.MBR` (Members & Roles) | Space members; `CVS.SHR.220.201` maps to `ENG.MBR.220.201` | #137 |
+| Fixed | Organization slot | Stays **`ENG.VLT.310.206`**; `docs/catalog/types.md` corrected from `310.202` | #428 |
+
+## 2.0.3 — 2026-12-14
 
 Agent chat and title bar (CNTRL-T-048). No new codes.
 

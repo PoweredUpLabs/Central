@@ -77,11 +77,11 @@ export global SettingsPrivacyBridge {
     in-out property <int> total-grantees: 0;
     in-out property <[PrivacyGranteeItem]> grantees: [];
     in-out property <bool> empty: false;
-    // Grantee detail (CVS.SHR.250.101).
+    // Grantee detail (SHL.SHR.250.101).
     in-out property <bool> detail-open: false;
     in-out property <PrivacyGranteeItem> detail;
     in-out property <[PrivacyDetailItem]> detail-rows: [];
-    // Table (CVS.SHR.210.101 / 210.103).
+    // Table (SHL.SHR.210.101 / 210.103).
     in-out property <[PrivacyTableItem]> table: [];
     in-out property <int> table-total: 0;
     in-out property <string> page-label: "";
@@ -93,12 +93,12 @@ export global SettingsPrivacyBridge {
     in-out property <string> search: "";
     in-out property <[PrivacyInboundItem]> inbound: [];
     in-out property <[PrivacyActivityItem]> activity: [];
-    // Confirm (CVS.SHR.420.401).
+    // Confirm (SHL.SHR.420.401).
     in-out property <bool> confirm-open: false;
     in-out property <string> confirm-title: "";
     in-out property <string> confirm-body: "";
     in-out property <string> confirm-button: "Turn off";
-    // Undo toast (CVS.SHR.210.401).
+    // Undo toast (SHL.SHR.210.401).
     in-out property <bool> toast-open: false;
     in-out property <string> toast-text: "";
     in-out property <bool> toast-undo: false;
@@ -213,14 +213,14 @@ component HeadCell inherits Rectangle {
     }
     TouchArea {
         accessible-role: button;
-        accessible-label: "CVS.SHR.210.101.DSK";
+        accessible-label: "SHL.SHR.210.101.DSK";
         accessible-value: "sort:" + root.column;
         mouse-cursor: pointer;
         clicked => { SettingsPrivacyBridge.set-sort(root.column); }
     }
 }
 
-// Simple view: one card per kind, one row per grantee (CVS.SHR.110.102).
+// Simple view: one card per kind, one row per grantee (SHL.SHR.110.102).
 component SimpleView inherits VerticalLayout {
     spacing: CentralTokens.spacing-sm;
     for g[i] in SettingsPrivacyBridge.grantees : VerticalLayout {
@@ -233,7 +233,7 @@ component SimpleView inherits VerticalLayout {
             min-height: 52px;
             row-touch := TouchArea {
                 accessible-role: button;
-                accessible-label: "CVS.SHR.110.102.DSK";
+                accessible-label: "SHL.SHR.110.102.DSK";
                 accessible-value: "grantee:" + g.key + ":" + g.label + ":" + g.tier + ":" + g.reach + ":" + g.private-line;
                 mouse-cursor: pointer;
                 clicked => { SettingsPrivacyBridge.open-grantee(g.key); }
@@ -275,7 +275,7 @@ component SimpleView inherits VerticalLayout {
                     alignment: center;
                     SettingsToggle {
                         on: g.on;
-                        code: "CVS.SHR.110.102.DSK";
+                        code: "SHL.SHR.110.102.DSK";
                         value: "switch:" + g.key;
                         toggled => { SettingsPrivacyBridge.toggle-grantee(g.key); }
                     }
@@ -285,14 +285,14 @@ component SimpleView inherits VerticalLayout {
     }
 }
 
-// Grantee detail: what it can see, one switch each (CVS.SHR.250.101 / 250.401).
+// Grantee detail: what it can see, one switch each (SHL.SHR.250.101 / 250.401).
 component DetailView inherits VerticalLayout {
     spacing: CentralTokens.spacing-md;
     HorizontalLayout {
         spacing: CentralTokens.spacing-sm;
         SettingsButton {
             label: "Back";
-            code: "CVS.SHR.250.101.DSK";
+            code: "SHL.SHR.250.101.DSK";
             value: "back";
             clicked => { SettingsPrivacyBridge.close-detail(); }
         }
@@ -308,7 +308,7 @@ component DetailView inherits VerticalLayout {
             font-weight: 600;
             vertical-alignment: center;
             accessible-role: text;
-            accessible-label: "CVS.SHR.250.101.DSK";
+            accessible-label: "SHL.SHR.250.101.DSK";
             accessible-value: "detail:" + SettingsPrivacyBridge.detail.key + ":" + SettingsPrivacyBridge.detail.label;
         }
         if SettingsPrivacyBridge.detail.tier != "" : VerticalLayout {
@@ -325,7 +325,7 @@ component DetailView inherits VerticalLayout {
             SettingsToggle {
                 on: SettingsPrivacyBridge.detail.private-on;
                 enabled: SettingsPrivacyBridge.detail.private-switchable;
-                code: "CVS.SHR.250.401.DSK";
+                code: "SHL.SHR.250.401.DSK";
                 value: "private:" + SettingsPrivacyBridge.detail.key;
                 toggled => { SettingsPrivacyBridge.toggle-private(SettingsPrivacyBridge.detail.key); }
             }
@@ -340,7 +340,7 @@ component DetailView inherits VerticalLayout {
             SettingsToggle {
                 on: d.on;
                 enabled: d.on || d.can-restore;
-                code: "CVS.SHR.250.401.DSK";
+                code: "SHL.SHR.250.401.DSK";
                 value: "grant:" + d.grant-id + ":" + d.scope + ":" + d.title;
                 toggled => { SettingsPrivacyBridge.toggle-grant(d.grant-id); }
             }
@@ -351,14 +351,14 @@ component DetailView inherits VerticalLayout {
         SettingsButton {
             label: "Turn off everything";
             danger: true;
-            code: "CVS.SHR.250.401.DSK";
+            code: "SHL.SHR.250.401.DSK";
             value: "everything:" + SettingsPrivacyBridge.detail.key;
             clicked => { SettingsPrivacyBridge.turn-off-everything(SettingsPrivacyBridge.detail.key); }
         }
     }
 }
 
-// Table view: one row per object and grantee (CVS.SHR.210.101, 210.103, 210.401).
+// Table view: one row per object and grantee (SHL.SHR.210.101, 210.103, 210.401).
 component TableView inherits VerticalLayout {
     spacing: CentralTokens.spacing-sm;
     HorizontalLayout {
@@ -379,7 +379,7 @@ component TableView inherits VerticalLayout {
                 font-size: CentralTokens.font-body-sm;
                 text: SettingsPrivacyBridge.search;
                 accessible-role: text-input;
-                accessible-label: "CVS.SHR.210.101.DSK";
+                accessible-label: "SHL.SHR.210.101.DSK";
                 accessible-value: "search:" + self.text;
                 edited => { SettingsPrivacyBridge.set-search(self.text); }
             }
@@ -387,7 +387,7 @@ component TableView inherits VerticalLayout {
         SettingsSegmented {
             options: ["On", "Off", "All"];
             selected: SettingsPrivacyBridge.state == "on" ? 0 : SettingsPrivacyBridge.state == "off" ? 1 : 2;
-            code: "CVS.SHR.210.101.DSK";
+            code: "SHL.SHR.210.101.DSK";
             picked(i) => { SettingsPrivacyBridge.set-state(i == 0 ? "on" : i == 1 ? "off" : "all"); }
         }
         HorizontalLayout {
@@ -402,7 +402,7 @@ component TableView inherits VerticalLayout {
                 alignment: center;
                 SettingsToggle {
                     on: SettingsPrivacyBridge.group-by-space;
-                    code: "CVS.SHR.210.103.DSK";
+                    code: "SHL.SHR.210.103.DSK";
                     value: "group-by-space";
                     toggled => { SettingsPrivacyBridge.toggle-group-by-space(); }
                 }
@@ -439,7 +439,7 @@ component TableView inherits VerticalLayout {
                     height: 26px;
                     vertical-alignment: center;
                     accessible-role: text;
-                    accessible-label: "CVS.SHR.210.103.DSK";
+                    accessible-label: "SHL.SHR.210.103.DSK";
                     accessible-value: "space:" + r.space;
                 }
                 Rectangle {
@@ -447,7 +447,7 @@ component TableView inherits VerticalLayout {
                     background: mod(i, 2) == 1 ? CentralTokens.color-bg-row-zebra : transparent;
                     border-radius: CentralTokens.radius-xs;
                     accessible-role: text;
-                    accessible-label: "CVS.SHR.210.101.DSK";
+                    accessible-label: "SHL.SHR.210.101.DSK";
                     accessible-value: "row:" + r.object + ":" + r.grantee + ":" + r.kind-tier + ":" + (r.on ? "on" : "off");
                     HorizontalLayout {
                         padding-left: CentralTokens.spacing-sm;
@@ -467,7 +467,7 @@ component TableView inherits VerticalLayout {
                             alignment: center;
                             if r.switchable : SettingsToggle {
                                 on: r.on;
-                                code: "CVS.SHR.210.401.DSK";
+                                code: "SHL.SHR.210.401.DSK";
                                 value: "row:" + r.grant-id + ":" + r.object-id;
                                 toggled => { SettingsPrivacyBridge.toggle-row(r.grant-id, r.object-id); }
                             }
@@ -486,27 +486,27 @@ component TableView inherits VerticalLayout {
             font-size: CentralTokens.font-caption;
             vertical-alignment: center;
             accessible-role: text;
-            accessible-label: "CVS.SHR.210.101.DSK";
+            accessible-label: "SHL.SHR.210.101.DSK";
             accessible-value: "total:" + SettingsPrivacyBridge.table-total;
         }
         SettingsButton {
             label: "Previous";
             enabled: SettingsPrivacyBridge.has-prev;
-            code: "CVS.SHR.210.101.DSK";
+            code: "SHL.SHR.210.101.DSK";
             value: "prev";
             clicked => { SettingsPrivacyBridge.prev-page(); }
         }
         SettingsButton {
             label: "Next";
             enabled: SettingsPrivacyBridge.has-next;
-            code: "CVS.SHR.210.101.DSK";
+            code: "SHL.SHR.210.101.DSK";
             value: "next";
             clicked => { SettingsPrivacyBridge.next-page(); }
         }
     }
 }
 
-// Shared with you: objects other Spaces shared in (CVS.SHR.210.102).
+// Shared with you: objects other Spaces shared in (SHL.SHR.210.102).
 component InboundView inherits VerticalLayout {
     SettingsCard {
         if SettingsPrivacyBridge.inbound.length == 0 : SettingsRow {
@@ -517,13 +517,13 @@ component InboundView inherits VerticalLayout {
             title: r.object;
             description: "From " + r.from-space + " into " + r.to-space + " · " + r.since;
             accessible-role: text;
-            accessible-label: "CVS.SHR.210.102.DSK";
+            accessible-label: "SHL.SHR.210.102.DSK";
             accessible-value: "inbound:" + r.object + ":" + r.from-space + ":" + r.to-space;
         }
     }
 }
 
-// Activity: the audit trail, newest first (CVS.SHR.270.101).
+// Activity: the audit trail, newest first (SHL.SHR.270.101).
 component ActivityView inherits VerticalLayout {
     SettingsCard {
         if SettingsPrivacyBridge.activity.length == 0 : SettingsRow {
@@ -534,7 +534,7 @@ component ActivityView inherits VerticalLayout {
             title: (r.who != "" ? r.who + " · " : "") + r.action + (r.what != "" ? " · " + r.what : "");
             description: r.at;
             accessible-role: text;
-            accessible-label: "CVS.SHR.270.101.DSK";
+            accessible-label: "SHL.SHR.270.101.DSK";
             accessible-value: "event:" + r.who + ":" + r.action + ":" + r.what;
         }
     }
@@ -579,14 +579,14 @@ export component SettingsPrivacySurface inherits VerticalLayout {
             Chip {
                 label: "All";
                 selected: SettingsPrivacyBridge.selected-kind == "";
-                code: "CVS.SHR.110.101.DSK";
+                code: "SHL.SHR.110.101.DSK";
                 value: "chip:all:" + SettingsPrivacyBridge.total-grantees;
                 clicked => { SettingsPrivacyBridge.pick-kind(""); }
             }
             for c in SettingsPrivacyBridge.chips : Chip {
                 label: c.count + " " + c.label;
                 selected: c.selected;
-                code: "CVS.SHR.110.101.DSK";
+                code: "SHL.SHR.110.101.DSK";
                 value: "chip:" + c.kind + ":" + c.count;
                 clicked => { SettingsPrivacyBridge.pick-kind(c.selected ? "" : c.kind); }
             }
@@ -602,7 +602,7 @@ export component SettingsPrivacySurface inherits VerticalLayout {
                 title: "Only you can see your objects.";
                 description: "When you share a Space, pair an AI or publish a page, it shows here.";
                 accessible-role: text;
-                accessible-label: "CVS.SHR.910.101.DSK";
+                accessible-label: "SHL.SHR.910.101.DSK";
                 accessible-value: "empty";
             }
         }
@@ -613,7 +613,7 @@ export component SettingsPrivacySurface inherits VerticalLayout {
     }
 }
 
-// Confirm before a big switch-off (CVS.SHR.420.401). Drawn over the settings window.
+// Confirm before a big switch-off (SHL.SHR.420.401). Drawn over the settings window.
 export component SettingsPrivacyConfirm inherits Rectangle {
     visible: SettingsPrivacyBridge.confirm-open;
     background: #00000066;
@@ -633,7 +633,7 @@ export component SettingsPrivacyConfirm inherits Rectangle {
                 font-weight: 600;
                 wrap: word-wrap;
                 accessible-role: text;
-                accessible-label: "CVS.SHR.420.401.DSK";
+                accessible-label: "SHL.SHR.420.401.DSK";
                 accessible-value: "confirm:" + SettingsPrivacyBridge.confirm-title;
             }
             Text {
@@ -648,14 +648,14 @@ export component SettingsPrivacyConfirm inherits Rectangle {
                 padding-top: CentralTokens.spacing-sm;
                 SettingsButton {
                     label: "Cancel";
-                    code: "CVS.SHR.420.401.DSK";
+                    code: "SHL.SHR.420.401.DSK";
                     value: "confirm:no";
                     clicked => { SettingsPrivacyBridge.confirm-cancel(); }
                 }
                 SettingsButton {
                     label: SettingsPrivacyBridge.confirm-button;
                     danger: true;
-                    code: "CVS.SHR.420.401.DSK";
+                    code: "SHL.SHR.420.401.DSK";
                     value: "confirm:yes";
                     clicked => { SettingsPrivacyBridge.confirm-accept(); }
                 }
@@ -664,7 +664,7 @@ export component SettingsPrivacyConfirm inherits Rectangle {
     }
 }
 
-// Undo toast for a single-object switch (5 s, CVS.SHR.210.401).
+// Undo toast for a single-object switch (5 s, SHL.SHR.210.401).
 export component SettingsPrivacyToast inherits Rectangle {
     visible: SettingsPrivacyBridge.toast-open;
     height: 40px;
@@ -687,7 +687,7 @@ export component SettingsPrivacyToast inherits Rectangle {
             alignment: center;
             SettingsButton {
                 label: "Undo";
-                code: "CVS.SHR.210.401.DSK";
+                code: "SHL.SHR.210.401.DSK";
                 value: "undo";
                 clicked => { SettingsPrivacyBridge.undo(); }
             }

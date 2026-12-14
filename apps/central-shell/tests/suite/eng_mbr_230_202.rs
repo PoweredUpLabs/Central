@@ -1,10 +1,10 @@
-//! Dewey: `CVS.SHR.230.202.DSK` — removal offers export then drops access (vault API).
+//! Dewey: `ENG.MBR.230.202.COR` — removal offers export then drops access (vault API).
 
 use db_core::{UcanMemberCapability, VaultManager};
 
 const SPACE: &str = "space-personal-vault";
 
-pub fn cvs_shr_230_202_removal_offers_export_then_drops_open_access() {
+pub fn eng_mbr_230_202_removal_offers_export_then_drops_open_access() {
     let dir = tempfile::tempdir().expect("vault");
     let vault = VaultManager::init_or_load(dir.path()).expect("vault");
     let member = vault

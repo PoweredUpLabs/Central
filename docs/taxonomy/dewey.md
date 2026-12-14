@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 2.0.4**
+**Version: 2.0.5**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **2.0.4** (paired with `dewey-proposed.md` **2.0.4**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **2.0.5** (paired with `dewey-proposed.md` **2.0.5**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -262,7 +262,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.SPC.230.101.DSK` Pinned Favorites list (📋)
 - `SHL.SPC.230.102.DSK` Saved Views nav links (📋)
 - `SHL.SPC.230.103.DSK` Installed Tool shortcut links (📋)
-- `SHL.SPC.230.105.DSK` Shared data sidebar link: opens Settings › Privacy & sharing filtered to the Space (`CVS.SHR`) (📋) — `space-sidebar.slint`; approved 2026-12-03. (`230.104` is per-member favorites on the later roadmap.)
+- `SHL.SPC.230.105.DSK` Shared data sidebar link: opens Settings › Privacy & sharing filtered to the Space (`SHL.SHR`) (📋) — `space-sidebar.slint`; approved 2026-12-03. (`230.104` is per-member favorites on the later roadmap.)
 - `SHL.SPC.240.201.DSK` Trash / Bin soft-delete list (📋)
 - `SHL.SPC.240.202.DSK` Restore from Bin (📋)
 - `SHL.SPC.240.203.DSK` Permanent purge from Bin (📋)
@@ -356,7 +356,7 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RSB`, not `CVS` (
 - `SHL.SET.070.008.DSK` Settings window · API keys (📋) — features: `SHL.SET.230.201`, `230.202`, `230.301`
 - `SHL.SET.070.009.DSK` Settings window · Shortcuts & help (📋) — features: `SHL.SET.800.301`, `260.101`
 - `SHL.SET.070.010.DSK` Settings window · Updates (📋) — feature: `SHL.SET.270.201`
-- `SHL.SET.070.012.DSK` Settings window · Privacy & sharing, the only sharing page (Simple, Table, Shared with you, Activity) (📋) — #218, features: `CVS.SHR.*`
+- `SHL.SET.070.012.DSK` Settings window · Privacy & sharing, the only sharing page (Simple, Table, Shared with you, Activity) (📋) — #218, features: `SHL.SHR.*`
 - `SHL.SET.410.001.DSK` Lock Central dialog · PIN (component `lock-central-dialog`) (📋) — feature: `SHL.SET.250.202`
 - `SHL.SET.410.002.DSK` Lock Central dialog · Password (component `lock-central-dialog`) (📋) — features: `SHL.SET.250.202`, `SHL.SET.250.305`
 
@@ -429,19 +429,19 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `CVS.QRY.240.102.DSK` Gallery CAS thumbnail binding (<20KB) (📋) — prior evidence (unverified, was 📋): depends on `.240.201`
 - `CVS.QRY.420.001.DSK` RadialClockPicker analog dial (📋) — prior evidence (unverified, was 🧪): hour/duration quick controls only; not full analog component
 
-**CVS.SHR — Privacy & sharing (Settings page, #218; replaces the Shared Data canvas)**
+**SHL.SHR — Privacy & sharing (Settings page and share dialog, #218; replaces the Shared Data canvas; was `CVS.SHR`)**
 
-- `CVS.SHR.110.101.DSK` Chip row: a count per kind of grantee (People, Spaces, AI, Connectors, Plugins, Public); a chip filters the page (📋) — tests: `cvs_shr_110_101_*`
-- `CVS.SHR.110.102.DSK` Grantee cards: one card per kind, one row per grantee with tier, reach, private-properties rule and an on/off switch (📋) — tests: `cvs_shr_110_102_*`
-- `CVS.SHR.250.101.DSK` Grantee detail: every Space, type and object it can reach (📋) — tests: `cvs_shr_250_101_*`
-- `CVS.SHR.250.401.DSK` Grantee detail switches: private properties, one switch per grant, Turn off everything (📋) — tests: `cvs_shr_250_401_*`
-- `CVS.SHR.210.101.DSK` Table view: one row per object and grantee, search, On/Off/All, sort, 100 per page (📋) — tests: `cvs_shr_210_101_*`
-- `CVS.SHR.210.102.DSK` Shared with you: objects other Spaces shared in (📋) — tests: `cvs_shr_210_102_*`
-- `CVS.SHR.210.103.DSK` Table Group by Space (📋) — tests: `cvs_shr_210_103_*`
-- `CVS.SHR.210.401.DSK` Per-row switch: one object off at once, Undo toast for 5 seconds (📋) — tests: `cvs_shr_210_401_*`
-- `CVS.SHR.270.101.DSK` Activity: the access audit trail, newest first (📋) — tests: `cvs_shr_270_101_*`
-- `CVS.SHR.420.401.DSK` Confirm dialog before a big switch-off (📋) — tests: `cvs_shr_420_401_*`
-- `CVS.SHR.910.101.DSK` Empty state: "Only you can see your objects." (📋) — tests: `cvs_shr_910_101_*`
+- `SHL.SHR.110.101.DSK` Chip row: a count per kind of grantee (People, Spaces, AI, Connectors, Plugins, Public); a chip filters the page (📋) — tests: `shl_shr_110_101_*`
+- `SHL.SHR.110.102.DSK` Grantee cards: one card per kind, one row per grantee with tier, reach, private-properties rule and an on/off switch (📋) — tests: `shl_shr_110_102_*`
+- `SHL.SHR.250.101.DSK` Grantee detail: every Space, type and object it can reach (📋) — tests: `shl_shr_250_101_*`
+- `SHL.SHR.250.401.DSK` Grantee detail switches: private properties, one switch per grant, Turn off everything (📋) — tests: `shl_shr_250_401_*`
+- `SHL.SHR.210.101.DSK` Table view: one row per object and grantee, search, On/Off/All, sort, 100 per page (📋) — tests: `shl_shr_210_101_*`
+- `SHL.SHR.210.102.DSK` Shared with you: objects other Spaces shared in (📋) — tests: `shl_shr_210_102_*`
+- `SHL.SHR.210.103.DSK` Table Group by Space (📋) — tests: `shl_shr_210_103_*`
+- `SHL.SHR.210.401.DSK` Per-row switch: one object off at once, Undo toast for 5 seconds (📋) — tests: `shl_shr_210_401_*`
+- `SHL.SHR.270.101.DSK` Activity: the access audit trail, newest first (📋) — tests: `shl_shr_270_101_*`
+- `SHL.SHR.420.401.DSK` Confirm dialog before a big switch-off (📋) — tests: `shl_shr_420_401_*`
+- `SHL.SHR.910.101.DSK` Empty state: "Only you can see your objects." (📋) — tests: `shl_shr_910_101_*`
 
 **SHL.PNL — Plugin panels**
 
@@ -1012,6 +1012,8 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.TOP` (old title bar meaning) | **`SHL.TTL`** (Title Bar); `SHL.TOP` (Top Bar) is reused for the new top bar | CNTRL-T-042, #375, 2026-12-13 |
 | `SHL.RSB` (Zone 5 Right Sidebar, retired) | **`SHL.INS`** (Inspector) | CNTRL-T-042, #375, 2026-12-13 |
 | `CVS.CLD` (stub, never adopted) | **`CVS.CAL`** (Calendar View) | CNTRL-T-042, #375, 2026-12-13 |
+| `CVS.SHR.*` UI slots `110.101`, `110.102`, `210.101` to `210.103`, `210.401`, `230.201`, `250.101`, `250.401`, `270.101`, `410.401`, `420.401`, `910.101` (renumbered 2026-12-14, CNTRL-T-049) | **`SHL.SHR.*`** (same CCC.III.PPP, `.DSK`); no slot duplicated an existing `SHL.SHR` or `ENG.PRM` slot, so nothing was folded | CNTRL-T-049, 2026-12-14 |
+| `CVS.SHR.*` member slots `220.101`, `220.201`, `220.202`, `230.202` (renumbered 2026-12-14, CNTRL-T-049) | **`ENG.MBR.*`** (same CCC.III, `.COR`): member card, members list, hand space root, remove member | CNTRL-T-049, 2026-12-14 |
 | `CVS.SHR` (Privacy & Sharing, retired) | **`ENG.PRM`** (permission rules, security logic) + **`SHL.SHR`** (share dialog, UI) | CNTRL-T-042, #375, 2026-12-13; split approved 2026-12-14 |
 | `CVS.PNL` (Plugin Panels, retired) | **`SHL.PNL`** (Panels) | CNTRL-T-042, #375, 2026-12-13 |
 | `ENG.XRT` (Wasm/IPC Host, retired) | **`ENG.EXT`** (Extension Host) | CNTRL-T-042, #375, 2026-12-13 |
@@ -1053,7 +1055,13 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" Getting started → Dewey index changelog.
 
-()=>'### 2.0.4 (2026-12-14)\n**PATCH.** Three open decisions approved by Powerline: (1) `CVS.SHR` splits into `SHL.SHR` (share dialog, UI) and `ENG.PRM` (permission rules, security logic); (2) `ENG.MBR` approved for Space members (#137); (3) Organization keeps `ENG.VLT.310.206`, and `docs/catalog/types.md` is corrected from `310.202`. The existing `CVS.SHR.*` slots are not renumbered yet.\n\n### 2.0.3 (2026-12-14)'
+### 2.0.5 (2026-12-14)
+**PATCH.** `CVS.SHR.*` slots renumbered (CNTRL-T-049): the 12 share UI slots are now `SHL.SHR.*`, and the member slots (`220.101`, `220.201`, `220.202`, `230.202`) are `ENG.MBR.*.COR`. Same CCC.III numbers; none duplicated an existing `SHL.SHR` or `ENG.PRM` slot. Code, tests and registries updated.
+
+### 2.0.4 (2026-12-14)
+**PATCH.** Three open decisions approved by Powerline: (1) `CVS.SHR` splits into `SHL.SHR` (share dialog, UI) and `ENG.PRM` (permission rules, security logic); (2) `ENG.MBR` approved for Space members (#137); (3) Organization keeps `ENG.VLT.310.206`, and `docs/catalog/types.md` is corrected from `310.202`. The existing `CVS.SHR.*` slots are not renumbered yet.
+
+### 2.0.3 (2026-12-14)
 **PATCH.** `AGT.CTK` (Central Talk) retired: agent chat reuses the chat plugin `PLG.CHT`, agents join as participants, and the five voice slots `650.101` to `650.105` are now `PLG.CHT.650.10x` (CNTRL-T-048). Title bar slots (Central menu, tabs, window menu) moved from `SHL.TOP` to `SHL.TTL`; the `SHL.TTL` legend now also covers the window controls. `AGT.DRW`, the share codes and the Organization slot are untouched.
 
 ### 2.0.2 (2026-12-13)

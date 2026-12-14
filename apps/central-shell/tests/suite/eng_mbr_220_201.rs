@@ -1,10 +1,10 @@
-//! Dewey: `CVS.SHR.220.201.DSK` — members invite/leave as UCAN (vault API).
+//! Dewey: `ENG.MBR.220.201.COR` — members invite/leave as UCAN (vault API).
 
 use db_core::{UcanMemberCapability, VaultManager};
 
 const SPACE: &str = "space-personal-vault";
 
-pub fn cvs_shr_220_201_members_invite_and_leave_are_ucan_capabilities() {
+pub fn eng_mbr_220_201_members_invite_and_leave_are_ucan_capabilities() {
     let dir = tempfile::tempdir().expect("vault");
     let vault = VaultManager::init_or_load(dir.path()).expect("vault");
     let invited = vault

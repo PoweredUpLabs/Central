@@ -183,17 +183,17 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `CVS.SHR`
 
-- [ ] `CVS.SHR.210.101.DSK` Privacy & sharing Table view: one row per object and grantee, search, On/Off/All, sort, paging <!-- tests: cvs_shr_210_101_* in apps/central-shell/tests; issue #218 -->
-- [ ] `CVS.SHR.210.102.DSK` Privacy & sharing Shared with you: objects other Spaces shared in <!-- tests: cvs_shr_210_102_* in apps/central-shell/tests; issue #218 -->
-- [ ] `CVS.SHR.210.103.DSK` Privacy & sharing Table Group by Space <!-- tests: cvs_shr_210_103_* in apps/central-shell/tests; issue #218 -->
-- [ ] `CVS.SHR.210.401.DSK` Privacy & sharing per-row switch: one object off at once, with Undo <!-- tests: cvs_shr_210_401_* in apps/central-shell/tests; issue #218 -->
-- [ ] `CVS.SHR.110.101.DSK` Privacy & sharing chip row: a count per kind of grantee; a chip filters the page <!-- tests: cvs_shr_110_101_* in apps/central-shell/tests; issue #218 -->
-- [ ] `CVS.SHR.110.102.DSK` Privacy & sharing grantee cards: tier, reach, private-properties rule and a switch per grantee <!-- tests: cvs_shr_110_102_* in apps/central-shell/tests; issue #218 -->
-- [ ] `CVS.SHR.250.101.DSK` Privacy & sharing grantee detail opens and closes <!-- tests: cvs_shr_250_101_* in apps/central-shell/tests; issue #218 -->
-- [ ] `CVS.SHR.250.401.DSK` Privacy & sharing detail switches: private properties, one per grant, Turn off everything <!-- tests: cvs_shr_250_401_* in apps/central-shell/tests; issue #218 -->
-- [ ] `CVS.SHR.270.101.DSK` Privacy & sharing Activity lists the access audit trail, newest first <!-- tests: cvs_shr_270_101_* in apps/central-shell/tests; issue #218 -->
-- [ ] `CVS.SHR.420.401.DSK` Privacy & sharing asks before a big switch-off; Cancel changes nothing <!-- tests: cvs_shr_420_401_* in apps/central-shell/tests; issue #218 -->
-- [ ] `CVS.SHR.910.101.DSK` Privacy & sharing empty state: Only you can see your objects. <!-- tests: cvs_shr_910_101_* in apps/central-shell/tests; issue #218 -->
+- [ ] `SHL.SHR.210.101.DSK` Privacy & sharing Table view: one row per object and grantee, search, On/Off/All, sort, paging <!-- tests: shl_shr_210_101_* in apps/central-shell/tests; issue #218 -->
+- [ ] `SHL.SHR.210.102.DSK` Privacy & sharing Shared with you: objects other Spaces shared in <!-- tests: shl_shr_210_102_* in apps/central-shell/tests; issue #218 -->
+- [ ] `SHL.SHR.210.103.DSK` Privacy & sharing Table Group by Space <!-- tests: shl_shr_210_103_* in apps/central-shell/tests; issue #218 -->
+- [ ] `SHL.SHR.210.401.DSK` Privacy & sharing per-row switch: one object off at once, with Undo <!-- tests: shl_shr_210_401_* in apps/central-shell/tests; issue #218 -->
+- [ ] `SHL.SHR.110.101.DSK` Privacy & sharing chip row: a count per kind of grantee; a chip filters the page <!-- tests: shl_shr_110_101_* in apps/central-shell/tests; issue #218 -->
+- [ ] `SHL.SHR.110.102.DSK` Privacy & sharing grantee cards: tier, reach, private-properties rule and a switch per grantee <!-- tests: shl_shr_110_102_* in apps/central-shell/tests; issue #218 -->
+- [ ] `SHL.SHR.250.101.DSK` Privacy & sharing grantee detail opens and closes <!-- tests: shl_shr_250_101_* in apps/central-shell/tests; issue #218 -->
+- [ ] `SHL.SHR.250.401.DSK` Privacy & sharing detail switches: private properties, one per grant, Turn off everything <!-- tests: shl_shr_250_401_* in apps/central-shell/tests; issue #218 -->
+- [ ] `SHL.SHR.270.101.DSK` Privacy & sharing Activity lists the access audit trail, newest first <!-- tests: shl_shr_270_101_* in apps/central-shell/tests; issue #218 -->
+- [ ] `SHL.SHR.420.401.DSK` Privacy & sharing asks before a big switch-off; Cancel changes nothing <!-- tests: shl_shr_420_401_* in apps/central-shell/tests; issue #218 -->
+- [ ] `SHL.SHR.910.101.DSK` Privacy & sharing empty state: Only you can see your objects. <!-- tests: shl_shr_910_101_* in apps/central-shell/tests; issue #218 -->
 
 #### `SHL.PNL`
 
@@ -630,7 +630,7 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `CVS.BLK.410.203.DSK` Menu: duplicate the object, copying property values and the body; file bytes and saved views remain on the source
 - [ ] `CVS.BLK.410.204.DSK` Menu: copy a stable link to the object
 - [ ] `CVS.BLK.410.205.DSK` Menu: save this object as a template of its type
-- [ ] `CVS.SHR.410.401.DSK` Menu: publish a read-only snapshot of the object, or take that snapshot down
+- [ ] `SHL.SHR.410.401.DSK` Menu: publish a read-only snapshot of the object, or take that snapshot down
 - [ ] `CVS.BLK.160.101.DSK` Version history panel for the open object
 - [ ] `CVS.BLK.160.201.DSK` Restore an earlier revision by writing it forward as a new change
 - [ ] `CVS.BLK.400.201.DSK` After creating an object, ask for a type and then a template before the editor takes focus
@@ -683,7 +683,7 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `ENG.VLT.250.203.COR` New Space seed library: seeds every Space (including Personal Vault) from `catalog.rs` with the 14 Alpha type objects matching `docs/content-model/types.md` (Collection, File, Image, Query, Page; hidden Type, Property, Property option, Space member, Template, View; User defaults Note, Project, Task), plus system properties
 - [ ] `CVS.BLK.240.201.DSK` File, image, audio, video, and PDF objects, shown as a link or an embed
 - [ ] `CVS.BLK.240.202.DSK` Bookmark object that fetches a title, description, and preview image
-- [ ] `CVS.SHR.220.201.DSK` Space members list, invite, and leave, expressed as UCAN capabilities
+- [ ] `ENG.MBR.220.201.COR` Space members list, invite, and leave, expressed as UCAN capabilities
 - [ ] `ENG.VLT.260.201.COR` Store a readable change history per object so the history panel can restore forward
 - [ ] `ENG.VLT.260.202.COR` Export a Space to a portable folder and import that folder into another vault
 - [ ] `ENG.SYN.210.402.COR` A sync relay stores ciphertext only, and the owner can point a Space at another relay without rewriting objects
@@ -788,7 +788,7 @@ The object menu calls existing rows where the behavior is already listed: change
 
 - [ ] `SHL.SET.220.202.DSK` Show the recovery phrase for confirmation, and restore that vault on another device from the phrase
 - [ ] `SHL.SET.220.203.DSK` Switch which vault account this machine opens
-- [ ] `CVS.SHR.220.101.DSK` A member card shows the name, a short identity, the description, and an avatar, so two people who share a name stay distinct
+- [ ] `ENG.MBR.220.101.COR` A member card shows the name, a short identity, the description, and an avatar, so two people who share a name stay distinct
 - [ ] `SHL.SET.240.101.DSK` A device list shows name, system, app version, and which device runs scheduled work; presence comes from the live connection
 - [ ] `SHL.SET.240.201.DSK` Rename this device, or remove another device; a removed device key stays removed, and the device in use refuses to remove itself
 - [ ] `SHL.SET.250.201.DSK` This device can advertise to other members of a Space, or stay quiet, while the owner’s other devices still sync
@@ -805,7 +805,7 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `CVS.BLK.260.402.DSK` From a group conversation, send a note that only one other member can read, shown under the original message for those two; the two-person Space uses a UCAN grant
 - [ ] `CVS.BLK.260.403.DSK` Words this device watches; another person’s message that contains one badges the conversation, and the list stays on this device
 - [ ] `CVS.BLK.270.101.DSK` A meeting records when it happened, how long it ran, and who took part, and it opens three surfaces: notes, a separate summary, and a transcript of turns the writer can revise
-- [ ] `CVS.SHR.230.201.DSK` An incoming two-person conversation can be accepted or declined, and a decline sticks; membership is a UCAN grant
+- [ ] `SHL.SHR.230.201.DSK` An incoming two-person conversation can be accepted or declined, and a decline sticks; membership is a UCAN grant
 - [ ] `AGT.CMD.210.204.DSK` Choose which of the owner’s devices runs scheduled agent work
 - [ ] `AGT.CMD.210.205.DSK` Open an agent run’s effect trace and undo it (#141)
 - [ ] `AGT.CMD.210.206.DSK` Background memory extracts facts, rolls them up, and lets them decay, then later conversations receive that memory
@@ -939,8 +939,8 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 
 ### Suggested sprint 31 — Sharing expressed as UCAN
 
-- [ ] `CVS.SHR.220.202.DSK` The holder of a space root capability can hand that root to another member
-- [ ] `CVS.SHR.230.202.DSK` Removing a member offers an export of that space, then drops their access even if the space was open
+- [ ] `ENG.MBR.220.202.COR` The holder of a space root capability can hand that root to another member
+- [ ] `ENG.MBR.230.202.COR` Removing a member offers an export of that space, then drops their access even if the space was open
 
 ### Suggested sprint 32 — Dates, files, and backup
 

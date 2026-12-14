@@ -1,12 +1,12 @@
-//! Dewey: `CVS.SHR.110.102.DSK` — one card per kind, one row per grantee with its
+//! Dewey: `SHL.SHR.110.102.DSK` — one card per kind, one row per grantee with its
 //! tier, what it sees, its private-properties rule and a switch.
 
 #[path = "support/privacy.rs"]
 mod privacy;
 
-pub fn cvs_shr_110_102_grantee_cards() {
+pub fn shl_shr_110_102_grantee_cards() {
     privacy::run(false, |w| async move {
-        let rows = privacy::values(&w, "CVS.SHR.110.102.DSK");
+        let rows = privacy::values(&w, "SHL.SHR.110.102.DSK");
         let claude = rows
             .iter()
             .find(|r| r.starts_with("grantee:key:") && r.contains(":Claude:"))
@@ -24,7 +24,7 @@ pub fn cvs_shr_110_102_grantee_cards() {
         let key = privacy::grantee_key(&w, "Claude");
         assert!(privacy::checked(
             &w,
-            "CVS.SHR.110.102.DSK",
+            "SHL.SHR.110.102.DSK",
             &format!("switch:{key}")
         ));
     });

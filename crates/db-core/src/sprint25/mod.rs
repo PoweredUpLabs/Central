@@ -125,7 +125,7 @@ impl Sprint25Session {
         match dewey {
             "SHL.SET.220.202.DSK" => self.recovery_label(),
             "SHL.SET.220.203.DSK" => Ok(self.account_label()),
-            "CVS.SHR.220.101.DSK" => self.member_label(),
+            "ENG.MBR.220.101.COR" => self.member_label(),
             "SHL.SET.240.101.DSK" => self.device_list_label(),
             "SHL.SET.240.201.DSK" => self.device_key_label(),
             "SHL.SET.250.201.DSK" => self.advertise_label(),
@@ -141,7 +141,7 @@ impl Sprint25Session {
             "CVS.BLK.260.402.DSK" => self.note_label(),
             "CVS.BLK.260.403.DSK" => self.watch_label(),
             "CVS.BLK.270.101.DSK" => self.meeting_label(),
-            "CVS.SHR.230.201.DSK" => self.incoming_label(),
+            "SHL.SHR.230.201.DSK" => self.incoming_label(),
             other => match self.controls.iter().find(|control| control.id == other) {
                 Some(control) => (control.label)(self),
                 None => Err(VaultError::InvalidInput(format!(
@@ -156,7 +156,7 @@ impl Sprint25Session {
         match dewey {
             "SHL.SET.220.202.DSK" => self.act_recovery(),
             "SHL.SET.220.203.DSK" => self.act_account(),
-            "CVS.SHR.220.101.DSK" => Ok(()),
+            "ENG.MBR.220.101.COR" => Ok(()),
             "SHL.SET.240.101.DSK" => self.act_device_list(),
             "SHL.SET.240.201.DSK" => self.act_device_key(),
             "SHL.SET.250.201.DSK" => self.act_advertise(),
@@ -175,7 +175,7 @@ impl Sprint25Session {
             "CVS.BLK.260.402.DSK" => Ok(()),
             "CVS.BLK.260.403.DSK" => self.act_watch(),
             "CVS.BLK.270.101.DSK" => self.act_meeting(),
-            "CVS.SHR.230.201.DSK" => self.act_incoming(),
+            "SHL.SHR.230.201.DSK" => self.act_incoming(),
             other => {
                 let act = self
                     .controls

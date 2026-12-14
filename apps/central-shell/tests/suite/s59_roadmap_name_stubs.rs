@@ -169,11 +169,11 @@ pub fn cvs_qry_300_101() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn cvs_shr_220_101_member_card_distinct_identity() {
+pub fn eng_mbr_220_101_member_card_distinct_identity() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn cvs_shr_230_201_incoming_conversation_decline() {
+pub fn shl_shr_230_201_incoming_conversation_decline() {
     // Proof/session surface removed in sprint 59.
 }
 
