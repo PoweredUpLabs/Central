@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 2.1.0**
+**Version: 2.2.0**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **2.1.0** (paired with `dewey-proposed.md` **2.0.5**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **2.2.0** (paired with `dewey-proposed.md` **2.0.5**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -856,7 +856,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 
 ### 8.3 Deferred design atoms (`SHL.ENT.011.xxx.DSK`)
 
-Primitives without composite surface codes are reserved in Figma under **`group · SHL.ENT`** as `SHL.ENT.011.001` … `011.073.DSK` (028–073 added in 2.1.0, §8.5) (buttons, fields, menu atoms, branding marks, etc.). That band is **in use** per the [#306](https://github.com/PoweredUpLabs/Central/issues/306) closeout (2026-12-11). Whether atom primitives get permanent Dewey IDs versus composites only remains an open owner note.
+Primitives without composite surface codes are reserved in Figma under **`group · SHL.ENT`** as `SHL.ENT.011.001` … `011.076.DSK` (028–073 added in 2.1.0, §8.5; 074–076 in 2.2.0, §8.6) (buttons, fields, menu atoms, branding marks, etc.). That band is **in use** per the [#306](https://github.com/PoweredUpLabs/Central/issues/306) closeout (2026-12-11). Whether atom primitives get permanent Dewey IDs versus composites only remains an open owner note.
 
 ### 8.4 Repo follow-up (not automatic)
 
@@ -973,6 +973,59 @@ Notes:
 - Editor to-do takes `CVS.BLK.210.107` because `210.201` is the code block in §8.2; the §4 line "To-do block checkbox" on `210.201` stays until the shell code is renamed.
 - The view settings menu uses `CVS.QRY.410.2xx` because `410.101` is the side peek (roadmap).
 - `SHL.WGT`, `SHL.STM`, `CVS.TBL` and `CVS.GPH` are modules from the §9.2 legend; these are their first component slots.
+
+### 8.6 Figma component codes assigned 2026-12-14 (2.2.0)
+
+Second pass of the same approval as §8.5 (Powerline, 2026-12-14): every Team Library component and titled row that still had no code. Each code is in its Figma component description and on a `dewey-tag` under its row title. Slots were checked against `docs/`, `apps/`, `crates/` and open branches; none is reused.
+
+| Code | Figma component | Node |
+|---|---|---|
+| `SHL.ARL.110.201.DSK` | app-rail/workspace-header (draft) | `354:9061` |
+| `SHL.ARL.230.104.DSK` | widget · Bin | `110:909` |
+| `SHL.ARL.240.201.DSK` | bin-page | `44:564` |
+| `SHL.ARL.420.206.DSK` | app-rail/workspace-menu (draft) | `354:9089` |
+| `SHL.ENT.011.074.DSK` | list-item (primitive, replaces menu/base-row) | `354:78` |
+| `SHL.ENT.011.075.DSK` | app-pin (Start menu; dock stays icons only) | `354:9058` |
+| `SHL.ENT.011.076.DSK` | badge (remote component; tag only, on Row · Badges) | `244:661` |
+| `SHL.INS.110.101.DSK` | inspector-section-header | `14:118` |
+| `SHL.SET.070.013.DSK` | settings-window | `38:165` |
+| `SHL.SET.070.014.DSK` | content-model | `40:316` |
+| `CVS.BLK.150.102.DSK` | object-row | `14:153` |
+| `CVS.QRY.260.205.DSK` | calendar-day | `35:472` |
+| `CVS.QRY.260.206.DSK` | calendar-event | `35:454` |
+| `CVS.QRY.270.102.DSK` | graph-node | `37:37` |
+| `CVS.SCM.010.101.DSK` | type-header | `17:243` |
+| `CVS.SCM.400.103.DSK` | template-card | `41:149` |
+| `PLG.BNK.410.002.DSK` | bank-option-card | `150:90` |
+| `PLG.BNK.410.402.DSK` | bank-account-select | `150:91` |
+| `PLG.BNK.510.102.DSK` | connected-bank-row | `150:176` |
+
+**Mapped to existing codes (no new slot):**
+
+| Figma component | Existing code | Node |
+|---|---|---|
+| token/accent-user, -user-muted, -user-dark, -on-user | `SHL.ENT.010.002.DSK` | `320:844–859` |
+| editor/code | `CVS.BLK.210.201.DSK` | `269:143` |
+| property-editor | `CVS.SCM.110.201.DSK` | `40:416` |
+| space-settings-window | `SHL.SET.080.001.DSK` | `98:958` |
+| list-view | `CVS.QRY.250.101.DSK` | `32:216` |
+| calendar-view | `CVS.QRY.260.201.DSK` | `35:473` |
+| calendar-week-view | `CVS.QRY.260.204.DSK` | `101:616` |
+| graph-view | `CVS.QRY.270.101.DSK` | `37:91` |
+| graph-controls | `CVS.QRY.270.202.DSK` | `37:38` |
+| timeline-view | `CVS.QRY.280.203.DSK` | `35:703` |
+| timeline-bar | `CVS.QRY.280.204.DSK` | `35:697` |
+| bank-setup-choose-body | `PLG.BNK.410.001.DSK` | `151:152` |
+| bank-login-handoff-body | `PLG.BNK.410.301.DSK` | `151:164` |
+| bank-account-map-body | `PLG.BNK.410.401.DSK` | `151:184` |
+| connected-banks-body | `PLG.BNK.510.101.DSK` | `151:251` |
+
+Notes:
+
+- `SHL.ENT.011.074–076` extend the §8.3 atom band.
+- `menu/base-row` is deprecated in Figma; its 197 instances now use `list-item` (`Kind=Default`), which also has `Kind=Type` and `Kind=App` variants.
+- Rail nav rows (`nav-row`) still use their own component; swapping them to `list-item` is a follow-up.
+- The old `header-bar _v0` row on the Top bar page has no code; it is a leftover draft.
 
 ---
 
@@ -1166,6 +1219,9 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 2.2.0 (2026-12-14)
+**MINOR.** 19 more Figma component codes (§8.6): `list-item` and `app-pin` primitives and `badge` (`SHL.ENT.011.074–076`), app rail workspace header and menu drafts, Bin page and widget, inspector section header, settings window and content model, object row, calendar day and event, graph node, type header, template card and three bank sync parts. 15 components mapped to existing codes. `menu/base-row` deprecated in favour of `list-item`.
 
 ### 2.1.0 (2026-12-14)
 **MINOR.** 89 Figma component codes assigned on Powerline's approval (§8.5): atoms `SHL.ENT.011.028–073`, `SHL.WGT` widget slots, `SHL.TTL.010.001` and `410.103–108`, `SHL.STM.410.001–003`, `SHL.ARL.420.205`, and `CVS.BLK`/`SCM`/`QRY`/`TBL`/`GPH` menu, editor and layout slots. Four Figma components mapped to existing codes (toggle list `170.101`, callout `210.306`, table `230.201`, divider dots `210.203`). The Figma Dewey index moved off Getting started onto its own page, 1:1 with this file.
