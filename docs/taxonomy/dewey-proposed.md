@@ -170,6 +170,8 @@ Dock applications with their own lifecycle and UI surfaces (first- and third-par
 | Module | Full name | Covers | Status |
 |---|---|---|---|
 | `APP.LDG` | Ledger | Finance core: accounts, transactions, budgets, reports. Holds the six sub-codes of the old `TOL.LDG`, numbers unchanged (`010.201`, `110.201`, `210.201`, `220.201`, `310.101`, `510.501`). Was `TOL.LDG` (Ledger-Finance). Takes over `packs/pack-freelance-ops`. Ledger extensions are the plugins `PLG.INV`, `PLG.BNK`, `PLG.PAY`, `PLG.TAX`. Can supply its own tools. | Proposed move |
+| `APP.HME` | Home Assistant | Home Assistant app: see and use the user's Home Assistant instance from Central. Implementation (embedded webview tab, iframe, or a plugin over the REST and WebSocket API) is undecided. Epic CNTRL-F-134 (#434). New. | **Proposed** (2026-12-13, awaiting Powerline) |
+| `APP.BRW` | Internal Browser | Internal browser: an embedded webview so a Central tab can show a web page. Engine choice (system webview or Chromium/CEF) is undecided. Epic CNTRL-F-135 (#435). First consumer: `APP.HME`. New. `WEB` was avoided because it is the WebAssembly platform code. | **Proposed** (2026-12-13, awaiting Powerline) |
 
 ### `MKT` — Marketplace
 
