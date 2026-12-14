@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 2.0.3**
+**Version: 2.0.4**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **2.0.3** (paired with `dewey-proposed.md` **2.0.3**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **2.0.4** (paired with `dewey-proposed.md` **2.0.4**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -894,7 +894,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 **Third-party codes (X-ID grammar, resolved 2026-12-13).** First-party modules use three letters in the `MMM` slot. Third-party hubs, packs and plugins get a registry-assigned ID: the letter `X` plus four digits (for example `X0042`), assigned when the item first registers; its packs are numbered under it. Three-letter codes stay reserved for first-party. The grep regex becomes `\b[A-Z]{3}\.(?:[A-Z]{3}|X\d{4})\.\d{3}\.\d{3}\.[A-Z]{3}(?:-\d{3})?\b`, which still matches every existing code. The registry service itself is not designed yet.
 
-**Organization replaces Company** as an object type (short form Org), same slot `ENG.VLT.310.206`. One type catalog defines every type once; packs only switch types on and mark them required. Docs are updated; the code enum `ObjectType::Company` is renamed with #426's follow-up.
+**Organization replaces Company** as an object type (short form Org), same slot `ENG.VLT.310.206`. One type catalog defines every type once; packs only switch types on and mark them required. Docs are updated and the code enum is now `ObjectType::Organization` (PR #440). The catalog (`docs/catalog/types.md`) uses the same slot, `310.206`; approved 2026-12-14.
 
 ### 9.2 Full legend (every layer and module)
 
@@ -926,7 +926,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL` | `SHL.STM` | Start Menu | Start menu (stub). |
 | `SHL` | `SHL.PNL` | Panels | Layout panels and slots that things are pinned to: inspector side (lower section), bottom row, dashboard areas. |
 | `SHL` | `SHL.CFL` | Conflict Card | Card at the top right of the app rail (`SHL.ARL`), beside the sync pill, shown only when sync cannot settle a clash itself: pick a winner for a multi-value conflict. |
-| `SHL` | `SHL.SHR` | Share | Two-function share button: share out, and view or edit permissions. |
+| `SHL` | `SHL.SHR` | Share | The share dialog (UI): the two-function share button, share out, and view or edit permissions. The rules behind it live in `ENG.PRM`. |
 | `SHL` | `SHL.NTF` | Notifications | Notification center in the shell: mentions, invites, replies. |
 | `CVS` | `CVS.BLK` | Block Editor | Block editor canvas: notes, blocks, object header and properties. |
 | `CVS` | `CVS.COE` | Co-editing | Live cursors, selections and "who is editing" markers on the canvas, on top of the CRDT sync. |
@@ -949,7 +949,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `ENG` | `ENG.EXT` | Extension Host | Extension host: Wasm and IPC plugin runtime plus the plugin SDK (`crates/ext-runtime`, `crates/plugin-sdk`). |
 | `ENG` | `ENG.SRH` | Vault Search | Local full-text search of the vault database, built into the binary (Tantivy, not Elasticsearch). |
 | `ENG` | `ENG.SRV` | Headless Server Node | Headless Docker / NAS server node: relay, CAS, intake, agent-ask (`apps/server-node`). |
-| `ENG` | `ENG.PRM` | Permissions & Sharing Data | Sharing and permissions data: a "where it's shared" property on every object plus a permissions table; works headless. |
+| `ENG` | `ENG.PRM` | Permissions & Sharing Data | Permission rules (security logic): a "where it's shared" property on every object plus a permissions table; works headless. The share dialog (UI) is `SHL.SHR`. |
 | `DEV` | `DEV.OPS` | DevOps & Docs | Builds, releases, docs and Dewey gates, Windows installer. |
 | `DEV` | `DEV.TST` | Smoke Tests | Smoke tests: Slint UI smoke harness, release smoke tests. |
 | `TOL` | `TOL.CLK` | Clock | Basic clock tool. |
@@ -1012,7 +1012,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.TOP` (old title bar meaning) | **`SHL.TTL`** (Title Bar); `SHL.TOP` (Top Bar) is reused for the new top bar | CNTRL-T-042, #375, 2026-12-13 |
 | `SHL.RSB` (Zone 5 Right Sidebar, retired) | **`SHL.INS`** (Inspector) | CNTRL-T-042, #375, 2026-12-13 |
 | `CVS.CLD` (stub, never adopted) | **`CVS.CAL`** (Calendar View) | CNTRL-T-042, #375, 2026-12-13 |
-| `CVS.SHR` (Privacy & Sharing, retired) | **`ENG.PRM`** (Permissions & Sharing Data) + **`SHL.SHR`** (Share) | CNTRL-T-042, #375, 2026-12-13 |
+| `CVS.SHR` (Privacy & Sharing, retired) | **`ENG.PRM`** (permission rules, security logic) + **`SHL.SHR`** (share dialog, UI) | CNTRL-T-042, #375, 2026-12-13; split approved 2026-12-14 |
 | `CVS.PNL` (Plugin Panels, retired) | **`SHL.PNL`** (Panels) | CNTRL-T-042, #375, 2026-12-13 |
 | `ENG.XRT` (Wasm/IPC Host, retired) | **`ENG.EXT`** (Extension Host) | CNTRL-T-042, #375, 2026-12-13 |
 | `ENG.VEC` (Vector Store, retired) | **`AGT.VEC`** (Vector Store) | CNTRL-T-042, #375, 2026-12-13 |
@@ -1039,7 +1039,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `APP.GIT` (GitHub Kanban App, candidate) | **`PLG.GIT`** (GitHub, full plugin) | CNTRL-T-042, #375, 2026-12-13 |
 | `MKT.THB`, `MKT.TPK`, `MKT.TTL`, `MKT.TPL` (the four old tab codes) | `MKT.HUB`, `MKT.PCK`, `MKT.TOL`, `MKT.PLG` (plugins) or `MKT.TMP` (templates) | PR #367, folded into one row 2026-12-13 |
 | Company (type, `ENG.VLT.310.206`) | **Organization** (short form Org), same slot | CNTRL-T-042, #375, 2026-12-13 |
-| `CVS.SHR.220.201.DSK` (Members list, #137) | **`ENG.MBR.220.201`** (members, data) with a Members page in Space settings (`SHL.SET`) | CNTRL-T-042, #375, 2026-12-13 (needs approval) |
+| `CVS.SHR.220.201.DSK` (Members list, #137) | **`ENG.MBR.220.201`** (members, data) with a Members page in Space settings (`SHL.SET`) | CNTRL-T-042, #375, 2026-12-13 (approved 2026-12-14) |
 | `SHL.TOP.140.101.DSK` (sync pill, old title bar code) | **`SHL.ARL.140.101.DSK`** (top right of the app rail) | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.LDG` (Ledger-Finance, retired) | **`APP.LDG`** (Ledger) | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.BIL` (Billbot Invoicing, retired) | **`PLG.INV`** (Invoicing) | CNTRL-T-042, #375, 2026-12-13 |
@@ -1053,7 +1053,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" Getting started → Dewey index changelog.
 
-### 2.0.3 (2026-12-14)
+()=>'### 2.0.4 (2026-12-14)\n**PATCH.** Three open decisions approved by Powerline: (1) `CVS.SHR` splits into `SHL.SHR` (share dialog, UI) and `ENG.PRM` (permission rules, security logic); (2) `ENG.MBR` approved for Space members (#137); (3) Organization keeps `ENG.VLT.310.206`, and `docs/catalog/types.md` is corrected from `310.202`. The existing `CVS.SHR.*` slots are not renumbered yet.\n\n### 2.0.3 (2026-12-14)'
 **PATCH.** `AGT.CTK` (Central Talk) retired: agent chat reuses the chat plugin `PLG.CHT`, agents join as participants, and the five voice slots `650.101` to `650.105` are now `PLG.CHT.650.10x` (CNTRL-T-048). Title bar slots (Central menu, tabs, window menu) moved from `SHL.TOP` to `SHL.TTL`; the `SHL.TTL` legend now also covers the window controls. `AGT.DRW`, the share codes and the Organization slot are untouched.
 
 ### 2.0.2 (2026-12-13)
