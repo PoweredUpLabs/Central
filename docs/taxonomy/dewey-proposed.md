@@ -1,12 +1,12 @@
 # Dewey proposed codes inbox
 
-**Version: 2.0.3** (paired with `dewey.md` **2.0.3**).
+**Version: 2.0.4** (paired with `dewey.md` **2.0.4**).
 
 > **Promoted 2026-12-13.** The scaffold below was promoted into `dewey.md` 2.0.0 (§9: rule, X-ID grammar, full legend, crosswalk) on Powerline's instruction. This file stays as the decision record and the scratchpad for the next proposals.
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **2.0.3** (paired with this file). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **2.0.4** (paired with this file). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated here first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in this file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -55,7 +55,7 @@ Persistent chrome of the app: dock, app rail, title and top bars, inspector, set
 | `SHL.STM` | Start Menu | Start menu (stub). | Proposed |
 | `SHL.PNL` | Panels | Layout panels and slots that things are pinned to: inspector side (lower section), bottom row, dashboard areas. Widgets (`SHL.WGT`), plugin views and the Agent CC chat (`AGT.CMD`) draw inside them. Moved from `CVS.PNL`. | Proposed move |
 | `SHL.CFL` | Conflict Card | Card at the top right of the app rail (`SHL.ARL`), beside the sync pill, shown only when sync cannot settle a clash itself: pick a winner for a multi-value conflict. Folds away and hides with the rail. Sync arbitration stays in core (`ENG.VLT`, `ENG.SYN`); `AGT` calls this shell card when needed. Was `AGT.ARB`. | Proposed move |
-| `SHL.SHR` | Share | Two-function share button: share out, and view or edit permissions. Part of retired `CVS.SHR`. | Proposed |
+| `SHL.SHR` | Share | The share dialog (UI): the two-function share button, share out, and view or edit permissions. Part of retired `CVS.SHR`; rules live in `ENG.PRM`. | Approved 2026-12-14 |
 | `SHL.NTF` | Notifications | Notification center in the shell: mentions, invites, replies. Core receives from any source; the chat plugin only posts to it. New. | Approved 2026-12-13 |
 
 ### `CVS` — Core Canvas
@@ -92,7 +92,7 @@ Headless Rust engines that run without any UI: vault, sync, media storage, exten
 | `ENG.EXT` | Extension Host | Extension host: Wasm and IPC plugin runtime plus the plugin SDK (`crates/ext-runtime`, `crates/plugin-sdk`). Was `ENG.XRT` (Wasm/IPC Host). | Proposed rename |
 | `ENG.SRH` | Vault Search | Local full-text search of the vault database, built into the binary (Tantivy, not Elasticsearch). No crate yet. | Proposed |
 | `ENG.SRV` | Headless Server Node | Headless Docker / NAS server node: relay, CAS, intake, agent-ask (`apps/server-node`). | Adopted |
-| `ENG.PRM` | Permissions & Sharing Data | Sharing and permissions data: a "where it's shared" property on every object plus a permissions table; works headless. Data half of retired `CVS.SHR`. | Proposed |
+| `ENG.PRM` | Permissions & Sharing Data | Sharing and permissions data: a "where it's shared" property on every object plus a permissions table; works headless. Permission rules (security logic); the share dialog (UI) is `SHL.SHR`. Data half of retired `CVS.SHR`. | Approved 2026-12-14 |
 
 ### `DEV` — Dev Tooling
 
@@ -204,7 +204,7 @@ Community hub and contributions that feed the Unified Library.
 
 ## Changelog
 
-### 2.0.3 (2026-12-14)
+()=>'### 2.0.4 (2026-12-14)\n**PATCH.** Share split (`SHL.SHR` UI, `ENG.PRM` rules), `ENG.MBR` and the Organization slot `310.206` approved. See `dewey.md` 2.0.4.\n\n### 2.0.3 (2026-12-14)'
 **PATCH.** `AGT.CTK` retired in favour of `PLG.CHT` (agents join chat as participants; agent chat depends on the chat plugin); title bar slots moved to `SHL.TTL`. See `dewey.md` 2.0.3.
 
 ### 2.0.2 (2026-12-13)
@@ -1423,6 +1423,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-14 | **Open decisions approved** by Powerline: `CVS.SHR` splits into `SHL.SHR` (share dialog, UI) and `ENG.PRM` (permission rules, security logic); `ENG.MBR` approved for Space members (#137); Organization keeps `ENG.VLT.310.206` (catalog corrected). |
 | 2026-12-14 | **Agent chat and title bar** (CNTRL-T-048). `AGT.CTK` retired: agent chat reuses `PLG.CHT` and agents join it as participants, so agent chat depends on the chat plugin; voice slots are `PLG.CHT.650.101` to `650.105`. Title bar slots (Central menu, tabs, window menu) move from `SHL.TOP` to `SHL.TTL`, whose legend adds close, maximize and minimize. `AGT.DRW` is untouched and still open. |
 | 2026-12-13 | **Promoted to `dewey.md` 2.0.0.** Rule, X-ID grammar (`X` + four digits), full legend and old-to-new crosswalk now in `dewey.md` §9; Company renamed Organization in docs; docs that referenced this file updated. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **Server roles.** `ENG.SRV` is the server binary; `ENG.RDV` and `HUB.HST` are roles it can run. `HUB.HST` stays (not `HUB.HOS`); leftover `SHL.HST` names in code and tests are cleaned up later. | CNTRL-T-042, #375, #376 |

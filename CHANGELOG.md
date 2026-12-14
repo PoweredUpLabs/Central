@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- Dewey 2.0.4: share split approved (`SHL.SHR` share dialog UI, `ENG.PRM` permission rules), `ENG.MBR` approved (#137), Organization keeps `310.206` and `docs/catalog/types.md` corrected (#428).
+
 - CNTRL-T-048: Dewey 2.0.3. `AGT.CTK` retired in favour of `PLG.CHT` (agents join chat as participants; voice tests `agt_ctk_650_10x` are now `plg_cht_650_10x`). Title bar slots moved from `SHL.TOP` to `SHL.TTL` (tab strip test and accessible labels renamed); `SHL.TTL` legend adds window controls.
 
 - CNTRL-T-045 to 047 (#437, #438, #439) and #428 (branch `claude/dewey-align`): Dewey crosswalk renames applied in code, tests and docs: `ENG.VEC` to `AGT.VEC`; `PLG.BYK/VCE/CTK` to `AGT.*`; `TOL.LDG` to `APP.LDG`, `TOL.BIL` to `PLG.INV`, `TOL.VOT` to `TOL.POL`, `TOL.CAL` to `TOL.CLC`. `ObjectType::Company` is now `ObjectType::Organization` (stored key `organization`; `company` still read). Dewey 2.0.2.

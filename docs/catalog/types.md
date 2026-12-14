@@ -31,7 +31,7 @@ Tiers: **System** (locked, app needs it), **Default** (User tier, ships pre-inst
 | Code | Type | Synonyms | Definition |
 |---|---|---|---|
 | `ENG.VLT.310.201.COR` | Bookmark | link, web clip, URL, favorite, saved page | saved web address with preview. |
-| `ENG.VLT.310.202.COR` | Organization | company, business, org, client, customer, brand, nonprofit, agency, employer | a group of people acting as one. |
+| `ENG.VLT.310.206.COR` | Organization | company, business, org, client, customer, brand, nonprofit, agency, employer | a group of people acting as one. |
 | `ENG.VLT.310.203.COR` | Project | efforts, initiative, program, workstream | group of tasks toward one outcome. |
 
 ## Work, product and engineering (DEV)
