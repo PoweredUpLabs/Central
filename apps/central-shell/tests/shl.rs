@@ -173,8 +173,6 @@ mod shl_top_020_001_status_bar;
 mod shl_top_110_101;
 #[path = "suite/shl_top_110_102.rs"]
 mod shl_top_110_102;
-#[path = "suite/shl_top_115_101.rs"]
-mod shl_top_115_101;
 #[path = "suite/shl_top_120_101.rs"]
 mod shl_top_120_101;
 #[path = "suite/shl_top_120_102.rs"]
@@ -209,6 +207,8 @@ mod shl_top_160_101;
 mod shl_top_170_101;
 #[path = "suite/shl_top_anytype_layout.rs"]
 mod shl_top_anytype_layout;
+#[path = "suite/shl_ttl_115_101.rs"]
+mod shl_ttl_115_101;
 #[path = "suite/sprint50_onboarding_settings.rs"]
 mod sprint50_onboarding_settings;
 
@@ -629,8 +629,8 @@ fn dispatch(module: &str, test: &str) {
         ("shl_top_120_201", "shl_top_120_201_save_search_as_collection") => {
             shl_top_120_201::shl_top_120_201_save_search_as_collection()
         }
-        ("shl_top_115_101", "shl_top_115_101_object_tab_strip") => {
-            shl_top_115_101::shl_top_115_101_object_tab_strip()
+        ("shl_ttl_115_101", "shl_ttl_115_101_object_tab_strip") => {
+            shl_ttl_115_101::shl_ttl_115_101_object_tab_strip()
         }
         ("shl_top_120_301", "shl_top_120_301_ctrl_k_no_super") => {
             shl_top_120_301::shl_top_120_301_ctrl_k_no_super()
@@ -1079,7 +1079,7 @@ const TESTS: &[(&str, &str)] = &[
         "shl_top_120_201",
         "shl_top_120_201_save_search_as_collection",
     ),
-    ("shl_top_115_101", "shl_top_115_101_object_tab_strip"),
+    ("shl_ttl_115_101", "shl_ttl_115_101_object_tab_strip"),
     ("shl_top_120_301", "shl_top_120_301_ctrl_k_no_super"),
     ("shl_top_120_302", "shl_top_120_302_body_hit_opens_block"),
     (

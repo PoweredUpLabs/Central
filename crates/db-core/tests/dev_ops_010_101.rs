@@ -26,7 +26,7 @@ const APPROVED_CNTRL_T_006_IDS: &[&str] = &[
 /// `dewey.md` with its Figma component name (CNTRL-T-025). The withdrawn
 /// block-menu code is left out on purpose.
 const APPROVED_CNTRL_T_025_IDS: &[&str] = &[
-    "SHL.TOP.115.101.DSK",
+    "SHL.TTL.115.101.DSK",
     "SHL.SPC.410.101.DSK",
     "CVS.BLK.180.203.DSK",
     "CVS.BLK.180.201.DSK",

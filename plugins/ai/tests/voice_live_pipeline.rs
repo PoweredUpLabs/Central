@@ -188,9 +188,9 @@ async fn spawn_mocks() -> (String, String) {
     )
 }
 
-/// Dewey: `AGT.CTK.650.104.COR`
+/// Dewey: `PLG.CHT.650.104.COR`
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn agt_ctk_650_104_live_turn_mock_http() {
+async fn plg_cht_650_104_live_turn_mock_http() {
     let (stt_base, tts_base) = spawn_mocks().await;
     std::env::set_var("STT_BASE_URL", &stt_base);
     std::env::set_var("STT_MODEL", "whisper-1");
@@ -223,9 +223,9 @@ async fn agt_ctk_650_104_live_turn_mock_http() {
     assert_eq!(result.assistant_text, "Hi there.");
 }
 
-/// Dewey: `AGT.CTK.650.105.COR`
+/// Dewey: `PLG.CHT.650.105.COR`
 #[tokio::test]
-async fn agt_ctk_650_105_live_turn_grantee_block() {
+async fn plg_cht_650_105_live_turn_grantee_block() {
     let host = MockVoiceHost {
         stt_on: false,
         tts_on: true,
