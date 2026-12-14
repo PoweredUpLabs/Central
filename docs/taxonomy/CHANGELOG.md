@@ -4,6 +4,37 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 2.2.0 — 2026-12-14
+
+Second Figma component pass on Powerline's approval (dewey.md §8.6).
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Added | `SHL.ARL.110.201.DSK` | app-rail/workspace-header (draft) | CNTRL-T-050 |
+| Added | `SHL.ARL.230.104.DSK` | widget · Bin | CNTRL-T-050 |
+| Added | `SHL.ARL.240.201.DSK` | bin-page | CNTRL-T-050 |
+| Added | `SHL.ARL.420.206.DSK` | app-rail/workspace-menu (draft) | CNTRL-T-050 |
+| Added | `SHL.ENT.011.074.DSK` | list-item (primitive, replaces menu/base-row) | CNTRL-T-050 |
+| Added | `SHL.ENT.011.075.DSK` | app-pin (Start menu; dock stays icons only) | CNTRL-T-050 |
+| Added | `SHL.ENT.011.076.DSK` | badge (remote component; tag only, on Row · Badges) | CNTRL-T-050 |
+| Added | `SHL.INS.110.101.DSK` | inspector-section-header | CNTRL-T-050 |
+| Added | `SHL.SET.070.013.DSK` | settings-window | CNTRL-T-050 |
+| Added | `SHL.SET.070.014.DSK` | content-model | CNTRL-T-050 |
+| Added | `CVS.BLK.150.102.DSK` | object-row | CNTRL-T-050 |
+| Added | `CVS.QRY.260.205.DSK` | calendar-day | CNTRL-T-050 |
+| Added | `CVS.QRY.260.206.DSK` | calendar-event | CNTRL-T-050 |
+| Added | `CVS.QRY.270.102.DSK` | graph-node | CNTRL-T-050 |
+| Added | `CVS.SCM.010.101.DSK` | type-header | CNTRL-T-050 |
+| Added | `CVS.SCM.400.103.DSK` | template-card | CNTRL-T-050 |
+| Added | `PLG.BNK.410.002.DSK` | bank-option-card | CNTRL-T-050 |
+| Added | `PLG.BNK.410.402.DSK` | bank-account-select | CNTRL-T-050 |
+| Added | `PLG.BNK.510.102.DSK` | connected-bank-row | CNTRL-T-050 |
+| Note | 15 Figma components | Mapped to existing codes, listed in dewey.md §8.6 | CNTRL-T-050 |
+
+## 2.1.0 — 2026-12-14
+
+89 Figma Team Library components get codes (dewey.md §8.5): atoms `SHL.ENT.011.028–073`, `SHL.WGT` widget slots, `SHL.TTL`, `SHL.STM`, `SHL.ARL.420.205`, and `CVS.BLK`/`SCM`/`QRY`/`TBL`/`GPH` menu, editor and layout slots. The full list is the §8.5 table (CNTRL-T-050).
+
 ## 2.0.5 — 2026-12-14
 
 `CVS.SHR` slots renumbered (CNTRL-T-049). No new codes.

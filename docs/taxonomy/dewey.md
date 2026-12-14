@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 2.0.5**
+**Version: 2.2.0**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **2.0.5** (paired with `dewey-proposed.md` **2.0.5**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **2.2.0** (paired with `dewey-proposed.md` **2.0.5**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -856,11 +856,176 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 
 ### 8.3 Deferred design atoms (`SHL.ENT.011.xxx.DSK`)
 
-Primitives without composite surface codes are reserved in Figma under **`group · SHL.ENT`** as `SHL.ENT.011.001` … `011.027.DSK` (buttons, fields, menu atoms, branding marks, etc.). That band is **in use** per the [#306](https://github.com/PoweredUpLabs/Central/issues/306) closeout (2026-12-11). Whether atom primitives get permanent Dewey IDs versus composites only remains an open owner note.
+Primitives without composite surface codes are reserved in Figma under **`group · SHL.ENT`** as `SHL.ENT.011.001` … `011.076.DSK` (028–073 added in 2.1.0, §8.5; 074–076 in 2.2.0, §8.6) (buttons, fields, menu atoms, branding marks, etc.). That band is **in use** per the [#306](https://github.com/PoweredUpLabs/Central/issues/306) closeout (2026-12-11). Whether atom primitives get permanent Dewey IDs versus composites only remains an open owner note.
 
 ### 8.4 Repo follow-up (not automatic)
 
 When sprint/YAML catches up: wiki folder vs widgets rail on `SHL.SPC.260.201`, Space home `110.202` vs widget links `110.203`, and behavior vs UI splits on calendar/timeline — see Project store `docs/dewey-index-design-antigrav-2026-12-11.md` §7.
+
+### 8.5 Figma component codes assigned 2026-12-14 (2.1.0)
+
+Powerline approved assigning codes to every Team Library component that had none (2026-12-14, voice: "assign the codes without my approval… post those codes in both locations"). Each code below is in its Figma component description, on a `dewey-tag` above the component, and on the Figma **Dewey index** page. Slots were checked against `docs/`, `apps/`, `crates/` and open branches; none is reused. Figma node ids are for the Central — Team Library file (`NBPi6LZ9HKe2En69WBqo7N`).
+
+| Code | Figma component | Node |
+|---|---|---|
+| `CVS.BLK.180.205.DSK` | submenu block-action-menu › Object | `316:1705` |
+| `CVS.BLK.180.206.DSK` | submenu block-action-menu › View | `316:1723` |
+| `CVS.BLK.180.207.DSK` | submenu block-action-menu › Background | `316:1741` |
+| `CVS.BLK.180.208.DSK` | submenu block-action-menu › Move to | `316:1759` |
+| `CVS.BLK.210.001.DSK` | editor/state-empty | `269:105` |
+| `CVS.BLK.210.002.DSK` | editor/state-hover | `269:110` |
+| `CVS.BLK.210.003.DSK` | editor/insert-between | `269:114` |
+| `CVS.BLK.210.104.DSK` | editor/bullet | `269:123` |
+| `CVS.BLK.210.105.DSK` | editor/numbered | `269:127` |
+| `CVS.BLK.210.107.DSK` | editor/to-do | `269:130` |
+| `CVS.BLK.230.001.DSK` | layout/full-width | `269:189` |
+| `CVS.BLK.230.002.DSK` | layout/2-col | `269:196` |
+| `CVS.BLK.230.003.DSK` | layout/3-col | `269:202` |
+| `CVS.BLK.230.004.DSK` | layout/mixed | `269:210` |
+| `CVS.BLK.420.101.DSK` | select-value-popover | `314:979` |
+| `CVS.BLK.430.101.DSK` | object-menu | `313:517` |
+| `CVS.BLK.430.102.DSK` | submenu object-menu › Link to | `316:1001` |
+| `CVS.BLK.430.103.DSK` | submenu object-menu › Export | `316:1019` |
+| `CVS.GPH.410.101.DSK` | menu-graph-settings | `313:802` |
+| `CVS.QRY.410.201.DSK` | menu-view-settings | `313:651` |
+| `CVS.QRY.410.202.DSK` | submenu view-settings › Layout | `316:1162` |
+| `CVS.QRY.410.203.DSK` | submenu view-settings › Properties | `316:1180` |
+| `CVS.QRY.410.204.DSK` | submenu view-settings › Filter | `316:1198` |
+| `CVS.QRY.410.205.DSK` | submenu view-settings › Sort | `316:1216` |
+| `CVS.QRY.420.002.DSK` | time-picker-keyboard | `314:1185` |
+| `CVS.QRY.430.101.DSK` | menu-collection-chips | `250:2121` |
+| `CVS.SCM.310.101.DSK` | type-picker-item | `16:52` |
+| `CVS.SCM.420.101.DSK` | property-format-menu | `313:556` |
+| `CVS.TBL.410.101.DSK` | menu-table-column | `313:686` |
+| `SHL.ARL.420.205.DSK` | type-search (New object menu filter) | `313:1218` |
+| `SHL.ENT.011.028.DSK` | toggle-button | `277:103` |
+| `SHL.ENT.011.029.DSK` | split-button | `324:1459` |
+| `SHL.ENT.011.030.DSK` | button-group | `277:104` |
+| `SHL.ENT.011.031.DSK` | vault-key-field | `277:241` |
+| `SHL.ENT.011.032.DSK` | radio-buttons | `243:247` |
+| `SHL.ENT.011.033.DSK` | standard-slider | `243:268` |
+| `SHL.ENT.011.034.DSK` | range-slider | `243:305` |
+| `SHL.ENT.011.035.DSK` | centered-slider | `243:332` |
+| `SHL.ENT.011.036.DSK` | chip | `243:425` |
+| `SHL.ENT.011.037.DSK` | tab-bar | `106:421` |
+| `SHL.ENT.011.038.DSK` | navigation-bar (vertical items) | `251:1419` |
+| `SHL.ENT.011.039.DSK` | navigation-bar (horizontal items) | `251:1420` |
+| `SHL.ENT.011.040.DSK` | navigation-rail (building block) | `251:1422` |
+| `SHL.ENT.011.041.DSK` | navigation-rail (expanded) | `251:1421` |
+| `SHL.ENT.011.042.DSK` | navigation-drawer | `251:1423` |
+| `SHL.ENT.011.043.DSK` | stacked-card | `251:8808` |
+| `SHL.ENT.011.044.DSK` | horizontal-card | `251:8809` |
+| `SHL.ENT.011.045.DSK` | dashboard-slot-card | `235:6824` |
+| `SHL.ENT.011.046.DSK` | carousel | `251:8810` |
+| `SHL.ENT.011.047.DSK` | divider (full width) | `251:8811` |
+| `SHL.ENT.011.048.DSK` | divider (middle inset) | `251:8812` |
+| `SHL.ENT.011.049.DSK` | divider (vertical) | `251:8813` |
+| `SHL.ENT.011.050.DSK` | menu/toggle-row | `312:161` |
+| `SHL.ENT.011.051.DSK` | menu/check-row | `312:165` |
+| `SHL.ENT.011.052.DSK` | menu/radio-row | `312:174` |
+| `SHL.ENT.011.053.DSK` | menu/section-label | `312:186` |
+| `SHL.ENT.011.054.DSK` | menu/divider | `312:188` |
+| `SHL.ENT.011.055.DSK` | menu/padding | `312:190` |
+| `SHL.ENT.011.056.DSK` | menu/search-pill | `312:201` |
+| `SHL.ENT.011.057.DSK` | menu/select | `312:205` |
+| `SHL.ENT.011.058.DSK` | menu/text-field | `312:209` |
+| `SHL.ENT.011.059.DSK` | menu/tooltip | `312:211` |
+| `SHL.ENT.011.060.DSK` | dialog/button | `312:221` |
+| `SHL.ENT.011.061.DSK` | scrim | `312:222` |
+| `SHL.ENT.011.062.DSK` | linear-progress | `256:635` |
+| `SHL.ENT.011.063.DSK` | linear-progress (indeterminate) | `256:647` |
+| `SHL.ENT.011.064.DSK` | circular-progress | `256:657` |
+| `SHL.ENT.011.065.DSK` | circular-progress (indeterminate) | `256:665` |
+| `SHL.ENT.011.066.DSK` | loading-indicator | `256:674` |
+| `SHL.ENT.011.067.DSK` | basic dialog | `314:795` |
+| `SHL.ENT.011.068.DSK` | list dialog | `314:816` |
+| `SHL.ENT.011.069.DSK` | scrollable list dialog | `314:846` |
+| `SHL.ENT.011.070.DSK` | bottom sheet | `314:906` |
+| `SHL.ENT.011.071.DSK` | side sheet | `314:939` |
+| `SHL.ENT.011.072.DSK` | snackbar | `251:4331` |
+| `SHL.ENT.011.073.DSK` | hover helper (tooltip + shortcut) | `251:4574` |
+| `SHL.STM.410.001.DSK` | start-menu | `313:892` |
+| `SHL.STM.410.002.DSK` | submenu start-menu › Recent | `319:1894` |
+| `SHL.STM.410.003.DSK` | submenu start-menu › Help | `319:1917` |
+| `SHL.TTL.010.001.DSK` | title-bar | `256:697` |
+| `SHL.TTL.410.103.DSK` | menu-recently-opened | `313:490` |
+| `SHL.TTL.410.104.DSK` | submenu central-menu › Central | `316:690` |
+| `SHL.TTL.410.105.DSK` | submenu central-menu › File | `316:725` |
+| `SHL.TTL.410.106.DSK` | submenu central-menu › Edit | `316:753` |
+| `SHL.TTL.410.107.DSK` | submenu central-menu › Window | `316:805` |
+| `SHL.TTL.410.108.DSK` | submenu central-menu › Help | `316:858` |
+| `SHL.WGT.110.001.DSK` | widget/header | `320:651` |
+| `SHL.WGT.310.001.DSK` | widget/container | `320:656` |
+| `SHL.WGT.410.101.DSK` | menu-widget-appearance | `313:618` |
+
+**Mapped to existing codes (no new slot):**
+
+| Figma component | Existing code | Node |
+|---|---|---|
+| editor/toggle-list | `CVS.BLK.170.101.DSK` | `269:137` |
+| editor/callout | `CVS.BLK.210.306.DSK` | `269:154` |
+| editor/table | `CVS.BLK.230.201.DSK` | `269:162` |
+| editor/divider-dots | `CVS.BLK.210.203.DSK` | `269:151` |
+
+Notes:
+
+- `SHL.ENT.011.028–073` extend the §8.3 atom band (028–030 were the open toggle-button, split-button and button-group proposals).
+- Editor to-do takes `CVS.BLK.210.107` because `210.201` is the code block in §8.2; the §4 line "To-do block checkbox" on `210.201` stays until the shell code is renamed.
+- The view settings menu uses `CVS.QRY.410.2xx` because `410.101` is the side peek (roadmap).
+- `SHL.WGT`, `SHL.STM`, `CVS.TBL` and `CVS.GPH` are modules from the §9.2 legend; these are their first component slots.
+
+### 8.6 Figma component codes assigned 2026-12-14 (2.2.0)
+
+Second pass of the same approval as §8.5 (Powerline, 2026-12-14): every Team Library component and titled row that still had no code. Each code is in its Figma component description and on a `dewey-tag` under its row title. Slots were checked against `docs/`, `apps/`, `crates/` and open branches; none is reused.
+
+| Code | Figma component | Node |
+|---|---|---|
+| `SHL.ARL.110.201.DSK` | app-rail/workspace-header (draft) | `354:9061` |
+| `SHL.ARL.230.104.DSK` | widget · Bin | `110:909` |
+| `SHL.ARL.240.201.DSK` | bin-page | `44:564` |
+| `SHL.ARL.420.206.DSK` | app-rail/workspace-menu (draft) | `354:9089` |
+| `SHL.ENT.011.074.DSK` | list-item (primitive, replaces menu/base-row) | `354:78` |
+| `SHL.ENT.011.075.DSK` | app-pin (Start menu; dock stays icons only) | `354:9058` |
+| `SHL.ENT.011.076.DSK` | badge (remote component; tag only, on Row · Badges) | `244:661` |
+| `SHL.INS.110.101.DSK` | inspector-section-header | `14:118` |
+| `SHL.SET.070.013.DSK` | settings-window | `38:165` |
+| `SHL.SET.070.014.DSK` | content-model | `40:316` |
+| `CVS.BLK.150.102.DSK` | object-row | `14:153` |
+| `CVS.QRY.260.205.DSK` | calendar-day | `35:472` |
+| `CVS.QRY.260.206.DSK` | calendar-event | `35:454` |
+| `CVS.QRY.270.102.DSK` | graph-node | `37:37` |
+| `CVS.SCM.010.101.DSK` | type-header | `17:243` |
+| `CVS.SCM.400.103.DSK` | template-card | `41:149` |
+| `PLG.BNK.410.002.DSK` | bank-option-card | `150:90` |
+| `PLG.BNK.410.402.DSK` | bank-account-select | `150:91` |
+| `PLG.BNK.510.102.DSK` | connected-bank-row | `150:176` |
+
+**Mapped to existing codes (no new slot):**
+
+| Figma component | Existing code | Node |
+|---|---|---|
+| token/accent-user, -user-muted, -user-dark, -on-user | `SHL.ENT.010.002.DSK` | `320:844–859` |
+| editor/code | `CVS.BLK.210.201.DSK` | `269:143` |
+| property-editor | `CVS.SCM.110.201.DSK` | `40:416` |
+| space-settings-window | `SHL.SET.080.001.DSK` | `98:958` |
+| list-view | `CVS.QRY.250.101.DSK` | `32:216` |
+| calendar-view | `CVS.QRY.260.201.DSK` | `35:473` |
+| calendar-week-view | `CVS.QRY.260.204.DSK` | `101:616` |
+| graph-view | `CVS.QRY.270.101.DSK` | `37:91` |
+| graph-controls | `CVS.QRY.270.202.DSK` | `37:38` |
+| timeline-view | `CVS.QRY.280.203.DSK` | `35:703` |
+| timeline-bar | `CVS.QRY.280.204.DSK` | `35:697` |
+| bank-setup-choose-body | `PLG.BNK.410.001.DSK` | `151:152` |
+| bank-login-handoff-body | `PLG.BNK.410.301.DSK` | `151:164` |
+| bank-account-map-body | `PLG.BNK.410.401.DSK` | `151:184` |
+| connected-banks-body | `PLG.BNK.510.101.DSK` | `151:251` |
+
+Notes:
+
+- `SHL.ENT.011.074–076` extend the §8.3 atom band.
+- `menu/base-row` is deprecated in Figma; its 197 instances now use `list-item` (`Kind=Default`), which also has `Kind=Type` and `Kind=App` variants.
+- Rail nav rows (`nav-row`) still use their own component; swapping them to `list-item` is a follow-up.
+- The old `header-bar _v0` row on the Top bar page has no code; it is a leftover draft.
 
 ---
 
@@ -1053,7 +1218,13 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 ## Changelog
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
-Figma "Central — Team Library" Getting started → Dewey index changelog.
+Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 2.2.0 (2026-12-14)
+**MINOR.** 19 more Figma component codes (§8.6): `list-item` and `app-pin` primitives and `badge` (`SHL.ENT.011.074–076`), app rail workspace header and menu drafts, Bin page and widget, inspector section header, settings window and content model, object row, calendar day and event, graph node, type header, template card and three bank sync parts. 15 components mapped to existing codes. `menu/base-row` deprecated in favour of `list-item`.
+
+### 2.1.0 (2026-12-14)
+**MINOR.** 89 Figma component codes assigned on Powerline's approval (§8.5): atoms `SHL.ENT.011.028–073`, `SHL.WGT` widget slots, `SHL.TTL.010.001` and `410.103–108`, `SHL.STM.410.001–003`, `SHL.ARL.420.205`, and `CVS.BLK`/`SCM`/`QRY`/`TBL`/`GPH` menu, editor and layout slots. Four Figma components mapped to existing codes (toggle list `170.101`, callout `210.306`, table `230.201`, divider dots `210.203`). The Figma Dewey index moved off Getting started onto its own page, 1:1 with this file.
 
 ### 2.0.5 (2026-12-14)
 **PATCH.** `CVS.SHR.*` slots renumbered (CNTRL-T-049): the 12 share UI slots are now `SHL.SHR.*`, and the member slots (`220.101`, `220.201`, `220.202`, `230.202`) are `ENG.MBR.*.COR`. Same CCC.III numbers; none duplicated an existing `SHL.SHR` or `ENG.PRM` slot. Code, tests and registries updated.

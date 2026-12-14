@@ -15,6 +15,13 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-050: Dewey 2.2.0. 19 more Figma components get codes (`dewey.md` §8.6),
+  including the new `list-item` and `app-pin` primitives; 15 map to existing codes.
+
+- CNTRL-T-050: Dewey 2.1.0. 89 Figma Team Library components get Dewey codes
+  (`docs/taxonomy/dewey.md` §8.5), and 4 more map to existing codes; matches
+  the new Figma Dewey index page. Branch `claude/project-thread-29kkuh`.
+
 - CNTRL-T-049: Dewey 2.0.5. `CVS.SHR.*` slots renumbered: share UI to `SHL.SHR.*`, member slots to `ENG.MBR.*.COR` (code, tests `shl_shr_*` / `eng_mbr_*`, docs).
 
 - Dewey 2.0.4: share split approved (`SHL.SHR` share dialog UI, `ENG.PRM` permission rules), `ENG.MBR` approved (#137), Organization keeps `310.206` and `docs/catalog/types.md` corrected (#428).
